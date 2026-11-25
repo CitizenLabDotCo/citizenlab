@@ -163,6 +163,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
         ImpactTracking::Salt
         ImpactTracking::Session
         MachineTranslations::MachineTranslation
+        ParticipationDevice
         ParticipationLocation
         ReportBuilder::PublishedGraphDataUnit
         Webhooks::Delivery
