@@ -12,9 +12,12 @@ module DecidimImporter
     # registration order.
     MODEL_ORDER = %w[
       user
+      group
+      membership
       area
       project_folders/folder
       project
+      groups_project
       project_image
       static_page
       event
@@ -29,6 +32,7 @@ module DecidimImporter
       custom_field_matrix_statement
       idea_status
       idea
+      idea_image
       bulk_import_ideas/idea_import
       file_upload
       ideas_phase

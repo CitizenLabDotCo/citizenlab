@@ -46,14 +46,14 @@
   "rating": {
     "nl-NL": "beoordeling"
   },
+  "story": {
+    "de-DE": "Story"
+  },
   "homepage": {
     "nl-NL": "startpagina"
   },
   "information (participation method)": {
     "nl-NL": "informatie delen"
-  },
-  "idea": {
-    "de-DE": "Beitrag"
   },
   "survey respondents": {
     "nl-NL": "deelnemers van de vragenlijst"
@@ -63,6 +63,9 @@
     "de-DE": "Zugänge",
     "es-ES": "asientos",
     "nl-NL": "accounts"
+  },
+  "issue": {
+    "de-DE": "Mangel"
   },
   "template": {
     "nl-NL": "sjabloon"
@@ -172,6 +175,9 @@
   "file upload questions": {
     "nl-NL": "bestand upload vragen"
   },
+  "suggestion": {
+    "de-DE": "Anregung"
+  },
   "mapping questions": {
     "nl-NL": "kaart-gerelateerde vragen"
   },
@@ -203,6 +209,9 @@
   },
   "events": {
     "de-DE": "Veranstaltungen"
+  },
+  "AI Sensemaking": {
+    "de-DE": "KI-Analyse"
   },
   "manager": {
     "da-DK": "projektleder",
@@ -269,6 +278,9 @@
   "chart": {
     "nl-NL": "grafiek"
   },
+  "issues": {
+    "de-DE": "Mängel"
+  },
   "participation data": {
     "nl-NL": "deelnamegegevens"
   },
@@ -277,6 +289,9 @@
   },
   "post (input term)": {
     "nl-NL": "bericht"
+  },
+  "toggle": {
+    "fr-FR": "interrupteur"
   },
   "reactions (on inputs)": {
     "nl-NL": "likes / dislikes"
@@ -309,6 +324,7 @@
     "nl-NL": "vereist"
   },
   "ideation": {
+    "de-DE": "Ideenfindung",
     "nl-NL": "ideeënvorming"
   },
   "Volunteering": {
@@ -356,6 +372,9 @@
   },
   "custom page": {
     "nl-NL": "aanpasbare pagina"
+  },
+  "to upload": {
+    "fr-FR": "téléverser / importer (selon le contexte)"
   },
   "preview (verb)": {
     "nl-NL": "tonen"
