@@ -177,6 +177,12 @@ class CustomField < ApplicationRecord
     @input_type_strategy ||= "InputTypeStrategy::#{input_type.camelize}".constantize.new(self)
   end
 
+  # dup copies the memoized strategy, which belongs to the original field and its input type.
+  def initialize_dup(other)
+    super
+    @input_type_strategy = nil
+  end
+
   def includes_other_option?
     options.any?(&:other)
   end
