@@ -51,12 +51,15 @@ module ReportBuilder
       # @param translator [Translator, nil] what fills in the platform's other locales.
       # @param recorder [Recorder, nil] writes what the translation asked and got to
       #   the run's transcript, so a chart in the wrong language can be read back.
-      def initialize(author, locale: nil, run_id: nil, translator: nil, recorder: nil)
+      # @param query_scope [McpServer::QueryScope] the rows the report's charts read.
+      def initialize(author, locale: nil, run_id: nil, translator: nil, recorder: nil,
+        query_scope: McpServer::QueryScope.all)
         @author = author
         @locale = locale
         @run_id = run_id
         @translator = translator
         @recorder = recorder
+        @query_scope = query_scope
       end
 
       # What translating this block's text cost the run that asked for it.
@@ -249,7 +252,8 @@ module ReportBuilder
           source: source,
           manifest: manifest(schema, explanation),
           messages: catalogues,
-          locales: locales
+          locales: locales,
+          scope: @query_scope
         )
         return result if result.succeeded
 
