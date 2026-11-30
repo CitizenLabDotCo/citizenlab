@@ -68,17 +68,39 @@ test("a label mapped from a query value is text a reader sees", () => {
   );
 });
 
+// The other shape a chosen label takes, next to the mapping above.
+test("a label picked by a condition is text a reader sees", () => {
+  const source = `
+    import { Box } from 'gv-sdk';
+    export default function Block({ msg, n }: { msg: (key: string) => string, n: number }) {
+      const label = n > 1 ? 'Many ideas' : 'One idea';
+      return <Box>{label}{msg('title')}</Box>;
+    }
+  `;
+
+  assert.equal(
+    rules(source).filter((rule) => rule === "translated-strings").length,
+    2
+  );
+});
+
 test("the wiring a block is made of is not copy", () => {
   const source = `
     import { Box, BarChart, Bar, XAxis } from 'gv-sdk';
 
     const SQL = \`SELECT type AS label FROM reporting_contributions WHERE project_id = 'd9f0c3e2'\`;
 
-    export default function Block({ msg }: { msg: (key: string) => string }) {
+    export default function Block({ msg, rows }: { msg: (key: string) => string, rows: any[] }) {
       const style = { margin: '0 0 12px', border: 'rgba(0, 0, 0, 0.1)' };
+      const surveys = rows.filter((row) => row.kind === 'native_survey');
+      const open = rows.filter((row) => row['idea_status'] !== 'under_consideration');
+      const when = new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/Brussels' });
       return (
-        <Box p="24px" style={style}>
-          <BarChart data={[]} layout="vertical">
+        <Box p="24px" style={style} display="flex" justifyContent="space-between">
+          <Box style={{ fontFamily: 'sans-serif', border: open.length ? '1px solid' : 'none' }}>
+            {when}
+          </Box>
+          <BarChart data={surveys} layout="vertical">
             <XAxis type="number" dataKey="participants" />
             <Bar dataKey="total" />
           </BarChart>

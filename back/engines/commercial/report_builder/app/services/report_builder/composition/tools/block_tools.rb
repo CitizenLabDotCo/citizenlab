@@ -27,8 +27,9 @@ module ReportBuilder
                     messages: {
                       type: 'object',
                       description: 'Every string the block displays, as locale to key to text: ' \
-                                   '{"en":{"title":"Contributions per month"}}. One entry per ' \
-                                   'platform locale, with the same keys in each.'
+                                   '{"en":{"title":"Contributions per month"}}. One entry, for ' \
+                                   "the report's locale. The other platform locales are " \
+                                   'translated from it.'
                     },
                     config_schema: {
                       type: 'object',

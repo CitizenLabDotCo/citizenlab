@@ -285,8 +285,9 @@ module ReportBuilder
                                    "caption":"One line on what this shows.",
                                    "empty":"No data for this chart yet."}}
 
-          Use the same keys in every locale. A key the source never reads, or a key a
-          locale does not define, is reported as an error.
+          Write this one catalogue only. The other platform languages are translated
+          from it. A key the source never reads, or a key the catalogue does not
+          define, is reported as an error.
 
           The strings a reader sees are not only the ones you write in JSX. A label you
           work out from a value in a query result — a type, a status, a category, a

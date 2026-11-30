@@ -68,9 +68,15 @@ module ReportBuilder
 
         parts = validate_explanation!(explanation)
         schema = validate_config_schema!(config_schema)
+        catalogue = source_catalogue(normalize_messages(messages))
+
+        # Built before anything is translated. An attempt the build rejects is common,
+        # and every language carries the same keys, so checking the run's own language
+        # proves the same thing without paying for a translation that is thrown away.
+        built = build!(source, schema, { locale => catalogue }, in_source_locale(parts), locales: [locale])
+
         title_multiloc, catalogues, explanation_multilocs =
-          localize(title.to_s.strip.presence || 'Chart', normalize_messages(messages), parts)
-        built = build!(source, schema, catalogues, explanation_multilocs)
+          localize(title.to_s.strip.presence || 'Chart', catalogue, parts)
 
         block = ContentBuilder::CustomBlock.create!(
           title_multiloc: title_multiloc,
@@ -80,7 +86,7 @@ module ReportBuilder
         version = block.versions.create!(
           source: source,
           bundle: built.bundle,
-          manifest: built.manifest,
+          manifest: built.manifest.merge('explanation' => explanation_multilocs.presence).compact,
           messages: catalogues,
           toolchain: built.toolchain,
           sdk_version: built.manifest['sdk_version'].presence || 'v1',
@@ -123,7 +129,11 @@ module ReportBuilder
         source = replace_once!(previous.source, find, replace.to_s)
         built = build!(
           source, previous.manifest['config_schema'], previous.messages,
-          explanation.present? ? localize_explanation(explanation) : previous.manifest['explanation']
+          explanation.present? ? localize_explanation(explanation) : previous.manifest['explanation'],
+          # The languages this chart has, not the ones the platform has now: a chart
+          # authored before translation holds one catalogue, and checking it against
+          # every language would make it uneditable.
+          locales: previous.messages.keys.presence
         )
 
         version = block.versions.create!(
@@ -177,10 +187,19 @@ module ReportBuilder
       # part of its explanation. A chart that only speaks the language the run was
       # written in is a chart half the platform's readers cannot read.
       #
+      # The one catalogue the model was asked for. It takes whatever single catalogue
+      # came back when the model labelled it with some other locale.
+      def source_catalogue(catalogues)
+        catalogues[locale] || catalogues.values.first || {}
+      end
+
+      def in_source_locale(parts)
+        parts.transform_values { |text| { locale => text } }
+      end
+
       # @return [Array(Hash, Hash, Hash)] the title multiloc, the catalogues keyed by
       #   locale, and the explanation parts as multilocs.
-      def localize(title, catalogues, parts)
-        catalogue = catalogues[locale] || catalogues.values.first || {}
+      def localize(title, catalogue, parts)
         multilocs = translate([title, *catalogue.values, *parts.values])
 
         [
@@ -217,11 +236,14 @@ module ReportBuilder
         @translator ||= Translator.new(locale: locale, locales: locales)
       end
 
-      def build!(source, schema, catalogues, explanation)
+      # @param locales [Array<String>, nil] the languages to check the catalogues in.
+      #   Nil checks every language the platform publishes in.
+      def build!(source, schema, catalogues, explanation, locales: nil)
         result = ContentBuilder::CustomBlocks::BlockBuilder.new.call(
           source: source,
           manifest: manifest(schema, explanation),
-          messages: catalogues
+          messages: catalogues,
+          locales: locales
         )
         return result if result.succeeded
 

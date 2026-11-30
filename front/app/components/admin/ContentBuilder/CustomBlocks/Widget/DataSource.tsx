@@ -108,6 +108,19 @@ const DESTINATIONS: Record<string, Destination | undefined> = {
 // not saved. Following a source in place would take the admin out of it.
 const NEW_TAB = { target: '_blank', rel: 'noreferrer' } as const;
 
+// The screens that can only be reached through a project, so a report about none
+// links nowhere for them.
+const NEEDS_PROJECT = ['participants', 'demographics', 'events'];
+
+// Whether this source shows a link at all, which is what decides if the footer
+// has anything to say about live screens.
+export const linksToScreen = (table: string, projectId?: string) => {
+  const destination = DESTINATIONS[table];
+  if (!destination) return false;
+
+  return !NEEDS_PROJECT.includes(destination) || !!projectId;
+};
+
 // Dropped rather than guessed when the screen needs a project and the report is
 // not about one.
 const screenLink = (table: string, projectId?: string) => {

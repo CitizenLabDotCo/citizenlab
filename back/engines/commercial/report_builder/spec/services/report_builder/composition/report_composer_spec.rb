@@ -189,6 +189,19 @@ describe ReportBuilder::Composition::ReportComposer do
       expect(composer.compose).to eq text_layout
     end
 
+    # The run writes one language; the rest of the platform's are filled in after it.
+    # The stand-in above answers in one locale, so this example uses its own.
+    it 'hands back a layout whose text carries every platform language' do
+      allow(translator).to receive(:call) do |texts|
+        texts.transform_values { |text| { 'en' => text, 'nl-NL' => "NL #{text}" } }
+      end
+      stub_converse(write_layout(text_layout), done)
+
+      text = composer.compose.dig('textnode01', 'props', 'text')
+
+      expect(text).to eq('en' => '<h2>The project</h2>', 'nl-NL' => 'NL <h2>The project</h2>')
+    end
+
     it 'gives the model the reporting schema, the widget reference, the SDK and the platform' do
       stub_converse(write_layout(text_layout), done)
 

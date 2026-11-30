@@ -18,7 +18,7 @@ import { FormattedMessage, useIntl } from 'utils/cl-intl';
 
 import messages from '../messages';
 
-import DataSource, { isKnownSource } from './DataSource';
+import DataSource, { isKnownSource, linksToScreen } from './DataSource';
 
 interface Props {
   explanation?: BlockExplanation;
@@ -112,8 +112,8 @@ const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
             }),
           }}
         />{' '}
-        {sources.length > 0 && (
-          <FormattedMessage {...messages.linkedScreensAreLive} />
+        {sources.some((table) => linksToScreen(table, projectId)) && (
+          <FormattedMessage {...messages.linkedScreensAreLive2} />
         )}
       </Text>
     </Box>

@@ -69,10 +69,10 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.CustomBlocks.writtenWhenGenerated',
     defaultMessage: 'Written when this chart was generated, on {date}.',
   },
-  linkedScreensAreLive: {
-    id: 'app.components.admin.ContentBuilder.CustomBlocks.linkedScreensAreLive',
+  linkedScreensAreLive2: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.linkedScreensAreLive2',
     defaultMessage:
-      'The screens linked above show the data as it stands today.',
+      "This chart's numbers are saved with the report and do not update on their own. The screens linked above show today's data, so the numbers can differ.",
   },
   sourceContributions: {
     id: 'app.components.admin.ContentBuilder.CustomBlocks.sourceContributions',

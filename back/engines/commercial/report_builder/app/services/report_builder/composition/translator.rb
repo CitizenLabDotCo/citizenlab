@@ -40,7 +40,10 @@ module ReportBuilder
 
         multilocs.to_h do |id, multiloc|
           filled = by_target.transform_values { |texts_in_locale| texts_in_locale[id] }
-          [id, multiloc.merge(filled.compact_blank)]
+          # The reply is free text parsed as JSON, so a value can be any JSON type. A
+          # text that is only a number comes back as one, and anything but a string
+          # raises when the layout holding it is saved — long after this run is paid for.
+          [id, multiloc.merge(filled.select { |_, text| text.is_a?(String) && text.present? })]
         end
       end
 

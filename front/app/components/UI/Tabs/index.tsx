@@ -51,9 +51,10 @@ const Tab = styled.button<{
   ${(props) => props.fullWidth && 'flex: 1;'}
 
   &.first {
-    /* The -1px that collapses the shared borders would put the left border of
-       the row outside its container, where a panel edge clips it. */
-    margin-left: 0;
+    /* Only when the row spans its container: there the -1px that collapses the
+       shared borders would put the left border outside it, where a panel edge
+       clips it. A row that does not span keeps the offset it has always had. */
+    ${(props) => props.fullWidth && 'margin-left: 0;'}
     border-top-left-radius: ${({ theme }) => theme.borderRadius};
     border-bottom-left-radius: ${({ theme }) => theme.borderRadius};
   }

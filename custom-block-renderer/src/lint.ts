@@ -76,17 +76,39 @@ const WORDS = /[A-Za-z]{2,}/g;
  * A block's source is full of strings that are not copy — column names, CSS
  * values, ids, the values of an enum — so the test is for words rather than for
  * letters: a label reads as a phrase, "0 0 12px" and "rgba(0, 0, 0, .1)" do not.
- * A single token carrying digits is an identifier or an id, never a sentence.
+ *
+ * A token with no space in it is an identifier, whatever separates its parts:
+ * `native_survey`, `space-between` and `en-GB` each read as two words but none
+ * is a phrase. Only a single capitalised word ("Ideas") is copy on its own.
  */
 const looksLikeCopy = (text: string): boolean => {
   const trimmed = text.trim();
   if (trimmed.length === 0) return false;
-  if (!/\s/.test(trimmed) && /\d/.test(trimmed)) return false;
+  if (!/\s/.test(trimmed)) return /^[A-Z][a-z]+$/.test(trimmed);
 
-  const words = trimmed.match(WORDS) ?? [];
-  if (words.length === 0) return false;
+  return (trimmed.match(WORDS) ?? []).length > 1;
+};
 
-  return words.length > 1 || /^[A-Z][a-z]/.test(trimmed);
+/** `a === b` and its three siblings. */
+const isEquality = (node: ts.Node): boolean =>
+  ts.isBinaryExpression(node) &&
+  [
+    ts.SyntaxKind.EqualsEqualsEqualsToken,
+    ts.SyntaxKind.ExclamationEqualsEqualsToken,
+    ts.SyntaxKind.EqualsEqualsToken,
+    ts.SyntaxKind.ExclamationEqualsToken,
+  ].includes(node.operatorToken.kind);
+
+/**
+ * Anywhere under a JSX attribute, however deep: an attribute is configuration,
+ * including the object in style={{ ... }} and the arms of a ternary inside it.
+ */
+const insideJsxAttribute = (node: ts.Node): boolean => {
+  for (let at: ts.Node | undefined = node.parent; at; at = at.parent) {
+    if (ts.isJsxAttribute(at)) return true;
+    if (ts.isJsxElement(at) || ts.isJsxFragment(at)) return false;
+  }
+  return false;
 };
 
 /**
@@ -99,6 +121,14 @@ const isNotCopyPosition = (node: ts.StringLiteral): boolean => {
   if (ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent))
     return true;
   if (ts.isJsxAttribute(parent) || ts.isJsxExpression(parent)) return true;
+  // Compared with, indexed by, or switched on: a value the data holds, not a label.
+  if (
+    isEquality(parent) ||
+    ts.isElementAccessExpression(parent) ||
+    ts.isCaseClause(parent)
+  )
+    return true;
+  if (insideJsxAttribute(node)) return true;
   if (ts.isLiteralTypeNode(parent)) return true;
   // An object key, which names a value rather than showing one.
   if (
@@ -261,7 +291,9 @@ export const lint = (
         "translated-strings",
         `Text a reader sees must come from msg(): found ${JSON.stringify(
           node.text.trim()
-        )}. A label worked out from a value in the data needs a key of its own.`
+        )}. A label worked out from a value in the data needs a key of its own. ` +
+          "A CSS value with a space in it reads the same way from here, so write " +
+          "it in the JSX attribute it belongs to, which is not checked."
       );
       return;
     }
