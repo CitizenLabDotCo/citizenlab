@@ -7,7 +7,7 @@ import {
   stylingConsts,
 } from '@citizenlab/cl2-component-library';
 
-import { BlockExplanation, ExplanationPart } from 'api/custom_blocks/types';
+import { BlockExplanation } from 'api/custom_blocks/types';
 import useReport from 'api/reports/useReport';
 
 import useLocalize from 'hooks/useLocalize';
@@ -33,8 +33,6 @@ interface Props {
 const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
   const { formatDate } = useIntl();
   const localize = useLocalize();
-  const read = (part: ExplanationPart) =>
-    typeof part === 'string' ? part : localize(part);
 
   // A phase report reaches its project through the phase; a report about a whole
   // project carries it directly.
@@ -50,12 +48,12 @@ const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
           <Text fontWeight="bold" m="0" mb="4px">
             <FormattedMessage {...messages.whatsIncluded} />
           </Text>
-          <Text m="0">{read(explanation.included)}</Text>
+          <Text m="0">{localize(explanation.included)}</Text>
 
           <Text fontWeight="bold" m="0" mt="20px" mb="4px">
             <FormattedMessage {...messages.howItsCalculated} />
           </Text>
-          <Text m="0">{read(explanation.calculation)}</Text>
+          <Text m="0">{localize(explanation.calculation)}</Text>
 
           {explanation.caveat && (
             <Box
@@ -65,7 +63,7 @@ const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
               borderRadius={stylingConsts.borderRadius}
             >
               <Text variant="bodyS" color="textSecondary" m="0">
-                {read(explanation.caveat)}
+                {localize(explanation.caveat)}
               </Text>
             </Box>
           )}

@@ -42,14 +42,10 @@ export interface ConfigSchema {
 
 // The three questions an admin asks of a chart. A caveat is only there when the
 // chart has one worth singling out.
-// A chart authored before the explanation was translated holds one string per
-// part rather than a multiloc, and those charts are still in reports.
-export type ExplanationPart = Multiloc | string;
-
 export interface BlockExplanation {
-  included: ExplanationPart;
-  calculation: ExplanationPart;
-  caveat?: ExplanationPart;
+  included: Multiloc;
+  calculation: Multiloc;
+  caveat?: Multiloc;
 }
 
 export interface BlockManifest {
