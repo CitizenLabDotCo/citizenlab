@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Vraag om een wijziging van dit rapport. Bijvoorbeeld: maak de samenvatting korter, of voeg een grafiek toe van participatie per leeftijd.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "Wat zou je willen wijzigen?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Verzenden",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "Je bericht kon niet worden verzonden. Probeer het opnieuw.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Stoppen",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "Wijzigingen aanvragen",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "We werken eraan. Dit kan een minuut duren.",

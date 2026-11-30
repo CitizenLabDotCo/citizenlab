@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Pieprasīt izmaiņas šajā ziņojumā. Piemēram: padarīt kopsavilkumu īsāku vai pievienot diagrammu ar dalību pēc vecuma.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "Ko jūs vēlētos mainīt?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Nosūtīt",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "Jūsu ziņu neizdevās nosūtīt. Lūdzu, mēģiniet vēlreiz.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Apturēt",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "Pieprasīt izmaiņas",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "Strādājam pie tā. Tas var aizņemt minūti.",

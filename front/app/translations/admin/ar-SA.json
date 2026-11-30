@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "اطلب إجراء تغيير على هذا التقرير. على سبيل المثال: اجعل الملخص أقصر، أو أضف رسماً بيانياً للمشاركة حسب العمر.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "ما الذي تود تغييره؟",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "إرسال",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "إيقاف",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "طلب تغييرات",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "جارٍ العمل على ذلك. قد يستغرق هذا دقيقة.",

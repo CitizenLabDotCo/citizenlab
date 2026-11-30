@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Richiedi una modifica a questo report. Ad esempio: rendi il riepilogo più breve o aggiungi un grafico della partecipazione per età.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "Cosa vorresti modificare?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Invia",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "Impossibile inviare il messaggio. Riprova.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Interrompi",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "Richiedi modifiche",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "Ci stiamo lavorando. Potrebbe volerci un minuto.",

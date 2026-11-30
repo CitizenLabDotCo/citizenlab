@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Zatražite izmjenu ovog izvještaja. Na primjer: skratite sažetak ili dodajte grafikon sudjelovanja prema dobi.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "Što biste željeli promijeniti?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Pošalji",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "Vaša poruka nije se mogla poslati. Molimo pokušajte ponovno.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Zaustavi",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "Zatraži izmjene",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "Radimo na tome. Ovo može potrajati minutu.",

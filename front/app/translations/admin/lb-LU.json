@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Eng Ännerung un dësem Rapport ufroen. Zum Beispill: Maacht d'Zesummefaassung méi kuerz, oder füügt en Diagramm vun der Participatioun no Alter bäi.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "Wat géift Dir gär änneren?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Schécken",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "Är Noricht konnt net verschéckt ginn. Probéiert et wgl. nach eng Kéier.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Stoppen",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "No Ännerunge froen",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "Mir schaffen drun. Dëst kann eng Minutt daueren.",

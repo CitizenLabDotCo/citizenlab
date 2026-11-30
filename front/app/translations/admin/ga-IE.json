@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Iarr athrú ar an tuairisc seo. Mar shampla: déan an achoimre níos giorra, nó cuir cairt de rannpháirtíocht de réir aoise leis.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "Cad ba mhaith leat a athrú?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Seol",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "Níorbh fhéidir do theachtaireacht a sheoladh. Bain triail as arís, le do thoil.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Stop",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "Iarr athruithe",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "Ag obair air. D'fhéadfadh sé seo nóiméad a thógáil.",

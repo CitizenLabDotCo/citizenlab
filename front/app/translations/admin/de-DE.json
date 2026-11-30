@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Eine Änderung an diesem Bericht anfordern. Zum Beispiel: die Zusammenfassung kürzen oder ein Diagramm zur Beteiligung nach Alter hinzufügen.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "Was möchten Sie ändern?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Senden",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Stoppen",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "Änderungen anfordern",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "In Bearbeitung. Dies kann eine Minute dauern.",

@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "ਇਸ ਰਿਪੋਰਟ ਵਿੱਚ ਬਦਲਾਅ ਲਈ ਪੁੱਛੋ। ਉਦਾਹਰਨ ਲਈ: ਸਾਰਾਂਸ਼ ਨੂੰ ਛੋਟਾ ਕਰੋ, ਜਾਂ ਉਮਰ ਅਨੁਸਾਰ ਭਾਗੀਦਾਰੀ ਦਾ ਚਾਰਟ ਜੋੜੋ।",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "ਤੁਸੀਂ ਕੀ ਬਦਲਣਾ ਚਾਹੋਗੇ?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "ਭੇਜੋ",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "ਰੋਕੋ",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "ਬਦਲਾਅ ਲਈ ਪੁੱਛੋ",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "ਇਸ 'ਤੇ ਕੰਮ ਚੱਲ ਰਿਹਾ ਹੈ। ਇਸ ਵਿੱਚ ਇੱਕ ਮਿੰਟ ਲੱਗ ਸਕਦਾ ਹੈ।",

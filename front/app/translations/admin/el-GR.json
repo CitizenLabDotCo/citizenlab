@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Ζητήστε μια αλλαγή σε αυτήν την αναφορά. Για παράδειγμα: κάντε τη σύνοψη πιο σύντομη ή προσθέστε ένα γράφημα συμμετοχής ανά ηλικία.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "Τι θα θέλατε να αλλάξετε;",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Αποστολή",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "Το μήνυμά σας δεν μπόρεσε να σταλεί. Παρακαλούμε δοκιμάστε ξανά.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Διακοπή",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "Ζητήστε αλλαγές",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "Γίνεται επεξεργασία. Αυτό μπορεί να διαρκέσει ένα λεπτό.",

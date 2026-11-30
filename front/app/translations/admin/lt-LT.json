@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Paprašykite pakeisti šią ataskaitą. Pavyzdžiui: sutrumpinkite santrauką arba pridėkite dalyvavimo pagal amžių diagramą.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "Ką norėtumėte pakeisti?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Siųsti",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "Jūsų žinutės nepavyko išsiųsti. Bandykite dar kartą.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Sustabdyti",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "Prašyti pakeitimų",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "Dirbame. Tai gali užtrukti minutę.",

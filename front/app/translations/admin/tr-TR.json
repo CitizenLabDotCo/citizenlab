@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Bu raporda bir değişiklik isteyin. Örneğin: özeti kısaltın veya yaşa göre katılım grafiği ekleyin.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "Neyi değiştirmek istersiniz?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Gönder",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "Mesajınız gönderilemedi. Lütfen tekrar deneyin.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Durdur",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "Değişiklik iste",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "Üzerinde çalışılıyor. Bu bir dakika sürebilir.",

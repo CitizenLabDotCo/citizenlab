@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "اس رپورٹ میں تبدیلی کی درخواست کریں۔ مثال کے طور پر: خلاصہ مختصر کریں، یا عمر کے لحاظ سے شرکت کا چارٹ شامل کریں۔",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "آپ کیا تبدیل کرنا چاہیں گے؟",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "بھیجیں",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "آپ کا پیغام نہیں بھیجا جا سکا۔ براہ کرم دوبارہ کوشش کریں۔",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "روک دیں",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "تبدیلیوں کی درخواست کریں",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "اس پر کام ہو رہا ہے۔ اس میں ایک منٹ لگ سکتا ہے۔",

@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Solicita un cambio para este informe. Por ejemplo: haz que el resumen sea más corto o añade un gráfico de participación por edad.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "¿Qué te gustaría cambiar?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Enviar",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "No se ha podido enviar tu mensaje. Por favor, inténtalo de nuevo.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Detener",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "Solicitar cambios",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "Estamos en ello. Esto puede tardar un minuto.",

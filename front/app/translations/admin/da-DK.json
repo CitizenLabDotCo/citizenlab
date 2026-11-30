@@ -2651,6 +2651,7 @@
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Bed om en ændring af denne rapport. For eksempel: gør resuméet kortere, eller tilføj et diagram over deltagelse efter alder.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": "Hvad vil du gerne ændre?",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": "Send",
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": "Din besked kunne ikke sendes. Prøv venligst igen.",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": "Stop",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": "Bed om ændringer",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": "Arbejder på det. Dette kan tage et minut.",
