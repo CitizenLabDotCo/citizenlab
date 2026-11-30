@@ -158,9 +158,13 @@ module Surveys
 
     # Build a hash of field IDs to an array of input IDs that will have actually seen field based on logic
     # This enables us to accurately calculate the totalResponseCount for each field
+    def logic_program
+      @logic_program ||= FormLogic.compile(fields)
+    end
+
     def seen_field_responses
       @seen_field_responses ||= begin
-        walker = FormLogic::SurveyWalker.new(FormLogic.compile(fields))
+        walker = FormLogic::SurveyWalker.new(logic_program)
         questions = fields.reject(&:page?)
 
         @all_inputs.includes(:custom_field_answers).each_with_object({}) do |input, seen|
@@ -172,18 +176,6 @@ module Surveys
           (walk.path + walk.visible_ids).each { |field_id| (seen[field_id] ||= []) << input.id }
         end
       end
-    end
-
-    # Like the survey form: a page's default next page only applies when no question on the
-    # page has rules.
-    def page_default_ignored?(page)
-      questions = fields.drop(fields.index(page) + 1).take_while { |field| !field.page? }
-      questions.any? { |question| question.logic['rules'].present? }
-    end
-
-    # The page a logic rule of the field jumps to when the answer matches the rule key.
-    def goto_page_id(field, rule_key)
-      field.logic['rules']&.find { |r| r['if'] == rule_key }&.dig('goto_page_id')
     end
 
     def field_seen_count(field)
