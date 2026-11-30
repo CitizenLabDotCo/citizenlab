@@ -1,6 +1,7 @@
 # FormLogic: one engine for survey logic
 
-Not wired into the app yet: nothing outside this folder and its specs calls it.
+Every place that evaluates survey logic runs this engine. Logic is still stored in the v1
+format (`custom_fields.logic`), which the form builder edits; `LegacyNormalizer` reads it.
 
 ## Shape
 
@@ -8,7 +9,7 @@ Not wired into the app yet: nothing outside this folder and its specs calls it.
 stored logic (custom_fields.logic, v1)
         │
         ▼
- LegacyNormalizer ── v1 → engine logic, reproducing today's respondent paths, plus a report
+ LegacyNormalizer ── v1 → engine logic, with the survey form's semantics, plus a report
         │
         ▼
  engine logic (field ids, option ids)  ◀── Validator        builder save: one error per condition
@@ -18,12 +19,12 @@ stored logic (custom_fields.logic, v1)
     Compiler ── option ids → answer keys; "end" → user fields page or end page; disabled fields out
         │
         ▼
- program (field ids) ─────────────────── to be serialized with the public custom fields
+ program (field ids) ─────────────────── sent with the public custom fields (meta.logic_program)
         │                                            │
         ▼                                            ▼
  SurveyWalker (Ruby)                        walkSurvey.ts (TS)
-  SubmissionGuard, results, exports,        next page, submit label, show/hide,
-  import                                    clearing skipped answers
+  results, import (SubmissionGuard)         next page, submit label, show/hide,
+                                            clearing skipped answers
         └──── same fixtures: spec/fixtures/form_logic/walker/*.json ────┘
 ```
 
@@ -61,27 +62,34 @@ every page and question in order (see `survey_walker.rb`).
 | `submission_guard.rb` | Drops unseen answers, finds missing required ones; `:shadow` (default) or `:enforce` |
 | `front/app/utils/formLogic/{types,walkSurvey}.ts` | The TS walker |
 
-## Which part replaces which existing place
+## Where the engine is used
 
-| Place | Today | Replaced by |
+| Place | Where | Status |
 |---|---|---|
-| E1 Logic-tab gate | `FormBuilderSettings/index.tsx` | `logic_operators` serialized per field |
-| E2 Rule editor | `LogicSettings/*` | Stays as UI, writes engine logic |
-| E3 Yup target-after-source | `utils/yup/validateLogic.ts` | `Validator` |
-| E4 Conflict detection | `edit/utils.ts` | Deleted: ordered first-match jumps cannot conflict; `Describer` for warnings |
-| E5 BE whitelist + silent clear | `supports_logic?`, `custom_field.rb` | `logic_operators` + `Validator` error |
-| E6 Structure validation, temp ids | `form_logic_service.rb` | `Validator` + `ReferenceWalker.remap` |
-| E7 Respondent runtime | `SurveyForm/logic.ts` | `walkSurvey.ts` (keep `determinePreviousPageNumber`) |
-| E8 Results re-implementation | `surveys/results_generator.rb` | `SurveyWalker#walk(...).visible_ids` per input |
-| E9 Results overlay + filter | `results_with_logic_generator.rb` | `Describer` |
-| E10 PDF routing text | `logic_instruction_generator.rb` | `Describer` |
-| E11 Import required-skip | `idea_custom_fields_service.rb` | `SubmissionGuard` per row |
+| E7 Respondent runtime | `SurveyForm/logic.ts` | `walkSurvey.ts` on the served program |
+| E8 Results: who saw what | `surveys/results_generator.rb` | `SurveyWalker` per response |
+| E9 Results overlay + filter | `results_with_logic_generator.rb` | Reads the compiled program |
+| E10 PDF routing text | `logic_instruction_generator.rb` | Reads the compiled program |
+| E11 Import required check | `idea_custom_fields_service.rb` | `SubmissionGuard` per idea |
 | C1 Copy form | `idea_custom_fields_service.rb` | `ReferenceWalker.remap` |
+| C4 User fields page | `user_fields_in_form_service.rb` | The Compiler sends "end" to that page; no rewrite |
+| C5 Option deletion | `custom_fields/options/destroy_service.rb` | `ReferenceWalker.drop_option` |
+| E6 Temp ids on save | `form_logic_service.rb` | `ReferenceWalker.remap` |
+
+Still on the v1 format, until logic is stored in the engine's format:
+
+| Place | Where | Then |
+|---|---|---|
+| E1 Logic-tab gate | `FormBuilderSettings/index.tsx` | `logic_operators` per input type |
+| E2 Rule editor | `LogicSettings/*` | Writes engine logic |
+| E3 Yup target-after-source | `utils/yup/validateLogic.ts` | `Validator` |
+| E4 Conflict detection | `edit/utils.ts` | Ordered first-match jumps cannot conflict; `Describer` for warnings |
+| E5 BE whitelist + silent clear | `supports_logic?`, `custom_field.rb` | `logic_operators` + `Validator` error |
+| E6 Structure and value validation | `form_logic_service.rb` | `Validator` |
 | C2 Super-admin paste | `SuperAdmin/utils.ts` | `ReferenceWalker.remap` |
-| C3 Project copy / templates | `project_copy_service.rb`, template serializer | Copy logic + `ReferenceWalker.remap` |
-| C4 User fields page | `user_fields_in_form_service.rb` | Deleted: the Compiler resolves "end" to that page |
-| C5 Option deletion | `form_logic_service.rb` | `ReferenceWalker.drop_option` |
-| New | idea create/update | `SubmissionGuard` (shadow mode first) |
+
+Not done: C3 project copy and templates (they leave logic out), and `SubmissionGuard` on idea
+create and update.
 
 ## Tests
 
