@@ -72,6 +72,11 @@ describe CustomFields::Options::DestroyService do
 
         expect(select_field.reload.logic).to eq('rules' => [{ 'if' => 'any_other_answer', 'goto_page_id' => page.id }])
       end
+
+      it 'leaves the field untouched when the destroyed option has no rule' do
+        expect { service.destroy!(select_field.options.second, current_user) }
+          .not_to(change { select_field.reload.updated_at })
+      end
     end
 
     context 'when deleting a select custom-form field option' do
