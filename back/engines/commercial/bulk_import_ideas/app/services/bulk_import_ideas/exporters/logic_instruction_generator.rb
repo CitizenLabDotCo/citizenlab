@@ -74,8 +74,9 @@ module BulkImportIdeas::Exporters
       end
     end
 
+    # A to Z, then AA, AB and so on, like spreadsheet columns
     def index_to_letter(index)
-      ('A'..'Z').to_a[index] || (index + 1).to_s
+      index.times.reduce('A') { |letters, _| letters.next }
     end
 
     def build_logic_instructions_html(logic_fields, field_hashes)
@@ -105,15 +106,15 @@ module BulkImportIdeas::Exporters
       return [] unless question_num
 
       sorted_rules = field.logic['rules']&.sort_by do |rule|
-        opt = @option_id_map[rule['if'].to_s]
-        opt ? field.options.index(opt) : Float::INFINITY
+        field.options.index(@option_id_map[rule['if'].to_s]) || Float::INFINITY
       end
 
       sorted_rules&.filter_map do |rule|
-        option = @option_id_map[rule['if'].to_s]
-        next unless option
+        # nil when the rule is not about one of this question's options
+        option_index = field.options.index(@option_id_map[rule['if'].to_s])
+        next unless option_index
 
-        letter = index_to_letter(field.options.index(option))
+        letter = index_to_letter(option_index)
         target_id = rule['goto_page_id']
 
         if end_page?(target_id)
