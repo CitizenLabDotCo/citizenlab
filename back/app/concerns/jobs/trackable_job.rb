@@ -53,11 +53,11 @@ module Jobs
       raise NotImplementedError
     end
 
-    # The project the tracker belongs to, which its policy authorizes against. A
-    # project is its own project: without this the tracker of a project-scoped job
-    # has no project, and its policy denies everyone.
+    # The project the tracker belongs to, which its policy authorizes against: without
+    # one it denies everyone but admins. Override it for a context that does not hold
+    # its project in +project_id+.
     def job_tracking_project_id(context)
-      context.is_a?(::Project) ? context.id : context.try(:project_id)
+      context.try(:project_id)
     end
 
     def enqueue_child_job(job_class, ...)
