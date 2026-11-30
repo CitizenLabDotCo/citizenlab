@@ -41,6 +41,7 @@ module ReportBuilder
     # never both.
     belongs_to :project, optional: true
     has_many :published_graph_data_units, dependent: :destroy
+    has_many :jobs_trackers, class_name: '::Jobs::Tracker', as: :context, dependent: :destroy
     # The conversation in which the model wrote and revised the report. One per report,
     # shared by everyone who may edit it, so it has no owner. Its runs are
     # AIAssistant::Run rows.

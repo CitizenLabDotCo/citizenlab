@@ -22,6 +22,36 @@ RSpec.describe ReportBuilder::Report do
   it { is_expected.to belong_to(:owner).class_name('User').optional }
   it { is_expected.to have_one(:layout).class_name('ContentBuilder::Layout').dependent(:destroy) }
 
+  describe 'the trackers of its jobs' do
+    def tracker(report)
+      create(:jobs_tracker, root_job_type: ReportBuilder::GenerateReportJob.name, context: report, project: report.reported_project)
+    end
+
+    it 'go when the report is deleted, and those of its siblings stay' do
+      report = create(:report, :with_project)
+      tracker(report)
+      sibling_tracker = tracker(create(:report, project: report.project))
+
+      report.destroy!
+
+      expect(Jobs::Tracker.all).to eq [sibling_tracker]
+    end
+
+    it 'go when the phase of the report is deleted' do
+      report = create(:report, :with_phase)
+      tracker(report)
+
+      expect { report.phase.destroy! }.to change(Jobs::Tracker, :count).by(-1)
+    end
+
+    it 'go when the project of the report is deleted' do
+      report = create(:report, :with_project)
+      tracker(report)
+
+      expect { report.project.destroy! }.to change(Jobs::Tracker, :count).by(-1)
+    end
+  end
+
   describe 'the project link' do
     it 'can be about the same project as another report' do
       report.project = create(:report, :with_project).project
