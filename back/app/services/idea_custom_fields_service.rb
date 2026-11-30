@@ -116,7 +116,6 @@ class IdeaCustomFieldsService
   def duplicate_all_fields
     fields = all_fields
     logic_id_map = {}
-    logic_catch_all_values = %w[any_other_answer no_answer]
     copied_fields = fields.map do |field|
       # Duplicate fields to return with a new id
       copied_field = field.dup
@@ -160,23 +159,12 @@ class IdeaCustomFieldsService
 
     # Update the logic. A rule or page default whose target is not in the form is dropped, as
     # the copy could not be saved with it.
-    copied_fields.map do |field|
-      if field.logic['rules']
-        field.logic['rules'] = field.logic['rules'].filter_map do |rule|
-          next unless logic_id_map.key?(rule['goto_page_id'])
-
-          rule['if'] = logic_id_map[rule['if']] unless logic_catch_all_values.include?(rule['if'])
-          rule['goto_page_id'] = logic_id_map[rule['goto_page_id']]
-          rule
-        end
-      elsif field.logic['next_page_id']
-        if logic_id_map.key?(field.logic['next_page_id'])
-          field.logic['next_page_id'] = logic_id_map[field.logic['next_page_id']]
-        else
-          field.logic.delete('next_page_id')
-        end
-      end
-      field
+    copied_fields.each do |field|
+      logic = field.logic
+      missing_targets = (Array(logic['rules']).pluck('goto_page_id') + [logic['next_page_id']]).uniq
+        .reject { |target| logic_id_map.key?(target) }
+      logic = missing_targets.reduce(logic) { |result, target| FormLogic::ReferenceWalker.drop_field(result, target) }
+      field.logic = FormLogic::ReferenceWalker.remap(logic, logic_id_map)
     end
   end
 

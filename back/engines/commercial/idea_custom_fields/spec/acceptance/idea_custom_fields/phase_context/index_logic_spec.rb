@@ -171,7 +171,7 @@ resource 'Idea Custom Fields' do
         expect(data_for(page2).dig(:attributes, :logic)).to eq({ next_page_id: form_end.id })
       end
 
-      example 'Remaps option and page ids of the copied logic but clears linear scale values (currently existing bug, B3)', document: false do
+      example 'Remaps option and page ids of the copied logic and keeps linear scale values', document: false do
         do_request(copy: true)
 
         assert_status 200
@@ -190,7 +190,7 @@ resource 'Idea Custom Fields' do
           { if: 'no_answer', goto_page_id: new_ids[page2.id] }
         ] })
         expect(response_data[2].dig(:attributes, :logic)).to eq({ rules: [
-          { if: nil, goto_page_id: new_ids[form_end.id] },
+          { if: 2, goto_page_id: new_ids[form_end.id] },
           { if: 'no_answer', goto_page_id: new_ids[page3.id] }
         ] })
         expect(response_data[3].dig(:attributes, :logic)).to eq({ next_page_id: new_ids[form_end.id] })

@@ -386,7 +386,7 @@ describe IdeaCustomFieldsService do
       expect(fields[8].map_config).to be_nil
     end
 
-    it 'clears the values of copied linear scale rules and keeps catch-all rules (currently existing bug, B3)' do
+    it 'keeps the values of copied linear scale rules and the catch-all rules' do
       create(:custom_field_page, resource: custom_form)
       scale_field = create(:custom_field_linear_scale, resource: custom_form, maximum: 5)
       page2 = create(:custom_field_page, resource: custom_form)
@@ -398,7 +398,7 @@ describe IdeaCustomFieldsService do
 
       fields = service.duplicate_all_fields
 
-      expect(fields[1].logic['rules'].pluck('if')).to eq [nil, 'any_other_answer', 'no_answer']
+      expect(fields[1].logic['rules'].pluck('if')).to eq [2, 'any_other_answer', 'no_answer']
       expect(fields[1].logic['rules'].pluck('goto_page_id')).to all(eq fields[2].id)
       expect(scale_field.reload.logic['rules'].first['if']).to eq 2
     end
@@ -409,6 +409,7 @@ describe IdeaCustomFieldsService do
       page2 = create(:custom_field_page, resource: custom_form)
       select_field.update_column(:logic, { 'rules' => [
         { 'if' => select_field.options.first.id, 'goto_page_id' => 'deleted-page-id' },
+        { 'if' => select_field.options.second.id, 'goto_page_id' => nil },
         { 'if' => 'no_answer', 'goto_page_id' => page2.id }
       ] })
       page1.update_column(:logic, { 'next_page_id' => 'deleted-page-id' })
