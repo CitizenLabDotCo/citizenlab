@@ -13,6 +13,16 @@ RSpec.describe ReportBuilder::Patches::Phase do
     expect { phase.destroy! }.to change(ReportBuilder::Report, :count).by(-2)
   end
 
+  # Without a second key, which of them is the first could vary between requests.
+  it 'orders reports made at the same instant by id' do
+    made_at = 1.day.ago
+    ids = Array.new(4) { SecureRandom.uuid }.sort
+    ids.reverse_each { |id| create(:report, id: id, phase: phase, created_at: made_at) }
+
+    expect(phase.reports.ids).to eq ids
+    expect(phase.report.id).to eq ids.first
+  end
+
   describe '#report' do
     it 'is nil without a report' do
       expect(phase.report).to be_nil

@@ -3,7 +3,7 @@
 module ReportBuilder::Patches::Project
   def self.included(base)
     base.class_eval do
-      has_many :reports, -> { order(:created_at) }, class_name: 'ReportBuilder::Report', dependent: :destroy
+      has_many :reports, -> { order(:created_at, :id) }, class_name: 'ReportBuilder::Report', dependent: :destroy
     end
   end
 
