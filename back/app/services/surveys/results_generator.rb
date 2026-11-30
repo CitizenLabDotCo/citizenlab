@@ -160,37 +160,16 @@ module Surveys
     # This enables us to accurately calculate the totalResponseCount for each field
     def seen_field_responses
       @seen_field_responses ||= begin
-        # First nest the input_fields inside pages to make logic easier to process
-        current_page = nil
-        pages = {}
-        fields.each do |field|
-          current_page = field.id if field.input_type == 'page'
-          pages[current_page] ||= []
-          pages[current_page] << field
-        end
+        walker = FormLogic::SurveyWalker.new(FormLogic.compile(fields))
+        questions = fields.reject(&:page?)
 
-        all_page_ids = pages.keys.compact
-
-        # Next build the responses with an array of input IDs that were seen for each field based on logic & values
         @all_inputs.includes(:custom_field_answers).each_with_object({}) do |input, seen|
-          next_page_id = nil
-          pages.each do |page_id, fields_on_page|
-            next unless next_page_id.nil? || page_id == next_page_id
-
-            # Define the default next page if no logic changes it
-            next_page_id = all_page_ids[all_page_ids.index(page_id) + 1]
-
-            fields_on_page.each do |field|
-              seen[field.id] ||= []
-              seen[field.id] << input.id
-
-              # Is there a different next page based on logic?
-              next if field.page? && page_default_ignored?(field)
-
-              next_logic_page_id = next_page_id_from_logic(field, input, all_page_ids)
-              next_page_id = next_logic_page_id if next_logic_page_id
-            end
+          answers = questions.each_with_object({}) do |question, result|
+            value = input.answer_for_key(question.key)&.value
+            result[question.id] = value unless value.nil?
           end
+          walk = walker.walk(answers)
+          (walk.path + walk.visible_ids).each { |field_id| (seen[field_id] ||= []) << input.id }
         end
       end
     end
@@ -200,52 +179,6 @@ module Surveys
     def page_default_ignored?(page)
       questions = fields.drop(fields.index(page) + 1).take_while { |field| !field.page? }
       questions.any? { |question| question.logic['rules'].present? }
-    end
-
-    def next_page_id_from_logic(field, input, all_page_ids)
-      return if field.logic.blank?
-
-      # Any page logic that will change the next page?
-      return field.logic['next_page_id'] if field.page?
-
-      # Options / Linear scale logic
-      field_value = input.answer_for_key(field.key)&.value
-
-      # Like the form, an empty answer is no answer
-      return goto_page_id(field, 'no_answer') if field_value.blank?
-      return furthest_multiselect_target(field, field_value, all_page_ids) if field_value.is_a? Array
-      return scale_target(field, field_value) if field.supports_linear_scale?
-
-      option_id = field.options.find { |o| o.key == field_value }&.id
-      return if option_id.nil? # A deleted option matches no rule, like in the form
-
-      goto_page_id(field, option_id) || goto_page_id(field, 'any_other_answer')
-    end
-
-    # Like the form, a rule stored as a string matches the number, and any_other_answer only
-    # covers the values on the scale.
-    def scale_target(field, value)
-      rule = (field.logic['rules'] || []).find do |r|
-        r['if'] == value || (r['if'].is_a?(String) && r['if'] == value.to_s)
-      end
-      return rule['goto_page_id'] if rule
-      return unless value.is_a?(Integer) && value.between?(1, field.maximum.to_i)
-
-      goto_page_id(field, 'any_other_answer')
-    end
-
-    # Multiple options selected (multiselect - legacy support): like the form, the furthest
-    # target of every matching rule wins, any_other_answer included.
-    def furthest_multiselect_target(field, field_value, all_page_ids)
-      option_ids = field.options.select { |o| field_value.include?(o.key) }.map(&:id)
-      return if option_ids.empty? # Only deleted options, which match no rule, like in the form
-
-      rules = field.logic['rules'] || []
-      matching = rules.select { |rule| option_ids.include?(rule['if']) }
-      if option_ids.any? { |id| rules.none? { |rule| rule['if'] == id } }
-        matching += rules.select { |rule| rule['if'] == 'any_other_answer' }
-      end
-      matching.pluck('goto_page_id').max_by { |id| all_page_ids.index(id) || -1 }
     end
 
     # The page a logic rule of the field jumps to when the answer matches the rule key.
