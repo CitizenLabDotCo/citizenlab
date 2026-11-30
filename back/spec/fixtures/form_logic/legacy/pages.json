@@ -233,7 +233,7 @@
       "expected": {"path": ["p1", "p4", "p5", "form_end"]}
     },
     {
-      "description": "two questions with matching rules: the last question wins even with a nearer target",
+      "description": "two questions with matching rules: the last question wins even with a nearer target (currently existing bug, N2)",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {}},
         {

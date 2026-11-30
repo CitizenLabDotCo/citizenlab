@@ -68,12 +68,15 @@ const SurveyForm = ({
 
   const { mutateAsync: addIdea } = useAddIdea();
   const { mutateAsync: updateIdea } = useUpdateIdea();
-  const { data: customFields, isLoading: isLoadingCustomFields } =
-    useCustomFields({
-      projectId,
-      phaseId,
-      publicFields: true,
-    });
+  const {
+    data: customFields,
+    logicProgram,
+    isLoading: isLoadingCustomFields,
+  } = useCustomFields({
+    projectId,
+    phaseId,
+    publicFields: true,
+  });
 
   const nestedPagesData = convertCustomFieldsToNestedPages(customFields || []);
 
@@ -162,6 +165,7 @@ const SurveyForm = ({
           key={currentPageIndex}
           page={nestedPagesData[currentPageIndex].page}
           pages={nestedPagesData}
+          logicProgram={logicProgram}
           pageQuestions={nestedPagesData[currentPageIndex].pageQuestions}
           currentPageIndex={currentPageIndex}
           lastPageIndex={lastPageIndex}

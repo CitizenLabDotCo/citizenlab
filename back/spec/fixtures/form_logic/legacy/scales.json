@@ -209,7 +209,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"score": 0},
-      "divergent": {"runtime": ["p1", "p5", "form_end"], "engine": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
     },
     {
       "description": "a rule without a value never fires",

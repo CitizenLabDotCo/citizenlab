@@ -1,15 +1,14 @@
 # frozen_string_literal: true
 
 module FormLogic
-  # Turns stored (v1) logic into the engine's logic, reproducing the paths respondents take
-  # today, so the engine can replace the old runtime without changing a single path except
-  # where a stored rule never worked (see the `divergent` cases in
-  # spec/fixtures/form_logic/legacy).
+  # Turns stored (v1) logic into the engine's logic, following the paths respondents took
+  # with the survey form before the engine, except where a stored rule never worked (pinned
+  # by spec/fixtures/form_logic/legacy).
   #
   # v1: questions have `{ "rules": [{ "if": <option id | value | "any_other_answer" |
   # "no_answer">, "goto_page_id": <page id> }] }`, pages have `{ "next_page_id": <page id> }`.
   #
-  # Today's runtime, reproduced here:
+  # The survey form's semantics, kept here:
   # - when any question on a page has rules, the page default is ignored;
   # - of the questions with a matching rule, the last one on the page wins;
   # - of the matching rules of one question, the farthest target wins;

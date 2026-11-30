@@ -90,9 +90,7 @@ every page and question in order (see `survey_walker.rb`).
   `front/app/utils/formLogic/walkSurvey.test.ts`. A file can name programs once under
   `programs` and refer to them from its cases. `generated.json` is written by
   `spec/fixtures/form_logic/generate_walker_parity.rb`; regenerate it, don't edit it.
-- `spec/fixtures/form_logic/legacy/*.json`: stored fields + answers → page path. Run against
-  today's `logic.ts` (`logic.characterization.test.ts`) and against the engine
-  (`spec/lib/form_logic/legacy_spec.rb`). Where the engine deliberately differs, the case has
-  `divergent: { runtime, engine }`.
+- `spec/fixtures/form_logic/legacy/*.json`: stored fields + answers → page path, through
+  normalize, compile and walk (`spec/lib/form_logic/legacy_spec.rb`).
 - One spec per class in `spec/lib/form_logic/`, plus `spec/lib/form_logic_spec.rb` on real
   records and `spec/lib/input_type_strategy/logic_operators_spec.rb`.

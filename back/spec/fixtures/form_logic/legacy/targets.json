@@ -154,7 +154,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"colour": "red"},
-      "divergent": {"runtime": ["p1"], "engine": ["p1", "form_end"]}
+      "expected": {"path": ["p1", "form_end"]}
     },
     {
       "description": "the old form_end page default",
@@ -167,7 +167,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {},
-      "divergent": {"runtime": ["p1"], "engine": ["p1", "form_end"]}
+      "expected": {"path": ["p1", "form_end"]}
     },
     {
       "description": "a form without an end page",
