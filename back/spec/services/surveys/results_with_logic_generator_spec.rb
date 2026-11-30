@@ -333,8 +333,9 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         expect(next_page_for(%w[deleted_option])).to be_nil
       end
 
-      it 'raises when options with and without a rule are selected together (currently existing bug, N1)' do
-        expect { next_page_for(%w[cat cow]) }.to raise_error(ArgumentError, /comparison of/)
+      it 'returns the farthest of the option and any_other_answer targets when options with and without a rule are selected together' do
+        expect(next_page_for(%w[cat cow])).to eq mid_page_field2.id
+        expect(next_page_for(%w[dog cow])).to eq last_page_field.id
       end
     end
 

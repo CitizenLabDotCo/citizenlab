@@ -213,14 +213,7 @@ module Surveys
 
       if field_value
         if field_value.is_a? Array
-          # Multiple options selected (multiselect - legacy support)? We find the furthest page
-          option_ids = field.options.select { |o| field_value.include?(o.key) }.map(&:id)
-          return if option_ids.empty? # Only deleted options, which match no rule, like in the form
-
-          furthest_page_id = option_ids.map { |option_id| goto_page_id(field, option_id) }
-            .max_by { |id| all_page_ids.index(id) }
-
-          return furthest_page_id if furthest_page_id
+          return furthest_multiselect_target(field, field_value, all_page_ids)
         else
           # Individual option selected (single select / linear scale)
           option_value = field.supports_linear_scale? ? field_value : field.options.find { |o| o.key == field_value }&.id
@@ -236,6 +229,20 @@ module Surveys
         # Field empty
         goto_page_id(field, 'no_answer')
       end
+    end
+
+    # Multiple options selected (multiselect - legacy support): like the form, the furthest
+    # target of every matching rule wins, any_other_answer included.
+    def furthest_multiselect_target(field, field_value, all_page_ids)
+      option_ids = field.options.select { |o| field_value.include?(o.key) }.map(&:id)
+      return if option_ids.empty? # Only deleted options, which match no rule, like in the form
+
+      rules = field.logic['rules'] || []
+      matching = rules.select { |rule| option_ids.include?(rule['if']) }
+      if option_ids.any? { |id| rules.none? { |rule| rule['if'] == id } }
+        matching += rules.select { |rule| rule['if'] == 'any_other_answer' }
+      end
+      matching.pluck('goto_page_id').max_by { |id| all_page_ids.index(id) || -1 }
     end
 
     # The page a logic rule of the field jumps to when the answer matches the rule key.
