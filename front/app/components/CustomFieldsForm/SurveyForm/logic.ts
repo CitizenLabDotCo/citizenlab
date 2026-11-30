@@ -37,7 +37,7 @@ const isRuleConditionMet = (
       if (rule.if === 'any_other_answer') {
         return (
           optionId !== undefined &&
-          optionsWithoutExistingRules?.some((option) => value === option.id)
+          optionsWithoutExistingRules?.some((option) => value === option.key)
         );
       }
 
@@ -50,7 +50,7 @@ const isRuleConditionMet = (
         return (
           value?.length > 0 &&
           optionsWithoutExistingRules?.some((option) =>
-            value.includes(option.id)
+            value.includes(option.key)
           )
         );
       }

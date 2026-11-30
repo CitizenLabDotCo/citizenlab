@@ -696,17 +696,17 @@ describe('determineNextPageNumber edge cases', () => {
       expect(nextPage(pages, { q: 'b' })).toBe(1);
     });
 
-    it('does not apply the any-other-answer rule when option ids differ from keys (currently existing bug, B2)', () => {
+    it('applies the any-other-answer rule when option ids differ from keys', () => {
       const pages = buildPages(abcOptions, [
         { if: 'id-a', goto_page_id: 'p3' },
         { if: 'any_other_answer', goto_page_id: 'p4' },
       ]);
 
       expect(nextPage(pages, { q: 'a' })).toBe(2);
-      expect(nextPage(pages, { q: 'c' })).toBe(1);
+      expect(nextPage(pages, { q: 'c' })).toBe(3);
     });
 
-    it('applies the any-other-answer rule only when option ids equal keys', () => {
+    it('applies the any-other-answer rule when option ids equal keys', () => {
       const pages = buildPages(abcOptionsWithIdEqualToKey, [
         { if: 'a', goto_page_id: 'p3' },
         { if: 'any_other_answer', goto_page_id: 'p4' },
@@ -881,14 +881,15 @@ describe('determineNextPageNumber edge cases', () => {
       }
     );
 
-    it('does not apply the any-other-answer rule when option ids differ from keys (currently existing bug, B2)', () => {
+    it('applies the any-other-answer rule when option ids differ from keys', () => {
       const pages = buildPages(abcOptions, [
         { if: 'id-a', goto_page_id: 'p3' },
         { if: 'any_other_answer', goto_page_id: 'p4' },
       ]);
 
-      expect(nextPage(pages, { q: ['c'] })).toBe(1);
-      expect(nextPage(pages, { q: ['a', 'c'] })).toBe(2);
+      expect(nextPage(pages, { q: ['c'] })).toBe(3);
+      expect(nextPage(pages, { q: ['a', 'c'] })).toBe(3);
+      expect(nextPage(pages, { q: ['a'] })).toBe(2);
     });
 
     it('applies the any-other-answer rule when option ids equal keys', () => {

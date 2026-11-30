@@ -243,7 +243,7 @@ describe('SurveyForm with logic', () => {
     expect(screen.queryByText('Question Two')).not.toBeInTheDocument();
   });
 
-  it('does not follow the any-other-answer rule of a select and goes to the next page (currently existing bug, B2)', async () => {
+  it('follows the any-other-answer rule of a select', async () => {
     mockCustomFields = buildForm({
       rules: [
         { if: 'id-yes', goto_page_id: 'page-end' },
@@ -256,7 +256,8 @@ describe('SurveyForm with logic', () => {
     await choose(user, 'Maybe');
     await clickNext(user);
 
-    expect(await screen.findByText('Question Two')).toBeInTheDocument();
+    expect(await screen.findByText('Question Three')).toBeInTheDocument();
+    expect(screen.queryByText('Question Two')).not.toBeInTheDocument();
   });
 
   it('goes to the next page, not the page default, when the answer matches no rule (currently existing bug, B6)', async () => {
