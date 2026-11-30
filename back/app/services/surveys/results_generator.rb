@@ -211,24 +211,27 @@ module Surveys
       # Options / Linear scale logic
       field_value = input.answer_for_key(field.key)&.value
 
-      if field_value
-        if field_value.is_a? Array
-          return furthest_multiselect_target(field, field_value, all_page_ids)
-        else
-          # Individual option selected (single select / linear scale)
-          option_value = field.supports_linear_scale? ? field_value : field.options.find { |o| o.key == field_value }&.id
-          return if option_value.nil? # A deleted option matches no rule, like in the form
+      # Like the form, an empty answer is no answer
+      return goto_page_id(field, 'no_answer') if field_value.blank?
+      return furthest_multiselect_target(field, field_value, all_page_ids) if field_value.is_a? Array
+      return scale_target(field, field_value) if field.supports_linear_scale?
 
-          option_next_page_id = goto_page_id(field, option_value)
-          return option_next_page_id if option_next_page_id
-        end
+      option_id = field.options.find { |o| o.key == field_value }&.id
+      return if option_id.nil? # A deleted option matches no rule, like in the form
 
-        # Any other answer selected?
-        goto_page_id(field, 'any_other_answer')
-      else
-        # Field empty
-        goto_page_id(field, 'no_answer')
+      goto_page_id(field, option_id) || goto_page_id(field, 'any_other_answer')
+    end
+
+    # Like the form, a rule stored as a string matches the number, and any_other_answer only
+    # covers the values on the scale.
+    def scale_target(field, value)
+      rule = (field.logic['rules'] || []).find do |r|
+        r['if'] == value || (r['if'].is_a?(String) && r['if'] == value.to_s)
       end
+      return rule['goto_page_id'] if rule
+      return unless value.is_a?(Integer) && value.between?(1, field.maximum.to_i)
+
+      goto_page_id(field, 'any_other_answer')
     end
 
     # Multiple options selected (multiselect - legacy support): like the form, the furthest

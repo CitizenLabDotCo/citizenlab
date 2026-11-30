@@ -159,15 +159,36 @@ resource 'Phases' do
       expect(seen_counts).to eq [1, 1, 1]
     end
 
-    example 'Ignores a linear scale rule stored with a string value (current behaviour)', document: false do
-      scale_field.update!(logic: { rules: [{ if: '3', goto_page_id: form_end.id }, { if: 4, goto_page_id: form_end.id }] })
+    example 'Follows a linear scale rule stored with a string value, like the respondent form', document: false do
+      scale_field.update_columns(logic: { rules: [{ if: '3', goto_page_id: form_end.id }, { if: 4, goto_page_id: form_end.id }] })
       respond(scale_field: 3)
       respond(scale_field: 4)
 
       do_request
 
       assert_status 200
+      expect(seen_counts).to eq [2, 0, 0]
+    end
+
+    example 'Applies the any_other_answer rule of a linear scale only to values on the scale, like the respondent form', document: false do
+      scale_field.update!(logic: { rules: [{ if: 1, goto_page_id: page2.id }, { if: 'any_other_answer', goto_page_id: form_end.id }] })
+      respond(scale_field: 3)
+      respond(scale_field: 7)
+
+      do_request
+
+      assert_status 200
       expect(seen_counts).to eq [2, 1, 1]
+    end
+
+    example 'Applies the no_answer rule to an empty answer, like the respondent form', document: false do
+      select_field.update!(logic: { rules: [{ if: 'any_other_answer', goto_page_id: page3.id }, { if: 'no_answer', goto_page_id: form_end.id }] })
+      respond(select_field: '')
+
+      do_request
+
+      assert_status 200
+      expect(seen_counts).to eq [1, 0, 0]
     end
 
     example 'Ignores the rules of a disabled question', document: false do

@@ -352,11 +352,11 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     context 'linear scale logic stored with a string value' do
       before { linear_scale_field.reload.update!(logic: { rules: [{ if: '2', goto_page_id: mid_page_field2.id }] }) }
 
-      it 'does not match the integer answer (current behaviour)' do
+      it 'matches the integer answer, like the respondent form' do
         CustomFieldValuesTransitionService.new.assign(input, { linear_scale_field.key => 2 })
         input.save!
 
-        expect(generator.send(:next_page_id_from_logic, linear_scale_field.reload, input, page_ids)).to be_nil
+        expect(generator.send(:next_page_id_from_logic, linear_scale_field.reload, input, page_ids)).to eq mid_page_field2.id
       end
     end
   end
