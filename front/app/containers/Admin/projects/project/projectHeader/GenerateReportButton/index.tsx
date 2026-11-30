@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { Box } from '@citizenlab/cl2-component-library';
 import { useQueryClient } from '@tanstack/react-query';
 
+import useProjectById from 'api/projects/useProjectById';
 import useCancelReportGeneration from 'api/report_generation/useCancelReportGeneration';
 import useGenerateReport from 'api/report_generation/useGenerateReport';
 import useReportGenerationJob from 'api/report_generation/useReportGenerationJob';
@@ -41,9 +42,12 @@ const GenerateReportButton = ({
     isPending: creating,
     data: addedReport,
   } = useAddReport();
-  // The project only names a report this button has just made once it is fetched
-  // again, and the run on that report has to be followed from the start.
-  const reportId = projectReportId ?? addedReport?.data.id;
+  // A report this button has just made comes first. The project only names it once
+  // it is fetched again, and names an older report instead if someone else made one
+  // at the same time, while the run to follow is the one started here.
+  const reportId = addedReport?.data.id ?? projectReportId;
+  const { refetch: refetchProject, isFetching: fetchingProject } =
+    useProjectById(projectId);
   const { mutate: generateReport, isPending: starting } = useGenerateReport();
   const { mutate: cancelGeneration, isPending: stopping } =
     useCancelReportGeneration();
@@ -81,6 +85,19 @@ const GenerateReportButton = ({
 
   const generate = (id: string) => generateReport({ reportId: id });
 
+  // The cached project may predate a report someone else made, and a second report
+  // would be accepted along with a second paid run. Reading the project again hands
+  // this button that report, so there is nothing to create.
+  const createAndGenerate = async () => {
+    const { data: project, isError } = await refetchProject();
+    if (isError || !project || project.data.relationships.report?.data) return;
+
+    addReport(
+      { project_id: projectId },
+      { onSuccess: (report) => generate(report.data.id) }
+    );
+  };
+
   // Wait for the layout before deciding: until it is read there is no telling
   // whether this report has content, and guessing wrong offers to overwrite a
   // finished one.
@@ -103,7 +120,8 @@ const GenerateReportButton = ({
 
   // One button throughout: starting a run, waiting for it and reading the layout all
   // keep its shape and label, and only the spinner inside it changes.
-  const busy = running || creating || starting || loadingLayout;
+  const busy =
+    running || creating || starting || loadingLayout || fetchingProject;
 
   return (
     <Box display="flex" alignItems="center" gap="4px">
@@ -120,10 +138,7 @@ const GenerateReportButton = ({
             return;
           }
 
-          addReport(
-            { project_id: projectId },
-            { onSuccess: (report) => generate(report.data.id) }
-          );
+          createAndGenerate();
         }}
       >
         {formatMessage(label({ busy: running, failed, reportId, hasContent }))}
