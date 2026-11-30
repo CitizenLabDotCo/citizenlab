@@ -738,7 +738,7 @@ describe('determineNextPageNumber edge cases', () => {
       expect(nextPage(pages, { q: 'deleted_option' })).toBe(1);
     });
 
-    it('returns -1 when the rule target is not one of the pages (currently existing bug, N9)', () => {
+    it('returns -1 when the rule target is not one of the pages', () => {
       const pages = buildPages(abcOptions, [
         { if: 'id-a', goto_page_id: 'disabled-page' },
       ]);
@@ -746,7 +746,7 @@ describe('determineNextPageNumber edge cases', () => {
       expect(nextPage(pages, { q: 'a' })).toBe(-1);
     });
 
-    it('returns -1 when a matching rule has no target page (currently existing bug, N9)', () => {
+    it('returns -1 when a matching rule has no target page', () => {
       const pages = buildPages(abcOptions, [{ if: 'id-a', goto_page_id: '' }]);
 
       expect(nextPage(pages, { q: 'a' })).toBe(-1);
@@ -1008,7 +1008,7 @@ describe('getValidPagePath and getSkippedPageIndices edge cases', () => {
       logic: { rules },
     });
 
-  it('stops the path at a page whose rule targets a page that is not in the form (currently existing bug, N9)', () => {
+  it('stops the path at a page whose rule targets a page that is not in the form', () => {
     const pages = convertCustomFieldsToNestedPages([
       pageField('p1'),
       selectOn('q', [{ if: 'id-a', goto_page_id: 'disabled-page' }]),

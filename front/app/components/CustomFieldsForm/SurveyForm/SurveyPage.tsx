@@ -139,11 +139,16 @@ const SurveyPage = ({
     currentPageIndex,
   });
 
-  const nextPageNumber = determineNextPageNumber({
+  const logicNextPageNumber = determineNextPageNumber({
     pages,
     currentPage: page,
     formData: methods.watch(),
   });
+  // A target that is not a later page of the form ends the survey here.
+  const nextPageNumber =
+    logicNextPageNumber > currentPageIndex
+      ? logicNextPageNumber
+      : lastPageIndex;
 
   const [showSubmitConfirmation, setShowSubmitConfirmation] = useState(false);
   const isSubmissionPage = nextPageNumber === lastPageIndex;

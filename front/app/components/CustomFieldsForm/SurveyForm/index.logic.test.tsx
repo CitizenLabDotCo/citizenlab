@@ -381,7 +381,7 @@ describe('SurveyForm with logic', () => {
     expect(await screen.findByLabelText(/Question Two/)).toHaveValue('');
   });
 
-  it('renders no page and no buttons after a jump to a page that is not in the form (currently existing bug, N9)', async () => {
+  it('submits from the page whose rule jumps to a page that is not in the form', async () => {
     mockCustomFields = buildForm({
       rules: [{ if: 'id-no', goto_page_id: 'page-missing' }],
     });
@@ -389,16 +389,16 @@ describe('SurveyForm with logic', () => {
     renderSurvey();
 
     await choose(user, 'No');
-    await clickNext(user);
+    await user.click(await screen.findByRole('button', { name: /submit/i }));
 
-    await waitFor(() =>
-      expect(screen.queryByText('Pick one')).not.toBeInTheDocument()
-    );
+    await waitFor(() => expect(mockAddIdea).toHaveBeenCalledTimes(1));
+    expect(mockAddIdea).toHaveBeenCalledWith({
+      phaseId: 'phase-1',
+      requestBody: { choice: 'no', publication_status: 'published' },
+    });
+    expect(await screen.findByText('Thank you')).toBeInTheDocument();
     expect(screen.queryByText('Question Two')).not.toBeInTheDocument();
     expect(screen.queryByText('Question Three')).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /next|submit/i })
-    ).not.toBeInTheDocument();
   });
 
   it('saves the draft of a signed-in respondent on every page it visits', async () => {
