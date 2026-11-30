@@ -168,6 +168,7 @@ resource 'Phases' do
 
       assert_status 200
       expect(seen_counts).to eq [2, 0, 0]
+      expect(result_for(scale_field).dig(:logic, :answer, :'3')).to include(nextPageNumber: 4)
     end
 
     example 'Applies the any_other_answer rule of a linear scale only to values on the scale, like the respondent form', document: false do

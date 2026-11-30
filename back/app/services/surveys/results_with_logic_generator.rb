@@ -48,7 +48,9 @@ module Surveys
       any_other_answer_page_id = goto_page_id(field, 'any_other_answer')
       option_logic = options.each_with_object({}) do |option, accu|
         rule_id = is_linear_or_rating ? option[:key] : option[:id]
-        logic_next_page_id = goto_page_id(field, rule_id) || any_other_answer_page_id
+        # Like the form, a scale rule stored as a string matches the number
+        string_rule_page_id = goto_page_id(field, rule_id.to_s) if is_linear_or_rating
+        logic_next_page_id = goto_page_id(field, rule_id) || string_rule_page_id || any_other_answer_page_id
         accu[option[:key]] = { id: option[:id], nextPageId: logic_next_page_id } if logic_next_page_id
       end
 
