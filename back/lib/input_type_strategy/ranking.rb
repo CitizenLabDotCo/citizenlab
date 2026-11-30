@@ -10,10 +10,6 @@ module InputTypeStrategy
       true
     end
 
-    def supports_logic?
-      true
-    end
-
     def logic_operators
       %w[present absent]
     end

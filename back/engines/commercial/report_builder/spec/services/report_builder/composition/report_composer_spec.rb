@@ -260,6 +260,54 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(tool_results.first[:content].first[:text]).to include 'contributions'
       end
 
+      describe 'the rows it reads' do
+        let(:other_project) { create(:project) }
+
+        before do
+          create(:idea, project: project)
+          create_list(:idea, 2, project: other_project)
+          stub_converse(
+            tool_call('run_reporting_sql_query', { 'query' => 'SELECT count(*) AS inputs FROM reporting_inputs' }),
+            write_layout(text_layout),
+            done
+          )
+        end
+
+        def inputs_read_for(author)
+          described_class.new(project, locale: 'en', client: client, author: author).compose
+          tool_results.first[:content].first[:text]
+        end
+
+        it 'reads the reported project only for an admin' do
+          expect(inputs_read_for(create(:admin))).to include '"inputs":1'
+        end
+
+        it 'reads the reported project only for a moderator of it and of another project' do
+          moderator = create(:project_moderator, projects: [project, other_project])
+
+          expect(inputs_read_for(moderator)).to include '"inputs":1'
+        end
+
+        it 'reads the reported project for a moderator of the space it is in' do
+          space = create(:space)
+          project.update!(space: space)
+          other_project.update!(space: create(:space))
+          moderator = create(:space_moderator, spaces: [space])
+
+          expect(inputs_read_for(moderator)).to include '"inputs":1'
+        end
+
+        it 'reads nothing for a moderator of another project' do
+          moderator = create(:project_moderator, projects: [other_project])
+
+          expect(inputs_read_for(moderator)).to include '"inputs":0'
+        end
+
+        it 'reads nothing without an author' do
+          expect(inputs_read_for(nil)).to include '"inputs":0'
+        end
+      end
+
       it 'hands back the SQL sandbox rejection rather than running it' do
         stub_converse(
           tool_call('run_reporting_sql_query', { 'query' => 'SELECT * FROM users' }),
@@ -319,6 +367,19 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(tool_results.first[:status]).to eq 'error'
         expect(tool_results.first[:content].first[:text]).to include 'no-network'
         expect(tool_results.first[:content].first[:text]).to include 'line 2'
+      end
+
+      context 'when the chart reads an admin-only view' do
+        let(:sql) { 'SELECT count(*) AS count FROM reporting_staff_activities' }
+
+        it 'refuses it for an admin too, because the report reads its project only' do
+          stub_converse(tool_call('author_chart_block', authored), write_layout(text_layout), done)
+
+          expect { described_class.new(project, locale: 'en', client: client, author: create(:admin)).compose }
+            .not_to change(ContentBuilder::CustomBlock, :count)
+          expect(tool_results.first[:status]).to eq 'error'
+          expect(tool_results.first[:content].first[:text]).to include 'reporting_staff_activities'
+        end
       end
 
       it 'says so plainly when the block cannot be checked at all' do
@@ -764,7 +825,7 @@ describe ReportBuilder::Composition::ReportComposer do
       end
 
       it 'stops when the admin pressed stop, and keeps what was written' do
-        run = create(:generation_transcript, report: create(:report, project: project), stopped_because: nil)
+        run = create(:report_run, report: create(:report, project: project), stopped_because: nil)
         composer = described_class.new(project, locale: 'en', client: client, run_record: run)
         allow(client).to receive(:converse) do |args|
           sent_messages << args[:messages].deep_dup
@@ -777,8 +838,24 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(client).to have_received(:converse).once
       end
 
+      # A run that dies leaves what it did, instead of a record written only at the end.
+      it 'writes each round to the report conversation as it happens' do
+        run = create(:report_run, report: create(:report, project: project), stopped_because: nil)
+        composer = described_class.new(project, locale: 'en', client: client, run_record: run)
+        stub_converse(write_layout(text_layout), done)
+
+        composer.compose
+
+        brief, patch, reply = run.messages.to_a
+        expect([brief, patch, reply].map(&:role)).to eq %w[user assistant assistant]
+        expect(brief.content).to include 'Generate the report.'
+        expect(patch).to have_attributes(input_tokens: 100, output_tokens: 20)
+        expect(patch.tool_calls.sole).to have_attributes(name: 'patch_layout', status: 'auto_executed')
+        expect(reply.content).to eq 'Wrote the report.'
+      end
+
       it 'fails a cancelled run that had written nothing, and says why' do
-        run = create(:generation_transcript, report: create(:report, project: project), stopped_because: nil)
+        run = create(:report_run, report: create(:report, project: project), stopped_because: nil)
         composer = described_class.new(project, locale: 'en', client: client, run_record: run)
         allow(client).to receive(:converse) do
           run.update!(cancel_requested_at: Time.current)
@@ -865,14 +942,16 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(sent_messages.first.last[:content].first[:text]).to include project.title_multiloc['en']
       end
 
-      it 'records only what this turn added' do
+      it 'writes only what this turn added to the conversation: the history is already there' do
         stub_converse(done('Sure.'))
+        run = create(:report_run, report: create(:report, project: project), kind: 'revision', stopped_because: nil)
+        composer = described_class.new(project, locale: 'en', client: client, run_record: run)
 
         composer.revise(current_layout: text_layout, instruction: 'hello', history: history)
 
         expect(composer.transcript.size).to eq 4
-        expect(composer.turn_messages.size).to eq 2
-        expect(composer.turn_messages.first[:role]).to eq 'user'
+        expect(run.messages.map(&:role)).to eq %w[user assistant]
+        expect(run.messages.first.content).to include 'hello'
       end
 
       it 'says the turn finished' do
@@ -888,10 +967,12 @@ describe ReportBuilder::Composition::ReportComposer do
       # shows, and destroying it would leave that copy with a hole nothing can fill.
       it 'leaves a chart an earlier run wrote alone, even once the report stops placing it' do
         report = create(:report, project: project)
-        earlier_run = create(:generation_transcript, report: report)
+        # Both runs of this report share its conversation, which is how a run finds the
+        # charts the ones before it wrote.
+        earlier_run = create(:report_run, report: report)
         shared = create(:custom_block)
-        create(:custom_block_version, custom_block: shared, generation_transcript_id: earlier_run.id)
-        run = create(:generation_transcript, report: report, stopped_because: nil)
+        create(:custom_block_version, custom_block: shared, run_id: earlier_run.id)
+        run = create(:report_run, report: report, stopped_because: nil)
         composer = described_class.new(project, locale: 'en', client: client, run_record: run)
         # The turn patches the report into a layout that does not place the chart.
         stub_converse(write_layout(text_layout), done('Removed it.'))
