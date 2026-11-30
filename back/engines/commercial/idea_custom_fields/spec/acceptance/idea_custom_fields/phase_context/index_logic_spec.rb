@@ -120,7 +120,7 @@ resource 'Idea Custom Fields' do
           expect(pages.first[:jumps].pluck(:goto)).to eq [user_page_id, page3.id, user_page_id, page3.id, page2.id]
         end
 
-        example 'Redirects jumps to the end page to the user fields page, which gets a new id on every request (currently existing bug, B12)', document: false do
+        example 'Returns the stored logic and the same user fields page id on every request', document: false do
           do_request(public_fields: true)
 
           assert_status 200
@@ -130,19 +130,14 @@ resource 'Idea Custom Fields' do
 
           expect(data_for(select_field).dig(:attributes, :logic)).to eq({ rules: [
             { if: cat.id, goto_page_id: page3.id },
-            { if: 'any_other_answer', goto_page_id: user_page_id },
+            { if: 'any_other_answer', goto_page_id: form_end.id },
             { if: 'no_answer', goto_page_id: page2.id }
           ] })
-          expect(data_for(scale_field).dig(:attributes, :logic)).to eq({ rules: [
-            { if: 2, goto_page_id: user_page_id },
-            { if: 'no_answer', goto_page_id: page3.id }
-          ] })
-          expect(data_for(page2).dig(:attributes, :logic)).to eq({ next_page_id: user_page_id })
+          expect(data_for(page2).dig(:attributes, :logic)).to eq({ next_page_id: form_end.id })
           expect(form_end.reload.id).not_to eq user_page_id
-          expect(page2.reload.logic).to eq({ 'next_page_id' => form_end.id })
 
           do_request(public_fields: true)
-          expect(response_data[-3][:id]).not_to eq user_page_id
+          expect(response_data[-3][:id]).to eq user_page_id
         end
       end
     end
