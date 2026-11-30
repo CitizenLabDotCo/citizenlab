@@ -58,11 +58,11 @@ module ReportBuilder
             copy = report.dup.tap do |copy_|
               copy_.name = generate_copy_name(report.name)
               copy_.owner_id = current_user.id
-              # Copies are never associated with a phase or a project, even if the source
-              # report was. That's because there can be only one report per phase and
-              # one per project.
+              # A copy of a project report stays about the project, so it reads the same
+              # rows as the report it was copied from. A copy of a phase report is taken
+              # off the phase: it is a draft to work on, not one more report for the
+              # phase to show.
               copy_.phase_id = nil
-              copy_.project_id = nil
               copy_.visible = false
               copy_.layout = report.layout.duplicate!
             end

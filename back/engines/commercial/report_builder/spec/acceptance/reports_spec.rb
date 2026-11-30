@@ -219,11 +219,25 @@ resource 'Reports' do
       context 'when the report is about a whole project' do
         let!(:report) { create(:report, project: create(:project)) }
 
-        example 'Copy the report without the project association', document: false do
+        example 'Copy the report as another report about the project', document: false do
           do_request
           assert_status 201
 
-          expect(ReportBuilder::Report.find(response_data[:id]).project_id).to be_nil
+          copy = ReportBuilder::Report.find(response_data[:id])
+          expect(copy.project_id).to eq report.project_id
+          expect(copy.scope_project_ids).to eq report.scope_project_ids
+          expect(report.project.reports).to eq [report, copy]
+        end
+
+        example 'Copy an admin\'s project report as a moderator of the project', document: false do
+          moderator = create(:project_moderator, projects: [report.project])
+          header_token_for moderator
+
+          do_request
+          assert_status 201
+          expect(ReportBuilder::Report.find(response_data[:id])).to have_attributes(
+            project_id: report.project_id, owner_id: moderator.id
+          )
         end
       end
 
