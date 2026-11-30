@@ -972,13 +972,14 @@ describe('determineNextPageNumber edge cases', () => {
       expect(nextPage(pages, { q: 0 })).toBe(1);
     });
 
-    it('goes to the farther target when a string rule value also leaves the value to the any-other-answer rule (current behaviour)', () => {
+    it('does not apply the any-other-answer rule to a value with a rule stored as a string', () => {
       const pages = buildPages([
         { if: '3', goto_page_id: 'p3' },
         { if: 'any_other_answer', goto_page_id: 'p4' },
       ]);
 
-      expect(nextPage(pages, { q: 3 })).toBe(3);
+      expect(nextPage(pages, { q: 3 })).toBe(2);
+      expect(nextPage(pages, { q: 2 })).toBe(3);
     });
 
     it('applies the no-answer rule to empty answers', () => {

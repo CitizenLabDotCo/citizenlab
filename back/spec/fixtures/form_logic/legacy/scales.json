@@ -62,6 +62,26 @@
       "expected": {"path": ["p1", "p3", "p4", "p5", "form_end"]}
     },
     {
+      "description": "a rule stored as a string keeps its value out of any_other_answer",
+      "fields": [
+        {"id": "page-1", "key": "p1", "input_type": "page", "logic": {}},
+        {
+          "id": "score-id",
+          "key": "score",
+          "input_type": "linear_scale",
+          "logic": {"rules": [{"if": "4", "goto_page_id": "page-3"}, {"if": "any_other_answer", "goto_page_id": "page-4"}]},
+          "maximum": 5
+        },
+        {"id": "page-2", "key": "p2", "input_type": "page", "logic": {}},
+        {"id": "page-3", "key": "p3", "input_type": "page", "logic": {}},
+        {"id": "page-4", "key": "p4", "input_type": "page", "logic": {}},
+        {"id": "page-5", "key": "p5", "input_type": "page", "logic": {}},
+        {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
+      ],
+      "answers": {"score": 4},
+      "expected": {"path": ["p1", "p3", "p4", "p5", "form_end"]}
+    },
+    {
       "description": "a rule stored as a number does not match a string answer",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {}},

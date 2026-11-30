@@ -73,7 +73,10 @@ const isRuleConditionMet = (
       );
 
       const valuesWithoutExistingRules = valuesArray.filter(
-        (value) => !question.logic.rules?.some((r) => r.if === value)
+        (value) =>
+          !question.logic.rules?.some(
+            (r) => r.if === value || r.if === String(value)
+          )
       );
 
       if (rule.if === 'any_other_answer') {
