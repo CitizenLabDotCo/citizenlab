@@ -38,13 +38,16 @@ module IdeaCustomFields
       else
         service.all_fields.select { |field| IdeaCustomFieldPolicy.new(pundit_user, field).show? }
       end
+      # The survey form runs the logic as the program compiled from the fields it shows.
+      meta = { logic_program: FormLogic.compile(fields) } if params[:public_fields] == 'true'
       fields = fields.filter(&:supports_free_text_value?) if params[:support_free_text_value].present?
       fields = fields.filter { |field| params[:input_types].include?(field.input_type) } if params[:input_types].present?
 
       render json: ::WebApi::V1::CustomFieldSerializer.new(
         fields,
         params: serializer_params(@custom_form),
-        include: include_in_index_response
+        include: include_in_index_response,
+        meta: meta
       ).serializable_hash
     end
 

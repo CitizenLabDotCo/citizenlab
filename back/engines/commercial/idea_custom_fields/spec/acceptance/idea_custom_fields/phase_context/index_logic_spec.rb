@@ -61,6 +61,31 @@ resource 'Idea Custom Fields' do
         expect(data_for(page2).dig(:attributes, :logic)).to eq({ next_page_id: form_end.id })
       end
 
+      example 'Returns the logic program of the enabled fields, with answer keys', document: false do
+        do_request(public_fields: true)
+
+        assert_status 200
+        expect(json_response_body.dig(:meta, :logic_program)).to eq({
+          pages: [
+            {
+              id: page1.id,
+              fields: [select_field.id, scale_field.id],
+              jumps: [
+                { when: { field: scale_field.id, op: 'eq', value: 2 }, goto: form_end.id },
+                { when: { field: scale_field.id, op: 'absent' }, goto: page3.id },
+                { when: { field: select_field.id, op: 'one_of', value: ['dog'] }, goto: form_end.id },
+                { when: { field: select_field.id, op: 'one_of', value: ['cat'] }, goto: page3.id },
+                { when: { field: select_field.id, op: 'absent' }, goto: page2.id }
+              ]
+            },
+            { id: page2.id, fields: [], next: form_end.id },
+            { id: page3.id, fields: [] },
+            { id: form_end.id, fields: [] }
+          ],
+          fields: { select_field.id.to_sym => { required: false }, scale_field.id.to_sym => { required: false } }
+        })
+      end
+
       example 'Returns the logic of a rating question', document: false do
         rating_field = create(:custom_field_rating, resource: custom_form, key: 'rating_field', maximum: 5)
         rating_field.insert_at(2)
@@ -81,6 +106,18 @@ resource 'Idea Custom Fields' do
           permission = phase.permissions.find_by(action: 'posting_idea')
           permission.update!(permitted_by: 'users', user_fields_in_form: true, custom_fields_behavior: 'custom', user_data_collection: 'all_data')
           create(:permissions_custom_field, custom_field: user_field, permission: permission)
+        end
+
+        example 'Sends jumps to the end page to the user fields page in the logic program', document: false do
+          do_request(public_fields: true)
+
+          assert_status 200
+          user_page_id = response_data[-3][:id]
+          user_field_id = response_data[-2][:id]
+          pages = json_response_body.dig(:meta, :logic_program, :pages)
+          expect(pages.last(2)).to eq [{ id: user_page_id, fields: [user_field_id] }, { id: form_end.id, fields: [] }]
+          expect(pages.find { |page| page[:id] == page2.id }[:next]).to eq user_page_id
+          expect(pages.first[:jumps].pluck(:goto)).to eq [user_page_id, page3.id, user_page_id, page3.id, page2.id]
         end
 
         example 'Redirects jumps to the end page to the user fields page, which gets a new id on every request (currently existing bug, B12)', document: false do
@@ -117,6 +154,7 @@ resource 'Idea Custom Fields' do
         do_request
 
         assert_status 200
+        expect(json_response_body).not_to have_key(:meta)
         expect(data_for(disabled_field).dig(:attributes, :logic)).to eq({ rules: [{ if: disabled_field.options.first.id, goto_page_id: form_end.id }] })
       end
 
