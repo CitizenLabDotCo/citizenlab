@@ -622,6 +622,7 @@ ALTER TABLE IF EXISTS ONLY public.oauth_access_grants DROP CONSTRAINT IF EXISTS 
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS notifications_pkey;
 ALTER TABLE IF EXISTS ONLY public.nav_bar_items DROP CONSTRAINT IF EXISTS nav_bar_items_pkey;
 ALTER TABLE IF EXISTS ONLY public.moderation_moderation_statuses DROP CONSTRAINT IF EXISTS moderation_statuses_pkey;
+ALTER TABLE IF EXISTS public.ai_assistant_messages DROP CONSTRAINT IF EXISTS message_has_an_audience;
 ALTER TABLE IF EXISTS ONLY public.memberships DROP CONSTRAINT IF EXISTS memberships_pkey;
 ALTER TABLE IF EXISTS ONLY public.maps_map_configs DROP CONSTRAINT IF EXISTS maps_map_configs_pkey;
 ALTER TABLE IF EXISTS ONLY public.maps_layers DROP CONSTRAINT IF EXISTS maps_layers_pkey;
@@ -1302,12 +1303,14 @@ CREATE TABLE public.ai_assistant_messages (
     conversation_id uuid NOT NULL,
     "position" integer NOT NULL,
     role character varying NOT NULL,
+    content text,
     file_ids uuid[] DEFAULT '{}'::uuid[] NOT NULL,
     input_tokens integer,
     output_tokens integer,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    context jsonb DEFAULT '{}'::jsonb NOT NULL,
+    displayed boolean DEFAULT true NOT NULL,
+    replayed boolean DEFAULT true NOT NULL,
     author_id uuid,
     run_id uuid
 );
@@ -6518,6 +6521,14 @@ ALTER TABLE ONLY public.maps_map_configs
 
 ALTER TABLE ONLY public.memberships
     ADD CONSTRAINT memberships_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ai_assistant_messages message_has_an_audience; Type: CHECK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE public.ai_assistant_messages
+    ADD CONSTRAINT message_has_an_audience CHECK ((displayed OR replayed)) NOT VALID;
 
 
 --

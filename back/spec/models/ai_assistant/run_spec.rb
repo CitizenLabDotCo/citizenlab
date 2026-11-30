@@ -6,7 +6,7 @@ RSpec.describe AIAssistant::Run do
   subject(:run) { create(:ai_assistant_run) }
 
   def write(run, role, text)
-    run.append_message!(role: role, model_text: text)
+    run.append_message!(role: role, content: text, displayed: false)
   end
 
   describe '#append_message!' do
@@ -37,6 +37,16 @@ RSpec.describe AIAssistant::Run do
 
     it 'is nothing for a run that has not written yet' do
       expect(run.messages).to be_empty
+    end
+  end
+
+  describe '#replayed_messages' do
+    it 'leaves out what was written for the panel alone' do
+      prompt = write(run, 'user', 'Shorter, please.')
+      reply = run.append_message!(role: 'assistant', content: 'Shortened.', replayed: false)
+
+      expect(run.messages).to eq [prompt, reply]
+      expect(run.replayed_messages).to eq [prompt]
     end
   end
 

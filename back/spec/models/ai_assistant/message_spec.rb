@@ -27,34 +27,35 @@ describe AIAssistant::Message do
     expect(build(:ai_assistant_message, conversation:, role: 'assistant', content: long_content)).to be_valid
   end
 
-  # The context an app writes around what a person typed carries the whole subject,
-  # and nobody typed it.
-  it 'limits the length of what a person typed, not of the context written around it' do
-    too_long = 'a' * (described_class::MAX_CONTENT_LENGTH + 1)
+  # A prompt the app writes carries the whole subject, and nobody typed it.
+  it 'does not limit the length of a user message only the model is sent' do
+    long_content = 'a' * (described_class::MAX_CONTENT_LENGTH + 1)
 
-    expect(build(:ai_assistant_message, conversation:, content: too_long)).to be_invalid
-    expect(build(:ai_assistant_message, conversation:, content: nil, model_text: too_long)).to be_valid
+    expect(build(:ai_assistant_message, conversation:, content: long_content, displayed: false)).to be_valid
   end
 
-  describe '#for_model' do
-    it 'is the context written for it' do
-      message = build(:ai_assistant_message, conversation:, content: 'Shorter.', model_text: 'Shorter. The report reads:')
-
-      expect(message.for_model).to eq 'Shorter. The report reads:'
-    end
-
-    # Most messages are written once and read by both.
-    it 'falls back to what the chat shows' do
-      expect(build(:ai_assistant_message, conversation:, content: 'Shorter.').for_model).to eq 'Shorter.'
-    end
+  it 'is shown in the chat, sent to the model, or both' do
+    expect(build(:ai_assistant_message, conversation:)).to have_attributes(displayed: true, replayed: true)
+    expect(build(:ai_assistant_message, conversation:, replayed: false)).to be_valid
+    expect(build(:ai_assistant_message, conversation:, displayed: false, replayed: false)).not_to be_valid
   end
 
-  # The chat shows a message it has text for; a step of a run it has none for.
-  it 'is listed as displayed only when it has something to show' do
-    shown = create(:ai_assistant_message, conversation:, content: 'Shorter.')
-    create(:ai_assistant_message, conversation:, content: nil, model_text: 'The report reads:')
+  # The validation answers with a field error; the constraint is what makes the state
+  # unreachable, including for a write that skips validation. Such a write also skips
+  # the callback that numbers the message, so the position is given here.
+  it 'refuses a message with no audience at the database too' do
+    message = build(:ai_assistant_message, conversation:, position: 1, displayed: false, replayed: false)
 
-    expect(conversation.messages.displayed).to eq [shown]
+    expect { message.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid, /message_has_an_audience/)
+  end
+
+  it 'lists what each reader is sent' do
+    shown = create(:ai_assistant_message, conversation:, replayed: false)
+    replayed = create(:ai_assistant_message, conversation:, displayed: false)
+    both = create(:ai_assistant_message, conversation:)
+
+    expect(conversation.messages.displayed).to eq [shown, both]
+    expect(conversation.messages.replayed).to eq [replayed, both]
   end
 
   describe 'files', :active_job_que_adapter do

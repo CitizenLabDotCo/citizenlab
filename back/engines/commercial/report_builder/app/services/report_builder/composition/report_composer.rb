@@ -53,10 +53,7 @@ module ReportBuilder
       # @param run_record [AIAssistant::Run, nil] this run's row. Its messages are
       #   written to the report's conversation as they happen, the versions it writes
       #   point back at it, and it carries the cancel flag the loop reads.
-      # @param turn_id [String, nil] the admin's message this run answers, which the
-      #   first prompt is written around.
-      def initialize(project, locale:, phase: nil, author: nil, client: nil, layout_record: nil, run_record: nil,
-        turn_id: nil)
+      def initialize(project, locale:, phase: nil, author: nil, client: nil, layout_record: nil, run_record: nil)
         @project = project
         @locale = locale
         @phase = phase
@@ -66,7 +63,7 @@ module ReportBuilder
         # to scope its data token to.
         @layout_record = layout_record
         @run_record = run_record
-        @recorder = Recorder.new(run_record, author: author, turn_id: turn_id)
+        @recorder = Recorder.new(run_record, author: author)
         @authored_blocks = []
         # What the report held when this run started, and the graph as it stands now.
         @current_layout = nil

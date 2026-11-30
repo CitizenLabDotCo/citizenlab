@@ -787,10 +787,10 @@ describe ReportBuilder::Composition::ReportComposer do
 
         brief, patch, reply = run.messages.to_a
         expect([brief, patch, reply].map(&:role)).to eq %w[user assistant assistant]
-        expect(brief.model_text).to include 'Generate the report.'
+        expect(brief.content).to include 'Generate the report.'
         expect(patch).to have_attributes(input_tokens: 100, output_tokens: 20)
         expect(patch.tool_calls.sole).to have_attributes(name: 'patch_layout', status: 'auto_executed')
-        expect(reply.model_text).to eq 'Wrote the report.'
+        expect(reply.content).to eq 'Wrote the report.'
       end
 
       it 'fails a cancelled run that had written nothing, and says why' do
@@ -890,7 +890,7 @@ describe ReportBuilder::Composition::ReportComposer do
 
         expect(composer.transcript.size).to eq 4
         expect(run.messages.map(&:role)).to eq %w[user assistant]
-        expect(run.messages.first.model_text).to include 'hello'
+        expect(run.messages.first.content).to include 'hello'
       end
 
       it 'says the turn finished' do
