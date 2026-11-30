@@ -15,7 +15,7 @@ resource 'Phases' do
     let(:id) { phase.id }
 
     example 'Get a phase by id' do
-      phase.update!(report: build(:report))
+      report = create(:report, phase: phase)
       do_request
       assert_status 200
 
@@ -32,7 +32,10 @@ resource 'Phases' do
       })
 
       expect(json_response.dig(:data, :relationships, :report)).to match({
-        data: { id: phase.report.id, type: 'report' }
+        data: { id: report.id, type: 'report' }
+      })
+      expect(json_response.dig(:data, :relationships, :reports)).to match({
+        data: [{ id: report.id, type: 'report' }]
       })
     end
   end
@@ -68,7 +71,8 @@ resource 'Phases' do
       # that still inherits the global 'visiting' permission has no record, so
       # there is nothing for the relationship to link to.
       override_permissions!(phase)
-      phase.update!(report: build(:report))
+      first_report = create(:report, phase: phase, created_at: 2.days.ago)
+      published_report = create(:report, :visible, phase: phase, created_at: 1.day.ago)
       do_request
       assert_status 200
 
@@ -83,9 +87,13 @@ resource 'Phases' do
         data: { id: phase.project_id, type: 'project' }
       })
 
+      # `report` is the one a screen with room for one shows: the published one.
       expect(json_response.dig(:data, :relationships, :report)).to match({
-        data: { id: phase.report.id, type: 'report' }
+        data: { id: published_report.id, type: 'report' }
       })
+      expect(json_response.dig(:data, :relationships, :reports, :data).pluck(:id))
+        .to eq [first_report.id, published_report.id]
+      expect(json_response.dig(:data, :attributes, :report_public)).to be true
 
       expect(json_response.dig(:data, :relationships, :permissions, :data).size)
         .to eq(Permission.available_actions(phase).length)

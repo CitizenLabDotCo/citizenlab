@@ -60,7 +60,7 @@ class WebApi::V1::PhaseSerializer < WebApi::V1::BaseSerializer
   end
 
   attribute :report_public do |phase|
-    phase.report&.public?
+    phase.reports.any?(&:public?)
   end
 
   attribute :custom_form_persisted do |object|
@@ -107,7 +107,8 @@ class WebApi::V1::PhaseSerializer < WebApi::V1::BaseSerializer
     user_basket object, params
   end
 
-  has_one :report, serializer: ReportBuilder::WebApi::V1::ReportSerializer
+  has_one :report, serializer: ReportBuilder::WebApi::V1::ReportSerializer, &:report
+  has_many :reports, serializer: ReportBuilder::WebApi::V1::ReportSerializer
 
   has_many :permissions
 

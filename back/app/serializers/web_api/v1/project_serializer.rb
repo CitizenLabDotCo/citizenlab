@@ -115,6 +115,9 @@ class WebApi::V1::ProjectSerializer < WebApi::V1::BaseSerializer
   # projects listing pays it.
   has_one :report, serializer: ReportBuilder::WebApi::V1::ReportSerializer, if: proc {
     AppConfiguration.instance.feature_activated?('llm_reporting')
+  }, &:report
+  has_many :reports, serializer: ReportBuilder::WebApi::V1::ReportSerializer, if: proc {
+    AppConfiguration.instance.feature_activated?('llm_reporting')
   }
 
   has_one :highlighted_phase, serializer: WebApi::V1::PhaseSerializer, record_type: :phase do |project|
