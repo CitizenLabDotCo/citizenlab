@@ -403,16 +403,20 @@ describe IdeaCustomFieldsService do
       expect(scale_field.reload.logic['rules'].first['if']).to eq 2
     end
 
-    it 'clears the target of a rule to a page that is not in the form (current behaviour)' do
-      create(:custom_field_page, resource: custom_form)
+    it 'drops a rule and a page default to a page that is not in the form' do
+      page1 = create(:custom_field_page, resource: custom_form)
       select_field = create(:custom_field_select, :with_options, resource: custom_form)
       page2 = create(:custom_field_page, resource: custom_form)
-      select_field.update!(logic: { rules: [{ if: select_field.options.first.id, goto_page_id: page2.id }] })
-      select_field.update_column(:logic, { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => 'deleted-page-id' }] })
+      select_field.update_column(:logic, { 'rules' => [
+        { 'if' => select_field.options.first.id, 'goto_page_id' => 'deleted-page-id' },
+        { 'if' => 'no_answer', 'goto_page_id' => page2.id }
+      ] })
+      page1.update_column(:logic, { 'next_page_id' => 'deleted-page-id' })
 
       fields = service.duplicate_all_fields
 
-      expect(fields[1].logic['rules'].first['goto_page_id']).to be_nil
+      expect(fields[1].logic).to eq('rules' => [{ 'if' => 'no_answer', 'goto_page_id' => fields[2].id }])
+      expect(fields[0].logic).to eq({})
     end
 
     describe 'remove_ignored_update_params' do

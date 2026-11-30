@@ -158,16 +158,23 @@ class IdeaCustomFieldsService
       copied_field
     end
 
-    # Update the logic
+    # Update the logic. A rule or page default whose target is not in the form is dropped, as
+    # the copy could not be saved with it.
     copied_fields.map do |field|
       if field.logic['rules']
-        field.logic['rules'].map! do |rule|
+        field.logic['rules'] = field.logic['rules'].filter_map do |rule|
+          next unless logic_id_map.key?(rule['goto_page_id'])
+
           rule['if'] = logic_id_map[rule['if']] unless logic_catch_all_values.include?(rule['if'])
           rule['goto_page_id'] = logic_id_map[rule['goto_page_id']]
           rule
         end
       elsif field.logic['next_page_id']
-        field.logic['next_page_id'] = logic_id_map[field.logic['next_page_id']]
+        if logic_id_map.key?(field.logic['next_page_id'])
+          field.logic['next_page_id'] = logic_id_map[field.logic['next_page_id']]
+        else
+          field.logic.delete('next_page_id')
+        end
       end
       field
     end
