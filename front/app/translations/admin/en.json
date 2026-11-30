@@ -243,7 +243,7 @@
   "app.components.admin.ContentBuilder.CustomBlocks.customBlockTitle": "Custom block",
   "app.components.admin.ContentBuilder.CustomBlocks.dataTab": "Data",
   "app.components.admin.ContentBuilder.CustomBlocks.howItsCalculated": "How it's calculated",
-  "app.components.admin.ContentBuilder.CustomBlocks.linkedScreensAreLive": "The screens linked above show the data as it stands today.",
+  "app.components.admin.ContentBuilder.CustomBlocks.linkedScreensAreLive2": "This chart's numbers are saved with the report and do not update on their own. The screens linked above show today's data, so the numbers can differ.",
   "app.components.admin.ContentBuilder.CustomBlocks.noSettings": "This block has no settings to change.",
   "app.components.admin.ContentBuilder.CustomBlocks.openDemographics": "Open demographics",
   "app.components.admin.ContentBuilder.CustomBlocks.openEvents": "Open events",
