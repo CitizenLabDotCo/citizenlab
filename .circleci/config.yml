@@ -170,7 +170,7 @@ commands:
       # TODO(TAN-9082): the fingerprint of the skills repo's read-only deploy key, once it is in the project.
       - add_ssh_keys:
           fingerprints:
-            - "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00"
+            - "SHA256:bQoj9LmIppzl8el9PGqCbeTwkub4zwFgl0AGoYcfKyo"
       - run:
           name: Copy the AI assistant's skills into the back image
           command: ~/citizenlab/bin/setup-llm-skills
@@ -1008,8 +1008,8 @@ jobs:
       - run:
           name: Start pulling in the large cypress image in parallel to continuing with the rest of the setup
           command: |
-              cd e2e
-              docker compose -f docker-compose.yml -f docker-compose.test.yml pull cypress
+            cd e2e
+            docker compose -f docker-compose.yml -f docker-compose.test.yml pull cypress
           background: true
       - run:
           name: Pull all images and create the containers, but don't start them yet
@@ -1034,8 +1034,8 @@ jobs:
       - run:
           name: Output the container logs
           command: |
-              cd e2e
-              docker compose -f docker-compose.yml -f docker-compose.test.yml logs -f
+            cd e2e
+            docker compose -f docker-compose.yml -f docker-compose.test.yml logs -f
           background: true
       - run:
           name: Run cypress
@@ -1966,7 +1966,7 @@ workflows:
             - "South America"
             - "Canada"
             - "US West"
-      #     - "UK"
+            #     - "UK"
             - "Australia"
 
   manual-chromatic:
