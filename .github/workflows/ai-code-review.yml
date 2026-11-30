@@ -1,0 +1,55 @@
+name: AI code review
+
+# Requesting a review from the review bot on a pull request starts an AI code
+# review. CircleCI only starts pipelines on a push, so this workflow does
+# nothing but start the ai-code-review workflow in CircleCI for the pull
+# request; the review itself runs there. Re-request the review to run it again
+# after changes.
+
+on:
+  pull_request:
+    types: [review_requested]
+
+permissions: {}
+
+# GitHub sends one event per requested reviewer. The reviewer is part of the
+# group so that a request for someone else can't cancel the bot's run.
+concurrency:
+  group: ai-code-review-${{ github.event.pull_request.number }}-${{ github.event.requested_reviewer.login }}
+  cancel-in-progress: true
+
+jobs:
+  trigger:
+    # Pull requests from forks get no secrets, so they are skipped.
+    if: >-
+      github.event.requested_reviewer.login == 'cl-dev-bot' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the review pipeline in CircleCI
+        env:
+          CIRCLECI_TOKEN: ${{ secrets.CIRCLECI_API_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          payload=$(jq -n --arg branch "$BRANCH" --arg pr "$PR_NUMBER" \
+            '{branch: $branch, parameters: {trigger: false, code_review: true, code_review_pr: $pr}}')
+
+          status=$(curl --silent --show-error --output response.json --write-out '%{http_code}' \
+            -X POST "https://circleci.com/api/v2/project/gh/${GITHUB_REPOSITORY}/pipeline" \
+            -H "Circle-Token: ${CIRCLECI_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "$payload")
+          cat response.json
+          echo
+
+          if [[ "$status" == "400" ]]; then
+            # CircleCI reads its config from the pull request's branch, not from
+            # the merge with master that this workflow runs on.
+            echo "::error::CircleCI rejected the request. If the message above names an unexpected code_review parameter, this branch predates the AI code review job: merge master into it and request the review again."
+            exit 1
+          elif [[ "$status" != 2* ]]; then
+            echo "::error::CircleCI answered with HTTP $status."
+            exit 1
+          fi

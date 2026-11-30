@@ -80,6 +80,23 @@ parameters:
     type: boolean
     default: false
 
+  # Set by .github/workflows/ai-code-review.yml when a review is requested
+  # from the review bot on a pull request. Runs the ai-code-review workflow
+  # instead of the usual CI (the trigger parameter is passed as false).
+  code_review:
+    type: boolean
+    default: false
+
+  # Number of the pull request to review. Required when code_review is true.
+  code_review_pr:
+    type: string
+    default: ""
+
+  # Model used by the ai-code-review workflow.
+  code_review_model:
+    type: string
+    default: "claude-sonnet-5-5"
+
   # Set by .circleci/monorepo.sh for every package that did not change. This
   # causes the builds to still happen, necessary for the epic platform
   epic_back_artifact:
@@ -197,6 +214,117 @@ jobs:
             bin/check-claude-privacy.test.sh
             .githooks/pre-commit.test.sh
             bin/check-claude-privacy
+
+  # Runs Claude Code's built-in code review on one pull request and posts the
+  # findings as inline comments from the review bot. Started only through the
+  # pipeline API (see the code_review parameter), never by a push.
+  #
+  # The private Claude overlay is set up before the review so it applies the
+  # team's conventions. This project's build logs are public, so no step may
+  # print overlay content: set-up output is discarded and only the review's
+  # final findings are printed, never the session transcript.
+  #
+  # IF THIS REPO OR ITS CIRCLECI PROJECT EVER BECOMES PRIVATE, remove the three
+  # things marked "public logs" below. They only make the job harder to debug:
+  #   1. the discarded output of the overlay set-up step
+  #   2. the plain (final findings only) output of the review step
+  #   3. the instruction telling the review not to quote private configuration
+  ai-code-review:
+    resource_class: medium
+    docker:
+      - image: cimg/node:22.20
+    working_directory: ~/citizenlab
+    environment:
+      PR_NUMBER: << pipeline.parameters.code_review_pr >>
+      REVIEW_MODEL: << pipeline.parameters.code_review_model >>
+    steps:
+      - checkout
+      - run:
+          name: Install the GitHub CLI
+          command: |
+            sudo mkdir -p -m 755 /etc/apt/keyrings
+            curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+              | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null
+            sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+            echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+              | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+            sudo apt-get update
+            sudo apt-get install -y gh
+      - run:
+          name: Check the pull request should be reviewed
+          command: |
+            if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+              echo "code_review_pr must be a pull request number, got '$PR_NUMBER'."
+              exit 1
+            fi
+
+            pr=$(gh pr view "$PR_NUMBER" --repo "$CIRCLE_PROJECT_USERNAME/$CIRCLE_PROJECT_REPONAME" \
+              --json isCrossRepository,state,headRefOid,headRefName)
+            echo "$pr"
+
+            skip() { echo "Skipping the review: $1"; circleci-agent step halt; exit 0; }
+
+            [[ $(echo "$pr" | jq -r .state) == "OPEN" ]] || skip "the pull request is not open."
+            [[ $(echo "$pr" | jq -r .isCrossRepository) == "false" ]] || skip "the pull request comes from a fork."
+            [[ $(echo "$pr" | jq -r .headRefName) == "$CIRCLE_BRANCH" ]] || skip "this pipeline is not on the pull request's branch."
+            [[ $(echo "$pr" | jq -r .headRefOid) == "$CIRCLE_SHA1" ]] || skip "the branch has moved on since this pipeline started."
+      - run:
+          name: Install Claude Code
+          command: |
+            curl -fsSL https://claude.ai/install.sh | bash
+            echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$BASH_ENV"
+      - run:
+          name: Fetch master to compare against
+          command: git fetch origin master
+      - run:
+          name: Set up the private Claude overlay
+          command: |
+            # The checkout step makes git use SSH and the project's checkout key
+            # for every github.com URL, and that key can't read the overlay
+            # repo. Undo that, then let git use GH_TOKEN over HTTPS, which keeps
+            # the token out of the remote URL.
+            git config --global --unset-all url."ssh://git@github.com".insteadOf || true
+            gh auth setup-git
+            export CITIZENLAB_CLAUDE_GIT_REMOTE="https://github.com/${CIRCLE_PROJECT_USERNAME}/citizenlab-claude.git"
+            # Public logs (1): output is discarded. If the repo goes private, run
+            # `bin/setup-claude` directly so failures can be read.
+            if ! bin/setup-claude > /dev/null 2>&1; then
+              echo "Setting up the Claude overlay failed. Output is hidden because build logs are public."
+              exit 1
+            fi
+      - run:
+          name: Review the pull request
+          no_output_timeout: 30m
+          command: |
+            claude --version
+            # Public logs (2): plain output prints only the final findings. A
+            # streamed or verbose format would put overlay content in a public
+            # build log. If the repo goes private, add
+            # `--output-format stream-json --verbose` and store the transcript
+            # as an artifact.
+            # Public logs (3): the --append-system-prompt line can go too.
+
+            # The review prints nothing until it ends, so this keeps CircleCI
+            # from stopping the step for being silent.
+            ( while sleep 300; do echo "Review still running..."; done ) &
+            heartbeat=$!
+            trap 'kill "$heartbeat" 2>/dev/null || true' EXIT
+
+            # The pull request's text is untrusted input to the review, so the
+            # session gets only what it needs: read-only git, reading the pull
+            # request, and posting inline comments on it. --strict-mcp-config
+            # stops the overlay's MCP servers from starting.
+            repo="$CIRCLE_PROJECT_USERNAME/$CIRCLE_PROJECT_REPONAME"
+            claude -p "/code-review high $PR_NUMBER --comment" \
+              --model "$REVIEW_MODEL" \
+              --strict-mcp-config \
+              --allowedTools "Read" "Grep" "Glob" \
+                "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)" "Bash(git blame:*)" \
+                "Bash(git status:*)" "Bash(git merge-base:*)" "Bash(git rev-parse:*)" \
+                "Bash(git cat-file:*)" "Bash(git ls-files:*)" \
+                "Bash(gh pr view:*)" "Bash(gh pr diff:*)" "Bash(gh repo view:*)" \
+                "Bash(gh api repos/$repo/pulls/$PR_NUMBER/comments:*)" \
+              --append-system-prompt "Your findings are posted as comments on a public pull request and printed to a public build log. The project's Claude configuration (everything under .claude/ and every CLAUDE.md) is private. Cite rule IDs where they apply, but never quote or closely paraphrase that configuration and never print its contents."
 
   changelogger:
     resource_class: small
@@ -1960,6 +2088,13 @@ workflows:
           context:
             - docker-hub-access
             - chromatic
+
+  ai-code-review:
+    when: << pipeline.parameters.code_review >>
+    jobs:
+      - ai-code-review:
+          context:
+            - ai-code-review
 
   weekly-chromatic:
     triggers:
