@@ -791,7 +791,7 @@ describe('determineNextPageNumber edge cases', () => {
       expect(nextPage(pages, { q: 'a' })).toBe(2);
     });
 
-    it('goes to the sequential next page, ignoring the page default, when the question rules do not match (currently existing bug, B6)', () => {
+    it('goes to the sequential next page, ignoring the page default, when the question rules do not match', () => {
       const pages = buildPages({ rules: [{ if: 'id-a', goto_page_id: 'p3' }] });
 
       expect(nextPage(pages, { q: 'b' })).toBe(1);

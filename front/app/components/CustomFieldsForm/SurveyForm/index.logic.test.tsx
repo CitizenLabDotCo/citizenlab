@@ -260,7 +260,7 @@ describe('SurveyForm with logic', () => {
     expect(screen.queryByText('Question Two')).not.toBeInTheDocument();
   });
 
-  it('goes to the next page, not the page default, when the answer matches no rule (currently existing bug, B6)', async () => {
+  it('goes to the next page, not the page default, when the answer matches no rule', async () => {
     mockCustomFields = buildForm({
       firstPageLogic: { next_page_id: 'page-3' },
       rules: [{ if: 'id-yes', goto_page_id: 'page-end' }],

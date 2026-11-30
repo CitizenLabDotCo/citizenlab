@@ -15,7 +15,7 @@ module Surveys
 
     def visit_page(field)
       result = super
-      result[:logic][:nextPageId] = field.logic['next_page_id'] if field.logic['next_page_id']
+      result[:logic][:nextPageId] = field.logic['next_page_id'] if field.logic['next_page_id'] && !page_default_ignored?(field)
       result
     end
 

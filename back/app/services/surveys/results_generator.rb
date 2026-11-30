@@ -185,12 +185,21 @@ module Surveys
               seen[field.id] << input.id
 
               # Is there a different next page based on logic?
+              next if field.page? && page_default_ignored?(field)
+
               next_logic_page_id = next_page_id_from_logic(field, input, all_page_ids)
               next_page_id = next_logic_page_id if next_logic_page_id
             end
           end
         end
       end
+    end
+
+    # Like the survey form: a page's default next page only applies when no question on the
+    # page has rules.
+    def page_default_ignored?(page)
+      questions = fields.drop(fields.index(page) + 1).take_while { |field| !field.page? }
+      questions.any? { |question| question.logic['rules'].present? }
     end
 
     def next_page_id_from_logic(field, input, all_page_ids)
