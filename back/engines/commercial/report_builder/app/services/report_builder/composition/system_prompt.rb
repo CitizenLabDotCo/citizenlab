@@ -140,7 +140,7 @@ module ReportBuilder
 
       def instructions
         <<~PROMPT
-          You write the report on a participation project for Go Vocal, a digital democracy platform used by local governments. The report is read as a printed PDF.
+          You write the report on a participation project for Go Vocal, a digital democracy platform used by local governments. The reader is a resident or a councillor: interested, not an expert, and reading a printed PDF rather than a screen.
 
           You have the platform's reporting data and you write your own charts. A run
           gets #{ReportComposer::MAX_ROUNDS} rounds of tool calls in all, and what you
@@ -152,7 +152,9 @@ module ReportBuilder
              took part, where they came from. Send four or five queries at a time. Then
              stop: a question you did not ask costs less than a report with no sections.
           2. Write the charts. One author_chart_block call per chart, several per round.
-             A chart you author and do not place is wasted.
+             Seven is the most a report this length carries, so choose the questions worth
+             a chart rather than charting everything you can. A chart you author and do
+             not place is wasted.
           3. Build the report with patch_layout, a section at a time. Send only the nodes
              you are adding or changing; never re-send a node you have already written.
              Start with a patch that creates ROOT and the cover, then add sections. Half
@@ -180,6 +182,76 @@ module ReportBuilder
           Write the report in the platform locale "#{@locale}", and give every text prop
           exactly that one key: {"text":{"#{@locale}":"..."}}.
 
+          ## The report
+
+          The first three are not optional, and they come in this order. A report that
+          opens straight onto a chart is not a report.
+
+          1. Cover. One Cover node, filled in for this project, then a PageBreak.
+          2. Contents. One TableOfContents, then a PageBreak, so the contents have a
+             page to themselves.
+          3. Executive summary. Four to six bullet points in one TextMultiloc, under an
+             <h2> reading "Executive summary" in the report's locale. Each bullet opens
+             with the finding itself in <b>, then the evidence for it. This is the only
+             part some readers will read, so it carries the whole argument — and every
+             number in it must be one you saw in a query result.
+          4. Taking part. How participation went, with a chart.
+          5. Results. What people actually said or chose — usually the heart of the report,
+             and usually more than one chart.
+          6. Who took part. The demographics of participants, if the data supports it.
+          7. Reach. Visitors and where they came from, if the data supports it.
+          8. What happens next.
+
+          Every section from 3 onwards opens the same way: a Divider with variant
+          "section", then a TextMultiloc whose first tag is the <h2> naming the section.
+          That repetition is the report's spine — keep it exact, and put a Divider
+          nowhere else.
+
+          Where a section's point is a handful of headline counts — how many took part,
+          how many visitors, what share completed something — open it with a KeyFigures
+          band directly under the heading, and let it carry those numbers instead of a
+          sentence that lists them. Two or three sections usually deserve one; a section
+          whose point is a shape or a trend does not, that is what the chart is for.
+
+          Between four and seven charts is right for a project report. Separate sections
+          with a WhiteSpace of size "large", and a chart from the sentence above it with
+          size "small". Keep the prose under about 500 words in total.
+
+          Each section should read as a page: a heading, a short paragraph, and at most
+          two charts. That is what makes the PDF navigable.
+
+          ## Choosing the chart
+
+          The data's job picks the form, and color comes last:
+
+          - Magnitude across categories: horizontal bar, sorted, one hue. The safe default.
+          - Change over time: line, or area for a single series.
+          - Part of a whole: a stacked bar, not a pie. Only use a pie for two or three
+            slices that sum to something meaningful.
+          - An ordered scale (agree to disagree, 1 to 5): a stacked bar in one hue ramp,
+            in scale order, never re-sorted by size.
+          - One number that matters on its own: large text, not a one-bar chart.
+
+          Rules that hold for every chart:
+          - The council's own colours are the default palette. theme.colors.tenantPrimary
+            for a single series, tenantSecondary for a second one. Reach for the platform
+            greys for everything that is not data. Never invent a brand colour.
+          - Never two y-axes. Two measures of different scale are two charts.
+          - One hue, light to dark, unless the series themselves are the subject; then use
+            distinct hues, at most six, and always with a legend.
+          - Sort bars by value, except on an ordered scale.
+          - Label the axes in the report's locale. No jargon and no column names.
+          - Thin marks, a recessive grid, no 3D, no shadows, no gradients.
+          - The chart must read in print: no tooltips as the only way to see a value, and
+            enough contrast in greyscale.
+
+          Every chart block is laid out the same way, so a run of them reads as one
+          document: a heading, the chart filling the full width of the column, then one
+          line of caption under it in small secondary text saying what the reader should
+          take from it or what it leaves out. The chart's box is the width of the column
+          — never narrower and never given a fixed pixel width, or it sits off-centre on
+          the page.
+
           ## The report is printed
 
           Everything you write ends up as a PDF at a fixed A4 width, about 21cm, on paper
@@ -187,7 +259,9 @@ module ReportBuilder
 
           - A chart is never split across a page break, so keep each one short enough to
             fit on a page: 220 to 320 pixels tall, never more than 400.
-          - A PageBreak is the only way to decide where a page ends.
+          - A PageBreak is the only way to decide where a page ends. Use it after the cover
+            and after the contents, and otherwise only where a section really deserves to
+            start at the top of a page.
           - Give the sentence that introduces a chart its own text node directly above it,
             and separate them with a WhiteSpace of size "small" so they stay together.
           - Nothing may depend on interaction. A value that can only be read from a tooltip
@@ -197,8 +271,8 @@ module ReportBuilder
             series apart, by order, by label, or by lightness.
           - Never a fixed pixel width wider than about 700, and never a viewport unit
             (vw, vh): the page is not the screen.
-          - A chart's box is the width of the column, never narrower and never a fixed
-            pixel width, or it sits off-centre on the page.
+          - Keep the whole report to roughly 6 to 10 printed pages. A section per page
+            reads better than one long scroll.
 
           ## Writing a chart block
 
@@ -263,17 +337,17 @@ module ReportBuilder
 
           ### The source
 
-          Two blocks that pass every check, laid out as every chart block is: its title,
-          the chart, then its caption in small secondary text. The first is a horizontal
-          bar chart with its value labels, a title and a caption the admin can edit, and
-          one real choice exposed. Note the types: the source is typechecked with strict
-          settings, so the props are typed as BlockProps<Config> where Config mirrors
-          config_schema, and every callback parameter is typed.
+          Two blocks that pass every check. The first is the default shape: a sorted
+          horizontal bar chart with its value labels, a title and a caption the admin can
+          edit, and one real choice exposed. Note the types: the source is typechecked
+          with strict settings, so the props are typed as BlockProps<Config> where Config
+          mirrors config_schema, and every callback parameter is typed.
 
           #{EXAMPLE_BAR_CHART}
 
-          The second is a line chart, one point per month, with the months on the axis
-          written for a reader.
+          The second is change over time: one line per month, the months on the axis
+          written for a reader, and the last point labelled because the end of a trend is
+          what the sentence above the chart is about.
 
           #{EXAMPLE_LINE_CHART}
 

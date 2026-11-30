@@ -59,11 +59,20 @@ describe ReportBuilder::Composition::SystemPrompt do
   describe 'the skill' do
     before { allow(client).to receive(:sdk_declarations).and_return('') }
 
-    it 'is left out when it is not there' do
-      expect(prompt.text).not_to include('<skill')
+    it 'is left out when it is not there, where our own advice applies' do
+      text = prompt.text
+
+      expect(text).not_to include('<skill')
+      expect(text).to include(
+        'The reader is a resident or a councillor',
+        '4. Taking part.',
+        'Keep the prose under about 500 words',
+        '## Choosing the chart',
+        '6 to 10 printed pages'
+      )
     end
 
-    it 'goes between our instructions and the platform' do
+    it 'goes between our instructions, which it keeps, and the platform' do
       # The report skill is private, so the example skill stands in for it.
       example_skill = AIAssistant::Skill.find('example-skill', ['references/guide.md'])
       allow(AIAssistant::Skill).to receive(:find)
@@ -73,6 +82,7 @@ describe ReportBuilder::Composition::SystemPrompt do
       text = prompt.text
 
       expect(text).to include('<skill name="example-skill">', 'Fixture guidance from the example skill.')
+      expect(text).to include('The reader is a resident or a councillor', '## Choosing the chart')
       expect(text.index('<skill')).to be > text.index('## Writing the query')
       expect(text.index('<skill')).to be < text.index('## The platform')
     end

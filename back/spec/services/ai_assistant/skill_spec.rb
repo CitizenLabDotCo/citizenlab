@@ -92,6 +92,8 @@ describe AIAssistant::Skill do
     prompt = described_class.find('example-skill', ['references/guide.md']).prompt
 
     expect(prompt).to include(
+      'disagree on the structure, length, wording or charts, follow the skill',
+      'Ignore what it refers to that you cannot open',
       '<skill name="example-skill">',
       '<file path="references/guide.md">',
       'Fixture guidance from the example skill.'

@@ -25,14 +25,14 @@ describe AIAssistant::Surfaces::SurveyBuilder do
     )
   end
 
-  it 'gives only the rules of its tools without a skill' do
+  it 'gives its own design advice without a skill' do
     prompt = surface.system_prompt(locale: 'en')
 
     expect(prompt).not_to include('<skill')
-    expect(prompt).to include('need at least 2 options', 'Do not ask for personal data')
+    expect(prompt).to include('Use at most 25 questions', 'need at least 2 options', 'Do not ask for personal data')
   end
 
-  it 'adds the survey design file of its skill' do
+  it 'adds the survey design file of its skill after its own instructions' do
     # The surface's skill is private, so the example skill stands in for it.
     example_skill = AIAssistant::Skill.find('example-skill', ['references/guide.md'])
     allow(AIAssistant::Skill).to receive(:find)
@@ -42,7 +42,8 @@ describe AIAssistant::Surfaces::SurveyBuilder do
     prompt = surface.system_prompt(locale: 'en')
 
     expect(prompt).to include('<skill name="example-skill">', 'Fixture guidance from the example skill.')
-    expect(prompt).to include('Call get_form_fields to read the current form', 'need at least 2 options', 'Do not ask for personal data')
+    expect(prompt).to include('Use at most 25 questions', 'need at least 2 options', 'Do not ask for personal data')
+    expect(prompt.index('<skill')).to be > prompt.index('Use at most 25 questions')
   end
 
   it 'pins the form version to the proposed changes' do
