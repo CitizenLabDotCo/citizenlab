@@ -24,5 +24,12 @@ RSpec.describe ReportBuilder::Patches::Project do
 
       expect(project.report).to eq first
     end
+
+    it 'costs one query together with the list' do
+      create_list(:report, 2, project: project)
+      project.reload
+
+      expect { [project.report, project.report_ids] }.not_to exceed_query_limit(1)
+    end
   end
 end

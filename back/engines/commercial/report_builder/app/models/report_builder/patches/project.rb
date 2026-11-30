@@ -8,8 +8,9 @@ module ReportBuilder::Patches::Project
   end
 
   # The report shown where there is room for one: the first made, so a later
-  # report does not take its place.
+  # report does not take its place. Loads the whole list, which the serializer reads
+  # next: `reports.first` would be a query of its own.
   def report
-    reports.first
+    reports.to_a.first
   end
 end
