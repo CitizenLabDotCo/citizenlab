@@ -69,9 +69,9 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.CustomBlocks.openVisitors',
     defaultMessage: 'Open visitors',
   },
-  writtenWhenGenerated: {
-    id: 'app.components.admin.ContentBuilder.CustomBlocks.writtenWhenGenerated',
-    defaultMessage: 'Written when this chart was generated, on {date}.',
+  numbersTakenOn: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.numbersTakenOn',
+    defaultMessage: "This chart's numbers were taken on {date}.",
   },
   linkedScreensAreLive2: {
     id: 'app.components.admin.ContentBuilder.CustomBlocks.linkedScreensAreLive2',

@@ -92,6 +92,7 @@ const Settings = () => {
           explanation={manifest.explanation}
           dataSources={data_sources}
           createdAt={created_at}
+          query={manifest.queries?.[0]}
         />
       ) : (
         <>

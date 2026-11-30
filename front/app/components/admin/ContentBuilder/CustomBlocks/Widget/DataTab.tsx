@@ -8,6 +8,7 @@ import {
 } from '@citizenlab/cl2-component-library';
 
 import { BlockExplanation } from 'api/custom_blocks/types';
+import useReportingData from 'api/reporting_queries/useReportingData';
 import useReport from 'api/reports/useReport';
 
 import useLocalize from 'hooks/useLocalize';
@@ -17,6 +18,7 @@ import { useReportContext } from 'containers/Admin/reporting/context/ReportConte
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
 
 import messages from '../messages';
+import { useBlockData } from '../runtime/BlockDataContext';
 
 import DataSource, { linksToScreen } from './DataSource';
 
@@ -24,13 +26,15 @@ interface Props {
   explanation?: BlockExplanation;
   dataSources: string[];
   createdAt: string;
+  /** The chart's first query, to read back when its numbers were taken. */
+  query?: string;
 }
 
 // Where a chart's numbers come from, for the admin deciding whether to trust it.
 // The explanation is written when the chart is authored, because what a query
 // counts — people or actions, which week a Monday belongs to — cannot be read
 // back off the SQL.
-const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
+const DataTab = ({ explanation, dataSources, createdAt, query }: Props) => {
   const { formatDate } = useIntl();
   const localize = useLocalize();
 
@@ -40,6 +44,11 @@ const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
   const { data: report } = useReport(reportId);
   const projectId =
     phaseProjectId ?? report?.data.relationships.project?.data?.id;
+
+  // The chart has already asked this, and the answer is cached under the same
+  // query and layout, so reading when it was taken costs no second request.
+  const { layoutId } = useBlockData();
+  const { data: answer } = useReportingData({ query: query ?? '', layoutId });
 
   return (
     <Box>
@@ -99,9 +108,9 @@ const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
 
       <Text variant="bodyS" color="textSecondary" m="0" mt="24px">
         <FormattedMessage
-          {...messages.writtenWhenGenerated}
+          {...messages.numbersTakenOn}
           values={{
-            date: formatDate(createdAt, {
+            date: formatDate(answer?.executed_at ?? createdAt, {
               year: 'numeric',
               month: 'long',
               day: 'numeric',
