@@ -175,14 +175,29 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         scale_field.update!(logic: { 'rules' => [{ 'if' => 1, 'goto_page_id' => end_page.id }] })
       end
 
-      it 'leaves out any_other_answer, no_answer and linear scale rules (currently existing bug, B9)' do
+      it 'describes any_other_answer for each option it covers, no_answer and linear scale rules' do
         pf = IdeaCustomFieldsService.new(custom_form).printable_fields
         gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
         fields = build_field_hashes_from(pf)
         gen.attach_logic_instructions(fields)
 
         instructions = fields.find { |f| f[:id] == scale_field.id }[:logic_instructions]
-        expect(instructions).to eq '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section B</strong> next.</em>'
+        expect(instructions.split('<br>')).to eq [
+          '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section B</strong> next.</em>',
+          '<em>If you answered <strong>B</strong> for Question 1, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you did not answer Question 1, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you answered <strong>1</strong> for Question 2, you <strong>do not</strong> need to answer any further questions.</em>'
+        ]
+      end
+
+      it 'leaves out the page default when a question on the page has rules, as respondents never follow it' do
+        page1.update!(logic: { 'next_page_id' => page2.id })
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+
+        expect(fields.find { |f| f[:id] == scale_field.id }[:logic_instructions]).not_to include 'Go to <strong>Section B</strong> next.'
       end
     end
 
@@ -191,13 +206,13 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
       it 'describes an option rule and page logic that jump to it' do
         select_field.update!(logic: { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => page3.id }] })
-        page1.update!(logic: { 'next_page_id' => page3.id })
+        page2.update!(logic: { 'next_page_id' => page3.id })
         fields = build_field_hashes
         generator.attach_logic_instructions(fields)
 
-        instructions = fields.find { |f| f[:id] == select_field.id }[:logic_instructions]
-        expect(instructions).to include 'If you answered <strong>A</strong> for Question 1, go to <strong>Section C</strong> next.'
-        expect(instructions).to include 'Go to <strong>Section C</strong> next.'
+        expect(fields.find { |f| f[:id] == select_field.id }[:logic_instructions])
+          .to eq '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section C</strong> next.</em>'
+        expect(fields.find { |f| f[:id] == text_field.id }[:logic_instructions]).to eq '<em>Go to <strong>Section C</strong> next.</em>'
       end
     end
 

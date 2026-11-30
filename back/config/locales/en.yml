@@ -361,6 +361,8 @@ en:
       logic_no_further_questions: 'Based on your responses, you <strong>do not</strong> need to answer any further questions.'
       logic_if_answered_go_to: 'If you answered <strong>%{option}</strong> for Question %{question}, go to <strong>%{section}</strong> next.'
       logic_if_answered_end: 'If you answered <strong>%{option}</strong> for Question %{question}, you <strong>do not</strong> need to answer any further questions.'
+      logic_if_not_answered_go_to: 'If you did not answer Question %{question}, go to <strong>%{section}</strong> next.'
+      logic_if_not_answered_end: 'If you did not answer Question %{question}, you <strong>do not</strong> need to answer any further questions.'
   project_copy:
     title_suffix: 'Copy'
   user:
