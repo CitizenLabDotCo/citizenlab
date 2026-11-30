@@ -7,7 +7,7 @@ import {
   stylingConsts,
 } from '@citizenlab/cl2-component-library';
 
-import { BlockExplanation } from 'api/custom_blocks/types';
+import { BlockExplanation, ExplanationPart } from 'api/custom_blocks/types';
 import useReport from 'api/reports/useReport';
 
 import useLocalize from 'hooks/useLocalize';
@@ -18,7 +18,7 @@ import { FormattedMessage, useIntl } from 'utils/cl-intl';
 
 import messages from '../messages';
 
-import DataSource, { isKnownSource, linksToScreen } from './DataSource';
+import DataSource, { linksToScreen } from './DataSource';
 
 interface Props {
   explanation?: BlockExplanation;
@@ -33,6 +33,8 @@ interface Props {
 const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
   const { formatDate } = useIntl();
   const localize = useLocalize();
+  const read = (part: ExplanationPart) =>
+    typeof part === 'string' ? part : localize(part);
 
   // A phase report reaches its project through the phase; a report about a whole
   // project carries it directly.
@@ -41,10 +43,6 @@ const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
   const projectId =
     phaseProjectId ?? report?.data.relationships.project?.data?.id;
 
-  // Only the tables this tab has words for, so the count never promises a row
-  // that does not render.
-  const sources = dataSources.filter(isKnownSource);
-
   return (
     <Box>
       {explanation && (
@@ -52,12 +50,12 @@ const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
           <Text fontWeight="bold" m="0" mb="4px">
             <FormattedMessage {...messages.whatsIncluded} />
           </Text>
-          <Text m="0">{localize(explanation.included)}</Text>
+          <Text m="0">{read(explanation.included)}</Text>
 
           <Text fontWeight="bold" m="0" mt="20px" mb="4px">
             <FormattedMessage {...messages.howItsCalculated} />
           </Text>
-          <Text m="0">{localize(explanation.calculation)}</Text>
+          <Text m="0">{read(explanation.calculation)}</Text>
 
           {explanation.caveat && (
             <Box
@@ -67,14 +65,14 @@ const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
               borderRadius={stylingConsts.borderRadius}
             >
               <Text variant="bodyS" color="textSecondary" m="0">
-                {localize(explanation.caveat)}
+                {read(explanation.caveat)}
               </Text>
             </Box>
           )}
         </>
       )}
 
-      {sources.length > 0 && (
+      {dataSources.length > 0 && (
         <>
           <Box
             display="flex"
@@ -89,12 +87,12 @@ const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
             <Text variant="bodyS" color="textSecondary" m="0">
               <FormattedMessage
                 {...messages.sourceCount}
-                values={{ count: sources.length }}
+                values={{ count: dataSources.length }}
               />
             </Text>
           </Box>
           <Box display="flex" flexDirection="column" gap="16px">
-            {sources.map((table) => (
+            {dataSources.map((table) => (
               <DataSource key={table} table={table} projectId={projectId} />
             ))}
           </Box>
@@ -112,7 +110,7 @@ const DataTab = ({ explanation, dataSources, createdAt }: Props) => {
             }),
           }}
         />{' '}
-        {sources.some((table) => linksToScreen(table, projectId)) && (
+        {dataSources.some((table) => linksToScreen(table, projectId)) && (
           <FormattedMessage {...messages.linkedScreensAreLive2} />
         )}
       </Text>

@@ -15,14 +15,22 @@ module ReportBuilder
     class Translator
       MODEL_ID = ENV.fetch('BEDROCK_SONNET_MODEL', 'eu.anthropic.claude-sonnet-4-5-20250929-v1:0')
 
+      # What the calls below cost, in the shape a run records. A translation is paid
+      # model work like any other round, so the run that asked for it owns the bill.
+      attr_reader :usage
+
       # @param locale [String] the locale the run wrote in.
       # @param locales [Array<String>, nil] every locale to end up with. The
       #   platform's own by default.
       # @param chat [#ask, nil] the model to translate with.
-      def initialize(locale:, locales: nil, chat: nil)
+      # @param recorder [Recorder, nil] writes each exchange to the run's transcript.
+      #   Without one a translation that came back wrong leaves nothing to read.
+      def initialize(locale:, locales: nil, chat: nil, recorder: nil)
         @locale = locale
         @locales = locales
         @chat = chat
+        @recorder = recorder
+        @usage = Hash.new(0)
       end
 
       # @param texts [Hash{String=>String}] id => the text as the run wrote it. The
@@ -34,8 +42,7 @@ module ReportBuilder
         multilocs = written.transform_values { |text| { @locale => text } }
         return multilocs if multilocs.empty? || targets.empty?
 
-        translations = translate(written)
-        by_target = targets.index_with { |target| texts_for(translations, target) }.compact
+        by_target = targets.index_with { |target| translated(written, target) }.compact
         report_missing(targets - by_target.keys)
 
         multilocs.to_h do |id, multiloc|
@@ -85,20 +92,50 @@ module ReportBuilder
         locale.to_s.downcase.split(/[-_]/).first
       end
 
-      def translate(texts)
-        reply = chat.ask(prompt(texts)).content.to_s
+      # One language per call. The model is given no output limit, and a reply it cut
+      # off is unparseable, so asking for every language at once would lose the whole
+      # report's translation to one long answer. This way a cut-off costs one language.
+      def translated(texts, target)
+        parsed = translate(texts, target)
+        # One language was asked for, so a flat object of ids is the answer. A model
+        # that wrapped it in the locale anyway is still read.
+        found = parsed.values.any?(Hash) ? texts_for(parsed, target) : parsed
+        found.presence
+      end
+
+      def translate(texts, target)
+        asked = prompt(texts, target)
+        # Kept, not replayed: the next turn continues the conversation about the
+        # report, and this one carries the whole report as prose.
+        @recorder&.record({ role: 'user', content: [{ text: asked }] }, replayed: false)
+
+        answer = chat.ask(asked)
+        reply = answer.content.to_s
+        @recorder&.record(
+          { role: 'assistant', content: [{ text: reply }] }, usage: answer, replayed: false
+        )
+        count_usage(answer)
+
         # The model is asked for one JSON object; taking the outermost braces makes a
         # code fence or a line of preamble harmless.
         parsed = JSON.parse(reply[/\{.*\}/m].to_s)
         parsed.is_a?(Hash) ? parsed : {}
       rescue StandardError => e
-        ErrorReporter.report(e, extra: { locale: @locale, targets: targets, ids: texts.keys })
+        ErrorReporter.report(e, extra: { locale: @locale, target: target, ids: texts.keys })
         {}
       end
 
-      def prompt(texts)
+      # The provider names these differently per SDK; a count it does not report is
+      # left out rather than guessed at.
+      def count_usage(answer)
+        %i[input_tokens output_tokens cache_read_input_tokens cache_write_input_tokens].each do |field|
+          @usage[field.to_s] += answer.public_send(field).to_i if answer.respond_to?(field)
+        end
+      end
+
+      def prompt(texts, target)
         <<~PROMPT
-          Translate the texts below out of #{@locale} and into each of: #{targets.join(', ')}.
+          Translate the texts below out of #{@locale} and into #{target}.
 
           They are the text of a report a local government publishes to its residents.
           Translate for a reader of that language rather than word by word, and keep the
@@ -114,9 +151,8 @@ module ReportBuilder
 
           #{JSON.pretty_generate(texts)}
 
-          Answer with one JSON object and nothing else: each locale code above as a key,
-          written exactly as it is written above, holding an object with exactly the same
-          ids and the translated text as values.
+          Answer with one JSON object and nothing else: exactly the same ids as keys,
+          and the translated text as values.
         PROMPT
       end
 

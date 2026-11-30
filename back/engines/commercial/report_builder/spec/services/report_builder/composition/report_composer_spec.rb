@@ -24,7 +24,7 @@ describe ReportBuilder::Composition::ReportComposer do
   # The composition is what these specs are about; what fills in the other locales
   # afterwards has its own.
   let(:translator) do
-    instance_double(ReportBuilder::Composition::Translator).tap do |double|
+    instance_double(ReportBuilder::Composition::Translator, usage: {}).tap do |double|
       allow(double).to receive(:call) { |texts| texts.transform_values { |text| { 'en' => text } } }
     end
   end
@@ -882,6 +882,26 @@ describe ReportBuilder::Composition::ReportComposer do
           { role: 'user', content: [{ text: 'Generate the report.' }] },
           { role: 'assistant', content: [{ text: 'Wrote the report.' }] }
         ]
+      end
+
+      # A patch replaces a node whole, so a text the turn rewrote comes back in one
+      # language. Every other text already has its languages, and an admin may have
+      # corrected one of them, so the turn must not touch them.
+      it 'translates the nodes it patched and leaves the rest of the report alone' do
+        allow(translator).to receive(:call) do |texts|
+          texts.transform_values { |text| { 'en' => text, 'nl-NL' => "NL #{text}" } }
+        end
+        standing = layout_with(
+          'textnode01' => node('TextMultiloc', { 'text' => { 'en' => 'Old.', 'nl-NL' => 'By hand.' } }),
+          'textnode02' => node('TextMultiloc', { 'text' => { 'en' => 'Old too.', 'nl-NL' => 'Also by hand.' } })
+        )
+        patch = { 'textnode01' => node('TextMultiloc', { 'text' => { 'en' => 'New.' } }) }
+        stub_converse(tool_call('patch_layout', { 'nodes' => patch }), done('Done.'))
+
+        layout = composer.revise(current_layout: standing, instruction: 'shorter', history: history)[:layout]
+
+        expect(layout.dig('textnode01', 'props', 'text')).to eq('en' => 'New.', 'nl-NL' => 'NL New.')
+        expect(layout.dig('textnode02', 'props', 'text')).to eq('en' => 'Old too.', 'nl-NL' => 'Also by hand.')
       end
 
       it 'continues the conversation it was given, with the report and the request in the new turn' do

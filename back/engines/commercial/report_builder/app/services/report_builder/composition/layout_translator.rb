@@ -14,15 +14,24 @@ module ReportBuilder
     class LayoutTranslator
       SUPPORTED_LOCALES = CL2_SUPPORTED_LOCALES.map(&:to_s).freeze
 
-      def initialize(locale:, translator: nil)
+      def initialize(locale:, translator: nil, recorder: nil)
         @locale = locale
-        @translator = translator || Translator.new(locale: locale)
+        @translator = translator || Translator.new(locale: locale, recorder: recorder)
       end
 
+      # What the translation cost, for the run that asked for it.
+      def usage = @translator.usage
+
       # @param graph [Hash] a craftjs graph as the run composed it.
-      # @return [Hash] the same graph, with every multiloc carrying every locale.
-      def call(graph)
-        written = multilocs(graph).select { |multiloc| multiloc[@locale].present? }
+      # @param node_ids [Enumerable<String>, nil] the nodes to translate. Nil takes the
+      #   whole graph, which is right for a run that wrote all of it. A chat turn passes
+      #   the nodes it patched: the rest already carry their languages, and some of
+      #   those were corrected by hand, so translating them again would undo the
+      #   correction.
+      # @return [Hash] the same graph, with every multiloc in scope carrying every locale.
+      def call(graph, node_ids: nil)
+        scope = node_ids.nil? ? graph : graph.slice(*node_ids.map(&:to_s))
+        written = multilocs(scope).select { |multiloc| multiloc[@locale].present? }
         return graph if written.empty?
 
         # Keyed by position: the ids only have to survive the round trip, and a

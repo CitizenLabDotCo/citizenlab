@@ -6,7 +6,7 @@ describe ReportBuilder::Composition::LayoutTranslator do
   subject(:layout_translator) { described_class.new(locale: 'en', translator: translator) }
 
   let(:translator) do
-    instance_double(ReportBuilder::Composition::Translator).tap do |double|
+    instance_double(ReportBuilder::Composition::Translator, usage: {}).tap do |double|
       allow(double).to receive(:call) do |texts|
         texts.transform_values { |text| { 'en' => text, 'nl-BE' => "NL #{text}" } }
       end
@@ -61,5 +61,24 @@ describe ReportBuilder::Composition::LayoutTranslator do
 
     expect(layout_translator.call(empty)).to eq empty
     expect(translator).not_to have_received(:call)
+  end
+
+  # A chat turn rewrites a node or two. The rest of the report already has its
+  # languages, and an admin may have corrected one of them by hand.
+  describe 'given the nodes to translate' do
+    it 'leaves every other node as it was' do
+      graph['text']['props']['text']['nl-BE'] = 'Door een mens gezet.'
+
+      layout_translator.call(graph, node_ids: ['chart'])
+
+      expect(graph.dig('text', 'props', 'text', 'nl-BE')).to eq 'Door een mens gezet.'
+      expect(graph.dig('chart', 'props', 'config', 'title'))
+        .to eq('en' => 'Participation over time', 'nl-BE' => 'NL Participation over time')
+    end
+
+    it 'asks for nothing when the nodes it was given hold no text' do
+      expect(layout_translator.call(graph, node_ids: ['ROOT'])).to eq graph
+      expect(translator).not_to have_received(:call)
+    end
   end
 end

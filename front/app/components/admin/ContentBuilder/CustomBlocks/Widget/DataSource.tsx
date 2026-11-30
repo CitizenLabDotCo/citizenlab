@@ -18,9 +18,10 @@ interface Source {
   description: MessageDescriptor;
 }
 
-// What each reporting table holds, in the words an admin sees in the platform. A
-// table with no entry here renders nothing: the whole point of this tab is that
-// nobody has to read a table name to understand a chart.
+// What each reporting table holds, in the words an admin sees in the platform.
+// A table with no entry here is still counted and still listed, under the name
+// the query used: a chart that reads two tables and names one would say it has
+// fewer sources than it has, which is worse than an unfamiliar word.
 const SOURCES: Record<string, Source | undefined> = {
   reporting_contributions: {
     name: messages.sourceContributions,
@@ -74,9 +75,27 @@ const SOURCES: Record<string, Source | undefined> = {
     name: messages.sourceReferenceDistributions,
     description: messages.sourceReferenceDistributionsDescription,
   },
+  reporting_projects: {
+    name: messages.sourceProjects,
+    description: messages.sourceProjectsDescription,
+  },
+  reporting_phases: {
+    name: messages.sourcePhases,
+    description: messages.sourcePhasesDescription,
+  },
+  reporting_sessions: {
+    name: messages.sourceSessions,
+    description: messages.sourceSessionsDescription,
+  },
+  reporting_pageviews: {
+    name: messages.sourcePageviews,
+    description: messages.sourcePageviewsDescription,
+  },
+  reporting_registrations: {
+    name: messages.sourceRegistrations,
+    description: messages.sourceRegistrationsDescription,
+  },
 };
-
-export const isKnownSource = (table: string) => !!SOURCES[table];
 
 // The admin screen that shows this data. Several tables share one, which is why
 // the destination is named separately from the source.
@@ -86,7 +105,8 @@ type Destination =
   | 'demographics'
   | 'events'
   | 'users'
-  | 'representativeness';
+  | 'representativeness'
+  | 'visitors';
 
 const DESTINATIONS: Record<string, Destination | undefined> = {
   reporting_contributions: 'participants',
@@ -102,6 +122,11 @@ const DESTINATIONS: Record<string, Destination | undefined> = {
   reporting_participants: 'participants',
   reporting_events: 'events',
   reporting_reference_distributions: 'representativeness',
+  reporting_sessions: 'visitors',
+  reporting_pageviews: 'visitors',
+  reporting_registrations: 'users',
+  // Projects and phases describe the report's own subject rather than a screen
+  // that lists them, so they get a row with no link.
 };
 
 // The report builder is a document being edited, and a half-written report is
@@ -135,6 +160,12 @@ const screenLink = (table: string, projectId?: string) => {
       return (
         <Link to="/admin/dashboard/representation" {...NEW_TAB}>
           <FormattedMessage {...messages.openRepresentativeness} />
+        </Link>
+      );
+    case 'visitors':
+      return (
+        <Link to="/admin/dashboard/visitors" {...NEW_TAB}>
+          <FormattedMessage {...messages.openVisitors} />
         </Link>
       );
     // The input manager takes no project in its URL, so this one link is the only
@@ -180,11 +211,14 @@ const screenLink = (table: string, projectId?: string) => {
   }
 };
 
+// A table nobody has written words for yet, named the way the query named it so
+// the row is at least truthful about what the chart read.
+const tableLabel = (table: string) =>
+  table.replace(/^reporting_/, '').replace(/_/g, ' ');
+
 // One row: what the chart read, what it holds, and the screen that shows it.
 const DataSource = ({ table, projectId }: Props) => {
   const source = SOURCES[table];
-  if (!source) return null;
-
   const link = screenLink(table, projectId);
 
   return (
@@ -199,11 +233,13 @@ const DataSource = ({ table, projectId }: Props) => {
       </Box>
       <Box>
         <Text m="0" fontWeight="semi-bold">
-          <FormattedMessage {...source.name} />
+          {source ? <FormattedMessage {...source.name} /> : tableLabel(table)}
         </Text>
-        <Text variant="bodyS" color="textSecondary" m="0">
-          <FormattedMessage {...source.description} />
-        </Text>
+        {source && (
+          <Text variant="bodyS" color="textSecondary" m="0">
+            <FormattedMessage {...source.description} />
+          </Text>
+        )}
         {link && (
           <Text variant="bodyS" m="0" mt="2px">
             {link}

@@ -20,7 +20,7 @@ describe ReportBuilder::Composition::ChartBlockWriter do
   # comes back tagged with the locale it is supposedly in, so a spec can see which
   # string went where without a model call.
   let(:translator) do
-    instance_double(ReportBuilder::Composition::Translator).tap do |double|
+    instance_double(ReportBuilder::Composition::Translator, usage: {}).tap do |double|
       allow(double).to receive(:call) do |texts|
         texts.transform_values do |text|
           { 'en' => text }.merge(other_locales.index_with { |locale| "#{locale}: #{text}" })

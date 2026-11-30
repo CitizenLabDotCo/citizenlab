@@ -49,12 +49,18 @@ module ReportBuilder
       # @param run_id [String, nil] the Run doing the authoring, recorded on every
       #   version so a chart can be traced back to the conversation that wrote it.
       # @param translator [Translator, nil] what fills in the platform's other locales.
-      def initialize(author, locale: nil, run_id: nil, translator: nil)
+      # @param recorder [Recorder, nil] writes what the translation asked and got to
+      #   the run's transcript, so a chart in the wrong language can be read back.
+      def initialize(author, locale: nil, run_id: nil, translator: nil, recorder: nil)
         @author = author
         @locale = locale
         @run_id = run_id
         @translator = translator
+        @recorder = recorder
       end
+
+      # What translating this block's text cost the run that asked for it.
+      def usage = @translator&.usage || {}
 
       # @param title [String] the block name admins see in the builder.
       # @param source [String] the complete TSX of the block.
@@ -233,7 +239,7 @@ module ReportBuilder
       end
 
       def translator
-        @translator ||= Translator.new(locale: locale, locales: locales)
+        @translator ||= Translator.new(locale: locale, locales: locales, recorder: @recorder)
       end
 
       # @param locales [Array<String>, nil] the languages to check the catalogues in.

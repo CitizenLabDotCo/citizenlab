@@ -65,6 +65,10 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.CustomBlocks.openRepresentativeness',
     defaultMessage: 'Open representativeness',
   },
+  openVisitors: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.openVisitors',
+    defaultMessage: 'Open visitors',
+  },
   writtenWhenGenerated: {
     id: 'app.components.admin.ContentBuilder.CustomBlocks.writtenWhenGenerated',
     defaultMessage: 'Written when this chart was generated, on {date}.',
@@ -177,5 +181,45 @@ export default defineMessages({
   sourceReferenceDistributionsDescription: {
     id: 'app.components.admin.ContentBuilder.CustomBlocks.sourceReferenceDistributionsDescription',
     defaultMessage: 'Census data used to judge representativeness',
+  },
+  sourceProjects: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.sourceProjects',
+    defaultMessage: 'Projects',
+  },
+  sourceProjectsDescription: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.sourceProjectsDescription',
+    defaultMessage: 'The projects on the platform and how they are set up',
+  },
+  sourcePhases: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.sourcePhases',
+    defaultMessage: 'Phases',
+  },
+  sourcePhasesDescription: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.sourcePhasesDescription',
+    defaultMessage: 'The phases a project runs through, and their dates',
+  },
+  sourceSessions: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.sourceSessions',
+    defaultMessage: 'Visits',
+  },
+  sourceSessionsDescription: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.sourceSessionsDescription',
+    defaultMessage: 'Each time someone opened the platform',
+  },
+  sourcePageviews: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.sourcePageviews',
+    defaultMessage: 'Page views',
+  },
+  sourcePageviewsDescription: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.sourcePageviewsDescription',
+    defaultMessage: 'The pages people looked at during a visit',
+  },
+  sourceRegistrations: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.sourceRegistrations',
+    defaultMessage: 'Registrations',
+  },
+  sourceRegistrationsDescription: {
+    id: 'app.components.admin.ContentBuilder.CustomBlocks.sourceRegistrationsDescription',
+    defaultMessage: 'When each resident created their account',
   },
 });

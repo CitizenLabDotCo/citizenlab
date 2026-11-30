@@ -70,6 +70,17 @@ RSpec.describe ReportBuilder::GenerateReportJob do
       expect(job.tracker).to be_completed
     end
 
+    # A chat turn revises what the last generation wrote, and is written in the
+    # chat's language, so the chat has to follow the report rather than whoever
+    # happened to open it first.
+    it 'moves the chat to the language this generation wrote in' do
+      report.chat!(locale: 'nl-NL')
+
+      enqueue_job.perform_now
+
+      expect(report.reload.chat.locale).to eq 'en'
+    end
+
     describe 'the record of the run' do
       it 'writes which model ran, in the report conversation, and that it finished' do
         expect { enqueue_job.perform_now }.to change(AIAssistant::Run, :count).by(1)

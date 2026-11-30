@@ -60,7 +60,73 @@ describe ReportBuilder::Composition::Translator do
     allow(ErrorReporter).to receive(:report)
 
     expect(translator.call('t0' => 'Every contribution.')).to eq('t0' => { 'en' => 'Every contribution.' })
-    expect(ErrorReporter).to have_received(:report)
+    # One per language, because each is asked for separately: which one failed is
+    # the thing worth knowing when only one does.
+    expect(ErrorReporter).to have_received(:report).twice
+  end
+
+  # One language per call, so a reply the model cut off costs that language and not
+  # the report's whole translation.
+  it 'keeps the languages that came back when one reply is unreadable' do
+    allow(ErrorReporter).to receive(:report)
+    allow(chat).to receive(:ask) do |prompt|
+      reply_class.new(
+        prompt.include?('nl-BE') ? '{"t0": "Elke bijdrage.' : '{"t0": "Chaque contribution."}'
+      )
+    end
+
+    expect(translator.call('t0' => 'Every contribution.')).to eq(
+      't0' => { 'en' => 'Every contribution.', 'fr-FR' => 'Chaque contribution.' }
+    )
+  end
+
+  it 'asks once per language it has to end up with' do
+    translator.call('t0' => 'Every contribution.')
+
+    expect(chat).to have_received(:ask).twice
+  end
+
+  # A translation is paid model work with no other trace: without this, a text that
+  # came back wrong or in the wrong language leaves nothing to read afterwards.
+  describe 'given a recorder' do
+    subject(:translator) do
+      described_class.new(locale: 'en', locales: %w[en nl-BE], chat: chat, recorder: recorder)
+    end
+
+    let(:recorder) { instance_double(ReportBuilder::Composition::Recorder, record: nil) }
+
+    it 'writes what it asked and what came back to the run' do
+      translator.call('t0' => 'Every contribution.')
+
+      expect(recorder).to have_received(:record)
+        .with(hash_including(role: 'user'), any_args).once
+      expect(recorder).to have_received(:record)
+        .with(hash_including(role: 'assistant'), any_args).once
+    end
+
+    # The prompt carries every text in the report. Replaying it would send the whole
+    # report back to the model as prose on the next turn.
+    it 'keeps the exchange out of what the next turn replays' do
+      translator.call('t0' => 'Every contribution.')
+
+      expect(recorder).to have_received(:record).with(any_args, hash_including(replayed: false)).twice
+      expect(recorder).not_to have_received(:record).with(any_args, hash_including(replayed: true))
+    end
+
+    it 'counts nothing when the provider reported nothing' do
+      translator.call('t0' => 'Every contribution.')
+
+      expect(translator.usage).to eq({})
+    end
+
+    it 'counts what the provider reported' do
+      counted = Struct.new(:content, :input_tokens, :output_tokens)
+      allow(chat).to receive(:ask).and_return(counted.new(answer, 120, 40))
+
+      translator.call('t0' => 'Every contribution.')
+
+      expect(translator.usage).to eq('input_tokens' => 120, 'output_tokens' => 40)
+    end
   end
 
   it 'leaves out the texts that are blank' do
