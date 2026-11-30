@@ -811,7 +811,7 @@ describe Permissions::PhasePermissionsService do
         :areas,
         :input_topics,
         :content_builder_layouts,
-        phases: [:report, { permissions: [:groups] }], # :permissions
+        phases: [:reports, { permissions: [:groups] }], # :permissions
         admin_publication: [:children]
       )
 
@@ -845,7 +845,7 @@ describe Permissions::PhasePermissionsService do
         :areas,
         :input_topics,
         :content_builder_layouts,
-        phases: [:report, { permissions: [:groups] }], # :permissions
+        phases: [:reports, { permissions: [:groups] }], # :permissions
         admin_publication: [:children]
       )
 
