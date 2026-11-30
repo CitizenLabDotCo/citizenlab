@@ -202,6 +202,25 @@ resource 'Projects' do
           .to eq [first_report.id, later_report.id]
       end
 
+      example 'Get the reports of a project as its moderator', document: false do
+        report = create(:report, project: @projects.first)
+        SettingsService.new.activate_feature!('llm_reporting')
+        header_token_for create(:project_moderator, projects: [@projects.first])
+
+        do_request
+        expect(json_response.dig(:data, :relationships, :reports, :data).pluck(:id)).to eq [report.id]
+      end
+
+      example 'Leave the list of reports of a project out for a resident', document: false do
+        create(:report, project: @projects.first)
+        SettingsService.new.activate_feature!('llm_reporting')
+        header_token_for create(:user)
+
+        do_request
+        assert_status 200
+        expect(json_response.dig(:data, :relationships).keys).not_to include :reports
+      end
+
       example 'Leave the reports of a project out while LLM reporting is off', document: false do
         create(:report, project: @projects.first)
 

@@ -16,5 +16,4 @@ class WebApi::V1::PhaseMiniSerializer < WebApi::V1::BaseSerializer
 
   belongs_to :project
   has_one :report, serializer: ReportBuilder::WebApi::V1::ReportSerializer, &:report
-  has_many :reports, serializer: ReportBuilder::WebApi::V1::ReportSerializer
 end
