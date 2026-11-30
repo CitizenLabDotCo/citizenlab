@@ -72,7 +72,7 @@ resource 'Phases' do
       # there is nothing for the relationship to link to.
       override_permissions!(phase)
       first_report = create(:report, phase: phase, created_at: 2.days.ago)
-      published_report = create(:report, :visible, phase: phase, created_at: 1.day.ago)
+      later_report = create(:report, :visible, phase: phase, created_at: 1.day.ago)
       do_request
       assert_status 200
 
@@ -87,13 +87,14 @@ resource 'Phases' do
         data: { id: phase.project_id, type: 'project' }
       })
 
-      # `report` is the one a screen with room for one shows: the published one.
+      # `report` is the one a screen with room for one shows, and `report_public` is
+      # about that one: a page that is told it is public goes on to show it.
       expect(json_response.dig(:data, :relationships, :report)).to match({
-        data: { id: published_report.id, type: 'report' }
+        data: { id: first_report.id, type: 'report' }
       })
       expect(json_response.dig(:data, :relationships, :reports, :data).pluck(:id))
-        .to eq [first_report.id, published_report.id]
-      expect(json_response.dig(:data, :attributes, :report_public)).to be true
+        .to eq [first_report.id, later_report.id]
+      expect(json_response.dig(:data, :attributes, :report_public)).to be false
 
       expect(json_response.dig(:data, :relationships, :permissions, :data).size)
         .to eq(Permission.available_actions(phase).length)

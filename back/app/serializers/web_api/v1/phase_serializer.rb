@@ -60,7 +60,7 @@ class WebApi::V1::PhaseSerializer < WebApi::V1::BaseSerializer
   end
 
   attribute :report_public do |phase|
-    phase.reports.any?(&:public?)
+    phase.report&.public?
   end
 
   attribute :custom_form_persisted do |object|

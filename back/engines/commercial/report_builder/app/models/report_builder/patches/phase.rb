@@ -7,9 +7,13 @@ module ReportBuilder::Patches::Phase
     end
   end
 
-  # The report shown where there is room for one: the one residents can see if
-  # there is one, else the first made, so a later report does not take its place.
+  # The report shown where there is room for one: the first made, so a later report
+  # does not take its place. Not the visible one: hiding it would swap another report
+  # into the screen it was hidden from, and the next click would publish that one.
+  #
+  # Loads the whole list, which the serializer reads next: `reports.first` would be a
+  # query of its own.
   def report
-    reports.find(&:visible) || reports.first
+    reports.to_a.first
   end
 end

@@ -18,18 +18,26 @@ RSpec.describe ReportBuilder::Patches::Phase do
       expect(phase.report).to be_nil
     end
 
-    it 'is the first report made when none is visible' do
+    it 'is the first report made' do
       create(:report, phase: phase, created_at: 1.day.ago)
       first = create(:report, phase: phase, created_at: 2.days.ago)
 
       expect(phase.report).to eq first
     end
 
-    it 'is the visible report when there is one' do
-      create(:report, phase: phase, created_at: 2.days.ago)
-      visible = create(:report, :visible, phase: phase, created_at: 1.day.ago)
+    it 'stays the same when a report is hidden or made visible' do
+      first = create(:report, :visible, phase: phase, created_at: 2.days.ago)
+      later = create(:report, :visible, phase: phase, created_at: 1.day.ago)
 
-      expect(phase.report).to eq visible
+      expect { first.update!(visible: false) }.not_to change { phase.reload.report }.from(first)
+      expect { later.update!(visible: false) }.not_to change { phase.reload.report }.from(first)
+    end
+
+    it 'costs one query together with the list' do
+      create_list(:report, 2, phase: phase)
+      phase.reload
+
+      expect { [phase.report, phase.report_ids] }.not_to exceed_query_limit(1)
     end
   end
 end
