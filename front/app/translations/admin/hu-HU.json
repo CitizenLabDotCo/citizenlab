@@ -1582,6 +1582,7 @@
   "app.containers.Admin.projects.all.components.manageButtonLabel": "Edit",
   "app.containers.Admin.projects.all.copyProjectButton": "Projekt másolása",
   "app.containers.Admin.projects.all.copyProjectError": "Hiba történt a projekt másolása közben, kérjük, próbálja meg később.",
+  "app.containers.Admin.projects.all.copyProjectInProgressError": "Egy másik, azonos című másolat készítése még folyamatban van. Kérjük, próbálja meg újra egy pillanat múlva.",
   "app.containers.Admin.projects.all.copyingProject": "Projekt másolása…",
   "app.containers.Admin.projects.all.customiseEnd": "Szabja testre az űrlap végét.",
   "app.containers.Admin.projects.all.customiseStart": "Szabja testre az űrlap elejét.",

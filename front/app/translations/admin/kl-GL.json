@@ -1582,6 +1582,7 @@
   "app.containers.Admin.projects.all.components.manageButtonLabel": "Manage",
   "app.containers.Admin.projects.all.copyProjectButton": "Copy project",
   "app.containers.Admin.projects.all.copyProjectError": "There was an error copying this project, please try again later.",
+  "app.containers.Admin.projects.all.copyProjectInProgressError": "Ateqataatut assilineqarnera suli suliarineqarpoq. Erninnaq misileqqiguk.",
   "app.containers.Admin.projects.all.copyingProject": "Suliniut assilineqarpoq…",
   "app.containers.Admin.projects.all.customiseEnd": "Immikkoortup naggataa nammineq ilusileruk.",
   "app.containers.Admin.projects.all.customiseStart": "Immersugassap aallartinnera tulluarsaruk.",
