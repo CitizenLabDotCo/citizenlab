@@ -2,6 +2,10 @@
 
 module BulkImportIdeas::Parsers::Pdf
   class LLMFormParser
+    # The provider words its limits on compiling a response schema in more than one way
+    SCHEMA_REJECTED_MESSAGES = ['grammar is too large', 'Schema is too complex'].freeze
+    NUMBER_PATTERN = /\A-?\d+(\.\d+)?\z/
+
     def initialize(phase, locale, personal_data_enabled: false, printable_fields: nil)
       @phase = phase
       @locale = locale
@@ -35,17 +39,21 @@ module BulkImportIdeas::Parsers::Pdf
       message = Analysis::LLM::Message.new(prompt, pdf_file)
 
       begin
-        response = llm.chat(message, response_schema: schema_builder.output_schema)
-      rescue RubyLLM::BadRequestError => e
-        raise unless e.message.include?('grammar is too large')
-
-        response = llm.chat(message)
+        response = chat_with_schema_fallback(message)
       rescue RubyLLM::ForbiddenError => e
         raise unless e.message.include?('Signature expired')
 
         raise BulkImportIdeas::Error.new 'bulk_import_pdf_parsing_timeout', value: file_uploader.url
       end
       parse_response(response)
+    end
+
+    def chat_with_schema_fallback(message)
+      llm.chat(message, response_schema: schema_builder.output_schema)
+    rescue RubyLLM::BadRequestError => e
+      raise unless SCHEMA_REJECTED_MESSAGES.any? { |text| e.message.include?(text) }
+
+      llm.chat(message)
     end
 
     # RubyLLM auto-parses JSON when a schema is set, so response may be a Hash or a String.
@@ -76,10 +84,12 @@ module BulkImportIdeas::Parsers::Pdf
         when :personal_data
           next if not_found?(answer)
 
+          answer = personal_data_answer(answer, field_info[:personal_field])
           result[field_info[:label]] = answer if answer.present?
         when :field
           next if not_found?(answer)
 
+          answer = field_answer(answer, field_info)
           result[field_info[:field_key]] = answer if answer.present?
         when :matrix
           matrix_answer = build_matrix_answer(answer, field_info)
@@ -90,15 +100,57 @@ module BulkImportIdeas::Parsers::Pdf
       result
     end
 
+    # A retry has no response schema, so the model can answer with any JSON value
+    def personal_data_answer(answer, personal_field)
+      # The import reads any consent value as a yes, so only a ticked box can pass
+      if personal_field == :consent
+        'checked' if [true, 'checked'].include?(answer)
+      elsif answer.is_a?(String)
+        answer
+      end
+    end
+
+    def field_answer(answer, field_info)
+      return checkbox_answer(answer) if field_info[:checkbox]
+      return numeric_answer(answer, field_info[:maximum]) if field_info[:number]
+      return text_answer(answer) if field_info[:text]
+
+      answer unless [true, false].include?(answer)
+    end
+
+    # The import turns the answer into a string, so a list of lines is joined here
+    def text_answer(answer)
+      case answer
+      when String, Numeric
+        answer
+      when Array
+        answer.without(FormSyncSchemaBuilder::NOT_FOUND).join("\n") if answer.all?(String)
+      end
+    end
+
+    def checkbox_answer(answer)
+      'checked' if answer == 1 || %w[checked x true yes].include?(answer.to_s.downcase)
+    end
+
+    # A scale has a maximum, and only takes the whole numbers up to it
+    def numeric_answer(answer, maximum)
+      text = answer.to_s.strip
+      return unless text.match?(NUMBER_PATTERN)
+
+      number = text.to_f
+      return if number == -1 # How the schema says "unanswered"
+      return if maximum && !(1..maximum).to_a.include?(number)
+
+      answer
+    end
+
     def build_matrix_answer(answer, field_info)
       return {} unless answer.is_a?(Hash)
 
       result = {}
       field_info[:statements].each do |sub_key, statement_key|
-        sub_answer = answer[sub_key]
-        next if sub_answer.blank? || not_found?(sub_answer) || sub_answer == 0
-
-        result[statement_key] = sub_answer
+        column = numeric_answer(answer[sub_key], field_info[:maximum])
+        result[statement_key] = column.to_i if column
       end
       result
     end

@@ -129,7 +129,7 @@ module BulkImportIdeas::Parsers::Pdf
                      'Return an empty string if the question was left unanswered.'
       }
       required << question_key
-      @key_mapping[question_key] = { type: :field, field_key: field.key }
+      @key_mapping[question_key] = { type: :field, field_key: field.key, text: true }
     end
 
     def add_number_property(field, question_key, question_num, properties, required)
@@ -141,7 +141,7 @@ module BulkImportIdeas::Parsers::Pdf
                      'Return -1 if the question was left unanswered or was not in the document.'
       }
       required << question_key
-      @key_mapping[question_key] = { type: :field, field_key: field.key }
+      @key_mapping[question_key] = { type: :field, field_key: field.key, number: true }
     end
 
     def add_selection_property(field, question_key, question_num, properties, required)
@@ -174,7 +174,7 @@ module BulkImportIdeas::Parsers::Pdf
         enum: scale_values + ['', NOT_FOUND]
       }
       required << question_key
-      @key_mapping[question_key] = { type: :field, field_key: field.key }
+      @key_mapping[question_key] = { type: :field, field_key: field.key, number: true, maximum: max }
     end
 
     def add_ranking_property(field, question_key, question_num, properties, required)
@@ -236,7 +236,8 @@ module BulkImportIdeas::Parsers::Pdf
       @key_mapping[question_key] = {
         type: :matrix,
         field_key: field.key,
-        statements: statement_mapping
+        statements: statement_mapping,
+        maximum: field.maximum
       }
     end
 
@@ -249,7 +250,7 @@ module BulkImportIdeas::Parsers::Pdf
         enum: ['checked', '', NOT_FOUND]
       }
       required << question_key
-      @key_mapping[question_key] = { type: :field, field_key: field.key }
+      @key_mapping[question_key] = { type: :field, field_key: field.key, checkbox: true }
     end
 
     def add_unsupported_property(field, question_key, question_num, properties, required)
