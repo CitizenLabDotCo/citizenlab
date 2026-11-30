@@ -141,7 +141,14 @@ const GenerateReportButton = ({
           createAndGenerate();
         }}
       >
-        {formatMessage(label({ busy: running, failed, reportId, hasContent }))}
+        {formatMessage(
+          label({
+            busy: running || creating || starting,
+            failed,
+            reportId,
+            hasContent,
+          })
+        )}
       </ButtonWithLink>
       {/* The run keeps going until the loop reads the flag between rounds, so the
           button stays while the tracker still says running. */}
