@@ -215,6 +215,8 @@ module Surveys
         if field_value.is_a? Array
           # Multiple options selected (multiselect - legacy support)? We find the furthest page
           option_ids = field.options.select { |o| field_value.include?(o.key) }.map(&:id)
+          return if option_ids.empty? # Only deleted options, which match no rule, like in the form
+
           furthest_page_id = option_ids.map { |option_id| goto_page_id(field, option_id) }
             .max_by { |id| all_page_ids.index(id) }
 
@@ -222,6 +224,8 @@ module Surveys
         else
           # Individual option selected (single select / linear scale)
           option_value = field.supports_linear_scale? ? field_value : field.options.find { |o| o.key == field_value }&.id
+          return if option_value.nil? # A deleted option matches no rule, like in the form
+
           option_next_page_id = goto_page_id(field, option_value)
           return option_next_page_id if option_next_page_id
         end

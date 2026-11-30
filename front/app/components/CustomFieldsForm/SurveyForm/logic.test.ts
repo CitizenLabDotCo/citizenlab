@@ -728,7 +728,7 @@ describe('determineNextPageNumber edge cases', () => {
       expect(nextPage(pages, { q: 'a' })).toBe(1);
     });
 
-    it('matches no rule for the key of an option that no longer exists (currently existing bug, B15)', () => {
+    it('matches no rule for the key of an option that no longer exists', () => {
       const pages = buildPages(abcOptionsWithIdEqualToKey, [
         { if: 'a', goto_page_id: 'p3' },
         { if: 'any_other_answer', goto_page_id: 'p4' },

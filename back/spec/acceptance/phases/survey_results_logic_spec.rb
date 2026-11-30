@@ -149,14 +149,14 @@ resource 'Phases' do
       expect(seen_counts).to eq [3, 1, 2]
     end
 
-    example 'Treats an answer whose option was deleted as any other answer (currently existing bug, B15)', document: false do
-      select_field.update!(logic: { rules: [{ if: cat.id, goto_page_id: page2.id }, { if: 'any_other_answer', goto_page_id: form_end.id }] })
+    example 'Matches no rule for an answer whose option was deleted, like the respondent form', document: false do
+      select_field.update!(logic: { rules: [{ if: cat.id, goto_page_id: page3.id }, { if: 'any_other_answer', goto_page_id: form_end.id }] })
       respond(select_field: 'deleted_option')
 
       do_request
 
       assert_status 200
-      expect(seen_counts).to eq [1, 0, 0]
+      expect(seen_counts).to eq [1, 1, 1]
     end
 
     example 'Ignores a linear scale rule stored with a string value (current behaviour)', document: false do

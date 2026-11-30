@@ -329,6 +329,10 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         expect(next_page_for(%w[cow])).to eq mid_page_field2.id
       end
 
+      it 'returns no target when only deleted options are selected, like the respondent form' do
+        expect(next_page_for(%w[deleted_option])).to be_nil
+      end
+
       it 'raises when options with and without a rule are selected together (currently existing bug, N1)' do
         expect { next_page_for(%w[cat cow]) }.to raise_error(ArgumentError, /comparison of/)
       end
