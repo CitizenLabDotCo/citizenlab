@@ -17,27 +17,14 @@ class ShareAIAssistantConversations < ActiveRecord::Migration[7.2]
     add_index :ai_assistant_conversations, %i[subject_type subject_id surface_key],
       unique: true, where: 'user_id IS NULL', name: 'index_ai_assistant_conversations_shared_on_subject'
 
-    # A message in the words each of its readers needs: `content` is the text the chat
-    # shows, `model_text` what the model is sent in its place — the prompt an app
-    # writes around what a person typed, or a step of a long run the chat has nothing
-    # to show for. They are one message and always read together, so they are one
-    # column; `content` moves into it.
-    add_column :ai_assistant_messages, :context, :jsonb, null: false, default: {}
-    reversible do |dir|
-      dir.up do
-        safety_assured do
-          execute <<~SQL.squish
-            UPDATE ai_assistant_messages
-            SET context = jsonb_build_object('content', content)
-            WHERE content IS NOT NULL
-          SQL
-        end
-      end
-      dir.down do
-        safety_assured { execute "UPDATE ai_assistant_messages SET content = context->>'content'" }
-      end
-    end
-    safety_assured { remove_column :ai_assistant_messages, :content, :text }
+    # Who a message is for. Most are for both and say the same thing to each. A message
+    # can also be for the chat panel only (what a person typed, a closing reply) or for
+    # the model only (prompt scaffolding, the steps of a long run).
+    add_column :ai_assistant_messages, :displayed, :boolean, null: false, default: true
+    add_column :ai_assistant_messages, :replayed, :boolean, null: false, default: true
+    # Neither flag set is always a mistake: the write was meant for one of them.
+    add_check_constraint :ai_assistant_messages, 'displayed OR replayed',
+      name: 'message_has_an_audience', validate: false
 
     # Who wrote it. A shared conversation has no owner, so this is the only record of
     # who said what, and nothing can fill it in after the fact. Nullified rather than

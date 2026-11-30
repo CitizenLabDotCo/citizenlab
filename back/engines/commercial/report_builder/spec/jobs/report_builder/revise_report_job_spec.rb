@@ -16,7 +16,7 @@ RSpec.describe ReportBuilder::ReviseReportJob do
   let!(:chat) do
     report.chat!(locale: 'en').tap { |chat| chat.update!(status: 'running', turn_started_at: Time.current) }
   end
-  let!(:turn) { chat.messages.create!(role: 'user', content: 'make it shorter') }
+  let!(:turn) { chat.messages.create!(role: 'user', content: 'make it shorter', replayed: false) }
   let(:revised_layout) do
     {
       'ROOT' => {
@@ -60,7 +60,7 @@ RSpec.describe ReportBuilder::ReviseReportJob do
       job.perform_now
 
       expect(report.reload.layout.craftjs_json).to eq revised_layout
-      expect(shown.last).to have_attributes(role: 'assistant', content: 'Trimmed the summary.')
+      expect(shown.last).to have_attributes(role: 'assistant', content: 'Trimmed the summary.', replayed: false)
       expect(job.tracker.reload).to be_completed
     end
 
@@ -113,7 +113,7 @@ RSpec.describe ReportBuilder::ReviseReportJob do
 
       stub_revision({ layout: nil, reply: 'It shows weekly participants.' })
       chat.update!(status: 'running')
-      next_turn = chat.messages.create!(role: 'user', content: 'what is that')
+      next_turn = chat.messages.create!(role: 'user', content: 'what is that', replayed: false)
       described_class.with_tracking(owner: owner)
         .perform_later(report, instruction: 'what is that', locale: 'en', craftjs_json: nil, turn_id: next_turn.id)
         .perform_now
@@ -127,11 +127,11 @@ RSpec.describe ReportBuilder::ReviseReportJob do
       # the one the conversation continues from.
       generation = create(:report_run, report: report, kind: 'generation', stopped_because: 'done',
         applied_at: Time.current)
-      generation.append_message!(role: 'user', model_text: 'Generate the report.')
-      generation.append_message!(role: 'assistant').tool_calls.create!(
+      generation.append_message!(role: 'user', content: 'Generate the report.', displayed: false)
+      generation.append_message!(role: 'assistant', displayed: false).tool_calls.create!(
         tool_use_id: 't1', name: 'get_layout', arguments: {}, status: 'auto_executed', result: 'empty'
       )
-      generation.append_message!(role: 'assistant', model_text: 'Wrote it.')
+      generation.append_message!(role: 'assistant', content: 'Wrote it.', displayed: false)
       expect_any_instance_of(ReportBuilder::Composition::ReportComposer)
         .to receive(:revise)
         .with(hash_including(instruction: 'make it shorter', history: [
@@ -186,7 +186,7 @@ RSpec.describe ReportBuilder::ReviseReportJob do
       stub_revision({ layout: nil, reply: 'ok' })
       job = enqueue_job
       chat.fail_turn!('turn_timed_out')
-      chat.messages.create!(role: 'user', content: 'and add a chart')
+      chat.messages.create!(role: 'user', content: 'and add a chart', replayed: false)
       chat.update!(status: 'running', turn_started_at: Time.current)
 
       expect { job.perform_now }.not_to change(AIAssistant::Run, :count)
@@ -198,7 +198,7 @@ RSpec.describe ReportBuilder::ReviseReportJob do
 
     it 'leaves a newer turn alone when the chat moves on while it is working' do
       allow_any_instance_of(ReportBuilder::Composition::ReportComposer).to receive(:revise) do
-        chat.messages.create!(role: 'user', content: 'and add a chart')
+        chat.messages.create!(role: 'user', content: 'and add a chart', replayed: false)
         { layout: nil, reply: 'ok' }
       end
       allow_any_instance_of(ReportBuilder::Composition::ReportComposer)

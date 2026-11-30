@@ -58,7 +58,7 @@ module ReportBuilder
       # What a run adds to a prompt that replays it. Asked of the code that does the
       # replaying, so that what is budgeted for and what is sent cannot drift apart.
       def size_in_chars(run)
-        Messages.replayed_size(run.messages)
+        Messages.replayed_size(run.replayed_messages)
       end
     end
   end

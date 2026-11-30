@@ -6,7 +6,7 @@ describe ReportBuilder::Composition::Session do
   let(:report) { create(:report) }
 
   def write(run, role, text)
-    run.append_message!(role: role, model_text: text)
+    run.append_message!(role: role, content: text, displayed: false)
   end
 
   # saved: whether this run's work reached the report. Only a generation that did
