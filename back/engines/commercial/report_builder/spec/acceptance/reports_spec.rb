@@ -673,7 +673,7 @@ resource 'Reports' do
           relationships: hash_including(
             owner: { data: { id: current_user.id, type: 'user' } },
             project: { data: { id: phase.project_id, type: 'project' } },
-            context: { data: { id: phase.id, type: 'phase' } }
+            context: { data: { id: report.id, type: 'report' } }
           )
         )
       end
@@ -681,7 +681,7 @@ resource 'Reports' do
       example '[error] Generate a report while a run is already in progress', :active_job_que_adapter do
         create(
           :jobs_tracker,
-          context: phase,
+          context: report,
           root_job_type: ReportBuilder::GenerateReportJob.name,
           project: phase.project
         )
@@ -708,7 +708,22 @@ resource 'Reports' do
         do_request(id: project_report.id)
 
         assert_status 202
-        expect(response_data.dig(:relationships, :context, :data, :type)).to eq 'project'
+        expect(response_data[:relationships]).to include(
+          context: { data: { id: project_report.id, type: 'report' } },
+          project: { data: { id: project_report.project_id, type: 'project' } }
+        )
+      end
+
+      # A project can have several reports, and a run on one is not a run on the others.
+      example 'Generate a report while another report of the project is being generated', :active_job_que_adapter, document: false do
+        project = create(:project)
+        running, other = create_list(:report, 2, project: project)
+        create(:jobs_tracker, context: running, root_job_type: ReportBuilder::GenerateReportJob.name, project: project)
+
+        expect { do_request(id: other.id) }
+          .to change { QueJob.by_job_class(ReportBuilder::GenerateReportJob).count }.by(1)
+
+        assert_status 202
       end
 
       example '[error] Generate a report about neither a phase nor a project' do
@@ -931,7 +946,7 @@ resource 'Reports' do
       example '[error] Ask for a change while the report is being generated', :active_job_que_adapter do
         create(
           :jobs_tracker,
-          context: report.phase,
+          context: report,
           root_job_type: ReportBuilder::GenerateReportJob.name,
           project: report.phase.project
         )

@@ -86,12 +86,15 @@ module ReportBuilder
       mark_as_complete!
     end
 
-    # The phase or the project, not the report: the tracker's project (which its
-    # policy authorizes against) is derived from the context, and the frontend polls
-    # by the context it has at hand.
+    # The report itself, not its phase or project: either can have several reports,
+    # and a run on one of them is not a run on the others.
     def job_tracking_context
-      report = arguments.first
-      report.phase || report.project
+      arguments.first
+    end
+
+    # A phase report has no project of its own; the tracker takes the phase's.
+    def job_tracking_project_id(report)
+      report.reported_project&.id
     end
 
     # Same signature as +run+.

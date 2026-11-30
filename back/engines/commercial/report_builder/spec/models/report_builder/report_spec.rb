@@ -127,7 +127,7 @@ RSpec.describe ReportBuilder::Report do
       create(
         :jobs_tracker,
         root_job_type: ReportBuilder::GenerateReportJob.name,
-        context: report.project,
+        context: report,
         project: report.project,
         completed_at: completed ? Time.current : nil,
         created_at: created_at
@@ -140,6 +140,14 @@ RSpec.describe ReportBuilder::Report do
       generation_tracker(report)
 
       expect(described_class.listable).not_to include(report)
+    end
+
+    it 'lists an empty project report while another report of the project is being generated' do
+      report = create(:report, :with_project)
+      report.layout.update!(craftjs_json: {})
+      generation_tracker(create(:report, project: report.project))
+
+      expect(described_class.listable).to include(report)
     end
 
     it 'lists an empty project report once the run is over, so it can be opened or deleted' do
@@ -181,7 +189,7 @@ RSpec.describe ReportBuilder::Report do
       create(
         :jobs_tracker,
         root_job_type: ReportBuilder::GenerateReportJob.name,
-        context: report.project,
+        context: report,
         project: report.project,
         completed_at: completed ? Time.current : nil,
         created_at: created_at
@@ -196,6 +204,12 @@ RSpec.describe ReportBuilder::Report do
 
     it 'is nothing once the run has completed' do
       generation_tracker(report, completed: true)
+
+      expect(report.running_generation_tracker).to be_nil
+    end
+
+    it 'is nothing for a run on another report of the same project' do
+      generation_tracker(create(:report, project: report.project))
 
       expect(report.running_generation_tracker).to be_nil
     end

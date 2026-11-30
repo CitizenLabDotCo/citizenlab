@@ -29,18 +29,27 @@ interface Props {
 
 // One button for the whole life of a project's report: it writes the report the
 // first time, shows the run while it lasts, and afterwards opens what it wrote.
-const GenerateReportButton = ({ projectId, reportId }: Props) => {
+const GenerateReportButton = ({
+  projectId,
+  reportId: projectReportId,
+}: Props) => {
   const llmReportingEnabled = useFeatureFlag({ name: 'llm_reporting' });
   const { formatMessage } = useIntl();
   const queryClient = useQueryClient();
-  const { mutate: addReport, isPending: creating } = useAddReport();
+  const {
+    mutate: addReport,
+    isPending: creating,
+    data: addedReport,
+  } = useAddReport();
+  // The project only names a report this button has just made once it is fetched
+  // again, and the run on that report has to be followed from the start.
+  const reportId = projectReportId ?? addedReport?.data.id;
   const { mutate: generateReport, isPending: starting } = useGenerateReport();
   const { mutate: cancelGeneration, isPending: stopping } =
     useCancelReportGeneration();
-  const { data: jobs } = useReportGenerationJob(
-    { type: 'Project', id: projectId },
-    { enabled: llmReportingEnabled }
-  );
+  const { data: jobs } = useReportGenerationJob(reportId, {
+    enabled: llmReportingEnabled,
+  });
   const { data: layout, isLoading: loadingLayout } = useReportLayout(
     llmReportingEnabled ? reportId : undefined
   );
@@ -70,11 +79,7 @@ const GenerateReportButton = ({ projectId, reportId }: Props) => {
   const hasContent =
     Object.keys(layout?.data.attributes.craftjs_json ?? {}).length > 0;
 
-  const generate = (id: string) =>
-    generateReport({
-      reportId: id,
-      context: { type: 'Project', id: projectId },
-    });
+  const generate = (id: string) => generateReport({ reportId: id });
 
   // Wait for the layout before deciding: until it is read there is no telling
   // whether this report has content, and guessing wrong offers to overwrite a

@@ -6,11 +6,9 @@ import { IJob } from 'api/jobs/types';
 import fetcher from 'utils/cl-react-query/fetcher';
 
 import reportGenerationKeys from './keys';
-import { GenerationContext } from './useReportGenerationJob';
 
 type GenerateParams = {
   reportId: string;
-  context: GenerationContext;
 };
 
 // Starts the background composition job (409 if one is already running).
@@ -27,10 +25,10 @@ const useGenerateReport = () => {
 
   return useMutation<IJob, CLErrors, GenerateParams>({
     mutationFn: generateReport,
-    onSettled: (_data, _error, { context }) => {
+    onSettled: (_data, _error, { reportId }) => {
       // Kicks the poll into action — also on a 409, to show the running job.
       queryClient.invalidateQueries({
-        queryKey: reportGenerationKeys.list(context),
+        queryKey: reportGenerationKeys.list({ reportId }),
       });
     },
   });

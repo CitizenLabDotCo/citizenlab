@@ -111,8 +111,8 @@ module ReportBuilder
             WHERE jobs_trackers.root_job_type = :job
               AND jobs_trackers.completed_at IS NULL
               AND jobs_trackers.created_at > :since
-              AND jobs_trackers.context_type = 'Project'
-              AND jobs_trackers.context_id = report_builder_reports.project_id
+              AND jobs_trackers.context_type = 'ReportBuilder::Report'
+              AND jobs_trackers.context_id = report_builder_reports.id
           )
         SQL
         job: ReportBuilder::GenerateReportJob.name,
@@ -208,14 +208,9 @@ module ReportBuilder
     # same question the listable scope asks in SQL, for a single report. Failed
     # jobs complete their tracker (with job_errors), so they don't block a new run.
     def running_generation_tracker
-      context = phase || project
-      # A report about neither cannot be generated, and `context: nil` would match
-      # trackers that have none.
-      return nil if context.nil?
-
       ::Jobs::Tracker
         .where(
-          context: context,
+          context: self,
           root_job_type: ReportBuilder::GenerateReportJob.name,
           completed_at: nil
         )
