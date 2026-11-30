@@ -123,4 +123,43 @@ RSpec.describe FormLogic::ReferenceWalker do
       expect(described_class.drop_field({ 'next' => 'p2' }, 'p2')).to eq({})
     end
   end
+
+  describe 'stored (v1) logic' do
+    let(:rules_logic) do
+      { 'rules' => [
+        { 'if' => 'red', 'goto_page_id' => 'p3' },
+        { 'if' => 3, 'goto_page_id' => 'p4' },
+        { 'if' => 'any_other_answer', 'goto_page_id' => 'form_end' },
+        { 'if' => 'no_answer', 'goto_page_id' => 'p3' }
+      ] }
+    end
+
+    it 'remaps option ids and targets, and leaves scale values and catch-alls alone' do
+      expect(described_class.remap(rules_logic, { 'red' => 'r', 'p3' => 'q3', 'form_end' => 'e' })).to eq('rules' => [
+        { 'if' => 'r', 'goto_page_id' => 'q3' },
+        { 'if' => 3, 'goto_page_id' => 'p4' },
+        { 'if' => 'any_other_answer', 'goto_page_id' => 'e' },
+        { 'if' => 'no_answer', 'goto_page_id' => 'q3' }
+      ])
+      expect(described_class.remap({ 'next_page_id' => 'p3' }, { 'p3' => 'q3' })).to eq('next_page_id' => 'q3')
+      expect(rules_logic['rules'].first['if']).to eq 'red'
+    end
+
+    it 'keeps an empty rules list and no logic as they are' do
+      expect(described_class.remap({ 'rules' => [] }, { 'red' => 'r' })).to eq('rules' => [])
+      expect(described_class.remap({}, { 'red' => 'r' })).to eq({})
+    end
+
+    it 'drops the rules of a deleted option' do
+      expect(described_class.drop_option(rules_logic, 'red')['rules'].pluck('if')).to eq [3, 'any_other_answer', 'no_answer']
+      expect(described_class.drop_option({ 'rules' => [{ 'if' => 'red', 'goto_page_id' => 'p3' }] }, 'red')).to eq('rules' => [])
+      expect(described_class.drop_option({ 'next_page_id' => 'p3' }, 'p3')).to eq('next_page_id' => 'p3')
+    end
+
+    it 'drops the rules and the page default that go to a deleted page' do
+      expect(described_class.drop_field(rules_logic, 'p3')['rules'].pluck('if')).to eq [3, 'any_other_answer']
+      expect(described_class.drop_field({ 'next_page_id' => 'p3' }, 'p3')).to eq({})
+      expect(described_class.drop_field({ 'next_page_id' => 'p4' }, 'p3')).to eq('next_page_id' => 'p4')
+    end
+  end
 end
