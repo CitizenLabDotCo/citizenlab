@@ -54,12 +54,17 @@ class IdeaCustomFieldsService
     enabled_fields_with_other_options.select(&:supports_xlsx_import?)
   end
 
-  def fields_to_validate_on_import
-    # Currently we do not handle forms with logic, since we cannot validate required
-    # fields as the logic may hide required fields based on previous answers.
-    return [] if form_has_logic?
-
-    enabled_fields.select { |f| f.required? && !f.built_in? && f.supports_submission? }
+  # The required questions on the idea's path through the form's logic that it leaves
+  # unanswered. Built-in fields are left to the idea's own validations.
+  def unanswered_required_fields_on_import(idea)
+    fields = @import_fields ||= enabled_fields
+    @import_guard ||= FormLogic::SubmissionGuard.new(fields)
+    values = fields.reject(&:page?).each_with_object({}) do |field, result|
+      value = idea.answer_for_key(field.key)&.value
+      result[field.key] = value unless value.nil?
+    end
+    missing_keys = @import_guard.call(values, publishing: true).missing_required_keys
+    fields.select { |f| missing_keys.include?(f.key) && !f.built_in? && f.supports_submission? }
   end
 
   def enabled_fields
@@ -169,10 +174,6 @@ class IdeaCustomFieldsService
   end
 
   private
-
-  def form_has_logic?
-    all_fields.any? { |field| field.logic.present? && field.logic != { 'rules' => [] } }
-  end
 
   # @param fields [Enumerable<CustomField>]
   # @return [Array<CustomField>]
