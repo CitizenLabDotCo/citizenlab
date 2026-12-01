@@ -190,14 +190,16 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         ]
       end
 
-      it 'leaves out the page default when a question on the page has rules, as respondents never follow it' do
+      it 'puts the page default after the question rules, as respondents follow it only when no rule applies' do
         page1.update!(logic: { 'next_page_id' => page2.id })
         pf = IdeaCustomFieldsService.new(custom_form).printable_fields
         gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
         fields = build_field_hashes_from(pf)
         gen.attach_logic_instructions(fields)
 
-        expect(fields.find { |f| f[:id] == scale_field.id }[:logic_instructions]).not_to include 'Go to <strong>Section B</strong> next.'
+        instructions = fields.find { |f| f[:id] == scale_field.id }[:logic_instructions].split('<br>')
+        expect(instructions.size).to eq 5
+        expect(instructions.last).to eq '<em>Go to <strong>Section B</strong> next.</em>'
       end
     end
 

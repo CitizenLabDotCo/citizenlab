@@ -106,18 +106,21 @@ RSpec.describe FormLogic::LegacyNormalizer do
     )
   end
 
-  it 'ignores the page default when a question on the page has rules, and reports it' do
+  it 'keeps the page default next to the jumps of a question on the page' do
     result = normalize(page('p1', { 'next_page_id' => 'p4' }), question('q', 'select', [rule('a-id', 'p3')], options: %w[a]), *pages)
 
-    expect(result.logic['p1'].keys).to eq(['jumps'])
-    expect(result.report).to include(field_id: 'p1', reason: :page_default_ignored, rule: { 'next_page_id' => 'p4' })
+    expect(result.logic['p1']).to eq(
+      'jumps' => [{ 'when' => { 'field' => 'q', 'op' => 'one_of', 'value' => ['a-id'] }, 'goto' => 'p3' }],
+      'next' => 'p4'
+    )
+    expect(result.report).to eq([])
   end
 
-  it 'also ignores the page default for leftover rules on a question type without logic' do
+  it 'keeps the page default next to leftover rules on a question type without logic' do
     result = normalize(page('p1', { 'next_page_id' => 'p4' }), question('n', 'number', [rule(3, 'p3')]), *pages)
 
-    expect(result.logic).to eq({})
-    expect(result.report.pluck(:reason)).to contain_exactly(:page_default_ignored, :unsupported_input_type)
+    expect(result.logic).to eq('p1' => { 'next' => 'p4' })
+    expect(result.report.pluck(:reason)).to contain_exactly(:unsupported_input_type)
   end
 
   it 'keeps the page default when the only rules are on a disabled question' do

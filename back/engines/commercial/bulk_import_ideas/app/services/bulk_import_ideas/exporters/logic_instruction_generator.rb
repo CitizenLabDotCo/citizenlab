@@ -67,9 +67,9 @@ module BulkImportIdeas::Exporters
       page = @logic_pages[page_id]
       return if page.nil?
 
-      lines = []
+      # The page default goes last: respondents follow it only when no question rule applies.
+      lines = page['fields'].flat_map { |question_id| question_logic_instructions(page, question_id, field_hashes) }
       lines << page_logic_instruction(page['next']) if page['next']
-      page['fields'].each { |question_id| lines.concat(question_logic_instructions(page, question_id, field_hashes)) }
       lines.compact.join('<br>').presence
     end
 

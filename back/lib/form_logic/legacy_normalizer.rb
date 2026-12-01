@@ -2,14 +2,14 @@
 
 module FormLogic
   # Turns stored (v1) logic into the engine's logic, following the paths respondents took
-  # with the survey form before the engine, except where a stored rule never worked (pinned
-  # by spec/fixtures/form_logic/legacy).
+  # with the survey form before the engine, except where the form got it wrong (pinned by
+  # spec/fixtures/form_logic/legacy).
   #
   # v1: questions have `{ "rules": [{ "if": <option id | value | "any_other_answer" |
   # "no_answer">, "goto_page_id": <page id> }] }`, pages have `{ "next_page_id": <page id> }`.
   #
-  # The survey form's semantics, kept here:
-  # - when any question on a page has rules, the page default is ignored;
+  # Semantics:
+  # - a matching question rule wins; otherwise the page default; otherwise the next page;
   # - of the questions with a matching rule, the last one on the page wins;
   # - of the matching rules of one question, the farthest target wins;
   # - rules on disabled questions are not seen.
@@ -58,11 +58,6 @@ module FormLogic
       with_rules = questions.select { |question| rules(question).any? }
       jumps = with_rules.map { |question| question_jumps(question) }.reverse.flatten(1)
       next_page_id = page.logic['next_page_id'].presence
-
-      if next_page_id && with_rules.any?
-        report(page, :page_default_ignored, { 'next_page_id' => next_page_id })
-        next_page_id = nil
-      end
 
       result = {}
       result['jumps'] = jumps if jumps.any?

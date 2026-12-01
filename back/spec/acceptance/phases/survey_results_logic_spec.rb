@@ -84,17 +84,16 @@ resource 'Phases' do
       expect([rating_field, page2_question, page3_question].map { |field| result_for(field)[:totalResponseCount] }).to eq [3, 1, 2]
     end
 
-    example 'Ignores the page default when a question on the page has rules, like the respondent form', document: false do
+    example 'Applies the page default when no question rule on the page matches', document: false do
       page1.update!(logic: { next_page_id: page3.id })
       select_field.update!(logic: { rules: [{ if: cat.id, goto_page_id: form_end.id }] })
-      respond(select_field: 'dog', page2_question: 'answered in the form', page3_question: 'c')
+      respond(select_field: 'dog', page3_question: 'c')
 
       do_request
 
       assert_status 200
-      expect(seen_counts).to eq [1, 1, 1]
-      expect(result_for(page2_question)).to include(questionResponseCount: 1)
-      expect(result_for(page1)[:logic]).to eq({})
+      expect(seen_counts).to eq [1, 0, 1]
+      expect(result_for(page1)[:logic]).to eq({ nextPageNumber: 3, numQuestionsSkipped: 1 })
     end
 
     example 'Applies the page default when no question on the page has rules', document: false do

@@ -106,7 +106,7 @@
       "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
     },
     {
-      "description": "a page default plus an unmatched question rule: the page default is ignored",
+      "description": "a page default plus an unmatched question rule: the page default applies",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {"next_page_id": "page-4"}},
         {
@@ -123,7 +123,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"colour": "blue"},
-      "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p4", "p5", "form_end"]}
     },
     {
       "description": "a page default plus a matched question rule: the question rule wins",
@@ -187,7 +187,7 @@
       "expected": {"path": ["p1", "p4", "p5", "form_end"]}
     },
     {
-      "description": "a page default plus leftover rules on a question type without logic: the page default is ignored",
+      "description": "a page default plus leftover rules on a question type without logic: the page default applies",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {"next_page_id": "page-4"}},
         {
@@ -203,7 +203,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"count": 1},
-      "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p4", "p5", "form_end"]}
     },
     {
       "description": "two questions with matching rules on one page: the last question wins",
