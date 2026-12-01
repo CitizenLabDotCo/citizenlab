@@ -84,6 +84,23 @@ test("a label picked by a condition is text a reader sees", () => {
   );
 });
 
+// The exemption above is for a value compared against the data. A list of labels
+// that nothing searches is still copy, which is what keeps it narrow.
+test("a list of labels is copy unless something compares against it", () => {
+  const source = `
+    import { Box } from 'gv-sdk';
+    export default function Block({ msg, rows }: { msg: (key: string) => string, rows: any[] }) {
+      const names = ['Approved', 'Rejected'];
+      return <Box>{names[rows.length]}{msg('title')}</Box>;
+    }
+  `;
+
+  assert.equal(
+    rules(source).filter((rule) => rule === "translated-strings").length,
+    2
+  );
+});
+
 test("the wiring a block is made of is not copy", () => {
   const source = `
     import { Box, BarChart, Bar, XAxis } from 'gv-sdk';
@@ -94,9 +111,12 @@ test("the wiring a block is made of is not copy", () => {
       const style = { margin: '0 0 12px', border: 'rgba(0, 0, 0, 0.1)' };
       const surveys = rows.filter((row) => row.kind === 'native_survey');
       const open = rows.filter((row) => row['idea_status'] !== 'under_consideration');
+      const live = rows.filter((row) => ['In progress', 'Approved'].includes(row.status));
+      const tagged = rows.filter((row) => row.tags.includes('Public space'));
+      const first = rows.filter((row) => row.phase.startsWith('Phase one'));
       const when = new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/Brussels' });
       return (
-        <Box p="24px" style={style} display="flex" justifyContent="space-between">
+        <Box p="24px" style={style} display="flex" justifyContent="space-between" data-n={live.length + tagged.length + first.length}>
           <Box style={{ fontFamily: 'sans-serif', border: open.length ? '1px solid' : 'none' }}>
             {when}
           </Box>

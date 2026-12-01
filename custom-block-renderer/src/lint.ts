@@ -100,6 +100,42 @@ const isEquality = (node: ts.Node): boolean =>
   ].includes(node.operatorToken.kind);
 
 /**
+ * Methods that test a string against the data rather than show it: `===` written
+ * as a call. `indexOf` and `startsWith` belong here for the same reason
+ * `includes` does, so the set is named rather than special-cased.
+ */
+const COMPARISON_METHODS = new Set([
+  "includes",
+  "indexOf",
+  "lastIndexOf",
+  "startsWith",
+  "endsWith",
+  "has",
+]);
+
+const isComparisonCall = (node: ts.Node): node is ts.CallExpression =>
+  ts.isCallExpression(node) &&
+  ts.isPropertyAccessExpression(node.expression) &&
+  COMPARISON_METHODS.has(node.expression.name.text);
+
+/**
+ * `row.tags.includes('Public space')`, and the list in
+ * `['Approved', 'Rejected'].includes(row.status)` — searched, so its entries are
+ * operands too.
+ */
+const isComparisonOperand = (node: ts.StringLiteral): boolean => {
+  const parent = node.parent;
+  if (isComparisonCall(parent)) return parent.arguments.includes(node);
+
+  return (
+    ts.isArrayLiteralExpression(parent) &&
+    ts.isPropertyAccessExpression(parent.parent) &&
+    parent.parent.expression === parent &&
+    isComparisonCall(parent.parent.parent)
+  );
+};
+
+/**
  * Anywhere under a JSX attribute, however deep: an attribute is configuration,
  * including the object in style={{ ... }} and the arms of a ternary inside it.
  */
@@ -124,6 +160,7 @@ const isNotCopyPosition = (node: ts.StringLiteral): boolean => {
   // Compared with, indexed by, or switched on: a value the data holds, not a label.
   if (
     isEquality(parent) ||
+    isComparisonOperand(node) ||
     ts.isElementAccessExpression(parent) ||
     ts.isCaseClause(parent)
   )
