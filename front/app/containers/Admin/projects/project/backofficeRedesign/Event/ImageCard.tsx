@@ -7,9 +7,7 @@ import DropZone from 'design-system/DropZone';
 
 import SetupCard from 'containers/Admin/projects/_shared/components/SetupCard';
 
-import fieldMessages from 'components/admin/MultilocFields/messages';
 import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
-import useLanguageGroup from 'components/admin/MultilocFields/useLanguageGroup';
 import imagesDropzoneMessages from 'components/UI/ImagesDropzone/messages';
 
 import { useIntl } from 'utils/cl-intl';
@@ -34,10 +32,6 @@ const ImageCard = ({ form }: Props) => {
   const { formatMessage } = useIntl();
   const [cropOpen, setCropOpen] = useState(false);
   const [tooLarge, setTooLarge] = useState(false);
-  const group = useLanguageGroup([
-    { value: form.imageAltText, name: formatMessage(fieldMessages.altText) },
-  ]);
-
   const addImage = (images: UploadFile[]) => {
     form.addImage(images);
     setCropOpen(true);
@@ -67,7 +61,6 @@ const ImageCard = ({ form }: Props) => {
           />
           <MultilocTextField
             id="event-image-alt-text"
-            group={group}
             label={formatMessage(messages.altText)}
             placeholder={formatMessage(messages.altTextPlaceholder)}
             valueMultiloc={form.imageAltText}

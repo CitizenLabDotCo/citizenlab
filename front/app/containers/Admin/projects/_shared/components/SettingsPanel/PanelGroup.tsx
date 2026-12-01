@@ -1,11 +1,9 @@
-import React, { ReactNode, useCallback, useContext, useState } from 'react';
+import React, { ReactNode, useContext, useState } from 'react';
 
 import { SetupReviewCard } from 'api/phases/types';
 
 import SetupCard from 'containers/Admin/projects/_shared/components/SetupCard';
 import SummaryPill from 'containers/Admin/projects/_shared/components/SummaryPill';
-
-import RevealGroupContext from 'components/admin/MultilocFields/RevealGroupContext';
 
 import ExpandAllContext from './ExpandAllContext';
 import styles from './PanelGroup.module.css';
@@ -47,7 +45,6 @@ const PanelGroup = ({
     setOpen(expandAll.opened);
   }
   const isOpen = open || hasError;
-  const reveal = useCallback(() => setOpen(true), []);
   const toggle = () => {
     if (isOpen) onClose?.();
     setOpen(!isOpen);
@@ -69,9 +66,7 @@ const PanelGroup = ({
         }}
       >
         {/* Kept mounted while closed, so unsaved edits inside stay registered for saving. */}
-        <RevealGroupContext.Provider value={reveal}>
-          {children}
-        </RevealGroupContext.Provider>
+        {children}
       </SetupCard>
     </div>
   );

@@ -11,7 +11,6 @@ import eventMessages from 'containers/Admin/projects/project/events/messages';
 
 import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
-import useLanguageGroup from 'components/admin/MultilocFields/useLanguageGroup';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -32,16 +31,6 @@ const RegistrationCard = ({ form }: Props) => {
     'maximum_attendees'
   );
   const usingUrlError = apiErrorText(errors?.using_url);
-  const group = useLanguageGroup(
-    form.customButtonOn
-      ? [
-          {
-            value: attributes.attend_button_multiloc,
-            name: formatMessage(messages.buttonTextField),
-          },
-        ]
-      : []
-  );
 
   return (
     <SetupCard title={formatMessage(messages.registration)}>
@@ -87,11 +76,8 @@ const RegistrationCard = ({ form }: Props) => {
           />
           <MultilocTextField
             id="event-custom-button-text"
-            group={group}
             label={formatMessage(eventMessages.customButtonText)}
-            description={formatMessage(
-              eventMessages.customButtonTextTooltip3
-            )}
+            description={formatMessage(eventMessages.customButtonTextTooltip3)}
             valueMultiloc={attributes.attend_button_multiloc}
             onChange={(attend_button_multiloc: Multiloc) =>
               form.updateAttributes({ attend_button_multiloc })

@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { Controller } from 'react-hook-form';
-import { SupportedLocale } from 'typings';
 
 import { TFieldName } from 'components/UI/Error';
 
@@ -10,8 +9,6 @@ import useFormMultilocField from './useFormMultilocField';
 
 interface Props {
   name: TFieldName;
-  // Set when one switcher above drives a group of fields.
-  locale?: SupportedLocale;
   label: string;
   placeholder?: string;
   maxCharCount?: number;
@@ -20,7 +17,6 @@ interface Props {
 // A MultilocTextField bound to the surrounding react-hook-form form.
 const FormMultilocTextField = ({
   name,
-  locale,
   label,
   placeholder,
   maxCharCount,
@@ -35,7 +31,6 @@ const FormMultilocTextField = ({
       render={({ field }) => (
         <MultilocTextField
           id={name}
-          locale={locale}
           label={label}
           placeholder={placeholder}
           valueMultiloc={{ ...emptyMultiloc, ...field.value }}

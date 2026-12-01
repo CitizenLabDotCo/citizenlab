@@ -11,25 +11,24 @@ import '../tokens.css';
 
 type Props = {
   languages: TranslationLanguage[];
+  // Some language has text, so the count is no longer grey.
   hasText: boolean;
-  isBlocked: boolean;
 };
 
 // Counts the languages done. Grey before any text, amber while languages are
-// missing, teal once all are done, red after a save stopped on a missing one.
-const LanguageCount = ({ languages, hasText, isBlocked }: Props) => {
+// missing, teal once all are done. It never stops a save.
+const LanguageCount = ({ languages, hasText }: Props) => {
   const { formatMessage } = useIntl();
 
   const total = languages.length;
-  const done = hasText ? languages.filter((language) => language.done).length : 0;
-  const status =
-    isBlocked && done < total
-      ? 'blocked'
-      : !hasText
-      ? 'empty'
-      : done === total
-      ? 'complete'
-      : 'toTranslate';
+  const done = hasText
+    ? languages.filter((language) => language.done).length
+    : 0;
+  const status = !hasText
+    ? 'empty'
+    : done === total
+    ? 'complete'
+    : 'toTranslate';
 
   return (
     <span

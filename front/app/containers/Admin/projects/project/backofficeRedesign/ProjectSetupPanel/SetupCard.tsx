@@ -1,10 +1,8 @@
-import React, { ReactNode, useCallback, useState } from 'react';
+import React, { ReactNode, useState } from 'react';
 
 import Badge from 'design-system/Badge';
 import Disclosure from 'design-system/Disclosure';
 import { IconName } from 'design-system/Icon';
-
-import RevealGroupContext from 'components/admin/MultilocFields/RevealGroupContext';
 
 import { ScreenReaderOnly } from 'utils/a11y';
 
@@ -40,7 +38,6 @@ const SetupCard = ({
   behaviour,
 }: Props) => {
   const [expanded, setExpanded] = useState(false);
-  const reveal = useCallback(() => setExpanded(true), []);
   const cardTitle = (
     <>
       {ready !== undefined && (
@@ -67,9 +64,7 @@ const SetupCard = ({
           isExpanded={expanded}
           onExpandedChange={setExpanded}
         >
-          <RevealGroupContext.Provider value={reveal}>
-            {behaviour.children}
-          </RevealGroupContext.Provider>
+          {behaviour.children}
         </Disclosure>
       ) : (
         <Disclosure

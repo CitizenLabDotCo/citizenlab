@@ -35,16 +35,3 @@
 .localeCode {
   text-transform: uppercase;
 }
-
-/* The new back office's language bar sits 8 px above the field it drives. */
-.field > .localeRow:has([data-language-bar]) {
-  margin-bottom: var(--gv-space-4);
-}
-
-/* The segmented switcher 8 px above the fields it drives. */
-.languageGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gv-space-8);
-  min-width: 0;
-}

@@ -23,9 +23,6 @@ import usePhaseFileAttachments, {
 import { ValidationErrors } from 'containers/Admin/projects/project/phaseSetup/typings';
 import validate from 'containers/Admin/projects/project/phaseSetup/validate';
 
-import LanguageChecksContext, {
-  useLanguageChecks,
-} from 'components/admin/MultilocFields/LanguageChecksContext';
 import {
   SaveReason,
   usePageSave,
@@ -171,14 +168,11 @@ const NewPhaseWorkspace = ({
     return previous.id;
   };
 
-  const { checks, checkLanguages } = useLanguageChecks();
-
   const save = async (reason: SaveReason) => {
     setErrors(null);
     // A copy, so edits made while saving don't change what was sent.
     const sent = { ...getValues() };
 
-    const languagesDone = checkLanguages();
     const { isValidated, errors } = validate(
       sent.phase,
       phases,
@@ -188,7 +182,7 @@ const NewPhaseWorkspace = ({
     );
 
     setValidationErrors(errors);
-    if (!isValidated || !languagesDone) {
+    if (!isValidated) {
       throw new Error('Invalid phase');
     }
 
@@ -270,140 +264,138 @@ const NewPhaseWorkspace = ({
   }
 
   return (
-    <LanguageChecksContext.Provider value={checks}>
-      <DraftSetupReviewContext.Provider
-        value={{
-          reviewed: reviewedCards,
-          onReview: (card) =>
-            setValue(
-              'reviewedCards',
-              [...new Set([...getValues('reviewedCards'), card])],
-              { shouldDirty: true }
-            ),
-        }}
-      >
-        <ProjectWorkspace
-          project={project}
-          activeView={activeView}
-          viewSwitch={
-            <DraftPhaseViewSwitch
-              activeView={activeView}
-              onChange={setActiveView}
-            />
-          }
-          draft={{
-            inputTerm: formData.input_term,
-            label: formatMessage(
-              standalone ? messages.newSurveyCrumb : messages.newPhaseCrumb
-            ),
-            methodSettings: (
-              <DraftMethodSettings
-                surveyPlacement={
-                  // Only the platform's own survey can run outside the timeline.
-                  participationMethod === 'native_survey' && (
-                    <PlacementCard
-                      name="new-survey-placement"
-                      value={standalone ? 'standalone' : 'on_timeline'}
-                      onChange={(placement_type) => {
-                        setStandalone(placement_type === 'standalone');
-                        setValidationErrors({});
-                        updateFormData({ placement_type });
-                      }}
-                    />
-                  )
-                }
-                onOpenSetting={saveAndOpenAction}
-                saving={!!pageSave?.saving}
-                uploading={files.isUploadingFile}
-                formData={formData}
-                validationErrors={validationErrors}
-                apiErrors={errors}
-                onChange={updateFormData}
-                setValidationErrors={setValidationErrors}
-              />
-            ),
-          }}
-          sidePanel={
-            <BuildFields
-              projectId={projectId}
-              participationMethod={participationMethod}
+    <DraftSetupReviewContext.Provider
+      value={{
+        reviewed: reviewedCards,
+        onReview: (card) =>
+          setValue(
+            'reviewedCards',
+            [...new Set([...getValues('reviewedCards'), card])],
+            { shouldDirty: true }
+          ),
+      }}
+    >
+      <ProjectWorkspace
+        project={project}
+        activeView={activeView}
+        viewSwitch={
+          <DraftPhaseViewSwitch
+            activeView={activeView}
+            onChange={setActiveView}
+          />
+        }
+        draft={{
+          inputTerm: formData.input_term,
+          label: formatMessage(
+            standalone ? messages.newSurveyCrumb : messages.newPhaseCrumb
+          ),
+          methodSettings: (
+            <DraftMethodSettings
+              surveyPlacement={
+                // Only the platform's own survey can run outside the timeline.
+                participationMethod === 'native_survey' && (
+                  <PlacementCard
+                    name="new-survey-placement"
+                    value={standalone ? 'standalone' : 'on_timeline'}
+                    onChange={(placement_type) => {
+                      setStandalone(placement_type === 'standalone');
+                      setValidationErrors({});
+                      updateFormData({ placement_type });
+                    }}
+                  />
+                )
+              }
+              onOpenSetting={saveAndOpenAction}
+              saving={!!pageSave?.saving}
+              uploading={files.isUploadingFile}
               formData={formData}
-              errors={errors}
               validationErrors={validationErrors}
-              standalone={standalone}
-              files={files}
-              draftQuestionsAction={
-                participationMethod === 'native_survey' ? (
-                  // A survey first picks how to start: scratch, a copy or an import.
+              apiErrors={errors}
+              onChange={updateFormData}
+              setValidationErrors={setValidationErrors}
+            />
+          ),
+        }}
+        sidePanel={
+          <BuildFields
+            projectId={projectId}
+            participationMethod={participationMethod}
+            formData={formData}
+            errors={errors}
+            validationErrors={validationErrors}
+            standalone={standalone}
+            files={files}
+            draftQuestionsAction={
+              participationMethod === 'native_survey' ? (
+                // A survey first picks how to start: scratch, a copy or an import.
+                <Button
+                  fullWidth
+                  variant="secondary"
+                  data-cy="add-draft-survey-questions"
+                  onPress={() => setSurveySetupOpened(true)}
+                >
+                  {formatMessage(methodSectionMessages.addQuestions)}
+                </Button>
+              ) : (
+                ['ideation', 'proposals'].includes(participationMethod) && (
                   <Button
-                    fullWidth
                     variant="secondary"
-                    data-cy="add-draft-survey-questions"
-                    onPress={() => setSurveySetupOpened(true)}
+                    size={28}
+                    data-cy="add-draft-input-questions"
+                    isPending={!!pageSave?.saving}
+                    isDisabled={files.isUploadingFile}
+                    onPress={() => saveAndOpenAction('input')}
                   >
                     {formatMessage(methodSectionMessages.addQuestions)}
                   </Button>
-                ) : (
-                  ['ideation', 'proposals'].includes(participationMethod) && (
-                    <Button
-                      variant="secondary"
-                      size={28}
-                      data-cy="add-draft-input-questions"
-                      isPending={!!pageSave?.saving}
-                      isDisabled={files.isUploadingFile}
-                      onPress={() => saveAndOpenAction('input')}
-                    >
-                      {formatMessage(methodSectionMessages.addQuestions)}
-                    </Button>
-                  )
                 )
-              }
-              surveyMethodSwitch={{
-                onSelect: (method) => {
-                  setParticipationMethod(method);
-                  updateFormData(defaultsForMethod(method));
-                },
-              }}
-              onChange={updateFormData}
-              onDatesChange={(dates) => {
-                setValidationErrors((errors) => ({
-                  ...errors,
-                  phaseDateError: undefined,
-                }));
-                updateFormData(dates);
-              }}
-            />
-          }
-        >
-          {activeView === 'build' ? (
-            <PhasePreview projectId={projectId} draft={formData} />
-          ) : (
-            <EmptyState
-              size="large"
-              title={
-                activeView === 'manage'
-                  ? formatMessage(managerMessages.noTermsTitle, {
-                      inputTerm: formData.input_term ?? 'other',
-                    })
-                  : formatMessage(messages.draftInsightsEmpty)
-              }
-            />
-          )}
-          {participationMethod === 'native_survey' && (
-            <SurveySetupModal
-              projectId={projectId}
-              opened={surveySetupOpened}
-              onClose={() => setSurveySetupOpened(false)}
-              draft={{
-                onChoose: saveAndOpenAction,
-                saving: !!pageSave?.saving,
-                uploading: files.isUploadingFile,
-              }}
-            />
-          )}
-        </ProjectWorkspace>
-      </DraftSetupReviewContext.Provider>
-    </LanguageChecksContext.Provider>
+              )
+            }
+            surveyMethodSwitch={{
+              onSelect: (method) => {
+                setParticipationMethod(method);
+                updateFormData(defaultsForMethod(method));
+              },
+            }}
+            onChange={updateFormData}
+            onDatesChange={(dates) => {
+              setValidationErrors((errors) => ({
+                ...errors,
+                phaseDateError: undefined,
+              }));
+              updateFormData(dates);
+            }}
+          />
+        }
+      >
+        {activeView === 'build' ? (
+          <PhasePreview projectId={projectId} draft={formData} />
+        ) : (
+          <EmptyState
+            size="large"
+            title={
+              activeView === 'manage'
+                ? formatMessage(managerMessages.noTermsTitle, {
+                    inputTerm: formData.input_term ?? 'other',
+                  })
+                : formatMessage(messages.draftInsightsEmpty)
+            }
+          />
+        )}
+        {participationMethod === 'native_survey' && (
+          <SurveySetupModal
+            projectId={projectId}
+            opened={surveySetupOpened}
+            onClose={() => setSurveySetupOpened(false)}
+            draft={{
+              onChoose: saveAndOpenAction,
+              saving: !!pageSave?.saving,
+              uploading: files.isUploadingFile,
+            }}
+          />
+        )}
+      </ProjectWorkspace>
+    </DraftSetupReviewContext.Provider>
   );
 };
 

@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 
-import { Multiloc, SupportedLocale } from 'typings';
+import { Multiloc } from 'typings';
 
 import Banner from 'design-system/Banner';
 import TitleField from 'design-system/TitleField';
@@ -8,18 +8,19 @@ import TranslatedField from 'design-system/TranslatedField';
 
 import { appLocalePairs } from 'containers/App/constants';
 
+import hasText from './hasText';
 import LanguageButtonContext from './LanguageButtonContext';
 import LocaleSwitcher from './LocaleSwitcher';
 import styles from './MultilocFields.module.css';
-import { hasText } from './useLanguageGroup';
 import useSelectedLocale from './useSelectedLocale';
 import 'design-system/tokens.css';
 
 interface Props {
   id: string;
-  locale?: SupportedLocale;
   'aria-label': string;
   placeholder: string;
+  // Names the language picked inside the field, e.g. "Add a title in Français".
+  placeholderInLanguage?: (language: string) => string;
   valueMultiloc: Multiloc | null | undefined;
   onChange: (valueMultiloc: Multiloc) => void;
   // One message per locale; the one for the locale shown is displayed.
@@ -28,36 +29,35 @@ interface Props {
   errorMessage?: string;
 }
 
-// A multilingual design-system TitleField, e.g. the name of a new project. In
-// the new back office a title on its own picks its language inside the field.
+// A multilingual design-system TitleField, e.g. the name of a phase. In the
+// new back office it picks its language inside the field.
 const MultilocTitleField = ({
   id,
-  locale,
   'aria-label': ariaLabel,
   placeholder,
+  placeholderInLanguage,
   valueMultiloc,
   onChange,
   errorMultiloc,
   errorMessage,
 }: Props) => {
   const redesigned = useContext(LanguageButtonContext);
-  const {
-    locales,
-    selectedLocale: defaultLocale,
-    setSelectedLocale,
-  } = useSelectedLocale();
-  const selectedLocale = locale ?? defaultLocale;
+  const { locales, selectedLocale, setSelectedLocale } = useSelectedLocale();
 
   if (!selectedLocale) return null;
 
   const error = errorMultiloc?.[selectedLocale];
 
-  if (redesigned && !locale) {
+  if (redesigned) {
     return (
       <TranslatedField
         id={id}
         aria-label={ariaLabel}
-        placeholder={placeholder}
+        placeholder={
+          placeholderInLanguage && locales.length > 1
+            ? placeholderInLanguage(appLocalePairs[selectedLocale])
+            : placeholder
+        }
         value={valueMultiloc?.[selectedLocale] ?? ''}
         onChange={(text) =>
           onChange({ ...valueMultiloc, [selectedLocale]: text })
@@ -79,7 +79,7 @@ const MultilocTitleField = ({
 
   return (
     <div className={styles.field}>
-      {!locale && locales.length > 1 && (
+      {locales.length > 1 && (
         <div className={styles.localeRow}>
           <LocaleSwitcher
             aria-label={ariaLabel}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 
 import Quill from 'quill';
 import QuillToolbar from 'quill/modules/toolbar';
@@ -26,6 +26,8 @@ interface Props {
   limitedTextFormatting: boolean;
   compactToolbar: boolean;
   withCTAButton: boolean;
+  start?: ReactNode;
+  end?: ReactNode;
 }
 
 type Heading = 'title' | 'subtitle' | 'normal';
@@ -91,6 +93,8 @@ const FormattingToolbar = ({
   limitedTextFormatting,
   compactToolbar,
   withCTAButton,
+  start,
+  end,
 }: Props) => {
   const { formatMessage } = useIntl();
   const [active, setActive] = useState<ActiveFormats>(NO_FORMATS);
@@ -194,7 +198,11 @@ const FormattingToolbar = ({
   };
 
   return (
-    <RichTextToolbar aria-label={formatMessage(messages.formatting)}>
+    <RichTextToolbar
+      aria-label={formatMessage(messages.formatting)}
+      start={start}
+      end={end}
+    >
       {!compactToolbar && !limitedTextFormatting && (
         <MenuTrigger>
           <RichTextToolbarButton text={headingLabels[active.heading]} hasMenu />

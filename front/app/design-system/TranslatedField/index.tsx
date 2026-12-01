@@ -1,4 +1,4 @@
-import React, { ReactNode, RefCallback, useEffect, useRef } from 'react';
+import React, { ReactNode, RefCallback, useRef } from 'react';
 
 import {
   Group,
@@ -13,11 +13,11 @@ import inputStyles from '../TextField/input.module.css';
 import LanguageCount from './LanguageCount';
 import LanguagePicker from './LanguagePicker';
 import styles from './TranslatedField.module.css';
-import TranslationGap from './TranslationGap';
 import { TranslationLanguage } from './types';
 import '../tokens.css';
 
 export type { TranslationLanguage };
+export { LanguageCount, LanguagePicker };
 
 type LabelProps =
   | { label: string; 'aria-label'?: undefined }
@@ -34,15 +34,13 @@ type Props = LabelProps & {
   description?: ReactNode;
   errorMessage?: ReactNode;
   isDisabled?: boolean;
+  autoFocus?: boolean;
   inputRef?: RefCallback<HTMLInputElement>;
   languages: TranslationLanguage[];
   selectedLanguage: string;
   onLanguageChange: (id: string) => void;
   // Some language has text, so the count is no longer grey.
   hasText: boolean;
-  // Set once a save stopped on a missing language: names what is left, and
-  // turns the field and the count red.
-  blockedMessage?: string;
 };
 
 // One field on its own that is translated: the language picker is the left
@@ -60,21 +58,15 @@ const TranslatedField = ({
   description,
   errorMessage,
   isDisabled = false,
+  autoFocus,
   inputRef,
   languages,
   selectedLanguage,
   onLanguageChange,
   hasText,
-  blockedMessage,
 }: Props) => {
   const fieldRef = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement | null>(null);
-  const isBlocked = !!blockedMessage;
-
-  // A blocked save lands in the field, on the language it switched to.
-  useEffect(() => {
-    if (isBlocked) input.current?.focus();
-  }, [isBlocked, selectedLanguage]);
 
   if (languages.length < 2) {
     const fieldProps = {
@@ -87,6 +79,7 @@ const TranslatedField = ({
       errorMessage,
       isInvalid: !!errorMessage,
       isDisabled,
+      autoFocus,
       inputRef,
     };
 
@@ -128,7 +121,6 @@ const TranslatedField = ({
           className={styles.frame}
           isInvalid={!!errorMessage}
           isDisabled={isDisabled}
-          data-blocked={isBlocked || undefined}
         >
           <LanguagePicker
             variant="inline"
@@ -144,16 +136,12 @@ const TranslatedField = ({
             className={styles.input}
             placeholder={placeholder}
             autoComplete="off"
+            autoFocus={autoFocus}
           />
-          <LanguageCount
-            languages={languages}
-            hasText={hasText}
-            isBlocked={isBlocked}
-          />
+          <LanguageCount languages={languages} hasText={hasText} />
         </Group>
         <FieldHelp description={description} errorMessage={errorMessage} />
       </div>
-      {blockedMessage && <TranslationGap message={blockedMessage} />}
     </AriaTextField>
   );
 };

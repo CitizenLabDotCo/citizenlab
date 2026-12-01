@@ -55,18 +55,6 @@
   background: var(--gv-surface-sunken);
 }
 
-.bodyField {
-  position: relative;
-}
-
-/* Over the text area's top right; the text area keeps its first line clear. */
-.localeInField {
-  position: absolute;
-  top: var(--gv-space-6);
-  right: var(--gv-space-8);
-  z-index: 1;
-}
-
 /* "Official update · The project team" above the text. */
 .postHead {
   composes: small from '../../../design-system/typography.module.css';

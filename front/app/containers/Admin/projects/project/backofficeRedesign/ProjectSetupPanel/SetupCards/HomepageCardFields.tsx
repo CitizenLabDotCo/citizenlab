@@ -4,7 +4,6 @@ import { Multiloc, UploadFile } from 'typings';
 
 import Banner from 'design-system/Banner';
 import DropZone from 'design-system/DropZone';
-import TextArea from 'design-system/TextArea';
 
 import useProjectImages, {
   CARD_IMAGE_ASPECT_RATIO_HEIGHT,
@@ -21,10 +20,8 @@ import {
 } from 'containers/Admin/projects/project/backofficeRedesign/Event/imageUpload';
 import eventMessages from 'containers/Admin/projects/project/backofficeRedesign/Event/messages';
 
-import LanguageGroup from 'components/admin/MultilocFields/LanguageGroup';
-import fieldMessages from 'components/admin/MultilocFields/messages';
+import MultilocTextArea from 'components/admin/MultilocFields/MultilocTextArea';
 import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
-import useLanguageGroup from 'components/admin/MultilocFields/useLanguageGroup';
 import imagesDropzoneMessages from 'components/UI/ImagesDropzone/messages';
 
 import { useIntl } from 'utils/cl-intl';
@@ -118,17 +115,6 @@ const HomepageCardFields = ({ project }: Props) => {
 
   const altText = imageChanges.altText ?? savedAltText;
   const description = values.description_preview_multiloc;
-  const altTextGroup = useLanguageGroup(
-    cardImage
-      ? [{ value: altText, name: formatMessage(fieldMessages.altText) }]
-      : []
-  );
-  const descriptionGroup = useLanguageGroup([
-    { value: description, name: formatMessage(fieldMessages.description) },
-  ]);
-  const descriptionLocale = descriptionGroup.selectedLocale;
-
-  if (!descriptionLocale) return null;
 
   return (
     <div>
@@ -148,7 +134,6 @@ const HomepageCardFields = ({ project }: Props) => {
             />
             <MultilocTextField
               id="homepage-card-image-alt-text"
-              group={altTextGroup}
               label={formatMessage(eventMessages.altText)}
               placeholder={formatMessage(eventMessages.altTextPlaceholder)}
               valueMultiloc={altText}
@@ -186,25 +171,17 @@ const HomepageCardFields = ({ project }: Props) => {
       </div>
 
       <div className={styles.field}>
-        <LanguageGroup
-          group={descriptionGroup}
-          aria-label={formatMessage(messages.homepageCardDescription)}
-        >
-          <TextArea
-            id="homepage-card-description"
-            label={formatMessage(messages.homepageCardDescription)}
-            placeholder={formatMessage(
-              messages.homepageCardDescriptionPlaceholder
-            )}
-            value={description[descriptionLocale] ?? ''}
-            onChange={(value) =>
-              changeProject('description_preview_multiloc', {
-                ...description,
-                [descriptionLocale]: value,
-              })
-            }
-          />
-        </LanguageGroup>
+        <MultilocTextArea
+          id="homepage-card-description"
+          label={formatMessage(messages.homepageCardDescription)}
+          placeholder={formatMessage(
+            messages.homepageCardDescriptionPlaceholder
+          )}
+          valueMultiloc={description}
+          onChange={(description) =>
+            changeProject('description_preview_multiloc', description)
+          }
+        />
       </div>
     </div>
   );

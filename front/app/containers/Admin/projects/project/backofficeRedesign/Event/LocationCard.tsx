@@ -10,7 +10,6 @@ import eventMessages from 'containers/Admin/projects/project/events/messages';
 
 import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
-import useLanguageGroup from 'components/admin/MultilocFields/useLanguageGroup';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -35,12 +34,6 @@ const LocationCard = ({ form }: Props) => {
   const apiErrorText = useApiErrorText();
   const onlineLinkError = apiErrorText(errors?.online_link);
   const addressError = apiErrorText(errors?.address_1);
-  const group = useLanguageGroup([
-    {
-      value: attributes.address_2_multiloc,
-      name: formatMessage(messages.addressDetailsField),
-    },
-  ]);
 
   return (
     <SetupCard title={formatMessage(eventMessages.eventLocation)}>
@@ -66,7 +59,6 @@ const LocationCard = ({ form }: Props) => {
 
       <MultilocTextField
         id="event-address-2"
-        group={group}
         label={formatMessage(messages.addressDetails)}
         labelTooltip={formatMessage(eventMessages.addressTwoTooltip)}
         placeholder={formatMessage(eventMessages.addressTwoPlaceholder)}

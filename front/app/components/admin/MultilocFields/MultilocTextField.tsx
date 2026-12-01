@@ -7,11 +7,10 @@ import TranslatedField from 'design-system/TranslatedField';
 
 import { appLocalePairs } from 'containers/App/constants';
 
+import hasText from './hasText';
 import LanguageButtonContext from './LanguageButtonContext';
-import LanguageGroup from './LanguageGroup';
 import LocaleSwitcher from './LocaleSwitcher';
 import styles from './MultilocFields.module.css';
-import { hasText, LanguageGroupState } from './useLanguageGroup';
 import useSelectedLocale from './useSelectedLocale';
 import 'design-system/tokens.css';
 
@@ -22,16 +21,14 @@ type LabelProps =
 
 type Props = LabelProps & {
   id?: string;
-  // Set when one switcher above drives a group of fields; the field then has none of its own.
-  locale?: SupportedLocale;
-  // Set when the field is a language group on its own: in the new back office
-  // it carries the group's picker, count and missing line.
-  group?: LanguageGroupState;
   description?: ReactNode;
   placeholder?: string;
+  // Names the language picked inside the field, e.g. "Add a title in Français".
+  placeholderInLanguage?: (language: string) => string;
   valueMultiloc: Multiloc | null | undefined;
   onChange: (valueMultiloc: Multiloc, locale: SupportedLocale) => void;
   onBlur?: () => void;
+  autoFocus?: boolean;
   inputRef?: RefCallback<HTMLInputElement>;
   errorMessage?: ReactNode;
   size?: 32;
@@ -39,51 +36,30 @@ type Props = LabelProps & {
   maxCharCount?: number;
 };
 
-// A multilingual text field: one design-system TextField, showing the locale
-// picked in the switcher above it. In the new back office a field on its own
-// picks its language inside the field.
+// A multilingual text field. In the new back office it picks its language
+// inside the field; elsewhere the locale switcher sits above it.
 const MultilocTextField = (props: Props) => {
   const redesigned = useContext(LanguageButtonContext);
   const {
-    group,
     id,
-    locale,
     label,
     labelTooltip,
     'aria-label': ariaLabel,
     description,
     placeholder,
+    placeholderInLanguage,
     valueMultiloc,
     onChange,
     onBlur,
+    autoFocus,
     inputRef,
     errorMessage,
     size,
     maxCharCount,
   } = props;
-  const {
-    locales,
-    selectedLocale: defaultLocale,
-    setSelectedLocale,
-  } = useSelectedLocale();
-  const ownLocale = group ? group.selectedLocale : defaultLocale;
-  const selectedLocale = locale ?? ownLocale;
+  const { locales, selectedLocale, setSelectedLocale } = useSelectedLocale();
 
   if (!selectedLocale) return null;
-
-  const name = label === undefined ? ariaLabel : label;
-
-  if (group && !redesigned) {
-    return (
-      <LanguageGroup group={group} aria-label={name}>
-        <MultilocTextField
-          {...props}
-          group={undefined}
-          locale={selectedLocale}
-        />
-      </LanguageGroup>
-    );
-  }
 
   const value = valueMultiloc?.[selectedLocale] ?? '';
 
@@ -102,33 +78,29 @@ const MultilocTextField = (props: Props) => {
       </>
     );
 
-  if (redesigned && !locale) {
-    const fieldLocales = group ? group.locales : locales;
+  if (redesigned) {
     const translated = {
       id,
       value,
       onChange: handleChange,
       onBlur,
+      autoFocus,
       inputRef,
-      placeholder,
+      placeholder:
+        placeholderInLanguage && locales.length > 1
+          ? placeholderInLanguage(appLocalePairs[selectedLocale])
+          : placeholder,
       description: help,
       errorMessage,
-      languages: group
-        ? group.languages
-        : fieldLocales.map((option) => ({
-            id: option,
-            name: appLocalePairs[option],
-            done: hasText(valueMultiloc?.[option]),
-          })),
+      languages: locales.map((option) => ({
+        id: option,
+        name: appLocalePairs[option],
+        done: hasText(valueMultiloc?.[option]),
+      })),
       selectedLanguage: selectedLocale,
       onLanguageChange: (id: string) =>
-        (group ? group.setSelectedLocale : setSelectedLocale)(
-          fieldLocales.find((option) => option === id)
-        ),
-      hasText: group
-        ? group.hasText
-        : fieldLocales.some((option) => hasText(valueMultiloc?.[option])),
-      blockedMessage: group?.error,
+        setSelectedLocale(locales.find((option) => option === id)),
+      hasText: locales.some((option) => hasText(valueMultiloc?.[option])),
     };
 
     return label === undefined ? (
@@ -176,10 +148,10 @@ const MultilocTextField = (props: Props) => {
 
   return (
     <div className={styles.field}>
-      {!locale && locales.length > 1 && (
+      {locales.length > 1 && (
         <div className={styles.localeRow}>
           <LocaleSwitcher
-            aria-label={name}
+            aria-label={label === undefined ? ariaLabel : label}
             locales={locales}
             selectedLocale={selectedLocale}
             onChange={setSelectedLocale}

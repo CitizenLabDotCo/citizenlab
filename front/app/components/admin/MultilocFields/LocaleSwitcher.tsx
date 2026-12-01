@@ -1,19 +1,14 @@
-import React, { useContext } from 'react';
+import React from 'react';
 
 import { Multiloc, SupportedLocale } from 'typings';
 
 import NewDot from 'design-system/NewDot';
 import ToggleButton from 'design-system/ToggleButton';
 import ToggleButtonGroup from 'design-system/ToggleButtonGroup';
-import { LanguageBar } from 'design-system/TranslatedFieldGroup';
 import { Key } from 'design-system/types';
 import 'design-system/tokens.css';
 
-import { appLocalePairs } from 'containers/App/constants';
-
-import LanguageButtonContext from './LanguageButtonContext';
 import styles from './MultilocFields.module.css';
-import { hasText } from './useLanguageGroup';
 
 interface Props {
   // Names the group, e.g. the label of the field it switches.
@@ -25,10 +20,9 @@ interface Props {
   valueMultiloc?: Multiloc | null;
 }
 
-// Picks which locale of a multilingual field is being edited. Hidden when
-// the platform has one locale. The new back office uses the language bar
-// (languages done, then the picker); the current back office keeps the
-// segmented switcher.
+// Picks which locale of a multilingual field is being edited, outside the new
+// back office, whose fields pick their language inside themselves. Hidden
+// when the platform has one locale.
 const LocaleSwitcher = ({
   'aria-label': ariaLabel,
   locales,
@@ -36,31 +30,7 @@ const LocaleSwitcher = ({
   onChange,
   valueMultiloc,
 }: Props) => {
-  const redesigned = useContext(LanguageButtonContext);
-
   if (locales.length < 2) return null;
-
-  if (redesigned) {
-    return (
-      <LanguageBar
-        aria-label={ariaLabel}
-        languages={locales.map((locale) => ({
-          id: locale,
-          name: appLocalePairs[locale],
-          done: !valueMultiloc || hasText(valueMultiloc[locale]),
-        }))}
-        hasText={
-          !valueMultiloc ||
-          locales.some((locale) => hasText(valueMultiloc[locale]))
-        }
-        selectedLanguage={selectedLocale}
-        onLanguageChange={(id) => {
-          const locale = locales.find((option) => option === id);
-          if (locale) onChange(locale);
-        }}
-      />
-    );
-  }
 
   const handleSelectionChange = (keys: Set<Key>) => {
     const locale = locales.find((option) => keys.has(option));

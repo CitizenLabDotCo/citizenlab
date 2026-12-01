@@ -1,4 +1,4 @@
-/* The language picker: the left segment of a field, or a button above a group of fields. */
+/* The language picker: the left segment of a field, or the first segment of an editor's toolbar. */
 .picker {
   composes: button from '../reset.module.css';
   box-sizing: border-box;
@@ -40,18 +40,10 @@
     calc(var(--gv-radius-8) - var(--gv-border-width-1));
 }
 
-/* 12/20 like a card title. The negative margin lines the chevron up with the fields' right edge. */
-.barPicker {
-  composes: picker;
-  composes: ringOutside from '../focus.module.css';
-  height: var(--gv-size-24);
-  margin-right: calc(-1 * var(--gv-space-4));
-  padding: 0 var(--gv-space-4) 0 var(--gv-space-8);
-  border-radius: var(--gv-radius-6);
-  font-family: var(--gv-font-family);
-  font-size: var(--gv-font-size-12);
-  line-height: var(--gv-font-line-height-20);
-  font-weight: var(--gv-font-weight-regular);
+/* The editor frame is rounded 10, so only its top-left corner is rounded. */
+.toolbarPicker {
+  composes: inlinePicker;
+  border-radius: calc(var(--gv-radius-10) - var(--gv-border-width-1)) 0 0 0;
 }
 
 .chevron {
@@ -134,11 +126,6 @@
   color: var(--gv-text-info);
 }
 
-.blocked {
-  background: var(--gv-surface-danger);
-  color: var(--gv-text-danger);
-}
-
 .countCheck {
   flex-shrink: 0;
   width: 12px;
@@ -152,11 +139,6 @@
   padding: 0 var(--gv-space-8) 0 0;
 }
 
-/* Repeated class: outranks the focused border of the shared input frame. */
-.frame.frame[data-blocked] {
-  border-color: var(--gv-border-danger);
-}
-
 /* Repeated class: outranks the shared inner input's zero padding. */
 .input.input {
   padding: 0 var(--gv-space-12);
@@ -165,20 +147,4 @@
 .input {
   composes: innerInput from '../TextField/input.module.css';
   text-overflow: ellipsis;
-}
-
-.gap {
-  composes: small from '../typography.module.css';
-  display: flex;
-  align-items: center;
-  gap: var(--gv-space-6);
-  margin: 0;
-  color: var(--gv-text-secondary);
-}
-
-.gapIcon {
-  flex-shrink: 0;
-  width: var(--gv-size-icon-14);
-  height: var(--gv-size-icon-14);
-  color: var(--gv-icon-tertiary);
 }

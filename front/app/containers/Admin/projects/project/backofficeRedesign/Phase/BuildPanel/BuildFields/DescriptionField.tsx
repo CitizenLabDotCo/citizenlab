@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { CLErrors, Multiloc, SupportedLocale } from 'typings';
+import { CLErrors, Multiloc } from 'typings';
 
 import usePhase from 'api/phases/usePhase';
 
@@ -19,21 +19,12 @@ import messages from './messages';
 
 interface Props {
   phaseId?: string;
-  locale?: SupportedLocale;
-  placeholder: string;
   value: Multiloc | undefined;
   errors: CLErrors | null;
   onChange: (description_multiloc: Multiloc) => void;
 }
 
-const DescriptionField = ({
-  phaseId,
-  locale,
-  placeholder,
-  value,
-  errors,
-  onChange,
-}: Props) => {
+const DescriptionField = ({ phaseId, value, errors, onChange }: Props) => {
   const { formatMessage } = useIntl();
   const apiErrorText = useApiErrorText();
   const { data: phase } = usePhase(phaseId);
@@ -67,9 +58,11 @@ const DescriptionField = ({
     <div className={styles.descriptionField}>
       <MultilocRichTextField
         id="phase-description"
-        locale={locale}
         aria-label={formatMessage(descriptionMessages.descriptionLabel)}
-        placeholder={placeholder}
+        placeholder={formatMessage(messages.addDescription)}
+        placeholderInLanguage={(language) =>
+          formatMessage(messages.addDescriptionInLanguage, { language })
+        }
         valueMultiloc={value}
         onChange={onChange}
         errorMessage={errorText}

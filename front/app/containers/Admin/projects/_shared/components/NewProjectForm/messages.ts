@@ -37,8 +37,4 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.NewProjectForm.projectTitleLabel',
     defaultMessage: 'Project title',
   },
-  projectTitleField: {
-    id: 'app.containers.Admin.projects.NewProjectForm.projectTitleField',
-    defaultMessage: 'project title',
-  },
 });

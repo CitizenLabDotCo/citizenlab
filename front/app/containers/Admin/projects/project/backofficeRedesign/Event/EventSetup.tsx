@@ -7,12 +7,9 @@ import Banner from 'design-system/Banner';
 import AttachmentsCard from 'containers/Admin/projects/_shared/components/AttachmentsCard';
 import eventMessages from 'containers/Admin/projects/project/events/messages';
 
-import LanguageGroup from 'components/admin/MultilocFields/LanguageGroup';
-import fieldMessages from 'components/admin/MultilocFields/messages';
 import MultilocRichTextField from 'components/admin/MultilocFields/MultilocRichTextField';
 import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
-import useLanguageGroup from 'components/admin/MultilocFields/useLanguageGroup';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -41,34 +38,19 @@ const EventSetup = ({ projectId, form }: Props) => {
     'description_multiloc'
   );
   const baseError = apiErrorText(errors?.base, 'base');
-  const group = useLanguageGroup([
-    {
-      value: attributes.title_multiloc,
-      name: formatMessage(messages.nameField),
-      required: true,
-    },
-    {
-      value: attributes.description_multiloc,
-      name: formatMessage(fieldMessages.description),
-    },
-  ]);
 
   return (
     <div className={styles.setup}>
       <h2 className={styles.title}>{formatMessage(messages.eventSetup)}</h2>
 
-      <LanguageGroup
-        group={group}
-        aria-label={formatMessage(messages.eventContentLanguage)}
-      >
+      <div className={styles.content}>
         <MultilocTextField
           id="event-title"
-          locale={group.selectedLocale}
           aria-label={formatMessage(eventMessages.titleLabel)}
-          placeholder={group.placeholder(
-            messages.addEventNameInLanguage,
-            messages.addEventName
-          )}
+          placeholder={formatMessage(messages.addEventName)}
+          placeholderInLanguage={(language) =>
+            formatMessage(messages.addEventNameInLanguage, { language })
+          }
           valueMultiloc={attributes.title_multiloc}
           onChange={(title_multiloc: Multiloc) =>
             form.updateAttributes({ title_multiloc })
@@ -78,12 +60,11 @@ const EventSetup = ({ projectId, form }: Props) => {
 
         <MultilocRichTextField
           id="event-description"
-          locale={group.selectedLocale}
           aria-label={formatMessage(eventMessages.descriptionLabel)}
-          placeholder={group.placeholder(
-            messages.addDescriptionInLanguage,
-            messages.addDescription
-          )}
+          placeholder={formatMessage(messages.addDescription)}
+          placeholderInLanguage={(language) =>
+            formatMessage(messages.addDescriptionInLanguage, { language })
+          }
           valueMultiloc={attributes.description_multiloc}
           onChange={(description_multiloc: Multiloc) =>
             form.updateAttributes({ description_multiloc })
@@ -91,7 +72,7 @@ const EventSetup = ({ projectId, form }: Props) => {
           errorMessage={descriptionError}
           withCTAButton
         />
-      </LanguageGroup>
+      </div>
 
       <div className={styles.cards}>
         <AttachmentsCard

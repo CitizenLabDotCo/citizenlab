@@ -25,8 +25,8 @@ type Props = {
   languages: TranslationLanguage[];
   selectedLanguage: string;
   onLanguageChange: (id: string) => void;
-  // Inline: the left segment of a field. Bar: on its own, above a group of fields.
-  variant: 'inline' | 'bar';
+  // Inline: the left segment of a field. Toolbar: the first segment of an editor's toolbar.
+  variant: 'inline' | 'toolbar';
   isDisabled?: boolean;
   // Inline, the menu hangs under the whole field rather than under the picker.
   fieldRef?: RefObject<HTMLDivElement>;
@@ -52,7 +52,9 @@ const LanguagePicker = ({
   return (
     <MenuTrigger>
       <AriaButton
-        className={variant === 'inline' ? styles.inlinePicker : styles.barPicker}
+        className={
+          variant === 'inline' ? styles.inlinePicker : styles.toolbarPicker
+        }
         aria-label={`${ariaLabel}: ${selected.name}`}
         isDisabled={isDisabled}
       >
@@ -61,7 +63,7 @@ const LanguagePicker = ({
       </AriaButton>
       <Popover
         triggerRef={variant === 'inline' ? fieldRef : undefined}
-        placement={variant === 'inline' ? 'bottom start' : 'bottom end'}
+        placement="bottom start"
         offset={8}
         className={`${surfaces.dropdown} ${styles.popover}`}
       >

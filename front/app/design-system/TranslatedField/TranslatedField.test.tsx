@@ -57,32 +57,14 @@ describe('TranslatedField', () => {
     );
   });
 
-  it('names what is missing after a blocked save and puts the cursor in the field', () => {
-    render(
-      <TranslatedField
-        {...props}
-        value=""
-        selectedLanguage="nl-BE"
-        blockedMessage="Add the project title in Nederlands (België) and 1 more language"
-      />
-    );
-
-    expect(screen.getByRole('status')).toHaveAttribute(
-      'data-status',
-      'blocked'
-    );
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Add the project title in Nederlands (België) and 1 more language'
-    );
-    expect(screen.getByRole('textbox')).toHaveFocus();
-  });
-
   it('marks the languages still to translate and picks one', async () => {
     const user = userEvent.setup();
     const onLanguageChange = jest.fn();
     render(<TranslatedField {...props} onLanguageChange={onLanguageChange} />);
 
-    await user.click(screen.getByRole('button', { name: 'Project title: English' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Project title: English' })
+    );
     expect(screen.getByRole('menuitem', { name: 'English' })).toHaveAttribute(
       'data-current'
     );
@@ -98,7 +80,9 @@ describe('TranslatedField', () => {
   it('is a plain text field on a one-language platform', () => {
     render(<TranslatedField {...props} languages={[languages[0]]} />);
 
-    expect(screen.getByRole('textbox', { name: 'Project title' })).toBeVisible();
+    expect(
+      screen.getByRole('textbox', { name: 'Project title' })
+    ).toBeVisible();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });

@@ -9,10 +9,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Event.manageView',
     defaultMessage: 'Manage',
   },
-  eventContentLanguage: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.Event.eventContentLanguage',
-    defaultMessage: 'Event content language',
-  },
   eventView: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Event.eventView',
     defaultMessage: 'Event view',
@@ -226,17 +222,5 @@ export default defineMessages({
   addDescriptionInLanguage: {
     id: 'app.containers.Admin.projects.project.event.addDescriptionInLanguage',
     defaultMessage: 'Add a description in {language}',
-  },
-  nameField: {
-    id: 'app.containers.Admin.projects.project.event.nameField',
-    defaultMessage: 'name',
-  },
-  addressDetailsField: {
-    id: 'app.containers.Admin.projects.project.event.addressDetailsField',
-    defaultMessage: 'address details',
-  },
-  buttonTextField: {
-    id: 'app.containers.Admin.projects.project.event.buttonTextField',
-    defaultMessage: 'button text',
   },
 });

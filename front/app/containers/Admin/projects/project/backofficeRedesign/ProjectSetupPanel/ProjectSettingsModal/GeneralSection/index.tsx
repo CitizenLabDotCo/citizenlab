@@ -9,7 +9,6 @@ import SlugInput from 'containers/Admin/projects/project/backofficeRedesign/_sha
 
 import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
-import { LanguageGroupState } from 'components/admin/MultilocFields/useLanguageGroup';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -21,7 +20,6 @@ import 'design-system/tokens.css';
 interface Props {
   projectId: string;
   titleMultiloc: Multiloc;
-  titleGroup: LanguageGroupState;
   spaceId: string | null;
   folderId: string | null;
   projectInRoot: boolean;
@@ -37,7 +35,6 @@ interface Props {
 const GeneralSection = ({
   projectId,
   titleMultiloc,
-  titleGroup,
   spaceId,
   folderId,
   projectInRoot,
@@ -62,7 +59,6 @@ const GeneralSection = ({
       <SettingsSection title={titleLabel}>
         <MultilocTextField
           id="project-title"
-          group={titleGroup}
           aria-label={titleLabel}
           valueMultiloc={titleMultiloc}
           onChange={onTitleChange}
