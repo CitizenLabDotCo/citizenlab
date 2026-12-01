@@ -1479,6 +1479,11 @@
     "verified_at": "2026-08-18T08:54:58.945674Z",
     "verified_by": "Jelena"
   },
+  "app.components.admin.ActionForm.overridingPlatformDefaults": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.components.admin.ActionForm.password": {
     "state": "verified",
     "verified_at": "2026-07-08T07:51:00.046774Z",
@@ -1757,6 +1762,11 @@
   "app.components.admin.DatePhasePicker.endTimeLabel": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
+    "verified_by": "Jelena"
+  },
+  "app.components.admin.DatePhasePicker.startTimeLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.components.admin.DatePickers.DateRangePicker.Calendar.clearEndDate": {
@@ -2848,6 +2858,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T15:41:17.382742Z",
     "verified_by": "Admin"
+  },
+  "app.components.admin.ProjectAssignee.assigneeTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
   },
   "app.components.admin.ProjectEdit.survey.cancelDeleteButtonText2": {
     "state": "verified",
@@ -4142,6 +4157,11 @@
   "app.containers.Admin.FeedbackPrompt.projectSetupEaseQuestion": {
     "state": "verified",
     "verified_at": "2026-10-13T09:36:14.402999Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.FeedbackPrompt.projectSetupLowScore": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.FeedbackPrompt.returnFindabilityQuestion2": {
@@ -8409,6 +8429,11 @@
     "verified_at": "2026-12-01T09:58:15.650457Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.NewProjectForm.projectTitleLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.NewProjectForm.public": {
     "state": "verified",
     "verified_at": "2026-09-23T12:29:47.475025Z",
@@ -9624,6 +9649,11 @@
     "verified_at": "2026-03-18T15:41:17.382742Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.phaseSetup.responsesOpen": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.phaseSetup.responsesPaused": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
@@ -9662,6 +9692,11 @@
   "app.containers.Admin.projects.project.addDescription": {
     "state": "verified",
     "verified_at": "2026-10-28T15:55:51.849357Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.addDescriptionInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.addFiles": {
@@ -10069,6 +10104,11 @@
     "verified_at": "2026-10-16T09:16:50.116753Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addInput": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOfflinePicks": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
@@ -10119,6 +10159,21 @@
     "verified_at": "2026-10-16T09:16:50.116753Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssignedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssignedToYouDone": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssigning": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchCopiedDone": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
@@ -10132,6 +10187,16 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeleteFailed": {
     "state": "verified",
     "verified_at": "2026-11-16T10:26:08.256365Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeletedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeleting": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostUpdateFailed": {
@@ -10394,6 +10459,11 @@
     "verified_at": "2026-10-16T09:16:50.116753Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.listDisplay": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.mapDisplay": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
@@ -10469,9 +10539,19 @@
     "verified_at": "2026-12-01T09:58:15.650457Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateDefaultAuthor": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdatePlaceholder": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateRecipients": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.offlineCollection": {
@@ -10754,6 +10834,11 @@
     "verified_at": "2026-11-13T10:17:43.253954Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputTags.subtagCount": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputTags.tagCount": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
@@ -10777,6 +10862,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCoversInputsInManage": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCoversResponsesExcluded": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCoversVotesInManage": {
@@ -10867,6 +10957,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.exportVolunteers": {
     "state": "verified",
     "verified_at": "2026-11-13T10:17:43.253954Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.manageEmpty": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.noMatchingVolunteers": {
@@ -11072,6 +11167,11 @@
   "app.containers.Admin.projects.project.dateStatusLive": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.dateStatusNotStarted": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.dateStatusOpenEnded": {
@@ -11299,6 +11399,11 @@
     "verified_at": "2026-12-01T09:58:15.650457Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.earlyAccess.previewNewIdeas": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.earlyAccess.previewParticipants": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
@@ -11312,6 +11417,11 @@
   "app.containers.Admin.projects.project.earlyAccess.previewQuestion": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewWaitingForReply": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.earlyAccess.previewWeekly": {
@@ -11352,6 +11462,11 @@
   "app.containers.Admin.projects.project.earlyAccess.turnOffTitle": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOn": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.earlyAccess.turnOnBannerHint": {
@@ -11397,6 +11512,11 @@
   "app.containers.Admin.projects.project.editAccessDescription": {
     "state": "verified",
     "verified_at": "2026-09-22T06:06:23.538085Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.editCommunications": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.editForm": {
@@ -12309,6 +12429,11 @@
     "verified_at": "2026-03-18T15:41:17.382742Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.causes": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.insights.comments": {
     "state": "verified",
     "verified_at": "2026-03-18T15:41:17.382742Z",
@@ -12599,6 +12724,11 @@
     "verified_at": "2026-03-18T15:41:17.382742Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.noVisitsInPhaseDates": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.insights.openForResponses": {
     "state": "verified",
     "verified_at": "2026-03-18T15:41:17.382742Z",
@@ -12867,6 +12997,11 @@
   "app.containers.Admin.projects.project.insights.visitorsOverTime": {
     "state": "verified",
     "verified_at": "2026-10-13T09:33:40.607376Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.insights.volunteering.volunteersByCause": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.insights.volunteerings": {
@@ -14974,6 +15109,11 @@
     "verified_at": "2026-11-04T10:01:41.168417Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.signUpSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.spotlight": {
     "state": "verified",
     "verified_at": "2026-11-04T10:01:41.168417Z",
@@ -15687,6 +15827,11 @@
   "app.containers.Admin.projects.project.topicTagsDescription": {
     "state": "verified",
     "verified_at": "2026-11-13T12:43:58.999888Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.topicTagsDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.topicTagsNoMatch": {
@@ -22287,6 +22432,11 @@
   "app.containers.AdminPage.ProjectTimeline.surveyTitleAndButtonGroup": {
     "state": "verified",
     "verified_at": "2026-11-04T09:59:35.474787Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.AdminPage.ProjectTimeline.surveyTitleField": {
+    "state": "verified",
+    "verified_at": "2026-12-01T15:41:36.036286Z",
     "verified_by": "Jelena"
   },
   "app.containers.AdminPage.ProjectTimeline.surveyTitleLabel": {
