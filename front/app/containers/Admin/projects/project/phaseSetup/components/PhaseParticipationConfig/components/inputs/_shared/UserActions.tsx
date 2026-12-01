@@ -11,7 +11,7 @@ import PhaseActionAccessRow, {
   AccessOnlyAction,
 } from 'containers/Admin/projects/_shared/components/PhaseActionAccessRow';
 import phaseActionMessages from 'containers/Admin/projects/_shared/components/phaseActionMessages';
-import useInputsNoun from 'containers/Admin/projects/_shared/components/useInputsNoun';
+import usePhaseInputTerm from 'containers/Admin/projects/_shared/components/usePhaseInputTerm';
 
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
 import { SectionField, SubSectionTitle } from 'components/admin/Section';
@@ -81,13 +81,17 @@ const UserActions = ({
   const commentingErrorId = `${errorId}-commenting`;
   const reactingErrorId = `${errorId}-reacting`;
   const panel = layout === 'panel';
-  const inputs = useInputsNoun({ phaseId, participationMethod, inputTerm });
+  const phaseInputTerm = usePhaseInputTerm({
+    phaseId,
+    participationMethod,
+    inputTerm,
+  });
   const actionLabel = (
     pageMessage: typeof messages.inputPostingEnabled,
     panelMessage: typeof phaseActionMessages.submittingInputs
   ) =>
     panel
-      ? formatMessage(panelMessage, { inputs })
+      ? formatMessage(panelMessage, { inputTerm: phaseInputTerm })
       : formatMessage(pageMessage);
 
   // The panel shows errors as plain field error text, linked to the toggle.

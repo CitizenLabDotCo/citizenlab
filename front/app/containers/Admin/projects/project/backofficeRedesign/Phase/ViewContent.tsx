@@ -9,7 +9,6 @@ import useProjectById from 'api/projects/useProjectById';
 import { useIntl } from 'utils/cl-intl';
 
 import OfflineCollection from '../InputManager/SideColumn/OfflineCollection';
-import useInputTermLabels from '../InputManager/useInputTermLabels';
 import InsightsSkeleton from '../WorkspaceSkeleton/InsightsSkeleton';
 
 import EmptyState from './EmptyState';
@@ -105,9 +104,9 @@ interface Props {
 
 const ViewContent = ({ phase, view, children }: Props) => {
   const { formatMessage } = useIntl();
-  const { terms } = useInputTermLabels();
   const { data: project } = useProjectById(phase.relationships.project.data.id);
   const { data: appConfiguration } = useAppConfiguration();
+  const { input_term: inputTerm } = phase.attributes;
   const onInsights = view === 'insights';
   const supportsMetrics =
     onInsights &&
@@ -139,7 +138,7 @@ const ViewContent = ({ phase, view, children }: Props) => {
         <EmptyState
           size="large"
           illustrated
-          description={formatMessage(messages.manageEmpty, { terms })}
+          description={formatMessage(messages.manageEmpty, { inputTerm })}
         />
       </ManageLayout>
     );

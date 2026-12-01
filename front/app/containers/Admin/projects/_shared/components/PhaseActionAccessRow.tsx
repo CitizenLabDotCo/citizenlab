@@ -8,7 +8,7 @@ import { MessageDescriptor, useIntl } from 'utils/cl-intl';
 
 import styles from './PhaseActionAccessRow.module.css';
 import ToggleActionAccess from './ToggleActionAccess';
-import useInputsNoun from './useInputsNoun';
+import usePhaseInputTerm from './usePhaseInputTerm';
 import 'design-system/tokens.css';
 
 export interface AccessOnlyAction {
@@ -22,7 +22,7 @@ interface Props extends AccessOnlyAction {
 
 const PhaseActionAccessRow = ({ phaseId, action, label }: Props) => {
   const { formatMessage } = useIntl();
-  const inputs = useInputsNoun({ phaseId });
+  const phaseInputTerm = usePhaseInputTerm({ phaseId });
 
   return (
     <ToggleActionAccess phaseId={phaseId} action={action}>
@@ -31,7 +31,9 @@ const PhaseActionAccessRow = ({ phaseId, action, label }: Props) => {
         <span className={styles.iconBox}>
           <Icon name="check-14" className={styles.icon} />
         </span>
-        <span className={styles.label}>{formatMessage(label, { inputs })}</span>
+        <span className={styles.label}>
+          {formatMessage(label, { inputTerm: phaseInputTerm })}
+        </span>
       </span>
     </ToggleActionAccess>
   );

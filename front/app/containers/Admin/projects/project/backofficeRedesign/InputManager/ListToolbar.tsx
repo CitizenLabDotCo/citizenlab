@@ -51,7 +51,7 @@ const ListToolbar = ({
   onClearFilters,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const { terms, termCount } = useInputTermLabels();
+  const { inputTerm, termCount } = useInputTermLabels();
   const { feedback, setFeedback, dismiss } = useBatchFeedback();
 
   return (
@@ -81,7 +81,7 @@ const ListToolbar = ({
       <div className={styles.display}>
         {displayToggle}
         <SearchToggle
-          label={formatMessage(messages.searchTerms, { terms })}
+          label={formatMessage(messages.searchTerms, { inputTerm })}
           searchTerm={searchTerm}
           onChange={onSearch}
           resultCount={count ?? 0}

@@ -7,7 +7,7 @@ module ReportBuilder
         skip_before_action :authenticate_user
 
         def index
-          default_scope = ReportBuilder::Report.global # No phase_id means global reports
+          default_scope = ReportBuilder::Report.global.listable # No phase_id means global reports
           finder_params = {}.tap do |f_params|
             # Avoid to create params with nil values if they are not present
             f_params[:text_search] = params[:search] if params.key?(:search)
@@ -21,7 +21,7 @@ module ReportBuilder
             end
 
             if params.key?(:community_monitor)
-              default_scope = ReportBuilder::Report.all # We need to include reports with a phase id to find community_monitor
+              default_scope = ReportBuilder::Report.listable # We need to include reports with a phase id to find community_monitor
               f_params[:community_monitor] = true # Just the presence of the param is enough - false does not mean anything
             end
           end
@@ -58,9 +58,11 @@ module ReportBuilder
             copy = report.dup.tap do |copy_|
               copy_.name = generate_copy_name(report.name)
               copy_.owner_id = current_user.id
-              # Copies are never associated with a phase, even if the source report was.
-              # That's because, currently, there can be only one report per phase.
+              # Copies are never associated with a phase or a project, even if the source
+              # report was. That's because there can be only one report per phase and
+              # one per project.
               copy_.phase_id = nil
+              copy_.project_id = nil
               copy_.visible = false
               copy_.layout = report.layout.duplicate!
             end
@@ -115,7 +117,159 @@ module ReportBuilder
           ).serializable_hash
         end
 
+        # Composes the whole report layout with an LLM in the background and returns
+        # the Jobs::Tracker for the frontend to poll. Overwrites whatever the layout
+        # holds, which is why the frontend confirms first.
+        #
+        # Refuses with 409 while a run is in progress: a second run would race the
+        # first to write the same layout, and both are paid model calls.
+        def generate
+          # The lock makes the in-progress check + enqueue atomic across concurrent requests.
+          tracker = begin
+            ::CitizenLab::LockManager.try_with_transaction_lock("generate_report/#{report.id}") do
+              enqueue_generate_report_job.tracker unless report.running_generation_tracker || report.chat&.running?
+            end
+          rescue ::CitizenLab::LockManager::FailedToLock
+            nil
+          end
+
+          if tracker
+            render json: ::WebApi::V1::Jobs::TrackerSerializer.new(
+              tracker,
+              params: jsonapi_serializer_params
+            ).serializable_hash, status: :accepted
+          else
+            render json: { errors: { base: [{ error: 'generation_in_progress' }] } }, status: :conflict
+          end
+        end
+
+        # Asks the run that is going — a generation or a chat turn — to stop. The loop
+        # reads the flag between rounds, so a round in flight finishes first and what
+        # was written up to then is saved.
+        def cancel_generation
+          authorize report, :cancel_generation?
+          report.recover_lost_runs!
+          run = report.runs.running.newest_first.first
+
+          if run.nil?
+            return render json: { errors: { base: [{ error: 'not_running' }] } }, status: :not_found
+          end
+
+          run.update!(cancel_requested_at: Time.current) unless run.cancel_requested?
+          render json: {
+            data: {
+              id: run.id,
+              type: 'generation_cancel',
+              attributes: { requested_at: run.cancel_requested_at }
+            }
+          }, status: :accepted
+        end
+
+        # The report chat: the conversation and what it changed.
+        def chat
+          report.recover_lost_runs!
+          render json: chat_json(report.chat)
+        end
+
+        # Adds the admin's turn and starts the model's. The turn itself runs in the
+        # background; the panel follows it by polling #chat.
+        #
+        # Refuses with 409 while the model is already working on this report — another
+        # admin's turn, or a generation: two runs would write the same layout at once,
+        # and both are paid model calls.
+        #
+        # The panel sends the layout as it stands in the editor, unsaved edits and all,
+        # and that is what the model revises. Without it a turn would silently discard
+        # whatever the admin had changed but not yet saved.
+        def chat_turn
+          report.recover_lost_runs!
+          chat = report.chat!(locale: current_user.locale.to_s)
+
+          # Authorize first (reading `report` does that), then look at the input.
+          # Not `require`: a blank or too long message is a 422 with a code the panel
+          # can read, not a raised ParameterMissing.
+          message = params[:message].to_s.strip
+          error = message_error(message)
+          return render json: { errors: { message: [{ error: error }] } }, status: :unprocessable_entity if error
+
+          started = chat.with_lock do
+            next false if chat.running? || report.running_generation_tracker
+
+            # Shown in the panel only. The model is sent the admin's words inside a
+            # prompt that carries the report, which the run records itself.
+            turn = chat.messages.create!(role: 'user', content: message, replayed: false, author: current_user)
+            chat.update!(status: 'running', last_error_code: nil, turn_started_at: Time.current)
+            # In the same transaction, so a turn is never marked running without a
+            # job to end it.
+            enqueue_revise_report_job(message, turn)
+            true
+          end
+
+          if started
+            render json: chat_json(chat), status: :created
+          else
+            render json: { errors: { base: [{ error: 'conversation_busy' }] } }, status: :conflict
+          end
+        end
+
         private
+
+        def message_error(message)
+          if message.blank?
+            'blank'
+          elsif message.length > ::AIAssistant::Message::MAX_CONTENT_LENGTH
+            'too_long'
+          end
+        end
+
+        # The chat as the panel shows it: a turn is a role, a line of text and a
+        # timestamp. `pending` is true while the model is at work on the report, a
+        # generation included, so the panel does not offer a turn that would be
+        # refused. `changed_layout` tells the panel to pull the new layout into the
+        # editor — only then, or it would overwrite edits the admin has not saved.
+        def chat_json(chat)
+          {
+            data: {
+              id: chat&.id || report.id,
+              type: 'report_chat',
+              attributes: {
+                turns: chat_turns(chat),
+                pending: chat&.running? || report.running_generation_tracker.present?
+              }
+            }
+          }
+        end
+
+        def enqueue_revise_report_job(message, turn)
+          ReportBuilder::ReviseReportJob
+            .with_tracking(owner: current_user)
+            .perform_later(
+              report,
+              instruction: message,
+              locale: current_user.locale.to_s,
+              craftjs_json: params[:craftjs_json]&.to_unsafe_h,
+              # Which turn this job answers: by the time it runs, the chat may have
+              # given up on it and moved on to a newer question.
+              turn_id: turn.id
+            )
+        end
+
+        def chat_turns(chat)
+          return [] if chat.nil?
+
+          chat.messages.displayed.includes(:run).map do |message|
+            turn = { 'role' => message.role, 'text' => message.content, 'at' => message.created_at.iso8601 }
+            next turn if message.user?
+
+            turn.merge('changed_layout' => message.run&.applied? || false)
+          end
+        end
+
+        def enqueue_generate_report_job
+          ReportBuilder::GenerateReportJob
+            .with_tracking(owner: current_user)
+            .perform_later(report, locale: current_user.locale.to_s)
+        end
 
         def report
           @report ||= authorize(
@@ -124,15 +278,30 @@ module ReportBuilder
         end
 
         def create_params
-          {
+          attributes = {
             'owner' => current_user,
             'layout_attributes' => {
               'craftjs_json' => {},
               'enabled' => true,
               'code' => 'report'
             }
-          }.deep_merge(params.require(:report).permit(:phase_id, :community_monitor))
+          }.deep_merge(params.require(:report).permit(:phase_id, :project_id, :community_monitor))
             .deep_merge(shared_params.to_h)
+
+          if attributes['name'].blank? && attributes['project_id'].present?
+            attributes['name'] = project_report_name(attributes['project_id'])
+          end
+
+          attributes
+        end
+
+        # A project's report is named after the project, so the caller needs no name
+        # field. Report names are unique platform-wide, hence the numbered fallback.
+        def project_report_name(project_id)
+          basename = MultilocService.new.t(::Project.find(project_id).title_multiloc)
+          return basename unless ReportBuilder::Report.exists?(name: basename)
+
+          generate_copy_name(basename)
         end
 
         def update_params

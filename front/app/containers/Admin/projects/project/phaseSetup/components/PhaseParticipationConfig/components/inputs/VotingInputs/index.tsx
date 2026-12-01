@@ -20,7 +20,7 @@ import phaseActionMessages from 'containers/Admin/projects/_shared/components/ph
 import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelGroup';
 import PanelHeading from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelHeading';
 import SetupCard from 'containers/Admin/projects/_shared/components/SetupCard';
-import useInputsNoun from 'containers/Admin/projects/_shared/components/useInputsNoun';
+import usePhaseInputTerm from 'containers/Admin/projects/_shared/components/usePhaseInputTerm';
 
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
 import {
@@ -148,7 +148,10 @@ const VotingInputs = ({
   });
   const { projectId, phaseId } = useParams({ strict: false });
   const { data: phase } = usePhase(phaseId);
-  const inputs = useInputsNoun({ phaseId, participationMethod: 'voting' });
+  const phaseInputTerm = usePhaseInputTerm({
+    phaseId,
+    participationMethod: 'voting',
+  });
   const [pendingVotingMethod, setPendingVotingMethod] =
     useState<VotingMethod | null>(null);
 
@@ -299,7 +302,7 @@ const VotingInputs = ({
                 checked={!!commenting_enabled}
                 onChange={toggleCommentingEnabled}
                 label={formatMessage(phaseActionMessages.commentingOnInputs, {
-                  inputs,
+                  inputTerm: phaseInputTerm,
                 })}
               />
             </ActionToggleRow>

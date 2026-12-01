@@ -1463,7 +1463,7 @@
       "custom_smtp": {
         "type": "object",
         "title": "Custom SMTP Server",
-        "description": "Allows the tenant to use a custom SMTP server for sending emails instead of Mailgun. NOTE: No email stats will be available when using this option.",
+        "description": "Allows the tenant to send emails through its own SMTP server instead of the default transactional email provider. NOTE: No email stats or bounce tracking will be available when using this option.",
         "additionalProperties": false,
         "required": ["allowed", "enabled"],
         "required-settings": ["address"],
@@ -1633,6 +1633,19 @@
         "type": "object",
         "title": "AI assistant",
         "description": "An AI chat assistant in the back office that proposes changes, such as a survey's questions, for the admin to approve. Under development, not ready for customer use. Only available to super admins for now.",
+        "development": true,
+        "additionalProperties": false,
+        "required": ["allowed", "enabled"],
+        "properties": {
+          "allowed": { "type": "boolean", "default": false },
+          "enabled": { "type": "boolean", "default": false }
+        }
+      },
+
+      "userjot": {
+        "type": "object",
+        "title": "UserJot feedback board",
+        "description": "An embedded UserJot board in the back office where admins can share, browse and upvote feedback on Go Vocal. Under development, not ready for customer use.",
         "development": true,
         "additionalProperties": false,
         "required": ["allowed", "enabled"],

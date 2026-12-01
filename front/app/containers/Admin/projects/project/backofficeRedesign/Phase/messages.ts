@@ -27,8 +27,26 @@ export default defineMessages({
       'Participants get an email and a notification when any of these happens.',
   },
   manageEmpty: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmpty',
-    defaultMessage: 'Once the project is live, you can review and manage {terms} here',
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmpty2',
+    defaultMessage: `{inputTerm, select,
+      idea {Once the project is live, you can review and manage ideas here}
+      option {Once the project is live, you can review and manage options here}
+      project {Once the project is live, you can review and manage projects here}
+      question {Once the project is live, you can review and manage questions here}
+      issue {Once the project is live, you can review and manage issues here}
+      contribution {Once the project is live, you can review and manage contributions here}
+      proposal {Once the project is live, you can review and manage proposals here}
+      initiative {Once the project is live, you can review and manage initiatives here}
+      petition {Once the project is live, you can review and manage petitions here}
+      comment {Once the project is live, you can review and manage comments here}
+      response {Once the project is live, you can review and manage responses here}
+      suggestion {Once the project is live, you can review and manage suggestions here}
+      topic {Once the project is live, you can review and manage topics here}
+      post {Once the project is live, you can review and manage posts here}
+      story {Once the project is live, you can review and manage stories here}
+      observation {Once the project is live, you can review and manage observations here}
+      other {Once the project is live, you can review and manage inputs here}
+    }`,
   },
   insightsEmpty: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsEmpty',

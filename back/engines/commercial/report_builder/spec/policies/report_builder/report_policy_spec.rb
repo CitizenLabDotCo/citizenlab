@@ -363,4 +363,110 @@ RSpec.describe ReportBuilder::ReportPolicy do
       end
     end
   end
+
+  describe '#generate?' do
+    let(:report) { create(:report, phase: current_phase) }
+
+    context 'with the llm_reporting feature activated' do
+      before { SettingsService.new.activate_feature!('llm_reporting') }
+
+      context 'when user has admin rights' do
+        let(:user) { build(:admin) }
+
+        it { is_expected.to permit(:generate) }
+        it { is_expected.to permit(:chat) }
+        it { is_expected.to permit(:chat_turn) }
+
+        context 'when the report is about a whole project' do
+          let(:report) { create(:report, project: project) }
+
+          it { is_expected.to permit(:generate) }
+        end
+
+        context 'when the report is about neither a phase nor a project' do
+          let(:report) { create(:report) }
+
+          it { is_expected.not_to permit(:generate) }
+        end
+      end
+
+      context 'when user is a normal user' do
+        let(:user) { build(:user) }
+
+        it { is_expected.not_to permit(:generate) }
+        it { is_expected.not_to permit(:chat) }
+      end
+
+      context 'when user is a moderator of another project' do
+        let(:user) { create(:project_moderator, projects: [another_project]) }
+
+        it { is_expected.not_to permit(:generate) }
+        it { is_expected.not_to permit(:chat) }
+        it { is_expected.not_to permit(:chat_turn) }
+        it { is_expected.not_to permit(:cancel_generation) }
+      end
+
+      shared_examples 'may have the report written' do
+        it { is_expected.to permit(:generate) }
+        it { is_expected.to permit(:chat) }
+        it { is_expected.to permit(:chat_turn) }
+        it { is_expected.to permit(:cancel_generation) }
+      end
+
+      shared_examples 'may not have the report written' do
+        it { is_expected.not_to permit(:generate) }
+        it { is_expected.not_to permit(:chat) }
+        it { is_expected.not_to permit(:chat_turn) }
+        it { is_expected.not_to permit(:cancel_generation) }
+      end
+
+      # A run reads the reported project's rows only, so whoever may edit the report
+      # may have it written.
+      context 'when user moderates the project being reported on' do
+        let(:user) { create(:project_moderator, projects: [project]) }
+
+        it_behaves_like 'may have the report written'
+
+        context 'when the report is about the whole project' do
+          let(:report) { create(:report, project: project, owner: create(:admin)) }
+
+          it_behaves_like 'may have the report written'
+        end
+
+        context 'when the report holds a widget on a project the user does not moderate' do
+          let(:report) do
+            layout = create(:layout, craftjs_json: {
+              ROOT: { type: 'div', props: {} },
+              visitors_widget: { type: { resolvedName: 'VisitorsWidget' }, props: { projectId: another_project.id } }
+            })
+            create(:report, phase: current_phase, layout: layout)
+          end
+
+          it_behaves_like 'may not have the report written'
+        end
+      end
+
+      context 'when user moderates the space the reported project is in' do
+        let(:user) do
+          space = create(:space)
+          project.update!(space: space)
+          create(:space_moderator, spaces: [space])
+        end
+
+        it_behaves_like 'may have the report written'
+      end
+
+      context 'when user moderates the reported project but is blocked' do
+        let(:user) { create(:project_moderator, projects: [project], block_end_at: 1.day.from_now) }
+
+        it_behaves_like 'may not have the report written'
+      end
+    end
+
+    context 'with the llm_reporting feature deactivated' do
+      let(:user) { build(:admin) }
+
+      it { is_expected.not_to permit(:generate) }
+    end
+  end
 end

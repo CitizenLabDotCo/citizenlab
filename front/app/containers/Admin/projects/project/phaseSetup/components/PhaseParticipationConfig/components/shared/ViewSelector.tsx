@@ -15,7 +15,7 @@ import { InputTerm, PresentationMode } from 'api/phases/types';
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelGroup';
-import inputTermMessages from 'containers/Admin/projects/project/inputTermMessages';
+import inputTermMessages from 'containers/Admin/projects/project/inputTerm/messages';
 
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
 import { SectionField, SubSectionTitle } from 'components/admin/Section';
@@ -79,7 +79,6 @@ const ViewSelector = ({
   const panel = variant === 'panel';
   const term = inputTerm ?? 'idea';
   const input = formatMessage(inputTermMessages.capitalizedSingular, { term });
-  const inputs = formatMessage(inputTermMessages.plural, { term });
   const capitalizedInputs = formatMessage(inputTermMessages.capitalizedPlural, {
     term,
   });
@@ -122,7 +121,9 @@ const ViewSelector = ({
       description: panel
         ? messages.methodMapViewDescription
         : messages.mapViewDescription,
-      descriptionValues: panel ? { inputFormLink, inputs } : { inputFormLink },
+      descriptionValues: panel
+        ? { inputFormLink, inputTerm: term }
+        : { inputFormLink },
     },
     // Feed view is hidden for voting and proposals phases, as it's only relevant for ideation
     ...(ideaFeedEnabled && !hideFeed

@@ -13,7 +13,6 @@ import useUpdateProject from 'api/projects/useUpdateProject';
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocalize from 'hooks/useLocalize';
 
-import inputTermMessages from 'containers/Admin/projects/project/inputTermMessages';
 import topicsMessages from 'containers/Admin/projects/project/topics/messages';
 
 import { useRegisterPageSaver } from 'components/admin/PageSaveContext';
@@ -90,20 +89,11 @@ const InputTags = ({ project, phase, inputTerm }: Props) => {
           onPress={() => removeSearchParams(['input_tags'])}
         />
         <Text as="h2" variant="uiStrong" tone="primary">
-          {formatMessage(messages.tagsTitle, {
-            term: formatMessage(inputTermMessages.capitalizedSingular, {
-              term: inputTerm,
-            }),
-          })}
+          {formatMessage(messages.tagsTitle, { inputTerm })}
         </Text>
       </div>
       <p className={styles.intro}>
-        <FormattedMessage
-          {...messages.tagsIntro}
-          values={{
-            terms: formatMessage(inputTermMessages.plural, { term: inputTerm }),
-          }}
-        />
+        <FormattedMessage {...messages.tagsIntro} values={{ inputTerm }} />
         {canAccessTopicsSettings && (
           <>
             {' '}

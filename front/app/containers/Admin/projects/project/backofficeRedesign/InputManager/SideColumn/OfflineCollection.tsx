@@ -15,7 +15,6 @@ import { useIntl } from 'utils/cl-intl';
 import { useLocation } from 'utils/router';
 
 import messages from '../messages';
-import useInputTermLabels from '../useInputTermLabels';
 
 import Card from './Card';
 import OfflineFormsButton from './OfflineFormsButton';
@@ -31,7 +30,7 @@ interface Props {
 const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
   const { formatMessage } = useIntl();
   const { pathname } = useLocation();
-  const { inputTerm } = useInputTermLabels();
+  const { input_term: inputTerm } = phase.attributes;
   const [addOpened, setAddOpened] = useState(false);
   const { mutateAsync: addIdea } = useAddIdea();
   const { data: project } = useProjectById(phase.relationships.project.data.id);

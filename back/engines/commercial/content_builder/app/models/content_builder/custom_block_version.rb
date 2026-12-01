@@ -13,6 +13,7 @@
 #  manifest        :jsonb            not null
 #  messages        :jsonb            not null
 #  toolchain       :jsonb            not null
+#  run_id          :uuid
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #

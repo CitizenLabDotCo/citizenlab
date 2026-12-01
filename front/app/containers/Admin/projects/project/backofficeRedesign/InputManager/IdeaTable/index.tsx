@@ -65,7 +65,7 @@ const IdeaTable = ({
   onChangePage,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const { capitalizedTerms, term, termCount } = useInputTermLabels();
+  const { capitalizedTerms, inputTerm } = useInputTermLabels();
   const pageIds = ideas.map((idea) => idea.id);
   const handleSelection = headerSelectionHandler({
     pageIds,
@@ -84,9 +84,10 @@ const IdeaTable = ({
           selectedKeys: pageIds.filter((id) => selectedIds.has(id)),
           onSelectionChange: handleSelection,
           selectAll: formatMessage(messages.selectAllTerms, {
-            termCount: termCount(total ?? ideas.length),
+            inputTerm,
+            count: total ?? ideas.length,
           }),
-          selectRow: formatMessage(messages.selectTerm, { term }),
+          selectRow: formatMessage(messages.selectTerm, { inputTerm }),
         }}
       >
         <HeaderRow

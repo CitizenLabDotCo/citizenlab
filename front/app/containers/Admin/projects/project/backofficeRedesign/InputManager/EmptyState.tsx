@@ -11,11 +11,11 @@ import useInputTermLabels from './useInputTermLabels';
 // The library's empty Manage view: the notebook and one sentence.
 const EmptyState = () => {
   const { formatMessage } = useIntl();
-  const { terms } = useInputTermLabels();
+  const { inputTerm } = useInputTermLabels();
 
   return (
     <DesignSystemEmptyState context="panel" illustration="large">
-      {formatMessage(phaseMessages.manageEmpty, { terms })}
+      {formatMessage(phaseMessages.manageEmpty, { inputTerm })}
     </DesignSystemEmptyState>
   );
 };

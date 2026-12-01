@@ -359,9 +359,26 @@ export default defineMessages({
       '{inputs} appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.',
   },
   methodMapViewDescription: {
-    id: 'app.containers.AdminPage.ProjectEdit.methodMapViewDescription',
-    defaultMessage:
-      'Displays {inputs} as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.',
+    id: 'app.containers.AdminPage.ProjectEdit.methodMapViewDescription2',
+    defaultMessage: `{inputTerm, select,
+      idea {Displays ideas as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      option {Displays options as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      project {Displays projects as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      question {Displays questions as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      issue {Displays issues as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      contribution {Displays contributions as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      proposal {Displays proposals as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      initiative {Displays initiatives as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      petition {Displays petitions as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      comment {Displays comments as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      response {Displays responses as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      suggestion {Displays suggestions as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      topic {Displays topics as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      post {Displays posts as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      story {Displays stories as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      observation {Displays observations as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      other {Displays inputs as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+    }`,
   },
   methodFormLink: {
     id: 'app.containers.AdminPage.ProjectEdit.methodFormLink',

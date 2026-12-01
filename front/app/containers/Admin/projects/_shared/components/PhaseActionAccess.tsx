@@ -22,7 +22,7 @@ import { getMethodConfig } from 'utils/configs/participationMethodConfig';
 import messages from './messages';
 import PhaseActionForm from './PhaseActionForm';
 import phaseActionMessages from './phaseActionMessages';
-import useInputsNoun from './useInputsNoun';
+import usePhaseInputTerm from './usePhaseInputTerm';
 import 'design-system/tokens.css';
 
 interface Props {
@@ -62,7 +62,7 @@ const PhaseActionAccess = ({ phaseId, action }: Props) => {
   const { data: phase } = usePhase(phaseId);
   const { data: permissions } = usePhasePermissions({ phaseId });
   const { mutateAsync: updatePhasePermission } = useUpdatePhasePermission();
-  const inputs = useInputsNoun({ phaseId });
+  const phaseInputTerm = usePhaseInputTerm({ phaseId });
 
   const permission = permissions?.data.find(
     (permission) => permission.attributes.action === action
@@ -73,7 +73,7 @@ const PhaseActionAccess = ({ phaseId, action }: Props) => {
   const participationMethod = phase.data.attributes.participation_method;
   const inputsTitle = inputsTitleMessage(action, participationMethod);
   const title = inputsTitle
-    ? formatMessage(inputsTitle, { inputs })
+    ? formatMessage(inputsTitle, { inputTerm: phaseInputTerm })
     : formatMessage(
         getPermissionActionSectionSubtitle({
           permissionAction: action,

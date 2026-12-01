@@ -138,6 +138,7 @@ Rails.application.routes.draw do
           get 'me/ping', action: 'ping'
           get 'me/intercom_token', action: 'intercom_token'
           post 'me/early_access_declines', action: 'decline_early_access'
+          get 'me/userjot_identity', action: 'userjot_identity'
           get :seats
           get :billed_admins
           get :billed_moderators

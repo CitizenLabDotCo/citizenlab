@@ -28,7 +28,7 @@ interface Props {
 // The library's Import paper form body: scans, then a spreadsheet.
 const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
   const { formatMessage } = useIntl();
-  const { terms, term } = useInputTermLabels();
+  const { inputTerm } = useInputTermLabels();
   const { projectId, phaseId } = useParams({ strict: false }) as {
     projectId: string;
     phaseId?: string;
@@ -52,14 +52,16 @@ const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
             {...managerMessages.noOfflineForm}
             values={{
               downloadLink: (
-              <UnstyledButton
-                className={styles.inlineLink}
-                onPress={() => setExportOpened(true)}
-              >
-                {formType === 'survey'
-                  ? formatMessage(managerMessages.downloadFromSurvey)
-                  : formatMessage(managerMessages.downloadFromForm, { term })}
-              </UnstyledButton>
+                <UnstyledButton
+                  className={styles.inlineLink}
+                  onPress={() => setExportOpened(true)}
+                >
+                  {formType === 'survey'
+                    ? formatMessage(managerMessages.downloadFromSurvey)
+                    : formatMessage(managerMessages.downloadFromForm, {
+                        inputTerm,
+                      })}
+                </UnstyledButton>
               ),
             }}
           />
@@ -74,7 +76,7 @@ const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
               </Text>
               <Text variant="small" tone="secondary">
                 {formatMessage(managerMessages.paperFormsDescription, {
-                  terms,
+                  inputTerm,
                 })}
               </Text>
             </div>
@@ -102,7 +104,9 @@ const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
             {formatMessage(messages.spreadsheet)}
           </Text>
           <Text variant="small" tone="secondary">
-            {formatMessage(managerMessages.spreadsheetDescription, { terms })}
+            {formatMessage(managerMessages.spreadsheetDescription, {
+              inputTerm,
+            })}
           </Text>
         </div>
         <span>

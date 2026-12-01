@@ -62,7 +62,6 @@ ALTER TABLE IF EXISTS ONLY public.analysis_background_tasks DROP CONSTRAINT IF E
 ALTER TABLE IF EXISTS ONLY public.ideas_phases DROP CONSTRAINT IF EXISTS fk_rails_bd36415a82;
 ALTER TABLE IF EXISTS ONLY public.project_folders_files DROP CONSTRAINT IF EXISTS fk_rails_bc5577641e;
 ALTER TABLE IF EXISTS ONLY public.polls_options DROP CONSTRAINT IF EXISTS fk_rails_bb813b4549;
-ALTER TABLE IF EXISTS ONLY public.report_builder_generation_transcripts DROP CONSTRAINT IF EXISTS fk_rails_b8de72b62d;
 ALTER TABLE IF EXISTS ONLY public.static_page_files DROP CONSTRAINT IF EXISTS fk_rails_b8d87c000f;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_b894d506a0;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_b82ab32ac2;
@@ -105,6 +104,7 @@ ALTER TABLE IF EXISTS ONLY public.areas_projects DROP CONSTRAINT IF EXISTS fk_ra
 ALTER TABLE IF EXISTS ONLY public.phase_files DROP CONSTRAINT IF EXISTS fk_rails_8f9b3b56d6;
 ALTER TABLE IF EXISTS ONLY public.static_pages_global_topics DROP CONSTRAINT IF EXISTS fk_rails_8e3f01dacd;
 ALTER TABLE IF EXISTS ONLY public.user_custom_fields_representativeness_ref_distributions DROP CONSTRAINT IF EXISTS fk_rails_8cabeff294;
+ALTER TABLE IF EXISTS ONLY public.ai_assistant_messages DROP CONSTRAINT IF EXISTS fk_rails_8cab434751;
 ALTER TABLE IF EXISTS ONLY public.static_pages_spaces DROP CONSTRAINT IF EXISTS fk_rails_8c48617ba6;
 ALTER TABLE IF EXISTS ONLY public.idea_relations DROP CONSTRAINT IF EXISTS fk_rails_8a385cdad7;
 ALTER TABLE IF EXISTS ONLY public.email_campaigns_campaigns DROP CONSTRAINT IF EXISTS fk_rails_87e592c9f5;
@@ -158,6 +158,7 @@ ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rai
 ALTER TABLE IF EXISTS ONLY public.email_campaigns_examples DROP CONSTRAINT IF EXISTS fk_rails_465d6356b2;
 ALTER TABLE IF EXISTS ONLY public.followers DROP CONSTRAINT IF EXISTS fk_rails_3d258d3942;
 ALTER TABLE IF EXISTS ONLY public.analysis_analyses DROP CONSTRAINT IF EXISTS fk_rails_3c57357702;
+ALTER TABLE IF EXISTS ONLY public.ai_assistant_messages DROP CONSTRAINT IF EXISTS fk_rails_3a3c7671fe;
 ALTER TABLE IF EXISTS ONLY public.baskets_ideas DROP CONSTRAINT IF EXISTS fk_rails_39a1b51358;
 ALTER TABLE IF EXISTS ONLY public.custom_field_option_images DROP CONSTRAINT IF EXISTS fk_rails_3814d72daa;
 ALTER TABLE IF EXISTS ONLY public.analysis_comments_summaries DROP CONSTRAINT IF EXISTS fk_rails_37becdebb0;
@@ -188,6 +189,7 @@ ALTER TABLE IF EXISTS ONLY public.invites DROP CONSTRAINT IF EXISTS fk_rails_06b
 ALTER TABLE IF EXISTS ONLY public.internal_comments DROP CONSTRAINT IF EXISTS fk_rails_04be8cf6ba;
 ALTER TABLE IF EXISTS ONLY public.events DROP CONSTRAINT IF EXISTS fk_rails_0434b48643;
 ALTER TABLE IF EXISTS ONLY public.claim_tokens DROP CONSTRAINT IF EXISTS fk_rails_0176970569;
+ALTER TABLE IF EXISTS ONLY public.ai_assistant_runs DROP CONSTRAINT IF EXISTS fk_rails_0106f3c346;
 ALTER TABLE IF EXISTS ONLY public.analytics_dimension_locales_fact_visits DROP CONSTRAINT IF EXISTS fk_rails_00698f2e02;
 DROP TRIGGER IF EXISTS que_state_notify ON public.que_jobs;
 DROP TRIGGER IF EXISTS que_job_notify ON public.que_jobs;
@@ -249,7 +251,6 @@ DROP INDEX IF EXISTS public.index_report_builder_reports_on_phase_id;
 DROP INDEX IF EXISTS public.index_report_builder_reports_on_owner_id;
 DROP INDEX IF EXISTS public.index_report_builder_reports_on_name_tsvector;
 DROP INDEX IF EXISTS public.index_report_builder_reports_on_name;
-DROP INDEX IF EXISTS public.index_report_builder_generation_transcripts_on_report_id;
 DROP INDEX IF EXISTS public.index_reactions_on_user_id;
 DROP INDEX IF EXISTS public.index_reactions_on_reactable_type_and_reactable_id_and_user_id;
 DROP INDEX IF EXISTS public.index_reactions_on_reactable_type_and_reactable_id;
@@ -527,7 +528,11 @@ DROP INDEX IF EXISTS public.index_analysis_additional_custom_fields_on_custom_fi
 DROP INDEX IF EXISTS public.index_analysis_additional_custom_fields_on_analysis_id;
 DROP INDEX IF EXISTS public.index_ai_assistant_tool_calls_on_message_id;
 DROP INDEX IF EXISTS public.index_ai_assistant_tool_calls_on_decided_by_id;
+DROP INDEX IF EXISTS public.index_ai_assistant_runs_on_conversation_id;
+DROP INDEX IF EXISTS public.index_ai_assistant_messages_on_run_id;
 DROP INDEX IF EXISTS public.index_ai_assistant_messages_on_conversation_id_and_position;
+DROP INDEX IF EXISTS public.index_ai_assistant_messages_on_author_id;
+DROP INDEX IF EXISTS public.index_ai_assistant_conversations_shared_on_subject;
 DROP INDEX IF EXISTS public.index_ai_assistant_conversations_on_user_id;
 DROP INDEX IF EXISTS public.index_ai_assistant_conversations_on_subject;
 DROP INDEX IF EXISTS public.index_admin_publications_on_scheduled_transition;
@@ -583,7 +588,6 @@ ALTER TABLE IF EXISTS ONLY public.schema_migrations DROP CONSTRAINT IF EXISTS sc
 ALTER TABLE IF EXISTS public.admin_publications DROP CONSTRAINT IF EXISTS scheduled_fields_both_or_neither;
 ALTER TABLE IF EXISTS ONLY public.report_builder_reports DROP CONSTRAINT IF EXISTS report_builder_reports_pkey;
 ALTER TABLE IF EXISTS ONLY public.report_builder_published_graph_data_units DROP CONSTRAINT IF EXISTS report_builder_published_graph_data_units_pkey;
-ALTER TABLE IF EXISTS ONLY public.report_builder_generation_transcripts DROP CONSTRAINT IF EXISTS report_builder_generation_transcripts_pkey;
 ALTER TABLE IF EXISTS ONLY public.que_values DROP CONSTRAINT IF EXISTS que_values_pkey;
 ALTER TABLE IF EXISTS ONLY public.que_lockers DROP CONSTRAINT IF EXISTS que_lockers_pkey;
 ALTER TABLE IF EXISTS ONLY public.que_jobs DROP CONSTRAINT IF EXISTS que_jobs_pkey;
@@ -618,6 +622,7 @@ ALTER TABLE IF EXISTS ONLY public.oauth_access_grants DROP CONSTRAINT IF EXISTS 
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS notifications_pkey;
 ALTER TABLE IF EXISTS ONLY public.nav_bar_items DROP CONSTRAINT IF EXISTS nav_bar_items_pkey;
 ALTER TABLE IF EXISTS ONLY public.moderation_moderation_statuses DROP CONSTRAINT IF EXISTS moderation_statuses_pkey;
+ALTER TABLE IF EXISTS public.ai_assistant_messages DROP CONSTRAINT IF EXISTS message_has_an_audience;
 ALTER TABLE IF EXISTS ONLY public.memberships DROP CONSTRAINT IF EXISTS memberships_pkey;
 ALTER TABLE IF EXISTS ONLY public.maps_map_configs DROP CONSTRAINT IF EXISTS maps_map_configs_pkey;
 ALTER TABLE IF EXISTS ONLY public.maps_layers DROP CONSTRAINT IF EXISTS maps_layers_pkey;
@@ -712,6 +717,7 @@ ALTER TABLE IF EXISTS ONLY public.analysis_background_tasks DROP CONSTRAINT IF E
 ALTER TABLE IF EXISTS ONLY public.analysis_analyses DROP CONSTRAINT IF EXISTS analysis_analyses_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_additional_custom_fields DROP CONSTRAINT IF EXISTS analysis_analyses_custom_fields_pkey;
 ALTER TABLE IF EXISTS ONLY public.ai_assistant_tool_calls DROP CONSTRAINT IF EXISTS ai_assistant_tool_calls_pkey;
+ALTER TABLE IF EXISTS ONLY public.ai_assistant_runs DROP CONSTRAINT IF EXISTS ai_assistant_runs_pkey;
 ALTER TABLE IF EXISTS ONLY public.ai_assistant_messages DROP CONSTRAINT IF EXISTS ai_assistant_messages_pkey;
 ALTER TABLE IF EXISTS ONLY public.ai_assistant_conversations DROP CONSTRAINT IF EXISTS ai_assistant_conversations_pkey;
 ALTER TABLE IF EXISTS ONLY public.admin_publications DROP CONSTRAINT IF EXISTS admin_publications_pkey;
@@ -735,11 +741,12 @@ DROP TABLE IF EXISTS public.schema_migrations;
 DROP VIEW IF EXISTS public.reporting_user_question_answers;
 DROP VIEW IF EXISTS public.reporting_users;
 DROP VIEW IF EXISTS public.reporting_staff_activities;
-DROP VIEW IF EXISTS public.reporting_sessions;
 DROP VIEW IF EXISTS public.reporting_reports;
 DROP VIEW IF EXISTS public.reporting_registrations;
 DROP VIEW IF EXISTS public.reporting_reference_distributions;
 DROP TABLE IF EXISTS public.user_custom_fields_representativeness_ref_distributions;
+DROP VIEW IF EXISTS public.reporting_platform_baselines;
+DROP VIEW IF EXISTS public.reporting_sessions;
 DROP VIEW IF EXISTS public.reporting_projects;
 DROP VIEW IF EXISTS public.reporting_phases;
 DROP VIEW IF EXISTS public.reporting_participants;
@@ -764,7 +771,6 @@ DROP VIEW IF EXISTS public.reporting_analysis_insights;
 DROP VIEW IF EXISTS public.reporting_analysis_heatmap_cells;
 DROP TABLE IF EXISTS public.report_builder_reports;
 DROP TABLE IF EXISTS public.report_builder_published_graph_data_units;
-DROP TABLE IF EXISTS public.report_builder_generation_transcripts;
 DROP TABLE IF EXISTS public.que_values;
 DROP TABLE IF EXISTS public.que_lockers;
 DROP SEQUENCE IF EXISTS public.que_jobs_id_seq;
@@ -907,6 +913,7 @@ DROP TABLE IF EXISTS public.analysis_background_tasks;
 DROP TABLE IF EXISTS public.analysis_analyses;
 DROP TABLE IF EXISTS public.analysis_additional_custom_fields;
 DROP TABLE IF EXISTS public.ai_assistant_tool_calls;
+DROP TABLE IF EXISTS public.ai_assistant_runs;
 DROP TABLE IF EXISTS public.ai_assistant_messages;
 DROP TABLE IF EXISTS public.ai_assistant_conversations;
 DROP TABLE IF EXISTS public.admin_publications;
@@ -1274,7 +1281,7 @@ CREATE TABLE public.admin_publications (
 
 CREATE TABLE public.ai_assistant_conversations (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
-    user_id uuid NOT NULL,
+    user_id uuid,
     subject_type character varying NOT NULL,
     subject_id uuid NOT NULL,
     surface_key character varying NOT NULL,
@@ -1300,6 +1307,28 @@ CREATE TABLE public.ai_assistant_messages (
     file_ids uuid[] DEFAULT '{}'::uuid[] NOT NULL,
     input_tokens integer,
     output_tokens integer,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    displayed boolean DEFAULT true NOT NULL,
+    replayed boolean DEFAULT true NOT NULL,
+    author_id uuid,
+    run_id uuid
+);
+
+
+--
+-- Name: ai_assistant_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ai_assistant_runs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    conversation_id uuid NOT NULL,
+    kind character varying DEFAULT ''::character varying NOT NULL,
+    model character varying DEFAULT ''::character varying NOT NULL,
+    usage jsonb DEFAULT '{}'::jsonb NOT NULL,
+    stopped_because character varying,
+    cancel_requested_at timestamp(6) without time zone,
+    applied_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL
 );
@@ -2449,7 +2478,7 @@ CREATE TABLE public.content_builder_custom_block_versions (
     manifest jsonb DEFAULT '{}'::jsonb NOT NULL,
     messages jsonb DEFAULT '{}'::jsonb NOT NULL,
     toolchain jsonb DEFAULT '{}'::jsonb NOT NULL,
-    generation_transcript_id uuid,
+    run_id uuid,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL
 );
@@ -2536,7 +2565,7 @@ CREATE TABLE public.custom_field_answers (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     answerable_type character varying NOT NULL,
     answerable_id uuid NOT NULL,
-    custom_field_id uuid,
+    custom_field_id uuid NOT NULL,
     key character varying NOT NULL,
     value jsonb NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
@@ -3943,24 +3972,6 @@ WITH (fillfactor='90');
 
 
 --
--- Name: report_builder_generation_transcripts; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.report_builder_generation_transcripts (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    report_id uuid NOT NULL,
-    model character varying DEFAULT ''::character varying NOT NULL,
-    kind character varying DEFAULT 'generation'::character varying NOT NULL,
-    messages jsonb DEFAULT '[]'::jsonb NOT NULL,
-    usage jsonb DEFAULT '{}'::jsonb NOT NULL,
-    stopped_because character varying,
-    cancel_requested_at timestamp(6) without time zone,
-    created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
-);
-
-
---
 -- Name: report_builder_published_graph_data_units; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4133,7 +4144,7 @@ CREATE VIEW public.reporting_comments AS
     c.created_at
    FROM (public.comments c
      JOIN public.ideas i ON ((i.id = c.idea_id)))
-  WHERE (((c.publication_status)::text = 'published'::text) AND ((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[])));
+  WHERE (((c.publication_status)::text = 'published'::text) AND ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text])));
 
 
 --
@@ -4149,7 +4160,7 @@ CREATE VIEW public.reporting_input_question_answers AS
              LEFT JOIN public.custom_forms phase_form ON ((((phase_form.participation_context_type)::text = 'Phase'::text) AND (phase_form.participation_context_id = i.creation_phase_id))))
              LEFT JOIN public.custom_forms project_form ON ((((project_form.participation_context_type)::text = 'Project'::text) AND (project_form.participation_context_id = i.project_id))))
              LEFT JOIN public.phases form_ph ON (((phase_form.id IS NOT NULL) AND (form_ph.id = i.creation_phase_id))))
-          WHERE ((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[]))
+          WHERE ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text]))
         )
  SELECT i.id AS input_id,
     q.id AS question_id,
@@ -4163,11 +4174,11 @@ CREATE VIEW public.reporting_input_question_answers AS
           ORDER BY t.key
          LIMIT 1)) AS question_label,
         CASE
-            WHEN ((q.input_type)::text = ANY ((ARRAY['number'::character varying, 'linear_scale'::character varying, 'rating'::character varying, 'sentiment_linear_scale'::character varying, 'file_upload'::character varying, 'shapefile_upload'::character varying, 'point'::character varying, 'line'::character varying, 'polygon'::character varying])::text[])) THEN NULL::text
+            WHEN ((q.input_type)::text = ANY (ARRAY[('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])) THEN NULL::text
             ELSE (a.value #>> '{}'::text[])
         END AS value_text,
         CASE
-            WHEN (((q.input_type)::text = ANY ((ARRAY['number'::character varying, 'linear_scale'::character varying, 'rating'::character varying, 'sentiment_linear_scale'::character varying])::text[])) AND (jsonb_typeof(a.value) = 'number'::text)) THEN ((a.value #>> '{}'::text[]))::numeric
+            WHEN (((q.input_type)::text = ANY (ARRAY[('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text])) AND (jsonb_typeof(a.value) = 'number'::text)) THEN ((a.value #>> '{}'::text[]))::numeric
             ELSE NULL::numeric
         END AS value_numeric,
     COALESCE(NULLIF((label.multiloc ->> ( SELECT (((ac.settings -> 'core'::text) -> 'locales'::text) ->> 0)
@@ -4184,18 +4195,18 @@ CREATE VIEW public.reporting_input_question_answers AS
     NULL::text AS statement_key,
     NULL::text AS statement_label,
         CASE
-            WHEN ((q.input_type)::text = ANY ((ARRAY['point'::character varying, 'line'::character varying, 'polygon'::character varying])::text[])) THEN a.value
+            WHEN ((q.input_type)::text = ANY (ARRAY[('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])) THEN a.value
             ELSE NULL::jsonb
         END AS value_geojson
    FROM (((form_inputs i
-     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY ((ARRAY['text'::character varying, 'multiline_text'::character varying, 'select'::character varying, 'select_image'::character varying, 'checkbox'::character varying, 'date'::character varying, 'number'::character varying, 'linear_scale'::character varying, 'rating'::character varying, 'sentiment_linear_scale'::character varying, 'file_upload'::character varying, 'shapefile_upload'::character varying, 'point'::character varying, 'line'::character varying, 'polygon'::character varying])::text[])))))
+     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY (ARRAY[('text'::character varying)::text, ('multiline_text'::character varying)::text, ('select'::character varying)::text, ('select_image'::character varying)::text, ('checkbox'::character varying)::text, ('date'::character varying)::text, ('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])))))
      JOIN public.custom_field_answers a ON ((((a.answerable_type)::text = 'Idea'::text) AND (a.answerable_id = i.id) AND ((a.key)::text = (q.key)::text))))
      CROSS JOIN LATERAL ( SELECT
                 CASE
-                    WHEN ((q.input_type)::text = ANY ((ARRAY['select'::character varying, 'select_image'::character varying])::text[])) THEN ( SELECT o.title_multiloc
+                    WHEN ((q.input_type)::text = ANY (ARRAY[('select'::character varying)::text, ('select_image'::character varying)::text])) THEN ( SELECT o.title_multiloc
                        FROM public.custom_field_options o
                       WHERE ((o.custom_field_id = q.id) AND ((o.key)::text = (a.value #>> '{}'::text[]))))
-                    WHEN (((q.input_type)::text = ANY ((ARRAY['linear_scale'::character varying, 'sentiment_linear_scale'::character varying])::text[])) AND (jsonb_typeof(a.value) = 'number'::text)) THEN
+                    WHEN (((q.input_type)::text = ANY (ARRAY[('linear_scale'::character varying)::text, ('sentiment_linear_scale'::character varying)::text])) AND (jsonb_typeof(a.value) = 'number'::text)) THEN
                     CASE (a.value #>> '{}'::text[])
                         WHEN '1'::text THEN q.linear_scale_label_1_multiloc
                         WHEN '2'::text THEN q.linear_scale_label_2_multiloc
@@ -4212,7 +4223,7 @@ CREATE VIEW public.reporting_input_question_answers AS
                     END
                     ELSE NULL::jsonb
                 END AS multiloc) label)
-  WHERE (((q.input_type)::text <> ALL ((ARRAY['file_upload'::character varying, 'shapefile_upload'::character varying])::text[])) OR (EXISTS ( SELECT 1
+  WHERE (((q.input_type)::text <> ALL (ARRAY[('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text])) OR (EXISTS ( SELECT 1
            FROM public.file_attachments fa
           WHERE (fa.id =
                 CASE
@@ -4254,7 +4265,7 @@ UNION ALL
     NULL::text AS statement_label,
     NULL::jsonb AS value_geojson
    FROM ((((form_inputs i
-     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY ((ARRAY['multiselect'::character varying, 'multiselect_image'::character varying])::text[])))))
+     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY (ARRAY[('multiselect'::character varying)::text, ('multiselect_image'::character varying)::text])))))
      JOIN public.custom_field_answers a ON ((((a.answerable_type)::text = 'Idea'::text) AND (a.answerable_id = i.id) AND ((a.key)::text = (q.key)::text))))
      CROSS JOIN LATERAL jsonb_array_elements_text(a.value) selected(value))
      LEFT JOIN public.custom_field_options o ON (((o.custom_field_id = q.id) AND ((o.key)::text = selected.value))))
@@ -4560,9 +4571,9 @@ UNION ALL
 CREATE VIEW public.reporting_email_deliveries AS
  SELECT c.id AS campaign_id,
     lower(regexp_replace(regexp_replace("substring"((c.type)::text, '([^:]+)$'::text), '([A-Z]+)([A-Z][a-z])'::text, '\1_\2'::text, 'g'::text), '([a-z\d])([A-Z])'::text, '\1_\2'::text, 'g'::text)) AS campaign_type,
-    ((c.type)::text = ANY ((ARRAY['EmailCampaigns::Campaigns::Manual'::character varying, 'EmailCampaigns::Campaigns::ManualProjectParticipants'::character varying])::text[])) AS manual,
+    ((c.type)::text = ANY (ARRAY[('EmailCampaigns::Campaigns::Manual'::character varying)::text, ('EmailCampaigns::Campaigns::ManualProjectParticipants'::character varying)::text])) AS manual,
         CASE
-            WHEN ((c.type)::text = ANY ((ARRAY['EmailCampaigns::Campaigns::Manual'::character varying, 'EmailCampaigns::Campaigns::ManualProjectParticipants'::character varying])::text[])) THEN COALESCE(NULLIF((c.subject_multiloc ->> ( SELECT (((ac.settings -> 'core'::text) -> 'locales'::text) ->> 0)
+            WHEN ((c.type)::text = ANY (ARRAY[('EmailCampaigns::Campaigns::Manual'::character varying)::text, ('EmailCampaigns::Campaigns::ManualProjectParticipants'::character varying)::text])) THEN COALESCE(NULLIF((c.subject_multiloc ->> ( SELECT (((ac.settings -> 'core'::text) -> 'locales'::text) ->> 0)
                FROM public.app_configurations ac
              LIMIT 1)), ''::text), ( SELECT t.value
                FROM jsonb_each_text(c.subject_multiloc) t(key, value)
@@ -4582,9 +4593,9 @@ CREATE VIEW public.reporting_email_deliveries AS
     (count(*))::integer AS sent_count,
     (count(*) FILTER (WHERE ((d.delivery_status)::text = 'bounced'::text)))::integer AS bounced_count,
     (count(*) FILTER (WHERE ((d.delivery_status)::text = 'failed'::text)))::integer AS failed_count,
-    (count(*) FILTER (WHERE ((d.delivery_status)::text = ANY ((ARRAY['accepted'::character varying, 'delivered'::character varying, 'opened'::character varying, 'clicked'::character varying])::text[]))))::integer AS accepted_count,
-    (count(*) FILTER (WHERE ((d.delivery_status)::text = ANY ((ARRAY['delivered'::character varying, 'opened'::character varying, 'clicked'::character varying])::text[]))))::integer AS delivered_count,
-    (count(*) FILTER (WHERE ((d.delivery_status)::text = ANY ((ARRAY['opened'::character varying, 'clicked'::character varying])::text[]))))::integer AS opened_count,
+    (count(*) FILTER (WHERE ((d.delivery_status)::text = ANY (ARRAY[('accepted'::character varying)::text, ('delivered'::character varying)::text, ('opened'::character varying)::text, ('clicked'::character varying)::text]))))::integer AS accepted_count,
+    (count(*) FILTER (WHERE ((d.delivery_status)::text = ANY (ARRAY[('delivered'::character varying)::text, ('opened'::character varying)::text, ('clicked'::character varying)::text]))))::integer AS delivered_count,
+    (count(*) FILTER (WHERE ((d.delivery_status)::text = ANY (ARRAY[('opened'::character varying)::text, ('clicked'::character varying)::text]))))::integer AS opened_count,
     (count(*) FILTER (WHERE ((d.delivery_status)::text = 'clicked'::text)))::integer AS clicked_count
    FROM ((public.email_campaigns_deliveries d
      JOIN public.email_campaigns_campaigns c ON ((c.id = d.campaign_id)))
@@ -4653,7 +4664,7 @@ CREATE VIEW public.reporting_input_analysis_tags AS
      JOIN public.analysis_analyses a ON ((a.id = t.analysis_id)))
      LEFT JOIN public.phases ph ON ((ph.id = a.phase_id)))
      JOIN public.ideas i ON ((i.id = tg.input_id)))
-  WHERE ((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[]));
+  WHERE ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text]));
 
 
 --
@@ -4673,7 +4684,7 @@ CREATE VIEW public.reporting_input_imports AS
    FROM ((public.idea_imports ii
      JOIN public.ideas i ON ((i.id = ii.idea_id)))
      LEFT JOIN public.idea_import_files f ON ((f.id = ii.file_id)))
-  WHERE ((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[]));
+  WHERE ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text]));
 
 
 --
@@ -4687,7 +4698,7 @@ CREATE VIEW public.reporting_input_phases AS
     ip.created_at
    FROM (public.ideas_phases ip
      JOIN public.ideas i ON ((i.id = ip.idea_id)))
-  WHERE ((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[]));
+  WHERE ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text]));
 
 
 --
@@ -4726,7 +4737,7 @@ CREATE VIEW public.reporting_input_status_changes AS
             a.acted_at
            FROM (public.activities a
              JOIN public.ideas i ON ((i.id = a.item_id)))
-          WHERE (((a.item_type)::text = 'Idea'::text) AND ((a.action)::text = ANY ((ARRAY['changed_status'::character varying, 'changed_input_status'::character varying])::text[])) AND ((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[])))
+          WHERE (((a.item_type)::text = 'Idea'::text) AND ((a.action)::text = ANY (ARRAY[('changed_status'::character varying)::text, ('changed_input_status'::character varying)::text])) AND ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text])))
         )
  SELECT c.id,
     c.input_id,
@@ -4856,7 +4867,7 @@ CREATE VIEW public.reporting_inputs AS
    FROM ((public.ideas i
      LEFT JOIN public.phases creation_ph ON ((creation_ph.id = i.creation_phase_id)))
      LEFT JOIN public.idea_statuses s ON ((s.id = i.idea_status_id)))
-  WHERE ((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[]));
+  WHERE ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text]));
 
 
 --
@@ -4926,7 +4937,7 @@ CREATE VIEW public.reporting_official_feedbacks AS
     ofb.updated_at
    FROM (public.official_feedbacks ofb
      JOIN public.ideas i ON ((i.id = ofb.idea_id)))
-  WHERE ((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[]));
+  WHERE ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text]));
 
 
 --
@@ -5078,6 +5089,108 @@ CREATE VIEW public.reporting_projects AS
 
 
 --
+-- Name: reporting_sessions; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.reporting_sessions AS
+ SELECT id,
+    created_at AS started_at,
+    user_id,
+    monthly_user_hash AS anonymous_id,
+    COALESCE((user_id)::text, (monthly_user_hash)::text) AS visitor_id,
+    highest_role,
+    device_type AS device,
+    referrer,
+    browser_name AS browser,
+    os_name AS os
+   FROM public.impact_tracking_sessions s;
+
+
+--
+-- Name: reporting_platform_baselines; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.reporting_platform_baselines AS
+ WITH projects AS (
+         SELECT p.id
+           FROM public.reporting_projects p
+          WHERE (((p.publication_status)::text <> 'draft'::text) AND (NOT p.hidden) AND (p.start_at <= now()))
+        ), contributions AS (
+         SELECT c.project_id,
+            count(DISTINCT c.participant_id) AS participants,
+            count(*) AS contributions
+           FROM public.reporting_contributions c
+          GROUP BY c.project_id
+        ), visitors AS (
+         SELECT pv.project_id,
+            count(DISTINCT s.visitor_id) AS visitors
+           FROM (public.reporting_pageviews pv
+             JOIN public.reporting_sessions s ON ((s.id = pv.session_id)))
+          WHERE ((pv.project_id IS NOT NULL) AND ((s.highest_role IS NULL) OR ((s.highest_role)::text = 'user'::text)))
+          GROUP BY pv.project_id
+        ), phase_counts AS (
+         SELECT ph.project_id,
+            count(*) AS phases
+           FROM public.reporting_phases ph
+          GROUP BY ph.project_id
+        ), survey_responses AS (
+         SELECT c.phase_id,
+            count(*) AS responses
+           FROM public.reporting_contributions c
+          WHERE ((c.type = 'input'::text) AND ((c.participation_method)::text = 'native_survey'::text))
+          GROUP BY c.phase_id
+        ), samples AS (
+         SELECT 'participants_per_project'::text AS metric,
+            p.id AS project_id,
+            COALESCE(c.participants, (0)::bigint) AS value
+           FROM (projects p
+             LEFT JOIN contributions c ON ((c.project_id = p.id)))
+        UNION ALL
+         SELECT 'contributions_per_project'::text,
+            p.id,
+            COALESCE(c.contributions, (0)::bigint) AS "coalesce"
+           FROM (projects p
+             LEFT JOIN contributions c ON ((c.project_id = p.id)))
+        UNION ALL
+         SELECT 'visitors_per_project'::text,
+            p.id,
+            COALESCE(v.visitors, (0)::bigint) AS "coalesce"
+           FROM (projects p
+             LEFT JOIN visitors v ON ((v.project_id = p.id)))
+        UNION ALL
+         SELECT 'phases_per_project'::text,
+            p.id,
+            COALESCE(pc.phases, (0)::bigint) AS "coalesce"
+           FROM (projects p
+             LEFT JOIN phase_counts pc ON ((pc.project_id = p.id)))
+        UNION ALL
+         SELECT 'online_voters_per_voting_phase'::text,
+            ph.project_id,
+            COALESCE(ph.online_voters_count, 0) AS "coalesce"
+           FROM (public.reporting_phases ph
+             JOIN projects p ON ((p.id = ph.project_id)))
+          WHERE (((ph.participation_method)::text = 'voting'::text) AND (ph.start_at <= now()))
+        UNION ALL
+         SELECT 'survey_responses_per_survey_phase'::text,
+            ph.project_id,
+            COALESCE(sr.responses, (0)::bigint) AS "coalesce"
+           FROM ((public.reporting_phases ph
+             JOIN projects p ON ((p.id = ph.project_id)))
+             LEFT JOIN survey_responses sr ON ((sr.phase_id = ph.id)))
+          WHERE (((ph.participation_method)::text = 'native_survey'::text) AND (ph.start_at <= now()))
+        )
+ SELECT metric,
+    percentile_cont((0.5)::double precision) WITHIN GROUP (ORDER BY ((value)::double precision)) AS median,
+    (avg(value))::double precision AS mean,
+    percentile_cont((0.25)::double precision) WITHIN GROUP (ORDER BY ((value)::double precision)) AS p25,
+    percentile_cont((0.75)::double precision) WITHIN GROUP (ORDER BY ((value)::double precision)) AS p75,
+    (count(DISTINCT project_id))::integer AS projects_counted
+   FROM samples
+  GROUP BY metric
+ HAVING (count(DISTINCT project_id) >= 5);
+
+
+--
 -- Name: user_custom_fields_representativeness_ref_distributions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -5213,24 +5326,6 @@ CREATE VIEW public.reporting_reports AS
     r.updated_at
    FROM (public.report_builder_reports r
      LEFT JOIN public.phases ph ON ((ph.id = r.phase_id)));
-
-
---
--- Name: reporting_sessions; Type: VIEW; Schema: public; Owner: -
---
-
-CREATE VIEW public.reporting_sessions AS
- SELECT id,
-    created_at AS started_at,
-    user_id,
-    monthly_user_hash AS anonymous_id,
-    COALESCE((user_id)::text, (monthly_user_hash)::text) AS visitor_id,
-    highest_role,
-    device_type AS device,
-    referrer,
-    browser_name AS browser,
-    os_name AS os
-   FROM public.impact_tracking_sessions s;
 
 
 --
@@ -5667,6 +5762,14 @@ ALTER TABLE ONLY public.ai_assistant_conversations
 
 ALTER TABLE ONLY public.ai_assistant_messages
     ADD CONSTRAINT ai_assistant_messages_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ai_assistant_runs ai_assistant_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ai_assistant_runs
+    ADD CONSTRAINT ai_assistant_runs_pkey PRIMARY KEY (id);
 
 
 --
@@ -6422,6 +6525,14 @@ ALTER TABLE ONLY public.memberships
 
 
 --
+-- Name: ai_assistant_messages message_has_an_audience; Type: CHECK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE public.ai_assistant_messages
+    ADD CONSTRAINT message_has_an_audience CHECK ((displayed OR replayed)) NOT VALID;
+
+
+--
 -- Name: moderation_moderation_statuses moderation_statuses_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6691,14 +6802,6 @@ ALTER TABLE ONLY public.que_lockers
 
 ALTER TABLE ONLY public.que_values
     ADD CONSTRAINT que_values_pkey PRIMARY KEY (key);
-
-
---
--- Name: report_builder_generation_transcripts report_builder_generation_transcripts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.report_builder_generation_transcripts
-    ADD CONSTRAINT report_builder_generation_transcripts_pkey PRIMARY KEY (id);
 
 
 --
@@ -7109,10 +7212,38 @@ CREATE INDEX index_ai_assistant_conversations_on_user_id ON public.ai_assistant_
 
 
 --
+-- Name: index_ai_assistant_conversations_shared_on_subject; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_ai_assistant_conversations_shared_on_subject ON public.ai_assistant_conversations USING btree (subject_type, subject_id, surface_key) WHERE (user_id IS NULL);
+
+
+--
+-- Name: index_ai_assistant_messages_on_author_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_ai_assistant_messages_on_author_id ON public.ai_assistant_messages USING btree (author_id);
+
+
+--
 -- Name: index_ai_assistant_messages_on_conversation_id_and_position; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE UNIQUE INDEX index_ai_assistant_messages_on_conversation_id_and_position ON public.ai_assistant_messages USING btree (conversation_id, "position");
+
+
+--
+-- Name: index_ai_assistant_messages_on_run_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_ai_assistant_messages_on_run_id ON public.ai_assistant_messages USING btree (run_id);
+
+
+--
+-- Name: index_ai_assistant_runs_on_conversation_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_ai_assistant_runs_on_conversation_id ON public.ai_assistant_runs USING btree (conversation_id);
 
 
 --
@@ -9055,13 +9186,6 @@ CREATE INDEX index_reactions_on_user_id ON public.reactions USING btree (user_id
 
 
 --
--- Name: index_report_builder_generation_transcripts_on_report_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_report_builder_generation_transcripts_on_report_id ON public.report_builder_generation_transcripts USING btree (report_id);
-
-
---
 -- Name: index_report_builder_reports_on_name; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -9490,6 +9614,14 @@ ALTER TABLE ONLY public.analytics_dimension_locales_fact_visits
 
 
 --
+-- Name: ai_assistant_runs fk_rails_0106f3c346; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ai_assistant_runs
+    ADD CONSTRAINT fk_rails_0106f3c346 FOREIGN KEY (conversation_id) REFERENCES public.ai_assistant_conversations(id) ON DELETE CASCADE;
+
+
+--
 -- Name: claim_tokens fk_rails_0176970569; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9727,6 +9859,14 @@ ALTER TABLE ONLY public.custom_field_option_images
 
 ALTER TABLE ONLY public.baskets_ideas
     ADD CONSTRAINT fk_rails_39a1b51358 FOREIGN KEY (idea_id) REFERENCES public.ideas(id);
+
+
+--
+-- Name: ai_assistant_messages fk_rails_3a3c7671fe; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ai_assistant_messages
+    ADD CONSTRAINT fk_rails_3a3c7671fe FOREIGN KEY (run_id) REFERENCES public.ai_assistant_runs(id) ON DELETE SET NULL;
 
 
 --
@@ -10154,6 +10294,14 @@ ALTER TABLE ONLY public.static_pages_spaces
 
 
 --
+-- Name: ai_assistant_messages fk_rails_8cab434751; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ai_assistant_messages
+    ADD CONSTRAINT fk_rails_8cab434751 FOREIGN KEY (author_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: user_custom_fields_representativeness_ref_distributions fk_rails_8cabeff294; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10487,14 +10635,6 @@ ALTER TABLE ONLY public.notifications
 
 ALTER TABLE ONLY public.static_page_files
     ADD CONSTRAINT fk_rails_b8d87c000f FOREIGN KEY (migrated_file_id) REFERENCES public.files(id);
-
-
---
--- Name: report_builder_generation_transcripts fk_rails_b8de72b62d; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.report_builder_generation_transcripts
-    ADD CONSTRAINT fk_rails_b8de72b62d FOREIGN KEY (report_id) REFERENCES public.report_builder_reports(id) ON DELETE CASCADE;
 
 
 --
@@ -10929,7 +11069,14 @@ SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261126150000'),
+('20261124133741'),
 ('20261113090000'),
+('20261106130200'),
+('20261106130100'),
+('20261104124910'),
+('20261104124909'),
+('20261104100050'),
+('20261104100000'),
 ('20261028180200'),
 ('20261028180100'),
 ('20261028170100'),
@@ -10938,15 +11085,16 @@ INSERT INTO "schema_migrations" (version) VALUES
 ('20261028141100'),
 ('20261028140100'),
 ('20261028130100'),
-('20261027120000'),
 ('20261028120100'),
 ('20261027120100'),
+('20261027120000'),
 ('20261019100000'),
 ('20261014200000'),
 ('20261014130100'),
 ('20261014120100'),
 ('20261014110100'),
 ('20261014100100'),
+('20261014100000'),
 ('20261013120000'),
 ('20261012130100'),
 ('20261012120000'),
@@ -10976,6 +11124,7 @@ INSERT INTO "schema_migrations" (version) VALUES
 ('20260915120000'),
 ('20260915103146'),
 ('20260915081521'),
+('20260910103205'),
 ('20260910082118'),
 ('20260909100000'),
 ('20260908144646'),

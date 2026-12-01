@@ -56,6 +56,23 @@ describe McpServer::Tools::ReplaceFormFields do
       expect(response.structured_content[:fields_last_updated_at]).to be > fetched[:fields_last_updated_at]
     end
 
+    it 'rejects a disabled page and changes nothing' do
+      response = run(
+        container_type: 'phase',
+        container_id: phase.id,
+        fields: [
+          { id: page.id, input_type: 'page', page_layout: 'default', enabled: false, title_multiloc: page.title_multiloc },
+          { id: question.id, input_type: 'text', title_multiloc: { 'en' => 'New question' }, required: false, enabled: true },
+          { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+        ]
+      )
+
+      expect(response).to be_error
+      expect(page.reload.enabled).to be(true)
+      expect(question.reload.title_multiloc).to eq('en' => 'Old question')
+      expect(CustomField.exists?(dropped_question.id)).to be(true)
+    end
+
     it 'ignores read-only keys instead of assigning them' do
       other_form = create(:custom_form)
       fetched = run_mcp_tool(
@@ -179,7 +196,8 @@ describe McpServer::Tools::ReplaceFormFields do
 
       it 'allows editing after responses exist and preserves their answers (continuous monitor)' do
         idea = create(:idea, project: cm_phase.project, phases: [cm_phase], creation_phase: cm_phase)
-        answer = create(:custom_field_answer, answerable: idea, key: 'place_to_live', custom_field: nil, value: 3)
+        place_to_live = cm_phase.pmethod.create_default_form!.custom_fields.find_by!(key: 'place_to_live')
+        answer = create(:custom_field_answer, answerable: idea, custom_field: place_to_live, value: 3)
 
         response = replace_cm(fetch_cm_fields)
 

@@ -20,7 +20,7 @@ import { DraftSetupReviewContext } from 'containers/Admin/projects/_shared/compo
 import usePhaseFileAttachments, {
   fileAttachmentErrors,
 } from 'containers/Admin/projects/_shared/usePhaseFileAttachments';
-import inputTermMessages from 'containers/Admin/projects/project/inputTermMessages';
+import inputTermMessages from 'containers/Admin/projects/project/inputTerm/messages';
 import { ValidationErrors } from 'containers/Admin/projects/project/phaseSetup/typings';
 import validate from 'containers/Admin/projects/project/phaseSetup/validate';
 
