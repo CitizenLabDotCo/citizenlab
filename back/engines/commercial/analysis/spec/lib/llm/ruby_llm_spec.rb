@@ -68,12 +68,60 @@ RSpec.describe Analysis::LLM::RubyLLM do
         service.chat(message)
       end
 
+      it 'keeps the tempfiles readable until the gem has read them, even if GC runs first' do
+        # Ruby's GC can keep a stray object alive by chance. Several files make sure
+        # that at least one unreferenced tempfile gets collected.
+        files = create_list(:global_file, 5)
+        message = Analysis::LLM::Message.new('Summarize these documents', *files)
+        sent_contents = nil
+
+        # The gem only reads the paths once `ask` is running.
+        allow(chat).to receive(:ask) do |_text, with:|
+          3.times { GC.start }
+          sent_contents = with.map { |source| RubyLLM::Attachment.new(source).content }
+          instance_double(RubyLLM::Message, content: 'answer')
+        end
+
+        service.chat(message)
+
+        pdf = Rails.root.join('spec/fixtures/minimal_pdf.pdf').binread
+        expect(sent_contents).to eq([pdf] * 5)
+      end
+
       it 'raises UnsupportedAttachmentError when no preview exists' do
         file = build(:global_file, name: 'data.xlsx', mime_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         message = Analysis::LLM::Message.new('Summarize', file)
 
         expect { service.chat(message) }
           .to raise_error(Analysis::LLM::UnsupportedAttachmentError, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      end
+    end
+
+    context 'mixed files' do
+      it 'keeps text, image and preview tempfiles readable, in order, until the gem has read them' do
+        docx = create(:global_file, name: 'david.docx')
+        create(:file_preview, file: docx, status: 'completed')
+        message = Analysis::LLM::Message.new(
+          'Summarize these files',
+          create(:global_file, name: 'notes.md'),
+          create(:global_file, name: 'robot.jpg'),
+          docx
+        )
+        sent_contents = nil
+
+        allow(chat).to receive(:ask) do |_text, with:|
+          3.times { GC.start }
+          sent_contents = with.map { |path| File.binread(path) }
+          instance_double(RubyLLM::Message, content: 'answer')
+        end
+
+        service.chat(message)
+
+        # A docx is sent as its PDF preview.
+        expected_contents = %w[notes.md robot.jpg minimal_pdf.pdf].map do |name|
+          Rails.root.join('spec/fixtures', name).binread
+        end
+        expect(sent_contents).to eq(expected_contents)
       end
     end
   end
