@@ -21,6 +21,8 @@ const meta = {
   ],
 } satisfies Meta;
 
+// Storybook loads stories by file glob, which ts-prune cannot see.
+// ts-prune-ignore-next
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -57,6 +59,7 @@ const TimeDemo = ({
   );
 };
 
+// ts-prune-ignore-next
 export const AllVariants: Story = {
   render: () => (
     <>
