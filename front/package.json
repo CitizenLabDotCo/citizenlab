@@ -274,7 +274,7 @@
     "vite-plugin-checker": "^0.8.0",
     "vite-plugin-env-compatible": "^2.0.1",
     "vite-plugin-html": "^3.2.2",
-    "vite-plugin-mkcert": "^1.17.8",
+    "vite-plugin-mkcert": "^2.1.0",
     "vite-plugin-tsconfig-paths": "^1.4.1",
     "whatwg-fetch": "3.6.20",
     "yargs": "17.7.2"
