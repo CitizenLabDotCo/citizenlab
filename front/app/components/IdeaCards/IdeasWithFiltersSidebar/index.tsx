@@ -220,7 +220,14 @@ const IdeasWithFiltersSidebar = ({
 
   return (
     <Container id="e2e-ideas-container">
-      <Box display="flex" justifyContent="space-between" mb="8px">
+      {/* On a phone with three views, the buttons go below the count. */}
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        flexWrap="wrap"
+        gap="8px"
+        mb="8px"
+      >
         {inputTerm && (
           <Title
             variant="h5"
