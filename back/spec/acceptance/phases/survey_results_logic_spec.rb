@@ -108,6 +108,29 @@ resource 'Phases' do
       expect(result_for(page1)[:logic]).to eq({ nextPageNumber: 3, numQuestionsSkipped: 1 })
     end
 
+    example 'Follows the farthest matching rule of a legacy multiselect, any_other_answer included', document: false do
+      multiselect_field = create(:custom_field_multiselect, resource: custom_form, key: 'multiselect_field').tap do |field|
+        %w[cat dog cow].each { |key| create(:custom_field_option, custom_field: field, key: key) }
+        field.insert_at(1)
+      end
+      options = multiselect_field.options.index_by(&:key)
+      # The builder can no longer create multiselect logic
+      multiselect_field.update_columns(logic: { 'rules' => [
+        { 'if' => options['cat'].id, 'goto_page_id' => page2.id },
+        { 'if' => options['dog'].id, 'goto_page_id' => form_end.id },
+        { 'if' => 'any_other_answer', 'goto_page_id' => page3.id }
+      ] })
+      respond(multiselect_field: %w[cat])
+      respond(multiselect_field: %w[cat cow])
+      respond(multiselect_field: %w[dog cow])
+      respond(multiselect_field: %w[cow])
+
+      do_request
+
+      assert_status 200
+      expect([multiselect_field, page2_question, page3_question].map { |field| result_for(field)[:totalResponseCount] }).to eq [4, 1, 3]
+    end
+
     example 'Lets a matching question rule override the page default', document: false do
       page1.update!(logic: { next_page_id: page3.id })
       select_field.update!(logic: { rules: [{ if: cat.id, goto_page_id: page2.id }] })
