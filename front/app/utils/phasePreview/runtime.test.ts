@@ -124,6 +124,96 @@ it('hides submitted ideas and their counts until participation is shown', async 
   expect(network).toHaveBeenCalledTimes(2);
 });
 
+it('lists the simulated input first on the unfiltered list and counts it', async () => {
+  // Answers counts and lists like the API, so both reads can be checked.
+  const network = jest.fn(async (input: RequestInfo | URL) => {
+    const path = new URL(String(input)).pathname;
+    const body = path.endsWith('/filter_counts')
+      ? { data: { type: 'filter_counts', attributes: { total: 1 } } }
+      : { data: [{ id: 'idea-1', type: 'idea' }] };
+    return new Response(JSON.stringify(body), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+  const session = new PreviewSession(snapshot);
+  const fetch = createPreviewFetch(session, network, origin, jest.fn());
+  const request = (path: string, method: string, body = {}) =>
+    fetch(`${origin}/web_api/v1${path}`, {
+      method,
+      body: method === 'GET' ? undefined : JSON.stringify(body),
+    });
+  const phase: PreviewSnapshot['phase'] = {
+    ...snapshot.phase,
+    attributes: {
+      ...snapshot.phase.attributes,
+      participation_method: 'ideation',
+    },
+  };
+  const open = { ...snapshot, phase, lifecycle: 'open' } as const;
+  session.updateSnapshot(open);
+  const read = async (path: string) => (await request(path, 'GET')).json();
+  const ids = async (path: string) =>
+    (await read(path)).data.map(({ id }: { id: string }) => id);
+  const listPath = `/ideas?phase=${phaseId}&page%5Bnumber%5D=1`;
+  const countsPath = `/ideas/filter_counts?phase=${phaseId}`;
+
+  expect(await ids(listPath)).toEqual(['idea-1']);
+
+  const response = await request(`/phases/${phaseId}/inputs`, 'POST', {
+    idea: { title_multiloc: { en: 'Simulated idea' } },
+  });
+  const inputId = (await response.json()).data.id;
+
+  expect(await ids(listPath)).toEqual([inputId, 'idea-1']);
+  expect((await read(countsPath)).data.attributes.total).toBe(2);
+
+  // It stays out of later pages, filtered lists and other phases.
+  expect(await ids(`/ideas?phase=${phaseId}&page%5Bnumber%5D=2`)).not.toContain(
+    inputId
+  );
+  expect(await ids(`/ideas?phase=${phaseId}&search=park`)).not.toContain(
+    inputId
+  );
+  expect(await ids('/ideas?phase=other-phase')).not.toContain(inputId);
+
+  // After the phase ends it is still there, as residents' ideas would be.
+  session.updateSnapshot({ ...open, lifecycle: 'ended' });
+  expect(await ids(listPath)).toContain(inputId);
+});
+
+it('opens the simulated input with empty lists for what belongs to it', async () => {
+  const { network, request, session } = setup();
+  session.updateSnapshot({ ...snapshot, lifecycle: 'open' });
+  const response = await request(`/phases/${phaseId}/inputs`, 'POST', {
+    idea: { title_multiloc: { en: 'Simulated idea' } },
+  });
+  const inputId = (await response.json()).data.id;
+  const read = async (path: string) => (await request(path, 'GET')).json();
+
+  expect((await read(`/ideas/${inputId}`)).data.id).toBe(inputId);
+  expect((await read('/ideas/by_slug/preview-input')).data.id).toBe(inputId);
+  for (const list of ['cosponsorships', 'official_feedback', 'comments']) {
+    expect((await read(`/ideas/${inputId}/${list}`)).data).toEqual([]);
+  }
+  const comments = await read(`/ideas/${inputId}/comments?page%5Bnumber%5D=1`);
+  expect(getPageNumberFromUrl(comments.links.self)).toBe(1);
+  expect(comments.links.next).toBeUndefined();
+  expect(network).not.toHaveBeenCalled();
+});
+
+it('finds no similar inputs instead of blocking the lookup', async () => {
+  const { blocked, network, request } = setup();
+
+  const response = await request(`/phases/${phaseId}/inputs/similar`, 'POST', {
+    idea: { title_multiloc: { en: 'A park' } },
+  });
+
+  expect(response.ok).toBe(true);
+  expect((await response.json()).data).toEqual([]);
+  expect(blocked).not.toHaveBeenCalled();
+  expect(network).not.toHaveBeenCalled();
+});
+
 it('keeps voting options available before anyone has voted', async () => {
   const { network, request, session } = setup();
   const phase: PreviewSnapshot['phase'] = {

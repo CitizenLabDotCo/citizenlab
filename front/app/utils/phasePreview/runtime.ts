@@ -18,6 +18,7 @@ import { getPreviewActionSettings } from './lifecycle';
 import { PreviewSession } from './session';
 import { isolatePreviewStorage } from './storage';
 import {
+  Json,
   JsonObject,
   object,
   PREVIEW_FRAME_NAME,
@@ -278,6 +279,9 @@ export const installPhasePreview = () => {
     true
   );
 
+  // The frame opens on the phase page.
+  const phasePage = window.location.pathname;
+
   window.addEventListener('message', (event: MessageEvent) => {
     if (
       event.origin !== window.location.origin ||
@@ -305,13 +309,42 @@ export const installPhasePreview = () => {
     const previous = session.snapshot;
     if (!session.updateSnapshot(snapshot)) return;
 
+    syncPreviewPhase(session);
     listeners.forEach((listener) => listener());
     refreshPreviewQueries(previous, snapshot, session.phaseId);
+
+    // Another moment of the phase starts on its page, not on a form or idea
+    // opened in the previous one (an ended phase has no idea form, for one).
+    if (
+      previous.lifecycle !== snapshot.lifecycle &&
+      window.location.pathname !== phasePage
+    ) {
+      void import('utils/cl-router/history').then(({ default: clHistory }) =>
+        clHistory.replace(phasePage)
+      );
+    }
   });
 
   window.parent.postMessage(
     { type: 'phase-preview-ready' },
     window.location.origin
+  );
+};
+
+// Write the phase's new state into the cache before components re-render.
+// Waiting for the refetch would first draw the new moment with the old dates
+// and actions, e.g. "See ideas" before "Submit your idea".
+const syncPreviewPhase = (preview: PreviewSession) => {
+  const patch = (data: Json | undefined) =>
+    data === undefined ? data : preview.transform(object(data));
+
+  queryClient.setQueriesData<Json>(
+    { queryKey: phasesKeys.item({ phaseId: preview.phaseId }) },
+    patch
+  );
+  queryClient.setQueriesData<Json>(
+    { queryKey: phasesKeys.list({ projectId: preview.snapshot.project.id }) },
+    patch
   );
 };
 
