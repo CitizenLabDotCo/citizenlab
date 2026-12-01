@@ -101,9 +101,8 @@ const StatementTable = ({
             onClearSelection,
           }),
           selectAll: formatMessage(managerMessages.selectAllTerms, {
-            termCount: formatMessage(messages.statementCount, {
-              count: total ?? ideas.length,
-            }),
+            inputTerm: 'statement',
+            count: total ?? ideas.length,
           }),
           selectRow: formatMessage(messages.selectStatement),
         }}
