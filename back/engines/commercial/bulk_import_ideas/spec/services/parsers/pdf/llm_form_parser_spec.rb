@@ -213,14 +213,14 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
       context 'with an answer to a text question' do
         using RSpec::Parameterized::TableSyntax
 
-        let(:json_response) { { question_1: answer }.to_json }
+        let(:json_response) { { 'question_1' => answer }.to_json }
 
         where(:answer, :expected) do
           'SE17 1AA'                | { 'postcode' => 'SE17 1AA' }
           17                        | { 'postcode' => 17 }
           3.5                       | { 'postcode' => 3.5 }
-          ['SE17', '1AA']           | { 'postcode' => "SE17\n1AA" }
-          ['SE17', '_NOT_FOUND_']   | { 'postcode' => 'SE17' }
+          %w[SE17 1AA]             | { 'postcode' => "SE17\n1AA" }
+          %w[SE17 _NOT_FOUND_]     | { 'postcode' => 'SE17' }
           ['_NOT_FOUND_']           | {}
           []                        | {}
           ['SE17', 1]               | {}
@@ -248,9 +248,9 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
         context 'when options are chosen' do
           let(:answers) do
             {
-              question_2: ['Youth council'],
-              question_3: %w[English French],
-              question_4: ['By bike', 'By train']
+              'question_2' => ['Youth council'],
+              'question_3' => %w[English French],
+              'question_4' => ['By bike', 'By train']
             }
           end
 
@@ -268,7 +268,7 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
         end
 
         context 'when nothing is chosen' do
-          let(:answers) { { question_2: [], question_3: [], question_4: [] } }
+          let(:answers) { { 'question_2' => [], 'question_3' => [], 'question_4' => [] } }
 
           it 'returns no answers' do
             result = parser.parse_idea('mock_uploader', 1)
@@ -282,7 +282,7 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
         using RSpec::Parameterized::TableSyntax
 
         let!(:checkbox_field) { create(:custom_field_checkbox, resource: custom_form, key: 'agree') }
-        let(:json_response) { { question_2: answer }.to_json }
+        let(:json_response) { { 'question_2' => answer }.to_json }
 
         where(:answer, :expected) do
           'checked'   | { 'agree' => 'checked' }
@@ -300,7 +300,9 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
           false       | {}
           0           | {}
           ['checked'] | {}
+          # rubocop:disable Lint/BinaryOperatorWithIdenticalOperands
           {}          | {}
+          # rubocop:enable Lint/BinaryOperatorWithIdenticalOperands
         end
 
         with_them do
@@ -316,7 +318,7 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
         using RSpec::Parameterized::TableSyntax
 
         let!(:number_field) { create(:custom_field_number, resource: custom_form, key: 'age') }
-        let(:json_response) { { question_2: answer }.to_json }
+        let(:json_response) { { 'question_2' => answer }.to_json }
 
         where(:answer, :expected) do
           3            | { 'age' => 3 }
@@ -345,7 +347,7 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
         using RSpec::Parameterized::TableSyntax
 
         let!(:scale_field) { create(:custom_field_linear_scale, resource: custom_form, key: 'pool', maximum: 5) }
-        let(:json_response) { { question_2: answer }.to_json }
+        let(:json_response) { { 'question_2' => answer }.to_json }
 
         where(:answer, :expected) do
           3     | { 'pool' => 3 }
@@ -373,7 +375,7 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
         using RSpec::Parameterized::TableSyntax
 
         let!(:matrix_field) { create(:custom_field_matrix_linear_scale, resource: custom_form, key: 'agreement') }
-        let(:json_response) { { question_2: { 'question_2.1' => answer, 'question_2.2' => 4 } }.to_json }
+        let(:json_response) { { 'question_2' => { 'question_2.1' => answer, 'question_2.2' => 4 } }.to_json }
 
         where(:answer, :expected) do
           2             | { 'send_more_animals_to_space' => 2, 'ride_bicycles_more_often' => 4 }
@@ -408,12 +410,16 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
 
           where(:answer, :consented) do
             'checked'     | true
+            # rubocop:disable Lint/BinaryOperatorWithIdenticalOperands
             true          | true
+            # rubocop:enable Lint/BinaryOperatorWithIdenticalOperands
             ''            | false
             'unchecked'   | false
             'No'          | false
             'false'       | false
+            # rubocop:disable Lint/BinaryOperatorWithIdenticalOperands
             false         | false
+            # rubocop:enable Lint/BinaryOperatorWithIdenticalOperands
             1             | false
             ['checked']   | false
             '_NOT_FOUND_' | false

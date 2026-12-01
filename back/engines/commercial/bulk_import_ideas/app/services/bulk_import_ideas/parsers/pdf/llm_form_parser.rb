@@ -139,7 +139,7 @@ module BulkImportIdeas::Parsers::Pdf
 
       number = text.to_f
       return if number == -1 # How the schema says "unanswered"
-      return if maximum && !(1..maximum).to_a.include?(number)
+      return if maximum && (1..maximum).to_a.exclude?(number)
 
       answer
     end
