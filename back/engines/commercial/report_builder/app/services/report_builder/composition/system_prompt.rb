@@ -119,14 +119,17 @@ module ReportBuilder
         }
       TSX
 
-      # The skill (see AIAssistant::Skill) whose guidance goes into the instructions, and its
-      # files that fit this generator. The others are written for another pipeline.
-      SKILL_NAME = 'project-report'
+      # The skill (see AIAssistant::Skill) whose guidance goes into the instructions, with all
+      # its files: it is written for this generator.
+      SKILL_NAME = 'project-report-in-app'
       SKILL_FILES = %w[
         SKILL.md
-        ../../shared/voice.md
+        references/voice.md
+        references/reporting-data-model.md
         references/metrics-and-methods.md
+        references/report-structure.md
         references/chart-choice.md
+        references/exemplar.md
       ].freeze
 
       def initialize(locale:, client: ContentBuilder::CustomBlocks::RendererClient.new)
