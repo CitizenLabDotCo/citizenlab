@@ -39,6 +39,12 @@ interface Props {
   onClose: () => void;
   initialAction?: FollowUpAction;
   onCloseAction?: () => void;
+  // An unsaved phase: a choice saves the phase first, then opens it.
+  draft?: {
+    onChoose: (action: SurveySetupAction) => void;
+    saving: boolean;
+    uploading: boolean;
+  };
 }
 
 const SurveySetupModal = ({
@@ -48,6 +54,7 @@ const SurveySetupModal = ({
   onClose,
   initialAction,
   onCloseAction,
+  draft,
 }: Props) => {
   const { formatMessage } = useIntl();
   const { mutateAsync: updateQuestions, isPending: updatingQuestions } =
@@ -73,7 +80,7 @@ const SurveySetupModal = ({
   const hasSavedQuestions =
     !!phase?.data.attributes.custom_form_persisted && !!hasQuestions;
   const noResponses = submissionCount?.data.attributes.totalSubmissions === 0;
-  const canCopy = noResponses && !hasSavedQuestions;
+  const canCopy = !!draft || (noResponses && !hasSavedQuestions);
   const canDelete =
     noResponses &&
     customFields?.every(
@@ -124,6 +131,10 @@ const SurveySetupModal = ({
   const choose = (choice: SurveySetupAction) => {
     if (updatingQuestions || (choice === 'copy' && !canCopy)) return;
     setDeletedQuestions(undefined);
+    if (draft) {
+      draft.onChoose(choice);
+      return;
+    }
 
     onClose();
     if (choice === 'edit') {
@@ -151,24 +162,38 @@ const SurveySetupModal = ({
       <Modal
         isOpen={opened}
         onOpenChange={(isOpen) => {
-          if (!isOpen) onClose();
+          if (!isOpen && !draft?.saving) onClose();
         }}
+        showClose={!draft?.saving}
         title={formatMessage(
-          hasQuestions !== false
+          !draft && hasQuestions !== false
             ? methodSectionMessages.editSurvey
             : methodSectionMessages.addQuestions
         )}
       >
         <div className={styles.setupBody}>
+          {draft?.saving ? (
+            <div role="status" className={styles.setupStatus}>
+              <Spinner />
+              <Text variant="ui" tone="primary">
+                {formatMessage(messages.savingAndOpening)}
+              </Text>
+            </div>
+          ) : draft?.uploading ? (
+            <Text role="status" variant="ui" tone="primary">
+              {formatMessage(messages.waitingForAttachment)}
+            </Text>
+          ) : (
+            <>
               <Text variant="ui" tone="secondary" className={styles.setupLead}>
                 {formatMessage(messages.surveySetupLead)}
               </Text>
-              {questionsPending ? (
+              {!draft && questionsPending ? (
                 <Spinner />
               ) : (
                 <NavCard
                   label={formatMessage(
-                    hasQuestions !== false
+                    !draft && hasQuestions !== false
                       ? methodSectionMessages.editForm
                       : messages.startFromScratch
                   )}
@@ -230,6 +255,8 @@ const SurveySetupModal = ({
                   onClickExcelImport={() => choose('excel')}
                 />
               </PanelGroup>
+            </>
+          )}
         </div>
       </Modal>
       {phaseId && (

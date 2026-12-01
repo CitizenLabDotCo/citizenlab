@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
+
+import Disclosure from 'design-system/Disclosure';
 
 import { InputTerm, ParticipationMethod } from 'api/phases/types';
 
@@ -10,11 +12,8 @@ import inputFormMessages from 'containers/Admin/projects/project/inputForm/messa
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import { getMethodConfig } from 'utils/configs/participationMethodConfig';
 
-import phaseMessages from '../../../../messages';
-import SaveFirstCard from '../../../../SaveFirstCard';
 import PanelField from '../../../PanelField';
 import DemographicsCard from '../DemographicsCard';
-import methodSectionMessages from '../messages';
 
 import FormQuestionsCard from './FormQuestionsCard';
 import formTitle from './formTitle';
@@ -32,6 +31,8 @@ interface Props {
   inputTerm?: InputTerm;
   /** Survey options already shows the form and offline collection. */
   formInSurveyOptions: boolean;
+  /** Before the first save: saves the phase, then opens its form. */
+  draftQuestionsAction?: ReactNode;
 }
 
 const FormSection = ({
@@ -40,6 +41,7 @@ const FormSection = ({
   phaseId,
   inputTerm,
   formInSurveyOptions,
+  draftQuestionsAction,
 }: Props) => {
   const { formatMessage } = useIntl();
 
@@ -73,10 +75,10 @@ const FormSection = ({
           survey={survey}
         />
       ) : (
-        <SaveFirstCard
+        <Disclosure
+          header="static"
           title={title}
-          actionLabel={formatMessage(methodSectionMessages.addQuestions)}
-          reason={formatMessage(phaseMessages.saveFirstToAddQuestions)}
+          actions={draftQuestionsAction}
         />
       )}
 

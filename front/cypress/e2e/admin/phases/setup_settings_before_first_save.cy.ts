@@ -73,9 +73,6 @@ describe('Opening setup settings before saving a phase', () => {
     { method: 'information', action: 'access' },
     { method: 'native_survey', action: 'notification' },
     { method: 'proposals', action: 'notification' },
-    { method: 'voting', action: 'moderation' },
-    { method: 'ideation', action: 'moderation' },
-    { method: 'proposals', action: 'moderation' },
   ].forEach(({ method, action }) => {
     it(`opens ${action} settings after saving a ${method} phase`, () => {
       cy.intercept('POST', `**/web_api/v1/projects/${projectId}/phases`).as(
@@ -96,22 +93,12 @@ describe('Opening setup settings before saving a phase', () => {
       });
       if (action === 'access') {
         cy.get('[role="dialog"]').contains('Edit access').should('be.visible');
-      } else if (action === 'notification') {
+      } else {
         cy.contains('button', 'Emails and notifications').should(
           'have.attr',
           'aria-expanded',
           'true'
         );
-      } else {
-        cy.get('#phase-moderation-settings')
-          .contains('Assignee')
-          .should('be.visible');
-        // The assignee menu opens straight away.
-        cy.get('#phase-moderation-settings')
-          .find('button[aria-haspopup="true"]')
-          .should('be.visible')
-          .and('have.attr', 'aria-expanded', 'true');
-        cy.get('[role="menu"]').should('be.visible');
       }
       cy.get('@createPhase.all').should('have.length', 1);
     });

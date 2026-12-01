@@ -1,6 +1,9 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState } from 'react';
 
 import { CLErrors } from 'typings';
+
+import Button from 'design-system/Button';
+import Disclosure from 'design-system/Disclosure';
 
 import { IUpdatedPhaseProperties, ParticipationMethod } from 'api/phases/types';
 
@@ -17,7 +20,6 @@ import { useIntl } from 'utils/cl-intl';
 
 import styles from './DraftMethodSettings.module.css';
 import messages from './messages';
-import SaveFirstCard from './SaveFirstCard';
 import 'design-system/tokens.css';
 
 // Information has nothing to set here, and document annotation's Konveio link
@@ -27,8 +29,14 @@ const METHODS_WITHOUT_SETTINGS: ParticipationMethod[] = [
   'document_annotation',
 ];
 
+export type SetupSettingsAction = 'access' | 'notifications';
+
 interface Props {
   surveyPlacement?: ReactNode;
+  // Saves the phase, then opens the setting on the saved phase.
+  onOpenSetting: (action: SetupSettingsAction) => Promise<void>;
+  saving: boolean;
+  uploading: boolean;
   formData: IUpdatedPhaseProperties;
   validationErrors: ValidationErrors;
   apiErrors: CLErrors | null;
@@ -38,6 +46,9 @@ interface Props {
 
 const DraftMethodSettings = ({
   surveyPlacement,
+  onOpenSetting,
+  saving,
+  uploading,
   formData,
   validationErrors,
   apiErrors,
@@ -46,6 +57,18 @@ const DraftMethodSettings = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const expandAll = useExpandAll();
+  const [opening, setOpening] = useState<SetupSettingsAction>();
+
+  const open = async (action: SetupSettingsAction) => {
+    if (saving || uploading || opening) return;
+
+    setOpening(action);
+    try {
+      await onOpenSetting(action);
+    } finally {
+      setOpening(undefined);
+    }
+  };
 
   return (
     <ExpandAllContext.Provider value={expandAll}>
@@ -66,15 +89,37 @@ const DraftMethodSettings = ({
         )}
 
         <div className={styles.actions}>
-          <SaveFirstCard
+          <Disclosure
+            header="static"
             title={formatMessage(messages.draftAccessTitle)}
-            actionLabel={formatMessage(messages.editAccess)}
-            reason={formatMessage(messages.saveFirstToEditAccess)}
+            actions={
+              <Button
+                variant="secondary"
+                size={28}
+                data-cy="draft-access-settings"
+                isDisabled={saving || uploading}
+                isPending={opening === 'access'}
+                onPress={() => open('access')}
+              >
+                {formatMessage(messages.editAccess)}
+              </Button>
+            }
           />
-          <SaveFirstCard
+          <Disclosure
+            header="static"
             title={formatMessage(messages.participantCommunications)}
-            actionLabel={formatMessage(messages.editCommunications)}
-            reason={formatMessage(messages.saveFirstToEditCommunications)}
+            actions={
+              <Button
+                variant="secondary"
+                size={28}
+                data-cy="draft-notification-settings"
+                isDisabled={saving || uploading}
+                isPending={opening === 'notifications'}
+                onPress={() => open('notifications')}
+              >
+                {formatMessage(messages.editCommunications)}
+              </Button>
+            }
           />
           {formData.participation_method === 'voting' && (
             <PanelGroup label={formatMessage(postManagerMessages.assignee)}>
