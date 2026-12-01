@@ -127,10 +127,9 @@ module FormLogic
       MULTIPLE_CHOICE_TYPES.include?(question.input_type) ? 'contains_any' : 'one_of'
     end
 
+    # Only a number is a scale value: a rule stored with a string (e.g. "3") never fires.
     def scale_value(value)
-      return value if value.is_a?(Integer)
-
-      Integer(value, 10) if value.is_a?(String) && value.match?(/\A-?\d+\z/)
+      value if value.is_a?(Integer)
     end
 
     def leaf(question, operator, value = nil)

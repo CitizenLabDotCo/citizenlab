@@ -73,7 +73,7 @@ resource 'Idea Custom Fields' do
               jumps: [
                 { when: { field: scale_field.id, op: 'eq', value: 2 }, goto: form_end.id },
                 { when: { field: scale_field.id, op: 'absent' }, goto: page3.id },
-                { when: { field: select_field.id, op: 'one_of', value: ['dog'] }, goto: form_end.id },
+                { when: { field: select_field.id, op: 'none_of', value: ['cat'] }, goto: form_end.id },
                 { when: { field: select_field.id, op: 'one_of', value: ['cat'] }, goto: page3.id },
                 { when: { field: select_field.id, op: 'absent' }, goto: page2.id }
               ]

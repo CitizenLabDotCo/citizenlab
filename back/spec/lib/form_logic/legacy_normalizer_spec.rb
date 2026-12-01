@@ -105,13 +105,13 @@ RSpec.describe FormLogic::LegacyNormalizer do
     expect(result.logic['p1']['jumps'].map { |jump| jump['when']['field'] }).to eq(%w[second first])
   end
 
-  it 'turns scale rules into eq, reading numeric strings as numbers' do
+  it 'turns scale rules into eq, and drops and reports a rule stored with a string' do
     result = normalize(page('p1'), question('s', 'linear_scale', [rule(4, 'p3'), rule('2', 'p2')], maximum: 5), *pages)
 
     expect(result.logic['p1']['jumps']).to eq([
-      { 'when' => { 'field' => 's', 'op' => 'eq', 'value' => 4 }, 'goto' => 'p3' },
-      { 'when' => { 'field' => 's', 'op' => 'eq', 'value' => 2 }, 'goto' => 'p2' }
+      { 'when' => { 'field' => 's', 'op' => 'eq', 'value' => 4 }, 'goto' => 'p3' }
     ])
+    expect(result.report).to eq([{ field_id: 's', reason: :invalid_value, rule: rule('2', 'p2') }])
   end
 
   it 'turns scale any_other_answer into any value except those with their own rule' do

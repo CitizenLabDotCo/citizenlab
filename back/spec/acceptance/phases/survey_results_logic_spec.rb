@@ -181,7 +181,7 @@ resource 'Phases' do
       expect(seen_counts).to eq [1, 0, 0]
     end
 
-    example 'Follows a linear scale rule stored with a string value, like the respondent form', document: false do
+    example 'Ignores a linear scale rule stored with a string value', document: false do
       scale_field.update_columns(logic: { rules: [{ if: '3', goto_page_id: form_end.id }, { if: 4, goto_page_id: form_end.id }] })
       respond(scale_field: 3)
       respond(scale_field: 4)
@@ -189,8 +189,9 @@ resource 'Phases' do
       do_request
 
       assert_status 200
-      expect(seen_counts).to eq [2, 0, 0]
-      expect(result_for(scale_field).dig(:logic, :answer, :'3')).to include(nextPageNumber: 4)
+      expect(seen_counts).to eq [2, 1, 1]
+      expect(result_for(scale_field).dig(:logic, :answer, :'3')).to be_nil
+      expect(result_for(scale_field).dig(:logic, :answer, :'4')).to include(nextPageNumber: 4)
     end
 
     example 'Applies the any_other_answer rule of a linear scale also to a value above the maximum', document: false do

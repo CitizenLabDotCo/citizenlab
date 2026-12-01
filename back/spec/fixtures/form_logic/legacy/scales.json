@@ -42,7 +42,7 @@
       "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
     },
     {
-      "description": "a rule stored as a string matches the number",
+      "description": "a rule stored as a string never fires",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {}},
         {
@@ -59,10 +59,10 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"score": 4},
-      "expected": {"path": ["p1", "p3", "p4", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
     },
     {
-      "description": "a rule stored as a string keeps its value out of any_other_answer",
+      "description": "a rule stored as a string never fires, so its value is any other answer",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {}},
         {
@@ -79,7 +79,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"score": 4},
-      "expected": {"path": ["p1", "p3", "p4", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p4", "p5", "form_end"]}
     },
     {
       "description": "a rule stored as a number does not match a string answer",
