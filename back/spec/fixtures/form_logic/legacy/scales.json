@@ -152,7 +152,7 @@
       "expected": {"path": ["p1", "p3", "p4", "p5", "form_end"]}
     },
     {
-      "description": "any_other_answer does not fire for a value above the maximum",
+      "description": "any_other_answer also fires for a value above the maximum (e.g. after the maximum was lowered)",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {}},
         {
@@ -169,7 +169,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"score": 7},
-      "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p4", "p5", "form_end"]}
     },
     {
       "description": "no_answer fires without an answer",

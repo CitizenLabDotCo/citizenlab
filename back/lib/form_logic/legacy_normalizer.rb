@@ -106,15 +106,17 @@ module FormLogic
       end
     end
 
+    # Any answer that has no rule of its own, also one that is no longer an option or on the
+    # scale (e.g. a deleted option).
     def any_other_answer(question, rule)
       values = case question.input_type
-      when *CHOICE_TYPES, *MULTIPLE_CHOICE_TYPES then question.option_ids - explicit_values(question)
-      when *SCALE_TYPES then (1..question.maximum.to_i).to_a - explicit_values(question).filter_map { |v| scale_value(v) }
-      else []
+      when *CHOICE_TYPES, *MULTIPLE_CHOICE_TYPES then explicit_values(question) & question.option_ids
+      when *SCALE_TYPES then explicit_values(question).filter_map { |v| scale_value(v) }.uniq
+      else return report(question, :never_fires, rule)
       end
-      return report(question, :never_fires, rule) if values.empty?
+      return leaf(question, 'present') if values.empty?
 
-      leaf(question, SCALE_TYPES.include?(question.input_type) ? 'one_of' : choice_operator(question), values)
+      leaf(question, MULTIPLE_CHOICE_TYPES.include?(question.input_type) ? 'contains_other_than' : 'none_of', values)
     end
 
     def explicit_values(question)

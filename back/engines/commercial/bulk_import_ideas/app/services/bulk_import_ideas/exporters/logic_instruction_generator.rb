@@ -82,38 +82,38 @@ module BulkImportIdeas::Exporters
       end
     end
 
-    # One line per answer that jumps, in the order of the answers; a jump listing several
-    # answers (any other answer) gives a line for each of them. Of two jumps for the same
-    # answer, the first is the one respondents follow.
+    # One line per answer on the printed form (each option or scale value, then no answer)
+    # that jumps: the first jump of the page that only depends on this question and matches
+    # that answer, as respondents would follow it.
     def question_logic_instructions(page, question_id, field_hashes)
       question = @questions[question_id]
       question_num = field_hashes.find { |f| f[:id] == question_id }&.dig(:question_number_int)
       return [] unless question && question_num
 
-      answers = {}
-      jumps_using_only(page, question_id).each do |jump|
-        leaf = jump['when']
-        case leaf['op']
-        when 'absent' then answers[:no_answer] ||= jump['goto']
-        when 'eq' then answers[leaf['value']] ||= jump['goto']
-        when 'one_of', 'contains_any' then leaf['value'].each { |value| answers[value] ||= jump['goto'] }
-        end
-      end
+      jumps = jumps_using_only(page, question_id)
+      return [] if jumps.empty?
 
-      answers.sort_by { |answer, _| answer_position(question, answer) }.filter_map do |answer, target_id|
-        answer_logic_instruction(question, answer, question_num, target_id)
+      (printed_answers(question) + [:no_answer]).filter_map do |answer|
+        answers = answer == :no_answer ? {} : { question_id => answer_value(question, answer) }
+        jump = jumps.find { |j| FormLogic::Conditions.match?(j['when'], answers) }
+        jump && answer_logic_instruction(question, answer, question_num, jump['goto'])
       end
     end
 
     def jumps_using_only(page, question_id)
-      Array(page['jumps']).select { |jump| jump['when'].is_a?(Hash) && jump['when']['field'] == question_id }
+      Array(page['jumps']).select do |jump|
+        FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields] == [question_id]
+      end
     end
 
-    def answer_position(question, answer)
-      return Float::INFINITY if answer == :no_answer
-      return answer if answer.is_a?(Numeric)
+    def printed_answers(question)
+      return (1..question.maximum.to_i).to_a if question.supports_linear_scale?
 
-      question.options.index { |option| option.answer_key == answer } || Float::INFINITY
+      question.options.map(&:answer_key)
+    end
+
+    def answer_value(question, answer)
+      question.supports_multiple_selection? ? [answer] : answer
     end
 
     def answer_logic_instruction(question, answer, question_num, target_id)

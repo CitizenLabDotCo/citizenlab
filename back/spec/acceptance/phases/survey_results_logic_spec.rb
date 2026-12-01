@@ -148,14 +148,14 @@ resource 'Phases' do
       expect(seen_counts).to eq [3, 1, 2]
     end
 
-    example 'Matches no rule for an answer whose option was deleted, like the respondent form', document: false do
+    example 'Applies the any_other_answer rule to an answer whose option was deleted', document: false do
       select_field.update!(logic: { rules: [{ if: cat.id, goto_page_id: page3.id }, { if: 'any_other_answer', goto_page_id: form_end.id }] })
       respond(select_field: 'deleted_option')
 
       do_request
 
       assert_status 200
-      expect(seen_counts).to eq [1, 1, 1]
+      expect(seen_counts).to eq [1, 0, 0]
     end
 
     example 'Follows a linear scale rule stored with a string value, like the respondent form', document: false do
@@ -170,7 +170,7 @@ resource 'Phases' do
       expect(result_for(scale_field).dig(:logic, :answer, :'3')).to include(nextPageNumber: 4)
     end
 
-    example 'Applies the any_other_answer rule of a linear scale only to values on the scale, like the respondent form', document: false do
+    example 'Applies the any_other_answer rule of a linear scale also to a value above the maximum', document: false do
       scale_field.update!(logic: { rules: [{ if: 1, goto_page_id: page2.id }, { if: 'any_other_answer', goto_page_id: form_end.id }] })
       respond(scale_field: 3)
       respond(scale_field: 7)
@@ -178,7 +178,7 @@ resource 'Phases' do
       do_request
 
       assert_status 200
-      expect(seen_counts).to eq [2, 1, 1]
+      expect(seen_counts).to eq [2, 0, 0]
     end
 
     example 'Applies the no_answer rule to an empty answer, like the respondent form', document: false do

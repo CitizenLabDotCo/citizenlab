@@ -10,6 +10,7 @@ export type Operator =
   | 'none_of'
   | 'contains_any'
   | 'contains_all'
+  | 'contains_other_than'
   | 'gt'
   | 'gte'
   | 'lt'

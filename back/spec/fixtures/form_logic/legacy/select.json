@@ -228,7 +228,7 @@
       "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
     },
     {
-      "description": "an answer for a deleted option matches no rule",
+      "description": "an answer for a deleted option is any other answer",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {}},
         {
@@ -254,7 +254,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"colour": "purple"},
-      "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p4", "p5", "form_end"]}
     },
     {
       "description": "a rule for a deleted option never fires",
