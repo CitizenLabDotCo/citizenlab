@@ -18,6 +18,7 @@ import EmptySideColumn from '../Phase/EmptySideColumn';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
+import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
 import { BatchAttribute } from './BatchBar/useBatchActions';
 import { ColumnKey, getColumns } from './columns';
@@ -188,6 +189,12 @@ const InputManager = ({ project, phase }: Props) => {
   const hasFilters =
     categories.some((category) => category.isActive) || !!searchTerm;
   const listBody = getListBody(counts?.total, hasFilters, pageIdeas.length);
+
+  // Without the counts, an empty phase would first show the full list with
+  // "no results" before switching to its empty view.
+  if (!counts && !hasFilters && !isError) {
+    return <ManageSkeleton />;
+  }
 
   // Nothing in the phase yet: the library drops the stats, the export and the
   // toolbar. Ideation keeps its ways to add ideas; the others show the notebook.
