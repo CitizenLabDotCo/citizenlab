@@ -202,13 +202,6 @@ resource 'AppConfigurations' do
         expect(AppConfiguration.instance.reload.settings('core', 'organization_name', 'en')).to eq 'Echo town'
       end
 
-      example 'An admin changes the block style', document: false do
-        do_request(app_configuration: { settings: { block_library: { brand_style: 'magazine' } } })
-
-        assert_status 200
-        expect(AppConfiguration.instance.reload.settings('block_library', 'brand_style')).to eq 'magazine'
-      end
-
       example 'A super admin changes a setting only super admins may change', document: false do
         header_token_for create(:super_admin)
         do_request(app_configuration: { settings: { core: { lifecycle_stage: 'churned' } } })
@@ -216,6 +209,14 @@ resource 'AppConfigurations' do
         assert_status 200
         expect(AppConfiguration.instance.reload.lifecycle_stage).to eq 'churned'
       end
+    end
+
+    example 'An admin changes the block style', document: false do
+      SettingsService.new.activate_feature!('block_library')
+      do_request(app_configuration: { settings: { block_library: { brand_style: 'magazine' } } })
+
+      assert_status 200
+      expect(AppConfiguration.instance.reload.settings('block_library', 'brand_style')).to eq 'magazine'
     end
 
     example 'An admin saves a helper text with unsafe HTML', document: false do
