@@ -551,7 +551,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.optionsToVoteOnDescWihoutPhase": "Ffurfweddwch yr opsiynau pleidleisio yn y tab Rheolwr Mewnbwn ar ôl creu cam.",
   "app.components.app.containers.AdminPage.ProjectEdit.optionsToVoteOnDescription2": "Ffurfweddwch yr opsiynau pleidleisio yn y {optionsPageLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.participantActionsGroup": "Camau gweithredu cyfranogwyr",
-  "app.components.app.containers.AdminPage.ProjectEdit.participantActionsSummary": "{action, select, submit {Cyflwyno} comment {Gwneud sylw} other {Ymateb}}{others, plural, =0 {} other { +#}}",
   "app.components.app.containers.AdminPage.ProjectEdit.participationOptions": "Opsiynau cyfranogiad",
   "app.components.app.containers.AdminPage.ProjectEdit.petitionTerm": "Deiseb",
   "app.components.app.containers.AdminPage.ProjectEdit.phaseHeader.adminsAndManagers": "Gweinyddwyr a rheolwyr",
