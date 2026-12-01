@@ -106,6 +106,28 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.repliedMark',
     defaultMessage: 'Replied',
   },
+  orderByTerm: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.orderByTerm',
+    defaultMessage: `{inputTerm, select,
+      idea {Order by idea}
+      option {Order by option}
+      project {Order by project}
+      question {Order by question}
+      issue {Order by issue}
+      contribution {Order by contribution}
+      proposal {Order by proposal}
+      initiative {Order by initiative}
+      petition {Order by petition}
+      comment {Order by comment}
+      response {Order by response}
+      suggestion {Order by suggestion}
+      topic {Order by topic}
+      post {Order by post}
+      story {Order by story}
+      observation {Order by observation}
+      other {Order by input}
+    }`,
+  },
   orderByColumn: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.orderByColumn',
     defaultMessage: 'Order by {column}',
@@ -113,6 +135,28 @@ export default defineMessages({
   addColumns: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.addColumns',
     defaultMessage: 'Add columns',
+  },
+  noTermsTitle: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noTermsTitle3',
+    defaultMessage: `{inputTerm, select,
+      idea {Ideas will appear here}
+      option {Options will appear here}
+      project {Projects will appear here}
+      question {Questions will appear here}
+      issue {Issues will appear here}
+      contribution {Contributions will appear here}
+      proposal {Proposals will appear here}
+      initiative {Initiatives will appear here}
+      petition {Petitions will appear here}
+      comment {Comments will appear here}
+      response {Responses will appear here}
+      suggestion {Suggestions will appear here}
+      topic {Topics will appear here}
+      post {Posts will appear here}
+      story {Stories will appear here}
+      observation {Observations will appear here}
+      other {Inputs will appear here}
+    }`,
   },
   selectTerm: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.selectTerm3',

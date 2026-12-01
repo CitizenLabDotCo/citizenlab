@@ -20,7 +20,6 @@ import { DraftSetupReviewContext } from 'containers/Admin/projects/_shared/compo
 import usePhaseFileAttachments, {
   fileAttachmentErrors,
 } from 'containers/Admin/projects/_shared/usePhaseFileAttachments';
-import inputTermMessages from 'containers/Admin/projects/project/inputTerm/messages';
 import { ValidationErrors } from 'containers/Admin/projects/project/phaseSetup/typings';
 import validate from 'containers/Admin/projects/project/phaseSetup/validate';
 
@@ -38,6 +37,7 @@ import Navigate from 'utils/cl-router/Navigate';
 
 import ProjectWorkspace from '..';
 import markSaved from '../_shared/markSaved';
+import managerMessages from '../InputManager/messages';
 import BuildFields from '../Phase/BuildPanel/BuildFields';
 import methodSectionMessages from '../Phase/BuildPanel/BuildFields/MethodSection/messages';
 import PlacementCard from '../Phase/BuildPanel/PlacementCard';
@@ -318,13 +318,8 @@ const NewPhaseWorkspace = ({
               size="large"
               title={
                 activeView === 'manage'
-                  ? formatMessage(messages.draftManageEmpty, {
-                      terms: formatMessage(
-                        inputTermMessages.capitalizedPlural,
-                        {
-                          term: formData.input_term ?? 'other',
-                        }
-                      ),
+                  ? formatMessage(managerMessages.noTermsTitle, {
+                      inputTerm: formData.input_term ?? 'other',
                     })
                   : formatMessage(messages.draftInsightsEmpty)
               }

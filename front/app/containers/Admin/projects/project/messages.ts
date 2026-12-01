@@ -354,9 +354,26 @@ export default defineMessages({
     defaultMessage: 'List view',
   },
   methodListViewDescription: {
-    id: 'app.containers.AdminPage.ProjectEdit.methodListViewDescription',
-    defaultMessage:
-      '{inputs} appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.',
+    id: 'app.containers.AdminPage.ProjectEdit.methodListViewDescription2',
+    defaultMessage: `{inputTerm, select,
+      idea {Ideas appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      option {Options appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      project {Projects appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      question {Questions appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      issue {Issues appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      contribution {Contributions appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      proposal {Proposals appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      initiative {Initiatives appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      petition {Petitions appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      comment {Comments appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      response {Responses appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      suggestion {Suggestions appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      topic {Topics appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      post {Posts appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      story {Stories appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      observation {Observations appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      other {Inputs appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+    }`,
   },
   methodMapViewDescription: {
     id: 'app.containers.AdminPage.ProjectEdit.methodMapViewDescription2',
@@ -381,12 +398,26 @@ export default defineMessages({
     }`,
   },
   methodFormLink: {
-    id: 'app.containers.AdminPage.ProjectEdit.methodFormLink',
-    defaultMessage: '{input} form',
-  },
-  methodTagsLink: {
-    id: 'app.containers.AdminPage.ProjectEdit.methodTagsLink',
-    defaultMessage: '{input} tags',
+    id: 'app.containers.AdminPage.ProjectEdit.methodFormLink2',
+    defaultMessage: `{inputTerm, select,
+      idea {Idea form}
+      option {Option form}
+      project {Project form}
+      question {Question form}
+      issue {Issue form}
+      contribution {Contribution form}
+      proposal {Proposal form}
+      initiative {Initiative form}
+      petition {Petition form}
+      comment {Comment form}
+      response {Response form}
+      suggestion {Suggestion form}
+      topic {Topic form}
+      post {Post form}
+      story {Story form}
+      observation {Observation form}
+      other {Input form}
+    }`,
   },
   listViewDescription: {
     id: 'app.containers.AdminPage.ProjectEdit.listViewDescription1',

@@ -46,7 +46,7 @@ const HeaderRow = ({
   onSort,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const { capitalizedTerm } = useInputTermLabels();
+  const { capitalizedTerm, inputTerm } = useInputTermLabels();
   const sortedAttribute = sort.replace(/^-/, '');
 
   const sortDirectionOf = (attribute: Sort) =>
@@ -54,7 +54,7 @@ const HeaderRow = ({
 
   // A descending order is the plain attribute, an ascending one its "-" form.
   const sortAction = (attribute: Sort, label: string) => ({
-    label: formatMessage(messages.orderByColumn, { column: label }),
+    label,
     onPress: () => {
       const ascending = ideaSortValues.find(
         (value) => value === `-${attribute}`
@@ -81,7 +81,10 @@ const HeaderRow = ({
         minWidth={160}
         sortDirection={sortDirectionOf('title')}
         showChevron={false}
-        sortAction={sortAction('title', capitalizedTerm)}
+        sortAction={sortAction(
+          'title',
+          formatMessage(messages.orderByTerm, { inputTerm })
+        )}
       >
         {capitalizedTerm}
       </ColumnHeader>
@@ -98,7 +101,15 @@ const HeaderRow = ({
               defaultWidth={COLUMN_WIDTHS[column] ?? COLUMN_WIDTH}
               showChevron={false}
               sortDirection={columnSort && sortDirectionOf(columnSort)}
-              sortAction={columnSort && sortAction(columnSort, columnLabel)}
+              sortAction={
+                columnSort &&
+                sortAction(
+                  columnSort,
+                  formatMessage(messages.orderByColumn, {
+                    column: columnLabel,
+                  })
+                )
+              }
             >
               {columnLabel}
             </ColumnHeader>

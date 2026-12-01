@@ -1,10 +1,6 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  draftManageEmpty: {
-    id: 'app.containers.Admin.projects.project.draftManageEmpty',
-    defaultMessage: '{terms} will appear here',
-  },
   draftInsightsEmpty: {
     id: 'app.containers.Admin.projects.project.draftInsightsEmpty',
     defaultMessage: 'Insights will appear here',

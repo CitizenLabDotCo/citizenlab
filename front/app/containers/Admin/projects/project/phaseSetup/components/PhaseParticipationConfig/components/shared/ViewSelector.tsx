@@ -15,7 +15,7 @@ import { InputTerm, PresentationMode } from 'api/phases/types';
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelGroup';
-import inputTermMessages from 'containers/Admin/projects/project/inputTerm/messages';
+import inputTagsMessages from 'containers/Admin/projects/project/backofficeRedesign/InputTags/messages';
 
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
 import { SectionField, SubSectionTitle } from 'components/admin/Section';
@@ -78,10 +78,6 @@ const ViewSelector = ({
 
   const panel = variant === 'panel';
   const term = inputTerm ?? 'idea';
-  const input = formatMessage(inputTermMessages.capitalizedSingular, { term });
-  const capitalizedInputs = formatMessage(inputTermMessages.capitalizedPlural, {
-    term,
-  });
 
   const currentAvailableViews = available_views || ['card'];
 
@@ -89,7 +85,7 @@ const ViewSelector = ({
   const inputFormLink = (
     <a href={inputFormUrl} target="_blank" rel="noreferrer">
       {panel
-        ? formatMessage(messages.methodFormLink, { input })
+        ? formatMessage(messages.methodFormLink, { inputTerm: term })
         : formatMessage(messages.locationFieldWarningLink)}
     </a>
   );
@@ -98,7 +94,7 @@ const ViewSelector = ({
   const inputTagsLink = (
     <a href={inputTagsUrl} target="_blank" rel="noreferrer">
       {panel
-        ? formatMessage(messages.methodTagsLink, { input })
+        ? formatMessage(inputTagsMessages.tagsTitle, { inputTerm: term })
         : formatMessage(messages.inputTagsPageLink)}
     </a>
   );
@@ -111,7 +107,7 @@ const ViewSelector = ({
       description: panel
         ? messages.methodListViewDescription
         : messages.listViewDescription,
-      descriptionValues: panel ? { inputs: capitalizedInputs } : undefined,
+      descriptionValues: panel ? { inputTerm: term } : undefined,
       alwaysEnabled: true,
     },
     {
