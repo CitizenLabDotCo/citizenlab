@@ -99,13 +99,16 @@ const Matrix = ({
   // render the table, measure it in a layout effect and then decide what to
   // show. Because state updates from layout effects are flushed before the
   // browser paints, the table never flashes on screen when it overflows.
-  // We measure again whenever the width of the container (the space we have)
-  // or of the table itself (the space we need) changes. The table width can
-  // change independently of the container, e.g. when fonts load.
+  // While the table is shown, we measure again whenever the width of the
+  // container (the space we have) or of the table itself (the space we need)
+  // changes. The table width can change independently of the container, e.g.
+  // when fonts load.
+  // While the statement list is shown, a new container width only counts if it
+  // is wider than the one at which the table overflowed.
   // We also measure again when the window width changes, because the
   // statement column has vw-based widths (and a phone-specific min-width):
   // the table can start fitting again while the container width stays the
-  // same (the survey form has a max-width), and while the placeholder is
+  // same (the survey form has a max-width), and while the statement list is
   // shown there is no table to observe.
   const { windowWidth } = useWindowSize();
   const { width: containerWidth, ref: containerRef } =
@@ -119,14 +122,22 @@ const Matrix = ({
     windowWidth: number;
     isOverflowing: boolean;
   } | null>(null);
-  // While the placeholder is shown, the table is unmounted and tableWidth
-  // keeps its last value, so only a container or window width change
-  // triggers a new measurement then.
+  // Showing the statement list must not trigger a new measurement by itself.
+  // That would bring back the table, and tools that translate the page would
+  // make it overflow again, in an endless loop. Narrower container widths are
+  // ignored because the list is taller than the table: it can add a scrollbar
+  // that narrows the container. The table width is ignored because the removed
+  // header row reports a width of 0.
   const needsMeasuring =
     overflowMeasurement === null ||
-    overflowMeasurement.containerWidth !== containerWidth ||
-    overflowMeasurement.tableWidth !== tableWidth ||
-    overflowMeasurement.windowWidth !== windowWidth;
+    overflowMeasurement.windowWidth !== windowWidth ||
+    (overflowMeasurement.isOverflowing
+      ? containerWidth !== undefined &&
+        // The table can overflow before the first container width is reported
+        (overflowMeasurement.containerWidth === undefined ||
+          containerWidth > overflowMeasurement.containerWidth)
+      : overflowMeasurement.containerWidth !== containerWidth ||
+        overflowMeasurement.tableWidth !== tableWidth);
   const showTable = needsMeasuring || !overflowMeasurement.isOverflowing;
 
   useLayoutEffect(() => {
