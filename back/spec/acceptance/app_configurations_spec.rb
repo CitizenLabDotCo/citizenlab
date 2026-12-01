@@ -211,6 +211,21 @@ resource 'AppConfigurations' do
         expect(AppConfiguration.instance.reload.settings('core', 'organization_name', 'en')).to eq 'Echo town'
       end
 
+      example 'An admin changes the block style', document: false do
+        do_request(app_configuration: { settings: { block_library: { brand_style: 'magazine' } } })
+
+        assert_status 200
+        expect(AppConfiguration.instance.reload.settings('block_library', 'brand_style')).to eq 'magazine'
+      end
+
+      example '[error] An admin sets a block style that does not exist', document: false do
+        do_request(app_configuration: { settings: { block_library: { brand_style: 'brutalist' } } })
+
+        assert_status 422
+        expect(json_parse(response_body).dig(:errors, :settings)).to be_present
+        expect(AppConfiguration.instance.reload.settings('block_library', 'brand_style')).to eq 'editorial'
+      end
+
       example 'A super admin changes a setting only super admins may change', document: false do
         header_token_for create(:super_admin)
         do_request(app_configuration: { settings: { core: { lifecycle_stage: 'churned' } } })
