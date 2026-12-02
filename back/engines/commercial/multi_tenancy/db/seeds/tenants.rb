@@ -452,6 +452,11 @@ module MultiTenancy
             userjot: {
               enabled: true,
               allowed: true
+            },
+            block_library: {
+              enabled: true,
+              allowed: true,
+              brand_style: 'editorial'
             }
           })
         )

@@ -706,10 +706,11 @@ jobs:
             } >> "$BASH_ENV"
       - run:
           name: Redeploy the renderer and wait for it
-          # Waiting for the service to be stable is not enough on its own: a
-          # deployment that fails is rolled back (circuit breaker), and the
-          # rolled-back service is stable too. So the deployment started here has
-          # to be the one that completed.
+          # Waiting for the service to be stable is not enough: a deployment that
+          # fails is rolled back (circuit breaker), and the rolled-back service is
+          # stable too. And ECS marks a deployment COMPLETED a while after the
+          # service is stable, which is immediate at 0 tasks. So this polls the
+          # deployment started here until it completes or fails.
           command: |
             deployment=$(aws ecs update-service \
               --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" \
@@ -717,13 +718,19 @@ jobs:
               --query 'service.deployments[?status==`PRIMARY`].id | [0]' --output text)
             echo "Started deployment $deployment"
 
-            aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
-
-            state=$(aws ecs describe-services \
-              --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
-              --query "services[0].deployments[?id=='$deployment'].rolloutState | [0]" --output text)
-            echo "Deployment $deployment: $state"
-            [ "$state" = "COMPLETED" ]
+            for _ in $(seq 1 120); do
+              state=$(aws ecs describe-services \
+                --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+                --query "services[0].deployments[?id=='$deployment'].rolloutState | [0]" --output text)
+              echo "Deployment $deployment: $state"
+              case "$state" in
+                COMPLETED) exit 0 ;;
+                FAILED) exit 1 ;;
+              esac
+              sleep 10
+            done
+            echo "Deployment $deployment did not finish in 20 minutes"
+            exit 1
 
   front-detect-deadcode:
     docker:
