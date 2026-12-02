@@ -9719,6 +9719,11 @@
     "verified_at": "2026-11-16T10:26:08.256365Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.addPhase": {
+    "state": "verified",
+    "verified_at": "2026-12-02T08:47:35.029062Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.addQuestions": {
     "state": "verified",
     "verified_at": "2026-09-22T06:06:23.538085Z",
@@ -12389,6 +12394,11 @@
     "verified_at": "2026-03-18T15:41:17.382742Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-02T08:47:35.029062Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.insights.aiSensemaking": {
     "state": "verified",
     "verified_at": "2026-11-13T10:17:43.253954Z",
@@ -13493,6 +13503,16 @@
     "state": "verified",
     "verified_at": "2026-03-18T15:41:17.382742Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": {
+    "state": "verified",
+    "verified_at": "2026-12-02T08:47:35.029062Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": {
+    "state": "verified",
+    "verified_at": "2026-12-02T08:47:35.029062Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": {
     "state": "verified",
