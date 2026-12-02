@@ -333,6 +333,10 @@ describe('Bug: ambiguity around missing values in survey logic', () => {
     cy.get('[data-testid="radio-container"]').first();
     cy.wait(1000);
     cy.get('[data-testid="radio-container"]').first().click();
+    cy.get('[data-testid="radio-container"]')
+      .first()
+      .find('input')
+      .should('be.checked');
 
     // Go to next page
     cy.wait(1000);
@@ -340,7 +344,7 @@ describe('Bug: ambiguity around missing values in survey logic', () => {
     cy.wait(1000);
     cy.dataCy('e2e-next-page').click();
 
-    // Expect to be on page 3
-    cy.dataCy('e2e-page-number-3');
+    // Option 1 goes to page 2
+    cy.dataCy('e2e-page-number-2').should('exist');
   });
 });
