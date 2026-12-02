@@ -216,7 +216,3 @@ export interface ICustomFields {
     | ICustomFieldOptionImage['data']
   )[];
 }
-
-export interface ICustomField {
-  data: ICustomFieldResponse;
-}
