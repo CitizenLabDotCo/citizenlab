@@ -61,7 +61,7 @@ const SelectMethodModal = ({ projectId, opened, onClose }: Props) => {
       close={onClose}
       size={920}
       tabStyle="rail"
-      header={formatMessage(projectPageMessages.newParticipationMethod)}
+      header={formatMessage(projectPageMessages.addPhase)}
       sections={METHOD_GROUPS.map(({ name, label, methods }) => ({
         name,
         label,
