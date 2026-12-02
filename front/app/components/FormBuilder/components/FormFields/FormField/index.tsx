@@ -112,10 +112,10 @@ export const FormField = memo(
   }: Props) => {
     const moreActionsButtonRef = useRef<HTMLButtonElement>(null);
     const { formatMessage } = useIntl();
-    const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [showDeleteAnswersModal, setShowDeleteAnswersModal] = useState(false);
-    const [showLocationDeleteModal, setShowLocationDeleteModal] =
-      useState(false);
+    const [confirmingDelete, setConfirmingDelete] = useState<
+      'linkedLogic' | 'location' | 'answers' | null
+    >(null);
+    const closeDeleteConfirmation = () => setConfirmingDelete(null);
     const { formEndPageLogicOption, displayBuiltInFields } = builderConfig;
     const { mutateAsync: duplicateMapConfig } = useDuplicateMapConfig();
     const { phaseId } = useParams({ strict: false });
@@ -196,24 +196,19 @@ export const FormField = memo(
 
     const deleteField = () => {
       if (hasLinkedLogic) {
-        setShowDeleteModal(true);
+        setConfirmingDelete('linkedLogic');
         return;
       }
       // A Location question gets a warning that adding inputs from the map
       // won't be possible anymore.
       if (field.code === 'location_description') {
-        setShowLocationDeleteModal(true);
+        setConfirmingDelete('location');
         return;
       }
       if (!field.code && field.input_type !== 'page' && formHasSubmissions) {
-        setShowDeleteAnswersModal(true);
+        setConfirmingDelete('answers');
         return;
       }
-      actions.onDelete(field.id);
-    };
-
-    const confirmDeleteAnswersAndField = () => {
-      setShowDeleteAnswersModal(false);
       actions.onDelete(field.id);
     };
 
@@ -330,14 +325,14 @@ export const FormField = memo(
           )}
         </FormFieldsContainer>
         <LocationDeletionModal
-          opened={showLocationDeleteModal}
-          setModalOpen={setShowLocationDeleteModal}
+          opened={confirmingDelete === 'location'}
+          close={closeDeleteConfirmation}
           onDelete={() => actions.onDelete(field.id)}
           returnFocusRef={moreActionsButtonRef}
         />
         <Modal
-          opened={showDeleteModal}
-          close={() => setShowDeleteModal(false)}
+          opened={confirmingDelete === 'linkedLogic'}
+          close={closeDeleteConfirmation}
           returnFocusRef={moreActionsButtonRef}
           ariaLabelledBy="delete-field-modal-title"
         >
@@ -365,7 +360,7 @@ export const FormField = memo(
                 width="auto"
                 mr="20px"
                 onClick={() => {
-                  setShowDeleteModal(false);
+                  closeDeleteConfirmation();
                   actions.onDeletePageAndLogic(field.id);
                 }}
               >
@@ -374,7 +369,7 @@ export const FormField = memo(
               <Button
                 buttonStyle="secondary-outlined"
                 width="auto"
-                onClick={() => setShowDeleteModal(false)}
+                onClick={closeDeleteConfirmation}
               >
                 {formatMessage(messages.cancelDeleteButtonText)}
               </Button>
@@ -382,8 +377,8 @@ export const FormField = memo(
           </Box>
         </Modal>
         <Modal
-          opened={showDeleteAnswersModal}
-          close={() => setShowDeleteAnswersModal(false)}
+          opened={confirmingDelete === 'answers'}
+          close={closeDeleteConfirmation}
           returnFocusRef={moreActionsButtonRef}
           ariaLabelledBy="delete-answered-field-modal-title"
         >
@@ -412,14 +407,17 @@ export const FormField = memo(
                 buttonStyle="delete"
                 width="auto"
                 mr="20px"
-                onClick={confirmDeleteAnswersAndField}
+                onClick={() => {
+                  closeDeleteConfirmation();
+                  actions.onDelete(field.id);
+                }}
               >
                 {formatMessage(messages.delete)}
               </Button>
               <Button
                 buttonStyle="secondary-outlined"
                 width="auto"
-                onClick={() => setShowDeleteAnswersModal(false)}
+                onClick={closeDeleteConfirmation}
               >
                 {formatMessage(messages.cancelDeleteButtonText)}
               </Button>
