@@ -1157,6 +1157,7 @@
   "app.components.formBuilder.otherOption": "\"Other\" option",
   "app.components.formBuilder.otherOptionTooltip": "Allow participants to enter a custom response if the provided answers do not match their preference",
   "app.components.formBuilder.page": "Page",
+  "app.components.formBuilder.pageNotInForm": "Qupperneq piujunnaarpoq",
   "app.components.formBuilder.pageRuleLabel": "Next page is:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "If no logic is added, the form will follow its normal flow. If both the page and its questions have logic, the question logic will take precedence. Ensure this aligns with your intended flow For more information, visit {supportPageLink}",
   "app.components.formBuilder.pinCount.maximum": "Annerpaamik",

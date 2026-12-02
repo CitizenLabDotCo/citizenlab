@@ -1157,6 +1157,7 @@
   "app.components.formBuilder.otherOption": "\"Kita\" parinktis",
   "app.components.formBuilder.otherOptionTooltip": "Leisti dalyviams įvesti pasirinktinį atsakymą, jei pateikti atsakymai neatitinka jų pageidavimų.",
   "app.components.formBuilder.page": "Puslapis",
+  "app.components.formBuilder.pageNotInForm": "Puslapis nebeegzistuoja",
   "app.components.formBuilder.pageRuleLabel": "Kitas puslapis yra:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "Jei nepridėta jokios logikos, forma bus tvarkoma įprastai. Jei ir puslapyje, ir jo klausimuose yra logikos, pirmenybė bus teikiama klausimų logikai. Įsitikinkite, kad tai atitinka jūsų numatytą srautą Daugiau informacijos rasite svetainėje {supportPageLink}.",
   "app.components.formBuilder.pinCount.maximum": "Maksimalus",

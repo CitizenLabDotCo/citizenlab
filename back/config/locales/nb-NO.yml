@@ -183,6 +183,8 @@ nb-NO:
       logic_go_to_section: Gå videre til <strong>%{section}</strong>.
       logic_if_answered_end: Hvis du svarte <strong>%{option}</strong> på spørsmål %{question}, trenger du <strong>ikke</strong> å besvare flere spørsmål.
       logic_if_answered_go_to: Hvis du svarte <strong>%{option}</strong> på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
+      logic_if_not_answered_end: Hvis du ikke svarte på spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_not_answered_go_to: Hvis du ikke svarte på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
       logic_no_further_questions: Basert på svarene dine trenger du <strong>ikke</strong> å besvare flere spørsmål.
       logic_section: Del %{letter}
       matrix_print_description: Marker en sirkel for hver rad med et kryss for å angi hva du foretrekker.
