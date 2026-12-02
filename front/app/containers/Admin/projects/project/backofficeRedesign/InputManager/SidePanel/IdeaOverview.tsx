@@ -120,7 +120,7 @@ const IdeaOverview = ({
       <div className={styles.properties}>
         <StatusProperty idea={idea} type={type} />
         <AssigneeProperty idea={idea} />
-        <TagsProperty idea={idea} type={type} />
+        <TagsProperty idea={idea} />
         {showPhases && <PhasesProperty idea={idea} />}
         <VotingDetails idea={idea} phase={listedPhase} />
       </div>

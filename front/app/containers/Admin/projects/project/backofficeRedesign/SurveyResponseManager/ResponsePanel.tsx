@@ -14,6 +14,7 @@ import LikelySpamBanner from '../InputManager/SidePanel/LikelySpamBanner';
 import PanelHeader, {
   PanelNavigation,
 } from '../InputManager/SidePanel/PanelHeader';
+import TagsProperty from '../InputManager/SidePanel/TagsProperty';
 
 import AnswerHistory from './AnswerHistory';
 import DeleteResponsesDialog from './DeleteResponsesDialog';
@@ -90,6 +91,7 @@ const ResponsePanel = ({
               />
             </div>
             <LikelySpamBanner idea={response.data} />
+            <TagsProperty idea={response.data} />
             <ResponseAnswers response={response.data} questions={questions} />
             <AnswerHistory response={response.data} questions={questions} />
           </div>

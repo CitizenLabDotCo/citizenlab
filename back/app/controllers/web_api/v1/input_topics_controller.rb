@@ -12,8 +12,9 @@ class WebApi::V1::InputTopicsController < ApplicationController
     input_topics = input_topics.where(parent_id: params[:parent_id]) if params.key?(:parent_id)
     input_topics = input_topics.where(depth: params[:depth]) if params.key?(:depth)
 
-    # Get filtered ideas for ideas_count sorting
-    filter_ideas = policy_scope(Idea).where(project: @project)
+    # Get filtered ideas for ideas_count sorting. The tags of survey responses
+    # are staff data, so they don't count: the order would give them away.
+    filter_ideas = policy_scope(Idea).where(project: @project).publicly_visible
 
     input_topics =
       case params[:sort]

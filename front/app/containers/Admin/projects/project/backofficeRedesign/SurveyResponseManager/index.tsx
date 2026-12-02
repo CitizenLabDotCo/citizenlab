@@ -22,12 +22,14 @@ import FilterMenu from '../InputManager/FilterMenu';
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
 import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
 import useLikelySpamCategory from '../InputManager/FilterMenu/useLikelySpamCategory';
+import useTagsCategory from '../InputManager/FilterMenu/useTagsCategory';
 import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
 import useManagerParams from '../InputManager/useManagerParams';
 import usePanelNavigation from '../InputManager/usePanelNavigation';
 import useSelection from '../InputManager/useSelection';
+import useTagOptions from '../InputManager/useTagOptions';
 import EmptyState from '../Phase/EmptyState';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
@@ -82,6 +84,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     ...scope,
     search: searchTerm,
     channels: filters.channels,
+    input_topics: filters.topics,
     likely_spam: filters.likelySpam || undefined,
   };
   const listParameters = { ...filterParameters, sort, 'page[size]': PAGE_SIZE };
@@ -134,16 +137,29 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     onChange: (channels) => setFilters({ channels }),
     counts: filteredCounts?.data.attributes.channel,
   });
+  const tagOptions = useTagOptions(project.id);
+  const tagLabels = new Map(
+    tagOptions.map((option) => [option.value, option.label])
+  );
+  const tagsCategory = useTagsCategory({
+    options: tagOptions,
+    selected: filters.topics,
+    onChange: (topics) => setFilters({ topics }),
+    counts: filteredCounts?.data.attributes.input_topic_id,
+  });
   const likelySpamCategory = useLikelySpamCategory({
     isSelected: !!filters.likelySpam,
     onChange: (likelySpam) => setFilters({ likelySpam }),
     count: filteredCounts?.data.attributes.likely_spam,
   });
   const categories = likelySpamCategory
-    ? [channelCategory, likelySpamCategory]
-    : [channelCategory];
+    ? [channelCategory, tagsCategory, likelySpamCategory]
+    : [channelCategory, tagsCategory];
   const isFiltered =
-    !!searchTerm || filters.channels.length > 0 || !!filters.likelySpam;
+    !!searchTerm ||
+    filters.channels.length > 0 ||
+    filters.topics.length > 0 ||
+    !!filters.likelySpam;
 
   const selection = useSelection(pageResponses, filterParameters);
   const selectedIds = selection.selectedIds.filter(
@@ -260,12 +276,17 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
           />
         ) : selectedIds.length > 0 ? (
           <ResponseBatchBar
+            projectId={project.id}
             responseIds={selectedIds}
             onClear={selection.clear}
             onDelete={deleteResponses}
             canMarkNotSpam={canMarkNotSpam}
             onFeedback={setFeedback}
             selectAllFailed={selection.selectAllFailed}
+            onTagsChanged={(responseIds) => {
+              // Changed tags can take responses off a list filtered on tags.
+              if (filters.topics.length > 0) selection.deselect(responseIds);
+            }}
           />
         ) : (
           <Text variant="title" tone="primary">
@@ -307,6 +328,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             responses={pageResponses}
             questions={questions}
             columns={columns}
+            tagLabels={tagLabels}
             onChangeColumns={setChosenColumns}
             sort={sort}
             onSort={setSort}

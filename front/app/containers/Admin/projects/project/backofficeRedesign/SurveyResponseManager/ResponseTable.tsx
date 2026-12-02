@@ -31,6 +31,8 @@ interface Props {
   responses: IIdeaData[];
   questions: IFlatCustomField[];
   columns: string[];
+  /** The project's tag names, by id. */
+  tagLabels: Map<string, string>;
   onChangeColumns: (columns: string[]) => void;
   sort: Sort;
   onSort: (sort: Sort) => void;
@@ -50,6 +52,7 @@ const ResponseTable = ({
   responses,
   questions,
   columns,
+  tagLabels,
   onChangeColumns,
   sort,
   onSort,
@@ -132,6 +135,9 @@ const ResponseTable = ({
           <ColumnHeader id="channel" defaultWidth={128} showChevron={false}>
             {formatMessage(inputManagerMessages.channelColumn)}
           </ColumnHeader>
+          <ColumnHeader id="tags" defaultWidth={160} showChevron={false}>
+            {formatMessage(inputManagerMessages.tagsColumn)}
+          </ColumnHeader>
           {shownQuestions.map((question) => (
             <ColumnHeader
               key={question.key}
@@ -149,6 +155,7 @@ const ResponseTable = ({
               key={response.id}
               response={response}
               columns={shownQuestions}
+              tagLabels={tagLabels}
               active={response.id === openResponseId}
               onOpen={() => onOpen(response.id)}
             />

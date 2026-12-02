@@ -13,7 +13,10 @@ import { timeAgo } from 'utils/dateUtils';
 
 import ChannelLabel from '../InputManager/ChannelLabel';
 import RowTitleButton from '../InputManager/IdeaTable/RowTitleButton';
+import TagChips from '../InputManager/IdeaTable/TagChips';
 import LikelySpamMark from '../InputManager/LikelySpamMark';
+import inputManagerMessages from '../InputManager/messages';
+import { topicIds } from '../InputManager/utils';
 
 import { answerText } from './answers';
 import messages from './messages';
@@ -24,11 +27,19 @@ import useRespondentName from './useRespondentName';
 interface Props {
   response: IIdeaData;
   columns: IFlatCustomField[];
+  /** The project's tag names, by id. */
+  tagLabels: Map<string, string>;
   active: boolean;
   onOpen: () => void;
 }
 
-const ResponseRow = ({ response, columns, active, onOpen }: Props) => {
+const ResponseRow = ({
+  response,
+  columns,
+  tagLabels,
+  active,
+  onOpen,
+}: Props) => {
   const { formatMessage } = useIntl();
   const locale = useLocale();
   const labels = useAnswerLabels();
@@ -59,6 +70,12 @@ const ResponseRow = ({ response, columns, active, onOpen }: Props) => {
       </Cell>
       <Cell tone="secondary">
         <ChannelLabel channel={channel} />
+      </Cell>
+      <Cell>
+        <TagChips
+          label={formatMessage(inputManagerMessages.tagsColumn)}
+          labels={topicIds(response).flatMap((id) => tagLabels.get(id) ?? [])}
+        />
       </Cell>
       {columns.map((question) => (
         <Cell key={question.key}>

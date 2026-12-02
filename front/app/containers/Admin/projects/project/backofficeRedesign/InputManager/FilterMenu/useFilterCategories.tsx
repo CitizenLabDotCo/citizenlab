@@ -28,6 +28,7 @@ import { toggled } from '../utils';
 
 import useChannelCategory from './useChannelCategory';
 import useLikelySpamCategory from './useLikelySpamCategory';
+import useTagsCategory from './useTagsCategory';
 
 export type FilterCategoryKey =
   | 'phase'
@@ -87,6 +88,12 @@ const useFilterCategories = ({
     selected: filters.channels,
     onChange: (channels) => setFilters({ channels }),
     counts: counts?.byChannel,
+  });
+  const tagsCategory = useTagsCategory({
+    options: tagOptions,
+    selected: filters.topics,
+    onChange: (topics) => setFilters({ topics }),
+    counts: counts?.byTopic,
   });
   const likelySpamCategory = useLikelySpamCategory({
     isSelected: !!filters.likelySpam,
@@ -168,20 +175,7 @@ const useFilterCategories = ({
         setFilters({ assignees: toggled(filters.assignees, value) }),
       clear: () => setFilters({ assignees: [] }),
     },
-    {
-      key: 'tags',
-      label: formatMessage(messages.filterTags),
-      icon: 'tag-16',
-      options: tagOptions.map((option) => ({
-        ...option,
-        count: counts?.byTopic[option.value] ?? 0,
-      })),
-      selected: filters.topics,
-      multiple: true,
-      isActive: filters.topics.length > 0,
-      toggle: (value) => setFilters({ topics: toggled(filters.topics, value) }),
-      clear: () => setFilters({ topics: [] }),
-    },
+    tagsCategory,
     {
       key: 'reply',
       label: formatMessage(messages.filterReply),

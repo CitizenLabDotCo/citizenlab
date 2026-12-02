@@ -1,7 +1,6 @@
 import React from 'react';
 
 import useIdeaStatuses from 'api/idea_statuses/useIdeaStatuses';
-import useInputTopics from 'api/input_topics/useInputTopics';
 import usePhases from 'api/phases/usePhases';
 import { canContainIdeas } from 'api/phases/utils';
 
@@ -13,6 +12,7 @@ import postManagerMessages from 'components/admin/PostManager/messages';
 import { FormattedMessage } from 'utils/cl-intl';
 
 import { Option } from './OptionList';
+import useTagOptions from './useTagOptions';
 
 const usePickerOptions = (type: ManagerType, projectId: string) => {
   const localize = useLocalize();
@@ -22,7 +22,7 @@ const usePickerOptions = (type: ManagerType, projectId: string) => {
         type === 'ProjectProposals' ? 'proposals' : 'ideation',
     },
   });
-  const { data: topics } = useInputTopics(projectId);
+  const tagOptions = useTagOptions(projectId);
   const { data: phases } = usePhases(projectId);
 
   const statusOptions: Option[] = (statuses?.data ?? []).map((status) => ({
@@ -33,11 +33,6 @@ const usePickerOptions = (type: ManagerType, projectId: string) => {
     disabledReason: (
       <FormattedMessage {...postManagerMessages.automatedStatusTooltipText} />
     ),
-  }));
-
-  const tagOptions: Option[] = (topics?.data ?? []).map((topic) => ({
-    value: topic.id,
-    label: localize(topic.attributes.full_title_multiloc),
   }));
 
   const phaseOptions: Option[] = (phases?.data ?? [])
