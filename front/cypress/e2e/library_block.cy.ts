@@ -213,9 +213,12 @@ describe('Library block', () => {
         'saveLayout'
       );
       cy.visit(`/admin/project-page-builder/projects/${project.id}`);
-      cy.get('#e2e-draggable-divider').dragAndDrop('#e2e-project-page-body', {
-        position: 'inside',
-      });
+      cy.get('#e2e-draggable-library-divider').dragAndDrop(
+        '#e2e-project-page-body',
+        {
+          position: 'inside',
+        }
+      );
       cy.get('#e2e-content-builder-topbar-save').click();
       cy.wait('@saveLayout');
 
@@ -232,7 +235,7 @@ describe('Library block', () => {
       cy.setAdminLoginCookie();
       cy.visit(`/admin/project-page-builder/projects/${project.id}`);
       cy.get('#e2e-draggable-white-space').should('exist');
-      cy.get('#e2e-draggable-divider').should('not.exist');
+      cy.get('#e2e-draggable-library-divider').should('not.exist');
 
       cy.clearCookies();
       cy.visit(`/projects/${project.slug}`);

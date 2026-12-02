@@ -22,7 +22,7 @@ const LibraryBlocksSection = () => {
       {LIBRARY_TEMPLATES.map(({ id, title, icon }) => (
         <DraggableElement
           key={id}
-          id={`e2e-draggable-${id}`}
+          id={`e2e-draggable-library-${id}`}
           component={<LibraryBlock templateId={id} />}
           icon={icon}
           label={formatMessage(title)}
