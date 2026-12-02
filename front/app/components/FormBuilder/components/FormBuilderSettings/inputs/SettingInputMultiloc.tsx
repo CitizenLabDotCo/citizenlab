@@ -49,7 +49,7 @@ const SettingInputMultiloc = ({
         locales={localeDefaults.locales}
         valueMultiloc={localeDefaults.withDefaults(valueMultiloc)}
         initiallySelectedLocale={platformLocale}
-        onChange={(multiloc) => onChange(multiloc)}
+        onChange={onChange}
         onBlur={onBlur}
         ariaInvalid={!!error}
         ariaDescribedBy={errorId}

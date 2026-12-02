@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { Box } from '@citizenlab/cl2-component-library';
+
 import Error, { TFieldName } from 'components/UI/Error';
 
 import { SettingError } from '../fieldEditor';
@@ -16,10 +18,9 @@ const SettingErrorMessage = ({ id, error, fieldName }: Props) => {
   if (!error) return null;
 
   return (
-    <>
+    <Box id={id}>
       {error.message && (
         <Error
-          id={id}
           marginTop="8px"
           marginBottom="8px"
           text={error.message}
@@ -28,7 +29,6 @@ const SettingErrorMessage = ({ id, error, fieldName }: Props) => {
       )}
       {error.apiError && (
         <Error
-          id={id}
           fieldName={fieldName}
           apiErrors={[error.apiError]}
           marginTop="8px"
@@ -36,7 +36,7 @@ const SettingErrorMessage = ({ id, error, fieldName }: Props) => {
           scrollIntoView={false}
         />
       )}
-    </>
+    </Box>
   );
 };
 
