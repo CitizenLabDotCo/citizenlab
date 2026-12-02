@@ -140,6 +140,9 @@ args=$(cat "$STUB_DIR/claude-args")
 assert_not_contains "$args" "gh api" "the model gets no gh api permission"
 assert_contains "$args" "Bash(*--no-index*)" "the model can't use git's --no-index"
 assert_contains "$args" "test-model" "uses the model it was given"
+prompt=$(sed -n 2p "$STUB_DIR/claude-args")
+assert_contains "$prompt" "code-review skill with the arguments: high 7." "asks for the review of this pull request"
+assert_eq "${prompt:0:1}" "R" "doesn't start the prompt with the slash command, which loses the structured output"
 
 
 echo "No findings"

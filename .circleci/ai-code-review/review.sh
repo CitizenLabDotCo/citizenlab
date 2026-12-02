@@ -39,13 +39,17 @@ trap 'pkill -P "$heartbeat" 2>/dev/null || true; kill "$heartbeat" 2>/dev/null |
 # starting. The denied reads and git options keep it away from the job's
 # environment variables and credentials, which hold the tokens this job runs
 # with.
+#
+# The prompt asks for the skill instead of starting with `/code-review`: a
+# prompt that starts with the slash command runs the skill in its own context,
+# and the session then ends without returning the structured output.
 schema='{"type":"object","required":["findings"],"properties":{"findings":{"type":"array","items":{"type":"object","required":["file","line","summary","failure_scenario","severity"],"properties":{"file":{"type":"string"},"line":{"type":"integer"},"summary":{"type":"string"},"failure_scenario":{"type":"string"},"severity":{"type":"string","enum":["important","pre_existing","nit"]}}}}}}'
-timeout 30m claude -p "/code-review high $PR_NUMBER" \
+timeout 30m claude -p "Run the code-review skill with the arguments: high $PR_NUMBER. When it has finished, return every finding it reported in the structured output, unchanged, with an empty list if there are none." \
   --model "$REVIEW_MODEL" \
   --strict-mcp-config \
   --output-format json \
   --json-schema "$schema" \
-  --allowedTools "Read" "Grep" "Glob" \
+  --allowedTools "Skill(code-review)" "Read" "Grep" "Glob" \
     "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)" "Bash(git blame:*)" \
     "Bash(git status:*)" "Bash(git merge-base:*)" "Bash(git rev-parse:*)" \
     "Bash(git cat-file:*)" "Bash(git ls-files:*)" \
