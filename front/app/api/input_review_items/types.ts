@@ -46,7 +46,7 @@ export interface IInputReviewItemData {
   attributes: {
     channel: ManualChannel;
     kind: InputReviewKind;
-    // Wiped once the item is rejected.
+    // Wiped once the item is approved or rejected.
     raw_text: string | null;
     from_label: string | null;
     received_at: string;

@@ -124,6 +124,14 @@ resource 'Input review items' do
       expect(item).to have_attributes(status: 'approved', reviewed_at: be_present)
     end
 
+    example 'Approving wipes the raw text and AI result, and keeps the created input ids', document: false do
+      do_request
+
+      assert_status 200
+      expect(item.reload).to have_attributes(raw_text: nil, ai_result: {}, input_ids: [be_present])
+      expect(response_data[:attributes]).to include(raw_text: nil, ai_result: {})
+    end
+
     context 'with an answer that does not fit its question' do
       let(:answers) { { pet: 'dragon' } }
 

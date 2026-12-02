@@ -12,9 +12,10 @@ RSpec.describe InputReviewItem do
     expect(build(:input_review_item, phase: create(:phase, participation_method: 'ideation'))).to be_valid
   end
 
-  it 'needs the message while it is pending, but not once rejected' do
+  it 'needs the message while it is pending, but not once decided on' do
     expect(build(:input_review_item, raw_text: '')).not_to be_valid
     expect(build(:input_review_item, raw_text: nil, status: 'rejected', reject_reason: 'spam')).to be_valid
+    expect(build(:input_review_item, raw_text: nil, status: 'approved')).to be_valid
   end
 
   it 'needs a known reason to be rejected' do

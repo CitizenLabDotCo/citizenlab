@@ -7,8 +7,8 @@
 # phase) it proposes the separate contributions in it.
 #
 # The raw text can hold personal data. Only the project's managers see it, it
-# is wiped when the item is rejected, and the database deletes the item with
-# its phase.
+# is wiped with what AI read from it once the item is approved or rejected,
+# and the database deletes the item with its phase.
 class InputReviewItem < ApplicationRecord
   CHANNELS = (Idea::CHANNELS - %w[online spreadsheet]).freeze
   KINDS = %w[structured group_chat].freeze
@@ -24,7 +24,7 @@ class InputReviewItem < ApplicationRecord
   validates :kind, inclusion: { in: KINDS }
   validates :status, inclusion: { in: STATUSES }
   validates :ai_status, inclusion: { in: AI_STATUSES }
-  validates :raw_text, presence: true, unless: :rejected?
+  validates :raw_text, presence: true, if: :pending?
   validates :reject_reason, inclusion: { in: REJECT_REASONS }, if: :rejected?
   validates :received_at, presence: true
   validate :phase_takes_review_items

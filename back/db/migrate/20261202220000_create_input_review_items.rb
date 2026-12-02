@@ -2,8 +2,8 @@
 
 # Messages from other channels (an email, a WhatsApp message, a voicemail
 # transcript) waiting for a manager to turn them into inputs. The raw text can
-# hold personal data: it is wiped when the item is rejected, and the database
-# deletes the item with its phase.
+# hold personal data: it is wiped once the item is approved or rejected, and
+# the database deletes the item with its phase.
 class CreateInputReviewItems < ActiveRecord::Migration[7.2]
   def change
     create_table :input_review_items, id: :uuid do |t|

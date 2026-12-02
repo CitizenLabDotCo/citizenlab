@@ -2,8 +2,9 @@
 
 # A manager's decision on a review item. Approving turns it into inputs with
 # the item's channel: one survey response with the matched answers, or one
-# input per chosen contribution. Rejecting wipes the message and what AI read
-# from it, and keeps only why it was rejected.
+# input per chosen contribution. Either decision wipes the message and what AI
+# read from it: the inputs hold what was kept, and the item keeps only its
+# metadata.
 #
 # Like responses a manager types in, the inputs have no author and log no
 # activity: no notification, campaign or webhook fires.
@@ -24,7 +25,7 @@ class InputReviewDecisionService
       else
         chosen_contributions(contribution_indexes).map { |contribution| input_for(contribution, locale) }
       end
-      @item.update!(status: 'approved', input_ids: inputs.map(&:id), reviewed_at: Time.current)
+      @item.update!(status: 'approved', input_ids: inputs.map(&:id), raw_text: nil, ai_result: {}, reviewed_at: Time.current)
       inputs
     end
   end
