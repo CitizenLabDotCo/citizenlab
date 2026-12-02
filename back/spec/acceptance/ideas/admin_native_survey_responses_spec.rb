@@ -75,6 +75,7 @@ resource 'Ideas' do
 
     let(:phase) { survey_phase.id }
     let(:transitive) { false }
+    let(:survey_responses) { true }
 
     before do
       create(:native_survey_response, **response_attributes, publication_status: 'draft')
@@ -84,7 +85,8 @@ resource 'Ideas' do
 
   get 'web_api/v1/ideas' do
     parameter :phase, 'Filter by project phase', required: false
-    parameter :transitive, 'With false and a survey phase, list its responses (for moderators of its project)', required: false
+    parameter :transitive, 'Filter by transitive (true) or non-transitive (false) inputs', required: false
+    parameter :survey_responses, 'With true, transitive false and a survey phase, list its responses (for moderators of its project)', required: false
     parameter :search, 'Filter by searching in title and body, or in the answers of survey responses', required: false
 
     include_context 'with the responses of a survey phase'
@@ -95,6 +97,13 @@ resource 'Ideas' do
 
       listed = response_data.find { |input| input[:id] == bicycles.id }
       expect(listed.dig(:attributes, :wish)).to eq 'More bicycle lanes'
+    end
+
+    example '[error] List no survey responses without asking for them' do
+      do_request(survey_responses: nil)
+
+      assert_status 200
+      expect(response_data).to be_empty
     end
 
     example 'Search the responses of a survey phase by their answers' do
@@ -110,6 +119,13 @@ resource 'Ideas' do
       example_request 'List the responses of a survey phase' do
         assert_status 200
         expect(response_data.pluck(:id)).to contain_exactly(bicycles.id, cars.id)
+      end
+
+      example '[error] List no survey responses as a moderator without asking for them' do
+        do_request(survey_responses: nil)
+
+        assert_status 200
+        expect(response_data).to be_empty
       end
     end
 
@@ -136,7 +152,8 @@ resource 'Ideas' do
 
   get 'web_api/v1/ideas/filter_counts' do
     parameter :phase, 'Filter by project phase', required: false
-    parameter :transitive, 'With false and a survey phase, count its responses (for moderators of its project)', required: false
+    parameter :transitive, 'Filter by transitive (true) or non-transitive (false) inputs', required: false
+    parameter :survey_responses, 'With true, transitive false and a survey phase, count its responses (for moderators of its project)', required: false
     parameter :search, 'Filter by searching in title and body, or in the answers of survey responses', required: false
 
     include_context 'with the responses of a survey phase'
@@ -144,6 +161,13 @@ resource 'Ideas' do
     example_request 'Count the submitted responses of a survey phase' do
       assert_status 200
       expect(response_data.dig(:attributes, :total)).to eq 2
+    end
+
+    example '[error] Count no survey responses without asking for them' do
+      do_request(survey_responses: nil)
+
+      assert_status 200
+      expect(response_data.dig(:attributes, :total)).to eq 0
     end
 
     example 'Count the responses of a survey phase that match a search' do

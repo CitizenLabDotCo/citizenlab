@@ -59,7 +59,12 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   } = useManagerParams(phase.id);
 
   // Survey responses belong to the phase they were given in, not to later phases.
-  const scope = { projects: [project.id], phase: phase.id, transitive: false };
+  const scope = {
+    projects: [project.id],
+    phase: phase.id,
+    transitive: false,
+    survey_responses: true,
+  };
   const filterParameters = { ...scope, search: searchTerm };
   const listParameters = { ...filterParameters, sort, 'page[size]': PAGE_SIZE };
 

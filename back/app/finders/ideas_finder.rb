@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 class IdeasFinder < ApplicationFinder
-  def initialize(params, scope: nil, includes: [], current_user: nil)
+  # survey_responses lets a caller list survey responses (see #moderated_survey_phase).
+  # It is an option, not a request param, so only callers that offer it opt in.
+  def initialize(params, scope: nil, includes: [], current_user: nil, survey_responses: false)
     scope ||= _base_scope
-    @survey_phase = moderated_survey_phase(params, current_user)
+    @survey_phase = moderated_survey_phase(params, current_user) if survey_responses
 
     listed = scope.publicly_visible.with_content
     listed = listed.or(scope.submitted_or_published.where(creation_phase: @survey_phase)) if @survey_phase
@@ -19,8 +21,8 @@ class IdeasFinder < ApplicationFinder
   private
 
   # Survey responses are private and have no title or body, so they are left
-  # out of the list. The exception is a request for the non-transitive inputs
-  # of a survey phase, made by someone who moderates its project.
+  # out of the list. The exception is a caller that opts in and asks for the
+  # non-transitive inputs of a survey phase, for someone who moderates its project.
   def moderated_survey_phase(params, current_user)
     return if !current_user || params[:phase].blank? || params[:transitive].nil?
     return if Utils.to_bool(params[:transitive])

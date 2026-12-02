@@ -269,6 +269,8 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   filter_can_moderate?: boolean;
   basket_id?: string;
   transitive?: boolean;
+  /** Lists a survey phase's responses. Needs `phase`, `transitive: false` and moderation rights. */
+  survey_responses?: boolean;
 }
 
 export interface IIdeaApprovals {

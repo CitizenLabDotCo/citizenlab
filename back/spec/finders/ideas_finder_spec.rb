@@ -70,7 +70,7 @@ describe IdeasFinder do
     end
     let!(:responses) { create_list(:native_survey_response, 2, **response_attributes) }
     let(:params) { { phase: survey_phase.id, transitive: false } }
-    let(:options) { { current_user: user } }
+    let(:options) { { current_user: user, survey_responses: true } }
 
     before { create(:native_survey_response, **response_attributes, publication_status: 'draft') }
 
@@ -83,6 +83,11 @@ describe IdeasFinder do
 
       it 'leaves them out unless non-transitive inputs are asked for' do
         params.delete(:transitive)
+        expect(result_record_ids).to be_empty
+      end
+
+      it 'leaves them out unless the caller opts in' do
+        options.delete(:survey_responses)
         expect(result_record_ids).to be_empty
       end
 
@@ -420,7 +425,7 @@ describe IdeasFinder do
 
     context 'with current user and can_moderate is true' do
       let(:user) { create(:user) }
-      let(:options) { { current_user: user } }
+      let(:options) { { current_user: user, survey_responses: true } }
       let(:moderatable_project) { create(:single_phase_ideation_project) }
       let(:moderatable_projects) { Project.where(id: moderatable_project.id) }
       let!(:idea1) { create(:idea, project: moderatable_project) }
@@ -443,7 +448,7 @@ describe IdeasFinder do
 
     context 'with current user and can_moderate is false' do
       let(:user) { create(:user) }
-      let(:options) { { current_user: user } }
+      let(:options) { { current_user: user, survey_responses: true } }
       let(:can_moderate) { false }
 
       it 'returns all ideas' do

@@ -357,8 +357,9 @@ class WebApi::V1::IdeasController < ApplicationController
 
   private
 
+  # Only the index and its filter counts list survey responses, and only on request.
   def find_ideas(scope: policy_scope(Idea).submitted_or_published, finder_params: params)
-    IdeasFinder.new(finder_params, scope:, current_user:).find_records
+    IdeasFinder.new(finder_params, scope:, current_user:, survey_responses: action_name.in?(%w[index filter_counts]) && params[:survey_responses].to_s == 'true').find_records
   end
 
   # Each facet with the request parameter it answers, as a key or a nested key path.
