@@ -19,6 +19,8 @@ export type DialogAction = {
   onPress?: (close: () => void) => void;
   isPending?: boolean;
   isDisabled?: boolean;
+  // Looks disabled but stays focusable, with a tooltip that says why.
+  disabledReason?: ReactNode;
   type?: 'submit';
   form?: string;
   id?: string;
@@ -140,6 +142,7 @@ const DialogLayout = ({
                   onPress={() => primaryAction.onPress?.(close)}
                   isPending={primaryAction.isPending}
                   isDisabled={primaryAction.isDisabled}
+                  disabledReason={primaryAction.disabledReason}
                   type={primaryAction.type}
                   form={primaryAction.form}
                   id={primaryAction.id}

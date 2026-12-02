@@ -1,6 +1,4 @@
-import React, { ReactNode } from 'react';
-
-import Disclosure from 'design-system/Disclosure';
+import React from 'react';
 
 import { InputTerm, ParticipationMethod } from 'api/phases/types';
 
@@ -31,8 +29,6 @@ interface Props {
   inputTerm?: InputTerm;
   /** Survey options already shows the form and offline collection. */
   formInSurveyOptions: boolean;
-  /** Before the first save: saves the phase, then opens its form. */
-  draftQuestionsAction?: ReactNode;
 }
 
 const FormSection = ({
@@ -41,7 +37,6 @@ const FormSection = ({
   phaseId,
   inputTerm,
   formInSurveyOptions,
-  draftQuestionsAction,
 }: Props) => {
   const { formatMessage } = useIntl();
 
@@ -59,7 +54,7 @@ const FormSection = ({
 
   return (
     <>
-      {phaseId ? (
+      {phaseId && (
         <FormQuestionsCard
           projectId={projectId}
           phaseId={phaseId}
@@ -73,12 +68,6 @@ const FormSection = ({
             )
           }
           survey={survey}
-        />
-      ) : (
-        <Disclosure
-          header="static"
-          title={title}
-          actions={draftQuestionsAction}
         />
       )}
 

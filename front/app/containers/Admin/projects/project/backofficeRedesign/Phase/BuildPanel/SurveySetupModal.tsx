@@ -39,12 +39,6 @@ interface Props {
   onClose: () => void;
   initialAction?: FollowUpAction;
   onCloseAction?: () => void;
-  // An unsaved phase: a choice saves the phase first, then opens it.
-  draft?: {
-    onChoose: (action: SurveySetupAction) => void;
-    saving: boolean;
-    uploading: boolean;
-  };
 }
 
 const SurveySetupModal = ({
@@ -54,7 +48,6 @@ const SurveySetupModal = ({
   onClose,
   initialAction,
   onCloseAction,
-  draft,
 }: Props) => {
   const { formatMessage } = useIntl();
   const { mutateAsync: updateQuestions, isPending: updatingQuestions } =
@@ -80,7 +73,7 @@ const SurveySetupModal = ({
   const hasSavedQuestions =
     !!phase?.data.attributes.custom_form_persisted && !!hasQuestions;
   const noResponses = submissionCount?.data.attributes.totalSubmissions === 0;
-  const canCopy = !!draft || (noResponses && !hasSavedQuestions);
+  const canCopy = noResponses && !hasSavedQuestions;
   const canDelete =
     noResponses &&
     customFields?.every(
@@ -131,10 +124,6 @@ const SurveySetupModal = ({
   const choose = (choice: SurveySetupAction) => {
     if (updatingQuestions || (choice === 'copy' && !canCopy)) return;
     setDeletedQuestions(undefined);
-    if (draft) {
-      draft.onChoose(choice);
-      return;
-    }
 
     onClose();
     if (choice === 'edit') {
@@ -162,101 +151,85 @@ const SurveySetupModal = ({
       <Modal
         isOpen={opened}
         onOpenChange={(isOpen) => {
-          if (!isOpen && !draft?.saving) onClose();
+          if (!isOpen) onClose();
         }}
-        showClose={!draft?.saving}
         title={formatMessage(
-          !draft && hasQuestions !== false
+          hasQuestions !== false
             ? methodSectionMessages.editSurvey
             : methodSectionMessages.addQuestions
         )}
       >
         <div className={styles.setupBody}>
-          {draft?.saving ? (
-            <div role="status" className={styles.setupStatus}>
-              <Spinner />
-              <Text variant="ui" tone="primary">
-                {formatMessage(messages.savingAndOpening)}
-              </Text>
-            </div>
-          ) : draft?.uploading ? (
-            <Text role="status" variant="ui" tone="primary">
-              {formatMessage(messages.waitingForAttachment)}
-            </Text>
+          <Text variant="ui" tone="secondary" className={styles.setupLead}>
+            {formatMessage(messages.surveySetupLead)}
+          </Text>
+          {questionsPending ? (
+            <Spinner />
           ) : (
-            <>
-              <Text variant="ui" tone="secondary" className={styles.setupLead}>
-                {formatMessage(messages.surveySetupLead)}
-              </Text>
-              {!draft && questionsPending ? (
-                <Spinner />
-              ) : (
-                <NavCard
-                  label={formatMessage(
-                    !draft && hasQuestions !== false
-                      ? methodSectionMessages.editForm
-                      : messages.startFromScratch
-                  )}
-                  onClick={() => choose('edit')}
-                />
+            <NavCard
+              label={formatMessage(
+                hasQuestions !== false
+                  ? methodSectionMessages.editForm
+                  : messages.startFromScratch
               )}
-              {hasSavedQuestions && (
-                <div className={styles.setupRow}>
-                  <Text variant="ui" tone="secondary">
-                    {formatMessage(messages.savedSurveyQuestions)}
-                  </Text>
-                  <Button
-                    variant="quiet"
-                    size={28}
-                    icon="trash-2-16"
-                    isDisabled={!canDelete || updatingQuestions}
-                    isPending={updatingQuestions}
-                    onPress={clearQuestions}
-                  >
-                    {formatMessage(messages.deleteSurveyQuestions)}
-                  </Button>
-                </div>
-              )}
-              {deletedQuestions && !hasSavedQuestions && (
-                <div role="status" className={styles.setupUndo}>
-                  <Text variant="ui" tone="secondary">
-                    {formatMessage(messages.surveyQuestionsDeleted)}
-                  </Text>
-                  <Button
-                    variant="quiet"
-                    size={28}
-                    isDisabled={!noResponses || updatingQuestions}
-                    onPress={undoDelete}
-                  >
-                    {formatMessage(messages.undoDeleteQuestions)}
-                  </Button>
-                </div>
-              )}
-              <NavCard
-                label={formatMessage(messages.usePreviousSurvey)}
-                tooltip={
-                  hasSavedQuestions
-                    ? formatMessage(messages.deleteQuestionsToReuse)
-                    : formatMessage(messages.usePreviousSurveyTooltip)
-                }
-                disabled={!canCopy || updatingQuestions}
-                onClick={() => choose('copy')}
-              />
-              {questionsFailed && (
-                <Banner tone="error">
-                  {formatMessage(messages.questionsUpdateFailed)}
-                </Banner>
-              )}
-              <PanelGroup label={formatMessage(messages.importResponses)}>
-                <ImportResponsesSection
-                  phaseId={phaseId}
-                  pdfImportSupported={isPDFUploadSupported('native_survey')}
-                  onImportScans={() => choose('pdf')}
-                  onImportFile={() => choose('excel')}
-                />
-              </PanelGroup>
-            </>
+              onClick={() => choose('edit')}
+            />
           )}
+          {hasSavedQuestions && (
+            <div className={styles.setupRow}>
+              <Text variant="ui" tone="secondary">
+                {formatMessage(messages.savedSurveyQuestions)}
+              </Text>
+              <Button
+                variant="quiet"
+                size={28}
+                icon="trash-2-16"
+                isDisabled={!canDelete || updatingQuestions}
+                isPending={updatingQuestions}
+                onPress={clearQuestions}
+              >
+                {formatMessage(messages.deleteSurveyQuestions)}
+              </Button>
+            </div>
+          )}
+          {deletedQuestions && !hasSavedQuestions && (
+            <div role="status" className={styles.setupUndo}>
+              <Text variant="ui" tone="secondary">
+                {formatMessage(messages.surveyQuestionsDeleted)}
+              </Text>
+              <Button
+                variant="quiet"
+                size={28}
+                isDisabled={!noResponses || updatingQuestions}
+                onPress={undoDelete}
+              >
+                {formatMessage(messages.undoDeleteQuestions)}
+              </Button>
+            </div>
+          )}
+          <NavCard
+            label={formatMessage(messages.usePreviousSurvey)}
+            tooltip={
+              hasSavedQuestions
+                ? formatMessage(messages.deleteQuestionsToReuse)
+                : formatMessage(messages.usePreviousSurveyTooltip)
+            }
+            disabled={!canCopy || updatingQuestions}
+            onClick={() => choose('copy')}
+          />
+          {questionsFailed && (
+            <Banner tone="error">
+              {formatMessage(messages.questionsUpdateFailed)}
+            </Banner>
+          )}
+          <PanelGroup label={formatMessage(messages.importResponses)}>
+            <ImportResponsesSection
+              phaseId={phaseId}
+              pdfImportSupported={isPDFUploadSupported('native_survey')}
+              onImportScans={() => choose('pdf')}
+              onImportFile={() => choose('excel')}
+            />
+          </PanelGroup>
         </div>
       </Modal>
       {phaseId && (

@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { useState } from 'react';
 
 import { CLErrors } from 'typings';
 
@@ -48,7 +48,6 @@ interface Props {
   standalone: boolean;
   files: ReturnType<typeof usePhaseFileAttachments>;
   surveyMethodSwitch: SurveyMethodSwitch;
-  draftQuestionsAction?: ReactNode;
   onChange: (newData: Partial<IUpdatedPhaseProperties>) => void;
   onDatesChange: (dates: Dates) => void;
 }
@@ -63,7 +62,6 @@ const BuildFields = ({
   standalone,
   files,
   surveyMethodSwitch,
-  draftQuestionsAction,
   onChange,
   onDatesChange,
 }: Props) => {
@@ -174,7 +172,6 @@ const BuildFields = ({
               onExternalSurveyChange={onChange}
               disabledReasons={surveyMethodSwitch.disabledReasons}
               onSelect={surveyMethodSwitch.onSelect}
-              draftQuestionsAction={draftQuestionsAction}
               onAddQuestions={() => setSurveySetupOpened(true)}
             />
           )}
@@ -185,7 +182,6 @@ const BuildFields = ({
             phaseId={phaseId}
             inputTerm={formData.input_term}
             formInSurveyOptions={surveyOptionsShown}
-            draftQuestionsAction={draftQuestionsAction}
           />
         </div>
 
