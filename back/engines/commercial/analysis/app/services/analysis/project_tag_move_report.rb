@@ -7,7 +7,9 @@ module Analysis
       @project = project
       @created = {}
       @merged = {}
-      @merged_into_public = {}
+      # Internal tags made because a public tag had the name: a person checks
+      # whether to merge them by hand.
+      @kept_separate = {}
       @taggings_copied = 0
       @skipped = Hash.new(0)
       @queued_analysis_ids = []
@@ -15,19 +17,15 @@ module Analysis
 
     # A tag merged into a project tag created earlier in the same run, as for
     # survey questions sharing a tag name, counts as created once.
-    def add_tag(name, topic, created:, taggings_copied:)
+    def add_tag(topic, outcome:, taggings_copied:)
       @taggings_copied += taggings_copied
+      title = topic.title_multiloc.values.first
 
-      if created
-        @created[topic.id] = name
-        return
+      case outcome
+      when :created then @created[topic.id] = title
+      when :kept_separate then @kept_separate[topic.id] = title
+      when :merged then @merged[topic.id] = title if !@created.key?(topic.id)
       end
-      return if @created.key?(topic.id)
-
-      @merged[topic.id] = name
-      # Merging into a public tag shows the analysis tag to everyone who sees
-      # the project's tags, so a person checks each of these.
-      @merged_into_public[topic.id] = name if topic.publicly_visible?
     end
 
     def add_skipped(tag_type)
@@ -44,7 +42,7 @@ module Analysis
         project_slug: @project.slug,
         tags_created: @created.values.uniq,
         tags_merged: @merged.values.uniq,
-        tags_merged_into_public: @merged_into_public.values.uniq,
+        tags_kept_separate_from_public: @kept_separate.values.uniq,
         taggings_copied: @taggings_copied,
         skipped_tags: @skipped.to_h,
         queued_analysis_ids: @queued_analysis_ids

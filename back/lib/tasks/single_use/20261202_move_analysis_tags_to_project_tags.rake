@@ -6,6 +6,8 @@
 #
 # Survey question analyses: tags of the same name are merged into one project
 # tag, whichever question they came from (Analysis::ProjectTagMover#project_tag_name).
+# A tag whose name is taken by a public project tag goes onto an internal
+# "<name> (AI analysis)" tag instead (Analysis::ProjectTagMover#project_tag_for).
 #
 #     rake single_use:move_analysis_tags_to_project_tags                     # dry run, all tenants
 #     rake 'single_use:move_analysis_tags_to_project_tags[execute,foo.com]'  # move, one tenant
@@ -13,13 +15,13 @@
 namespace :single_use do
   desc "Copy AI analysis tags onto internal project tags. Dry run unless passed 'execute'."
   task :move_analysis_tags_to_project_tags, %i[execute host] => [:environment] do |_t, args|
-    public_merges = []
+    kept_separate = []
 
     summary = lambda do |_script|
       # rubocop:disable Rails/Output
       puts '   Survey question analyses: tags of the same name are merged into one project tag.'
-      puts "   Merged into PUBLIC project tags (check these): #{public_merges.size}"
-      public_merges.each { |merge| puts "     #{merge}" }
+      puts "   Kept separate from a public tag (internal \"<name> (AI analysis)\" tags, check these): #{kept_separate.size}"
+      kept_separate.each { |tag| puts "     #{tag}" }
       # rubocop:enable Rails/Output
     end
 
@@ -39,7 +41,7 @@ namespace :single_use do
 
         report[:tags_created].each { |name| script.reporter.add_create('InputTopic', { name: name, internal: true }, context: context) }
         script.reporter.add_change(nil, report, context: context)
-        report[:tags_merged_into_public].each { |name| public_merges << "#{tenant.host} #{project.slug}: #{name}" }
+        report[:tags_kept_separate_from_public].each { |name| kept_separate << "#{tenant.host} #{project.slug}: #{name}" }
 
         puts "#{tenant.host} #{project.slug}: #{report.except(:project_id, :project_slug)}" # rubocop:disable Rails/Output
       end

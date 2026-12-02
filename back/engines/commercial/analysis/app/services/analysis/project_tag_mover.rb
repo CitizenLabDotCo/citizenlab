@@ -78,13 +78,25 @@ module Analysis
 
     # Returns the project tag when this created it.
     def move_tag!(tag, project, report)
-      name = project_tag_name(tag)
-      topic = find_topic(project, name)
-      created = topic.nil?
-      topic ||= create_topic!(project, name)
+      topic, outcome = project_tag_for(project, project_tag_name(tag))
+      report.add_tag(topic, outcome: outcome, taggings_copied: copy_taggings!(tag, topic, project))
+      topic if topic.previously_new_record?
+    end
 
-      report.add_tag(name, topic, created: created, taggings_copied: copy_taggings!(tag, topic, project))
-      topic if created
+    # The project tag an analysis tag's taggings go onto, and how it was found:
+    # :merged into an internal tag of the same name, :created, or
+    # :kept_separate from a public tag of the same name. Copying taggings onto
+    # a public tag would show it to residents on those inputs, so they go onto
+    # an internal "<name> (AI analysis)" tag instead, reused on a rerun.
+    def project_tag_for(project, name)
+      existing = find_topic(project, name)
+      return [existing, :merged] if existing && !existing.publicly_visible?
+      return [create_topic!(project, name), :created] if !existing
+
+      separate_name = "#{name} (AI analysis)"
+      separate = find_topic(project, separate_name)
+      separate = nil if separate&.publicly_visible?
+      [separate || create_topic!(project, separate_name), :kept_separate]
     end
 
     # OPEN QUESTION: the analyses of a survey's questions each have their own
