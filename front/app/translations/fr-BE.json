@@ -1168,7 +1168,7 @@
   "app.components.formBuilder.pinCount.minimum": "Minimum",
   "app.components.formBuilder.pinCount.noLimit": "Pas de limite",
   "app.components.formBuilder.pinCount.noMinimum": "Pas de minimum",
-  "app.components.formBuilder.pinCount.numberOfLocations": "Nombre d'emplacements",
+  "app.components.formBuilder.pinCount.numberOfLocations": "Limiter le nombre d'adresses",
   "app.components.formBuilder.preview": "Aperçu :",
   "app.components.formBuilder.printSupportTooltip.cosponsor_ids2": "Le champ « co-parrains » n'est pas affiché dans le PDF téléchargé et n'est pas pris en charge par l'importation via FormSync.",
   "app.components.formBuilder.printSupportTooltip.fileupload": "Dans le PDF téléchargé, il est clairement indiqué que les questions liées au téléchargement de fichiers ne sont pas prises en charge par l'importation via FormSync.",

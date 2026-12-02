@@ -5074,6 +5074,16 @@
     "verified_at": "2026-03-18T11:50:36.510849Z",
     "verified_by": "Admin"
   },
+  "app.components.customFields.mapInput.addressNotFound": {
+    "state": "verified",
+    "verified_at": "2026-12-02T15:56:10.596036Z",
+    "verified_by": "stephanie"
+  },
+  "app.components.customFields.mapInput.lookingUpAddress": {
+    "state": "verified",
+    "verified_at": "2026-12-02T15:56:10.596036Z",
+    "verified_by": "stephanie"
+  },
   "app.components.customFields.mapInput.removeAnswer": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.510849Z",
@@ -5967,6 +5977,21 @@
   "app.components.formBuilder.pinCount.minimum": {
     "state": "verified",
     "verified_at": "2026-10-08T12:35:33.395285Z",
+    "verified_by": "stephanie"
+  },
+  "app.components.formBuilder.pinCount.noLimit": {
+    "state": "verified",
+    "verified_at": "2026-12-02T15:56:10.596036Z",
+    "verified_by": "stephanie"
+  },
+  "app.components.formBuilder.pinCount.noMinimum": {
+    "state": "verified",
+    "verified_at": "2026-12-02T15:56:10.596036Z",
+    "verified_by": "stephanie"
+  },
+  "app.components.formBuilder.pinCount.numberOfLocations": {
+    "state": "verified",
+    "verified_at": "2026-12-02T15:56:10.596036Z",
     "verified_by": "stephanie"
   },
   "app.components.formBuilder.preview": {
