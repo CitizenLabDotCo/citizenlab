@@ -3,10 +3,11 @@ import React from 'react';
 import { Box, Title, colors } from '@citizenlab/cl2-component-library';
 import { get } from 'lodash-es';
 
+import { IFlatCustomField } from 'api/custom_fields/types';
+
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 
-import { BuilderField } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
@@ -21,7 +22,7 @@ import LayoutFields from './LayoutFields';
 import ToolboxItem from './ToolboxItem';
 
 interface FormBuilderToolboxProps {
-  fields: BuilderField[];
+  fields: IFlatCustomField[];
   builderConfig: ResolvedFormBuilderConfig;
 }
 

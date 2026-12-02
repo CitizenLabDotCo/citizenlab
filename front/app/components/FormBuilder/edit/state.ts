@@ -1,62 +1,37 @@
+import { v4 as uuidv4 } from 'uuid';
+
 import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
-import { generateTempId } from 'utils/helperUtils';
+// The id of a new field. The server creates the field with the id it's sent,
+// so the id stays the same once the field is saved, and logic can point to a
+// new page by it.
+export const newFieldId = () => uuidv4();
 
-// A field in the builder. `uid` identifies it for as long as the builder is
-// open: `id` changes when a new field is saved, or when its type is switched.
-export type BuilderField = IFlatCustomField & { uid: string };
-
-// The id of a field that isn't saved yet. The server gets it as the temp_id
-// of a new page, so logic can point to the page before it has a real id.
-export const newLocalFieldId = () => generateTempId();
-
-let lastUid = 0;
-export const newUid = () => {
-  lastUid += 1;
-  return `builder-field-${lastUid}`;
-};
-
-export const toBuilderFields = (fields: IFlatCustomField[]): BuilderField[] =>
-  fields.map((field) => ({ ...field, uid: newUid() }));
-
-// update_all returns the form's fields in the order they were sent. Each one
-// keeps its uid, so the open panel and the rows survive the save. If the
-// lists don't line up, the fields get new uids.
-export const adoptSavedFields = (
-  sent: BuilderField[],
-  saved: IFlatCustomField[]
-): BuilderField[] => {
-  // Matching on type rather than id: new fields have no id yet, and a
-  // copied form's fields still carry the ids of the form they came from.
-  const linedUp =
-    saved.length === sent.length &&
-    sent.every((field, index) => field.input_type === saved[index].input_type);
-
-  if (!linedUp) return toBuilderFields(saved);
-  return saved.map((field, index) => ({ ...field, uid: sent[index].uid }));
-};
-
-export const findIndexByUid = (fields: BuilderField[], uid: string) =>
-  fields.findIndex((field) => field.uid === uid);
+export const findIndexById = (fields: IFlatCustomField[], id: string) =>
+  fields.findIndex((field) => field.id === id);
 
 export const replaceField = (
-  fields: BuilderField[],
-  uid: string,
-  update: (field: BuilderField) => BuilderField
-): BuilderField[] =>
-  fields.map((field) => (field.uid === uid ? update(field) : field));
+  fields: IFlatCustomField[],
+  id: string,
+  update: (field: IFlatCustomField) => IFlatCustomField
+): IFlatCustomField[] =>
+  fields.map((field) => (field.id === id ? update(field) : field));
 
 export const insertField = (
-  fields: BuilderField[],
+  fields: IFlatCustomField[],
   index: number,
-  field: BuilderField
-): BuilderField[] => [...fields.slice(0, index), field, ...fields.slice(index)];
+  field: IFlatCustomField
+): IFlatCustomField[] => [
+  ...fields.slice(0, index),
+  field,
+  ...fields.slice(index),
+];
 
 export const moveField = (
-  fields: BuilderField[],
+  fields: IFlatCustomField[],
   from: number,
   to: number
-): BuilderField[] => {
+): IFlatCustomField[] => {
   const result = [...fields];
   const [moved] = result.splice(from, 1);
   result.splice(to, 0, moved);
@@ -65,12 +40,12 @@ export const moveField = (
 
 const isPageReference = (
   pageId: string | null | undefined,
-  page: BuilderField
+  page: IFlatCustomField
 ) => !!pageId && pageId === page.id;
 
 export const hasLogicTargeting = (
-  fields: BuilderField[],
-  page: BuilderField
+  fields: IFlatCustomField[],
+  page: IFlatCustomField
 ): boolean =>
   fields.some(({ logic }) =>
     logic.rules
@@ -79,9 +54,9 @@ export const hasLogicTargeting = (
   );
 
 export const removeLogicTargeting = (
-  fields: BuilderField[],
-  page: BuilderField
-): BuilderField[] =>
+  fields: IFlatCustomField[],
+  page: IFlatCustomField
+): IFlatCustomField[] =>
   fields.map((field) => {
     const { logic } = field;
     if (logic.rules) {
@@ -101,15 +76,15 @@ export const removeLogicTargeting = (
 // Built-in fields are disabled instead of deleted. When the first page is
 // deleted, its questions move to the next page.
 export const deleteField = (
-  fields: BuilderField[],
-  uid: string
-): BuilderField[] => {
-  const index = findIndexByUid(fields, uid);
+  fields: IFlatCustomField[],
+  id: string
+): IFlatCustomField[] => {
+  const index = findIndexById(fields, id);
   if (index === -1) return fields;
   const field = fields[index];
 
   if (field.code && field.input_type !== 'page') {
-    return replaceField(fields, uid, (field) => ({ ...field, enabled: false }));
+    return replaceField(fields, id, (field) => ({ ...field, enabled: false }));
   }
 
   if (index === 0 && field.input_type === 'page') {
@@ -125,5 +100,5 @@ export const deleteField = (
     }
   }
 
-  return fields.filter((field) => field.uid !== uid);
+  return fields.filter((field) => field.id !== id);
 };

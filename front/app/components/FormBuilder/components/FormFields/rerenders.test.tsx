@@ -1,10 +1,8 @@
 import React from 'react';
 
-import {
-  BuilderField,
-  replaceField,
-  toBuilderFields,
-} from 'components/FormBuilder/edit/state';
+import { IFlatCustomField } from 'api/custom_fields/types';
+
+import { replaceField } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
@@ -62,21 +60,20 @@ const actions: FieldActions = {
   onInsertAfter: jest.fn(),
 };
 
-const makeFields = () =>
-  toBuilderFields([
-    makeCustomField({ id: 'page-1', input_type: 'page' }),
-    makeCustomField({ id: 'q1', input_type: 'text' }),
-    makeCustomField({ id: 'q2', input_type: 'text' }),
-    makeCustomField({ id: 'q3', input_type: 'text' }),
-    makeCustomField({ id: 'page-end', key: 'form_end', input_type: 'page' }),
-  ]);
+const makeFields = () => [
+  makeCustomField({ id: 'page-1', input_type: 'page' }),
+  makeCustomField({ id: 'q1', input_type: 'text' }),
+  makeCustomField({ id: 'q2', input_type: 'text' }),
+  makeCustomField({ id: 'q3', input_type: 'text' }),
+  makeCustomField({ id: 'page-end', key: 'form_end', input_type: 'page' }),
+];
 
-const canvas = (fields: BuilderField[], selectedUid?: string) => (
+const canvas = (fields: IFlatCustomField[], selectedId?: string) => (
   <DragAndDrop onDragEnd={() => undefined}>
     <Drop id="droppable" type={pageDNDType}>
       <FormFields
         fields={fields}
-        selectedUid={selectedUid}
+        selectedId={selectedId}
         uidsWithErrors={new Set()}
         builderConfig={builderConfig}
         actions={actions}
@@ -100,7 +97,7 @@ describe('FormFields re-renders', () => {
     renderedRows.length = 0;
     rerender(
       canvas(
-        replaceField(fields, fields[2].uid, (field) => ({
+        replaceField(fields, fields[2].id, (field) => ({
           ...field,
           title_multiloc: { en: 'Edited' },
         }))
@@ -117,10 +114,10 @@ describe('FormFields re-renders', () => {
 
   it('re-renders only the rows whose selection changed', () => {
     const fields = makeFields();
-    const { rerender } = render(canvas(fields, fields[1].uid));
+    const { rerender } = render(canvas(fields, fields[1].id));
 
     renderedRows.length = 0;
-    rerender(canvas(fields, fields[3].uid));
+    rerender(canvas(fields, fields[3].id));
 
     expect([...new Set(renderedRows)].sort()).toEqual(['q1', 'q3']);
   });

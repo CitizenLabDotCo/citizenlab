@@ -9,9 +9,12 @@ import {
   Text,
 } from '@citizenlab/cl2-component-library';
 
-import { LogicType, QuestionRuleType } from 'api/custom_fields/types';
+import {
+  LogicType,
+  QuestionRuleType,
+  IFlatCustomField,
+} from 'api/custom_fields/types';
 
-import { BuilderField } from 'components/FormBuilder/edit/state';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 import ErrorComponent from 'components/UI/Error';
 
@@ -23,8 +26,8 @@ import messages from '../../messages';
 import usePages from './usePages';
 
 type QuestionRuleInputProps = {
-  field: BuilderField;
-  fields: BuilderField[];
+  field: IFlatCustomField;
+  fields: IFlatCustomField[];
   onLogicChange: (logic: LogicType) => void;
   validationError: string | undefined;
   answer: { key: string | number | undefined; label: string | undefined };

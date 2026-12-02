@@ -4,7 +4,6 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
 
-import { toBuilderFields } from './state';
 import { createValidationSchema } from './utils';
 import {
   fieldsWithVisibleErrors,
@@ -39,28 +38,27 @@ const makeForm = ({
 }: {
   selectAttributes?: Partial<IFlatCustomField>;
   page2Attributes?: Partial<IFlatCustomField>;
-} = {}) =>
-  toBuilderFields([
-    page('p1'),
-    select('q1', selectAttributes),
-    page('p2', page2Attributes),
-    page('end', { key: 'form_end' }),
-  ]);
+} = {}) => [
+  page('p1'),
+  select('q1', selectAttributes),
+  page('p2', page2Attributes),
+  page('end', { key: 'form_end' }),
+];
 
 describe('validateFields', () => {
   it('returns no errors for a valid form', () => {
     expect(validateFields(makeForm(), schema)).toEqual({});
   });
 
-  it('keys the errors by the uid of the field that has them', () => {
+  it('keys the errors by the id of the field that has them', () => {
     const fields = makeForm({
       selectAttributes: { title_multiloc: { en: '' } },
     });
 
     const errors = validateFields(fields, schema);
 
-    expect(Object.keys(errors)).toEqual([fields[1].uid]);
-    expect(errors[fields[1].uid]).toEqual({
+    expect(Object.keys(errors)).toEqual([fields[1].id]);
+    expect(errors[fields[1].id]).toEqual({
       'title_multiloc.en': titleError,
     });
   });
@@ -72,7 +70,7 @@ describe('validateFields', () => {
 
     const errors = validateFields(fields, schema);
 
-    expect(errors[fields[2].uid]?.logic).toBe(logicError);
+    expect(errors[fields[2].id]?.logic).toBe(logicError);
   });
 
   it('reports a select rule that goes to the page the question is on', () => {
@@ -84,7 +82,7 @@ describe('validateFields', () => {
 
     const errors = validateFields(fields, schema);
 
-    expect(errors[fields[1].uid]?.logic).toBe(logicError);
+    expect(errors[fields[1].id]?.logic).toBe(logicError);
   });
 
   it('accepts a rule that goes to a later page', () => {
@@ -104,7 +102,7 @@ describe('validateFields', () => {
     });
 
     expect(Object.keys(validateFields(fields, schema)).sort()).toEqual(
-      [fields[1].uid, fields[2].uid].sort()
+      [fields[1].id, fields[2].id].sort()
     );
   });
 });
@@ -115,7 +113,7 @@ describe('mapServerErrors', () => {
   it('treats an error without the API shape as a general error', () => {
     expect(mapServerErrors(new Error('Network'), sent)).toEqual({
       sent: [],
-      byUid: {},
+      byId: {},
       staleData: false,
       general: true,
     });
@@ -134,8 +132,8 @@ describe('mapServerErrors', () => {
       sent
     );
 
-    expect(result.byUid).toEqual({
-      [sent[1].uid]: {
+    expect(result.byId).toEqual({
+      [sent[1].id]: {
         // Only the first error per attribute.
         title_multiloc: { error: 'blank' },
         key: { error: 'taken' },
@@ -148,13 +146,13 @@ describe('mapServerErrors', () => {
   it('reports stale data on its own', () => {
     expect(
       mapServerErrors({ errors: { form: [{ error: 'stale_data' }] } }, sent)
-    ).toEqual({ sent, byUid: {}, staleData: true, general: false });
+    ).toEqual({ sent, byId: {}, staleData: true, general: false });
   });
 
   it('treats another form error as general', () => {
     expect(
       mapServerErrors({ errors: { form: [{ error: 'invalid' }] } }, sent)
-    ).toEqual({ sent, byUid: {}, staleData: false, general: true });
+    ).toEqual({ sent, byId: {}, staleData: false, general: true });
   });
 
   it('treats an error for a position that was not sent as general', () => {
@@ -165,7 +163,7 @@ describe('mapServerErrors', () => {
 
     expect(result).toEqual({
       sent,
-      byUid: {},
+      byId: {},
       staleData: false,
       general: true,
     });
@@ -211,7 +209,7 @@ describe('fieldsWithVisibleErrors', () => {
       validationErrors,
       saveErrors: noSaveErrors,
       saveFailed: false,
-      visitedUids: new Set(),
+      visitedIds: new Set(),
       ...params,
     });
 
@@ -220,13 +218,13 @@ describe('fieldsWithVisibleErrors', () => {
   });
 
   it('shows validation errors once the field was left', () => {
-    expect(visibleErrors({ visitedUids: new Set([invalid.uid]) })).toEqual(
-      new Set([invalid.uid])
+    expect(visibleErrors({ visitedIds: new Set([invalid.id]) })).toEqual(
+      new Set([invalid.id])
     );
   });
 
   it('shows all validation errors after a failed save', () => {
-    expect(visibleErrors({ saveFailed: true })).toEqual(new Set([invalid.uid]));
+    expect(visibleErrors({ saveFailed: true })).toEqual(new Set([invalid.id]));
   });
 
   it('shows server errors while the field is unchanged', () => {
@@ -235,7 +233,7 @@ describe('fieldsWithVisibleErrors', () => {
       fields
     );
 
-    expect(visibleErrors({ saveErrors })).toEqual(new Set([fields[2].uid]));
+    expect(visibleErrors({ saveErrors })).toEqual(new Set([fields[2].id]));
     expect(
       visibleErrors({
         fields: fields.map((field, index) =>

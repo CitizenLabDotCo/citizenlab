@@ -21,11 +21,10 @@ import validateOneStatementForMatrix from 'utils/yup/validateOneStatementForMatr
 import messages from '../messages';
 
 import {
-  BuilderField,
-  findIndexByUid,
+  findIndexById,
   insertField,
   moveField,
-  newLocalFieldId,
+  newFieldId,
   replaceField,
 } from './state';
 
@@ -79,11 +78,11 @@ export const supportsLinearScaleLabels = (inputType: ICustomFieldInputType) => {
   ].includes(inputType);
 };
 
-// Pages with their questions. `id` is the page's uid, which is also the id
-// of its drop area.
+// Pages with their questions. `id` is the page's id, and also the id of its
+// drop area.
 export type NestedGroupingStructure = {
-  questions: BuilderField[];
-  groupElement: BuilderField;
+  questions: IFlatCustomField[];
+  groupElement: IFlatCustomField;
   id: string;
 };
 
@@ -103,8 +102,8 @@ export type DragAndDropResult = {
 
 const getFlatGroupStructure = (
   nestedGroupStructure: NestedGroupingStructure[]
-): BuilderField[] => {
-  const flattenedGroupStructure: BuilderField[] = [];
+): IFlatCustomField[] => {
+  const flattenedGroupStructure: IFlatCustomField[] = [];
   nestedGroupStructure.forEach((group) => {
     flattenedGroupStructure.push(group.groupElement);
     group.questions.forEach((question) => {
@@ -117,7 +116,7 @@ const getFlatGroupStructure = (
 const getGroupQuestions = (
   groups: NestedGroupingStructure[],
   groupId: string
-): BuilderField[] => {
+): IFlatCustomField[] => {
   const group = groups.find(
     (group) => group.id === groupId
   ) as NestedGroupingStructure;
@@ -127,7 +126,7 @@ const getGroupQuestions = (
 export const getReorderedFields = (
   result: DragAndDropResult,
   nestedGroupData: NestedGroupingStructure[]
-): BuilderField[] | undefined => {
+): IFlatCustomField[] | undefined => {
   const { type, source, destination } = result;
   if (!destination) return;
 
@@ -138,7 +137,7 @@ export const getReorderedFields = (
   if (type === questionDNDType || type === fieldAreaDNDType) {
     if (sourceGroupId === destinationGroupId) {
       // REORDERING QUESTION WITHIN SAME GROUP
-      const updatedOrder = reorder<BuilderField>(
+      const updatedOrder = reorder<IFlatCustomField>(
         getGroupQuestions(nestedGroupData, sourceGroupId),
         source.index,
         destination.index
@@ -277,12 +276,12 @@ export function detectConflictsByPage(
 }
 
 export const getNestedGroupData = (
-  formCustomFields: BuilderField[]
+  formCustomFields: IFlatCustomField[]
 ): NestedGroupingStructure[] => {
   const groups: NestedGroupingStructure[] = [];
   formCustomFields.forEach((field) => {
     if (field.input_type === 'page') {
-      groups.push({ groupElement: field, questions: [], id: field.uid });
+      groups.push({ groupElement: field, questions: [], id: field.id });
     } else {
       groups[groups.length - 1]?.questions.push(field);
     }
@@ -354,11 +353,10 @@ export const createNewField = (
   formatMessage: FormatMessage
 ) => {
   return {
-    id: newLocalFieldId(),
+    id: newFieldId(),
     logic: {
       ...(type !== 'page' ? { rules: [] } : undefined),
     },
-    isLocalOnly: true,
     description_multiloc: {},
     input_type: type,
     required: false,
@@ -429,12 +427,8 @@ export const transformFieldForSubmission = (
   customFields: IFlatCustomField[]
 ) => {
   return {
-    ...(!field.isLocalOnly && { id: field.id }),
+    id: field.id,
     input_type: field.input_type,
-    ...(field.input_type === 'page' &&
-      field.isLocalOnly && {
-        temp_id: field.id,
-      }),
     ...([
       'multiselect',
       'linear_scale',
@@ -545,7 +539,7 @@ export const transformFieldForSubmission = (
 
 const handlePageReordering = (
   destinationIndex: number,
-  formCustomFields: BuilderField[],
+  formCustomFields: IFlatCustomField[],
   nestedGroupData: NestedGroupingStructure[]
 ) => {
   // If dropping beyond the available pages, place before the form_end page
@@ -556,7 +550,7 @@ const handlePageReordering = (
   // Find the target page at the destination index
   const targetPage = nestedGroupData[destinationIndex];
   // Get the index of this page in the flat array
-  const pageIndex = findIndexByUid(formCustomFields, targetPage.id);
+  const pageIndex = findIndexById(formCustomFields, targetPage.id);
 
   if (pageIndex !== -1) {
     return pageIndex;
@@ -569,7 +563,7 @@ const handlePageReordering = (
 const handleCustomFieldReordering = (
   destinationGroupId: string,
   destinationIndex: number,
-  formCustomFields: BuilderField[],
+  formCustomFields: IFlatCustomField[],
   nestedGroupData: NestedGroupingStructure[]
 ) => {
   const targetPage = nestedGroupData.find(
@@ -578,7 +572,7 @@ const handleCustomFieldReordering = (
 
   if (targetPage) {
     // Get the index of the page element in the flat array
-    const pageIndex = findIndexByUid(formCustomFields, targetPage.id);
+    const pageIndex = findIndexById(formCustomFields, targetPage.id);
 
     if (pageIndex !== -1) {
       // Calculate target index: page position + 1 (to skip the page element) + field position within the page
@@ -592,7 +586,7 @@ const handleCustomFieldReordering = (
 
 export const calculateDropTargetIndex = (
   result: DragAndDropResult,
-  formCustomFields: BuilderField[],
+  formCustomFields: IFlatCustomField[],
   nestedGroupData: NestedGroupingStructure[]
 ) => {
   const destinationGroupId = result.destination?.droppableId;
@@ -619,10 +613,10 @@ export const calculateDropTargetIndex = (
 // Enables a disabled built-in field and moves it to where it was dropped.
 export const enableBuiltInField = (
   fieldKey: string,
-  formCustomFields: BuilderField[],
+  formCustomFields: IFlatCustomField[],
   result: DragAndDropResult,
   nestedGroupData: NestedGroupingStructure[]
-): BuilderField[] | null => {
+): IFlatCustomField[] | null => {
   const fieldIndex = formCustomFields.findIndex((f) => f.key === fieldKey);
   if (fieldIndex === -1) return null;
 
@@ -637,7 +631,7 @@ export const enableBuiltInField = (
   );
   if (targetIndex === null) return null;
 
-  const enabled = replaceField(formCustomFields, field.uid, (field) => ({
+  const enabled = replaceField(formCustomFields, field.id, (field) => ({
     ...field,
     enabled: true,
   }));
@@ -657,10 +651,10 @@ export const applyDrop = ({
   createField,
 }: {
   result: DragAndDropResult;
-  fields: BuilderField[];
+  fields: IFlatCustomField[];
   builtInFields: readonly string[];
-  createField: (type: ICustomFieldInputType) => BuilderField | null;
-}): { fields: BuilderField[]; selectUid?: string } | null => {
+  createField: (type: ICustomFieldInputType) => IFlatCustomField | null;
+}): { fields: IFlatCustomField[]; selectId?: string } | null => {
   const nestedGroupData = getNestedGroupData(fields);
 
   if (!result.draggableId.startsWith('toolbox_')) {
@@ -681,7 +675,7 @@ export const applyDrop = ({
       result,
       nestedGroupData
     );
-    return enabled ? { fields: enabled, selectUid: builtInField.uid } : null;
+    return enabled ? { fields: enabled, selectId: builtInField.id } : null;
   }
 
   // Toolbox items that aren't built-in fields are named after input types.
@@ -690,6 +684,6 @@ export const applyDrop = ({
   if (!newField || targetIndex === null) return null;
   return {
     fields: insertField(fields, targetIndex, newField),
-    selectUid: newField.uid,
+    selectId: newField.id,
   };
 };

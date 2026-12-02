@@ -19,7 +19,7 @@ const renderSettings = (optionCount: number) => {
       random_option_ordering: false,
       dropdown_layout: false,
     }),
-    uid: 'uid',
+    id: 'id',
   };
 
   render(

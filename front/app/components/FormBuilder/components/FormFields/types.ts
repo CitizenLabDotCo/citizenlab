@@ -6,9 +6,9 @@ import {
 // What a row can do to the builder's fields. The functions are stable, so
 // they don't make memoized rows re-render.
 export interface FieldActions {
-  onEdit: (uid: string, tab: ICustomFieldSettingsTab) => void;
-  onDelete: (uid: string) => void;
+  onEdit: (id: string, tab: ICustomFieldSettingsTab) => void;
+  onDelete: (id: string) => void;
   // Deletes a page and every rule that goes to it.
-  onDeletePageAndLogic: (uid: string) => void;
-  onInsertAfter: (uid: string, field: IFlatCreateCustomField) => void;
+  onDeletePageAndLogic: (id: string) => void;
+  onInsertAfter: (id: string, field: IFlatCreateCustomField) => void;
 }

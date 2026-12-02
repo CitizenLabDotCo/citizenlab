@@ -18,7 +18,7 @@ const renderToggle = ({
 } = {}) => {
   const field = {
     ...makeCustomField({ id: 'field', input_type, answers_visible_to }),
-    uid: 'uid',
+    id: 'id',
   };
 
   render(

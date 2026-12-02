@@ -1,12 +1,11 @@
 import React, { useMemo, useState } from 'react';
 
-import { ICustomFieldSettingsTab } from 'api/custom_fields/types';
-
 import {
-  BuilderField,
-  replaceField,
-  toBuilderFields,
-} from 'components/FormBuilder/edit/state';
+  ICustomFieldSettingsTab,
+  IFlatCustomField,
+} from 'api/custom_fields/types';
+
+import { replaceField } from 'components/FormBuilder/edit/state';
 import { createValidationSchema } from 'components/FormBuilder/edit/utils';
 import {
   ServerFieldErrors,
@@ -43,26 +42,25 @@ const builderConfig: ResolvedFormBuilderConfig = {
 
 const titleError = /provide a question title/i;
 
-const makeFields = () =>
-  toBuilderFields([
-    makeCustomField({ id: 'page-1', input_type: 'page' }),
-    makeCustomField({ id: 'q', input_type: 'text' }),
-    makeCustomField({
-      id: 'choice',
-      input_type: 'select',
-      options: [
-        { id: 'option-a', key: 'a', title_multiloc: { en: 'Option A' } },
-        { id: 'option-b', key: 'b', title_multiloc: { en: 'Option B' } },
-      ],
-    }),
-    makeCustomField({ id: 'page-2', input_type: 'page' }),
-    makeCustomField({ id: 'page-3', input_type: 'page' }),
-    makeCustomField({ id: 'page-end', key: 'form_end', input_type: 'page' }),
-  ]);
+const makeFields = () => [
+  makeCustomField({ id: 'page-1', input_type: 'page' }),
+  makeCustomField({ id: 'q', input_type: 'text' }),
+  makeCustomField({
+    id: 'choice',
+    input_type: 'select',
+    options: [
+      { id: 'option-a', key: 'a', title_multiloc: { en: 'Option A' } },
+      { id: 'option-b', key: 'b', title_multiloc: { en: 'Option B' } },
+    ],
+  }),
+  makeCustomField({ id: 'page-2', input_type: 'page' }),
+  makeCustomField({ id: 'page-3', input_type: 'page' }),
+  makeCustomField({ id: 'page-end', key: 'form_end', input_type: 'page' }),
+];
 
 type HarnessProps = {
-  initialFields: BuilderField[];
-  uid: string;
+  initialFields: IFlatCustomField[];
+  id: string;
   tab?: ICustomFieldSettingsTab;
   showAllErrors?: boolean;
   serverErrors?: ServerFieldErrors;
@@ -72,7 +70,7 @@ type HarnessProps = {
 // Holds and validates the fields like the builder does.
 const Harness = ({
   initialFields,
-  uid,
+  id,
   tab = 'content',
   showAllErrors = false,
   serverErrors,
@@ -84,22 +82,22 @@ const Harness = ({
     [formatMessage]
   );
   const [fields, setFields] = useState(initialFields);
-  const field = fields.find((field) => field.uid === uid);
+  const field = fields.find((field) => field.id === id);
   if (!field) return null;
 
   return (
     <FormBuilderSettings
       field={field}
       fields={fields}
-      onChange={(uid, changes) => {
-        onChange(uid, changes);
+      onChange={(id, changes) => {
+        onChange(id, changes);
         setFields((fields) =>
-          replaceField(fields, uid, (field) => ({ ...field, ...changes }))
+          replaceField(fields, id, (field) => ({ ...field, ...changes }))
         );
       }}
       currentTab={tab}
       setCurrentTab={() => undefined}
-      validationErrors={validateFields(fields, schema)[uid]}
+      validationErrors={validateFields(fields, schema)[id]}
       serverErrors={serverErrors}
       showAllErrors={showAllErrors}
       closeSettings={() => undefined}
@@ -134,7 +132,7 @@ describe('FormBuilderSettings state', () => {
       const fields = makeFields();
       const { onChange } = renderPanel({
         initialFields: fields,
-        uid: fields[index].uid,
+        id: fields[index].id,
       });
 
       await screen.findAllByRole('textbox');
@@ -146,12 +144,12 @@ describe('FormBuilderSettings state', () => {
     const fields = makeFields();
     const { onChange } = renderPanel({
       initialFields: fields,
-      uid: fields[1].uid,
+      id: fields[1].id,
     });
 
     fireEvent.change(getTitleInput(), { target: { value: 'New title' } });
 
-    expect(onChange).toHaveBeenLastCalledWith(fields[1].uid, {
+    expect(onChange).toHaveBeenLastCalledWith(fields[1].id, {
       title_multiloc: expect.objectContaining({ en: 'New title' }),
     });
     expect(getTitleInput()).toHaveValue('New title');
@@ -161,7 +159,7 @@ describe('FormBuilderSettings state', () => {
     const fields = makeFields();
     const { onChange } = renderPanel({
       initialFields: fields,
-      uid: fields[0].uid,
+      id: fields[0].id,
       tab: 'logic',
     });
 
@@ -172,14 +170,14 @@ describe('FormBuilderSettings state', () => {
       target: { value: 'page-3' },
     });
 
-    expect(onChange).toHaveBeenLastCalledWith(fields[0].uid, {
+    expect(onChange).toHaveBeenLastCalledWith(fields[0].id, {
       logic: { next_page_id: 'page-3' },
     });
   });
 
   it('shows a validation error once the input is left', () => {
     const fields = makeFields();
-    renderPanel({ initialFields: fields, uid: fields[1].uid });
+    renderPanel({ initialFields: fields, id: fields[1].id });
 
     fireEvent.change(getTitleInput(), { target: { value: '' } });
     expect(screen.queryByText(titleError)).not.toBeInTheDocument();
@@ -196,7 +194,7 @@ describe('FormBuilderSettings state', () => {
     fields[1] = { ...fields[1], title_multiloc: { en: '' } };
     const { rerender } = renderPanel({
       initialFields: fields,
-      uid: fields[1].uid,
+      id: fields[1].id,
     });
 
     expect(screen.queryByText(titleError)).not.toBeInTheDocument();
@@ -209,7 +207,7 @@ describe('FormBuilderSettings state', () => {
     const fields = makeFields();
     renderPanel({
       initialFields: fields,
-      uid: fields[1].uid,
+      id: fields[1].id,
       serverErrors: { title_multiloc: { error: 'blank' } },
     });
 

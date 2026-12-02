@@ -3,9 +3,9 @@ import React from 'react';
 import {
   ICustomFieldInputType,
   ICustomFieldSettingsTab,
+  IFlatCustomField,
 } from 'api/custom_fields/types';
 
-import { BuilderField } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
@@ -34,8 +34,8 @@ const builderConfig: ResolvedFormBuilderConfig = {
 
 const makeField = (
   inputType: ICustomFieldInputType,
-  attributes: Partial<BuilderField> = {}
-): BuilderField => ({
+  attributes: Partial<IFlatCustomField> = {}
+): IFlatCustomField => ({
   ...makeCustomField({
     id: 'field-1',
     key: 'field_1',
@@ -43,12 +43,12 @@ const makeField = (
     title_multiloc: { en: 'Field' },
     created_at: '2025-06-01T00:00:00.000Z',
   }),
-  uid: 'field-1',
+  id: 'field-1',
   ...attributes,
 });
 
 const renderSettings = (
-  field: BuilderField,
+  field: IFlatCustomField,
   config: ResolvedFormBuilderConfig = builderConfig,
   tab: ICustomFieldSettingsTab = 'content'
 ) => {

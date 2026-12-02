@@ -2,20 +2,18 @@ import React from 'react';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { toBuilderFields } from 'components/FormBuilder/edit/state';
-
 import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen } from 'utils/testUtils/rtl';
 
 import LogicSettings from '.';
 
 const renderLogicSettings = (question: IFlatCustomField) => {
-  const fields = toBuilderFields([
+  const fields = [
     makeCustomField({ id: 'page-1', input_type: 'page' }),
     question,
     makeCustomField({ id: 'page-2', input_type: 'page' }),
     makeCustomField({ id: 'page-end', key: 'form_end', input_type: 'page' }),
-  ]);
+  ];
   const field = fields[1];
 
   render(

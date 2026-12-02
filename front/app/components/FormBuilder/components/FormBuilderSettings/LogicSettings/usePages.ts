@@ -1,6 +1,6 @@
-import useLocalize from 'hooks/useLocalize';
+import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { BuilderField } from 'components/FormBuilder/edit/state';
+import useLocalize from 'hooks/useLocalize';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -16,8 +16,8 @@ type PageListType = {
 // The pages a rule on this field can go to. The field's own page and the
 // pages before it are disabled.
 const usePages = (
-  field: BuilderField,
-  formCustomFields: BuilderField[]
+  field: IFlatCustomField,
+  formCustomFields: IFlatCustomField[]
 ): PageListType => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
@@ -28,7 +28,7 @@ const usePages = (
     if (formCustomField.input_type === 'page') {
       currentPage = formCustomField.id;
     }
-    if (formCustomField.uid === field.uid) break;
+    if (formCustomField.id === field.id) break;
   }
 
   let disablePage = true;

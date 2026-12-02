@@ -2,10 +2,9 @@ import React, { useMemo } from 'react';
 
 import { Box, colors } from '@citizenlab/cl2-component-library';
 
-import {
-  BuilderField,
-  hasLogicTargeting,
-} from 'components/FormBuilder/edit/state';
+import { IFlatCustomField } from 'api/custom_fields/types';
+
+import { hasLogicTargeting } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { detectConflictsByPage, getNestedGroupData } from '../../edit/utils';
@@ -18,20 +17,20 @@ import { getConflictMessageKey } from './FormField/utils';
 import { FieldActions } from './types';
 
 interface FormFieldsProps {
-  fields: BuilderField[];
-  selectedUid?: string;
+  fields: IFlatCustomField[];
+  selectedId?: string;
   // Fields to show as having errors.
   uidsWithErrors: ReadonlySet<string>;
   builderConfig: ResolvedFormBuilderConfig;
   actions: FieldActions;
 }
 
-const shouldShowField = (field: BuilderField) =>
+const shouldShowField = (field: IFlatCustomField) =>
   field.code ? field.enabled : true;
 
 const FormFields = ({
   fields,
-  selectedUid,
+  selectedId,
   uidsWithErrors,
   builderConfig,
   actions,
@@ -58,21 +57,21 @@ const FormFields = ({
   const lastPage = fields.length > 0 ? fields[fields.length - 1] : undefined;
   const userFieldsInFormNotice = builderConfig.getUserFieldsNotice;
 
-  const renderField = (field: BuilderField) => {
+  const renderField = (field: IFlatCustomField) => {
     const showsLogic =
       builderConfig.isLogicEnabled &&
       (field.input_type === 'page' || (field.logic.rules?.length ?? 0) > 0);
 
     return (
       <FormField
-        key={field.uid}
+        key={field.id}
         field={field}
-        isSelected={field.uid === selectedUid}
-        hasErrors={uidsWithErrors.has(field.uid)}
+        isSelected={field.id === selectedId}
+        hasErrors={uidsWithErrors.has(field.id)}
         fieldNumber={fieldNumbers[field.id]}
         conflictMessage={
           field.input_type === 'page'
-            ? getConflictMessageKey(conflictsByPage[field.uid])
+            ? getConflictMessageKey(conflictsByPage[field.id])
             : undefined
         }
         logicContext={showsLogic ? logicContext : undefined}
@@ -99,7 +98,7 @@ const FormFields = ({
       <Box height="100%" data-cy="e2e-form-fields">
         {nestedGroupData.map((grouping, pageIndex) => {
           // The end page is rendered separately, below.
-          if (lastPage?.key === 'form_end' && grouping.id === lastPage.uid) {
+          if (lastPage?.key === 'form_end' && grouping.id === lastPage.id) {
             return null;
           }
 
@@ -122,15 +121,11 @@ const FormFields = ({
                   ) : (
                     grouping.questions.map((question, index) =>
                       shouldShowField(question) ? (
-                        <Drag
-                          key={question.uid}
-                          id={question.uid}
-                          index={index}
-                        >
+                        <Drag key={question.id} id={question.id} index={index}>
                           {renderField(question)}
                         </Drag>
                       ) : (
-                        <Box key={question.uid} height="1px" />
+                        <Box key={question.id} height="1px" />
                       )
                     )
                   )}

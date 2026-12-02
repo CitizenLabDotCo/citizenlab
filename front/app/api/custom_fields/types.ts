@@ -152,7 +152,6 @@ export type IFlatCustomField = Omit<
   'attributes' | 'relationships'
 > &
   IAttributes & {
-    isLocalOnly?: boolean;
     mapConfig?: IMapConfig;
     options?: IOptionsType[];
     matrix_statements?: IMatrixStatementsType[];
@@ -204,7 +203,6 @@ export type IFlatCreateCustomField = Omit<
   >,
   'matrix_statements'
 > & {
-  isLocalOnly: boolean;
   matrix_statements?: ICreateMatrixStatementsType[];
 };
 

@@ -56,18 +56,15 @@ import {
   closeIfSelected,
   closePanel,
   closedPanel,
+  followNewId,
   selectField,
 } from './panel';
 import {
-  BuilderField,
-  adoptSavedFields,
   deleteField,
-  findIndexByUid,
+  findIndexById,
   insertField,
-  newUid,
   removeLogicTargeting,
   replaceField,
-  toBuilderFields,
 } from './state';
 import {
   DragAndDropResult,
@@ -78,7 +75,7 @@ import {
 } from './utils';
 import {
   SaveErrors,
-  ValidationErrorsByUid,
+  ValidationErrorsById,
   fieldsWithVisibleErrors,
   mapServerErrors,
   noSaveErrors,
@@ -94,10 +91,8 @@ type FormEditProps = {
   phase: IPhaseData;
 };
 
-const toNewBuilderField = (
-  field: IFlatCreateCustomField
-): BuilderField | null =>
-  isNewCustomFieldObject(field) ? { ...field, uid: newUid() } : null;
+const asNewField = (field: IFlatCreateCustomField): IFlatCustomField | null =>
+  isNewCustomFieldObject(field) ? field : null;
 
 const FormEdit = ({
   initialFields,
@@ -114,14 +109,12 @@ const FormEdit = ({
 
   // The builder's fields. Rows, the toolbox and the settings panel all read
   // and change them here.
-  const [fields, setFields] = useState<BuilderField[]>(() =>
-    toBuilderFields(initialFields)
-  );
+  const [fields, setFields] = useState<IFlatCustomField[]>(initialFields);
   // The fields as last loaded or saved, to tell whether there are changes.
-  const [savedFields, setSavedFields] = useState<BuilderField[]>(fields);
+  const [savedFields, setSavedFields] = useState<IFlatCustomField[]>(fields);
 
   const [panel, setPanel] = useState<PanelState>(closedPanel);
-  const { selection, visitedUids } = panel;
+  const { selection, visitedIds } = panel;
   // Set by a failed save, cleared by a successful one: until then every
   // validation error shows, not only those of fields and inputs that were left.
   const [saveFailed, setSaveFailed] = useState(false);
@@ -176,9 +169,8 @@ const FormEdit = ({
       const { data } = await refetchServerFields({ cancelRefetch: false });
       const reloaded = data && constructFlatCustomFields(data);
       if (reloaded) {
-        const builderFields = toBuilderFields(reloaded);
-        setFields(builderFields);
-        setSavedFields(builderFields);
+        setFields(reloaded);
+        setSavedFields(reloaded);
       } else {
         setSaveErrors({ ...noSaveErrors, general: true });
       }
@@ -191,7 +183,7 @@ const FormEdit = ({
     () => createValidationSchema(formatMessage),
     [formatMessage]
   );
-  const validationErrors: ValidationErrorsByUid = useMemo(
+  const validationErrors: ValidationErrorsById = useMemo(
     () => validateFields(fields, schema),
     [fields, schema]
   );
@@ -207,20 +199,20 @@ const FormEdit = ({
         validationErrors,
         saveErrors,
         saveFailed,
-        visitedUids,
+        visitedIds,
       }),
-    [fields, validationErrors, saveErrors, saveFailed, visitedUids]
+    [fields, validationErrors, saveErrors, saveFailed, visitedIds]
   );
   const hasErrors =
     uidsWithErrors.size > 0 || saveErrors.general || saveErrors.staleData;
 
   const selectedField = selection
-    ? fields.find((field) => field.uid === selection.uid)
+    ? fields.find((field) => field.id === selection.id)
     : undefined;
 
   const select = useCallback(
-    (uid: string, tab: ICustomFieldSettingsTab = 'content') => {
-      setPanel((current) => selectField(current, uid, tab));
+    (id: string, tab: ICustomFieldSettingsTab = 'content') => {
+      setPanel((current) => selectField(current, id, tab));
     },
     []
   );
@@ -265,9 +257,8 @@ const FormEdit = ({
 
       const saved = constructFlatCustomFields(response);
       if (saved) {
-        const savedBuilderFields = adoptSavedFields(sent, saved);
-        setFields(savedBuilderFields);
-        setSavedFields(savedBuilderFields);
+        setFields(saved);
+        setSavedFields(saved);
       } else {
         setSavedFields(sent);
       }
@@ -300,10 +291,14 @@ const FormEdit = ({
   };
 
   const onFieldChange = useCallback(
-    (uid: string, changes: Partial<BuilderField>) => {
+    (id: string, changes: Partial<IFlatCustomField>) => {
       setFields((fields) =>
-        replaceField(fields, uid, (field) => ({ ...field, ...changes }))
+        replaceField(fields, id, (field) => ({ ...field, ...changes }))
       );
+      const newId = changes.id;
+      if (newId !== undefined && newId !== id) {
+        setPanel((current) => followNewId(current, id, newId));
+      }
     },
     []
   );
@@ -313,23 +308,23 @@ const FormEdit = ({
   const fieldActions: FieldActions = useMemo(
     () => ({
       onEdit: select,
-      onDelete: (uid) => {
-        setFields((fields) => deleteField(fields, uid));
-        setPanel((current) => closeIfSelected(current, uid));
+      onDelete: (id) => {
+        setFields((fields) => deleteField(fields, id));
+        setPanel((current) => closeIfSelected(current, id));
       },
-      onDeletePageAndLogic: (uid) => {
+      onDeletePageAndLogic: (id) => {
         setFields((fields) => {
-          const page = fields.find((field) => field.uid === uid);
+          const page = fields.find((field) => field.id === id);
           if (!page) return fields;
-          return deleteField(removeLogicTargeting(fields, page), uid);
+          return deleteField(removeLogicTargeting(fields, page), id);
         });
-        setPanel((current) => closeIfSelected(current, uid));
+        setPanel((current) => closeIfSelected(current, id));
       },
-      onInsertAfter: (uid, field) => {
-        const newField = toNewBuilderField(field);
+      onInsertAfter: (id, field) => {
+        const newField = asNewField(field);
         if (!newField) return;
         setFields((fields) =>
-          insertField(fields, findIndexByUid(fields, uid) + 1, newField)
+          insertField(fields, findIndexById(fields, id) + 1, newField)
         );
       },
     }),
@@ -337,7 +332,7 @@ const FormEdit = ({
   );
 
   const createField = (type: ICustomFieldInputType) => {
-    return toNewBuilderField(createNewField(type, locale, formatMessage));
+    return asNewField(createNewField(type, locale, formatMessage));
   };
 
   const reorderFields = (result: DragAndDropResult) => {
@@ -349,7 +344,7 @@ const FormEdit = ({
     });
     if (!dropped) return;
     setFields(dropped.fields);
-    if (dropped.selectUid) select(dropped.selectUid);
+    if (dropped.selectId) select(dropped.selectId);
   };
 
   return (
@@ -424,7 +419,7 @@ const FormEdit = ({
                     <EditingLock locked={locked}>
                       <FormFields
                         fields={fields}
-                        selectedUid={selectedField?.uid}
+                        selectedId={selectedField?.id}
                         uidsWithErrors={uidsWithErrors}
                         builderConfig={builderConfig}
                         actions={fieldActions}
@@ -436,13 +431,13 @@ const FormEdit = ({
                   {selection && selectedField && (
                     <EditingLock locked={locked}>
                       <FormBuilderSettings
-                        key={selectedField.uid}
+                        key={selectedField.id}
                         field={selectedField}
                         fields={fields}
                         onChange={onFieldChange}
                         currentTab={selection.tab}
-                        setCurrentTab={(tab) => select(selectedField.uid, tab)}
-                        validationErrors={validationErrors[selectedField.uid]}
+                        setCurrentTab={(tab) => select(selectedField.id, tab)}
+                        validationErrors={validationErrors[selectedField.id]}
                         serverErrors={serverErrorsFor(
                           saveErrors,
                           selectedField

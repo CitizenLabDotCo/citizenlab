@@ -2,11 +2,12 @@ import React from 'react';
 
 import { Box, Title } from '@citizenlab/cl2-component-library';
 
+import { IFlatCustomField } from 'api/custom_fields/types';
+
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import { Drop } from 'components/FormBuilder/components/DragAndDrop';
 import { fieldAreaDNDType } from 'components/FormBuilder/components/FormFields/constants';
-import { BuilderField } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
@@ -16,7 +17,7 @@ import messages from '../messages';
 import ToolboxItem from './ToolboxItem';
 
 interface BuiltInFieldsProps {
-  fields: BuilderField[];
+  fields: IFlatCustomField[];
   builderConfig: ResolvedFormBuilderConfig;
 }
 

@@ -4,36 +4,45 @@ import { ICustomFieldSettingsTab } from 'api/custom_fields/types';
 // together so opening a field can mark the one it leaves in a single update.
 export type PanelState = {
   // The field whose settings are open, and on which tab.
-  selection: { uid: string; tab: ICustomFieldSettingsTab } | undefined;
+  selection: { id: string; tab: ICustomFieldSettingsTab } | undefined;
   // Fields the admin opened and left; their errors show on the canvas.
-  visitedUids: ReadonlySet<string>;
+  visitedIds: ReadonlySet<string>;
 };
 
 export const closedPanel: PanelState = {
   selection: undefined,
-  visitedUids: new Set(),
+  visitedIds: new Set(),
 };
 
-const markLeft = ({ selection, visitedUids }: PanelState) =>
-  selection ? new Set(visitedUids).add(selection.uid) : visitedUids;
+const markLeft = ({ selection, visitedIds }: PanelState) =>
+  selection ? new Set(visitedIds).add(selection.id) : visitedIds;
 
 // Switching tabs on the open field doesn't count as leaving it.
 export const selectField = (
   panel: PanelState,
-  uid: string,
+  id: string,
   tab: ICustomFieldSettingsTab
 ): PanelState => ({
-  selection: { uid, tab },
-  visitedUids:
-    panel.selection?.uid === uid ? panel.visitedUids : markLeft(panel),
+  selection: { id, tab },
+  visitedIds: panel.selection?.id === id ? panel.visitedIds : markLeft(panel),
 });
 
 export const closePanel = (panel: PanelState): PanelState => ({
   selection: undefined,
-  visitedUids: markLeft(panel),
+  visitedIds: markLeft(panel),
 });
 
 // When the field is gone, e.g. deleted: closes its settings if they're open,
 // without marking it as visited.
-export const closeIfSelected = (panel: PanelState, uid: string): PanelState =>
-  panel.selection?.uid === uid ? { ...panel, selection: undefined } : panel;
+export const closeIfSelected = (panel: PanelState, id: string): PanelState =>
+  panel.selection?.id === id ? { ...panel, selection: undefined } : panel;
+
+// A field gets a new id when its type is switched: its settings stay open.
+export const followNewId = (
+  panel: PanelState,
+  oldId: string,
+  newId: string
+): PanelState =>
+  panel.selection?.id === oldId
+    ? { ...panel, selection: { ...panel.selection, id: newId } }
+    : panel;

@@ -24,10 +24,7 @@ import useFormSubmissionsCount from 'api/submission_count/useSubmissionCount';
 
 import inputFormMessages from 'containers/Admin/projects/project/inputForm/messages';
 
-import {
-  BuilderField,
-  newLocalFieldId,
-} from 'components/FormBuilder/edit/state';
+import { newFieldId } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 import Modal from 'components/UI/Modal';
 import MoreActionsMenu from 'components/UI/MoreActionsMenu';
@@ -72,7 +69,7 @@ export type LogicContext = {
 // values, objects from useMemo or module constants, and callbacks that are
 // stable, never an object, array or function created during render.
 type Props = {
-  field: BuilderField;
+  field: IFlatCustomField;
   isSelected: boolean;
   hasErrors: boolean;
   fieldNumber?: number;
@@ -134,13 +131,11 @@ export const FormField = memo(
       !field?.constraints?.locks?.deletion;
 
     const duplicateField = async (
-      originalField: BuilderField
+      originalField: IFlatCustomField
     ): Promise<IFlatCreateCustomField> => {
       const {
-        uid: _uid,
         id: _id,
         logic: _logic,
-        isLocalOnly: _isLocalOnly,
         title_multiloc,
         key: _key,
         code: _code,
@@ -165,13 +160,12 @@ export const FormField = memo(
 
       const duplicatedField: IFlatCreateCustomField = {
         ...rest,
-        id: newLocalFieldId(),
+        id: newFieldId(),
         logic: originalField.input_type !== 'page' ? { rules: [] } : {},
         ...(duplicatedOptions.length > 0 ? { options: duplicatedOptions } : {}),
         ...(duplicatedStatements.length > 0
           ? { matrix_statements: duplicatedStatements }
           : {}),
-        isLocalOnly: true,
         title_multiloc: addCopyIndicatorToTitle(
           title_multiloc,
           formatMessage(messages.copyNoun)
@@ -197,7 +191,7 @@ export const FormField = memo(
     };
 
     const editField = (tab: 'content' | 'logic') => {
-      actions.onEdit(field.uid, tab);
+      actions.onEdit(field.id, tab);
     };
 
     const deleteField = () => {
@@ -215,12 +209,12 @@ export const FormField = memo(
         setShowDeleteAnswersModal(true);
         return;
       }
-      actions.onDelete(field.uid);
+      actions.onDelete(field.id);
     };
 
     const confirmDeleteAnswersAndField = () => {
       setShowDeleteAnswersModal(false);
-      actions.onDelete(field.uid);
+      actions.onDelete(field.id);
     };
 
     const actionItems = [
@@ -230,7 +224,7 @@ export const FormField = memo(
               handler: async (event: React.MouseEvent) => {
                 event.stopPropagation();
                 const duplicatedField = await duplicateField(field);
-                actions.onInsertAfter(field.uid, duplicatedField);
+                actions.onInsertAfter(field.id, duplicatedField);
               },
               label: formatMessage(messages.copyVerb),
               icon: 'copy' as const,
@@ -338,7 +332,7 @@ export const FormField = memo(
         <LocationDeletionModal
           opened={showLocationDeleteModal}
           setModalOpen={setShowLocationDeleteModal}
-          onDelete={() => actions.onDelete(field.uid)}
+          onDelete={() => actions.onDelete(field.id)}
           returnFocusRef={moreActionsButtonRef}
         />
         <Modal
@@ -372,7 +366,7 @@ export const FormField = memo(
                 mr="20px"
                 onClick={() => {
                   setShowDeleteModal(false);
-                  actions.onDeletePageAndLogic(field.uid);
+                  actions.onDeletePageAndLogic(field.id);
                 }}
               >
                 {formatMessage(messages.confirmDeleteFieldWithLogicButtonText)}

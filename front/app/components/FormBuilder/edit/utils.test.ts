@@ -9,7 +9,7 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 
 import { questionDNDType } from '../components/FormFields/constants';
 
-import { BuilderField, toBuilderFields } from './state';
+import { newFieldId } from './state';
 import {
   LogicConflictType,
   applyDrop,
@@ -232,15 +232,14 @@ describe('getReorderedFields', () => {
 function makeGroup(
   pageId: string,
   pageLogic: { next_page_id?: string } = {},
-  questions: BuilderField[]
+  questions: IFlatCustomField[]
 ): NestedGroupingStructure {
   return {
     groupElement: {
       id: pageId,
-      uid: pageId,
       input_type: 'page',
       logic: pageLogic,
-    } as BuilderField,
+    } as IFlatCustomField,
     questions,
     id: pageId,
   };
@@ -251,13 +250,12 @@ function makeQuestion(
   id: string,
   inputType: string,
   rules: { if?: string | number; goto_page_id: string }[] = []
-): BuilderField {
+): IFlatCustomField {
   return {
     id,
-    uid: id,
     input_type: inputType,
     logic: { rules },
-  } as BuilderField;
+  } as IFlatCustomField;
 }
 
 describe('detectConflictsByPage', () => {
@@ -428,27 +426,13 @@ describe('transformFieldForSubmission', () => {
     });
   });
 
-  // The server maps the temp_id to the new page's id in the logic that
-  // points to it.
-  it('sends the id of a new page as its temp_id', () => {
-    const field = makeCustomField({
-      id: 'TEMP-ID-page',
-      input_type: 'page',
-      isLocalOnly: true,
-    });
+  // The server creates a field it doesn't know yet with this id.
+  it('sends the id of a new field', () => {
+    const field = makeCustomField({ id: newFieldId(), input_type: 'page' });
 
     const result = transformFieldForSubmission(field, [field]);
 
-    expect(result).toMatchObject({ temp_id: 'TEMP-ID-page' });
-    expect(result).not.toHaveProperty('id');
-  });
-
-  it('sends the id of a saved page', () => {
-    const field = makeCustomField({ id: 'page-1', input_type: 'page' });
-
-    const result = transformFieldForSubmission(field, [field]);
-
-    expect(result).toMatchObject({ id: 'page-1' });
+    expect(result).toMatchObject({ id: field.id });
     expect(result).not.toHaveProperty('temp_id');
   });
 
@@ -645,25 +629,24 @@ describe('detectConflictsByPage combinations', () => {
 });
 
 describe('applyDrop', () => {
-  const makeFields = () =>
-    toBuilderFields([
-      makeCustomField({ id: 'p1', input_type: 'page' }),
-      makeCustomField({ id: 'q1', input_type: 'text' }),
-      makeCustomField({ id: 'q2', input_type: 'text' }),
-      makeCustomField({
-        id: 'title',
-        key: 'title_multiloc',
-        input_type: 'text_multiloc',
-        enabled: false,
-      }),
-      makeCustomField({ id: 'end', key: 'form_end', input_type: 'page' }),
-    ]);
+  const makeFields = () => [
+    makeCustomField({ id: 'p1', input_type: 'page' }),
+    makeCustomField({ id: 'q1', input_type: 'text' }),
+    makeCustomField({ id: 'q2', input_type: 'text' }),
+    makeCustomField({
+      id: 'title',
+      key: 'title_multiloc',
+      input_type: 'text_multiloc',
+      enabled: false,
+    }),
+    makeCustomField({ id: 'end', key: 'form_end', input_type: 'page' }),
+  ];
 
   const drop = (
-    fields: BuilderField[],
+    fields: IFlatCustomField[],
     draggableId: string,
     destination: { droppableId: string; index: number } | null,
-    source = { droppableId: fields[0].uid, index: 0 }
+    source = { droppableId: fields[0].id, index: 0 }
   ) =>
     applyDrop({
       result: {
@@ -676,32 +659,30 @@ describe('applyDrop', () => {
       },
       fields,
       builtInFields: ['title_multiloc'],
-      createField: (inputType) => ({
-        ...makeCustomField({ id: 'new', input_type: inputType }),
-        uid: 'new-uid',
-      }),
+      createField: (inputType) =>
+        makeCustomField({ id: 'new', input_type: inputType }),
     });
 
-  const ids = (fields: BuilderField[] | undefined) =>
+  const ids = (fields: IFlatCustomField[] | undefined) =>
     fields?.map((field) => field.id);
 
   it('reorders the questions on a page without opening one', () => {
     const fields = makeFields();
     const result = drop(
       fields,
-      fields[2].uid,
-      { droppableId: fields[0].uid, index: 0 },
-      { droppableId: fields[0].uid, index: 1 }
+      fields[2].id,
+      { droppableId: fields[0].id, index: 0 },
+      { droppableId: fields[0].id, index: 1 }
     );
 
     expect(ids(result?.fields)).toEqual(['p1', 'q2', 'q1', 'title', 'end']);
-    expect(result?.selectUid).toBeUndefined();
+    expect(result?.selectId).toBeUndefined();
   });
 
   it('adds a field from the toolbox where it was dropped and opens it', () => {
     const fields = makeFields();
     const result = drop(fields, 'toolbox_text', {
-      droppableId: fields[0].uid,
+      droppableId: fields[0].id,
       index: 1,
     });
 
@@ -713,13 +694,13 @@ describe('applyDrop', () => {
       'title',
       'end',
     ]);
-    expect(result?.selectUid).toBe('new-uid');
+    expect(result?.selectId).toBe('new');
   });
 
   it('enables a disabled built-in field and opens it', () => {
     const fields = makeFields();
     const result = drop(fields, 'toolbox_title_multiloc', {
-      droppableId: fields[0].uid,
+      droppableId: fields[0].id,
       index: 0,
     });
 
@@ -727,7 +708,7 @@ describe('applyDrop', () => {
     expect(result?.fields.find((field) => field.id === 'title')?.enabled).toBe(
       true
     );
-    expect(result?.selectUid).toBe(fields[3].uid);
+    expect(result?.selectId).toBe(fields[3].id);
   });
 
   it('changes nothing when dropped outside the form', () => {

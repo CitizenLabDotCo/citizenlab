@@ -9,11 +9,10 @@ import {
   colors,
 } from '@citizenlab/cl2-component-library';
 
-import { LogicType } from 'api/custom_fields/types';
+import { LogicType, IFlatCustomField } from 'api/custom_fields/types';
 
 import { getTitleFromPageId } from 'components/FormBuilder/components/FormFields/FormField/Logic/utils';
 import { getFieldNumbers } from 'components/FormBuilder/components/utils';
-import { BuilderField } from 'components/FormBuilder/edit/state';
 import { findNextPageAfterCurrentPage } from 'components/FormBuilder/utils';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 import Error from 'components/UI/Error';
@@ -26,8 +25,8 @@ import messages from '../../messages';
 import usePages from './usePages';
 
 type RuleInputProps = {
-  field: BuilderField;
-  fields: BuilderField[];
+  field: IFlatCustomField;
+  fields: IFlatCustomField[];
   onLogicChange: (logic: LogicType) => void;
   validationError?: string;
 };

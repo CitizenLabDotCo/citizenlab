@@ -2,11 +2,10 @@ import React from 'react';
 
 import { Box, colors } from '@citizenlab/cl2-component-library';
 
-import { LogicType } from 'api/custom_fields/types';
+import { LogicType, IFlatCustomField } from 'api/custom_fields/types';
 
 import useLocale from 'hooks/useLocale';
 
-import { BuilderField } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 import Warning from 'components/UI/Warning';
 
@@ -21,7 +20,7 @@ import { QuestionRuleInput } from './QuestionRuleInput';
 
 type LogicSettingsProps = {
   editor: FieldEditor;
-  fields: BuilderField[];
+  fields: IFlatCustomField[];
   builderConfig: ResolvedFormBuilderConfig | undefined;
 };
 

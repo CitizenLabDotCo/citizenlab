@@ -32,7 +32,7 @@ const renderToggle = ({
       answers_visible_to: 'moderators',
       code,
     }),
-    uid: 'uid',
+    id: 'id',
   };
 
   render(

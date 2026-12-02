@@ -2,13 +2,14 @@ import { useCallback, useState } from 'react';
 
 import { CLError } from 'typings';
 
-import { BuilderField } from 'components/FormBuilder/edit/state';
+import { IFlatCustomField } from 'api/custom_fields/types';
+
 import {
   FieldValidationErrors,
   ServerFieldErrors,
 } from 'components/FormBuilder/edit/validation';
 
-export type FieldAttribute = keyof BuilderField;
+export type FieldAttribute = keyof IFlatCustomField;
 
 // What to show under an input: a validation message, an error the server
 // returned (its code is translated where it's shown), or both.
@@ -19,8 +20,8 @@ export type SettingError = {
 
 // What the settings of the open field work with.
 export type FieldEditor = {
-  field: BuilderField;
-  update: (changes: Partial<BuilderField>) => void;
+  field: IFlatCustomField;
+  update: (changes: Partial<IFlatCustomField>) => void;
   error: (attribute: FieldAttribute) => SettingError | undefined;
   // Validation errors of an attribute show once it was left (or a save
   // failed), not while it's still being filled in.
@@ -41,8 +42,8 @@ const firstMessage = (
 };
 
 type Params = {
-  field: BuilderField;
-  onChange: (uid: string, changes: Partial<BuilderField>) => void;
+  field: IFlatCustomField;
+  onChange: (id: string, changes: Partial<IFlatCustomField>) => void;
   validationErrors: FieldValidationErrors | undefined;
   serverErrors: ServerFieldErrors | undefined;
   showAllErrors: boolean;
@@ -59,10 +60,10 @@ export const useFieldEditor = ({
     new Set()
   );
 
-  const { uid } = field;
+  const { id } = field;
   const update = useCallback(
-    (changes: Partial<BuilderField>) => onChange(uid, changes),
-    [onChange, uid]
+    (changes: Partial<IFlatCustomField>) => onChange(id, changes),
+    [onChange, id]
   );
 
   return {

@@ -3,16 +3,13 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import {
-  BuilderField,
-  adoptSavedFields,
   deleteField,
   hasLogicTargeting,
   insertField,
   moveField,
-  newUid,
+  newFieldId,
   removeLogicTargeting,
   replaceField,
-  toBuilderFields,
 } from './state';
 
 const page = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
@@ -21,73 +18,25 @@ const page = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
 const question = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
   makeCustomField({ id, input_type: 'text', ...attributes });
 
-const uids = (fields: BuilderField[]) => fields.map((field) => field.uid);
-const ids = (fields: BuilderField[]) => fields.map((field) => field.id);
+const ids = (fields: IFlatCustomField[]) => fields.map((field) => field.id);
 
-describe('toBuilderFields', () => {
-  it('gives each field its own uid and keeps its attributes', () => {
-    const fields = toBuilderFields([page('p1'), question('q1')]);
+describe('newFieldId', () => {
+  // The server creates a new field with this id, so it must be a uuid.
+  it('hands out a different uuid every time', () => {
+    const id = newFieldId();
 
-    expect(new Set(uids(fields)).size).toBe(2);
-    expect(fields[1]).toMatchObject({ id: 'q1', input_type: 'text' });
-  });
-
-  it('never hands out the same uid twice', () => {
-    const first = toBuilderFields([question('q1')]);
-    const second = toBuilderFields([question('q1')]);
-
-    expect(first[0].uid).not.toBe(second[0].uid);
-    expect(newUid()).not.toBe(newUid());
-  });
-});
-
-describe('adoptSavedFields', () => {
-  const sent = toBuilderFields([
-    page('p1'),
-    question('TEMP-1', { isLocalOnly: true }),
-    page('end', { key: 'form_end' }),
-  ]);
-
-  it('keeps the uids when the saved fields line up with the sent ones', () => {
-    const saved = [
-      page('p1'),
-      question('server-1'),
-      page('end', { key: 'form_end' }),
-    ];
-
-    const adopted = adoptSavedFields(sent, saved);
-
-    expect(uids(adopted)).toEqual(uids(sent));
-    // The server's version wins, e.g. the new field's real id.
-    expect(adopted[1].id).toBe('server-1');
-  });
-
-  it('gives new uids when the number of fields differs', () => {
-    const adopted = adoptSavedFields(sent, [page('p1'), question('server-1')]);
-
-    expect(ids(adopted)).toEqual(['p1', 'server-1']);
-    adopted.forEach((field) => expect(uids(sent)).not.toContain(field.uid));
-  });
-
-  it('gives new uids when a field has another type at the same position', () => {
-    const saved = [page('p1'), page('p2'), page('end', { key: 'form_end' })];
-
-    const adopted = adoptSavedFields(sent, saved);
-
-    adopted.forEach((field) => expect(uids(sent)).not.toContain(field.uid));
+    expect(id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+    );
+    expect(newFieldId()).not.toBe(id);
   });
 });
 
 describe('list operations', () => {
-  const fields = toBuilderFields([
-    page('p1'),
-    question('q1'),
-    question('q2'),
-    page('p2'),
-  ]);
+  const fields = [page('p1'), question('q1'), question('q2'), page('p2')];
 
-  it('replaceField changes only the field with that uid', () => {
-    const result = replaceField(fields, fields[1].uid, (field) => ({
+  it('replaceField changes only the field with that id', () => {
+    const result = replaceField(fields, fields[1].id, (field) => ({
       ...field,
       required: true,
     }));
@@ -100,7 +49,7 @@ describe('list operations', () => {
   });
 
   it('insertField puts the field at the index without changing the input', () => {
-    const [newField] = toBuilderFields([question('new')]);
+    const newField = question('new');
 
     const result = insertField(fields, 2, newField);
 
@@ -117,23 +66,22 @@ describe('list operations', () => {
 });
 
 describe('logic targeting a page', () => {
-  const makeFields = () =>
-    toBuilderFields([
-      page('p1', { logic: { next_page_id: 'TEMP-p3' } }),
-      makeCustomField({
-        id: 'q1',
-        input_type: 'select',
-        logic: {
-          rules: [
-            { if: 'a', goto_page_id: 'p2' },
-            { if: 'b', goto_page_id: 'TEMP-p3' },
-          ],
-        },
-      }),
-      page('p2'),
-      page('TEMP-p3', { isLocalOnly: true }),
-      page('end', { key: 'form_end' }),
-    ]);
+  const makeFields = () => [
+    page('p1', { logic: { next_page_id: 'p3' } }),
+    makeCustomField({
+      id: 'q1',
+      input_type: 'select',
+      logic: {
+        rules: [
+          { if: 'a', goto_page_id: 'p2' },
+          { if: 'b', goto_page_id: 'p3' },
+        ],
+      },
+    }),
+    page('p2'),
+    page('p3'),
+    page('end', { key: 'form_end' }),
+  ];
 
   it('finds rules and page logic that go to a page', () => {
     const fields = makeFields();
@@ -164,20 +112,19 @@ describe('logic targeting a page', () => {
 });
 
 describe('deleteField', () => {
-  const makeFields = () =>
-    toBuilderFields([
-      page('p1'),
-      question('q1'),
-      question('built-in', { code: 'title_multiloc' }),
-      page('p2'),
-      question('q2'),
-      page('end', { key: 'form_end' }),
-    ]);
+  const makeFields = () => [
+    page('p1'),
+    question('q1'),
+    question('built-in', { code: 'title_multiloc' }),
+    page('p2'),
+    question('q2'),
+    page('end', { key: 'form_end' }),
+  ];
 
   it('removes a custom question', () => {
     const fields = makeFields();
 
-    expect(ids(deleteField(fields, fields[1].uid))).toEqual([
+    expect(ids(deleteField(fields, fields[1].id))).toEqual([
       'p1',
       'built-in',
       'p2',
@@ -189,7 +136,7 @@ describe('deleteField', () => {
   it('disables a built-in question instead of removing it', () => {
     const fields = makeFields();
 
-    const result = deleteField(fields, fields[2].uid);
+    const result = deleteField(fields, fields[2].id);
 
     expect(result).toHaveLength(fields.length);
     expect(result[2].enabled).toBe(false);
@@ -198,7 +145,7 @@ describe('deleteField', () => {
   it('moves the next page to the front when the first page is deleted', () => {
     const fields = makeFields();
 
-    expect(ids(deleteField(fields, fields[0].uid))).toEqual([
+    expect(ids(deleteField(fields, fields[0].id))).toEqual([
       'p2',
       'q1',
       'built-in',
@@ -210,7 +157,7 @@ describe('deleteField', () => {
   it('removes a page that is not the first', () => {
     const fields = makeFields();
 
-    expect(ids(deleteField(fields, fields[3].uid))).toEqual([
+    expect(ids(deleteField(fields, fields[3].id))).toEqual([
       'p1',
       'q1',
       'built-in',
@@ -219,7 +166,7 @@ describe('deleteField', () => {
     ]);
   });
 
-  it('returns the same list for an unknown uid', () => {
+  it('returns the same list for an unknown id', () => {
     const fields = makeFields();
 
     expect(deleteField(fields, 'unknown')).toBe(fields);

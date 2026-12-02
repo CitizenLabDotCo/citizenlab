@@ -8,9 +8,11 @@ import {
   colors,
 } from '@citizenlab/cl2-component-library';
 
-import { ICustomFieldSettingsTab } from 'api/custom_fields/types';
+import {
+  ICustomFieldSettingsTab,
+  IFlatCustomField,
+} from 'api/custom_fields/types';
 
-import { BuilderField } from 'components/FormBuilder/edit/state';
 import {
   FieldValidationErrors,
   ServerFieldErrors,
@@ -31,10 +33,10 @@ import LogicSettings from './LogicSettings';
 import PrintSupportTooltip from './PrintSupportTooltip';
 
 interface Props {
-  field: BuilderField;
+  field: IFlatCustomField;
   // All of the builder's fields: logic targets depend on the other fields.
-  fields: BuilderField[];
-  onChange: (uid: string, changes: Partial<BuilderField>) => void;
+  fields: IFlatCustomField[];
+  onChange: (id: string, changes: Partial<IFlatCustomField>) => void;
   currentTab: ICustomFieldSettingsTab;
   setCurrentTab: (tab: ICustomFieldSettingsTab) => void;
   validationErrors?: FieldValidationErrors;

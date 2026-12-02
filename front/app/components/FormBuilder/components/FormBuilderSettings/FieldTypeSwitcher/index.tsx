@@ -8,7 +8,7 @@ import {
 } from 'api/custom_fields/util';
 import useFormSubmissionsCount from 'api/submission_count/useSubmissionCount';
 
-import { newLocalFieldId } from 'components/FormBuilder/edit/state';
+import { newFieldId } from 'components/FormBuilder/edit/state';
 
 import { useIntl } from 'utils/cl-intl';
 import { useParams } from 'utils/router';
@@ -60,9 +60,9 @@ const FieldTypeSwitcher = ({ editor: { field, update } }: Props) => {
             options={fieldSwitchOptions}
             onChange={({ value: inputType }) => {
               update({
-                // Saving creates a new field instead of changing this one.
-                id: newLocalFieldId(),
-                isLocalOnly: true,
+                // The server can't change a field's type. With a new id,
+                // saving deletes this field and creates a new one.
+                id: newFieldId(),
                 input_type: inputType,
                 // Only some types can show their answers publicly, and the
                 // visibility toggle is hidden for the others. Reset it so the

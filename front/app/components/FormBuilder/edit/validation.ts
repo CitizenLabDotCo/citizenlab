@@ -2,9 +2,10 @@ import { get, isPlainObject } from 'lodash-es';
 import { CLError } from 'typings';
 import { ValidationError } from 'yup';
 
+import { IFlatCustomField } from 'api/custom_fields/types';
+
 import { isCLErrorsWrapper } from 'utils/errorUtils';
 
-import { BuilderField } from './state';
 import { createValidationSchema } from './utils';
 
 export type ValidationSchema = ReturnType<typeof createValidationSchema>;
@@ -13,7 +14,7 @@ export type ValidationSchema = ReturnType<typeof createValidationSchema>;
 // e.g. `title_multiloc.en`, `logic` or `options[2].title_multiloc.en`.
 export type FieldValidationErrors = Record<string, string>;
 
-export type ValidationErrorsByUid = Partial<
+export type ValidationErrorsById = Partial<
   Record<string, FieldValidationErrors>
 >;
 
@@ -23,16 +24,16 @@ const fieldErrorPath = /^customFields\[(\d+)\]\.?(.*)$/;
 // after their question) depend on the other fields. Keeps the first message
 // per path.
 export const validateFields = (
-  fields: BuilderField[],
+  fields: IFlatCustomField[],
   schema: ValidationSchema
-): ValidationErrorsByUid => {
+): ValidationErrorsById => {
   try {
     schema.validateSync({ customFields: fields }, { abortEarly: false });
     return {};
   } catch (error) {
     if (!(error instanceof ValidationError)) throw error;
 
-    const errorsByUid: ValidationErrorsByUid = {};
+    const errorsById: ValidationErrorsById = {};
     const validationErrors = error.inner.length > 0 ? error.inner : [error];
     validationErrors.forEach(({ path, message }) => {
       const match = path?.match(fieldErrorPath);
@@ -40,13 +41,13 @@ export const validateFields = (
       const field = fields.find((_, index) => String(index) === match[1]);
       if (!field) return;
 
-      const fieldErrors = (errorsByUid[field.uid] ??= {});
+      const fieldErrors = (errorsById[field.id] ??= {});
       const attributePath = match[2];
       if (!(attributePath in fieldErrors)) {
         fieldErrors[attributePath] = message;
       }
     });
-    return errorsByUid;
+    return errorsById;
   }
 };
 
@@ -57,8 +58,8 @@ export type ServerFieldErrors = Partial<Record<string, CLError>>;
 export type SaveErrors = {
   // The fields as they were sent. A field's errors apply while it's still the
   // object that was sent: any change to it replaces the object.
-  sent: BuilderField[];
-  byUid: Partial<Record<string, ServerFieldErrors>>;
+  sent: IFlatCustomField[];
+  byId: Partial<Record<string, ServerFieldErrors>>;
   staleData: boolean;
   // An error that isn't about one field, or a failed request.
   general: boolean;
@@ -66,7 +67,7 @@ export type SaveErrors = {
 
 export const noSaveErrors: SaveErrors = {
   sent: [],
-  byUid: {},
+  byId: {},
   staleData: false,
   general: false,
 };
@@ -74,9 +75,9 @@ export const noSaveErrors: SaveErrors = {
 // The server's errors for this field, unless it changed since it was sent.
 export const serverErrorsFor = (
   saveErrors: SaveErrors,
-  field: BuilderField
+  field: IFlatCustomField
 ): ServerFieldErrors | undefined =>
-  saveErrors.sent.includes(field) ? saveErrors.byUid[field.uid] : undefined;
+  saveErrors.sent.includes(field) ? saveErrors.byId[field.id] : undefined;
 
 const isCLError = (value: unknown): value is CLError =>
   isPlainObject(value) && typeof get(value, 'error') === 'string';
@@ -84,7 +85,7 @@ const isCLError = (value: unknown): value is CLError =>
 // update_all keys field errors by the field's position in the request.
 export const mapServerErrors = (
   error: unknown,
-  sent: BuilderField[]
+  sent: IFlatCustomField[]
 ): SaveErrors => {
   if (!isCLErrorsWrapper(error)) {
     return { ...noSaveErrors, general: true };
@@ -92,7 +93,7 @@ export const mapServerErrors = (
 
   const saveErrors: SaveErrors = {
     sent,
-    byUid: {},
+    byId: {},
     staleData: false,
     general: false,
   };
@@ -119,7 +120,7 @@ export const mapServerErrors = (
       });
       // Also without an error that can be shown on an input: the field
       // still gets marked as having one.
-      saveErrors.byUid[field.uid] = fieldErrors;
+      saveErrors.byId[field.id] = fieldErrors;
     } else {
       saveErrors.general = true;
     }
@@ -129,11 +130,11 @@ export const mapServerErrors = (
 };
 
 type VisibleErrorsParams = {
-  fields: BuilderField[];
-  validationErrors: ValidationErrorsByUid;
+  fields: IFlatCustomField[];
+  validationErrors: ValidationErrorsById;
   saveErrors: SaveErrors;
   saveFailed: boolean;
-  visitedUids: ReadonlySet<string>;
+  visitedIds: ReadonlySet<string>;
 };
 
 // The fields shown with errors on the canvas: validation errors once the
@@ -143,15 +144,15 @@ export const fieldsWithVisibleErrors = ({
   validationErrors,
   saveErrors,
   saveFailed,
-  visitedUids,
+  visitedIds,
 }: VisibleErrorsParams): ReadonlySet<string> =>
   new Set(
     fields
       .filter(
         (field) =>
-          (validationErrors[field.uid] &&
-            (saveFailed || visitedUids.has(field.uid))) ||
+          (validationErrors[field.id] &&
+            (saveFailed || visitedIds.has(field.id))) ||
           serverErrorsFor(saveErrors, field)
       )
-      .map((field) => field.uid)
+      .map((field) => field.id)
   );

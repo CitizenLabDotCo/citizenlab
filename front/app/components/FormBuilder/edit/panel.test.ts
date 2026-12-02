@@ -3,12 +3,13 @@ import {
   closeIfSelected,
   closePanel,
   closedPanel,
+  followNewId,
   selectField,
 } from './panel';
 
-const openOn = (uid: string, visited: string[] = []): PanelState => ({
-  selection: { uid, tab: 'content' },
-  visitedUids: new Set(visited),
+const openOn = (id: string, visited: string[] = []): PanelState => ({
+  selection: { id, tab: 'content' },
+  visitedIds: new Set(visited),
 });
 
 describe('selectField', () => {
@@ -18,15 +19,15 @@ describe('selectField', () => {
 
   it('marks the field it leaves as visited', () => {
     expect(selectField(openOn('a'), 'b', 'logic')).toEqual({
-      selection: { uid: 'b', tab: 'logic' },
-      visitedUids: new Set(['a']),
+      selection: { id: 'b', tab: 'logic' },
+      visitedIds: new Set(['a']),
     });
   });
 
   it('does not mark a field as visited when only the tab changes', () => {
     expect(selectField(openOn('a'), 'a', 'logic')).toEqual({
-      selection: { uid: 'a', tab: 'logic' },
-      visitedUids: new Set(),
+      selection: { id: 'a', tab: 'logic' },
+      visitedIds: new Set(),
     });
   });
 
@@ -42,7 +43,7 @@ describe('closePanel', () => {
   it('closes the panel and marks the open field as visited', () => {
     expect(closePanel(openOn('a', ['x']))).toEqual({
       selection: undefined,
-      visitedUids: new Set(['x', 'a']),
+      visitedIds: new Set(['x', 'a']),
     });
   });
 
@@ -60,5 +61,19 @@ describe('closeIfSelected', () => {
     const panel = openOn('a');
 
     expect(closeIfSelected(panel, 'b')).toBe(panel);
+  });
+});
+
+describe('followNewId', () => {
+  it('keeps the settings open when the open field gets a new id', () => {
+    expect(followNewId(openOn('a', ['x']), 'a', 'a2')).toEqual(
+      openOn('a2', ['x'])
+    );
+  });
+
+  it('leaves the panel alone when another field gets a new id', () => {
+    const panel = openOn('a');
+
+    expect(followNewId(panel, 'b', 'b2')).toBe(panel);
   });
 });
