@@ -39,12 +39,14 @@ const MatrixSettings = ({ editor, locales, platformLocale }: Props) => {
       </Title>
       <ConfigOptionsWithLocaleSwitcher
         options={field.matrix_statements ?? []}
-        onChange={(statements) =>
-          update({
+        onChange={(updateStatements) =>
+          update((field) => ({
             // Statements added in the builder only get their id and key when
             // saved; the type only describes saved ones.
-            matrix_statements: statements as IMatrixStatementsType[],
-          })
+            matrix_statements: updateStatements(
+              field.matrix_statements ?? []
+            ) as IMatrixStatementsType[],
+          }))
         }
         onBlur={() => touch('matrix_statements')}
         error={error('matrix_statements')}

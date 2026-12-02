@@ -95,7 +95,9 @@ export function getAdditionalSettings(
   const optionsEditor = (
     <ConfigOptionsWithLocaleSwitcher
       options={field.options ?? []}
-      onChange={(options) => update({ options })}
+      onChange={(updateOptions) =>
+        update((field) => ({ options: updateOptions(field.options ?? []) }))
+      }
       onBlur={() => touch('options')}
       error={error('options')}
       locales={locales}

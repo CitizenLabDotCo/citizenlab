@@ -28,7 +28,7 @@ import messages from '../messages';
 import tracks from '../tracks';
 
 import ContentSettings from './ContentSettings';
-import { useFieldEditor } from './fieldEditor';
+import { FieldChange, useFieldEditor } from './fieldEditor';
 import LogicSettings from './LogicSettings';
 import PrintSupportTooltip from './PrintSupportTooltip';
 
@@ -36,7 +36,7 @@ interface Props {
   field: IFlatCustomField;
   // All of the builder's fields: logic targets depend on the other fields.
   fields: IFlatCustomField[];
-  onChange: (id: string, changes: Partial<IFlatCustomField>) => void;
+  onChange: (id: string, change: FieldChange) => void;
   currentTab: ICustomFieldSettingsTab;
   setCurrentTab: (tab: ICustomFieldSettingsTab) => void;
   validationErrors?: FieldValidationErrors;

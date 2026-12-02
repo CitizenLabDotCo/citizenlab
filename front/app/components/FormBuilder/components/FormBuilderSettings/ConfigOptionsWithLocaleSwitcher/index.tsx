@@ -38,7 +38,9 @@ import {
 
 interface Props {
   options: IOptionsType[];
-  onChange: (options: IOptionsType[]) => void;
+  // Gets the options as they are when the change is applied, which can be
+  // after an image upload during which other options were edited.
+  onChange: (update: (options: IOptionsType[]) => IOptionsType[]) => void;
   // Shows the options' validation errors.
   onBlur: () => void;
   error?: SettingError;
@@ -54,6 +56,9 @@ const otherOptionLast = (options: IOptionsType[]) => [
   ...options.filter((option) => !option.other),
   ...options.filter((option) => option.other),
 ];
+
+const isSameOption = (a: IOptionsType, b: IOptionsType) =>
+  a.id ? a.id === b.id : !!a.temp_id && a.temp_id === b.temp_id;
 
 const ConfigOptionsWithLocaleSwitcher = ({
   options,
@@ -110,7 +115,7 @@ const ConfigOptionsWithLocaleSwitcher = ({
       ...(inputType === 'multiselect_image' && { image_id: '' }),
     };
 
-    onChange([
+    onChange(() => [
       ...choices.slice(0, insertIndex),
       newOption,
       ...choices.slice(insertIndex),
@@ -122,16 +127,23 @@ const ConfigOptionsWithLocaleSwitcher = ({
     const moved = [...choices];
     const [option] = moved.splice(fromIndex, 1);
     moved.splice(toIndex, 0, option);
-    onChange(otherOptionLast(moved));
+    onChange(() => otherOptionLast(moved));
   };
 
   const removeOption = (index: number) => {
-    onChange(choices.filter((_, i) => i !== index));
+    onChange(() => choices.filter((_, i) => i !== index));
     onBlur();
   };
 
-  const updateChoice = (choice: IOptionsType, index: number) => {
-    onChange(choices.map((c, i) => (i === index ? choice : c)));
+  const updateChoice = (
+    choice: IOptionsType,
+    changes: Partial<IOptionsType>
+  ) => {
+    onChange((options) =>
+      options.map((option) =>
+        isSameOption(option, choice) ? { ...option, ...changes } : option
+      )
+    );
   };
 
   const updateChoiceTitle = (
@@ -139,7 +151,7 @@ const ConfigOptionsWithLocaleSwitcher = ({
     index: number,
     locale: SupportedLocale
   ) => {
-    onChange(
+    onChange(() =>
       choices.map((choice, i) =>
         i === index
           ? {
@@ -167,14 +179,14 @@ const ConfigOptionsWithLocaleSwitcher = ({
       index,
       options: choices,
     });
-    onChange(otherOptionLast(pasted));
+    onChange(() => otherOptionLast(pasted));
   };
 
   const toggleOtherOption = () => {
     if (hasOtherOption) {
       removeOption(choices.length - 1);
     } else {
-      onChange([
+      onChange(() => [
         ...choices,
         {
           temp_id: generateTempId(),

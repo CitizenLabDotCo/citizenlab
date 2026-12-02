@@ -15,9 +15,32 @@ import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { useIntl } from 'utils/cl-intl';
 import { makeCustomField } from 'utils/testUtils/customFields';
-import { fireEvent, render, screen } from 'utils/testUtils/rtl';
+import { act, fireEvent, render, screen } from 'utils/testUtils/rtl';
 
 import FormBuilderSettings from '.';
+
+const mockAddOptionImage = jest.fn();
+jest.mock(
+  'api/content_field_option_images/useAddCustomFieldOptionImage',
+  () => () => ({ mutateAsync: mockAddOptionImage })
+);
+
+jest.mock('components/UI/ImagesDropzone', () => ({
+  __esModule: true,
+  default: ({
+    id,
+    onAdd,
+  }: {
+    id: string;
+    onAdd: (files: unknown[]) => void;
+  }) => (
+    <button
+      id={id}
+      type="button"
+      onClick={() => onAdd([{ base64: 'image' }])}
+    />
+  ),
+}));
 
 jest.mock('utils/router', () => ({
   ...jest.requireActual('utils/router'),
@@ -65,6 +88,7 @@ type HarnessProps = {
   showAllErrors?: boolean;
   serverErrors?: ServerFieldErrors;
   onChange: jest.Mock;
+  onRender?: (fields: IFlatCustomField[]) => void;
 };
 
 // Holds and validates the fields like the builder does.
@@ -75,6 +99,7 @@ const Harness = ({
   showAllErrors = false,
   serverErrors,
   onChange,
+  onRender,
 }: HarnessProps) => {
   const { formatMessage } = useIntl();
   const schema = useMemo(
@@ -82,6 +107,7 @@ const Harness = ({
     [formatMessage]
   );
   const [fields, setFields] = useState(initialFields);
+  onRender?.(fields);
   const field = fields.find((field) => field.id === id);
   if (!field) return null;
 
@@ -89,10 +115,13 @@ const Harness = ({
     <FormBuilderSettings
       field={field}
       fields={fields}
-      onChange={(id, changes) => {
-        onChange(id, changes);
+      onChange={(id, change) => {
+        onChange(id, typeof change === 'function' ? change(field) : change);
         setFields((fields) =>
-          replaceField(fields, id, (field) => ({ ...field, ...changes }))
+          replaceField(fields, id, (field) => ({
+            ...field,
+            ...(typeof change === 'function' ? change(field) : change),
+          }))
         );
       }}
       currentTab={tab}
@@ -205,6 +234,44 @@ describe('FormBuilderSettings state', () => {
     expect(newOptionTempId).toEqual(expect.any(String));
     expect(onChange).toHaveBeenLastCalledWith(fields[2].id, {
       logic: { rules: [{ if: newOptionTempId, goto_page_id: 'page-3' }] },
+    });
+  });
+
+  it('keeps the edits made to other options while an image uploads', async () => {
+    let finishUpload: (image: {
+      data: { id: string; attributes: { versions: object } };
+    }) => void = () => {};
+    mockAddOptionImage.mockReturnValue(
+      new Promise((resolve) => {
+        finishUpload = resolve;
+      })
+    );
+    const fields = makeFields();
+    fields[2] = { ...fields[2], input_type: 'multiselect_image' };
+    let latestFields = fields;
+    renderPanel({
+      initialFields: fields,
+      id: fields[2].id,
+      onRender: (rendered) => {
+        latestFields = rendered;
+      },
+    });
+
+    const addImage = document.getElementById('e2e-option-image-0');
+    if (!addImage) throw new Error('The image dropzone is missing');
+    fireEvent.click(addImage);
+    const secondOptionInput = document.getElementById('e2e-option-input-1');
+    if (!secondOptionInput) throw new Error('The option input is missing');
+    fireEvent.change(secondOptionInput, { target: { value: 'Renamed' } });
+    await act(async () => {
+      finishUpload({ data: { id: 'image-1', attributes: { versions: {} } } });
+    });
+
+    const options = latestFields[2].options ?? [];
+    expect(options[0]).toMatchObject({ id: 'option-a', image_id: 'image-1' });
+    expect(options[1]).toMatchObject({
+      id: 'option-b',
+      title_multiloc: { en: 'Renamed' },
     });
   });
 

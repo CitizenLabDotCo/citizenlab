@@ -31,6 +31,7 @@ import useAiAssistantEnabled from 'components/AiAssistant/useAiAssistantEnabled'
 import useLatestConversation from 'components/AiAssistant/useLatestConversation';
 import EditingLock from 'components/FormBuilder/components/EditingLock';
 import FormBuilderSettings from 'components/FormBuilder/components/FormBuilderSettings';
+import { FieldChange } from 'components/FormBuilder/components/FormBuilderSettings/fieldEditor';
 import FormBuilderToolbox from 'components/FormBuilder/components/FormBuilderToolbox';
 import FormBuilderTopBar from 'components/FormBuilder/components/FormBuilderTopBar';
 import FormFields from 'components/FormBuilder/components/FormFields';
@@ -290,18 +291,19 @@ const FormEdit = ({
     }
   };
 
-  const onFieldChange = useCallback(
-    (id: string, changes: Partial<IFlatCustomField>) => {
-      setFields((fields) =>
-        replaceField(fields, id, (field) => ({ ...field, ...changes }))
-      );
-      const newId = changes.id;
-      if (newId !== undefined && newId !== id) {
-        setPanel((current) => followNewId(current, id, newId));
-      }
-    },
-    []
-  );
+  const onFieldChange = useCallback((id: string, change: FieldChange) => {
+    setFields((fields) =>
+      replaceField(fields, id, (field) => ({
+        ...field,
+        ...(typeof change === 'function' ? change(field) : change),
+      }))
+    );
+    // Only a type switch gives a field a new id, and it doesn't use a function.
+    const newId = typeof change === 'function' ? undefined : change.id;
+    if (newId !== undefined && newId !== id) {
+      setPanel((current) => followNewId(current, id, newId));
+    }
+  }, []);
 
   // Every row gets these: they must stay the same object, or every memoized
   // row re-renders on every change.
