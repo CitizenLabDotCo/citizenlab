@@ -26,6 +26,7 @@ const Divider = () => {
   const pageSpacesWidgets = useContext(VerticalRhythmContext);
   const Layout = LAYOUTS[brandStyle];
 
+  // The minimum height keeps a thin style easy to click and drag in the builder.
   return (
     <Box
       data-cy="e2e-library-divider"
@@ -33,6 +34,10 @@ const Divider = () => {
       maxWidth={BUILDER_CONTENT_MAX_WIDTH}
       margin="0 auto"
       px={padding}
+      minHeight="24px"
+      display="flex"
+      flexDirection="column"
+      justifyContent="center"
     >
       <Layout withPadding={!pageSpacesWidgets} />
     </Box>
