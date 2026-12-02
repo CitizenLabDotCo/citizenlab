@@ -45,14 +45,18 @@ RSpec.describe Analysis::LLM::RubyLLM do
           it 'writes the text to the tempfile as UTF-8' do
             file = create(:global_file, name: fixture)
             message = Analysis::LLM::Message.new('Summarize this transcript', file)
+            content = nil
+
+            # The tempfile is deleted once `chat` returns, so read it during `ask`.
+            allow(chat).to receive(:ask) do |_text, with:|
+              content = File.read(with.first)
+              instance_double(RubyLLM::Message, content: 'answer')
+            end
 
             service.chat(message)
 
-            expect(chat).to have_received(:ask) do |_text, with:|
-              content = File.read(with.first)
-              expect(content).to be_valid_encoding
-              expected_texts.each { |text| expect(content).to include(text) }
-            end
+            expect(content).to be_valid_encoding
+            expected_texts.each { |text| expect(content).to include(text) }
           end
         end
       end
@@ -122,6 +126,33 @@ RSpec.describe Analysis::LLM::RubyLLM do
           Rails.root.join('spec/fixtures', name).binread
         end
         expect(sent_contents).to eq(expected_contents)
+      end
+    end
+
+    context 'tempfile cleanup' do
+      let(:message) { Analysis::LLM::Message.new('Summarize this document', create(:global_file)) }
+
+      it 'deletes the tempfiles once the gem has answered' do
+        sent_paths = nil
+        allow(chat).to receive(:ask) do |_text, with:|
+          sent_paths = with
+          instance_double(RubyLLM::Message, content: 'answer')
+        end
+
+        service.chat(message)
+
+        expect(sent_paths.map { |path| File.exist?(path) }).to eq([false])
+      end
+
+      it 'deletes the tempfiles when the gem raises' do
+        sent_paths = nil
+        allow(chat).to receive(:ask) do |_text, with:|
+          sent_paths = with
+          raise StandardError, 'Bedrock timed out'
+        end
+
+        expect { service.chat(message) }.to raise_error(StandardError, 'Bedrock timed out')
+        expect(sent_paths.map { |path| File.exist?(path) }).to eq([false])
       end
     end
   end

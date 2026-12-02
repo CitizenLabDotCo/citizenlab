@@ -2,8 +2,8 @@ module Analysis
   module LLM
     class RubyLLM < Base
       def chat(prompt, **params)
-        # A Tempfile is deleted once its object is garbage collected, and the gem
-        # only reads the paths inside `ask`. So hold on to the objects until then.
+        # The gem only reads the attachment paths inside `ask`. Holding the Tempfile
+        # objects until the `ensure` stops the GC from deleting the files earlier.
         text, tempfiles = extract_text_and_files(prompt)
 
         chat = chat_context.chat(model:, **chat_options)
@@ -17,6 +17,8 @@ module Analysis
 
         response = chat.ask(text, **ask_kwargs)
         response.content
+      ensure
+        tempfiles&.each(&:close!)
       end
 
       def chat_async(prompt, **params)
