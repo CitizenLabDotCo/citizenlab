@@ -52,4 +52,27 @@ describe IdeaTagsService do
       .to raise_error(ActiveRecord::RecordNotFound)
     expect(IdeasInputTopic.count).to eq 0
   end
+
+  describe '#form_topic_ids' do
+    let(:project) { create(:single_phase_ideation_project) }
+    let(:idea) { create(:idea, project:, input_topics: [internal_tag, public_tag]) }
+    let(:internal_tag) { create(:input_topic, project:, internal: true) }
+    let(:public_tag) { create(:input_topic, project:) }
+    let(:other_public_tag) { create(:input_topic, project:) }
+    let(:requested_ids) { [internal_tag.id, other_public_tag.id] }
+
+    it 'lets a moderator pick internal tags' do
+      user = create(:project_moderator, projects: [project])
+
+      expect(service.form_topic_ids(requested_ids, project:, input: idea, user:)).to eq requested_ids
+    end
+
+    it 'drops the internal tags a resident picks, and keeps the ones the input has' do
+      new_ids = service.form_topic_ids(requested_ids, project:, user: create(:user))
+      updated_ids = service.form_topic_ids([other_public_tag.id], project:, input: idea, user: idea.author)
+
+      expect(new_ids).to eq [other_public_tag.id]
+      expect(updated_ids).to contain_exactly(other_public_tag.id, internal_tag.id)
+    end
+  end
 end

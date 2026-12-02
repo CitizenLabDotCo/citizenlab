@@ -181,6 +181,24 @@ describe IdeasFinder do
     it 'returns the correct records' do
       expect(result_record_ids).to match_array expected_record_ids
     end
+
+    context 'with internal tags' do
+      let(:internal_child) { create(:input_topic, project: project, parent: input_topic1, internal: true) }
+      let!(:idea4) { create(:idea, project: project, input_topics: [internal_child]) }
+
+      it 'leaves them out for a resident, also as children of a public tag' do
+        options[:current_user] = create(:user)
+        expect(result_record_ids).to contain_exactly(idea1.id, idea2.id)
+
+        params[:input_topics] = [internal_child.id]
+        expect(described_class.new(params, **options).find_records).to be_empty
+      end
+
+      it 'uses them for a moderator of the project' do
+        options[:current_user] = create(:project_moderator, projects: [project])
+        expect(result_record_ids).to contain_exactly(idea1.id, idea2.id, idea4.id)
+      end
+    end
   end
 
   describe '#phase_condition' do

@@ -1,6 +1,10 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  internalTagLabel: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.internalTagLabel',
+    defaultMessage: '{tagName} (internal)',
+  },
   contentWarnings: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.contentWarnings',
     defaultMessage: 'Content warnings',

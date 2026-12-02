@@ -58,8 +58,9 @@ module Export
         generate_sheet(workbook, eager_load_inputs(phase.inputs_for_export), phase, redacted_field_keys: redacted_field_keys)
       end
 
+      # The author's own copy, so it leaves out the tags: some can be internal.
       def generate_input_sheet(workbook, input)
-        generate_sheet(workbook, [input], input.creation_phase)
+        generate_sheet(workbook, [input], input.creation_phase, redacted_field_keys: %w[topic_ids])
       end
 
       def generate_sheet(workbook, inputs, phase, redacted_field_keys: [])

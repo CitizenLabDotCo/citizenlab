@@ -33,14 +33,14 @@ module Analysis
     end
 
     # A tag of that name may have been added since the run, by hand or by an
-    # earlier acceptance.
+    # earlier acceptance. A new tag is internal: a manager makes it public.
     def find_or_create_topic!(name)
       existing = project.input_topics.roots.find do |topic|
         topic.title_multiloc[@run.locale].to_s.casecmp?(name)
       end
       return existing if existing
 
-      topic = project.input_topics.create!(title_multiloc: { @run.locale => name }, description_multiloc: {})
+      topic = project.input_topics.create!(title_multiloc: { @run.locale => name }, description_multiloc: {}, internal: true)
       SideFxInputTopicService.new.after_create(topic, @user)
       topic
     end

@@ -77,9 +77,12 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
   end
 
   # The tags of a survey response are staff data: its respondent doesn't see them.
+  # Nor does anyone but a moderator see an idea's internal tags.
   has_many :input_topics, serializer: WebApi::V1::InputTopicSerializer, if: proc { |input, params|
     input.participation_method_on_creation.supports_public_visibility? || can_moderate?(input, params)
-  }
+  } do |input, params|
+    can_moderate?(input, params) ? input.input_topics : input.input_topics.select(&:publicly_visible?)
+  end
   has_many :idea_images, serializer: WebApi::V1::ImageSerializer
   has_many :phases
   has_many :ideas_phases

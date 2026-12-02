@@ -174,4 +174,42 @@ resource 'Input tags' do
       expect(Idea.find(response_data[:id]).input_topics).to be_empty
     end
   end
+
+  context 'with an internal tag on an idea' do
+    let(:project) { create(:single_phase_ideation_project) }
+    let(:first_response) { nil }
+    let(:second_response) { nil }
+    let!(:internal_tag) { create(:input_topic, project:, internal: true) }
+    let!(:idea) { create(:idea, project:, phases: project.phases, input_topics: [parking, internal_tag]) }
+
+    get 'web_api/v1/ideas/filter_counts' do
+      example 'A resident does not count the internal tags', document: false do
+        header_token_for respondent
+        do_request(projects: [project.id])
+
+        assert_status 200
+        expect(response_data.dig(:attributes, :input_topic_id)).to eq({ parking.id.to_sym => 1 })
+      end
+
+      example 'A manager counts the internal tags', document: false do
+        do_request(projects: [project.id])
+
+        assert_status 200
+        expect(response_data.dig(:attributes, :input_topic_id)).to eq({ parking.id.to_sym => 1, internal_tag.id.to_sym => 1 })
+      end
+    end
+
+    get 'web_api/v1/ideas/:id' do
+      let(:id) { idea.id }
+
+      example 'A resident does not see the internal tags', document: false do
+        header_token_for respondent
+        do_request
+
+        assert_status 200
+        expect(response_data.dig(:relationships, :input_topics, :data).pluck(:id)).to eq [parking.id]
+        expect(json_response_body[:included].select { |item| item[:type] == 'input_topic' }.pluck(:id)).to eq [parking.id]
+      end
+    end
+  end
 end

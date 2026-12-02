@@ -6,8 +6,8 @@ class WebApi::V1::InputTopicsController < ApplicationController
   skip_before_action :authenticate_user, only: %i[index show]
 
   def index
-    input_topics = policy_scope(InputTopic, policy_scope_class: InputTopicPolicy::Scope)
-      .where(project: @project)
+    visible_topics = policy_scope(InputTopic, policy_scope_class: InputTopicPolicy::Scope)
+    input_topics = visible_topics.where(project: @project)
 
     input_topics = input_topics.where(parent_id: params[:parent_id]) if params.key?(:parent_id)
     input_topics = input_topics.where(depth: params[:depth]) if params.key?(:depth)
@@ -22,9 +22,9 @@ class WebApi::V1::InputTopicsController < ApplicationController
         # Return tree structure - roots first, ordered by lft
         input_topics.order(:lft)
       when 'ideas_count'
-        input_topics.order_ideas_count(filter_ideas)
+        input_topics.order_ideas_count(filter_ideas, counted_topics: visible_topics)
       when '-ideas_count'
-        input_topics.order_ideas_count(filter_ideas, direction: :desc)
+        input_topics.order_ideas_count(filter_ideas, direction: :desc, counted_topics: visible_topics)
       else
         raise ApiError.new(:unsupported_sort_parameter, status: 400)
       end

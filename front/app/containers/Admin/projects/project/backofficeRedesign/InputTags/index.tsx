@@ -42,7 +42,8 @@ const InputTags = ({ project, phase, inputTerm: phaseInputTerm }: Props) => {
   const survey = phase?.attributes.participation_method === 'native_survey';
   const inputTerm = survey ? 'response' : phaseInputTerm;
   const localize = useLocalize();
-  const draft = useTagsDraft(project.id);
+  // Response tags are for managers only, so new ones start as internal.
+  const draft = useTagsDraft(project.id, survey);
   const canAccessTopicsSettings = usePermission({
     action: 'access',
     item: { type: 'route', path: TOPICS_SETTINGS_PATH },

@@ -14,6 +14,7 @@ import 'design-system/tokens.css';
 
 interface Props {
   title: string;
+  note?: string;
   groups: LabeledGroup[];
   selection: Selection;
   inputTitles: Record<string, string>;
@@ -24,6 +25,7 @@ interface Props {
 // The suggested tags of one kind: the project's tags, or new ones.
 const SuggestionSection = ({
   title,
+  note,
   groups,
   selection,
   inputTitles,
@@ -35,6 +37,7 @@ const SuggestionSection = ({
   return (
     <section>
       <h3 className={styles.sectionTitle}>{title}</h3>
+      {note && <p className={styles.text}>{note}</p>}
       {groups.map(({ group, label }) => (
         <SuggestionGroup
           key={group.topic_id ?? group.name}

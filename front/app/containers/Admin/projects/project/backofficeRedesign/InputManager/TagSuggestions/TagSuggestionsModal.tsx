@@ -187,6 +187,7 @@ const TagSuggestionsModal = ({
           />
           <SuggestionSection
             title={formatMessage(messages.newTags)}
+            note={formatMessage(messages.newTagsInternal)}
             groups={labeled.new}
             selection={selection}
             inputTitles={attributes.input_titles ?? {}}

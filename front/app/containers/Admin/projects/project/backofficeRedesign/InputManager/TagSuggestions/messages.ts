@@ -55,6 +55,11 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.TagSuggestions.newTags',
     defaultMessage: 'New tags',
   },
+  newTagsInternal: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.TagSuggestions.newTagsInternal',
+    defaultMessage:
+      'New tags are created as internal: only managers see them. You can make a tag public in the tag settings.',
+  },
   keepTag: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.TagSuggestions.keepTag',
     defaultMessage: 'Keep {tag} for all its suggestions',

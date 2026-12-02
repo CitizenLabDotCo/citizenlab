@@ -16,6 +16,7 @@
 #  rgt                  :integer
 #  depth                :integer          default(0)
 #  children_count       :integer          default(0)
+#  internal             :boolean          default(FALSE), not null
 #
 # Indexes
 #
@@ -55,8 +56,16 @@ class InputTopic < ApplicationRecord
   plain_text_multiloc :title_multiloc
   before_validation :sanitize_description_multiloc, if: :description_multiloc
 
-  scope :order_ideas_count, lambda { |ideas, direction: :asc|
-    topics_counts = Facets::IdeaInputTopic.new.counts(ideas)
+  # An internal tag is for the project's moderators only, and so are the
+  # children of an internal tag, whatever their own setting.
+  scope :publicly_visible, lambda {
+    internal_parents = InputTopic.where(internal: true).select(:id)
+    where(internal: false).where(parent_id: nil).or(where(internal: false).where.not(parent_id: internal_parents))
+  }
+
+  # counted_topics: the tags whose ideas count, such as the ones the user may see.
+  scope :order_ideas_count, lambda { |ideas, direction: :asc, counted_topics: InputTopic.all|
+    topics_counts = Facets::IdeaInputTopic.new(topics: counted_topics).counts(ideas)
     sorted_ids = ids.sort_by do |id|
       count = topics_counts[id] || 0
       direction == :desc ? -count : count
@@ -72,6 +81,10 @@ class InputTopic < ApplicationRecord
       parent_title = parent.title_multiloc[locale] || parent.title_multiloc.values.first
       [locale, "#{parent_title} > #{title}"]
     end
+  end
+
+  def publicly_visible?
+    !internal && !parent&.internal
   end
 
   private

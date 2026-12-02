@@ -3401,7 +3401,8 @@ CREATE TABLE public.input_topics (
     lft integer,
     rgt integer,
     depth integer DEFAULT 0,
-    children_count integer DEFAULT 0
+    children_count integer DEFAULT 0,
+    internal boolean DEFAULT false NOT NULL
 );
 
 
@@ -11294,6 +11295,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261203090000'),
 ('20261202220000'),
 ('20261202200100'),
 ('20261202180000'),

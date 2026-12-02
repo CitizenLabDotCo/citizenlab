@@ -223,6 +223,30 @@ describe WebApi::V1::IdeaSerializer do
     end
   end
 
+  describe 'input_topics' do
+    let(:idea) { create(:idea) }
+    let(:public_tag) { create(:input_topic, project: idea.project) }
+    let(:internal_tag) { create(:input_topic, project: idea.project, internal: true) }
+    let(:child_of_internal_tag) { create(:input_topic, project: idea.project, parent: create(:input_topic, project: idea.project, internal: true)) }
+
+    before { idea.input_topics = [public_tag, internal_tag, child_of_internal_tag] }
+
+    def input_topic_ids_for(user)
+      described_class.new(idea.reload, params: { current_user: user }).serializable_hash
+        .dig(:data, :relationships, :input_topics, :data).pluck(:id)
+    end
+
+    it 'shows only the public tags to a resident' do
+      expect(input_topic_ids_for(create(:user))).to eq [public_tag.id]
+      expect(input_topic_ids_for(nil)).to eq [public_tag.id]
+    end
+
+    it 'shows the internal tags too to a moderator of the project' do
+      moderator = create(:project_moderator, projects: [idea.project])
+      expect(input_topic_ids_for(moderator)).to contain_exactly(public_tag.id, internal_tag.id, child_of_internal_tag.id)
+    end
+  end
+
   def internal_comments_count_for_current_user(idea, current_user)
     described_class
       .new(idea, params: { current_user: current_user })

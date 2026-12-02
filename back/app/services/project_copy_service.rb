@@ -527,6 +527,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'title_multiloc' => topic.title_multiloc,
         'description_multiloc' => topic.description_multiloc,
         'icon' => topic.icon,
+        'internal' => topic.internal,
         'created_at' => shift_timestamp(topic.created_at, shift_timestamps)&.iso8601,
         'updated_at' => shift_timestamp(topic.updated_at, shift_timestamps)&.iso8601
       }

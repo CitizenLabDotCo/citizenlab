@@ -125,10 +125,7 @@ class WebApi::V1::IdeasController < ApplicationController
   def create
     form = phase.pmethod.custom_form
     extract_custom_field_values_from_params!(form)
-    # Map topic_ids to input_topic_ids for the new InputTopics system
-    if params[:idea].key?(:topic_ids)
-      params[:idea][:input_topic_ids] = params[:idea].delete(:topic_ids) || []
-    end
+    map_topic_ids!(phase.project)
     params_for_create = idea_params(form).except(:project_id, :phase_ids)
     files_params = extract_file_params(params_for_create)
     # Blank answers mean unanswered, as in #update. Left in, an optional select
@@ -381,7 +378,7 @@ class WebApi::V1::IdeasController < ApplicationController
   def filter_count_facets
     [
       [Facets::Column.new(:idea_status_id), :idea_status],
-      [Facets::IdeaInputTopic.new, :input_topics],
+      [Facets::IdeaInputTopic.new(topics: policy_scope(InputTopic)), :input_topics],
       *answer_facets,
       *staff_data_facets
     ]
@@ -438,13 +435,17 @@ class WebApi::V1::IdeasController < ApplicationController
     params[:idea][:custom_field_values] = custom_field_values if custom_field_values.present?
   end
 
+  # The form's topics field sets the input's tags (input topics).
+  def map_topic_ids!(project, input = nil)
+    return if !params[:idea].key?(:topic_ids)
+
+    params[:idea][:input_topic_ids] = IdeaTagsService.new.form_topic_ids(params[:idea].delete(:topic_ids) || [], project:, input:, user: current_user)
+  end
+
   # Mutates `params` to shape them for permitting, like the create action does inline.
   def prepare_update_params(input)
     extract_custom_field_values_from_params!(input.custom_form)
-    # Map topic_ids to input_topic_ids for the new InputTopics system
-    if params[:idea].key?(:topic_ids)
-      params[:idea][:input_topic_ids] = params[:idea].delete(:topic_ids) || []
-    end
+    map_topic_ids!(input.project, input)
     params[:idea][:cosponsor_ids] ||= [] if params[:idea].key?(:cosponsor_ids)
     params[:idea][:phase_ids] ||= [] if params[:idea].key?(:phase_ids)
     stored_values = CustomFieldValuesTransitionService.new.custom_field_values(input)

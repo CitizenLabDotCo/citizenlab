@@ -153,6 +153,8 @@ resource 'Tag suggestion runs' do
 
       assert_status 204
       cycling = project.input_topics.find_by!("title_multiloc->>'en' = 'Cycling'")
+      expect(cycling.internal).to be true
+      expect(parking.reload.internal).to be false
       expect(new_idea.reload.input_topics).to eq [parking]
       expect(old_idea.reload.input_topics).to eq [cycling]
       # Parking was not suggested for this input, so it is left out.
