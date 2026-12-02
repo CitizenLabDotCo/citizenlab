@@ -3041,7 +3041,7 @@
   "app.utils.votingMethodUtils.cumulativeVotingInstructionsMaxTokensPerIdea1": "Man kann maximal {maxVotes, plural, one {# Token} other {# Token}} pro Option hinzufügen.",
   "app.utils.votingMethodUtils.cumulativeVotingInstructionsMaxVotesPerIdea4": "Man kann maximal {maxVotes, plural, one {# Stimme} other {# Stimmen}} pro Option hinzufügen.",
   "app.utils.votingMethodUtils.cumulativeVotingInstructionsOnceYouAreDone": "Am Ende auf \"Senden\" klicken, um seine Stimme abzugeben.",
-  "app.utils.votingMethodUtils.cumulativeVotingInstructionsPreferredOptions2": "Bevorzugte Optionen, indem man auf \"Auswählen\" klickt.",
+  "app.utils.votingMethodUtils.cumulativeVotingInstructionsPreferredOptions2": "Bevorzugte Optionen wählen, indem Sie auf \"Auswählen\" klicken.",
   "app.utils.votingMethodUtils.cumulativeVotingInstructionsTotalCredits2": "Man hat insgesamt <b>{totalVotes, plural, one {# Guthaben} other {# Guthaben}} zum Aufteilen auf {optionCount, plural, one {# Optionen} other {# Optionen}}</b>.",
   "app.utils.votingMethodUtils.cumulativeVotingInstructionsTotalPercents2": "Man hat <b>{totalVotes, plural, one {#%} other {#%}} zu verteilen zwischen {optionCount, plural, one {# Option} other {# Optionen}}</b>.",
   "app.utils.votingMethodUtils.cumulativeVotingInstructionsTotalPoints2": "Man hat insgesamt <b>{totalVotes, plural, one {# Punkt} other {# Punkte}} zum Verteilen auf {optionCount, plural, one {# Optionen} other {# Optionen}}</b>.",

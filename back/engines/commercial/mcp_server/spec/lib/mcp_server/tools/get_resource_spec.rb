@@ -5,6 +5,13 @@ require 'rails_helper'
 describe McpServer::Tools::GetResource do
   let_it_be(:current_user) { create(:super_admin) }
 
+  # The factories write titles in en and nl-BE, and only the tenant's locales are returned.
+  before do
+    config = AppConfiguration.instance
+    config.settings['core']['locales'] = %w[en nl-BE]
+    config.save!
+  end
+
   def get(type, id)
     run_mcp_tool(described_class, params: { type:, id: }, current_user:)
   end

@@ -17,9 +17,17 @@ describe ReportBuilder::Composition::ReportComposer do
     allow(ENV).to receive(:fetch).and_call_original
     allow(ENV).to receive(:fetch).with('CUSTOM_BLOCK_RENDERER_SECRET', nil).and_return('test-secret')
     stub_renderer
+    allow(ReportBuilder::Composition::Translator).to receive(:new).and_return(translator)
   end
 
   let(:project) { create(:project) }
+  # The composition is what these specs are about; what fills in the other locales
+  # afterwards has its own.
+  let(:translator) do
+    instance_double(ReportBuilder::Composition::Translator, usage: {}).tap do |double|
+      allow(double).to receive(:call) { |texts| texts.transform_values { |text| { 'en' => text } } }
+    end
+  end
   let(:sent_messages) { [] }
   # Minimal stand-ins for the AWS SDK response structs.
   let(:content_block_class) { Struct.new(:text, :tool_use) }
@@ -34,7 +42,11 @@ describe ReportBuilder::Composition::ReportComposer do
       'title' => 'Contributions',
       'source' => block_source,
       'messages' => { 'en' => { 'total' => 'Contributions' } },
-      'config_schema' => { 'type' => 'object', 'properties' => {} }
+      'config_schema' => { 'type' => 'object', 'properties' => {} },
+      'explanation' => {
+        'included' => 'Every contribution in this project.',
+        'calculation' => 'Each contribution counts once, not each person.'
+      }
     }
   end
   let(:block_source) do
@@ -175,6 +187,19 @@ describe ReportBuilder::Composition::ReportComposer do
       stub_converse(write_layout(text_layout), done)
 
       expect(composer.compose).to eq text_layout
+    end
+
+    # The run writes one language; the rest of the platform's are filled in after it.
+    # The stand-in above answers in one locale, so this example uses its own.
+    it 'hands back a layout whose text carries every platform language' do
+      allow(translator).to receive(:call) do |texts|
+        texts.transform_values { |text| { 'en' => text, 'nl-NL' => "NL #{text}" } }
+      end
+      stub_converse(write_layout(text_layout), done)
+
+      text = composer.compose.dig('textnode01', 'props', 'text')
+
+      expect(text).to eq('en' => '<h2>The project</h2>', 'nl-NL' => 'NL <h2>The project</h2>')
     end
 
     it 'gives the model the reporting schema, the widget reference, the SDK and the platform' do
@@ -918,6 +943,26 @@ describe ReportBuilder::Composition::ReportComposer do
           { role: 'user', content: [{ text: 'Generate the report.' }] },
           { role: 'assistant', content: [{ text: 'Wrote the report.' }] }
         ]
+      end
+
+      # A patch replaces a node whole, so a text the turn rewrote comes back in one
+      # language. Every other text already has its languages, and an admin may have
+      # corrected one of them, so the turn must not touch them.
+      it 'translates the nodes it patched and leaves the rest of the report alone' do
+        allow(translator).to receive(:call) do |texts|
+          texts.transform_values { |text| { 'en' => text, 'nl-NL' => "NL #{text}" } }
+        end
+        standing = layout_with(
+          'textnode01' => node('TextMultiloc', { 'text' => { 'en' => 'Old.', 'nl-NL' => 'By hand.' } }),
+          'textnode02' => node('TextMultiloc', { 'text' => { 'en' => 'Old too.', 'nl-NL' => 'Also by hand.' } })
+        )
+        patch = { 'textnode01' => node('TextMultiloc', { 'text' => { 'en' => 'New.' } }) }
+        stub_converse(tool_call('patch_layout', { 'nodes' => patch }), done('Done.'))
+
+        layout = composer.revise(current_layout: standing, instruction: 'shorter', history: history)[:layout]
+
+        expect(layout.dig('textnode01', 'props', 'text')).to eq('en' => 'New.', 'nl-NL' => 'NL New.')
+        expect(layout.dig('textnode02', 'props', 'text')).to eq('en' => 'Old too.', 'nl-NL' => 'Also by hand.')
       end
 
       it 'continues the conversation it was given, with the report and the request in the new turn' do
