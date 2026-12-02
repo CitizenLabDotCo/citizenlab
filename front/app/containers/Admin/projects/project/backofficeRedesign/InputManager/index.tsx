@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 
 import Spinner from 'design-system/Spinner';
 
@@ -14,8 +14,11 @@ import { ManagerType } from 'components/admin/PostManager';
 
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
+import EmptySideColumn from '../Phase/EmptySideColumn';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
+import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
+import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
 import { BatchAttribute } from './BatchBar/useBatchActions';
 import { ColumnKey, getColumns } from './columns';
@@ -24,18 +27,23 @@ import EmptyState from './EmptyState';
 import FilterChips from './FilterMenu/FilterChips';
 import useFilterCategories from './FilterMenu/useFilterCategories';
 import IdeaTable from './IdeaTable';
+import InputDisplayToggle, { InputDisplay } from './InputDisplayToggle';
 import styles from './InputManager.module.css';
 import ListToolbar from './ListToolbar';
 import NoMatches from './NoMatches';
 import SideColumn from './SideColumn';
+import OfflineCollection from './SideColumn/OfflineCollection';
 import SidePanel from './SidePanel';
 import useInputTermLabels from './useInputTermLabels';
-import useManagerParams from './useManagerParams';
+import useManagerParams, { DEFAULT_SORT } from './useManagerParams';
 import usePanelNavigation from './usePanelNavigation';
 import usePhaseCounts from './usePhaseCounts';
 import usePickerOptions from './usePickerOptions';
 import useSelection from './useSelection';
+import useStatPresets, { isOnlyFilter } from './useStatPresets';
 import 'design-system/tokens.css';
+
+const ManagedInputsMap = lazy(() => import('./ManagedInputsMap'));
 
 const PAGE_SIZE = 20;
 
@@ -62,6 +70,18 @@ const InputManager = ({ project, phase }: Props) => {
       ? 'ProjectProposals'
       : 'ProjectIdeas';
   const isProposals = type === 'ProjectProposals';
+  const { available_views, presentation_mode } = phase.attributes;
+  const mapAvailable = (available_views ?? [presentation_mode]).includes('map');
+  const [displayOverride, setDisplayOverride] = useState<InputDisplay>();
+  const display =
+    displayOverride ?? (presentation_mode === 'map' ? 'map' : 'list');
+  const showMap = mapAvailable && display === 'map';
+  const votingMethod = phase.attributes.voting_method;
+  const defaultSort = !votingMethod
+    ? DEFAULT_SORT
+    : votingMethod === 'budgeting'
+    ? 'total_baskets'
+    : 'total_votes';
   const {
     filters,
     queryParameters,
@@ -75,7 +95,7 @@ const InputManager = ({ project, phase }: Props) => {
     setPage,
     setSearchTerm,
     setSelectedIdeaId,
-  } = useManagerParams(phase.id);
+  } = useManagerParams(phase.id, defaultSort);
 
   const listedPhaseId = isProposals ? phase.id : filters.phase;
   const scope = isProposals
@@ -97,6 +117,10 @@ const InputManager = ({ project, phase }: Props) => {
   const { data: phases } = usePhases(project.id);
   const counts = usePhaseCounts(scope);
   const { statuses, tagOptions } = usePickerOptions(type, project.id);
+  const presets = useStatPresets({ type, phase, counts, statuses });
+  const activePreset = presets.find((preset) =>
+    isOnlyFilter(filters, preset.filter)
+  );
   const categories = useFilterCategories({
     type,
     projectId: project.id,
@@ -111,6 +135,19 @@ const InputManager = ({ project, phase }: Props) => {
       ? phase
       : phases?.data.find((item) => item.id === listedPhaseId);
   const { available, initial } = getColumns(listedPhase, isProposals);
+  const listedVotingMethod = listedPhase?.attributes.voting_method;
+  const { data: leaders, isPlaceholderData: isChangingLeader } = useIdeas(
+    {
+      ...scope,
+      sort:
+        listedVotingMethod === 'budgeting' ? 'total_baskets' : 'total_votes',
+      'page[size]': 1,
+    },
+    { enabled: !!listedVotingMethod }
+  );
+  const leadingVoteCount = isChangingLeader
+    ? undefined
+    : leaders?.data[0]?.attributes.total_votes;
   const [chosenColumns, setChosenColumns] = useState<ColumnKey[] | null>(null);
   const columns = (chosenColumns ?? initial).filter((column) =>
     available.includes(column)
@@ -153,6 +190,30 @@ const InputManager = ({ project, phase }: Props) => {
     categories.some((category) => category.isActive) || !!searchTerm;
   const listBody = getListBody(counts?.total, hasFilters, pageIdeas.length);
 
+  // Without the counts, an empty phase would first show the full list with
+  // "no results" before switching to its empty view.
+  if (!counts && !hasFilters && !isError) {
+    return <ManageSkeleton />;
+  }
+
+  // Nothing in the phase yet: the library drops the stats, the export and the
+  // toolbar. Ideation keeps its ways to add ideas; the others show the notebook.
+  if (counts?.total === 0 && !hasFilters) {
+    return (
+      <ManageLayout
+        side={
+          phase.attributes.participation_method === 'ideation' ? (
+            <OfflineCollection phase={phase} />
+          ) : (
+            <EmptySideColumn />
+          )
+        }
+      >
+        <EmptyState />
+      </ManageLayout>
+    );
+  }
+
   return (
     <ManageLayout
       side={
@@ -172,21 +233,26 @@ const InputManager = ({ project, phase }: Props) => {
         type={type}
         projectId={project.id}
         count={filteredTotal}
+        displayToggle={
+          mapAvailable && (
+            <InputDisplayToggle
+              display={display}
+              onChange={setDisplayOverride}
+            />
+          )
+        }
         selectedIdeas={selection.selectedIdeas}
         onUpdated={(updatedIdeas, attribute) =>
           filteredOn[attribute]
             ? selection.deselect(updatedIdeas.map((idea) => idea.id))
             : selection.refresh(updatedIdeas)
         }
-        onEdit={setEditingIdeaId}
         onClearSelection={selection.clear}
         onDeleted={(ideaIds) => {
           selection.deselect(ideaIds);
           // The current page may be gone after the delete.
           setPage(1);
         }}
-        onSelectAll={selection.selectAll}
-        isSelectingAll={selection.isSelectingAll}
         selectAllFailed={selection.selectAllFailed}
         searchTerm={searchTerm}
         onSearch={setSearchTerm}
@@ -198,15 +264,36 @@ const InputManager = ({ project, phase }: Props) => {
         count={
           filteredTotal !== undefined ? termCount(filteredTotal) : undefined
         }
+        preset={
+          activePreset && {
+            label: activePreset.label,
+            onRemove: () =>
+              setFilters({ phase: filters.phase }, { replace: true }),
+          }
+        }
         onClearAll={clearFilters}
       />
       <div className={styles.list}>
-        {isError ? (
+        {showMap ? (
+          <Suspense fallback={<Spinner />}>
+            <ManagedInputsMap
+              projectId={project.id}
+              filters={{
+                ...filterParameters,
+                projectIds: [project.id],
+                phaseId: listedPhaseId,
+              }}
+              selectedIdeaId={selectedIdeaId}
+              onSelectIdea={(ideaId) => {
+                if (ideaId) openPanel(ideaId);
+                else setSelectedIdeaId(undefined);
+              }}
+            />
+          </Suspense>
+        ) : isError ? (
           <ListLoadError onRetry={() => refetch()} />
         ) : !ideas ? (
-          <div className={styles.loading}>
-            <Spinner />
-          </div>
+          <ListRowsSkeleton />
         ) : (
           <div className={isChangingList ? styles.changing : undefined}>
             {listBody === 'empty' && <EmptyState />}
@@ -220,6 +307,8 @@ const InputManager = ({ project, phase }: Props) => {
                 availableColumns={available}
                 onChangeColumns={setChosenColumns}
                 sort={sort}
+                showVoteThumbnails={!!listedVotingMethod}
+                leadingVoteCount={leadingVoteCount}
                 onSort={setSort}
                 statuses={statuses}
                 tagLabels={
@@ -229,6 +318,9 @@ const InputManager = ({ project, phase }: Props) => {
                 }
                 selectedIds={new Set(selection.selectedIds)}
                 onSelectOnPage={selection.selectOnPage}
+                total={filteredTotal}
+                onSelectAll={selection.selectAll}
+                onClearSelection={selection.clear}
                 openIdeaId={selectedIdeaId}
                 onOpen={openPanel}
                 currentPage={page}

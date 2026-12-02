@@ -151,7 +151,9 @@ const BuildPanel = ({ projectId, phase, savedAttachments }: Props) => {
           participationMethod={phase.attributes.participation_method}
           formData={formData}
           errors={errors}
-          validationErrors={{ phaseDateError: formErrors.root?.dates.message }}
+          validationErrors={{
+            phaseDateError: formErrors.root?.dates.message,
+          }}
           standalone={standalone}
           files={files}
           surveyMethodSwitch={{

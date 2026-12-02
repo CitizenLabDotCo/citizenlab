@@ -70,6 +70,13 @@ const ACCESS_ONLY_ACTIONS: Partial<
   ],
 };
 
+const ACCESS_ONLY_SUMMARIES = {
+  volunteering: messages.signUpSummary,
+  document_annotation: messages.annotateSummary,
+} satisfies Partial<
+  Record<ParticipationMethod, typeof messages.annotateSummary>
+>;
+
 interface Props {
   phase: IPhaseData;
 }
@@ -111,6 +118,11 @@ const MethodSettings = ({ phase }: Props) => {
 
   const participationMethod = phase.attributes.participation_method;
   const accessOnlyActions = ACCESS_ONLY_ACTIONS[participationMethod];
+  const accessOnlySummary =
+    participationMethod === 'volunteering' ||
+    participationMethod === 'document_annotation'
+      ? formatMessage(ACCESS_ONLY_SUMMARIES[participationMethod])
+      : undefined;
 
   const handleChange = (
     config: IUpdatedPhaseProperties,
@@ -137,7 +149,9 @@ const MethodSettings = ({ phase }: Props) => {
     );
 
     setValidationErrors(errors);
-    if (!isValidated) throw new Error('Invalid participation settings');
+    if (!isValidated) {
+      throw new Error('Invalid participation settings');
+    }
 
     try {
       await updatePhase({ phaseId: phase.id, ...changes });
@@ -169,6 +183,7 @@ const MethodSettings = ({ phase }: Props) => {
             <ParticipantActionsGroup
               phaseId={phase.id}
               actions={accessOnlyActions}
+              summary={accessOnlySummary}
             />
           </>
         ) : (
@@ -199,7 +214,9 @@ const MethodSettings = ({ phase }: Props) => {
             !METHODS_WITH_ACTION_ROWS.includes(participationMethod)
           }
           onClose={() => {
-            if (setup_action === 'access') removeSearchParams(['setup_action']);
+            if (setup_action === 'access') {
+              removeSearchParams(['setup_action']);
+            }
           }}
         />
 

@@ -47,6 +47,7 @@ const ProjectSettingsModal = ({ project, opened, onClose }: Props) => {
     useState<IUpdatedProjectProperties>({});
   const [projectContextError, setProjectContextError] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [section, setSection] = useState<string>();
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
   const [slug, setSlug] = useState(project.attributes.slug);
@@ -156,7 +157,6 @@ const ProjectSettingsModal = ({ project, opened, onClose }: Props) => {
           projectInRoot={projectInRoot}
           contextError={projectContextError}
           slug={slug}
-          currentSlug={project.attributes.slug}
           showSlugErrorMessage={showSlugErrorMessage}
           apiErrors={apiErrors}
           onTitleChange={(title_multiloc) => applyDiff({ title_multiloc })}
@@ -181,6 +181,8 @@ const ProjectSettingsModal = ({ project, opened, onClose }: Props) => {
         close={handleClose}
         header={formatMessage(messages.settingsTitle)}
         sections={sections}
+        section={section}
+        onSectionChange={setSection}
         notice={
           saveFailed && (
             <Banner tone="error">

@@ -109,6 +109,7 @@ const InputImporterModal = ({ projectId, phaseId, opened, onClose }: Props) => {
         open={upload === 'pdf'}
         onClose={() => setUpload(null)}
         onUploaded={goToReview}
+        variant="panel"
       />
       <ImportExcelModal
         projectId={projectId}
@@ -116,6 +117,7 @@ const InputImporterModal = ({ projectId, phaseId, opened, onClose }: Props) => {
         open={upload === 'excel'}
         onClose={() => setUpload(null)}
         onUploaded={goToReview}
+        variant="panel"
       />
     </>
   );

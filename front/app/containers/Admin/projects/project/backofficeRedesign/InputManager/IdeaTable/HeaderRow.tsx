@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ColumnHeader, ColumnMenu, TableHeader } from 'design-system/Table';
+import { ColumnHeader, TableHeader } from 'design-system/Table';
 
 import { ideaSortValues, Sort } from 'api/ideas/types';
 
@@ -8,6 +8,7 @@ import { useIntl } from 'utils/cl-intl';
 import { getSortDirection } from 'utils/paginationUtils';
 
 import { ColumnKey, COLUMNS } from '../columns';
+import messages from '../messages';
 import useInputTermLabels from '../useInputTermLabels';
 
 import ColumnsMenu from './ColumnsMenu';
@@ -20,16 +21,20 @@ interface Props {
   onSort: (sort: Sort) => void;
 }
 
-const COLUMN_TYPES: Partial<Record<ColumnKey, 'text' | 'date'>> = {
-  status: 'text',
-  assignee: 'text',
-  published: 'date',
-};
-
-// Today's table sized these columns to their content; the widths fit their longest values.
+// The library's list widths; the others fit their longest values.
 const COLUMN_WIDTHS: Partial<Record<ColumnKey, number>> = {
   status: 160,
-  tags: 200,
+  assignee: 88,
+  tags: 168,
+  likes: 56,
+  published: 112,
+  totalVotes: 200,
+  totalPicks: 200,
+  votes: 80,
+  offlineVotes: 80,
+  picks: 80,
+  offlinePicks: 80,
+  comments: 112,
 };
 const COLUMN_WIDTH = 120;
 
@@ -41,23 +46,22 @@ const HeaderRow = ({
   onSort,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const { capitalizedTerm } = useInputTermLabels();
+  const { capitalizedTerm, inputTerm } = useInputTermLabels();
   const sortedAttribute = sort.replace(/^-/, '');
 
   const sortDirectionOf = (attribute: Sort) =>
     sortedAttribute === attribute ? getSortDirection(sort) : undefined;
 
   // A descending order is the plain attribute, an ascending one its "-" form.
-  const handleSort =
-    (attribute: Sort) => (direction: 'ascending' | 'descending') => {
+  const sortAction = (attribute: Sort, label: string) => ({
+    label,
+    onPress: () => {
       const ascending = ideaSortValues.find(
         (value) => value === `-${attribute}`
       );
-      onSort(direction === 'ascending' && ascending ? ascending : attribute);
-    };
-
-  const hideColumn = (column: ColumnKey) => () =>
-    onChangeColumns(columns.filter((visible) => visible !== column));
+      onSort(sort === attribute && ascending ? ascending : attribute);
+    },
+  });
 
   return (
     <TableHeader
@@ -73,11 +77,14 @@ const HeaderRow = ({
         id="title"
         isRowHeader
         defaultWidth="1fr"
-        minWidth={200}
+        // Leaves room for the default proposals columns in the 764 px list.
+        minWidth={160}
         sortDirection={sortDirectionOf('title')}
-        menu={
-          <ColumnMenu columnType="text" onSortChange={handleSort('title')} />
-        }
+        showChevron={false}
+        sortAction={sortAction(
+          'title',
+          formatMessage(messages.orderByTerm, { inputTerm })
+        )}
       >
         {capitalizedTerm}
       </ColumnHeader>
@@ -85,25 +92,26 @@ const HeaderRow = ({
         .filter((column) => !COLUMNS[column].mark)
         .map((column) => {
           const { label, sort: columnSort } = COLUMNS[column];
+          const columnLabel = formatMessage(label);
 
           return (
             <ColumnHeader
               key={column}
               id={column}
               defaultWidth={COLUMN_WIDTHS[column] ?? COLUMN_WIDTH}
-              showChevron={!!columnSort}
+              showChevron={false}
               sortDirection={columnSort && sortDirectionOf(columnSort)}
-              menu={
-                columnSort && (
-                  <ColumnMenu
-                    columnType={COLUMN_TYPES[column] ?? 'number'}
-                    onSortChange={handleSort(columnSort)}
-                    onHide={hideColumn(column)}
-                  />
+              sortAction={
+                columnSort &&
+                sortAction(
+                  columnSort,
+                  formatMessage(messages.orderByColumn, {
+                    column: columnLabel,
+                  })
                 )
               }
             >
-              {formatMessage(label)}
+              {columnLabel}
             </ColumnHeader>
           );
         })}

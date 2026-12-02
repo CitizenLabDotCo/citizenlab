@@ -2,6 +2,9 @@ import React from 'react';
 
 import { Box, Text, Spinner } from '@citizenlab/cl2-component-library';
 
+import Skeleton from 'design-system/Skeleton';
+
+import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import usePhaseInsights from 'api/phase_insights/usePhaseInsights';
 import { IPhaseData } from 'api/phases/types';
 
@@ -21,6 +24,7 @@ import { useWordSection } from '../word/useWordSection';
 
 import MethodMetrics from './MethodMetrics';
 import MetricCard from './MetricCard';
+import styles from './MetricCard.module.css';
 
 interface Props {
   phase: IPhaseData;
@@ -40,6 +44,8 @@ const ParticipationMetrics = ({ phase }: Props) => {
     phaseId: phase.id,
   });
 
+  const { data: appConfiguration } = useAppConfiguration();
+
   const metrics = response?.data.attributes.metrics;
   const isCurrentPhase = pastPresentOrFuture([start_at, end_at]) === 'present';
   // null when the back end could not measure them, as opposed to measuring none
@@ -47,6 +53,20 @@ const ParticipationMetrics = ({ phase }: Props) => {
   const participationRate = metrics?.participation_rate_as_percent ?? null;
   // for Konveio, notice to explain where data can be found.
   const showKonveioNotice = participation_method === 'document_annotation';
+  const detailed = redesigned && !isPdfRenderMode;
+  // A poll's respondents and a volunteering phase's volunteers are its
+  // participants, so their own tile replaces the participants one.
+  const methodTileCountsParticipants =
+    detailed && ['poll', 'volunteering'].includes(participation_method);
+  const adminsExcluded =
+    !!appConfiguration?.data.attributes.settings.core
+      .exclude_admins_and_moderators_from_statistics;
+  const visitorsTooltip = detailed
+    ? [
+        formatMessage(messages.visitorsMetricTooltip),
+        ...(adminsExcluded ? [formatMessage(messages.adminsLeftOut)] : []),
+      ].join(' ')
+    : undefined;
 
   useWordSection(
     'participation-metrics',
@@ -173,6 +193,21 @@ const ParticipationMetrics = ({ phase }: Props) => {
     { skip: isLoading || !!error || !metrics }
   );
 
+  if (isLoading && redesigned && !isPdfRenderMode) {
+    return (
+      <Box display="flex" gap="10px" aria-busy="true">
+        {[0, 1, 2, 3, 4].map((column) => (
+          <Skeleton
+            key={column}
+            shape="block"
+            height={102}
+            className={styles.panelMetric}
+          />
+        ))}
+      </Box>
+    );
+  }
+
   if (isLoading) {
     return (
       <Box
@@ -211,8 +246,9 @@ const ParticipationMetrics = ({ phase }: Props) => {
       <Box
         display="flex"
         flexWrap="wrap"
-        gap={redesigned && !isPdfRenderMode ? '10px' : '16px'}
+        gap={detailed && !methodTileCountsParticipants ? '10px' : '16px'}
         w="100%"
+        className={methodTileCountsParticipants ? styles.fourTiles : undefined}
       >
         <MetricCard
           label={formatMessage(messages.visitors)}
@@ -221,8 +257,9 @@ const ParticipationMetrics = ({ phase }: Props) => {
           change={
             isCurrentPhase ? metrics.visitors_7_day_percent_change : undefined
           }
+          labelTooltip={visitorsTooltip}
         />
-        {participants !== null && (
+        {participants !== null && !methodTileCountsParticipants && (
           <MetricCard
             label={formatMessage(messages.participants)}
             value={participants}
@@ -239,17 +276,18 @@ const ParticipationMetrics = ({ phase }: Props) => {
         )}
         <MethodMetrics
           participationMethod={participation_method}
-          inputTerm={
-            redesigned && !isPdfRenderMode
-              ? phase.attributes.input_term
-              : undefined
-          }
+          inputTerm={detailed ? phase.attributes.input_term : undefined}
+          phaseId={detailed ? phase.id : undefined}
           metrics={metrics}
           showChange={isCurrentPhase}
         />
         {participationRate !== null && (
           <MetricCard
-            label={formatMessage(messages.participationRate)}
+            label={formatMessage(
+              detailed && participation_method === 'poll'
+                ? messages.responseRate
+                : messages.participationRate
+            )}
             value={
               participationRate ===
               'participant_count_compared_with_zero_visitors'

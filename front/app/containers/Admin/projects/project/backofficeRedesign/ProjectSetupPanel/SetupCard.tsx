@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState } from 'react';
 
 import Badge from 'design-system/Badge';
 import Disclosure from 'design-system/Disclosure';
@@ -37,6 +37,7 @@ const SetupCard = ({
   summary,
   behaviour,
 }: Props) => {
+  const [expanded, setExpanded] = useState(false);
   const cardTitle = (
     <>
       {ready !== undefined && (
@@ -56,7 +57,13 @@ const SetupCard = ({
   return (
     <div id={id}>
       {behaviour.kind === 'expand' ? (
-        <Disclosure title={cardTitle} summary={badge} tooltip={tooltip}>
+        <Disclosure
+          title={cardTitle}
+          summary={badge}
+          tooltip={tooltip}
+          isExpanded={expanded}
+          onExpandedChange={setExpanded}
+        >
           {behaviour.children}
         </Disclosure>
       ) : (

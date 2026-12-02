@@ -238,22 +238,6 @@ export const icons = defineIcons({
       </>
     ),
   },
-  'chevrons-up-down-16': {
-    size: 16,
-    height: 16,
-    viewBox: '0 0 16 16',
-    paths: (
-      <>
-        <path
-          d="M5 10L8 13L11 10M5 6L8 3L11 6"
-          strokeWidth="1.16667"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          stroke="currentColor"
-        />
-      </>
-    ),
-  },
   'circle-check-filled-16': {
     size: 16,
     height: 16,
@@ -295,6 +279,22 @@ export const icons = defineIcons({
           d="M12.3466 5.84503C12.4266 6.21735 12.4688 6.60375 12.4688 7C12.4688 7.39625 12.4266 7.78265 12.3466 8.15497M11.5968 4.03621C11.1747 3.3829 10.6171 2.82532 9.96379 2.40322M8.15497 1.65344C7.78265 1.57339 7.39625 1.53125 7 1.53125C6.60375 1.53125 6.21735 1.57339 5.84503 1.65344M4.03621 2.40322C3.3829 2.82532 2.82532 3.3829 2.40322 4.03621M1.65344 5.84503C1.57339 6.21735 1.53125 6.60375 1.53125 7C1.53125 7.39625 1.57339 7.78265 1.65344 8.15497M2.40322 9.96379C2.82532 10.6171 3.3829 11.1747 4.03621 11.5968M5.84503 12.3466C6.21735 12.4266 6.60375 12.4688 7 12.4688C7.39625 12.4688 7.78265 12.4266 8.15497 12.3466M9.96379 11.5968C10.6171 11.1747 11.1747 10.6171 11.5968 9.96379"
           strokeWidth="1.3125"
           strokeLinecap="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  'clock-16': {
+    size: 16,
+    height: 16,
+    viewBox: '0 0 16 16',
+    paths: (
+      <>
+        <path
+          d="M8 14C11.3137 14 14 11.3137 14 8C14 4.68629 11.3137 2 8 2C4.68629 2 2 4.68629 2 8C2 11.3137 4.68629 14 8 14ZM8 5.33333V8L9.66667 9"
+          strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           stroke="currentColor"
         />
       </>
@@ -508,6 +508,22 @@ export const icons = defineIcons({
       </>
     ),
   },
+  'lightbulb-16': {
+    size: 16,
+    height: 16,
+    viewBox: '0 0 16 16',
+    paths: (
+      <>
+        <path
+          d="M10 9.333C10.133 8.667 10.467 8.2 11 7.667C11.667 7.067 12 6.2 12 5.333A4 4 0 0 0 4 5.333C4 6 4.133 6.8 5 7.667C5.467 8.133 5.867 8.667 6 9.333M6 12H10M6.667 14.667H9.333"
+          strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
   'link-14': {
     size: 14,
     height: 14,
@@ -549,6 +565,34 @@ export const icons = defineIcons({
         <path
           d="M1.75 2.91669H1.75583M1.75 7.00002H1.75583M1.75 11.0834H1.75583M4.66667 2.91669H12.25M4.66667 7.00002H12.25M4.66667 11.0834H12.25"
           strokeWidth="1.02083"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  'lock-16': {
+    size: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <rect
+          x="3"
+          y="11"
+          width="18"
+          height="11"
+          rx="2"
+          fill="none"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M7 11V7a5 5 0 0 1 10 0v4"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
           stroke="currentColor"
@@ -715,6 +759,22 @@ export const icons = defineIcons({
       </>
     ),
   },
+  'rows-expand-16': {
+    size: 16,
+    height: 16,
+    viewBox: '0 0 16 16',
+    paths: (
+      <>
+        <path
+          d="M1.5 3.5H8M1.5 8H8M1.5 12.5H8M10 6L12 4L14 6M10 10L12 12L14 10"
+          strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
   'search-16': {
     size: 16,
     height: 16,
@@ -843,6 +903,38 @@ export const icons = defineIcons({
       </>
     ),
   },
+  'thumbs-down-16': {
+    size: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  'thumbs-up-16': {
+    size: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
   'trash-2-16': {
     size: 16,
     height: 16,
@@ -916,6 +1008,32 @@ export const icons = defineIcons({
         <path
           d="M13.3334 14C13.3334 12.5855 12.7715 11.229 11.7713 10.2288C10.7711 9.22857 9.41451 8.66667 8.00002 8.66667C6.58553 8.66667 5.22898 9.22857 4.22878 10.2288C3.22859 11.229 2.66669 12.5855 2.66669 14M10.6667 4.66667C10.6667 6.13943 9.47278 7.33333 8.00002 7.33333C6.52726 7.33333 5.33335 6.13943 5.33335 4.66667C5.33335 3.19391 6.52726 2 8.00002 2C9.47278 2 10.6667 3.19391 10.6667 4.66667Z"
           strokeWidth="1.33333"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  'users-16': {
+    size: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <circle
+          cx="9"
+          cy="7"
+          r="4"
+          fill="none"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
           stroke="currentColor"

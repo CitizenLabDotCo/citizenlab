@@ -1,17 +1,14 @@
 import React from 'react';
 
 import { Box, Button, IconTooltip } from '@citizenlab/cl2-component-library';
-import { saveAs } from 'file-saver';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
-
-import { API_PATH } from 'containers/App/constants';
 
 import UpsellTooltip from 'components/UpsellTooltip';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
-import { requestBlob } from 'utils/requestBlob';
 
+import downloadExcelTemplate from './downloadExcelTemplate';
 import messages from './messages';
 
 interface Props {
@@ -25,21 +22,13 @@ const ExcelDownloadButton = ({ phaseId }: Props) => {
     onlyCheckAllowed: true,
   });
 
-  const downloadExampleXlsxFile = async () => {
-    const blob = await requestBlob(
-      `${API_PATH}/phases/${phaseId}/importer/export_form/idea/xlsx`,
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    );
-    saveAs(blob, 'example.xlsx');
-  };
-
   return (
     <Box display="flex" alignItems="center">
       <UpsellTooltip disabled={inputImporterAllowed} theme="dark">
         <Button
           buttonStyle="text"
           icon="download"
-          onClick={downloadExampleXlsxFile}
+          onClick={() => downloadExcelTemplate(phaseId)}
           disabled={!inputImporterAllowed}
           px="4px"
         >

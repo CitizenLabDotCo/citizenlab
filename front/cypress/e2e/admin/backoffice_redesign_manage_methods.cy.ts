@@ -36,6 +36,7 @@ describe('Redesigned method-specific Manage views', () => {
           participationMethod: method,
           votingMethod: method === 'voting' ? 'single_voting' : undefined,
           canPost: true,
+          canComment: method === 'voting' ? true : undefined,
           canReact: true,
           reactingThreshold: method === 'proposals' ? 2 : undefined,
           expireDaysLimit: method === 'proposals' ? 30 : undefined,
@@ -56,6 +57,13 @@ describe('Redesigned method-specific Manage views', () => {
         })
       )
       .then((idea) => {
+        cy.visit(
+          `admin/projects/${projectId}/phases/${phaseId}/setup?project_backoffice_redesign`
+        );
+        cy.get('[data-review-card="participant_actions"]').should(
+          'contain.text',
+          'Vote +1'
+        );
         cy.visit(
           `admin/projects/${projectId}/phases/${phaseId}/ideas?project_backoffice_redesign`
         );
@@ -206,24 +214,15 @@ describe('Redesigned method-specific Manage views', () => {
       });
   });
 
-  it('offers signup date filtering even before the first volunteer', () => {
+  it('shows the empty view before the first volunteer', () => {
     createMethod('volunteering').then(() => {
       cy.visit(
         `admin/projects/${projectId}/phases/${phaseId}/volunteering?project_backoffice_redesign`
       );
-      cy.contains('No volunteers yet').should('be.visible');
-      cy.intercept('GET', `**/phases/${phaseId}/volunteers*`).as('volunteers');
-      cy.get('[aria-label="Filter"]')
-        .click()
-        .should('have.attr', 'aria-expanded', 'true');
-      cy.get('[data-cy="e2e-manage-filter-signedUp"]').click();
-      cy.get('[role="menuitemradio"]')
-        .contains(/^Earlier$/)
-        .click();
-      cy.wait('@volunteers')
-        .its('request.query.signed_up')
-        .should('eq', 'earlier');
-      cy.contains('No volunteers match these filters.').should('be.visible');
+      cy.contains(
+        'Once the project is live, you can review and manage volunteers here'
+      ).should('be.visible');
+      cy.get('[aria-label="Filter"]').should('not.exist');
     });
   });
 });

@@ -16,10 +16,6 @@ import 'design-system/tokens.css';
 const Preview = styled(PhonePreview)`
   transition: transform 150ms ease-out, box-shadow 150ms ease-out;
 
-  &:hover .${styles.veil}, &:focus-within .${styles.veil} {
-    opacity: 1;
-  }
-
   &:hover,
   &:focus-within {
     transform: translateY(-2px);
@@ -87,24 +83,27 @@ const PagePreview = ({
 
   if (variant === 'workspace') {
     return (
-      <Preview
+      <PhonePreview
         src={src}
         title={iframeTitle}
+        interactive={false}
         dataCy={dataCy}
         alignTop={alignTop}
+        className={styles.workspacePhone}
+        shadow={false}
+        skeleton
       >
-        <div className={styles.veil}>
-          <span className={editPageContentClassName}>
-            <UnstyledButton
-              className={styles.glassButton}
-              onPress={onEdit}
-              data-cy="e2e-edit-page-content"
-            >
-              {editText}
-            </UnstyledButton>
-          </span>
-        </div>
-      </Preview>
+        <UnstyledButton
+          className={[styles.veil, editPageContentClassName]
+            .filter(Boolean)
+            .join(' ')}
+          aria-label={editPageContentAriaLabel}
+          onPress={onEdit}
+          data-cy="e2e-edit-page-content"
+        >
+          <span className={styles.glassButton}>{editText}</span>
+        </UnstyledButton>
+      </PhonePreview>
     );
   }
 

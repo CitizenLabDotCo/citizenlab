@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 
 import { CLErrors } from 'typings';
 
@@ -44,7 +44,6 @@ interface Props extends SurveyMethodSwitch {
   surveyEmbedUrl: string | null | undefined;
   errors: CLErrors | null;
   onExternalSurveyChange: (changes: ExternalSurveyChanges) => void;
-  draftQuestionsAction?: ReactNode;
   onAddQuestions: () => void;
 }
 
@@ -58,7 +57,6 @@ const SurveyMethodSection = ({
   surveyEmbedUrl,
   errors,
   onExternalSurveyChange,
-  draftQuestionsAction,
   onAddQuestions,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -89,7 +87,7 @@ const SurveyMethodSection = ({
   const label = formatMessage(pickerMessages.surveyOptions);
 
   return (
-    <PanelField reviewKey="survey_method" label={label}>
+    <PanelField reviewKey="survey_method" label={label} spacedBody>
       <div className={styles.choice}>
         <RadioGroup
           aria-label={label}
@@ -140,9 +138,6 @@ const SurveyMethodSection = ({
                       description={description}
                       disabledReason={disabledReasons[method]}
                     />
-                    {method === selected &&
-                      method === 'native_survey' &&
-                      draftQuestionsAction}
                     {method === selected && method === 'poll' && (
                       <Text variant="ui" tone="secondary">
                         {formatMessage(formSectionMessages.saveToEditForm)}

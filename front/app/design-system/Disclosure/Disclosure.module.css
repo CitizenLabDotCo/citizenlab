@@ -39,6 +39,35 @@
     var(--gv-space-12);
 }
 
+/* The title line starts 15 px below the card's top edge, with the status or
+   marker on the same line; the body starts 56 px below it. */
+.card[data-spaced-body] > .header {
+  align-items: flex-start;
+  padding-top: var(--gv-space-14);
+  padding-bottom: 0;
+}
+
+.card[data-spaced-body] > .header > .actions,
+.card[data-spaced-body] > .header > .iconBox {
+  min-height: 0;
+  height: auto;
+}
+
+.card[data-spaced-body] > .body {
+  /* 25 has no token: the spacing step plus a border's width. */
+  padding-top: calc(var(--gv-space-24) + var(--gv-border-width-1));
+}
+
+/* A header with 32 px Buttons: 58 px card, buttons padded 14 px. */
+.card[data-has-buttons] > .header {
+  padding-top: var(--gv-space-12);
+  padding-bottom: var(--gv-space-12);
+}
+
+.card[data-has-buttons] > .header > .actions {
+  --button-padding-inline: var(--gv-space-14);
+}
+
 .trigger {
   composes: button from '../reset.module.css';
   composes: header;
@@ -63,6 +92,11 @@
 
 .trigger[data-pressed] {
   background: var(--gv-surface-pressed);
+}
+
+/* An open card reads as one surface: its header never fills. */
+.card[data-expanded] > .heading > .trigger {
+  background: none;
 }
 
 .title {
@@ -123,6 +157,8 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
+  /* A card whose action is a switch is as tall as one with an icon box. */
+  min-height: var(--gv-size-28);
 }
 
 /* Closing: the height on easing-move. Opening (below): easing-silk. */

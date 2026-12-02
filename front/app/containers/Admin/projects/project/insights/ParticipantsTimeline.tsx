@@ -3,18 +3,27 @@ import React, { useRef } from 'react';
 import { Box, Text, Title, Spinner } from '@citizenlab/cl2-component-library';
 import moment from 'moment';
 
+import ChartLegend from 'design-system/ChartLegend';
+import DashboardCard from 'design-system/DashboardCard';
+import Skeleton from 'design-system/Skeleton';
+
+import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import usePhaseInsights from 'api/phase_insights/usePhaseInsights';
-import { IPhaseData } from 'api/phases/types';
+import { IPhaseData, ParticipationMethod } from 'api/phases/types';
 
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
 import Chart from 'components/admin/GraphCards/ParticipantsCard/Chart';
+import {
+  SERIES,
+  SeriesKey,
+} from 'components/admin/GraphCards/ParticipantsCard/series';
 import ReportExportMenu from 'components/admin/ReportExportMenu';
 
-import { useIntl } from 'utils/cl-intl';
+import { MessageDescriptor, useIntl } from 'utils/cl-intl';
 
-import InsightCard from './InsightCard';
 import messages from './messages';
+import styles from './ParticipantsTimeline.module.css';
 import { usePdfExportContext } from './pdf/PdfExportContext';
 import WordExportableInsight from './word/WordExportableInsight';
 
@@ -26,6 +35,17 @@ interface Props {
 const PDF_CHART_WIDTH = 650;
 const PDF_CHART_HEIGHT = 280;
 
+// Methods whose dashboards name the participants after what they did.
+const METHOD_SERIES: Partial<
+  Record<
+    ParticipationMethod,
+    { title: MessageDescriptor; label: MessageDescriptor }
+  >
+> = {
+  poll: { title: messages.responsesOverTime, label: messages.respondents },
+  volunteering: { title: messages.signUpsOverTime, label: messages.volunteerings },
+};
+
 const ParticipantsTimeline = ({ phase }: Props) => {
   const { isPdfRenderMode } = usePdfExportContext();
   const redesigned = useProjectBackofficeRedesign() && !isPdfRenderMode;
@@ -33,6 +53,15 @@ const ParticipantsTimeline = ({ phase }: Props) => {
   const graphRef = useRef<SVGElement>(null);
 
   const { data, isPending, error } = usePhaseInsights({ phaseId: phase.id });
+  const { data: appConfiguration } = useAppConfiguration();
+
+  if (isPending && redesigned) {
+    return (
+      <WordExportableInsight exportId="participation-timeline" skipExport>
+        <Skeleton shape="block" height={266} />
+      </WordExportableInsight>
+    );
+  }
 
   if (isPending) {
     return (
@@ -91,10 +120,67 @@ const ParticipantsTimeline = ({ phase }: Props) => {
   const exportMenu = (
     <ReportExportMenu
       name="participation-timeline"
+      variant={redesigned ? 'dashboard' : 'default'}
       svgNode={graphRef}
       xlsx={{ data: xlsxData }}
     />
   );
+  if (redesigned) {
+    const series: SeriesKey[] = showParticipants
+      ? ['participants', 'visitors']
+      : ['visitors'];
+    const methodSeries = METHOD_SERIES[phase.attributes.participation_method];
+    const participantsLabel =
+      methodSeries && formatMessage(methodSeries.label);
+    const cardTitle = methodSeries ? formatMessage(methodSeries.title) : title;
+    const adminsExcluded =
+      !!appConfiguration?.data.attributes.settings.core
+        .exclude_admins_and_moderators_from_statistics;
+    const emptyChart = (
+      <p className={styles.empty}>
+        {formatMessage(
+          showParticipants
+            ? messages.noActivityInPhaseDates
+            : messages.noVisitsInPhaseDates
+        )}
+        {adminsExcluded && ` ${formatMessage(messages.adminsLeftOut)}`}
+      </p>
+    );
+
+    return (
+      <DashboardCard title={cardTitle} actions={exportMenu}>
+        <WordExportableInsight
+          exportId="participation-timeline"
+          heading={cardTitle}
+        >
+          <div className={styles.chart}>
+            <Chart
+              timeSeries={chartData}
+              startAtMoment={startAtMoment}
+              endAtMoment={endAtMoment}
+              resolution={resolution}
+              showParticipants={showParticipants}
+              showVisitors
+              showLegend={false}
+              innerRef={graphRef}
+              participantsLabel={participantsLabel}
+              emptyContainerContent={emptyChart}
+            />
+          </div>
+          <ChartLegend
+            items={series.map((key) => ({
+              label:
+                key === 'participants' && participantsLabel
+                  ? participantsLabel
+                  : formatMessage(SERIES[key].label),
+              color: SERIES[key].color,
+            }))}
+          />
+        </WordExportableInsight>
+      </DashboardCard>
+    );
+  }
+
   const chart = (
     <WordExportableInsight
       exportId="participation-timeline"
@@ -114,14 +200,6 @@ const ParticipantsTimeline = ({ phase }: Props) => {
       />
     </WordExportableInsight>
   );
-
-  if (redesigned) {
-    return (
-      <InsightCard title={title} actions={exportMenu}>
-        {chart}
-      </InsightCard>
-    );
-  }
 
   return (
     <Box mt="8px" bg="white" py="24px" borderRadius="8px">

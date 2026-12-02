@@ -32,7 +32,6 @@ const ImageCard = ({ form }: Props) => {
   const { formatMessage } = useIntl();
   const [cropOpen, setCropOpen] = useState(false);
   const [tooLarge, setTooLarge] = useState(false);
-
   const addImage = (images: UploadFile[]) => {
     form.addImage(images);
     setCropOpen(true);

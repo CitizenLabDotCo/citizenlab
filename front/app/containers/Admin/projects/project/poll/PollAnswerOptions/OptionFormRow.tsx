@@ -7,7 +7,6 @@ import {
 import { Multiloc, SupportedLocale } from 'typings';
 
 import Button from 'design-system/Button';
-import TextField from 'design-system/TextField';
 
 import useAddPollOption from 'api/poll_options/useAddPollOption';
 import useUpdatePollOption from 'api/poll_options/useUpdatePollOption';
@@ -16,7 +15,7 @@ import useAppConfigurationLocales from 'hooks/useAppConfigurationLocales';
 import useLocale from 'hooks/useLocale';
 import usePrevious from 'hooks/usePrevious';
 
-import LocaleSwitcher from 'components/admin/MultilocFields/LocaleSwitcher';
+import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
 import { TextCell, Row } from 'components/admin/ResourceList';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 
@@ -109,37 +108,29 @@ const OptionFormRow = ({
 
   return (
     <Row className="e2e-form-option-row">
-      <TextCell>
-        {selectedLocale &&
-          (isPanel ? (
-            <LocaleSwitcher
-              aria-label={formatMessage(messages.optionTitleLabel)}
-              locales={!isNilOrError(tenantLocales) ? tenantLocales : []}
-              selectedLocale={selectedLocale}
-              onChange={onSelectedLocaleChange}
-              valueMultiloc={newTitleMultiloc}
-            />
-          ) : (
+      {!isPanel && (
+        <TextCell>
+          {selectedLocale && (
             <PageLocaleSwitcher
               onSelectedLocaleChange={onSelectedLocaleChange}
               locales={!isNilOrError(tenantLocales) ? tenantLocales : []}
               selectedLocale={selectedLocale}
               values={{ titleMultiloc: newTitleMultiloc }}
             />
-          ))}
-      </TextCell>
+          )}
+        </TextCell>
+      )}
 
       <TextCell className="expand">
-        {selectedLocale &&
-          (isPanel ? (
-            <TextField
-              aria-label={formatMessage(messages.optionTitleLabel)}
-              autoFocus
-              size={32}
-              value={newTitleMultiloc[selectedLocale] ?? ''}
-              onChange={(value) => onChangeTitle(value, selectedLocale)}
-            />
-          ) : (
+        {isPanel ? (
+          <MultilocTextField
+            aria-label={formatMessage(messages.optionTitleLabel)}
+            autoFocus
+            valueMultiloc={newTitleMultiloc}
+            onChange={setNewTitleMultiloc}
+          />
+        ) : (
+          selectedLocale && (
             <Input
               autoFocus
               value={newTitleMultiloc[selectedLocale]}
@@ -147,7 +138,8 @@ const OptionFormRow = ({
               type="text"
               onChange={onChangeTitle}
             />
-          ))}
+          )
+        )}
       </TextCell>
 
       {isPanel ? (

@@ -1,4 +1,5 @@
 .panel {
+  composes: reveal from '../../../../../../../design-system/Skeleton/Skeleton.module.css';
   display: flex;
   flex-direction: column;
   flex-grow: 1;
@@ -24,12 +25,6 @@
 
 .setupLead {
   margin-bottom: var(--gv-space-6);
-}
-
-.setupStatus {
-  display: flex;
-  align-items: center;
-  gap: var(--gv-space-12);
 }
 
 .setupRow {
@@ -91,4 +86,40 @@
 .setupRow > p,
 .setupUndo > p {
   margin: 0;
+}
+
+/* The questions button fills the row from the card padding; the download icon sits on its right. */
+.questionActions {
+  display: flex;
+  gap: var(--gv-space-8);
+}
+
+.questionActions > :first-child {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+/* Survey setup: each way to import responses, its text above its buttons. */
+.importResponses {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+.importOption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gv-space-8);
+}
+
+.importOption p {
+  margin: 0;
+}
+
+.importActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-8);
 }

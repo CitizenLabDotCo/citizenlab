@@ -1,9 +1,14 @@
-import React, { ReactNode, RefCallback } from 'react';
+import React, { ReactNode, RefCallback, useContext } from 'react';
 
 import { Multiloc, SupportedLocale } from 'typings';
 
 import TextField from 'design-system/TextField';
+import TranslatedField from 'design-system/TranslatedField';
 
+import { appLocalePairs } from 'containers/App/constants';
+
+import hasText from './hasText';
+import LanguageButtonContext from './LanguageButtonContext';
 import LocaleSwitcher from './LocaleSwitcher';
 import styles from './MultilocFields.module.css';
 import useSelectedLocale from './useSelectedLocale';
@@ -18,9 +23,12 @@ type Props = LabelProps & {
   id?: string;
   description?: ReactNode;
   placeholder?: string;
+  // Names the language picked inside the field, e.g. "Add a title in Français".
+  placeholderInLanguage?: (language: string) => string;
   valueMultiloc: Multiloc | null | undefined;
   onChange: (valueMultiloc: Multiloc, locale: SupportedLocale) => void;
   onBlur?: () => void;
+  autoFocus?: boolean;
   inputRef?: RefCallback<HTMLInputElement>;
   errorMessage?: ReactNode;
   size?: 32;
@@ -28,29 +36,32 @@ type Props = LabelProps & {
   maxCharCount?: number;
 };
 
-// A multilingual text field: one design-system TextField, showing the locale
-// picked in the switcher above it.
-const MultilocTextField = ({
-  id,
-  label,
-  labelTooltip,
-  'aria-label': ariaLabel,
-  description,
-  placeholder,
-  valueMultiloc,
-  onChange,
-  onBlur,
-  inputRef,
-  errorMessage,
-  size,
-  maxCharCount,
-}: Props) => {
+// A multilingual text field. In the new back office it picks its language
+// inside the field; elsewhere the locale switcher sits above it.
+const MultilocTextField = (props: Props) => {
+  const redesigned = useContext(LanguageButtonContext);
+  const {
+    id,
+    label,
+    labelTooltip,
+    'aria-label': ariaLabel,
+    description,
+    placeholder,
+    placeholderInLanguage,
+    valueMultiloc,
+    onChange,
+    onBlur,
+    autoFocus,
+    inputRef,
+    errorMessage,
+    size,
+    maxCharCount,
+  } = props;
   const { locales, selectedLocale, setSelectedLocale } = useSelectedLocale();
 
   if (!selectedLocale) return null;
 
   const value = valueMultiloc?.[selectedLocale] ?? '';
-  const name = label === undefined ? ariaLabel : label;
 
   const handleChange = (newValue: string) => {
     if (maxCharCount !== undefined && newValue.length > maxCharCount) return;
@@ -66,6 +77,42 @@ const MultilocTextField = ({
         {`${value.length}/${maxCharCount}`}
       </>
     );
+
+  if (redesigned) {
+    const translated = {
+      id,
+      value,
+      onChange: handleChange,
+      onBlur,
+      autoFocus,
+      inputRef,
+      placeholder:
+        placeholderInLanguage && locales.length > 1
+          ? placeholderInLanguage(appLocalePairs[selectedLocale])
+          : placeholder,
+      description: help,
+      errorMessage,
+      languages: locales.map((option) => ({
+        id: option,
+        name: appLocalePairs[option],
+        done: hasText(valueMultiloc?.[option]),
+      })),
+      selectedLanguage: selectedLocale,
+      onLanguageChange: (id: string) =>
+        setSelectedLocale(locales.find((option) => option === id)),
+      hasText: locales.some((option) => hasText(valueMultiloc?.[option])),
+    };
+
+    return label === undefined ? (
+      <TranslatedField aria-label={ariaLabel} {...translated} />
+    ) : (
+      <TranslatedField
+        label={label}
+        labelTooltip={labelTooltip}
+        {...translated}
+      />
+    );
+  }
 
   const field =
     label === undefined ? (
@@ -104,7 +151,7 @@ const MultilocTextField = ({
       {locales.length > 1 && (
         <div className={styles.localeRow}>
           <LocaleSwitcher
-            aria-label={name}
+            aria-label={label === undefined ? ariaLabel : label}
             locales={locales}
             selectedLocale={selectedLocale}
             onChange={setSelectedLocale}

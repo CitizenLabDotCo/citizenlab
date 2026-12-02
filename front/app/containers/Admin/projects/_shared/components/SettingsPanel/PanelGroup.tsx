@@ -16,6 +16,8 @@ interface Props {
   defaultOpen?: boolean;
   /** Shown as a pill in the card header while the group is closed. */
   summary?: string;
+  /** Turns the pill blue, e.g. once its value is edited from the default. */
+  summaryActive?: boolean;
   // Holds it open while a field inside shows an error, so the error can be seen.
   hasError?: boolean;
   onClose?: () => void;
@@ -28,18 +30,19 @@ const PanelGroup = ({
   reviewNeedsChoice,
   defaultOpen = false,
   summary,
+  summaryActive,
   hasError = false,
   onClose,
   children,
 }: Props) => {
   const [open, setOpen] = useState(defaultOpen);
-  const expandAll = useContext(ExpandAllContext).count;
-  const [seenExpandAll, setSeenExpandAll] = useState(expandAll);
+  const expandAll = useContext(ExpandAllContext);
+  const [seenExpandAll, setSeenExpandAll] = useState(expandAll.count);
 
-  // Opens on each Expand all press; adjusted during render, as React recommends for derived state.
-  if (expandAll !== seenExpandAll) {
-    setSeenExpandAll(expandAll);
-    setOpen(true);
+  // Follows each Expand all or Collapse all press; adjusted during render, as React recommends for derived state.
+  if (expandAll.count !== seenExpandAll) {
+    setSeenExpandAll(expandAll.count);
+    setOpen(expandAll.opened);
   }
   const isOpen = open || hasError;
   const toggle = () => {
@@ -53,7 +56,9 @@ const PanelGroup = ({
         title={label}
         reviewKey={reviewKey}
         reviewNeedsChoice={reviewNeedsChoice}
-        action={summary && <SummaryPill label={summary} />}
+        action={
+          summary && <SummaryPill label={summary} active={summaryActive} />
+        }
         button={{
           icon: isOpen ? 'chevron-up' : 'chevron-down',
           expanded: isOpen,

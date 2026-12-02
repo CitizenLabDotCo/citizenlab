@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 
 import { Input, IOption } from '@citizenlab/cl2-component-library';
 import { CLErrors } from 'typings';
@@ -41,10 +41,9 @@ import UserActions from '../_shared/UserActions';
 import styles from './ProposalsInputs.module.css';
 import 'design-system/tokens.css';
 
-const NO_EXPAND_ALL = { count: 0 };
+const NO_EXPAND_ALL = { count: 0, opened: false };
 
 interface Props {
-  moderationAction?: ReactNode;
   input_term: InputTerm | undefined;
   handleInputTermChange: (option: IOption) => void;
   submission_enabled?: boolean | null;
@@ -96,7 +95,6 @@ interface Props {
 }
 
 const ProposalsInputs = ({
-  moderationAction,
   input_term,
   handleInputTermChange,
   submission_enabled,
@@ -199,6 +197,7 @@ const ProposalsInputs = ({
   const requirements = (
     <PanelGroup
       label={formatMessage(configMessages.proposalRequirementsGroup)}
+      reviewKey="proposal_requirements"
       hasError={
         !!reactingThresholdError ||
         !!expireDateLimitError ||
@@ -272,6 +271,7 @@ const ProposalsInputs = ({
   const likes = reacting_enabled && (
     <ReactionLimitSettings
       name="likingmethod"
+      nested
       title={formatMessage(messages.likingMethodTitle)}
       method={reacting_like_method}
       max={reacting_like_limited_max}
@@ -303,6 +303,8 @@ const ProposalsInputs = ({
       handleLikingLimitOnChange={handleLikingLimitOnChange}
       phaseId={phaseId}
       layout={layout}
+      participationMethod="proposals"
+      inputTerm={input_term}
       reactingSettings={
         layout === 'panel' && (
           <div className={styles.reactingSettings}>{likes}</div>
@@ -325,6 +327,7 @@ const ProposalsInputs = ({
 
   const views = (
     <ViewSelector
+      inputTerm={input_term}
       variant={layout === 'panel' ? 'panel' : undefined}
       presentation_mode={presentation_mode}
       available_views={available_views}
@@ -373,6 +376,7 @@ const ProposalsInputs = ({
         </div>
         <PanelGroup
           label={formatMessage(configMessages.participantActionsGroup)}
+          reviewKey="participant_actions"
           summary={actionsSummary}
           hasError={
             !!noLikingLimitError ||
@@ -389,12 +393,10 @@ const ProposalsInputs = ({
         <div id="phase-moderation-settings">
           <PanelGroup
             label={formatMessage(configMessages.moderationGroup)}
-            // An unsaved phase keeps it open for its save-first action.
-            defaultOpen={!phaseId || setup_action === 'moderation'}
+            defaultOpen={setup_action === 'moderation'}
             summary={assigneeSummary}
           >
             <div className={styles.moderation}>
-              {!phaseId && moderationAction}
               <ModerationAssignee phaseId={phaseId} />
               {screening}
               {anonymity}

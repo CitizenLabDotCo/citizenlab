@@ -186,6 +186,33 @@ export class PreviewSession {
     );
   }
 
+  // The input submitted in the phone heads the phase's unfiltered list, so the
+  // list agrees with the thank-you screen. It is never saved.
+  private listsInput(path: string | undefined, endpoint: string) {
+    const method = this.snapshot.phase.attributes.participation_method;
+    if (
+      !this.input ||
+      !path ||
+      this.hidesSubmittedIdeas ||
+      !['ideation', 'proposals'].includes(method)
+    ) {
+      return false;
+    }
+
+    const { pathname, searchParams } = new URL(path, 'https://preview.invalid');
+    const filtered = [...searchParams.keys()].some(
+      (key) => key === 'search' || /^(input_topics|idea_status|areas)/.test(key)
+    );
+    const page = searchParams.get('page[number]');
+
+    return (
+      pathname === endpoint &&
+      searchParams.get('phase') === this.phaseId &&
+      !filtered &&
+      (!page || page === '1')
+    );
+  }
+
   read(path: string, params?: URLSearchParams): JsonObject | undefined {
     if (this.hidesSubmittedIdeas) {
       if (params?.get('phase') === this.phaseId) {
@@ -289,7 +316,26 @@ export class PreviewSession {
         path === '/ideas/by_slug/preview-input') &&
       this.input
     ) {
+      // The input's own page lists comments, cosponsors and official
+      // updates; a simulated input has none of them yet.
+      if (path.split('/').length > 3 && !path.startsWith('/ideas/by_slug/')) {
+        // Paginated lists read their page number from the self link.
+        return { data: [], links: { self: `${path}?${params ?? ''}` } };
+      }
       return this.transform({ data: this.input });
+    }
+    if (
+      this.snapshot.unsaved &&
+      path.startsWith(`/phases/${this.phaseId}/permissions/`) &&
+      path.endsWith('/access_denied_explanation')
+    ) {
+      // An unsaved phase has no custom message for a blocked action.
+      return {
+        data: {
+          type: 'access_denied_explanation',
+          attributes: { access_denied_explanation_multiloc: {} },
+        },
+      };
     }
     if (
       this.snapshot.unsaved &&
@@ -336,6 +382,15 @@ export class PreviewSession {
     method: string,
     body: JsonObject
   ): JsonObject | undefined {
+    // The similar-inputs lookup reads with a POST. The preview finds none
+    // rather than sending it, so typing a title doesn't flag a blocked action.
+    if (
+      path === `/phases/${this.phaseId}/inputs/similar` &&
+      method === 'POST'
+    ) {
+      return { data: [], links: {} };
+    }
+
     if (
       this.snapshot.unsaved ||
       (this.snapshot.lifecycle && this.snapshot.lifecycle !== 'open')
@@ -608,10 +663,25 @@ export class PreviewSession {
       return item;
     };
 
+    if (this.listsInput(path, '/ideas/filter_counts')) {
+      const counts = object(response.data);
+      const attributes = object(counts.attributes);
+      return {
+        ...response,
+        data: {
+          ...counts,
+          attributes: { ...attributes, total: Number(attributes.total) + 1 },
+        },
+      };
+    }
+
     return {
       ...response,
       data: Array.isArray(response.data)
         ? [
+            ...(this.input && this.listsInput(path, '/ideas')
+              ? [patch(this.input)]
+              : []),
             ...response.data.map(patch),
             ...((this.snapshot.unsaved ||
               this.snapshot.phase.attributes.placement_type === 'standalone') &&

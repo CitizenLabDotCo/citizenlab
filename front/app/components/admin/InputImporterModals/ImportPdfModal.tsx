@@ -25,8 +25,9 @@ import validateLocale from 'utils/yup/validateLocale';
 import { IDEA_IMPORT_FILE_MAX_SIZE_MB } from './constants';
 import LocalePicker from './LocalePicker';
 import messages from './messages';
+import PanelImportPdfModal from './PanelImportPdfModal';
 
-interface FormValues {
+export interface PdfImportValues {
   locale: SupportedLocale;
   file?: Record<string, any>;
   personal_data: boolean;
@@ -41,6 +42,8 @@ interface Props {
   onClose: () => void;
   /** Called once the file is uploaded, after the modal closes. */
   onUploaded?: () => void;
+  // Panel: the new back office's design-system modal.
+  variant?: 'panel';
 }
 
 const ImportPdfModal = ({
@@ -49,6 +52,7 @@ const ImportPdfModal = ({
   open,
   onClose,
   onUploaded,
+  variant,
 }: Props) => {
   const { formatMessage } = useIntl();
   const { mutateAsync: addOfflineIdeas, isPending } = useAddOfflineIdeasAsync();
@@ -90,10 +94,10 @@ const ImportPdfModal = ({
       }),
   });
 
-  const methods = useForm<FormValues>({
+  const methods = useForm<PdfImportValues>({
     mode: 'onBlur',
     defaultValues,
-    resolver: yupResolver(schema) as Resolver<FormValues>,
+    resolver: yupResolver(schema) as Resolver<PdfImportValues>,
   });
 
   const file = methods.watch('file');
@@ -113,7 +117,7 @@ const ImportPdfModal = ({
     personal_data,
     multiple_forms,
     pages_per_form,
-  }: FormValues) => {
+  }: PdfImportValues) => {
     if (!phaseId) return;
 
     try {
@@ -133,6 +137,25 @@ const ImportPdfModal = ({
       handleHookFormSubmissionError(e, methods.setError);
     }
   };
+  if (variant === 'panel') {
+    return (
+      <PanelImportPdfModal
+        phaseId={phaseId}
+        isSurvey={
+          phase?.data.attributes.participation_method === 'native_survey'
+        }
+        open={open}
+        onClose={() => {
+          methods.reset();
+          onClose();
+        }}
+        methods={methods}
+        onSubmit={submitFile}
+        isPending={isPending}
+      />
+    );
+  }
+
   return (
     <Modal
       width="780px"

@@ -7,7 +7,6 @@ import { IPhaseData } from 'api/phases/types';
 import useProjectById from 'api/projects/useProjectById';
 
 import tracks from 'containers/Admin/projects/_shared/components/NewIdeaButton/tracks';
-import getNewInputMessage from 'containers/Admin/projects/_shared/components/NewIdeaButton/getNewInputMessage';
 import AddInputModal from 'containers/Admin/projects/project/backofficeRedesign/Phase/BuildPanel/BuildFields/MethodSection/AddInputModal';
 import FullFormLink from 'containers/Admin/projects/project/backofficeRedesign/Phase/BuildPanel/BuildFields/MethodSection/FullFormLink';
 
@@ -35,7 +34,7 @@ const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
   const [addOpened, setAddOpened] = useState(false);
   const { mutateAsync: addIdea } = useAddIdea();
   const { data: project } = useProjectById(phase.relationships.project.data.id);
-  const addLabel = formatMessage(getNewInputMessage(inputTerm));
+  const addLabel = formatMessage(messages.addInput, { inputTerm });
 
   return (
     <Card fillHeight={fillHeight}>
@@ -52,7 +51,7 @@ const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
       />
       <OfflineFormsButton
         participationMethod={phase.attributes.participation_method}
-        label={formatMessage(messages.importPaperTerms, { inputTerm })}
+        label={formatMessage(messages.importPaperForm)}
         cardIcon="upload-16"
       />
       {children}

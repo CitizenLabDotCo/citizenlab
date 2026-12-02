@@ -9,9 +9,7 @@ import { Visibility } from 'api/projects/types';
 
 import useAppConfigurationLocales from 'hooks/useAppConfigurationLocales';
 
-import generalMessages from 'containers/Admin/projects/project/general/messages';
-
-import MultilocTitleField from 'components/admin/MultilocFields/MultilocTitleField';
+import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
 
 import { useIntl } from 'utils/cl-intl';
@@ -81,6 +79,10 @@ const NewProjectForm = ({ id, failed, apiErrors, onSubmit }: Props) => {
     if (option) setVisibleTo(option.value);
   };
 
+  // One message for every language left without a title.
+  const titleErrorText = titleError
+    ? Object.values(titleError).find(Boolean)
+    : undefined;
   const titleApiErrorText = apiErrorText(
     apiErrors.title_multiloc,
     'title_multiloc'
@@ -121,13 +123,16 @@ const NewProjectForm = ({ id, failed, apiErrors, onSubmit }: Props) => {
       className={`intercom-projects-new-project-name ${styles.form}`}
     >
       <div className={styles.titleField}>
-        <MultilocTitleField
+        <MultilocTextField
           id="e2e-project-title-setting-field"
+          label={formatMessage(messages.projectTitleLabel)}
           valueMultiloc={titleMultiloc}
           onChange={handleTitleChange}
           placeholder={formatMessage(messages.titlePlaceholder)}
-          aria-label={formatMessage(generalMessages.projectName)}
-          errorMultiloc={titleError}
+          placeholderInLanguage={(language) =>
+            formatMessage(messages.titlePlaceholderInLanguage, { language })
+          }
+          errorMessage={titleErrorText}
         />
         {titleApiErrorText && <Banner tone="error">{titleApiErrorText}</Banner>}
       </div>

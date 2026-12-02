@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 
 import { IOption } from '@citizenlab/cl2-component-library';
 import { CLErrors } from 'typings';
@@ -40,10 +40,9 @@ import DislikingToggle from './DislikingToggle';
 import styles from './IdeationInputs.module.css';
 import 'design-system/tokens.css';
 
-const NO_EXPAND_ALL = { count: 0 };
+const NO_EXPAND_ALL = { count: 0, opened: false };
 
 interface Props {
-  moderationAction?: ReactNode;
   input_term: InputTerm | undefined;
   handleInputTermChange: (option: IOption) => void;
   submission_enabled?: boolean | null;
@@ -100,7 +99,6 @@ interface Props {
 }
 
 const IdeationInputs = ({
-  moderationAction,
   input_term,
   handleInputTermChange,
   submission_enabled,
@@ -183,6 +181,7 @@ const IdeationInputs = ({
   const likes = reacting_enabled && (
     <ReactionLimitSettings
       name="likingmethod"
+      nested
       title={formatMessage(projectMessages.likingMethodTitle)}
       method={reacting_like_method}
       max={reacting_like_limited_max}
@@ -230,6 +229,8 @@ const IdeationInputs = ({
       handleLikingLimitOnChange={handleLikingLimitOnChange}
       phaseId={phaseId}
       layout={layout}
+      participationMethod="ideation"
+      inputTerm={input_term}
       reactingSettings={
         layout === 'panel' && (
           <>
@@ -271,6 +272,7 @@ const IdeationInputs = ({
 
   const views = (
     <ViewSelector
+      inputTerm={input_term}
       variant={layout === 'panel' ? 'panel' : undefined}
       presentation_mode={presentation_mode}
       available_views={available_views}
@@ -317,6 +319,7 @@ const IdeationInputs = ({
         </div>
         <PanelGroup
           label={formatMessage(configMessages.participantActionsGroup)}
+          reviewKey="participant_actions"
           summary={actionsSummary}
           hasError={
             !!noLikingLimitError ||
@@ -333,12 +336,10 @@ const IdeationInputs = ({
         <div id="phase-moderation-settings">
           <PanelGroup
             label={formatMessage(configMessages.moderationGroup)}
-            // An unsaved phase keeps it open for its save-first action.
-            defaultOpen={!phaseId || setup_action === 'moderation'}
+            defaultOpen={setup_action === 'moderation'}
             summary={assigneeSummary}
           >
             <div className={styles.moderation}>
-              {!phaseId && moderationAction}
               <ModerationAssignee phaseId={phaseId} />
               {screening}
               {anonymity}
