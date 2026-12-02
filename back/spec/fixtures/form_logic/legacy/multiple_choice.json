@@ -208,7 +208,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"tags": ["c"]},
-      "divergent": {"runtime": ["p1", "p2", "p3", "p4", "p5", "form_end"], "engine": ["p1", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p5", "form_end"]}
     },
     {
       "description": "any_other_answer competes with other selected options on distance",
@@ -238,7 +238,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"tags": ["a", "c"]},
-      "divergent": {"runtime": ["p1", "p3", "p4", "p5", "form_end"], "engine": ["p1", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p5", "form_end"]}
     },
     {
       "description": "any_other_answer does not fire when only options with rules are selected",

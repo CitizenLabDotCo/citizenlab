@@ -1,18 +1,16 @@
 # frozen_string_literal: true
 
 module FormLogic
-  # Turns stored (v1) logic into the engine's logic, reproducing the paths respondents take
-  # today, so the engine can replace the old runtime without changing a single path except
-  # where a stored rule never worked (see the `divergent` cases in
+  # Turns stored (v1) logic into the engine's logic, following the paths respondents took
+  # with the survey form before the engine, except where the form got it wrong (pinned by
   # spec/fixtures/form_logic/legacy).
   #
   # v1: questions have `{ "rules": [{ "if": <option id | value | "any_other_answer" |
   # "no_answer">, "goto_page_id": <page id> }] }`, pages have `{ "next_page_id": <page id> }`.
   #
-  # Today's runtime, reproduced here:
-  # - when any question on a page has rules, the page default is ignored;
-  # - of the questions with a matching rule, the last one on the page wins;
-  # - of the matching rules of one question, the farthest target wins;
+  # Semantics:
+  # - a matching question rule wins; otherwise the page default; otherwise the next page;
+  # - of all matching rules on a page, of one question or several, the farthest target wins;
   # - rules on disabled questions are not seen.
   # Returns { page id => { "jumps" => [...], "next" => ... } } and a report of everything
   # that was dropped or looks wrong.
@@ -57,13 +55,8 @@ module FormLogic
 
     def normalize_page(page, questions)
       with_rules = questions.select { |question| rules(question).any? }
-      jumps = with_rules.map { |question| question_jumps(question) }.reverse.flatten(1)
+      jumps = farthest_first(with_rules.flat_map { |question| question_jumps(question) })
       next_page_id = page.logic['next_page_id'].presence
-
-      if next_page_id && with_rules.any?
-        report(page, :page_default_ignored, { 'next_page_id' => next_page_id })
-        next_page_id = nil
-      end
 
       result = {}
       result['jumps'] = jumps if jumps.any?
@@ -85,6 +78,10 @@ module FormLogic
         condition = condition_for(question, rule)
         { 'when' => condition, 'goto' => target(question, rule['goto_page_id'], rule) } if condition
       end
+      farthest_first(jumps)
+    end
+
+    def farthest_first(jumps)
       jumps.each_with_index.sort_by { |jump, index| [-distance(jump['goto']), index] }.map(&:first)
     end
 
@@ -112,15 +109,17 @@ module FormLogic
       end
     end
 
+    # Any answer that has no rule of its own, also one that is no longer an option or on the
+    # scale (e.g. a deleted option).
     def any_other_answer(question, rule)
       values = case question.input_type
-      when *CHOICE_TYPES, *MULTIPLE_CHOICE_TYPES then question.option_ids - explicit_values(question)
-      when *SCALE_TYPES then (1..question.maximum.to_i).to_a - explicit_values(question).filter_map { |v| scale_value(v) }
-      else []
+      when *CHOICE_TYPES, *MULTIPLE_CHOICE_TYPES then explicit_values(question) & question.option_ids
+      when *SCALE_TYPES then explicit_values(question).filter_map { |v| scale_value(v) }.uniq
+      else return report(question, :never_fires, rule)
       end
-      return report(question, :never_fires, rule) if values.empty?
+      return leaf(question, 'present') if values.empty?
 
-      leaf(question, SCALE_TYPES.include?(question.input_type) ? 'one_of' : choice_operator(question), values)
+      leaf(question, MULTIPLE_CHOICE_TYPES.include?(question.input_type) ? 'contains_other_than' : 'none_of', values)
     end
 
     def explicit_values(question)
@@ -131,10 +130,9 @@ module FormLogic
       MULTIPLE_CHOICE_TYPES.include?(question.input_type) ? 'contains_any' : 'one_of'
     end
 
+    # Only a number is a scale value: a rule stored with a string (e.g. "3") never fires.
     def scale_value(value)
-      return value if value.is_a?(Integer)
-
-      Integer(value, 10) if value.is_a?(String) && value.match?(/\A-?\d+\z/)
+      value if value.is_a?(Integer)
     end
 
     def leaf(question, operator, value = nil)

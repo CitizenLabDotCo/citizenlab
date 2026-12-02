@@ -183,6 +183,8 @@ hu-HU:
       logic_go_to_section: Folytassa a(z) <strong>%{section}</strong> szakasszal.
       logic_if_answered_end: Ha a(z) %{question}. kérdésre a(z) <strong>%{option}</strong> választ adta, <strong>nem kell</strong> további kérdésekre válaszolnia.
       logic_if_answered_go_to: Ha a(z) %{question}. kérdésre a(z) <strong>%{option}</strong> választ adta, folytassa a(z) <strong>%{section}</strong> szakasszal.
+      logic_if_not_answered_end: Ha nem válaszolt a(z) %{question}. kérdésre, <strong>nem kell</strong> további kérdésekre válaszolnia.
+      logic_if_not_answered_go_to: Ha nem válaszolt a(z) %{question}. kérdésre, lépjen a(z) <strong>%{section}</strong> részre.
       logic_no_further_questions: A válaszai alapján <strong>nem kell</strong> további kérdésekre válaszolnia.
       logic_section: '%{letter}. szakasz'
       matrix_print_description: Minden sorban jelöljön meg egy kört egy kereszttel a preferenciája jelzésére.

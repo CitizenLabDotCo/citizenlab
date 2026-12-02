@@ -183,6 +183,8 @@ de-DE:
       logic_go_to_section: Als Nächstes zu <strong>%{section}</strong> gehen.
       logic_if_answered_end: Wenn Sie <strong>%{option}</strong> bei Frage %{question} geantwortet haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
       logic_if_answered_go_to: Wenn Sie <strong>%{option}</strong> bei Frage %{question} geantwortet haben, gehen Sie als Nächstes zu <strong>%{section}</strong>.
+      logic_if_not_answered_end: Wenn Sie Frage %{question} nicht beantwortet haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
+      logic_if_not_answered_go_to: Wenn Sie Frage %{question} nicht beantwortet haben, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
       logic_no_further_questions: Basierend auf Ihren Antworten müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
       logic_section: Abschnitt %{letter}
       matrix_print_description: Markieren Sie für jede Reihe einen Kreis mit einem Kreuz, um Ihre Präferenz anzugeben.

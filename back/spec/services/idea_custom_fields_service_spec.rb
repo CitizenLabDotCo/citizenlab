@@ -386,7 +386,7 @@ describe IdeaCustomFieldsService do
       expect(fields[8].map_config).to be_nil
     end
 
-    it 'clears the values of copied linear scale rules and keeps catch-all rules (currently existing bug, B3)' do
+    it 'keeps the values of copied linear scale rules and the catch-all rules' do
       create(:custom_field_page, resource: custom_form)
       scale_field = create(:custom_field_linear_scale, resource: custom_form, maximum: 5)
       page2 = create(:custom_field_page, resource: custom_form)
@@ -398,21 +398,38 @@ describe IdeaCustomFieldsService do
 
       fields = service.duplicate_all_fields
 
-      expect(fields[1].logic['rules'].pluck('if')).to eq [nil, 'any_other_answer', 'no_answer']
+      expect(fields[1].logic['rules'].pluck('if')).to eq [2, 'any_other_answer', 'no_answer']
       expect(fields[1].logic['rules'].pluck('goto_page_id')).to all(eq fields[2].id)
       expect(scale_field.reload.logic['rules'].first['if']).to eq 2
     end
 
-    it 'clears the target of a rule to a page that is not in the form (current behaviour)' do
-      create(:custom_field_page, resource: custom_form)
+    it 'drops a rule and a page default to a page that is not in the form' do
+      page1 = create(:custom_field_page, resource: custom_form)
       select_field = create(:custom_field_select, :with_options, resource: custom_form)
       page2 = create(:custom_field_page, resource: custom_form)
-      select_field.update!(logic: { rules: [{ if: select_field.options.first.id, goto_page_id: page2.id }] })
-      select_field.update_column(:logic, { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => 'deleted-page-id' }] })
+      select_field.update_column(:logic, { 'rules' => [
+        { 'if' => select_field.options.first.id, 'goto_page_id' => 'deleted-page-id' },
+        { 'if' => select_field.options.second.id, 'goto_page_id' => nil },
+        { 'if' => 'no_answer', 'goto_page_id' => page2.id }
+      ] })
+      page1.update_column(:logic, { 'next_page_id' => 'deleted-page-id' })
 
       fields = service.duplicate_all_fields
 
-      expect(fields[1].logic['rules'].first['goto_page_id']).to be_nil
+      expect(fields[1].logic).to eq('rules' => [{ 'if' => 'no_answer', 'goto_page_id' => fields[2].id }])
+      expect(fields[0].logic).to eq({})
+    end
+
+    it 'keeps a rule and a page default to the old literal end target' do
+      page1 = create(:custom_field_page, resource: custom_form)
+      select_field = create(:custom_field_select, :with_options, resource: custom_form)
+      select_field.update_column(:logic, { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => 'form_end' }] })
+      page1.update_column(:logic, { 'next_page_id' => 'form_end' })
+
+      fields = service.duplicate_all_fields
+
+      expect(fields[1].logic).to eq('rules' => [{ 'if' => fields[1].options.first.temp_id, 'goto_page_id' => 'form_end' }])
+      expect(fields[0].logic).to eq('next_page_id' => 'form_end')
     end
 
     describe 'remove_ignored_update_params' do
@@ -427,35 +444,52 @@ describe IdeaCustomFieldsService do
     end
   end
 
-  describe '#fields_to_validate_on_import' do
+  describe '#unanswered_required_fields_on_import' do
     let(:survey_project) { create(:single_phase_native_survey_project) }
-    let(:custom_form) { create(:custom_form, participation_context: survey_project.phases.first) }
+    let(:phase) { survey_project.phases.first }
+    let(:custom_form) { create(:custom_form, participation_context: phase) }
     let!(:page) { create(:custom_field_page, resource: custom_form) }
-    let!(:required_field) { create(:custom_field_select, :with_options, resource: custom_form, required: true) }
+    let!(:required_field) { create(:custom_field_select, :with_options, resource: custom_form, key: 'required_select', required: true) }
     let!(:optional_field) { create(:custom_field_text, resource: custom_form, required: false) }
+    let!(:page2) { create(:custom_field_page, resource: custom_form) }
+    let!(:required_text) { create(:custom_field_text, resource: custom_form, key: 'required_text', required: true) }
     let!(:form_end) { create(:custom_field_form_end_page, resource: custom_form) }
+    let(:idea) { Idea.new }
 
-    it 'returns the required questions when the form has no logic' do
-      expect(service.fields_to_validate_on_import).to eq [required_field]
+    def answer(key, value)
+      idea.custom_field_answers.build(key: key, value: value)
     end
 
-    it 'returns the required questions when every rule was removed' do
-      required_field.update!(logic: { rules: [] })
-
-      expect(service.fields_to_validate_on_import).to eq [required_field]
+    it 'returns the unanswered required questions when the form has no logic' do
+      expect(service.unanswered_required_fields_on_import(idea)).to eq [required_field, required_text]
     end
 
-    it 'returns nothing when any field has logic (currently existing bug, N8)' do
-      page.update!(logic: { next_page_id: form_end.id })
+    it 'returns nothing when every required question is answered' do
+      answer('required_select', required_field.options.first.key)
+      answer('required_text', 'text')
 
-      expect(service.fields_to_validate_on_import).to eq []
+      expect(service.unanswered_required_fields_on_import(idea)).to eq []
     end
 
-    it 'returns nothing when only a disabled field has logic (currently existing bug, N8)' do
-      optional_select = create(:custom_field_select, :with_options, resource: custom_form, enabled: false)
-      optional_select.update!(logic: { rules: [{ if: optional_select.options.first.id, goto_page_id: form_end.id }] })
+    it 'leaves out the required questions on a page that the answers skip' do
+      required_field.update!(logic: { rules: [{ if: required_field.options.first.id, goto_page_id: form_end.id }] })
+      answer('required_select', required_field.options.first.key)
 
-      expect(service.fields_to_validate_on_import).to eq []
+      expect(service.unanswered_required_fields_on_import(idea)).to eq []
+    end
+
+    it 'still checks the required questions on the path when the form has logic' do
+      required_field.update!(logic: { rules: [{ if: required_field.options.first.id, goto_page_id: form_end.id }] })
+      answer('required_select', required_field.options.second.key)
+
+      expect(service.unanswered_required_fields_on_import(idea)).to eq [required_text]
+    end
+
+    it 'still checks the required questions when only a disabled field has logic' do
+      disabled_select = create(:custom_field_select, :with_options, resource: custom_form, enabled: false)
+      disabled_select.update!(logic: { rules: [{ if: disabled_select.options.first.id, goto_page_id: form_end.id }] })
+
+      expect(service.unanswered_required_fields_on_import(idea)).to eq [required_field, required_text]
     end
   end
 end

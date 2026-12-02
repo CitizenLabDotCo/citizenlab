@@ -344,6 +344,10 @@ export default defineMessages({
     id: 'app.components.formBuilder.lastPage',
     defaultMessage: 'Ending',
   },
+  pageNotInForm: {
+    id: 'app.components.formBuilder.pageNotInForm',
+    defaultMessage: 'Page no longer exists',
+  },
   veryBad: {
     id: 'app.components.formBuilder.veryBad',
     defaultMessage: 'Very bad',

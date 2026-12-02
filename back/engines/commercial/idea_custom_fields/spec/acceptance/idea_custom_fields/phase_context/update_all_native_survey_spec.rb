@@ -48,7 +48,7 @@ resource 'Idea Custom Fields' do
 
     let(:final_page) do
       {
-        id: '1234',
+        id: SecureRandom.uuid,
         key: 'form_end',
         title_multiloc: { 'en' => 'Final page' },
         description_multiloc: { 'en' => 'Thank you for participating!' },
@@ -1674,7 +1674,7 @@ resource 'Idea Custom Fields' do
               description_multiloc: page_to_update.description_multiloc,
               required: false,
               enabled: true,
-              logic: { next_page_id: 'TEMP-ID-1' },
+              logic: { next_page_id: '00000000-0000-4000-8000-000000000a99' },
               constraints: {},
               random_option_ordering: false,
               include_in_printed_form: true,
@@ -1700,7 +1700,7 @@ resource 'Idea Custom Fields' do
               enabled: true
             },
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 4' },
@@ -1776,14 +1776,14 @@ resource 'Idea Custom Fields' do
         request = {
           custom_fields: [
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'New page with logic' },
               description_multiloc: { 'en' => 'New page with logic description' },
               required: false,
               enabled: true,
-              logic: { next_page_id: 'TEMP-ID-2' }
+              logic: { next_page_id: '00000000-0000-4000-8000-000000000aa2' }
             },
             {
               id: existing_page.id,
@@ -1795,7 +1795,7 @@ resource 'Idea Custom Fields' do
               enabled: true
             },
             {
-              temp_id: 'TEMP-ID-2',
+              id: '00000000-0000-4000-8000-000000000aa2',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Target page' },
@@ -2044,7 +2044,7 @@ resource 'Idea Custom Fields' do
               linear_scale_label_10_multiloc: {},
               linear_scale_label_11_multiloc: {},
               logic: {
-                rules: [{ if: 2, goto_page_id: 'TEMP-ID-1' }]
+                rules: [{ if: 2, goto_page_id: '00000000-0000-4000-8000-000000000a99' }]
               }
             },
             {
@@ -2057,7 +2057,7 @@ resource 'Idea Custom Fields' do
               enabled: true
             },
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 3' },
@@ -2724,11 +2724,11 @@ resource 'Idea Custom Fields' do
               linear_scale_label_10_multiloc: {},
               linear_scale_label_11_multiloc: {},
               logic: {
-                rules: [{ if: 2, goto_page_id: 'TEMP-ID-1' }]
+                rules: [{ if: 2, goto_page_id: '00000000-0000-4000-8000-000000000a99' }]
               }
             },
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 2' },
@@ -2840,8 +2840,8 @@ resource 'Idea Custom Fields' do
               ],
               logic: {
                 rules: [
-                  { if: 'TEMP-ID-2', goto_page_id: 'TEMP-ID-1' },
-                  { if: 'TEMP-ID-NON-EXISTENT', goto_page_id: 'TEMP-ID-3' }
+                  { if: 'TEMP-ID-2', goto_page_id: '00000000-0000-4000-8000-000000000a99' },
+                  { if: 'TEMP-ID-NON-EXISTENT', goto_page_id: '00000000-0000-4000-8000-000000000aab' }
                 ]
               }
             },
@@ -2858,11 +2858,11 @@ resource 'Idea Custom Fields' do
                 }
               ],
               logic: {
-                rules: [{ if: 'TEMP-ID-4', goto_page_id: 'TEMP-ID-3' }]
+                rules: [{ if: 'TEMP-ID-4', goto_page_id: '00000000-0000-4000-8000-000000000aab' }]
               }
             },
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 2' },
@@ -2871,7 +2871,7 @@ resource 'Idea Custom Fields' do
               enabled: true
             },
             {
-              temp_id: 'TEMP-ID-3',
+              id: '00000000-0000-4000-8000-000000000aab',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 3' },
@@ -3015,11 +3015,11 @@ resource 'Idea Custom Fields' do
               linear_scale_label_10_multiloc: {},
               linear_scale_label_11_multiloc: {},
               logic: {
-                rules: [{ if: 2, goto_page_id: 'TEMP-ID-1' }]
+                rules: [{ if: 2, goto_page_id: '00000000-0000-4000-8000-000000000a99' }]
               }
             },
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 2' },

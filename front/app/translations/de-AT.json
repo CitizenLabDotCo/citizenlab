@@ -1162,6 +1162,7 @@
   "app.components.formBuilder.otherOption": "Option \"Sonstiges\"",
   "app.components.formBuilder.otherOptionTooltip": "Erlaube den Teilnehmenden, eine benutzerdefinierte Antwort einzugeben, wenn die vorgegebenen Antworten nicht ihren Präferenzen entsprechen.",
   "app.components.formBuilder.page": "Seite",
+  "app.components.formBuilder.pageNotInForm": "Seite existiert nicht mehr",
   "app.components.formBuilder.pageRuleLabel": "Die nächste Seite ist:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "Wenn keine Logik hinzugefügt wird, folgt das Formular seinem normalen Ablauf. Wenn sowohl die Seite als auch die Fragen eine Logik enthalten, hat die Fragelogik Vorrang. Stelle sicher, dass dies mit deinem beabsichtigten Ablauf übereinstimmt. Weitere Informationen findest du unter {supportPageLink}.",
   "app.components.formBuilder.pinCount.maximum": "Maximum",

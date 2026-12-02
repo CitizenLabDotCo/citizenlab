@@ -1162,6 +1162,7 @@
   "app.components.formBuilder.otherOption": "\"Egyéb\" opció",
   "app.components.formBuilder.otherOptionTooltip": "Lehetővé teszi a résztvevők számára, hogy egyéni választ adjanak meg, ha a megadott válaszok nem egyeznek a preferenciájukkal",
   "app.components.formBuilder.page": "oldal",
+  "app.components.formBuilder.pageNotInForm": "Az oldal már nem létezik",
   "app.components.formBuilder.pageRuleLabel": "A következő oldal:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "Ha nem adunk hozzá logikát, az űrlap a normál folyamát követi. Ha az oldalnak és a kérdéseinek is van logikája, akkor a kérdéslogika élvez elsőbbséget. Győződjön meg arról, hogy ez igazodik a tervezett folyamathoz. További információért látogasson el a {supportPageLink}oldalra",
   "app.components.formBuilder.pinCount.maximum": "Maximum",

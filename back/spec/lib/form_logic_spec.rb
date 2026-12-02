@@ -60,10 +60,10 @@ RSpec.describe FormLogic do
 
   describe '.normalize' do
     it 'reports what it changed' do
-      page1.update!(logic: { 'next_page_id' => page2.id })
+      page2.update_column(:logic, { 'next_page_id' => page1.id })
 
       expect(described_class.normalize(fields).report).to eq(
-        [{ field_id: page1.id, reason: :page_default_ignored, rule: { 'next_page_id' => page2.id } }]
+        [{ field_id: page2.id, reason: :target_not_forward, rule: { 'next_page_id' => page1.id } }]
       )
     end
   end

@@ -1,0 +1,104 @@
+name: AI code review
+
+# Starts an AI code review of a pull request, whatever its base branch,
+# whenever a review is requested from the review bot. Request it again to run
+# the review again after changes.
+#
+# AUTOMATIC START (switched off for now): the review can also start once on its
+# own, when a pull request is opened ready for review or a draft is marked
+# ready, with the review bot added as a reviewer. To switch it on, uncomment
+# the four places marked "automatic start" below.
+#
+# CircleCI only starts pipelines on a push, so this workflow does nothing but
+# start the ai-code-review workflow in CircleCI for the pull request; the
+# review itself runs there.
+
+on:
+  pull_request:
+    types: [review_requested]
+    # automatic start: replace the line above with
+    # types: [opened, ready_for_review, review_requested]
+
+permissions: {}
+
+# GitHub sends one event per requested reviewer. The reviewer is part of the
+# group so that a request for someone else can't cancel the bot's run. The
+# automatic start shares the bot's group.
+concurrency:
+  group: ai-code-review-${{ github.event.pull_request.number }}-${{ github.event.action != 'review_requested' && 'cl-dev-bot' || github.event.requested_reviewer.login || 'team' }}
+  cancel-in-progress: true
+
+jobs:
+  trigger:
+    # Pull requests from forks get no secrets, so they are skipped.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.action == 'review_requested' &&
+      github.event.requested_reviewer.login == 'cl-dev-bot'
+    # automatic start: replace the condition above with the one below. It
+    # skips drafts, pull requests from bots such as Dependabot (they get no
+    # secrets), and release pull requests from the default branch, whose
+    # changes were already reviewed.
+    # if: >-
+    #   github.event.pull_request.head.repo.full_name == github.repository &&
+    #   (
+    #     (github.event.action == 'review_requested' &&
+    #       github.event.requested_reviewer.login == 'cl-dev-bot') ||
+    #     (github.event.action != 'review_requested' &&
+    #       !github.event.pull_request.draft &&
+    #       github.event.pull_request.user.type != 'Bot' &&
+    #       github.event.pull_request.head.ref != github.event.repository.default_branch)
+    #   )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # automatic start: the reviewer step below needs this permission.
+    # permissions:
+    #   pull-requests: write
+    steps:
+      # automatic start: adds the review bot as a reviewer. A request made
+      # with the workflow's own token doesn't start this workflow again, so
+      # the review still runs once. It fails on a pull request the bot opened
+      # itself (an author can't be their own reviewer), which doesn't stop the
+      # review.
+      # - name: Add the review bot as a reviewer
+      #   if: github.event.action != 'review_requested'
+      #   continue-on-error: true
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #     PR_NUMBER: ${{ github.event.pull_request.number }}
+      #   run: |
+      #     gh api --method POST "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/requested_reviewers" \
+      #       -f 'reviewers[]=cl-dev-bot' > /dev/null
+      - name: Start the review pipeline in CircleCI
+        env:
+          CIRCLECI_TOKEN: ${{ secrets.CIRCLECI_API_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          payload=$(jq -n --arg branch "$BRANCH" --arg pr "$PR_NUMBER" \
+            '{branch: $branch, parameters: {trigger: false, code_review: true, code_review_pr: $pr}}')
+
+          status=$(curl --silent --show-error --output response.json --write-out '%{http_code}' \
+            -X POST "https://circleci.com/api/v2/project/gh/${GITHUB_REPOSITORY}/pipeline" \
+            -H "Circle-Token: ${CIRCLECI_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "$payload")
+          cat response.json
+          echo
+
+          if [[ "$status" == "400" ]]; then
+            # CircleCI reads its config from the pull request's branch, not from
+            # the merge with master that this workflow runs on. A branch from
+            # before the review job existed only fails when the review was
+            # asked for by hand.
+            message="CircleCI rejected the request. If the message above names an unexpected code_review parameter, this branch predates the AI code review job: merge master into it and request a review from the review bot."
+            if [[ "$ACTION" == "review_requested" ]]; then
+              echo "::error::$message"
+              exit 1
+            fi
+            echo "::warning::$message"
+          elif [[ "$status" != 2* ]]; then
+            echo "::error::CircleCI answered with HTTP $status."
+            exit 1
+          fi

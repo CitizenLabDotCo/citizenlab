@@ -1162,6 +1162,7 @@
   "app.components.formBuilder.otherOption": "\"Cita\" opcija",
   "app.components.formBuilder.otherOptionTooltip": "ļaut dalībniekiem ievadīt pielāgotu atbildi, ja piedāvātās atbildes neatbilst viņu vēlmēm.",
   "app.components.formBuilder.page": "Lapa",
+  "app.components.formBuilder.pageNotInForm": "Lapa vairs neeksistē",
   "app.components.formBuilder.pageRuleLabel": "Nākamā lapa ir:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "Ja loģika nav pievienota, veidlapa darbosies saskaņā ar parasto plūsmu. Ja gan lapā, gan tās jautājumos ir loģika, priekšroka tiks dota jautājumu loģikai. Pārliecinieties, ka tas atbilst jūsu paredzētajai plūsmai Lai iegūtu vairāk informācijas, apmeklējiet vietni {supportPageLink}.",
   "app.components.formBuilder.pinCount.maximum": "Maksimums",

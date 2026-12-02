@@ -1162,6 +1162,7 @@
   "app.components.formBuilder.otherOption": "Alternativet \"Annat\"",
   "app.components.formBuilder.otherOptionTooltip": "Låt deltagarna ange ett eget svar om de angivna svaren inte stämmer överens med deras preferenser",
   "app.components.formBuilder.page": "Sida",
+  "app.components.formBuilder.pageNotInForm": "Sidan finns inte längre",
   "app.components.formBuilder.pageRuleLabel": "Nästa sida är:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "Om ingen logik läggs till kommer formuläret att följa sitt normala flöde. Om både sidan och dess frågor har logik, kommer frågelogiken att ha företräde. Se till att detta stämmer överens med ditt avsedda flöde För mer information, besök {supportPageLink}",
   "app.components.formBuilder.pinCount.maximum": "Maximum",
