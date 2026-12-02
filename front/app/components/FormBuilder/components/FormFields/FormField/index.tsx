@@ -13,24 +13,19 @@ import { rgba } from 'polished';
 import styled from 'styled-components';
 
 import {
-  ICreateMatrixStatementsType,
   ICustomFieldInputType,
-  IFlatCreateCustomField,
   IFlatCustomField,
-  IOptionsType,
 } from 'api/custom_fields/types';
 import useDuplicateMapConfig from 'api/map_config/useDuplicateMapConfig';
 import useFormSubmissionsCount from 'api/submission_count/useSubmissionCount';
 
 import inputFormMessages from 'containers/Admin/projects/project/inputForm/messages';
 
-import { newFieldId } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 import Modal from 'components/UI/Modal';
 import MoreActionsMenu from 'components/UI/MoreActionsMenu';
 
 import { MessageDescriptor, useIntl } from 'utils/cl-intl';
-import { generateTempId } from 'utils/helperUtils';
 import { useParams } from 'utils/router';
 
 import { FlexibleRow } from '../../FlexibleRow';
@@ -42,6 +37,7 @@ import FieldTitle from './FieldTitle';
 import IconsAndBadges from './IconsAndBadges';
 import Logic from './Logic';
 import messages from './messages';
+import { buildFieldCopy } from './utils';
 
 const FormFieldsContainer = styled(Box)`
   &:hover {
@@ -84,19 +80,6 @@ type Props = {
   actions: FieldActions;
 };
 
-const addCopyIndicatorToTitle = (
-  titleMultiloc: IFlatCustomField['title_multiloc'],
-  copyNoun: string
-) => {
-  const copiedTitleMultiloc = {};
-  Object.keys(titleMultiloc).forEach((lang) => {
-    const originalTitle = titleMultiloc[lang];
-    copiedTitleMultiloc[lang] =
-      originalTitle !== '' ? `${originalTitle} (${copyNoun})` : '';
-  });
-  return copiedTitleMultiloc;
-};
-
 export const FormField = memo(
   ({
     field,
@@ -130,64 +113,19 @@ export const FormField = memo(
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       !field?.constraints?.locks?.deletion;
 
-    const duplicateField = async (
-      originalField: IFlatCustomField
-    ): Promise<IFlatCreateCustomField> => {
-      const {
-        id: _id,
-        logic: _logic,
-        title_multiloc,
-        key: _key,
-        code: _code,
-        options,
-        matrix_statements,
-        ...rest
-      } = originalField;
-
-      const duplicatedOptions: IOptionsType[] = (options ?? []).map(
-        ({ id: _optionId, temp_id: _optionalTempId, ...rest }) => ({
-          temp_id: generateTempId(),
-          ...rest,
-        })
-      );
-
-      const duplicatedStatements: ICreateMatrixStatementsType[] = (
-        matrix_statements ?? []
-      ).map(({ id: _statementId, ...rest }) => ({
-        temp_id: generateTempId(),
-        ...rest,
-      }));
-
-      const duplicatedField: IFlatCreateCustomField = {
-        ...rest,
-        id: newFieldId(),
-        logic: originalField.input_type !== 'page' ? { rules: [] } : {},
-        ...(duplicatedOptions.length > 0 ? { options: duplicatedOptions } : {}),
-        ...(duplicatedStatements.length > 0
-          ? { matrix_statements: duplicatedStatements }
-          : {}),
-        title_multiloc: addCopyIndicatorToTitle(
-          title_multiloc,
-          formatMessage(messages.copyNoun)
-        ),
-      };
-
-      // Duplicate the map config if this is a mapping question
+    const copyField = async () => {
+      const copy = buildFieldCopy(field, formatMessage(messages.copyNoun));
       if (
-        MAPPING_INPUT_TYPES.includes(originalField.input_type) &&
+        MAPPING_INPUT_TYPES.includes(field.input_type) &&
         // TODO: Fix this the next time the file is edited.
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        originalField.map_config?.data?.id
+        field.map_config?.data?.id
       ) {
-        const newMapConfig = await duplicateMapConfig(
-          originalField.map_config.data.id
-        );
-
-        duplicatedField.mapConfig = newMapConfig;
-        duplicatedField.map_config_id = newMapConfig.data.id;
+        const mapConfig = await duplicateMapConfig(field.map_config.data.id);
+        copy.mapConfig = mapConfig;
+        copy.map_config_id = mapConfig.data.id;
       }
-
-      return duplicatedField;
+      actions.onInsertAfter(field.id, copy);
     };
 
     const editField = (tab: 'content' | 'logic') => {
@@ -218,8 +156,7 @@ export const FormField = memo(
             {
               handler: async (event: React.MouseEvent) => {
                 event.stopPropagation();
-                const duplicatedField = await duplicateField(field);
-                actions.onInsertAfter(field.id, duplicatedField);
+                await copyField();
               },
               label: formatMessage(messages.copyVerb),
               icon: 'copy' as const,
