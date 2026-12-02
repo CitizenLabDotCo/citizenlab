@@ -2203,7 +2203,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "يتم استبعاد المسؤولين والمديرين، كما هو محدد في إعدادات المنصة.",
   "app.containers.Admin.projects.project.insights.age": "السن",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "تحليل الذكاء الاصطناعي",
-  "app.containers.Admin.projects.project.insights.aiSensemaking": "الحصول على ملخص تحليل الذكاء الاصطناعي",
   "app.containers.Admin.projects.project.insights.areas": "المناطق",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "الأفكار المرتبطة",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "لا يمكن حساب معدل الإكمال في حالة عدم وجود ردود على الاستطلاع",

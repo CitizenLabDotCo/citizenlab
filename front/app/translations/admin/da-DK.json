@@ -2203,7 +2203,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Administratorer og projektledere er udeladt, som angivet i platformens indstillinger.",
   "app.containers.Admin.projects.project.insights.age": "Alder",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "AI-analyse",
-  "app.containers.Admin.projects.project.insights.aiSensemaking": "Få et AI Sensemaking-resumé",
   "app.containers.Admin.projects.project.insights.areas": "Områder",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Associerede ideer",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Kan ikke beregne gennemførelsesprocent, når der ikke findes nogen svar på undersøgelsen",

@@ -2203,7 +2203,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Gli amministratori e i gestori sono esclusi, come stabilito nelle impostazioni della piattaforma.",
   "app.containers.Admin.projects.project.insights.age": "Età",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "Analisi AI",
-  "app.containers.Admin.projects.project.insights.aiSensemaking": "Ottieni un riepilogo con l'IA",
   "app.containers.Admin.projects.project.insights.areas": "Aree",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Idee associate",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Impossibile calcolare il tasso di completamento quando non esistono risposte all'indagine",

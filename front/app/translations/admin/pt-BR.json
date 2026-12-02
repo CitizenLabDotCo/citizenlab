@@ -2203,7 +2203,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Administradores e gerentes são excluídos, conforme definido nas configurações da plataforma.",
   "app.containers.Admin.projects.project.insights.age": "Idade",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "Análise de IA",
-  "app.containers.Admin.projects.project.insights.aiSensemaking": "Obter um resumo de Sensemaking por IA",
   "app.containers.Admin.projects.project.insights.areas": "Áreas",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Ideias associadas",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Não é possível calcular a taxa de conclusão quando não há respostas à pesquisa",

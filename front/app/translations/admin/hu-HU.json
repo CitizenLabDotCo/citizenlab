@@ -2203,7 +2203,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Az adminisztrátorok és a kezelők kimaradnak a platformbeállításoknak megfelelően.",
   "app.containers.Admin.projects.project.insights.age": "Életkor",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "MI-elemzés",
-  "app.containers.Admin.projects.project.insights.aiSensemaking": "AI Sensemaking összefoglaló készítése",
   "app.containers.Admin.projects.project.insights.areas": "Területek",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Kapcsolódó ötletek",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "A kitöltési arány nem számítható ki, ha nem érkeztek válaszok a kérdőívre.",

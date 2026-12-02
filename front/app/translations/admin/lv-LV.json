@@ -2203,7 +2203,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Administratori un vadītāji netiek iekļauti, kā noteikts platformas iestatījumos.",
   "app.containers.Admin.projects.project.insights.age": "Vecums",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "AI analīze",
-  "app.containers.Admin.projects.project.insights.aiSensemaking": "Iegūt AI Sensemaking kopsavilkumu",
   "app.containers.Admin.projects.project.insights.areas": "Jomas",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Saistītās idejas",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Nevar aprēķināt pabeigšanas rādītāju, ja nav aptaujas atbilžu.",
