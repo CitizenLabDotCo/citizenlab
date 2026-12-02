@@ -39,6 +39,7 @@ import EmptyState from '../Phase/EmptyState';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
 import SetupCard from '../ProjectSetupPanel/SetupCard';
+import ReviewTabs from '../ReviewQueue/ReviewTabs';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
 import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
@@ -229,9 +230,15 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   if (phaseTotal === 0 && !isFiltered) {
     return (
       <ManageLayout side={<Card fillHeight>{addResponseCard}</Card>}>
-        <DesignSystemEmptyState context="panel" illustration="large">
-          {formatMessage(messages.manageEmpty)}
-        </DesignSystemEmptyState>
+        <ReviewTabs
+          phase={phase}
+          listLabel={formatMessage(messages.responses)}
+          listCount={0}
+        >
+          <DesignSystemEmptyState context="panel" illustration="large">
+            {formatMessage(messages.manageEmpty)}
+          </DesignSystemEmptyState>
+        </ReviewTabs>
         {addResponseModal}
       </ManageLayout>
     );
@@ -305,107 +312,113 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         )
       }
     >
-      <div className={styles.toolbar}>
-        {pendingDelete.pendingIds.length > 0 ? (
-          <ActionStatus
-            state="done"
-            message={formatMessage(inputManagerMessages.batchDeletedDone, {
-              inputTerm: 'response',
-              count: pendingDelete.pendingIds.length,
-            })}
-            action={{
-              label: formatMessage(messages.undo),
-              onPress: pendingDelete.undo,
-            }}
-            onDismiss={pendingDelete.commit}
-          />
-        ) : feedback ? (
-          <ActionStatus
-            state={feedback.state}
-            message={feedback.message}
-            onDismiss={dismiss}
-          />
-        ) : selectedIds.length > 0 ? (
-          <ResponseBatchBar
-            projectId={project.id}
-            responseIds={selectedIds}
-            onClear={selection.clear}
-            onDelete={deleteResponses}
-            canMarkNotSpam={canMarkNotSpam}
-            onFeedback={setFeedback}
-            selectAllFailed={selection.selectAllFailed}
-            onTagsChanged={(responseIds) => {
-              // Changed tags can take responses off a list filtered on tags.
-              if (filters.topics.length > 0) selection.deselect(responseIds);
-            }}
+      <ReviewTabs
+        phase={phase}
+        listLabel={formatMessage(messages.responses)}
+        listCount={phaseTotal}
+      >
+        <div className={styles.toolbar}>
+          {pendingDelete.pendingIds.length > 0 ? (
+            <ActionStatus
+              state="done"
+              message={formatMessage(inputManagerMessages.batchDeletedDone, {
+                inputTerm: 'response',
+                count: pendingDelete.pendingIds.length,
+              })}
+              action={{
+                label: formatMessage(messages.undo),
+                onPress: pendingDelete.undo,
+              }}
+              onDismiss={pendingDelete.commit}
+            />
+          ) : feedback ? (
+            <ActionStatus
+              state={feedback.state}
+              message={feedback.message}
+              onDismiss={dismiss}
+            />
+          ) : selectedIds.length > 0 ? (
+            <ResponseBatchBar
+              projectId={project.id}
+              responseIds={selectedIds}
+              onClear={selection.clear}
+              onDelete={deleteResponses}
+              canMarkNotSpam={canMarkNotSpam}
+              onFeedback={setFeedback}
+              selectAllFailed={selection.selectAllFailed}
+              onTagsChanged={(responseIds) => {
+                // Changed tags can take responses off a list filtered on tags.
+                if (filters.topics.length > 0) selection.deselect(responseIds);
+              }}
+            />
+          ) : (
+            <Text variant="title" tone="primary">
+              {filteredTotal !== undefined &&
+                formatMessage(messages.responseCount, { count: filteredTotal })}
+            </Text>
+          )}
+          <div className={styles.display}>
+            <SearchToggle
+              label={formatMessage(messages.searchResponses)}
+              searchTerm={searchTerm}
+              onChange={setSearchTerm}
+              resultCount={filteredTotal ?? 0}
+            />
+            <FilterMenu categories={categories} onClearAll={clearFilters} />
+          </div>
+        </div>
+        <FilterChips
+          categories={categories}
+          count={
+            filteredTotal !== undefined
+              ? formatMessage(messages.responseCount, { count: filteredTotal })
+              : undefined
+          }
+          cited={
+            filters.ids.length > 0
+              ? {
+                  label: formatMessage(askAiMessages.citedFilter, {
+                    count: filters.ids.length,
+                  }),
+                  onRemove: () => setFilters({ ids: [] }),
+                }
+              : undefined
+          }
+          onClearAll={clearFilters}
+        />
+        {isError ? (
+          <ListLoadError onRetry={() => refetch()} />
+        ) : !responses ? (
+          <ListRowsSkeleton />
+        ) : pageResponses.length === 0 ? (
+          <EmptyState
+            size="small"
+            description={formatMessage(messages.noMatchingResponses)}
           />
         ) : (
-          <Text variant="title" tone="primary">
-            {filteredTotal !== undefined &&
-              formatMessage(messages.responseCount, { count: filteredTotal })}
-          </Text>
+          <div className={isChangingList ? styles.dimmed : undefined}>
+            <ResponseTable
+              responses={pageResponses}
+              questions={questions}
+              columns={columns}
+              tagLabels={tagLabels}
+              onChangeColumns={setChosenColumns}
+              sort={sort}
+              onSort={setSort}
+              selectedIds={new Set(selectedIds)}
+              onSelectOnPage={selection.selectOnPage}
+              total={filteredTotal}
+              onSelectAll={selection.selectAll}
+              onClearSelection={selection.clear}
+              openResponseId={selectedIdeaId}
+              onOpen={openPanel}
+              currentPage={page}
+              lastPage={lastPage}
+              onChangePage={setPage}
+            />
+          </div>
         )}
-        <div className={styles.display}>
-          <SearchToggle
-            label={formatMessage(messages.searchResponses)}
-            searchTerm={searchTerm}
-            onChange={setSearchTerm}
-            resultCount={filteredTotal ?? 0}
-          />
-          <FilterMenu categories={categories} onClearAll={clearFilters} />
-        </div>
-      </div>
-      <FilterChips
-        categories={categories}
-        count={
-          filteredTotal !== undefined
-            ? formatMessage(messages.responseCount, { count: filteredTotal })
-            : undefined
-        }
-        cited={
-          filters.ids.length > 0
-            ? {
-                label: formatMessage(askAiMessages.citedFilter, {
-                  count: filters.ids.length,
-                }),
-                onRemove: () => setFilters({ ids: [] }),
-              }
-            : undefined
-        }
-        onClearAll={clearFilters}
-      />
-      {isError ? (
-        <ListLoadError onRetry={() => refetch()} />
-      ) : !responses ? (
-        <ListRowsSkeleton />
-      ) : pageResponses.length === 0 ? (
-        <EmptyState
-          size="small"
-          description={formatMessage(messages.noMatchingResponses)}
-        />
-      ) : (
-        <div className={isChangingList ? styles.dimmed : undefined}>
-          <ResponseTable
-            responses={pageResponses}
-            questions={questions}
-            columns={columns}
-            tagLabels={tagLabels}
-            onChangeColumns={setChosenColumns}
-            sort={sort}
-            onSort={setSort}
-            selectedIds={new Set(selectedIds)}
-            onSelectOnPage={selection.selectOnPage}
-            total={filteredTotal}
-            onSelectAll={selection.selectAll}
-            onClearSelection={selection.clear}
-            openResponseId={selectedIdeaId}
-            onOpen={openPanel}
-            currentPage={page}
-            lastPage={lastPage}
-            onChangePage={setPage}
-          />
-        </div>
-      )}
+      </ReviewTabs>
       <ResponsePanel
         responseId={selectedIdeaId}
         questions={panelQuestions(fields ?? [])}

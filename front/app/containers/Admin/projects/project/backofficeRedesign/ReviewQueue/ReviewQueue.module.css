@@ -1,0 +1,186 @@
+.tabs {
+  margin-bottom: var(--gv-space-12);
+}
+
+.tabCount {
+  composes: small from '../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-tertiary);
+}
+
+.queue {
+  container-type: inline-size;
+  display: flex;
+  padding-top: var(--gv-space-12);
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+.queueHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gv-space-16);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  overflow: hidden;
+  border: var(--gv-border-width-1) solid var(--gv-border-default);
+  border-radius: var(--gv-radius-12);
+}
+
+.source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-10);
+  padding: var(--gv-space-16);
+  border-right: var(--gv-border-width-1) solid var(--gv-border-default);
+  background: var(--gv-surface-sunken);
+}
+
+.sourceMeta {
+  composes: small from '../../../../../../design-system/typography.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-8);
+  color: var(--gv-text-secondary);
+}
+
+.received {
+  margin-left: auto;
+}
+
+.rawText {
+  composes: body from '../../../../../../design-system/typography.module.css';
+  margin: 0;
+  padding: var(--gv-space-10) var(--gv-space-12);
+  border: var(--gv-border-width-1) solid var(--gv-border-subtle);
+  border-radius: var(--gv-radius-8);
+  background: var(--gv-surface-panel);
+  color: var(--gv-text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.match {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+  padding: var(--gv-space-16);
+}
+
+.answerRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--gv-space-16);
+  gap: var(--gv-space-8);
+  align-items: start;
+}
+
+.confidence {
+  display: inline-block;
+  width: var(--gv-space-8);
+  height: var(--gv-space-8);
+  margin-top: var(--gv-space-6);
+  border-radius: var(--gv-radius-full);
+}
+
+.high {
+  background: var(--gv-icon-success);
+}
+
+.medium {
+  background: var(--gv-icon-warning);
+}
+
+.low {
+  background: var(--gv-border-danger);
+}
+
+.none {
+  background: var(--gv-surface-muted-strong);
+}
+
+.contribution {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+}
+
+.contributionMeta {
+  composes: small from '../../../../../../design-system/typography.module.css';
+  padding-left: var(--gv-space-24);
+  color: var(--gv-text-tertiary);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gv-space-8);
+  padding-top: var(--gv-space-4);
+}
+
+.footerNote {
+  composes: small from '../../../../../../design-system/typography.module.css';
+  flex: 1;
+  color: var(--gv-text-tertiary);
+}
+
+.rejectBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+  padding: var(--gv-space-12);
+  border-radius: var(--gv-radius-8);
+  background: var(--gv-surface-muted);
+}
+
+.rejectActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gv-space-8);
+}
+
+.rejectedList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-10);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rejectedItem {
+  composes: small from '../../../../../../design-system/typography.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gv-space-8);
+  color: var(--gv-text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}
+
+/* Narrow main columns stack the message above what AI found. */
+@container (max-width: 640px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .source {
+    border-right: 0;
+    border-bottom: var(--gv-border-width-1) solid var(--gv-border-default);
+  }
+}
