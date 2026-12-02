@@ -277,6 +277,7 @@ const SurveySetupModal = ({
             open={action === 'pdf'}
             onClose={closeAction}
             onUploaded={goToReview}
+            variant="panel"
           />
           <ImportExcelModal
             projectId={projectId}
@@ -284,6 +285,7 @@ const SurveySetupModal = ({
             open={action === 'excel'}
             onClose={closeAction}
             onUploaded={goToReview}
+            variant="panel"
           />
         </>
       )}
