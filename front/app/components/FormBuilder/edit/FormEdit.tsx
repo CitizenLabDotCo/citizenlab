@@ -25,6 +25,7 @@ import { isNewCustomFieldObject } from 'api/custom_fields/util';
 import useCustomForm from 'api/custom_form/useCustomForm';
 import { IPhaseData } from 'api/phases/types';
 
+import useDebouncedValue from 'hooks/useDebouncedValue';
 import useLocale from 'hooks/useLocale';
 
 import useAiAssistantEnabled from 'components/AiAssistant/useAiAssistantEnabled';
@@ -83,6 +84,8 @@ import {
   serverErrorsFor,
   validateFields,
 } from './validation';
+
+const VALIDATION_DELAY_MS = 300;
 
 type FormEditProps = {
   initialFields: IFlatCustomField[];
@@ -184,9 +187,12 @@ const FormEdit = ({
     () => createValidationSchema(formatMessage),
     [formatMessage]
   );
+  // Validating the whole form on every keystroke is slow for large forms.
+  // Saving validates the current fields itself.
+  const fieldsToValidate = useDebouncedValue(fields, VALIDATION_DELAY_MS);
   const validationErrors: ValidationErrorsById = useMemo(
-    () => validateFields(fields, schema),
-    [fields, schema]
+    () => validateFields(fieldsToValidate, schema),
+    [fieldsToValidate, schema]
   );
   const isDirty = useMemo(
     () => !isEqual(fields, savedFields),
