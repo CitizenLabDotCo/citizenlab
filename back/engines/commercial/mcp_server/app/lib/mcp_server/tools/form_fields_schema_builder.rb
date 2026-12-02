@@ -17,7 +17,13 @@ class McpServer::Tools::FormFieldsSchemaBuilder
     @field_schema ||= {
       type: 'object',
       properties: {
-        **id_properties,
+        id: {
+          type: 'string',
+          description: <<~DESC.squish
+            UUID. Identifies the field to update. A new field is created with the id it's given:
+            generate a new UUID to reference it from logic rules (e.g. a new page), or omit it.
+          DESC
+        },
         **field_properties,
         options: { type: 'array', items: option_schema },
         matrix_statements: { type: 'array', items: matrix_statement_schema }
@@ -88,8 +94,8 @@ class McpServer::Tools::FormFieldsSchemaBuilder
         type: 'string',
         writeOnly: true,
         description: <<~DESC.squish
-          Handle to reference new records from logic rules before they have an id.
-          Remapped to real IDs on save.
+          Handle to reference a new option from logic rules before it has an id.
+          Remapped to the real ID on save.
         DESC
       }
     }
@@ -176,15 +182,16 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           Branching logic. Native survey only. 
           
           Shape on selection fields:
-          { "rules": [{ "if": "<option_id|temp_id|'any_other_answer'|'no_answer'>", "goto_page_id": "<page_id|temp_id>" }] }. 
+          { "rules": [{ "if": "<option_id|option temp_id|'any_other_answer'|'no_answer'>", "goto_page_id": "<page_id>" }] }. 
 
           Shape on linear_scale and rating fields: the same, with "if" an integer from 1 to `maximum`
           instead of an option id. Rules on any other value are dropped on save.
           
           Shape on pages: 
-          { "next_page_id": "<page_id|temp_id>" }. 
+          { "next_page_id": "<page_id>" }. 
        
-          Temp IDs are remapped to real IDs on save.
+          Option temp IDs are remapped to real IDs on save. A new page is referenced by the
+          id it's created with.
         DESC
       },
 

@@ -80,6 +80,22 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(result.errors).to eq({ '1' => { id: [{ error: 'taken' }] } })
       expect(other_field.reload.resource).not_to eq(custom_form)
     end
+
+    it 'rejects an id that is not a uuid' do
+      result = save('page-2')
+
+      expect(result.errors).to eq({ '1' => { id: [{ error: 'invalid' }] } })
+    end
+
+    it 'rejects a temp_id on a field' do
+      result = described_class.new(custom_form, user, custom_fields: [
+        { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc },
+        { temp_id: 'TEMP-ID-PAGE', input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
+        { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+      ].map(&:with_indifferent_access)).update_all
+
+      expect(result.errors).to eq({ '1' => { temp_id: [{ error: 'unsupported' }] } })
+    end
   end
 
   describe 'performance' do
