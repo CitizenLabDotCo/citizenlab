@@ -28,6 +28,19 @@ install-front-dependencies: &install-front-dependencies
         cd ~/citizenlab/front
         npm ci
 
+# Every production cluster, as "<cl2_cluster_name> <AWS region>". The
+# cl2_cluster_name is the one in cl2-deployment's Scalr workspaces. Used by the
+# matrix jobs that deploy to each cluster.
+production-clusters: &production-clusters
+  - production-benelux eu-central-1
+  - prd-paris eu-west-3
+  - prd-stockholm eu-north-1
+  - prd-can ca-central-1
+  - prd-sam sa-east-1
+  - prd-usw us-west-2
+  - prd-uk eu-west-2
+  - prd-aus ap-southeast-2
+
 parameters:
   # This parameter is used to trigger the main workflow
   trigger:
@@ -164,6 +177,17 @@ commands:
           rm -rf ~/$(echo $CIRCLE_REPOSITORY_URL | cut -d '/' -f 2 | cut -d '.' -f 1)
           git clone -b "$CIRCLE_BRANCH" "$CIRCLE_REPOSITORY_URL" --depth 1
 
+  # Copies the AI assistant's skills into back/vendor/llm_skills, for the back image build.
+  copy-llm-skills:
+    steps:
+      # TODO(TAN-9082): the fingerprint of the skills repo's read-only deploy key, once it is in the project.
+      - add_ssh_keys:
+          fingerprints:
+            - "SHA256:bQoj9LmIppzl8el9PGqCbeTwkub4zwFgl0AGoYcfKyo"
+      - run:
+          name: Copy the AI assistant's skills into the back image
+          command: ~/citizenlab/bin/setup-llm-skills
+
 jobs:
   trigger-workflows:
     docker:
@@ -197,6 +221,9 @@ jobs:
             bin/check-claude-privacy.test.sh
             .githooks/pre-commit.test.sh
             bin/check-claude-privacy
+      - run:
+          name: Test copying the AI assistant's skills
+          command: bin/setup-llm-skills.test.sh
 
   changelogger:
     resource_class: small
@@ -252,6 +279,7 @@ jobs:
     steps:
       - echo_pipeline_parameters
       - shallow-clone
+      - copy-llm-skills
       - setup_remote_docker:
           docker_layer_caching: << parameters.docker_layer_caching >>
       - run: |
@@ -269,6 +297,7 @@ jobs:
     steps:
       - echo_pipeline_parameters
       - shallow-clone
+      - copy-llm-skills
       - setup_remote_docker:
           docker_layer_caching: false
       - run: |
@@ -609,6 +638,127 @@ jobs:
       - run: |
           docker login -u $DOCKER_USER -p $DOCKER_PASS
           docker push citizenlabdotco/custom-block-renderer:amd64-$CIRCLE_SHA1
+
+  # Points the branch tag (master, production) at this build: it is the tag the
+  # ECS task definitions run (cl2-deployment, aws/custom_block_renderer.tf).
+  # amd64 only, which is what those task definitions ask Fargate for.
+  custom-block-renderer-push-deployment-docker-image:
+    resource_class: small
+    docker:
+      - image: cimg/base:2025.01
+    steps:
+      - setup_remote_docker
+      - run: docker login -u $DOCKER_USER -p $DOCKER_PASS
+      - run: |
+          docker manifest create citizenlabdotco/custom-block-renderer:$CIRCLE_BRANCH \
+            citizenlabdotco/custom-block-renderer:amd64-$CIRCLE_SHA1
+          docker manifest push citizenlabdotco/custom-block-renderer:$CIRCLE_BRANCH
+
+  # Rolls one cluster's renderer onto the image the branch tag now points at, by
+  # forcing a new deployment of its ECS service: the task definition names the
+  # tag, so new tasks pull it again. The renderer is outside the swarm, so this is
+  # the only way it is ever deployed; a back-end deploy does not touch it.
+  #
+  # Signs in through CircleCI's OIDC token, so no AWS keys are stored here. The
+  # role it assumes may only redeploy this one service.
+  custom-block-renderer-deploy-to-ecs:
+    resource_class: small
+    docker:
+      - image: cimg/aws:2024.03
+    parameters:
+      # "<cl2_cluster_name> <AWS region>", as in the production-clusters list at
+      # the top of this file, e.g. "prd-paris eu-west-3".
+      cluster:
+        type: string
+    environment:
+      ECS_SERVICE: custom-block-renderer
+    steps:
+      - run:
+          name: Assume the cluster's deploy role
+          # CUSTOM_BLOCK_RENDERER_AWS_ACCOUNT_ID comes from the
+          # custom-block-renderer-deploy context. CircleCI only issues the OIDC
+          # token to jobs that use a context, so the context is needed either way.
+          command: |
+            set -- << parameters.cluster >>
+            cluster_name=$1
+            region=$2
+            if [ -z "$cluster_name" ] || [ -z "$region" ]; then
+              echo "Expected \"<cl2_cluster_name> <AWS region>\", got \"<< parameters.cluster >>\""
+              exit 1
+            fi
+            ecs_cluster="cl2-${cluster_name}-custom-block-renderer"
+
+            read -r key secret token \<<< "$(aws sts assume-role-with-web-identity \
+              --region "$region" \
+              --role-arn "arn:aws:iam::${CUSTOM_BLOCK_RENDERER_AWS_ACCOUNT_ID}:role/${ecs_cluster}-deploy" \
+              --role-session-name "circleci-${CIRCLE_BUILD_NUM}" \
+              --web-identity-token "${CIRCLE_OIDC_TOKEN_V2}" \
+              --duration-seconds 1800 \
+              --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \
+              --output text)"
+
+            {
+              echo "export ECS_CLUSTER=$ecs_cluster"
+              echo "export AWS_DEFAULT_REGION=$region"
+              # AWS_REGION wins over AWS_DEFAULT_REGION, and the project sets it.
+              echo "export AWS_REGION=$region"
+              echo "export AWS_ACCESS_KEY_ID=$key"
+              echo "export AWS_SECRET_ACCESS_KEY=$secret"
+              echo "export AWS_SESSION_TOKEN=$token"
+            } >> "$BASH_ENV"
+      - run:
+          name: Redeploy the renderer and wait for it
+          # Waiting for the service to be stable is not enough: a deployment that
+          # fails is rolled back (circuit breaker), and the rolled-back service is
+          # stable too. And ECS marks a deployment COMPLETED a while after the
+          # service is stable, which is immediate at 0 tasks. So this polls the
+          # deployment started here until it completes or fails.
+          command: |
+            # At 0 tasks there is nothing to roll out: the next task that starts
+            # pulls the branch tag anyway.
+            desired=$(aws ecs describe-services \
+              --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+              --query 'services[0].desiredCount' --output text)
+            if [ "$desired" = "0" ]; then
+              echo "$ECS_SERVICE runs 0 tasks in $ECS_CLUSTER; nothing to redeploy"
+              exit 0
+            fi
+
+            deployment=$(aws ecs update-service \
+              --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" \
+              --force-new-deployment \
+              --query 'service.deployments[?status==`PRIMARY`].id | [0]' --output text)
+            echo "Started deployment $deployment"
+
+            explain() {
+              aws ecs describe-services \
+                --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+                --query 'services[0].{deployments: deployments[].[id, status, rolloutState, desiredCount, runningCount, taskDefinition], events: events[:10].[createdAt, message]}' \
+                --output table
+            }
+
+            for _ in $(seq 1 120); do
+              state=$(aws ecs describe-services \
+                --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+                --query "services[0].deployments[?id=='$deployment'].rolloutState | [0]" --output text)
+              echo "Deployment $deployment: $state"
+              case "$state" in
+                COMPLETED) exit 0 ;;
+                FAILED) explain; exit 1 ;;
+                IN_PROGRESS) ;;
+                *)
+                  # The service no longer lists the deployment: something replaced
+                  # it, such as a Terraform apply, another deploy or a rollback.
+                  echo "Deployment $deployment is gone from the service."
+                  explain
+                  exit 1
+                  ;;
+              esac
+              sleep 10
+            done
+            echo "Deployment $deployment did not finish in 20 minutes"
+            explain
+            exit 1
 
   front-detect-deadcode:
     docker:
@@ -992,8 +1142,8 @@ jobs:
       - run:
           name: Start pulling in the large cypress image in parallel to continuing with the rest of the setup
           command: |
-              cd e2e
-              docker compose -f docker-compose.yml -f docker-compose.test.yml pull cypress
+            cd e2e
+            docker compose -f docker-compose.yml -f docker-compose.test.yml pull cypress
           background: true
       - run:
           name: Pull all images and create the containers, but don't start them yet
@@ -1018,8 +1168,8 @@ jobs:
       - run:
           name: Output the container logs
           command: |
-              cd e2e
-              docker compose -f docker-compose.yml -f docker-compose.test.yml logs -f
+            cd e2e
+            docker compose -f docker-compose.yml -f docker-compose.test.yml logs -f
           background: true
       - run:
           name: Run cypress
@@ -1445,18 +1595,51 @@ workflows:
   # CUSTOM BLOCK RENDERER
   # Named after the package in monorepo.json, like the back and front workflows:
   # monorepo.sh finds a package's last successful build by workflow name.
+  #
+  # Unlike the back end, building and deploying are one workflow, on master
+  # (staging) and production alike: there are no migrations or post-deploy tasks
+  # to order around, and a failed deploy fails the workflow, so monorepo.sh sees
+  # the package as changed again on the next push.
   custom_block_renderer:
     when:
       and:
         - << pipeline.parameters.custom_block_renderer >>
         - not: <<pipeline.parameters.run_deploy>>
-        - not:
-            equal: ["production", << pipeline.git.branch >>]
     jobs:
       - custom-block-renderer-test
       - custom-block-renderer-build-docker-image-amd64:
           context:
             - docker-hub-access
+      - custom-block-renderer-push-deployment-docker-image:
+          context: docker-hub-access
+          requires:
+            - custom-block-renderer-test
+            - custom-block-renderer-build-docker-image-amd64
+          filters:
+            branches:
+              only:
+                - master
+                - production
+      - custom-block-renderer-deploy-to-ecs:
+          name: Deploy the renderer to staging
+          context: custom-block-renderer-deploy
+          requires:
+            - custom-block-renderer-push-deployment-docker-image
+          filters:
+            branches:
+              only: master
+          cluster: staging eu-central-1
+      - custom-block-renderer-deploy-to-ecs:
+          name: Deploy the renderer to << matrix.cluster >>
+          context: custom-block-renderer-deploy
+          requires:
+            - custom-block-renderer-push-deployment-docker-image
+          filters:
+            branches:
+              only: production
+          matrix:
+            parameters:
+              cluster: *production-clusters
 
   # FRONT-END
   front:
@@ -1950,7 +2133,7 @@ workflows:
             - "South America"
             - "Canada"
             - "US West"
-      #     - "UK"
+            #     - "UK"
             - "Australia"
 
   manual-chromatic:

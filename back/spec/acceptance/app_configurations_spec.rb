@@ -146,33 +146,24 @@ resource 'AppConfigurations' do
       expect(json_response.dig(:data, :attributes, :style, :navbarTextColor)).to eq '#db2577'
     end
 
-    describe do
+    describe 'settings the schema rejects' do
+      using RSpec::Parameterized::TableSyntax
+
       before { header_token_for create(:super_admin) }
 
-      let(:settings) do
-        { gibberish_feature: { setting1: 'fake' } }.deep_stringify_keys!
+      where(:rejected, :settings) do
+        'an unsupported feature'            | { 'gibberish_feature' => { 'setting1' => 'fake' } }
+        'an unsupported setting'            | { 'core' => { 'fake_setting' => 'should_fail' } }
+        'a block style that does not exist' | { 'block_library' => { 'brand_style' => 'brutalist' } }
       end
 
-      example '[error] Updating the configuration with unsupported features fails', document: false do
-        do_request
-        assert_status 422
-        json_response = json_parse(response_body)
-        expect(json_response.dig(:errors, :settings)).to be_present
-      end
-    end
-
-    describe do
-      before { header_token_for create(:super_admin) }
-
-      let(:settings) do
-        { core: { fake_setting: 'should_fail' } }.deep_stringify_keys!
-      end
-
-      example '[error] Updating the configuration with unsupported settings fails', document: false do
-        do_request
-        assert_status 422
-        json_response = json_parse(response_body)
-        expect(json_response.dig(:errors, :settings)).to be_present
+      with_them do
+        example '[error] Updating the configuration fails', document: false do
+          do_request
+          assert_status 422
+          json_response = json_parse(response_body)
+          expect(json_response.dig(:errors, :settings)).to be_present
+        end
       end
     end
 
@@ -218,6 +209,14 @@ resource 'AppConfigurations' do
         assert_status 200
         expect(AppConfiguration.instance.reload.lifecycle_stage).to eq 'churned'
       end
+    end
+
+    example 'An admin changes the block style', document: false do
+      SettingsService.new.activate_feature!('block_library')
+      do_request(app_configuration: { settings: { block_library: { brand_style: 'magazine' } } })
+
+      assert_status 200
+      expect(AppConfiguration.instance.reload.settings('block_library', 'brand_style')).to eq 'magazine'
     end
 
     example 'An admin saves a helper text with unsafe HTML', document: false do

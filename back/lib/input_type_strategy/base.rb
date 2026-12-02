@@ -113,6 +113,12 @@ module InputTypeStrategy
       false
     end
 
+    # Operators a logic condition may use with this field as its source. Becomes the single
+    # registry behind supports_logic? (FE and BE), the Validator and the builder's pickers.
+    def logic_operators
+      []
+    end
+
     # The JSON schema for a single value, permissive by default.
     def json_schema
       {}
@@ -139,5 +145,15 @@ module InputTypeStrategy
     protected
 
     attr_reader :custom_field
+
+    # Logic on multiselect questions is no longer offered, but questions created
+    # before that keep the rules they already had.
+    LEGACY_MULTISELECT_LOGIC_CUTOFF = Time.utc(2026, 1, 18)
+
+    def legacy_multiselect_logic?
+      custom_field.created_at.present? &&
+        custom_field.created_at < LEGACY_MULTISELECT_LOGIC_CUTOFF &&
+        custom_field.logic_in_database&.dig('rules').present?
+    end
   end
 end
