@@ -5,8 +5,8 @@ interface Props {
   fields?: Record<string, unknown>;
 }
 
-// Registered in every public builder before any template exists, because a
-// saved layout naming a widget its builder does not know fails to load.
+// Every public builder must resolve this widget: a saved layout naming a widget
+// its builder does not know fails to load.
 const LibraryBlock = (_props: Props) => null;
 
 LibraryBlock.craft = {

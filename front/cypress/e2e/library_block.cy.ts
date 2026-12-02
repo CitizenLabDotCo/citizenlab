@@ -29,12 +29,13 @@ const contentNodes = (parent: string, text: string) => ({
   }),
 });
 
-const containerLayout = (text: string) => ({
+// Homepage and folder description layouts store their root as a plain div.
+const divLayout = (text: string) => ({
   ROOT: node({
-    type: { resolvedName: 'Container' },
+    type: 'div',
     nodes: ['TEXT', 'LIBRARY_BLOCK'],
     isCanvas: true,
-    displayName: 'Container',
+    displayName: 'div',
   }),
   ...contentNodes('ROOT', text),
 });
@@ -102,7 +103,7 @@ describe('Library block', () => {
   });
 
   it('renders the homepage holding one', () => {
-    cy.apiUpdateHomepageLayout({ craftjs_json: containerLayout(text) });
+    cy.apiUpdateHomepageLayout({ craftjs_json: divLayout(text) });
     cy.visit('/');
     cy.contains(text).should('be.visible');
   });
@@ -132,7 +133,7 @@ describe('Library block', () => {
   it('renders a folder page holding one', () => {
     if (!folder) throw new Error('folder not created');
 
-    cy.apiUpdateFolderLayout(folder.id, containerLayout(text));
+    cy.apiUpdateFolderLayout(folder.id, divLayout(text));
     cy.visit(`/folders/${folder.slug}`);
     cy.contains(text).should('be.visible');
   });
