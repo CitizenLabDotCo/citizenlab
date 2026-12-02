@@ -417,6 +417,19 @@ resource 'Idea Custom Fields' do
         expect(rating_field.reload.logic).to eq({ 'rules' => [{ 'if' => 2, 'goto_page_id' => new_page.id }] })
       end
 
+      example 'Accepts a new page that logic refers to by its temp_id, as older builders send it', document: false do
+        request = rating_request(logic: { rules: [{ if: 2, goto_page_id: 'TEMP-ID-PAGE' }, { if: 3, goto_page_id: form_end.id }] })
+        request[:custom_fields].insert(5, { temp_id: 'TEMP-ID-PAGE', input_type: 'page', page_layout: 'default', title_multiloc: { en: 'New page' } })
+        do_request request
+
+        assert_status 200
+        new_page = CustomField.find_by(resource: custom_form, title_multiloc: { en: 'New page' })
+        expect(rating_field.reload.logic).to eq({ 'rules' => [
+          { 'if' => 2, 'goto_page_id' => new_page.id },
+          { 'if' => 3, 'goto_page_id' => form_end.id }
+        ] })
+      end
+
       example 'Drops rating rules on a string or on a value outside the rating without an error', document: false do
         rules = [0, 1, '2', 6, 'yes'].map { |value| { if: value, goto_page_id: form_end.id } }
         do_request rating_request(logic: { rules: })

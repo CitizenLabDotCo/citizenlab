@@ -76,7 +76,7 @@ module IdeaCustomFields
       update_all_service = UpdateAllService.new(
         @custom_form,
         current_user,
-        custom_fields: update_all_params[:custom_fields],
+        custom_fields: with_ids_for_page_temp_ids(update_all_params[:custom_fields]),
         fields_last_updated_at: update_all_params[:fields_last_updated_at],
         form_save_type: update_all_params[:form_save_type],
         form_opened_at: update_all_params[:form_opened_at],
@@ -164,6 +164,24 @@ module IdeaCustomFields
           ],
           logic: {} }
       ])
+    end
+
+    # TODO: Remove once no builder from before new fields were sent with their id is open.
+    # Such a builder sends a new page with a temp_id, which logic goes to. The page is given a
+    # uuid as its id instead, and the logic goes to that id.
+    def with_ids_for_page_temp_ids(custom_fields)
+      id_map = Array(custom_fields).each_with_object({}) do |field, map|
+        map[field[:temp_id]] = SecureRandom.uuid if field[:id].blank? && field[:temp_id].present?
+      end
+      return custom_fields if id_map.empty?
+
+      custom_fields.map do |field|
+        field = field.to_h
+        field = field.except(:temp_id).merge(id: id_map[field[:temp_id]]) if id_map.key?(field[:temp_id])
+        logic = field[:logic]
+        field[:logic] = logic.merge(FormLogic::ReferenceWalker.remap(logic, id_map)) if logic.present?
+        field
+      end
     end
 
     def set_custom_form
