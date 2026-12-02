@@ -13,15 +13,8 @@ const refreshSnapshots = ({ layoutId }: { layoutId: string }) =>
     body: {},
   });
 
-/**
- * Runs every query the report has stored an answer for again, and keeps the new
- * answers: the moment the report stops showing the numbers it was written with
- * and starts showing today's.
- *
- * It is all of them or none — the report is one picture of one moment, and half a
- * refresh would date its charts differently. Every chart reads from those stored
- * answers, so they are all dropped from the cache afterwards.
- */
+// Every chart draws from the report's stored answers, so a refresh means they
+// all have to be fetched again.
 const useRefreshSnapshots = () => {
   const queryClient = useQueryClient();
 

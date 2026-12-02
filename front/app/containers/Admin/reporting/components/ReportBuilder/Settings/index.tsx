@@ -41,10 +41,6 @@ const ReportBuilderSettings = ({ reportId, saved, setSaved }: Props) => {
   const { phaseId } = useReportContext();
   const { save, isPending } = useSaveReport(reportId, setSaved);
 
-  // Closing the panel is how an admin says they are done with a widget, so what
-  // they just changed is written then instead of waiting for the Save button. A
-  // report with nothing outstanding is left alone, and so is one already being
-  // written, so closing the panel twice does not send the same report twice.
   const handleClose = () => {
     if (saved || isPending) return;
     save();

@@ -29,13 +29,12 @@ export interface IReportingQuery {
   };
 }
 
-// What a refresh did. The count is every stored answer the report holds, not the
-// charts that draw them: two charts asking the same question share one answer.
 export interface IQuerySnapshotRefresh {
   data: {
     id: string;
     type: 'query_snapshot_refresh';
     attributes: {
+      // Stored answers, not charts: two charts asking the same thing share one.
       refreshed: number;
       // Null when the report had nothing stored to refresh.
       executed_at: string | null;

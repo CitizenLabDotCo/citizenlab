@@ -95,8 +95,8 @@ const ContentBuilderTopBar = ({
     { ok: true; count: number } | { ok: false } | null
   >(null);
   const { query } = useEditor();
-  // The template seeding below writes one captured set of nodes, so it keeps its
-  // own call; everything an admin triggers goes through the shared save.
+  // The template seeding below saves one captured set of nodes, not the current
+  // ones, so it keeps its own call.
   const { mutate: updateReportLayout } = useUpdateReportLayout();
   const { save, isPending } = useSaveReport(reportId, setSaved);
   const { mutate: refreshSnapshots, isPending: isRefreshing } =
@@ -153,9 +153,6 @@ const ContentBuilderTopBar = ({
 
   const handleSave = () => save();
 
-  // The outcome is reported next to the button, the way the Word export reports
-  // its progress: a refresh changes every chart at once, so saying nothing would
-  // leave an admin guessing whether it happened.
   const handleRefreshData = () => {
     setRefreshResult(null);
     refreshSnapshots(
@@ -392,9 +389,8 @@ const ContentBuilderTopBar = ({
             }
           />
         </Box>
-        {/* Only reports that can hold chart blocks have stored answers to
-            refresh. Which of those blocks actually needs re-running is the
-            server's call: it re-runs the queries the report has stored. */}
+        {/* Only these reports can hold chart blocks, which is what has
+            stored answers to refresh. */}
         {llmReportingEnabled && (
           <Box ml="16px" display="flex" alignItems="center" gap="8px">
             <Tooltip

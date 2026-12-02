@@ -9,13 +9,7 @@ interface Options {
   onError?: () => void;
 }
 
-/**
- * Writes whatever the editor is holding to the report.
- *
- * The Save button, the save that has to happen before printing, and the settings
- * panel closing are the same write, so which nodes get sent and what counts as
- * saved afterwards is decided once rather than at each call site.
- */
+// Shared by the Save button, the save before printing and the settings panel.
 const useSaveReport = (
   reportId: string,
   setSaved: (savedNodes: SerializedNodes) => void

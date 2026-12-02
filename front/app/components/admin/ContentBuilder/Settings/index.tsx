@@ -11,11 +11,7 @@ import eventEmitter from 'utils/eventEmitter';
 
 interface Props {
   titles: Record<string, MessageDescriptor>;
-  /**
-   * Called when the panel is closed through its close button, after the widget is
-   * deselected. Deleting the widget closes the panel too but does not call this:
-   * it is a different intention, and it has its own event.
-   */
+  /** Not called when the panel closes because the widget was deleted. */
   onClose?: () => void;
 }
 
