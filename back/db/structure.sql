@@ -41,6 +41,7 @@ ALTER TABLE IF EXISTS ONLY public.projects_global_topics DROP CONSTRAINT IF EXIS
 ALTER TABLE IF EXISTS ONLY public.ideas_input_topics DROP CONSTRAINT IF EXISTS fk_rails_d68de6da88;
 ALTER TABLE IF EXISTS ONLY public.groups_projects DROP CONSTRAINT IF EXISTS fk_rails_d6353758d5;
 ALTER TABLE IF EXISTS ONLY public.idea_answer_edits DROP CONSTRAINT IF EXISTS fk_rails_d5c9e53973;
+ALTER TABLE IF EXISTS ONLY public.analysis_tag_suggestion_runs DROP CONSTRAINT IF EXISTS fk_rails_d4af1aef3b;
 ALTER TABLE IF EXISTS ONLY public.static_pages_spaces DROP CONSTRAINT IF EXISTS fk_rails_d41f96bbfb;
 ALTER TABLE IF EXISTS ONLY public.projects DROP CONSTRAINT IF EXISTS fk_rails_d1892257e3;
 ALTER TABLE IF EXISTS ONLY public.webhooks_subscriptions DROP CONSTRAINT IF EXISTS fk_rails_d182afe5ca;
@@ -171,6 +172,7 @@ ALTER TABLE IF EXISTS ONLY public.nav_bar_items DROP CONSTRAINT IF EXISTS fk_rai
 ALTER TABLE IF EXISTS ONLY public.volunteering_volunteers DROP CONSTRAINT IF EXISTS fk_rails_33a154a9ba;
 ALTER TABLE IF EXISTS ONLY public.webhooks_deliveries DROP CONSTRAINT IF EXISTS fk_rails_333f76f79b;
 ALTER TABLE IF EXISTS ONLY public.oauth_access_grants DROP CONSTRAINT IF EXISTS fk_rails_330c32d8d9;
+ALTER TABLE IF EXISTS ONLY public.analysis_tag_suggestion_runs DROP CONSTRAINT IF EXISTS fk_rails_2f37ed88c2;
 ALTER TABLE IF EXISTS ONLY public.admin_publications DROP CONSTRAINT IF EXISTS fk_rails_2de8e52eff;
 ALTER TABLE IF EXISTS ONLY public.report_builder_reports DROP CONSTRAINT IF EXISTS fk_rails_2db74936ca;
 ALTER TABLE IF EXISTS ONLY public.cosponsorships DROP CONSTRAINT IF EXISTS fk_rails_2d026b99a2;
@@ -516,6 +518,8 @@ DROP INDEX IF EXISTS public.index_analysis_tags_on_analysis_id;
 DROP INDEX IF EXISTS public.index_analysis_taggings_on_tag_id_and_input_id;
 DROP INDEX IF EXISTS public.index_analysis_taggings_on_tag_id;
 DROP INDEX IF EXISTS public.index_analysis_taggings_on_input_id;
+DROP INDEX IF EXISTS public.index_analysis_tag_suggestion_runs_on_user_id;
+DROP INDEX IF EXISTS public.index_analysis_tag_suggestion_runs_on_phase_id;
 DROP INDEX IF EXISTS public.index_analysis_summaries_on_background_task_id;
 DROP INDEX IF EXISTS public.index_analysis_questions_on_background_task_id;
 DROP INDEX IF EXISTS public.index_analysis_insights_on_insightable;
@@ -717,6 +721,7 @@ ALTER TABLE IF EXISTS ONLY public.analytics_dimension_locales DROP CONSTRAINT IF
 ALTER TABLE IF EXISTS ONLY public.analytics_dimension_dates DROP CONSTRAINT IF EXISTS analytics_dimension_dates_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_tags DROP CONSTRAINT IF EXISTS analysis_tags_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_taggings DROP CONSTRAINT IF EXISTS analysis_taggings_pkey;
+ALTER TABLE IF EXISTS ONLY public.analysis_tag_suggestion_runs DROP CONSTRAINT IF EXISTS analysis_tag_suggestion_runs_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_summaries DROP CONSTRAINT IF EXISTS analysis_summaries_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_questions DROP CONSTRAINT IF EXISTS analysis_questions_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_insights DROP CONSTRAINT IF EXISTS analysis_insights_pkey;
@@ -915,6 +920,7 @@ DROP VIEW IF EXISTS public.analytics_build_feedbacks;
 DROP TABLE IF EXISTS public.official_feedbacks;
 DROP TABLE IF EXISTS public.analysis_tags;
 DROP TABLE IF EXISTS public.analysis_taggings;
+DROP TABLE IF EXISTS public.analysis_tag_suggestion_runs;
 DROP TABLE IF EXISTS public.analysis_summaries;
 DROP TABLE IF EXISTS public.analysis_questions;
 DROP TABLE IF EXISTS public.analysis_insights;
@@ -1502,6 +1508,25 @@ CREATE TABLE public.analysis_summaries (
     updated_at timestamp(6) without time zone NOT NULL,
     accuracy double precision,
     generated_at timestamp without time zone
+);
+
+
+--
+-- Name: analysis_tag_suggestion_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.analysis_tag_suggestion_runs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    phase_id uuid NOT NULL,
+    user_id uuid,
+    status character varying DEFAULT 'queued'::character varying NOT NULL,
+    input_ids jsonb DEFAULT '[]'::jsonb NOT NULL,
+    total_count integer DEFAULT 0 NOT NULL,
+    suggest_new_tags boolean DEFAULT false NOT NULL,
+    locale character varying NOT NULL,
+    suggestions jsonb DEFAULT '[]'::jsonb NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
 );
 
 
@@ -5889,6 +5914,14 @@ ALTER TABLE ONLY public.analysis_summaries
 
 
 --
+-- Name: analysis_tag_suggestion_runs analysis_tag_suggestion_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_tag_suggestion_runs
+    ADD CONSTRAINT analysis_tag_suggestion_runs_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: analysis_taggings analysis_taggings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7437,6 +7470,20 @@ CREATE INDEX index_analysis_questions_on_background_task_id ON public.analysis_q
 --
 
 CREATE INDEX index_analysis_summaries_on_background_task_id ON public.analysis_summaries USING btree (background_task_id);
+
+
+--
+-- Name: index_analysis_tag_suggestion_runs_on_phase_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_analysis_tag_suggestion_runs_on_phase_id ON public.analysis_tag_suggestion_runs USING btree (phase_id);
+
+
+--
+-- Name: index_analysis_tag_suggestion_runs_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_analysis_tag_suggestion_runs_on_user_id ON public.analysis_tag_suggestion_runs USING btree (user_id);
 
 
 --
@@ -9878,6 +9925,14 @@ ALTER TABLE ONLY public.admin_publications
 
 
 --
+-- Name: analysis_tag_suggestion_runs fk_rails_2f37ed88c2; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_tag_suggestion_runs
+    ADD CONSTRAINT fk_rails_2f37ed88c2 FOREIGN KEY (phase_id) REFERENCES public.phases(id) ON DELETE CASCADE;
+
+
+--
 -- Name: oauth_access_grants fk_rails_330c32d8d9; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10918,6 +10973,14 @@ ALTER TABLE ONLY public.static_pages_spaces
 
 
 --
+-- Name: analysis_tag_suggestion_runs fk_rails_d4af1aef3b; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_tag_suggestion_runs
+    ADD CONSTRAINT fk_rails_d4af1aef3b FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: idea_answer_edits fk_rails_d5c9e53973; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11180,6 +11243,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202200100'),
 ('20261202180000'),
 ('20261202160000'),
 ('20261202140000'),

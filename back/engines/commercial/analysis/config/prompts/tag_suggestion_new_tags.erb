@@ -1,0 +1,23 @@
+At the end of this message is a list of contributions from citizens to an online participation project titled '<%= project_title %>'. The contributions are separated by lines.
+
+The project managers already tag contributions with these tags:
+<% if existing_tags.any? %>
+<% existing_tags.each do |tag| %>
+- <%= tag %>
+<% end %>
+<% else %>
+(no tags yet)
+<% end %>
+
+Your goal is to propose new tags for recurring themes that the existing tags don't cover, so the managers can tag the remaining contributions.
+
+Follow these rules:
+- Only propose a theme that comes back in several contributions.
+- Don't propose a tag that means the same as an existing tag.
+- Keep each tag short: one to three words, without details.
+- Propose at most <%= max_tags %> tags. Propose none if the existing tags already cover the contributions.
+- Write the tags in <%= language %>.
+
+Your response should only contain the new tags, one per line, each prefixed with a dash (`-`). If you propose none, respond with an empty line.
+
+<%= inputs_text %>

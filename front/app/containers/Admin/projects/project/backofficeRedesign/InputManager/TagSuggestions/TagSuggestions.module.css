@@ -1,0 +1,48 @@
+.text {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-secondary);
+}
+
+.error {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-danger);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-12);
+}
+
+.sectionTitle {
+  composes: smallStrong from '../../../../../../../design-system/typography.module.css';
+  margin: 0 0 var(--gv-space-4);
+  color: var(--gv-text-secondary);
+}
+
+.group {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gv-space-8);
+}
+
+/* Lines the group's box up with the title of its row. */
+.groupBox {
+  padding-top: var(--gv-space-10);
+}
+
+.groupRow {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.inputs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

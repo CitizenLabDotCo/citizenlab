@@ -11,6 +11,7 @@ import { IPhaseData } from 'api/phases/types';
 import { IProjectData } from 'api/projects/types';
 import { downloadSurveyResults } from 'api/survey_results/utils';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
 
@@ -26,6 +27,8 @@ import useTagsCategory from '../InputManager/FilterMenu/useTagsCategory';
 import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
+import tagSuggestionMessages from '../InputManager/TagSuggestions/messages';
+import TagSuggestionsModal from '../InputManager/TagSuggestions/TagSuggestionsModal';
 import useManagerParams from '../InputManager/useManagerParams';
 import usePanelNavigation from '../InputManager/usePanelNavigation';
 import useSelection from '../InputManager/useSelection';
@@ -104,6 +107,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
 
   const [chosenColumns, setChosenColumns] = useState<string[] | null>(null);
   const [addOpened, setAddOpened] = useState(false);
+  const [suggestingTags, setSuggestingTags] = useState(false);
+  const analysisEnabled = useFeatureFlag({ name: 'analysis' });
   const questions = columnQuestions(fields ?? []);
   const columns = chosenColumns ?? initialColumns(fields ?? []);
 
@@ -251,6 +256,17 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
               onClick: () => downloadSurveyResults(locale, phase),
             }}
           />
+          {analysisEnabled && (
+            <SetupCard
+              id="suggest-tags"
+              title={formatMessage(tagSuggestionMessages.suggestTags)}
+              behaviour={{
+                kind: 'action',
+                icon: 'sparkles-16',
+                onClick: () => setSuggestingTags(true),
+              }}
+            />
+          )}
         </Card>
       }
     >
@@ -354,6 +370,18 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         onDelete={(responseId) => deleteResponses([responseId])}
       />
       {addResponseModal}
+      {suggestingTags && filteredTotal !== undefined && (
+        <TagSuggestionsModal
+          phaseId={phase.id}
+          filters={filterParameters}
+          listedCount={filteredTotal}
+          countLabel={(count) =>
+            formatMessage(messages.responseCount, { count })
+          }
+          tagLabels={tagLabels}
+          onClose={() => setSuggestingTags(false)}
+        />
+      )}
     </ManageLayout>
   );
 };

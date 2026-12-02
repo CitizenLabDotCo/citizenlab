@@ -12,6 +12,7 @@ import { useIntl } from 'utils/cl-intl';
 
 import InputImporterModal from '../../Phase/BuildPanel/BuildFields/MethodSection/VotingOptionsSection/InputImporterModal';
 import messages from '../messages';
+import tagSuggestionMessages from '../TagSuggestions/messages';
 import { ManagerFilters, SetFilters } from '../useManagerParams';
 import { PhaseCounts } from '../usePhaseCounts';
 
@@ -32,6 +33,8 @@ interface Props {
   selectedIds: string[];
   filters: ManagerFilters;
   setFilters: SetFilters;
+  /** Left out where AI suggestions are not available. */
+  onSuggestTags?: () => void;
 }
 
 const SideColumn = ({
@@ -43,6 +46,7 @@ const SideColumn = ({
   selectedIds,
   filters,
   setFilters,
+  onSuggestTags,
 }: Props) => {
   const isVoting = phase.attributes.participation_method === 'voting';
   const { formatMessage } = useIntl();
@@ -85,7 +89,17 @@ const SideColumn = ({
           {exports}
         </Card>
       ) : (
-        <OfflineCollection phase={phase}>{exports}</OfflineCollection>
+        <OfflineCollection phase={phase}>
+          {onSuggestTags && (
+            <Disclosure
+              header="button"
+              title={formatMessage(tagSuggestionMessages.suggestTags)}
+              actionIcon="sparkles-16"
+              onPress={onSuggestTags}
+            />
+          )}
+          {exports}
+        </OfflineCollection>
       )}
       {offlineOpened && (
         <OfflineVotesModal

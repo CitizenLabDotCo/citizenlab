@@ -8,6 +8,7 @@ import { IPhaseData } from 'api/phases/types';
 import usePhases from 'api/phases/usePhases';
 import { IProjectData } from 'api/projects/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocalize from 'hooks/useLocalize';
 
 import { ManagerType } from 'components/admin/PostManager';
@@ -34,6 +35,7 @@ import NoMatches from './NoMatches';
 import SideColumn from './SideColumn';
 import OfflineCollection from './SideColumn/OfflineCollection';
 import SidePanel from './SidePanel';
+import TagSuggestionsModal from './TagSuggestions/TagSuggestionsModal';
 import useInputTermLabels from './useInputTermLabels';
 import useManagerParams, { DEFAULT_SORT } from './useManagerParams';
 import usePanelNavigation from './usePanelNavigation';
@@ -117,6 +119,11 @@ const InputManager = ({ project, phase }: Props) => {
   const { data: phases } = usePhases(project.id);
   const counts = usePhaseCounts(scope);
   const { statuses, tagOptions } = usePickerOptions(type, project.id);
+  const tagLabels = new Map(
+    tagOptions.map((option) => [option.value, option.label])
+  );
+  const analysisEnabled = useFeatureFlag({ name: 'analysis' });
+  const [suggestingTags, setSuggestingTags] = useState(false);
   const presets = useStatPresets({ type, phase, counts, statuses });
   const activePreset = presets.find((preset) =>
     isOnlyFilter(filters, preset.filter)
@@ -226,6 +233,9 @@ const InputManager = ({ project, phase }: Props) => {
           selectedIds={selection.selectedIds}
           filters={filters}
           setFilters={setFilters}
+          onSuggestTags={
+            analysisEnabled ? () => setSuggestingTags(true) : undefined
+          }
         />
       }
     >
@@ -311,11 +321,7 @@ const InputManager = ({ project, phase }: Props) => {
                 leadingVoteCount={leadingVoteCount}
                 onSort={setSort}
                 statuses={statuses}
-                tagLabels={
-                  new Map(
-                    tagOptions.map((option) => [option.value, option.label])
-                  )
-                }
+                tagLabels={tagLabels}
                 selectedIds={new Set(selection.selectedIds)}
                 onSelectOnPage={selection.selectOnPage}
                 total={filteredTotal}
@@ -346,6 +352,16 @@ const InputManager = ({ project, phase }: Props) => {
         onClose={() => setSelectedIdeaId(undefined)}
         isEditing={!!editingIdeaId}
       />
+      {suggestingTags && filteredTotal !== undefined && (
+        <TagSuggestionsModal
+          phaseId={phase.id}
+          filters={filterParameters}
+          listedCount={filteredTotal}
+          countLabel={termCount}
+          tagLabels={tagLabels}
+          onClose={() => setSuggestingTags(false)}
+        />
+      )}
       {editingIdeaId && (
         <EditInputModal
           key={editingIdeaId}
