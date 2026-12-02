@@ -2204,7 +2204,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Administratori i voditelji su izuzeti, kao što je postavljeno u postavkama platforme.",
   "app.containers.Admin.projects.project.insights.age": "Dob",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "Analiza umjetne inteligencije",
-  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": "Dohvati sažetak AI analize",
   "app.containers.Admin.projects.project.insights.areas": "Područja",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Povezane ideje",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Nije moguće izračunati stopu dovršetka kada ne postoje odgovori na anketu",

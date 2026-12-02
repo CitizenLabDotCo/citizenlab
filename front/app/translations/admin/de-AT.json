@@ -2204,7 +2204,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Admins und Manager*innen werden ausgeschlossen, wie in den Plattform-Einstellungen festgelegt.",
   "app.containers.Admin.projects.project.insights.age": "Alter",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "KI-Analyse",
-  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": "KI-Analyse-Zusammenfassung erhalten",
   "app.containers.Admin.projects.project.insights.areas": "Gebiete",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Assoziierte Ideen",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Berechnung der Abschlussquote nicht möglich, wenn keine Umfragebeantwortungen vorhanden sind",

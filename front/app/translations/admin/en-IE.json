@@ -2204,7 +2204,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Admins and managers are left out, as set in the platform settings.",
   "app.containers.Admin.projects.project.insights.age": "Age",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "AI analysis",
-  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": "Get an AI analysis summary",
   "app.containers.Admin.projects.project.insights.areas": "Areas",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Associated ideas",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Cannot calculate completion rate when no survey responses exist",

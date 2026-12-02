@@ -2204,7 +2204,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Platformbeheerders en beheerders worden uitgesloten, zoals ingesteld in de platforminstellingen.",
   "app.containers.Admin.projects.project.insights.age": "Leeftijd",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "AI-analyse",
-  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": "Ontvang een AI-analysesamenvatting",
   "app.containers.Admin.projects.project.insights.areas": "Gebieden",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Gerelateerde ideeën",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Kan voltooiingsratio niet berekenen als er geen vragenlijstreacties zijn",

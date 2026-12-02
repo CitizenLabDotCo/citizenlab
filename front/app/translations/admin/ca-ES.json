@@ -2204,7 +2204,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Els administradors i gestors en queden fora, tal com s'ha establert a la configuració de la plataforma.",
   "app.containers.Admin.projects.project.insights.age": "Edat",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "Anàlisi per IA",
-  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": "Obtenir un resum de l'anàlisi d'IA",
   "app.containers.Admin.projects.project.insights.areas": "Àrees",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Idees associades",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "No es pot calcular la taxa de finalització quan no hi ha respostes a l'enquesta",
