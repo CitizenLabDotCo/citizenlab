@@ -206,6 +206,7 @@ describe('Library block', () => {
     it('is added from the toolbox and shown on the published page', () => {
       if (!project) throw new Error('project not created');
 
+      stubBlockLibrary({});
       cy.apiUpdateProjectPageLayout(project.id, EMPTY_PROJECT_LAYOUT);
       cy.setAdminLoginCookie();
       cy.intercept('**/content_builder_layouts/project_page/upsert').as(
