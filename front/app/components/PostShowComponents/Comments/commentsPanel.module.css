@@ -72,3 +72,8 @@
   font-size: var(--gv-font-size-13);
   line-height: var(--gv-font-line-height-20);
 }
+
+/* The licence notice on the internal conversation tab, under the tabs. */
+.notice {
+  margin-top: var(--gv-space-16);
+}

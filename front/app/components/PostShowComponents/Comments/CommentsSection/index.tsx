@@ -4,6 +4,7 @@ import { Box, colors } from '@citizenlab/cl2-component-library';
 import styled, { css } from 'styled-components';
 import { ITab } from 'typings';
 
+import Banner from 'design-system/Banner';
 import Tabs, { Tab as PanelTab, TabList } from 'design-system/Tabs';
 
 import useIdeaById from 'api/ideas/useIdeaById';
@@ -17,6 +18,7 @@ import Warning from 'components/UI/Warning';
 
 import { useIntl } from 'utils/cl-intl';
 
+import panelStyles from '../commentsPanel.module.css';
 import { useIsPanelComments } from '../commentsVariant';
 import messages from '../messages';
 
@@ -106,11 +108,11 @@ const CommentsSection = ({
   const internalComments = (
     <>
       {!isInternalCommentingAllowed && (
-        <Box mt="16px">
-          <Warning>
+        <div className={panelStyles.notice}>
+          <Banner tone="info">
             {formatMessage(messages.internalCommentingNudgeMessage)}
-          </Warning>
-        </Box>
+          </Banner>
+        </div>
       )}
       {isInternalCommentingEnabled && (
         <InternalComments postId={postId} className={className} />
