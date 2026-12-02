@@ -157,8 +157,10 @@ const FormEdit = ({
 
   const [successMessageIsVisible, setSuccessMessageIsVisible] = useState(false);
   const [autosaveEnabled, setAutosaveEnabled] = useState(true);
+  // The state shows the save (spinner, editing lock) once React re-renders.
+  // The ref changes at once, so a second save() called before that re-render
+  // still sees the first one and doesn't send a request of its own.
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // Synchronous, to prevent double clicks and autosaves during a save.
   const isSubmittingRef = useRef(false);
   // Set when the form was changed elsewhere (AI assistant, schema editor):
   // the fields are replaced by the next load that started after this time.
