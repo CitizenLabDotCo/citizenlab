@@ -25,12 +25,17 @@ import messages from '../../messages';
 
 import usePages from './usePages';
 
+export type Answer = {
+  key: string | number;
+  label: string | undefined;
+};
+
 type QuestionRuleInputProps = {
   field: IFlatCustomField;
   fields: IFlatCustomField[];
   onLogicChange: (logic: LogicType) => void;
   validationError: string | undefined;
-  answer: { key: string | number | undefined; label: string | undefined };
+  answer: Answer;
 };
 
 export const QuestionRuleInput = ({
@@ -56,7 +61,6 @@ export const QuestionRuleInput = ({
   const otherRules = () => rules.filter((rule) => rule.if !== answer.key);
 
   const onSelectionChange = (page: IOption) => {
-    if (answer.key === undefined || answer.key === '') return;
     setRules([
       ...otherRules(),
       { if: answer.key, goto_page_id: page.value.toString() },
@@ -68,8 +72,7 @@ export const QuestionRuleInput = ({
   };
 
   const isCatchAllLogicRule =
-    answer.key &&
-    ['any_other_answer', 'no_answer'].includes(answer.key.toString());
+    answer.key === 'any_other_answer' || answer.key === 'no_answer';
 
   const ruleForAnswerLabel = ['multiselect', 'multiselect_image'].includes(
     field.input_type

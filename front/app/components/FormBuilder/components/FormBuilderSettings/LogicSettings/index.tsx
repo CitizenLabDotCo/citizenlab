@@ -16,21 +16,13 @@ import messages from '../../messages';
 import { FieldEditor } from '../fieldEditor';
 
 import { PageRuleInput } from './PageRuleInput';
-import { QuestionRuleInput } from './QuestionRuleInput';
+import { Answer, QuestionRuleInput } from './QuestionRuleInput';
 
 type LogicSettingsProps = {
   editor: FieldEditor;
   fields: IFlatCustomField[];
   builderConfig: ResolvedFormBuilderConfig | undefined;
 };
-
-export type AnswersType =
-  | {
-      // Undefined for an option that was neither saved nor edited yet.
-      key: string | number | undefined;
-      label: string | undefined;
-    }[]
-  | undefined;
 
 const LogicSettings = ({
   editor,
@@ -50,15 +42,12 @@ const LogicSettings = ({
   };
 
   // For Select Field
-  let answers: AnswersType = selectOptions
-    ? selectOptions
-        .filter((selectOption) =>
-          selectOption.title_multiloc[locale]?.toString()
-        )
-        .map((option) => ({
-          key: option.id || option.temp_id,
-          label: option.title_multiloc[locale]?.toString(),
-        }))
+  let answers: Answer[] | undefined = selectOptions
+    ? selectOptions.flatMap((option) => {
+        const key = option.id || option.temp_id;
+        const label = option.title_multiloc[locale]?.toString();
+        return key && label ? [{ key, label }] : [];
+      })
     : undefined;
   // For Linear Scale and Rating Fields
   if (['linear_scale', 'rating'].includes(field.input_type)) {
@@ -134,8 +123,8 @@ const LogicSettings = ({
             </Box>
           )}
           {answers &&
-            answers.map((answer, i) => (
-              <Box key={`${i}-${answer.key}`}>
+            answers.map((answer) => (
+              <Box key={answer.key}>
                 <QuestionRuleInput
                   field={field}
                   fields={fields}
