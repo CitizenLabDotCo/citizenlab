@@ -20,7 +20,7 @@ class WebApi::V1::IdeasController < ApplicationController
     ideas = ideas.includes(
       :idea_images,
       :idea_trending_info,
-      :input_topics,
+      :input_topics, :spam_check,
       :idea_status,
       :manual_votes_last_updated_by,
       {
@@ -383,7 +383,7 @@ class WebApi::V1::IdeasController < ApplicationController
       [Facets::Column.new(:idea_status_id), :idea_status],
       [Facets::IdeaInputTopic.new, :input_topics],
       *answer_facets,
-      *channel_facets
+      *staff_data_facets
     ]
   end
 

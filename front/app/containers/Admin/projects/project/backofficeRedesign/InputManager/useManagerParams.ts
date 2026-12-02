@@ -28,6 +28,7 @@ export interface ManagerFilters {
   channels: IdeaChannel[];
   reply?: ReplyFilter;
   contentWarnings?: boolean;
+  likelySpam?: boolean;
   source?: SourceFilter;
   phase?: string;
 }
@@ -49,6 +50,7 @@ const NO_REPLACED_FILTERS = {
   channel: undefined,
   feedback_needed: undefined,
   content_warnings: undefined,
+  likely_spam: undefined,
   source: undefined,
   phase: undefined,
 };
@@ -77,6 +79,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
           ? 'replied'
           : undefined,
       contentWarnings: search.content_warnings === 'true',
+      likelySpam: search.likely_spam === 'true',
       source: isSourceFilter(search.source) ? search.source : undefined,
       phase: search.phase === ALL_PHASES ? undefined : search.phase || phaseId,
     }),
@@ -99,6 +102,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       feedback_needed: filters.reply === 'awaiting' || undefined,
       official_feedback: filters.reply === 'replied' || undefined,
       content_warnings: filters.contentWarnings || undefined,
+      likely_spam: filters.likelySpam || undefined,
       imported: filters.source ? filters.source === 'imported' : undefined,
       phase: filters.phase,
       search: searchTerm,
@@ -130,6 +134,9 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       }
       if ('contentWarnings' in changes) {
         updates.content_warnings = changes.contentWarnings ? 'true' : undefined;
+      }
+      if ('likelySpam' in changes) {
+        updates.likely_spam = changes.likelySpam ? 'true' : undefined;
       }
       if ('source' in changes) updates.source = changes.source;
       if ('phase' in changes) {

@@ -7,8 +7,16 @@ module StaffDataFacets
 
   private
 
+  def staff_data_facets
+    [*channel_facets, *likely_spam_facets]
+  end
+
   def channel_facets
     moderates_ideas_without_filter?(:channels) ? [[Facets::Column.new(:channel), :channels]] : []
+  end
+
+  def likely_spam_facets
+    moderates_ideas_without_filter?(:likely_spam) ? [[Facets::LikelySpam.new, :likely_spam]] : []
   end
 
   # Staff data is only counted for a user who moderates every idea the facet is

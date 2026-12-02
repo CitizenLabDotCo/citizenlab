@@ -75,6 +75,17 @@ export const ideaChannels = [
 
 export type IdeaChannel = (typeof ideaChannels)[number];
 
+// Why an input is likely spam: the same text as an earlier input, one of many
+// inputs sent within minutes, random letters, or mostly links.
+export const spamReasons = [
+  'duplicate',
+  'burst',
+  'gibberish',
+  'links',
+] as const;
+
+export type SpamReason = (typeof spamReasons)[number];
+
 type ReactingIdeaActionDescriptor =
   | { enabled: true; disabled_reason: null; cancelling_enabled: boolean }
   | {
@@ -116,6 +127,11 @@ export interface IIdeaData {
     /** When a manager last changed a survey response's answers. Only sent to
      * moderators of the input's project. */
     edited_by_manager_at?: string | null;
+    /** Only sent to moderators of the input's project. */
+    likely_spam?: boolean;
+    /** The reasons it is likely spam that no manager dismissed. Only sent to
+     * moderators of the input's project. */
+    spam_reasons?: SpamReason[];
     official_feedbacks_count: number;
     /** Defined for all ideas regardless of participation method.
      * For participation_method voting, this is used for all voting_methods,
@@ -286,6 +302,7 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   official_feedback?: boolean;
   imported?: boolean;
   channels?: IdeaChannel[];
+  likely_spam?: boolean;
   filter_can_moderate?: boolean;
   basket_id?: string;
   transitive?: boolean;

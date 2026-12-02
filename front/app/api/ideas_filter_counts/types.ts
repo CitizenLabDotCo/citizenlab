@@ -26,6 +26,8 @@ export interface IIdeasFilterCounts {
       channel?: {
         [channel: string]: number;
       };
+      /** Only sent to moderators of every counted input. */
+      likely_spam?: number;
       custom_field_answers?: {
         [fieldId: string]: {
           [optionKey: string]: number;

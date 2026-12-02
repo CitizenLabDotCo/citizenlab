@@ -13,6 +13,7 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 
 import { ColumnKey, COLUMNS } from '../columns';
+import LikelySpamMark from '../LikelySpamMark';
 import messages from '../messages';
 
 import IdeaCell from './IdeaCell';
@@ -85,6 +86,7 @@ const IdeaRow = ({
             <Icon name="download-16" className={styles.markIcon} />
           </TooltipMark>
         )}
+        <LikelySpamMark idea={idea} />
       </Cell>
       {columns
         .filter((column) => !COLUMNS[column].mark)

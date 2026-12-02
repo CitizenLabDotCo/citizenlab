@@ -27,6 +27,7 @@ const PRESET_KEYS: FilterCategoryKey[] = [
   'assignee',
   'reply',
   'contentWarnings',
+  'likelySpam',
 ];
 
 const FilterChips = ({ categories, count, preset, onClearAll }: Props) => {

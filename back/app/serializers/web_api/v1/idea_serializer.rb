@@ -46,6 +46,18 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
     can_moderate?(object, params)
   }
 
+  attribute :likely_spam, if: proc { |object, params|
+    can_moderate?(object, params)
+  } do |object|
+    object.spam_check&.likely_spam? || false
+  end
+
+  attribute :spam_reasons, if: proc { |object, params|
+    can_moderate?(object, params)
+  } do |object|
+    object.spam_check&.active_reasons || []
+  end
+
   attribute :action_descriptors do |object, params|
     user_requirements_service = params[:user_requirements_service] || Permissions::UserRequirementsService.new(check_groups_and_verification: false)
     Permissions::IdeaPermissionsService.new(object, current_user(params), user_requirements_service: user_requirements_service).action_descriptors

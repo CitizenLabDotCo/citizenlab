@@ -88,6 +88,7 @@ ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rai
 ALTER TABLE IF EXISTS ONLY public.projects DROP CONSTRAINT IF EXISTS fk_rails_a2246de8b6;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_a2016447bc;
 ALTER TABLE IF EXISTS ONLY public.nav_bar_items DROP CONSTRAINT IF EXISTS fk_rails_a1b9ed1ddd;
+ALTER TABLE IF EXISTS ONLY public.idea_spam_checks DROP CONSTRAINT IF EXISTS fk_rails_a07846ebe9;
 ALTER TABLE IF EXISTS ONLY public.project_folders_folders DROP CONSTRAINT IF EXISTS fk_rails_9fde33dc89;
 ALTER TABLE IF EXISTS ONLY public.areas_projects DROP CONSTRAINT IF EXISTS fk_rails_9ecfc9d2b9;
 ALTER TABLE IF EXISTS ONLY public.event_images DROP CONSTRAINT IF EXISTS fk_rails_9dd6f2f888;
@@ -376,6 +377,8 @@ DROP INDEX IF EXISTS public.index_ideas_on_author_hash;
 DROP INDEX IF EXISTS public.index_ideas_input_topics_on_input_topic_id;
 DROP INDEX IF EXISTS public.index_ideas_input_topics_on_idea_id_and_input_topic_id;
 DROP INDEX IF EXISTS public.index_ideas_input_topics_on_idea_id;
+DROP INDEX IF EXISTS public.index_idea_spam_checks_on_text_digest;
+DROP INDEX IF EXISTS public.index_idea_spam_checks_on_idea_id;
 DROP INDEX IF EXISTS public.index_idea_relations_on_related_idea_id;
 DROP INDEX IF EXISTS public.index_idea_relations_on_idea_id_and_related_idea_id;
 DROP INDEX IF EXISTS public.index_idea_relations_on_idea_id;
@@ -644,6 +647,7 @@ ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS ideas_pkey;
 ALTER TABLE IF EXISTS ONLY public.ideas_phases DROP CONSTRAINT IF EXISTS ideas_phases_pkey;
 ALTER TABLE IF EXISTS ONLY public.ideas_input_topics DROP CONSTRAINT IF EXISTS ideas_input_topics_pkey;
 ALTER TABLE IF EXISTS ONLY public.idea_statuses DROP CONSTRAINT IF EXISTS idea_statuses_pkey;
+ALTER TABLE IF EXISTS ONLY public.idea_spam_checks DROP CONSTRAINT IF EXISTS idea_spam_checks_pkey;
 ALTER TABLE IF EXISTS ONLY public.idea_relations DROP CONSTRAINT IF EXISTS idea_relations_pkey;
 ALTER TABLE IF EXISTS ONLY public.idea_imports DROP CONSTRAINT IF EXISTS idea_imports_pkey;
 ALTER TABLE IF EXISTS ONLY public.idea_import_files DROP CONSTRAINT IF EXISTS idea_import_files_pkey;
@@ -818,6 +822,7 @@ DROP TABLE IF EXISTS public.identities;
 DROP TABLE IF EXISTS public.ideas_phases;
 DROP TABLE IF EXISTS public.ideas_input_topics;
 DROP VIEW IF EXISTS public.idea_trending_infos;
+DROP TABLE IF EXISTS public.idea_spam_checks;
 DROP TABLE IF EXISTS public.idea_relations;
 DROP TABLE IF EXISTS public.idea_imports;
 DROP TABLE IF EXISTS public.idea_import_files;
@@ -3213,6 +3218,22 @@ CREATE TABLE public.idea_relations (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     idea_id uuid NOT NULL,
     related_idea_id uuid NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: idea_spam_checks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.idea_spam_checks (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    idea_id uuid NOT NULL,
+    text_digest character varying,
+    answers_digest character varying,
+    reasons character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    dismissed_reasons character varying[] DEFAULT '{}'::character varying[] NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL
 );
@@ -6420,6 +6441,14 @@ ALTER TABLE ONLY public.idea_relations
 
 
 --
+-- Name: idea_spam_checks idea_spam_checks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.idea_spam_checks
+    ADD CONSTRAINT idea_spam_checks_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: idea_statuses idea_statuses_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8367,6 +8396,20 @@ CREATE UNIQUE INDEX index_idea_relations_on_idea_id_and_related_idea_id ON publi
 --
 
 CREATE INDEX index_idea_relations_on_related_idea_id ON public.idea_relations USING btree (related_idea_id);
+
+
+--
+-- Name: index_idea_spam_checks_on_idea_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_idea_spam_checks_on_idea_id ON public.idea_spam_checks USING btree (idea_id);
+
+
+--
+-- Name: index_idea_spam_checks_on_text_digest; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_idea_spam_checks_on_text_digest ON public.idea_spam_checks USING btree (text_digest);
 
 
 --
@@ -10491,6 +10534,14 @@ ALTER TABLE ONLY public.project_folders_folders
 
 
 --
+-- Name: idea_spam_checks fk_rails_a07846ebe9; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.idea_spam_checks
+    ADD CONSTRAINT fk_rails_a07846ebe9 FOREIGN KEY (idea_id) REFERENCES public.ideas(id) ON DELETE CASCADE;
+
+
+--
 -- Name: nav_bar_items fk_rails_a1b9ed1ddd; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11129,6 +11180,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202180000'),
 ('20261202160000'),
 ('20261202140000'),
 ('20261202100000'),

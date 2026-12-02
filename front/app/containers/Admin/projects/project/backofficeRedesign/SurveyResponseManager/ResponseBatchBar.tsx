@@ -6,7 +6,9 @@ import Text from 'design-system/Text';
 
 import { useIntl } from 'utils/cl-intl';
 
+import { BatchFeedback } from '../InputManager/BatchBar/useBatchFeedback';
 import inputManagerMessages from '../InputManager/messages';
+import NotSpamButton from '../InputManager/NotSpamButton';
 
 import DeleteResponsesDialog from './DeleteResponsesDialog';
 
@@ -14,6 +16,9 @@ interface Props {
   responseIds: string[];
   onClear: () => void;
   onDelete: (responseIds: string[]) => void;
+  /** Whether a selected response may be likely spam. */
+  canMarkNotSpam: boolean;
+  onFeedback: (feedback: BatchFeedback) => void;
   selectAllFailed: boolean;
 }
 
@@ -21,6 +26,8 @@ const ResponseBatchBar = ({
   responseIds,
   onClear,
   onDelete,
+  canMarkNotSpam,
+  onFeedback,
   selectAllFailed,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -34,6 +41,14 @@ const ResponseBatchBar = ({
           <Text as="span" variant="small" tone="danger" role="alert">
             {formatMessage(inputManagerMessages.selectAllFailed)}
           </Text>
+        )}
+
+        {canMarkNotSpam && (
+          <NotSpamButton
+            ideaIds={responseIds}
+            onFeedback={onFeedback}
+            onDone={onClear}
+          />
         )}
 
         <IconButton

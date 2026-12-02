@@ -98,6 +98,7 @@ Rails.application.routes.draw do
         get :as_markers, on: :collection, action: 'index_idea_markers'
         get :filter_counts, on: :collection
         delete :bulk_destroy, on: :collection
+        patch 'spam_checks/dismiss', on: :collection, to: 'spam_checks#dismiss'
         get 'draft/:phase_id', on: :collection, to: 'ideas#draft_by_phase'
 
         resources :official_feedback, shallow: true
@@ -277,6 +278,7 @@ Rails.application.routes.draw do
           post 'similar', on: :collection, action: 'similar_ideas'
         end
         resources :manual_responses, only: [:create]
+        post 'spam_checks', to: 'spam_checks#scan'
 
         resource :insights, only: [], controller: 'insights/phase_insights' do
           get '', action: 'show_insights'

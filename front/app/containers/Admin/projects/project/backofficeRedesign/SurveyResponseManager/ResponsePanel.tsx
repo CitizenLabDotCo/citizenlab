@@ -10,6 +10,7 @@ import useIdeaById from 'api/ideas/useIdeaById';
 import { useIntl } from 'utils/cl-intl';
 
 import inputManagerMessages from '../InputManager/messages';
+import LikelySpamBanner from '../InputManager/SidePanel/LikelySpamBanner';
 import PanelHeader, {
   PanelNavigation,
 } from '../InputManager/SidePanel/PanelHeader';
@@ -88,6 +89,7 @@ const ResponsePanel = ({
                 onPress={() => setDeleteDialogOpen(true)}
               />
             </div>
+            <LikelySpamBanner idea={response.data} />
             <ResponseAnswers response={response.data} questions={questions} />
             <AnswerHistory response={response.data} questions={questions} />
           </div>

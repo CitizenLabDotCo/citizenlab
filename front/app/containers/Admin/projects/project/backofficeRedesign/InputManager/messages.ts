@@ -1154,4 +1154,40 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelPhone',
     defaultMessage: 'Phone',
   },
+  likelySpam: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.likelySpam',
+    defaultMessage: 'Likely spam',
+  },
+  likelySpamReasons: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.likelySpamReasons',
+    defaultMessage: 'Likely spam: {reasons}',
+  },
+  spamReasonDuplicate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonDuplicate',
+    defaultMessage: 'the same text as an earlier input',
+  },
+  spamReasonBurst: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonBurst',
+    defaultMessage: 'sent with many similar inputs within minutes',
+  },
+  spamReasonGibberish: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonGibberish',
+    defaultMessage: 'random letters',
+  },
+  spamReasonLinks: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonLinks',
+    defaultMessage: 'mostly links',
+  },
+  notSpam: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notSpam',
+    defaultMessage: 'Not spam',
+  },
+  notSpamDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notSpamDone',
+    defaultMessage: 'Marked {count} as not spam',
+  },
+  notSpamFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notSpamFailed',
+    defaultMessage: 'Could not mark as not spam. Please try again.',
+  },
 });

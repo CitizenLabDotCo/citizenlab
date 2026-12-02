@@ -27,6 +27,7 @@ import usePickerOptions from '../usePickerOptions';
 import { toggled } from '../utils';
 
 import useChannelCategory from './useChannelCategory';
+import useLikelySpamCategory from './useLikelySpamCategory';
 
 export type FilterCategoryKey =
   | 'phase'
@@ -39,7 +40,8 @@ export type FilterCategoryKey =
   | 'signedUp'
   | 'cause'
   | 'agreement'
-  | 'contentWarnings';
+  | 'contentWarnings'
+  | 'likelySpam';
 
 export interface FilterCategory {
   key: FilterCategoryKey;
@@ -83,6 +85,11 @@ const useFilterCategories = ({
     selected: filters.channels,
     onChange: (channels) => setFilters({ channels }),
     counts: counts?.byChannel,
+  });
+  const likelySpamCategory = useLikelySpamCategory({
+    isSelected: !!filters.likelySpam,
+    onChange: (likelySpam) => setFilters({ likelySpam }),
+    count: counts?.likelySpam,
   });
 
   const statusOptions: Option[] = statuses.map((status) => {
@@ -215,6 +222,8 @@ const useFilterCategories = ({
       clear: () => setFilters({ contentWarnings: false }),
     });
   }
+
+  if (likelySpamCategory) categories.push(likelySpamCategory);
 
   // Proposals only ever belong to the phase they were posted in.
   if (isProposals) return categories;

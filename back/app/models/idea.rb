@@ -162,6 +162,8 @@ class Idea < ApplicationRecord
 
   has_many :idea_exposures, dependent: :destroy
   has_one :wise_voice_flag, as: :flaggable, class_name: 'WiseVoiceFlag', dependent: :destroy
+  # The database deletes the check with its input.
+  has_one :spam_check, class_name: 'IdeaSpamCheck', dependent: nil
 
   accepts_nested_attributes_for :text_images, :idea_images, :idea_files
 

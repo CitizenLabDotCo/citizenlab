@@ -13,6 +13,7 @@ import { timeAgo } from 'utils/dateUtils';
 
 import ChannelLabel from '../InputManager/ChannelLabel';
 import RowTitleButton from '../InputManager/IdeaTable/RowTitleButton';
+import LikelySpamMark from '../InputManager/LikelySpamMark';
 
 import { answerText } from './answers';
 import messages from './messages';
@@ -44,6 +45,7 @@ const ResponseRow = ({ response, columns, active, onOpen }: Props) => {
     >
       <Cell>
         <RowTitleButton title={respondent} onOpen={onOpen} />
+        <LikelySpamMark idea={response} />
       </Cell>
       <Cell tone="secondary">
         <span className={styles.submitted}>

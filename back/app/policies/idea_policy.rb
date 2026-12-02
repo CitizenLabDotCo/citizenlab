@@ -124,6 +124,11 @@ class IdeaPolicy < ApplicationPolicy
     update_answers?
   end
 
+  # Spam signals are staff data, like the channel an input came in through.
+  def dismiss_spam?
+    active? && UserRoleService.new.can_moderate_project?(record.project, user)
+  end
+
   # Managers can add a survey response they received offline, e.g. on paper.
   def create_manual_response?
     return false if !active?

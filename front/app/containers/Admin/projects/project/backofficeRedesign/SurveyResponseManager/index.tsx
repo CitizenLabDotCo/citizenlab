@@ -21,6 +21,7 @@ import useBatchFeedback from '../InputManager/BatchBar/useBatchFeedback';
 import FilterMenu from '../InputManager/FilterMenu';
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
 import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
+import useLikelySpamCategory from '../InputManager/FilterMenu/useLikelySpamCategory';
 import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
@@ -81,6 +82,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     ...scope,
     search: searchTerm,
     channels: filters.channels,
+    likely_spam: filters.likelySpam || undefined,
   };
   const listParameters = { ...filterParameters, sort, 'page[size]': PAGE_SIZE };
 
@@ -126,19 +128,34 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     (responses && getPageNumberFromUrl(responses.links.last)) || 1;
   const phaseTotal = phaseCounts?.data.attributes.total;
   const filteredTotal = filteredCounts?.data.attributes.total;
-  // The channel counts follow the search, but not the channel filter itself.
+  // Each count follows the other filters, but not its own.
   const channelCategory = useChannelCategory({
     selected: filters.channels,
     onChange: (channels) => setFilters({ channels }),
     counts: filteredCounts?.data.attributes.channel,
   });
-  const categories = [channelCategory];
-  const isFiltered = !!searchTerm || filters.channels.length > 0;
+  const likelySpamCategory = useLikelySpamCategory({
+    isSelected: !!filters.likelySpam,
+    onChange: (likelySpam) => setFilters({ likelySpam }),
+    count: filteredCounts?.data.attributes.likely_spam,
+  });
+  const categories = likelySpamCategory
+    ? [channelCategory, likelySpamCategory]
+    : [channelCategory];
+  const isFiltered =
+    !!searchTerm || filters.channels.length > 0 || !!filters.likelySpam;
 
   const selection = useSelection(pageResponses, filterParameters);
   const selectedIds = selection.selectedIds.filter(
     (id) => !pendingDelete.hiddenIds.has(id)
   );
+  // A selection across pages holds ids of responses that are not loaded.
+  const canMarkNotSpam =
+    !!filters.likelySpam ||
+    pageResponses.some(
+      (response) =>
+        selectedIds.includes(response.id) && response.attributes.likely_spam
+    );
 
   const openPanel = (responseId: string) => {
     selection.clear();
@@ -246,6 +263,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             responseIds={selectedIds}
             onClear={selection.clear}
             onDelete={deleteResponses}
+            canMarkNotSpam={canMarkNotSpam}
+            onFeedback={setFeedback}
             selectAllFailed={selection.selectAllFailed}
           />
         ) : (

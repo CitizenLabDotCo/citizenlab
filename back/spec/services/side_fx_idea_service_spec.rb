@@ -24,6 +24,13 @@ describe SideFxIdeaService do
         .exactly(1).times
     end
 
+    it 'checks a submitted input for likely spam' do
+      idea = create(:idea, publication_status: 'submitted', author: user)
+
+      expect { service.after_create(idea, user, phase) }
+        .to enqueue_job(LikelySpamCheckJob).with(idea).exactly(1).times
+    end
+
     it "logs a 'submitted' action job when the publication_status is submitted" do
       idea = create(:idea, publication_status: 'submitted', author: user)
 
