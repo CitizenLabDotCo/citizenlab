@@ -6,8 +6,6 @@ import { Box, Button, Label, Spinner } from '@citizenlab/cl2-component-library';
 import styled from 'styled-components';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
-import customFieldsKeys from 'api/custom_fields/keys';
-import useRawCustomFields from 'api/custom_fields/useRawCustomFields';
 import useAddMapConfig from 'api/map_config/useAddMapConfig';
 import useDuplicateMapConfig from 'api/map_config/useDuplicateMapConfig';
 import useMapConfigById from 'api/map_config/useMapConfigById';
@@ -23,7 +21,6 @@ import Modal from 'components/UI/Modal';
 import Warning from 'components/UI/Warning';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
-import { queryClient } from 'utils/cl-react-query/queryClient';
 import { getCenter, getZoomLevel } from 'utils/mapUtils/map';
 import { useParams } from 'utils/router';
 
@@ -42,17 +39,14 @@ type Props = {
 };
 
 const PointSettings = ({ editor: { field, update } }: Props) => {
-  const { projectId, phaseId } = useParams({ strict: false }) as {
+  const { projectId } = useParams({ strict: false }) as {
     projectId: string;
-    phaseId?: string;
   };
 
   const localize = useLocalize();
   const { formatMessage } = useIntl();
   const [showModal, setShowModal] = useState(false);
   const { data: projectMapConfig } = useProjectMapConfig(projectId);
-  const { data: rawCustomFields, isLoading: isLoadingRawFields } =
-    useRawCustomFields({ phaseId });
 
   const { mutateAsync: createMapConfig } = useAddMapConfig();
   const { mutateAsync: duplicateMapConfig } = useDuplicateMapConfig();
@@ -65,11 +59,7 @@ const PointSettings = ({ editor: { field, update } }: Props) => {
   // Default project map settings if not present
   const { data: appConfig } = useAppConfiguration();
 
-  // Get current map config ID for this field
-  const mapConfigId =
-    field.map_config_id ||
-    rawCustomFields?.data.find((rawField) => rawField.id === field.id)
-      ?.relationships?.map_config?.data?.id;
+  const mapConfigId = field.map_config_id;
 
   // Load map config
   const { data: fieldMapConfig, isLoading: isLoadingFieldConfig } =
@@ -139,13 +129,6 @@ const PointSettings = ({ editor: { field, update } }: Props) => {
   ]);
 
   const onModalClose = useCallback(() => {
-    queryClient.invalidateQueries({
-      queryKey: customFieldsKeys.list({
-        projectId,
-        phaseId,
-      }),
-    });
-
     // Get attributes from the map config
     // TODO: Fix this the next time the file is edited.
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -160,8 +143,6 @@ const PointSettings = ({ editor: { field, update } }: Props) => {
     }
     setShowModal(false);
   }, [
-    projectId,
-    phaseId,
     // TODO: Fix this the next time the file is edited.
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     mapConfig?.data?.attributes?.center_geojson,
@@ -180,7 +161,7 @@ const PointSettings = ({ editor: { field, update } }: Props) => {
     return null;
   }
 
-  if ((isLoadingFieldConfig && mapConfigId) || isLoadingRawFields) {
+  if (isLoadingFieldConfig && mapConfigId) {
     return (
       <Box my="24px">
         <Spinner />
