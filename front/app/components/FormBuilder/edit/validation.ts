@@ -46,14 +46,14 @@ export const validateFields = (
 // The settings panel validates its own field in the context of all the
 // others, so it shows the same errors a save would.
 export const createFieldResolver =
-  (getFields: () => BuilderField[], schema: ValidationSchema): Resolver =>
+  (fields: BuilderField[], schema: ValidationSchema): Resolver =>
   (values) => {
     if (!isBuilderField(values)) return { values, errors: {} };
 
-    const fields = getFields().map((field) =>
+    const fieldsWithValues = fields.map((field) =>
       field.uid === values.uid ? values : field
     );
-    const errors = validateFields(fields, schema)[values.uid];
+    const errors = validateFields(fieldsWithValues, schema)[values.uid];
     return errors ? { values: {}, errors } : { values, errors: {} };
   };
 

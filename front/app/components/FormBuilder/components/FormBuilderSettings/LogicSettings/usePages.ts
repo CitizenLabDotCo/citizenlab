@@ -2,7 +2,6 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import useLocalize from 'hooks/useLocalize';
 
-import { useBuilderFields } from 'components/FormBuilder/edit/BuilderFieldsContext';
 import { BuilderField } from 'components/FormBuilder/edit/state';
 
 import { useIntl } from 'utils/cl-intl';
@@ -21,10 +20,12 @@ const pageReference = (page: IFlatCustomField) => page.temp_id || page.id;
 
 // The pages a rule on this field can go to. The field's own page and the
 // pages before it are disabled.
-const usePages = (field: BuilderField): PageListType => {
+const usePages = (
+  field: BuilderField,
+  formCustomFields: BuilderField[]
+): PageListType => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const formCustomFields = useBuilderFields();
   const fieldNumbers = getFieldNumbers(formCustomFields);
 
   let currentPage: string | undefined;

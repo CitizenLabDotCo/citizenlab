@@ -2,7 +2,6 @@ import React from 'react';
 
 import { ICustomFieldSettingsTab } from 'api/custom_fields/types';
 
-import { BuilderFieldsProvider } from 'components/FormBuilder/edit/BuilderFieldsContext';
 import {
   BuilderField,
   toBuilderFields,
@@ -66,18 +65,16 @@ const renderPanel = ({
   onChange?: jest.Mock;
 }) => {
   const ui = (attempts: number) => (
-    <BuilderFieldsProvider value={fields}>
-      <FormBuilderSettings
-        field={field}
-        onChange={onChange}
-        getFields={() => fields}
-        currentTab={tab}
-        setCurrentTab={() => undefined}
-        saveAttempts={attempts}
-        closeSettings={() => undefined}
-        builderConfig={builderConfig}
-      />
-    </BuilderFieldsProvider>
+    <FormBuilderSettings
+      field={field}
+      fields={fields}
+      onChange={onChange}
+      currentTab={tab}
+      setCurrentTab={() => undefined}
+      saveAttempts={attempts}
+      closeSettings={() => undefined}
+      builderConfig={builderConfig}
+    />
   );
   const { rerender } = render(ui(saveAttempts));
   return { onChange, rerender: (attempts: number) => rerender(ui(attempts)) };

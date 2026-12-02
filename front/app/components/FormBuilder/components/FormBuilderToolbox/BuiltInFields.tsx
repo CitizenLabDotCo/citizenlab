@@ -6,7 +6,7 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import { Drop } from 'components/FormBuilder/components/DragAndDrop';
 import { fieldAreaDNDType } from 'components/FormBuilder/components/FormFields/constants';
-import { useBuilderFields } from 'components/FormBuilder/edit/BuilderFieldsContext';
+import { BuilderField } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
@@ -16,16 +16,16 @@ import messages from '../messages';
 import ToolboxItem from './ToolboxItem';
 
 interface BuiltInFieldsProps {
+  fields: BuilderField[];
   builderConfig: ResolvedFormBuilderConfig;
 }
 
-const BuiltInFields = ({ builderConfig }: BuiltInFieldsProps) => {
+const BuiltInFields = ({ fields, builderConfig }: BuiltInFieldsProps) => {
   const cosponsorsEnabled = useFeatureFlag({ name: 'input_cosponsorship' });
   const { formatMessage } = useIntl();
-  const formCustomFields = useBuilderFields();
   const enabledBuiltInFieldCodes = builderConfig.builtInFields
     .filter((code) => {
-      return !formCustomFields.some(
+      return !fields.some(
         (formField) => formField.code === code && formField.enabled
       );
     })

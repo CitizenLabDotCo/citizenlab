@@ -4,7 +4,6 @@ import { FormProvider, useForm } from 'react-hook-form';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { BuilderFieldsProvider } from 'components/FormBuilder/edit/BuilderFieldsContext';
 import { toBuilderFields } from 'components/FormBuilder/edit/state';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
@@ -25,11 +24,13 @@ const renderLogicSettings = (question: IFlatCustomField) => {
     const methods = useForm({ defaultValues: field });
 
     return (
-      <BuilderFieldsProvider value={fields}>
-        <FormProvider {...methods}>
-          <LogicSettings field={field} builderConfig={undefined} />
-        </FormProvider>
-      </BuilderFieldsProvider>
+      <FormProvider {...methods}>
+        <LogicSettings
+          field={field}
+          fields={fields}
+          builderConfig={undefined}
+        />
+      </FormProvider>
     );
   };
 

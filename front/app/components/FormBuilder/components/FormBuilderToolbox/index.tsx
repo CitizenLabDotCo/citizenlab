@@ -6,6 +6,7 @@ import { get } from 'lodash-es';
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 
+import { BuilderField } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
@@ -20,10 +21,14 @@ import LayoutFields from './LayoutFields';
 import ToolboxItem from './ToolboxItem';
 
 interface FormBuilderToolboxProps {
+  fields: BuilderField[];
   builderConfig: ResolvedFormBuilderConfig;
 }
 
-const FormBuilderToolbox = ({ builderConfig }: FormBuilderToolboxProps) => {
+const FormBuilderToolbox = ({
+  fields,
+  builderConfig,
+}: FormBuilderToolboxProps) => {
   const isFormMappingEnabled = useFeatureFlag({
     name: 'form_mapping',
   });
@@ -58,7 +63,7 @@ const FormBuilderToolbox = ({ builderConfig }: FormBuilderToolboxProps) => {
       <Box overflowY="auto" w="100%" display="inline">
         <LayoutFields builderConfig={builderConfig} />
         {builderConfig.displayBuiltInFields && (
-          <BuiltInFields builderConfig={builderConfig} />
+          <BuiltInFields fields={fields} builderConfig={builderConfig} />
         )}
         <Box display="flex" alignItems="center" ml="16px" mt="16px">
           <Title

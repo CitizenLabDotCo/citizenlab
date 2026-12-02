@@ -65,7 +65,6 @@ import {
   resolveFormBuilderConfig,
 } from '../utils';
 
-import { BuilderFieldsProvider } from './BuilderFieldsContext';
 import {
   BuilderField,
   adoptSavedFields,
@@ -137,7 +136,6 @@ const FormEdit = ({
   useLayoutEffect(() => {
     fieldsRef.current = fields;
   }, [fields]);
-  const getFields = useCallback(() => fieldsRef.current, []);
 
   const [selection, setSelection] = useState<Selection | undefined>();
   // Fields the admin opened and left; their errors show on the canvas.
@@ -437,132 +435,127 @@ const FormEdit = ({
   };
 
   return (
-    <BuilderFieldsProvider value={fields}>
-      <Box
-        display="flex"
-        flexDirection="column"
-        w="100%"
-        zIndex="10000"
-        position="fixed"
-        bgColor={colors.background}
-        h="100vh"
-        data-cy="e2e-survey-form-builder"
-      >
-        <HelmetIntl title={messages.helmetTitle} />
-        <FocusOn>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              save('manual');
-            }}
-          >
-            <FormBuilderTopBar
-              isSubmitting={isSubmitting}
-              builderConfig={builderConfig}
-              viewFormLink={viewFormLink}
-              autosaveEnabled={autosaveEnabled}
-              setAutosaveEnabled={setAutosaveEnabled}
-              phaseId={phaseId}
-              onFormSave={requestReload}
-              isDirty={isDirty}
-              customFields={fields}
-              locked={lockedByAssistant}
-            />
-            <DragAndDrop onDragEnd={reorderFields}>
-              <Drop id="droppable" type={pageDNDType}>
-                <Box mt={`${stylingConsts.menuHeight}px`} display="flex">
-                  <Box width="210px">
+    <Box
+      display="flex"
+      flexDirection="column"
+      w="100%"
+      zIndex="10000"
+      position="fixed"
+      bgColor={colors.background}
+      h="100vh"
+      data-cy="e2e-survey-form-builder"
+    >
+      <HelmetIntl title={messages.helmetTitle} />
+      <FocusOn>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            save('manual');
+          }}
+        >
+          <FormBuilderTopBar
+            isSubmitting={isSubmitting}
+            builderConfig={builderConfig}
+            viewFormLink={viewFormLink}
+            autosaveEnabled={autosaveEnabled}
+            setAutosaveEnabled={setAutosaveEnabled}
+            phaseId={phaseId}
+            onFormSave={requestReload}
+            isDirty={isDirty}
+            customFields={fields}
+            locked={lockedByAssistant}
+          />
+          <DragAndDrop onDragEnd={reorderFields}>
+            <Drop id="droppable" type={pageDNDType}>
+              <Box mt={`${stylingConsts.menuHeight}px`} display="flex">
+                <Box width="210px">
+                  <EditingLock locked={locked}>
+                    <FormBuilderToolbox
+                      fields={fields}
+                      builderConfig={builderConfig}
+                    />
+                  </EditingLock>
+                </Box>
+                <Box
+                  flex="1.8"
+                  border={`1px solid ${colors.grey400}`}
+                  overflowY="auto"
+                  zIndex="2"
+                  margin="0px"
+                  paddingBottom="100px"
+                  height={`calc(100vh - ${stylingConsts.menuHeight}px)`}
+                  px="30px"
+                >
+                  <Box mt="16px">
+                    <FormStatus
+                      successMessageIsVisible={successMessageIsVisible}
+                      setSuccessMessageIsVisible={setSuccessMessageIsVisible}
+                      isSubmitting={isSubmitting}
+                      builderConfig={builderConfig}
+                      projectId={projectId}
+                      phaseId={phaseId}
+                      isDirty={isDirty}
+                      hasErrors={hasErrors}
+                      staleData={saveErrors.staleData}
+                    />
+                    {lockedByAssistant && (
+                      <Warning mb="16px">
+                        {formatMessage(surveyAssistantMessages.editingLocked2)}
+                      </Warning>
+                    )}
                     <EditingLock locked={locked}>
-                      <FormBuilderToolbox builderConfig={builderConfig} />
+                      <FormFields
+                        fields={fields}
+                        selectedUid={selectedField?.uid}
+                        uidsWithErrors={uidsWithErrors}
+                        builderConfig={builderConfig}
+                        actions={fieldActions}
+                      />
                     </EditingLock>
                   </Box>
-                  <Box
-                    flex="1.8"
-                    border={`1px solid ${colors.grey400}`}
-                    overflowY="auto"
-                    zIndex="2"
-                    margin="0px"
-                    paddingBottom="100px"
-                    height={`calc(100vh - ${stylingConsts.menuHeight}px)`}
-                    px="30px"
-                  >
-                    <Box mt="16px">
-                      <FormStatus
-                        successMessageIsVisible={successMessageIsVisible}
-                        setSuccessMessageIsVisible={setSuccessMessageIsVisible}
-                        isSubmitting={isSubmitting}
-                        builderConfig={builderConfig}
-                        projectId={projectId}
-                        phaseId={phaseId}
-                        isDirty={isDirty}
-                        hasErrors={hasErrors}
-                        staleData={saveErrors.staleData}
-                      />
-                      {lockedByAssistant && (
-                        <Warning mb="16px">
-                          {formatMessage(
-                            surveyAssistantMessages.editingLocked2
-                          )}
-                        </Warning>
-                      )}
-                      <EditingLock locked={locked}>
-                        <FormFields
-                          fields={fields}
-                          selectedUid={selectedField?.uid}
-                          uidsWithErrors={uidsWithErrors}
-                          builderConfig={builderConfig}
-                          actions={fieldActions}
-                        />
-                      </EditingLock>
-                    </Box>
-                  </Box>
-                  <Box
-                    flex={
-                      !isNilOrError(selectedField) || assistantEnabled
-                        ? '1'
-                        : '0'
-                    }
-                  >
-                    {selection && selectedField && (
-                      <EditingLock locked={locked}>
-                        <FormBuilderSettings
-                          key={`${selectedField.uid}-${savedVersion}`}
-                          field={selectedField}
-                          onChange={onFieldChange}
-                          getFields={getFields}
-                          currentTab={selection.tab}
-                          setCurrentTab={(tab) =>
-                            select(selectedField.uid, tab)
-                          }
-                          serverErrors={selectedFieldServerErrors}
-                          saveAttempts={saveAttempts}
-                          closeSettings={closeSettings}
-                          builderConfig={builderConfig}
-                        />
-                      </EditingLock>
-                    )}
-                    {/* Hidden, not unmounted, so a typed request survives editing a field. */}
-                    {assistantEnabled && (
-                      <Box display={selectedField ? 'none' : 'block'}>
-                        <SurveyAssistant
-                          phaseId={phaseId}
-                          projectId={projectId}
-                          onFormReplaced={() => {
-                            resetCopyFrom();
-                            setSelection(undefined);
-                            requestReload();
-                          }}
-                        />
-                      </Box>
-                    )}
-                  </Box>
                 </Box>
-              </Drop>
-            </DragAndDrop>
-          </form>
-        </FocusOn>
-      </Box>
-    </BuilderFieldsProvider>
+                <Box
+                  flex={
+                    !isNilOrError(selectedField) || assistantEnabled ? '1' : '0'
+                  }
+                >
+                  {selection && selectedField && (
+                    <EditingLock locked={locked}>
+                      <FormBuilderSettings
+                        key={`${selectedField.uid}-${savedVersion}`}
+                        field={selectedField}
+                        fields={fields}
+                        onChange={onFieldChange}
+                        currentTab={selection.tab}
+                        setCurrentTab={(tab) => select(selectedField.uid, tab)}
+                        serverErrors={selectedFieldServerErrors}
+                        saveAttempts={saveAttempts}
+                        closeSettings={closeSettings}
+                        builderConfig={builderConfig}
+                      />
+                    </EditingLock>
+                  )}
+                  {/* Hidden, not unmounted, so a typed request survives editing a field. */}
+                  {assistantEnabled && (
+                    <Box display={selectedField ? 'none' : 'block'}>
+                      <SurveyAssistant
+                        phaseId={phaseId}
+                        projectId={projectId}
+                        onFormReplaced={() => {
+                          resetCopyFrom();
+                          setSelection(undefined);
+                          requestReload();
+                        }}
+                      />
+                    </Box>
+                  )}
+                </Box>
+              </Box>
+            </Drop>
+          </DragAndDrop>
+        </form>
+      </FocusOn>
+    </Box>
   );
 };
 

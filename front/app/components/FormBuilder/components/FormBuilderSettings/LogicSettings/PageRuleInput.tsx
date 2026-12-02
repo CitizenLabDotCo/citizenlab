@@ -14,7 +14,6 @@ import { LogicType } from 'api/custom_fields/types';
 
 import { getTitleFromPageId } from 'components/FormBuilder/components/FormFields/FormField/Logic/utils';
 import { getFieldNumbers } from 'components/FormBuilder/components/utils';
-import { useBuilderFields } from 'components/FormBuilder/edit/BuilderFieldsContext';
 import { BuilderField } from 'components/FormBuilder/edit/state';
 import { findNextPageAfterCurrentPage } from 'components/FormBuilder/utils';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
@@ -29,16 +28,20 @@ import usePages from './usePages';
 
 type RuleInputProps = {
   field: BuilderField;
+  fields: BuilderField[];
   validationError?: string;
 };
 
-export const PageRuleInput = ({ field, validationError }: RuleInputProps) => {
+export const PageRuleInput = ({
+  field,
+  fields,
+  validationError,
+}: RuleInputProps) => {
   const fieldId = field.temp_id || field.id;
-  const pages = usePages(field);
+  const pages = usePages(field, fields);
   const { formatMessage } = useIntl();
   const { setValue, watch, trigger } = useFormContext();
   const logic: LogicType | undefined = watch('logic');
-  const fields = useBuilderFields();
   const selectedPage = logic?.next_page_id ?? undefined;
   const [showRuleInput, setShowRuleInput] = useState(!!selectedPage);
   const isRuleInvalid =

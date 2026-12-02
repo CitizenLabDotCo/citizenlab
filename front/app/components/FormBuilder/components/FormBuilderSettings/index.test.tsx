@@ -5,7 +5,6 @@ import {
   ICustomFieldSettingsTab,
 } from 'api/custom_fields/types';
 
-import { BuilderFieldsProvider } from 'components/FormBuilder/edit/BuilderFieldsContext';
 import { BuilderField } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
@@ -54,18 +53,16 @@ const renderSettings = (
   tab: ICustomFieldSettingsTab = 'content'
 ) => {
   render(
-    <BuilderFieldsProvider value={[field]}>
-      <FormBuilderSettings
-        field={field}
-        onChange={() => undefined}
-        getFields={() => [field]}
-        currentTab={tab}
-        setCurrentTab={() => undefined}
-        saveAttempts={0}
-        closeSettings={() => undefined}
-        builderConfig={config}
-      />
-    </BuilderFieldsProvider>
+    <FormBuilderSettings
+      field={field}
+      fields={[field]}
+      onChange={() => undefined}
+      currentTab={tab}
+      setCurrentTab={() => undefined}
+      saveAttempts={0}
+      closeSettings={() => undefined}
+      builderConfig={config}
+    />
   );
 };
 

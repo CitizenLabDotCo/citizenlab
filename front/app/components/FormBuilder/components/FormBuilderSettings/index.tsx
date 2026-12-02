@@ -39,10 +39,10 @@ interface Props {
   // The panel edits this field in its own form, which takes the field's
   // values when the panel opens and reports every change through onChange.
   field: BuilderField;
+  // All of the builder's fields. Validation and the logic tab need them:
+  // logic targets depend on the other fields.
+  fields: BuilderField[];
   onChange: (field: BuilderField) => void;
-  // All of the builder's fields, read when validating: some checks (logic
-  // targets) depend on the other fields.
-  getFields: () => BuilderField[];
   currentTab: ICustomFieldSettingsTab;
   setCurrentTab: (tab: ICustomFieldSettingsTab) => void;
   // Errors the server returned for this field on the last save.
@@ -55,8 +55,8 @@ interface Props {
 
 const FormBuilderSettings = ({
   field,
+  fields,
   onChange,
-  getFields,
   currentTab,
   setCurrentTab,
   serverErrors,
@@ -65,9 +65,15 @@ const FormBuilderSettings = ({
   builderConfig,
 }: Props) => {
   const { formatMessage } = useIntl();
+  const schema = useMemo(
+    () => createValidationSchema(formatMessage),
+    [formatMessage]
+  );
+  // useForm takes its options again on every render, so validation always
+  // sees the current fields.
   const resolver = useMemo(
-    () => createFieldResolver(getFields, createValidationSchema(formatMessage)),
-    [getFields, formatMessage]
+    () => createFieldResolver(fields, schema),
+    [fields, schema]
   );
   // Untyped like the inputs in components/HookForm, which take a field name.
   const methods = useForm<FieldValues>({
@@ -206,7 +212,11 @@ const FormBuilderSettings = ({
           <ContentSettings field={field} builderConfig={builderConfig} />
         )}
         {showTabbedSettings && currentTab === 'logic' && (
-          <LogicSettings field={field} builderConfig={builderConfig} />
+          <LogicSettings
+            field={field}
+            fields={fields}
+            builderConfig={builderConfig}
+          />
         )}
       </Box>
     </FormProvider>

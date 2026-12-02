@@ -20,6 +20,7 @@ import { QuestionRuleInput } from './QuestionRuleInput';
 
 type LogicSettingsProps = {
   field: BuilderField;
+  fields: BuilderField[];
   builderConfig: ResolvedFormBuilderConfig | undefined;
 };
 
@@ -30,7 +31,11 @@ export type AnswersType =
     }[]
   | undefined;
 
-const LogicSettings = ({ field, builderConfig }: LogicSettingsProps) => {
+const LogicSettings = ({
+  field,
+  fields,
+  builderConfig,
+}: LogicSettingsProps) => {
   const { formatMessage } = useIntl();
   const {
     watch,
@@ -108,7 +113,11 @@ const LogicSettings = ({ field, builderConfig }: LogicSettingsProps) => {
                 </Warning>
               )}
           </Box>
-          <PageRuleInput field={field} validationError={validationError} />
+          <PageRuleInput
+            field={field}
+            fields={fields}
+            validationError={validationError}
+          />
         </>
       ) : (
         <>
@@ -128,6 +137,7 @@ const LogicSettings = ({ field, builderConfig }: LogicSettingsProps) => {
               <Box key={`${i}-${answer.key}`}>
                 <QuestionRuleInput
                   field={field}
+                  fields={fields}
                   validationError={validationError}
                   answer={answer}
                 />

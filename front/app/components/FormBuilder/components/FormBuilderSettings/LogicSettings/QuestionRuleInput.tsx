@@ -12,7 +12,6 @@ import { useFormContext } from 'react-hook-form';
 
 import { LogicType, QuestionRuleType } from 'api/custom_fields/types';
 
-import { useBuilderFields } from 'components/FormBuilder/edit/BuilderFieldsContext';
 import { BuilderField } from 'components/FormBuilder/edit/state';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 import ErrorComponent from 'components/UI/Error';
@@ -26,22 +25,23 @@ import usePages from './usePages';
 
 type QuestionRuleInputProps = {
   field: BuilderField;
+  fields: BuilderField[];
   validationError: string | undefined;
   answer: { key: string | number | undefined; label: string | undefined };
 };
 
 export const QuestionRuleInput = ({
   field,
+  fields,
   answer,
   validationError,
 }: QuestionRuleInputProps) => {
   const fieldId = field.temp_id || field.id;
-  const pages = usePages(field);
+  const pages = usePages(field, fields);
   const { formatMessage } = useIntl();
   const { setValue, watch, trigger } = useFormContext();
   const logic: LogicType = watch('logic') ?? {};
   const rules: QuestionRuleType[] = logic.rules ?? [];
-  const fields = useBuilderFields();
   const rule = rules.find((rule) => rule.if === answer.key);
   const selectedPage = rule?.goto_page_id;
   const ruleIsInvalid = rule ? !isRuleValid(rule, fieldId, fields) : false;
