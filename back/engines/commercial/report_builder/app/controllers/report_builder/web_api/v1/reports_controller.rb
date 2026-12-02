@@ -43,6 +43,15 @@ module ReportBuilder
 
         def create
           report = authorize(ReportBuilder::Report.new(create_params))
+
+          # A phase may hold several reports, but no screen reaches past its first
+          # one yet, so two admins asking at once would leave one of them holding a
+          # report nobody can open or delete. Hand back the one that is already
+          # there instead of making a second. A copy never lands here: it comes off
+          # the phase.
+          existing = existing_phase_report(report)
+          return render json: serialize_report(existing), status: :ok if existing
+
           side_fx_service.before_create(report, current_user)
           return send_unprocessable_entity(report) unless report.save
 
@@ -276,6 +285,15 @@ module ReportBuilder
           @report ||= authorize(
             ReportBuilder::Report.includes(:layout).find(params[:id])
           )
+        end
+
+        # The report a phase already has, if the request is asking for one for that
+        # phase. Ordered as Phase#report orders them, so this is the one the screens
+        # would show.
+        def existing_phase_report(report)
+          return nil if report.phase_id.blank?
+
+          ReportBuilder::Report.where(phase_id: report.phase_id).order(:created_at, :id).first
         end
 
         def create_params

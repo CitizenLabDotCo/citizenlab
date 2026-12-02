@@ -417,6 +417,20 @@ resource 'Reports' do
           report = ReportBuilder::Report.find(response_data[:id])
           expect(report.phase_id).to eq(@phase.id)
         end
+
+        # A phase may hold several reports, but no screen reaches past its first one
+        # yet, so two admins asking at once must not leave one of them holding a
+        # report nobody can open or delete.
+        context 'when the phase already has a report' do
+          let!(:existing) { create(:report, phase: @phase) }
+
+          example_request 'returns the report the phase already has' do
+            assert_status 200
+
+            expect(response_data[:id]).to eq existing.id
+            expect(@phase.reload.reports.count).to eq 1
+          end
+        end
       end
 
       context 'when the report cannot be saved (e.g., if name is duplicated)' do

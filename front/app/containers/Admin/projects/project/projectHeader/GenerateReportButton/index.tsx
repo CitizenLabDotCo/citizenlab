@@ -42,12 +42,27 @@ const GenerateReportButton = ({
     isPending: creating,
     data: addedReport,
   } = useAddReport();
+  const {
+    data: project,
+    refetch: refetchProject,
+    isFetching: fetchingProject,
+  } = useProjectById(projectId);
+
   // A report this button has just made comes first. The project only names it once
   // it is fetched again, and names an older report instead if someone else made one
   // at the same time, while the run to follow is the one started here.
-  const reportId = addedReport?.data.id ?? projectReportId;
-  const { refetch: refetchProject, isFetching: fetchingProject } =
-    useProjectById(projectId);
+  //
+  // It stops coming first once the project has been read and no longer lists it:
+  // otherwise a report deleted somewhere else would be followed for as long as this
+  // button is on screen, which only ever reads as a report that will not load.
+  const createdId = addedReport?.data.id;
+  const projectReports = project?.data.relationships.reports?.data;
+  const createdStillExists =
+    createdId !== undefined &&
+    (projectReports === undefined ||
+      projectReports.some(({ id }) => id === createdId));
+  const reportId =
+    (createdStillExists ? createdId : undefined) ?? projectReportId;
   const { mutate: generateReport, isPending: starting } = useGenerateReport();
   const { mutate: cancelGeneration, isPending: stopping } =
     useCancelReportGeneration();
