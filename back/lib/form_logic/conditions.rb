@@ -11,8 +11,15 @@ module FormLogic
     OPERATORS = %w[present absent eq one_of none_of contains_any contains_all contains_other_than gt gte lt lte].freeze
     NUMERIC_OPERATORS = %w[gt gte lt lte].freeze
     LIST_OPERATORS = %w[one_of none_of contains_any contains_all contains_other_than].freeze
+    # "Any answer except these": with nothing left to except, any answer matches.
+    EXCLUDING_OPERATORS = %w[none_of contains_other_than].freeze
 
     module_function
+
+    # The condition an excluding leaf becomes when its list is empty.
+    def any_answer(leaf)
+      leaf.except('value').merge('op' => 'present')
+    end
 
     def match?(condition, answers)
       return condition['all'].all? { |c| match?(c, answers) } if condition.key?('all')

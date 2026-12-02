@@ -8,7 +8,9 @@ module FormLogic
   #
   # A rule (a jump, `display` or `required_if`) that loses part of its condition is dropped as a
   # whole, rather than reinterpreted: removing a part of an `all` would make it broader, and
-  # removing a part of an `any` or `not` would change what it means.
+  # removing a part of an `any` or `not` would change what it means. The exception is an
+  # excluding list (`none_of`, `contains_other_than`): an answer for a deleted option counts as
+  # any other answer, so the option just leaves the list, and an emptied list means any answer.
   #
   # `remap`, `drop_option` and `drop_field` also rewrite stored (v1) logic: a question's
   # `rules` (`if`: option id, scale value or catch-all; `goto_page_id`) and a page's
@@ -46,7 +48,9 @@ module FormLogic
           next nil if leaf['op'] == 'contains_all'
 
           values = leaf['value'] - [option_id]
-          values.empty? ? nil : leaf.merge('value' => values)
+          next leaf.merge('value' => values) if values.any?
+
+          Conditions::EXCLUDING_OPERATORS.include?(leaf['op']) ? Conditions.any_answer(leaf) : nil
         end
       end
       dropped.merge(rewrite_stored(logic) { |rule| rule unless rule['if'] == option_id })

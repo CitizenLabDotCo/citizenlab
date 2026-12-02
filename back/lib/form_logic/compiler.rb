@@ -11,7 +11,8 @@ module FormLogic
   #   end page, so the user fields page can never be skipped. Unknown and backward targets end
   #   the walk, so they go to the user fields page too when there is one.
   # - A rule that uses a field that is not in the program is dropped as a whole, and so is a
-  #   rule whose option list has no known options left.
+  #   rule whose option list has no known options left, unless the list is excluding (`none_of`,
+  #   `contains_other_than`): with nothing left to except, it matches any answer.
   class Compiler
     def initialize(fields, logic)
       @fields = fields.map { |field| Field.wrap(field) }.select(&:enabled)
@@ -81,7 +82,9 @@ module FormLogic
 
       keys = source.options.index_by(&:id)
       values = leaf['value'].filter_map { |id| keys[id]&.key }
-      values.empty? ? nil : leaf.merge('value' => values)
+      return leaf.merge('value' => values) if values.any?
+
+      Conditions::EXCLUDING_OPERATORS.include?(leaf['op']) ? Conditions.any_answer(leaf) : nil
     end
 
     def resolve_target(page, target)
