@@ -102,6 +102,7 @@ describe('Library block', () => {
     if (folder) cy.apiRemoveFolder(folder.id);
   });
 
+  // The homepage is one shared layout, so it is replaced here and restored in `after`.
   it('renders the homepage holding one', () => {
     cy.apiUpdateHomepageLayout({ craftjs_json: divLayout(text) });
     cy.visit('/');
