@@ -115,6 +115,7 @@ const ReportBuilder = ({ report, reportLayout, templateConfig }: Props) => {
               hasPendingState={imageUploading}
               selectedLocale={selectedLocale}
               reportId={reportId}
+              layoutId={reportLayout.id}
               isTemplate={!!templateConfig}
               saved={saved}
               view={view}

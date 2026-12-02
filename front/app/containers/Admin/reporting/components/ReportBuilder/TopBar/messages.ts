@@ -42,4 +42,22 @@ export default defineMessages({
     id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.titleTaken',
     defaultMessage: 'Title is already taken',
   },
+  refreshData: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshData',
+    defaultMessage: 'Refresh data',
+  },
+  refreshDataTooltip: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataTooltip',
+    defaultMessage:
+      'The charts in this report show the numbers they were written with. Refreshing runs their queries again, so every chart in the report shows the numbers as they are today.',
+  },
+  refreshDataSuccess: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataSuccess',
+    defaultMessage:
+      "{count, plural, one {# chart was updated} other {# charts were updated}} with today's numbers.",
+  },
+  refreshDataError: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataError',
+    defaultMessage: 'The data could not be refreshed. Nothing was changed.',
+  },
 });

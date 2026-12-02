@@ -17,6 +17,7 @@ import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import usePhase from 'api/phases/usePhase';
 import useProjectById from 'api/projects/useProjectById';
 import useUpdateReportLayout from 'api/report_layout/useUpdateReportLayout';
+import useRefreshSnapshots from 'api/reporting_queries/useRefreshSnapshots';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocalize from 'hooks/useLocalize';
@@ -54,6 +55,7 @@ type ContentBuilderTopBarProps = {
   hasPendingState: boolean;
   selectedLocale: SupportedLocale;
   reportId: string;
+  layoutId: string;
   isTemplate: boolean;
   saved: boolean;
   view: View;
@@ -77,6 +79,7 @@ const ContentBuilderTopBar = ({
   selectedLocale,
   hasPendingState,
   reportId,
+  layoutId,
   isTemplate,
   saved,
   view,
@@ -88,11 +91,16 @@ const ContentBuilderTopBar = ({
   const [initialized, setInitialized] = useState(false);
   const [showQuitModal, setShowQuitModal] = useState(false);
   const [downloadMenuOpened, setDownloadMenuOpened] = useState(false);
+  const [refreshResult, setRefreshResult] = useState<
+    { ok: true; count: number } | { ok: false } | null
+  >(null);
   const { query } = useEditor();
   // The template seeding below writes one captured set of nodes, so it keeps its
   // own call; everything an admin triggers goes through the shared save.
   const { mutate: updateReportLayout } = useUpdateReportLayout();
   const { save, isPending } = useSaveReport(reportId, setSaved);
+  const { mutate: refreshSnapshots, isPending: isRefreshing } =
+    useRefreshSnapshots();
   const { projectId, phaseId } = useReportContext();
   const { downloadWord, isDownloading, error, status, progress } =
     useReportWordExportContext();
@@ -144,6 +152,21 @@ const ContentBuilderTopBar = ({
   };
 
   const handleSave = () => save();
+
+  // The outcome is reported next to the button, the way the Word export reports
+  // its progress: a refresh changes every chart at once, so saying nothing would
+  // leave an admin guessing whether it happened.
+  const handleRefreshData = () => {
+    setRefreshResult(null);
+    refreshSnapshots(
+      { layoutId },
+      {
+        onSuccess: ({ data }) =>
+          setRefreshResult({ ok: true, count: data.attributes.refreshed }),
+        onError: () => setRefreshResult({ ok: false }),
+      }
+    );
+  };
 
   const handleDownloadPdf = () => {
     if (disablePrint) return;
@@ -369,6 +392,51 @@ const ContentBuilderTopBar = ({
             }
           />
         </Box>
+        {/* Only reports that can hold chart blocks have stored answers to
+            refresh. Which of those blocks actually needs re-running is the
+            server's call: it re-runs the queries the report has stored. */}
+        {llmReportingEnabled && (
+          <Box ml="16px" display="flex" alignItems="center" gap="8px">
+            <Tooltip
+              placement="bottom"
+              content={
+                <TooltipContentWrapper tippytheme="light">
+                  {formatMessage(messages.refreshDataTooltip)}
+                </TooltipContentWrapper>
+              }
+            >
+              <div>
+                <ButtonWithLink
+                  id="e2e-refresh-report-data"
+                  icon="refresh"
+                  buttonStyle="secondary-outlined"
+                  iconColor={colors.textPrimary}
+                  iconSize="16px"
+                  px="12px"
+                  py="8px"
+                  onClick={handleRefreshData}
+                  disabled={isRefreshing}
+                  processing={isRefreshing}
+                >
+                  {formatMessage(messages.refreshData)}
+                </ButtonWithLink>
+              </div>
+            </Tooltip>
+            {refreshResult && !isRefreshing && (
+              <Text
+                m="0"
+                fontSize="s"
+                color={refreshResult.ok ? 'textSecondary' : 'error'}
+              >
+                {refreshResult.ok
+                  ? formatMessage(messages.refreshDataSuccess, {
+                      count: refreshResult.count,
+                    })
+                  : formatMessage(messages.refreshDataError)}
+              </Text>
+            )}
+          </Box>
+        )}
         {isDownloading && getExportStatusText() && (
           <Box ml="16px">
             <Text m="0" color="textSecondary" fontSize="s">
