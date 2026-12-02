@@ -235,6 +235,32 @@ describe IdeasFinder do
     end
   end
 
+  describe '#channels_condition' do
+    let!(:paper_idea) { create(:idea, project: timeline_project, channel: 'paper') }
+    let!(:email_idea) { create(:idea, project: timeline_project, channel: 'email') }
+
+    before do
+      create(:idea, channel: 'paper')
+      params[:channels] = %w[paper email]
+    end
+
+    context 'for a moderator of the project' do
+      let(:options) { { current_user: create(:project_moderator, projects: [timeline_project]) } }
+
+      it 'returns the moderated ideas given through one of the channels' do
+        expect(result_record_ids).to contain_exactly(paper_idea.id, email_idea.id)
+      end
+    end
+
+    context 'for a resident' do
+      let(:options) { { current_user: create(:user) } }
+
+      it 'returns nothing, as the channel is not public' do
+        expect(result_record_ids).to be_empty
+      end
+    end
+  end
+
   describe '#custom_field_answers_condition' do
     let(:project) { create(:project) }
     let(:form) { create(:custom_form, participation_context: project) }

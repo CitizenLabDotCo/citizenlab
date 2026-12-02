@@ -38,6 +38,7 @@
 #  manual_votes_last_updated_at    :datetime
 #  neutral_reactions_count         :integer          default(0), not null
 #  weglot_data                     :jsonb            not null
+#  channel                         :string           default("online"), not null
 #
 # Indexes
 #
@@ -75,6 +76,9 @@ class Idea < ApplicationRecord
 
   PUBLICATION_STATUSES = %w[draft submitted published].freeze
   SUBMISSION_STATUSES = %w[submitted published].freeze
+
+  # How an input reached the platform. `spreadsheet` is an Excel or CSV import.
+  CHANNELS = %w[online paper spreadsheet email whatsapp sms audio phone].freeze
 
   # `SanitizationService` features allowed in the body, shared with anything that re-sanitizes a
   # stored body (e.g. machine translations). The idea editor offers no button, but many stored ideas
@@ -168,6 +172,7 @@ class Idea < ApplicationRecord
   end
 
   validates :publication_status, presence: true, inclusion: { in: PUBLICATION_STATUSES }
+  validates :channel, inclusion: { in: CHANNELS }
 
   validates :title_multiloc, presence: true, multiloc: { presence: true }, if: :title_multiloc_required?
   validates :body_multiloc, multiloc: { presence: false, html: true }

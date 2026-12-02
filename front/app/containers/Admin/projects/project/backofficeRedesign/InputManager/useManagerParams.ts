@@ -1,9 +1,16 @@
 import { useCallback, useMemo } from 'react';
 
-import { ideaSortValues, IIdeaQueryParameters, Sort } from 'api/ideas/types';
+import {
+  IdeaChannel,
+  ideaSortValues,
+  IIdeaQueryParameters,
+  Sort,
+} from 'api/ideas/types';
 
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { useSearch } from 'utils/router';
+
+import { isChannel } from './channels';
 
 export type ReplyFilter = 'awaiting' | 'replied';
 export type SourceFilter = 'online' | 'imported';
@@ -18,6 +25,7 @@ export interface ManagerFilters {
   statuses: string[];
   assignees: string[];
   topics: string[];
+  channels: IdeaChannel[];
   reply?: ReplyFilter;
   contentWarnings?: boolean;
   source?: SourceFilter;
@@ -38,6 +46,7 @@ const NO_REPLACED_FILTERS = {
   status: undefined,
   assignee: undefined,
   topics: undefined,
+  channel: undefined,
   feedback_needed: undefined,
   content_warnings: undefined,
   source: undefined,
@@ -60,6 +69,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       statuses: list(search.status),
       assignees: list(search.assignee),
       topics: list(search.topics),
+      channels: list(search.channel).filter(isChannel),
       reply:
         search.feedback_needed === 'true'
           ? 'awaiting'
@@ -85,6 +95,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       idea_status: filters.statuses,
       assignee: filters.assignees,
       input_topics: filters.topics,
+      channels: filters.channels,
       feedback_needed: filters.reply === 'awaiting' || undefined,
       official_feedback: filters.reply === 'replied' || undefined,
       content_warnings: filters.contentWarnings || undefined,
@@ -109,6 +120,9 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         updates.assignee = joined(changes.assignees ?? []);
       }
       if ('topics' in changes) updates.topics = joined(changes.topics ?? []);
+      if ('channels' in changes) {
+        updates.channel = joined(changes.channels ?? []);
+      }
       if ('reply' in changes) {
         updates.feedback_needed = changes.reply
           ? String(changes.reply === 'awaiting')

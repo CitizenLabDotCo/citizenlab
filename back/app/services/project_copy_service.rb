@@ -691,6 +691,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'author_ref' => lookup_ref(idea.author_id, :user),
         'author_hash' => idea.author_hash,
         'anonymous' => idea.anonymous,
+        'channel' => idea.channel,
         'created_at' => shift_timestamp(idea.created_at, shift_timestamps)&.iso8601,
         'updated_at' => shift_timestamp(idea.updated_at, shift_timestamps)&.iso8601,
         'location_point_geojson' => idea.location_point_geojson,

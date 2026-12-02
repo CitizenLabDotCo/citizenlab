@@ -61,6 +61,20 @@ export const ideaSortValues = [
 
 export type Sort = (typeof ideaSortValues)[number];
 
+// How an input reached the platform. `spreadsheet` is an Excel or CSV import.
+export const ideaChannels = [
+  'online',
+  'paper',
+  'spreadsheet',
+  'email',
+  'whatsapp',
+  'sms',
+  'audio',
+  'phone',
+] as const;
+
+export type IdeaChannel = (typeof ideaChannels)[number];
+
 type ReactingIdeaActionDescriptor =
   | { enabled: true; disabled_reason: null; cancelling_enabled: boolean }
   | {
@@ -97,6 +111,8 @@ export interface IIdeaData {
     dislikes_count: number;
     comments_count: number;
     internal_comments_count: number;
+    /** Only sent to moderators of the input's project. */
+    channel?: IdeaChannel;
     official_feedbacks_count: number;
     /** Defined for all ideas regardless of participation method.
      * For participation_method voting, this is used for all voting_methods,
@@ -266,6 +282,7 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   feedback_needed?: boolean;
   official_feedback?: boolean;
   imported?: boolean;
+  channels?: IdeaChannel[];
   filter_can_moderate?: boolean;
   basket_id?: string;
   transitive?: boolean;

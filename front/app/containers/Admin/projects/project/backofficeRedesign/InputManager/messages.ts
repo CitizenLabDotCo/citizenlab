@@ -1114,4 +1114,44 @@ export default defineMessages({
       other {Import inputs collected in another tool or on paper}
     }`,
   },
+  filterChannel: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterChannel',
+    defaultMessage: 'Channel',
+  },
+  channelColumn: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelColumn',
+    defaultMessage: 'Channel',
+  },
+  channelOnline: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelOnline',
+    defaultMessage: 'Online',
+  },
+  channelPaper: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelPaper',
+    defaultMessage: 'Paper',
+  },
+  channelSpreadsheet: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelSpreadsheet',
+    defaultMessage: 'Spreadsheet',
+  },
+  channelEmail: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelEmail',
+    defaultMessage: 'Email',
+  },
+  channelWhatsapp: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelWhatsapp',
+    defaultMessage: 'WhatsApp',
+  },
+  channelSms: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelSms',
+    defaultMessage: 'SMS',
+  },
+  channelAudio: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelAudio',
+    defaultMessage: 'Audio',
+  },
+  channelPhone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelPhone',
+    defaultMessage: 'Phone',
+  },
 });

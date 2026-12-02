@@ -16,6 +16,9 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
+import FilterMenu from '../InputManager/FilterMenu';
+import FilterChips from '../InputManager/FilterMenu/FilterChips';
+import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
 import useManagerParams from '../InputManager/useManagerParams';
@@ -48,10 +51,13 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const localize = useLocalize();
   const locale = useLocale();
   const {
+    filters,
     page,
     sort,
     searchTerm,
     selectedIdeaId,
+    setFilters,
+    clearFilters,
     setSort,
     setPage,
     setSearchTerm,
@@ -65,7 +71,11 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     transitive: false,
     survey_responses: true,
   };
-  const filterParameters = { ...scope, search: searchTerm };
+  const filterParameters = {
+    ...scope,
+    search: searchTerm,
+    channels: filters.channels,
+  };
   const listParameters = { ...filterParameters, sort, 'page[size]': PAGE_SIZE };
 
   const {
@@ -90,6 +100,14 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     (responses && getPageNumberFromUrl(responses.links.last)) || 1;
   const phaseTotal = phaseCounts?.data.attributes.total;
   const filteredTotal = filteredCounts?.data.attributes.total;
+  // The channel counts follow the search, but not the channel filter itself.
+  const channelCategory = useChannelCategory({
+    selected: filters.channels,
+    onChange: (channels) => setFilters({ channels }),
+    counts: filteredCounts?.data.attributes.channel,
+  });
+  const categories = [channelCategory];
+  const isFiltered = !!searchTerm || filters.channels.length > 0;
 
   const navigation = usePanelNavigation({
     openIdeaId: selectedIdeaId,
@@ -103,11 +121,11 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     onChangePage: setPage,
   });
 
-  if (phaseTotal === undefined && !searchTerm && !isError) {
+  if (phaseTotal === undefined && !isFiltered && !isError) {
     return <ManageSkeleton />;
   }
 
-  if (phaseTotal === 0 && !searchTerm) {
+  if (phaseTotal === 0 && !isFiltered) {
     return (
       <ManageLayout side={<EmptySideColumn />}>
         <DesignSystemEmptyState context="panel" illustration="large">
@@ -145,8 +163,18 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             onChange={setSearchTerm}
             resultCount={filteredTotal ?? 0}
           />
+          <FilterMenu categories={categories} onClearAll={clearFilters} />
         </div>
       </div>
+      <FilterChips
+        categories={categories}
+        count={
+          filteredTotal !== undefined
+            ? formatMessage(messages.responseCount, { count: filteredTotal })
+            : undefined
+        }
+        onClearAll={clearFilters}
+      />
       {isError ? (
         <ListLoadError onRetry={() => refetch()} />
       ) : !responses ? (

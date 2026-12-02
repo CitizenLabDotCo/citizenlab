@@ -1943,7 +1943,8 @@ CREATE TABLE public.ideas (
     manual_votes_last_updated_by_id uuid,
     manual_votes_last_updated_at timestamp(6) without time zone,
     neutral_reactions_count integer DEFAULT 0 NOT NULL,
-    weglot_data jsonb DEFAULT '{}'::jsonb NOT NULL
+    weglot_data jsonb DEFAULT '{}'::jsonb NOT NULL,
+    channel character varying DEFAULT 'online'::character varying NOT NULL
 );
 
 
@@ -11068,6 +11069,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202100000'),
 ('20261126150000'),
 ('20261124133741'),
 ('20261113090000'),

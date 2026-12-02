@@ -48,6 +48,20 @@ RSpec.describe Idea do
     expect(idea.errors[:slug]).to include("can't be blank")
   end
 
+  describe 'channel validation' do
+    it 'defaults to online' do
+      expect(build(:idea).channel).to eq 'online'
+    end
+
+    it 'accepts a known channel' do
+      expect(build(:idea, channel: 'whatsapp')).to be_valid
+    end
+
+    it 'rejects an unknown channel' do
+      expect(build(:idea, channel: 'pigeon')).not_to be_valid
+    end
+  end
+
   context 'Default factory' do
     it 'is valid' do
       expect(build(:idea)).to be_valid

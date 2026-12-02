@@ -9,6 +9,7 @@ import useLocale from 'hooks/useLocale';
 
 import { timeAgo } from 'utils/dateUtils';
 
+import ChannelLabel from '../InputManager/ChannelLabel';
 import RowTitleButton from '../InputManager/IdeaTable/RowTitleButton';
 
 import { answerText } from './answers';
@@ -27,7 +28,7 @@ const ResponseRow = ({ response, columns, active, onOpen }: Props) => {
   const locale = useLocale();
   const labels = useAnswerLabels();
   const respondent = useRespondentName(response);
-  const { published_at } = response.attributes;
+  const { published_at, channel } = response.attributes;
 
   return (
     <Row
@@ -44,6 +45,9 @@ const ResponseRow = ({ response, columns, active, onOpen }: Props) => {
         <span className={styles.date}>
           {published_at && timeAgo(Date.parse(published_at), locale)}
         </span>
+      </Cell>
+      <Cell tone="secondary">
+        <ChannelLabel channel={channel} />
       </Cell>
       {columns.map((question) => (
         <Cell key={question.key}>

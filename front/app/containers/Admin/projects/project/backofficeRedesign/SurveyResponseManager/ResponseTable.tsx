@@ -15,6 +15,8 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { getSortDirection } from 'utils/paginationUtils';
 
+import inputManagerMessages from '../InputManager/messages';
+
 import messages from './messages';
 import QuestionColumnsMenu from './QuestionColumnsMenu';
 import ResponseRow from './ResponseRow';
@@ -93,6 +95,9 @@ const ResponseTable = ({
             }}
           >
             {formatMessage(messages.submittedColumn)}
+          </ColumnHeader>
+          <ColumnHeader id="channel" defaultWidth={128} showChevron={false}>
+            {formatMessage(inputManagerMessages.channelColumn)}
           </ColumnHeader>
           {shownQuestions.map((question) => (
             <ColumnHeader

@@ -6,7 +6,7 @@ export const topicIds = (idea: IIdeaData) =>
 export const phaseIds = (idea: IIdeaData) =>
   idea.relationships.phases.data.map((phase) => phase.id);
 
-export const toggled = (values: string[], value: string) =>
+export const toggled = <T extends string>(values: T[], value: T) =>
   values.includes(value)
     ? values.filter((item) => item !== value)
     : [...values, value];

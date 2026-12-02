@@ -16,6 +16,7 @@ import { useIntl } from 'utils/cl-intl';
 import FormattedBudget from 'utils/currency/FormattedBudget';
 import { timeAgo } from 'utils/dateUtils';
 
+import ChannelLabel from '../ChannelLabel';
 import { ColumnKey, COLUMNS } from '../columns';
 import messages from '../messages';
 import { topicIds } from '../utils';
@@ -70,6 +71,14 @@ const IdeaCell = ({
     );
   }
 
+  if (column === 'channel') {
+    return (
+      <Cell tone="secondary">
+        <ChannelLabel channel={attributes.channel} />
+      </Cell>
+    );
+  }
+
   if (column === 'tags') {
     return (
       <Cell>
@@ -95,7 +104,7 @@ const IdeaCell = ({
       ));
 
   const values: Record<
-    Exclude<ColumnKey, 'totalVotes' | 'totalPicks'>,
+    Exclude<ColumnKey, 'totalVotes' | 'totalPicks' | 'channel'>,
     ReactNode
   > = {
     support: (

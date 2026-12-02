@@ -511,6 +511,7 @@ const phasesSearchSchema = yup.object({
   search: yup.string().optional(),
   status: yup.string().optional(),
   topics: yup.string().optional(),
+  channel: yup.string().optional(),
   assignee: yup.string().optional(),
   feedback_needed: yup.string().oneOf(['true', 'false']).optional(),
   content_warnings: yup.string().oneOf(['true']).optional(),

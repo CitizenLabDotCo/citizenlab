@@ -26,9 +26,12 @@ import { PhaseCounts } from '../usePhaseCounts';
 import usePickerOptions from '../usePickerOptions';
 import { toggled } from '../utils';
 
+import useChannelCategory from './useChannelCategory';
+
 export type FilterCategoryKey =
   | 'phase'
   | 'source'
+  | 'channel'
   | 'status'
   | 'assignee'
   | 'tags'
@@ -76,6 +79,11 @@ const useFilterCategories = ({
   );
   const assigneeOptions = useAssigneeOptions(projectId, getFullName);
   const prescreening = usePrescreeningStatusFilter(type);
+  const channelCategory = useChannelCategory({
+    selected: filters.channels,
+    onChange: (channels) => setFilters({ channels }),
+    counts: counts?.byChannel,
+  });
 
   const statusOptions: Option[] = statuses.map((status) => {
     const isPrescreening = status.attributes.code === 'prescreening';
@@ -123,6 +131,7 @@ const useFilterCategories = ({
       },
       clear: () => setFilters({ source: undefined }),
     },
+    channelCategory,
     {
       key: 'status',
       label: formatMessage(messages.filterStatus),

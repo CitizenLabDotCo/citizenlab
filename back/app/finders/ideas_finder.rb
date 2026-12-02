@@ -96,6 +96,13 @@ class IdeasFinder < ApplicationFinder
     where(idea_status_id: idea_status)
   end
 
+  # Only moderators may see an input's channel, so only their inputs are filtered on it.
+  def channels_condition(channels)
+    return if channels.blank?
+
+    moderatable_records.where(channel: channels)
+  end
+
   # keys_by_field maps a question id to the option keys picked for it. Keeps the
   # ideas that gave one of the picked answers to every question, skipping the
   # questions the user may not see or whose answers are not public.

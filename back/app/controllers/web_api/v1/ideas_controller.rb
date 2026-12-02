@@ -2,6 +2,7 @@
 
 class WebApi::V1::IdeasController < ApplicationController
   include BlockingProfanity
+  include StaffDataFacets
 
   SIMILARITIES_LIMIT = 5
 
@@ -367,7 +368,8 @@ class WebApi::V1::IdeasController < ApplicationController
     [
       [Facets::Column.new(:idea_status_id), :idea_status],
       [Facets::IdeaInputTopic.new, :input_topics],
-      *answer_facets
+      *answer_facets,
+      *channel_facets
     ]
   end
 
