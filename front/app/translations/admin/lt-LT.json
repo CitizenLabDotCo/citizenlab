@@ -2409,7 +2409,7 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Įveskite vienos formos puslapių skaičių",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Norėdami tęsti, įkelkite failą",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Pašalinti failą",
-  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Failas importui",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Importuojamas failas",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Šabloną galite atsisiųsti čia.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Įkelti",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Įkelkite užpildytą <b>\"Excel\" failą</b> (.xlsx). Jame turi būti naudojamas šiam projektui pateiktas šablonas. {hereLink}",
