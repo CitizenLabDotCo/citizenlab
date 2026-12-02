@@ -70,12 +70,11 @@ module BulkImportIdeas
       not_approved = 0
       side_fx_idea_service = SideFxIdeaService.new
       custom_form = @phase.pmethod.custom_form
-      required_custom_fields = IdeaCustomFieldsService.new(custom_form).fields_to_validate_on_import
+      custom_fields_service = IdeaCustomFieldsService.new(custom_form)
 
       records.each do |record|
         # Validate required custom fields have values before approving
-        missing = required_custom_fields.any? { |f| record.answer_for_key(f.key)&.value.blank? }
-        if missing
+        if custom_fields_service.unanswered_required_fields_on_import(record).any?
           not_approved += 1
           next
         end

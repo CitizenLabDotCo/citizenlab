@@ -264,8 +264,8 @@ export function detectConflictsByPage(
     }
 
     // 3) Check INTER-QUESTION_CONFLICT
-    // If more than 1 question on the page has a goto
-    if (questionsWithGotoCount > 1) {
+    // If more than 1 question on the page has a goto, and they lead to different pages
+    if (questionsWithGotoCount > 1 && questionGotoIdsForPage.size > 1) {
       addConflict(pageId, {
         conflictType: LogicConflictType.INTER_QUESTION_CONFLICT,
         pageId,

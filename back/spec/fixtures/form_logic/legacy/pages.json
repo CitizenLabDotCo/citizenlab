@@ -106,7 +106,7 @@
       "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
     },
     {
-      "description": "a page default plus an unmatched question rule: the page default is ignored",
+      "description": "a page default plus an unmatched question rule: the page default applies",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {"next_page_id": "page-4"}},
         {
@@ -123,7 +123,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"colour": "blue"},
-      "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p4", "p5", "form_end"]}
     },
     {
       "description": "a page default plus a matched question rule: the question rule wins",
@@ -187,7 +187,7 @@
       "expected": {"path": ["p1", "p4", "p5", "form_end"]}
     },
     {
-      "description": "a page default plus leftover rules on a question type without logic: the page default is ignored",
+      "description": "a page default plus leftover rules on a question type without logic: the page default applies",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {"next_page_id": "page-4"}},
         {
@@ -203,10 +203,10 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"count": 1},
-      "expected": {"path": ["p1", "p2", "p3", "p4", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p4", "p5", "form_end"]}
     },
     {
-      "description": "two questions with matching rules on one page: the last question wins",
+      "description": "two questions with matching rules on one page: the farthest target wins",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {}},
         {
@@ -233,7 +233,7 @@
       "expected": {"path": ["p1", "p4", "p5", "form_end"]}
     },
     {
-      "description": "two questions with matching rules: the last question wins even with a nearer target",
+      "description": "two questions with matching rules: the farthest target wins, also when it is on the first question",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {}},
         {
@@ -257,7 +257,7 @@
         {"id": "page-6", "key": "form_end", "input_type": "page", "logic": {}}
       ],
       "answers": {"colour": "red", "size": "s"},
-      "expected": {"path": ["p1", "p3", "p4", "p5", "form_end"]}
+      "expected": {"path": ["p1", "p5", "form_end"]}
     },
     {
       "description": "two questions with rules, only the first matches: the first question's rule applies",
@@ -287,7 +287,7 @@
       "expected": {"path": ["p1", "p3", "p4", "p5", "form_end"]}
     },
     {
-      "description": "two questions with rules, the last one unanswered with a no_answer rule: the no_answer rule wins",
+      "description": "two questions with rules, the last one unanswered with a no_answer rule: the farthest target wins, no_answer included",
       "fields": [
         {"id": "page-1", "key": "p1", "input_type": "page", "logic": {}},
         {

@@ -1157,6 +1157,7 @@
   "app.components.formBuilder.otherOption": "Opção \"Outro\"",
   "app.components.formBuilder.otherOptionTooltip": "Permitir que os participantes insiram uma resposta personalizada se as respostas fornecidas não corresponderem às suas preferências",
   "app.components.formBuilder.page": "Página",
+  "app.components.formBuilder.pageNotInForm": "A página não existe mais",
   "app.components.formBuilder.pageRuleLabel": "A página seguinte é:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "Se nenhuma lógica for adicionada, o formulário seguirá seu fluxo normal. Se tanto a página quanto as perguntas tiverem lógica, a lógica da pergunta terá precedência. Para obter mais informações, visite {supportPageLink}",
   "app.components.formBuilder.pinCount.maximum": "Máximo",

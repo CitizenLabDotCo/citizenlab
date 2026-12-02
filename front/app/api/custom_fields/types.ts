@@ -6,6 +6,7 @@ import { IFormCustomFieldStatementData } from 'api/custom_field_statements/types
 import { IMapConfig } from 'api/map_config/types';
 
 import { Keys } from 'utils/cl-react-query/types';
+import { Program } from 'utils/formLogic/types';
 
 import customFieldsKeys from './keys';
 
@@ -215,4 +216,6 @@ export interface ICustomFields {
     | IFormCustomFieldStatementData
     | ICustomFieldOptionImage['data']
   )[];
+  // Only with publicFields: the form's logic, compiled by the backend.
+  meta?: { logic_program?: Program };
 }

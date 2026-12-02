@@ -1157,6 +1157,7 @@
   "app.components.formBuilder.otherOption": "Opcja \"Inne\"",
   "app.components.formBuilder.otherOptionTooltip": "Pozwól uczestnikom wprowadzić niestandardową odpowiedź, jeśli podane odpowiedzi nie odpowiadają ich preferencjom.",
   "app.components.formBuilder.page": "Strona",
+  "app.components.formBuilder.pageNotInForm": "Strona już nie istnieje",
   "app.components.formBuilder.pageRuleLabel": "Następna strona to:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "Jeśli nie zostanie dodana żadna logika, formularz będzie działał zgodnie z normalnym przepływem. Jeśli zarówno strona, jak i jej pytania mają logikę, logika pytania będzie miała pierwszeństwo. Upewnij się, że jest to zgodne z zamierzonym przepływem Aby uzyskać więcej informacji, odwiedź {supportPageLink}.",
   "app.components.formBuilder.pinCount.maximum": "Maksimum",

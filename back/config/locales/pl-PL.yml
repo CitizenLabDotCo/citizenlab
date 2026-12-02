@@ -185,6 +185,8 @@ pl-PL:
       logic_go_to_section: Przejdź następnie do <strong>%{section}</strong>.
       logic_if_answered_end: Jeśli Twoja odpowiedź na pytanie %{question} to <strong>%{option}</strong>, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
       logic_if_answered_go_to: Jeśli Twoja odpowiedź na pytanie %{question} to <strong>%{option}</strong>, przejdź następnie do <strong>%{section}</strong>.
+      logic_if_not_answered_end: Jeśli nie odpowiedziałeś(-aś) na pytanie %{question}, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
+      logic_if_not_answered_go_to: Jeśli nie odpowiedziałeś(-aś) na pytanie %{question}, przejdź następnie do <strong>%{section}</strong>.
       logic_no_further_questions: Na podstawie Twoich odpowiedzi <strong>nie musisz</strong> odpowiadać na dalsze pytania.
       logic_section: Sekcja %{letter}
       matrix_print_description: Dla każdego rzędu zaznacz jedno kółko krzyżykiem, aby wskazać swoje preferencje.

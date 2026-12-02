@@ -47,7 +47,7 @@ describe('Survey logic edge cases (respondent form)', () => {
     }
   });
 
-  it('goes to the next page instead of the any-other-answer target for a select, while the results treat that page as skipped (currently existing bug, B2)', () => {
+  it('follows the any-other-answer rule of a select, and the results treat the skipped page the same way', () => {
     const question = 'Where do you live?';
     const optionWithRule = 'City centre';
     const optionWithoutRule = 'Somewhere else';
@@ -96,24 +96,18 @@ describe('Survey logic edge cases (respondent form)', () => {
       pickOption(optionWithoutRule);
       cy.clickInputFormPageButton('e2e-next-page');
       cy.wait('@updateIdea');
-      cy.dataCy('e2e-page-number-2').should('exist');
-      cy.contains(PAGE_2_QUESTION).should('exist');
-
-      cy.get(`input#${page2Question.attributes.key}`).type('Seen anyway');
-      cy.clickInputFormPageButton('e2e-next-page');
-      cy.wait('@updateIdea');
       cy.dataCy('e2e-page-number-3').should('exist');
+      cy.contains(PAGE_2_QUESTION).should('not.exist');
 
       cy.clickInputFormPageButton('e2e-submit-form');
       cy.wait('@updateIdea').then((interception) => {
         const idea: Record<string, unknown> = interception.request.body.idea;
         expect(idea.publication_status).to.equal('published');
-        expect(idea[page2Question.attributes.key]).to.equal('Seen anyway');
+        expect(idea[page2Question.attributes.key]).to.equal(undefined);
       });
       cy.dataCy('e2e-after-submission').should('exist');
 
-      // The results apply the any-other-answer rule, so the answered page-two
-      // question counts as not seen
+      // The results apply the any-other-answer rule too
       adminRequest<SurveyResultsResponse>({
         method: 'GET',
         url: `web_api/v1/phases/${survey.phaseId}/survey_results`,

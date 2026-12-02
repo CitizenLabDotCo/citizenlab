@@ -61,13 +61,14 @@ export const PageRuleInput = ({
   };
 
   // Get the default next page when no rule is set
-  const defaultNextPage = getTitleFromPageId(
-    findNextPageAfterCurrentPage(fields, field.id),
-    formatMessage(messages.page),
-    getFieldNumbers(fields),
-    fields,
-    formatMessage(messages.lastPage)
-  );
+  const defaultNextPage = getTitleFromPageId({
+    pageId: findNextPageAfterCurrentPage(fields, field.id),
+    fieldNumbers: getFieldNumbers(fields),
+    formCustomFields: fields,
+    pageMessage: formatMessage(messages.page),
+    lastPageMessage: formatMessage(messages.lastPage),
+    pageNotInFormMessage: formatMessage(messages.pageNotInForm),
+  });
 
   return (
     <Box display="flex" flexDirection="column">

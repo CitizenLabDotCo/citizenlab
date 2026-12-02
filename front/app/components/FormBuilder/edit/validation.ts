@@ -1,4 +1,4 @@
-import { isPlainObject } from 'lodash-es';
+import { get as getPath, isPlainObject } from 'lodash-es';
 import { ErrorOption, FieldErrors, Resolver, get, set } from 'react-hook-form';
 import { ValidationError } from 'yup';
 
@@ -101,8 +101,9 @@ export const mapServerErrors = (
       const fieldErrors: ServerFieldErrors = {};
       Object.entries(value).forEach(([attribute, attributeErrors]) => {
         // Each attribute holds a list of errors (or a hash keyed by
-        // index, for options); only the first one is shown.
-        const first: unknown = get(attributeErrors, '0');
+        // index, for options); only the first one is shown. Not
+        // react-hook-form's get, which returns nothing for arrays.
+        const first: unknown = getPath(attributeErrors, '0');
         const error: ErrorOption = { type: 'server' };
         Object.assign(
           error,

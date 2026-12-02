@@ -183,6 +183,8 @@ lb-LU:
       logic_go_to_section: Gitt als nächst bei <strong>%{section}</strong>.
       logic_if_answered_end: Wann Dir <strong>%{option}</strong> op d'Fro %{question} geäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_if_answered_go_to: Wann Dir <strong>%{option}</strong> op d'Fro %{question} geäntwert hutt, gitt als nächst bei <strong>%{section}</strong>.
+      logic_if_not_answered_end: Wann Dir d'Fro %{question} net beäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_if_not_answered_go_to: Wann Dir d'Fro %{question} net beäntwert hutt, gitt als Nächst op <strong>%{section}</strong>.
       logic_no_further_questions: Baséierend op Ären Äntwerten braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_section: Sektioun %{letter}
       matrix_print_description: Fir all Zeil, markéiert ee Krees mat engem Kräiz fir Är Preferenz unzeweisen.

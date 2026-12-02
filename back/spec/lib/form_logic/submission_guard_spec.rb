@@ -82,6 +82,14 @@ RSpec.describe FormLogic::SubmissionGuard do
       expect(result.missing_required_keys).to eq(%w[title])
     end
 
+    it 'counts an unticked required checkbox as missing' do
+      checkbox_fields = [page('p1'), question('agree', 'checkbox', required: true), page('form_end')]
+      checkbox_guard = described_class.new(checkbox_fields, mode: :enforce)
+
+      expect(checkbox_guard.call({ 'agree' => false }, publishing: true).missing_required_keys).to eq(%w[agree])
+      expect(checkbox_guard.call({ 'agree' => true }, publishing: true).missing_required_keys).to eq([])
+    end
+
     it 'does not check required answers on drafts, but still drops answers' do
       result = guard.call({ 'colour' => 'red', 'why' => 'x' }, publishing: false)
 

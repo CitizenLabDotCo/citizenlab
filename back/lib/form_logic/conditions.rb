@@ -8,11 +8,18 @@ module FormLogic
   # Every operator returns false (never raises) for answers or values of the wrong type, so
   # Ruby and JavaScript cannot disagree on comparisons that one of them would coerce.
   module Conditions
-    OPERATORS = %w[present absent eq one_of none_of contains_any contains_all gt gte lt lte].freeze
+    OPERATORS = %w[present absent eq one_of none_of contains_any contains_all contains_other_than gt gte lt lte].freeze
     NUMERIC_OPERATORS = %w[gt gte lt lte].freeze
-    LIST_OPERATORS = %w[one_of none_of contains_any contains_all].freeze
+    LIST_OPERATORS = %w[one_of none_of contains_any contains_all contains_other_than].freeze
+    # "Any answer except these": with nothing left to except, any answer matches.
+    EXCLUDING_OPERATORS = %w[none_of contains_other_than].freeze
 
     module_function
+
+    # The condition an excluding leaf becomes when its list is empty.
+    def any_answer(leaf)
+      leaf.except('value').merge('op' => 'present')
+    end
 
     def match?(condition, answers)
       return condition['all'].all? { |c| match?(c, answers) } if condition.key?('all')
@@ -48,7 +55,7 @@ module FormLogic
       when 'absent' then !present?(value)
       when 'eq' then scalar?(expected) && scalar?(value) && value == expected
       when 'one_of', 'none_of' then choice?(operator, value, expected)
-      when 'contains_any', 'contains_all' then contains?(operator, value, expected)
+      when 'contains_any', 'contains_all', 'contains_other_than' then contains?(operator, value, expected)
       when *NUMERIC_OPERATORS then number?(value) && number?(expected) && compare(operator, value, expected)
       else raise InvalidProgram, "Unknown operator #{operator.inspect}"
       end
@@ -63,6 +70,7 @@ module FormLogic
     def contains?(operator, value, expected)
       return false unless scalar_list?(expected) && value.is_a?(Array)
       return value.any? { |v| scalar?(v) && expected.include?(v) } if operator == 'contains_any'
+      return value.any? { |v| scalar?(v) && expected.exclude?(v) } if operator == 'contains_other_than'
 
       expected.all? { |e| value.include?(e) }
     end
