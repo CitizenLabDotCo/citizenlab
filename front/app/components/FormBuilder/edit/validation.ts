@@ -4,7 +4,7 @@ import { ValidationError } from 'yup';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { isCLErrorsWrapper } from 'utils/errorUtils';
+import { isCLError, isCLErrorsWrapper } from 'utils/errorUtils';
 
 import { createValidationSchema } from './utils';
 
@@ -78,9 +78,6 @@ export const serverErrorsFor = (
   field: IFlatCustomField
 ): ServerFieldErrors | undefined =>
   saveErrors.sent.includes(field) ? saveErrors.byId[field.id] : undefined;
-
-const isCLError = (value: unknown): value is CLError =>
-  isPlainObject(value) && typeof get(value, 'error') === 'string';
 
 // update_all keys field errors by the field's position in the request.
 export const mapServerErrors = (

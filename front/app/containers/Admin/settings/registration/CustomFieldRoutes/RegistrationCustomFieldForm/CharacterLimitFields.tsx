@@ -1,11 +1,11 @@
 import React from 'react';
 
-import { get, isPlainObject } from 'lodash-es';
 import { FieldError, useController, useFormContext } from 'react-hook-form';
-import { CLError } from 'typings';
 
 import CharacterLimitSettings from 'components/FormBuilder/components/FormBuilderSettings/CharacterLimitSettings';
 import { SettingError } from 'components/FormBuilder/components/FormBuilderSettings/fieldEditor';
+
+import { isCLError } from 'utils/errorUtils';
 
 type CharacterLimitValues = {
   min_characters: number | null | undefined;
@@ -14,9 +14,6 @@ type CharacterLimitValues = {
 
 // handleHookFormSubmissionError stores the API's error object as the field's
 // error, next to the message a validation error has.
-const isCLError = (error: unknown): error is CLError =>
-  isPlainObject(error) && typeof get(error, 'error') === 'string';
-
 const toSettingError = (
   error: FieldError | undefined
 ): SettingError | undefined => {
