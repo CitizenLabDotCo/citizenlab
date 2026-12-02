@@ -90,6 +90,7 @@ import {
   ValidationErrorsByUid,
   mapServerErrors,
   noSaveErrors,
+  serverErrorsFor,
   validateFields,
 } from './validation';
 
@@ -153,11 +154,6 @@ const FormEdit = ({
   // validation error shows, not only those of fields and inputs that were left.
   const [saveFailed, setSaveFailed] = useState(false);
   const [saveErrors, setSaveErrors] = useState<SaveErrors>(noSaveErrors);
-  // The fields as they were sent in the failed save: a field's server errors
-  // show until it changes.
-  const [fieldsWithSaveErrors, setFieldsWithSaveErrors] = useState<
-    BuilderField[]
-  >([]);
 
   const [successMessageIsVisible, setSuccessMessageIsVisible] = useState(false);
   const [autosaveEnabled, setAutosaveEnabled] = useState(true);
@@ -244,29 +240,17 @@ const FormEdit = ({
         uids.add(field.uid);
       }
     });
-    fieldsWithSaveErrors.forEach((field) => {
-      if (saveErrors.byUid[field.uid] && fields.includes(field)) {
-        uids.add(field.uid);
-      }
+    fields.forEach((field) => {
+      if (serverErrorsFor(saveErrors, field)) uids.add(field.uid);
     });
     return uids;
-  }, [
-    fields,
-    validationErrors,
-    saveFailed,
-    visitedUids,
-    fieldsWithSaveErrors,
-    saveErrors,
-  ]);
-  const hasErrors = uidsWithErrors.size > 0 || saveErrors.general;
+  }, [fields, validationErrors, saveFailed, visitedUids, saveErrors]);
+  const hasErrors =
+    uidsWithErrors.size > 0 || saveErrors.general || saveErrors.staleData;
 
   const selectedField = selection
     ? fields.find((field) => field.uid === selection.uid)
     : undefined;
-  const selectedFieldServerErrors =
-    selectedField && fieldsWithSaveErrors.includes(selectedField)
-      ? saveErrors.byUid[selectedField.uid]
-      : undefined;
 
   const select = useCallback(
     (uid: string, tab: ICustomFieldSettingsTab = 'content') => {
@@ -330,13 +314,11 @@ const FormEdit = ({
       }
       setSaveFailed(false);
       setSaveErrors(noSaveErrors);
-      setFieldsWithSaveErrors([]);
       setSuccessMessageIsVisible(true);
       resetCopyFrom();
     } catch (error) {
       setSaveFailed(true);
       setSaveErrors(mapServerErrors(error, sent));
-      setFieldsWithSaveErrors(sent);
     } finally {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
@@ -540,7 +522,10 @@ const FormEdit = ({
                         currentTab={selection.tab}
                         setCurrentTab={(tab) => select(selectedField.uid, tab)}
                         validationErrors={validationErrors[selectedField.uid]}
-                        serverErrors={selectedFieldServerErrors}
+                        serverErrors={serverErrorsFor(
+                          saveErrors,
+                          selectedField
+                        )}
                         showAllErrors={saveFailed}
                         closeSettings={closeSettings}
                         builderConfig={builderConfig}

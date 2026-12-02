@@ -55,6 +55,9 @@ export const validateFields = (
 export type ServerFieldErrors = Partial<Record<string, CLError>>;
 
 export type SaveErrors = {
+  // The fields as they were sent. A field's errors apply while it's still the
+  // object that was sent: any change to it replaces the object.
+  sent: BuilderField[];
   byUid: Partial<Record<string, ServerFieldErrors>>;
   staleData: boolean;
   // An error that isn't about one field, or a failed request.
@@ -62,10 +65,18 @@ export type SaveErrors = {
 };
 
 export const noSaveErrors: SaveErrors = {
+  sent: [],
   byUid: {},
   staleData: false,
   general: false,
 };
+
+// The server's errors for this field, unless it changed since it was sent.
+export const serverErrorsFor = (
+  saveErrors: SaveErrors,
+  field: BuilderField
+): ServerFieldErrors | undefined =>
+  saveErrors.sent.includes(field) ? saveErrors.byUid[field.uid] : undefined;
 
 const isCLError = (value: unknown): value is CLError =>
   isPlainObject(value) && typeof get(value, 'error') === 'string';
@@ -80,6 +91,7 @@ export const mapServerErrors = (
   }
 
   const saveErrors: SaveErrors = {
+    sent,
     byUid: {},
     staleData: false,
     general: false,
@@ -113,6 +125,5 @@ export const mapServerErrors = (
     }
   });
 
-  if (Object.keys(saveErrors.byUid).length > 0) saveErrors.general = true;
   return saveErrors;
 };

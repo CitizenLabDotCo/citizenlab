@@ -6,7 +6,7 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 
 import { toBuilderFields } from './state';
 import { createValidationSchema } from './utils';
-import { mapServerErrors, validateFields } from './validation';
+import { mapServerErrors, serverErrorsFor, validateFields } from './validation';
 
 const formatMessage: FormatMessage = ({ defaultMessage }) =>
   typeof defaultMessage === 'string' ? defaultMessage : '';
@@ -108,6 +108,7 @@ describe('mapServerErrors', () => {
 
   it('treats an error without the API shape as a general error', () => {
     expect(mapServerErrors(new Error('Network'), sent)).toEqual({
+      sent: [],
       byUid: {},
       staleData: false,
       general: true,
@@ -134,19 +135,20 @@ describe('mapServerErrors', () => {
         key: { error: 'taken' },
       },
     });
-    expect(result.general).toBe(true);
+    // The field shows its own errors; nothing else went wrong.
+    expect(result.general).toBe(false);
   });
 
   it('reports stale data on its own', () => {
     expect(
       mapServerErrors({ errors: { form: [{ error: 'stale_data' }] } }, sent)
-    ).toEqual({ byUid: {}, staleData: true, general: false });
+    ).toEqual({ sent, byUid: {}, staleData: true, general: false });
   });
 
   it('treats another form error as general', () => {
     expect(
       mapServerErrors({ errors: { form: [{ error: 'invalid' }] } }, sent)
-    ).toEqual({ byUid: {}, staleData: false, general: true });
+    ).toEqual({ sent, byUid: {}, staleData: false, general: true });
   });
 
   it('treats an error for a position that was not sent as general', () => {
@@ -155,6 +157,35 @@ describe('mapServerErrors', () => {
       sent
     );
 
-    expect(result).toEqual({ byUid: {}, staleData: false, general: true });
+    expect(result).toEqual({
+      sent,
+      byUid: {},
+      staleData: false,
+      general: true,
+    });
+  });
+});
+
+describe('serverErrorsFor', () => {
+  const sent = makeForm();
+  const saveErrors = mapServerErrors(
+    { errors: { 1: { title_multiloc: [{ error: 'blank' }] } } },
+    sent
+  );
+
+  it('returns the errors of a field that did not change since it was sent', () => {
+    expect(serverErrorsFor(saveErrors, sent[1])).toEqual({
+      title_multiloc: { error: 'blank' },
+    });
+  });
+
+  it('drops the errors once the field changed', () => {
+    const edited = { ...sent[1], title_multiloc: { en: 'Edited' } };
+
+    expect(serverErrorsFor(saveErrors, edited)).toBeUndefined();
+  });
+
+  it('returns nothing for a field without errors', () => {
+    expect(serverErrorsFor(saveErrors, sent[2])).toBeUndefined();
   });
 });
