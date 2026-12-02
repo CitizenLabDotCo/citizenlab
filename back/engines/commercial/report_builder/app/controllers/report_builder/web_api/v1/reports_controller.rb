@@ -111,7 +111,7 @@ module ReportBuilder
         end
 
         def layout
-          render json: ContentBuilder::WebApi::V1::LayoutSerializer.new(
+          render json: ReportLayoutSerializer.new(
             report.layout,
             params: jsonapi_serializer_params
           ).serializable_hash

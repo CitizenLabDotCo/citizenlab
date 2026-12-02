@@ -24,6 +24,7 @@ export const reportLayout: ReportLayoutResponse = {
       code: 'report',
       created_at: '2023-04-12T19:32:34.199Z',
       updated_at: '2023-12-12T15:15:57.469Z',
+      data_refreshed_at: null,
       craftjs_json: {
         ROOT: {
           type: 'div',
@@ -491,6 +492,7 @@ const surveyReportLayout: ReportLayoutResponse = {
       code: 'report',
       created_at: '2023-11-03T16:06:55.423Z',
       updated_at: '2023-11-03T16:14:32.103Z',
+      data_refreshed_at: null,
       craftjs_json: {
         ROOT: {
           type: 'div',
