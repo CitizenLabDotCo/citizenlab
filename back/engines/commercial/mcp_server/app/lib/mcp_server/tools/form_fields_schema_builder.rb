@@ -21,7 +21,7 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           type: 'string',
           description: <<~DESC.squish
             UUID. Identifies the field to update. A new field is created with the id it's given:
-            generate a new UUID to reference it from logic rules (e.g. a new page), or omit it.
+            generate a new lowercase UUID to reference it from logic rules (e.g. a new page), or omit it.
           DESC
         },
         **field_properties,

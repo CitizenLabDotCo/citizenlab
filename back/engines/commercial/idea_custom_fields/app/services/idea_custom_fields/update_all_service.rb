@@ -2,7 +2,8 @@
 
 module IdeaCustomFields
   class UpdateAllService
-    UUID_FORMAT = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
+    # Lowercase only: the database stores ids in lowercase, and logic must point to them as stored.
+    UUID_FORMAT = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/
 
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
 

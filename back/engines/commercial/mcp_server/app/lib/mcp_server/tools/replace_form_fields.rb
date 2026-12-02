@@ -26,7 +26,7 @@ class McpServer::Tools::ReplaceFormFields < McpServer::BaseTool
       Replaces the field list of the form attached to a native_survey phase, a
       community_monitor phase, or an ideation project. The fields array is the complete new
       form — any existing field whose id is not in the array is deleted. New fields are
-      created with the id they're given: generate a new UUID for a new page that logic rules
+      created with the id they're given: generate a new lowercase UUID for a new page that logic rules
       go to. New options use temp_id to be referenced from logic rules.
 
       Fails if any responses (ideas) exist on the container — except for community monitors,
@@ -272,7 +272,7 @@ class McpServer::Tools::ReplaceFormFields < McpServer::BaseTool
 
     # Actionable prose for field errors about how new fields are identified.
     FIELD_ERROR_MESSAGES = {
-      %w[id invalid] => 'The id of a new field must be a UUID. Generate a new one.',
+      %w[id invalid] => 'The id of a new field must be a lowercase UUID. Generate a new one.',
       %w[id taken] => 'The id of a new field is already in use. Generate a new UUID.',
       %w[temp_id unsupported] => <<~MSG.squish
         Fields don't take a temp_id: give a new field a newly generated UUID as its `id`, and

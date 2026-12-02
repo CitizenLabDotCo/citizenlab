@@ -87,6 +87,12 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(result.errors).to eq({ '1' => { id: [{ error: 'invalid' }] } })
     end
 
+    it 'rejects an uppercase uuid' do
+      result = save(SecureRandom.uuid.upcase)
+
+      expect(result.errors).to eq({ '1' => { id: [{ error: 'invalid' }] } })
+    end
+
     it 'rejects a temp_id on a field' do
       result = described_class.new(custom_form, user, custom_fields: [
         { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc },
