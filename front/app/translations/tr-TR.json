@@ -1162,6 +1162,7 @@
   "app.components.formBuilder.otherOption": "\"Diğer\" seçeneği",
   "app.components.formBuilder.otherOptionTooltip": "Sağlanan yanıtlar tercihleriyle eşleşmiyorsa katılımcıların özel bir yanıt girmelerine izin verin",
   "app.components.formBuilder.page": "Sayfa",
+  "app.components.formBuilder.pageNotInForm": "Sayfa artık mevcut değil",
   "app.components.formBuilder.pageRuleLabel": "Sonraki sayfa:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "Herhangi bir mantık eklenmezse, form normal akışını izleyecektir. Hem sayfanın hem de soruların mantığı varsa, soru mantığı öncelikli olacaktır. Bunun amaçladığınız akışla uyumlu olduğundan emin olun Daha fazla bilgi için {supportPageLink}adresini ziyaret edin",
   "app.components.formBuilder.pinCount.maximum": "Maksimum",

@@ -541,7 +541,7 @@ describe('detectConflictsByPage combinations', () => {
     ).toEqual([LogicConflictType.INTER_QUESTION_CONFLICT]);
   });
 
-  it('reports an inter-question conflict even when both questions jump to the same page (currently existing bug, N2)', () => {
+  it('reports no inter-question conflict when both questions jump to the same page', () => {
     const first = makeQuestion('q1', 'select', [
       { if: 'option-a', goto_page_id: 'page3' },
     ]);
@@ -551,7 +551,7 @@ describe('detectConflictsByPage combinations', () => {
 
     expect(
       conflictTypes([makeGroup('page1', {}, [first, second])], 'page1')
-    ).toEqual([LogicConflictType.INTER_QUESTION_CONFLICT]);
+    ).toBeUndefined();
   });
 
   it('does not report a select question whose options jump to different pages', () => {
@@ -601,7 +601,7 @@ describe('detectConflictsByPage combinations', () => {
       { if: 'option-a', goto_page_id: 'page4' },
     ]);
     const second = makeQuestion('q2', 'select', [
-      { if: 'option-a', goto_page_id: 'page4' },
+      { if: 'option-a', goto_page_id: 'page3' },
     ]);
     const groups = [
       makeGroup('page1', { next_page_id: 'page3' }, []),

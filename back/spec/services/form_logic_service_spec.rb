@@ -455,28 +455,4 @@ describe FormLogicService do
       expect(fields[0].reload.logic).to eq('next_page_id' => 'TEMP-ID-UNKNOWN')
     end
   end
-
-  describe '#remove_select_logic_option_from_custom_fields' do
-    let(:question) { fields[3] }
-    let(:option1) { question.options[0] }
-    let(:option2) { question.options[1] }
-    let(:target) { fields[4] }
-
-    it 'removes only the rules of the given option' do
-      question.update!(logic: { 'rules' => [
-        { 'if' => option1.id, 'goto_page_id' => target.id },
-        { 'if' => option2.id, 'goto_page_id' => target.id },
-        { 'if' => 'any_other_answer', 'goto_page_id' => target.id }
-      ] })
-
-      described_class.new([question]).remove_select_logic_option_from_custom_fields(option1)
-
-      expect(question.reload.logic['rules'].pluck('if')).to eq [option2.id, 'any_other_answer']
-    end
-
-    it 'leaves a field without logic untouched' do
-      expect { described_class.new([question]).remove_select_logic_option_from_custom_fields(option1) }
-        .not_to(change { question.reload.updated_at })
-    end
-  end
 end

@@ -75,6 +75,12 @@ const leafMatches = (op: string, value: unknown, expected: unknown) => {
         Array.isArray(value) &&
         expected.every((e) => value.includes(e))
       );
+    case 'contains_other_than':
+      return (
+        isScalarList(expected) &&
+        Array.isArray(value) &&
+        value.some((v) => isScalar(v) && !expected.includes(v))
+      );
     case 'gt':
     case 'gte':
     case 'lt':

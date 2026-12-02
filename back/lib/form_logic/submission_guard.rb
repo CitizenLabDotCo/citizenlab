@@ -69,6 +69,7 @@ module FormLogic
     end
 
     def answered?(value)
+      return false if value == false # A required checkbox has to be ticked
       return value.values.any? { |v| answered?(v) } if value.is_a?(Hash)
       return value.strip.present? if value.is_a?(String)
 

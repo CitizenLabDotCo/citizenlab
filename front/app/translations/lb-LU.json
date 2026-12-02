@@ -1162,6 +1162,7 @@
   "app.components.formBuilder.otherOption": "\"Aner\" Optioun",
   "app.components.formBuilder.otherOptionTooltip": "Erlaabt d'Participanten eng personaliséiert Äntwert anzeginn wann déi geliwwert Äntwerten net mat hirer Preferenz entspriechen",
   "app.components.formBuilder.page": "Säit",
+  "app.components.formBuilder.pageNotInForm": "D'Säit existéiert net méi",
   "app.components.formBuilder.pageRuleLabel": "Nächst Säit ass:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "Wann keng Logik derbäi ass, wäert d'Form säin normale Flux verfollegen. Wann souwuel d'Säit a seng Froen Logik hunn, wäert d'Frologik Virrang huelen. Vergewëssert Iech datt dëst mat Ärem geplangte Floss ausriicht. Fir méi Informatioun, besicht {supportPageLink}",
   "app.components.formBuilder.pinCount.maximum": "Maximum",

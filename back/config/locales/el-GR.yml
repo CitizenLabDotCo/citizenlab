@@ -183,6 +183,8 @@ el-GR:
       logic_go_to_section: Μεταβείτε στην ενότητα <strong>%{section}</strong> στη συνέχεια.
       logic_if_answered_end: Αν απαντήσατε <strong>%{option}</strong> στην Ερώτηση %{question}, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
       logic_if_answered_go_to: Αν απαντήσατε <strong>%{option}</strong> στην Ερώτηση %{question}, μεταβείτε στην ενότητα <strong>%{section}</strong> στη συνέχεια.
+      logic_if_not_answered_end: Αν δεν απαντήσατε στην Ερώτηση %{question}, <strong>δεν</strong> χρειάζεται να απαντήσετε σε άλλες ερωτήσεις.
+      logic_if_not_answered_go_to: Αν δεν απαντήσατε στην Ερώτηση %{question}, μεταβείτε στην ενότητα <strong>%{section}</strong> στη συνέχεια.
       logic_no_further_questions: Με βάση τις απαντήσεις σας, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
       logic_section: Ενότητα %{letter}
       matrix_print_description: Για κάθε σειρά, σημειώστε έναν κύκλο με σταυρό για να υποδείξετε την προτίμησή σας.

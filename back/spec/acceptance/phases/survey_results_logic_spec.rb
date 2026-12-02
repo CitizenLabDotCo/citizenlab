@@ -84,16 +84,51 @@ resource 'Phases' do
       expect([rating_field, page2_question, page3_question].map { |field| result_for(field)[:totalResponseCount] }).to eq [3, 1, 2]
     end
 
-    example 'Applies the page default when no question rule on the page matches, unlike the respondent form (currently existing bug, B6)', document: false do
+    example 'Applies the page default when no question rule on the page matches', document: false do
       page1.update!(logic: { next_page_id: page3.id })
       select_field.update!(logic: { rules: [{ if: cat.id, goto_page_id: form_end.id }] })
-      respond(select_field: 'dog', page2_question: 'answered in the form', page3_question: 'c')
+      respond(select_field: 'dog', page3_question: 'c')
+
+      do_request
+
+      assert_status 200
+      expect(seen_counts).to eq [1, 0, 1]
+      expect(result_for(page1)[:logic]).to eq({ nextPageNumber: 3, numQuestionsSkipped: 1 })
+    end
+
+    example 'Applies the page default when no question on the page has rules', document: false do
+      page1.update!(logic: { next_page_id: page3.id })
+      respond(select_field: 'dog', page2_question: 'stored anyway', page3_question: 'c')
 
       do_request
 
       assert_status 200
       expect(seen_counts).to eq [1, 0, 1]
       expect(result_for(page2_question)).to include(questionResponseCount: 0, textResponses: [])
+      expect(result_for(page1)[:logic]).to eq({ nextPageNumber: 3, numQuestionsSkipped: 1 })
+    end
+
+    example 'Follows the farthest matching rule of a legacy multiselect, any_other_answer included', document: false do
+      multiselect_field = create(:custom_field_multiselect, resource: custom_form, key: 'multiselect_field').tap do |field|
+        %w[cat dog cow].each { |key| create(:custom_field_option, custom_field: field, key: key) }
+        field.insert_at(1)
+      end
+      options = multiselect_field.options.index_by(&:key)
+      # The builder can no longer create multiselect logic
+      multiselect_field.update_columns(logic: { 'rules' => [
+        { 'if' => options['cat'].id, 'goto_page_id' => page2.id },
+        { 'if' => options['dog'].id, 'goto_page_id' => form_end.id },
+        { 'if' => 'any_other_answer', 'goto_page_id' => page3.id }
+      ] })
+      respond(multiselect_field: %w[cat])
+      respond(multiselect_field: %w[cat cow])
+      respond(multiselect_field: %w[dog cow])
+      respond(multiselect_field: %w[cow])
+
+      do_request
+
+      assert_status 200
+      expect([multiselect_field, page2_question, page3_question].map { |field| result_for(field)[:totalResponseCount] }).to eq [4, 1, 3]
     end
 
     example 'Lets a matching question rule override the page default', document: false do
@@ -107,7 +142,7 @@ resource 'Phases' do
       expect(seen_counts).to eq [1, 1, 1]
     end
 
-    example 'Lets the last matching question on a page win, even when its target is nearer (currently existing bug, N2)', document: false do
+    example 'Follows the farthest target of the matching rules of all questions on a page', document: false do
       select_field.update!(logic: { rules: [{ if: cat.id, goto_page_id: form_end.id }] })
       scale_field.update!(logic: { rules: [{ if: 1, goto_page_id: page3.id }] })
       respond(select_field: 'cat', scale_field: 2)
@@ -117,7 +152,7 @@ resource 'Phases' do
       do_request
 
       assert_status 200
-      expect(seen_counts).to eq [3, 0, 2]
+      expect(seen_counts).to eq [3, 0, 1]
     end
 
     example 'Applies the any_other_answer and no_answer rules of a select', document: false do
@@ -136,8 +171,8 @@ resource 'Phases' do
       expect(seen_counts).to eq [3, 1, 2]
     end
 
-    example 'Treats an answer whose option was deleted as any other answer (currently existing bug, B15)', document: false do
-      select_field.update!(logic: { rules: [{ if: cat.id, goto_page_id: page2.id }, { if: 'any_other_answer', goto_page_id: form_end.id }] })
+    example 'Applies the any_other_answer rule to an answer whose option was deleted', document: false do
+      select_field.update!(logic: { rules: [{ if: cat.id, goto_page_id: page3.id }, { if: 'any_other_answer', goto_page_id: form_end.id }] })
       respond(select_field: 'deleted_option')
 
       do_request
@@ -146,8 +181,8 @@ resource 'Phases' do
       expect(seen_counts).to eq [1, 0, 0]
     end
 
-    example 'Ignores a linear scale rule stored with a string value (current behaviour)', document: false do
-      scale_field.update!(logic: { rules: [{ if: '3', goto_page_id: form_end.id }, { if: 4, goto_page_id: form_end.id }] })
+    example 'Ignores a linear scale rule stored with a string value', document: false do
+      scale_field.update_columns(logic: { rules: [{ if: '3', goto_page_id: form_end.id }, { if: 4, goto_page_id: form_end.id }] })
       respond(scale_field: 3)
       respond(scale_field: 4)
 
@@ -155,6 +190,29 @@ resource 'Phases' do
 
       assert_status 200
       expect(seen_counts).to eq [2, 1, 1]
+      expect(result_for(scale_field).dig(:logic, :answer, :'3')).to be_nil
+      expect(result_for(scale_field).dig(:logic, :answer, :'4')).to include(nextPageNumber: 4)
+    end
+
+    example 'Applies the any_other_answer rule of a linear scale also to a value above the maximum', document: false do
+      scale_field.update!(logic: { rules: [{ if: 1, goto_page_id: page2.id }, { if: 'any_other_answer', goto_page_id: form_end.id }] })
+      respond(scale_field: 3)
+      respond(scale_field: 7)
+
+      do_request
+
+      assert_status 200
+      expect(seen_counts).to eq [2, 0, 0]
+    end
+
+    example 'Applies the no_answer rule to an empty answer, like the respondent form', document: false do
+      select_field.update!(logic: { rules: [{ if: 'any_other_answer', goto_page_id: page3.id }, { if: 'no_answer', goto_page_id: form_end.id }] })
+      respond(select_field: '')
+
+      do_request
+
+      assert_status 200
+      expect(seen_counts).to eq [1, 0, 0]
     end
 
     example 'Ignores the rules of a disabled question', document: false do

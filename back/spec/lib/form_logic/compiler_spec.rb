@@ -66,12 +66,25 @@ RSpec.describe FormLogic::Compiler do
   it 'drops unknown option ids, and the whole jump when none are left' do
     logic = { 'p1' => { 'jumps' => [
       { 'when' => { 'field' => 'colour', 'op' => 'one_of', 'value' => %w[gone-id red-id] }, 'goto' => 'p2' },
-      { 'when' => { 'field' => 'colour', 'op' => 'none_of', 'value' => %w[gone-id] }, 'goto' => 'p3' }
+      { 'when' => { 'field' => 'colour', 'op' => 'one_of', 'value' => %w[gone-id] }, 'goto' => 'p3' }
     ] } }
 
     expect(compile([page('p1'), colour, page('p2'), page('p3')], logic)['pages'].first['jumps']).to eq(
       [{ 'when' => { 'field' => 'colour', 'op' => 'one_of', 'value' => %w[red] }, 'goto' => 'p2' }]
     )
+  end
+
+  it 'turns an excluding list without known options into any answer' do
+    tags = question('tags', 'multiselect', options: %w[a b])
+    logic = { 'p1' => { 'jumps' => [
+      { 'when' => { 'field' => 'colour', 'op' => 'none_of', 'value' => %w[gone-id] }, 'goto' => 'p2' },
+      { 'when' => { 'field' => 'tags', 'op' => 'contains_other_than', 'value' => %w[gone-id] }, 'goto' => 'p3' }
+    ] } }
+
+    expect(compile([page('p1'), colour, tags, page('p2'), page('p3')], logic)['pages'].first['jumps']).to eq([
+      { 'when' => { 'field' => 'colour', 'op' => 'present' }, 'goto' => 'p2' },
+      { 'when' => { 'field' => 'tags', 'op' => 'present' }, 'goto' => 'p3' }
+    ])
   end
 
   it 'drops a jump whose condition uses a disabled, unknown or page field, also inside groups' do
@@ -130,6 +143,25 @@ RSpec.describe FormLogic::Compiler do
     expect(compile([page('p1'), page('p2'), colour, page('p3')], logic)['pages'][1].slice('jumps', 'next')).to eq(
       'jumps' => [{ 'when' => { 'field' => 'colour', 'op' => 'present' }, 'goto' => 'nope' }], 'next' => 'p1'
     )
+  end
+
+  it 'sends unknown and backward targets to the user fields page when it is in the form, so it is not skipped' do
+    fields = [page('p1'), page('p2'), colour, page('user', key: 'user_page'), question('u_gender', 'select'), page('the-end', key: 'form_end')]
+    logic = { 'p2' => { 'jumps' => [{ 'when' => { 'field' => 'colour', 'op' => 'present' }, 'goto' => 'nope' }], 'next' => 'p1' } }
+
+    program = compile(fields, logic)
+
+    expect(program['pages'][1].slice('jumps', 'next')).to eq(
+      'jumps' => [{ 'when' => { 'field' => 'colour', 'op' => 'present' }, 'goto' => 'user' }], 'next' => 'user'
+    )
+    expect(FormLogic::SurveyWalker.new(program).walk('colour' => 'red').path).to eq(%w[p1 p2 user the-end])
+  end
+
+  it 'keeps a jump without a target, which goes to the next page, when the form has a user fields page' do
+    fields = [page('p1'), colour, page('p2'), page('user', key: 'user_page'), page('the-end', key: 'form_end')]
+    logic = { 'p1' => { 'jumps' => [{ 'when' => { 'field' => 'colour', 'op' => 'present' }, 'goto' => nil }] } }
+
+    expect(compile(fields, logic)['pages'].first['jumps'].first['goto']).to be_nil
   end
 
   it 'compiles display and required_if, turning option ids into keys' do

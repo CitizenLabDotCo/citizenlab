@@ -2,9 +2,7 @@
 
 require 'rails_helper'
 
-# Stored (legacy) logic through the whole engine: normalize, compile, walk. The same fixtures
-# pin today's respondent paths in
-# front/app/components/CustomFieldsForm/SurveyForm/logic.characterization.test.ts.
+# Stored (legacy) logic through the whole engine: normalize, compile, walk.
 RSpec.describe FormLogic do
   files = Rails.root.glob('spec/fixtures/form_logic/legacy/*.json')
 
@@ -23,8 +21,7 @@ RSpec.describe FormLogic do
 
           path = described_class.walk(fields, answers).path.map { |id| keys_by_id.fetch(id) }
 
-          expected = test_case.dig('expected', 'path') || test_case.dig('divergent', 'engine')
-          expect(path).to eq(expected)
+          expect(path).to eq(test_case.dig('expected', 'path'))
         end
       end
     end

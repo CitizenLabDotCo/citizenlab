@@ -74,13 +74,14 @@ export const PageRuleInput = ({ field, validationError }: RuleInputProps) => {
   };
 
   // Get the default next page when no rule is set
-  const defaultNextPage = getTitleFromPageId(
-    findNextPageAfterCurrentPage(fields, fieldId),
-    formatMessage(messages.page),
-    getFieldNumbers(fields),
-    fields,
-    formatMessage(messages.lastPage)
-  );
+  const defaultNextPage = getTitleFromPageId({
+    pageId: findNextPageAfterCurrentPage(fields, fieldId),
+    fieldNumbers: getFieldNumbers(fields),
+    formCustomFields: fields,
+    pageMessage: formatMessage(messages.page),
+    lastPageMessage: formatMessage(messages.lastPage),
+    pageNotInFormMessage: formatMessage(messages.pageNotInForm),
+  });
 
   return (
     <>
