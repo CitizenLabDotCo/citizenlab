@@ -128,6 +128,7 @@ const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
           formType={formType}
           onClose={() => setExportOpened(false)}
           phaseId={phaseId}
+          variant="panel"
         />
       )}
     </div>

@@ -54,13 +54,14 @@ const setFieldLogic = (logic: LogicType[]) => {
   };
 };
 
-const renderModal = () =>
+const renderModal = (variant?: 'panel') =>
   render(
     <PDFExportModal
       phaseId="phase-1"
       open
       formType="survey"
       onClose={() => undefined}
+      variant={variant}
     />
   );
 
@@ -109,6 +110,26 @@ describe('PDFExportModal form logic option', () => {
     await waitFor(() =>
       expect(saveSurveyAsPDF).toHaveBeenCalledWith(
         expect.objectContaining({ include_logic: false })
+      )
+    );
+  });
+
+  it('offers the logic option in the new back office version too', async () => {
+    setFieldLogic([{ next_page_id: 'p' }, {}]);
+    renderModal('panel');
+
+    const checkbox = await screen.findByRole('checkbox', {
+      name: /Include form logic/,
+    });
+    await waitFor(() => expect(checkbox).toBeChecked());
+
+    await userEvent.click(
+      screen.getByRole('button', { name: /Download PDF form/ })
+    );
+
+    await waitFor(() =>
+      expect(saveSurveyAsPDF).toHaveBeenCalledWith(
+        expect.objectContaining({ include_logic: true })
       )
     );
   });
