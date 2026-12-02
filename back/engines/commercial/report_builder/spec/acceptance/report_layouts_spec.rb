@@ -26,9 +26,28 @@ resource 'Report layouts' do
             code: 'report',
             created_at: be_a(String),
             updated_at: be_a(String),
+            data_refreshed_at: nil,
             craftjs_json: {}
           }
         )
+      end
+
+      # The report builder reads this to say when the charts were last put on
+      # current numbers; a report nobody has asked anything of has no answer yet.
+      context 'when the report holds stored answers' do
+        before do
+          create(
+            :query_snapshot,
+            layout: report.layout,
+            executed_at: Time.zone.parse('2026-11-30T09:00:00Z')
+          )
+        end
+
+        example_request 'says when they were last run' do
+          assert_status 200
+          expect(Time.zone.parse(response_data[:attributes][:data_refreshed_at]))
+            .to eq Time.zone.parse('2026-11-30T09:00:00Z')
+        end
       end
 
       context 'when the report does not exist' do

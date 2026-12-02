@@ -10,13 +10,12 @@ import {
   DropdownListItem,
   Badge,
 } from '@citizenlab/cl2-component-library';
-import { useEditor, SerializedNodes } from '@craftjs/core';
+import { useEditor } from '@craftjs/core';
 import { SupportedLocale } from 'typings';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import usePhase from 'api/phases/usePhase';
 import useProjectById from 'api/projects/useProjectById';
-import useUpdateReportLayout from 'api/report_layout/useUpdateReportLayout';
 import useRefreshSnapshots from 'api/reporting_queries/useRefreshSnapshots';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
@@ -26,7 +25,7 @@ import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 import projectFilesMessages from 'containers/Admin/projects/project/files/components/messages';
 import insightWordMessages from 'containers/Admin/projects/project/insights/word/messages';
 import { useReportContext } from 'containers/Admin/reporting/context/ReportContext';
-import useSaveReport from 'containers/Admin/reporting/hooks/useSaveReport';
+import { useReportSave } from 'containers/Admin/reporting/context/ReportSaveContext';
 import { useReportWordExportContext } from 'containers/Admin/reporting/word/ReportWordExportContext';
 
 import { getResolvedName } from 'components/admin/ContentBuilder/resolvedName';
@@ -56,11 +55,11 @@ type ContentBuilderTopBarProps = {
   selectedLocale: SupportedLocale;
   reportId: string;
   layoutId: string;
+  dataRefreshedAt: string | null;
   isTemplate: boolean;
   saved: boolean;
   view: View;
   setView: (view: View) => void;
-  setSaved: (savedNodes: SerializedNodes) => void;
   setSelectedLocale: React.Dispatch<React.SetStateAction<SupportedLocale>>;
 };
 
@@ -80,25 +79,23 @@ const ContentBuilderTopBar = ({
   hasPendingState,
   reportId,
   layoutId,
+  dataRefreshedAt,
   isTemplate,
   saved,
   view,
   setView,
-  setSaved,
   setSelectedLocale,
 }: ContentBuilderTopBarProps) => {
   const { data: appConfig } = useAppConfiguration();
   const [initialized, setInitialized] = useState(false);
   const [showQuitModal, setShowQuitModal] = useState(false);
   const [downloadMenuOpened, setDownloadMenuOpened] = useState(false);
-  const [refreshResult, setRefreshResult] = useState<
-    { ok: true; count: number } | { ok: false } | null
-  >(null);
+  // Seeded from the layout, so the tooltip can say when the charts were last put
+  // on current numbers before this session touched anything.
+  const [refreshedAt, setRefreshedAt] = useState(dataRefreshedAt);
+  const [refreshFailed, setRefreshFailed] = useState(false);
   const { query } = useEditor();
-  // The template seeding below saves one captured set of nodes, not the current
-  // ones, so it keeps its own call.
-  const { mutate: updateReportLayout } = useUpdateReportLayout();
-  const { save, isPending } = useSaveReport(reportId, setSaved);
+  const { save, isPending } = useReportSave();
   const { mutate: refreshSnapshots, isPending: isRefreshing } =
     useRefreshSnapshots();
   const { projectId, phaseId } = useReportContext();
@@ -109,7 +106,7 @@ const ContentBuilderTopBar = ({
   const backofficeRedesign = useProjectBackofficeRedesign();
 
   const localize = useLocalize();
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatDate } = useIntl();
 
   const llmReportingEnabled = useFeatureFlag({ name: 'llm_reporting' });
   const disableSave = hasPendingState || saved;
@@ -154,13 +151,12 @@ const ContentBuilderTopBar = ({
   const handleSave = () => save();
 
   const handleRefreshData = () => {
-    setRefreshResult(null);
+    setRefreshFailed(false);
     refreshSnapshots(
       { layoutId },
       {
-        onSuccess: ({ data }) =>
-          setRefreshResult({ ok: true, count: data.attributes.refreshed }),
-        onError: () => setRefreshResult({ ok: false }),
+        onSuccess: ({ data }) => setRefreshedAt(data.attributes.executed_at),
+        onError: () => setRefreshFailed(true),
       }
     );
   };
@@ -276,33 +272,14 @@ const ContentBuilderTopBar = ({
         return;
       }
 
-      updateReportLayout(
-        {
-          id: reportId,
-          craftjs_json: nodes,
-          projectId,
-        },
-        {
-          onSuccess: () => {
-            setSaved(nodes);
-          },
-        }
-      );
+      save();
 
       setInitialized(true);
       clearInterval(interval);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [
-    isTemplate,
-    query,
-    initialized,
-    reportId,
-    updateReportLayout,
-    projectId,
-    setSaved,
-  ]);
+  }, [isTemplate, query, initialized, save]);
 
   return (
     <Container id="e2e-report-builder-topbar" zIndex="100000">
@@ -397,7 +374,17 @@ const ContentBuilderTopBar = ({
               placement="bottom"
               content={
                 <TooltipContentWrapper tippytheme="light">
-                  {formatMessage(messages.refreshDataTooltip)}
+                  {refreshedAt
+                    ? formatMessage(messages.refreshDataLastRefreshed, {
+                        dateTime: formatDate(refreshedAt, {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                          hour: 'numeric',
+                          minute: 'numeric',
+                        }),
+                      })
+                    : formatMessage(messages.refreshDataTooltip)}
                 </TooltipContentWrapper>
               }
             >
@@ -418,17 +405,9 @@ const ContentBuilderTopBar = ({
                 </ButtonWithLink>
               </div>
             </Tooltip>
-            {refreshResult && !isRefreshing && (
-              <Text
-                m="0"
-                fontSize="s"
-                color={refreshResult.ok ? 'textSecondary' : 'error'}
-              >
-                {refreshResult.ok
-                  ? formatMessage(messages.refreshDataSuccess, {
-                      count: refreshResult.count,
-                    })
-                  : formatMessage(messages.refreshDataError)}
+            {refreshFailed && !isRefreshing && (
+              <Text m="0" fontSize="s" color="error">
+                {formatMessage(messages.refreshDataError)}
               </Text>
             )}
           </Box>

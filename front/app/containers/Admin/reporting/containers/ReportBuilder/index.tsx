@@ -25,6 +25,7 @@ import { removeSearchParams } from 'utils/cl-router/removeSearchParams';
 import { useLocation, useParams, useSearch } from 'utils/router';
 
 import Editor from '../../components/ReportBuilder/Editor';
+import GeneratedLayoutWatcher from '../../components/ReportBuilder/GeneratedLayoutWatcher';
 import Settings from '../../components/ReportBuilder/Settings';
 import CommunityMonitorTemplate from '../../components/ReportBuilder/Templates/CommunityMonitorTemplate';
 import { TemplateContext } from '../../components/ReportBuilder/Templates/context';
@@ -37,6 +38,7 @@ import ViewContainer from '../../components/ReportBuilder/ViewContainer';
 import { View } from '../../components/ReportBuilder/ViewContainer/typings';
 import { A4_WIDTH } from '../../constants';
 import { ReportContextProvider } from '../../context/ReportContext';
+import { ReportSaveProvider } from '../../context/ReportSaveContext';
 import messages from '../../messages';
 import areCraftjsObjectsEqual from '../../utils/areCraftjsObjectsEqual';
 import { ReportWordExportProvider } from '../../word/ReportWordExportContext';
@@ -110,74 +112,80 @@ const ReportBuilder = ({ report, reportLayout, templateConfig }: Props) => {
           // onNodesChange is called twice on initial load.
           onNodesChange={handleNodesChange}
         >
-          <ReportWordExportProvider>
-            <TopBar
-              hasPendingState={imageUploading}
-              selectedLocale={selectedLocale}
-              reportId={reportId}
-              layoutId={reportLayout.id}
-              isTemplate={!!templateConfig}
-              saved={saved}
-              view={view}
-              setView={setView}
-              setSaved={handleSetSaved}
-              setSelectedLocale={setSelectedLocale}
-            />
-            <Box mt={`${stylingConsts.menuHeight}px`}>
-              <Toolbox selectedLocale={selectedLocale} />
-              <LanguageProvider
-                contentBuilderLocale={selectedLocale}
-                platformLocale={platformLocale}
-              >
-                <ContentBuilderCanvas
-                  toolboxWidth="220px"
-                  rightPanelOpen={llmReportingEnabled}
-                >
-                  {!!phaseId && (
-                    <Box maxWidth={A4_WIDTH} mb="20px">
-                      <Warning>
-                        <FormattedMessage {...messages.warningBanner} />
-                      </Warning>
-                    </Box>
-                  )}
-                  <ViewContainer view={view}>
-                    <Frame editorData={initialData}>
-                      {emptyReportOnInit &&
-                      templateConfig?.template === 'project' ? (
-                        <ProjectTemplate
-                          reportId={reportId}
-                          projectId={templateConfig.projectId}
-                        />
-                      ) : emptyReportOnInit &&
-                        templateConfig?.template === 'phase' ? (
-                        <PhaseTemplate
-                          phaseId={templateConfig.phaseId}
-                          selectedLocale={selectedLocale}
-                        />
-                      ) : emptyReportOnInit &&
-                        templateConfig?.template === 'platform' ? (
-                        <PlatformTemplate
-                          startDate={templateConfig.startDate}
-                          endDate={templateConfig.endDate}
-                        />
-                      ) : emptyReportOnInit &&
-                        templateConfig?.template === 'community-monitor' ? (
-                        <CommunityMonitorTemplate
-                          quarter={templateConfig.quarter}
-                          year={templateConfig.year}
-                        />
-                      ) : null}
-                    </Frame>
-                  </ViewContainer>
-                </ContentBuilderCanvas>
-              </LanguageProvider>
-              <Settings
+          <ReportSaveProvider reportId={reportId} setSaved={handleSetSaved}>
+            <ReportWordExportProvider>
+              <TopBar
+                hasPendingState={imageUploading}
+                selectedLocale={selectedLocale}
                 reportId={reportId}
+                layoutId={reportLayout.id}
+                dataRefreshedAt={reportLayout.attributes.data_refreshed_at}
+                isTemplate={!!templateConfig}
                 saved={saved}
-                setSaved={handleSetSaved}
+                view={view}
+                setView={setView}
+                setSelectedLocale={setSelectedLocale}
               />
-            </Box>
-          </ReportWordExportProvider>
+              <Box mt={`${stylingConsts.menuHeight}px`}>
+                <Toolbox selectedLocale={selectedLocale} />
+                <LanguageProvider
+                  contentBuilderLocale={selectedLocale}
+                  platformLocale={platformLocale}
+                >
+                  <ContentBuilderCanvas
+                    toolboxWidth="220px"
+                    rightPanelOpen={llmReportingEnabled}
+                  >
+                    {!!phaseId && (
+                      <Box maxWidth={A4_WIDTH} mb="20px">
+                        <Warning>
+                          <FormattedMessage {...messages.warningBanner} />
+                        </Warning>
+                      </Box>
+                    )}
+                    <ViewContainer view={view}>
+                      <Frame editorData={initialData}>
+                        {emptyReportOnInit &&
+                        templateConfig?.template === 'project' ? (
+                          <ProjectTemplate
+                            reportId={reportId}
+                            projectId={templateConfig.projectId}
+                          />
+                        ) : emptyReportOnInit &&
+                          templateConfig?.template === 'phase' ? (
+                          <PhaseTemplate
+                            phaseId={templateConfig.phaseId}
+                            selectedLocale={selectedLocale}
+                          />
+                        ) : emptyReportOnInit &&
+                          templateConfig?.template === 'platform' ? (
+                          <PlatformTemplate
+                            startDate={templateConfig.startDate}
+                            endDate={templateConfig.endDate}
+                          />
+                        ) : emptyReportOnInit &&
+                          templateConfig?.template === 'community-monitor' ? (
+                          <CommunityMonitorTemplate
+                            quarter={templateConfig.quarter}
+                            year={templateConfig.year}
+                          />
+                        ) : null}
+                      </Frame>
+                    </ViewContainer>
+                  </ContentBuilderCanvas>
+                </LanguageProvider>
+                <Settings
+                  reportId={reportId}
+                  saved={saved}
+                  setSaved={handleSetSaved}
+                />
+                <GeneratedLayoutWatcher
+                  reportId={reportId}
+                  setSaved={handleSetSaved}
+                />
+              </Box>
+            </ReportWordExportProvider>
+          </ReportSaveProvider>
         </Editor>
       </FullscreenContentBuilder>
     </ReportContextProvider>

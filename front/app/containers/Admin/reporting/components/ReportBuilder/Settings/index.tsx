@@ -50,7 +50,7 @@ const ReportBuilderSettings = ({ reportId, saved, setSaved }: Props) => {
     return <SettingsWrapper titles={WIDGET_TITLES} onClose={handleClose} />;
   }
 
-  return <ChatPanel reportId={reportId} setSaved={setSaved} />;
+  return <ChatPanel reportId={reportId} />;
 };
 
 export default ReportBuilderSettings;

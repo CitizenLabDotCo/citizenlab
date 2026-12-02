@@ -14,6 +14,8 @@ export interface ReportLayout {
     code: 'report';
     created_at: string;
     updated_at: string;
+    // When the stored answers its charts draw were last run; null when it holds none.
+    data_refreshed_at: string | null;
     craftjs_json: CraftJson;
   };
 }

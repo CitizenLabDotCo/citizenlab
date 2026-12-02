@@ -1,3 +1,5 @@
+import { useCallback } from 'react';
+
 import { useEditor, SerializedNodes } from '@craftjs/core';
 
 import useUpdateReportLayout from 'api/report_layout/useUpdateReportLayout';
@@ -18,20 +20,24 @@ const useSaveReport = (
   const { projectId } = useReportContext();
   const { mutate: updateReportLayout, isPending } = useUpdateReportLayout();
 
-  const save = ({ onSuccess, onError }: Options = {}) => {
-    const nodesToSave = query.getSerializedNodes();
+  // Stable, so an effect can depend on it without tearing itself down.
+  const save = useCallback(
+    ({ onSuccess, onError }: Options = {}) => {
+      const nodesToSave = query.getSerializedNodes();
 
-    updateReportLayout(
-      { id: reportId, craftjs_json: nodesToSave, projectId },
-      {
-        onSuccess: () => {
-          setSaved(nodesToSave);
-          onSuccess?.(nodesToSave);
-        },
-        onError,
-      }
-    );
-  };
+      updateReportLayout(
+        { id: reportId, craftjs_json: nodesToSave, projectId },
+        {
+          onSuccess: () => {
+            setSaved(nodesToSave);
+            onSuccess?.(nodesToSave);
+          },
+          onError,
+        }
+      );
+    },
+    [query, updateReportLayout, reportId, projectId, setSaved]
+  );
 
   return { save, isPending };
 };
