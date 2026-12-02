@@ -51,7 +51,6 @@ import Warning from 'components/UI/Warning';
 import { useIntl } from 'utils/cl-intl';
 import { type TypedLinkProps } from 'utils/cl-router/Link';
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
-import { isNilOrError } from 'utils/helperUtils';
 import { useParams, useSearch } from 'utils/router';
 
 import { DragAndDrop, Drop } from '../components/DragAndDrop';
@@ -376,7 +375,6 @@ const FormEdit = ({
   );
 
   const createField = (type: ICustomFieldInputType) => {
-    if (isNilOrError(locale)) return null;
     return toNewBuilderField(createNewField(type, locale, formatMessage));
   };
 
@@ -506,11 +504,7 @@ const FormEdit = ({
                     </EditingLock>
                   </Box>
                 </Box>
-                <Box
-                  flex={
-                    !isNilOrError(selectedField) || assistantEnabled ? '1' : '0'
-                  }
-                >
+                <Box flex={selectedField || assistantEnabled ? '1' : '0'}>
                   {selection && selectedField && (
                     <EditingLock locked={locked}>
                       <FormBuilderSettings
@@ -560,7 +554,7 @@ const FormEdit = ({
 
 type FormBuilderPageProps = {
   builderConfig: FormBuilderConfig;
-  formCustomFields: IFlatCustomField[] | undefined | Error;
+  formCustomFields: IFlatCustomField[] | undefined;
   goBackUrl: string;
   viewFormLink: TypedLinkProps;
 };
@@ -589,7 +583,7 @@ const FormBuilderPage = ({
     return null;
   }
 
-  if (isNilOrError(formCustomFields) || isNilOrError(submissionCount)) {
+  if (!formCustomFields || !submissionCount) {
     return <Spinner />;
   }
 
