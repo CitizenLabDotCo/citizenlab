@@ -33,6 +33,17 @@ module LikelySpam
       digest(@answers.sort.to_h.to_json.then { normalize(it) })
     end
 
+    def empty?
+      @answers.empty?
+    end
+
+    # What the inputs of a burst have in common: the same text, or no answers
+    # at all. Many people picking the same options within minutes is normal,
+    # e.g. at an event, so answers picked from options don't count.
+    def burst_key
+      text_digest || ('empty' if empty?)
+    end
+
     private
 
     # The _other and _follow_up answers of a question are always free text.

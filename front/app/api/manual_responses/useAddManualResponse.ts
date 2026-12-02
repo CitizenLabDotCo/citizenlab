@@ -31,6 +31,7 @@ const useAddManualResponse = () => {
     onSuccess: (idea) => {
       queryClient.invalidateQueries({ queryKey: ideasKeys.lists() });
       queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.all() });
+      queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.items() });
       queryClient.invalidateQueries({ queryKey: submissionsCountKeys.items() });
       queryClient.invalidateQueries({ queryKey: surveyResultsKeys.all() });
       queryClient.invalidateQueries({ queryKey: phaseInsightsKeys.all() });

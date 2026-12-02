@@ -31,6 +31,7 @@ const useLikelySpamCategory = ({
     options: [{ value: FLAGGED, label, count }],
     selected: isSelected ? [FLAGGED] : [],
     multiple: false,
+    isToggle: true,
     isActive: isSelected,
     toggle: () => onChange(!isSelected),
     clear: () => onChange(false),

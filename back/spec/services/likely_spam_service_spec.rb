@@ -61,13 +61,15 @@ describe LikelySpamService do
       expect(reasons(response_in_phase)).to eq []
     end
 
-    it 'flags a burst of responses with the same answers' do
-      burst = Array.new(5) { |i| response(pet: 'option1', minutes: i * 2) }
-      later = response(pet: 'option1', minutes: 60)
+    it 'flags a burst of responses with the same text' do
+      text = 'Visit my page for cheap watches'
+      first, *copies = Array.new(5) { |i| response(comment: text, pet: 'option1', minutes: i * 2) }
+      later = response(comment: text, minutes: 60)
 
-      expect(service.scan!(phase)).to eq 5
-      expect(burst.map { reasons(it) }).to all(eq ['burst'])
-      expect(reasons(later)).to eq []
+      expect(service.scan!(phase)).to eq 6
+      expect(reasons(first)).to eq ['burst']
+      expect(copies.map { reasons(it) }).to all(eq %w[duplicate burst])
+      expect(reasons(later)).to eq ['duplicate']
     end
 
     it 'flags a burst of empty responses' do
@@ -77,8 +79,16 @@ describe LikelySpamService do
       expect(burst.map { reasons(it) }).to all(eq ['burst'])
     end
 
-    it 'does not flag a few responses with the same answers close together' do
-      responses = Array.new(4) { |i| response(pet: 'option1', minutes: i) }
+    # Many people picking the same options at once is normal, e.g. at an event.
+    it 'does not flag many responses with the same picked options close together' do
+      responses = Array.new(10) { |i| response(pet: 'option1', minutes: i / 2.0) }
+
+      expect(service.scan!(phase)).to eq 0
+      expect(responses.map { reasons(it) }).to all(eq [])
+    end
+
+    it 'does not flag a few empty responses close together' do
+      responses = Array.new(4) { |i| response(minutes: i) }
 
       service.scan!(phase)
       expect(responses.map { reasons(it) }).to all(eq [])
@@ -141,10 +151,10 @@ describe LikelySpamService do
     end
 
     it 'flags the earlier responses of a burst when a new response makes it' do
-      earlier = Array.new(4) { |i| response(pet: 'option1', minutes: i).tap { service.check!(it) } }
+      earlier = Array.new(4) { |i| response(minutes: i).tap { service.check!(it) } }
       expect(earlier.map { reasons(it) }).to all(eq [])
 
-      last = response(pet: 'option1', minutes: 5)
+      last = response(minutes: 5)
       service.check!(last)
       expect([*earlier, last].map { reasons(it) }).to all(eq ['burst'])
     end
@@ -154,7 +164,7 @@ describe LikelySpamService do
         response(comment: 'Visit my page for cheap watches', minutes: 0),
         response(comment: 'Visit my page for cheap watches', minutes: 1),
         response(comment: 'sdfghjkl', minutes: 2)
-      ] + Array.new(5) { |i| response(minutes: 3 + i) }
+      ] + Array.new(5) { |i| response(minutes: 3 + i) } + Array.new(5) { |i| response(pet: 'option1', minutes: 3 + i) }
       responses.each { service.check!(it) }
       checked = responses.map { reasons(it) }
 

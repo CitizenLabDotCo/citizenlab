@@ -50,6 +50,8 @@ export interface FilterCategory {
   options: Option[];
   selected: string[];
   multiple: boolean;
+  /** A filter that is only on or off: its chip shows just its label. */
+  isToggle?: boolean;
   isActive: boolean;
   toggle: (value: string) => void;
   clear: () => void;

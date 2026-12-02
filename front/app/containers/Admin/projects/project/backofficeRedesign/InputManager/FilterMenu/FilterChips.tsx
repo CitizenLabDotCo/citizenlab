@@ -69,6 +69,16 @@ const FilterChips = ({ categories, count, preset, onClearAll }: Props) => {
         <FilterChip label={preset.label} onRemove={preset.onRemove} />
       )}
       {chipCategories.map((category) => {
+        if (category.isToggle) {
+          return (
+            <FilterChip
+              key={category.key}
+              label={category.label}
+              onRemove={category.clear}
+            />
+          );
+        }
+
         const values = category.options
           .filter((option) => category.selected.includes(option.value))
           .map((option) => option.label)

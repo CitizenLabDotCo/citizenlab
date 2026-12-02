@@ -4,8 +4,8 @@ module LikelySpam
   # Simple rules that make an input likely spam, each one a reason a manager
   # can understand without knowing how it was found:
   # - duplicate: the same text as an earlier input in the same phase.
-  # - burst: one of many inputs with the same (or no) answers, sent within a
-  #   few minutes of each other.
+  # - burst: one of many inputs with the same text, or with no answers at all,
+  #   sent within a few minutes of each other.
   # - gibberish: a short text of random letters.
   # - links: a text that is mostly links.
   module Signals

@@ -17,7 +17,7 @@ class LikelySpamService
     return if !checked_inputs.exists?(id: idea.id)
 
     content = LikelySpam::Content.new(idea)
-    burst_ids = burst_peers(idea, content.answers_digest).pluck(:id)
+    burst_ids = burst_peers(idea, content).pluck(:id)
     burst = LikelySpam::Signals.burst?(burst_ids.size + 1)
     reasons = LikelySpam::Signals.reasons(content.text, duplicate: duplicate?(idea, content.text_digest), burst:)
 
@@ -32,11 +32,13 @@ class LikelySpamService
     entries = inputs.includes(custom_field_answers: :custom_field).map { |idea| [idea, LikelySpam::Content.new(idea)] }
 
     first_by_text = first_inputs_by_text(entries)
-    times_by_answers = entries.group_by { |_idea, content| content.answers_digest }
+    times_by_burst_key = entries.select { |_idea, content| content.burst_key }
+      .group_by { |_idea, content| content.burst_key }
       .transform_values { |group| group.map { |idea, _content| self.class.sent_at(idea) }.sort }
 
     rows = entries.map do |idea, content|
-      burst = burst_in_times?(times_by_answers[content.answers_digest], self.class.sent_at(idea))
+      times = times_by_burst_key[content.burst_key]
+      burst = times.present? && burst_in_times?(times, self.class.sent_at(idea))
       duplicate = content.text_digest && first_by_text[content.text_digest] != idea
       check_row(idea, content, LikelySpam::Signals.reasons(content.text, duplicate:, burst:))
     end
@@ -67,13 +69,16 @@ class LikelySpamService
       .exists?(["#{SENT_AT} < :sent_at OR (#{SENT_AT} = :sent_at AND ideas.id < :id)", { sent_at:, id: idea.id }])
   end
 
-  def burst_peers(idea, answers_digest)
+  def burst_peers(idea, content)
+    return Idea.none if !content.burst_key
+
     sent_at = self.class.sent_at(idea)
     window = LikelySpam::Signals::BURST_WINDOW
+    same_content = content.text_digest ? { text_digest: content.text_digest } : { answers_digest: nil }
 
     peers(idea)
       .joins(:spam_check)
-      .where(idea_spam_checks: { answers_digest: })
+      .where(idea_spam_checks: same_content)
       .where("#{SENT_AT} BETWEEN ? AND ?", sent_at - window, sent_at + window)
   end
 
@@ -90,7 +95,7 @@ class LikelySpamService
       .transform_values { |group| group.map(&:first).min_by { [self.class.sent_at(it), it.id] } }
   end
 
-  # `sorted_times` holds the time of every input with the same answers, this one included.
+  # `sorted_times` holds the time of every input with the same burst key, this one included.
   def burst_in_times?(sorted_times, time)
     window = LikelySpam::Signals::BURST_WINDOW
     from = sorted_times.bsearch_index { it >= time - window }
