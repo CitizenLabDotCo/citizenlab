@@ -36,6 +36,12 @@ const mockUpdateIdea = jest.fn();
 let mockAuthUser: { data: { id: string; attributes: object } } | undefined;
 jest.mock('api/me/useAuthUser', () => () => ({ data: mockAuthUser }));
 
+const mockReportError = jest.fn();
+jest.mock('utils/loggingUtils', () => ({
+  ...jest.requireActual('utils/loggingUtils'),
+  reportError: (error: unknown) => mockReportError(error),
+}));
+
 jest.mock('utils/analytics', () => ({
   ...jest.requireActual('utils/analytics'),
   trackEventByName: jest.fn(),
@@ -124,6 +130,11 @@ const choiceIs = (...keys: string[]): Condition => ({
   value: keys,
 });
 
+type SurveyFormData = {
+  fields: ReturnType<typeof page>[];
+  program?: Program;
+};
+
 // The logic of the first page, as the backend compiles it.
 const buildForm = ({
   jumps = [
@@ -134,7 +145,7 @@ const buildForm = ({
 }: {
   jumps?: ProgramPage['jumps'];
   next?: string;
-} = {}): { fields: ReturnType<typeof page>[]; program: Program } => ({
+} = {}): SurveyFormData => ({
   fields: [
     page('page-1', 'First page'),
     choiceQuestion(),
@@ -155,7 +166,7 @@ const buildForm = ({
   },
 });
 
-let mockForm = buildForm();
+let mockForm: SurveyFormData = buildForm();
 jest.mock('api/custom_fields/useCustomFields', () => () => ({
   data: mockForm.fields,
   logicProgram: mockForm.program,
@@ -212,6 +223,30 @@ describe('SurveyForm with logic', () => {
       dataUpdatedAt: 1,
     };
     mockForm = buildForm();
+    mockReportError.mockClear();
+  });
+
+  it('reports nothing when the fields come with a logic program', async () => {
+    renderSurvey();
+
+    expect(
+      await screen.findByRole('button', { name: /next/i })
+    ).toBeInTheDocument();
+    expect(mockReportError).not.toHaveBeenCalled();
+  });
+
+  it('reports fields that come without a logic program, and goes to the next page', async () => {
+    mockForm = { ...buildForm(), program: undefined };
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'Yes');
+    await clickNext(user);
+
+    expect(await screen.findByLabelText(/Question Two/)).toBeInTheDocument();
+    expect(mockReportError).toHaveBeenCalledWith(
+      new Error('Survey fields arrived without a logic program')
+    );
   });
 
   it('switches the button to Submit when the chosen answer jumps to the end', async () => {
