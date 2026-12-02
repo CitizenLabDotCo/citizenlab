@@ -162,11 +162,9 @@ const FormEdit = ({
   // still sees the first one and doesn't send a request of its own.
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
-  // Set when the form was changed elsewhere (AI assistant, schema editor):
-  // the fields are replaced by the next load that started after this time.
-  const [reloadRequestedAt, setReloadRequestedAt] = useState<number | null>(
-    null
-  );
+  // The form is being fetched again to replace the fields, after it was
+  // changed elsewhere (AI assistant, schema editor).
+  const [reloading, setReloading] = useState(false);
 
   const assistantEnabled =
     useAiAssistantEnabled() &&
@@ -180,15 +178,13 @@ const FormEdit = ({
   const lockedByAssistant =
     assistantStatus === 'running' || assistantStatus === 'awaiting_user';
   // Nothing may change between sending a save and taking over its result.
-  const locked =
-    lockedByAssistant || isSubmitting || reloadRequestedAt !== null;
+  const locked = lockedByAssistant || isSubmitting || reloading;
 
   const { mutateAsync: updateFormCustomFields } = useUpdateCustomField();
-  const {
-    data: serverFields,
-    dataUpdatedAt,
-    isFetching,
-  } = useFormCustomFields({ projectId, phaseId });
+  const { refetch: refetchServerFields } = useFormCustomFields({
+    projectId,
+    phaseId,
+  });
   const { data: customForm, refetch: refetchCustomForm } = useCustomForm(phase);
 
   // Set the form opened at date from the API date only when the form is first loaded
@@ -199,24 +195,24 @@ const FormEdit = ({
     }
   }, [formOpenedAt, customForm]);
 
-  useEffect(() => {
-    if (
-      reloadRequestedAt === null ||
-      isFetching ||
-      !serverFields ||
-      dataUpdatedAt <= reloadRequestedAt
-    ) {
-      return;
+  const reload = async () => {
+    setReloading(true);
+    try {
+      // Also refetches the other field lists, like the builder's own.
+      queryClient.invalidateQueries({ queryKey: customFieldsKeys.lists() });
+      // Joins the builder's refetch that the invalidation started.
+      const { data } = await refetchServerFields({ cancelRefetch: false });
+      const reloaded = data && constructFlatCustomFields(data);
+      if (reloaded) {
+        const builderFields = toBuilderFields(reloaded);
+        setFields(builderFields);
+        setSavedFields(builderFields);
+      } else {
+        setSaveErrors({ ...noSaveErrors, general: true });
+      }
+    } finally {
+      setReloading(false);
     }
-    const reloaded = toBuilderFields(serverFields);
-    setFields(reloaded);
-    setSavedFields(reloaded);
-    setReloadRequestedAt(null);
-  }, [reloadRequestedAt, isFetching, serverFields, dataUpdatedAt]);
-
-  const requestReload = () => {
-    setReloadRequestedAt(Date.now());
-    queryClient.invalidateQueries({ queryKey: customFieldsKeys.lists() });
   };
 
   const schema = useMemo(
@@ -312,12 +308,13 @@ const FormEdit = ({
         setSavedFields(savedBuilderFields);
       } else {
         setSavedFields(sent);
-        requestReload();
       }
       setSaveFailed(false);
       setSaveErrors(noSaveErrors);
       setSuccessMessageIsVisible(true);
       resetCopyFrom();
+      // Last, so a failed reload's error isn't cleared by the lines above.
+      if (!saved) await reload();
     } catch (error) {
       setSaveFailed(true);
       setSaveErrors(mapServerErrors(error, sent));
@@ -455,7 +452,7 @@ const FormEdit = ({
             autosaveEnabled={autosaveEnabled}
             setAutosaveEnabled={setAutosaveEnabled}
             phaseId={phaseId}
-            onFormSave={requestReload}
+            onFormSave={reload}
             isDirty={isDirty}
             customFields={fields}
             locked={lockedByAssistant}
@@ -546,7 +543,7 @@ const FormEdit = ({
                             ...current,
                             selection: undefined,
                           }));
-                          requestReload();
+                          reload();
                         }}
                       />
                     </Box>
