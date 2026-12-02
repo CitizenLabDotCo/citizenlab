@@ -7,9 +7,12 @@ import { LIST_LAYOUT_MAX_OPTIONS } from 'components/CustomFieldsForm/constants';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
 
-import { BuilderField } from './state';
+import { questionDNDType } from '../components/FormFields/constants';
+
+import { BuilderField, toBuilderFields } from './state';
 import {
   LogicConflictType,
+  applyDrop,
   detectConflictsByPage,
   getReorderedFields,
   transformFieldForSubmission,
@@ -614,5 +617,96 @@ describe('detectConflictsByPage combinations', () => {
         },
       ],
     });
+  });
+});
+
+describe('applyDrop', () => {
+  const makeFields = () =>
+    toBuilderFields([
+      makeCustomField({ id: 'p1', input_type: 'page' }),
+      makeCustomField({ id: 'q1', input_type: 'text' }),
+      makeCustomField({ id: 'q2', input_type: 'text' }),
+      makeCustomField({
+        id: 'title',
+        key: 'title_multiloc',
+        input_type: 'text_multiloc',
+        enabled: false,
+      }),
+      makeCustomField({ id: 'end', key: 'form_end', input_type: 'page' }),
+    ]);
+
+  const drop = (
+    fields: BuilderField[],
+    draggableId: string,
+    destination: { droppableId: string; index: number } | null,
+    source = { droppableId: fields[0].uid, index: 0 }
+  ) =>
+    applyDrop({
+      result: {
+        draggableId,
+        type: questionDNDType,
+        source,
+        destination,
+        reason: 'DROP',
+        mode: 'FLUID',
+      },
+      fields,
+      builtInFields: ['title_multiloc'],
+      createField: (inputType) => ({
+        ...makeCustomField({ id: 'new', input_type: inputType }),
+        uid: 'new-uid',
+      }),
+    });
+
+  const ids = (fields: BuilderField[] | undefined) =>
+    fields?.map((field) => field.id);
+
+  it('reorders the questions on a page without opening one', () => {
+    const fields = makeFields();
+    const result = drop(
+      fields,
+      fields[2].uid,
+      { droppableId: fields[0].uid, index: 0 },
+      { droppableId: fields[0].uid, index: 1 }
+    );
+
+    expect(ids(result?.fields)).toEqual(['p1', 'q2', 'q1', 'title', 'end']);
+    expect(result?.selectUid).toBeUndefined();
+  });
+
+  it('adds a field from the toolbox where it was dropped and opens it', () => {
+    const fields = makeFields();
+    const result = drop(fields, 'toolbox_text', {
+      droppableId: fields[0].uid,
+      index: 1,
+    });
+
+    expect(ids(result?.fields)).toEqual([
+      'p1',
+      'q1',
+      'new',
+      'q2',
+      'title',
+      'end',
+    ]);
+    expect(result?.selectUid).toBe('new-uid');
+  });
+
+  it('enables a disabled built-in field and opens it', () => {
+    const fields = makeFields();
+    const result = drop(fields, 'toolbox_title_multiloc', {
+      droppableId: fields[0].uid,
+      index: 0,
+    });
+
+    expect(ids(result?.fields)).toEqual(['p1', 'title', 'q1', 'q2', 'end']);
+    expect(result?.fields.find((field) => field.id === 'title')?.enabled).toBe(
+      true
+    );
+    expect(result?.selectUid).toBe(fields[3].uid);
+  });
+
+  it('changes nothing when dropped outside the form', () => {
+    expect(drop(makeFields(), 'toolbox_text', null)).toBeNull();
   });
 });

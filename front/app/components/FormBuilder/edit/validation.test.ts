@@ -6,7 +6,13 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 
 import { toBuilderFields } from './state';
 import { createValidationSchema } from './utils';
-import { mapServerErrors, serverErrorsFor, validateFields } from './validation';
+import {
+  fieldsWithVisibleErrors,
+  mapServerErrors,
+  noSaveErrors,
+  serverErrorsFor,
+  validateFields,
+} from './validation';
 
 const formatMessage: FormatMessage = ({ defaultMessage }) =>
   typeof defaultMessage === 'string' ? defaultMessage : '';
@@ -187,5 +193,56 @@ describe('serverErrorsFor', () => {
 
   it('returns nothing for a field without errors', () => {
     expect(serverErrorsFor(saveErrors, sent[2])).toBeUndefined();
+  });
+});
+
+describe('fieldsWithVisibleErrors', () => {
+  const fields = makeForm({
+    selectAttributes: { title_multiloc: { en: '' } },
+  });
+  const validationErrors = validateFields(fields, schema);
+  const invalid = fields[1];
+
+  const visibleErrors = (
+    params: Partial<Parameters<typeof fieldsWithVisibleErrors>[0]> = {}
+  ) =>
+    fieldsWithVisibleErrors({
+      fields,
+      validationErrors,
+      saveErrors: noSaveErrors,
+      saveFailed: false,
+      visitedUids: new Set(),
+      ...params,
+    });
+
+  it('hides validation errors of a field that was not left yet', () => {
+    expect(visibleErrors()).toEqual(new Set());
+  });
+
+  it('shows validation errors once the field was left', () => {
+    expect(visibleErrors({ visitedUids: new Set([invalid.uid]) })).toEqual(
+      new Set([invalid.uid])
+    );
+  });
+
+  it('shows all validation errors after a failed save', () => {
+    expect(visibleErrors({ saveFailed: true })).toEqual(new Set([invalid.uid]));
+  });
+
+  it('shows server errors while the field is unchanged', () => {
+    const saveErrors = mapServerErrors(
+      { errors: { 2: { key: [{ error: 'taken' }] } } },
+      fields
+    );
+
+    expect(visibleErrors({ saveErrors })).toEqual(new Set([fields[2].uid]));
+    expect(
+      visibleErrors({
+        fields: fields.map((field, index) =>
+          index === 2 ? { ...field, key: 'changed' } : field
+        ),
+        saveErrors,
+      })
+    ).toEqual(new Set());
   });
 });

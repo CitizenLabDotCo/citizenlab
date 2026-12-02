@@ -127,3 +127,31 @@ export const mapServerErrors = (
 
   return saveErrors;
 };
+
+type VisibleErrorsParams = {
+  fields: BuilderField[];
+  validationErrors: ValidationErrorsByUid;
+  saveErrors: SaveErrors;
+  saveFailed: boolean;
+  visitedUids: ReadonlySet<string>;
+};
+
+// The fields shown with errors on the canvas: validation errors once the
+// field was left or a save failed, server errors while the field is unchanged.
+export const fieldsWithVisibleErrors = ({
+  fields,
+  validationErrors,
+  saveErrors,
+  saveFailed,
+  visitedUids,
+}: VisibleErrorsParams): ReadonlySet<string> =>
+  new Set(
+    fields
+      .filter(
+        (field) =>
+          (validationErrors[field.uid] &&
+            (saveFailed || visitedUids.has(field.uid))) ||
+          serverErrorsFor(saveErrors, field)
+      )
+      .map((field) => field.uid)
+  );

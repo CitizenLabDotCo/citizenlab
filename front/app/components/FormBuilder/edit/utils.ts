@@ -24,6 +24,7 @@ import messages from '../messages';
 import {
   BuilderField,
   findIndexByUid,
+  insertField,
   moveField,
   newLocalFieldId,
   replaceField,
@@ -646,4 +647,51 @@ export const enableBuiltInField = (
     targetIndex > fieldIndex ? targetIndex - 1 : targetIndex;
 
   return moveField(enabled, fieldIndex, adjustedTargetIndex);
+};
+
+// What a drop changes: the new order of the fields, and the field to open,
+// as a field dragged in from the toolbox opens at once. Null when the drop
+// changes nothing.
+export const applyDrop = ({
+  result,
+  fields,
+  builtInFields,
+  createField,
+}: {
+  result: DragAndDropResult;
+  fields: BuilderField[];
+  builtInFields: readonly string[];
+  createField: (type: ICustomFieldInputType) => BuilderField | null;
+}): { fields: BuilderField[]; selectUid?: string } | null => {
+  const nestedGroupData = getNestedGroupData(fields);
+
+  if (!result.draggableId.startsWith('toolbox_')) {
+    const reordered = getReorderedFields(result, nestedGroupData);
+    return reordered ? { fields: reordered } : null;
+  }
+
+  // Toolbox drags create a new field or enable a built-in field.
+  const fieldTypeOrKey = result.draggableId.replace('toolbox_', '');
+  const builtInField = fields.find(
+    (field) =>
+      field.key === fieldTypeOrKey && builtInFields.includes(fieldTypeOrKey)
+  );
+  if (builtInField) {
+    const enabled = enableBuiltInField(
+      fieldTypeOrKey,
+      fields,
+      result,
+      nestedGroupData
+    );
+    return enabled ? { fields: enabled, selectUid: builtInField.uid } : null;
+  }
+
+  // Toolbox items that aren't built-in fields are named after input types.
+  const newField = createField(fieldTypeOrKey as ICustomFieldInputType);
+  const targetIndex = calculateDropTargetIndex(result, fields, nestedGroupData);
+  if (!newField || targetIndex === null) return null;
+  return {
+    fields: insertField(fields, targetIndex, newField),
+    selectUid: newField.uid,
+  };
 };
