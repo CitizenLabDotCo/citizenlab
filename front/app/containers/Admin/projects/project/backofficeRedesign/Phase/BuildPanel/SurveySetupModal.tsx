@@ -16,7 +16,6 @@ import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPan
 import { isPDFUploadSupported } from 'containers/Admin/projects/project/inputImporter/ReviewSection/utils';
 import CopySurveyModal from 'containers/Admin/projects/project/surveyFormAssets/CopySurveyModal';
 
-import ImportInputsSection from 'components/admin/FormSync/ImportInputsSection';
 import ImportExcelModal from 'components/admin/InputImporterModals/ImportExcelModal';
 import ImportPdfModal from 'components/admin/InputImporterModals/ImportPdfModal';
 import { transformFieldForSubmission } from 'components/FormBuilder/edit/utils';
@@ -26,6 +25,7 @@ import clHistory from 'utils/cl-router/history';
 
 import methodSectionMessages from './BuildFields/MethodSection/messages';
 import styles from './BuildPanel.module.css';
+import ImportResponsesSection from './ImportResponsesSection';
 import messages from './messages';
 import NavCard from './NavCard';
 
@@ -248,11 +248,11 @@ const SurveySetupModal = ({
                 </Banner>
               )}
               <PanelGroup label={formatMessage(messages.importResponses)}>
-                <ImportInputsSection
-                  formType="survey"
+                <ImportResponsesSection
+                  phaseId={phaseId}
                   pdfImportSupported={isPDFUploadSupported('native_survey')}
-                  onClickPDFImport={() => choose('pdf')}
-                  onClickExcelImport={() => choose('excel')}
+                  onImportScans={() => choose('pdf')}
+                  onImportFile={() => choose('excel')}
                 />
               </PanelGroup>
             </>

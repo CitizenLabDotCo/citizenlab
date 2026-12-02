@@ -104,3 +104,28 @@
   flex-grow: 1;
   min-width: 0;
 }
+
+/* Survey setup: each way to import responses, its text above its buttons. */
+.importResponses {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+.importOption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gv-space-8);
+}
+
+.importOption p {
+  margin: 0;
+}
+
+.importActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-8);
+}
