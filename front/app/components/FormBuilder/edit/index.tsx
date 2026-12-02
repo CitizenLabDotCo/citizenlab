@@ -95,6 +95,19 @@ import {
 
 type Selection = { uid: string; tab: ICustomFieldSettingsTab };
 
+type PanelState = {
+  // The field whose settings are open, and on which tab.
+  selection: Selection | undefined;
+  // Fields the admin opened and left; their errors show on the canvas.
+  visitedUids: ReadonlySet<string>;
+};
+
+const markLeft = ({ selection, visitedUids }: PanelState) =>
+  selection ? new Set(visitedUids).add(selection.uid) : visitedUids;
+
+const deselect = (panel: PanelState, uid: string): PanelState =>
+  panel.selection?.uid === uid ? { ...panel, selection: undefined } : panel;
+
 type FormEditProps = {
   initialFields: IFlatCustomField[];
   builderConfig: ResolvedFormBuilderConfig;
@@ -129,13 +142,16 @@ const FormEdit = ({
   // The fields as last loaded or saved, to tell whether there are changes.
   const [savedFields, setSavedFields] = useState<BuilderField[]>(fields);
 
-  const [selection, setSelection] = useState<Selection | undefined>();
-  // Fields the admin opened and left; their errors show on the canvas.
-  const [visitedUids, setVisitedUids] = useState<ReadonlySet<string>>(
-    new Set()
-  );
-  // Failed save attempts since the last successful save.
-  const [saveAttempts, setSaveAttempts] = useState(0);
+  // One state, so selecting a field can mark the one it leaves as visited in
+  // a single update.
+  const [panel, setPanel] = useState<PanelState>({
+    selection: undefined,
+    visitedUids: new Set(),
+  });
+  const { selection, visitedUids } = panel;
+  // Set by a failed save, cleared by a successful one: until then every
+  // validation error shows, not only those of fields and inputs that were left.
+  const [saveFailed, setSaveFailed] = useState(false);
   const [saveErrors, setSaveErrors] = useState<SaveErrors>(noSaveErrors);
   // The fields as they were sent in the failed save: a field's server errors
   // show until it changes.
@@ -223,7 +239,7 @@ const FormEdit = ({
     fields.forEach((field) => {
       if (
         validationErrors[field.uid] &&
-        (saveAttempts > 0 || visitedUids.has(field.uid))
+        (saveFailed || visitedUids.has(field.uid))
       ) {
         uids.add(field.uid);
       }
@@ -237,7 +253,7 @@ const FormEdit = ({
   }, [
     fields,
     validationErrors,
-    saveAttempts,
+    saveFailed,
     visitedUids,
     fieldsWithSaveErrors,
     saveErrors,
@@ -254,12 +270,13 @@ const FormEdit = ({
 
   const select = useCallback(
     (uid: string, tab: ICustomFieldSettingsTab = 'content') => {
-      setSelection((current) => {
-        if (current && current.uid !== uid) {
-          setVisitedUids((visited) => new Set(visited).add(current.uid));
-        }
-        return { uid, tab };
-      });
+      setPanel((current) => ({
+        selection: { uid, tab },
+        visitedUids:
+          current.selection?.uid === uid
+            ? current.visitedUids
+            : markLeft(current),
+      }));
     },
     []
   );
@@ -279,7 +296,7 @@ const FormEdit = ({
 
     // Invalid fields get highlighted once a save was attempted.
     if (Object.keys(validateFields(sent, schema)).length > 0) {
-      setSaveAttempts((attempts) => attempts + 1);
+      setSaveFailed(true);
       return;
     }
 
@@ -311,13 +328,13 @@ const FormEdit = ({
         setSavedFields(sent);
         requestReload();
       }
-      setSaveAttempts(0);
+      setSaveFailed(false);
       setSaveErrors(noSaveErrors);
       setFieldsWithSaveErrors([]);
       setSuccessMessageIsVisible(true);
       resetCopyFrom();
     } catch (error) {
-      setSaveAttempts((attempts) => attempts + 1);
+      setSaveFailed(true);
       setSaveErrors(mapServerErrors(error, sent));
       setFieldsWithSaveErrors(sent);
     } finally {
@@ -327,10 +344,10 @@ const FormEdit = ({
   };
 
   const closeSettings = (triggerAutosave?: boolean) => {
-    if (selection) {
-      setVisitedUids((visited) => new Set(visited).add(selection.uid));
-    }
-    setSelection(undefined);
+    setPanel((current) => ({
+      selection: undefined,
+      visitedUids: markLeft(current),
+    }));
 
     if (
       triggerAutosave &&
@@ -356,7 +373,7 @@ const FormEdit = ({
       onEdit: select,
       onDelete: (uid) => {
         setFields((fields) => deleteField(fields, uid));
-        setSelection((current) => (current?.uid === uid ? undefined : current));
+        setPanel((current) => deselect(current, uid));
       },
       onDeletePageAndLogic: (uid) => {
         setFields((fields) => {
@@ -364,7 +381,7 @@ const FormEdit = ({
           if (!page) return fields;
           return deleteField(removeLogicTargeting(fields, page), uid);
         });
-        setSelection((current) => (current?.uid === uid ? undefined : current));
+        setPanel((current) => deselect(current, uid));
       },
       onInsertAfter: (uid, field) => {
         const newField = toNewBuilderField(field);
@@ -524,7 +541,7 @@ const FormEdit = ({
                         setCurrentTab={(tab) => select(selectedField.uid, tab)}
                         validationErrors={validationErrors[selectedField.uid]}
                         serverErrors={selectedFieldServerErrors}
-                        showAllErrors={saveAttempts > 0}
+                        showAllErrors={saveFailed}
                         closeSettings={closeSettings}
                         builderConfig={builderConfig}
                       />
@@ -538,7 +555,10 @@ const FormEdit = ({
                         projectId={projectId}
                         onFormReplaced={() => {
                           resetCopyFrom();
-                          setSelection(undefined);
+                          setPanel((current) => ({
+                            ...current,
+                            selection: undefined,
+                          }));
                           requestReload();
                         }}
                       />
