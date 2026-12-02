@@ -135,7 +135,6 @@ const LogicSettings = ({
           )}
           {answers &&
             answers.map((answer, i) => (
-              // Options get their id or temp_id only once saved or edited.
               <Box key={`${i}-${answer.key}`}>
                 <QuestionRuleInput
                   field={field}

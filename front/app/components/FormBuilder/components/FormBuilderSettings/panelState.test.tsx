@@ -175,6 +175,39 @@ describe('FormBuilderSettings state', () => {
     });
   });
 
+  it('reports a rule for an option that was just added', () => {
+    const fields = makeFields();
+    const { onChange, rerender } = renderPanel({
+      initialFields: fields,
+      id: fields[2].id,
+    });
+
+    const addAnswer = document.querySelector('[data-cy="e2e-add-answer"]');
+    if (!addAnswer) throw new Error('The add answer button is missing');
+    fireEvent.click(addAnswer);
+    const newOptionInput = document.getElementById('e2e-option-input-2');
+    if (!newOptionInput) throw new Error('The new option input is missing');
+    fireEvent.change(newOptionInput, { target: { value: 'Option C' } });
+
+    rerender({ tab: 'logic' });
+    const addRuleButtons = document.querySelectorAll(
+      '[data-cy="e2e-add-rule-button"]'
+    );
+    fireEvent.click(addRuleButtons[2]);
+    fireEvent.change(screen.getByRole('combobox'), {
+      target: { value: 'page-3' },
+    });
+
+    const optionChanges = onChange.mock.calls
+      .map(([, changes]) => changes.options)
+      .filter(Boolean);
+    const newOptionTempId = optionChanges[optionChanges.length - 1][2].temp_id;
+    expect(newOptionTempId).toEqual(expect.any(String));
+    expect(onChange).toHaveBeenLastCalledWith(fields[2].id, {
+      logic: { rules: [{ if: newOptionTempId, goto_page_id: 'page-3' }] },
+    });
+  });
+
   it('shows a validation error once the input is left', () => {
     const fields = makeFields();
     renderPanel({ initialFields: fields, id: fields[1].id });

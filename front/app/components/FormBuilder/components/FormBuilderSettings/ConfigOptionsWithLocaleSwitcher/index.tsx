@@ -55,11 +55,6 @@ const otherOptionLast = (options: IOptionsType[]) => [
   ...options.filter((option) => option.other),
 ];
 
-const withTempId = (option: IOptionsType): IOptionsType =>
-  !option.id && !option.temp_id
-    ? { ...option, temp_id: generateTempId() }
-    : option;
-
 const ConfigOptionsWithLocaleSwitcher = ({
   options,
   onChange,
@@ -108,7 +103,9 @@ const ConfigOptionsWithLocaleSwitcher = ({
 
   const addOption = () => {
     const insertIndex = hasOtherOption ? choices.length - 1 : choices.length;
+    // Logic rules refer to an unsaved option by its temp_id.
     const newOption: IOptionsType = {
+      temp_id: generateTempId(),
       title_multiloc: {},
       ...(inputType === 'multiselect_image' && { image_id: '' }),
     };
@@ -134,7 +131,7 @@ const ConfigOptionsWithLocaleSwitcher = ({
   };
 
   const updateChoice = (choice: IOptionsType, index: number) => {
-    onChange(choices.map((c, i) => (i === index ? withTempId(choice) : c)));
+    onChange(choices.map((c, i) => (i === index ? choice : c)));
   };
 
   const updateChoiceTitle = (
@@ -180,6 +177,7 @@ const ConfigOptionsWithLocaleSwitcher = ({
       onChange([
         ...choices,
         {
+          temp_id: generateTempId(),
           title_multiloc: { [platformLocale]: formatMessage(messages.other) },
           other: true,
         },
