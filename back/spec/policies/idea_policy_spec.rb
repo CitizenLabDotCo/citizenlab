@@ -369,6 +369,7 @@ describe IdeaPolicy do
         is_expected.not_to permit(:update)
         is_expected.not_to permit(:update_answers)
         is_expected.not_to permit(:answer_edits)
+        is_expected.not_to permit(:create_manual_response)
         is_expected.not_to permit(:destroy)
         is_expected.not_to permit(:index_xlsx)
 
@@ -386,6 +387,7 @@ describe IdeaPolicy do
         is_expected.not_to permit(:update)
         is_expected.not_to permit(:update_answers)
         is_expected.not_to permit(:answer_edits)
+        is_expected.not_to permit(:create_manual_response)
         is_expected.not_to permit(:destroy)
         is_expected.not_to permit(:index_xlsx)
 
@@ -402,6 +404,7 @@ describe IdeaPolicy do
         is_expected.not_to permit(:update)
         is_expected.not_to permit(:update_answers)
         is_expected.not_to permit(:answer_edits)
+        is_expected.not_to permit(:create_manual_response)
         is_expected.not_to permit(:destroy)
         is_expected.not_to permit(:index_xlsx)
 
@@ -441,6 +444,7 @@ describe IdeaPolicy do
         is_expected.not_to permit(:update)
         is_expected.to permit(:update_answers)
         is_expected.to permit(:answer_edits)
+        is_expected.to permit(:create_manual_response)
         is_expected.to permit(:destroy)
         is_expected.to permit(:index_xlsx)
 
@@ -455,6 +459,7 @@ describe IdeaPolicy do
         is_expected.not_to permit(:update)
         is_expected.to permit(:update_answers)
         is_expected.to permit(:answer_edits)
+        is_expected.to permit(:create_manual_response)
         is_expected.to permit(:destroy)
         is_expected.to permit(:index_xlsx)
 
@@ -469,6 +474,7 @@ describe IdeaPolicy do
         is_expected.not_to permit(:update)
         is_expected.not_to permit(:update_answers)
         is_expected.not_to permit(:answer_edits)
+        is_expected.not_to permit(:create_manual_response)
         is_expected.not_to permit(:destroy)
         is_expected.to permit(:index_xlsx)
 
@@ -522,6 +528,7 @@ describe IdeaPolicy do
     end
 
     it { is_expected.not_to permit(:update_answers) }
+    it { is_expected.not_to permit(:create_manual_response) }
   end
 
   context 'on a draft native survey response' do

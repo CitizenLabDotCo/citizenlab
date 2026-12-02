@@ -276,6 +276,7 @@ Rails.application.routes.draw do
           post 'copy', on: :collection
           post 'similar', on: :collection, action: 'similar_ideas'
         end
+        resources :manual_responses, only: [:create]
 
         resource :insights, only: [], controller: 'insights/phase_insights' do
           get '', action: 'show_insights'

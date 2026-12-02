@@ -27,7 +27,6 @@ import Card from '../InputManager/SideColumn/Card';
 import useManagerParams from '../InputManager/useManagerParams';
 import usePanelNavigation from '../InputManager/usePanelNavigation';
 import useSelection from '../InputManager/useSelection';
-import EmptySideColumn from '../Phase/EmptySideColumn';
 import EmptyState from '../Phase/EmptyState';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
@@ -35,6 +34,7 @@ import SetupCard from '../ProjectSetupPanel/SetupCard';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
 import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
+import AddResponseModal from './AddResponseModal';
 import { columnQuestions, initialColumns, panelQuestions } from './answers';
 import messages from './messages';
 import ResponseBatchBar from './ResponseBatchBar';
@@ -98,6 +98,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   });
 
   const [chosenColumns, setChosenColumns] = useState<string[] | null>(null);
+  const [addOpened, setAddOpened] = useState(false);
   const questions = columnQuestions(fields ?? []);
   const columns = chosenColumns ?? initialColumns(fields ?? []);
 
@@ -164,16 +165,41 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     onChangePage: setPage,
   });
 
+  const addResponseCard = (
+    <SetupCard
+      id="add-response"
+      title={formatMessage(messages.addResponse)}
+      behaviour={{
+        kind: 'action',
+        icon: 'plus-16',
+        onClick: () => setAddOpened(true),
+      }}
+    />
+  );
+  const addResponseModal = addOpened && (
+    <AddResponseModal
+      phaseId={phase.id}
+      questions={panelQuestions(fields ?? [])}
+      onClose={() => setAddOpened(false)}
+      onAdded={(responseId) => {
+        setAddOpened(false);
+        setPage(1);
+        openPanel(responseId);
+      }}
+    />
+  );
+
   if (phaseTotal === undefined && !isFiltered && !isError) {
     return <ManageSkeleton />;
   }
 
   if (phaseTotal === 0 && !isFiltered) {
     return (
-      <ManageLayout side={<EmptySideColumn />}>
+      <ManageLayout side={<Card fillHeight>{addResponseCard}</Card>}>
         <DesignSystemEmptyState context="panel" illustration="large">
           {formatMessage(messages.manageEmpty)}
         </DesignSystemEmptyState>
+        {addResponseModal}
       </ManageLayout>
     );
   }
@@ -182,6 +208,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     <ManageLayout
       side={
         <Card fillHeight>
+          {addResponseCard}
           <SetupCard
             id="export-responses"
             title={formatMessage(messages.exportResponses)}
@@ -285,6 +312,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         onClose={() => setSelectedIdeaId(undefined)}
         onDelete={(responseId) => deleteResponses([responseId])}
       />
+      {addResponseModal}
     </ManageLayout>
   );
 };

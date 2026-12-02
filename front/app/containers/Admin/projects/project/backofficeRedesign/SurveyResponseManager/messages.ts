@@ -125,4 +125,27 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.edited',
     defaultMessage: 'Edited',
   },
+  addResponse: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.addResponse',
+    defaultMessage: 'Add a response',
+  },
+  addResponseDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.addResponseDescription',
+    defaultMessage:
+      'Type in a response you received on paper, by phone or another way. It is saved without a respondent, and questions you leave empty stay unanswered.',
+  },
+  saveResponse: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.saveResponse',
+    defaultMessage: 'Add response',
+  },
+  addResponseError: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.addResponseError',
+    defaultMessage:
+      'The response could not be added. Check the answers and try again.',
+  },
+  notTypeable: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.notTypeable',
+    defaultMessage:
+      "These questions can't be typed in here, so they stay unanswered. To include them, import the scanned form instead of typing it in.",
+  },
 });

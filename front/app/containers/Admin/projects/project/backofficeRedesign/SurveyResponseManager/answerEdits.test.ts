@@ -8,6 +8,7 @@ import {
   choosesOther,
   draftOf,
   isEditable,
+  newResponseAnswers,
   questionOf,
   withAnswer,
 } from './answerEdits';
@@ -129,6 +130,38 @@ describe('changedAnswers', () => {
     expect(
       changedAnswers(fields, stored, { ...draft, colour_other: 'Navy' })
     ).toEqual({ colour_other: 'Navy' });
+  });
+});
+
+describe('newResponseAnswers', () => {
+  it('sends the answered questions only, leaving required ones empty if unanswered', () => {
+    const required = field('age', 'text', { required: true });
+
+    expect(
+      newResponseAnswers([...fields, required], {
+        colour: 'red',
+        score: 4,
+        remark: '',
+      })
+    ).toEqual({ colour: 'red', score: 4 });
+  });
+
+  it('keeps the Other text only while Other is chosen', () => {
+    expect(
+      newResponseAnswers(fields, { colour: 'other', colour_other: 'Teal' })
+    ).toEqual({ colour: 'other', colour_other: 'Teal' });
+    expect(
+      newResponseAnswers(fields, { colour: 'blue', colour_other: 'Teal' })
+    ).toEqual({ colour: 'blue' });
+  });
+
+  it('leaves out questions that cannot be typed in', () => {
+    expect(
+      newResponseAnswers(fields, {
+        pets: ['cat'],
+        location: { type: 'Point', coordinates: [4, 50] },
+      })
+    ).toEqual({ pets: ['cat'] });
   });
 });
 

@@ -124,6 +124,15 @@ class IdeaPolicy < ApplicationPolicy
     update_answers?
   end
 
+  # Managers can add a survey response they received offline, e.g. on paper.
+  def create_manual_response?
+    return false if !active?
+    # Community monitor surveys are left out for now.
+    return false if !record.participation_method_on_creation.instance_of?(ParticipationMethod::NativeSurvey)
+
+    UserRoleService.new.can_moderate_project?(record.project, user)
+  end
+
   private
 
   def draft_denied_reason(phase)
