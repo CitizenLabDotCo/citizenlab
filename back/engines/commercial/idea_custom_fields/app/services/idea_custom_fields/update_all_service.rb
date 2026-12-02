@@ -108,6 +108,13 @@ module IdeaCustomFields
         return false
       end
 
+      # A new field is created with the id the client sends (one that isn't a uuid is replaced), so
+      # ids stay the same across saves. One that another form's field has can't be reused.
+      if field_params[:id] && CustomField.exists?(id: field_params[:id])
+        @errors[index.to_s] = { id: [{ error: 'taken' }] }
+        return false
+      end
+
       create_params = field_params.except('temp_id').to_h
       if create_params.key?('code') && !create_params['code'].nil?
         default_field = participation_method.default_fields(@custom_form).find do |field|
