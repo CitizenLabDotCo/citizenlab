@@ -8,7 +8,7 @@ import styled from 'styled-components';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import customFieldsKeys from 'api/custom_fields/keys';
-import { IFlatCustomFieldWithIndex } from 'api/custom_fields/types';
+import { IFlatCustomField } from 'api/custom_fields/types';
 import useRawCustomFields from 'api/custom_fields/useRawCustomFields';
 import useAddMapConfig from 'api/map_config/useAddMapConfig';
 import useDuplicateMapConfig from 'api/map_config/useDuplicateMapConfig';
@@ -39,7 +39,7 @@ const StyledLabel = styled(Label)`
 
 type Props = {
   mapConfigIdName: string;
-  field: IFlatCustomFieldWithIndex;
+  field: IFlatCustomField;
   pageLayoutName?: string;
 };
 

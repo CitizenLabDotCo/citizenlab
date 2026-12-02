@@ -13,7 +13,6 @@ import messages from './messages';
 interface Props {
   maximumName: string;
   askFollowUpName: string;
-  labelBaseName: string;
   onSelectedLocaleChange?: (locale: SupportedLocale) => void;
   locales: SupportedLocale[];
   platformLocale: SupportedLocale;
@@ -23,7 +22,6 @@ const SentimentLinearScaleSettings = ({
   onSelectedLocaleChange,
   maximumName,
   askFollowUpName,
-  labelBaseName,
   platformLocale,
   locales,
 }: Props) => {
@@ -34,7 +32,6 @@ const SentimentLinearScaleSettings = ({
     <Box mb="32px">
       <ScaleLabelInput
         platformLocale={platformLocale}
-        labelBaseName={labelBaseName}
         maximumName={maximumName}
         onSelectedLocaleChange={onSelectedLocaleChange}
         locales={locales}

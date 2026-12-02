@@ -1,6 +1,14 @@
-export interface FieldArrayOperations {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  insert: (index: number, value: any) => void;
-  move: (indexA: number, indexB: number) => void;
-  remove: (index?: number | number[]) => void;
+import {
+  ICustomFieldSettingsTab,
+  IFlatCreateCustomField,
+} from 'api/custom_fields/types';
+
+// What a row can do to the builder's fields. The functions are stable, so
+// they don't make memoized rows re-render.
+export interface FieldActions {
+  onEdit: (uid: string, tab: ICustomFieldSettingsTab) => void;
+  onDelete: (uid: string) => void;
+  // Deletes a page and every rule that goes to it.
+  onDeletePageAndLogic: (uid: string) => void;
+  onInsertAfter: (uid: string, field: IFlatCreateCustomField) => void;
 }

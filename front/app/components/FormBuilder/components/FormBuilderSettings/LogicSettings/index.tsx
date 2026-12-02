@@ -4,10 +4,9 @@ import { Box, colors } from '@citizenlab/cl2-component-library';
 import { get } from 'lodash-es';
 import { useFormContext } from 'react-hook-form';
 
-import { IFlatCustomFieldWithIndex } from 'api/custom_fields/types';
-
 import useLocale from 'hooks/useLocale';
 
+import { BuilderField } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 import Warning from 'components/UI/Warning';
 
@@ -20,7 +19,7 @@ import { PageRuleInput } from './PageRuleInput';
 import { QuestionRuleInput } from './QuestionRuleInput';
 
 type LogicSettingsProps = {
-  field: IFlatCustomFieldWithIndex;
+  field: BuilderField;
   builderConfig: ResolvedFormBuilderConfig | undefined;
 };
 
@@ -38,10 +37,10 @@ const LogicSettings = ({ field, builderConfig }: LogicSettingsProps) => {
     formState: { errors: formContextErrors },
   } = useFormContext();
   const locale = useLocale();
-  const selectOptions = watch(`customFields.${field.index}.options`);
-  const linearScaleMaximum = watch(`customFields.${field.index}.maximum`);
-  const fieldRequired = watch(`customFields.${field.index}.required`);
-  const error = get(formContextErrors, `customFields.${field.index}.logic`);
+  const selectOptions = watch('options');
+  const linearScaleMaximum = watch('maximum');
+  const fieldRequired = watch('required');
+  const error = get(formContextErrors, 'logic');
   const validationError = error?.message as string | undefined;
 
   // For Select Field
@@ -125,7 +124,8 @@ const LogicSettings = ({ field, builderConfig }: LogicSettingsProps) => {
           )}
           {answers &&
             answers.map((answer, i) => (
-              <Box key={i}>
+              // Options get their id or temp_id only once saved or edited.
+              <Box key={`${i}-${answer.key}`}>
                 <QuestionRuleInput
                   field={field}
                   validationError={validationError}

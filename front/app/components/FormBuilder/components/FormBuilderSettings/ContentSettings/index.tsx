@@ -3,7 +3,7 @@ import React from 'react';
 import { Box, Text } from '@citizenlab/cl2-component-library';
 import { useFormContext } from 'react-hook-form';
 
-import { IFlatCustomFieldWithIndex } from 'api/custom_fields/types';
+import { IFlatCustomField } from 'api/custom_fields/types';
 
 import useAppConfigurationLocales from 'hooks/useAppConfigurationLocales';
 import useLocale from 'hooks/useLocale';
@@ -27,7 +27,7 @@ import AnswerVisibilityToggle from '../AnswerVisibilityToggle';
 import FieldTypeSwitcher from '../FieldTypeSwitcher';
 
 type ContentSettingsProps = {
-  field: IFlatCustomFieldWithIndex;
+  field: IFlatCustomField;
   builderConfig: ResolvedFormBuilderConfig;
 };
 
@@ -63,7 +63,7 @@ const ContentSettings = ({ field, builderConfig }: ContentSettingsProps) => {
               <InputMultilocWithLocaleSwitcher
                 initiallySelectedLocale={platformLocale}
                 id="e2e-title-multiloc"
-                name={`customFields.${field.index}.title_multiloc`}
+                name={'title_multiloc'}
                 label={<FormattedMessage {...messages.questionTitle} />}
                 onKeyDown={handleKeyDown}
               />
@@ -89,7 +89,7 @@ const ContentSettings = ({ field, builderConfig }: ContentSettingsProps) => {
           )}
           <SectionField>
             <QuillMultilocWithLocaleSwitcher
-              name={`customFields.${field.index}.description_multiloc`}
+              name={'description_multiloc'}
               label={
                 <FormattedMessage {...messages.questionDescriptionOptional} />
               }
@@ -101,14 +101,14 @@ const ContentSettings = ({ field, builderConfig }: ContentSettingsProps) => {
       )}
       {getAdditionalSettings(
         field,
-        watch(`customFields.${field.index}.input_type`),
+        watch('input_type'),
         locales,
         platformLocale
       )}
       {!isFieldGrouping && (
         <SectionField id="e2e-required-toggle">
           <Toggle
-            name={`customFields.${field.index}.required`}
+            name={'required'}
             disabled={lockedAttributes.includes('required')}
             label={<FormattedMessage {...messages.requiredToggleLabel} />}
             description={
@@ -118,7 +118,7 @@ const ContentSettings = ({ field, builderConfig }: ContentSettingsProps) => {
         </SectionField>
       )}
       <AnswerVisibilityToggle field={field} builderConfig={builderConfig} />
-      <AnswerFilterToggle field={field} />
+      <AnswerFilterToggle />
     </Box>
   );
 };

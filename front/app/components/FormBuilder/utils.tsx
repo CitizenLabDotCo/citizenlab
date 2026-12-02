@@ -6,7 +6,6 @@ import { SupportedLocale } from 'typings';
 import {
   ICustomFieldInputType,
   IFlatCustomField,
-  IFlatCustomFieldWithIndex,
 } from 'api/custom_fields/types';
 import { IPhaseData } from 'api/phases/types';
 
@@ -87,7 +86,7 @@ export const getIsPostingEnabled = (
 // TODO: Clean this up and make it an actual component
 // Function to return additional settings based on input type
 export function getAdditionalSettings(
-  field: IFlatCustomFieldWithIndex,
+  field: IFlatCustomField,
   inputType: ICustomFieldInputType,
   locales: SupportedLocale[],
   platformLocale: SupportedLocale
@@ -97,9 +96,8 @@ export function getAdditionalSettings(
       return (
         <SentimentLinearScaleSettings
           platformLocale={platformLocale}
-          maximumName={`customFields.${field.index}.maximum`}
-          askFollowUpName={`customFields.${field.index}.ask_follow_up`}
-          labelBaseName={`customFields.${field.index}`}
+          maximumName={'maximum'}
+          askFollowUpName={'ask_follow_up'}
           locales={locales}
         />
       );
@@ -116,22 +114,22 @@ export function getAdditionalSettings(
       return (
         <>
           <ConfigOptionsWithLocaleSwitcher
-            name={`customFields.${field.index}.options`}
+            name={'options'}
             locales={locales}
             platformLocale={platformLocale}
             inputType={field.input_type}
           />
           <MultiselectSettings
-            selectOptionsName={`customFields.${field.index}.options`}
-            minimumSelectCountName={`customFields.${field.index}.minimum_select_count`}
-            maximumSelectCountName={`customFields.${field.index}.maximum_select_count`}
-            selectCountToggleName={`customFields.${field.index}.select_count_enabled`}
+            selectOptionsName={'options'}
+            minimumSelectCountName={'minimum_select_count'}
+            maximumSelectCountName={'maximum_select_count'}
+            selectCountToggleName={'select_count_enabled'}
           />
           <OptionsSettings
             inputType={field.input_type}
-            randomizeName={`customFields.${field.index}.random_option_ordering`}
-            dropdownLayoutName={`customFields.${field.index}.dropdown_layout`}
-            selectOptionsName={`customFields.${field.index}.options`}
+            randomizeName={'random_option_ordering'}
+            dropdownLayoutName={'dropdown_layout'}
+            selectOptionsName={'options'}
           />
         </>
       );
@@ -139,16 +137,16 @@ export function getAdditionalSettings(
       return (
         <>
           <ConfigOptionsWithLocaleSwitcher
-            name={`customFields.${field.index}.options`}
+            name={'options'}
             locales={locales}
             platformLocale={platformLocale}
             inputType={field.input_type}
           />
           <OptionsSettings
             inputType={field.input_type}
-            randomizeName={`customFields.${field.index}.random_option_ordering`}
-            dropdownLayoutName={`customFields.${field.index}.dropdown_layout`}
-            selectOptionsName={`customFields.${field.index}.options`}
+            randomizeName={'random_option_ordering'}
+            dropdownLayoutName={'dropdown_layout'}
+            selectOptionsName={'options'}
           />
         </>
       );
@@ -156,36 +154,33 @@ export function getAdditionalSettings(
       return (
         <>
           <ConfigOptionsWithLocaleSwitcher
-            name={`customFields.${field.index}.options`}
+            name={'options'}
             locales={locales}
             platformLocale={platformLocale}
             inputType={field.input_type}
           />
           <OptionsSettings
             inputType={field.input_type}
-            randomizeName={`customFields.${field.index}.random_option_ordering`}
-            dropdownLayoutName={`customFields.${field.index}.dropdown_layout`}
-            selectOptionsName={`customFields.${field.index}.options`}
+            randomizeName={'random_option_ordering'}
+            dropdownLayoutName={'dropdown_layout'}
+            selectOptionsName={'options'}
           />
         </>
       );
     case 'page':
       return (
         <>
-          <PageLayoutSettings
-            field={field}
-            pageLayoutName={`customFields.${field.index}.page_layout`}
-          />
+          <PageLayoutSettings field={field} pageLayoutName={'page_layout'} />
           <FieldGroupSettings locale={platformLocale} field={field} />
           {field.key === 'form_end' && (
             <PageButtonSettings
-              pageButtonLabelMultilocName={`customFields.${field.index}.page_button_label_multiloc`}
-              pageButtonLinkName={`customFields.${field.index}.page_button_link`}
+              pageButtonLabelMultilocName={'page_button_label_multiloc'}
+              pageButtonLinkName={'page_button_link'}
             />
           )}
           <PointSettings
-            mapConfigIdName={`customFields.${field.index}.map_config_id`}
-            pageLayoutName={`customFields.${field.index}.page_layout`}
+            mapConfigIdName={'map_config_id'}
+            pageLayoutName={'page_layout'}
             field={field}
           />
         </>
@@ -195,8 +190,7 @@ export function getAdditionalSettings(
       return (
         <LinearAndRatingSettings
           platformLocale={platformLocale}
-          maximumName={`customFields.${field.index}.maximum`}
-          labelBaseName={`customFields.${field.index}`}
+          maximumName={'maximum'}
           locales={locales}
           inputType={inputType}
         />
@@ -204,23 +198,15 @@ export function getAdditionalSettings(
     case 'point':
     case 'line':
     case 'polygon':
-      return (
-        <PointSettings
-          mapConfigIdName={`customFields.${field.index}.map_config_id`}
-          field={field}
-        />
-      );
+      return <PointSettings mapConfigIdName={'map_config_id'} field={field} />;
     case 'multipoint':
       return (
         <>
-          <PointSettings
-            mapConfigIdName={`customFields.${field.index}.map_config_id`}
-            field={field}
-          />
+          <PointSettings mapConfigIdName={'map_config_id'} field={field} />
           <PinCountSettings
-            minimumSelectCountName={`customFields.${field.index}.minimum_select_count`}
-            maximumSelectCountName={`customFields.${field.index}.maximum_select_count`}
-            selectCountToggleName={`customFields.${field.index}.select_count_enabled`}
+            minimumSelectCountName={'minimum_select_count'}
+            maximumSelectCountName={'maximum_select_count'}
+            selectCountToggleName={'select_count_enabled'}
           />
         </>
       );
@@ -230,16 +216,16 @@ export function getAdditionalSettings(
     case 'html_multiloc':
       return (
         <CharacterLimitSettings
-          minCharactersName={`customFields.${field.index}.min_characters`}
-          maxCharactersName={`customFields.${field.index}.max_characters`}
+          minCharactersName={'min_characters'}
+          maxCharactersName={'max_characters'}
         />
       );
     case 'topic_ids':
       return (
         <TopicsSettings
-          minimumSelectCountName={`customFields.${field.index}.minimum_select_count`}
-          maximumSelectCountName={`customFields.${field.index}.maximum_select_count`}
-          selectCountToggleName={`customFields.${field.index}.select_count_enabled`}
+          minimumSelectCountName={'minimum_select_count'}
+          maximumSelectCountName={'maximum_select_count'}
+          selectCountToggleName={'select_count_enabled'}
         />
       );
     default:

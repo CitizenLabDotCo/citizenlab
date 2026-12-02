@@ -11,8 +11,7 @@ import messages from './messages';
 type Props = {
   opened: boolean;
   setModalOpen: (open: boolean) => void;
-  onDelete: (fieldIndex: number) => void;
-  index: number;
+  onDelete: () => void;
   returnFocusRef?: React.RefObject<HTMLElement> | undefined;
 };
 
@@ -21,7 +20,6 @@ const LocationDeletionModal = ({
   setModalOpen,
   returnFocusRef,
   onDelete,
-  index,
 }: Props) => {
   const { formatMessage } = useIntl();
   return (
@@ -43,7 +41,7 @@ const LocationDeletionModal = ({
             data-cy="e2e-confirm-delete-location-field"
             buttonStyle="delete"
             onClick={() => {
-              onDelete(index);
+              onDelete();
               setModalOpen(false);
             }}
           >

@@ -3,7 +3,7 @@ import React from 'react';
 import { Title, Box } from '@citizenlab/cl2-component-library';
 import { SupportedLocale } from 'typings';
 
-import { IFlatCustomFieldWithIndex } from 'api/custom_fields/types';
+import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -13,7 +13,7 @@ import LinearAndRatingSettings from '../LinearAndRatingSettings';
 import messages from './messages';
 
 type Props = {
-  field: IFlatCustomFieldWithIndex;
+  field: IFlatCustomField;
   locales: SupportedLocale[];
   platformLocale: SupportedLocale;
 };
@@ -28,8 +28,7 @@ const MatrixSettings = ({ field, locales, platformLocale }: Props) => {
       </Title>
       <LinearAndRatingSettings
         platformLocale={platformLocale}
-        maximumName={`customFields.${field.index}.maximum`}
-        labelBaseName={`customFields.${field.index}`}
+        maximumName={'maximum'}
         locales={locales}
         inputType={'matrix_linear_scale'}
       />
@@ -38,7 +37,7 @@ const MatrixSettings = ({ field, locales, platformLocale }: Props) => {
         {formatMessage(messages.rows)}
       </Title>
       <ConfigOptionsWithLocaleSwitcher
-        name={`customFields.${field.index}.matrix_statements`}
+        name={'matrix_statements'}
         locales={locales}
         platformLocale={platformLocale}
         inputType={field.input_type}

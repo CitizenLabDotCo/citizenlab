@@ -2,8 +2,6 @@ import React from 'react';
 
 import { FormProvider, useForm } from 'react-hook-form';
 
-import { IFlatCustomFieldWithIndex } from 'api/custom_fields/types';
-
 import { render, screen } from 'utils/testUtils/rtl';
 
 import AnswerFilterToggle from '.';
@@ -19,16 +17,12 @@ const renderToggle = ({
 } = {}) => {
   const Wrapper = () => {
     const methods = useForm({
-      defaultValues: {
-        customFields: [
-          { input_type, answers_visible_to, show_as_filter: false },
-        ],
-      },
+      defaultValues: { input_type, answers_visible_to, show_as_filter: false },
     });
 
     return (
       <FormProvider {...methods}>
-        <AnswerFilterToggle field={{ index: 0 } as IFlatCustomFieldWithIndex} />
+        <AnswerFilterToggle />
       </FormProvider>
     );
   };

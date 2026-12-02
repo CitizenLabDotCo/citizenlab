@@ -2,7 +2,7 @@ import React from 'react';
 
 import { SupportedLocale } from 'typings';
 
-import { IFlatCustomFieldWithIndex } from 'api/custom_fields/types';
+import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { SectionField } from 'components/admin/Section';
 import InputMultilocWithLocaleSwitcher from 'components/HookForm/InputMultilocWithLocaleSwitcher';
@@ -13,7 +13,7 @@ import { FormattedMessage } from 'utils/cl-intl';
 import messages from './messages';
 
 type Props = {
-  field: IFlatCustomFieldWithIndex;
+  field: IFlatCustomField;
   locale: SupportedLocale;
 };
 
@@ -35,7 +35,7 @@ const FieldGroupSettings = ({ field, locale }: Props) => {
           <InputMultilocWithLocaleSwitcher
             initiallySelectedLocale={locale}
             id="e2e-field-group-title-multiloc"
-            name={`customFields.${field.index}.title_multiloc`}
+            name={'title_multiloc'}
             label={<FormattedMessage {...messages.titleLabel} />}
             onKeyDown={handleKeyDown}
           />
@@ -43,7 +43,7 @@ const FieldGroupSettings = ({ field, locale }: Props) => {
       )}
       <SectionField data-cy="e2e-field-group-description-multiloc">
         <QuillMultilocWithLocaleSwitcher
-          name={`customFields.${field.index}.description_multiloc`}
+          name={'description_multiloc'}
           label={<FormattedMessage {...messages.descriptionLabel} />}
         />
       </SectionField>

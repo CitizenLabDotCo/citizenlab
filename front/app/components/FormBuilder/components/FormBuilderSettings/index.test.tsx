@@ -1,12 +1,12 @@
 import React from 'react';
 
-import { FormProvider, useForm } from 'react-hook-form';
-
 import {
   ICustomFieldInputType,
-  IFlatCustomFieldWithIndex,
+  ICustomFieldSettingsTab,
 } from 'api/custom_fields/types';
 
+import { BuilderFieldsProvider } from 'components/FormBuilder/edit/BuilderFieldsContext';
+import { BuilderField } from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
@@ -35,8 +35,8 @@ const builderConfig: ResolvedFormBuilderConfig = {
 
 const makeField = (
   inputType: ICustomFieldInputType,
-  attributes: Partial<IFlatCustomFieldWithIndex> = {}
-): IFlatCustomFieldWithIndex => ({
+  attributes: Partial<BuilderField> = {}
+): BuilderField => ({
   ...makeCustomField({
     id: 'field-1',
     key: 'field_1',
@@ -44,29 +44,29 @@ const makeField = (
     title_multiloc: { en: 'Field' },
     created_at: '2025-06-01T00:00:00.000Z',
   }),
-  index: 0,
+  uid: 'field-1',
   ...attributes,
 });
 
 const renderSettings = (
-  field: IFlatCustomFieldWithIndex,
-  config: ResolvedFormBuilderConfig = builderConfig
+  field: BuilderField,
+  config: ResolvedFormBuilderConfig = builderConfig,
+  tab: ICustomFieldSettingsTab = 'content'
 ) => {
-  const Wrapper = () => {
-    const methods = useForm({ defaultValues: { customFields: [field] } });
-
-    return (
-      <FormProvider {...methods}>
-        <FormBuilderSettings
-          field={field}
-          closeSettings={() => undefined}
-          builderConfig={config}
-        />
-      </FormProvider>
-    );
-  };
-
-  render(<Wrapper />);
+  render(
+    <BuilderFieldsProvider value={[field]}>
+      <FormBuilderSettings
+        field={field}
+        onChange={() => undefined}
+        getFields={() => [field]}
+        currentTab={tab}
+        setCurrentTab={() => undefined}
+        saveAttempts={0}
+        closeSettings={() => undefined}
+        builderConfig={config}
+      />
+    </BuilderFieldsProvider>
+  );
 };
 
 const multiselectRules = {
@@ -149,7 +149,7 @@ describe('FormBuilderSettings logic tab', () => {
   });
 
   it('opens on the logic tab when asked to', () => {
-    renderSettings(makeField('select', { defaultTab: 'logic' }));
+    renderSettings(makeField('select'), builderConfig, 'logic');
 
     expect(screen.getByText('Logic settings')).toBeInTheDocument();
     expect(screen.queryByText('Content settings')).not.toBeInTheDocument();

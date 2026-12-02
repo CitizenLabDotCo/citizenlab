@@ -2,7 +2,7 @@ import React from 'react';
 
 import { FormProvider, useForm } from 'react-hook-form';
 
-import { IFlatCustomFieldWithIndex } from 'api/custom_fields/types';
+import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
@@ -30,17 +30,13 @@ const renderToggle = ({
 } = {}) => {
   const Wrapper = () => {
     const methods = useForm({
-      defaultValues: {
-        customFields: [
-          { input_type: 'text', answers_visible_to: 'moderators' },
-        ],
-      },
+      defaultValues: { input_type: 'text', answers_visible_to: 'moderators' },
     });
 
     return (
       <FormProvider {...methods}>
         <AnswerVisibilityToggle
-          field={{ index: 0, code } as IFlatCustomFieldWithIndex}
+          field={{ code } as IFlatCustomField}
           builderConfig={{ isParticipationPublic } as ResolvedFormBuilderConfig}
         />
       </FormProvider>

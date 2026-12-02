@@ -190,7 +190,9 @@ const ConfigSelectWithLocaleSwitcher = ({
 
   const updateChoiceTitle = useCallback(
     (value: string, index: number, locale: SupportedLocale) => {
-      setValue(`${name}.${index}.title_multiloc.${locale}`, value);
+      setValue(`${name}.${index}.title_multiloc.${locale}`, value, {
+        shouldDirty: true,
+      });
     },
     [setValue, name]
   );

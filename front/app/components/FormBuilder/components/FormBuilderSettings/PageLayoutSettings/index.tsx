@@ -10,7 +10,7 @@ import {
 } from '@citizenlab/cl2-component-library';
 import { Controller, useFormContext } from 'react-hook-form';
 
-import { IFlatCustomFieldWithIndex } from 'api/custom_fields/types';
+import { IFlatCustomField } from 'api/custom_fields/types';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
@@ -24,7 +24,7 @@ import mapPageSvg from './images/map_page_layout.svg';
 import messages from './messages';
 
 type Props = {
-  field: IFlatCustomFieldWithIndex;
+  field: IFlatCustomField;
   pageLayoutName: string;
 };
 

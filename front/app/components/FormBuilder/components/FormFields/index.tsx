@@ -1,161 +1,155 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 
 import { Box, colors } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 
 import {
-  IFlatCustomField,
-  IFlatCustomFieldWithIndex,
-} from 'api/custom_fields/types';
-
+  BuilderField,
+  hasLogicTargeting,
+} from 'components/FormBuilder/edit/state';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
-import {
-  detectConflictsByPage,
-  DragAndDropResult,
-  getNestedGroupData,
-  NestedGroupingStructure,
-} from '../../edit/utils';
+import { detectConflictsByPage, getNestedGroupData } from '../../edit/utils';
 import { Drag, Drop } from '../DragAndDrop';
 import { getFieldNumbers } from '../utils';
 
 import { fieldAreaDNDType } from './constants';
-import { FormField } from './FormField';
-import { FieldArrayOperations } from './types';
+import { FormField, LogicContext } from './FormField';
+import { getConflictMessageKey } from './FormField/utils';
+import { FieldActions } from './types';
 
 interface FormFieldsProps {
-  onEditField: (field: IFlatCustomFieldWithIndex) => void;
-  handleDragEnd: (
-    result: DragAndDropResult,
-    nestedGroupData: NestedGroupingStructure[]
-  ) => void;
-  selectedFieldId?: string;
+  fields: BuilderField[];
+  selectedUid?: string;
+  // Fields to show as having errors.
+  uidsWithErrors: ReadonlySet<string>;
   builderConfig: ResolvedFormBuilderConfig;
-  closeSettings: (triggerAutosave?: boolean) => void;
-  fieldArrayOperations: FieldArrayOperations;
+  actions: FieldActions;
 }
 
+const shouldShowField = (field: BuilderField) =>
+  field.code ? field.enabled : true;
+
 const FormFields = ({
-  onEditField,
-  selectedFieldId,
+  fields,
+  selectedUid,
+  uidsWithErrors,
   builderConfig,
-  closeSettings,
-  fieldArrayOperations,
+  actions,
 }: FormFieldsProps) => {
-  const { watch } = useFormContext();
-  const formCustomFields: IFlatCustomField[] = watch('customFields');
+  const nestedGroupData = useMemo(() => getNestedGroupData(fields), [fields]);
+  const conflictsByPage = useMemo(
+    () => detectConflictsByPage(nestedGroupData),
+    [nestedGroupData]
+  );
+  const fieldNumbers = useMemo(() => getFieldNumbers(fields), [fields]);
+  // Only rows that show logic need the other fields, so the others can skip
+  // re-rendering when an unrelated field changes.
+  const logicContext: LogicContext = useMemo(
+    () => ({ formCustomFields: fields, fieldNumbers }),
+    [fields, fieldNumbers]
+  );
+  const pageCount = fields.filter(
+    (field) => field.input_type === 'page'
+  ).length;
 
-  const shouldShowField = (field: IFlatCustomField) => {
-    if (field.code) {
-      return field.enabled;
-    }
-    return true;
-  };
-
-  const lastPage = formCustomFields[formCustomFields.length - 1];
-  const nestedGroupData = getNestedGroupData(formCustomFields);
-
-  const conflictsByPage = detectConflictsByPage(nestedGroupData);
-  const fieldNumbers = getFieldNumbers(formCustomFields);
+  const lastPage = fields.length > 0 ? fields[fields.length - 1] : undefined;
   const userFieldsInFormNotice = builderConfig.getUserFieldsNotice;
 
-  return (
-    <>
-      <Box
-        borderRadius="3px"
-        boxShadow="0px 2px 4px rgba(0, 0, 0, 0.2)"
-        bgColor="white"
-        minHeight="300px"
-        display="flex"
-        flexDirection="column"
-        justifyContent="space-between"
-      >
-        <Box height="100%" data-cy="e2e-form-fields">
-          {nestedGroupData.map((grouping, pageIndex) => {
-            if (lastPage.key === 'form_end' && grouping.id === lastPage.id) {
-              // Skip rendering FormField for last page, as it's rendered separately
-              // (see below)
-              return null;
-            }
+  const renderField = (field: BuilderField) => {
+    const showsLogic =
+      builderConfig.isLogicEnabled &&
+      (field.input_type === 'page' || (field.logic.rules?.length ?? 0) > 0);
 
-            return (
-              <Drag key={grouping.id} id={grouping.id} index={pageIndex}>
-                <FormField
-                  field={grouping.groupElement}
-                  selectedFieldId={selectedFieldId}
-                  onEditField={onEditField}
-                  builderConfig={builderConfig}
-                  fieldNumbers={fieldNumbers}
-                  closeSettings={closeSettings}
-                  conflicts={conflictsByPage[grouping.groupElement.id]}
-                  fieldArrayOperations={fieldArrayOperations}
-                />
-                <Drop
-                  key={grouping.id}
-                  id={grouping.id}
-                  type={fieldAreaDNDType}
-                  data-cy={
-                    grouping.groupElement.key
-                      ? `e2e-page-drop-${grouping.groupElement.key}`
-                      : undefined
-                  }
-                >
-                  <Box height="100%">
-                    {grouping.questions.length === 0 ? (
-                      <Box height="0.5px" />
-                    ) : (
-                      <>
-                        {grouping.questions.map((question, index) => {
-                          return shouldShowField(question) ? (
-                            <Drag
-                              key={question.id}
-                              id={question.id}
-                              index={index}
-                            >
-                              <FormField
-                                key={question.id}
-                                field={question}
-                                selectedFieldId={selectedFieldId}
-                                onEditField={onEditField}
-                                builderConfig={builderConfig}
-                                fieldNumbers={fieldNumbers}
-                                closeSettings={closeSettings}
-                                fieldArrayOperations={fieldArrayOperations}
-                              />
-                            </Drag>
-                          ) : (
-                            <Box key={question.id} height="1px" />
-                          );
-                        })}
-                      </>
-                    )}
-                  </Box>
-                </Drop>
-              </Drag>
-            );
-          })}
-          {formCustomFields.length > 0 && (
-            <Box height="1px" borderTop={`1px solid ${colors.divider}`} />
-          )}
-        </Box>
-        {lastPage.key === 'form_end' && (
-          <>
-            {userFieldsInFormNotice && userFieldsInFormNotice()}
-            <Box mt={userFieldsInFormNotice ? '0' : '40px'}>
-              <FormField
-                field={lastPage}
-                selectedFieldId={selectedFieldId}
-                onEditField={onEditField}
-                builderConfig={builderConfig}
-                fieldNumbers={fieldNumbers}
-                closeSettings={closeSettings}
-                fieldArrayOperations={fieldArrayOperations}
-              />
-            </Box>
-          </>
+    return (
+      <FormField
+        key={field.uid}
+        field={field}
+        isSelected={field.uid === selectedUid}
+        hasErrors={uidsWithErrors.has(field.uid)}
+        fieldNumber={fieldNumbers[field.id]}
+        conflictMessage={
+          field.input_type === 'page'
+            ? getConflictMessageKey(conflictsByPage[field.uid])
+            : undefined
+        }
+        logicContext={showsLogic ? logicContext : undefined}
+        // There must always be at least one page besides the end page.
+        isLastPage={field.input_type === 'page' && pageCount < 3}
+        hasLinkedLogic={
+          field.input_type === 'page' && hasLogicTargeting(fields, field)
+        }
+        builderConfig={builderConfig}
+        actions={actions}
+      />
+    );
+  };
+
+  return (
+    <Box
+      borderRadius="3px"
+      boxShadow="0px 2px 4px rgba(0, 0, 0, 0.2)"
+      bgColor="white"
+      minHeight="300px"
+      display="flex"
+      flexDirection="column"
+      justifyContent="space-between"
+    >
+      <Box height="100%" data-cy="e2e-form-fields">
+        {nestedGroupData.map((grouping, pageIndex) => {
+          // The end page is rendered separately, below.
+          if (lastPage?.key === 'form_end' && grouping.id === lastPage.uid) {
+            return null;
+          }
+
+          return (
+            <Drag key={grouping.id} id={grouping.id} index={pageIndex}>
+              {renderField(grouping.groupElement)}
+              <Drop
+                key={grouping.id}
+                id={grouping.id}
+                type={fieldAreaDNDType}
+                data-cy={
+                  grouping.groupElement.key
+                    ? `e2e-page-drop-${grouping.groupElement.key}`
+                    : undefined
+                }
+              >
+                <Box height="100%">
+                  {grouping.questions.length === 0 ? (
+                    <Box height="0.5px" />
+                  ) : (
+                    grouping.questions.map((question, index) =>
+                      shouldShowField(question) ? (
+                        <Drag
+                          key={question.uid}
+                          id={question.uid}
+                          index={index}
+                        >
+                          {renderField(question)}
+                        </Drag>
+                      ) : (
+                        <Box key={question.uid} height="1px" />
+                      )
+                    )
+                  )}
+                </Box>
+              </Drop>
+            </Drag>
+          );
+        })}
+        {fields.length > 0 && (
+          <Box height="1px" borderTop={`1px solid ${colors.divider}`} />
         )}
       </Box>
-    </>
+      {lastPage?.key === 'form_end' && (
+        <>
+          {userFieldsInFormNotice && userFieldsInFormNotice()}
+          <Box mt={userFieldsInFormNotice ? '0' : '40px'}>
+            {renderField(lastPage)}
+          </Box>
+        </>
+      )}
+    </Box>
   );
 };
 

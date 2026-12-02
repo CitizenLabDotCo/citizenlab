@@ -2,10 +2,10 @@ import React from 'react';
 
 import { FormProvider, useForm } from 'react-hook-form';
 
-import {
-  IFlatCustomField,
-  IFlatCustomFieldWithIndex,
-} from 'api/custom_fields/types';
+import { IFlatCustomField } from 'api/custom_fields/types';
+
+import { BuilderFieldsProvider } from 'components/FormBuilder/edit/BuilderFieldsContext';
+import { toBuilderFields } from 'components/FormBuilder/edit/state';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen } from 'utils/testUtils/rtl';
@@ -13,21 +13,23 @@ import { render, screen } from 'utils/testUtils/rtl';
 import LogicSettings from '.';
 
 const renderLogicSettings = (question: IFlatCustomField) => {
-  const customFields = [
+  const fields = toBuilderFields([
     makeCustomField({ id: 'page-1', input_type: 'page' }),
     question,
     makeCustomField({ id: 'page-2', input_type: 'page' }),
     makeCustomField({ id: 'page-end', key: 'form_end', input_type: 'page' }),
-  ];
-  const field: IFlatCustomFieldWithIndex = { ...question, index: 1 };
+  ]);
+  const field = fields[1];
 
   const Wrapper = () => {
-    const methods = useForm({ defaultValues: { customFields } });
+    const methods = useForm({ defaultValues: field });
 
     return (
-      <FormProvider {...methods}>
-        <LogicSettings field={field} builderConfig={undefined} />
-      </FormProvider>
+      <BuilderFieldsProvider value={fields}>
+        <FormProvider {...methods}>
+          <LogicSettings field={field} builderConfig={undefined} />
+        </FormProvider>
+      </BuilderFieldsProvider>
     );
   };
 

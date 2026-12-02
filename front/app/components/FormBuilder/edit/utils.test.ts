@@ -5,6 +5,7 @@ import {
 
 import { LIST_LAYOUT_MAX_OPTIONS } from 'components/CustomFieldsForm/constants';
 
+import { BuilderField } from './state';
 import {
   LogicConflictType,
   detectConflictsByPage,
@@ -226,14 +227,15 @@ describe('getReorderedFields', () => {
 function makeGroup(
   pageId: string,
   pageLogic: { next_page_id?: string } = {},
-  questions: IFlatCustomField[]
+  questions: BuilderField[]
 ): NestedGroupingStructure {
   return {
     groupElement: {
       id: pageId,
+      uid: pageId,
       input_type: 'page',
       logic: pageLogic,
-    } as IFlatCustomField,
+    } as BuilderField,
     questions,
     id: pageId,
   };
@@ -244,12 +246,13 @@ function makeQuestion(
   id: string,
   inputType: string,
   rules: { if?: string | number; goto_page_id: string }[] = []
-): IFlatCustomField {
+): BuilderField {
   return {
     id,
+    uid: id,
     input_type: inputType,
     logic: { rules },
-  } as IFlatCustomField;
+  } as BuilderField;
 }
 
 describe('detectConflictsByPage', () => {

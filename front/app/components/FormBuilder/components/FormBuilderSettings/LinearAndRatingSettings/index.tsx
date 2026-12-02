@@ -8,7 +8,6 @@ import ScaleLabelInput from './ScaleLabelsInput';
 
 interface Props {
   maximumName: string;
-  labelBaseName: string;
   onSelectedLocaleChange?: (locale: SupportedLocale) => void;
   locales: SupportedLocale[];
   platformLocale: SupportedLocale;
@@ -18,7 +17,6 @@ interface Props {
 const LinearAndRatingSettings = ({
   onSelectedLocaleChange,
   maximumName,
-  labelBaseName,
   platformLocale,
   locales,
   inputType,
@@ -32,7 +30,6 @@ const LinearAndRatingSettings = ({
         <Box mb="32px">
           <ScaleLabelInput
             platformLocale={platformLocale}
-            labelBaseName={labelBaseName}
             maximumName={maximumName}
             onSelectedLocaleChange={onSelectedLocaleChange}
             locales={locales}

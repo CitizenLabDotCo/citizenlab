@@ -21,7 +21,6 @@ const StyledLabel = styled(Label)`
   margin-bottom: auto;
 `;
 interface Props {
-  labelBaseName: string;
   maximumName: string;
   onSelectedLocaleChange?: (locale: SupportedLocale) => void;
   locales: SupportedLocale[];
@@ -29,7 +28,6 @@ interface Props {
 }
 
 const ScaleLabelsInput = ({
-  labelBaseName,
   maximumName,
   onSelectedLocaleChange,
   locales,
@@ -92,7 +90,7 @@ const ScaleLabelsInput = ({
         </Box>
         {Array.from({ length: maxValue }).map((_, index) => {
           const labelMultiloc = getValues(
-            `${labelBaseName}.linear_scale_label_${index + 1}_multiloc`
+            `linear_scale_label_${index + 1}_multiloc`
           );
 
           return (
@@ -108,7 +106,7 @@ const ScaleLabelsInput = ({
                   const updatedMultiloc = labelMultiloc;
                   updatedMultiloc[selectedLocale] = value;
                   setValue(
-                    `${labelBaseName}.linear_scale_label_${index + 1}_multiloc`,
+                    `linear_scale_label_${index + 1}_multiloc`,
                     updatedMultiloc,
                     {
                       shouldDirty: true,
