@@ -27,8 +27,9 @@ module ReportBuilder
                     messages: {
                       type: 'object',
                       description: 'Every string the block displays, as locale to key to text: ' \
-                                   '{"en":{"title":"Contributions per month"}}. One entry per ' \
-                                   'platform locale, with the same keys in each.'
+                                   '{"en":{"title":"Contributions per month"}}. One entry, for ' \
+                                   "the report's locale. The other platform locales are " \
+                                   'translated from it.'
                     },
                     config_schema: {
                       type: 'object',
@@ -49,9 +50,10 @@ module ReportBuilder
                         required: { type: 'array', items: { type: 'string' } }
                       },
                       required: %w[type properties]
-                    }
+                    },
+                    explanation: ExplanationSchema::SCHEMA
                   },
-                  required: %w[title source messages config_schema]
+                  required: %w[title source messages config_schema explanation]
                 }
               }
             }
@@ -73,7 +75,12 @@ module ReportBuilder
                       type: 'string',
                       description: 'The exact text to replace, whitespace included.'
                     },
-                    replace: { type: 'string', description: 'What to put in its place.' }
+                    replace: { type: 'string', description: 'What to put in its place.' },
+                    explanation: ExplanationSchema::SCHEMA.merge(
+                      description: "#{ExplanationSchema::SCHEMA[:description]} Send it only when the " \
+                                   'edit changes what the chart counts; leave it out and the ' \
+                                   'one already stored is kept.'
+                    )
                   },
                   required: %w[block_id find replace]
                 }

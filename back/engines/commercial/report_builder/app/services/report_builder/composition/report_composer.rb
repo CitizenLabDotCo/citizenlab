@@ -75,10 +75,21 @@ module ReportBuilder
         @usage = Hash.new(0)
         @stopped_because = 'failed'
         @turn_started_at = nil
+        # The nodes this run patched. A turn translates only these: every other text
+        # in the report already has its languages, and some were corrected by hand.
+        @patched_node_ids = Set.new
       end
 
-      # The run's record: every message in order, what it cost, and why it stopped.
-      attr_reader :transcript, :usage, :stopped_because
+      # The run's record: every message in order, and why it stopped.
+      attr_reader :transcript, :stopped_because
+
+      # What the run cost: its own rounds, the translation of the layout, and the
+      # translation a chart writer paid for on its behalf.
+      def usage
+        total = @usage.dup
+        (@block_writer&.usage || {}).each { |field, count| total[field] += count }
+        total
+      end
 
       # Which model wrote this run, for the record.
       def model_name = model_id
@@ -93,15 +104,24 @@ module ReportBuilder
 
         # A run that was stopped — out of rounds, out of time, cancelled — did not
         # finish, and a review pass would only spend more of what ran out.
-        return result[:layout] unless result[:stopped] == 'done'
+        return localize(result[:layout]) unless result[:stopped] == 'done'
 
-        review(result[:layout])
+        localize(review(result[:layout]))
       rescue StandardError
         # The charts were authored for a report that never got written — whether the
         # model gave up or the provider threw. Nothing lists a block or can reach one
         # without a report placing it, so they would only sit in the database.
         discard_authored_blocks
         raise
+      end
+
+      # The run writes one locale and the platform may publish in several. This is the
+      # last step, so it also covers whatever the review pass changed.
+      def localize(layout, node_ids: nil)
+        translator = LayoutTranslator.new(locale: @locale, recorder: @recorder)
+        translated = translator.call(layout, node_ids: node_ids)
+        add_usage(translator.usage)
+        translated
       end
 
       # What has been checked so far proves the report is well-formed, not that it shows
@@ -163,6 +183,10 @@ module ReportBuilder
         messages = history + [{ role: 'user', content: [{ text: revision_turn(instruction, history.empty?) }] }]
         result = run_loop(messages, allow_answer_only: true)
         @stopped_because = result[:stopped]
+        # Only what this turn rewrote. A patch replaces a node whole, so a text it
+        # touched comes back in one language and needs the others; a text it left
+        # alone already has them.
+        result[:layout] &&= localize(result[:layout], node_ids: @patched_node_ids)
         result.slice(:layout, :reply)
       end
 
@@ -256,6 +280,12 @@ module ReportBuilder
         %i[input_tokens output_tokens cache_read_input_tokens cache_write_input_tokens].each do |field|
           @usage[field.to_s] += reported.respond_to?(field) ? reported.public_send(field).to_i : 0
         end
+      end
+
+      # Work the run paid for that the loop did not do itself, so the figure the run
+      # records is the whole bill.
+      def add_usage(counts)
+        counts.each { |field, count| @usage[field] += count }
       end
 
       def finish(patched, reply, stopped)
@@ -362,7 +392,8 @@ module ReportBuilder
           title: input['title'],
           source: input['source'],
           config_schema: input['config_schema'],
-          messages: input['messages']
+          messages: input['messages'],
+          explanation: input['explanation']
         )
         @authored_blocks << result.block_id
 
@@ -379,7 +410,10 @@ module ReportBuilder
           return { error: true, text: "No block #{block_id} was authored in this run." }
         end
 
-        result = block_writer.edit(block_id: block_id, find: input['find'].to_s, replace: input['replace'].to_s)
+        result = block_writer.edit(
+          block_id: block_id, find: input['find'].to_s, replace: input['replace'].to_s,
+          explanation: input['explanation']
+        )
 
         { text: "Edited. The chart is now #{placement(result)} — patch the node that places it." }
       rescue ChartBlockWriter::Rejected => e
@@ -392,7 +426,8 @@ module ReportBuilder
 
       def block_writer
         @block_writer ||= ChartBlockWriter.new(
-          @author, locale: @locale, run_id: @run_record&.id, query_scope: query_scope
+          @author, locale: @locale, run_id: @run_record&.id, recorder: @recorder,
+          query_scope: query_scope
         )
       end
 
@@ -466,6 +501,7 @@ module ReportBuilder
         return { error: true, text: missing } if missing
 
         @layout = graph
+        @patched_node_ids.merge(nodes.keys)
         { patched: true, text: "Patched. The report now reads:\n#{Craftjs::LayoutSummary.text(@layout)}" }
       rescue Craftjs::LayoutPatcher::PatchError => e
         { error: true, text: e.message }
