@@ -2227,7 +2227,6 @@ const createBaseCustomField =
       input_type === 'page' ? {} : { en: `Question: ${input_type}` },
     description_multiloc: {},
     enabled: true,
-    id: randomString(),
     key: input_type === 'page' ? 'page_1' : randomString(),
     page_layout: input_type === 'page' ? 'default' : undefined,
     logic: {},
@@ -2275,7 +2274,6 @@ function apiCreateSurveyQuestions(
         custom_fields: [
           ...inputTypes.map(createBaseCustomField(imageId, optionCount)),
           {
-            id: randomString(),
             input_type: 'page',
             logic: {},
             required: false,
