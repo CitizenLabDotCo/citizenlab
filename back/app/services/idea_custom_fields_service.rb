@@ -59,8 +59,9 @@ class IdeaCustomFieldsService
   def unanswered_required_fields_on_import(idea)
     fields = @import_fields ||= enabled_fields
     @import_guard ||= FormLogic::SubmissionGuard.new(fields)
+    answer_values = idea.answer_values_by_key
     values = fields.reject(&:page?).each_with_object({}) do |field, result|
-      value = idea.answer_for_key(field.key)&.value
+      value = answer_values[field.key]
       result[field.key] = value unless value.nil?
     end
     missing_keys = @import_guard.call(values, publishing: true).missing_required_keys

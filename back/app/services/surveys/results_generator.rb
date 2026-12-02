@@ -168,8 +168,9 @@ module Surveys
         questions = fields.reject(&:page?)
 
         @all_inputs.includes(:custom_field_answers).each_with_object({}) do |input, seen|
+          values = input.answer_values_by_key
           answers = questions.each_with_object({}) do |question, result|
-            value = input.answer_for_key(question.key)&.value
+            value = values[question.key]
             result[question.id] = value unless value.nil?
           end
           walk = walker.walk(answers)
