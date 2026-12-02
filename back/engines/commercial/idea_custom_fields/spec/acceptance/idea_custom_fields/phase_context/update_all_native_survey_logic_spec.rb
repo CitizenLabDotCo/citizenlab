@@ -407,7 +407,7 @@ resource 'Idea Custom Fields' do
         expect(new_rating.logic).to eq({ 'rules' => [{ 'if' => 3, 'goto_page_id' => form_end.id }] })
       end
 
-      example 'Replaces the temp id of a new page in a rating rule by the page id', document: false do
+      example 'Stores a rating rule that goes to a new page', document: false do
         request = rating_request(logic: { rules: [{ if: 2, goto_page_id: '00000000-0000-4000-8000-000000001483' }] })
         request[:custom_fields].insert(5, { id: '00000000-0000-4000-8000-000000001483', input_type: 'page', page_layout: 'default', title_multiloc: { en: 'New page' } })
         do_request request
