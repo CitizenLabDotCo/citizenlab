@@ -33,6 +33,7 @@ const FormBuilderPage = ({
     phaseId,
   });
   const { data: phase } = usePhase(phaseId);
+  // Memoized: the canvas rows get it and are memoized too.
   const resolvedBuilderConfig = useMemo(
     () =>
       phase

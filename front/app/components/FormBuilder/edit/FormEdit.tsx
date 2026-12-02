@@ -308,6 +308,8 @@ const FormEdit = ({
     []
   );
 
+  // Every row gets these: they must stay the same object, or every memoized
+  // row re-renders on every change.
   const fieldActions: FieldActions = useMemo(
     () => ({
       onEdit: select,

@@ -66,6 +66,11 @@ export type LogicContext = {
   fieldNumbers: Record<string, number>;
 };
 
+// Rows are memoized: typing in the settings panel changes one field, and
+// only that row should re-render, not every row on the canvas. That only works
+// while each prop keeps its identity until its value changes. So pass plain
+// values, objects from useMemo or module constants, and callbacks that are
+// stable, never an object, array or function created during render.
 type Props = {
   field: BuilderField;
   isSelected: boolean;

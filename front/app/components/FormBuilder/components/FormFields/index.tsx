@@ -42,8 +42,10 @@ const FormFields = ({
     [nestedGroupData]
   );
   const fieldNumbers = useMemo(() => getFieldNumbers(fields), [fields]);
-  // Only rows that show logic need the other fields, so the others can skip
-  // re-rendering when an unrelated field changes.
+  // FormField is memoized, so the props below are plain values or keep their
+  // identity (see its Props). Only rows that show logic need the other
+  // fields, so the others can skip re-rendering when an unrelated field
+  // changes.
   const logicContext: LogicContext = useMemo(
     () => ({ formCustomFields: fields, fieldNumbers }),
     [fields, fieldNumbers]
