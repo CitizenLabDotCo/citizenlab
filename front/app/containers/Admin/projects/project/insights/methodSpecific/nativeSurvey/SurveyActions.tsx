@@ -31,6 +31,7 @@ import useDeleteSurveyResults from 'api/survey_results/useDeleteSurveyResults';
 import useLocale from 'hooks/useLocale';
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
+import useListInsightsNavigation from 'containers/Admin/projects/project/backofficeRedesign/ListInsights/useListInsightsNavigation';
 import projectFilesMessages from 'containers/Admin/projects/project/files/components/messages';
 import useInputResponseExport from 'containers/Admin/projects/project/inputResponseExport/useInputResponseExport';
 
@@ -63,6 +64,7 @@ const SurveyActions = ({ phase }: Props) => {
   const router = useRouter();
   const projectId = phase.relationships.project.data.id;
   const phaseId = phase.id;
+  const { backToList } = useListInsightsNavigation(phase);
   const {
     openPdfExportModal,
     openXlsxExportModal,
@@ -338,13 +340,11 @@ const SurveyActions = ({ phase }: Props) => {
               </MenuItem>
             </Menu>
           </MenuTrigger>
-          <DsButton
-            icon="sparkles-16"
-            onPress={goToAnalysis}
-            isPending={isAddLoading || isUpdateLoading}
-          >
-            {formatMessage(messages.aiAnalysisSummary)}
-          </DsButton>
+          {backToList && (
+            <DsButton icon="sparkles-16" onPress={backToList}>
+              {formatMessage(messages.aiInManage)}
+            </DsButton>
+          )}
           <MenuTrigger>
             <DsButton icon="download-16" hasMenu isPending={isAnyDownloading}>
               {formatMessage(messages.downloadInsights)}

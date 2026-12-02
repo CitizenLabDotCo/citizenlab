@@ -13,14 +13,16 @@ import { listFilterSearch } from './listInsights';
 /**
  * Moves between a phase's list of inputs and its Insights, taking the list's
  * filters along in the search params. Each is left out when the phase has no
- * such view.
+ * such view, or isn't loaded yet.
  */
-const useListInsightsNavigation = (phase: IPhaseData) => {
+const useListInsightsNavigation = (phase: IPhaseData | undefined) => {
   const router = useRouter();
   const locale = useLocale();
   const views = usePhaseViews(phase);
   const insights = views.find((view) => view.key === 'insights');
   const manage = views.find((view) => view.key === 'manage');
+
+  if (!phase) return { openInsights: undefined, backToList: undefined };
 
   const pathname = (view: PhaseView) =>
     router.buildLocation({
