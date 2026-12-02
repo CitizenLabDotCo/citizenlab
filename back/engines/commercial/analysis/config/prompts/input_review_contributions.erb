@@ -5,12 +5,15 @@ List the separate contributions in it: each distinct idea, request or complaint 
 For each contribution give:
 - "title": a short title of at most 10 words,
 - "text": the contribution in one or two sentences, close to the citizens' own words,
-- "author_label": who made it, using only the first names or labels that appear in the messages (empty when unknown).
+- "author_label": who made it, using only the first names or labels that appear in the messages (empty when unknown),
+- "quotes": the passages of the messages it comes from, copied word for word, so a manager can find them in the messages. Keep each passage short: a sentence or part of one.
+
+Also give the <%= group_chat ? 'chat' : 'message' %> a short "title" of at most 8 words, saying what it is about.
 
 Never make up contributions. Write in the language of the messages.
 
 Return only valid JSON, with no other text, in this shape:
-{"contributions": [{"title": "...", "text": "...", "author_label": "..."}]}
+{"title": "...", "contributions": [{"title": "...", "text": "...", "author_label": "...", "quotes": ["<passage copied from the messages>"]}]}
 
 === MESSAGES ===
 <%= message %>

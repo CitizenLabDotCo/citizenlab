@@ -18,9 +18,42 @@ RSpec.describe InputReviewItem do
     expect(build(:input_review_item, raw_text: nil, status: 'approved')).to be_valid
   end
 
-  it 'needs a known reason to be rejected' do
-    expect(build(:input_review_item, status: 'rejected', reject_reason: nil)).not_to be_valid
+  it 'takes a known reason to be rejected, or none' do
+    expect(build(:input_review_item, status: 'rejected', raw_text: nil, reject_reason: nil)).to be_valid
     expect(build(:input_review_item, status: 'rejected', reject_reason: 'boring')).not_to be_valid
+  end
+
+  it 'only takes known decisions on its proposals' do
+    expect(build(:input_review_item, decisions: { '0' => { 'decision' => 'discarded' } })).to be_valid
+    expect(build(:input_review_item, decisions: { '0' => { 'decision' => 'maybe' } })).not_to be_valid
+    expect(build(:input_review_item, decisions: { '0' => 'added' })).not_to be_valid
+  end
+
+  describe 'proposals' do
+    let(:ideation_phase) { create(:phase, participation_method: 'ideation') }
+    let(:contributions) { [{ 'title' => 'Shade', 'text' => 'Add shade.' }, { 'title' => 'Toilets', 'text' => 'Open them.' }] }
+
+    it 'has one proposal when matching answers, even before AI read the message' do
+      expect(build(:input_review_item).proposal_count).to eq 1
+    end
+
+    it 'has a proposal per contribution' do
+      item = build(:input_review_item, phase: ideation_phase, ai_result: { 'contributions' => contributions })
+
+      expect(item.proposal_count).to eq 2
+      expect(build(:input_review_item, phase: ideation_phase).proposal_count).to eq 0
+    end
+
+    it 'is all decided once every proposal is' do
+      item = build(:input_review_item, phase: ideation_phase, ai_result: { 'contributions' => contributions },
+        decisions: { '1' => { 'decision' => 'discarded' } })
+
+      expect(item.decided?(1)).to be true
+      expect(item.all_decided?).to be false
+
+      item.decisions['0'] = { 'decision' => 'added', 'input_id' => SecureRandom.uuid }
+      expect(item.all_decided?).to be true
+    end
   end
 
   it 'only takes channels other than online and spreadsheet' do

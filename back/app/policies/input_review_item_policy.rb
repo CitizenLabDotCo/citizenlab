@@ -28,7 +28,7 @@ class InputReviewItemPolicy < ApplicationPolicy
     manages_project?
   end
 
-  def approve?
+  def decide?
     manages_project?
   end
 

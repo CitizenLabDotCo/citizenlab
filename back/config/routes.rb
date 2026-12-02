@@ -441,7 +441,7 @@ Rails.application.routes.draw do
       resources :input_review_items, only: %i[show] do
         member do
           post :rerun
-          post :approve
+          post :decide
           post :reject
         end
       end

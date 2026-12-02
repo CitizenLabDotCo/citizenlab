@@ -16,7 +16,7 @@ RSpec.describe InputReviewItemPolicy do
     it { is_expected.to permit(:show) }
     it { is_expected.to permit(:create) }
     it { is_expected.to permit(:rerun) }
-    it { is_expected.to permit(:approve) }
+    it { is_expected.to permit(:decide) }
     it { is_expected.to permit(:reject) }
     it { expect(scope.resolve).to eq [item] }
   end
@@ -25,7 +25,7 @@ RSpec.describe InputReviewItemPolicy do
     let(:user) { create(:admin) }
 
     it { is_expected.to permit(:show) }
-    it { is_expected.to permit(:approve) }
+    it { is_expected.to permit(:decide) }
     it { expect(scope.resolve).to eq [item] }
   end
 
@@ -34,7 +34,7 @@ RSpec.describe InputReviewItemPolicy do
 
     it { is_expected.not_to permit(:index) }
     it { is_expected.not_to permit(:show) }
-    it { is_expected.not_to permit(:approve) }
+    it { is_expected.not_to permit(:decide) }
     it { expect(scope.resolve).to be_empty }
   end
 

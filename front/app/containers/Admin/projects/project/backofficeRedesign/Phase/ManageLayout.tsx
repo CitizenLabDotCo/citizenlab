@@ -15,6 +15,9 @@ interface Props {
   isAsideExpanded?: boolean;
   // A row under the columns, its content at the end, e.g. the Ask AI button.
   footer?: ReactNode;
+  // A view that takes the place of the side column and the list, e.g. the
+  // review queue. They stay mounted, so they keep their state.
+  cover?: ReactNode;
 }
 
 // The frame every method's Manage view shares. Each column scrolls on its own,
@@ -27,6 +30,7 @@ const ManageLayout = ({
   asideWidth,
   isAsideExpanded = false,
   footer,
+  cover,
 }: Props) => {
   const isExpanded = !!aside && isAsideExpanded;
   // The width changes while dragging, so it can't be a class.
@@ -40,9 +44,11 @@ const ManageLayout = ({
       <div
         className={styles.layout}
         data-aside-expanded={isExpanded || undefined}
+        data-covered={!!cover || undefined}
       >
         <div className={styles.side}>{side}</div>
         <div className={styles.main}>{children}</div>
+        {cover && <div className={styles.cover}>{cover}</div>}
         {aside && (
           <div className={styles.aside} style={asideStyle}>
             {aside}

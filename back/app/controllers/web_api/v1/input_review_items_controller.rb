@@ -4,7 +4,7 @@
 # inputs (see InputReviewItem).
 class WebApi::V1::InputReviewItemsController < ApplicationController
   before_action { require_feature!('input_review_queue') }
-  before_action :set_item, only: %i[show rerun approve reject]
+  before_action :set_item, only: %i[show rerun decide reject]
 
   # Pending items first, the most recently received first.
   def index
@@ -44,11 +44,9 @@ class WebApi::V1::InputReviewItemsController < ApplicationController
     render json: serialize(@item)
   end
 
-  def approve
-    InputReviewDecisionService.new(@item).approve!(
-      answers: params[:answers].presence&.to_unsafe_h,
-      contribution_indexes: params[:contribution_indexes]
-    )
+  # Adds or discards some of the proposals AI made from the message.
+  def decide
+    InputReviewDecisionService.new(@item).decide!(decision_params)
     render json: serialize(@item.reload)
   end
 
@@ -58,6 +56,17 @@ class WebApi::V1::InputReviewItemsController < ApplicationController
   end
 
   private
+
+  def decision_params
+    Array.wrap(params[:decisions]).map do |decision|
+      next {} if !decision.is_a?(ActionController::Parameters)
+
+      {
+        **decision.permit(:index, :decision, :title, :text).to_h.symbolize_keys,
+        answers: decision[:answers].presence&.to_unsafe_h
+      }.compact
+    end
+  end
 
   def set_item
     @item = InputReviewItem.find(params[:id])

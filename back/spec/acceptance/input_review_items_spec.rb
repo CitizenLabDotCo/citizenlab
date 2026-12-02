@@ -4,7 +4,7 @@ require 'rails_helper'
 require 'rspec_api_documentation/dsl'
 
 resource 'Input review items' do
-  explanation 'Messages from other channels wait in a queue, where AI reads them, until a manager approves them as inputs or rejects them.'
+  explanation 'Messages from other channels wait in a queue, where AI reads them, until a manager adds or discards each input AI proposes from them, or rejects them.'
 
   before do
     header 'Content-Type', 'application/json'
@@ -105,26 +105,31 @@ resource 'Input review items' do
     end
   end
 
-  post 'web_api/v1/input_review_items/:id/approve' do
-    parameter :answers, 'For a message matched to the survey: the answers as the manager corrected them, by question key.'
-    parameter :contribution_indexes, 'For a group chat: the positions of the contributions to keep.'
+  post 'web_api/v1/input_review_items/:id/decide' do
+    parameter :decisions, <<~DESC.squish, required: true
+      One per proposal decided on: { index, decision: 'add' or 'discard', title, text, answers }. For a message matched
+      to the survey, the only proposal (index 0) takes the answers as the manager corrected them, by question key. A
+      contribution takes its text, and in an ideation phase its title, as the manager edited them. Either all decisions
+      apply, or none.
+    DESC
 
     let(:item) do
       create(:input_review_item, phase:, channel: 'whatsapp', ai_status: 'succeeded',
-        ai_result: { answers: { pet: 'option1' }, confidence: { pet: 'high', story: 'none' } })
+        ai_result: { answers: { pet: 'option1' }, confidence: { pet: 'high', story: 'none' }, spans: [[0, 5]] })
     end
     let(:id) { item.id }
-    let(:answers) { { pet: 'option2', story: 'Corrected by the manager' } }
+    let(:decisions) { [{ index: 0, decision: 'add', answers: { pet: 'option2', story: 'Corrected by the manager' } }] }
 
-    example_request 'Approve a message as a survey response' do
+    example_request 'Add a message matched to the survey as a response' do
       assert_status 200
       response = Idea.find(item.reload.input_ids.sole)
       expect(response).to have_attributes(channel: 'whatsapp', author_id: nil, publication_status: 'published', creation_phase_id: phase.id)
       expect(answers_of(response)).to eq('pet' => 'option2', 'story' => 'Corrected by the manager')
       expect(item).to have_attributes(status: 'approved', reviewed_at: be_present)
+      expect(response_data[:attributes][:decisions]).to eq('0': { decision: 'added', input_id: response.id })
     end
 
-    example 'Approving wipes the raw text and AI result, and keeps the created input ids', document: false do
+    example 'Deciding on the last proposal wipes the raw text and AI result, and keeps the created input ids', document: false do
       do_request
 
       assert_status 200
@@ -133,9 +138,9 @@ resource 'Input review items' do
     end
 
     context 'with an answer that does not fit its question' do
-      let(:answers) { { pet: 'dragon' } }
+      let(:decisions) { [{ index: 0, decision: 'add', answers: { pet: 'dragon' } }] }
 
-      example_request 'Not approved', document: false do
+      example_request 'Not added', document: false do
         assert_status 422
         expect(item.reload).to be_pending
         expect(Idea.count).to eq 0
@@ -143,9 +148,9 @@ resource 'Input review items' do
     end
 
     context 'without answers' do
-      let(:answers) { {} }
+      let(:decisions) { [{ index: 0, decision: 'add', answers: {} }] }
 
-      example_request 'Not approved', document: false do
+      example_request 'Not added', document: false do
         assert_status 422
       end
     end
@@ -153,27 +158,50 @@ resource 'Input review items' do
     context 'for a group chat' do
       let(:item) do
         create(:input_review_item, phase:, kind: 'group_chat', channel: 'whatsapp', ai_status: 'succeeded',
+          raw_text: "Anna: shade please\nMo: open the toilets\nJess: a fountain!",
           ai_result: { contributions: [
-            { title: 'Shade', text: 'Add shade.', author_label: 'Anna' },
-            { title: 'Toilets', text: 'Open the toilets.', author_label: 'Mo' },
-            { title: 'Fountain', text: 'A water fountain.', author_label: 'Jess' }
+            { title: 'Shade', text: 'Add shade.', author_label: 'Anna', spans: [[6, 18]] },
+            { title: 'Toilets', text: 'Open the toilets.', author_label: 'Mo', spans: [[23, 39]] },
+            { title: 'Fountain', text: 'A water fountain.', author_label: 'Jess', spans: [] }
           ] })
       end
-      let(:answers) { nil }
-      let(:contribution_indexes) { [0, 2] }
+      let(:decisions) do
+        [
+          { index: 0, decision: 'add', text: 'Add shade sails.' },
+          { index: 1, decision: 'discard' }
+        ]
+      end
 
-      example_request 'Keep some contributions, each as a response to the open question' do
+      example_request 'Add one contribution as edited and discard another, each as a response to the open question' do
         assert_status 200
-        responses = Idea.where(id: item.reload.input_ids)
-        expect(responses.map(&:channel).uniq).to eq ['whatsapp']
-        expect(responses.map { answers_of(it) }).to contain_exactly({ 'story' => 'Add shade.' }, { 'story' => 'A water fountain.' })
+        expect(answers_of(Idea.find(item.reload.input_ids.sole))).to eq('story' => 'Add shade sails.')
+        expect(item).to have_attributes(status: 'pending', raw_text: be_present)
+        expect(response_data[:attributes][:decisions].keys).to eq %i[0 1]
+      end
+
+      example 'Deciding on the last contribution approves the item', document: false do
+        do_request
+        do_request(decisions: [{ index: 2, decision: 'add' }])
+
+        assert_status 200
+        expect(item.reload).to have_attributes(status: 'approved', raw_text: nil, ai_result: {})
+        expect(Idea.where(id: item.input_ids).map(&:channel)).to eq %w[whatsapp whatsapp]
+      end
+
+      example 'Deciding twice on a contribution changes nothing', document: false do
+        do_request
+        do_request(decisions: [{ index: 2, decision: 'add' }, { index: 1, decision: 'add' }])
+
+        assert_status 422
+        expect(json_response_body.dig(:errors, :index, 0, :error)).to eq 'taken'
+        expect(item.reload.input_ids.size).to eq 1
       end
     end
 
     context 'when the item was already rejected' do
       let(:item) { create(:input_review_item, phase:, status: 'rejected', reject_reason: 'spam', raw_text: nil) }
 
-      example_request 'Not approved', document: false do
+      example_request 'Not decided', document: false do
         assert_status 422
         expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'not_pending'
       end
@@ -183,7 +211,7 @@ resource 'Input review items' do
   end
 
   post 'web_api/v1/input_review_items/:id/reject' do
-    parameter :reject_reason, "Why. One of #{InputReviewItem::REJECT_REASONS.join(', ')}.", required: true
+    parameter :reject_reason, "Why. One of #{InputReviewItem::REJECT_REASONS.join(', ')}, or none."
     parameter :reject_note, 'More about why.'
 
     let(:item) { create(:input_review_item, phase:, ai_result: { answers: { pet: 'option1' } }) }
@@ -197,6 +225,16 @@ resource 'Input review items' do
         status: 'rejected', reject_reason: 'duplicate', reject_note: 'Sent twice', raw_text: nil, ai_result: {}
       )
       expect(Idea.count).to eq 0
+    end
+
+    context 'without a reason' do
+      let(:reject_reason) { nil }
+      let(:reject_note) { nil }
+
+      example_request 'Rejected', document: false do
+        assert_status 200
+        expect(item.reload).to have_attributes(status: 'rejected', reject_reason: nil, raw_text: nil)
+      end
     end
 
     context 'without a known reason' do

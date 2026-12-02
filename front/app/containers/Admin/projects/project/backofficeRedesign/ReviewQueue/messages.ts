@@ -1,29 +1,6 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  needsReview: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.needsReview',
-    defaultMessage: 'Needs review',
-  },
-  listTab: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.listTab',
-    defaultMessage: 'List',
-  },
-  intro: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.intro',
-    defaultMessage:
-      'These came in outside the online form. AI read each one first. Check what it found, then approve it to count it, or reject it.',
-  },
-  introSurvey: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.introSurvey',
-    defaultMessage:
-      'These came in outside the online survey. AI matched them to the survey questions. Check the answers, then approve them to count them in the results.',
-  },
-  allCaughtUpDescription: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.allCaughtUpDescription',
-    defaultMessage:
-      'Messages you add from email, WhatsApp, voicemail and other channels wait here until you approve or reject them.',
-  },
   addFromChannel: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.addFromChannel',
     defaultMessage: 'Add from another channel',
@@ -95,15 +72,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.matchedToSurvey',
     defaultMessage: 'Matched to the survey',
   },
-  answersToCheck: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.answersToCheck',
-    defaultMessage:
-      '{count, plural, one {# answer AI was unsure about} other {# answers AI was unsure about}}',
-  },
-  allConfident: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.allConfident',
-    defaultMessage: 'AI is confident about every answer',
-  },
   confidenceHigh: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.confidenceHigh',
     defaultMessage: 'AI confidence: high',
@@ -120,95 +88,145 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.confidenceNone',
     defaultMessage: 'AI found no answer',
   },
-  foundContributions: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.foundContributions',
-    defaultMessage:
-      '{count, plural, one {AI found # contribution} other {AI found # contributions}}',
-  },
   noContributions: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.noContributions',
     defaultMessage: 'AI found no contributions in this message.',
-  },
-  contributionFrom: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.contributionFrom',
-    defaultMessage: 'From {author}',
-  },
-  contributionsBecomeResponses: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.contributionsBecomeResponses',
-    defaultMessage:
-      'Each one you keep becomes a response with only the open question answered.',
-  },
-  contributionsBecomeIdeas: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.contributionsBecomeIdeas',
-    defaultMessage: 'Each one you keep becomes an input in this phase.',
-  },
-  approve: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.approve',
-    defaultMessage: 'Approve',
-  },
-  addSelected: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.addSelected',
-    defaultMessage: 'Add selected',
-  },
-  reject: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.reject',
-    defaultMessage: 'Reject',
-  },
-  rejectWhy: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.rejectWhy',
-    defaultMessage: 'Why reject it?',
-  },
-  rejectNote: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.rejectNote',
-    defaultMessage: 'Note (optional)',
-  },
-  confirmReject: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.confirmReject',
-    defaultMessage: 'Reject message',
-  },
-  reasonSpam: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.reasonSpam',
-    defaultMessage: 'Spam or abuse',
-  },
-  reasonDuplicate: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.reasonDuplicate',
-    defaultMessage: 'Duplicate',
-  },
-  reasonOffTopic: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.reasonOffTopic',
-    defaultMessage: 'Not about this project',
-  },
-  reasonUnclear: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.reasonUnclear',
-    defaultMessage: "Can't make sense of it",
-  },
-  reasonOther: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.reasonOther',
-    defaultMessage: 'Other',
   },
   noAnswersYet: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.noAnswersYet',
     defaultMessage: 'Fill in at least one answer first.',
   },
-  noContributionsChosen: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.noContributionsChosen',
-    defaultMessage: 'Pick at least one contribution first.',
-  },
-  approveFailed: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.approveFailed',
-    defaultMessage:
-      'This could not be approved. Check the answers and try again.',
-  },
   rejectFailed: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.rejectFailed',
     defaultMessage: 'This could not be rejected. Try again.',
   },
-  rejected: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.rejected',
-    defaultMessage: 'Rejected ({count})',
+  toReview: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.toReview',
+    defaultMessage: 'To review',
   },
-  rejectedTextWiped: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.rejectedTextWiped',
-    defaultMessage: 'The message was deleted when it was rejected.',
+  left: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.left',
+    defaultMessage: '{count} left',
+  },
+  backToList: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.backToList',
+    defaultMessage: 'Back to the list',
+  },
+  messagesToReview: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.messagesToReview',
+    defaultMessage: 'Messages to review',
+  },
+  allCaughtUpDescription2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.allCaughtUpDescription2',
+    defaultMessage:
+      'Messages you add from email, WhatsApp, voicemail and other channels wait here until you add or discard what AI found in them.',
+  },
+  summaryMatched: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.summaryMatched',
+    defaultMessage: 'Matched to the form',
+  },
+  summaryIdeas: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.summaryIdeas',
+    defaultMessage:
+      '{count, plural, =0 {AI found nothing} one {AI proposes # idea} other {AI proposes # ideas}}',
+  },
+  summaryResponses: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.summaryResponses',
+    defaultMessage:
+      '{count, plural, =0 {AI found nothing} one {AI proposes # response} other {AI proposes # responses}}',
+  },
+  summaryReading: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.summaryReading',
+    defaultMessage: 'AI is reading it',
+  },
+  summaryFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.summaryFailed',
+    defaultMessage: 'AI could not read it',
+  },
+  summaryAdded: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.summaryAdded',
+    defaultMessage: 'Added',
+  },
+  summaryDiscarded: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.summaryDiscarded',
+    defaultMessage: 'Discarded',
+  },
+  foundIdeas: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.foundIdeas',
+    defaultMessage:
+      'The AI found {count, plural, one {# idea} other {# ideas}} in this {channel, select, email {email} audio {recording} paper {form} other {message}}',
+  },
+  foundResponses: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.foundResponses',
+    defaultMessage:
+      'The AI found {count, plural, one {# response} other {# responses}} in this {channel, select, email {email} audio {recording} paper {form} other {message}}',
+  },
+  titleLabel: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.titleLabel',
+    defaultMessage: 'Title',
+  },
+  descriptionLabel: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.descriptionLabel',
+    defaultMessage: 'Description',
+  },
+  answerLabel: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.answerLabel',
+    defaultMessage: 'Answer',
+  },
+  discard: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.discard',
+    defaultMessage: 'Discard',
+  },
+  addIdea: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.addIdea',
+    defaultMessage: 'Add idea',
+  },
+  addResponse: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.addResponse',
+    defaultMessage: 'Add response',
+  },
+  addedToList: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.addedToList',
+    defaultMessage: 'Added to the list',
+  },
+  discarded: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.discarded',
+    defaultMessage: 'Discarded',
+  },
+  fillInText: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.fillInText',
+    defaultMessage: 'Fill in the text first.',
+  },
+  fillInTitleAndText: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.fillInTitleAndText',
+    defaultMessage: 'Fill in the title and the description first.',
+  },
+  footnoteIdeas: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.footnoteIdeas',
+    defaultMessage:
+      'Highlighted: where each idea comes from. Posted as Anonymous, the sender is never shown.',
+  },
+  footnoteResponses: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.footnoteResponses',
+    defaultMessage:
+      'Highlighted: where each response comes from. Posted as Anonymous, the sender is never shown.',
+  },
+  footnoteAnswers: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.footnoteAnswers',
+    defaultMessage:
+      'Highlighted: where the answers come from. Posted as Anonymous, the sender is never shown.',
+  },
+  discardMessage: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.discardMessage',
+    defaultMessage: 'Discard message',
+  },
+  messageWiped: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.messageWiped',
+    defaultMessage:
+      'The message was deleted once everything in it was added or discarded.',
+  },
+  decideFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.decideFailed',
+    defaultMessage: 'This could not be saved. Check it and try again.',
   },
 });

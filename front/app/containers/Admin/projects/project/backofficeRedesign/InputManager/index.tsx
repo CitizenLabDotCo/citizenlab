@@ -19,7 +19,10 @@ import { getPageNumberFromUrl } from 'utils/paginationUtils';
 import EmptySideColumn from '../Phase/EmptySideColumn';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
-import ReviewTabs from '../ReviewQueue/ReviewTabs';
+import ReviewStat from '../ReviewQueue/ReviewStat';
+import ReviewStatCard from '../ReviewQueue/ReviewStatCard';
+import ReviewView from '../ReviewQueue/ReviewView';
+import useReviewQueue from '../ReviewQueue/useReviewQueue';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
 import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
@@ -75,7 +78,7 @@ interface Props {
 const InputManager = ({ project, phase }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const { termCount, capitalizedTerms } = useInputTermLabels();
+  const { termCount } = useInputTermLabels();
   const type: ManagerType =
     phase.attributes.participation_method === 'proposals'
       ? 'ProjectProposals'
@@ -136,6 +139,14 @@ const InputManager = ({ project, phase }: Props) => {
   const [suggestingTags, setSuggestingTags] = useState(false);
   const askAiAvailable = useAskAiAvailable();
   const askAi = useAskAi();
+  const reviewQueue = useReviewQueue(phase);
+  const reviewView = reviewQueue.isOpen && (
+    <ReviewView
+      phase={phase}
+      items={reviewQueue.items}
+      onClose={reviewQueue.close}
+    />
+  );
   const presets = useStatPresets({ type, phase, counts, statuses });
   const activePreset = presets.find((preset) =>
     isOnlyFilter(filters, preset.filter)
@@ -223,16 +234,18 @@ const InputManager = ({ project, phase }: Props) => {
     return (
       <ManageLayout
         side={
-          phase.attributes.participation_method === 'ideation' ? (
-            <OfflineCollection phase={phase} />
-          ) : (
-            <EmptySideColumn />
-          )
+          <>
+            <ReviewStatCard queue={reviewQueue} />
+            {phase.attributes.participation_method === 'ideation' ? (
+              <OfflineCollection phase={phase} />
+            ) : (
+              <EmptySideColumn />
+            )}
+          </>
         }
+        cover={reviewView}
       >
-        <ReviewTabs phase={phase} listLabel={capitalizedTerms} listCount={0}>
-          <EmptyState />
-        </ReviewTabs>
+        <EmptyState />
       </ManageLayout>
     );
   }
@@ -252,8 +265,10 @@ const InputManager = ({ project, phase }: Props) => {
           onSuggestTags={
             analysisEnabled ? () => setSuggestingTags(true) : undefined
           }
+          reviewStat={<ReviewStat queue={reviewQueue} />}
         />
       }
+      cover={reviewView}
       aside={
         askAiAvailable &&
         askAi.state.visibility === 'open' && (
@@ -280,125 +295,119 @@ const InputManager = ({ project, phase }: Props) => {
       isAsideExpanded={askAi.state.isExpanded}
       footer={askAiAvailable && <AskAiBar phaseId={phase.id} askAi={askAi} />}
     >
-      <ReviewTabs
-        phase={phase}
-        listLabel={capitalizedTerms}
-        listCount={counts?.total}
-      >
-        <ListToolbar
-          type={type}
-          projectId={project.id}
-          count={filteredTotal}
-          displayToggle={
-            mapAvailable && (
-              <InputDisplayToggle
-                display={display}
-                onChange={setDisplayOverride}
+      <ListToolbar
+        type={type}
+        projectId={project.id}
+        count={filteredTotal}
+        displayToggle={
+          mapAvailable && (
+            <InputDisplayToggle
+              display={display}
+              onChange={setDisplayOverride}
+            />
+          )
+        }
+        selectedIdeas={selection.selectedIdeas}
+        onUpdated={(updatedIdeas, attribute) =>
+          filteredOn[attribute]
+            ? selection.deselect(updatedIdeas.map((idea) => idea.id))
+            : selection.refresh(updatedIdeas)
+        }
+        onClearSelection={selection.clear}
+        onDeleted={(ideaIds) => {
+          selection.deselect(ideaIds);
+          // The current page may be gone after the delete.
+          setPage(1);
+        }}
+        selectAllFailed={selection.selectAllFailed}
+        searchTerm={searchTerm}
+        onSearch={setSearchTerm}
+        categories={categories}
+        onClearFilters={clearFilters}
+      />
+      <FilterChips
+        categories={categories}
+        count={
+          filteredTotal !== undefined ? termCount(filteredTotal) : undefined
+        }
+        preset={
+          activePreset && {
+            label: activePreset.label,
+            onRemove: () =>
+              setFilters({ phase: filters.phase }, { replace: true }),
+          }
+        }
+        cited={
+          filters.ids.length > 0
+            ? {
+                label: formatMessage(askAiMessages.citedFilter, {
+                  count: filters.ids.length,
+                }),
+                onRemove: () => setFilters({ ids: [] }),
+              }
+            : undefined
+        }
+        onClearAll={clearFilters}
+      />
+      <div className={styles.list}>
+        {showMap ? (
+          <Suspense fallback={<Spinner />}>
+            <ManagedInputsMap
+              projectId={project.id}
+              filters={{
+                ...filterParameters,
+                projectIds: [project.id],
+                phaseId: listedPhaseId,
+              }}
+              selectedIdeaId={selectedIdeaId}
+              onSelectIdea={(ideaId) => {
+                if (ideaId) openPanel(ideaId);
+                else setSelectedIdeaId(undefined);
+              }}
+            />
+          </Suspense>
+        ) : isError ? (
+          <ListLoadError onRetry={() => refetch()} />
+        ) : !ideas ? (
+          <ListRowsSkeleton />
+        ) : (
+          <div className={isChangingList ? styles.changing : undefined}>
+            {listBody === 'empty' && <EmptyState />}
+            {listBody === 'noMatches' && (
+              <NoMatches onClearFilters={clearFilters} />
+            )}
+            {listBody === 'table' && (
+              <IdeaTable
+                ideas={pageIdeas}
+                columns={columns}
+                availableColumns={available}
+                onChangeColumns={setChosenColumns}
+                sort={sort}
+                showVoteThumbnails={!!listedVotingMethod}
+                leadingVoteCount={leadingVoteCount}
+                onSort={setSort}
+                statuses={statuses}
+                tagLabels={tagLabels}
+                selectedIds={new Set(selection.selectedIds)}
+                onSelectOnPage={selection.selectOnPage}
+                total={filteredTotal}
+                onSelectAll={selection.selectAll}
+                onClearSelection={selection.clear}
+                openIdeaId={selectedIdeaId}
+                onOpen={openPanel}
+                currentPage={page}
+                lastPage={lastPage}
+                onChangePage={setPage}
               />
-            )
-          }
-          selectedIdeas={selection.selectedIdeas}
-          onUpdated={(updatedIdeas, attribute) =>
-            filteredOn[attribute]
-              ? selection.deselect(updatedIdeas.map((idea) => idea.id))
-              : selection.refresh(updatedIdeas)
-          }
-          onClearSelection={selection.clear}
-          onDeleted={(ideaIds) => {
-            selection.deselect(ideaIds);
-            // The current page may be gone after the delete.
-            setPage(1);
-          }}
-          selectAllFailed={selection.selectAllFailed}
-          searchTerm={searchTerm}
-          onSearch={setSearchTerm}
-          categories={categories}
-          onClearFilters={clearFilters}
-        />
-        <FilterChips
-          categories={categories}
-          count={
-            filteredTotal !== undefined ? termCount(filteredTotal) : undefined
-          }
-          preset={
-            activePreset && {
-              label: activePreset.label,
-              onRemove: () =>
-                setFilters({ phase: filters.phase }, { replace: true }),
-            }
-          }
-          cited={
-            filters.ids.length > 0
-              ? {
-                  label: formatMessage(askAiMessages.citedFilter, {
-                    count: filters.ids.length,
-                  }),
-                  onRemove: () => setFilters({ ids: [] }),
-                }
-              : undefined
-          }
-          onClearAll={clearFilters}
-        />
-        <div className={styles.list}>
-          {showMap ? (
-            <Suspense fallback={<Spinner />}>
-              <ManagedInputsMap
-                projectId={project.id}
-                filters={{
-                  ...filterParameters,
-                  projectIds: [project.id],
-                  phaseId: listedPhaseId,
-                }}
-                selectedIdeaId={selectedIdeaId}
-                onSelectIdea={(ideaId) => {
-                  if (ideaId) openPanel(ideaId);
-                  else setSelectedIdeaId(undefined);
-                }}
-              />
-            </Suspense>
-          ) : isError ? (
-            <ListLoadError onRetry={() => refetch()} />
-          ) : !ideas ? (
-            <ListRowsSkeleton />
-          ) : (
-            <div className={isChangingList ? styles.changing : undefined}>
-              {listBody === 'empty' && <EmptyState />}
-              {listBody === 'noMatches' && (
-                <NoMatches onClearFilters={clearFilters} />
-              )}
-              {listBody === 'table' && (
-                <IdeaTable
-                  ideas={pageIdeas}
-                  columns={columns}
-                  availableColumns={available}
-                  onChangeColumns={setChosenColumns}
-                  sort={sort}
-                  showVoteThumbnails={!!listedVotingMethod}
-                  leadingVoteCount={leadingVoteCount}
-                  onSort={setSort}
-                  statuses={statuses}
-                  tagLabels={tagLabels}
-                  selectedIds={new Set(selection.selectedIds)}
-                  onSelectOnPage={selection.selectOnPage}
-                  total={filteredTotal}
-                  onSelectAll={selection.selectAll}
-                  onClearSelection={selection.clear}
-                  openIdeaId={selectedIdeaId}
-                  onOpen={openPanel}
-                  currentPage={page}
-                  lastPage={lastPage}
-                  onChangePage={setPage}
-                />
-              )}
-            </div>
-          )}
-          {ideas && isChangingList && (
-            <div className={styles.changingSpinner}>
-              <Spinner />
-            </div>
-          )}
-        </div>
-      </ReviewTabs>
+            )}
+          </div>
+        )}
+        {ideas && isChangingList && (
+          <div className={styles.changingSpinner}>
+            <Spinner />
+          </div>
+        )}
+      </div>
       <SidePanel
         ideaId={selectedIdeaId}
         type={type}

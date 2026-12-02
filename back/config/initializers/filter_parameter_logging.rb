@@ -17,8 +17,10 @@ Rails.application.config.filter_parameters += [
   /^image$/,
   /^layout_image$/,
   /^logo$/,
-  # Messages from other channels, as citizens sent them (see InputReviewItem).
-  /^raw_text$/
+  # Messages from other channels, as citizens sent them, and the inputs a
+  # manager makes from them (see InputReviewItem).
+  /^raw_text$/,
+  /^decisions$/
 ]
 # Custom filter that does 2 things:
 #   1. Removes base64 image encoding from multiloc values, as our WYSIWYG editors enable the addition

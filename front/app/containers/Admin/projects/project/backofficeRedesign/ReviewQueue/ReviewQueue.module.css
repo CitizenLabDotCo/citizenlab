@@ -1,74 +1,144 @@
-.tabs {
-  margin-bottom: var(--gv-space-12);
+/* The count of messages to review, alone in a side column card. */
+.statCard {
+  composes: panel from '../../../../../../design-system/surfaces.module.css';
+  padding: var(--gv-space-8);
 }
 
-.tabCount {
-  composes: small from '../../../../../../design-system/typography.module.css';
+/* The review view fills the cover of the Manage layout. */
+.view {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  padding: var(--gv-space-14) var(--gv-space-18);
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-divider);
+}
+
+.title {
+  composes: uiStrong from '../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-primary);
+}
+
+.left {
+  composes: ui from '../../../../../../design-system/typography.module.css';
   color: var(--gv-text-tertiary);
 }
 
-.queue {
-  container-type: inline-size;
+.headerEnd {
+  margin-left: auto;
+}
+
+/* The queue, the message and what AI proposes, each scrolling on its own. */
+.panes {
+  display: grid;
+  flex-grow: 1;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.itemsPane,
+.messagePane,
+.proposalsPane {
+  min-height: 0;
+  padding: var(--gv-space-16) var(--gv-space-24);
+  overflow-y: auto;
+}
+
+.itemsPane {
+  padding: var(--gv-space-8) var(--gv-space-8);
+  border-right: var(--gv-border-width-1) solid var(--gv-border-divider);
+}
+
+.messagePane {
+  border-right: var(--gv-border-width-1) solid var(--gv-border-divider);
+  background: var(--gv-surface-panel-subtle);
+}
+
+.message {
   display: flex;
-  padding-top: var(--gv-space-12);
   flex-direction: column;
   gap: var(--gv-space-12);
 }
 
-.queueHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--gv-space-16);
-}
-
-.card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  overflow: hidden;
-  border: var(--gv-border-width-1) solid var(--gv-border-default);
-  border-radius: var(--gv-radius-12);
-}
-
-.source {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gv-space-10);
-  padding: var(--gv-space-16);
-  border-right: var(--gv-border-width-1) solid var(--gv-border-default);
-  background: var(--gv-surface-sunken);
-}
-
-.sourceMeta {
+.messageMeta {
   composes: small from '../../../../../../design-system/typography.module.css';
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--gv-space-8);
-  color: var(--gv-text-secondary);
+  gap: var(--gv-space-6);
+  color: var(--gv-text-tertiary);
 }
 
-.received {
-  margin-left: auto;
-}
-
-.rawText {
+.messageText {
   composes: body from '../../../../../../design-system/typography.module.css';
   margin: 0;
-  padding: var(--gv-space-10) var(--gv-space-12);
-  border: var(--gv-border-width-1) solid var(--gv-border-subtle);
-  border-radius: var(--gv-radius-8);
-  background: var(--gv-surface-panel);
   color: var(--gv-text-primary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.match {
+/* Where a proposal comes from. No highlight token exists: the warning surface
+   is the nearest. */
+.highlight {
+  border-radius: var(--gv-radius-4);
+  background: var(--gv-surface-warning);
+  color: inherit;
+}
+
+.highlight[data-emphasised] {
+  outline: var(--gv-border-width-2) solid var(--gv-icon-warning);
+}
+
+.proposals {
   display: flex;
   flex-direction: column;
   gap: var(--gv-space-12);
-  padding: var(--gv-space-16);
+}
+
+.proposalsHeading,
+.footnote {
+  composes: small from '../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-tertiary);
+}
+
+.proposal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+  padding: var(--gv-space-12);
+  border: var(--gv-border-width-1) solid var(--gv-border-default);
+  border-radius: var(--gv-radius-8);
+}
+
+.proposalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gv-space-8);
+}
+
+.proposalStatus {
+  composes: ui from '../../../../../../design-system/typography.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-6);
+  color: var(--gv-text-secondary);
+}
+
+.proposal[data-decided] .proposalStatus {
+  color: var(--gv-text-tertiary);
+}
+
+.decidedText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
 }
 
 .answerRow {
@@ -102,85 +172,15 @@
   background: var(--gv-surface-muted-strong);
 }
 
-.contribution {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gv-space-4);
-}
-
-.contributionMeta {
-  composes: small from '../../../../../../design-system/typography.module.css';
-  padding-left: var(--gv-space-24);
-  color: var(--gv-text-tertiary);
-}
-
 .status {
   display: flex;
-  align-items: center;
-  gap: var(--gv-space-8);
-}
-
-.footer {
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
   gap: var(--gv-space-8);
-  padding-top: var(--gv-space-4);
-}
-
-.footerNote {
-  composes: small from '../../../../../../design-system/typography.module.css';
-  flex: 1;
-  color: var(--gv-text-tertiary);
-}
-
-.rejectBox {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gv-space-12);
-  padding: var(--gv-space-12);
-  border-radius: var(--gv-radius-8);
-  background: var(--gv-surface-muted);
-}
-
-.rejectActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--gv-space-8);
-}
-
-.rejectedList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gv-space-10);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rejectedItem {
-  composes: small from '../../../../../../design-system/typography.module.css';
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gv-space-8);
-  color: var(--gv-text-secondary);
 }
 
 .form {
   display: flex;
   flex-direction: column;
   gap: var(--gv-space-16);
-}
-
-/* Narrow main columns stack the message above what AI found. */
-@container (max-width: 640px) {
-  .card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .source {
-    border-right: 0;
-    border-bottom: var(--gv-border-width-1) solid var(--gv-border-default);
-  }
 }

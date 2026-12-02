@@ -1,12 +1,9 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 
 import StatRow from 'design-system/StatRow';
 
 import { IIdeaStatusData } from 'api/idea_statuses/types';
-import {
-  BudgetingMetrics,
-  VotingMetrics,
-} from 'api/phase_insights/types';
+import { BudgetingMetrics, VotingMetrics } from 'api/phase_insights/types';
 import usePhaseInsights from 'api/phase_insights/usePhaseInsights';
 import { IPhaseData } from 'api/phases/types';
 
@@ -37,6 +34,8 @@ interface Props {
   statuses: IIdeaStatusData[];
   filters: ManagerFilters;
   setFilters: SetFilters;
+  // A row that does not filter the list, e.g. the count of messages to review.
+  extraRow?: ReactNode;
 }
 
 // The phase total, then what needs attention. A row replaces any filters with
@@ -48,6 +47,7 @@ const InputStats = ({
   statuses,
   filters,
   setFilters,
+  extraRow,
 }: Props) => {
   const { formatMessage } = useIntl();
   const presets = useStatPresets({ type, phase, counts, statuses });
@@ -74,9 +74,7 @@ const InputStats = ({
 
   // The online and offline counts add up to the phase's vote total.
   const offlineVotes = phase.attributes.manual_votes_count;
-  const onlineVotes = isBudgeting
-    ? onlinePicks
-    : phase.attributes.votes_count;
+  const onlineVotes = isBudgeting ? onlinePicks : phase.attributes.votes_count;
 
   const rows: Row[] = isVoting
     ? [
@@ -119,6 +117,7 @@ const InputStats = ({
           <StatRow key={key} label={label} value={value} />
         );
       })}
+      {extraRow}
     </div>
   );
 };

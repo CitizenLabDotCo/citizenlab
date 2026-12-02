@@ -6,6 +6,8 @@ Rules:
 - For a scale question, give a whole number from 1 to the maximum.
 - For a written question, quote or closely paraphrase what the citizen said, in the language of the message.
 - For each question, say how sure you are: "high" (the message says it clearly), "medium" (it is implied), "low" (it is a weak guess) or "none" (the message does not answer it, and the answer is null).
+- For each answer, give the passages of the message it comes from, copied word for word, so a manager can find them in the message. Keep each passage short: a sentence or part of one.
+- Give the message a short title of at most 8 words, saying what it is about, in the language of the message.
 
 Questions:
 <% questions.each do |question| %>
@@ -13,7 +15,7 @@ Questions:
 <% end %>
 
 Return only valid JSON, with no other text, in this shape:
-{"answers": {"<question key>": <answer or null>}, "confidence": {"<question key>": "high" | "medium" | "low" | "none"}}
+{"title": "...", "answers": {"<question key>": <answer or null>}, "confidence": {"<question key>": "high" | "medium" | "low" | "none"}, "quotes": {"<question key>": ["<passage copied from the message>"]}}
 
 === MESSAGE ===
 <%= message %>

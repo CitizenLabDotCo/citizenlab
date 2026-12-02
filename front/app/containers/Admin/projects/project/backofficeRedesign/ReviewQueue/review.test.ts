@@ -2,13 +2,16 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import { IInputReviewItemData } from 'api/input_review_items/types';
 
 import {
-  approvalFor,
+  addAnswers,
+  addContribution,
   confidenceOf,
+  contributionDraft,
   initialDraft,
-  initialSelection,
-  splitByStatus,
-  toggled,
-  unsureCount,
+  nextPendingId,
+  proposalSpans,
+  proposalState,
+  segmentsOf,
+  titleOf,
 } from './review';
 
 const field = (
@@ -54,6 +57,7 @@ const item = (
     reject_note: null,
     ai_status: 'succeeded',
     ai_result: {},
+    decisions: {},
     input_ids: [],
     reviewed_at: null,
     created_at: '2026-12-01T10:00:00Z',
@@ -76,76 +80,179 @@ describe('initialDraft', () => {
   });
 });
 
-describe('confidence', () => {
-  const result = {
-    answers: { transport: 'bike', happiness: 2, story: 'Fix the roads' },
-    confidence: {
-      transport: 'high' as const,
-      happiness: 'low' as const,
-      story: 'medium' as const,
-    },
-  };
-
+describe('confidenceOf', () => {
   it('is none for a question AI gave no level for', () => {
+    const result = { confidence: { transport: 'high' as const } };
+
     expect(confidenceOf(result, 'where')).toBe('none');
     expect(confidenceOf(result, 'transport')).toBe('high');
   });
-
-  it('counts the answers AI was unsure about', () => {
-    expect(unsureCount(fields, result)).toBe(2);
-  });
 });
 
-describe('contribution selection', () => {
-  const result = {
-    contributions: [
-      { title: 'Shade', text: 'Add shade', author_label: 'Anna' },
-      { title: 'Toilets', text: 'Open them', author_label: 'Mo' },
-      { title: 'Water', text: 'A fountain', author_label: 'Jess' },
-    ],
-  };
+describe('segmentsOf', () => {
+  const text = 'Hello. Fix the crossing. Open the library late.';
 
-  it('starts with every contribution chosen', () => {
-    expect(initialSelection(result)).toEqual([0, 1, 2]);
-  });
-
-  it('toggles one contribution and keeps the order', () => {
-    expect(toggled([0, 1, 2], 1)).toEqual([0, 2]);
-    expect(toggled([2, 0], 1)).toEqual([0, 1, 2]);
-  });
-});
-
-describe('approvalFor', () => {
-  it('sends the checked answers of a message matched to the survey', () => {
+  it('cuts the message where passages start and end, with their proposals', () => {
     expect(
-      approvalFor(item({}), fields, { transport: 'car', story: '' }, [])
-    ).toEqual({ id: 'item-1', answers: { transport: 'car' } });
+      segmentsOf(text, [
+        [[7, 24]],
+        [
+          [25, 47],
+          [0, 5],
+        ],
+      ])
+    ).toEqual([
+      { text: 'Hello', proposals: [1] },
+      { text: '. ', proposals: [] },
+      { text: 'Fix the crossing.', proposals: [0] },
+      { text: ' ', proposals: [] },
+      { text: 'Open the library late.', proposals: [1] },
+    ]);
+  });
+
+  it('marks a run several proposals share with each of them', () => {
+    expect(segmentsOf('abcdef', [[[0, 4]], [[2, 6]]])).toEqual([
+      { text: 'ab', proposals: [0] },
+      { text: 'cd', proposals: [0, 1] },
+      { text: 'ef', proposals: [1] },
+    ]);
+  });
+
+  it('counts an emoji as one character, as the server does', () => {
+    expect(segmentsOf('🌳 shade please', [[[2, 7]]])).toEqual([
+      { text: '🌳 ', proposals: [] },
+      { text: 'shade', proposals: [0] },
+      { text: ' please', proposals: [] },
+    ]);
+  });
+
+  it('leaves out passages outside the message or empty ones', () => {
+    expect(
+      segmentsOf('short', [
+        [
+          [3, 99],
+          [2, 2],
+          [-1, 2],
+        ],
+      ])
+    ).toEqual([{ text: 'short', proposals: [] }]);
+  });
+
+  it('keeps the message whole without passages', () => {
+    expect(segmentsOf('no quotes', [])).toEqual([
+      { text: 'no quotes', proposals: [] },
+    ]);
+  });
+});
+
+describe('proposals', () => {
+  const contributions = [
+    {
+      title: 'Shade',
+      text: 'Add shade',
+      author_label: 'Anna',
+      spans: [[0, 5]],
+    },
+    { title: 'Toilets', text: 'Open them', author_label: 'Mo' },
+  ] satisfies IInputReviewItemData['attributes']['ai_result']['contributions'];
+  const groupChat = item({
+    kind: 'group_chat',
+    matches_answers: false,
+    ai_result: { contributions },
+    decisions: {
+      1: { decision: 'added', input_id: 'idea-1' },
+    },
+  });
+
+  it('has a proposal per contribution, with its passages', () => {
+    expect(proposalSpans(groupChat)).toEqual([[[0, 5]], []]);
+  });
+
+  it('has one proposal for matched answers', () => {
+    expect(proposalSpans(item({ ai_result: { spans: [[1, 3]] } }))).toEqual([
+      [[1, 3]],
+    ]);
+    expect(proposalSpans(item({}))).toEqual([[]]);
+  });
+
+  it('tells which proposals are decided', () => {
+    expect(proposalState(groupChat, 0)).toBe('open');
+    expect(proposalState(groupChat, 1)).toBe('added');
+    expect(
+      proposalState(item({ decisions: { 0: { decision: 'discarded' } } }), 0)
+    ).toBe('discarded');
+  });
+});
+
+describe('adding a contribution', () => {
+  const draft = contributionDraft({
+    title: ' Shade ',
+    text: ' Add shade ',
+    author_label: 'Anna',
+  });
+
+  it('sends the edited title and text of an idea', () => {
+    expect(addContribution(2, draft, true)).toEqual({
+      index: 2,
+      decision: 'add',
+      title: 'Shade',
+      text: 'Add shade',
+    });
+  });
+
+  it('sends only the text of a survey response', () => {
+    expect(addContribution(0, { ...draft, title: '' }, false)).toEqual({
+      index: 0,
+      decision: 'add',
+      text: 'Add shade',
+    });
+  });
+
+  it('has nothing to send while something it needs is blank', () => {
+    expect(addContribution(0, { ...draft, title: ' ' }, true)).toBeUndefined();
+    expect(addContribution(0, { ...draft, text: '' }, false)).toBeUndefined();
+  });
+});
+
+describe('addAnswers', () => {
+  it('sends the checked answers as the only proposal', () => {
+    expect(addAnswers(fields, { transport: 'car', story: '' })).toEqual({
+      index: 0,
+      decision: 'add',
+      answers: { transport: 'car' },
+    });
   });
 
   it('has nothing to send without answers', () => {
-    expect(approvalFor(item({}), fields, {}, [])).toBeUndefined();
-  });
-
-  it('sends the chosen contributions of a group chat', () => {
-    const groupChat = item({ kind: 'group_chat', matches_answers: false });
-
-    expect(approvalFor(groupChat, fields, {}, [0, 2])).toEqual({
-      id: 'item-1',
-      contribution_indexes: [0, 2],
-    });
-    expect(approvalFor(groupChat, fields, {}, [])).toBeUndefined();
+    expect(addAnswers(fields, {})).toBeUndefined();
   });
 });
 
-describe('splitByStatus', () => {
-  it('keeps pending and rejected items apart, and leaves out approved ones', () => {
-    const pending = item({});
-    const rejected = item({ status: 'rejected', reject_reason: 'spam' });
-    const approved = item({ status: 'approved' });
+describe('nextPendingId', () => {
+  const items = [
+    { ...item({}), id: 'a' },
+    { ...item({ status: 'approved' }), id: 'b' },
+    { ...item({}), id: 'c' },
+    { ...item({}), id: 'd' },
+  ];
 
-    expect(splitByStatus([pending, rejected, approved])).toEqual({
-      pending: [pending],
-      rejected: [rejected],
-    });
+  it('moves on to the next pending item', () => {
+    expect(nextPendingId(items, 'c')).toBe('d');
+  });
+
+  it('goes back to the first pending item at the end of the list', () => {
+    expect(nextPendingId(items, 'd')).toBe('a');
+  });
+
+  it('has none when nothing else is pending', () => {
+    expect(nextPendingId([items[0], items[1]], 'a')).toBeUndefined();
+  });
+});
+
+describe('titleOf', () => {
+  it("is AI's title, or the first line of the message", () => {
+    expect(titleOf(item({ ai_result: { title: 'Roads' } }))).toBe('Roads');
+    expect(titleOf(item({ raw_text: 'Hi there\nI cycle' }))).toBe('Hi there');
+    expect(titleOf(item({ raw_text: null }))).toBeUndefined();
   });
 });

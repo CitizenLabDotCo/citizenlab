@@ -24,19 +24,24 @@ RSpec.describe InputReviewAIService do
     let(:llm_response) do
       <<~JSON
         ```json
-        {"answers": {"pet": "option1", "happy": 5, "story": null, "unknown": "x"},
-         "confidence": {"pet": "medium", "happy": "high", "story": "high"}}
+        {"title": "A happy cat owner",
+         "answers": {"pet": "option1", "happy": 5, "story": null, "unknown": "x"},
+         "confidence": {"pet": "medium", "happy": "high", "story": "high"},
+         "quotes": {"pet": ["I have a cat"], "happy": ["very happy here: 5", "made up"], "story": ["Very happy"]}}
         ```
       JSON
     end
 
-    it 'matches the message to the questions, with a confidence for each' do
+    it 'matches the message to the questions, with a confidence for each and where the answers are' do
       service.execute
 
       expect(item.reload).to have_attributes(ai_status: 'succeeded')
       expect(item.ai_result).to eq(
+        'title' => 'A happy cat owner',
         'answers' => { 'pet' => 'option1', 'happy' => 5 },
-        'confidence' => { 'pet' => 'medium', 'happy' => 'high', 'story' => 'none' }
+        'confidence' => { 'pet' => 'medium', 'happy' => 'high', 'story' => 'none' },
+        # The quote of the unanswered story and the made up quote are dropped.
+        'spans' => [[0, 12], [14, 32]]
       )
     end
 
@@ -53,6 +58,7 @@ RSpec.describe InputReviewAIService do
         service.execute
 
         expect(item.reload.ai_result['answers']).to eq({})
+        expect(item.ai_result['spans']).to eq []
         expect(item.ai_result['confidence'].values.uniq).to eq ['none']
       end
     end
@@ -61,16 +67,25 @@ RSpec.describe InputReviewAIService do
   context 'for a group chat' do
     let(:item) { create(:input_review_item, phase:, kind: 'group_chat', raw_text: "Anna: shade please\nMo: open the toilets") }
     let(:llm_response) do
-      '{"contributions": [{"title": "Shade", "text": "Add shade.", "author_label": "Anna"}, {"title": "", "text": ""}, {"title": "Toilets", "text": "Open the toilets.", "author_label": "Mo"}]}'
+      <<~JSON
+        {"title": "Riverside park", "contributions": [
+          {"title": "Shade", "text": "Add shade.", "author_label": "Anna", "quotes": ["shade please"]},
+          {"title": "", "text": ""},
+          {"title": "Toilets", "text": "Open the toilets.", "author_label": "Mo", "quotes": ["Please open the toilets", "open the toilets"]}
+        ]}
+      JSON
     end
 
-    it 'lists the contributions with text' do
+    it 'lists the contributions with text, and the passages they come from' do
       service.execute
 
-      expect(item.reload.ai_result['contributions']).to eq [
-        { 'title' => 'Shade', 'text' => 'Add shade.', 'author_label' => 'Anna' },
-        { 'title' => 'Toilets', 'text' => 'Open the toilets.', 'author_label' => 'Mo' }
-      ]
+      expect(item.reload.ai_result).to eq(
+        'title' => 'Riverside park',
+        'contributions' => [
+          { 'title' => 'Shade', 'text' => 'Add shade.', 'author_label' => 'Anna', 'spans' => [[6, 18]] },
+          { 'title' => 'Toilets', 'text' => 'Open the toilets.', 'author_label' => 'Mo', 'spans' => [[23, 39]] }
+        ]
+      )
     end
   end
 

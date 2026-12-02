@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { ReactNode, useState } from 'react';
 
 import Disclosure from 'design-system/Disclosure';
 
@@ -37,6 +37,8 @@ interface Props {
   setFilters: SetFilters;
   /** Left out where AI suggestions are not available. */
   onSuggestTags?: () => void;
+  // The count of messages to review, under the other stats.
+  reviewStat?: ReactNode;
 }
 
 const SideColumn = ({
@@ -49,6 +51,7 @@ const SideColumn = ({
   filters,
   setFilters,
   onSuggestTags,
+  reviewStat,
 }: Props) => {
   const isVoting = phase.attributes.participation_method === 'voting';
   const { formatMessage } = useIntl();
@@ -82,6 +85,7 @@ const SideColumn = ({
         statuses={statuses}
         filters={filters}
         setFilters={setFilters}
+        extraRow={reviewStat}
       />
       {isVoting ? (
         <Card fillHeight={false}>

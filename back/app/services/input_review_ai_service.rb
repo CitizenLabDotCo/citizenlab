@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
 # Reads a review item's message with AI: matches it to the survey's questions,
-# or lists the contributions in it (see InputReviewItem). The message only goes
-# to the LLM chosen for reading forms, and is never logged.
+# or lists the contributions in it (see InputReviewItem). Each proposal keeps
+# the passages of the message it came from, as character ranges (`spans`).
+# The message only goes to the LLM chosen for reading forms, and is never
+# logged.
 class InputReviewAIService
   CONFIDENCES = %w[high medium low none].freeze
   MAX_CONTRIBUTIONS = 20
@@ -25,9 +27,10 @@ class InputReviewAIService
 
   private
 
-  # { 'answers' => { key => value }, 'confidence' => { key => level } }, with a
-  # level for every question. Answers that do not fit their question are left
-  # out, so the manager starts from valid answers only.
+  # { 'title', 'answers' => { key => value }, 'confidence' => { key => level },
+  # 'spans' }, with a level for every question. Answers that do not fit their
+  # question are left out, with their passages, so the manager starts from
+  # valid answers only.
   def match_answers
     prompt = Analysis::LLM::Prompt.new.fetch(
       'input_review_answers',
@@ -43,7 +46,13 @@ class InputReviewAIService
       level = response.dig('confidence', key)
       answers.key?(key) && CONFIDENCES.include?(level) ? level : 'none'
     end
-    { 'answers' => answers, 'confidence' => confidence }
+    quotes = response['quotes'].is_a?(Hash) ? response['quotes'].slice(*answers.keys).values.flatten : []
+    {
+      'title' => title_of(response),
+      'answers' => answers,
+      'confidence' => confidence,
+      'spans' => quote_locator.spans(quotes)
+    }
   end
 
   def valid_answers(answers)
@@ -67,7 +76,7 @@ class InputReviewAIService
     }
   end
 
-  # { 'contributions' => [{ 'title', 'text', 'author_label' }] }
+  # { 'title', 'contributions' => [{ 'title', 'text', 'author_label', 'spans' }] }
   def propose_contributions
     prompt = Analysis::LLM::Prompt.new.fetch(
       'input_review_contributions',
@@ -77,7 +86,8 @@ class InputReviewAIService
       phase_title:,
       message: @item.raw_text
     )
-    contributions = Array.wrap(parse_json(llm.chat(prompt))['contributions'])
+    response = parse_json(llm.chat(prompt))
+    contributions = Array.wrap(response['contributions'])
 
     proposed = contributions.filter_map do |contribution|
       next if !contribution.is_a?(Hash) || contribution['text'].blank?
@@ -85,10 +95,19 @@ class InputReviewAIService
       {
         'title' => contribution['title'].to_s.squish.truncate(120).presence || contribution['text'].to_s.squish.truncate(80),
         'text' => contribution['text'].to_s.strip.truncate(2000),
-        'author_label' => contribution['author_label'].to_s.squish.truncate(80)
+        'author_label' => contribution['author_label'].to_s.squish.truncate(80),
+        'spans' => quote_locator.spans(contribution['quotes'])
       }
     end
-    { 'contributions' => proposed.first(MAX_CONTRIBUTIONS) }
+    { 'title' => title_of(response), 'contributions' => proposed.first(MAX_CONTRIBUTIONS) }
+  end
+
+  def title_of(response)
+    response['title'].to_s.squish.truncate(80)
+  end
+
+  def quote_locator
+    @quote_locator ||= InputReviewQuoteLocator.new(@item.raw_text)
   end
 
   # Models are asked for JSON only, but some wrap it in a code block.

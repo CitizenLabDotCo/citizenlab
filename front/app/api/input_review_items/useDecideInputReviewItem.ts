@@ -10,22 +10,40 @@ import surveyResultsKeys from 'api/survey_results/keys';
 import fetcher from 'utils/cl-react-query/fetcher';
 
 import inputReviewItemsKeys from './keys';
-import { IInputReviewItem, InputReviewApproval } from './types';
+import {
+  IInputReviewItem,
+  IInputReviewItems,
+  InputReviewDecisions,
+} from './types';
 
-const approveInputReviewItem = ({ id, ...approval }: InputReviewApproval) =>
+const decideInputReviewItem = ({ id, decisions }: InputReviewDecisions) =>
   fetcher<IInputReviewItem>({
-    path: `/input_review_items/${id}/approve`,
+    path: `/input_review_items/${id}/decide`,
     action: 'post',
-    body: approval,
+    body: { decisions },
   });
 
-/** Approves a message, which turns it into inputs. */
-const useApproveInputReviewItem = () => {
+/**
+ * Adds or discards proposals AI made from a message. Added ones become inputs
+ * at once.
+ */
+const useDecideInputReviewItem = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<IInputReviewItem, CLErrors, InputReviewApproval>({
-    mutationFn: approveInputReviewItem,
-    onSuccess: () => {
+  return useMutation<IInputReviewItem, CLErrors, InputReviewDecisions>({
+    mutationFn: decideInputReviewItem,
+    onSuccess: ({ data: item }) => {
+      // The decision shows at once, before the queue is fetched again.
+      queryClient.setQueriesData<IInputReviewItems>(
+        { queryKey: inputReviewItemsKeys.lists() },
+        (items) =>
+          items && {
+            ...items,
+            data: items.data.map((current) =>
+              current.id === item.id ? item : current
+            ),
+          }
+      );
       queryClient.invalidateQueries({
         queryKey: inputReviewItemsKeys.lists(),
       });
@@ -39,4 +57,4 @@ const useApproveInputReviewItem = () => {
   });
 };
 
-export default useApproveInputReviewItem;
+export default useDecideInputReviewItem;

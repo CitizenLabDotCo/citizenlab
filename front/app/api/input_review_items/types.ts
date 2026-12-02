@@ -16,29 +16,32 @@ export type InputReviewAiStatus =
   | 'failed';
 export type Confidence = 'high' | 'medium' | 'low' | 'none';
 
-// Must match InputReviewItem::REJECT_REASONS on the server.
-export const rejectReasons = [
-  'spam',
-  'duplicate',
-  'off_topic',
-  'unclear',
-  'other',
-] as const;
-export type RejectReason = (typeof rejectReasons)[number];
+/** A passage of the message, as [start, end) character positions. */
+export type Span = [number, number];
 
 export interface Contribution {
   title: string;
   text: string;
   author_label: string;
+  // Where in the message it comes from.
+  spans?: Span[];
 }
 
 // What AI read from the message: answers matched to the survey's questions,
 // or the contributions in it. Empty until it has read it, or when it failed.
 export interface InputReviewAiResult {
+  // What the message is about, in a few words.
+  title?: string;
   answers?: IdeaAnswers;
   confidence?: Record<string, Confidence>;
+  // Where in the message the answers come from.
+  spans?: Span[];
   contributions?: Contribution[];
 }
+
+export type ProposalDecision =
+  | { decision: 'added'; input_id: string }
+  | { decision: 'discarded' };
 
 export interface IInputReviewItemData {
   id: string;
@@ -51,15 +54,17 @@ export interface IInputReviewItemData {
     from_label: string | null;
     received_at: string;
     status: InputReviewStatus;
-    reject_reason: RejectReason | null;
+    reject_reason: string | null;
     reject_note: string | null;
     ai_status: InputReviewAiStatus;
     ai_result: InputReviewAiResult;
+    // The manager's decision on each proposal, by its position.
+    decisions: Record<string, ProposalDecision>;
     input_ids: string[];
     reviewed_at: string | null;
     created_at: string;
-    // Whether AI matches the message to the survey's questions, rather than
-    // listing contributions.
+    // Whether AI matches the message to the survey's questions, which makes
+    // one proposal, rather than listing contributions, one proposal each.
     matches_answers: boolean;
   };
 }
@@ -81,12 +86,12 @@ export interface IInputReviewItemAdd {
   from_label?: string;
 }
 
-export type InputReviewApproval =
-  | { id: string; answers: IdeaAnswers }
-  | { id: string; contribution_indexes: number[] };
+export type InputReviewDecision =
+  | { index: number; decision: 'discard' }
+  | { index: number; decision: 'add'; answers: IdeaAnswers }
+  | { index: number; decision: 'add'; title?: string; text: string };
 
-export interface InputReviewRejection {
+export interface InputReviewDecisions {
   id: string;
-  reject_reason: RejectReason;
-  reject_note?: string;
+  decisions: InputReviewDecision[];
 }
