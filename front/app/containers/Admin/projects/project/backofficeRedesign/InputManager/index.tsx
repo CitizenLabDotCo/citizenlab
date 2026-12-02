@@ -13,6 +13,7 @@ import useLocalize from 'hooks/useLocalize';
 
 import { ManagerType } from 'components/admin/PostManager';
 
+import { useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
 import EmptySideColumn from '../Phase/EmptySideColumn';
@@ -21,6 +22,9 @@ import ManageLayout from '../Phase/ManageLayout';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
 import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
+import AskAiColumn from './AskAi/AskAiColumn';
+import askAiMessages from './AskAi/messages';
+import useAskAiAvailable from './AskAi/useAskAiAvailable';
 import { BatchAttribute } from './BatchBar/useBatchActions';
 import { ColumnKey, getColumns } from './columns';
 import EditInputModal from './EditInputModal';
@@ -65,6 +69,7 @@ interface Props {
 }
 
 const InputManager = ({ project, phase }: Props) => {
+  const { formatMessage } = useIntl();
   const localize = useLocalize();
   const { termCount } = useInputTermLabels();
   const type: ManagerType =
@@ -93,6 +98,7 @@ const InputManager = ({ project, phase }: Props) => {
     selectedIdeaId,
     setFilters,
     clearFilters,
+    showOnly,
     setSort,
     setPage,
     setSearchTerm,
@@ -124,6 +130,8 @@ const InputManager = ({ project, phase }: Props) => {
   );
   const analysisEnabled = useFeatureFlag({ name: 'analysis' });
   const [suggestingTags, setSuggestingTags] = useState(false);
+  const askAiAvailable = useAskAiAvailable();
+  const [askingAi, setAskingAi] = useState(false);
   const presets = useStatPresets({ type, phase, counts, statuses });
   const activePreset = presets.find((preset) =>
     isOnlyFilter(filters, preset.filter)
@@ -194,7 +202,9 @@ const InputManager = ({ project, phase }: Props) => {
   });
 
   const hasFilters =
-    categories.some((category) => category.isActive) || !!searchTerm;
+    categories.some((category) => category.isActive) ||
+    !!searchTerm ||
+    filters.ids.length > 0;
   const listBody = getListBody(counts?.total, hasFilters, pageIdeas.length);
 
   // Without the counts, an empty phase would first show the full list with
@@ -236,7 +246,26 @@ const InputManager = ({ project, phase }: Props) => {
           onSuggestTags={
             analysisEnabled ? () => setSuggestingTags(true) : undefined
           }
+          onToggleAskAi={
+            askAiAvailable ? () => setAskingAi((asking) => !asking) : undefined
+          }
         />
+      }
+      aside={
+        askAiAvailable &&
+        askingAi &&
+        filteredTotal !== undefined && (
+          <AskAiColumn
+            phaseId={phase.id}
+            filters={filterParameters}
+            listedCount={filteredTotal}
+            isFiltered={hasFilters}
+            countLabel={termCount}
+            onOpenInput={openPanel}
+            onShowInputs={showOnly}
+            onClose={() => setAskingAi(false)}
+          />
+        )
       }
     >
       <ListToolbar
@@ -280,6 +309,16 @@ const InputManager = ({ project, phase }: Props) => {
             onRemove: () =>
               setFilters({ phase: filters.phase }, { replace: true }),
           }
+        }
+        cited={
+          filters.ids.length > 0
+            ? {
+                label: formatMessage(askAiMessages.citedFilter, {
+                  count: filters.ids.length,
+                }),
+                onRemove: () => setFilters({ ids: [] }),
+              }
+            : undefined
         }
         onClearAll={clearFilters}
       />

@@ -281,6 +281,8 @@ export interface IIdea {
 
 export interface IIdeaQueryParameters<FilterValue = string> {
   sort?: Sort;
+  /** Only these inputs, by id. */
+  ideas?: string[];
   'page[number]'?: number;
   'page[size]'?: number;
   projects?: string[];

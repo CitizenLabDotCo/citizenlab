@@ -31,6 +31,8 @@ export interface ManagerFilters {
   likelySpam?: boolean;
   source?: SourceFilter;
   phase?: string;
+  // The inputs an AI answer cites.
+  ids: string[];
 }
 
 export type SetFilters = (
@@ -53,6 +55,7 @@ const NO_REPLACED_FILTERS = {
   likely_spam: undefined,
   source: undefined,
   phase: undefined,
+  ids: undefined,
 };
 
 const NO_FILTERS = { ...NO_REPLACED_FILTERS, search: undefined };
@@ -82,6 +85,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       likelySpam: search.likely_spam === 'true',
       source: isSourceFilter(search.source) ? search.source : undefined,
       phase: search.phase === ALL_PHASES ? undefined : search.phase || phaseId,
+      ids: list(search.ids),
     }),
     [search, phaseId]
   );
@@ -105,6 +109,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       likely_spam: filters.likelySpam || undefined,
       imported: filters.source ? filters.source === 'imported' : undefined,
       phase: filters.phase,
+      ideas: filters.ids.length > 0 ? filters.ids : undefined,
       search: searchTerm,
       sort,
     }),
@@ -139,6 +144,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         updates.likely_spam = changes.likelySpam ? 'true' : undefined;
       }
       if ('source' in changes) updates.source = changes.source;
+      if ('ids' in changes) updates.ids = joined(changes.ids ?? []);
       if ('phase' in changes) {
         updates.phase =
           changes.phase === undefined
@@ -155,6 +161,11 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
 
   const clearFilters = useCallback(() => {
     updateSearchParams(NO_FILTERS);
+  }, []);
+
+  // Lists only these inputs, wherever they are in the project.
+  const showOnly = useCallback((ids: string[]) => {
+    updateSearchParams({ ...NO_FILTERS, ids: joined(ids), phase: ALL_PHASES });
   }, []);
 
   const setSort = useCallback(
@@ -188,6 +199,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
     selectedIdeaId,
     setFilters,
     clearFilters,
+    showOnly,
     setSort,
     setPage,
     setSearchTerm,

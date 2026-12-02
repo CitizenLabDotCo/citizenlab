@@ -27,6 +27,13 @@
   overflow-y: auto;
 }
 
+.aside {
+  composes: panel from '../../../../../../design-system/surfaces.module.css';
+  flex: 0 0 380px;
+  width: 380px;
+  min-height: 0;
+}
+
 .emptySide {
   composes: panel from '../../../../../../design-system/surfaces.module.css';
   display: flex;

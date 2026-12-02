@@ -41,6 +41,7 @@ export const isOnlyFilter = (filters: ManagerFilters, filter: PresetFilter) =>
   sameValues(filters.assignees, filter.assignees ?? []) &&
   filters.topics.length === 0 &&
   filters.channels.length === 0 &&
+  filters.ids.length === 0 &&
   !filters.source;
 
 interface Props {

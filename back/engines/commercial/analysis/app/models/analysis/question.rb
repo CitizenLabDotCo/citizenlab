@@ -28,7 +28,8 @@ module Analysis
     include Insightable
     include Files::FileAttachable
 
-    Q_AND_A_METHODS = %w[one_pass_llm bogus]
+    # cited_llm: asked from the input manager (see CitedQuestionService).
+    Q_AND_A_METHODS = %w[one_pass_llm bogus cited_llm]
 
     belongs_to :background_task, class_name: 'Analysis::QAndATask', dependent: :destroy
     has_many :activities, as: :item

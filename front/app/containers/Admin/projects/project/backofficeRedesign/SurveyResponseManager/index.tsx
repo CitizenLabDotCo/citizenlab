@@ -18,6 +18,9 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
+import AskAiColumn from '../InputManager/AskAi/AskAiColumn';
+import askAiMessages from '../InputManager/AskAi/messages';
+import useAskAiAvailable from '../InputManager/AskAi/useAskAiAvailable';
 import useBatchFeedback from '../InputManager/BatchBar/useBatchFeedback';
 import FilterMenu from '../InputManager/FilterMenu';
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
@@ -70,6 +73,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     selectedIdeaId,
     setFilters,
     clearFilters,
+    showOnly,
     setSort,
     setPage,
     setSearchTerm,
@@ -89,6 +93,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     channels: filters.channels,
     input_topics: filters.topics,
     likely_spam: filters.likelySpam || undefined,
+    ideas: filters.ids.length > 0 ? filters.ids : undefined,
   };
   const listParameters = { ...filterParameters, sort, 'page[size]': PAGE_SIZE };
 
@@ -109,6 +114,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const [addOpened, setAddOpened] = useState(false);
   const [suggestingTags, setSuggestingTags] = useState(false);
   const analysisEnabled = useFeatureFlag({ name: 'analysis' });
+  const askAiAvailable = useAskAiAvailable();
+  const [askingAi, setAskingAi] = useState(false);
   const questions = columnQuestions(fields ?? []);
   const columns = chosenColumns ?? initialColumns(fields ?? []);
 
@@ -164,7 +171,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     !!searchTerm ||
     filters.channels.length > 0 ||
     filters.topics.length > 0 ||
-    !!filters.likelySpam;
+    !!filters.likelySpam ||
+    filters.ids.length > 0;
 
   const selection = useSelection(pageResponses, filterParameters);
   const selectedIds = selection.selectedIds.filter(
@@ -256,6 +264,17 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
               onClick: () => downloadSurveyResults(locale, phase),
             }}
           />
+          {askAiAvailable && (
+            <SetupCard
+              id="ask-ai"
+              title={formatMessage(askAiMessages.askAi)}
+              behaviour={{
+                kind: 'action',
+                icon: 'sparkles-16',
+                onClick: () => setAskingAi((asking) => !asking),
+              }}
+            />
+          )}
           {analysisEnabled && (
             <SetupCard
               id="suggest-tags"
@@ -268,6 +287,24 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             />
           )}
         </Card>
+      }
+      aside={
+        askAiAvailable &&
+        askingAi &&
+        filteredTotal !== undefined && (
+          <AskAiColumn
+            phaseId={phase.id}
+            filters={filterParameters}
+            listedCount={filteredTotal}
+            isFiltered={isFiltered}
+            countLabel={(count) =>
+              formatMessage(messages.responseCount, { count })
+            }
+            onOpenInput={openPanel}
+            onShowInputs={showOnly}
+            onClose={() => setAskingAi(false)}
+          />
+        )
       }
     >
       <div className={styles.toolbar}>
@@ -325,6 +362,16 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         count={
           filteredTotal !== undefined
             ? formatMessage(messages.responseCount, { count: filteredTotal })
+            : undefined
+        }
+        cited={
+          filters.ids.length > 0
+            ? {
+                label: formatMessage(askAiMessages.citedFilter, {
+                  count: filters.ids.length,
+                }),
+                onRemove: () => setFilters({ ids: [] }),
+              }
             : undefined
         }
         onClearAll={clearFilters}

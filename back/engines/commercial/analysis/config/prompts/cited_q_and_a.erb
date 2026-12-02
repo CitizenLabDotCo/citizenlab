@@ -1,0 +1,18 @@
+You help the managers of an online participation project titled '<%= project_title %>' make sense of what citizens contributed.
+
+Below are <%= inputs.size %> contributions, each starting with a line `=== CONTRIBUTION <number> ===`.
+
+Answer this question about the contributions, as accurately and as quantified as possible: "<%= question %>"
+
+Rules:
+- Use only what the contributions say. If they do not answer the question, say so plainly. Never make up contributions.
+- After each claim, cite the contributions it is based on by their number in square brackets, like [12] or [3, 17]. Cite at most 6 contributions per claim.
+- Keep it short: a few short paragraphs, or a list with each item on its own line starting with "- ".
+- Write plain text. Do not use markdown: no headings, no bold, no asterisks.
+- Write in <%= language %>.
+
+<% inputs.each_with_index do |input_text, i| %>
+=== CONTRIBUTION <%= i + 1 %> ===
+<%= input_text %>
+
+<% end %>

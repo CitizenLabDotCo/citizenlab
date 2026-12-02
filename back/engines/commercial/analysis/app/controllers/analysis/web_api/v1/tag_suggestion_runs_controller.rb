@@ -6,10 +6,11 @@ module Analysis
       # A manager asking AI which project tags fit the inputs they are looking
       # at, then keeping the suggestions they agree with.
       class TagSuggestionRunsController < ApplicationController
+        include ListedInputs
+
         skip_after_action :verify_policy_scoped
 
-        # `filters` takes the parameters of the ideas index, so the run reads the
-        # inputs the manager has listed, the most recent first.
+        # Reads the listed inputs (see ListedInputs), the most recent first.
         def create
           phase = Phase.find(params[:phase_id])
           run = TagSuggestionRun.new(
@@ -46,16 +47,6 @@ module Analysis
         end
 
         private
-
-        def listed_input_ids(project)
-          listed = IdeasFinder.new(
-            params.fetch(:filters, {}),
-            scope: policy_scope(Idea).submitted_or_published,
-            current_user:,
-            survey_responses: true
-          ).find_records
-          Idea.where(id: listed.pluck(:id), project:).order(created_at: :desc, id: :asc).pluck(:id)
-        end
 
         def accepted_params
           params.require(:suggestions).map do |group|

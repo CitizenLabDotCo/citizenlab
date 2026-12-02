@@ -1,0 +1,170 @@
+.column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  padding: var(--gv-space-12) var(--gv-space-12) var(--gv-space-10)
+    var(--gv-space-18);
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-row);
+}
+
+.title {
+  composes: uiStrong from '../../../../../../../design-system/typography.module.css';
+  display: flex;
+  flex-grow: 1;
+  align-items: center;
+  gap: var(--gv-space-6);
+  margin: 0;
+  color: var(--gv-text-primary);
+}
+
+.scope {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-2);
+  margin: var(--gv-space-10) var(--gv-space-18) 0;
+  padding: var(--gv-space-8) var(--gv-space-10);
+  border-radius: var(--gv-radius-8);
+  background: var(--gv-surface-control-subtle);
+  color: var(--gv-text-secondary);
+}
+
+.body {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+  min-height: 0;
+  padding: var(--gv-space-12) var(--gv-space-18);
+  overflow-y: auto;
+}
+
+.intro {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-secondary);
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gv-space-8);
+}
+
+.suggestion {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  composes: ringOutside from '../../../../../../../design-system/focus.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gv-space-6);
+  padding: var(--gv-space-6) var(--gv-space-10);
+  border: var(--gv-border-width-1) solid var(--gv-border-chip);
+  border-radius: var(--gv-radius-full);
+  background: var(--gv-surface-chip);
+  color: var(--gv-text-body);
+  text-align: start;
+}
+
+.suggestion[data-hovered] {
+  background: var(--gv-surface-hovered);
+}
+
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+}
+
+.question {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  align-self: flex-end;
+  max-width: 85%;
+  margin: 0;
+  padding: var(--gv-space-8) var(--gv-space-12);
+  border-radius: var(--gv-radius-12) var(--gv-radius-12) var(--gv-radius-4)
+    var(--gv-radius-12);
+  background: var(--gv-surface-muted);
+  color: var(--gv-text-primary);
+  white-space: pre-wrap;
+}
+
+.answer {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-body);
+  white-space: pre-wrap;
+}
+
+.status {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  margin: 0;
+  color: var(--gv-text-secondary);
+}
+
+.error {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-danger);
+}
+
+.citation {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  composes: ringOutside from '../../../../../../../design-system/focus.module.css';
+  display: inline-flex;
+  align-items: center;
+  margin: 0 var(--gv-space-2);
+  padding: 0 var(--gv-space-4);
+  border: var(--gv-border-width-1) solid var(--gv-border-selected-chip);
+  border-radius: var(--gv-radius-4);
+  background: var(--gv-surface-selected-chip);
+  color: var(--gv-text-selected-chip);
+  vertical-align: baseline;
+}
+
+.citation[data-hovered] {
+  background: var(--gv-surface-selected);
+}
+
+.answerFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-8);
+}
+
+.note {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  flex-grow: 1;
+  margin: 0;
+  color: var(--gv-text-tertiary);
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+  padding: var(--gv-space-12) var(--gv-space-18) var(--gv-space-16);
+  border-top: var(--gv-border-width-1) solid var(--gv-border-row);
+}
+
+.send {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.disclaimer {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-tertiary);
+}

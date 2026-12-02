@@ -518,6 +518,8 @@ const phasesSearchSchema = yup.object({
   likely_spam: yup.string().oneOf(['true']).optional(),
   source: yup.string().oneOf(['online', 'imported']).optional(),
   phase: yup.string().optional(),
+  // Comma-separated input ids: the inputs an AI answer cites.
+  ids: yup.string().optional(),
   projects: yup.string().optional(),
   tab: yup
     .string()

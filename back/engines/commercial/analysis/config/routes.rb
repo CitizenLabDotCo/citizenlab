@@ -39,6 +39,7 @@ Analysis::Engine.routes.draw do
 
       resources :phases, only: [] do
         resources :tag_suggestion_runs, only: %i[create]
+        resources :questions, only: %i[index show create], controller: 'phase_questions'
       end
       resources :tag_suggestion_runs, only: %i[show] do
         post :accept, on: :member
