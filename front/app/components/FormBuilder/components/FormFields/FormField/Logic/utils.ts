@@ -71,14 +71,21 @@ export const getTitleFromAnswerId = (
   return undefined;
 };
 
-export const getTitleFromPageId = (
-  pageId: string | undefined,
-  pageMessage: string,
-  fieldNumbers: Record<string, number>,
-  formCustomFields: IFlatCustomField[],
-  lastPageMessage: string,
-  pageNotInFormMessage: string
-) => {
+export const getTitleFromPageId = ({
+  pageId,
+  fieldNumbers,
+  formCustomFields,
+  pageMessage,
+  lastPageMessage,
+  pageNotInFormMessage,
+}: {
+  pageId: string | undefined;
+  fieldNumbers: Record<string, number>;
+  formCustomFields: IFlatCustomField[];
+  pageMessage: string;
+  lastPageMessage: string;
+  pageNotInFormMessage: string;
+}) => {
   if (!pageId) return;
 
   const lastCustomField = formCustomFields[formCustomFields.length - 1];

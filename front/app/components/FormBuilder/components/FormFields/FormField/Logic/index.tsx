@@ -42,9 +42,15 @@ const Logic = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const locale = useLocale();
-  const pageMessage = formatMessage(messages.page);
-  const lastPageMessage = formatMessage(messages.lastPage);
-  const pageNotInFormMessage = formatMessage(messages.pageNotInForm);
+  const pageTitle = (pageId: string | undefined) =>
+    getTitleFromPageId({
+      pageId,
+      fieldNumbers,
+      formCustomFields,
+      pageMessage: formatMessage(messages.page),
+      lastPageMessage: formatMessage(messages.lastPage),
+      pageNotInFormMessage: formatMessage(messages.pageNotInForm),
+    });
 
   // Add the additional catch all logic options
   const catchAllTypes = field.required
@@ -85,14 +91,7 @@ const Logic = ({
                 formCustomFields
               )}
               answerTitle={getTitleFromAnswerId(field, optionRule?.if, locale)}
-              targetPage={getTitleFromPageId(
-                optionRule?.goto_page_id,
-                pageMessage,
-                fieldNumbers,
-                formCustomFields,
-                lastPageMessage,
-                pageNotInFormMessage
-              )}
+              targetPage={pageTitle(optionRule?.goto_page_id)}
               handleOpenSettings={handleOpenSettings}
             />
           );
@@ -117,14 +116,7 @@ const Logic = ({
                 linearScaleRule?.if,
                 locale
               )}
-              targetPage={getTitleFromPageId(
-                linearScaleRule?.goto_page_id,
-                pageMessage,
-                fieldNumbers,
-                formCustomFields,
-                lastPageMessage,
-                pageNotInFormMessage
-              )}
+              targetPage={pageTitle(linearScaleRule?.goto_page_id)}
               handleOpenSettings={handleOpenSettings}
             />
           );
@@ -136,14 +128,9 @@ const Logic = ({
             field.temp_id || field.id,
             field.logic.next_page_id
           )}
-          targetPage={getTitleFromPageId(
+          targetPage={pageTitle(
             field.logic.next_page_id ||
-              findNextPageAfterCurrentPage(formCustomFields, field.id),
-            pageMessage,
-            fieldNumbers,
-            formCustomFields,
-            lastPageMessage,
-            pageNotInFormMessage
+              findNextPageAfterCurrentPage(formCustomFields, field.id)
           )}
           isDefaultPage={!field.logic.next_page_id}
           handleOpenSettings={handleOpenSettings}
@@ -160,14 +147,7 @@ const Logic = ({
               formCustomFields
             )}
             answerTitle={catchAllLogicMessages[rule.if.toString()]}
-            targetPage={getTitleFromPageId(
-              rule.goto_page_id,
-              pageMessage,
-              fieldNumbers,
-              formCustomFields,
-              lastPageMessage,
-              pageNotInFormMessage
-            )}
+            targetPage={pageTitle(rule.goto_page_id)}
             handleOpenSettings={handleOpenSettings}
           />
         );

@@ -119,14 +119,14 @@ describe('getTitleFromPageId', () => {
   ];
   const fieldNumbers = { 'page-1': 1, 'page-2': 2, 'page-end': 3 };
   const title = (pageId: string | undefined) =>
-    getTitleFromPageId(
+    getTitleFromPageId({
       pageId,
-      'Page',
       fieldNumbers,
-      fields,
-      'Last page',
-      'Page no longer exists'
-    );
+      formCustomFields: fields,
+      pageMessage: 'Page',
+      lastPageMessage: 'Last page',
+      pageNotInFormMessage: 'Page no longer exists',
+    });
 
   it('names the page by its number', () => {
     expect(title('page-2')).toBe('Page 2');
