@@ -192,7 +192,7 @@ const FormEdit = ({
     [fields, savedFields]
   );
 
-  const uidsWithErrors = useMemo(
+  const idsWithErrors = useMemo(
     () =>
       fieldsWithVisibleErrors({
         fields,
@@ -204,7 +204,7 @@ const FormEdit = ({
     [fields, validationErrors, saveErrors, saveFailed, visitedIds]
   );
   const hasErrors =
-    uidsWithErrors.size > 0 || saveErrors.general || saveErrors.staleData;
+    idsWithErrors.size > 0 || saveErrors.general || saveErrors.staleData;
 
   const selectedField = selection
     ? fields.find((field) => field.id === selection.id)
@@ -420,7 +420,7 @@ const FormEdit = ({
                       <FormFields
                         fields={fields}
                         selectedId={selectedField?.id}
-                        uidsWithErrors={uidsWithErrors}
+                        idsWithErrors={idsWithErrors}
                         builderConfig={builderConfig}
                         actions={fieldActions}
                       />

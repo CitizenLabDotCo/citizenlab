@@ -74,7 +74,7 @@ const canvas = (fields: IFlatCustomField[], selectedId?: string) => (
       <FormFields
         fields={fields}
         selectedId={selectedId}
-        uidsWithErrors={new Set()}
+        idsWithErrors={new Set()}
         builderConfig={builderConfig}
         actions={actions}
       />

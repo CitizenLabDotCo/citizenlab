@@ -20,7 +20,7 @@ interface FormFieldsProps {
   fields: IFlatCustomField[];
   selectedId?: string;
   // Fields to show as having errors.
-  uidsWithErrors: ReadonlySet<string>;
+  idsWithErrors: ReadonlySet<string>;
   builderConfig: ResolvedFormBuilderConfig;
   actions: FieldActions;
 }
@@ -31,7 +31,7 @@ const shouldShowField = (field: IFlatCustomField) =>
 const FormFields = ({
   fields,
   selectedId,
-  uidsWithErrors,
+  idsWithErrors,
   builderConfig,
   actions,
 }: FormFieldsProps) => {
@@ -67,7 +67,7 @@ const FormFields = ({
         key={field.id}
         field={field}
         isSelected={field.id === selectedId}
-        hasErrors={uidsWithErrors.has(field.id)}
+        hasErrors={idsWithErrors.has(field.id)}
         fieldNumber={fieldNumbers[field.id]}
         conflictMessage={
           field.input_type === 'page'
