@@ -420,6 +420,18 @@ describe IdeaCustomFieldsService do
       expect(fields[0].logic).to eq({})
     end
 
+    it 'keeps a rule and a page default to the old literal end target' do
+      page1 = create(:custom_field_page, resource: custom_form)
+      select_field = create(:custom_field_select, :with_options, resource: custom_form)
+      select_field.update_column(:logic, { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => 'form_end' }] })
+      page1.update_column(:logic, { 'next_page_id' => 'form_end' })
+
+      fields = service.duplicate_all_fields
+
+      expect(fields[1].logic).to eq('rules' => [{ 'if' => fields[1].options.first.temp_id, 'goto_page_id' => 'form_end' }])
+      expect(fields[0].logic).to eq('next_page_id' => 'form_end')
+    end
+
     describe 'remove_ignored_update_params' do
       it 'removes code and input_type from params for updating' do
         params = {
