@@ -693,7 +693,7 @@ jobs:
               --role-arn "arn:aws:iam::${CUSTOM_BLOCK_RENDERER_AWS_ACCOUNT_ID}:role/${ecs_cluster}-deploy" \
               --role-session-name "circleci-${CIRCLE_BUILD_NUM}" \
               --web-identity-token "${CIRCLE_OIDC_TOKEN_V2}" \
-              --duration-seconds 900 \
+              --duration-seconds 1800 \
               --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \
               --output text)"
 
@@ -714,11 +714,28 @@ jobs:
           # service is stable, which is immediate at 0 tasks. So this polls the
           # deployment started here until it completes or fails.
           command: |
+            # At 0 tasks there is nothing to roll out: the next task that starts
+            # pulls the branch tag anyway.
+            desired=$(aws ecs describe-services \
+              --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+              --query 'services[0].desiredCount' --output text)
+            if [ "$desired" = "0" ]; then
+              echo "$ECS_SERVICE runs 0 tasks in $ECS_CLUSTER; nothing to redeploy"
+              exit 0
+            fi
+
             deployment=$(aws ecs update-service \
               --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" \
               --force-new-deployment \
               --query 'service.deployments[?status==`PRIMARY`].id | [0]' --output text)
             echo "Started deployment $deployment"
+
+            explain() {
+              aws ecs describe-services \
+                --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+                --query 'services[0].{deployments: deployments[].[id, status, rolloutState, desiredCount, runningCount, taskDefinition], events: events[:10].[createdAt, message]}' \
+                --output table
+            }
 
             for _ in $(seq 1 120); do
               state=$(aws ecs describe-services \
@@ -727,11 +744,20 @@ jobs:
               echo "Deployment $deployment: $state"
               case "$state" in
                 COMPLETED) exit 0 ;;
-                FAILED) exit 1 ;;
+                FAILED) explain; exit 1 ;;
+                IN_PROGRESS) ;;
+                *)
+                  # The service no longer lists the deployment: something replaced
+                  # it, such as a Terraform apply, another deploy or a rollback.
+                  echo "Deployment $deployment is gone from the service."
+                  explain
+                  exit 1
+                  ;;
               esac
               sleep 10
             done
             echo "Deployment $deployment did not finish in 20 minutes"
+            explain
             exit 1
 
   front-detect-deadcode:
