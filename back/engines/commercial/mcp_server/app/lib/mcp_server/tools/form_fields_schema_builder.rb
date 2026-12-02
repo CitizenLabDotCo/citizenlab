@@ -170,6 +170,14 @@ class McpServer::Tools::FormFieldsSchemaBuilder
         type: 'boolean',
         description: 'Whether the field appears on the printed PDF version of the form.'
       },
+      answers_visible_to: {
+        type: 'string',
+        enum: CustomField.answers_visible_tos.keys,
+        description: <<~DESC.squish
+          Who can see the answers: `public` or `moderators` (default). Can only be set
+          on custom questions of an ideation form.
+        DESC
+      },
       logic: {
         type: 'object',
         description: <<~DESC.squish
