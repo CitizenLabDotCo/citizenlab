@@ -93,10 +93,9 @@ export const getTitleFromPageId = ({
     return lastPageMessage;
   }
 
-  const pageNumber = fieldNumbers[pageId] as number | undefined;
-  if (pageNumber === undefined) {
+  if (!(pageId in fieldNumbers)) {
     return pageNotInFormMessage;
   }
 
-  return `${pageMessage} ${pageNumber}`;
+  return `${pageMessage} ${fieldNumbers[pageId]}`;
 };
