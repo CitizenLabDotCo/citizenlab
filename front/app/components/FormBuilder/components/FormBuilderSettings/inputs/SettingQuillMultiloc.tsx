@@ -42,7 +42,7 @@ const SettingQuillMultiloc = ({
         {...rest}
         id={id}
         valueMultiloc={localeDefaults.withDefaults(valueMultiloc)}
-        onChange={(multiloc) => onChange(multiloc)}
+        onChange={onChange}
         onBlur={onBlur}
         ariaInvalid={!!error}
         ariaDescribedBy={errorId}
