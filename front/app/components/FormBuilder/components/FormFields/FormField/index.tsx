@@ -79,7 +79,8 @@ type Props = {
   conflictMessage?: MessageDescriptor;
   // Only given when the row shows logic.
   logicContext?: LogicContext;
-  isLastPage: boolean;
+  // The only page besides the end page, which can't be deleted.
+  isOnlyPage: boolean;
   // Some rule or page default goes to this page.
   hasLinkedLogic: boolean;
   builderConfig: ResolvedFormBuilderConfig;
@@ -107,7 +108,7 @@ export const FormField = memo(
     fieldNumber,
     conflictMessage,
     logicContext,
-    isLastPage,
+    isOnlyPage,
     hasLinkedLogic,
     builderConfig,
     actions,
@@ -127,7 +128,7 @@ export const FormField = memo(
 
     const isFieldGrouping = field.input_type === 'page';
     const shouldShowDelete =
-      !isLastPage &&
+      !isOnlyPage &&
       // TODO: Fix this the next time the file is edited.
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       !field?.constraints?.locks?.deletion;

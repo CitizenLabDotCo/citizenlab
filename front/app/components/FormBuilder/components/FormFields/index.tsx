@@ -50,8 +50,9 @@ const FormFields = ({
     () => ({ formCustomFields: fields, fieldNumbers }),
     [fields, fieldNumbers]
   );
-  const pageCount = fields.filter(
-    (field) => field.input_type === 'page'
+  // The form needs one page besides the end page.
+  const realPageCount = fields.filter(
+    (field) => field.input_type === 'page' && field.key !== 'form_end'
   ).length;
 
   const lastPage = fields.length > 0 ? fields[fields.length - 1] : undefined;
@@ -75,8 +76,7 @@ const FormFields = ({
             : undefined
         }
         logicContext={showsLogic ? logicContext : undefined}
-        // There must always be at least one page besides the end page.
-        isLastPage={field.input_type === 'page' && pageCount < 3}
+        isOnlyPage={field.input_type === 'page' && realPageCount === 1}
         hasLinkedLogic={
           field.input_type === 'page' && hasLogicTargeting(fields, field)
         }
