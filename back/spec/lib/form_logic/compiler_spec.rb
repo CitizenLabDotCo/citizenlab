@@ -132,6 +132,25 @@ RSpec.describe FormLogic::Compiler do
     )
   end
 
+  it 'sends unknown and backward targets to the user fields page when it is in the form, so it is not skipped' do
+    fields = [page('p1'), page('p2'), colour, page('user', key: 'user_page'), question('u_gender', 'select'), page('the-end', key: 'form_end')]
+    logic = { 'p2' => { 'jumps' => [{ 'when' => { 'field' => 'colour', 'op' => 'present' }, 'goto' => 'nope' }], 'next' => 'p1' } }
+
+    program = compile(fields, logic)
+
+    expect(program['pages'][1].slice('jumps', 'next')).to eq(
+      'jumps' => [{ 'when' => { 'field' => 'colour', 'op' => 'present' }, 'goto' => 'user' }], 'next' => 'user'
+    )
+    expect(FormLogic::SurveyWalker.new(program).walk('colour' => 'red').path).to eq(%w[p1 p2 user the-end])
+  end
+
+  it 'keeps a jump without a target, which goes to the next page, when the form has a user fields page' do
+    fields = [page('p1'), colour, page('p2'), page('user', key: 'user_page'), page('the-end', key: 'form_end')]
+    logic = { 'p1' => { 'jumps' => [{ 'when' => { 'field' => 'colour', 'op' => 'present' }, 'goto' => nil }] } }
+
+    expect(compile(fields, logic)['pages'].first['jumps'].first['goto']).to be_nil
+  end
+
   it 'compiles display and required_if, turning option ids into keys' do
     fields = [page('p1'), colour, question('why', 'text')]
     logic = { 'why' => {

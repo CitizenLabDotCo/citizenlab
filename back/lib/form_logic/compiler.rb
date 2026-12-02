@@ -8,15 +8,16 @@ module FormLogic
   # - Like the survey form, disabled fields are left out: questions of a disabled page join the
   #   page before it, and questions before the first page are on no page.
   # - "end" and the end page become the user fields page when the form has one, otherwise the
-  #   end page, so the user fields page can never be skipped.
+  #   end page, so the user fields page can never be skipped. Unknown and backward targets end
+  #   the walk, so they go to the user fields page too when there is one.
   # - A rule that uses a field that is not in the program is dropped as a whole, and so is a
-  #   rule whose option list has no known options left. Targets are kept as they are; the
-  #   walkers end the walk on an unknown or backward target.
+  #   rule whose option list has no known options left.
   class Compiler
     def initialize(fields, logic)
       @fields = fields.map { |field| Field.wrap(field) }.select(&:enabled)
       @logic = logic || {}
       @questions = @fields.select(&:question?).index_by(&:id)
+      @page_index = @fields.select(&:page?).each_with_index.to_h { |page, index| [page.id, index] }
     end
 
     def call
@@ -42,10 +43,10 @@ module FormLogic
       compiled = { 'id' => page.id, 'fields' => [] }
       jumps = Array(logic['jumps']).filter_map do |jump|
         condition = compile_condition(jump['when'])
-        { 'when' => condition, 'goto' => resolve_target(jump['goto']) } if condition
+        { 'when' => condition, 'goto' => resolve_target(page, jump['goto']) } if condition
       end
       compiled['jumps'] = jumps if jumps.any?
-      compiled['next'] = resolve_target(logic['next']) if logic['next']
+      compiled['next'] = resolve_target(page, logic['next']) if logic['next']
       compiled
     end
 
@@ -83,11 +84,20 @@ module FormLogic
       values.empty? ? nil : leaf.merge('value' => values)
     end
 
-    def resolve_target(target)
+    def resolve_target(page, target)
       return ending_page_id || target if target == END_TARGET
-      return user_page.id if user_page && target == end_page&.id
+      return user_page.id if user_page && (target == end_page&.id || ends_walk?(page, target))
 
       target
+    end
+
+    # A jump without a target goes to the next page, so only a target that is not a later page
+    # of the form ends the walk.
+    def ends_walk?(page, target)
+      return false if target.nil?
+
+      index = @page_index[target]
+      index.nil? || index <= @page_index[page.id]
     end
 
     def ending_page_id
