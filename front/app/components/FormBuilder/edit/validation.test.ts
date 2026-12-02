@@ -155,6 +155,21 @@ describe('mapServerErrors', () => {
     ).toEqual({ sent, byId: {}, staleData: false, general: true });
   });
 
+  it('keeps a general error next to stale data', () => {
+    const result = mapServerErrors(
+      {
+        errors: {
+          9: { title_multiloc: [{ error: 'blank' }] },
+          form: [{ error: 'stale_data' }],
+        },
+      },
+      sent
+    );
+
+    expect(result.staleData).toBe(true);
+    expect(result.general).toBe(true);
+  });
+
   it('treats an error for a position that was not sent as general', () => {
     const result = mapServerErrors(
       { errors: { 9: { title_multiloc: [{ error: 'blank' }] } } },

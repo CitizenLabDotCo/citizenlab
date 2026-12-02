@@ -38,7 +38,7 @@ export const validateFields = (
     validationErrors.forEach(({ path, message }) => {
       const match = path?.match(fieldErrorPath);
       if (!match) return;
-      const field = fields.find((_, index) => String(index) === match[1]);
+      const field = fields.at(Number(match[1]));
       if (!field) return;
 
       const fieldErrors = (errorsById[field.id] ??= {});
@@ -98,14 +98,18 @@ export const mapServerErrors = (
     general: false,
   };
   Object.entries(error.errors).forEach(([key, value]) => {
-    const field = sent.find((_, index) => String(index) === key);
+    const field = /^\d+$/.test(key) ? sent.at(Number(key)) : undefined;
 
     if (key === 'form') {
       const errors: unknown[] = Array.isArray(value) ? value : [];
-      saveErrors.staleData = errors.some(
+      const staleData = errors.some(
         (error) => isCLError(error) && error.error === 'stale_data'
       );
-      saveErrors.general = !saveErrors.staleData;
+      if (staleData) {
+        saveErrors.staleData = true;
+      } else {
+        saveErrors.general = true;
+      }
     } else if (field && isPlainObject(value)) {
       const fieldErrors: ServerFieldErrors = {};
       Object.entries(value).forEach(([attribute, attributeErrors]) => {
