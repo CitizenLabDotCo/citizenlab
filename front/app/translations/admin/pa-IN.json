@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "ਪ੍ਰਤੀ ਸਿੰਗਲ ਫਾਰਮ ਪੰਨਿਆਂ ਦੀ ਗਿਣਤੀ",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "ਕਿਰਪਾ ਕਰਕੇ ਪ੍ਰਤੀ ਫਾਰਮ ਪੰਨਿਆਂ ਦੀ ਗਿਣਤੀ ਦਰਜ ਕਰੋ।",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "ਜਾਰੀ ਰੱਖਣ ਲਈ ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕਰੋ",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "ਫ਼ਾਈਲ ਹਟਾਓ",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "ਇੰਪੋਰਟ ਕਰਨ ਲਈ ਫ਼ਾਈਲ",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "ਟੈਂਪਲੇਟ ਨੂੰ ਇੱਥੇ ਡਾਊਨਲੋਡ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "ਅੱਪਲੋਡ ਕਰੋ",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "ਇੱਕ ਮੁਕੰਮਲ <b>ਐਕਸਲ ਫਾਈਲ</b> (.xlsx) ਅੱਪਲੋਡ ਕਰੋ। ਇਸ ਨੂੰ ਇਸ ਪ੍ਰੋਜੈਕਟ ਲਈ ਪ੍ਰਦਾਨ ਕੀਤੇ ਟੈਂਪਲੇਟ ਦੀ ਵਰਤੋਂ ਕਰਨੀ ਚਾਹੀਦੀ ਹੈ। {hereLink}",

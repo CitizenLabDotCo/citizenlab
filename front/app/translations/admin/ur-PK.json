@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "فی سنگل فارم کے صفحات کی تعداد",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "براہ کرم فی فارم کے صفحات کی تعداد درج کریں۔",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "جاری رکھنے کے لیے براہ کرم ایک فائل اپ لوڈ کریں۔",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "فائل ہٹائیں",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "درآمد کرنے کے لیے فائل",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "ٹیمپلیٹ یہاں سے ڈاؤن لوڈ کیا جا سکتا ہے۔",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "اپ لوڈ کریں۔",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "ایک مکمل شدہ <b>Excel فائل</b> (.xlsx) اپ لوڈ کریں۔ اسے اس پروجیکٹ کے لیے فراہم کردہ ٹیمپلیٹ کا استعمال کرنا چاہیے۔ {hereLink}",

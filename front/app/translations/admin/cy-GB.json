@@ -2392,6 +2392,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Nifer y tudalennau fesul ffurflen sengl",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Nodwch nifer y tudalennau fesul ffurflen",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Uwchlwythwch ffeil i barhau",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Tynnu'r ffeil",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Ffeil i'w mewnforio",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Gellir lawrlwytho'r templed yma.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Llwytho i fyny",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Uwchlwythwch ffeil Excel <b>wedi'i chwblhau</b> (.xlsx). Rhaid iddo ddefnyddio'r templed a ddarperir ar gyfer y prosiect hwn. {hereLink}",

@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Broj stranica po jednom obrascu",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Molimo unesite broj stranica po obrascu",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Učitajte datoteku za nastavak",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Ukloni datoteku",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Datoteka za uvoz",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Predložak možete preuzeti ovdje.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Učitaj",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Prenesite dovršenu <b>Excel datoteku</b> (.xlsx). Mora koristiti predložak predviđen za ovaj projekt. {hereLink}",

@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "عدد الصفحات لكل نموذج واحد",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "يرجى إدخال عدد الصفحات لكل نموذج",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "يرجى تحميل ملف للمتابعة",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "إزالة الملف",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "الملف المراد استيراده",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "يمكن تنزيل القالب هنا.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "رفع",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "قم بتحميل <b>ملف Excel</b> (.xlsx) مكتمل. يجب أن يستخدم القالب المقدم لهذا المشروع. {hereLink}",

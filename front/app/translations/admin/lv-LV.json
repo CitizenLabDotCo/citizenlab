@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Lappušu skaits vienā veidlapā",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Lūdzu, ievadiet lappušu skaitu vienā veidlapā",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Lūdzu, augšupielādējiet failu, lai turpinātu",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Noņemt failu",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Fails importēšanai",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Šablonu var lejupielādēt šeit.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Augšupielādēt",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Augšupielādējiet aizpildītu <b>Excel failu</b> (.xlsx). Tajā jāizmanto šim projektam paredzētā veidne. {hereLink}",

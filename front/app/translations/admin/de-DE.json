@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Anzahl der Seiten pro einzelnem Formular",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Bitte geben Sie die Anzahl der Seiten pro Formular ein",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Bitte laden Sie eine Datei hoch, um fortzufahren",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Datei entfernen",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Zu importierende Datei",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Die Vorlage kann hier heruntergeladen werden.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Hochladen",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Laden Sie eine vollständige <b>Excel-Datei</b> (.xlsx) hoch. Sie muss die für dieses Projekt vorgesehene Vorlage verwenden. {hereLink}",

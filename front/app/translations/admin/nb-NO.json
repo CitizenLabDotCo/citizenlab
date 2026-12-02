@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Antall sider per enkeltskjema",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Vennligst oppgi antall sider per skjema",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Vennligst last opp en fil for å fortsette",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Fjern filen",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Fil som skal importeres",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Malen kan lastes ned her.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Last opp",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Last opp en ferdig utfylt <b>Excel-fil</b> (.xlsx). Den må bruke malen som er gitt for dette prosjektet. {hereLink}",

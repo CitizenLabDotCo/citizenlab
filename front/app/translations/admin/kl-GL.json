@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Immersugassamut ataatsimut quppernerit amerlassusaat",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Immikkoortut immersugassamiittut qassit kissaatiginerlugit allaguk",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Ingerlaqqinniarlutit fili immiuguk",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Fiili peeruk",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Fiili eqqunneqartussaq",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Ilisserut uani aaneqarsinnaavoq.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Nassiuguk",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "<b>Excel-fil</b> (.xlsx) immersugaq ikkuguk. Suliniutip uuma ilisserutaa atorneqassaaq. {hereLink}",

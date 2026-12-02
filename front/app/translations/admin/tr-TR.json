@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Tek form başına sayfa sayısı",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Lütfen form başına sayfa sayısını girin",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Devam etmek için lütfen bir dosya yükleyin",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Dosyayı kaldır",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "İçe aktarılacak dosya",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Şablon buradan indirilebilir.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Yükle",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Tamamlanmış bir <b>Excel dosyası</b> (.xlsx) yükleyin. Bu proje için sağlanan şablonu kullanmalıdır. {hereLink}",

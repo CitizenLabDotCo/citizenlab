@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Líon na leathanach in aghaidh an fhoirm aonair",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Cuir isteach líon na leathanach in aghaidh an fhoirm le do thoil",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Uaslódáil comhad le do thoil chun leanúint ar aghaidh",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Bain an comhad",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Comhad le hiompórtáil",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Is féidir an teimpléad a íoslódáil anseo.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Uaslódáil",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Uaslódáil comhad Excel <b>comhlánaithe</b> (.xlsx). Ní mór an teimpléad a cuireadh ar fáil don tionscadal seo a úsáid. {hereLink}",

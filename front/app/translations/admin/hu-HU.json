@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Oldalak száma űrlaponként",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Kérjük, adja meg az űrlaponkénti oldalak számát",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "A folytatáshoz töltsön fel egy fájlt",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Fájl eltávolítása",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Importálandó fájl",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "A sablon innen tölthető le.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Feltöltés",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Töltsön fel egy kitöltött <b>Excel-fájlt</b> (.xlsx). Ehhez a projekthez biztosított sablont kell használnia. {hereLink}",

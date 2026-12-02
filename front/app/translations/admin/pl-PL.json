@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Liczba stron na pojedynczy formularz",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Wprowadź liczbę stron formularza",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Prześlij plik, aby kontynuować",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Usuń plik",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Plik do zaimportowania",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Szablon można pobrać tutaj.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Prześlij",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Prześlij wypełniony <b>plik Excel</b> (.xlsx). Musisz użyć szablonu dostarczonego dla tego projektu. {hereLink}",

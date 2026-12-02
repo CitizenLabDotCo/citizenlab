@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Nombre de pàgines per formulari individual",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Introduïu el nombre de pàgines per formulari",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Si us plau, puja un fitxer per continuar",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Elimina el fitxer",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Fitxer a importar",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "La plantilla es pot descarregar aquí.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Puja",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Puja un <b>fitxer Excel</b> (.xlsx) emplenat. Ha d'utilitzar la plantilla proporcionada per a aquest projecte. {hereLink}",

@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Αριθμός σελίδων ανά μεμονωμένη φόρμα",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Παρακαλούμε εισαγάγετε τον αριθμό των σελίδων ανά φόρμα",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Παρακαλούμε ανεβάστε ένα αρχείο για να συνεχίσετε",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Αφαίρεση του αρχείου",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Αρχείο προς εισαγωγή",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Μπορείτε να κατεβάσετε το πρότυπο εδώ.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Μεταφόρτωση",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Ανεβάστε ένα συμπληρωμένο <b>αρχείο Excel</b> (.xlsx). Πρέπει να χρησιμοποιεί το πρότυπο που παρέχεται για αυτό το έργο. {hereLink}",

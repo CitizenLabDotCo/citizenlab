@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Número de páginas por formulario individual",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Introduce el número de páginas por formulario",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Por favor, sube un archivo para continuar",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Eliminar el archivo",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Archivo a importar",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "La plantilla puede descargarse aquí.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Sube",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Sube un <b>archivo Excel</b> (.xlsx) completo. Debe utilizar la plantilla proporcionada para este proyecto. {hereLink}",

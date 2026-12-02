@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Unzuel u Säite pro Formulaire",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Gitt wgl. d'Zuel vun de Säite pro Formulaire an",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Luet wgl. eng Datei erop fir weiderzefueren",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "De Fichier ewechhuelen",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Fichier fir z'importéieren",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "D'Virlag kann hei erofgeluede ginn.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Eroplueden",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Luet eng ausgefëllten <b>Excel-Datei</b> (.xlsx) erop. Si muss de Modell benotzen, deen fir dëse Projet zur Verfügung gestallt gouf. {hereLink}",

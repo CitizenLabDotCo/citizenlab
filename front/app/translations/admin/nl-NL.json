@@ -2408,6 +2408,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Aantal pagina's per formulier",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Voer het aantal pagina's per formulier in",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Upload een bestand om verder te gaan",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Bestand verwijderen",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "Te importeren bestand",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "Het sjabloon kan hier worden gedownload.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Uploaden",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Upload een ingevuld <b>Excel-bestand</b> (.xlsx). Het moet het sjabloon gebruiken dat voor dit project is geleverd. {hereLink}",
