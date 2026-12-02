@@ -11,9 +11,15 @@ import eventEmitter from 'utils/eventEmitter';
 
 interface Props {
   titles: Record<string, MessageDescriptor>;
+  /**
+   * Called when the panel is closed through its close button, after the widget is
+   * deselected. Deleting the widget closes the panel too but does not call this:
+   * it is a different intention, and it has its own event.
+   */
+  onClose?: () => void;
 }
 
-const SettingsWrapper = ({ titles }: Props) => {
+const SettingsWrapper = ({ titles, onClose }: Props) => {
   const { actions, selectedNode, isEnabled } = useEditor((state, query) => {
     const currentNodeId: string = query.getEvent('selected').last();
     let selectedNode: SelectedNode | undefined;
@@ -42,6 +48,7 @@ const SettingsWrapper = ({ titles }: Props) => {
 
   const closeSettings = () => {
     actions.selectNode();
+    onClose?.();
   };
 
   const showSettings =

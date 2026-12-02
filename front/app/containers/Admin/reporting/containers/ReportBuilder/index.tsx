@@ -170,7 +170,11 @@ const ReportBuilder = ({ report, reportLayout, templateConfig }: Props) => {
                   </ViewContainer>
                 </ContentBuilderCanvas>
               </LanguageProvider>
-              <Settings reportId={reportId} setSaved={handleSetSaved} />
+              <Settings
+                reportId={reportId}
+                saved={saved}
+                setSaved={handleSetSaved}
+              />
             </Box>
           </ReportWordExportProvider>
         </Editor>

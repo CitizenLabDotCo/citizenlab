@@ -25,6 +25,7 @@ import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 import projectFilesMessages from 'containers/Admin/projects/project/files/components/messages';
 import insightWordMessages from 'containers/Admin/projects/project/insights/word/messages';
 import { useReportContext } from 'containers/Admin/reporting/context/ReportContext';
+import useSaveReport from 'containers/Admin/reporting/hooks/useSaveReport';
 import { useReportWordExportContext } from 'containers/Admin/reporting/word/ReportWordExportContext';
 
 import { getResolvedName } from 'components/admin/ContentBuilder/resolvedName';
@@ -88,7 +89,10 @@ const ContentBuilderTopBar = ({
   const [showQuitModal, setShowQuitModal] = useState(false);
   const [downloadMenuOpened, setDownloadMenuOpened] = useState(false);
   const { query } = useEditor();
-  const { mutate: updateReportLayout, isPending } = useUpdateReportLayout();
+  // The template seeding below writes one captured set of nodes, so it keeps its
+  // own call; everything an admin triggers goes through the shared save.
+  const { mutate: updateReportLayout } = useUpdateReportLayout();
+  const { save, isPending } = useSaveReport(reportId, setSaved);
   const { projectId, phaseId } = useReportContext();
   const { downloadWord, isDownloading, error, status, progress } =
     useReportWordExportContext();
@@ -139,21 +143,7 @@ const ContentBuilderTopBar = ({
     clHistory.push(goBackUrl);
   };
 
-  const handleSave = () => {
-    const nodesToSave = query.getSerializedNodes();
-    updateReportLayout(
-      {
-        id: reportId,
-        craftjs_json: nodesToSave,
-        projectId,
-      },
-      {
-        onSuccess: () => {
-          setSaved(nodesToSave);
-        },
-      }
-    );
-  };
+  const handleSave = () => save();
 
   const handleDownloadPdf = () => {
     if (disablePrint) return;
@@ -175,18 +165,13 @@ const ContentBuilderTopBar = ({
     // opened here, still inside the click, because one opened after the save
     // resolves is a popup and gets blocked.
     const tab = window.open('', '_blank');
-    const nodesToSave = query.getSerializedNodes();
 
-    updateReportLayout(
-      { id: reportId, craftjs_json: nodesToSave, projectId },
-      {
-        onSuccess: () => {
-          setSaved(nodesToSave);
-          if (tab) tab.location.href = printUrl;
-        },
-        onError: () => tab?.close(),
-      }
-    );
+    save({
+      onSuccess: () => {
+        if (tab) tab.location.href = printUrl;
+      },
+      onError: () => tab?.close(),
+    });
   };
 
   const handleDownloadWord = () => {

@@ -8,11 +8,13 @@ import { useReportContext } from 'containers/Admin/reporting/context/ReportConte
 
 import SettingsWrapper from 'components/admin/ContentBuilder/Settings';
 
+import useSaveReport from '../../../hooks/useSaveReport';
 import ChatPanel from '../ChatPanel';
 import { WIDGET_TITLES } from '../Widgets';
 
 interface Props {
   reportId: string;
+  saved: boolean;
   setSaved: (savedNodes: SerializedNodes) => void;
 }
 
@@ -33,13 +35,23 @@ const useHasWidgetSelected = () =>
 
 // The chat is only for a report about a whole project. A phase report is written
 // by hand, so the rail stays the widget settings there.
-const ReportBuilderSettings = ({ reportId, setSaved }: Props) => {
+const ReportBuilderSettings = ({ reportId, saved, setSaved }: Props) => {
   const hasWidgetSelected = useHasWidgetSelected();
   const llmReportingEnabled = useFeatureFlag({ name: 'llm_reporting' });
   const { phaseId } = useReportContext();
+  const { save, isPending } = useSaveReport(reportId, setSaved);
+
+  // Closing the panel is how an admin says they are done with a widget, so what
+  // they just changed is written then instead of waiting for the Save button. A
+  // report with nothing outstanding is left alone, and so is one already being
+  // written, so closing the panel twice does not send the same report twice.
+  const handleClose = () => {
+    if (saved || isPending) return;
+    save();
+  };
 
   if (hasWidgetSelected || !llmReportingEnabled || phaseId) {
-    return <SettingsWrapper titles={WIDGET_TITLES} />;
+    return <SettingsWrapper titles={WIDGET_TITLES} onClose={handleClose} />;
   }
 
   return <ChatPanel reportId={reportId} setSaved={setSaved} />;
