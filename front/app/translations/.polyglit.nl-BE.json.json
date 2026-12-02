@@ -2819,6 +2819,11 @@
     "verified_at": "2026-03-18T11:49:32.481338Z",
     "verified_by": "Admin"
   },
+  "app.components.PostShowComponents.OfficialFeedback.panelPostHead": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
   "app.components.ProjectArchivedIndicator.archivedProject": {
     "state": "verified",
     "verified_at": "2026-03-18T16:34:36.118563Z",
@@ -8094,6 +8099,11 @@
     "verified_at": "2026-03-18T11:49:32.481338Z",
     "verified_by": "Admin"
   },
+  "app.containers.Comments.commentsTab": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
   "app.containers.Comments.completeProfileLinkText": {
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.481338Z",
@@ -8179,6 +8189,11 @@
     "verified_at": "2026-03-18T11:49:32.481338Z",
     "verified_by": "Admin"
   },
+  "app.containers.Comments.noCommentsYet": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
   "app.containers.Comments.notVisibleToUsersPlaceholder": {
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.481338Z",
@@ -8208,6 +8223,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.481338Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Comments.replyAsProjectTeam": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
   },
   "app.containers.Comments.reportAsSpamModalTitle": {
     "state": "verified",
@@ -13903,6 +13923,56 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.481338Z",
     "verified_by": "Admin"
+  },
+  "app.designSystem.ActionStatus.dismiss": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.AlertDialog.typeToConfirm": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.Banner.dismiss": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.DateRangePicker.addEndDate": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.DateRangePicker.endDate": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.DateRangePicker.openCalendar": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.DateRangePicker.removeEndDate": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.DateRangePicker.startDate": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.LanguageSwitcher.toTranslate": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.TranslatedField.languagesCount": {
+    "state": "verified",
+    "verified_at": "2026-12-02T23:06:01.656810Z",
+    "verified_by": "Luuc"
   },
   "app.errors.after_end_at": {
     "state": "verified",
