@@ -1,11 +1,21 @@
 import { v4 as uuidv4 } from 'uuid';
 
-import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
+import {
+  IFlatCreateCustomField,
+  IFlatCustomField,
+  LogicType,
+} from 'api/custom_fields/types';
 
 // The id of a new field. The server creates the field with the id it's sent,
 // so the id stays the same once the field is saved, and logic can point to a
 // new page by it.
 export const newFieldId = () => uuidv4();
+
+// A field that isn't saved yet doesn't have what the server adds, like its
+// `key` or `created_at`, which the saved field type requires. The builder
+// holds it with the saved fields, and doesn't rely on those until it's saved.
+export const asBuilderField = (field: IFlatCreateCustomField) =>
+  field as IFlatCustomField;
 
 export const findIndexById = (fields: IFlatCustomField[], id: string) =>
   fields.findIndex((field) => field.id === id);

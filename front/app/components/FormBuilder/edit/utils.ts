@@ -655,7 +655,7 @@ export const applyDrop = ({
   result: DragAndDropResult;
   fields: IFlatCustomField[];
   builtInFields: readonly string[];
-  createField: (type: ICustomFieldInputType) => IFlatCustomField | null;
+  createField: (type: ICustomFieldInputType) => IFlatCustomField;
 }): { fields: IFlatCustomField[]; selectId?: string } | null => {
   const nestedGroupData = getNestedGroupData(fields);
 
@@ -683,7 +683,7 @@ export const applyDrop = ({
   // Toolbox items that aren't built-in fields are named after input types.
   const newField = createField(fieldTypeOrKey as ICustomFieldInputType);
   const targetIndex = calculateDropTargetIndex(result, fields, nestedGroupData);
-  if (!newField || targetIndex === null) return null;
+  if (targetIndex === null) return null;
   return {
     fields: insertField(fields, targetIndex, newField),
     selectId: newField.id,

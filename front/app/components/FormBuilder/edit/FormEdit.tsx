@@ -16,12 +16,10 @@ import customFieldsKeys from 'api/custom_fields/keys';
 import {
   ICustomFieldInputType,
   ICustomFieldSettingsTab,
-  IFlatCreateCustomField,
   IFlatCustomField,
 } from 'api/custom_fields/types';
 import useFormCustomFields from 'api/custom_fields/useCustomFields';
 import useUpdateCustomField from 'api/custom_fields/useUpdateCustomFields';
-import { isNewCustomFieldObject } from 'api/custom_fields/util';
 import useCustomForm from 'api/custom_form/useCustomForm';
 import { IPhaseData } from 'api/phases/types';
 
@@ -62,6 +60,7 @@ import {
   selectField,
 } from './panel';
 import {
+  asBuilderField,
   deleteField,
   findIndexById,
   insertField,
@@ -94,9 +93,6 @@ type FormEditProps = {
   viewFormLink: TypedLinkProps;
   phase: IPhaseData;
 };
-
-const asNewField = (field: IFlatCreateCustomField): IFlatCustomField | null =>
-  isNewCustomFieldObject(field) ? field : null;
 
 const FormEdit = ({
   initialFields,
@@ -329,10 +325,12 @@ const FormEdit = ({
         setPanel((current) => closeIfSelected(current, id));
       },
       onInsertAfter: (id, field) => {
-        const newField = asNewField(field);
-        if (!newField) return;
         setFields((fields) =>
-          insertField(fields, findIndexById(fields, id) + 1, newField)
+          insertField(
+            fields,
+            findIndexById(fields, id) + 1,
+            asBuilderField(field)
+          )
         );
       },
     }),
@@ -340,7 +338,7 @@ const FormEdit = ({
   );
 
   const createField = (type: ICustomFieldInputType) => {
-    return asNewField(createNewField(type, locale, formatMessage));
+    return asBuilderField(createNewField(type, locale, formatMessage));
   };
 
   const reorderFields = (result: DragAndDropResult) => {
