@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { Multiloc } from 'typings';
 
 import ideaOfficialFeedbackKeys from 'api/idea_official_feedback/keys';
 import { addIdeaOfficialFeedback } from 'api/idea_official_feedback/useAddIdeaOfficialFeedback';
@@ -9,11 +10,8 @@ import { IIdea, IIdeaData, IIdeaUpdate } from 'api/ideas/types';
 import { deleteIdea, invalidateAfterIdeaDelete } from 'api/ideas/useDeleteIdea';
 import { invalidateAfterIdeaUpdate, updateIdea } from 'api/ideas/useUpdateIdea';
 
-import useLocale from 'hooks/useLocale';
-
 import tracks from 'components/admin/PostManager/tracks';
 import { UNASSIGNED } from 'components/admin/PostManager/useAssigneeOptions';
-
 
 import { trackEventByName } from 'utils/analytics';
 import { useIntl } from 'utils/cl-intl';
@@ -54,7 +52,6 @@ const useBatchActions = ({
   onDeleted: (ideaIds: string[]) => void;
 }) => {
   const { formatMessage } = useIntl();
-  const locale = useLocale();
   const queryClient = useQueryClient();
   const [isDeleting, setIsDeleting] = useState(false);
   // isDeleting only updates after a render, so a double click needs this.
@@ -236,8 +233,11 @@ const useBatchActions = ({
     );
   };
 
-  // The update is written in the admin's language and posted on each input.
-  const postOfficialUpdate = async (body: string, author: string) => {
+  // The same update, in every language it was written in, is posted on each input.
+  const postOfficialUpdate = async (
+    bodyMultiloc: Multiloc,
+    authorMultiloc: Multiloc
+  ) => {
     onFeedback({
       state: 'busy',
       message: formatMessage(messages.batchPostingUpdate, {
@@ -252,8 +252,8 @@ const useBatchActions = ({
         group.map((idea) =>
           addIdeaOfficialFeedback({
             ideaId: idea.id,
-            body_multiloc: { [locale]: body },
-            author_multiloc: { [locale]: author },
+            body_multiloc: bodyMultiloc,
+            author_multiloc: authorMultiloc,
           })
         )
       );

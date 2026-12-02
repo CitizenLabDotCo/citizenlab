@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
 
+import { Multiloc } from 'typings';
+
 import Button from 'design-system/Button';
 import Popover, { DialogTrigger } from 'design-system/Popover';
 import Text from 'design-system/Text';
-import TextArea from 'design-system/TextArea';
-import TextField from 'design-system/TextField';
+
+import useAppConfigurationLocales from 'hooks/useAppConfigurationLocales';
+import useLocale from 'hooks/useLocale';
+
+import MultilocTextArea from 'components/admin/MultilocFields/MultilocTextArea';
+import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -16,24 +22,41 @@ import 'design-system/tokens.css';
 interface Props {
   inputTerm: string;
   count: number;
-  onSend: (body: string, author: string) => void;
+  onSend: (bodyMultiloc: Multiloc, authorMultiloc: Multiloc) => void;
 }
 
 const OfficialUpdatePopover = ({ inputTerm, count, onSend }: Props) => {
   const { formatMessage } = useIntl();
+  const locale = useLocale();
+  const locales = useAppConfigurationLocales();
   const [isOpen, setIsOpen] = useState(false);
-  const [body, setBody] = useState('');
-  const [author, setAuthor] = useState('');
+  const [body, setBody] = useState<Multiloc>({});
+  const [author, setAuthor] = useState<Multiloc>({});
   const label = formatMessage(messages.officialUpdate);
+
+  // Only the languages with text are sent, trimmed.
+  const withText = (multiloc: Multiloc) => {
+    const result: Multiloc = {};
+    (locales ?? []).forEach((option) => {
+      const text = multiloc[option]?.trim();
+      if (text) result[option] = text;
+    });
+    return result;
+  };
+
+  const sentBody = withText(body);
+  const sentAuthor = withText(author);
 
   const send = () => {
     onSend(
-      body.trim(),
-      author.trim() || formatMessage(messages.officialUpdateDefaultAuthor)
+      sentBody,
+      Object.keys(sentAuthor).length > 0
+        ? sentAuthor
+        : { [locale]: formatMessage(messages.officialUpdateDefaultAuthor) }
     );
     setIsOpen(false);
-    setBody('');
-    setAuthor('');
+    setBody({});
+    setAuthor({});
   };
 
   return (
@@ -43,20 +66,19 @@ const OfficialUpdatePopover = ({ inputTerm, count, onSend }: Props) => {
       </Button>
       <Popover aria-label={label} placement="bottom start">
         <div className={styles.form}>
-          <TextArea
+          <MultilocTextArea
             label={label}
-            value={body}
+            valueMultiloc={body}
             onChange={setBody}
             placeholder={formatMessage(messages.officialUpdatePlaceholder)}
           />
-          <TextField
+          <MultilocTextField
             label={formatMessage(messages.officialUpdateAuthor)}
-            value={author}
+            valueMultiloc={author}
             onChange={setAuthor}
             placeholder={formatMessage(
               messages.officialUpdateAuthorPlaceholder
             )}
-            size={32}
           />
           <div className={styles.footer}>
             <Text variant="small" tone="secondary">
@@ -68,7 +90,7 @@ const OfficialUpdatePopover = ({ inputTerm, count, onSend }: Props) => {
             <Button
               variant="primary"
               size={32}
-              isDisabled={body.trim() === ''}
+              isDisabled={Object.keys(sentBody).length === 0}
               onPress={send}
             >
               {formatMessage(messages.sendOfficialUpdate)}
