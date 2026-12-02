@@ -75,4 +75,12 @@ describe('clearOptionIds', () => {
     expect(resultCustomFields[0]?.matrix_statements?.[0].id).toBe(undefined);
     expect(resultCustomFields[0]?.matrix_statements?.[1].id).toBe(undefined);
   });
+
+  it('gives each option a distinct temp_id, so logic can refer to it', () => {
+    const options = clearOptionAndStatementIds(customFields)[0]?.options ?? [];
+    const tempIds = options.map((option) => option.temp_id);
+    expect(tempIds).toHaveLength(2);
+    tempIds.forEach((tempId) => expect(tempId).toEqual(expect.any(String)));
+    expect(new Set(tempIds).size).toBe(2);
+  });
 });
