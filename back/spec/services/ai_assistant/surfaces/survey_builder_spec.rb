@@ -36,7 +36,7 @@ describe AIAssistant::Surfaces::SurveyBuilder do
     # The surface's skill is private, so the example skill stands in for it.
     example_skill = AIAssistant::Skill.find('example-skill', ['references/guide.md'])
     allow(AIAssistant::Skill).to receive(:find)
-      .with('govocal-project-setup', ['references/survey-design.md'])
+      .with('govocal-project-setup-in-app', ['references/survey-design.md'])
       .and_return(example_skill)
 
     prompt = surface.system_prompt(locale: 'en')
