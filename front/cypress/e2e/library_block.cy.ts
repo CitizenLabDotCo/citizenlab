@@ -155,7 +155,7 @@ describe('Library block', () => {
       cy.apiUpdateHomepageLayout({ craftjs_json: divLayout(text) });
       cy.visit('/');
       cy.contains(text).should('be.visible');
-      cy.get('[role="separator"]').should('be.visible');
+      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
     });
 
     it('renders a custom page holding one', () => {
@@ -167,7 +167,7 @@ describe('Library block', () => {
       );
       cy.visit(`/pages/${page.slug}`);
       cy.contains(text).should('be.visible');
-      cy.get('[role="separator"]').should('be.visible');
+      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
     });
 
     it('renders a project page holding one', () => {
@@ -176,7 +176,7 @@ describe('Library block', () => {
       cy.apiUpdateProjectPageLayout(project.id, projectLayout(text));
       cy.visit(`/projects/${project.slug}`);
       cy.contains(text).should('be.visible');
-      cy.get('[role="separator"]').should('be.visible');
+      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
     });
 
     it('renders a folder page holding one', () => {
@@ -185,7 +185,7 @@ describe('Library block', () => {
       cy.apiUpdateFolderLayout(folder.id, divLayout(text));
       cy.visit(`/folders/${folder.slug}`);
       cy.contains(text).should('be.visible');
-      cy.get('[role="separator"]').should('be.visible');
+      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
     });
   });
 
@@ -221,7 +221,7 @@ describe('Library block', () => {
 
       cy.clearCookies();
       cy.visit(`/projects/${project.slug}`);
-      cy.get('[role="separator"]').should('be.visible');
+      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
     });
 
     it('is not offered when the feature is off, but a stored one still shows', () => {
@@ -236,7 +236,7 @@ describe('Library block', () => {
 
       cy.clearCookies();
       cy.visit(`/projects/${project.slug}`);
-      cy.get('[role="separator"]').should('be.visible');
+      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
     });
   });
 
@@ -250,7 +250,7 @@ describe('Library block', () => {
       );
       cy.visit(`/projects/${project.slug}`);
       cy.contains(text).should('be.visible');
-      cy.get('[role="separator"]').should('not.exist');
+      cy.get('[data-cy="e2e-library-divider"]').should('not.exist');
 
       cy.setAdminLoginCookie();
       cy.visit(`/admin/project-page-builder/projects/${project.id}`);

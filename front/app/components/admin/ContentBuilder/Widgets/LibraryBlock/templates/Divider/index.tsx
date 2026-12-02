@@ -28,6 +28,7 @@ const Divider = () => {
 
   return (
     <Box
+      data-cy="e2e-library-divider"
       role="separator"
       maxWidth={BUILDER_CONTENT_MAX_WIDTH}
       margin="0 auto"
