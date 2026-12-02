@@ -38,3 +38,11 @@ export const parseAnswer = (answer: string): AnswerPart[] => {
 export const citedIds = (answer: string) => [
   ...new Set([...answer.matchAll(CITATION)].map((match) => match[1])),
 ];
+
+/** The answer without its citations, to copy elsewhere. */
+export const plainAnswer = (answer: string) =>
+  parseAnswer(answer)
+    .map((part) => (part.kind === 'text' ? part.text : ''))
+    .join('')
+    .replace(/[ \t]+([.,;:!?])/g, '$1')
+    .trim();

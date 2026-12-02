@@ -10,6 +10,8 @@ export type PhaseQuestionStatus =
   | 'succeeded'
   | 'failed';
 
+export type PhaseQuestionFeedback = 'up' | 'down';
+
 export interface IPhaseQuestionData {
   id: string;
   type: 'phase_question';
@@ -22,7 +24,17 @@ export interface IPhaseQuestionData {
     inputs_count: number;
     // True when more inputs were listed than AI reads: it read the most recent ones.
     capped: boolean;
+    // What AI looked for in the inputs, in a sentence. Set once answered.
+    looked_for: string | null;
+    // How many of the inputs read are relevant to the question.
+    matched_count: number | null;
+    // Questions AI suggests asking next.
+    follow_ups: string[];
+    feedback: PhaseQuestionFeedback | null;
     created_at: string;
+  };
+  relationships: {
+    chat: { data: { id: string; type: 'phase_chat' } | null };
   };
 }
 

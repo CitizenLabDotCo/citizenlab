@@ -7,6 +7,10 @@ module Analysis
   # answers of the AI analysis screens. Numbers that were not sent are
   # dropped. The input text only goes to the LLM chosen for summarization,
   # and neither the prompt nor the input text is stored.
+  #
+  # A question in a chat also sends the chat's earlier questions and answers,
+  # so it can follow up on them. Next to the answer, the LLM says which inputs
+  # are relevant, what it looked for and which questions could come next.
   class CitedQuestionService
     Q_AND_A_METHOD = 'cited_llm'
     # Like asking more inputs than fit in a prompt, a shortcut that keeps the
@@ -15,10 +19,18 @@ module Analysis
     # Each answer is cut to this many characters, shorter when the prompt
     # would not fit the LLM's context window otherwise.
     TRUNCATIONS = [600, 300, 150].freeze
-    TOKENS_FOR_RESPONSE = 2_000
+    # The answer, and the numbers of up to MAX_INPUTS relevant inputs.
+    TOKENS_FOR_RESPONSE = 4_000
     # A cautious guess, as not every LLM can count its tokens.
     CHARS_PER_TOKEN = 3
     CITATION = /[ \t]*\[#?\d+(?:\s*,\s*#?\d+)*\]/
+    # The earlier turns of a chat that are sent, each answer cut to this length.
+    HISTORY_TURNS = 6
+    HISTORY_ANSWER_LENGTH = 1_500
+    MAX_FOLLOW_UPS = 2
+    # The lines that follow the answer in the response.
+    MARKERS = { relevant: 'RELEVANT:', looked_for: 'LOOKED FOR:', follow_up: 'FOLLOW-UP:' }.freeze
+    CITED_ID = /\[([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]/
 
     class TooManyInputsError < StandardError; end
 
@@ -26,9 +38,41 @@ module Analysis
     # sent with those numbers. `numbered_ids` holds those ids, numbered from 1.
     def self.cite(text, numbered_ids)
       text.gsub(CITATION) do |citation|
-        ids = citation.scan(/\d+/).filter_map { |number| numbered_ids[number.to_i - 1] if number.to_i >= 1 }.uniq
+        ids = cited_numbers(citation, numbered_ids.size).map { |number| numbered_ids[number - 1] }.uniq
         ids.empty? ? '' : " #{ids.map { |id| "[#{id}]" }.join(' ')}"
       end
+    end
+
+    # The reverse of `cite`, for the earlier answers of a chat: the ids of
+    # inputs sent again become their new numbers, the others are dropped.
+    def self.uncite(text, numbered_ids)
+      text.gsub(/[ \t]*#{CITED_ID}/o) do
+        number = numbered_ids.index(Regexp.last_match(1))
+        number ? " [#{number + 1}]" : ''
+      end
+    end
+
+    # The numbers in `text` that were sent, from 1 to `count`.
+    def self.cited_numbers(text, count)
+      text.scan(/\d+/).map(&:to_i).select { |number| number.between?(1, count) }
+    end
+
+    # Splits the response into the answer and the lines after it. A response
+    # without those lines is all answer.
+    def self.parse(response, count)
+      lines = response.lines.map(&:strip)
+      marker_index = lines.index { |line| MARKERS.values.any? { |marker| line.start_with?(marker) } }
+      answer_lines = marker_index ? lines[0...marker_index] : lines
+      answer_lines = answer_lines.drop(1) if answer_lines.first&.start_with?('ANSWER:')
+      tail = marker_index ? lines[marker_index..] : []
+      values = ->(marker) { tail.select { |line| line.start_with?(marker) }.map { |line| line.delete_prefix(marker).strip } }
+
+      {
+        answer: answer_lines.join("\n").strip,
+        relevant: values.call(MARKERS[:relevant]).flat_map { |line| cited_numbers(line, count) }.uniq,
+        looked_for: values.call(MARKERS[:looked_for]).first.presence,
+        follow_ups: values.call(MARKERS[:follow_up]).compact_blank.first(MAX_FOLLOW_UPS)
+      }
     end
 
     def initialize(question, phase:, locale:)
@@ -39,8 +83,7 @@ module Analysis
 
     def execute
       task.set_in_progress!
-      answer = I18n.with_locale(@locale) { answer_question }
-      @question.update!(answer:)
+      @question.update!(I18n.with_locale(@locale) { answer_question })
       task.set_succeeded!
     rescue StandardError => e
       ErrorReporter.report(e)
@@ -51,10 +94,23 @@ module Analysis
 
     def answer_question
       inputs = written_inputs
+      input_ids = inputs.map(&:id)
       prompt = TRUNCATIONS.lazy.map { |truncate| prompt(inputs, truncate) }.find { |text| fits?(text) }
       raise TooManyInputsError if !prompt
 
-      self.class.cite(llm.chat(prompt).to_s.strip, inputs.map(&:id))
+      parsed = self.class.parse(llm.chat(prompt).to_s.strip, inputs.size)
+      answer = self.class.cite(parsed[:answer], input_ids)
+      cited = answer.scan(CITED_ID).flatten
+      relevant = parsed[:relevant].map { |number| input_ids[number - 1] }
+
+      {
+        answer:,
+        looked_for: parsed[:looked_for],
+        # Counted here rather than taken from the LLM: the relevant inputs it
+        # named, and those it cited, as long as they were sent.
+        matched_count: (relevant | cited).size,
+        follow_ups: parsed[:follow_ups]
+      }
     end
 
     # The stored inputs, most recent first, leaving out those that are gone or
@@ -70,9 +126,20 @@ module Analysis
         'cited_q_and_a',
         project_title: MultilocService.new.t(@phase.project.title_multiloc),
         question: @question.question,
+        history: history(inputs.map(&:id)),
         language: Locale.new(@locale).language_copy,
         inputs: inputs.map { |input| input_to_text.formatted(input, truncate_values: truncate) }
       )
+    end
+
+    # The chat's earlier answered questions, their citations renumbered.
+    def history(input_ids)
+      return [] if !@question.chat
+
+      earlier = @question.chat.questions.where(created_at: ...@question.created_at).where.not(answer: nil).last(HISTORY_TURNS)
+      earlier.map do |turn|
+        { question: turn.question, answer: self.class.uncite(turn.answer, input_ids).truncate(HISTORY_ANSWER_LENGTH) }
+      end
     end
 
     def fits?(prompt)

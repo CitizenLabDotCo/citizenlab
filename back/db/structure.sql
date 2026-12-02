@@ -9,6 +9,7 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
+ALTER TABLE IF EXISTS ONLY public.analysis_questions DROP CONSTRAINT IF EXISTS fk_rails_ff62676629;
 ALTER TABLE IF EXISTS ONLY public.project_reviews DROP CONSTRAINT IF EXISTS fk_rails_fdbeb12ddd;
 ALTER TABLE IF EXISTS ONLY public.idea_exposures DROP CONSTRAINT IF EXISTS fk_rails_fd29df3731;
 ALTER TABLE IF EXISTS ONLY public.events_attendances DROP CONSTRAINT IF EXISTS fk_rails_fba307ba3b;
@@ -83,6 +84,7 @@ ALTER TABLE IF EXISTS ONLY public.analytics_fact_visits DROP CONSTRAINT IF EXIST
 ALTER TABLE IF EXISTS ONLY public.sms_deliveries DROP CONSTRAINT IF EXISTS fk_rails_a7e0804608;
 ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_a7a91f1df3;
 ALTER TABLE IF EXISTS ONLY public.groups_permissions DROP CONSTRAINT IF EXISTS fk_rails_a5c3527604;
+ALTER TABLE IF EXISTS ONLY public.analysis_chats DROP CONSTRAINT IF EXISTS fk_rails_a3a6348fe7;
 ALTER TABLE IF EXISTS ONLY public.webhooks_deliveries DROP CONSTRAINT IF EXISTS fk_rails_a3793c8571;
 ALTER TABLE IF EXISTS ONLY public.analytics_fact_visits DROP CONSTRAINT IF EXISTS fk_rails_a34b51c948;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_a2cfad997d;
@@ -179,6 +181,7 @@ ALTER TABLE IF EXISTS ONLY public.report_builder_reports DROP CONSTRAINT IF EXIS
 ALTER TABLE IF EXISTS ONLY public.cosponsorships DROP CONSTRAINT IF EXISTS fk_rails_2d026b99a2;
 ALTER TABLE IF EXISTS ONLY public.phases DROP CONSTRAINT IF EXISTS fk_rails_2c74f68dd3;
 ALTER TABLE IF EXISTS ONLY public.analysis_analyses DROP CONSTRAINT IF EXISTS fk_rails_2a92a64a56;
+ALTER TABLE IF EXISTS ONLY public.analysis_chats DROP CONSTRAINT IF EXISTS fk_rails_2a8f407567;
 ALTER TABLE IF EXISTS ONLY public.events_attendances DROP CONSTRAINT IF EXISTS fk_rails_29ccdf5b04;
 ALTER TABLE IF EXISTS ONLY public.areas_static_pages DROP CONSTRAINT IF EXISTS fk_rails_231f268568;
 ALTER TABLE IF EXISTS ONLY public.idea_import_files DROP CONSTRAINT IF EXISTS fk_rails_229b6de93f;
@@ -523,6 +526,7 @@ DROP INDEX IF EXISTS public.index_analysis_taggings_on_input_id;
 DROP INDEX IF EXISTS public.index_analysis_tag_suggestion_runs_on_user_id;
 DROP INDEX IF EXISTS public.index_analysis_tag_suggestion_runs_on_phase_id;
 DROP INDEX IF EXISTS public.index_analysis_summaries_on_background_task_id;
+DROP INDEX IF EXISTS public.index_analysis_questions_on_chat_id;
 DROP INDEX IF EXISTS public.index_analysis_questions_on_background_task_id;
 DROP INDEX IF EXISTS public.index_analysis_insights_on_insightable;
 DROP INDEX IF EXISTS public.index_analysis_insights_on_analysis_id;
@@ -532,6 +536,8 @@ DROP INDEX IF EXISTS public.index_analysis_heatmap_cells_on_column;
 DROP INDEX IF EXISTS public.index_analysis_heatmap_cells_on_analysis_id;
 DROP INDEX IF EXISTS public.index_analysis_comments_summaries_on_idea_id;
 DROP INDEX IF EXISTS public.index_analysis_comments_summaries_on_background_task_id;
+DROP INDEX IF EXISTS public.index_analysis_chats_on_user_id;
+DROP INDEX IF EXISTS public.index_analysis_chats_on_phase_id;
 DROP INDEX IF EXISTS public.index_analysis_background_tasks_on_analysis_id;
 DROP INDEX IF EXISTS public.index_analysis_analyses_on_project_id;
 DROP INDEX IF EXISTS public.index_analysis_analyses_on_phase_id;
@@ -730,6 +736,7 @@ ALTER TABLE IF EXISTS ONLY public.analysis_questions DROP CONSTRAINT IF EXISTS a
 ALTER TABLE IF EXISTS ONLY public.analysis_insights DROP CONSTRAINT IF EXISTS analysis_insights_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_heatmap_cells DROP CONSTRAINT IF EXISTS analysis_heatmap_cells_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_comments_summaries DROP CONSTRAINT IF EXISTS analysis_comments_summaries_pkey;
+ALTER TABLE IF EXISTS ONLY public.analysis_chats DROP CONSTRAINT IF EXISTS analysis_chats_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_background_tasks DROP CONSTRAINT IF EXISTS analysis_background_tasks_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_analyses DROP CONSTRAINT IF EXISTS analysis_analyses_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_additional_custom_fields DROP CONSTRAINT IF EXISTS analysis_analyses_custom_fields_pkey;
@@ -930,6 +937,7 @@ DROP TABLE IF EXISTS public.analysis_questions;
 DROP TABLE IF EXISTS public.analysis_insights;
 DROP TABLE IF EXISTS public.analysis_heatmap_cells;
 DROP TABLE IF EXISTS public.analysis_comments_summaries;
+DROP TABLE IF EXISTS public.analysis_chats;
 DROP TABLE IF EXISTS public.analysis_background_tasks;
 DROP TABLE IF EXISTS public.analysis_analyses;
 DROP TABLE IF EXISTS public.analysis_additional_custom_fields;
@@ -1426,6 +1434,19 @@ CREATE TABLE public.analysis_background_tasks (
 
 
 --
+-- Name: analysis_chats; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.analysis_chats (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    phase_id uuid NOT NULL,
+    user_id uuid,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
 -- Name: analysis_comments_summaries; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1494,7 +1515,12 @@ CREATE TABLE public.analysis_questions (
     accuracy double precision,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    generated_at timestamp without time zone
+    generated_at timestamp without time zone,
+    chat_id uuid,
+    looked_for text,
+    matched_count integer,
+    follow_ups jsonb DEFAULT '[]'::jsonb NOT NULL,
+    feedback character varying
 );
 
 
@@ -5903,6 +5929,14 @@ ALTER TABLE ONLY public.analysis_background_tasks
 
 
 --
+-- Name: analysis_chats analysis_chats_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_chats
+    ADD CONSTRAINT analysis_chats_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: analysis_comments_summaries analysis_comments_summaries_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7440,6 +7474,20 @@ CREATE INDEX index_analysis_background_tasks_on_analysis_id ON public.analysis_b
 
 
 --
+-- Name: index_analysis_chats_on_phase_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_analysis_chats_on_phase_id ON public.analysis_chats USING btree (phase_id);
+
+
+--
+-- Name: index_analysis_chats_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_analysis_chats_on_user_id ON public.analysis_chats USING btree (user_id);
+
+
+--
 -- Name: index_analysis_comments_summaries_on_background_task_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -7500,6 +7548,13 @@ CREATE INDEX index_analysis_insights_on_insightable ON public.analysis_insights 
 --
 
 CREATE INDEX index_analysis_questions_on_background_task_id ON public.analysis_questions USING btree (background_task_id);
+
+
+--
+-- Name: index_analysis_questions_on_chat_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_analysis_questions_on_chat_id ON public.analysis_questions USING btree (chat_id);
 
 
 --
@@ -9929,6 +9984,14 @@ ALTER TABLE ONLY public.events_attendances
 
 
 --
+-- Name: analysis_chats fk_rails_2a8f407567; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_chats
+    ADD CONSTRAINT fk_rails_2a8f407567 FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: analysis_analyses fk_rails_2a92a64a56; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10697,6 +10760,14 @@ ALTER TABLE ONLY public.webhooks_deliveries
 
 
 --
+-- Name: analysis_chats fk_rails_a3a6348fe7; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_chats
+    ADD CONSTRAINT fk_rails_a3a6348fe7 FOREIGN KEY (phase_id) REFERENCES public.phases(id) ON DELETE CASCADE;
+
+
+--
 -- Name: groups_permissions fk_rails_a5c3527604; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11289,12 +11360,21 @@ ALTER TABLE ONLY public.project_reviews
 
 
 --
+-- Name: analysis_questions fk_rails_ff62676629; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_questions
+    ADD CONSTRAINT fk_rails_ff62676629 FOREIGN KEY (chat_id) REFERENCES public.analysis_chats(id) ON DELETE SET NULL;
+
+
+--
 -- PostgreSQL database dump complete
 --
 
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261203120100'),
 ('20261203090000'),
 ('20261202220000'),
 ('20261202200100'),

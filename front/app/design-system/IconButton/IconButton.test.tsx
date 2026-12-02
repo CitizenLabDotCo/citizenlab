@@ -35,3 +35,14 @@ it('stays a button when a disabled reason replaces the link', () => {
     screen.getByRole('button', { name: 'Back to project' })
   ).toHaveAttribute('aria-disabled', 'true');
 });
+
+it('is a toggle button when a ghost button is given a selected state', () => {
+  render(
+    <IconButton icon="thumbs-up-16" aria-label="Good answer" isSelected />
+  );
+
+  expect(screen.getByRole('button', { name: 'Good answer' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+});

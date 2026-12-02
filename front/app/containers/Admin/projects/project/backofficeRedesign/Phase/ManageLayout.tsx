@@ -6,19 +6,52 @@ import 'design-system/tokens.css';
 interface Props {
   side: ReactNode;
   children: ReactNode;
-  // A third column to the right of the list, e.g. Ask AI.
+  // A panel to the right of the list, e.g. Ask AI.
   aside?: ReactNode;
+  // In px. The aside can be resized.
+  asideWidth?: number;
+  // The aside takes the place of the side column and the list, which stay
+  // mounted so they keep their state.
+  isAsideExpanded?: boolean;
+  // A row under the columns, its content at the end, e.g. the Ask AI button.
+  footer?: ReactNode;
 }
 
 // The frame every method's Manage view shares. Each column scrolls on its own,
 // so the cards stay in view while the list is scrolled. Both are positioned
 // so the hidden input of a toggle stays in its column when it gets focus.
-const ManageLayout = ({ side, children, aside }: Props) => (
-  <div className={styles.layout}>
-    <div className={styles.side}>{side}</div>
-    <div className={styles.main}>{children}</div>
-    {aside && <div className={styles.aside}>{aside}</div>}
-  </div>
-);
+const ManageLayout = ({
+  side,
+  children,
+  aside,
+  asideWidth,
+  isAsideExpanded = false,
+  footer,
+}: Props) => {
+  const isExpanded = !!aside && isAsideExpanded;
+  // The width changes while dragging, so it can't be a class.
+  const asideStyle =
+    asideWidth === undefined || isExpanded
+      ? undefined
+      : { flexBasis: asideWidth, width: asideWidth };
+
+  return (
+    <div className={styles.frame}>
+      <div
+        className={styles.layout}
+        data-aside-expanded={isExpanded || undefined}
+      >
+        <div className={styles.side}>{side}</div>
+        <div className={styles.main}>{children}</div>
+        {aside && (
+          <div className={styles.aside} style={asideStyle}>
+            {aside}
+          </div>
+        )}
+      </div>
+      {footer && <div className={styles.footer}>{footer}</div>}
+    </div>
+  );
+};
 
 export default ManageLayout;

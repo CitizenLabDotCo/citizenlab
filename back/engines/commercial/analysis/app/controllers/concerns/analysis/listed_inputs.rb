@@ -12,9 +12,13 @@ module Analysis
     private
 
     # The ids of the listed inputs in the project, the most recent first.
+    # Empty filters are dropped: a JSON body keeps the empty lists and strings
+    # that the ideas index never receives in its query string, where an empty
+    # list would match nothing. `false` stays: `transitive: false` matters.
     def listed_input_ids(project)
+      filters = params.fetch(:filters, {}).reject { |_key, value| value.respond_to?(:empty?) && value.empty? }
       listed = IdeasFinder.new(
-        params.fetch(:filters, {}),
+        filters,
         scope: policy_scope(Idea).submitted_or_published,
         current_user:,
         survey_responses: true

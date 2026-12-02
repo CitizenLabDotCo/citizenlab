@@ -18,8 +18,10 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
-import AskAiColumn from '../InputManager/AskAi/AskAiColumn';
+import AskAiBar from '../InputManager/AskAi/AskAiBar';
+import AskAiPanel from '../InputManager/AskAi/AskAiPanel';
 import askAiMessages from '../InputManager/AskAi/messages';
+import useAskAi from '../InputManager/AskAi/useAskAi';
 import useAskAiAvailable from '../InputManager/AskAi/useAskAiAvailable';
 import useBatchFeedback from '../InputManager/BatchBar/useBatchFeedback';
 import FilterMenu from '../InputManager/FilterMenu';
@@ -45,6 +47,7 @@ import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
 import AddResponseModal from './AddResponseModal';
 import { columnQuestions, initialColumns, panelQuestions } from './answers';
+import CitedResponse from './CitedResponse';
 import messages from './messages';
 import ResponseBatchBar from './ResponseBatchBar';
 import ResponsePanel from './ResponsePanel';
@@ -116,7 +119,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const [suggestingTags, setSuggestingTags] = useState(false);
   const analysisEnabled = useFeatureFlag({ name: 'analysis' });
   const askAiAvailable = useAskAiAvailable();
-  const [askingAi, setAskingAi] = useState(false);
+  const askAi = useAskAi();
   const { openInsights } = useListInsightsNavigation(phase);
   const questions = columnQuestions(fields ?? []);
   const columns = chosenColumns ?? initialColumns(fields ?? []);
@@ -258,17 +261,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
               onClick: () => downloadSurveyResults(locale, phase),
             }}
           />
-          {askAiAvailable && (
-            <SetupCard
-              id="ask-ai"
-              title={formatMessage(askAiMessages.askAi)}
-              behaviour={{
-                kind: 'action',
-                icon: 'sparkles-16',
-                onClick: () => setAskingAi((asking) => !asking),
-              }}
-            />
-          )}
           {openInsights && (
             <SetupCard
               id="open-in-insights"
@@ -295,22 +287,36 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
       }
       aside={
         askAiAvailable &&
-        askingAi &&
-        filteredTotal !== undefined && (
-          <AskAiColumn
+        askAi.state.visibility === 'open' && (
+          <AskAiPanel
             phaseId={phase.id}
-            filters={filterParameters}
+            phaseTitle={localize(phase.attributes.title_multiloc)}
+            askAi={askAi}
+            scopeSources={{
+              listFilters: filterParameters,
+              allFilters: scope,
+              selectedIds,
+            }}
             listedCount={filteredTotal}
+            allCount={phaseTotal}
             isFiltered={isFiltered}
             countLabel={(count) =>
               formatMessage(messages.responseCount, { count })
             }
-            onOpenInput={openPanel}
+            renderInput={(responseId) => (
+              <CitedResponse
+                responseId={responseId}
+                questions={panelQuestions(fields ?? [])}
+              />
+            )}
+            onManageInput={openPanel}
             onShowInputs={showOnly}
-            onClose={() => setAskingAi(false)}
           />
         )
       }
+      asideWidth={askAi.width}
+      isAsideExpanded={askAi.state.isExpanded}
+      footer={askAiAvailable && <AskAiBar phaseId={phase.id} askAi={askAi} />}
     >
       <ReviewTabs
         phase={phase}

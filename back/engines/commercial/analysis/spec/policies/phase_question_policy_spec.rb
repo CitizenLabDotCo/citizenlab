@@ -19,6 +19,7 @@ RSpec.describe Analysis::PhaseQuestionPolicy do
     it { is_expected.to permit(:index) }
     it { is_expected.to permit(:show) }
     it { is_expected.to permit(:create) }
+    it { is_expected.to permit(:update) }
 
     context 'when AI analysis is off' do
       # AI questions need AI analysis, so they go off with it.
@@ -51,6 +52,7 @@ RSpec.describe Analysis::PhaseQuestionPolicy do
     it { is_expected.not_to permit(:index) }
     it { is_expected.not_to permit(:show) }
     it { is_expected.not_to permit(:create) }
+    it { is_expected.not_to permit(:update) }
   end
 
   context 'for a resident' do

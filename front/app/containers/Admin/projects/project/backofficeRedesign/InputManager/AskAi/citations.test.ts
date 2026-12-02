@@ -1,4 +1,4 @@
-import { citedIds, parseAnswer } from './citations';
+import { citedIds, parseAnswer, plainAnswer } from './citations';
 
 const a = '0b5e6a52-1c2d-4e3f-8a9b-0c1d2e3f4a5b';
 const b = '9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a';
@@ -52,5 +52,13 @@ describe('citedIds', () => {
 
   it('is empty without citations', () => {
     expect(citedIds('Nothing to cite.')).toEqual([]);
+  });
+});
+
+describe('plainAnswer', () => {
+  it('drops the citations and the spaces before them', () => {
+    expect(plainAnswer(`Benches [${a}] [${b}], and trees [${b}].`)).toBe(
+      'Benches, and trees.'
+    );
   });
 });

@@ -4,9 +4,10 @@ require 'rails_helper'
 require 'rspec_api_documentation/dsl'
 
 resource 'Phase questions' do
-  explanation 'Managers ask AI a question about the inputs they list in the input manager. The answer cites ' \
-              'the inputs it is based on as `[<input id>]`. Questions are kept on the analysis that covers the ' \
-              'phase, together with the questions asked in the AI analysis screens.'
+  explanation 'Managers ask AI a question about the inputs they list in the input manager, in a chat that ' \
+              'follow-up questions continue. The answer cites the inputs it is based on as `[<input id>]`. ' \
+              'Questions are kept on the analysis that covers the phase, together with the questions asked in ' \
+              'the AI analysis screens.'
 
   before do
     header 'Content-Type', 'application/json'
@@ -27,7 +28,8 @@ resource 'Phase questions' do
 
   post 'web_api/v1/phases/:phase_id/questions' do
     parameter :question, 'The question', required: true
-    parameter :filters, 'The parameters of the ideas index that list the inputs to ask about, e.g. `projects`, `phase`, `search` or `input_topics`', required: false
+    parameter :filters, 'The parameters of the ideas index that list the inputs to ask about, e.g. `projects`, `phase`, `search` or `input_topics`. Left out in a chat, the question reads the inputs of the chat\'s last question.', required: false
+    parameter :chat_id, 'The chat the question follows up on. Left out, the question starts a chat.', required: false
 
     let(:question) { 'What do people ask for most?' }
     let(:filters) { { projects: [project.id], phase: phase.id } }
@@ -42,6 +44,54 @@ resource 'Phase questions' do
       asked = Analysis::Question.find(response_data[:id])
       expect(asked.inputs_ids).to eq [new_idea.id, old_idea.id, other_idea.id]
       expect(asked.analysis).to have_attributes(project:, main_custom_field: nil)
+      expect(asked.chat).to have_attributes(phase:, user: moderator)
+      expect(response_data.dig(:relationships, :chat, :data, :id)).to eq asked.chat_id
+    end
+
+    context 'in a chat' do
+      let(:chat) { create(:analysis_chat, phase:, user: moderator) }
+      let(:chat_id) { chat.id }
+      let(:filters) { nil }
+
+      before do
+        analysis = Analysis::MainAnalysisFinder.new(phase).find_or_create(moderator)
+        create(
+          :analysis_question,
+          chat:,
+          background_task: create(:q_and_a_task, analysis:),
+          insight_attributes: { analysis:, filters: {}, inputs_ids: [old_idea.id] }
+        )
+      end
+
+      example 'Follow up on the inputs of the chat' do
+        expect { do_request }.not_to change(Analysis::Chat, :count)
+
+        assert_status 201
+        asked = Analysis::Question.find(response_data[:id])
+        expect(asked).to have_attributes(chat:, inputs_ids: [old_idea.id])
+        expect(json_response_body[:meta]).to eq({ listed_count: 1 })
+      end
+
+      context 'with filters' do
+        let(:filters) { { projects: [project.id], phase: phase.id } }
+
+        example 'Follow up on the listed inputs instead', document: false do
+          do_request
+
+          assert_status 201
+          expect(Analysis::Question.find(response_data[:id])).to have_attributes(
+            chat:, inputs_ids: [new_idea.id, old_idea.id, other_idea.id]
+          )
+        end
+      end
+
+      context 'when the chat is another manager\'s' do
+        let(:chat) { create(:analysis_chat, phase:, user: create(:admin)) }
+
+        example_request '[error] Follow up in a chat of someone else', document: false do
+          assert_status 404
+        end
+      end
     end
 
     example 'Keep the question on the analysis the AI analysis screens use', document: false do
@@ -72,6 +122,17 @@ resource 'Phase questions' do
       expect(response_data[:attributes]).to include(inputs_count: 2, capped: true)
       expect(json_response_body[:meta]).to eq({ listed_count: 3 })
       expect(Analysis::Question.find(response_data[:id]).inputs_ids).to eq [new_idea.id, old_idea.id]
+    end
+
+    context 'with filters the list does not use' do
+      let(:filters) { { projects: [project.id], phase: phase.id, idea_status: [], assignee: [], search: '' } }
+
+      example 'Ask about all listed inputs', document: false do
+        do_request
+
+        assert_status 201
+        expect(response_data[:attributes][:inputs_count]).to eq 3
+      end
     end
 
     context 'when nothing is listed' do
@@ -108,7 +169,14 @@ resource 'Phase questions' do
     end
 
     example 'Answer with the inputs it cites, once the job has run', document: false do
-      llm = instance_double(Analysis::LLM::GPT54, usable_context_window: 900_000, chat: 'Parking [2], and more [9].')
+      llm = instance_double(Analysis::LLM::GPT54, usable_context_window: 900_000, chat: <<~RESPONSE)
+        ANSWER:
+        Parking [2], and more [9].
+
+        RELEVANT: 1, 2
+        LOOKED FOR: Contributions about parking.
+        FOLLOW-UP: Where do people want to park?
+      RESPONSE
       allow(Analysis::LLM::GPT54).to receive(:new).and_return(llm)
       do_request
       asked = Analysis::Question.find(response_data[:id])
@@ -116,7 +184,12 @@ resource 'Phase questions' do
 
       asked.reload
       expect(asked.background_task.state).to eq 'succeeded'
-      expect(asked.answer).to eq "Parking [#{old_idea.id}], and more."
+      expect(asked).to have_attributes(
+        answer: "Parking [#{old_idea.id}], and more.",
+        looked_for: 'Contributions about parking.',
+        matched_count: 2,
+        follow_ups: ['Where do people want to park?']
+      )
     end
 
     context 'when the user does not manage the project' do
@@ -139,30 +212,46 @@ resource 'Phase questions' do
 
   context 'with earlier questions' do
     let(:analysis) { Analysis::MainAnalysisFinder.new(phase).find_or_create(moderator) }
+    let(:chat) { create(:analysis_chat, phase:, user: moderator) }
     let!(:asked_here) do
       Analysis::Question.create!(
         background_task: Analysis::QAndATask.new(analysis:, state: 'succeeded', started_at: 1.minute.ago, ended_at: Time.now),
+        chat:,
         question: 'What about parking?',
         answer: "Parking [#{new_idea.id}]",
         q_and_a_method: 'cited_llm',
+        looked_for: 'Contributions about parking.',
+        matched_count: 1,
+        follow_ups: ['Where?'],
         insight_attributes: { analysis:, filters: {}, inputs_ids: [new_idea.id], custom_field_ids: {} }
       )
     end
+    let!(:asked_first) do
+      create(:analysis_question, chat:, created_at: 1.hour.ago, insight_attributes: { analysis:, filters: {} }, background_task: create(:q_and_a_task, analysis:))
+    end
     let!(:asked_in_ai_analysis) do
-      create(:analysis_question, created_at: 1.hour.ago, insight_attributes: { analysis:, filters: {} }, background_task: create(:q_and_a_task, analysis:))
+      create(:analysis_question, insight_attributes: { analysis:, filters: {} }, background_task: create(:q_and_a_task, analysis:))
     end
     let!(:other_phase_question) { create(:analysis_question) }
 
     get 'web_api/v1/phases/:phase_id/questions' do
-      example_request 'List the earlier questions of the phase, the oldest first' do
+      parameter :chat_id, 'The chat to list the questions of', required: true
+
+      let(:chat_id) { chat.id }
+
+      example_request 'List the questions of a chat, the oldest first' do
         assert_status 200
-        expect(response_data.pluck(:id)).to eq [asked_in_ai_analysis.id, asked_here.id]
+        expect(response_data.pluck(:id)).to eq [asked_first.id, asked_here.id]
         expect(response_data.last[:attributes]).to include(
           question: 'What about parking?',
           answer: "Parking [#{new_idea.id}]",
           status: 'succeeded',
           inputs_count: 1,
-          capped: false
+          capped: false,
+          looked_for: 'Contributions about parking.',
+          matched_count: 1,
+          follow_ups: ['Where?'],
+          feedback: nil
         )
       end
 
@@ -188,6 +277,49 @@ resource 'Phase questions' do
 
         example_request '[error] Get a question of another phase', document: false do
           assert_status 404
+        end
+      end
+    end
+
+    patch 'web_api/v1/phases/:phase_id/questions/:id' do
+      with_options scope: :question do
+        parameter :feedback, 'Whether the answer helped: `up`, `down`, or `null` to take the feedback back', required: true
+      end
+
+      let(:id) { asked_here.id }
+      let(:feedback) { 'down' }
+
+      example_request 'Give feedback on an answer' do
+        assert_status 200
+        expect(response_data[:attributes][:feedback]).to eq 'down'
+        expect(asked_here.reload.feedback).to eq 'down'
+      end
+
+      context 'when taking the feedback back' do
+        let(:feedback) { nil }
+
+        before { asked_here.update!(feedback: 'up') }
+
+        example_request 'Take feedback back', document: false do
+          assert_status 200
+          expect(asked_here.reload.feedback).to be_nil
+        end
+      end
+
+      context 'with an unknown feedback' do
+        let(:feedback) { 'meh' }
+
+        example_request '[error] Give an unknown feedback', document: false do
+          assert_status 422
+          expect(json_response_body.dig(:errors, :feedback, 0, :error)).to eq 'inclusion'
+        end
+      end
+
+      context 'when the user does not manage the project' do
+        let(:user) { create(:project_moderator) }
+
+        example_request '[error] Give feedback in a project the user does not manage', document: false do
+          assert_status 401
         end
       end
     end

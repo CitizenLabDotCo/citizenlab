@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Analysis
-  # Questions to AI about the inputs of a phase, asked from the input manager.
+  # Questions to AI about the inputs of a phase, and the chats they are asked
+  # in, from the input manager.
   # The record is the phase. Answers quote the inputs, so only those who
   # manage the project read them, and only where AI questions are on.
   class PhaseQuestionPolicy < ApplicationPolicy
@@ -14,6 +15,10 @@ module Analysis
     end
 
     def create?
+      index?
+    end
+
+    def update?
       index?
     end
 

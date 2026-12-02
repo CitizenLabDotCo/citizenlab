@@ -37,6 +37,14 @@ export const AllVariants: Story = {
           />
         </Row>
       ))}
+      <Row>
+        <IconButton icon="thumbs-up-16" aria-label="Good answer" isSelected />
+        <IconButton
+          icon="thumbs-down-16"
+          aria-label="Bad answer"
+          isSelected={false}
+        />
+      </Row>
       {sizes.map((size) => (
         <Row key={`bordered-${size}`}>
           <IconButton

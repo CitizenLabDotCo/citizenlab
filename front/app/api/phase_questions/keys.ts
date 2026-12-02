@@ -5,8 +5,8 @@ const baseKey = { type: 'phase_question' };
 const phaseQuestionsKeys = {
   all: () => [baseKey],
   lists: () => [{ ...baseKey, operation: 'list' }],
-  list: ({ phaseId }: { phaseId: string }) => [
-    { ...baseKey, operation: 'list', parameters: { phaseId } },
+  list: ({ phaseId, chatId }: { phaseId: string; chatId?: string }) => [
+    { ...baseKey, operation: 'list', parameters: { phaseId, chatId } },
   ],
   items: () => [{ ...baseKey, operation: 'item' }],
   item: ({ id }: { id: string }) => [

@@ -23,8 +23,11 @@ import ReviewTabs from '../ReviewQueue/ReviewTabs';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
 import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
-import AskAiColumn from './AskAi/AskAiColumn';
+import AskAiBar from './AskAi/AskAiBar';
+import AskAiPanel from './AskAi/AskAiPanel';
+import CitedIdea from './AskAi/CitedIdea';
 import askAiMessages from './AskAi/messages';
+import useAskAi from './AskAi/useAskAi';
 import useAskAiAvailable from './AskAi/useAskAiAvailable';
 import { BatchAttribute } from './BatchBar/useBatchActions';
 import { ColumnKey, getColumns } from './columns';
@@ -132,7 +135,7 @@ const InputManager = ({ project, phase }: Props) => {
   const analysisEnabled = useFeatureFlag({ name: 'analysis' });
   const [suggestingTags, setSuggestingTags] = useState(false);
   const askAiAvailable = useAskAiAvailable();
-  const [askingAi, setAskingAi] = useState(false);
+  const askAi = useAskAi();
   const presets = useStatPresets({ type, phase, counts, statuses });
   const activePreset = presets.find((preset) =>
     isOnlyFilter(filters, preset.filter)
@@ -249,27 +252,33 @@ const InputManager = ({ project, phase }: Props) => {
           onSuggestTags={
             analysisEnabled ? () => setSuggestingTags(true) : undefined
           }
-          onToggleAskAi={
-            askAiAvailable ? () => setAskingAi((asking) => !asking) : undefined
-          }
         />
       }
       aside={
         askAiAvailable &&
-        askingAi &&
-        filteredTotal !== undefined && (
-          <AskAiColumn
+        askAi.state.visibility === 'open' && (
+          <AskAiPanel
             phaseId={phase.id}
-            filters={filterParameters}
+            phaseTitle={localize(phase.attributes.title_multiloc)}
+            askAi={askAi}
+            scopeSources={{
+              listFilters: filterParameters,
+              allFilters: scope,
+              selectedIds: selection.selectedIds,
+            }}
             listedCount={filteredTotal}
+            allCount={counts?.total}
             isFiltered={hasFilters}
             countLabel={termCount}
-            onOpenInput={openPanel}
+            renderInput={(ideaId) => <CitedIdea ideaId={ideaId} />}
+            onManageInput={openPanel}
             onShowInputs={showOnly}
-            onClose={() => setAskingAi(false)}
           />
         )
       }
+      asideWidth={askAi.width}
+      isAsideExpanded={askAi.state.isExpanded}
+      footer={askAiAvailable && <AskAiBar phaseId={phase.id} askAi={askAi} />}
     >
       <ReviewTabs
         phase={phase}

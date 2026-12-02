@@ -3,22 +3,20 @@
 module Analysis
   module WebApi
     module V1
-      # Questions to AI about the inputs a manager lists in the input manager.
-      # They are stored as questions of the analysis that covers the phase, so
-      # the AI analysis screens show them too, and questions asked there show
-      # up here.
+      # Questions to AI about the inputs a manager lists in the input manager,
+      # asked in chats (see Chat). They are stored as questions of the analysis
+      # that covers the phase, so the AI analysis screens show them too.
       class PhaseQuestionsController < ApplicationController
         include ListedInputs
-
-        # Enough to scroll back through, while the list stays light.
-        MAX_LISTED = 50
 
         skip_after_action :verify_policy_scoped, only: %i[index show]
         before_action :set_phase
 
+        # The questions of one of the manager's chats, the oldest first.
         def index
           authorize @phase, policy_class: PhaseQuestionPolicy
-          questions = questions_scope.includes(:background_task, :insight).order(created_at: :desc).limit(MAX_LISTED).reverse
+          chat = chats.find(params.require(:chat_id))
+          questions = questions_scope.where(chat:).includes(:background_task, :insight).order(:created_at)
 
           render json: serialize(questions)
         end
@@ -30,22 +28,41 @@ module Analysis
           render json: serialize(question)
         end
 
-        # Reads the listed inputs (see ListedInputs), at most the
+        # Without a `chat_id`, starts a chat. A question in a chat reads the
+        # inputs of the chat's last question, unless `filters` are given: then
+        # it reads the listed inputs (see ListedInputs). Either way at most the
         # CitedQuestionService::MAX_INPUTS most recent ones.
         def create
           authorize @phase, policy_class: PhaseQuestionPolicy
 
-          input_ids = listed_input_ids(@phase.project)
+          chat = params[:chat_id] && chats.find(params[:chat_id])
+          input_ids = chat && params[:filters].blank? ? chat.questions.last&.inputs_ids || [] : listed_input_ids(@phase.project)
           return render_error(:no_inputs) if input_ids.empty?
 
           analysis = MainAnalysisFinder.new(@phase).find_or_create(current_user)
           return render_error(:no_analysis) if !analysis
 
-          question = create_question(analysis, input_ids.first(CitedQuestionService::MAX_INPUTS))
+          question = ActiveRecord::Base.transaction do
+            chat ||= Chat.create!(phase: @phase, user: current_user)
+            chat.touch
+            create_question(analysis, chat, input_ids.first(CitedQuestionService::MAX_INPUTS))
+          end
           SideFxQuestionService.new.after_create(question, current_user)
           CitedQuestionJob.perform_later(question, @phase, current_user.locale)
 
           render json: serialize(question, meta: { listed_count: input_ids.size }), status: :created
+        end
+
+        # Takes a manager's thumbs up or down on the answer, or `null` to undo it.
+        def update
+          authorize @phase, policy_class: PhaseQuestionPolicy
+          question = questions_scope.find(params[:id])
+
+          if question.update(feedback: params.require(:question).permit(:feedback)[:feedback])
+            render json: serialize(question)
+          else
+            render json: { errors: question.errors.details }, status: :unprocessable_entity
+          end
         end
 
         private
@@ -54,14 +71,19 @@ module Analysis
           @phase = Phase.find(params[:phase_id])
         end
 
+        def chats
+          Chat.where(phase: @phase, user: current_user)
+        end
+
         def questions_scope
           analysis = MainAnalysisFinder.new(@phase).find
           Question.joins(:insight).where(insight: { analysis: analysis || Analysis.none })
         end
 
-        def create_question(analysis, input_ids)
+        def create_question(analysis, chat, input_ids)
           Question.create!(
             background_task: QAndATask.new(analysis:),
+            chat:,
             question: params.require(:question),
             q_and_a_method: CitedQuestionService::Q_AND_A_METHOD,
             insight_attributes: {

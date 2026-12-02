@@ -13,11 +13,16 @@ import Tooltip from '../Tooltip';
 import styles from './IconButton.module.css';
 import '../tokens.css';
 
-// Figma only draws Selected on Bordered.
 type VariantProps =
   | {
       variant?: 'ghost';
       isSelected?: undefined;
+    }
+  | {
+      variant?: 'ghost';
+      // A ghost toggle in a row of ghost actions, such as a thumbs up on an answer.
+      isSelected: boolean;
+      href?: never;
     }
   | {
       variant: 'bordered';
@@ -80,7 +85,7 @@ const IconButton = ({
 
   const hasReason = !!disabledReason;
 
-  const isToggle = variant === 'bordered' && isSelected !== undefined;
+  const isToggle = isSelected !== undefined;
 
   const button = isToggle ? (
     <AriaToggleButton
@@ -96,7 +101,9 @@ const IconButton = ({
       data-cy={dataCy}
     >
       <Icon name={icon} className={styles.icon} />
-      {isSelected && <span className={styles.selectedDot} aria-hidden />}
+      {isSelected && variant === 'bordered' && (
+        <span className={styles.selectedDot} aria-hidden />
+      )}
     </AriaToggleButton>
   ) : href && !hasReason ? (
     <AriaLink

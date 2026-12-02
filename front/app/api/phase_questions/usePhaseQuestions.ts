@@ -6,17 +6,19 @@ import fetcher from 'utils/cl-react-query/fetcher';
 import phaseQuestionsKeys from './keys';
 import { IPhaseQuestions, PhaseQuestionsKeys } from './types';
 
-const fetchPhaseQuestions = (phaseId: string) =>
+const fetchPhaseQuestions = (phaseId: string, chatId?: string) =>
   fetcher<IPhaseQuestions>({
     path: `/phases/${phaseId}/questions`,
     action: 'get',
+    queryParams: { chat_id: chatId },
   });
 
-/** The questions asked to AI about the inputs of a phase, the oldest first. */
-const usePhaseQuestions = (phaseId: string) =>
+/** The questions of a chat with AI about the inputs of a phase, the oldest first. */
+const usePhaseQuestions = (phaseId: string, chatId: string | undefined) =>
   useQuery<IPhaseQuestions, CLErrors, IPhaseQuestions, PhaseQuestionsKeys>({
-    queryKey: phaseQuestionsKeys.list({ phaseId }),
-    queryFn: () => fetchPhaseQuestions(phaseId),
+    queryKey: phaseQuestionsKeys.list({ phaseId, chatId }),
+    queryFn: () => fetchPhaseQuestions(phaseId, chatId),
+    enabled: !!chatId,
   });
 
 export default usePhaseQuestions;
