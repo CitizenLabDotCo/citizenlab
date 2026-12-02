@@ -10,6 +10,8 @@ import { ManagerType } from 'components/admin/PostManager';
 
 import { useIntl } from 'utils/cl-intl';
 
+import listInsightsMessages from '../../ListInsights/messages';
+import useListInsightsNavigation from '../../ListInsights/useListInsightsNavigation';
 import InputImporterModal from '../../Phase/BuildPanel/BuildFields/MethodSection/VotingOptionsSection/InputImporterModal';
 import askAiMessages from '../AskAi/messages';
 import messages from '../messages';
@@ -62,6 +64,15 @@ const SideColumn = ({
   );
   const [offlineOpened, setOfflineOpened] = useState(false);
   const [importOpened, setImportOpened] = useState(false);
+  const { openInsights } = useListInsightsNavigation(phase);
+  const openInInsights = openInsights && (
+    <Disclosure
+      header="button"
+      title={formatMessage(listInsightsMessages.openInInsights)}
+      actionIcon="file-chart-column-16"
+      onPress={openInsights}
+    />
+  );
   const exports = (
     <ExportRow type={type} projectId={project.id} selectedIds={selectedIds} />
   );
@@ -90,6 +101,7 @@ const SideColumn = ({
             actionIcon="upload-16"
             onPress={() => setImportOpened(true)}
           />
+          {openInInsights}
           {exports}
         </Card>
       ) : (
@@ -110,6 +122,7 @@ const SideColumn = ({
               onPress={onSuggestTags}
             />
           )}
+          {openInInsights}
           {exports}
         </OfflineCollection>
       )}

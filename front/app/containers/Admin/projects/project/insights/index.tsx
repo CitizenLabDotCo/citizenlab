@@ -34,6 +34,7 @@ import { captureAllMapScreenshots } from 'utils/mapViewRegistry';
 import { useParams } from 'utils/router';
 
 import { getAnalysisScope } from '../../_shared/components/AnalysisBanner/utils';
+import ListFilters from '../backofficeRedesign/ListInsights/ListFilters';
 import InsightsSkeleton from '../backofficeRedesign/WorkspaceSkeleton/InsightsSkeleton';
 
 import DemographicsSection from './demographics/DemographicsSection';
@@ -448,7 +449,10 @@ const InsightsContent = () => {
                 {panelActions}
               </RecommendedActions>
             </div>
-            <div className={styles.dashboardPanel}>{dashboard}</div>
+            <div className={styles.dashboardPanel}>
+              <ListFilters phase={phase.data} />
+              {dashboard}
+            </div>
           </div>
         </div>
       ) : (

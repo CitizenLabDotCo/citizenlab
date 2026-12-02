@@ -139,7 +139,7 @@ class WebApi::V1::PhasesController < ApplicationController
       ).generate_results
     else
       logic_ids = params[:filter_logic_ids].presence || [] # Array of page and option IDs
-      Surveys::ResultsWithLogicGenerator.new(@phase).generate_results(logic_ids:)
+      Surveys::ResultsWithLogicGenerator.new(@phase, input_ids: listed_response_ids).generate_results(logic_ids:)
     end
 
     render json: raw_json(results)
@@ -305,6 +305,21 @@ class WebApi::V1::PhasesController < ApplicationController
   def set_phase
     @phase = Phase.find params[:id]
     authorize @phase
+  end
+
+  # `filters` takes the parameters of the ideas index, so the survey results
+  # count only the responses the input manager lists with those filters. The
+  # analysis engine's AI features read the listed inputs the same way.
+  def listed_response_ids
+    return if params[:filters].blank?
+
+    filters = params[:filters].merge(phase: @phase.id, transitive: 'false')
+    IdeasFinder.new(
+      filters,
+      scope: policy_scope(Idea).submitted_or_published,
+      current_user:,
+      survey_responses: true
+    ).find_records.pluck(:id)
   end
 
   def phase_params_for_create

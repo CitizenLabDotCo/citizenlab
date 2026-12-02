@@ -24,9 +24,6 @@ import useAskAiAvailable from '../InputManager/AskAi/useAskAiAvailable';
 import useBatchFeedback from '../InputManager/BatchBar/useBatchFeedback';
 import FilterMenu from '../InputManager/FilterMenu';
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
-import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
-import useLikelySpamCategory from '../InputManager/FilterMenu/useLikelySpamCategory';
-import useTagsCategory from '../InputManager/FilterMenu/useTagsCategory';
 import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
@@ -36,6 +33,8 @@ import useManagerParams from '../InputManager/useManagerParams';
 import usePanelNavigation from '../InputManager/usePanelNavigation';
 import useSelection from '../InputManager/useSelection';
 import useTagOptions from '../InputManager/useTagOptions';
+import listInsightsMessages from '../ListInsights/messages';
+import useListInsightsNavigation from '../ListInsights/useListInsightsNavigation';
 import EmptyState from '../Phase/EmptyState';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
@@ -51,6 +50,7 @@ import ResponsePanel from './ResponsePanel';
 import ResponseTable from './ResponseTable';
 import styles from './SurveyResponseManager.module.css';
 import usePendingDelete from './usePendingDelete';
+import useResponseFilterCategories from './useResponseFilterCategories';
 import 'design-system/tokens.css';
 
 const PAGE_SIZE = 20;
@@ -116,6 +116,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const analysisEnabled = useFeatureFlag({ name: 'analysis' });
   const askAiAvailable = useAskAiAvailable();
   const [askingAi, setAskingAi] = useState(false);
+  const { openInsights } = useListInsightsNavigation(phase);
   const questions = columnQuestions(fields ?? []);
   const columns = chosenColumns ?? initialColumns(fields ?? []);
 
@@ -143,30 +144,16 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     (responses && getPageNumberFromUrl(responses.links.last)) || 1;
   const phaseTotal = phaseCounts?.data.attributes.total;
   const filteredTotal = filteredCounts?.data.attributes.total;
-  // Each count follows the other filters, but not its own.
-  const channelCategory = useChannelCategory({
-    selected: filters.channels,
-    onChange: (channels) => setFilters({ channels }),
-    counts: filteredCounts?.data.attributes.channel,
-  });
   const tagOptions = useTagOptions(project.id);
   const tagLabels = new Map(
     tagOptions.map((option) => [option.value, option.label])
   );
-  const tagsCategory = useTagsCategory({
-    options: tagOptions,
-    selected: filters.topics,
-    onChange: (topics) => setFilters({ topics }),
-    counts: filteredCounts?.data.attributes.input_topic_id,
+  const categories = useResponseFilterCategories({
+    tagOptions,
+    filters,
+    setFilters,
+    counts: filteredCounts?.data.attributes,
   });
-  const likelySpamCategory = useLikelySpamCategory({
-    isSelected: !!filters.likelySpam,
-    onChange: (likelySpam) => setFilters({ likelySpam }),
-    count: filteredCounts?.data.attributes.likely_spam,
-  });
-  const categories = likelySpamCategory
-    ? [channelCategory, tagsCategory, likelySpamCategory]
-    : [channelCategory, tagsCategory];
   const isFiltered =
     !!searchTerm ||
     filters.channels.length > 0 ||
@@ -272,6 +259,17 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
                 kind: 'action',
                 icon: 'sparkles-16',
                 onClick: () => setAskingAi((asking) => !asking),
+              }}
+            />
+          )}
+          {openInsights && (
+            <SetupCard
+              id="open-in-insights"
+              title={formatMessage(listInsightsMessages.openInInsights)}
+              behaviour={{
+                kind: 'action',
+                icon: 'file-chart-column-16',
+                onClick: openInsights,
               }}
             />
           )}

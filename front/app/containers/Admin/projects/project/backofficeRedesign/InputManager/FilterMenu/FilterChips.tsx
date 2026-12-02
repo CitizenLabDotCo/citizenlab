@@ -20,6 +20,8 @@ interface Props {
   preset?: { label: string; onRemove: () => void };
   /** Set when the list shows only the inputs an AI answer cites. */
   cited?: { label: string; onRemove: () => void };
+  /** Set where no search field shows the search, as in Insights. */
+  search?: { label: string; onRemove: () => void };
   onClearAll: () => void;
 }
 
@@ -37,6 +39,7 @@ const FilterChips = ({
   count,
   preset,
   cited,
+  search,
   onClearAll,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -48,7 +51,7 @@ const FilterChips = ({
     (category) => !category.isActive
   );
 
-  if (activeCategories.length === 0 && !cited) return null;
+  if (activeCategories.length === 0 && !cited && !search) return null;
 
   return (
     <FilterBar
@@ -73,6 +76,9 @@ const FilterChips = ({
         </Menu>
       }
     >
+      {search && (
+        <FilterChip label={search.label} onRemove={search.onRemove} />
+      )}
       {cited && <FilterChip label={cited.label} onRemove={cited.onRemove} />}
       {preset && (
         <FilterChip label={preset.label} onRemove={preset.onRemove} />
