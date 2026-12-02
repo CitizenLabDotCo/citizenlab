@@ -700,6 +700,8 @@ jobs:
             {
               echo "export ECS_CLUSTER=$ecs_cluster"
               echo "export AWS_DEFAULT_REGION=$region"
+              # AWS_REGION wins over AWS_DEFAULT_REGION, and the project sets it.
+              echo "export AWS_REGION=$region"
               echo "export AWS_ACCESS_KEY_ID=$key"
               echo "export AWS_SECRET_ACCESS_KEY=$secret"
               echo "export AWS_SESSION_TOKEN=$token"
