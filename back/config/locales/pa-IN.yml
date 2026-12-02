@@ -183,6 +183,8 @@ pa-IN:
       logic_go_to_section: ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
       logic_if_answered_end: ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਲਈ <strong>%{option}</strong> ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਤਾਂ ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਹੋਰ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
       logic_if_answered_go_to: ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਲਈ <strong>%{option}</strong> ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
+      logic_if_not_answered_end: ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਨਹੀਂ ਦਿੱਤਾ ਹੈ, ਤਾਂ ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਵੀ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
+      logic_if_not_answered_go_to: ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਨਹੀਂ ਦਿੱਤਾ ਹੈ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
       logic_no_further_questions: ਤੁਹਾਡੇ ਜਵਾਬਾਂ ਦੇ ਅਧਾਰ 'ਤੇ, ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਹੋਰ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
       logic_section: ਸੈਕਸ਼ਨ %{letter}
       matrix_print_description: ਹਰੇਕ ਕਤਾਰ ਲਈ, ਆਪਣੀ ਪਸੰਦ ਨੂੰ ਦਰਸਾਉਣ ਲਈ ਇੱਕ ਚੱਕਰ ਨੂੰ ਕਰਾਸ ਨਾਲ ਚਿੰਨ੍ਹਿਤ ਕਰੋ।

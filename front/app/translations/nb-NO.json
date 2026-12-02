@@ -1157,6 +1157,7 @@
   "app.components.formBuilder.otherOption": "Alternativet \"Annet\"",
   "app.components.formBuilder.otherOptionTooltip": "Tillat deltakerne å legge inn et tilpasset svar hvis de oppgitte svarene ikke stemmer overens med deres preferanser",
   "app.components.formBuilder.page": "Side",
+  "app.components.formBuilder.pageNotInForm": "Siden eksisterer ikke lenger",
   "app.components.formBuilder.pageRuleLabel": "Neste side er:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "Hvis ingen logikk er lagt til, vil skjemaet følge sin normale flyt. Hvis både siden og spørsmålene har logikk, vil spørsmålslogikken ha forrang. Sørg for at dette stemmer overens med den tiltenkte flyten For mer informasjon, besøk {supportPageLink}",
   "app.components.formBuilder.pinCount.maximum": "Maksimum",

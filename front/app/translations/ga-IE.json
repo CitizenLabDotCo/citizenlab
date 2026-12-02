@@ -1157,6 +1157,7 @@
   "app.components.formBuilder.otherOption": "Rogha \"Eile\"",
   "app.components.formBuilder.otherOptionTooltip": "Lig do rannpháirtithe freagra saincheaptha a iontráil mura bhfuil na freagraí a tugadh ag teacht lena rogha",
   "app.components.formBuilder.page": "Leathanach",
+  "app.components.formBuilder.pageNotInForm": "Níl an leathanach ann a thuilleadh",
   "app.components.formBuilder.pageRuleLabel": "Seo an leathanach seo a leanas:",
   "app.components.formBuilder.pagesLogicHelperTextDefault1": "Mura gcuirtear aon loighic leis, leanfaidh an fhoirm a gnáthshreabhadh. Má tá loighic sa leathanach agus sna ceisteanna araon, beidh tosaíocht ag loighic na gceiste. Cinntigh go n-ailíníonn sé seo leis an sreabhadh atá beartaithe agat. Le haghaidh tuilleadh eolais, tabhair cuairt ar {supportPageLink}",
   "app.components.formBuilder.pinCount.maximum": "Uasmhéid",
