@@ -13,7 +13,7 @@ module AIAssistant
       end
 
       def self.skill_name
-        'govocal-project-setup'
+        'govocal-project-setup-in-app'
       end
 
       # Only its survey design guidance: the rest of the skill sets up whole projects.

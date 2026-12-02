@@ -30,7 +30,12 @@ module ReportBuilder
       # The record exists before the first model call: the run writes its messages
       # through it, the versions it writes point at it, and the cancel endpoint marks
       # it while the run is going.
-      run_record = ::AIAssistant::Run.create!(conversation: report.chat!(locale: locale), kind: Report::GENERATION_KIND)
+      # The chat keeps the language it was opened in, even when a later generation
+      # writes the report in another one: it holds what admins actually said to each
+      # other, and a conversation does not change language halfway through.
+      run_record = ::AIAssistant::Run.create!(
+        conversation: report.chat!(locale: locale), kind: Report::GENERATION_KIND
+      )
       composer = Composition::ReportComposer.new(
         report.reported_project,
         locale: locale,
