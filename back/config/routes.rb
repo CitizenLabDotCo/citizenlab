@@ -279,6 +279,7 @@ Rails.application.routes.draw do
           post 'similar', on: :collection, action: 'similar_ideas'
         end
         resources :manual_responses, only: [:create]
+        resources :input_review_items, only: %i[index create]
         post 'spam_checks', to: 'spam_checks#scan'
 
         resource :insights, only: [], controller: 'insights/phase_insights' do
@@ -437,6 +438,13 @@ Rails.application.routes.draw do
       resources :avatars, only: %i[index show]
 
       resources :ideas_phases, only: %i[show]
+      resources :input_review_items, only: %i[show] do
+        member do
+          post :rerun
+          post :approve
+          post :reject
+        end
+      end
 
       resources :id_methods, only: [:index] do
         get :first_enabled_verification_method, on: :collection

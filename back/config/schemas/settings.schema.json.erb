@@ -846,6 +846,19 @@
         }
       },
 
+      "input_review_queue": {
+        "type": "object",
+        "title": "Input Review Queue",
+        "description": "Proof of concept: let managers paste messages from other channels (email, WhatsApp, voicemail) into a queue, where AI matches them to the phase's form before a manager approves them as inputs.",
+        "development": true,
+        "additionalProperties": false,
+        "required": ["allowed", "enabled"],
+        "properties": {
+          "allowed": { "type": "boolean", "default": false},
+          "enabled": { "type": "boolean", "default": false}
+        }
+      },
+
       "project_static_pages": {
         "type": "object",
         "title": "Project Static Pages",

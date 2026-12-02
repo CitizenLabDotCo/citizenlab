@@ -152,6 +152,7 @@ ALTER TABLE IF EXISTS ONLY public.event_files DROP CONSTRAINT IF EXISTS fk_rails
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_575368d182;
 ALTER TABLE IF EXISTS ONLY public.custom_field_answers DROP CONSTRAINT IF EXISTS fk_rails_56fa027c1d;
 ALTER TABLE IF EXISTS ONLY public.idea_exposures DROP CONSTRAINT IF EXISTS fk_rails_55d2ba0ca8;
+ALTER TABLE IF EXISTS ONLY public.input_review_items DROP CONSTRAINT IF EXISTS fk_rails_54fbdc8796;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_5471f55cd6;
 ALTER TABLE IF EXISTS ONLY public.identities DROP CONSTRAINT IF EXISTS fk_rails_5373344100;
 ALTER TABLE IF EXISTS ONLY public.permissions_custom_fields DROP CONSTRAINT IF EXISTS fk_rails_50335fc43f;
@@ -355,6 +356,7 @@ DROP INDEX IF EXISTS public.index_internal_comments_on_author_id;
 DROP INDEX IF EXISTS public.index_input_topics_on_rgt;
 DROP INDEX IF EXISTS public.index_input_topics_on_project_id;
 DROP INDEX IF EXISTS public.index_input_topics_on_parent_id;
+DROP INDEX IF EXISTS public.index_input_review_items_on_phase_id;
 DROP INDEX IF EXISTS public.index_impact_tracking_sessions_on_user_id;
 DROP INDEX IF EXISTS public.index_impact_tracking_sessions_on_monthly_user_hash;
 DROP INDEX IF EXISTS public.index_impact_tracking_sessions_on_highest_role;
@@ -643,6 +645,7 @@ ALTER TABLE IF EXISTS ONLY public.invites DROP CONSTRAINT IF EXISTS invites_pkey
 ALTER TABLE IF EXISTS ONLY public.invites_imports DROP CONSTRAINT IF EXISTS invites_imports_pkey;
 ALTER TABLE IF EXISTS ONLY public.internal_comments DROP CONSTRAINT IF EXISTS internal_comments_pkey;
 ALTER TABLE IF EXISTS ONLY public.input_topics DROP CONSTRAINT IF EXISTS input_topics_pkey;
+ALTER TABLE IF EXISTS ONLY public.input_review_items DROP CONSTRAINT IF EXISTS input_review_items_pkey;
 ALTER TABLE IF EXISTS ONLY public.impact_tracking_sessions DROP CONSTRAINT IF EXISTS impact_tracking_sessions_pkey;
 ALTER TABLE IF EXISTS ONLY public.impact_tracking_salts DROP CONSTRAINT IF EXISTS impact_tracking_salts_pkey;
 ALTER TABLE IF EXISTS ONLY public.impact_tracking_pageviews DROP CONSTRAINT IF EXISTS impact_tracking_pageviews_pkey;
@@ -821,6 +824,7 @@ DROP TABLE IF EXISTS public.jobs_trackers;
 DROP TABLE IF EXISTS public.invites_imports;
 DROP TABLE IF EXISTS public.internal_comments;
 DROP TABLE IF EXISTS public.input_topics;
+DROP TABLE IF EXISTS public.input_review_items;
 DROP TABLE IF EXISTS public.impact_tracking_salts;
 DROP TABLE IF EXISTS public.impact_tracking_pageviews;
 DROP TABLE IF EXISTS public.identities;
@@ -3352,6 +3356,30 @@ CREATE TABLE public.impact_tracking_pageviews (
 CREATE TABLE public.impact_tracking_salts (
     id uuid DEFAULT shared_extensions.gen_random_uuid() NOT NULL,
     salt character varying,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: input_review_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.input_review_items (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    phase_id uuid NOT NULL,
+    channel character varying NOT NULL,
+    kind character varying NOT NULL,
+    raw_text text,
+    from_label character varying,
+    received_at timestamp(6) without time zone NOT NULL,
+    status character varying DEFAULT 'pending'::character varying NOT NULL,
+    reject_reason character varying,
+    reject_note text,
+    ai_status character varying DEFAULT 'pending'::character varying NOT NULL,
+    ai_result jsonb DEFAULT '{}'::jsonb NOT NULL,
+    input_ids uuid[] DEFAULT '{}'::uuid[] NOT NULL,
+    reviewed_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL
 );
@@ -6546,6 +6574,14 @@ ALTER TABLE ONLY public.impact_tracking_sessions
 
 
 --
+-- Name: input_review_items input_review_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.input_review_items
+    ADD CONSTRAINT input_review_items_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: input_topics input_topics_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8628,6 +8664,13 @@ CREATE INDEX index_impact_tracking_sessions_on_user_id ON public.impact_tracking
 
 
 --
+-- Name: index_input_review_items_on_phase_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_input_review_items_on_phase_id ON public.input_review_items USING btree (phase_id);
+
+
+--
 -- Name: index_input_topics_on_parent_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10093,6 +10136,14 @@ ALTER TABLE ONLY public.notifications
 
 
 --
+-- Name: input_review_items fk_rails_54fbdc8796; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.input_review_items
+    ADD CONSTRAINT fk_rails_54fbdc8796 FOREIGN KEY (phase_id) REFERENCES public.phases(id) ON DELETE CASCADE;
+
+
+--
 -- Name: idea_exposures fk_rails_55d2ba0ca8; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11243,6 +11294,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202220000'),
 ('20261202200100'),
 ('20261202180000'),
 ('20261202160000'),

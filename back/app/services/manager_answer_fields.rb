@@ -18,9 +18,10 @@ class ManagerAnswerFields
 
     errors = CustomFieldValuesValidationService.new.json_schema_validation_errors(fields, answers.compact)
     raise ApiError.new(:invalid, field: :answers, details: errors) if errors.any?
-  end
 
-  private
+    off_scale = fields.select { |field| off_scale?(field, answers[field.key]) }.map(&:key)
+    raise ApiError.new(:invalid, field: :answers, keys: off_scale) if off_scale.any?
+  end
 
   def fields
     @fields ||= (@custom_form&.custom_fields || CustomField.none)
@@ -35,5 +36,14 @@ class ManagerAnswerFields
     fields.flat_map do |field|
       field.includes_other_option? ? [field.key, "#{field.key}_other"] : [field.key]
     end
+  end
+
+  private
+
+  # The schema does not check that a scale answer is on the scale.
+  def off_scale?(field, value)
+    return false if !value.is_a?(Integer) || !field.input_type.in?(%w[rating linear_scale sentiment_linear_scale])
+
+    !value.between?(1, field.maximum || value)
   end
 end

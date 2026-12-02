@@ -1,0 +1,16 @@
+Citizens sent the following <%= group_chat ? 'group chat' : 'message' %> by <%= channel %> to the participation project '<%= project_title %>'. The project asks: '<%= phase_title %>'.
+
+List the separate contributions in it: each distinct idea, request or complaint about the project. <% if group_chat %>Merge messages that support or repeat the same point into one contribution, and leave out greetings and chatter.<% else %>A message usually holds one contribution; only split it when it clearly makes separate points.<% end %>
+
+For each contribution give:
+- "title": a short title of at most 10 words,
+- "text": the contribution in one or two sentences, close to the citizens' own words,
+- "author_label": who made it, using only the first names or labels that appear in the messages (empty when unknown).
+
+Never make up contributions. Write in the language of the messages.
+
+Return only valid JSON, with no other text, in this shape:
+{"contributions": [{"title": "...", "text": "...", "author_label": "..."}]}
+
+=== MESSAGES ===
+<%= message %>
