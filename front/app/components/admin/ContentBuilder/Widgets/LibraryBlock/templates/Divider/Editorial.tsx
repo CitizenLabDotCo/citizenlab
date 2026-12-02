@@ -9,12 +9,15 @@ const SERIF = "Georgia, 'Iowan Old Style', 'Times New Roman', serif";
 
 // Letter-spacing also follows the last asterisk, so the same amount on the left keeps the
 // row centred.
-const Asterisks = styled.span<{ fontFamily: string }>`
-  font-family: ${({ fontFamily }) => fontFamily};
+const Asterisks = styled.span`
   font-size: 20px;
   letter-spacing: 0.7em;
   padding-left: 0.7em;
   color: ${({ theme }) => theme.colors.tenantPrimary};
+`;
+
+const SerifAsterisks = styled(Asterisks)`
+  font-family: ${SERIF};
 `;
 
 const Editorial = ({ withPadding }: { withPadding: boolean }) => {
@@ -31,9 +34,11 @@ const Editorial = ({ withPadding }: { withPadding: boolean }) => {
       py={withPadding ? '36px' : undefined}
       aria-hidden
     >
-      <Asterisks fontFamily={hasCustomFont ? 'inherit' : SERIF}>
-        *&nbsp;*&nbsp;*
-      </Asterisks>
+      {hasCustomFont ? (
+        <Asterisks>*&nbsp;*&nbsp;*</Asterisks>
+      ) : (
+        <SerifAsterisks>*&nbsp;*&nbsp;*</SerifAsterisks>
+      )}
     </Box>
   );
 };
