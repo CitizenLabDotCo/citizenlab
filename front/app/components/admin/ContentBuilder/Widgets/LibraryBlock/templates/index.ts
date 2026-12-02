@@ -1,5 +1,7 @@
 import { ComponentType } from 'react';
 
+import { IconNames } from '@citizenlab/cl2-component-library';
+
 import { MessageDescriptor } from 'utils/cl-intl';
 
 import messages from '../messages';
@@ -7,20 +9,22 @@ import messages from '../messages';
 import Divider from './Divider';
 
 type LibraryTemplate = {
+  // Stored in layouts as the node's `templateId`, so changing one breaks the blocks that use it.
+  id: string;
   component: ComponentType;
   title: MessageDescriptor;
+  icon: IconNames;
 };
 
-// Keys are stored in layouts as the node's `templateId`, so renaming one breaks the blocks
-// that use it.
-const TEMPLATES = {
-  divider: { component: Divider, title: messages.dividerTitle },
-} satisfies Record<string, LibraryTemplate>;
+// In toolbox order.
+export const LIBRARY_TEMPLATES: LibraryTemplate[] = [
+  {
+    id: 'divider',
+    component: Divider,
+    title: messages.dividerTitle,
+    icon: 'minus',
+  },
+];
 
-type TemplateId = keyof typeof TEMPLATES;
-
-const isTemplateId = (id: string): id is TemplateId =>
-  Object.prototype.hasOwnProperty.call(TEMPLATES, id);
-
-export const getTemplate = (id?: string): LibraryTemplate | undefined =>
-  id && isTemplateId(id) ? TEMPLATES[id] : undefined;
+export const getTemplate = (id?: string) =>
+  LIBRARY_TEMPLATES.find((template) => template.id === id);
