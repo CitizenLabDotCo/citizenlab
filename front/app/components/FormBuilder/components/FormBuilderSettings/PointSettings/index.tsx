@@ -39,9 +39,7 @@ type Props = {
 };
 
 const PointSettings = ({ editor: { field, update } }: Props) => {
-  const { projectId } = useParams({ strict: false }) as {
-    projectId: string;
-  };
+  const { projectId } = useParams({ strict: false });
 
   const localize = useLocalize();
   const { formatMessage } = useIntl();
