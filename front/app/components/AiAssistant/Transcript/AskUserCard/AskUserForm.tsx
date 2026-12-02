@@ -65,7 +65,7 @@ const AskUserForm = ({ questions, toolCallId, conversationId }: Props) => {
       <Box display="flex" justifyContent="flex-end">
         <ButtonWithLink
           type="button"
-          buttonStyle="bo-primary"
+          buttonStyle="primary"
           icon="send"
           disabled={answers.length === 0}
           processing={isPending}

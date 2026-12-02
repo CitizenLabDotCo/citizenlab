@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Box, bo, colors } from '@citizenlab/cl2-component-library';
+import { Box, colors, stylingConsts } from '@citizenlab/cl2-component-library';
 
 import { IAiAssistantConversation } from 'api/ai_assistant_conversations/types';
 import { IAiAssistantToolCallData } from 'api/ai_assistant_tool_calls/types';
@@ -31,7 +31,7 @@ const AskUserCard = ({ toolCall, conversation }: Props) => {
       p="16px"
       bgColor={colors.white}
       border={`1px solid ${answerable ? colors.teal200 : colors.grey300}`}
-      borderRadius={bo.borderRadius}
+      borderRadius={stylingConsts.borderRadius}
     >
       {answerable ? (
         <AskUserForm

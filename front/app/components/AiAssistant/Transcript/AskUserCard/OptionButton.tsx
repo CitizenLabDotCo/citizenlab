@@ -12,7 +12,7 @@ type Props = {
 const OptionButton = ({ label, selected, disabled, onClick }: Props) => (
   <ButtonWithLink
     type="button"
-    buttonStyle={selected ? 'bo-primary' : 'bo-picker'}
+    buttonStyle={selected ? 'primary' : 'secondary-outlined'}
     height="30px"
     padding="0 12px"
     borderRadius="999px"
