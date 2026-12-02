@@ -4,6 +4,7 @@ import { Box, Input } from '@citizenlab/cl2-component-library';
 
 import { SettingError } from '../fieldEditor';
 
+import preventEnter from './preventEnter';
 import SettingErrorMessage from './SettingErrorMessage';
 
 type Props = {
@@ -16,11 +17,6 @@ type Props = {
   max?: number;
   placeholder?: string;
   error?: SettingError;
-};
-
-// Enter would otherwise submit, which closes the settings.
-const preventEnter = (event: React.KeyboardEvent) => {
-  if (event.key === 'Enter') event.preventDefault();
 };
 
 const SettingNumberInput = ({

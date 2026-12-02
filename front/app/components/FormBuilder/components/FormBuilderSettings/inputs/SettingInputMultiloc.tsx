@@ -9,6 +9,7 @@ import { TFieldName } from 'components/UI/Error';
 
 import { SettingError } from '../fieldEditor';
 
+import preventEnter from './preventEnter';
 import SettingErrorMessage from './SettingErrorMessage';
 import useLocaleDefaults from './useLocaleDefaults';
 
@@ -20,7 +21,6 @@ type Props = {
   label?: string | JSX.Element | null;
   labelTooltipText?: string | JSX.Element | null;
   maxCharCount?: number;
-  onKeyDown?: (event: React.KeyboardEvent) => void;
   error?: SettingError;
   fieldName?: TFieldName;
 };
@@ -51,6 +51,7 @@ const SettingInputMultiloc = ({
         initiallySelectedLocale={platformLocale}
         onChange={onChange}
         onBlur={onBlur}
+        onKeyDown={preventEnter}
         ariaInvalid={!!error}
         ariaDescribedBy={errorId}
       />

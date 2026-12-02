@@ -38,13 +38,6 @@ const ContentSettings = ({ editor, builderConfig }: ContentSettingsProps) => {
   const platformLocale = useLocale();
   const isFieldGrouping = field.input_type === 'page';
 
-  const handleKeyDown = (event: React.KeyboardEvent) => {
-    // Enter would otherwise submit, which closes the settings.
-    if (event.key === 'Enter') {
-      event.preventDefault();
-    }
-  };
-
   if (!locales) {
     return null;
   }
@@ -62,7 +55,6 @@ const ContentSettings = ({ editor, builderConfig }: ContentSettingsProps) => {
                 onChange={(title_multiloc) => update({ title_multiloc })}
                 onBlur={() => touch('title_multiloc')}
                 label={<FormattedMessage {...messages.questionTitle} />}
-                onKeyDown={handleKeyDown}
                 error={error('title_multiloc')}
                 fieldName="title_multiloc"
               />

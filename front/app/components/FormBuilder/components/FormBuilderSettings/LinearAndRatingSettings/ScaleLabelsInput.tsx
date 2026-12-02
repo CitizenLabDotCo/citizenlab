@@ -13,6 +13,7 @@ import { SupportedLocale } from 'typings';
 import { useIntl } from 'utils/cl-intl';
 
 import { FieldEditor } from '../fieldEditor';
+import preventEnter from '../inputs/preventEnter';
 
 import messages from './messages';
 
@@ -34,11 +35,6 @@ const scaleLabelAttributes = [
   'linear_scale_label_10_multiloc',
   'linear_scale_label_11_multiloc',
 ] as const;
-
-// Enter would otherwise submit, which closes the settings.
-const preventEnter = (event: React.KeyboardEvent) => {
-  if (event.key === 'Enter') event.preventDefault();
-};
 
 interface Props {
   editor: FieldEditor;

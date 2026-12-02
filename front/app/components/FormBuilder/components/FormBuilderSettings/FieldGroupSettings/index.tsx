@@ -14,11 +14,6 @@ type Props = {
   editor: FieldEditor;
 };
 
-const preventEnter = (event: React.KeyboardEvent) => {
-  // Enter would otherwise submit, which closes the settings.
-  if (event.key === 'Enter') event.preventDefault();
-};
-
 const FieldGroupSettings = ({ editor }: Props) => {
   const { field, update, touch, error } = editor;
   const lockedAttributes = field.constraints?.locks?.attributes ?? [];
@@ -33,7 +28,6 @@ const FieldGroupSettings = ({ editor }: Props) => {
             onChange={(title_multiloc) => update({ title_multiloc })}
             onBlur={() => touch('title_multiloc')}
             label={<FormattedMessage {...messages.titleLabel} />}
-            onKeyDown={preventEnter}
             error={error('title_multiloc')}
             fieldName="title_multiloc"
           />
