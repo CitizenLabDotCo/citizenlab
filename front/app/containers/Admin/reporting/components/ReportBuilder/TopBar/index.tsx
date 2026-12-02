@@ -369,6 +369,8 @@ const ContentBuilderTopBar = ({
           <Box ml="16px" display="flex" alignItems="center" gap="8px">
             <Tooltip
               placement="bottom"
+              keyboardOnlyFocus
+              hideOnClick={false}
               content={
                 <TooltipContentWrapper tippytheme="light">
                   {refreshedAt
