@@ -314,6 +314,7 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "Gaidāmie un notiekošie",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "Iekļaut pasākumus, kas ir",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "Rādīt pasākumus no",
+  "app.components.admin.ContentBuilder.Widgets.LibraryBlock.libraryBlockTitle": "Bibliotēkas bloks",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "Nav izvēlēts neviens jautājums. Lūdzu, vispirms izvēlieties jautājumu.",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "Nav atbildes",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} atbildes",

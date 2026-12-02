@@ -314,6 +314,7 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "Propers i en curs",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "Inclou esdeveniments que siguin",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "Mostra esdeveniments de",
+  "app.components.admin.ContentBuilder.Widgets.LibraryBlock.libraryBlockTitle": "Bloc de la biblioteca",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "No s'ha seleccionat cap pregunta. Seleccioneu una pregunta primer.",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "Sense resposta",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} respostes",
