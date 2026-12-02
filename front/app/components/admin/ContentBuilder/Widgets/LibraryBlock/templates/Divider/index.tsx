@@ -26,7 +26,8 @@ const Divider = () => {
   const pageSpacesWidgets = useContext(VerticalRhythmContext);
   const Layout = LAYOUTS[brandStyle];
 
-  // The minimum height keeps a thin style easy to click and drag in the builder.
+  // At least 24px tall, so a thin style is easy to click and drag in the builder. It applies
+  // on published pages too, so the builder shows what visitors see.
   return (
     <Box
       data-cy="e2e-library-divider"
