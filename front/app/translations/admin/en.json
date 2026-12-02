@@ -2409,6 +2409,8 @@
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormLabel": "Number of pages per single form",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired": "Please enter the number of pages per form",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.pleaseUploadFile": "Please upload a file to continue",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": "Remove the file",
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": "File to import",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": "The template can be downloaded here.",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.upload": "Upload",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.uploadExcelFile": "Upload a completed <b>Excel file</b> (.xlsx). It must use the template provided for this project. {hereLink}",
