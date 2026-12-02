@@ -29,9 +29,13 @@ describe('Survey logic conflict', () => {
     cy.visit(`/admin/projects/${projectId}/phases/${phaseId}/survey-form/edit`);
     cy.dataCy('e2e-field-row').should('have.length', 3);
 
-    // The logic below goes to these pages before they are saved
+    // The logic below goes to these pages before they are saved. The helper
+    // moves each new page down after dropping it, which needs the canvas to
+    // have settled.
+    cy.wait(1000);
     cy.addItemToFormBuilder('#toolbox_page');
     cy.dataCy('e2e-field-row').should('have.length', 4);
+    cy.wait(1000);
     cy.addItemToFormBuilder('#toolbox_page');
     cy.dataCy('e2e-field-row').should('have.length', 5);
 
@@ -44,6 +48,8 @@ describe('Survey logic conflict', () => {
     // Open settings first question
     cy.dataCy('e2e-field-row').eq(1).click();
     cy.dataCy('e2e-form-builder-logic-tab').click();
+    // Two options, any other answer and no answer
+    cy.dataCy('e2e-add-rule-button').should('have.length', 4);
 
     // Point first option to page 2
     cy.dataCy('e2e-add-rule-button').first().click();
