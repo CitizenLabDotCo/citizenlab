@@ -142,7 +142,7 @@ resource 'Phases' do
       expect(seen_counts).to eq [1, 1, 1]
     end
 
-    example 'Lets the last matching question on a page win, even when its target is nearer (currently existing bug, N2)', document: false do
+    example 'Follows the farthest target of the matching rules of all questions on a page', document: false do
       select_field.update!(logic: { rules: [{ if: cat.id, goto_page_id: form_end.id }] })
       scale_field.update!(logic: { rules: [{ if: 1, goto_page_id: page3.id }] })
       respond(select_field: 'cat', scale_field: 2)
@@ -152,7 +152,7 @@ resource 'Phases' do
       do_request
 
       assert_status 200
-      expect(seen_counts).to eq [3, 0, 2]
+      expect(seen_counts).to eq [3, 0, 1]
     end
 
     example 'Applies the any_other_answer and no_answer rules of a select', document: false do

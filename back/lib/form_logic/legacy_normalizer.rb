@@ -10,8 +10,7 @@ module FormLogic
   #
   # Semantics:
   # - a matching question rule wins; otherwise the page default; otherwise the next page;
-  # - of the questions with a matching rule, the last one on the page wins;
-  # - of the matching rules of one question, the farthest target wins;
+  # - of all matching rules on a page, of one question or several, the farthest target wins;
   # - rules on disabled questions are not seen.
   # Returns { page id => { "jumps" => [...], "next" => ... } } and a report of everything
   # that was dropped or looks wrong.
@@ -56,7 +55,7 @@ module FormLogic
 
     def normalize_page(page, questions)
       with_rules = questions.select { |question| rules(question).any? }
-      jumps = with_rules.map { |question| question_jumps(question) }.reverse.flatten(1)
+      jumps = farthest_first(with_rules.flat_map { |question| question_jumps(question) })
       next_page_id = page.logic['next_page_id'].presence
 
       result = {}
@@ -79,6 +78,10 @@ module FormLogic
         condition = condition_for(question, rule)
         { 'when' => condition, 'goto' => target(question, rule['goto_page_id'], rule) } if condition
       end
+      farthest_first(jumps)
+    end
+
+    def farthest_first(jumps)
       jumps.each_with_index.sort_by { |jump, index| [-distance(jump['goto']), index] }.map(&:first)
     end
 

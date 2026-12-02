@@ -71,10 +71,10 @@ resource 'Idea Custom Fields' do
               id: page1.id,
               fields: [select_field.id, scale_field.id],
               jumps: [
-                { when: { field: scale_field.id, op: 'eq', value: 2 }, goto: form_end.id },
-                { when: { field: scale_field.id, op: 'absent' }, goto: page3.id },
                 { when: { field: select_field.id, op: 'none_of', value: ['cat'] }, goto: form_end.id },
+                { when: { field: scale_field.id, op: 'eq', value: 2 }, goto: form_end.id },
                 { when: { field: select_field.id, op: 'one_of', value: ['cat'] }, goto: page3.id },
+                { when: { field: scale_field.id, op: 'absent' }, goto: page3.id },
                 { when: { field: select_field.id, op: 'absent' }, goto: page2.id }
               ]
             },
@@ -117,7 +117,7 @@ resource 'Idea Custom Fields' do
           pages = json_response_body.dig(:meta, :logic_program, :pages)
           expect(pages.last(2)).to eq [{ id: user_page_id, fields: [user_field_id] }, { id: form_end.id, fields: [] }]
           expect(pages.find { |page| page[:id] == page2.id }[:next]).to eq user_page_id
-          expect(pages.first[:jumps].pluck(:goto)).to eq [user_page_id, page3.id, user_page_id, page3.id, page2.id]
+          expect(pages.first[:jumps].pluck(:goto)).to eq [user_page_id, user_page_id, page3.id, page3.id, page2.id]
         end
 
         example 'Returns the stored logic and the same user fields page id on every request', document: false do

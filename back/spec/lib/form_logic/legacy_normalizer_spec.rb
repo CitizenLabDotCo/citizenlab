@@ -94,15 +94,16 @@ RSpec.describe FormLogic::LegacyNormalizer do
     expect(result.logic['p1']['jumps'].map { |jump| jump['when']['value'] }).to eq([['b-id'], ['a-id']])
   end
 
-  it 'puts the jumps of later questions on the page first' do
+  it 'orders the jumps of all questions on the page by target, farthest first' do
     result = normalize(
       page('p1'),
-      question('first', 'select', [rule('a-id', 'p4')], options: %w[a]),
-      question('second', 'select', [rule('b-id', 'p2')], options: %w[b]),
+      question('first', 'select', [rule('a-id', 'p2')], options: %w[a]),
+      question('second', 'select', [rule('b-id', 'p4')], options: %w[b]),
+      question('third', 'select', [rule('c-id', 'p3')], options: %w[c]),
       *pages
     )
 
-    expect(result.logic['p1']['jumps'].map { |jump| jump['when']['field'] }).to eq(%w[second first])
+    expect(result.logic['p1']['jumps'].map { |jump| jump['when']['field'] }).to eq(%w[second third first])
   end
 
   it 'turns scale rules into eq, and drops and reports a rule stored with a string' do
@@ -203,7 +204,7 @@ RSpec.describe FormLogic::LegacyNormalizer do
       ['i', :unsupported_input_type]
     ])
     expect(result.logic['p1']['jumps'].map { |jump| [jump['when']['field'], jump['when']['op']] }).to eq(
-      [%w[all_ruled none_of], %w[all_ruled one_of], %w[r absent]]
+      [%w[r absent], %w[all_ruled none_of], %w[all_ruled one_of]]
     )
   end
 
