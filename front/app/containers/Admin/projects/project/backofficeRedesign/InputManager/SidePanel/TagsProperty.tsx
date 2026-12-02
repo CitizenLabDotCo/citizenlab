@@ -8,6 +8,7 @@ import { Key } from 'design-system/types';
 
 import useUpdateIdeaTags from 'api/idea_tags/useUpdateIdeaTags';
 import { IIdeaData } from 'api/ideas/types';
+import useUpdateIdea from 'api/ideas/useUpdateIdea';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -17,15 +18,17 @@ import { topicIds } from '../utils';
 
 import PropertyRow from './PropertyRow';
 import styles from './SidePanel.module.css';
+import { tagsSave } from './tagsSave';
 
 interface Props {
   idea: IIdeaData;
 }
 
-// Tags an idea or a survey response, whether or not its form asks for tags.
+// Tags an idea or a survey response.
 const TagsProperty = ({ idea }: Props) => {
   const { formatMessage } = useIntl();
   const tagOptions = useTagOptions(idea.relationships.project.data.id);
+  const { mutate: updateIdea } = useUpdateIdea();
   const { mutate: updateTags } = useUpdateIdeaTags();
   // The picked tags show straight away. They give way to the saved ones once
   // the last save is done, or roll back if it fails.
@@ -37,18 +40,26 @@ const TagsProperty = ({ idea }: Props) => {
   const saveTags = (tagIds: string[]) => {
     const save = ++lastSave.current;
     setPendingTagIds(tagIds);
-    updateTags(
-      {
-        ideaIds: [idea.id],
-        addTagIds: tagIds.filter((id) => !selected.includes(id)),
-        removeTagIds: selected.filter((id) => !tagIds.includes(id)),
-      },
-      {
-        onSettled: () => {
-          if (save === lastSave.current) setPendingTagIds(null);
+    const onSettled = () => {
+      if (save === lastSave.current) setPendingTagIds(null);
+    };
+
+    const request = tagsSave(idea, selected, tagIds);
+    if (request.kind === 'idea') {
+      updateIdea(
+        { id: idea.id, requestBody: { topic_ids: request.topicIds } },
+        { onSettled }
+      );
+    } else {
+      updateTags(
+        {
+          ideaIds: [idea.id],
+          addTagIds: request.addTagIds,
+          removeTagIds: request.removeTagIds,
         },
-      }
-    );
+        { onSettled }
+      );
+    }
   };
 
   const handleRemove = (keys: Set<Key>) =>

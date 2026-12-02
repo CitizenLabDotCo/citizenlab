@@ -155,6 +155,6 @@ export default defineMessages({
   noProjectTags: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.noProjectTags',
     defaultMessage:
-      'This project has no tags yet. Add them in the tag settings of the project.',
+      'This project has no tags yet. Add them under Response tags in the Build view of this phase.',
   },
 });
