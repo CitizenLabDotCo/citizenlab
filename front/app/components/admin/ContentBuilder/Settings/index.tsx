@@ -11,7 +11,6 @@ import eventEmitter from 'utils/eventEmitter';
 
 interface Props {
   titles: Record<string, MessageDescriptor>;
-  /** Not called when the panel closes because the widget was deleted. */
   onClose?: () => void;
 }
 

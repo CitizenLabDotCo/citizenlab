@@ -11,7 +11,6 @@ interface Options {
   onError?: () => void;
 }
 
-// Shared by the Save button, the save before printing and the settings panel.
 const useSaveReport = (
   reportId: string,
   setSaved: (savedNodes: SerializedNodes) => void
@@ -20,7 +19,6 @@ const useSaveReport = (
   const { projectId } = useReportContext();
   const { mutate: updateReportLayout, isPending } = useUpdateReportLayout();
 
-  // Stable, so an effect can depend on it without tearing itself down.
   const save = useCallback(
     ({ onSuccess, onError }: Options = {}) => {
       const nodesToSave = query.getSerializedNodes();

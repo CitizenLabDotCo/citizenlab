@@ -13,8 +13,6 @@ const refreshSnapshots = ({ layoutId }: { layoutId: string }) =>
     body: {},
   });
 
-// Every chart draws from the report's stored answers, so a refresh means they
-// all have to be fetched again.
 const useRefreshSnapshots = () => {
   const queryClient = useQueryClient();
 

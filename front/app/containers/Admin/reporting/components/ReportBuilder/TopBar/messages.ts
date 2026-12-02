@@ -46,15 +46,13 @@ export default defineMessages({
     id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshData',
     defaultMessage: 'Refresh data',
   },
-  refreshDataTooltip: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataTooltip',
-    defaultMessage:
-      'The charts in this report show the numbers they were written with. Refreshing runs their queries again, so every chart in the report shows the numbers as they are today.',
+  refreshDataNeverRefreshed: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataNeverRefreshed',
+    defaultMessage: 'Not refreshed yet',
   },
-  refreshDataLastRefreshed: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataLastRefreshed',
-    defaultMessage:
-      'The charts show the numbers as they were on {dateTime}. Refreshing runs their queries again, for every chart in the report.',
+  refreshDataLastRefreshed2: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataLastRefreshed2',
+    defaultMessage: 'Last refreshed {dateTime}',
   },
   refreshDataError: {
     id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataError',

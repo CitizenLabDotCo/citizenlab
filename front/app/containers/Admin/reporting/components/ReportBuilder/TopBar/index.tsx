@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 
 import {
   Box,
+  Button,
   Text,
   colors,
   TooltipContentWrapper,
@@ -90,8 +91,6 @@ const ContentBuilderTopBar = ({
   const [initialized, setInitialized] = useState(false);
   const [showQuitModal, setShowQuitModal] = useState(false);
   const [downloadMenuOpened, setDownloadMenuOpened] = useState(false);
-  // Seeded from the layout, so the tooltip can say when the charts were last put
-  // on current numbers before this session touched anything.
   const [refreshedAt, setRefreshedAt] = useState(dataRefreshedAt);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const { query } = useEditor();
@@ -366,8 +365,6 @@ const ContentBuilderTopBar = ({
             }
           />
         </Box>
-        {/* Only these reports can hold chart blocks, which is what has
-            stored answers to refresh. */}
         {llmReportingEnabled && (
           <Box ml="16px" display="flex" alignItems="center" gap="8px">
             <Tooltip
@@ -375,7 +372,7 @@ const ContentBuilderTopBar = ({
               content={
                 <TooltipContentWrapper tippytheme="light">
                   {refreshedAt
-                    ? formatMessage(messages.refreshDataLastRefreshed, {
+                    ? formatMessage(messages.refreshDataLastRefreshed2, {
                         dateTime: formatDate(refreshedAt, {
                           year: 'numeric',
                           month: 'long',
@@ -384,12 +381,12 @@ const ContentBuilderTopBar = ({
                           minute: 'numeric',
                         }),
                       })
-                    : formatMessage(messages.refreshDataTooltip)}
+                    : formatMessage(messages.refreshDataNeverRefreshed)}
                 </TooltipContentWrapper>
               }
             >
               <div>
-                <ButtonWithLink
+                <Button
                   id="e2e-refresh-report-data"
                   icon="refresh"
                   buttonStyle="secondary-outlined"
@@ -402,7 +399,7 @@ const ContentBuilderTopBar = ({
                   processing={isRefreshing}
                 >
                   {formatMessage(messages.refreshData)}
-                </ButtonWithLink>
+                </Button>
               </div>
             </Tooltip>
             {refreshFailed && !isRefreshing && (

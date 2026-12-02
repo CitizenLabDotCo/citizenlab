@@ -32,8 +32,6 @@ resource 'Report layouts' do
         )
       end
 
-      # The report builder reads this to say when the charts were last put on
-      # current numbers; a report nobody has asked anything of has no answer yet.
       context 'when the report holds stored answers' do
         before do
           create(

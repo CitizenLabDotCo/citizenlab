@@ -34,9 +34,7 @@ export interface IQuerySnapshotRefresh {
     id: string;
     type: 'query_snapshot_refresh';
     attributes: {
-      // Stored answers, not charts: two charts asking the same thing share one.
       refreshed: number;
-      // Null when the report had nothing stored to refresh.
       executed_at: string | null;
     };
   };
