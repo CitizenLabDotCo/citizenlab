@@ -1,7 +1,6 @@
 import React, {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -132,10 +131,6 @@ const FormEdit = ({
   // Goes up when the fields are replaced by the server's, so the open panel
   // starts again from the saved values.
   const [savedVersion, setSavedVersion] = useState(0);
-  const fieldsRef = useRef(fields);
-  useLayoutEffect(() => {
-    fieldsRef.current = fields;
-  }, [fields]);
 
   const [selection, setSelection] = useState<Selection | undefined>();
   // Fields the admin opened and left; their errors show on the canvas.
@@ -283,7 +278,7 @@ const FormEdit = ({
 
   const save = async (saveType: 'auto' | 'manual') => {
     if (isSubmittingRef.current) return;
-    const sent = fieldsRef.current;
+    const sent = fields;
     setSuccessMessageIsVisible(false);
 
     // Invalid fields get highlighted once a save was attempted.
@@ -388,13 +383,12 @@ const FormEdit = ({
   };
 
   const reorderFields = (result: DragAndDropResult) => {
-    const currentFields = fieldsRef.current;
-    const nestedGroupData = getNestedGroupData(currentFields);
+    const nestedGroupData = getNestedGroupData(fields);
 
     // Toolbox drags create a new field or enable a built-in field.
     if (result.draggableId.startsWith('toolbox_')) {
       const fieldTypeOrKey = result.draggableId.replace('toolbox_', '');
-      const builtInField = currentFields.find(
+      const builtInField = fields.find(
         (field) =>
           field.key === fieldTypeOrKey &&
           builderConfig.builtInFields.some((key) => key === fieldTypeOrKey)
@@ -403,7 +397,7 @@ const FormEdit = ({
       if (builtInField) {
         const enabled = enableBuiltInField(
           fieldTypeOrKey,
-          currentFields,
+          fields,
           result,
           nestedGroupData
         );
@@ -418,11 +412,11 @@ const FormEdit = ({
       const newField = createField(fieldTypeOrKey as ICustomFieldInputType);
       const targetIndex = calculateDropTargetIndex(
         result,
-        currentFields,
+        fields,
         nestedGroupData
       );
       if (newField && targetIndex !== null) {
-        setFields(insertField(currentFields, targetIndex, newField));
+        setFields(insertField(fields, targetIndex, newField));
         select(newField.uid);
       }
       return;
