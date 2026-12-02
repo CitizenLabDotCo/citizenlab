@@ -237,6 +237,25 @@ describe('FormBuilderSettings state', () => {
     });
   });
 
+  it('focuses the input of an option that was just added', () => {
+    const fields = makeFields();
+    renderPanel({ initialFields: fields, id: fields[2].id });
+
+    // With an "other" option, the new option goes before it.
+    const otherToggle = document.querySelector(
+      '[data-cy="e2e-other-option-toggle"] input'
+    );
+    if (!otherToggle) throw new Error('The other option toggle is missing');
+    fireEvent.click(otherToggle);
+    const addAnswer = document.querySelector('[data-cy="e2e-add-answer"]');
+    if (!addAnswer) throw new Error('The add answer button is missing');
+    fireEvent.click(addAnswer);
+
+    expect(document.activeElement).toBe(
+      document.getElementById('e2e-option-input-2')
+    );
+  });
+
   it('keeps the edits made to other options while an image uploads', async () => {
     let finishUpload: (image: {
       data: { id: string; attributes: { versions: object } };

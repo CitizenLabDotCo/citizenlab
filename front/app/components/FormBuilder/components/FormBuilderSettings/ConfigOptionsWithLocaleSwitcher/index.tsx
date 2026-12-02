@@ -10,6 +10,7 @@ import {
 } from '@citizenlab/cl2-component-library';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { flushSync } from 'react-dom';
 import { SupportedLocale } from 'typings';
 
 import { ICustomFieldInputType, IOptionsType } from 'api/custom_fields/types';
@@ -115,11 +116,14 @@ const ConfigOptionsWithLocaleSwitcher = ({
       ...(inputType === 'multiselect_image' && { image_id: '' }),
     };
 
-    onChange(() => [
-      ...choices.slice(0, insertIndex),
-      newOption,
-      ...choices.slice(insertIndex),
-    ]);
+    // Rendered at once, so the new option's input exists to be focused.
+    flushSync(() => {
+      onChange(() => [
+        ...choices.slice(0, insertIndex),
+        newOption,
+        ...choices.slice(insertIndex),
+      ]);
+    });
     document.getElementById(`e2e-option-input-${insertIndex}`)?.focus();
   };
 
