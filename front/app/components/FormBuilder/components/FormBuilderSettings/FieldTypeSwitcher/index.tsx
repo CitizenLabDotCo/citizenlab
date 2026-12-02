@@ -1,9 +1,7 @@
 import React from 'react';
 
 import { Box, Select, Tooltip } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 
-import { IFlatCustomField } from 'api/custom_fields/types';
 import {
   supportsAnswerFilter,
   supportsPublicAnswers,
@@ -16,14 +14,16 @@ import { useIntl } from 'utils/cl-intl';
 import { generateTempId } from 'utils/helperUtils';
 import { useParams } from 'utils/router';
 
+import { FieldEditor } from '../fieldEditor';
+
 import messages from './messages';
 import { getFieldSwitchOptions } from './utils';
 
 type Props = {
-  field: IFlatCustomField;
+  editor: FieldEditor;
 };
 
-const FieldTypeSwitcher = ({ field }: Props) => {
+const FieldTypeSwitcher = ({ editor: { field, update } }: Props) => {
   const { phaseId } = useParams({ strict: false });
 
   const { data: submissionCount } = useFormSubmissionsCount({
@@ -31,11 +31,8 @@ const FieldTypeSwitcher = ({ field }: Props) => {
   });
 
   const { formatMessage } = useIntl();
-  const { setValue, watch } = useFormContext();
-
-  const inputTypeName = 'input_type';
   const fieldSwitchOptions = getFieldSwitchOptions(
-    watch(inputTypeName),
+    field.input_type,
     formatMessage
   );
 
@@ -62,30 +59,25 @@ const FieldTypeSwitcher = ({ field }: Props) => {
           <Select
             disabled={formHasSubmissions}
             options={fieldSwitchOptions}
-            onChange={(value) => {
-              // Saving creates a new field instead of changing this one.
-              setValue('id', newLocalFieldId(), { shouldDirty: true });
-              setValue('isLocalOnly', true, { shouldDirty: true });
-              // Generate a new temp ID for the field
-              setValue('temp_id', generateTempId(), {
-                shouldDirty: true,
+            onChange={({ value: inputType }) => {
+              update({
+                // Saving creates a new field instead of changing this one.
+                id: newLocalFieldId(),
+                isLocalOnly: true,
+                temp_id: generateTempId(),
+                input_type: inputType,
+                // Only some types can show their answers publicly, and the
+                // visibility toggle is hidden for the others. Reset it so the
+                // new field does not keep a public value that can't be seen.
+                ...(!supportsPublicAnswers(inputType) && {
+                  answers_visible_to: 'moderators',
+                }),
+                ...(!supportsAnswerFilter(inputType) && {
+                  show_as_filter: false,
+                }),
               });
-              setValue(inputTypeName, value.value, { shouldDirty: true });
-              // Only some types can show their answers publicly, and the
-              // visibility toggle is hidden for the others. Reset it so the
-              // new field does not keep a public value that can't be seen.
-              if (!supportsPublicAnswers(value.value)) {
-                setValue('answers_visible_to', 'moderators', {
-                  shouldDirty: true,
-                });
-              }
-              if (!supportsAnswerFilter(value.value)) {
-                setValue('show_as_filter', false, {
-                  shouldDirty: true,
-                });
-              }
             }}
-            value={watch(inputTypeName)}
+            value={field.input_type}
             label={formatMessage(messages.type)}
           />
         </Box>

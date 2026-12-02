@@ -8,7 +8,6 @@ import {
   Select,
   Text,
 } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 
 import { LogicType, QuestionRuleType } from 'api/custom_fields/types';
 
@@ -26,6 +25,7 @@ import usePages from './usePages';
 type QuestionRuleInputProps = {
   field: BuilderField;
   fields: BuilderField[];
+  onLogicChange: (logic: LogicType) => void;
   validationError: string | undefined;
   answer: { key: string | number | undefined; label: string | undefined };
 };
@@ -33,14 +33,14 @@ type QuestionRuleInputProps = {
 export const QuestionRuleInput = ({
   field,
   fields,
+  onLogicChange,
   answer,
   validationError,
 }: QuestionRuleInputProps) => {
   const fieldId = field.temp_id || field.id;
   const pages = usePages(field, fields);
   const { formatMessage } = useIntl();
-  const { setValue, watch, trigger } = useFormContext();
-  const logic: LogicType = watch('logic') ?? {};
+  const logic = field.logic;
   const rules: QuestionRuleType[] = logic.rules ?? [];
   const rule = rules.find((rule) => rule.if === answer.key);
   const selectedPage = rule?.goto_page_id;
@@ -48,8 +48,7 @@ export const QuestionRuleInput = ({
   const [showRuleInput, setShowRuleInput] = useState(!!rule);
 
   const setRules = (newRules: QuestionRuleType[]) => {
-    setValue('logic', { ...logic, rules: newRules }, { shouldDirty: true });
-    trigger();
+    onLogicChange({ ...logic, rules: newRules });
   };
 
   const otherRules = () => rules.filter((rule) => rule.if !== answer.key);

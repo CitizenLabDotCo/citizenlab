@@ -1,11 +1,8 @@
 import React from 'react';
 
-import { FormProvider, useForm } from 'react-hook-form';
-
-import { IFlatCustomField } from 'api/custom_fields/types';
-
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
+import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen } from 'utils/testUtils/rtl';
 
 import AnswerVisibilityToggle from '.';
@@ -28,22 +25,27 @@ const renderToggle = ({
   code?: string;
   isParticipationPublic?: boolean;
 } = {}) => {
-  const Wrapper = () => {
-    const methods = useForm({
-      defaultValues: { input_type: 'text', answers_visible_to: 'moderators' },
-    });
-
-    return (
-      <FormProvider {...methods}>
-        <AnswerVisibilityToggle
-          field={{ code } as IFlatCustomField}
-          builderConfig={{ isParticipationPublic } as ResolvedFormBuilderConfig}
-        />
-      </FormProvider>
-    );
+  const field = {
+    ...makeCustomField({
+      id: 'field',
+      input_type: 'text',
+      answers_visible_to: 'moderators',
+      code,
+    }),
+    uid: 'uid',
   };
 
-  render(<Wrapper />);
+  render(
+    <AnswerVisibilityToggle
+      editor={{
+        field,
+        update: jest.fn(),
+        error: () => undefined,
+        touch: jest.fn(),
+      }}
+      builderConfig={{ isParticipationPublic } as ResolvedFormBuilderConfig}
+    />
+  );
 };
 
 const toggle = () =>

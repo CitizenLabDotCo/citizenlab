@@ -1,38 +1,37 @@
 import React from 'react';
 
-import { FormProvider, useForm } from 'react-hook-form';
-
 import { LIST_LAYOUT_MAX_OPTIONS } from 'components/CustomFieldsForm/constants';
 
+import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen } from 'utils/testUtils/rtl';
 
 import OptionsSettings from '.';
 
 const renderSettings = (optionCount: number) => {
-  const Wrapper = () => {
-    const methods = useForm({
-      defaultValues: {
-        options: Array.from({ length: optionCount }, (_, index) => ({
-          id: `option-${index}`,
-        })),
-        random_option_ordering: false,
-        dropdown_layout: false,
-      },
-    });
-
-    return (
-      <FormProvider {...methods}>
-        <OptionsSettings
-          inputType="select"
-          randomizeName="random_option_ordering"
-          dropdownLayoutName="dropdown_layout"
-          selectOptionsName="options"
-        />
-      </FormProvider>
-    );
+  const field = {
+    ...makeCustomField({
+      id: 'field',
+      input_type: 'select',
+      options: Array.from({ length: optionCount }, (_, index) => ({
+        id: `option-${index}`,
+        title_multiloc: {},
+      })),
+      random_option_ordering: false,
+      dropdown_layout: false,
+    }),
+    uid: 'uid',
   };
 
-  render(<Wrapper />);
+  render(
+    <OptionsSettings
+      editor={{
+        field,
+        update: jest.fn(),
+        error: () => undefined,
+        touch: jest.fn(),
+      }}
+    />
+  );
 };
 
 const dropdownToggle = () =>

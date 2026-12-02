@@ -1,7 +1,5 @@
 import React from 'react';
 
-import { FormProvider, useForm } from 'react-hook-form';
-
 import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { toBuilderFields } from 'components/FormBuilder/edit/state';
@@ -20,21 +18,18 @@ const renderLogicSettings = (question: IFlatCustomField) => {
   ]);
   const field = fields[1];
 
-  const Wrapper = () => {
-    const methods = useForm({ defaultValues: field });
-
-    return (
-      <FormProvider {...methods}>
-        <LogicSettings
-          field={field}
-          fields={fields}
-          builderConfig={undefined}
-        />
-      </FormProvider>
-    );
-  };
-
-  render(<Wrapper />);
+  render(
+    <LogicSettings
+      editor={{
+        field,
+        update: jest.fn(),
+        error: () => undefined,
+        touch: jest.fn(),
+      }}
+      fields={fields}
+      builderConfig={undefined}
+    />
+  );
 };
 
 const select = (required: boolean) =>

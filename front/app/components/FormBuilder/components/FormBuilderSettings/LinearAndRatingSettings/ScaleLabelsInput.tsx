@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import {
   Box,
@@ -7,12 +7,12 @@ import {
   Input,
   LocaleSwitcher,
 } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 import styled from 'styled-components';
 import { SupportedLocale } from 'typings';
 
 import { useIntl } from 'utils/cl-intl';
-import { isNilOrError } from 'utils/helperUtils';
+
+import { FieldEditor } from '../fieldEditor';
 
 import messages from './messages';
 
@@ -20,81 +20,75 @@ const StyledLabel = styled(Label)`
   margin-top: auto;
   margin-bottom: auto;
 `;
+
+const scaleLabelAttributes = [
+  'linear_scale_label_1_multiloc',
+  'linear_scale_label_2_multiloc',
+  'linear_scale_label_3_multiloc',
+  'linear_scale_label_4_multiloc',
+  'linear_scale_label_5_multiloc',
+  'linear_scale_label_6_multiloc',
+  'linear_scale_label_7_multiloc',
+  'linear_scale_label_8_multiloc',
+  'linear_scale_label_9_multiloc',
+  'linear_scale_label_10_multiloc',
+  'linear_scale_label_11_multiloc',
+] as const;
+
+// Enter would otherwise submit, which closes the settings.
+const preventEnter = (event: React.KeyboardEvent) => {
+  if (event.key === 'Enter') event.preventDefault();
+};
+
 interface Props {
-  maximumName: string;
-  onSelectedLocaleChange?: (locale: SupportedLocale) => void;
+  editor: FieldEditor;
   locales: SupportedLocale[];
   platformLocale: SupportedLocale;
 }
 
 const ScaleLabelsInput = ({
-  maximumName,
-  onSelectedLocaleChange,
+  editor: { field, update },
   locales,
   platformLocale,
 }: Props) => {
-  const { setValue, getValues } = useFormContext();
-  const [selectedLocale, setSelectedLocale] = useState<SupportedLocale | null>(
-    platformLocale
-  );
+  const [selectedLocale, setSelectedLocale] =
+    useState<SupportedLocale>(platformLocale);
   const { formatMessage } = useIntl();
 
-  // Handles locale change
-  useEffect(() => {
-    setSelectedLocale(platformLocale);
-    onSelectedLocaleChange?.(platformLocale);
-  }, [platformLocale, onSelectedLocaleChange]);
-
-  const handleOnSelectedLocaleChange = useCallback(
-    (newSelectedLocale: SupportedLocale) => {
-      setSelectedLocale(newSelectedLocale);
-      onSelectedLocaleChange?.(newSelectedLocale);
-    },
-    [onSelectedLocaleChange]
-  );
-
-  const handleKeyDown = (event: React.KeyboardEvent<Element>) => {
-    // We want to prevent the form builder from being closed when enter is pressed
-    if (event.key === 'Enter') {
-      event.preventDefault();
-    }
-  };
-
-  const maxValue = getValues(maximumName);
-
-  if (selectedLocale) {
-    return (
-      <>
-        <Box
-          justifyContent="space-between"
-          display="flex"
-          flexWrap="wrap"
-          gap="12px"
-          mr="0px"
-          my="16px"
-        >
-          <StyledLabel>
-            {formatMessage(messages.labels)}
-            <IconTooltip
-              maxTooltipWidth={250}
-              content={formatMessage(messages.labelsTooltipContent)}
-            />
-          </StyledLabel>
-          <Box>
-            <LocaleSwitcher
-              onSelectedLocaleChange={handleOnSelectedLocaleChange}
-              locales={!isNilOrError(locales) ? locales : []}
-              selectedLocale={selectedLocale}
-            />
-          </Box>
+  return (
+    <>
+      <Box
+        justifyContent="space-between"
+        display="flex"
+        flexWrap="wrap"
+        gap="12px"
+        mr="0px"
+        my="16px"
+      >
+        <StyledLabel>
+          {formatMessage(messages.labels)}
+          <IconTooltip
+            maxTooltipWidth={250}
+            content={formatMessage(messages.labelsTooltipContent)}
+          />
+        </StyledLabel>
+        <Box>
+          <LocaleSwitcher
+            onSelectedLocaleChange={(locale: SupportedLocale) =>
+              setSelectedLocale(locale)
+            }
+            locales={locales}
+            selectedLocale={selectedLocale}
+          />
         </Box>
-        {Array.from({ length: maxValue }).map((_, index) => {
-          const labelMultiloc = getValues(
-            `linear_scale_label_${index + 1}_multiloc`
-          );
+      </Box>
+      {scaleLabelAttributes
+        .slice(0, field.maximum ?? 0)
+        .map((attribute, index) => {
+          const labelMultiloc = field[attribute];
 
           return (
-            <Box display="flex" gap="36px" marginBottom="16px" key={index}>
+            <Box display="flex" gap="36px" marginBottom="16px" key={attribute}>
               <Box mt="12px">
                 <Label value={(index + 1).toString()} />
               </Box>
@@ -103,25 +97,17 @@ const ScaleLabelsInput = ({
                 type="text"
                 value={labelMultiloc?.[selectedLocale]}
                 onChange={(value) => {
-                  const updatedMultiloc = labelMultiloc;
-                  updatedMultiloc[selectedLocale] = value;
-                  setValue(
-                    `linear_scale_label_${index + 1}_multiloc`,
-                    updatedMultiloc,
-                    {
-                      shouldDirty: true,
-                    }
-                  );
+                  update({
+                    [attribute]: { ...labelMultiloc, [selectedLocale]: value },
+                  });
                 }}
-                onKeyDown={handleKeyDown}
+                onKeyDown={preventEnter}
               />
             </Box>
           );
         })}
-      </>
-    );
-  }
-  return null;
+    </>
+  );
 };
 
 export default ScaleLabelsInput;

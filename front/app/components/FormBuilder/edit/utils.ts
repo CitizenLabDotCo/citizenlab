@@ -483,7 +483,7 @@ export const transformFieldForSubmission = (
       // TODO: This will get messy with more field types, abstract this in some way
       options: field.options || {},
       maximum_select_count: field.select_count_enabled
-        ? field.maximum_select_count
+        ? field.maximum_select_count ?? null
         : null,
       minimum_select_count: field.select_count_enabled
         ? field.minimum_select_count || 0
@@ -498,7 +498,7 @@ export const transformFieldForSubmission = (
     }),
     ...(['topic_ids', 'multipoint'].includes(field.input_type) && {
       maximum_select_count: field.select_count_enabled
-        ? field.maximum_select_count
+        ? field.maximum_select_count ?? null
         : null,
       minimum_select_count: field.select_count_enabled
         ? field.minimum_select_count || 0
@@ -537,8 +537,9 @@ export const transformFieldForSubmission = (
     ...(['text', 'multiline_text', 'text_multiloc', 'html_multiloc'].includes(
       field.input_type
     ) && {
-      min_characters: field.min_characters,
-      max_characters: field.max_characters,
+      // null, unlike undefined, is sent, so an emptied limit is removed.
+      min_characters: field.min_characters ?? null,
+      max_characters: field.max_characters ?? null,
     }),
   };
 };

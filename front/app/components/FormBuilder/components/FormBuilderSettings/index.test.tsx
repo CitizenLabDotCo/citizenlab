@@ -59,7 +59,7 @@ const renderSettings = (
       onChange={() => undefined}
       currentTab={tab}
       setCurrentTab={() => undefined}
-      saveAttempts={0}
+      showAllErrors={false}
       closeSettings={() => undefined}
       builderConfig={config}
     />

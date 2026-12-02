@@ -4,13 +4,6 @@ import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 // open: `id` changes when a new field is saved, or when its type is switched.
 export type BuilderField = IFlatCustomField & { uid: string };
 
-export const isBuilderField = (value: unknown): value is BuilderField =>
-  typeof value === 'object' &&
-  value !== null &&
-  'uid' in value &&
-  typeof value.uid === 'string' &&
-  'input_type' in value;
-
 // The id of a field that isn't saved yet. It isn't sent to the server.
 export const newLocalFieldId = () =>
   `${Math.floor(Date.now() * Math.random())}`;

@@ -1,8 +1,8 @@
 import React from 'react';
 
 import { Box, colors } from '@citizenlab/cl2-component-library';
-import { get } from 'lodash-es';
-import { useFormContext } from 'react-hook-form';
+
+import { LogicType } from 'api/custom_fields/types';
 
 import useLocale from 'hooks/useLocale';
 
@@ -14,39 +14,41 @@ import { useIntl, FormattedMessage } from 'utils/cl-intl';
 import { isNilOrError } from 'utils/helperUtils';
 
 import messages from '../../messages';
+import { FieldEditor } from '../fieldEditor';
 
 import { PageRuleInput } from './PageRuleInput';
 import { QuestionRuleInput } from './QuestionRuleInput';
 
 type LogicSettingsProps = {
-  field: BuilderField;
+  editor: FieldEditor;
   fields: BuilderField[];
   builderConfig: ResolvedFormBuilderConfig | undefined;
 };
 
 export type AnswersType =
   | {
-      key: string | number;
+      // Undefined for an option that was neither saved nor edited yet.
+      key: string | number | undefined;
       label: string | undefined;
     }[]
   | undefined;
 
 const LogicSettings = ({
-  field,
+  editor,
   fields,
   builderConfig,
 }: LogicSettingsProps) => {
   const { formatMessage } = useIntl();
-  const {
-    watch,
-    formState: { errors: formContextErrors },
-  } = useFormContext();
   const locale = useLocale();
-  const selectOptions = watch('options');
-  const linearScaleMaximum = watch('maximum');
-  const fieldRequired = watch('required');
-  const error = get(formContextErrors, 'logic');
-  const validationError = error?.message as string | undefined;
+  const { field } = editor;
+  const selectOptions = field.options;
+  const linearScaleMaximum = field.maximum ?? 0;
+  const fieldRequired = field.required;
+  const validationError = editor.error('logic')?.message;
+  const onLogicChange = (logic: LogicType) => {
+    editor.update({ logic });
+    editor.touch('logic');
+  };
 
   // For Select Field
   let answers: AnswersType = selectOptions
@@ -116,6 +118,7 @@ const LogicSettings = ({
           <PageRuleInput
             field={field}
             fields={fields}
+            onLogicChange={onLogicChange}
             validationError={validationError}
           />
         </>
@@ -138,6 +141,7 @@ const LogicSettings = ({
                 <QuestionRuleInput
                   field={field}
                   fields={fields}
+                  onLogicChange={onLogicChange}
                   validationError={validationError}
                   answer={answer}
                 />

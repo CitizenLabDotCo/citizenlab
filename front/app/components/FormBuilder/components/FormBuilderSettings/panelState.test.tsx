@@ -1,15 +1,22 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 
 import { ICustomFieldSettingsTab } from 'api/custom_fields/types';
 
 import {
   BuilderField,
+  replaceField,
   toBuilderFields,
 } from 'components/FormBuilder/edit/state';
+import { createValidationSchema } from 'components/FormBuilder/edit/utils';
+import {
+  ServerFieldErrors,
+  validateFields,
+} from 'components/FormBuilder/edit/validation';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
+import { useIntl } from 'utils/cl-intl';
 import { makeCustomField } from 'utils/testUtils/customFields';
-import { fireEvent, render, screen, waitFor } from 'utils/testUtils/rtl';
+import { fireEvent, render, screen } from 'utils/testUtils/rtl';
 
 import FormBuilderSettings from '.';
 
@@ -34,6 +41,8 @@ const builderConfig: ResolvedFormBuilderConfig = {
   isParticipationPublic: false,
 };
 
+const titleError = /provide a question title/i;
+
 const makeFields = () =>
   toBuilderFields([
     makeCustomField({ id: 'page-1', input_type: 'page' }),
@@ -51,33 +60,70 @@ const makeFields = () =>
     makeCustomField({ id: 'page-end', key: 'form_end', input_type: 'page' }),
   ]);
 
-const renderPanel = ({
-  fields,
-  field,
-  tab = 'content',
-  saveAttempts = 0,
-  onChange = jest.fn(),
-}: {
-  fields: BuilderField[];
-  field: BuilderField;
+type HarnessProps = {
+  initialFields: BuilderField[];
+  uid: string;
   tab?: ICustomFieldSettingsTab;
-  saveAttempts?: number;
-  onChange?: jest.Mock;
-}) => {
-  const ui = (attempts: number) => (
+  showAllErrors?: boolean;
+  serverErrors?: ServerFieldErrors;
+  onChange: jest.Mock;
+};
+
+// Holds and validates the fields like the builder does.
+const Harness = ({
+  initialFields,
+  uid,
+  tab = 'content',
+  showAllErrors = false,
+  serverErrors,
+  onChange,
+}: HarnessProps) => {
+  const { formatMessage } = useIntl();
+  const schema = useMemo(
+    () => createValidationSchema(formatMessage),
+    [formatMessage]
+  );
+  const [fields, setFields] = useState(initialFields);
+  const field = fields.find((field) => field.uid === uid);
+  if (!field) return null;
+
+  return (
     <FormBuilderSettings
       field={field}
       fields={fields}
-      onChange={onChange}
+      onChange={(uid, changes) => {
+        onChange(uid, changes);
+        setFields((fields) =>
+          replaceField(fields, uid, (field) => ({ ...field, ...changes }))
+        );
+      }}
       currentTab={tab}
       setCurrentTab={() => undefined}
-      saveAttempts={attempts}
+      validationErrors={validateFields(fields, schema)[uid]}
+      serverErrors={serverErrors}
+      showAllErrors={showAllErrors}
       closeSettings={() => undefined}
       builderConfig={builderConfig}
     />
   );
-  const { rerender } = render(ui(saveAttempts));
-  return { onChange, rerender: (attempts: number) => rerender(ui(attempts)) };
+};
+
+const renderPanel = (props: Omit<HarnessProps, 'onChange'>) => {
+  const onChange = jest.fn();
+  const { rerender } = render(<Harness {...props} onChange={onChange} />);
+  return {
+    onChange,
+    rerender: (changes: Partial<HarnessProps>) =>
+      rerender(<Harness {...props} {...changes} onChange={onChange} />),
+  };
+};
+
+const getTitleInput = () => {
+  const input = document.getElementById('e2e-title-multiloc');
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error('The title input is missing');
+  }
+  return input;
 };
 
 describe('FormBuilderSettings state', () => {
@@ -86,50 +132,90 @@ describe('FormBuilderSettings state', () => {
     'does not report a change when it opens (field %i)',
     async (index) => {
       const fields = makeFields();
-      const { onChange } = renderPanel({ fields, field: fields[index] });
+      const { onChange } = renderPanel({
+        initialFields: fields,
+        uid: fields[index].uid,
+      });
 
       await screen.findAllByRole('textbox');
       expect(onChange).not.toHaveBeenCalled();
     }
   );
 
-  it('reports a page rule as a change to the field', async () => {
+  it('reports only the changed attribute', () => {
     const fields = makeFields();
     const { onChange } = renderPanel({
-      fields,
-      field: fields[0],
+      initialFields: fields,
+      uid: fields[1].uid,
+    });
+
+    fireEvent.change(getTitleInput(), { target: { value: 'New title' } });
+
+    expect(onChange).toHaveBeenLastCalledWith(fields[1].uid, {
+      title_multiloc: expect.objectContaining({ en: 'New title' }),
+    });
+    expect(getTitleInput()).toHaveValue('New title');
+  });
+
+  it('reports a page rule as a change to the field', () => {
+    const fields = makeFields();
+    const { onChange } = renderPanel({
+      initialFields: fields,
+      uid: fields[0].uid,
       tab: 'logic',
     });
 
     const addRule = document.querySelector('[data-cy="e2e-add-rule-button"]');
     if (!addRule) throw new Error('The add rule button is missing');
     fireEvent.click(addRule);
-    const select = screen.getByRole('combobox');
-    fireEvent.change(select, { target: { value: 'page-3' } });
+    fireEvent.change(screen.getByRole('combobox'), {
+      target: { value: 'page-3' },
+    });
 
-    await waitFor(() =>
-      expect(onChange).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          uid: fields[0].uid,
-          logic: { next_page_id: 'page-3' },
-        })
-      )
-    );
+    expect(onChange).toHaveBeenLastCalledWith(fields[0].uid, {
+      logic: { next_page_id: 'page-3' },
+    });
   });
 
-  it('shows its validation errors after a failed save', async () => {
+  it('shows a validation error once the input is left', () => {
     const fields = makeFields();
-    const field = { ...fields[1], title_multiloc: { en: '' } };
-    fields[1] = field;
-    const { rerender } = renderPanel({ fields, field });
+    renderPanel({ initialFields: fields, uid: fields[1].uid });
 
-    expect(
-      screen.queryByText(/provide a question title/i)
-    ).not.toBeInTheDocument();
-    rerender(1);
+    fireEvent.change(getTitleInput(), { target: { value: '' } });
+    expect(screen.queryByText(titleError)).not.toBeInTheDocument();
 
+    fireEvent.blur(getTitleInput());
+    expect(screen.getByText(titleError)).toBeInTheDocument();
+
+    fireEvent.change(getTitleInput(), { target: { value: 'Fixed' } });
+    expect(screen.queryByText(titleError)).not.toBeInTheDocument();
+  });
+
+  it('shows all validation errors after a failed save', () => {
+    const fields = makeFields();
+    fields[1] = { ...fields[1], title_multiloc: { en: '' } };
+    const { rerender } = renderPanel({
+      initialFields: fields,
+      uid: fields[1].uid,
+    });
+
+    expect(screen.queryByText(titleError)).not.toBeInTheDocument();
+    rerender({ showAllErrors: true });
+
+    expect(screen.getByText(titleError)).toBeInTheDocument();
+  });
+
+  it('shows the errors the server returned', () => {
+    const fields = makeFields();
+    renderPanel({
+      initialFields: fields,
+      uid: fields[1].uid,
+      serverErrors: { title_multiloc: { error: 'blank' } },
+    });
+
+    expect(getTitleInput()).toHaveAttribute('aria-invalid', 'true');
     expect(
-      await screen.findByText(/provide a question title/i)
+      document.getElementById('e2e-title-multiloc-error')
     ).toBeInTheDocument();
   });
 });

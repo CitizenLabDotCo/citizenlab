@@ -1,7 +1,8 @@
 import React from 'react';
 
-import { FormProvider, useForm } from 'react-hook-form';
+import { ICustomFieldInputType } from 'api/custom_fields/types';
 
+import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen } from 'utils/testUtils/rtl';
 
 import AnswerFilterToggle from '.';
@@ -12,22 +13,24 @@ const renderToggle = ({
   input_type = 'select',
   answers_visible_to = 'public',
 }: {
-  input_type?: string;
-  answers_visible_to?: string;
+  input_type?: ICustomFieldInputType;
+  answers_visible_to?: 'public' | 'moderators';
 } = {}) => {
-  const Wrapper = () => {
-    const methods = useForm({
-      defaultValues: { input_type, answers_visible_to, show_as_filter: false },
-    });
-
-    return (
-      <FormProvider {...methods}>
-        <AnswerFilterToggle />
-      </FormProvider>
-    );
+  const field = {
+    ...makeCustomField({ id: 'field', input_type, answers_visible_to }),
+    uid: 'uid',
   };
 
-  render(<Wrapper />);
+  render(
+    <AnswerFilterToggle
+      editor={{
+        field,
+        update: jest.fn(),
+        error: () => undefined,
+        touch: jest.fn(),
+      }}
+    />
+  );
 };
 
 const toggle = () =>

@@ -5,6 +5,8 @@ import {
 
 import { LIST_LAYOUT_MAX_OPTIONS } from 'components/CustomFieldsForm/constants';
 
+import { makeCustomField } from 'utils/testUtils/customFields';
+
 import { BuilderField } from './state';
 import {
   LogicConflictType,
@@ -392,6 +394,34 @@ describe('transformFieldForSubmission', () => {
 
     expect(transformFieldForSubmission(field, [field])).toMatchObject({
       dropdown_layout: false,
+    });
+  });
+
+  // Left out of the request, an emptied limit would keep its saved value.
+  it('sends an emptied character limit as null', () => {
+    const field = makeCustomField({
+      id: 'field1',
+      input_type: 'text',
+      min_characters: undefined,
+      max_characters: 10,
+    });
+
+    expect(transformFieldForSubmission(field, [field])).toMatchObject({
+      min_characters: null,
+      max_characters: 10,
+    });
+  });
+
+  it('sends an emptied maximum select count as null', () => {
+    const field = makeCustomField({
+      id: 'field1',
+      input_type: 'multiselect',
+      select_count_enabled: true,
+      maximum_select_count: undefined,
+    });
+
+    expect(transformFieldForSubmission(field, [field])).toMatchObject({
+      maximum_select_count: null,
     });
   });
 

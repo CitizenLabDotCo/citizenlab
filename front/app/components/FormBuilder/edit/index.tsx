@@ -86,8 +86,8 @@ import {
   enableBuiltInField,
 } from './utils';
 import {
-  FieldErrorsByUid,
   SaveErrors,
+  ValidationErrorsByUid,
   mapServerErrors,
   noSaveErrors,
   validateFields,
@@ -122,15 +122,12 @@ const FormEdit = ({
   const queryClient = useQueryClient();
 
   // The builder's fields. Rows, the toolbox and the settings panel all read
-  // them from here; the panel edits one field in its own form.
+  // and change them here.
   const [fields, setFields] = useState<BuilderField[]>(() =>
     toBuilderFields(initialFields)
   );
   // The fields as last loaded or saved, to tell whether there are changes.
   const [savedFields, setSavedFields] = useState<BuilderField[]>(fields);
-  // Goes up when the fields are replaced by the server's, so the open panel
-  // starts again from the saved values.
-  const [savedVersion, setSavedVersion] = useState(0);
 
   const [selection, setSelection] = useState<Selection | undefined>();
   // Fields the admin opened and left; their errors show on the canvas.
@@ -200,7 +197,6 @@ const FormEdit = ({
     const reloaded = toBuilderFields(serverFields);
     setFields(reloaded);
     setSavedFields(reloaded);
-    setSavedVersion((version) => version + 1);
     setReloadRequestedAt(null);
   }, [reloadRequestedAt, isFetching, serverFields, dataUpdatedAt]);
 
@@ -213,7 +209,7 @@ const FormEdit = ({
     () => createValidationSchema(formatMessage),
     [formatMessage]
   );
-  const validationErrors: FieldErrorsByUid = useMemo(
+  const validationErrors: ValidationErrorsByUid = useMemo(
     () => validateFields(fields, schema),
     [fields, schema]
   );
@@ -311,7 +307,6 @@ const FormEdit = ({
         const savedBuilderFields = adoptSavedFields(sent, saved);
         setFields(savedBuilderFields);
         setSavedFields(savedBuilderFields);
-        setSavedVersion((version) => version + 1);
       } else {
         setSavedFields(sent);
         requestReload();
@@ -347,9 +342,14 @@ const FormEdit = ({
     }
   };
 
-  const onFieldChange = useCallback((field: BuilderField) => {
-    setFields((fields) => replaceField(fields, field.uid, () => field));
-  }, []);
+  const onFieldChange = useCallback(
+    (uid: string, changes: Partial<BuilderField>) => {
+      setFields((fields) =>
+        replaceField(fields, uid, (field) => ({ ...field, ...changes }))
+      );
+    },
+    []
+  );
 
   const fieldActions: FieldActions = useMemo(
     () => ({
@@ -516,14 +516,15 @@ const FormEdit = ({
                   {selection && selectedField && (
                     <EditingLock locked={locked}>
                       <FormBuilderSettings
-                        key={`${selectedField.uid}-${savedVersion}`}
+                        key={selectedField.uid}
                         field={selectedField}
                         fields={fields}
                         onChange={onFieldChange}
                         currentTab={selection.tab}
                         setCurrentTab={(tab) => select(selectedField.uid, tab)}
+                        validationErrors={validationErrors[selectedField.uid]}
                         serverErrors={selectedFieldServerErrors}
-                        saveAttempts={saveAttempts}
+                        showAllErrors={saveAttempts > 0}
                         closeSettings={closeSettings}
                         builderConfig={builderConfig}
                       />

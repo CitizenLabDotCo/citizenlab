@@ -8,7 +8,6 @@ import {
   Icon,
   colors,
 } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 
 import { LogicType } from 'api/custom_fields/types';
 
@@ -29,35 +28,31 @@ import usePages from './usePages';
 type RuleInputProps = {
   field: BuilderField;
   fields: BuilderField[];
+  onLogicChange: (logic: LogicType) => void;
   validationError?: string;
 };
 
 export const PageRuleInput = ({
   field,
   fields,
+  onLogicChange,
   validationError,
 }: RuleInputProps) => {
   const fieldId = field.temp_id || field.id;
   const pages = usePages(field, fields);
   const { formatMessage } = useIntl();
-  const { setValue, watch, trigger } = useFormContext();
-  const logic: LogicType | undefined = watch('logic');
-  const selectedPage = logic?.next_page_id ?? undefined;
+  const selectedPage = field.logic.next_page_id;
   const [showRuleInput, setShowRuleInput] = useState(!!selectedPage);
   const isRuleInvalid =
     !!selectedPage && !isPageRuleValid(fields, fieldId, selectedPage);
 
   const onSelectionChange = (page: IOption) => {
-    setValue('logic', { next_page_id: page.value }, { shouldDirty: true });
-    trigger();
+    onLogicChange({ next_page_id: page.value });
   };
 
   const removeRule = () => {
     setShowRuleInput(false);
-    setValue('logic', {}, { shouldDirty: true });
-    if (validationError) {
-      trigger();
-    }
+    onLogicChange({});
   };
 
   // Get the default next page when no rule is set

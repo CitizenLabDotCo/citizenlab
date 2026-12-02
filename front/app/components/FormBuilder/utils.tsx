@@ -13,6 +13,7 @@ import { isNilOrError } from 'utils/helperUtils';
 
 import CharacterLimitSettings from './components/FormBuilderSettings/CharacterLimitSettings';
 import ConfigOptionsWithLocaleSwitcher from './components/FormBuilderSettings/ConfigOptionsWithLocaleSwitcher';
+import { FieldEditor } from './components/FormBuilderSettings/fieldEditor';
 import FieldGroupSettings from './components/FormBuilderSettings/FieldGroupSettings';
 import LinearAndRatingSettings from './components/FormBuilderSettings/LinearAndRatingSettings';
 import MatrixSettings from './components/FormBuilderSettings/MatrixSettings';
@@ -86,25 +87,36 @@ export const getIsPostingEnabled = (
 // TODO: Clean this up and make it an actual component
 // Function to return additional settings based on input type
 export function getAdditionalSettings(
-  field: IFlatCustomField,
-  inputType: ICustomFieldInputType,
+  editor: FieldEditor,
   locales: SupportedLocale[],
   platformLocale: SupportedLocale
 ) {
-  switch (inputType) {
+  const { field, update, touch, error } = editor;
+  const optionsEditor = (
+    <ConfigOptionsWithLocaleSwitcher
+      options={field.options ?? []}
+      onChange={(options) => update({ options })}
+      onBlur={() => touch('options')}
+      error={error('options')}
+      locales={locales}
+      platformLocale={platformLocale}
+      inputType={field.input_type}
+    />
+  );
+
+  switch (field.input_type) {
     case 'sentiment_linear_scale':
       return (
         <SentimentLinearScaleSettings
+          editor={editor}
           platformLocale={platformLocale}
-          maximumName={'maximum'}
-          askFollowUpName={'ask_follow_up'}
           locales={locales}
         />
       );
     case 'matrix_linear_scale':
       return (
         <MatrixSettings
-          field={field}
+          editor={editor}
           locales={locales}
           platformLocale={platformLocale}
         />
@@ -113,101 +125,46 @@ export function getAdditionalSettings(
     case 'multiselect':
       return (
         <>
-          <ConfigOptionsWithLocaleSwitcher
-            name={'options'}
-            locales={locales}
-            platformLocale={platformLocale}
-            inputType={field.input_type}
-          />
-          <MultiselectSettings
-            selectOptionsName={'options'}
-            minimumSelectCountName={'minimum_select_count'}
-            maximumSelectCountName={'maximum_select_count'}
-            selectCountToggleName={'select_count_enabled'}
-          />
-          <OptionsSettings
-            inputType={field.input_type}
-            randomizeName={'random_option_ordering'}
-            dropdownLayoutName={'dropdown_layout'}
-            selectOptionsName={'options'}
-          />
+          {optionsEditor}
+          <MultiselectSettings editor={editor} />
+          <OptionsSettings editor={editor} />
         </>
       );
     case 'ranking':
-      return (
-        <>
-          <ConfigOptionsWithLocaleSwitcher
-            name={'options'}
-            locales={locales}
-            platformLocale={platformLocale}
-            inputType={field.input_type}
-          />
-          <OptionsSettings
-            inputType={field.input_type}
-            randomizeName={'random_option_ordering'}
-            dropdownLayoutName={'dropdown_layout'}
-            selectOptionsName={'options'}
-          />
-        </>
-      );
     case 'select':
       return (
         <>
-          <ConfigOptionsWithLocaleSwitcher
-            name={'options'}
-            locales={locales}
-            platformLocale={platformLocale}
-            inputType={field.input_type}
-          />
-          <OptionsSettings
-            inputType={field.input_type}
-            randomizeName={'random_option_ordering'}
-            dropdownLayoutName={'dropdown_layout'}
-            selectOptionsName={'options'}
-          />
+          {optionsEditor}
+          <OptionsSettings editor={editor} />
         </>
       );
     case 'page':
       return (
         <>
-          <PageLayoutSettings field={field} pageLayoutName={'page_layout'} />
-          <FieldGroupSettings locale={platformLocale} field={field} />
-          {field.key === 'form_end' && (
-            <PageButtonSettings
-              pageButtonLabelMultilocName={'page_button_label_multiloc'}
-              pageButtonLinkName={'page_button_link'}
-            />
-          )}
-          <PointSettings
-            mapConfigIdName={'map_config_id'}
-            pageLayoutName={'page_layout'}
-            field={field}
-          />
+          <PageLayoutSettings editor={editor} />
+          <FieldGroupSettings editor={editor} />
+          {field.key === 'form_end' && <PageButtonSettings editor={editor} />}
+          <PointSettings editor={editor} />
         </>
       );
     case 'linear_scale':
     case 'rating':
       return (
         <LinearAndRatingSettings
+          editor={editor}
           platformLocale={platformLocale}
-          maximumName={'maximum'}
           locales={locales}
-          inputType={inputType}
         />
       );
     case 'point':
     case 'line':
     case 'polygon':
-      return <PointSettings mapConfigIdName={'map_config_id'} field={field} />;
+      return <PointSettings editor={editor} />;
     case 'multipoint':
       return (
         <>
-          <PointSettings mapConfigIdName={'map_config_id'} field={field} />
-          <PinCountSettings
-            minimumSelectCountName={'minimum_select_count'}
-            maximumSelectCountName={'maximum_select_count'}
-            selectCountToggleName={'select_count_enabled'}
-          />
+          <PointSettings editor={editor} />
+          <PinCountSettings editor={editor} />
         </>
       );
     case 'text':
@@ -216,18 +173,18 @@ export function getAdditionalSettings(
     case 'html_multiloc':
       return (
         <CharacterLimitSettings
-          minCharactersName={'min_characters'}
-          maxCharactersName={'max_characters'}
+          minCharacters={field.min_characters}
+          maxCharacters={field.max_characters}
+          onMinCharactersChange={(min_characters) => update({ min_characters })}
+          onMaxCharactersChange={(max_characters) => update({ max_characters })}
+          onMinCharactersBlur={() => touch('min_characters')}
+          onMaxCharactersBlur={() => touch('max_characters')}
+          minCharactersError={error('min_characters')}
+          maxCharactersError={error('max_characters')}
         />
       );
     case 'topic_ids':
-      return (
-        <TopicsSettings
-          minimumSelectCountName={'minimum_select_count'}
-          maximumSelectCountName={'maximum_select_count'}
-          selectCountToggleName={'select_count_enabled'}
-        />
-      );
+      return <TopicsSettings editor={editor} />;
     default:
       return null;
   }

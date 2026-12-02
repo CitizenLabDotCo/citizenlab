@@ -4,13 +4,9 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
 
-import { BuilderField, toBuilderFields } from './state';
+import { toBuilderFields } from './state';
 import { createValidationSchema } from './utils';
-import {
-  createFieldResolver,
-  mapServerErrors,
-  validateFields,
-} from './validation';
+import { mapServerErrors, validateFields } from './validation';
 
 const formatMessage: FormatMessage = ({ defaultMessage }) =>
   typeof defaultMessage === 'string' ? defaultMessage : '';
@@ -58,8 +54,8 @@ describe('validateFields', () => {
     const errors = validateFields(fields, schema);
 
     expect(Object.keys(errors)).toEqual([fields[1].uid]);
-    expect(errors[fields[1].uid]?.title_multiloc).toMatchObject({
-      en: { message: titleError },
+    expect(errors[fields[1].uid]).toEqual({
+      'title_multiloc.en': titleError,
     });
   });
 
@@ -70,9 +66,7 @@ describe('validateFields', () => {
 
     const errors = validateFields(fields, schema);
 
-    expect(errors[fields[2].uid]?.logic).toMatchObject({
-      message: logicError,
-    });
+    expect(errors[fields[2].uid]?.logic).toBe(logicError);
   });
 
   it('reports a select rule that goes to the page the question is on', () => {
@@ -84,9 +78,7 @@ describe('validateFields', () => {
 
     const errors = validateFields(fields, schema);
 
-    expect(errors[fields[1].uid]?.logic).toMatchObject({
-      message: logicError,
-    });
+    expect(errors[fields[1].uid]?.logic).toBe(logicError);
   });
 
   it('accepts a rule that goes to a later page', () => {
@@ -108,75 +100,6 @@ describe('validateFields', () => {
     expect(Object.keys(validateFields(fields, schema)).sort()).toEqual(
       [fields[1].uid, fields[2].uid].sort()
     );
-  });
-});
-
-describe('createFieldResolver', () => {
-  const options = { fields: {}, shouldUseNativeValidation: false };
-
-  it('validates the values in the panel instead of the stored field', async () => {
-    const fields = makeForm({
-      selectAttributes: { title_multiloc: { en: '' } },
-    });
-    const resolver = createFieldResolver(fields, schema);
-    const values: BuilderField = {
-      ...fields[1],
-      title_multiloc: { en: 'Fixed' },
-    };
-
-    const result = await resolver(values, undefined, options);
-
-    expect(result.errors).toEqual({});
-    expect(result.values).toBe(values);
-  });
-
-  it('returns the errors of the field being edited', async () => {
-    const fields = makeForm();
-    const resolver = createFieldResolver(fields, schema);
-
-    const result = await resolver(
-      { ...fields[1], title_multiloc: { en: '' } },
-      undefined,
-      options
-    );
-
-    expect(result.values).toEqual({});
-    expect(result.errors).toMatchObject({
-      title_multiloc: { en: { message: titleError } },
-    });
-  });
-
-  it('checks logic against the other fields', async () => {
-    const fields = makeForm();
-    const resolver = createFieldResolver(fields, schema);
-
-    const result = await resolver(
-      { ...fields[2], logic: { next_page_id: 'p1' } },
-      undefined,
-      options
-    );
-
-    expect(result.errors).toMatchObject({ logic: { message: logicError } });
-  });
-
-  it("ignores another field's errors", async () => {
-    const fields = makeForm({
-      selectAttributes: { title_multiloc: { en: '' } },
-    });
-    const resolver = createFieldResolver(fields, schema);
-
-    const result = await resolver(fields[2], undefined, options);
-
-    expect(result.errors).toEqual({});
-  });
-
-  it('lets values through that are not a builder field', async () => {
-    const resolver = createFieldResolver(makeForm(), schema);
-    const values = { title_multiloc: { en: '' } };
-
-    const result = await resolver(values, undefined, options);
-
-    expect(result).toEqual({ values, errors: {} });
   });
 });
 
@@ -207,8 +130,8 @@ describe('mapServerErrors', () => {
     expect(result.byUid).toEqual({
       [sent[1].uid]: {
         // Only the first error per attribute.
-        title_multiloc: { type: 'server', error: 'blank' },
-        key: { type: 'server', error: 'taken' },
+        title_multiloc: { error: 'blank' },
+        key: { error: 'taken' },
       },
     });
     expect(result.general).toBe(true);

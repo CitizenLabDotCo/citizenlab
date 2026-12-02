@@ -8,7 +8,6 @@ import {
   deleteField,
   hasLogicTargeting,
   insertField,
-  isBuilderField,
   moveField,
   newUid,
   removeLogicTargeting,
@@ -24,24 +23,6 @@ const question = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
 
 const uids = (fields: BuilderField[]) => fields.map((field) => field.uid);
 const ids = (fields: BuilderField[]) => fields.map((field) => field.id);
-
-describe('isBuilderField', () => {
-  it('accepts a field with a uid', () => {
-    expect(isBuilderField({ ...question('q'), uid: 'builder-field-1' })).toBe(
-      true
-    );
-  });
-
-  it.each([
-    ['null', null],
-    ['a string', 'q'],
-    ['a field without a uid', question('q')],
-    ['a field with a numeric uid', { ...question('q'), uid: 1 }],
-    ['a uid without a field', { uid: 'builder-field-1' }],
-  ])('rejects %s', (_, value) => {
-    expect(isBuilderField(value)).toBe(false);
-  });
-});
 
 describe('toBuilderFields', () => {
   it('gives each field its own uid and keeps its attributes', () => {
