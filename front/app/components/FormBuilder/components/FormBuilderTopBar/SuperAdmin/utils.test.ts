@@ -95,26 +95,6 @@ describe('replaceIdsWithNewUuids', () => {
     ]);
   });
 
-  it('keeps temporary ids and rules that point to them unchanged', () => {
-    const tempPage = makeCustomField({
-      id: 'page-x',
-      temp_id: 'TEMP-page-x',
-      input_type: 'page',
-    });
-    const question = makeCustomField({
-      id: 'q',
-      input_type: 'select',
-      logic: { rules: [{ if: 'TEMP-option', goto_page_id: 'TEMP-page-x' }] },
-    });
-
-    const result = replaceIdsWithNewUuids([question, tempPage]);
-
-    expect(result[1].temp_id).toBe('TEMP-page-x');
-    expect(result[0].logic.rules).toEqual([
-      { if: 'TEMP-option', goto_page_id: 'TEMP-page-x' },
-    ]);
-  });
-
   it('does not change the fields it is given', () => {
     replaceIdsWithNewUuids(fields);
 

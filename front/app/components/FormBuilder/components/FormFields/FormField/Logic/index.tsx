@@ -78,18 +78,12 @@ const Logic = ({
         field.options &&
         field.options.map((option) => {
           const optionRule = getOptionRule(option, field);
-          const key = `${field.temp_id || field.id}_${
-            option.id || option.temp_id
-          }`;
+          const key = `${field.id}_${option.id || option.temp_id}`;
 
           return (
             <QuestionRuleDisplay
               key={key}
-              isRuleValid={isRuleValid(
-                optionRule,
-                field.temp_id || field.id,
-                formCustomFields
-              )}
+              isRuleValid={isRuleValid(optionRule, field.id, formCustomFields)}
               answerTitle={getTitleFromAnswerId(field, optionRule?.if, locale)}
               targetPage={pageTitle(optionRule?.goto_page_id)}
               handleOpenSettings={handleOpenSettings}
@@ -101,14 +95,14 @@ const Logic = ({
         field.maximum &&
         getLinearOrRatingOptions(field.maximum).map((option) => {
           const linearScaleRule = getLinearScaleRule(option, field);
-          const key = `${field.temp_id || field.id}_${option.key}`;
+          const key = `${field.id}_${option.key}`;
 
           return (
             <QuestionRuleDisplay
               key={key}
               isRuleValid={isRuleValid(
                 linearScaleRule,
-                field.temp_id || field.id,
+                field.id,
                 formCustomFields
               )}
               answerTitle={getTitleFromAnswerId(
@@ -125,7 +119,7 @@ const Logic = ({
         <PageRuleDisplay
           isRuleValid={isPageRuleValid(
             formCustomFields,
-            field.temp_id || field.id,
+            field.id,
             field.logic.next_page_id
           )}
           targetPage={pageTitle(
@@ -137,15 +131,11 @@ const Logic = ({
         />
       )}
       {catchAllLogicRules.map((rule) => {
-        const key = `${field.temp_id || field.id}_${rule.if}`;
+        const key = `${field.id}_${rule.if}`;
         return (
           <QuestionRuleDisplay
             key={key}
-            isRuleValid={isRuleValid(
-              rule,
-              field.temp_id || field.id,
-              formCustomFields
-            )}
+            isRuleValid={isRuleValid(rule, field.id, formCustomFields)}
             answerTitle={catchAllLogicMessages[rule.if.toString()]}
             targetPage={pageTitle(rule.goto_page_id)}
             handleOpenSettings={handleOpenSettings}

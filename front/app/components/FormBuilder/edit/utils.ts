@@ -13,7 +13,6 @@ import {
   fieldAreaDNDType,
 } from 'components/FormBuilder/components/FormFields/constants';
 
-import { generateTempId } from 'utils/helperUtils';
 import validateElementTitle from 'utils/yup/validateElementTitle';
 import validateLogic from 'utils/yup/validateLogic';
 import validateOneOptionForMultiSelect from 'utils/yup/validateOneOptionForMultiSelect';
@@ -342,7 +341,6 @@ export const createValidationSchema = (formatMessage: FormatMessage) => {
           include_in_printed_form: boolean(),
           min_characters: nullableNumber,
           max_characters: nullableNumber,
-          temp_id: string(),
           logic: validateLogic(formatMessage(messages.logicValidationError)),
         })
       )
@@ -357,7 +355,6 @@ export const createNewField = (
 ) => {
   return {
     id: newLocalFieldId(),
-    temp_id: generateTempId(),
     logic: {
       ...(type !== 'page' ? { rules: [] } : undefined),
     },
@@ -434,9 +431,10 @@ export const transformFieldForSubmission = (
   return {
     ...(!field.isLocalOnly && { id: field.id }),
     input_type: field.input_type,
-    ...(field.input_type === 'page' && {
-      temp_id: field.temp_id,
-    }),
+    ...(field.input_type === 'page' &&
+      field.isLocalOnly && {
+        temp_id: field.id,
+      }),
     ...([
       'multiselect',
       'linear_scale',

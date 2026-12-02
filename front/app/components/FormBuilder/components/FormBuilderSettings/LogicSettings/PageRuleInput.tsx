@@ -38,13 +38,12 @@ export const PageRuleInput = ({
   onLogicChange,
   validationError,
 }: RuleInputProps) => {
-  const fieldId = field.temp_id || field.id;
   const pages = usePages(field, fields);
   const { formatMessage } = useIntl();
   const selectedPage = field.logic.next_page_id;
   const [showRuleInput, setShowRuleInput] = useState(!!selectedPage);
   const isRuleInvalid =
-    !!selectedPage && !isPageRuleValid(fields, fieldId, selectedPage);
+    !!selectedPage && !isPageRuleValid(fields, field.id, selectedPage);
 
   const onSelectionChange = (page: IOption) => {
     onLogicChange({ next_page_id: page.value });

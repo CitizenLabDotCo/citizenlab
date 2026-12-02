@@ -44,7 +44,7 @@ describe('toBuilderFields', () => {
 describe('adoptSavedFields', () => {
   const sent = toBuilderFields([
     page('p1'),
-    question('local-1', { temp_id: 'TEMP-1' }),
+    question('TEMP-1', { isLocalOnly: true }),
     page('end', { key: 'form_end' }),
   ]);
 
@@ -131,8 +131,7 @@ describe('logic targeting a page', () => {
         },
       }),
       page('p2'),
-      // Not saved yet: logic refers to it by its temp_id.
-      page('local-p3', { temp_id: 'TEMP-p3' }),
+      page('TEMP-p3', { isLocalOnly: true }),
       page('end', { key: 'form_end' }),
     ]);
 

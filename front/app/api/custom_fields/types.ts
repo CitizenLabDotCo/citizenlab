@@ -73,7 +73,6 @@ export type LogicType = {
 };
 
 export interface IAttributes {
-  temp_id?: string;
   logic: LogicType;
   key: string;
   code?: string;

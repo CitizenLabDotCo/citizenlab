@@ -129,7 +129,6 @@ describe('validateLogic rules', () => {
 
   type TestField = {
     id: string;
-    temp_id?: string;
     input_type: string;
     logic: LogicType;
   };
@@ -242,24 +241,6 @@ describe('validateLogic rules', () => {
     }
   );
 
-  it('matches the source question and target page by temporary id', async () => {
-    const fields = (target: string): TestField[] => [
-      page('page-1'),
-      { id: '1', temp_id: 'TEMP-page-2', input_type: 'page', logic: {} },
-      {
-        id: '2',
-        temp_id: 'TEMP-q',
-        input_type: 'select',
-        logic: { rules: [{ if: 'TEMP-option', goto_page_id: target }] },
-      },
-      { id: '3', temp_id: 'TEMP-page-3', input_type: 'page', logic: {} },
-      page('page-end'),
-    ];
-
-    expect(await isValid(fields('TEMP-page-3'))).toBe(true);
-    expect(await isValid(fields('TEMP-page-2'))).toBe(false);
-  });
-
   it('validates the default next page of a page', async () => {
     const fields = (nextPageId: string): TestField[] => [
       page('page-1'),
@@ -283,11 +264,9 @@ describe('validateLogic rules', () => {
 describe('isRuleValid and isPageRuleValid', () => {
   const field = (
     id: string,
-    input_type: IFlatCustomField['input_type'],
-    temp_id?: string
+    input_type: IFlatCustomField['input_type']
   ): IFlatCustomField => ({
     id,
-    temp_id,
     type: 'custom_field',
     key: id,
     input_type,
@@ -306,7 +285,7 @@ describe('isRuleValid and isPageRuleValid', () => {
   const fields = [
     field('page-1', 'page'),
     field('q', 'select'),
-    field('page-2', 'page', 'TEMP-page-2'),
+    field('page-2', 'page'),
   ];
 
   it('accepts a missing rule', () => {
@@ -317,9 +296,6 @@ describe('isRuleValid and isPageRuleValid', () => {
     expect(isRuleValid({ if: 'x', goto_page_id: 'page-2' }, 'q', fields)).toBe(
       true
     );
-    expect(
-      isRuleValid({ if: 'x', goto_page_id: 'TEMP-page-2' }, 'q', fields)
-    ).toBe(true);
     expect(isRuleValid({ if: 'x', goto_page_id: 'page-1' }, 'q', fields)).toBe(
       false
     );

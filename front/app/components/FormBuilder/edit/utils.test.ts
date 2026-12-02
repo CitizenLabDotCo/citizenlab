@@ -428,6 +428,30 @@ describe('transformFieldForSubmission', () => {
     });
   });
 
+  // The server maps the temp_id to the new page's id in the logic that
+  // points to it.
+  it('sends the id of a new page as its temp_id', () => {
+    const field = makeCustomField({
+      id: 'TEMP-ID-page',
+      input_type: 'page',
+      isLocalOnly: true,
+    });
+
+    const result = transformFieldForSubmission(field, [field]);
+
+    expect(result).toMatchObject({ temp_id: 'TEMP-ID-page' });
+    expect(result).not.toHaveProperty('id');
+  });
+
+  it('sends the id of a saved page', () => {
+    const field = makeCustomField({ id: 'page-1', input_type: 'page' });
+
+    const result = transformFieldForSubmission(field, [field]);
+
+    expect(result).toMatchObject({ id: 'page-1' });
+    expect(result).not.toHaveProperty('temp_id');
+  });
+
   const multipointField = (
     overrides: Partial<IFlatCustomField> = {}
   ): IFlatCustomField =>

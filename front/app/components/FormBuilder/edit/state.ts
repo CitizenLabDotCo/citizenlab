@@ -1,12 +1,14 @@
 import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
+import { generateTempId } from 'utils/helperUtils';
+
 // A field in the builder. `uid` identifies it for as long as the builder is
 // open: `id` changes when a new field is saved, or when its type is switched.
 export type BuilderField = IFlatCustomField & { uid: string };
 
-// The id of a field that isn't saved yet. It isn't sent to the server.
-export const newLocalFieldId = () =>
-  `${Math.floor(Date.now() * Math.random())}`;
+// The id of a field that isn't saved yet. The server gets it as the temp_id
+// of a new page, so logic can point to the page before it has a real id.
+export const newLocalFieldId = () => generateTempId();
 
 let lastUid = 0;
 export const newUid = () => {
@@ -64,7 +66,7 @@ export const moveField = (
 const isPageReference = (
   pageId: string | null | undefined,
   page: BuilderField
-) => !!pageId && (pageId === page.id || pageId === page.temp_id);
+) => !!pageId && pageId === page.id;
 
 export const hasLogicTargeting = (
   fields: BuilderField[],

@@ -139,7 +139,6 @@ export const FormField = memo(
       const {
         uid: _uid,
         id: _id,
-        temp_id: _temp_id,
         logic: _logic,
         isLocalOnly: _isLocalOnly,
         title_multiloc,
@@ -167,7 +166,6 @@ export const FormField = memo(
       const duplicatedField: IFlatCreateCustomField = {
         ...rest,
         id: newLocalFieldId(),
-        temp_id: generateTempId(),
         logic: originalField.input_type !== 'page' ? { rules: [] } : {},
         ...(duplicatedOptions.length > 0 ? { options: duplicatedOptions } : {}),
         ...(duplicatedStatements.length > 0

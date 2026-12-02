@@ -1,5 +1,3 @@
-import { IFlatCustomField } from 'api/custom_fields/types';
-
 import useLocalize from 'hooks/useLocalize';
 
 import { BuilderField } from 'components/FormBuilder/edit/state';
@@ -15,9 +13,6 @@ type PageListType = {
   disabled: boolean;
 }[];
 
-// Logic refers to a page by its temp_id until the page is saved.
-const pageReference = (page: IFlatCustomField) => page.temp_id || page.id;
-
 // The pages a rule on this field can go to. The field's own page and the
 // pages before it are disabled.
 const usePages = (
@@ -31,7 +26,7 @@ const usePages = (
   let currentPage: string | undefined;
   for (const formCustomField of formCustomFields) {
     if (formCustomField.input_type === 'page') {
-      currentPage = pageReference(formCustomField);
+      currentPage = formCustomField.id;
     }
     if (formCustomField.uid === field.uid) break;
   }
@@ -55,7 +50,7 @@ const usePages = (
             : ''
         }`;
 
-    const value = pageReference(formCustomField);
+    const value = formCustomField.id;
     pages.push({ value, label, disabled: disablePage });
     if (value === currentPage) disablePage = false;
   });

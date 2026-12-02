@@ -37,14 +37,13 @@ export const QuestionRuleInput = ({
   answer,
   validationError,
 }: QuestionRuleInputProps) => {
-  const fieldId = field.temp_id || field.id;
   const pages = usePages(field, fields);
   const { formatMessage } = useIntl();
   const logic = field.logic;
   const rules: QuestionRuleType[] = logic.rules ?? [];
   const rule = rules.find((rule) => rule.if === answer.key);
   const selectedPage = rule?.goto_page_id;
-  const ruleIsInvalid = rule ? !isRuleValid(rule, fieldId, fields) : false;
+  const ruleIsInvalid = rule ? !isRuleValid(rule, field.id, fields) : false;
   const [showRuleInput, setShowRuleInput] = useState(!!rule);
 
   const setRules = (newRules: QuestionRuleType[]) => {

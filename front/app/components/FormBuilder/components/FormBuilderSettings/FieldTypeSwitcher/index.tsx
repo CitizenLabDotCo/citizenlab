@@ -11,7 +11,6 @@ import useFormSubmissionsCount from 'api/submission_count/useSubmissionCount';
 import { newLocalFieldId } from 'components/FormBuilder/edit/state';
 
 import { useIntl } from 'utils/cl-intl';
-import { generateTempId } from 'utils/helperUtils';
 import { useParams } from 'utils/router';
 
 import { FieldEditor } from '../fieldEditor';
@@ -64,7 +63,6 @@ const FieldTypeSwitcher = ({ editor: { field, update } }: Props) => {
                 // Saving creates a new field instead of changing this one.
                 id: newLocalFieldId(),
                 isLocalOnly: true,
-                temp_id: generateTempId(),
                 input_type: inputType,
                 // Only some types can show their answers publicly, and the
                 // visibility toggle is hidden for the others. Reset it so the
