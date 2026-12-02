@@ -6,7 +6,7 @@ const Dot = ({ size, color }: { size: string; color: string }) => (
   <Box
     width={size}
     height={size}
-    flexShrink={0}
+    flex="0 0 auto"
     borderRadius="50%"
     bgColor={color}
   />
