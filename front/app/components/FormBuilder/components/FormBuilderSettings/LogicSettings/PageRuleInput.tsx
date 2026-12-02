@@ -79,7 +79,8 @@ export const PageRuleInput = ({ field, validationError }: RuleInputProps) => {
     formatMessage(messages.page),
     getFieldNumbers(fields),
     fields,
-    formatMessage(messages.lastPage)
+    formatMessage(messages.lastPage),
+    formatMessage(messages.pageNotInForm)
   );
 
   return (

@@ -119,7 +119,14 @@ describe('getTitleFromPageId', () => {
   ];
   const fieldNumbers = { 'page-1': 1, 'page-2': 2, 'page-end': 3 };
   const title = (pageId: string | undefined) =>
-    getTitleFromPageId(pageId, 'Page', fieldNumbers, fields, 'Last page');
+    getTitleFromPageId(
+      pageId,
+      'Page',
+      fieldNumbers,
+      fields,
+      'Last page',
+      'Page no longer exists'
+    );
 
   it('names the page by its number', () => {
     expect(title('page-2')).toBe('Page 2');
@@ -133,7 +140,7 @@ describe('getTitleFromPageId', () => {
     expect(title(undefined)).toBeUndefined();
   });
 
-  it('shows an undefined number for a page that is not in the form (currently existing bug, N9)', () => {
-    expect(title('deleted-page')).toBe('Page undefined');
+  it('says that a page that is not in the form no longer exists', () => {
+    expect(title('deleted-page')).toBe('Page no longer exists');
   });
 });

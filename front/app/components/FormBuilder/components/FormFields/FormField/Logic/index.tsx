@@ -44,6 +44,7 @@ const Logic = ({
   const locale = useLocale();
   const pageMessage = formatMessage(messages.page);
   const lastPageMessage = formatMessage(messages.lastPage);
+  const pageNotInFormMessage = formatMessage(messages.pageNotInForm);
 
   // Add the additional catch all logic options
   const catchAllTypes = field.required
@@ -89,7 +90,8 @@ const Logic = ({
                 pageMessage,
                 fieldNumbers,
                 formCustomFields,
-                lastPageMessage
+                lastPageMessage,
+                pageNotInFormMessage
               )}
               handleOpenSettings={handleOpenSettings}
             />
@@ -120,7 +122,8 @@ const Logic = ({
                 pageMessage,
                 fieldNumbers,
                 formCustomFields,
-                lastPageMessage
+                lastPageMessage,
+                pageNotInFormMessage
               )}
               handleOpenSettings={handleOpenSettings}
             />
@@ -139,7 +142,8 @@ const Logic = ({
             pageMessage,
             fieldNumbers,
             formCustomFields,
-            lastPageMessage
+            lastPageMessage,
+            pageNotInFormMessage
           )}
           isDefaultPage={!field.logic.next_page_id}
           handleOpenSettings={handleOpenSettings}
@@ -161,7 +165,8 @@ const Logic = ({
               pageMessage,
               fieldNumbers,
               formCustomFields,
-              lastPageMessage
+              lastPageMessage,
+              pageNotInFormMessage
             )}
             handleOpenSettings={handleOpenSettings}
           />

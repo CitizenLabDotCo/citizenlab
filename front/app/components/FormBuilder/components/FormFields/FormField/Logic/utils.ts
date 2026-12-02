@@ -76,7 +76,8 @@ export const getTitleFromPageId = (
   pageMessage: string,
   fieldNumbers: Record<string, number>,
   formCustomFields: IFlatCustomField[],
-  lastPageMessage: string
+  lastPageMessage: string,
+  pageNotInFormMessage: string
 ) => {
   if (!pageId) return;
 
@@ -85,5 +86,10 @@ export const getTitleFromPageId = (
     return lastPageMessage;
   }
 
-  return `${pageMessage} ${fieldNumbers[pageId]}`;
+  const pageNumber = fieldNumbers[pageId] as number | undefined;
+  if (pageNumber === undefined) {
+    return pageNotInFormMessage;
+  }
+
+  return `${pageMessage} ${pageNumber}`;
 };
