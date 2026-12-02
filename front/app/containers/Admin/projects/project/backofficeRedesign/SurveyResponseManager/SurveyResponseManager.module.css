@@ -36,6 +36,11 @@
   gap: var(--gv-space-24);
 }
 
+.panelActions {
+  display: flex;
+  gap: var(--gv-space-6);
+}
+
 .byline {
   display: flex;
   align-items: baseline;

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+import ActionStatus from 'design-system/ActionStatus';
 import DesignSystemEmptyState from 'design-system/EmptyState';
 import Text from 'design-system/Text';
 
@@ -16,13 +17,16 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
+import useBatchFeedback from '../InputManager/BatchBar/useBatchFeedback';
 import FilterMenu from '../InputManager/FilterMenu';
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
 import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
+import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
 import useManagerParams from '../InputManager/useManagerParams';
 import usePanelNavigation from '../InputManager/usePanelNavigation';
+import useSelection from '../InputManager/useSelection';
 import EmptySideColumn from '../Phase/EmptySideColumn';
 import EmptyState from '../Phase/EmptyState';
 import ListLoadError from '../Phase/ListLoadError';
@@ -33,9 +37,11 @@ import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
 import { columnQuestions, initialColumns, panelQuestions } from './answers';
 import messages from './messages';
+import ResponseBatchBar from './ResponseBatchBar';
 import ResponsePanel from './ResponsePanel';
 import ResponseTable from './ResponseTable';
 import styles from './SurveyResponseManager.module.css';
+import usePendingDelete from './usePendingDelete';
 import 'design-system/tokens.css';
 
 const PAGE_SIZE = 20;
@@ -95,7 +101,26 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const questions = columnQuestions(fields ?? []);
   const columns = chosenColumns ?? initialColumns(fields ?? []);
 
-  const pageResponses = responses?.data ?? [];
+  const { feedback, setFeedback, dismiss } = useBatchFeedback();
+  const pendingDelete = usePendingDelete({
+    onDeleted: () => {
+      // The last page can be emptied by the delete.
+      if (pageResponses.length === 0) setPage(Math.max(1, page - 1));
+    },
+    onFailed: (ids) =>
+      setFeedback({
+        state: 'failed',
+        message: formatMessage(inputManagerMessages.batchDeleteFailed, {
+          failed: ids.length,
+          total: ids.length,
+        }),
+      }),
+  });
+
+  // Deleted responses leave the list at once, before the delete is sent.
+  const pageResponses = (responses?.data ?? []).filter(
+    (response) => !pendingDelete.hiddenIds.has(response.id)
+  );
   const lastPage =
     (responses && getPageNumberFromUrl(responses.links.last)) || 1;
   const phaseTotal = phaseCounts?.data.attributes.total;
@@ -109,6 +134,24 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const categories = [channelCategory];
   const isFiltered = !!searchTerm || filters.channels.length > 0;
 
+  const selection = useSelection(pageResponses, filterParameters);
+  const selectedIds = selection.selectedIds.filter(
+    (id) => !pendingDelete.hiddenIds.has(id)
+  );
+
+  const openPanel = (responseId: string) => {
+    selection.clear();
+    setSelectedIdeaId(responseId);
+  };
+
+  const deleteResponses = (responseIds: string[]) => {
+    pendingDelete.schedule(responseIds);
+    selection.deselect(responseIds);
+    if (selectedIdeaId && responseIds.includes(selectedIdeaId)) {
+      setSelectedIdeaId(undefined);
+    }
+  };
+
   const navigation = usePanelNavigation({
     openIdeaId: selectedIdeaId,
     pageIdeas: pageResponses,
@@ -117,7 +160,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     pageSize: PAGE_SIZE,
     lastPage,
     total: filteredTotal,
-    onOpen: setSelectedIdeaId,
+    onOpen: openPanel,
     onChangePage: setPage,
   });
 
@@ -152,10 +195,38 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
       }
     >
       <div className={styles.toolbar}>
-        <Text variant="title" tone="primary">
-          {filteredTotal !== undefined &&
-            formatMessage(messages.responseCount, { count: filteredTotal })}
-        </Text>
+        {pendingDelete.pendingIds.length > 0 ? (
+          <ActionStatus
+            state="done"
+            message={formatMessage(inputManagerMessages.batchDeletedDone, {
+              inputTerm: 'response',
+              count: pendingDelete.pendingIds.length,
+            })}
+            action={{
+              label: formatMessage(messages.undo),
+              onPress: pendingDelete.undo,
+            }}
+            onDismiss={pendingDelete.commit}
+          />
+        ) : feedback ? (
+          <ActionStatus
+            state={feedback.state}
+            message={feedback.message}
+            onDismiss={dismiss}
+          />
+        ) : selectedIds.length > 0 ? (
+          <ResponseBatchBar
+            responseIds={selectedIds}
+            onClear={selection.clear}
+            onDelete={deleteResponses}
+            selectAllFailed={selection.selectAllFailed}
+          />
+        ) : (
+          <Text variant="title" tone="primary">
+            {filteredTotal !== undefined &&
+              formatMessage(messages.responseCount, { count: filteredTotal })}
+          </Text>
+        )}
         <div className={styles.display}>
           <SearchToggle
             label={formatMessage(messages.searchResponses)}
@@ -193,8 +264,13 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             onChangeColumns={setChosenColumns}
             sort={sort}
             onSort={setSort}
+            selectedIds={new Set(selectedIds)}
+            onSelectOnPage={selection.selectOnPage}
+            total={filteredTotal}
+            onSelectAll={selection.selectAll}
+            onClearSelection={selection.clear}
             openResponseId={selectedIdeaId}
-            onOpen={setSelectedIdeaId}
+            onOpen={openPanel}
             currentPage={page}
             lastPage={lastPage}
             onChangePage={setPage}
@@ -207,6 +283,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         context={localize(phase.attributes.title_multiloc)}
         navigation={navigation}
         onClose={() => setSelectedIdeaId(undefined)}
+        onDelete={(responseId) => deleteResponses([responseId])}
       />
     </ManageLayout>
   );

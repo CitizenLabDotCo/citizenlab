@@ -56,4 +56,14 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.noAnswer',
     defaultMessage: 'No answer',
   },
+
+  deleteResponsesExplanation: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.deleteResponsesExplanation',
+    defaultMessage:
+      '{count, plural, one {The response and all its answers will be deleted. You can undo this for a few seconds. After that, it cannot be recovered.} other {The # responses and all their answers will be deleted. You can undo this for a few seconds. After that, they cannot be recovered.}}',
+  },
+  undo: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.undo',
+    defaultMessage: 'Undo',
+  },
 });

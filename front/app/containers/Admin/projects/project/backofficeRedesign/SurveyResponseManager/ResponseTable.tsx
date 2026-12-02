@@ -15,6 +15,7 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { getSortDirection } from 'utils/paginationUtils';
 
+import headerSelectionHandler from '../InputManager/headerSelection';
 import inputManagerMessages from '../InputManager/messages';
 
 import messages from './messages';
@@ -33,6 +34,11 @@ interface Props {
   onChangeColumns: (columns: string[]) => void;
   sort: Sort;
   onSort: (sort: Sort) => void;
+  selectedIds: Set<string>;
+  onSelectOnPage: (responseIds: Set<string>) => void;
+  total: number | undefined;
+  onSelectAll: () => void;
+  onClearSelection: () => void;
   openResponseId: string | undefined;
   onOpen: (responseId: string) => void;
   currentPage: number;
@@ -47,6 +53,11 @@ const ResponseTable = ({
   onChangeColumns,
   sort,
   onSort,
+  selectedIds,
+  onSelectOnPage,
+  total,
+  onSelectAll,
+  onClearSelection,
   openResponseId,
   onOpen,
   currentPage,
@@ -59,10 +70,32 @@ const ResponseTable = ({
     columns.includes(question.key)
   );
   const sortedBySubmission = sort.replace(/^-/, '') === SUBMITTED_SORT;
+  const pageIds = responses.map((response) => response.id);
+  const handleSelection = headerSelectionHandler({
+    pageIds,
+    selectedIds,
+    onSelectOnPage,
+    onSelectAll,
+    onClearSelection,
+  });
 
   return (
     <div>
-      <Table aria-label={formatMessage(messages.responses)}>
+      <Table
+        aria-label={formatMessage(messages.responses)}
+        keyboardNavigationBehavior="tab"
+        selection={{
+          selectedKeys: pageIds.filter((id) => selectedIds.has(id)),
+          onSelectionChange: handleSelection,
+          selectAll: formatMessage(inputManagerMessages.selectAllTerms, {
+            inputTerm: 'response',
+            count: total ?? responses.length,
+          }),
+          selectRow: formatMessage(inputManagerMessages.selectTerm, {
+            inputTerm: 'response',
+          }),
+        }}
+      >
         <TableHeader
           addColumn={
             <QuestionColumnsMenu

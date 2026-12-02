@@ -22,6 +22,18 @@ export const deleteIdea = (id: string) =>
     action: 'delete',
   });
 
+// All or nothing: when one input can't be deleted, none are.
+export const deleteIdeas = (
+  ids: string[],
+  { keepalive = false }: { keepalive?: boolean } = {}
+) =>
+  fetcher({
+    path: '/ideas/bulk_destroy',
+    action: 'delete',
+    body: { ids },
+    keepalive,
+  });
+
 // Shared with batch deletes, which refresh once for the whole batch.
 export const invalidateAfterIdeaDelete = (
   queryClient: QueryClient,

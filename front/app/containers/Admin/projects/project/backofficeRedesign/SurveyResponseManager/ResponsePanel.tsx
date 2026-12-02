@@ -1,15 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
 
+import IconButton from 'design-system/IconButton';
 import DesignSystemSidePanel from 'design-system/SidePanel';
 import Spinner from 'design-system/Spinner';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 import useIdeaById from 'api/ideas/useIdeaById';
 
+import { useIntl } from 'utils/cl-intl';
+
+import inputManagerMessages from '../InputManager/messages';
 import PanelHeader, {
   PanelNavigation,
 } from '../InputManager/SidePanel/PanelHeader';
 
+import DeleteResponsesDialog from './DeleteResponsesDialog';
 import ResponseAnswers from './ResponseAnswers';
 import styles from './SurveyResponseManager.module.css';
 import 'design-system/tokens.css';
@@ -20,16 +25,20 @@ interface Props {
   context: string;
   navigation: PanelNavigation | undefined;
   onClose: () => void;
+  onDelete: (responseId: string) => void;
 }
 
-// Read-only: survey responses can't be edited from the back office yet.
+// Survey responses can't be edited from the back office yet, only deleted.
 const ResponsePanel = ({
   responseId,
   questions,
   context,
   navigation,
   onClose,
+  onDelete,
 }: Props) => {
+  const { formatMessage } = useIntl();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const { data: response, isPlaceholderData } = useIdeaById(responseId);
   const isLoaded = !!response && !isPlaceholderData;
 
@@ -53,9 +62,27 @@ const ResponsePanel = ({
           </div>
         )}
         {response && isLoaded && (
-          <ResponseAnswers response={response.data} questions={questions} />
+          <div className={styles.response}>
+            <div className={styles.panelActions}>
+              <IconButton
+                variant="bordered"
+                icon="trash-2-16"
+                aria-label={formatMessage(inputManagerMessages.delete)}
+                onPress={() => setDeleteDialogOpen(true)}
+              />
+            </div>
+            <ResponseAnswers response={response.data} questions={questions} />
+          </div>
         )}
       </div>
+      {responseId && (
+        <DeleteResponsesDialog
+          count={1}
+          isOpen={deleteDialogOpen}
+          onOpenChange={setDeleteDialogOpen}
+          onConfirm={() => onDelete(responseId)}
+        />
+      )}
     </DesignSystemSidePanel>
   );
 };

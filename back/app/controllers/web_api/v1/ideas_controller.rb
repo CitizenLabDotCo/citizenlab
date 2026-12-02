@@ -315,6 +315,20 @@ class WebApi::V1::IdeasController < ApplicationController
     end
   end
 
+  # All or nothing: when one input can't be found or deleted, none are deleted.
+  def bulk_destroy
+    ids = Array(params.require(:ids)).uniq
+    inputs = Idea.where(id: ids).to_a
+    raise ActiveRecord::RecordNotFound if inputs.size < ids.size
+
+    inputs.each { |input| authorize input, :destroy? }
+
+    destroyed = ActiveRecord::Base.transaction { inputs.map(&:destroy!) }
+    destroyed.each { |input| sidefx.after_destroy(input, current_user) }
+
+    head :ok
+  end
+
   def similar_ideas
     require_feature! 'input_iq'
 
