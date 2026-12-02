@@ -13,13 +13,32 @@ class PublicApi::V2::CustomFieldAnswerSerializer < PublicApi::V2::BaseSerializer
 
   # The chosen options as ids, in the order of the answer (the rank, for ranking
   # questions), so consumers can join answers to options directly.
-  attribute(:custom_field_option_ids) do
-    field = object.custom_field
-    next [] unless field&.supports_options? && own_answer?(field)
+  attribute(:custom_field_option_ids) { chosen_options.map(&:id) }
+
+  # The answer as readable text, so consumers can list answers to all question
+  # types in one column without joining to the options: option titles in the
+  # requested locale, or the value itself when it is text or a number.
+  attribute(:value_label) do
+    if option_answer?
+      chosen_options.map { multiloc_service.t(it.title_multiloc) }.join(', ').presence
+    elsif object.value.is_a?(String) || object.value.is_a?(Numeric)
+      object.value.to_s
+    end
+  end
+
+  def chosen_options
+    return [] unless option_answer?
 
     # answer_key, not key: domicile answers store the area id.
-    options_by_answer_key = field.options.index_by(&:answer_key)
-    Array.wrap(object.value).filter_map { options_by_answer_key[it]&.id }
+    @chosen_options ||= begin
+      options_by_answer_key = object.custom_field.options.index_by(&:answer_key)
+      Array.wrap(object.value).filter_map { options_by_answer_key[it] }
+    end
+  end
+
+  def option_answer?
+    field = object.custom_field
+    field&.supports_options? && own_answer?(field)
   end
 
   # The _other and _follow_up companions reference the field too, but hold free
