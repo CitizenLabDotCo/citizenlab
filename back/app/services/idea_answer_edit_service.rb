@@ -1,19 +1,14 @@
 # frozen_string_literal: true
 
 # Lets a manager correct the answers of a submitted survey response. Each save
-# that changes something is recorded as one `answers_changed` activity, with
-# the old and new value of every changed answer and the optional reason.
-#
-# The activity is written directly instead of through LogActivityJob: it is
-# saved in the same transaction as the answers, so the history can't miss a
-# change, and it never reaches the notification, campaign or webhook triggers.
-# The respondent is not told about the edit.
+# that changes something is recorded as one IdeaAnswerEdit, in the same
+# transaction as the answers. Nothing is logged as an activity, so no
+# notification, campaign or webhook fires: the respondent is not told.
 class IdeaAnswerEditService
-  ACTION = 'answers_changed'
   EDITABLE_INPUT_TYPES = %w[select multiselect rating linear_scale sentiment_linear_scale text multiline_text].freeze
 
   def self.history(idea)
-    Activity.where(item: idea, action: ACTION).includes(:user).order(acted_at: :desc)
+    IdeaAnswerEdit.where(idea: idea).includes(:user).order(created_at: :desc)
   end
 
   def initialize(idea, user)
@@ -23,7 +18,7 @@ class IdeaAnswerEditService
   end
 
   # `answers` maps answer keys to their new value; nil clears an answer. Keys
-  # left out are kept. Returns the activity, or nil when nothing changed.
+  # left out are kept. Returns the IdeaAnswerEdit, or nil when nothing changed.
   def update!(answers, reason: nil)
     answers = answers.to_h.as_json
     validate!(answers)
@@ -40,13 +35,12 @@ class IdeaAnswerEditService
     ActiveRecord::Base.transaction do
       raise ApiError.from_record(@idea) if !@idea.save
 
-      Activity.create!(
-        item: @idea,
-        action: ACTION,
+      IdeaAnswerEdit.create!(
+        idea: @idea,
         user: @user,
-        acted_at: @idea.edited_by_manager_at,
-        project_id: @idea.project_id,
-        payload: { 'changes' => changes, 'reason' => reason.presence }
+        answer_changes: changes,
+        reason: reason.presence,
+        created_at: @idea.edited_by_manager_at
       )
     end
   end

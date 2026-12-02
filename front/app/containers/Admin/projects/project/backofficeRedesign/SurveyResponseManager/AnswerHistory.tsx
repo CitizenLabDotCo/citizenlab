@@ -42,7 +42,7 @@ const AnswerHistory = ({ response, questions }: Props) => {
       </Text>
       <ol className={styles.historyList}>
         {edits.data.map((edit) => {
-          const { acted_at, changes, reason, user_name } = edit.attributes;
+          const { created_at, changes, reason, user_name } = edit.attributes;
 
           return (
             <li key={edit.id} className={styles.historyEntry}>
@@ -54,7 +54,7 @@ const AnswerHistory = ({ response, questions }: Props) => {
                   })}
                 </Text>
                 <Text as="span" variant="small" tone="secondary">
-                  {formatDate(acted_at, {
+                  {formatDate(created_at, {
                     dateStyle: 'medium',
                     timeStyle: 'short',
                   })}

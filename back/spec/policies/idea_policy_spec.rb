@@ -513,6 +513,17 @@ describe IdeaPolicy do
     end
   end
 
+  context 'on a community monitor survey response' do
+    let(:user) { create(:admin) }
+    let(:idea) do
+      create(:idea_status_proposed)
+      project = create(:community_monitor_project)
+      create(:native_survey_response, project: project, creation_phase: project.phases.first)
+    end
+
+    it { is_expected.not_to permit(:update_answers) }
+  end
+
   context 'on a draft native survey response' do
     let(:phase) { create(:active_native_survey_phase, with_permissions: true) }
     let(:project) { phase.project }

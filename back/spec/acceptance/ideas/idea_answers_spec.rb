@@ -50,15 +50,13 @@ resource 'Survey response answers' do
       expect(stored_answers).to eq('pet' => 'option2')
       expect(response_data.dig(:attributes, :edited_by_manager_at)).to be_present
 
-      activity = Activity.find_by!(item: survey_response, action: 'answers_changed')
-      expect(activity.user).to eq user
-      expect(activity.payload).to eq(
-        'changes' => [
-          { 'key' => 'pet', 'old' => 'option1', 'new' => 'option2' },
-          { 'key' => 'comment', 'old' => 'Nice park', 'new' => nil }
-        ],
-        'reason' => 'Respondent called to correct it'
-      )
+      edit = IdeaAnswerEdit.find_by!(idea: survey_response)
+      expect(edit.user).to eq user
+      expect(edit.reason).to eq 'Respondent called to correct it'
+      expect(edit.answer_changes).to eq [
+        { 'key' => 'pet', 'old' => 'option1', 'new' => 'option2' },
+        { 'key' => 'comment', 'old' => 'Nice park', 'new' => nil }
+      ]
     end
 
     example 'The survey results show the new answers', document: false do
@@ -76,6 +74,7 @@ resource 'Survey response answers' do
     example 'The respondent is not notified', document: false do
       expect { do_request }
         .to not_have_enqueued_job(LogActivityJob)
+        .and(not_change(Activity, :count))
         .and(not_change(Notification, :count))
         .and(not_change(EmailCampaigns::Delivery, :count))
       assert_status 200
@@ -86,7 +85,7 @@ resource 'Survey response answers' do
 
       example_request 'Saving the same answers records nothing', document: false do
         assert_status 200
-        expect(Activity.where(action: 'answers_changed')).to be_empty
+        expect(IdeaAnswerEdit.count).to eq 0
         expect(survey_response.reload.edited_by_manager_at).to be_nil
       end
     end
@@ -181,6 +180,41 @@ resource 'Survey response answers' do
       example_request '[error] List the changes made to one\'s own response' do
         assert_status 401
       end
+    end
+  end
+
+  describe 'when the response is deleted' do
+    let(:user) { create(:admin) }
+
+    before do
+      IdeaAnswerEditService.new(survey_response, user).update!({ 'pet' => 'option2' }, reason: 'Typo')
+    end
+
+    shared_examples 'removes the edit history' do |description|
+      example description, document: false do
+        expect { do_request }.to change(IdeaAnswerEdit, :count).from(1).to(0)
+        assert_status 200
+      end
+    end
+
+    delete 'web_api/v1/ideas/:id' do
+      let(:id) { survey_response.id }
+
+      include_examples 'removes the edit history', 'The edit history goes with a deleted response'
+    end
+
+    delete 'web_api/v1/ideas/bulk_destroy' do
+      parameter :ids, 'The ids of the inputs to delete.', required: true
+
+      let(:ids) { [survey_response.id] }
+
+      include_examples 'removes the edit history', 'The edit history goes with responses deleted in bulk'
+    end
+
+    delete 'web_api/v1/phases/:id/inputs' do
+      let(:id) { phase.id }
+
+      include_examples 'removes the edit history', 'The edit history goes with all the inputs of a phase'
     end
   end
 end

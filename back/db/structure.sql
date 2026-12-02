@@ -32,6 +32,7 @@ ALTER TABLE IF EXISTS ONLY public.permissions_custom_fields DROP CONSTRAINT IF E
 ALTER TABLE IF EXISTS ONLY public.baskets_ideas DROP CONSTRAINT IF EXISTS fk_rails_dfb57cbce2;
 ALTER TABLE IF EXISTS ONLY public.files_projects DROP CONSTRAINT IF EXISTS fk_rails_df4dbb0098;
 ALTER TABLE IF EXISTS ONLY public.project_reviews DROP CONSTRAINT IF EXISTS fk_rails_de7c38cbc4;
+ALTER TABLE IF EXISTS ONLY public.idea_answer_edits DROP CONSTRAINT IF EXISTS fk_rails_dde51bd223;
 ALTER TABLE IF EXISTS ONLY public.official_feedbacks DROP CONSTRAINT IF EXISTS fk_rails_ddd7e21dfa;
 ALTER TABLE IF EXISTS ONLY public.impact_tracking_pageviews DROP CONSTRAINT IF EXISTS fk_rails_dd3b2cc184;
 ALTER TABLE IF EXISTS ONLY public.project_folders_images DROP CONSTRAINT IF EXISTS fk_rails_dcbc962cfe;
@@ -39,6 +40,7 @@ ALTER TABLE IF EXISTS ONLY public.analysis_summaries DROP CONSTRAINT IF EXISTS f
 ALTER TABLE IF EXISTS ONLY public.projects_global_topics DROP CONSTRAINT IF EXISTS fk_rails_db7813bfef;
 ALTER TABLE IF EXISTS ONLY public.ideas_input_topics DROP CONSTRAINT IF EXISTS fk_rails_d68de6da88;
 ALTER TABLE IF EXISTS ONLY public.groups_projects DROP CONSTRAINT IF EXISTS fk_rails_d6353758d5;
+ALTER TABLE IF EXISTS ONLY public.idea_answer_edits DROP CONSTRAINT IF EXISTS fk_rails_d5c9e53973;
 ALTER TABLE IF EXISTS ONLY public.static_pages_spaces DROP CONSTRAINT IF EXISTS fk_rails_d41f96bbfb;
 ALTER TABLE IF EXISTS ONLY public.projects DROP CONSTRAINT IF EXISTS fk_rails_d1892257e3;
 ALTER TABLE IF EXISTS ONLY public.webhooks_subscriptions DROP CONSTRAINT IF EXISTS fk_rails_d182afe5ca;
@@ -389,6 +391,8 @@ DROP INDEX IF EXISTS public.index_idea_exposures_on_visitor_hash;
 DROP INDEX IF EXISTS public.index_idea_exposures_on_user_id;
 DROP INDEX IF EXISTS public.index_idea_exposures_on_phase_id;
 DROP INDEX IF EXISTS public.index_idea_exposures_on_idea_id;
+DROP INDEX IF EXISTS public.index_idea_answer_edits_on_user_id;
+DROP INDEX IF EXISTS public.index_idea_answer_edits_on_idea_id;
 DROP INDEX IF EXISTS public.index_id_id_card_lookup_id_cards_on_hashed_card_id;
 DROP INDEX IF EXISTS public.index_groups_projects_on_project_id;
 DROP INDEX IF EXISTS public.index_groups_projects_on_group_id_and_project_id;
@@ -646,6 +650,7 @@ ALTER TABLE IF EXISTS ONLY public.idea_import_files DROP CONSTRAINT IF EXISTS id
 ALTER TABLE IF EXISTS ONLY public.idea_images DROP CONSTRAINT IF EXISTS idea_images_pkey;
 ALTER TABLE IF EXISTS ONLY public.idea_files DROP CONSTRAINT IF EXISTS idea_files_pkey;
 ALTER TABLE IF EXISTS ONLY public.idea_exposures DROP CONSTRAINT IF EXISTS idea_exposures_pkey;
+ALTER TABLE IF EXISTS ONLY public.idea_answer_edits DROP CONSTRAINT IF EXISTS idea_answer_edits_pkey;
 ALTER TABLE IF EXISTS ONLY public.groups_projects DROP CONSTRAINT IF EXISTS groups_projects_pkey;
 ALTER TABLE IF EXISTS ONLY public.groups DROP CONSTRAINT IF EXISTS groups_pkey;
 ALTER TABLE IF EXISTS ONLY public.groups_permissions DROP CONSTRAINT IF EXISTS groups_permissions_pkey;
@@ -819,6 +824,7 @@ DROP TABLE IF EXISTS public.idea_import_files;
 DROP TABLE IF EXISTS public.idea_images;
 DROP TABLE IF EXISTS public.idea_files;
 DROP TABLE IF EXISTS public.idea_exposures;
+DROP TABLE IF EXISTS public.idea_answer_edits;
 DROP TABLE IF EXISTS public.id_id_card_lookup_id_cards;
 DROP TABLE IF EXISTS public.groups_projects;
 DROP TABLE IF EXISTS public.groups_permissions;
@@ -3082,6 +3088,21 @@ CREATE TABLE public.groups_projects (
 CREATE TABLE public.id_id_card_lookup_id_cards (
     id uuid DEFAULT shared_extensions.gen_random_uuid() NOT NULL,
     hashed_card_id character varying
+);
+
+
+--
+-- Name: idea_answer_edits; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.idea_answer_edits (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    idea_id uuid NOT NULL,
+    user_id uuid,
+    answer_changes jsonb DEFAULT '[]'::jsonb NOT NULL,
+    reason text,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
 );
 
 
@@ -6343,6 +6364,14 @@ ALTER TABLE ONLY public.groups_projects
 
 
 --
+-- Name: idea_answer_edits idea_answer_edits_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.idea_answer_edits
+    ADD CONSTRAINT idea_answer_edits_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: idea_exposures idea_exposures_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8219,6 +8248,20 @@ CREATE INDEX index_groups_projects_on_project_id ON public.groups_projects USING
 --
 
 CREATE INDEX index_id_id_card_lookup_id_cards_on_hashed_card_id ON public.id_id_card_lookup_id_cards USING btree (hashed_card_id);
+
+
+--
+-- Name: index_idea_answer_edits_on_idea_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_idea_answer_edits_on_idea_id ON public.idea_answer_edits USING btree (idea_id);
+
+
+--
+-- Name: index_idea_answer_edits_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_idea_answer_edits_on_user_id ON public.idea_answer_edits USING btree (user_id);
 
 
 --
@@ -10824,6 +10867,14 @@ ALTER TABLE ONLY public.static_pages_spaces
 
 
 --
+-- Name: idea_answer_edits fk_rails_d5c9e53973; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.idea_answer_edits
+    ADD CONSTRAINT fk_rails_d5c9e53973 FOREIGN KEY (idea_id) REFERENCES public.ideas(id) ON DELETE CASCADE;
+
+
+--
 -- Name: groups_projects fk_rails_d6353758d5; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10877,6 +10928,14 @@ ALTER TABLE ONLY public.impact_tracking_pageviews
 
 ALTER TABLE ONLY public.official_feedbacks
     ADD CONSTRAINT fk_rails_ddd7e21dfa FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: idea_answer_edits fk_rails_dde51bd223; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.idea_answer_edits
+    ADD CONSTRAINT fk_rails_dde51bd223 FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE SET NULL;
 
 
 --
@@ -11070,6 +11129,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202160000'),
 ('20261202140000'),
 ('20261202100000'),
 ('20261126150000'),

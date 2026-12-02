@@ -114,7 +114,8 @@ class IdeaPolicy < ApplicationPolicy
   # respondent can no longer change. Each change is kept in the answer history.
   def update_answers?
     return false if !active? || !record.submitted_or_published?
-    return false if !record.participation_method_on_creation.supports_survey_form?
+    # Community monitor surveys are left out for now.
+    return false if !record.participation_method_on_creation.instance_of?(ParticipationMethod::NativeSurvey)
 
     UserRoleService.new.can_moderate_project?(record.project, user)
   end

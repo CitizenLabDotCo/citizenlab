@@ -23,7 +23,7 @@ export interface IAnswerEditData {
   id: string;
   type: 'answer_edit';
   attributes: {
-    acted_at: string;
+    created_at: string;
     changes: AnswerChange[];
     reason: string | null;
     user_name: string | null;
