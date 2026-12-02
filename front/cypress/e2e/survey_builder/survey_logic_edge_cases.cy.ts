@@ -1,3 +1,5 @@
+import { v4 as uuidv4 } from 'uuid';
+
 import {
   adminRequest,
   createSurveyWithFields,
@@ -51,10 +53,11 @@ describe('Survey logic edge cases (respondent form)', () => {
     const question = 'Where do you live?';
     const optionWithRule = 'City centre';
     const optionWithoutRule = 'Somewhere else';
+    const pageThree = uuidv4();
 
     createSurveyWithFields(
       [
-        firstPage('p1'),
+        firstPage(),
         selectQuestion({
           title: question,
           options: [
@@ -62,15 +65,15 @@ describe('Survey logic edge cases (respondent form)', () => {
             { tempId: 'opt-elsewhere', title: optionWithoutRule },
           ],
           rules: [
-            { if: 'opt-centre', goto_page_id: 'p3' },
-            { if: 'any_other_answer', goto_page_id: 'p3' },
+            { if: 'opt-centre', goto_page_id: pageThree },
+            { if: 'any_other_answer', goto_page_id: pageThree },
           ],
         }),
-        page('p2', 'Page two'),
+        page('Page two'),
         textQuestion(PAGE_2_QUESTION),
-        page('p3', 'Page three'),
+        page('Page three', { id: pageThree }),
         textQuestion(PAGE_3_QUESTION),
-        endPage('end'),
+        endPage(),
       ],
       (id) => {
         projectId = id;
@@ -151,23 +154,24 @@ describe('Survey logic edge cases (respondent form)', () => {
     const sceneryQuestion = 'Describe the scenery';
     const remarksQuestion = 'Any final remarks?';
     let ideaId: string | undefined;
+    const pageThree = uuidv4();
 
     createSurveyWithFields(
       [
-        firstPage('p1'),
+        firstPage(),
         selectQuestion({
           title: 'Which route do you take?',
           options: [
             { tempId: 'opt-scenic', title: 'Scenic route' },
             { tempId: 'opt-direct', title: 'Direct route' },
           ],
-          rules: [{ if: 'opt-direct', goto_page_id: 'p3' }],
+          rules: [{ if: 'opt-direct', goto_page_id: pageThree }],
         }),
-        page('p2', 'Page two'),
+        page('Page two'),
         textQuestion(sceneryQuestion),
-        page('p3', 'Page three'),
+        page('Page three', { id: pageThree }),
         textQuestion(remarksQuestion),
-        endPage('end'),
+        endPage(),
       ],
       (id) => {
         projectId = id;

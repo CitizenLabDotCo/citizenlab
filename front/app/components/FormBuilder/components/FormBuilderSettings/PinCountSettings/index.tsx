@@ -1,12 +1,12 @@
 import React from 'react';
 
 import { Box, Label, Text } from '@citizenlab/cl2-component-library';
-import { useWatch } from 'react-hook-form';
 import styled from 'styled-components';
 
-import Input from 'components/HookForm/Input';
-
 import { useIntl } from 'utils/cl-intl';
+
+import { FieldEditor } from '../fieldEditor';
+import SettingNumberInput from '../inputs/SettingNumberInput';
 
 import messages from './messages';
 
@@ -17,23 +17,13 @@ const StyledLabel = styled(Label)`
 `;
 
 type Props = {
-  minimumSelectCountName: string;
-  maximumSelectCountName: string;
+  editor: FieldEditor;
 };
 
-const PinCountSettings = ({
-  minimumSelectCountName,
-  maximumSelectCountName,
-}: Props) => {
+// An empty limit means no limit, so there is no toggle.
+const PinCountSettings = ({ editor }: Props) => {
   const { formatMessage } = useIntl();
-  const minimumPins = useWatch({ name: minimumSelectCountName });
-
-  const handleKeyDown = (event: React.KeyboardEvent<Element>) => {
-    // We want to prevent the form builder from being closed when enter is pressed
-    if (event.key === 'Enter') {
-      event.preventDefault();
-    }
-  };
+  const { field, update, touch, error } = editor;
 
   return (
     <Box mb="24px">
@@ -48,14 +38,14 @@ const PinCountSettings = ({
               value={formatMessage(messages.minimum)}
             />
           </Box>
-          <Input
+          <SettingNumberInput
             id="minimumPinsInput"
-            name={minimumSelectCountName}
-            type="number"
-            min="0"
-            size="small"
-            onKeyDown={handleKeyDown}
+            value={field.minimum_select_count}
+            onChange={(value) => update({ minimum_select_count: value })}
+            onBlur={() => touch('minimum_select_count')}
+            min={0}
             placeholder={formatMessage(messages.noMinimum)}
+            error={error('minimum_select_count')}
           />
         </Box>
         <Box display="flex">
@@ -65,14 +55,14 @@ const PinCountSettings = ({
               value={formatMessage(messages.maximum)}
             />
           </Box>
-          <Input
+          <SettingNumberInput
             id="maximumPinsInput"
-            name={maximumSelectCountName}
-            type="number"
-            size="small"
-            min={minimumPins}
-            onKeyDown={handleKeyDown}
+            value={field.maximum_select_count}
+            onChange={(value) => update({ maximum_select_count: value })}
+            onBlur={() => touch('maximum_select_count')}
+            min={field.minimum_select_count ?? undefined}
             placeholder={formatMessage(messages.noLimit)}
+            error={error('maximum_select_count')}
           />
         </Box>
       </Box>

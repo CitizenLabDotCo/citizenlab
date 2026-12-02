@@ -7,13 +7,13 @@ class FormLogicService
     @option_index = fields.flat_map(&:options).index_by(&:id)
   end
 
-  def replace_temp_ids!(page_temp_ids_to_ids_mapping, option_temp_ids_to_ids_mapping)
-    id_map = page_temp_ids_to_ids_mapping.merge(option_temp_ids_to_ids_mapping)
+  # New options are referenced from logic by their temp_id until they are saved.
+  def replace_temp_ids!(option_temp_ids_to_ids_mapping)
     fields.each do |field|
       next if field.logic.blank?
 
       # Keys the walker does not know are kept, so the structure validation still sees them.
-      logic = field.logic.merge(FormLogic::ReferenceWalker.remap(field.logic, id_map))
+      logic = field.logic.merge(FormLogic::ReferenceWalker.remap(field.logic, option_temp_ids_to_ids_mapping))
       remove_impossible_rules!(field, logic) unless field.page?
       field.update! logic: logic
     end

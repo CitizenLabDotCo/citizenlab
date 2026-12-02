@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { Box, Title } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
@@ -18,17 +17,16 @@ import messages from '../messages';
 import ToolboxItem from './ToolboxItem';
 
 interface BuiltInFieldsProps {
+  fields: IFlatCustomField[];
   builderConfig: ResolvedFormBuilderConfig;
 }
 
-const BuiltInFields = ({ builderConfig }: BuiltInFieldsProps) => {
+const BuiltInFields = ({ fields, builderConfig }: BuiltInFieldsProps) => {
   const cosponsorsEnabled = useFeatureFlag({ name: 'input_cosponsorship' });
-  const { watch } = useFormContext();
   const { formatMessage } = useIntl();
-  const formCustomFields: IFlatCustomField[] = watch('customFields');
   const enabledBuiltInFieldCodes = builderConfig.builtInFields
     .filter((code) => {
-      return !formCustomFields.some(
+      return !fields.some(
         (formField) => formField.code === code && formField.enabled
       );
     })

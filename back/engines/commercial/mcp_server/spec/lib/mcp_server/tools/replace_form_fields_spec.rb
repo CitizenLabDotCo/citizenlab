@@ -90,6 +90,39 @@ describe McpServer::Tools::ReplaceFormFields do
       expect(question.reload.resource_id).to eq(custom_form.id)
     end
 
+    it 'creates a new page with the id it is given, which logic can go to' do
+      new_page_id = SecureRandom.uuid
+
+      response = run(
+        container_type: 'phase',
+        container_id: phase.id,
+        fields: [
+          { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, logic: { next_page_id: new_page_id } },
+          { id: new_page_id, input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
+          { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+        ]
+      )
+
+      expect(response).not_to be_error
+      expect(page.reload.logic).to eq('next_page_id' => new_page_id)
+    end
+
+    it 'explains how to identify a new page when it is given a temp_id' do
+      response = run(
+        container_type: 'phase',
+        container_id: phase.id,
+        fields: [
+          { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc },
+          { temp_id: 'TEMP-ID-PAGE', input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
+          { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+        ]
+      )
+
+      expect(response).to be_error
+      expect(response.content.sole[:text]).to include("Field 1: Fields don't take a temp_id")
+      expect(CustomField.exists?(question.id)).to be(true)
+    end
+
     it 'refuses when responses have already been submitted' do
       create(:idea, project:, phases: [phase], creation_phase: phase)
 
