@@ -344,13 +344,15 @@ const InsightsContent = () => {
       {supportsAiAnalysis && (
         <Disclosure
           header="button"
-          title={formatMessage(messages.aiSensemaking)}
+          title={formatMessage(messages.aiAnalysisSummary)}
           actionIcon="sparkles-16"
           onPress={handleGoToAnalysis}
           isPending={isCreatingAnalysis}
         />
       )}
-      {participationMethod === 'poll' && <PollExportAction phase={phase.data} />}
+      {participationMethod === 'poll' && (
+        <PollExportAction phase={phase.data} />
+      )}
       <MenuTrigger>
         <Disclosure
           header="button"

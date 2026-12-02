@@ -33,9 +33,9 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.downloadInsights',
     defaultMessage: 'Download insights',
   },
-  aiSensemaking: {
-    id: 'app.containers.Admin.projects.project.insights.aiSensemaking',
-    defaultMessage: 'Get an AI Sensemaking summary',
+  aiAnalysisSummary: {
+    id: 'app.containers.Admin.projects.project.insights.aiAnalysisSummary',
+    defaultMessage: 'Get an AI analysis summary',
   },
 
   insights: {
@@ -200,8 +200,7 @@ export default defineMessages({
   },
   noActivityInPhaseDates: {
     id: 'app.containers.Admin.projects.project.insights.noActivityInPhaseDates',
-    defaultMessage:
-      'No visits or participation during the phase dates.',
+    defaultMessage: 'No visits or participation during the phase dates.',
   },
   visitorsMetricTooltip: {
     id: 'app.containers.Admin.projects.project.insights.visitorsMetricTooltip',

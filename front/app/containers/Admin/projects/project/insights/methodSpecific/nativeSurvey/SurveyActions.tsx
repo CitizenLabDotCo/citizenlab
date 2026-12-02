@@ -343,7 +343,7 @@ const SurveyActions = ({ phase }: Props) => {
             onPress={goToAnalysis}
             isPending={isAddLoading || isUpdateLoading}
           >
-            {formatMessage(messages.aiSensemaking)}
+            {formatMessage(messages.aiAnalysisSummary)}
           </DsButton>
           <MenuTrigger>
             <DsButton icon="download-16" hasMenu isPending={isAnyDownloading}>
