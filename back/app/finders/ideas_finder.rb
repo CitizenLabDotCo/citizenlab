@@ -3,15 +3,33 @@
 class IdeasFinder < ApplicationFinder
   def initialize(params, scope: nil, includes: [], current_user: nil)
     scope ||= _base_scope
+    @survey_phase = moderated_survey_phase(params, current_user)
+
+    listed = scope.publicly_visible.with_content
+    listed = listed.or(scope.submitted_or_published.where(creation_phase: @survey_phase)) if @survey_phase
+
     super(
       params,
-      scope: scope.publicly_visible.with_content,
+      scope: listed,
       includes: includes,
       current_user: current_user
     )
   end
 
   private
+
+  # Survey responses are private and have no title or body, so they are left
+  # out of the list. The exception is a request for the non-transitive inputs
+  # of a survey phase, made by someone who moderates its project.
+  def moderated_survey_phase(params, current_user)
+    return if !current_user || params[:phase].blank? || params[:transitive].nil?
+    return if Utils.to_bool(params[:transitive])
+
+    phase = Phase.find_by(id: params[:phase])
+    return if !phase&.pmethod&.supports_survey_form?
+
+    phase if UserRoleService.new.can_moderate_project?(phase.project, current_user)
+  end
 
   def ideas_condition(ids)
     where(id: ids)
@@ -103,8 +121,10 @@ class IdeasFinder < ApplicationFinder
     where('ideas.official_feedbacks_count > 0') if Utils.to_bool(official_feedback)
   end
 
+  # A survey response has nothing to search but its answers.
   def search_condition(search)
-    _search_restricted? ? scope(:search_by_all, search) : scope(:restricted_search, search)
+    searches_answers = _search_restricted? || @survey_phase
+    searches_answers ? scope(:search_by_all, search) : scope(:restricted_search, search)
   end
 
   def filter_trending_condition(filter_trending)

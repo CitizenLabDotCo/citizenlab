@@ -1,0 +1,133 @@
+import React from 'react';
+
+import Pagination from 'design-system/Pagination';
+import Table, {
+  ColumnHeader,
+  TableBody,
+  TableHeader,
+} from 'design-system/Table';
+
+import { IFlatCustomField } from 'api/custom_fields/types';
+import { IIdeaData, Sort } from 'api/ideas/types';
+
+import useLocalize from 'hooks/useLocalize';
+
+import { useIntl } from 'utils/cl-intl';
+import { getSortDirection } from 'utils/paginationUtils';
+
+import messages from './messages';
+import QuestionColumnsMenu from './QuestionColumnsMenu';
+import ResponseRow from './ResponseRow';
+import styles from './SurveyResponseManager.module.css';
+import 'design-system/tokens.css';
+
+const SUBMITTED_SORT = 'new';
+const ANSWER_COLUMN_WIDTH = 160;
+
+interface Props {
+  responses: IIdeaData[];
+  questions: IFlatCustomField[];
+  columns: string[];
+  onChangeColumns: (columns: string[]) => void;
+  sort: Sort;
+  onSort: (sort: Sort) => void;
+  openResponseId: string | undefined;
+  onOpen: (responseId: string) => void;
+  currentPage: number;
+  lastPage: number;
+  onChangePage: (page: number) => void;
+}
+
+const ResponseTable = ({
+  responses,
+  questions,
+  columns,
+  onChangeColumns,
+  sort,
+  onSort,
+  openResponseId,
+  onOpen,
+  currentPage,
+  lastPage,
+  onChangePage,
+}: Props) => {
+  const { formatMessage } = useIntl();
+  const localize = useLocalize();
+  const shownQuestions = questions.filter((question) =>
+    columns.includes(question.key)
+  );
+  const sortedBySubmission = sort.replace(/^-/, '') === SUBMITTED_SORT;
+
+  return (
+    <div>
+      <Table aria-label={formatMessage(messages.responses)}>
+        <TableHeader
+          addColumn={
+            <QuestionColumnsMenu
+              questions={questions}
+              columns={columns}
+              onChange={onChangeColumns}
+            />
+          }
+        >
+          <ColumnHeader
+            id="respondent"
+            isRowHeader
+            defaultWidth="1fr"
+            minWidth={160}
+            showChevron={false}
+          >
+            {formatMessage(messages.respondentColumn)}
+          </ColumnHeader>
+          <ColumnHeader
+            id="submitted"
+            defaultWidth={112}
+            showChevron={false}
+            sortDirection={
+              sortedBySubmission ? getSortDirection(sort) : undefined
+            }
+            sortAction={{
+              label: formatMessage(messages.orderBySubmitted),
+              onPress: () =>
+                onSort(sort === SUBMITTED_SORT ? '-new' : SUBMITTED_SORT),
+            }}
+          >
+            {formatMessage(messages.submittedColumn)}
+          </ColumnHeader>
+          {shownQuestions.map((question) => (
+            <ColumnHeader
+              key={question.key}
+              id={question.key}
+              defaultWidth={ANSWER_COLUMN_WIDTH}
+              showChevron={false}
+            >
+              {localize(question.title_multiloc)}
+            </ColumnHeader>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {responses.map((response) => (
+            <ResponseRow
+              key={response.id}
+              response={response}
+              columns={shownQuestions}
+              active={response.id === openResponseId}
+              onOpen={() => onOpen(response.id)}
+            />
+          ))}
+        </TableBody>
+      </Table>
+      {lastPage > 1 && (
+        <div className={styles.pagination}>
+          <Pagination
+            page={currentPage}
+            pageCount={lastPage}
+            onChange={onChangePage}
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ResponseTable;

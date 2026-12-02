@@ -3,6 +3,8 @@ import React from 'react';
 import IconButton from 'design-system/IconButton';
 import Text from 'design-system/Text';
 
+import { InputTerm } from 'api/phases/types';
+
 import { useIntl } from 'utils/cl-intl';
 
 import messages from '../messages';
@@ -19,12 +21,15 @@ export interface PanelNavigation {
 
 interface Props {
   navigation: PanelNavigation;
+  /** The phase's input term names what is stepped through, unless given. */
+  inputTerm?: InputTerm;
 }
 
 // The "1 of 124" stepper in the panel's head, before the close chevron.
-const PanelHeader = ({ navigation }: Props) => {
+const PanelHeader = ({ navigation, inputTerm: givenTerm }: Props) => {
   const { formatMessage } = useIntl();
-  const { inputTerm } = useInputTermLabels();
+  const { inputTerm: phaseTerm } = useInputTermLabels();
+  const inputTerm = givenTerm ?? phaseTerm;
 
   return (
     <div className={styles.navigation}>

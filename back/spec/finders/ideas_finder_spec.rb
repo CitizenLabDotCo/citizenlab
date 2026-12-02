@@ -62,6 +62,58 @@ describe IdeasFinder do
     end
   end
 
+  describe 'survey responses' do
+    let(:project) { create(:single_phase_native_survey_project) }
+    let(:survey_phase) { project.phases.first }
+    let(:response_attributes) do
+      { project: project, creation_phase: survey_phase, title_multiloc: {}, body_multiloc: {} }
+    end
+    let!(:responses) { create_list(:native_survey_response, 2, **response_attributes) }
+    let(:params) { { phase: survey_phase.id, transitive: false } }
+    let(:options) { { current_user: user } }
+
+    before { create(:native_survey_response, **response_attributes, publication_status: 'draft') }
+
+    context 'when the user moderates the project' do
+      let(:user) { create(:project_moderator, projects: [project]) }
+
+      it 'lists the submitted responses of the phase' do
+        expect(result_record_ids).to match_array responses.map(&:id)
+      end
+
+      it 'leaves them out unless non-transitive inputs are asked for' do
+        params.delete(:transitive)
+        expect(result_record_ids).to be_empty
+      end
+
+      it 'searches their answers' do
+        form = create(:custom_form, participation_context: survey_phase)
+        field = create(:custom_field_text, resource: form)
+        create(:custom_field_answer, answerable: responses.first, custom_field: field, value: 'More bicycle lanes')
+        create(:custom_field_answer, answerable: responses.last, custom_field: field, value: 'Fewer cars')
+        params[:search] = 'bicycle'
+
+        expect(result_record_ids).to eq [responses.first.id]
+      end
+    end
+
+    context 'when the user moderates another project' do
+      let(:user) { create(:project_moderator, projects: [create(:project)]) }
+
+      it 'lists none of them' do
+        expect(result_record_ids).to be_empty
+      end
+    end
+
+    context 'when the user is a resident who answered' do
+      let(:user) { responses.first.author }
+
+      it 'lists none of them' do
+        expect(result_record_ids).to be_empty
+      end
+    end
+  end
+
   describe '#projects_condition' do
     let(:project_ids) { [Project.first.id] }
     let(:expected_record_ids) { Idea.where(project_id: project_ids).pluck(:id) }

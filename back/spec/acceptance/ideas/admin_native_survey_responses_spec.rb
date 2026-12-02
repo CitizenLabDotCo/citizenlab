@@ -54,6 +54,115 @@ resource 'Ideas' do
     end
   end
 
+  shared_context 'with the responses of a survey phase' do
+    let(:project) { create(:single_phase_native_survey_project) }
+    let(:survey_phase) { project.phases.first }
+    let(:form) { create(:custom_form, participation_context: survey_phase) }
+    let(:field) { create(:custom_field_text, resource: form, key: 'wish') }
+    let(:response_attributes) do
+      { project: project, creation_phase: survey_phase, title_multiloc: {}, body_multiloc: {} }
+    end
+    let!(:bicycles) do
+      create(:native_survey_response, **response_attributes, custom_field_answers: [
+        build(:custom_field_answer, custom_field: field, value: 'More bicycle lanes')
+      ])
+    end
+    let!(:cars) do
+      create(:native_survey_response, **response_attributes, custom_field_answers: [
+        build(:custom_field_answer, custom_field: field, value: 'Fewer cars')
+      ])
+    end
+
+    let(:phase) { survey_phase.id }
+    let(:transitive) { false }
+
+    before do
+      create(:native_survey_response, **response_attributes, publication_status: 'draft')
+      create(:idea, project: create(:single_phase_ideation_project))
+    end
+  end
+
+  get 'web_api/v1/ideas' do
+    parameter :phase, 'Filter by project phase', required: false
+    parameter :transitive, 'With false and a survey phase, list its responses (for moderators of its project)', required: false
+    parameter :search, 'Filter by searching in title and body, or in the answers of survey responses', required: false
+
+    include_context 'with the responses of a survey phase'
+
+    example_request 'List the submitted responses of a survey phase' do
+      assert_status 200
+      expect(response_data.pluck(:id)).to contain_exactly(bicycles.id, cars.id)
+
+      listed = response_data.find { |input| input[:id] == bicycles.id }
+      expect(listed.dig(:attributes, :wish)).to eq 'More bicycle lanes'
+    end
+
+    example 'Search the responses of a survey phase by their answers' do
+      do_request(search: 'bicycle')
+
+      assert_status 200
+      expect(response_data.pluck(:id)).to eq [bicycles.id]
+    end
+
+    context 'when moderating the project' do
+      let(:user) { create(:project_moderator, projects: [project]) }
+
+      example_request 'List the responses of a survey phase' do
+        assert_status 200
+        expect(response_data.pluck(:id)).to contain_exactly(bicycles.id, cars.id)
+      end
+    end
+
+    context 'when moderating another project' do
+      let(:user) { create(:project_moderator, projects: [create(:project)]) }
+
+      example_request '[error] List the responses of a survey phase in a project one does not moderate' do
+        assert_status 200
+        expect(response_data).to be_empty
+      end
+    end
+
+    context 'when a resident who answered' do
+      let(:user) { create(:user) }
+
+      before { create(:native_survey_response, **response_attributes, author: user) }
+
+      example_request '[error] List the responses of a survey phase as a resident' do
+        assert_status 200
+        expect(response_data).to be_empty
+      end
+    end
+  end
+
+  get 'web_api/v1/ideas/filter_counts' do
+    parameter :phase, 'Filter by project phase', required: false
+    parameter :transitive, 'With false and a survey phase, count its responses (for moderators of its project)', required: false
+    parameter :search, 'Filter by searching in title and body, or in the answers of survey responses', required: false
+
+    include_context 'with the responses of a survey phase'
+
+    example_request 'Count the submitted responses of a survey phase' do
+      assert_status 200
+      expect(response_data.dig(:attributes, :total)).to eq 2
+    end
+
+    example 'Count the responses of a survey phase that match a search' do
+      do_request(search: 'cars')
+
+      assert_status 200
+      expect(response_data.dig(:attributes, :total)).to eq 1
+    end
+
+    context 'when moderating another project' do
+      let(:user) { create(:project_moderator, projects: [create(:project)]) }
+
+      example_request '[error] Count the responses of a survey phase in a project one does not moderate' do
+        assert_status 200
+        expect(response_data.dig(:attributes, :total)).to eq 0
+      end
+    end
+  end
+
   post 'web_api/v1/phases/:phase_id/inputs' do
     with_options scope: :idea do
       parameter :custom_field_name1, 'A value for one custom field'
