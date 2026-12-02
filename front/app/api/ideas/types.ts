@@ -113,6 +113,9 @@ export interface IIdeaData {
     internal_comments_count: number;
     /** Only sent to moderators of the input's project. */
     channel?: IdeaChannel;
+    /** When a manager last changed a survey response's answers. Only sent to
+     * moderators of the input's project. */
+    edited_by_manager_at?: string | null;
     official_feedbacks_count: number;
     /** Defined for all ideas regardless of participation method.
      * For participation_method voting, this is used for all voting_methods,

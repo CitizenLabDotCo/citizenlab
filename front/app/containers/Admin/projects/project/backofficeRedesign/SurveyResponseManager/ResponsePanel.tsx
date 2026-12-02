@@ -14,7 +14,10 @@ import PanelHeader, {
   PanelNavigation,
 } from '../InputManager/SidePanel/PanelHeader';
 
+import AnswerHistory from './AnswerHistory';
 import DeleteResponsesDialog from './DeleteResponsesDialog';
+import messages from './messages';
+import ResponseAnswerForm from './ResponseAnswerForm';
 import ResponseAnswers from './ResponseAnswers';
 import styles from './SurveyResponseManager.module.css';
 import 'design-system/tokens.css';
@@ -28,7 +31,6 @@ interface Props {
   onDelete: (responseId: string) => void;
 }
 
-// Survey responses can't be edited from the back office yet, only deleted.
 const ResponsePanel = ({
   responseId,
   questions,
@@ -39,6 +41,8 @@ const ResponsePanel = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  // Kept by id, so moving to another response leaves the edit.
+  const [editingId, setEditingId] = useState<string>();
   const { data: response, isPlaceholderData } = useIdeaById(responseId);
   const isLoaded = !!response && !isPlaceholderData;
 
@@ -61,9 +65,22 @@ const ResponsePanel = ({
             <Spinner />
           </div>
         )}
-        {response && isLoaded && (
+        {response && isLoaded && editingId === response.data.id && (
+          <ResponseAnswerForm
+            response={response.data}
+            questions={questions}
+            onDone={() => setEditingId(undefined)}
+          />
+        )}
+        {response && isLoaded && editingId !== response.data.id && (
           <div className={styles.response}>
             <div className={styles.panelActions}>
+              <IconButton
+                variant="bordered"
+                icon="square-pen-16"
+                aria-label={formatMessage(messages.editAnswers)}
+                onPress={() => setEditingId(response.data.id)}
+              />
               <IconButton
                 variant="bordered"
                 icon="trash-2-16"
@@ -72,6 +89,7 @@ const ResponsePanel = ({
               />
             </div>
             <ResponseAnswers response={response.data} questions={questions} />
+            <AnswerHistory response={response.data} questions={questions} />
           </div>
         )}
       </div>

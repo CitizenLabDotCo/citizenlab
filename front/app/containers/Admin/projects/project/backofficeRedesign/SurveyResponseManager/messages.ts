@@ -66,4 +66,63 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.undo',
     defaultMessage: 'Undo',
   },
+
+  editAnswers: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.editAnswers',
+    defaultMessage: 'Edit answers',
+  },
+  saveAnswers: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.saveAnswers',
+    defaultMessage: 'Save changes',
+  },
+  cancelEdit: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.cancelEdit',
+    defaultMessage: 'Cancel',
+  },
+  noAnswerChanges: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.noAnswerChanges',
+    defaultMessage: 'Change an answer first',
+  },
+  reasonForChange: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.reasonForChange',
+    defaultMessage: 'Reason for change',
+  },
+  reasonForChangeDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.reasonForChangeDescription',
+    defaultMessage:
+      'Optional. Shown in the edit history. The respondent is not notified.',
+  },
+  otherAnswer: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.otherAnswer',
+    defaultMessage: 'Other, please specify',
+  },
+  notEditable: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.notEditable',
+    defaultMessage: "Can't be edited here",
+  },
+  saveAnswersError: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.saveAnswersError',
+    defaultMessage: 'The answers could not be saved. Check them and try again.',
+  },
+  editHistory: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.editHistory',
+    defaultMessage: 'Edit history',
+  },
+  editedBy: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.editedBy',
+    defaultMessage:
+      '{name} changed {count, plural, one {# answer} other {# answers}}',
+  },
+  deletedUser: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.deletedUser',
+    defaultMessage: 'A deleted user',
+  },
+  changeReason: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.changeReason',
+    defaultMessage: 'Reason: {reason}',
+  },
+  edited: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.edited',
+    defaultMessage: 'Edited',
+  },
 });

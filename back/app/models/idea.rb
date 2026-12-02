@@ -39,6 +39,7 @@
 #  neutral_reactions_count         :integer          default(0), not null
 #  weglot_data                     :jsonb            not null
 #  channel                         :string           default("online"), not null
+#  edited_by_manager_at            :datetime
 #
 # Indexes
 #

@@ -202,6 +202,27 @@ describe WebApi::V1::IdeaSerializer do
     end
   end
 
+  describe 'edited_by_manager_at' do
+    let(:edited_at) { Time.zone.parse('2026-11-30 10:00') }
+    let(:survey_response) do
+      create(:idea_status_proposed)
+      create(:native_survey_response, edited_by_manager_at: edited_at)
+    end
+
+    def attributes_for(user)
+      described_class.new(survey_response, params: { current_user: user }).serializable_hash.dig(:data, :attributes)
+    end
+
+    it 'is shown to the managers of the project' do
+      moderator = create(:project_moderator, projects: [survey_response.project])
+      expect(attributes_for(moderator)[:edited_by_manager_at]).to eq edited_at
+    end
+
+    it 'is hidden from the respondent' do
+      expect(attributes_for(survey_response.author)).not_to have_key(:edited_by_manager_at)
+    end
+  end
+
   def internal_comments_count_for_current_user(idea, current_user)
     described_class
       .new(idea, params: { current_user: current_user })

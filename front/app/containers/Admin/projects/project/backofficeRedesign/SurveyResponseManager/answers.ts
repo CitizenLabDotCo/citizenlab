@@ -51,7 +51,7 @@ export const answerOf = (idea: IIdeaData, key: string): unknown =>
     ? Reflect.get(idea.attributes, key)
     : undefined;
 
-const isBlank = (value: unknown) =>
+export const isBlank = (value: unknown) =>
   value === undefined ||
   value === null ||
   value === '' ||
@@ -62,7 +62,7 @@ const textOf = (value: unknown) =>
     ? String(value)
     : undefined;
 
-interface Labels {
+export interface Labels {
   localize: Localize;
   yes: string;
   no: string;
@@ -106,13 +106,13 @@ const statementScores = (
     .join('; ');
 };
 
-/** One response's answer to one question, as text. Undefined when unanswered. */
-export const answerText = (
+/** An answer value to a question, as text. Undefined when blank. */
+export const valueText = (
   field: IFlatCustomField,
-  idea: IIdeaData,
+  value: unknown,
+  otherText: string | undefined,
   { localize, yes, no }: Labels
 ): string | undefined => {
-  const value = answerOf(idea, field.key);
   if (isBlank(value)) return undefined;
 
   switch (field.input_type) {
@@ -120,12 +120,7 @@ export const answerText = (
     case 'multiselect':
     case 'multiselect_image':
     case 'ranking':
-      return optionLabels(
-        field,
-        value,
-        textOf(answerOf(idea, `${field.key}_other`)),
-        localize
-      );
+      return optionLabels(field, value, otherText, localize);
     case 'checkbox':
       return value === true ? yes : no;
     case 'matrix_linear_scale':
@@ -134,6 +129,19 @@ export const answerText = (
       return textOf(value);
   }
 };
+
+/** One response's answer to one question, as text. Undefined when unanswered. */
+export const answerText = (
+  field: IFlatCustomField,
+  idea: IIdeaData,
+  labels: Labels
+): string | undefined =>
+  valueText(
+    field,
+    answerOf(idea, field.key),
+    textOf(answerOf(idea, `${field.key}_other`)),
+    labels
+  );
 
 /** The text some questions ask for after the main answer. */
 export const followUpText = (field: IFlatCustomField, idea: IIdeaData) =>

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Badge from 'design-system/Badge';
 import { Cell, Row } from 'design-system/Table';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
@@ -7,12 +8,14 @@ import { IIdeaData } from 'api/ideas/types';
 
 import useLocale from 'hooks/useLocale';
 
+import { useIntl } from 'utils/cl-intl';
 import { timeAgo } from 'utils/dateUtils';
 
 import ChannelLabel from '../InputManager/ChannelLabel';
 import RowTitleButton from '../InputManager/IdeaTable/RowTitleButton';
 
 import { answerText } from './answers';
+import messages from './messages';
 import styles from './SurveyResponseManager.module.css';
 import useAnswerLabels from './useAnswerLabels';
 import useRespondentName from './useRespondentName';
@@ -25,10 +28,11 @@ interface Props {
 }
 
 const ResponseRow = ({ response, columns, active, onOpen }: Props) => {
+  const { formatMessage } = useIntl();
   const locale = useLocale();
   const labels = useAnswerLabels();
   const respondent = useRespondentName(response);
-  const { published_at, channel } = response.attributes;
+  const { published_at, channel, edited_by_manager_at } = response.attributes;
 
   return (
     <Row
@@ -42,8 +46,13 @@ const ResponseRow = ({ response, columns, active, onOpen }: Props) => {
         <RowTitleButton title={respondent} onOpen={onOpen} />
       </Cell>
       <Cell tone="secondary">
-        <span className={styles.date}>
-          {published_at && timeAgo(Date.parse(published_at), locale)}
+        <span className={styles.submitted}>
+          <span className={styles.date}>
+            {published_at && timeAgo(Date.parse(published_at), locale)}
+          </span>
+          {edited_by_manager_at && (
+            <Badge use="note">{formatMessage(messages.edited)}</Badge>
+          )}
         </span>
       </Cell>
       <Cell tone="secondary">

@@ -110,6 +110,19 @@ class IdeaPolicy < ApplicationPolicy
     (user && UserRoleService.new.can_moderate_project?(record.project, user)) || update?
   end
 
+  # Managers can correct the answers of a submitted survey response, which its
+  # respondent can no longer change. Each change is kept in the answer history.
+  def update_answers?
+    return false if !active? || !record.submitted_or_published?
+    return false if !record.participation_method_on_creation.supports_survey_form?
+
+    UserRoleService.new.can_moderate_project?(record.project, user)
+  end
+
+  def answer_edits?
+    update_answers?
+  end
+
   private
 
   def draft_denied_reason(phase)

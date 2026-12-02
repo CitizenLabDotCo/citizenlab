@@ -87,6 +87,9 @@ Rails.application.routes.draw do
         resources :cosponsorships, defaults: { container_type: 'Idea' } do
           patch 'accept', on: :member
         end
+        resource :answers, only: [:update], controller: 'idea_answers' do
+          get :edits
+        end
 
         get :as_xlsx, on: :collection, action: 'index_xlsx'
         get :mini, on: :collection, action: 'index_mini'
