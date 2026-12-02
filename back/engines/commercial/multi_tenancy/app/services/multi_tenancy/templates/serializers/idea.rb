@@ -9,6 +9,7 @@ module MultiTenancy
         attributes %i[
           body_multiloc
           budget
+          channel
           location_description
           location_point_geojson
           proposed_budget
