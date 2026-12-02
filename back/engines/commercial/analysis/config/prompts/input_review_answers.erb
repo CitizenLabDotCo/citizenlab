@@ -8,6 +8,7 @@ Rules:
 - For each question, say how sure you are: "high" (the message says it clearly), "medium" (it is implied), "low" (it is a weak guess) or "none" (the message does not answer it, and the answer is null).
 - For each answer, give the passages of the message it comes from, copied word for word, so a manager can find them in the message. Keep each passage short: a sentence or part of one.
 - Give the message a short title of at most 8 words, saying what it is about, in the language of the message.
+- Language: first name the language the message is written in, as "language". Then write the title and written answers in that language, even when the survey or its questions are in another language. Never translate. Copy each quote exactly as it appears in the message.
 
 Questions:
 <% questions.each do |question| %>
@@ -15,7 +16,10 @@ Questions:
 <% end %>
 
 Return only valid JSON, with no other text, in this shape:
-{"title": "...", "answers": {"<question key>": <answer or null>}, "confidence": {"<question key>": "high" | "medium" | "low" | "none"}, "quotes": {"<question key>": ["<passage copied from the message>"]}}
+{"language": "...", "title": "...", "answers": {"<question key>": <answer or null>}, "confidence": {"<question key>": "high" | "medium" | "low" | "none"}, "quotes": {"<question key>": ["<passage copied from the message>"]}}
 
 === MESSAGE ===
 <%= message %>
+
+=== END OF MESSAGE ===
+Remember: answer in the language of the message above, not in any other language.

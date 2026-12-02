@@ -51,6 +51,14 @@ RSpec.describe InputReviewAIService do
       expect(llm).to have_received(:chat).with(a_string_including('key: pet', 'option1', 'maximum: 5', 'I have a cat'))
     end
 
+    it 'asks for answers in the language of the message, with quotes copied as they are' do
+      service.execute
+
+      expect(llm).to have_received(:chat).with(
+        a_string_including('name the language the message is written in', 'Never translate', 'Copy each quote exactly', 'answer in the language of the message above')
+      )
+    end
+
     context 'when an answer does not fit its question' do
       let(:llm_response) { '{"answers": {"pet": "dragon", "happy": 9}, "confidence": {"pet": "high", "happy": "high"}}' }
 
@@ -74,6 +82,14 @@ RSpec.describe InputReviewAIService do
           {"title": "Toilets", "text": "Open the toilets.", "author_label": "Mo", "quotes": ["Please open the toilets", "open the toilets"]}
         ]}
       JSON
+    end
+
+    it 'asks for the contributions in the language of the messages, with quotes copied as they are' do
+      service.execute
+
+      expect(llm).to have_received(:chat).with(
+        a_string_including('name the language the messages are written in', 'Never translate', 'Copy each quote exactly', 'answer in the language of the messages above')
+      )
     end
 
     it 'lists the contributions with text, and the passages they come from' do
