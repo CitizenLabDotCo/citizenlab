@@ -8,11 +8,13 @@ import { useReportContext } from 'containers/Admin/reporting/context/ReportConte
 
 import SettingsWrapper from 'components/admin/ContentBuilder/Settings';
 
+import useSaveReport from '../../../hooks/useSaveReport';
 import ChatPanel from '../ChatPanel';
 import { WIDGET_TITLES } from '../Widgets';
 
 interface Props {
   reportId: string;
+  saved: boolean;
   setSaved: (savedNodes: SerializedNodes) => void;
 }
 
@@ -33,16 +35,22 @@ const useHasWidgetSelected = () =>
 
 // The chat is only for a report about a whole project. A phase report is written
 // by hand, so the rail stays the widget settings there.
-const ReportBuilderSettings = ({ reportId, setSaved }: Props) => {
+const ReportBuilderSettings = ({ reportId, saved, setSaved }: Props) => {
   const hasWidgetSelected = useHasWidgetSelected();
   const llmReportingEnabled = useFeatureFlag({ name: 'llm_reporting' });
   const { phaseId } = useReportContext();
+  const { save, isPending } = useSaveReport(reportId, setSaved);
+
+  const handleClose = () => {
+    if (saved || isPending) return;
+    save();
+  };
 
   if (hasWidgetSelected || !llmReportingEnabled || phaseId) {
-    return <SettingsWrapper titles={WIDGET_TITLES} />;
+    return <SettingsWrapper titles={WIDGET_TITLES} onClose={handleClose} />;
   }
 
-  return <ChatPanel reportId={reportId} setSaved={setSaved} />;
+  return <ChatPanel reportId={reportId} />;
 };
 
 export default ReportBuilderSettings;
