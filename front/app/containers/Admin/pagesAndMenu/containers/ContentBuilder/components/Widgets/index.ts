@@ -38,6 +38,9 @@ import IframeMultiloc, {
 import ImageMultiloc, {
   imageMultilocTitle,
 } from 'components/admin/ContentBuilder/Widgets/ImageMultiloc';
+import LibraryBlock, {
+  libraryBlockTitle,
+} from 'components/admin/ContentBuilder/Widgets/LibraryBlock';
 import OpenToParticipation, {
   openToParticipationTitle,
 } from 'components/admin/ContentBuilder/Widgets/OpenToParticipation';
@@ -97,6 +100,7 @@ export const WIDGETS = {
   Selection,
   Spotlight,
   EventsList,
+  LibraryBlock,
 
   // Homepage builder widgets
   Areas,
@@ -144,6 +148,7 @@ export const WIDGET_TITLES: Record<WidgetName, MessageDescriptor> = {
   Selection: selectionTitle,
   Spotlight: spotlightTitle,
   EventsList: eventsListTitle,
+  LibraryBlock: libraryBlockTitle,
 
   // Homepage builder widgets
   Areas: areasTitle,

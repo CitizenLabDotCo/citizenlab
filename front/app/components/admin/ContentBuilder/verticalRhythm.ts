@@ -20,6 +20,7 @@ const WIDGET_ROLES: Record<string, WidgetRole> = {
   VideoEmbed: 'flow',
   ButtonMultiloc: 'flow',
   WhiteSpace: 'flow',
+  LibraryBlock: 'flow',
   HtmlBlockMultiloc: 'flow',
   FileAttachment: 'flow',
   PageLink: 'flow',

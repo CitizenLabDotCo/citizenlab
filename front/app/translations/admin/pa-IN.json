@@ -314,6 +314,7 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "ਆਉਣ ਵਾਲੇ ਅਤੇ ਚੱਲ ਰਹੇ",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "ਉਹ ਸਮਾਗਮ ਸ਼ਾਮਲ ਕਰੋ ਜੋ ਹਨ",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "ਇੱਥੋਂ ਦੇ ਸਮਾਗਮ ਦਿਖਾਓ",
+  "app.components.admin.ContentBuilder.Widgets.LibraryBlock.libraryBlockTitle": "ਲਾਇਬ੍ਰੇਰੀ ਬਲਾਕ",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "ਕੋਈ ਸਵਾਲ ਨਹੀਂ ਚੁਣਿਆ ਗਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ ਇੱਕ ਸਵਾਲ ਚੁਣੋ।",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "ਕੋਈ ਜਵਾਬ ਨਹੀਂ",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} ਜਵਾਬ",

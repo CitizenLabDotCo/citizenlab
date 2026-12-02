@@ -314,6 +314,7 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "Pisussat ingerlasullu",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "Pisut ukunaneersut ilanngukkit",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "Pisut ukunaneersut takutikkit",
+  "app.components.admin.ContentBuilder.Widgets.LibraryBlock.libraryBlockTitle": "Atuagaateqarfimmi immikkoortoq",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "Apeqqut toqqarneqarsimanngilaq. Apeqqut toqqaqqaaruk.",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "Akissuteqartoqanngilaq",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} akissutit",

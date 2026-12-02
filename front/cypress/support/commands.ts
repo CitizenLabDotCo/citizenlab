@@ -221,6 +221,8 @@ declare global {
       apiGetHomepageLayout: typeof apiGetHomepageLayout;
       apiUpdateHomepageLayout: typeof apiUpdateHomepageLayout;
       apiUpdateProjectPageLayout: typeof apiUpdateProjectPageLayout;
+      apiUpdateCustomPageLayout: typeof apiUpdateCustomPageLayout;
+      apiUpdateFolderLayout: typeof apiUpdateFolderLayout;
       apiCreateArea: typeof apiCreateArea;
       apiRemoveArea: typeof apiRemoveArea;
       apiSetProjectAreas: typeof apiSetProjectAreas;
@@ -2166,6 +2168,52 @@ function apiUpdateProjectPageLayout(
   });
 }
 
+function apiUpdateCustomPageLayout(
+  customPageId: string,
+  craftjs_json: Record<string, unknown>
+) {
+  return cy.apiLogin('admin@govocal.com', 'democracy2.0').then((response) => {
+    const adminJwt = response.body.jwt;
+
+    return requestAs(adminJwt, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      method: 'POST',
+      url: `web_api/v1/static_pages/${customPageId}/content_builder_layouts/custom_page/upsert`,
+      body: {
+        content_builder_layout: {
+          enabled: true,
+          craftjs_json,
+        },
+      },
+    });
+  });
+}
+
+function apiUpdateFolderLayout(
+  folderId: string,
+  craftjs_json: Record<string, unknown>
+) {
+  return cy.apiLogin('admin@govocal.com', 'democracy2.0').then((response) => {
+    const adminJwt = response.body.jwt;
+
+    return requestAs(adminJwt, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      method: 'POST',
+      url: `web_api/v1/project_folders/${folderId}/content_builder_layouts/project_folder_description/upsert`,
+      body: {
+        content_builder_layout: {
+          enabled: true,
+          craftjs_json,
+        },
+      },
+    });
+  });
+}
+
 function apiCreateSmartGroup(groupName: string, rules: TRule[]) {
   return cy.apiLogin('admin@govocal.com', 'democracy2.0').then((response) => {
     const adminJwt = response.body.jwt;
@@ -2815,6 +2863,8 @@ Cypress.Commands.add(
 Cypress.Commands.add('apiGetHomepageLayout', apiGetHomepageLayout);
 Cypress.Commands.add('apiUpdateHomepageLayout', apiUpdateHomepageLayout);
 Cypress.Commands.add('apiUpdateProjectPageLayout', apiUpdateProjectPageLayout);
+Cypress.Commands.add('apiUpdateCustomPageLayout', apiUpdateCustomPageLayout);
+Cypress.Commands.add('apiUpdateFolderLayout', apiUpdateFolderLayout);
 Cypress.Commands.add('apiCreateArea', apiCreateArea);
 Cypress.Commands.add('apiRemoveArea', apiRemoveArea);
 Cypress.Commands.add('apiSetProjectAreas', apiSetProjectAreas);
