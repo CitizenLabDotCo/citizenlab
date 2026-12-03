@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 
+import { useQueryClient } from '@tanstack/react-query';
+
 import Banner from 'design-system/Banner';
 import Divider from 'design-system/Divider';
 import Modal from 'design-system/Modal';
@@ -10,6 +12,10 @@ import SegmentedTabs, {
 import Text from 'design-system/Text';
 
 import { IPermissionData, IPhasePermissionAction } from 'api/permissions/types';
+import permissionsPhaseCustomFieldsKeys from 'api/permissions_phase_custom_fields/keys';
+import useAddPermissionsPhaseCustomField from 'api/permissions_phase_custom_fields/useAddPermissionsPhaseCustomField';
+import useDeletePermissionsPhaseCustomField from 'api/permissions_phase_custom_fields/useDeletePermissionsPhaseCustomField';
+import { fetchPermissionsPhaseCustomFields } from 'api/permissions_phase_custom_fields/usePermissionsPhaseCustomFields';
 import useOverridePhasePermission from 'api/phase_permissions/useOverridePhasePermission';
 import usePhasePermissions from 'api/phase_permissions/usePhasePermissions';
 import useUpdatePhasePermission from 'api/phase_permissions/useUpdatePhasePermission';
@@ -33,25 +39,39 @@ interface Props {
 }
 
 type Staged = Partial<Record<IPhasePermissionAction, Changes>>;
+// The custom field ids of the questions the admin wants, in order.
+type StagedQuestions = Partial<Record<IPhasePermissionAction, string[]>>;
 
 const DemographicsModal = ({ phaseId, actions, opened, onClose }: Props) => {
   const { formatMessage } = useIntl();
   const [picked, setPicked] = useState<IPhasePermissionAction>();
   const [staged, setStaged] = useState<Staged>({});
+  const [stagedQuestions, setStagedQuestions] = useState<StagedQuestions>({});
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const { data: permissions } = usePhasePermissions({ phaseId });
   const { mutateAsync: overridePermission } = useOverridePhasePermission();
   const { mutateAsync: updatePermission } = useUpdatePhasePermission();
+  const queryClient = useQueryClient();
 
   const selected = picked && actions.includes(picked) ? picked : actions[0];
+  // Both write by the action given to each call; the list cache of every
+  // action is refreshed after saving.
+  const { mutateAsync: addQuestion } = useAddPermissionsPhaseCustomField({
+    phaseId,
+    action: selected,
+  });
+  const { mutateAsync: deleteQuestion } = useDeletePermissionsPhaseCustomField({
+    phaseId,
+    action: selected,
+  });
   const title = formatMessage(demographicsCardMessages.collectDemographicData);
   const permissionOf = (action: IPhasePermissionAction) =>
     permissions?.data.find(({ attributes }) => attributes.action === action);
   const permission = permissionOf(selected);
-  const hasChanges = Object.values(staged).some(
-    (changes) => Object.keys(changes).length > 0
-  );
+  const hasChanges =
+    Object.values(staged).some((changes) => Object.keys(changes).length > 0) ||
+    Object.keys(stagedQuestions).length > 0;
 
   // A permission that follows the platform defaults is saved as its own copy
   // first; only that copy can change.
@@ -66,8 +86,42 @@ const DemographicsModal = ({ phaseId, actions, opened, onClose }: Props) => {
 
   const close = () => {
     setStaged({});
+    setStagedQuestions({});
     setFailed(false);
     onClose();
+  };
+
+  const listQuestions = async (action: IPhasePermissionAction) =>
+    (await fetchPermissionsPhaseCustomFields({ phaseId, action })).data;
+
+  // Makes the saved custom questions match the wanted ones.
+  const syncQuestions = async (
+    action: IPhasePermissionAction,
+    permissionId: string,
+    wanted: string[]
+  ) => {
+    const current = await listQuestions(action);
+    const currentIds = current.map(
+      ({ relationships }) => relationships.custom_field.data.id
+    );
+    for (const question of current) {
+      const customFieldId = question.relationships.custom_field.data.id;
+      if (wanted.includes(customFieldId)) continue;
+      await deleteQuestion({
+        id: question.id,
+        permission_id: permissionId,
+        custom_field_id: customFieldId,
+      });
+    }
+    for (const customFieldId of wanted) {
+      if (currentIds.includes(customFieldId)) continue;
+      await addQuestion({
+        custom_field_id: customFieldId,
+        required: false,
+        phaseId,
+        action,
+      });
+    }
   };
 
   const save = async () => {
@@ -75,16 +129,39 @@ const DemographicsModal = ({ phaseId, actions, opened, onClose }: Props) => {
     setFailed(false);
     try {
       for (const action of actions) {
-        const changes = staged[action];
-        if (!changes || Object.keys(changes).length === 0) continue;
+        const changes = staged[action] ?? {};
+        const savedBehavior =
+          permissionOf(action)?.attributes.custom_fields_behavior;
+        const customAfterSave =
+          (changes.custom_fields_behavior ?? savedBehavior) === 'custom';
+        // Switching to custom questions starts from the questions shown,
+        // which until then are the platform-wide ones.
+        const wanted =
+          stagedQuestions[action] ??
+          (customAfterSave && savedBehavior !== 'custom'
+            ? (await listQuestions(action)).map(
+                ({ relationships }) => relationships.custom_field.data.id
+              )
+            : undefined);
+        const changesSettings = Object.keys(changes).length > 0;
+        if (!changesSettings && !wanted) continue;
+
         const saved = await ensureOverridden(action);
-        await updatePermission({
-          permissionId: saved.id,
-          phaseId,
-          action,
-          permission: changes,
-        });
+        if (changesSettings) {
+          await updatePermission({
+            permissionId: saved.id,
+            phaseId,
+            action,
+            permission: changes,
+          });
+        }
+        if (customAfterSave && wanted) {
+          await syncQuestions(action, saved.id, wanted);
+        }
       }
+      await queryClient.invalidateQueries({
+        queryKey: permissionsPhaseCustomFieldsKeys.all(),
+      });
       close();
     } catch {
       setFailed(true);
@@ -106,7 +183,13 @@ const DemographicsModal = ({ phaseId, actions, opened, onClose }: Props) => {
           [selected]: { ...current[selected], ...changes },
         }))
       }
-      ensureOverridden={() => ensureOverridden(selected)}
+      questionIds={stagedQuestions[selected]}
+      onStageQuestions={(questions) =>
+        setStagedQuestions((current) => ({
+          ...current,
+          [selected]: questions,
+        }))
+      }
     />
   );
 
