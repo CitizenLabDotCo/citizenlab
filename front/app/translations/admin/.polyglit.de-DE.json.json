@@ -9689,6 +9689,11 @@
     "verified_at": "2026-10-29T14:22:25.900232Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.addDatesToCreate": {
+    "state": "verified",
+    "verified_at": "2026-12-03T08:38:27.020824Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.addDescription": {
     "state": "verified",
     "verified_at": "2026-10-28T15:55:51.849357Z",
@@ -9742,6 +9747,11 @@
   "app.containers.Admin.projects.project.addStatement": {
     "state": "verified",
     "verified_at": "2026-10-29T14:22:25.900232Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.addTitleToCreate": {
+    "state": "verified",
+    "verified_at": "2026-12-03T08:38:27.020824Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.addVotingOption": {
@@ -11142,6 +11152,16 @@
   "app.containers.Admin.projects.project.createForm": {
     "state": "verified",
     "verified_at": "2026-10-29T14:22:25.900232Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.createMethod": {
+    "state": "verified",
+    "verified_at": "2026-12-03T08:38:27.020824Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.createPhaseCancel": {
+    "state": "verified",
+    "verified_at": "2026-12-03T08:38:27.020824Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.dateStatusDaysAgo": {
