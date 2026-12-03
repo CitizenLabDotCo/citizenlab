@@ -22,14 +22,15 @@ import ButtonWithLink from 'components/UI/ButtonWithLink';
 import { useIntl } from 'utils/cl-intl';
 
 import messages from './messages';
+import ReportsDropdown from './ReportsDropdown';
 
 interface Props {
   projectId: string;
   reportId?: string;
 }
 
-// One button for the whole life of a project's report: it writes the report the
-// first time, shows the run while it lasts, and afterwards opens what it wrote.
+// One control for the whole life of a project's reports: it writes the first one,
+// shows the run while it lasts, and afterwards opens what the project has.
 const GenerateReportButton = ({
   projectId,
   reportId: projectReportId,
@@ -48,13 +49,10 @@ const GenerateReportButton = ({
     isFetching: fetchingProject,
   } = useProjectById(projectId);
 
-  // A report this button has just made comes first. The project only names it once
-  // it is fetched again, and names an older report instead if someone else made one
-  // at the same time, while the run to follow is the one started here.
-  //
-  // It stops coming first once the project has been read and no longer lists it:
-  // otherwise a report deleted somewhere else would be followed for as long as this
-  // button is on screen, which only ever reads as a report that will not load.
+  // A report this button has just made comes first: the project names it only once
+  // fetched again, and may name an older one, while the run to follow is this one.
+  // It gives way once the project has been read and does not list it — a report
+  // deleted elsewhere would otherwise be followed until this button leaves the page.
   const createdId = addedReport?.data.id;
   const projectReports = project?.data.relationships.reports?.data;
   const createdStillExists =
@@ -101,8 +99,7 @@ const GenerateReportButton = ({
   const generate = (id: string) => generateReport({ reportId: id });
 
   // The cached project may predate a report someone else made, and a second report
-  // would be accepted along with a second paid run. Reading the project again hands
-  // this button that report, so there is nothing to create.
+  // would be accepted along with a second paid run.
   const createAndGenerate = async () => {
     const { data: project, isError } = await refetchProject();
     if (isError || !project || project.data.relationships.report?.data) return;
@@ -119,6 +116,10 @@ const GenerateReportButton = ({
   const settled = !running && !loadingLayout;
 
   if (settled && reportId && hasContent && !failed) {
+    if (projectReports && projectReports.length > 1) {
+      return <ReportsDropdown reportIds={projectReports.map(({ id }) => id)} />;
+    }
+
     return (
       <ButtonWithLink
         to="/admin/reporting/report-builder/$reportId/editor"
