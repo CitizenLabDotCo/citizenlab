@@ -314,6 +314,7 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "Próximos y en curso",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "Incluir eventos que sean",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "Mostrar eventos de",
+  "app.components.admin.ContentBuilder.Widgets.LibraryDivider.dividerTitle": "Separador",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "No hay ninguna pregunta seleccionada. Por favor, selecciona primero una pregunta.",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "Sin respuesta",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} respuestas",

@@ -314,6 +314,7 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "Kommande och pågående",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "Inkludera evenemang som är",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "Visa evenemang från",
+  "app.components.admin.ContentBuilder.Widgets.LibraryDivider.dividerTitle": "Avgränsare",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "Ingen fråga vald. Vänligen välj en fråga först.",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "Inget svar",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} svar",

@@ -314,6 +314,7 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "Kommende og igangværende",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "Inkluder begivenheder, som er",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "Vis begivenheder fra",
+  "app.components.admin.ContentBuilder.Widgets.LibraryDivider.dividerTitle": "Skillelinje",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "Intet spørgsmål valgt. Vælg venligst et spørgsmål først.",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "Intet svar",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} svar",

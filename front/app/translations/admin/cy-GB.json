@@ -314,6 +314,7 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "I ddod ac ar y gweill",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "Cynnwys digwyddiadau sydd",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "Dangos digwyddiadau o",
+  "app.components.admin.ContentBuilder.Widgets.LibraryDivider.dividerTitle": "Rhannwr",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "Dim cwestiwn wedi'i ddewis. Dewiswch gwestiwn yn gyntaf.",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "Dim Ateb",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} ymatebion",
