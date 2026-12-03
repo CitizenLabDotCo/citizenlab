@@ -50,7 +50,6 @@ const StyleCard = ({
       value={brandStyle}
       currentValue={selectedStyle}
       onChange={onChange}
-      dataCy={`e2e-block-style-${brandStyle}`}
       label={
         <Box>
           <Text m="0px" fontWeight="bold">
