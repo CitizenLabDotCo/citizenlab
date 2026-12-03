@@ -2,8 +2,9 @@ import React from 'react';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { act, render, screen, userEvent } from 'utils/testUtils/rtl';
+import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
+import { installFakeLayout, translatePage } from './fakeLayout';
 import Matrix from './Matrix';
 
 const question: IFlatCustomField = {
@@ -75,94 +76,17 @@ describe('Matrix', () => {
         ? TRANSLATED_TABLE_WIDTH
         : AVAILABLE_WIDTH;
 
-    type ResizeCallback = (
-      entries: {
-        target: Element;
-        contentRect: { width: number; height: number };
-      }[]
-    ) => void;
-
-    let observers: FakeResizeObserver[] = [];
-
-    // Like the browser: reports a width when it changes, reports 0 for an
-    // element removed from the page, and is silent after disconnect()
-    class FakeResizeObserver {
-      private reportedWidths = new Map<Element, number | undefined>();
-
-      constructor(private callback: ResizeCallback) {
-        observers.push(this);
-      }
-
-      observe(target: Element) {
-        this.reportedWidths.set(target, undefined);
-      }
-
-      unobserve(target: Element) {
-        this.reportedWidths.delete(target);
-      }
-
-      disconnect() {
-        this.reportedWidths.clear();
-      }
-
-      deliver() {
-        this.reportedWidths.forEach((reportedWidth, target) => {
-          let width = 0;
-          if (target.isConnected) {
-            width =
-              target.tagName === 'TR' ? contentWidth(target) : AVAILABLE_WIDTH;
-          }
-          if (width === reportedWidth) return;
-
-          this.reportedWidths.set(target, width);
-          this.callback([{ target, contentRect: { width, height: 100 } }]);
-        });
-      }
-    }
-
-    const deliverResizes = () => {
-      act(() => observers.forEach((observer) => observer.deliver()));
-    };
-
-    // Rewrites the text nodes React rendered, as Weglot does
-    const translatePage = () => {
-      const walker = document.createTreeWalker(
-        document.body,
-        NodeFilter.SHOW_TEXT
-      );
-      while (walker.nextNode()) {
-        if (walker.currentNode.nodeValue === 'Disagree') {
-          walker.currentNode.nodeValue = TRANSLATED_LABEL;
-        }
-      }
-    };
-
-    const originalResizeObserver = window.ResizeObserver;
+    let deliverResizes: () => void;
+    let uninstallFakeLayout: () => void;
 
     beforeEach(() => {
-      observers = [];
-      Object.defineProperty(window, 'ResizeObserver', {
-        configurable: true,
-        writable: true,
-        value: FakeResizeObserver,
-      });
-      Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
-        configurable: true,
-        get: () => AVAILABLE_WIDTH,
-      });
-      Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
-        configurable: true,
-        get(this: HTMLElement) {
-          return contentWidth(this);
-        },
-      });
+      ({ deliverResizes, uninstall: uninstallFakeLayout } = installFakeLayout({
+        availableWidth: () => AVAILABLE_WIDTH,
+        contentWidth,
+      }));
     });
 
-    afterEach(() => {
-      window.ResizeObserver = originalResizeObserver;
-      Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
-      Reflect.deleteProperty(HTMLElement.prototype, 'scrollWidth');
-    });
+    afterEach(() => uninstallFakeLayout());
 
     it('keeps showing the list once the translated table no longer fits', () => {
       render(
@@ -182,7 +106,7 @@ describe('Matrix', () => {
       deliverResizes();
       expect(screen.getByRole('table')).toBeInTheDocument();
 
-      translatePage();
+      translatePage('Disagree', TRANSLATED_LABEL);
       deliverResizes();
       expect(screen.queryByRole('table')).not.toBeInTheDocument();
 

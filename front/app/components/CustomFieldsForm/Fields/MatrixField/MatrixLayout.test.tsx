@@ -4,6 +4,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { act, render, screen } from 'utils/testUtils/rtl';
 
+import { installFakeLayout, translatePage as translate } from './fakeLayout';
 import Matrix from './Matrix';
 
 const question: IFlatCustomField = {
@@ -34,75 +35,23 @@ const TRANSLATED_LABEL = 'Ich stimme nicht zu';
 
 // jsdom has no layout, so the tests set the widths
 let availableWidth = 600;
+// Lets a test make the available width depend on what is rendered
+let getAvailableWidth = () => availableWidth;
 // Like a table with a width of 100%: never narrower than the available space
 const tableWidth = (element: Element) =>
   Math.max(
     element.innerHTML.includes(TRANSLATED_LABEL)
       ? TRANSLATED_TABLE_WIDTH
       : TABLE_WIDTH,
-    availableWidth
+    getAvailableWidth()
   );
 
-type ResizeCallback = (
-  entries: {
-    target: Element;
-    contentRect: { width: number; height: number };
-  }[]
-) => void;
+let deliverResizes: () => void;
 
-let observers: FakeResizeObserver[] = [];
+const translatePage = () => translate('Disagree', TRANSLATED_LABEL);
 
-// Like the browser: reports a width when it changes, reports 0 for an element
-// removed from the page, and is silent after disconnect()
-class FakeResizeObserver {
-  private reportedWidths = new Map<Element, number | undefined>();
-
-  constructor(private callback: ResizeCallback) {
-    observers.push(this);
-  }
-
-  observe(target: Element) {
-    this.reportedWidths.set(target, undefined);
-  }
-
-  unobserve(target: Element) {
-    this.reportedWidths.delete(target);
-  }
-
-  disconnect() {
-    this.reportedWidths.clear();
-  }
-
-  deliver() {
-    this.reportedWidths.forEach((reportedWidth, target) => {
-      let width = 0;
-      if (target.isConnected) {
-        width = target.tagName === 'TR' ? tableWidth(target) : availableWidth;
-      }
-      if (width === reportedWidth) return;
-
-      this.reportedWidths.set(target, width);
-      this.callback([{ target, contentRect: { width, height: 100 } }]);
-    });
-  }
-}
-
-const deliverResizes = () => {
-  act(() => observers.forEach((observer) => observer.deliver()));
-};
-
-// Rewrites the text nodes React rendered, as page translation tools do
-const translatePage = () => {
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    if (walker.currentNode.nodeValue === 'Disagree') {
-      walker.currentNode.nodeValue = TRANSLATED_LABEL;
-    }
-  }
-};
-
-const renderMatrix = () =>
-  render(<Matrix question={question} onChange={jest.fn()} />);
+const renderMatrix = (matrixQuestion = question) =>
+  render(<Matrix question={matrixQuestion} onChange={jest.fn()} />);
 
 const setWindowWidth = (width: number) => {
   Object.defineProperty(window, 'innerWidth', {
@@ -120,35 +69,22 @@ const expectList = () => {
 };
 
 describe('Matrix layout', () => {
-  const originalResizeObserver = window.ResizeObserver;
   const originalWindowWidth = window.innerWidth;
+  let uninstallFakeLayout: () => void;
 
   beforeEach(() => {
-    observers = [];
     availableWidth = 600;
-    Object.defineProperty(window, 'ResizeObserver', {
-      configurable: true,
-      writable: true,
-      value: FakeResizeObserver,
-    });
-    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
-      configurable: true,
-      get: () => availableWidth,
-    });
-    Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
-      configurable: true,
-      get(this: HTMLElement) {
-        return tableWidth(this);
-      },
-    });
+    getAvailableWidth = () => availableWidth;
+    ({ deliverResizes, uninstall: uninstallFakeLayout } = installFakeLayout({
+      availableWidth: () => getAvailableWidth(),
+      contentWidth: tableWidth,
+    }));
   });
 
   afterEach(() => {
     jest.useRealTimers();
-    window.ResizeObserver = originalResizeObserver;
+    uninstallFakeLayout();
     setWindowWidth(originalWindowWidth);
-    Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
-    Reflect.deleteProperty(HTMLElement.prototype, 'scrollWidth');
   });
 
   it('shows the list for a table that never fits, until there is room', () => {
@@ -245,5 +181,48 @@ describe('Matrix layout', () => {
     deliverResizes();
 
     expect(screen.getByRole('table')).toHaveTextContent(TRANSLATED_LABEL);
+  });
+
+  it('settles on the list when showing it removes the page scrollbar', () => {
+    // The table is taller than the list here (long statements wrap in the
+    // statement column), so the page only has a scrollbar while the table is
+    // shown, and the scrollbar takes 15px.
+    getAvailableWidth = () => (document.querySelector('table') ? 585 : 600);
+    renderMatrix();
+    deliverResizes();
+
+    // The translation tool rewrites every table it sees. Count how often the
+    // table comes back after the first switch to the list.
+    let tableReappearances = 0;
+    for (let cycle = 0; cycle < 5; cycle++) {
+      if (screen.queryByRole('table')) {
+        if (cycle > 0) tableReappearances++;
+        translatePage();
+      }
+      deliverResizes();
+      deliverResizes();
+      deliverResizes();
+    }
+
+    expect(tableReappearances).toBe(0);
+    expectList();
+  });
+
+  it('shows the table again when the content changes and the table fits', () => {
+    const longLabelQuestion: IFlatCustomField = {
+      ...question,
+      linear_scale_label_1_multiloc: { en: TRANSLATED_LABEL },
+    };
+    const { rerender } = renderMatrix(longLabelQuestion);
+    deliverResizes();
+    deliverResizes();
+    expectList();
+
+    // e.g. the user switches to a locale with shorter labels
+    rerender(<Matrix question={question} onChange={jest.fn()} />);
+    deliverResizes();
+    deliverResizes();
+
+    expect(screen.getByRole('table')).toBeInTheDocument();
   });
 });

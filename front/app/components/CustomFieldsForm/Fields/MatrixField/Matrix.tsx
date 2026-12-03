@@ -74,6 +74,8 @@ const StyledTr = styled(Tr)`
 `;
 
 const LONG_LABEL_THRESHOLD = 10; // Threshold for long labels, used to apply specific styling
+// Classic scrollbars are about 15-17px wide
+const SCROLLBAR_ALLOWANCE = 20;
 
 interface Props {
   value?: Record<string, number>;
@@ -95,64 +97,6 @@ const Matrix = ({
   const statements = question.matrix_statements;
   const tableDivRef = useRef<HTMLDivElement>(null); // Used to apply border styling on scroll
 
-  // We only want to show the table if it fits horizontally. To find out, we
-  // render the table, measure it in a layout effect and then decide what to
-  // show. Because state updates from layout effects are flushed before the
-  // browser paints, the table never flashes on screen when it overflows.
-  // While the table is shown, we measure again whenever the width of the
-  // container (the space we have) or of the table itself (the space we need)
-  // changes. The table width can change independently of the container, e.g.
-  // when fonts load.
-  // While the statement list is shown, a new container width only counts if it
-  // is wider than the one at which the table overflowed.
-  // We also measure again when the window width changes, because the
-  // statement column has vw-based widths (and a phone-specific min-width):
-  // the table can start fitting again while the container width stays the
-  // same (the survey form has a max-width), and while the statement list is
-  // shown there is no table to observe.
-  const { windowWidth } = useWindowSize();
-  const { width: containerWidth, ref: containerRef } =
-    useResizeDetector<HTMLDivElement>({ handleHeight: false });
-  // The header row is always exactly as wide as the table
-  const { width: tableWidth, ref: headerRowRef } =
-    useResizeDetector<HTMLTableRowElement>({ handleHeight: false });
-  const [overflowMeasurement, setOverflowMeasurement] = useState<{
-    containerWidth?: number;
-    tableWidth?: number;
-    windowWidth: number;
-    isOverflowing: boolean;
-  } | null>(null);
-  // Showing the statement list must not trigger a new measurement by itself.
-  // That would bring back the table, and tools that translate the page would
-  // make it overflow again, in an endless loop. Narrower container widths are
-  // ignored because the list is taller than the table: it can add a scrollbar
-  // that narrows the container. The table width is ignored because the removed
-  // header row reports a width of 0.
-  const needsMeasuring =
-    overflowMeasurement === null ||
-    overflowMeasurement.windowWidth !== windowWidth ||
-    (overflowMeasurement.isOverflowing
-      ? containerWidth !== undefined &&
-        // The table can overflow before the first container width is reported
-        (overflowMeasurement.containerWidth === undefined ||
-          containerWidth > overflowMeasurement.containerWidth)
-      : overflowMeasurement.containerWidth !== containerWidth ||
-        overflowMeasurement.tableWidth !== tableWidth);
-  const showTable = needsMeasuring || !overflowMeasurement.isOverflowing;
-
-  useLayoutEffect(() => {
-    if (!needsMeasuring) return;
-    const tableElement = tableDivRef.current;
-    if (!tableElement) return;
-
-    setOverflowMeasurement({
-      containerWidth,
-      tableWidth,
-      windowWidth,
-      isOverflowing: tableElement.scrollWidth > tableElement.clientWidth,
-    });
-  }, [needsMeasuring, containerWidth, tableWidth, windowWidth]);
-
   const id = question.key;
 
   // Determine maximum number of columns in the table
@@ -167,6 +111,86 @@ const Matrix = ({
 
     return localize(labelMultiloc);
   }).filter((label) => label !== '');
+
+  // We only want to show the table if it fits horizontally. To find out, we
+  // render the table, measure it in a layout effect and then decide what to
+  // show. Because state updates from layout effects are flushed before the
+  // browser paints, the table doesn't flash on screen when it overflows.
+  // The exception is a tool that translates the page after it renders: the
+  // translated table can show once before the list returns.
+  // While the table is shown, we measure again whenever the width of the
+  // container (the space we have) or of the table itself (the space we need)
+  // changes. The table width can change independently of the container, e.g.
+  // when fonts load.
+  // While the statement list is shown, a new container width only counts if it
+  // is clearly wider than the one at which the table overflowed.
+  // We also measure again when the content changes (labels, number of columns,
+  // statements, locale), because shorter content can fit where the old content
+  // did not.
+  // We also measure again when the window width changes, because the
+  // statement column has vw-based widths (and a phone-specific min-width):
+  // the table can start fitting again while the container width stays the
+  // same (the survey form has a max-width), and while the statement list is
+  // shown there is no table to observe.
+  const { windowWidth } = useWindowSize();
+  const { width: containerWidth, ref: containerRef } =
+    useResizeDetector<HTMLDivElement>({ handleHeight: false });
+  // The header row is always exactly as wide as the table
+  const { width: tableWidth, ref: headerRowRef } =
+    useResizeDetector<HTMLTableRowElement>({ handleHeight: false });
+  // Text rewritten in the DOM by translation tools does not change this
+  // signature, so it cannot start a measuring loop
+  const contentSignature = JSON.stringify([
+    columnsFromSchema,
+    statements?.map((statement) => localize(statement.title_multiloc)),
+  ]);
+  const [overflowMeasurement, setOverflowMeasurement] = useState<{
+    contentSignature: string;
+    containerWidth?: number;
+    tableWidth?: number;
+    windowWidth: number;
+    isOverflowing: boolean;
+  } | null>(null);
+  // Showing the statement list must not trigger a new measurement by itself.
+  // That would bring back the table, and tools that translate the page would
+  // make it overflow again, in an endless loop. Showing the list can add or
+  // remove a page scrollbar (it can be taller or shorter than the table), so
+  // narrower container widths are ignored, and so are wider ones within a
+  // scrollbar width. The table width is ignored because the removed header row
+  // reports a width of 0.
+  const needsMeasuring =
+    overflowMeasurement === null ||
+    overflowMeasurement.contentSignature !== contentSignature ||
+    overflowMeasurement.windowWidth !== windowWidth ||
+    (overflowMeasurement.isOverflowing
+      ? containerWidth !== undefined &&
+        // The table can overflow before the first container width is reported
+        (overflowMeasurement.containerWidth === undefined ||
+          containerWidth >
+            overflowMeasurement.containerWidth + SCROLLBAR_ALLOWANCE)
+      : overflowMeasurement.containerWidth !== containerWidth ||
+        overflowMeasurement.tableWidth !== tableWidth);
+  const showTable = needsMeasuring || !overflowMeasurement.isOverflowing;
+
+  useLayoutEffect(() => {
+    if (!needsMeasuring) return;
+    const tableElement = tableDivRef.current;
+    if (!tableElement) return;
+
+    setOverflowMeasurement({
+      contentSignature,
+      containerWidth,
+      tableWidth,
+      windowWidth,
+      isOverflowing: tableElement.scrollWidth > tableElement.clientWidth,
+    });
+  }, [
+    needsMeasuring,
+    contentSignature,
+    containerWidth,
+    tableWidth,
+    windowWidth,
+  ]);
 
   // Add scroll event to check whether the table should have a dashed
   // border which indicates it can be horizontally scrolled
