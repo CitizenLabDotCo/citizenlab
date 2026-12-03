@@ -110,9 +110,7 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
               : {
                   kind: 'action',
                   icon: 'chevron-right-16',
-                  actionLabel: formatMessage(
-                    projectPageMessages.newParticipationMethod
-                  ),
+                  actionLabel: formatMessage(projectPageMessages.addPhase),
                   onClick: () => setMethodModalOpened(true),
                 }
           }

@@ -80,7 +80,7 @@ const ParticipationMethodChoices = ({
         {shows('proposals') && (
           <ParticipationMethodChoice
             variant="panel"
-            title={formatMessage(PARTICIPATION_METHOD_LABELS.proposals)}
+            title={formatMessage(messages2.proposalsAndPetitionsTitle)}
             subtitle={formatMessage(messages2.proposalsDescription)}
             onPress={(event) => onSelect(event, 'proposals')}
             image={proposalsImage}
