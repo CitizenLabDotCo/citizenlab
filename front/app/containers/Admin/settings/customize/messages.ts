@@ -61,6 +61,48 @@ export default defineMessages({
     id: 'app.containers.AdminPage.SettingsPage.colorsTitle',
     defaultMessage: 'Colors',
   },
+  secondaryColorBlockAccentHint: {
+    id: 'app.containers.AdminPage.SettingsPage.secondaryColorBlockAccentHint',
+    defaultMessage: 'Library blocks also use this color, as their accent.',
+  },
+  blockStyleTitle: {
+    id: 'app.containers.AdminPage.SettingsPage.blockStyleTitle',
+    defaultMessage: 'Block style',
+  },
+  blockStyleDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.blockStyleDescription',
+    defaultMessage:
+      'Choose one style for all Library blocks on your platform. Blocks already on your pages change with it.',
+  },
+  blockStyleCustomFontNote: {
+    id: 'app.containers.AdminPage.SettingsPage.blockStyleCustomFontNote',
+    defaultMessage:
+      "Your platform's custom font replaces the style's own font.",
+  },
+  blockStyleEditorial: {
+    id: 'app.containers.AdminPage.SettingsPage.blockStyleEditorial',
+    defaultMessage: 'Editorial',
+  },
+  blockStyleEditorialDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.blockStyleEditorialDescription',
+    defaultMessage: 'Serif headings, thin lines and sparing use of color.',
+  },
+  blockStyleFriendly: {
+    id: 'app.containers.AdminPage.SettingsPage.blockStyleFriendly',
+    defaultMessage: 'Friendly',
+  },
+  blockStyleFriendlyDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.blockStyleFriendlyDescription',
+    defaultMessage: 'Rounded shapes, soft tints and a warm tone.',
+  },
+  blockStyleMagazine: {
+    id: 'app.containers.AdminPage.SettingsPage.blockStyleMagazine',
+    defaultMessage: 'Magazine',
+  },
+  blockStyleMagazineDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.blockStyleMagazineDescription',
+    defaultMessage: 'Bold headings, strong lines and a strong accent.',
+  },
 
   homePageCustomizableDescription: {
     id: 'app.containers.AdminPage.SettingsPage.homePageCustomizableDescription',

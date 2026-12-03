@@ -3,6 +3,7 @@ import React, { Dispatch, SetStateAction, useState } from 'react';
 import {
   Label,
   ColorPickerInput,
+  Text,
   calculateContrastRatio,
   hexToRgb,
 } from '@citizenlab/cl2-component-library';
@@ -14,6 +15,9 @@ import {
   IAppConfigurationSettingsCore,
   IUpdatedAppConfigurationProperties,
 } from 'api/app_configuration/types';
+
+import { BrandStyle } from 'hooks/useBrandStyle';
+import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import {
   Section,
@@ -27,6 +31,7 @@ import Warning from 'components/UI/Warning';
 
 import { FormattedMessage } from 'utils/cl-intl';
 
+import BlockStyle from './BlockStyle';
 import messages from './messages';
 
 const ContrastWarning = styled(Warning)`
@@ -42,6 +47,7 @@ export type BrandingColors = Pick<
 interface Props {
   logo: UploadFile[] | null;
   colors: BrandingColors;
+  brandStyle: BrandStyle;
   setAttributesDiff: Dispatch<
     SetStateAction<IUpdatedAppConfigurationProperties>
   >;
@@ -68,7 +74,15 @@ const TENANT_COLORS: TenantColor[] = [
   'color_text',
 ];
 
-export default ({ logo, colors, setAttributesDiff, setLogo }: Props) => {
+export default ({
+  logo,
+  colors,
+  brandStyle,
+  setAttributesDiff,
+  setLogo,
+}: Props) => {
+  const blockLibraryEnabled = useFeatureFlag({ name: 'block_library' });
+
   const [contrastRatios, setContrastRatios] = useState<ContrastRatios>({
     color_main: null,
     color_secondary: null,
@@ -115,6 +129,19 @@ export default ({ logo, colors, setAttributesDiff, setLogo }: Props) => {
         };
       });
     };
+
+  const handleBrandStyleChange = (newBrandStyle: BrandStyle) => {
+    setAttributesDiff((attributesDiff) => ({
+      ...attributesDiff,
+      settings: {
+        ...attributesDiff.settings,
+        block_library: {
+          ...attributesDiff.settings?.block_library,
+          brand_style: newBrandStyle,
+        },
+      },
+    }));
+  };
 
   const handleLogoOnAdd = (newImage: UploadFile[]) => {
     setLogo([newImage[0]]);
@@ -168,7 +195,7 @@ export default ({ logo, colors, setAttributesDiff, setLogo }: Props) => {
 
         return (
           <SectionField key={colorName}>
-            <Label>
+            <Label htmlFor={`color-input-${colorName}`}>
               <FormattedMessage
                 {...{
                   color_main: messages.color_primary,
@@ -179,10 +206,16 @@ export default ({ logo, colors, setAttributesDiff, setLogo }: Props) => {
             </Label>
             {color && (
               <ColorPickerInput
+                id={`color-input-${colorName}`}
                 type="text"
                 value={color}
                 onChange={handleColorPickerOnChange(colorName)}
               />
+            )}
+            {colorName === 'color_secondary' && blockLibraryEnabled && (
+              <Text mt="8px" mb="0px" variant="bodyS" color="textSecondary">
+                <FormattedMessage {...messages.secondaryColorBlockAccentHint} />
+              </Text>
             )}
             {contrastRatioWarningOfColor && contrastRatioOfColor && (
               <ContrastWarning>
@@ -207,6 +240,12 @@ export default ({ logo, colors, setAttributesDiff, setLogo }: Props) => {
           </SectionField>
         );
       })}
+
+      <BlockStyle
+        value={brandStyle}
+        colors={colors}
+        onChange={handleBrandStyleChange}
+      />
 
       <SectionField key={'logo'}>
         <SubSectionTitle>

@@ -8,6 +8,7 @@ import { IUpdatedAppConfigurationProperties } from 'api/app_configuration/types'
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import useUpdateAppConfiguration from 'api/app_configuration/useUpdateAppConfiguration';
 
+import { toBrandStyle } from 'hooks/useBrandStyle';
 import useLocale from 'hooks/useLocale';
 
 import { Section, SectionTitle } from 'components/admin/Section';
@@ -88,12 +89,18 @@ const SettingsCustomizeTab = () => {
       color_secondary: editedCore?.color_secondary ?? savedCore.color_secondary,
       color_text: editedCore?.color_text ?? savedCore.color_text,
     };
+    const brandStyle =
+      attributesDiff.settings?.block_library?.brand_style ??
+      toBrandStyle(
+        appConfiguration.data.attributes.settings.block_library?.brand_style
+      );
 
     return (
       <form onSubmit={save}>
         <Branding
           logo={logo}
           colors={colors}
+          brandStyle={brandStyle}
           setAttributesDiff={setAttributesDiff}
           setLogo={setLogo}
         />
