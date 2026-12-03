@@ -225,4 +225,38 @@ describe('Matrix layout', () => {
 
     expect(screen.getByRole('table')).toBeInTheDocument();
   });
+
+  it('tries the table again when the translation tool switches language', () => {
+    let currentLang = 'de';
+    const handlers: (() => void)[] = [];
+    window.Weglot = {
+      initialized: true,
+      initialize: jest.fn(),
+      getCurrentLang: () => currentLang,
+      getAvailableLanguages: () => ['en', 'de'],
+      switchTo: jest.fn(),
+      on: (_event: string, handler: () => void) => handlers.push(handler),
+      off: jest.fn(),
+      translate: jest.fn(),
+    };
+
+    try {
+      renderMatrix();
+      deliverResizes();
+      translatePage();
+      deliverResizes();
+      deliverResizes();
+      expectList();
+
+      // Back to the source language, which fits
+      currentLang = 'en';
+      act(() => handlers.forEach((handler) => handler()));
+      deliverResizes();
+      deliverResizes();
+
+      expect(screen.getByRole('table')).toBeInTheDocument();
+    } finally {
+      delete window.Weglot;
+    }
+  });
 });

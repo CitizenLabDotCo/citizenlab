@@ -26,6 +26,7 @@ import styled, { useTheme } from 'styled-components';
 import { IFlatCustomField } from 'api/custom_fields/types';
 
 import useLocalize from 'hooks/useLocalize';
+import useWeglot from 'hooks/useWeglot';
 
 import { ScreenReaderOnly } from 'utils/a11y';
 import { useIntl } from 'utils/cl-intl';
@@ -93,6 +94,7 @@ const Matrix = ({
   const theme = useTheme();
   const { formatMessage } = useIntl();
   const localize = useLocalize();
+  const { currentLang: weglotLanguage } = useWeglot();
 
   const statements = question.matrix_statements;
   const tableDivRef = useRef<HTMLDivElement>(null); // Used to apply border styling on scroll
@@ -125,8 +127,8 @@ const Matrix = ({
   // While the statement list is shown, a new container width only counts if it
   // is clearly wider than the one at which the table overflowed.
   // We also measure again when the content changes (labels, number of columns,
-  // statements, locale), because shorter content can fit where the old content
-  // did not.
+  // statements, locale, or the language a translation tool shows the page in),
+  // because shorter content can fit where the old content did not.
   // We also measure again when the window width changes, because the
   // statement column has vw-based widths (and a phone-specific min-width):
   // the table can start fitting again while the container width stays the
@@ -138,11 +140,13 @@ const Matrix = ({
   // The header row is always exactly as wide as the table
   const { width: tableWidth, ref: headerRowRef } =
     useResizeDetector<HTMLTableRowElement>({ handleHeight: false });
-  // Text rewritten in the DOM by translation tools does not change this
-  // signature, so it cannot start a measuring loop
+  // Weglot rewrites the text in the DOM without React knowing, so its current
+  // language stands in for the translated text. It changes once per switch,
+  // so it cannot start a measuring loop the way the rewritten text would.
   const contentSignature = JSON.stringify([
     columnsFromSchema,
     statements?.map((statement) => localize(statement.title_multiloc)),
+    weglotLanguage,
   ]);
   const [overflowMeasurement, setOverflowMeasurement] = useState<{
     contentSignature: string;
