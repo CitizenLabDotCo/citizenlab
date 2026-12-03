@@ -1,15 +1,19 @@
 # FormLogic: one engine for survey logic
 
-Every place that evaluates survey logic runs this engine. Logic is still stored in the v1
-format (`custom_fields.logic`), which the form builder edits; `LegacyNormalizer` reads it.
+Every place that evaluates survey logic runs this engine. Logic is stored as rows
+(`FormLogic::Store`, below). The form builder still edits the v1 format: `CustomField#logic` is
+the v1 view of the rows, and saving it goes through `LegacyNormalizer` into the rows.
 
 ## Shape
 
 ```
-stored logic (custom_fields.logic, v1)
+builder save (v1, CustomField#logic) ◀── Store.v1: rows → v1 for the API
         │
         ▼
  LegacyNormalizer ── v1 → engine logic, with the survey form's semantics, plus a report
+        │
+        ▼
+ form_logic_* rows (Store.write! / Store.read)
         │
         ▼
  engine logic (field ids, option ids)  ◀── Validator        builder save: one error per condition
@@ -31,10 +35,10 @@ stored logic (custom_fields.logic, v1)
 `InputTypeStrategy#logic_operators` says which operators each input type supports as a
 condition source. The Validator uses it; it is meant to replace the hard-coded type lists.
 
-## Storage: rows (being introduced)
+## Storage: rows
 
-Logic is moving from `custom_fields.logic` to three tables, so that every page, question and
-option it refers to is a foreign key (`FormLogic::Store`):
+Logic is stored in three tables, so that every page, question and option it refers to is a
+foreign key (`FormLogic::Store`):
 
 | Table | Holds |
 |---|---|
@@ -53,16 +57,19 @@ the survey. A condition that can no longer match (it needs an answer to a delete
 deleted option) is taken out of an `any` rule that has other conditions; otherwise the rule is
 dropped.
 
-Rollout:
-1. The stored v1 logic is the source. Every save writes the rows from it
-   (`Store.sync_from_stored!` in `UpdateAllService` and the option `DestroyService`). The task
-   `single_use:sync_form_logic_rules` fills them for older forms; `single_use:check_form_logic_rules`
-   compares the programs compiled from both (`StoreCheck`).
-2. (now) `FormLogic.compile` reads both for the fields of a saved form, reports to Sentry when
-   their programs differ ("Survey logic rows differ from the stored logic") and runs the one
-   `FormLogic::READ_FROM_ROWS` picks. Ship it after the sync task ran, with the flag off; turn
-   it on once Sentry stays quiet.
-3. The rows are the source; the API keeps the v1 shape.
+The v1 shape is kept at the edges, until the builder writes engine logic:
+- `Store.v1` reads the rows as v1 (`CustomForm#logic_by_field` keeps it per form), which
+  `CustomField#logic` and the API serve. A jump with several conditions, and display and
+  required_if rules, can't be told in v1 and are left out.
+- Assigning `CustomField#logic` and saving the field writes the form's rows
+  (`Store.write_field_v1!`). The builder save writes all fields' logic at once (`Store.write_v1!`),
+  once every field and option it points to exists.
+- `custom_fields.logic` is hidden from the model (`ignored_columns`). `Store.write!` writes the
+  v1 of the rows to it, so a rollback to a release that reads it runs the same logic. After such
+  a rollback, `single_use:sync_form_logic_rules` rebuilds the rows from it;
+  `single_use:check_form_logic_rules` reports forms whose rows and column differ (`StoreCheck`).
+
+Project copies and tenant templates copy the rows.
 
 ## Engine logic (in memory)
 
@@ -93,8 +100,8 @@ every page and question in order (see `survey_walker.rb`).
 | `reference_walker.rb` | `references`, `remap`, `drop_option`, `drop_field` |
 | `describer.rb` | `static_targets`, `unreachable_page_ids`, `jumps_using` |
 | `submission_guard.rb` | Drops unseen answers, finds missing required ones; `:shadow` (default) or `:enforce` |
-| `store.rb` | Engine logic to rows and back; `sync_from_stored!`; what happens to rows when a field or option is deleted |
-| `store_check.rb` | Whether the rows give respondents the same paths as the stored logic |
+| `store.rb` | Engine logic and v1 to rows and back; `custom_fields.logic`; what happens to rows when a field or option is deleted |
+| `store_check.rb` | Whether the rows give respondents the same paths as `custom_fields.logic` |
 | `front/app/utils/formLogic/{types,walkSurvey}.ts` | The TS walker |
 
 ## Where the engine is used
@@ -108,10 +115,11 @@ every page and question in order (see `survey_walker.rb`).
 | E11 Import required check | `idea_custom_fields_service.rb` | `SubmissionGuard` per idea |
 | C1 Copy form | `idea_custom_fields_service.rb` | `ReferenceWalker.remap` |
 | C4 User fields page | `user_fields_in_form_service.rb` | The Compiler sends "end" to that page; no rewrite |
-| C5 Option deletion | `custom_fields/options/destroy_service.rb` | `ReferenceWalker.drop_option` |
+| C3 Project copy, templates | `project_copy_service.rb`, template serializers | Copy the rows |
+| C5 Option deletion | `custom_field_option.rb` | `Store.forget_option!`, with the semantics of `ReferenceWalker.drop_option` |
 | E6 Temp ids on save | `form_logic_service.rb` | `ReferenceWalker.remap` |
 
-Still on the v1 format, until logic is stored in the engine's format:
+Still on the v1 format, until the builder writes engine logic:
 
 | Place | Where | Then |
 |---|---|---|
@@ -123,8 +131,7 @@ Still on the v1 format, until logic is stored in the engine's format:
 | E6 Structure and value validation | `form_logic_service.rb` | `Validator` |
 | C2 Super-admin paste | `SuperAdmin/utils.ts` | `ReferenceWalker.remap` |
 
-Not done: C3 project copy and templates (they leave logic out), and `SubmissionGuard` on idea
-create and update.
+Not done: `SubmissionGuard` on idea create and update.
 
 ## Tests
 
