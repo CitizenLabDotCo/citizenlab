@@ -23,13 +23,14 @@ describe('Branding settings: block style', () => {
     });
   });
 
-  // The save test changes the platform's real style.
+  // The save test changes the platform's real style. With no style saved before,
+  // it goes back to the default.
   after(() => {
-    if (savedBrandStyle) {
-      cy.apiUpdateAppConfiguration({
-        settings: { block_library: { brand_style: savedBrandStyle } },
-      });
-    }
+    cy.apiUpdateAppConfiguration({
+      settings: {
+        block_library: { brand_style: savedBrandStyle ?? 'editorial' },
+      },
+    });
   });
 
   beforeEach(() => {
