@@ -41,6 +41,7 @@ class LLMSelector
     ::Analysis::LLM::Gemini3Pro,
     ::Analysis::LLM::Gemini3Flash,
     ::Analysis::LLM::MistralSmall4,
+    ::Analysis::LLM::MistralSmall4High,
     ::Analysis::LLM::MistralLarge4Low
   ]
 
@@ -103,7 +104,8 @@ class LLMSelector
     LLMUseCase.new(
       key: 'idea_feed_live_classification',
       description: 'Classify ideas into existing topics in the Idea Feed constantly.',
-      supported_models: [::Analysis::LLM::ClaudeHaiku45, ::Analysis::LLM::Gemini3Flash, ::Analysis::LLM::MistralSmall4],
+      # We use Mistral Small 4 with reasoning here; otherwise, it misses topics on short ideas.
+      supported_models: [::Analysis::LLM::ClaudeHaiku45, ::Analysis::LLM::Gemini3Flash, ::Analysis::LLM::MistralSmall4High],
       default_model: ::Analysis::LLM::ClaudeHaiku45
     ),
     LLMUseCase.new(
