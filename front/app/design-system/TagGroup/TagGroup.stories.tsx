@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import { Key, TagGroup as AriaTagGroup, TagList } from 'react-aria-components';
 
-import TagGroup, { Tag, TagAdd } from '.';
+import TagGroup, { InlineTagGroup, Tag, TagAdd } from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -60,6 +60,20 @@ export const Tags: Story = {
         </TagList>
       </AriaTagGroup>
       <TagAdd>Add tag</TagAdd>
+    </div>
+  ),
+};
+
+// Tags in a narrow table cell: they share the width and long names end in an ellipsis.
+export const InlineInNarrowCell: Story = {
+  args: { label: 'Tags', children: null },
+  render: () => (
+    <div style={{ width: 168, outline: '1px dashed' }}>
+      <InlineTagGroup aria-label="Tags" className="story-inline-tags">
+        <Tag id="nature">Nature and biodiversity</Tag>
+        <Tag id="waste">Cleanliness and waste</Tag>
+      </InlineTagGroup>
+      <style>{`.story-inline-tags { display: flex; gap: 4px; min-width: 0; }`}</style>
     </div>
   ),
 };
