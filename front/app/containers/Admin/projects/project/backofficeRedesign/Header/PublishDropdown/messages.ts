@@ -110,4 +110,24 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.publishMissingConfirm',
     defaultMessage: 'Publish',
   },
+  scheduleWhen: {
+    id: 'app.containers.Admin.projects.project.scheduleWhen',
+    defaultMessage: 'When should this go live?',
+  },
+  scheduleDate: {
+    id: 'app.containers.Admin.projects.project.scheduleDate',
+    defaultMessage: 'Date',
+  },
+  scheduleTime: {
+    id: 'app.containers.Admin.projects.project.scheduleTime',
+    defaultMessage: 'Time',
+  },
+  scheduleInPast: {
+    id: 'app.containers.Admin.projects.project.scheduleInPast',
+    defaultMessage: 'Choose a time in the future',
+  },
+  scheduleCancel: {
+    id: 'app.containers.Admin.projects.project.scheduleCancel',
+    defaultMessage: 'Cancel schedule',
+  },
 });

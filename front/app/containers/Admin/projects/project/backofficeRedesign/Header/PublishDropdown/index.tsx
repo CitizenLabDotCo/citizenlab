@@ -6,7 +6,6 @@ import { IProjectData } from 'api/projects/types';
 
 import usePublishAccess from 'containers/Admin/projects/_shared/usePublishAccess';
 import publicationButtonsMessages from 'containers/Admin/projects/project/projectHeader/PublicationButtons/messages';
-import ScheduleLaunchModal from 'containers/Admin/projects/project/projectHeader/PublicationButtons/ScheduleLaunchModal';
 
 import { MessageDescriptor, useIntl } from 'utils/cl-intl';
 
@@ -22,6 +21,7 @@ import MissingEssentialsModal, {
 import getPublicationState, { PublicationState } from './publicationState';
 import styles from './PublishDropdown.module.css';
 import PublishPanel from './PublishPanel';
+import ScheduleModal from './ScheduleModal';
 import 'design-system/tokens.css';
 
 const TRIGGER_MESSAGES: Record<PublicationState, MessageDescriptor> = {
@@ -30,7 +30,6 @@ const TRIGGER_MESSAGES: Record<PublicationState, MessageDescriptor> = {
   archived: messages.publishStateArchived,
   draft: messages.publishButton,
 };
-
 
 interface Props {
   project: IProjectData;
@@ -114,11 +113,12 @@ const PublishDropdown = ({ project, opened, onOpenChange }: Props) => {
         />
       )}
 
-      <ScheduleLaunchModal
-        opened={scheduleOpened}
-        project={project}
-        onClose={() => setScheduleOpened(false)}
-      />
+      {scheduleOpened && (
+        <ScheduleModal
+          project={project}
+          onClose={() => setScheduleOpened(false)}
+        />
+      )}
 
       {confirm && (
         <ConfirmStatusChangeModal
