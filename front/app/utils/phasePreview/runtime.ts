@@ -8,6 +8,7 @@ import ideaFeedKeys from 'api/idea_feed/keys';
 import ideaMarkersKeys from 'api/idea_markers/keys';
 import ideasKeys from 'api/ideas/keys';
 import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
+import phaseFilesKeys from 'api/phase_files/keys';
 import phasesKeys from 'api/phases/keys';
 import pollResponsesKeys from 'api/poll_responses/keys';
 import projectsKeys from 'api/projects/keys';
@@ -349,7 +350,7 @@ const syncPreviewPhase = (preview: PreviewSession) => {
 };
 
 // Refresh phase data without remounting forms or clearing local answers.
-const refreshPreviewQueries = (
+export const refreshPreviewQueries = (
   previous: PreviewSnapshot,
   next: PreviewSnapshot,
   phaseId: string
@@ -368,6 +369,9 @@ const refreshPreviewQueries = (
   void queryClient.invalidateQueries({
     queryKey: phasesKeys.list({ projectId: next.project.id }),
   });
+  if (!isEqual(previous.attachmentIds, next.attachmentIds)) {
+    void queryClient.invalidateQueries({ queryKey: phaseFilesKeys.all() });
+  }
   if (lifecycleChanged || participationChanged || settingsChanged) {
     // Option cards cache their own action descriptors, independently of the
     // phase. Re-read them when their settings or lifecycle change.

@@ -2,6 +2,7 @@ import React from 'react';
 
 import { useRouter } from '@tanstack/react-router';
 
+import useFileAttachments from 'api/file_attachments/useFileAttachments';
 import { IPhaseData } from 'api/phases/types';
 import usePhases from 'api/phases/usePhases';
 import useProjectById from 'api/projects/useProjectById';
@@ -32,6 +33,10 @@ const PhasePreview = ({ projectId, phase }: Props) => {
   const { data: project } = useProjectById(projectId);
   const { data: phases } = usePhases(projectId);
   const edits = usePhasePreviewDraft(phase?.id);
+  const { data: attachments } = useFileAttachments({
+    attachable_id: phase?.id,
+    attachable_type: 'Phase',
+  });
 
   if (!project || !phases) return <StageSkeleton />;
 
@@ -58,6 +63,7 @@ const PhasePreview = ({ projectId, phase }: Props) => {
           project: project.data,
           phase,
           draft: edits,
+          attachmentIds: attachments?.data.map(({ id }) => id),
         }}
         skeleton
       />

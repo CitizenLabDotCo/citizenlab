@@ -1,9 +1,11 @@
+import phaseFilesKeys from 'api/phase_files/keys';
 import { phasesData } from 'api/phases/__mocks__/_mockServer';
 import { project1 } from 'api/projects/__mocks__/_mockServer';
 
+import { queryClient } from 'utils/cl-react-query/queryClient';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
-import { createPreviewFetch } from './runtime';
+import { createPreviewFetch, refreshPreviewQueries } from './runtime';
 import { PreviewSession } from './session';
 import { PreviewSnapshot } from './types';
 
@@ -660,4 +662,32 @@ it('keeps the real common-ground progress when statements fail to load', async (
       attributes: { num_ideas: 3, num_reacted_ideas: 0 },
     },
   });
+});
+
+it('reads the phase attachments again only when the saved attachments change', () => {
+  const invalidate = jest
+    .spyOn(queryClient, 'invalidateQueries')
+    .mockResolvedValue(undefined);
+  const filesRefreshed = () =>
+    invalidate.mock.calls.some(
+      ([filters]) =>
+        JSON.stringify(filters?.queryKey) ===
+        JSON.stringify(phaseFilesKeys.all())
+    );
+
+  refreshPreviewQueries(
+    { ...snapshot, attachmentIds: ['a'] },
+    { ...snapshot, attachmentIds: ['a'] },
+    phaseId
+  );
+  expect(filesRefreshed()).toBe(false);
+
+  refreshPreviewQueries(
+    { ...snapshot, attachmentIds: ['a'] },
+    { ...snapshot, attachmentIds: ['a', 'b'] },
+    phaseId
+  );
+  expect(filesRefreshed()).toBe(true);
+
+  invalidate.mockRestore();
 });
