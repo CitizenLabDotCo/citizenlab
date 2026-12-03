@@ -1796,7 +1796,7 @@
   "app.containers.Admin.projects.project.addDatesToCreate": "أضف التواريخ لإنشاء الوسيلة",
   "app.containers.Admin.projects.project.addDescription2": "إضافة وصف قصير",
   "app.containers.Admin.projects.project.addDescriptionInLanguage": "أضف وصفاً قصيراً باللغة {language}",
-  "app.containers.Admin.projects.project.addDocumentUrlToCreate": "أضف رابط المستند لإنشاء الوسيلة",
+  "app.containers.Admin.projects.project.addDocumentUrlToCreate": "أضف رابط المستند لإنشاء الطريقة",
   "app.containers.Admin.projects.project.addFiles": "إضافة ملفات",
   "app.containers.Admin.projects.project.addInputTagPlaceholder": "إضافة وسم",
   "app.containers.Admin.projects.project.addPhase": "إضافة مرحلة",

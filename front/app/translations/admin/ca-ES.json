@@ -2008,7 +2008,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.emailColumn": "Correu electrònic",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.exportVolunteers": "Exporta els voluntaris",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.manageEmpty": "Quan el projecte estigui actiu, podràs revisar i gestionar els voluntaris aquí",
-  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.manageEmptyLive": "Quan els residents s'ofereixin com a voluntaris, podràs revisar i gestionar els voluntaris aquí",
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.manageEmptyLive": "Quan els residents es facin voluntaris, podràs revisar i gestionar els voluntaris aquí",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.noMatchingVolunteers": "Cap voluntari coincideix amb aquests filtres.",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.searchVolunteers": "Cerca voluntaris",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.signedUpColumn": "Inscrit",

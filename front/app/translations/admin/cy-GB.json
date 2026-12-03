@@ -1832,7 +1832,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.editStatement": "Golygu datganiad",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.importStatements": "Mewnforio datganiadau",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmpty": "Unwaith y bydd y prosiect yn fyw, gallwch adolygu a rheoli ymatebion yma",
-  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmptyLive": "Pan fydd preswylwyr yn ymateb, gallwch adolygu a rheoli ymatebion yma",
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmptyLive": "Pan fydd preswylwyr yn adweithio, gallwch adolygu a rheoli adweithiau yma",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.mostlyAgree": "Cytuno i raddau helaeth",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.mostlyDisagree": "Anghytuno'n bennaf",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.notSeenYet": "Heb ei weld eto",
