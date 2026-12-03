@@ -126,6 +126,7 @@ RSpec.configure do |config|
     require './engines/commercial/public_api/spec/factories/api_clients'
     require './engines/commercial/analysis/spec/factories/analyses'
     require './engines/commercial/analysis/spec/factories/background_tasks'
+    require './engines/commercial/analysis/spec/factories/chats'
     require './engines/commercial/analysis/spec/factories/comments_summaries'
     require './engines/commercial/analysis/spec/factories/heatmap_cells'
     require './engines/commercial/analysis/spec/factories/insights'

@@ -60,6 +60,22 @@ resource 'Ideas' do
           expect(json_response.dig(:data, :attributes, :location_description)).to eq location_description
         end
 
+        context 'when the idea has an internal tag' do
+          let(:internal_tag) { create(:input_topic, project: project, internal: true) }
+          let(:other_internal_tag) { create(:input_topic, project: project, internal: true) }
+          let(:topic_ids) { [create(:input_topic, project: project).id, other_internal_tag.id] }
+
+          before { input.input_topics << internal_tag }
+
+          example 'Update the topics without seeing or changing the internal tags', document: false do
+            do_request
+
+            assert_status 200
+            expect(response_data.dig(:relationships, :input_topics, :data).pluck(:id)).to eq [topic_ids.first]
+            expect(input.reload.input_topic_ids).to contain_exactly(topic_ids.first, internal_tag.id)
+          end
+        end
+
         describe do
           let(:publication_status) { 'published' }
 

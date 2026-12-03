@@ -10,6 +10,7 @@ import { ManagerType } from 'components/admin/PostManager';
 import { preloadOfficialFeedbackModeratorParts } from 'components/PostShowComponents/OfficialFeedback/moderatorParts';
 
 import IdeaOverview from './IdeaOverview';
+import LikelySpamBanner from './LikelySpamBanner';
 import PanelHeader, { PanelNavigation } from './PanelHeader';
 import styles from './SidePanel.module.css';
 import 'design-system/tokens.css';
@@ -94,6 +95,7 @@ const SidePanel = ({
         )}
         {idea && isLoaded && (
           <>
+            <LikelySpamBanner idea={idea.data} />
             <IdeaOverview
               idea={idea.data}
               type={type}

@@ -26,9 +26,14 @@ import { PhaseCounts } from '../usePhaseCounts';
 import usePickerOptions from '../usePickerOptions';
 import { toggled } from '../utils';
 
+import useChannelCategory from './useChannelCategory';
+import useLikelySpamCategory from './useLikelySpamCategory';
+import useTagsCategory from './useTagsCategory';
+
 export type FilterCategoryKey =
   | 'phase'
   | 'source'
+  | 'channel'
   | 'status'
   | 'assignee'
   | 'tags'
@@ -36,7 +41,8 @@ export type FilterCategoryKey =
   | 'signedUp'
   | 'cause'
   | 'agreement'
-  | 'contentWarnings';
+  | 'contentWarnings'
+  | 'likelySpam';
 
 export interface FilterCategory {
   key: FilterCategoryKey;
@@ -45,6 +51,8 @@ export interface FilterCategory {
   options: Option[];
   selected: string[];
   multiple: boolean;
+  /** A filter that is only on or off: its chip shows just its label. */
+  isToggle?: boolean;
   isActive: boolean;
   toggle: (value: string) => void;
   clear: () => void;
@@ -76,6 +84,22 @@ const useFilterCategories = ({
   );
   const assigneeOptions = useAssigneeOptions(projectId, getFullName);
   const prescreening = usePrescreeningStatusFilter(type);
+  const channelCategory = useChannelCategory({
+    selected: filters.channels,
+    onChange: (channels) => setFilters({ channels }),
+    counts: counts?.byChannel,
+  });
+  const tagsCategory = useTagsCategory({
+    options: tagOptions,
+    selected: filters.topics,
+    onChange: (topics) => setFilters({ topics }),
+    counts: counts?.byTopic,
+  });
+  const likelySpamCategory = useLikelySpamCategory({
+    isSelected: !!filters.likelySpam,
+    onChange: (likelySpam) => setFilters({ likelySpam }),
+    count: counts?.likelySpam,
+  });
 
   const statusOptions: Option[] = statuses.map((status) => {
     const isPrescreening = status.attributes.code === 'prescreening';
@@ -123,6 +147,7 @@ const useFilterCategories = ({
       },
       clear: () => setFilters({ source: undefined }),
     },
+    channelCategory,
     {
       key: 'status',
       label: formatMessage(messages.filterStatus),
@@ -150,20 +175,7 @@ const useFilterCategories = ({
         setFilters({ assignees: toggled(filters.assignees, value) }),
       clear: () => setFilters({ assignees: [] }),
     },
-    {
-      key: 'tags',
-      label: formatMessage(messages.filterTags),
-      icon: 'tag-16',
-      options: tagOptions.map((option) => ({
-        ...option,
-        count: counts?.byTopic[option.value] ?? 0,
-      })),
-      selected: filters.topics,
-      multiple: true,
-      isActive: filters.topics.length > 0,
-      toggle: (value) => setFilters({ topics: toggled(filters.topics, value) }),
-      clear: () => setFilters({ topics: [] }),
-    },
+    tagsCategory,
     {
       key: 'reply',
       label: formatMessage(messages.filterReply),
@@ -206,6 +218,8 @@ const useFilterCategories = ({
       clear: () => setFilters({ contentWarnings: false }),
     });
   }
+
+  if (likelySpamCategory) categories.push(likelySpamCategory);
 
   // Proposals only ever belong to the phase they were posted in.
   if (isProposals) return categories;

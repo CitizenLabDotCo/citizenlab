@@ -202,6 +202,72 @@ describe WebApi::V1::IdeaSerializer do
     end
   end
 
+  describe 'edited_by_manager_at' do
+    let(:edited_at) { Time.zone.parse('2026-11-30 10:00') }
+    let(:survey_response) do
+      create(:idea_status_proposed)
+      create(:native_survey_response, edited_by_manager_at: edited_at)
+    end
+
+    def attributes_for(user)
+      described_class.new(survey_response, params: { current_user: user }).serializable_hash.dig(:data, :attributes)
+    end
+
+    it 'is shown to the managers of the project' do
+      moderator = create(:project_moderator, projects: [survey_response.project])
+      expect(attributes_for(moderator)[:edited_by_manager_at]).to eq edited_at
+    end
+
+    it 'is hidden from the respondent' do
+      expect(attributes_for(survey_response.author)).not_to have_key(:edited_by_manager_at)
+    end
+  end
+
+  describe 'input_topics' do
+    let(:idea) { create(:idea) }
+    let(:public_tag) { create(:input_topic, project: idea.project) }
+    let(:internal_tag) { create(:input_topic, project: idea.project, internal: true) }
+    let(:child_of_internal_tag) { create(:input_topic, project: idea.project, parent: create(:input_topic, project: idea.project, internal: true)) }
+
+    before { idea.input_topics = [public_tag, internal_tag, child_of_internal_tag] }
+
+    def input_topic_ids_for(user)
+      described_class.new(idea.reload, params: { current_user: user }).serializable_hash
+        .dig(:data, :relationships, :input_topics, :data).pluck(:id)
+    end
+
+    it 'shows only the public tags to a resident' do
+      expect(input_topic_ids_for(create(:user))).to eq [public_tag.id]
+      expect(input_topic_ids_for(nil)).to eq [public_tag.id]
+    end
+
+    it 'shows the internal tags too to a moderator of the project' do
+      moderator = create(:project_moderator, projects: [idea.project])
+      expect(input_topic_ids_for(moderator)).to contain_exactly(public_tag.id, internal_tag.id, child_of_internal_tag.id)
+    end
+
+    context 'with auto tags' do
+      let(:auto_public_tag) { create(:input_topic, project: idea.project) }
+
+      before { IdeasInputTopic.create!(idea:, input_topic: auto_public_tag, auto_tagging_method: 'sentiment') }
+
+      def auto_topic_ids_for(user)
+        described_class.new(idea.reload, params: { current_user: user }).serializable_hash.dig(:data, :attributes, :auto_topic_ids)
+      end
+
+      it 'never shows them to a resident, even on a public tag' do
+        expect(input_topic_ids_for(create(:user))).to eq [public_tag.id]
+        expect(auto_topic_ids_for(create(:user))).to be_nil
+      end
+
+      it 'lists them apart to a moderator of the project' do
+        moderator = create(:project_moderator, projects: [idea.project])
+        expect(input_topic_ids_for(moderator)).to include(auto_public_tag.id)
+        expect(auto_topic_ids_for(moderator)).to eq [auto_public_tag.id]
+      end
+    end
+  end
+
   def internal_comments_count_for_current_user(idea, current_user)
     described_class
       .new(idea, params: { current_user: current_user })

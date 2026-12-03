@@ -103,6 +103,17 @@ describe BulkImportIdeas::Importers::IdeaImporter do
       expect(ideas[1].idea_import.user_consent).to be true
     end
 
+    it 'records the channel the imported file stands for' do
+      project = create(:project)
+      row = { title_multiloc: { 'en' => 'My idea title' }, body_multiloc: { 'en' => 'My idea description' }, project_id: project.id }
+      pdf = create(:idea_import_file, import_type: 'pdf')
+      xlsx = create(:idea_import_file, import_type: 'xlsx')
+
+      service.import [row.merge(file: pdf), row.merge(file: xlsx), row]
+
+      expect(project.ideas.order(:created_at).pluck(:channel)).to eq %w[paper spreadsheet online]
+    end
+
     it 'adds the correct locale to the idea import meta data' do
       project = create(:project)
       idea_rows = [

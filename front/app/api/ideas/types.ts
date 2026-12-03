@@ -61,6 +61,31 @@ export const ideaSortValues = [
 
 export type Sort = (typeof ideaSortValues)[number];
 
+// How an input reached the platform. `spreadsheet` is an Excel or CSV import.
+export const ideaChannels = [
+  'online',
+  'paper',
+  'spreadsheet',
+  'email',
+  'whatsapp',
+  'sms',
+  'audio',
+  'phone',
+] as const;
+
+export type IdeaChannel = (typeof ideaChannels)[number];
+
+// Why an input is likely spam: the same text as an earlier input, one of many
+// inputs sent within minutes, random letters, or mostly links.
+export const spamReasons = [
+  'duplicate',
+  'burst',
+  'gibberish',
+  'links',
+] as const;
+
+export type SpamReason = (typeof spamReasons)[number];
+
 type ReactingIdeaActionDescriptor =
   | { enabled: true; disabled_reason: null; cancelling_enabled: boolean }
   | {
@@ -97,6 +122,19 @@ export interface IIdeaData {
     dislikes_count: number;
     comments_count: number;
     internal_comments_count: number;
+    /** Only sent to moderators of the input's project. */
+    channel?: IdeaChannel;
+    /** When a manager last changed a survey response's answers. Only sent to
+     * moderators of the input's project. */
+    edited_by_manager_at?: string | null;
+    /** Only sent to moderators of the input's project. */
+    likely_spam?: boolean;
+    /** The tags of `input_topics` that AI put on the input. Only sent to
+     * moderators of the input's project. */
+    auto_topic_ids?: string[];
+    /** The reasons it is likely spam that no manager dismissed. Only sent to
+     * moderators of the input's project. */
+    spam_reasons?: SpamReason[];
     official_feedbacks_count: number;
     /** Defined for all ideas regardless of participation method.
      * For participation_method voting, this is used for all voting_methods,
@@ -246,6 +284,8 @@ export interface IIdea {
 
 export interface IIdeaQueryParameters<FilterValue = string> {
   sort?: Sort;
+  /** Only these inputs, by id. */
+  ideas?: string[];
   'page[number]'?: number;
   'page[size]'?: number;
   projects?: string[];
@@ -266,9 +306,13 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   feedback_needed?: boolean;
   official_feedback?: boolean;
   imported?: boolean;
+  channels?: IdeaChannel[];
+  likely_spam?: boolean;
   filter_can_moderate?: boolean;
   basket_id?: string;
   transitive?: boolean;
+  /** Lists a survey phase's responses. Needs `phase`, `transitive: false` and moderation rights. */
+  survey_responses?: boolean;
 }
 
 export interface IIdeaApprovals {

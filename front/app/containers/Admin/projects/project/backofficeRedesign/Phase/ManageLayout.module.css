@@ -1,3 +1,12 @@
+.frame {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+  min-width: 0;
+  min-height: 0;
+}
+
 .layout {
   display: flex;
   flex-grow: 1;
@@ -25,6 +34,43 @@
   min-height: 0;
   padding: var(--gv-space-18);
   overflow-y: auto;
+}
+
+.aside {
+  composes: panel from '../../../../../../design-system/surfaces.module.css';
+  position: relative;
+  flex: 0 0 380px;
+  width: 380px;
+  min-height: 0;
+}
+
+.layout[data-aside-expanded] .side,
+.layout[data-aside-expanded] .main,
+.layout[data-aside-expanded] .cover,
+.layout[data-covered] .side,
+.layout[data-covered] .main {
+  display: none;
+}
+
+.cover {
+  composes: panel from '../../../../../../design-system/surfaces.module.css';
+  position: relative;
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.layout[data-aside-expanded] .aside {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .emptySide {

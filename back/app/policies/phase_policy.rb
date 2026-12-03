@@ -75,6 +75,10 @@ class PhasePolicy < ApplicationPolicy
     active_moderator?
   end
 
+  def scan_spam?
+    active_moderator?
+  end
+
   def copy_inputs_to_phase?
     # Moderators are also allowed to copy ideas to phases they moderate. However, they
     # can only import inputs they have access to. This approach is a bit simplistic.

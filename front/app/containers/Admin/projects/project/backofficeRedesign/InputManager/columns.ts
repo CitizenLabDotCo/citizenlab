@@ -5,6 +5,7 @@ import postManagerMessages from 'components/admin/PostManager/messages';
 
 import { MessageDescriptor } from 'utils/cl-intl';
 
+import autoTagMessages from './AutoTag/messages';
 import messages from './messages';
 
 export type ColumnKey =
@@ -13,6 +14,8 @@ export type ColumnKey =
   | 'status'
   | 'assignee'
   | 'tags'
+  | 'autoTags'
+  | 'channel'
   | 'likes'
   | 'dislikes'
   | 'comments'
@@ -40,6 +43,8 @@ export const COLUMNS: Record<ColumnKey, Column> = {
   status: { label: messages.statusColumn, sort: 'status' },
   assignee: { label: postManagerMessages.assignee, sort: 'assignee' },
   tags: { label: messages.tagsColumn },
+  autoTags: { label: autoTagMessages.autoTags },
+  channel: { label: messages.channelColumn },
   likes: { label: postManagerMessages.likes, sort: 'likes_count' },
   dislikes: { label: postManagerMessages.dislikes, sort: 'dislikes_count' },
   comments: { label: postManagerMessages.comments, sort: 'comments_count' },
@@ -70,6 +75,8 @@ const COLUMN_ORDER: ColumnKey[] = [
   'status',
   'assignee',
   'tags',
+  'channel',
+  'autoTags',
   'totalVotes',
   'totalPicks',
   'votes',
@@ -91,6 +98,8 @@ const GENERAL_COLUMNS: ColumnKey[] = [
   'status',
   'assignee',
   'tags',
+  'channel',
+  'autoTags',
   'likes',
   'dislikes',
   'comments',
@@ -139,6 +148,6 @@ export const getColumns = (
       ? votingColumns.filter(
           (column) => column !== 'budget' && column !== 'participants'
         )
-      : ['status', 'imported'],
+      : ['status', 'channel'],
   };
 };

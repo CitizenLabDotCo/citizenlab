@@ -18,6 +18,10 @@ interface Props {
   count?: string;
   /** Set when the list is filtered by exactly one of the stats. */
   preset?: { label: string; onRemove: () => void };
+  /** Set when the list shows only the inputs an AI answer cites. */
+  cited?: { label: string; onRemove: () => void };
+  /** Set where no search field shows the search, as in Insights. */
+  search?: { label: string; onRemove: () => void };
   onClearAll: () => void;
 }
 
@@ -27,9 +31,17 @@ const PRESET_KEYS: FilterCategoryKey[] = [
   'assignee',
   'reply',
   'contentWarnings',
+  'likelySpam',
 ];
 
-const FilterChips = ({ categories, count, preset, onClearAll }: Props) => {
+const FilterChips = ({
+  categories,
+  count,
+  preset,
+  cited,
+  search,
+  onClearAll,
+}: Props) => {
   const { formatMessage } = useIntl();
   const activeCategories = categories.filter((category) => category.isActive);
   const chipCategories = preset
@@ -39,7 +51,7 @@ const FilterChips = ({ categories, count, preset, onClearAll }: Props) => {
     (category) => !category.isActive
   );
 
-  if (activeCategories.length === 0) return null;
+  if (activeCategories.length === 0 && !cited && !search) return null;
 
   return (
     <FilterBar
@@ -64,10 +76,24 @@ const FilterChips = ({ categories, count, preset, onClearAll }: Props) => {
         </Menu>
       }
     >
+      {search && (
+        <FilterChip label={search.label} onRemove={search.onRemove} />
+      )}
+      {cited && <FilterChip label={cited.label} onRemove={cited.onRemove} />}
       {preset && (
         <FilterChip label={preset.label} onRemove={preset.onRemove} />
       )}
       {chipCategories.map((category) => {
+        if (category.isToggle) {
+          return (
+            <FilterChip
+              key={category.key}
+              label={category.label}
+              onRemove={category.clear}
+            />
+          );
+        }
+
         const values = category.options
           .filter((option) => category.selected.includes(option.value))
           .map((option) => option.label)

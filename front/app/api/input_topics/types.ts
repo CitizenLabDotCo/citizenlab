@@ -14,6 +14,8 @@ export interface IInputTopicData {
     description_multiloc: Multiloc;
     full_title_multiloc: Multiloc;
     icon: string | null;
+    // Only the project's moderators see an internal tag, and its subtags.
+    internal: boolean;
     parent_icon: string | null;
     depth: number;
     lft: number;
@@ -48,6 +50,7 @@ export interface IInputTopicAdd {
   title_multiloc: Multiloc;
   description_multiloc: Multiloc;
   icon?: string | null;
+  internal?: boolean;
   parent_id?: string;
 }
 
@@ -57,6 +60,7 @@ export interface IInputTopicUpdate {
   title_multiloc?: Multiloc;
   description_multiloc?: Multiloc;
   icon?: string | null;
+  internal?: boolean;
 }
 
 export type MovePosition = 'child' | 'left' | 'right' | 'root';

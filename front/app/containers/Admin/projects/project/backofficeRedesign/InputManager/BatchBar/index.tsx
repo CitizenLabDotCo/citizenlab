@@ -24,6 +24,7 @@ import { useIntl } from 'utils/cl-intl';
 import { getFullName } from 'utils/textUtils';
 
 import messages from '../messages';
+import NotSpamButton from '../NotSpamButton';
 import OptionList, { Option } from '../OptionList';
 import useInputTermLabels from '../useInputTermLabels';
 import usePickerOptions from '../usePickerOptions';
@@ -198,6 +199,14 @@ const BatchBar = ({
               {formatMessage(messages.copyToPhase)}
             </Button>
           ))}
+
+        {ideas.some((idea) => idea.attributes.likely_spam) && (
+          <NotSpamButton
+            ideaIds={ideas.map((idea) => idea.id)}
+            onFeedback={onFeedback}
+            onDone={onClear}
+          />
+        )}
 
         <OfficialUpdatePopover
           inputTerm={inputTerm}

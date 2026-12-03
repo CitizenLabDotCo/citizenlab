@@ -53,6 +53,12 @@
   color: var(--gv-icon-primary);
 }
 
+/* A selected ghost toggle keeps the accent colour, also while hovered. */
+.ghost[data-selected] .icon,
+.ghost[data-selected][data-hovered]:not([aria-disabled='true']) .icon {
+  color: var(--gv-icon-accent);
+}
+
 /* Bordered */
 .bordered {
   background: var(--gv-surface-panel);

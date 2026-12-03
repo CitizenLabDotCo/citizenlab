@@ -62,6 +62,63 @@ describe IdeasFinder do
     end
   end
 
+  describe 'survey responses' do
+    let(:project) { create(:single_phase_native_survey_project) }
+    let(:survey_phase) { project.phases.first }
+    let(:response_attributes) do
+      { project: project, creation_phase: survey_phase, title_multiloc: {}, body_multiloc: {} }
+    end
+    let!(:responses) { create_list(:native_survey_response, 2, **response_attributes) }
+    let(:params) { { phase: survey_phase.id, transitive: false } }
+    let(:options) { { current_user: user, survey_responses: true } }
+
+    before { create(:native_survey_response, **response_attributes, publication_status: 'draft') }
+
+    context 'when the user moderates the project' do
+      let(:user) { create(:project_moderator, projects: [project]) }
+
+      it 'lists the submitted responses of the phase' do
+        expect(result_record_ids).to match_array responses.map(&:id)
+      end
+
+      it 'leaves them out unless non-transitive inputs are asked for' do
+        params.delete(:transitive)
+        expect(result_record_ids).to be_empty
+      end
+
+      it 'leaves them out unless the caller opts in' do
+        options.delete(:survey_responses)
+        expect(result_record_ids).to be_empty
+      end
+
+      it 'searches their answers' do
+        form = create(:custom_form, participation_context: survey_phase)
+        field = create(:custom_field_text, resource: form)
+        create(:custom_field_answer, answerable: responses.first, custom_field: field, value: 'More bicycle lanes')
+        create(:custom_field_answer, answerable: responses.last, custom_field: field, value: 'Fewer cars')
+        params[:search] = 'bicycle'
+
+        expect(result_record_ids).to eq [responses.first.id]
+      end
+    end
+
+    context 'when the user moderates another project' do
+      let(:user) { create(:project_moderator, projects: [create(:project)]) }
+
+      it 'lists none of them' do
+        expect(result_record_ids).to be_empty
+      end
+    end
+
+    context 'when the user is a resident who answered' do
+      let(:user) { responses.first.author }
+
+      it 'lists none of them' do
+        expect(result_record_ids).to be_empty
+      end
+    end
+  end
+
   describe '#projects_condition' do
     let(:project_ids) { [Project.first.id] }
     let(:expected_record_ids) { Idea.where(project_id: project_ids).pluck(:id) }
@@ -124,6 +181,24 @@ describe IdeasFinder do
     it 'returns the correct records' do
       expect(result_record_ids).to match_array expected_record_ids
     end
+
+    context 'with internal tags' do
+      let(:internal_child) { create(:input_topic, project: project, parent: input_topic1, internal: true) }
+      let!(:idea4) { create(:idea, project: project, input_topics: [internal_child]) }
+
+      it 'leaves them out for a resident, also as children of a public tag' do
+        options[:current_user] = create(:user)
+        expect(result_record_ids).to contain_exactly(idea1.id, idea2.id)
+
+        params[:input_topics] = [internal_child.id]
+        expect(described_class.new(params, **options).find_records).to be_empty
+      end
+
+      it 'uses them for a moderator of the project' do
+        options[:current_user] = create(:project_moderator, projects: [project])
+        expect(result_record_ids).to contain_exactly(idea1.id, idea2.id, idea4.id)
+      end
+    end
   end
 
   describe '#phase_condition' do
@@ -175,6 +250,32 @@ describe IdeasFinder do
 
     it 'returns the correct records' do
       expect(result_record_ids).to match_array expected_record_ids
+    end
+  end
+
+  describe '#channels_condition' do
+    let!(:paper_idea) { create(:idea, project: timeline_project, channel: 'paper') }
+    let!(:email_idea) { create(:idea, project: timeline_project, channel: 'email') }
+
+    before do
+      create(:idea, channel: 'paper')
+      params[:channels] = %w[paper email]
+    end
+
+    context 'for a moderator of the project' do
+      let(:options) { { current_user: create(:project_moderator, projects: [timeline_project]) } }
+
+      it 'returns the moderated ideas given through one of the channels' do
+        expect(result_record_ids).to contain_exactly(paper_idea.id, email_idea.id)
+      end
+    end
+
+    context 'for a resident' do
+      let(:options) { { current_user: create(:user) } }
+
+      it 'returns nothing, as the channel is not public' do
+        expect(result_record_ids).to be_empty
+      end
     end
   end
 
@@ -368,7 +469,7 @@ describe IdeasFinder do
 
     context 'with current user and can_moderate is true' do
       let(:user) { create(:user) }
-      let(:options) { { current_user: user } }
+      let(:options) { { current_user: user, survey_responses: true } }
       let(:moderatable_project) { create(:single_phase_ideation_project) }
       let(:moderatable_projects) { Project.where(id: moderatable_project.id) }
       let!(:idea1) { create(:idea, project: moderatable_project) }
@@ -391,7 +492,7 @@ describe IdeasFinder do
 
     context 'with current user and can_moderate is false' do
       let(:user) { create(:user) }
-      let(:options) { { current_user: user } }
+      let(:options) { { current_user: user, survey_responses: true } }
       let(:can_moderate) { false }
 
       it 'returns all ideas' do

@@ -1,9 +1,16 @@
 import { useCallback, useMemo } from 'react';
 
-import { ideaSortValues, IIdeaQueryParameters, Sort } from 'api/ideas/types';
+import {
+  IdeaChannel,
+  ideaSortValues,
+  IIdeaQueryParameters,
+  Sort,
+} from 'api/ideas/types';
 
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { useSearch } from 'utils/router';
+
+import { isChannel } from './channels';
 
 export type ReplyFilter = 'awaiting' | 'replied';
 export type SourceFilter = 'online' | 'imported';
@@ -18,10 +25,14 @@ export interface ManagerFilters {
   statuses: string[];
   assignees: string[];
   topics: string[];
+  channels: IdeaChannel[];
   reply?: ReplyFilter;
   contentWarnings?: boolean;
+  likelySpam?: boolean;
   source?: SourceFilter;
   phase?: string;
+  // The inputs an AI answer cites.
+  ids: string[];
 }
 
 export type SetFilters = (
@@ -38,10 +49,13 @@ const NO_REPLACED_FILTERS = {
   status: undefined,
   assignee: undefined,
   topics: undefined,
+  channel: undefined,
   feedback_needed: undefined,
   content_warnings: undefined,
+  likely_spam: undefined,
   source: undefined,
   phase: undefined,
+  ids: undefined,
 };
 
 const NO_FILTERS = { ...NO_REPLACED_FILTERS, search: undefined };
@@ -60,6 +74,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       statuses: list(search.status),
       assignees: list(search.assignee),
       topics: list(search.topics),
+      channels: list(search.channel).filter(isChannel),
       reply:
         search.feedback_needed === 'true'
           ? 'awaiting'
@@ -67,8 +82,10 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
           ? 'replied'
           : undefined,
       contentWarnings: search.content_warnings === 'true',
+      likelySpam: search.likely_spam === 'true',
       source: isSourceFilter(search.source) ? search.source : undefined,
       phase: search.phase === ALL_PHASES ? undefined : search.phase || phaseId,
+      ids: list(search.ids),
     }),
     [search, phaseId]
   );
@@ -85,11 +102,14 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       idea_status: filters.statuses,
       assignee: filters.assignees,
       input_topics: filters.topics,
+      channels: filters.channels,
       feedback_needed: filters.reply === 'awaiting' || undefined,
       official_feedback: filters.reply === 'replied' || undefined,
       content_warnings: filters.contentWarnings || undefined,
+      likely_spam: filters.likelySpam || undefined,
       imported: filters.source ? filters.source === 'imported' : undefined,
       phase: filters.phase,
+      ideas: filters.ids.length > 0 ? filters.ids : undefined,
       search: searchTerm,
       sort,
     }),
@@ -109,6 +129,9 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         updates.assignee = joined(changes.assignees ?? []);
       }
       if ('topics' in changes) updates.topics = joined(changes.topics ?? []);
+      if ('channels' in changes) {
+        updates.channel = joined(changes.channels ?? []);
+      }
       if ('reply' in changes) {
         updates.feedback_needed = changes.reply
           ? String(changes.reply === 'awaiting')
@@ -117,7 +140,11 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       if ('contentWarnings' in changes) {
         updates.content_warnings = changes.contentWarnings ? 'true' : undefined;
       }
+      if ('likelySpam' in changes) {
+        updates.likely_spam = changes.likelySpam ? 'true' : undefined;
+      }
       if ('source' in changes) updates.source = changes.source;
+      if ('ids' in changes) updates.ids = joined(changes.ids ?? []);
       if ('phase' in changes) {
         updates.phase =
           changes.phase === undefined
@@ -134,6 +161,11 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
 
   const clearFilters = useCallback(() => {
     updateSearchParams(NO_FILTERS);
+  }, []);
+
+  // Lists only these inputs, wherever they are in the project.
+  const showOnly = useCallback((ids: string[]) => {
+    updateSearchParams({ ...NO_FILTERS, ids: joined(ids), phase: ALL_PHASES });
   }, []);
 
   const setSort = useCallback(
@@ -167,6 +199,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
     selectedIdeaId,
     setFilters,
     clearFilters,
+    showOnly,
     setSort,
     setPage,
     setSearchTerm,

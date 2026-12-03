@@ -16,9 +16,11 @@ import { useIntl } from 'utils/cl-intl';
 import FormattedBudget from 'utils/currency/FormattedBudget';
 import { timeAgo } from 'utils/dateUtils';
 
+import AutoTagList from '../AutoTag/AutoTagList';
+import ChannelLabel from '../ChannelLabel';
 import { ColumnKey, COLUMNS } from '../columns';
 import messages from '../messages';
-import { topicIds } from '../utils';
+import { manualTopicIds } from '../utils';
 
 import AssigneeMark from './AssigneeMark';
 import TagChips from './TagChips';
@@ -70,12 +72,31 @@ const IdeaCell = ({
     );
   }
 
+  if (column === 'channel') {
+    return (
+      <Cell tone="secondary">
+        <ChannelLabel channel={attributes.channel} />
+      </Cell>
+    );
+  }
+
+  if (column === 'autoTags') {
+    return (
+      <Cell>
+        <AutoTagList
+          idea={idea}
+          label={formatMessage(COLUMNS.autoTags.label)}
+        />
+      </Cell>
+    );
+  }
+
   if (column === 'tags') {
     return (
       <Cell>
         <TagChips
           label={formatMessage(COLUMNS.tags.label)}
-          labels={topicIds(idea).flatMap((id) => tagLabels.get(id) ?? [])}
+          labels={manualTopicIds(idea).flatMap((id) => tagLabels.get(id) ?? [])}
         />
       </Cell>
     );
@@ -95,7 +116,7 @@ const IdeaCell = ({
       ));
 
   const values: Record<
-    Exclude<ColumnKey, 'totalVotes' | 'totalPicks'>,
+    Exclude<ColumnKey, 'totalVotes' | 'totalPicks' | 'channel' | 'autoTags'>,
     ReactNode
   > = {
     support: (

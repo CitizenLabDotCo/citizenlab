@@ -1,0 +1,397 @@
+/* The panel beside the list; over the list too when expanded. */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-4);
+  padding: var(--gv-space-12) var(--gv-space-12) var(--gv-space-12)
+    var(--gv-space-8);
+}
+
+.spacer {
+  flex-grow: 1;
+}
+
+.content {
+  display: flex;
+  flex-grow: 1;
+  min-height: 0;
+}
+
+.chat {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.body {
+  flex-grow: 1;
+  min-height: 0;
+  padding: var(--gv-space-8) var(--gv-space-16);
+  overflow-y: auto;
+}
+
+/* Expanded, the chat keeps a readable line length in the middle. */
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-24);
+  width: 100%;
+  max-width: 720px;
+  min-height: 100%;
+  margin: 0 auto;
+}
+
+.composer {
+  padding: var(--gv-space-8) var(--gv-space-16) var(--gv-space-12);
+}
+
+.composer .thread {
+  gap: var(--gv-space-8);
+  min-height: 0;
+}
+
+.disclaimer {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-tertiary);
+  text-align: center;
+}
+
+/* A new chat */
+.empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex-grow: 1;
+  gap: var(--gv-space-8);
+}
+
+.emptyTitle {
+  composes: bodyStrong from '../../../../../../../design-system/typography.module.css';
+  margin: 0 0 var(--gv-space-16);
+  color: var(--gv-text-primary);
+  text-align: center;
+}
+
+.suggestionsLabel {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-tertiary);
+}
+
+.suggestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions li + li {
+  border-top: var(--gv-border-width-1) solid var(--gv-border-row);
+}
+
+.suggestion {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  composes: ringInside from '../../../../../../../design-system/focus.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-10);
+  width: 100%;
+  padding: var(--gv-space-10) var(--gv-space-4);
+  border-radius: var(--gv-radius-6);
+  color: var(--gv-text-body);
+  text-align: start;
+}
+
+.suggestion svg {
+  color: var(--gv-icon-tertiary);
+}
+
+.suggestion[data-hovered] {
+  background: var(--gv-surface-hovered);
+}
+
+/* A question and its answer */
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}
+
+.asked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--gv-space-4);
+}
+
+.question {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  max-width: 85%;
+  margin: 0;
+  padding: var(--gv-space-8) var(--gv-space-12);
+  border-radius: var(--gv-radius-12);
+  background: var(--gv-surface-muted);
+  color: var(--gv-text-primary);
+  white-space: pre-wrap;
+}
+
+.contextNote {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-tertiary);
+}
+
+.status {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  margin: 0;
+  color: var(--gv-text-secondary);
+}
+
+.error {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-danger);
+}
+
+.answerBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+.answer {
+  composes: body from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-body);
+  white-space: pre-wrap;
+}
+
+.citation {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  composes: ringOutside from '../../../../../../../design-system/focus.module.css';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--gv-size-16);
+  margin: 0 var(--gv-space-2);
+  padding: 0 var(--gv-space-4);
+  border-radius: var(--gv-radius-4);
+  background: var(--gv-surface-muted);
+  color: var(--gv-text-secondary);
+  vertical-align: baseline;
+}
+
+.citation[data-hovered] {
+  background: var(--gv-surface-inverse);
+  color: var(--gv-text-inverse);
+}
+
+.citationPreview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-2);
+}
+
+.citationTitle {
+  composes: uiStrong from '../../../../../../../design-system/typography.module.css';
+}
+
+.answerFooter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+  padding-top: var(--gv-space-12);
+  border-top: var(--gv-border-width-1) solid var(--gv-border-row);
+}
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+}
+
+.sourcesToggle {
+  composes: uiStrong from '../../../../../../../design-system/typography.module.css';
+  composes: ringOutside from '../../../../../../../design-system/focus.module.css';
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--gv-space-6);
+  border-radius: var(--gv-radius-4);
+  color: var(--gv-text-primary);
+}
+
+.sourcesCount {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-tertiary);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.sourcesBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+}
+
+.sourceList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sourceRow {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  composes: ringInside from '../../../../../../../design-system/focus.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-12);
+  width: 100%;
+  padding: var(--gv-space-4) var(--gv-space-4);
+  border-radius: var(--gv-radius-6);
+  color: var(--gv-text-body);
+  text-align: start;
+}
+
+.sourceRow[data-hovered] {
+  background: var(--gv-surface-hovered);
+}
+
+.sourceNumber {
+  flex: 0 0 var(--gv-size-16);
+  color: var(--gv-text-tertiary);
+}
+
+.sourceTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.found {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-tertiary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-4);
+}
+
+.readCount {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  flex-grow: 1;
+  color: var(--gv-text-tertiary);
+}
+
+.followUp {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  composes: ringOutside from '../../../../../../../design-system/focus.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-10);
+  padding: var(--gv-space-10) var(--gv-space-12);
+  border: var(--gv-border-width-1) solid var(--gv-border-control);
+  border-radius: var(--gv-radius-8);
+  color: var(--gv-text-primary);
+  text-align: start;
+}
+
+.followUp svg {
+  flex-shrink: 0;
+  color: var(--gv-icon-accent);
+}
+
+.followUp[data-hovered] {
+  background: var(--gv-surface-hovered);
+}
+
+/* A cited input opened from the chat */
+.pane,
+.paneBeside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pane {
+  flex-grow: 1;
+}
+
+.paneBeside {
+  flex: 0 0 40%;
+  border-inline-start: var(--gv-border-width-1) solid var(--gv-border-row);
+}
+
+.paneHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-4);
+  padding: var(--gv-space-8) var(--gv-space-12);
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-row);
+}
+
+.panePosition {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  flex-grow: 1;
+  color: var(--gv-text-tertiary);
+}
+
+.paneBody {
+  flex-grow: 1;
+  min-height: 0;
+  padding: var(--gv-space-16);
+  overflow-y: auto;
+}
+
+.paneCard {
+  padding: var(--gv-space-20);
+  border: var(--gv-border-width-1) solid var(--gv-border-default);
+  border-radius: var(--gv-radius-10);
+}
+
+.paneFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--gv-space-8) var(--gv-space-12);
+  border-top: var(--gv-border-width-1) solid var(--gv-border-row);
+}
+
+/* The bottom right of Manage */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gv-space-8);
+}
+
+/* A cited idea, as opened from the chat */
+.citedInput {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+.citedInputTitle {
+  composes: bodyStrong from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-primary);
+}

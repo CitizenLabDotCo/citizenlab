@@ -169,6 +169,9 @@ const TagsSection = ({ draft }: Props) => {
               onAddSubtopic={() =>
                 setEditing({ topic: null, parentId: topic.id })
               }
+              onToggleInternal={(topic) =>
+                draft.setInternal(topic.id, !topic.attributes.internal)
+              }
               onEdit={(topic) => setEditing({ topic })}
               onDelete={(topic) => remove([topic.id])}
             />

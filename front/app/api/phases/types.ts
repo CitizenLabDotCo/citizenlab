@@ -1,5 +1,6 @@
 import { CLErrorsWrapper, IRelationship, Multiloc } from 'typings';
 
+import { IdeaChannel } from 'api/ideas/types';
 import { UserDataCollection } from 'api/permissions/types';
 import { PhaseActionDescriptors } from 'api/projects/types';
 
@@ -46,8 +47,23 @@ export type SetupReviewCard =
   | 'participant_actions'
   | 'proposal_requirements';
 
+// The channels a manager turns on or off per phase. Online and phone are
+// always on.
+export const phaseChannels = [
+  'paper',
+  'spreadsheet',
+  'email',
+  'whatsapp',
+  'audio',
+  'sms',
+] as const satisfies readonly IdeaChannel[];
+
+export type PhaseChannel = (typeof phaseChannels)[number];
+
 export interface IPhaseAttributes {
   reviewed_setup_cards?: SetupReviewCard[];
+  /** The channels that are on. Only sent to moderators of the project. */
+  channels?: PhaseChannel[];
   voting_filtering_enabled: boolean;
   placement_type: PhasePlacementType;
   title_multiloc: Multiloc;
@@ -166,6 +182,7 @@ export interface IUpdatedPhaseProperties {
   similarity_enabled?: boolean | null;
   similarity_threshold_title?: number | null;
   similarity_threshold_body?: number | null;
+  channels?: PhaseChannel[];
 }
 
 export interface AddPhaseObject extends IUpdatedPhaseProperties {

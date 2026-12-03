@@ -72,6 +72,10 @@ const FormSection = ({
       )}
 
       {!survey && <InputTagsCard projectId={projectId} inputTerm={inputTerm} />}
+      {/* Managers tag a survey's responses with the project's tags. */}
+      {phaseId && participationMethod === 'native_survey' && (
+        <InputTagsCard projectId={projectId} inputTerm="response" />
+      )}
       {phaseId && !survey && (
         <DemographicsCard projectId={projectId} phaseId={phaseId} />
       )}

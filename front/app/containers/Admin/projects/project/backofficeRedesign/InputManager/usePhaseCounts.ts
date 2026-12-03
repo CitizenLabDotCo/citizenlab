@@ -23,8 +23,14 @@ const usePhaseCounts = (scope: Scope) => {
 
   if (!counts || !awaiting || !replied || !imported) return undefined;
 
-  const { total, idea_status_id, input_topic_id, assignee_id } =
-    counts.data.attributes;
+  const {
+    total,
+    idea_status_id,
+    input_topic_id,
+    assignee_id,
+    channel,
+    likely_spam,
+  } = counts.data.attributes;
   const byAssignee = assignee_id && {
     ...assignee_id,
     [UNASSIGNED]: total - Object.values(assignee_id).reduce((a, b) => a + b, 0),
@@ -35,8 +41,10 @@ const usePhaseCounts = (scope: Scope) => {
     byStatus: idea_status_id,
     byTopic: input_topic_id,
     byAssignee,
+    byChannel: channel,
     awaiting: awaiting.data.attributes.total,
     contentWarnings: warnings?.data.attributes.total,
+    likelySpam: likely_spam,
     replied: replied.data.attributes.total,
     imported: imported.data.attributes.total,
     online: total - imported.data.attributes.total,

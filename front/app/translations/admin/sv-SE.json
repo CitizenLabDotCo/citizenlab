@@ -2258,7 +2258,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Administratörer och projektledare exkluderas, enligt plattformens inställningar.",
   "app.containers.Admin.projects.project.insights.age": "Ålder",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "AI-analys",
-  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": "Få en AI-analyssammanfattning",
   "app.containers.Admin.projects.project.insights.areas": "Områden",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Associerade idéer",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Det går inte att beräkna slutförandegraden när det inte finns några enkätsvar",

@@ -38,6 +38,26 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
     can_moderate?(object, params)
   }
 
+  attribute :channel, if: proc { |object, params|
+    can_moderate?(object, params)
+  }
+
+  attribute :edited_by_manager_at, if: proc { |object, params|
+    can_moderate?(object, params)
+  }
+
+  attribute :likely_spam, if: proc { |object, params|
+    can_moderate?(object, params)
+  } do |object|
+    object.spam_check&.likely_spam? || false
+  end
+
+  attribute :spam_reasons, if: proc { |object, params|
+    can_moderate?(object, params)
+  } do |object|
+    object.spam_check&.active_reasons || []
+  end
+
   attribute :action_descriptors do |object, params|
     user_requirements_service = params[:user_requirements_service] || Permissions::UserRequirementsService.new(check_groups_and_verification: false)
     Permissions::IdeaPermissionsService.new(object, current_user(params), user_requirements_service: user_requirements_service).action_descriptors
@@ -56,7 +76,23 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
     input.creation_phase.reacting_threshold
   end
 
-  has_many :input_topics, serializer: WebApi::V1::InputTopicSerializer
+  # The tags of a survey response are staff data: its respondent doesn't see them.
+  # Nor does anyone but a moderator see an idea's internal tags, or its auto tags.
+  has_many :input_topics, serializer: WebApi::V1::InputTopicSerializer, if: proc { |input, params|
+    input.participation_method_on_creation.supports_public_visibility? || can_moderate?(input, params)
+  } do |input, params|
+    if can_moderate?(input, params)
+      input.input_topics
+    else
+      auto_ids = input.ideas_input_topics.select(&:auto?).map(&:input_topic_id)
+      input.input_topics.select { |topic| topic.publicly_visible? && auto_ids.exclude?(topic.id) }
+    end
+  end
+
+  # The tags of `input_topics` that AI put on the input.
+  attribute :auto_topic_ids, if: proc { |input, params| can_moderate?(input, params) } do |input|
+    input.ideas_input_topics.select(&:auto?).map(&:input_topic_id)
+  end
   has_many :idea_images, serializer: WebApi::V1::ImageSerializer
   has_many :phases
   has_many :ideas_phases

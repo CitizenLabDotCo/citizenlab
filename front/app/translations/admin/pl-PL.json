@@ -2258,7 +2258,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Administratorzy i menedżerowie są wykluczeni, zgodnie z ustawieniami platformy.",
   "app.containers.Admin.projects.project.insights.age": "Wiek",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "Analiza AI",
-  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": "Uzyskaj podsumowanie analizy AI",
   "app.containers.Admin.projects.project.insights.areas": "Obszary",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Powiązane pomysły",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Nie można obliczyć wskaźnika ukończenia, gdy nie ma odpowiedzi na ankietę.",

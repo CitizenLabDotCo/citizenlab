@@ -10,6 +10,9 @@ describe InputTopicPolicy do
   let!(:folder) { create(:project_folder, projects: [project], space: space) }
   let!(:input_topic) { create(:input_topic, project: project) }
 
+  let!(:internal_topic) { create(:input_topic, project: project, internal: true) }
+  let!(:child_of_internal_topic) { create(:input_topic, project: project, parent: internal_topic) }
+
   shared_examples 'can moderate the input topic' do
     it { is_expected.to permit(:show)    }
     it { is_expected.to permit(:create)  }
@@ -19,6 +22,16 @@ describe InputTopicPolicy do
 
     it 'indexes the input topic' do
       expect(scope.resolve).to include(input_topic)
+    end
+
+    it 'shows and indexes internal topics and their children' do
+      expect(described_class.new(user, internal_topic)).to permit(:show)
+      expect(described_class.new(user, child_of_internal_topic)).to permit(:show)
+      expect(scope.resolve).to include(internal_topic, child_of_internal_topic)
+    end
+
+    it 'permits setting the visibility' do
+      expect(subject.permitted_attributes_for_update).to include(:internal)
     end
   end
 
@@ -31,6 +44,12 @@ describe InputTopicPolicy do
 
     it 'indexes the input topic' do
       expect(scope.resolve).to include(input_topic)
+    end
+
+    it 'neither shows nor indexes internal topics or their children' do
+      expect(described_class.new(user, internal_topic)).not_to permit(:show)
+      expect(described_class.new(user, child_of_internal_topic)).not_to permit(:show)
+      expect(scope.resolve).not_to include(internal_topic, child_of_internal_topic)
     end
   end
 

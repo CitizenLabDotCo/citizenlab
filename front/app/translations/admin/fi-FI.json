@@ -2258,7 +2258,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Ylläpitäjät ja hallinnoijat on jätetty pois alustan asetusten mukaisesti.",
   "app.containers.Admin.projects.project.insights.age": "Ikä",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "Tekoälyanalyysi",
-  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": "Hae tekoälyanalyysin yhteenveto",
   "app.containers.Admin.projects.project.insights.areas": "Alueet",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Liittyvät ideat",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Suoritusprosenttia ei voida laskea, jos kyselyyn ei ole vastauksia",

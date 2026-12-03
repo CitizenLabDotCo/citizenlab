@@ -1,0 +1,26 @@
+.handle {
+  composes: ringInside from '../focus.module.css';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-1 * var(--gv-space-8));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--gv-space-8);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.grip {
+  width: var(--gv-space-4);
+  height: var(--gv-size-28);
+  border-inline: var(--gv-border-width-1) solid var(--gv-border-strong);
+  opacity: 0;
+  transition: opacity var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.handle:hover .grip,
+.handle[data-focus-visible] .grip {
+  opacity: 1;
+}

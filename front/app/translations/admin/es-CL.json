@@ -2258,7 +2258,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Los administradores y gestores quedan excluidos, según la configuración de la plataforma.",
   "app.containers.Admin.projects.project.insights.age": "Edad",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "Análisis de IA",
-  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": "Obtener un resumen del análisis de IA",
   "app.containers.Admin.projects.project.insights.areas": "Zonas",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Ideas asociadas",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "No se puede calcular la tasa de finalización cuando no existen respuestas a la encuesta",

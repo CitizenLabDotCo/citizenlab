@@ -616,6 +616,43 @@ export const icons = defineIcons({
       </>
     ),
   },
+  'maximize-2-16': {
+    size: 16,
+    height: 16,
+    viewBox: '0 0 16 16',
+    paths: (
+      <>
+        <path
+          d="M10 2H14V6"
+          strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M6 14H2V10"
+          strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M14 2L9.33333 6.66667"
+          strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M2 14L6.66667 9.33333"
+          strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
   'message-square-16': {
     size: 16,
     height: 16,
@@ -625,6 +662,43 @@ export const icons = defineIcons({
         <path
           d="M14 10C14 10.3536 13.8595 10.6928 13.6095 10.9428C13.3594 11.1929 13.0203 11.3333 12.6667 11.3333H4.66667L2 14V3.33333C2 2.97971 2.14048 2.64057 2.39052 2.39052C2.64057 2.14048 2.97971 2 3.33333 2H12.6667C13.0203 2 13.3594 2.14048 13.6095 2.39052C13.8595 2.64057 14 2.97971 14 3.33333V10Z"
           strokeWidth="1.33333"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  'minimize-2-16': {
+    size: 16,
+    height: 16,
+    viewBox: '0 0 16 16',
+    paths: (
+      <>
+        <path
+          d="M2.66667 9.33333H6.66667V13.3333"
+          strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M13.3333 6.66667H9.33333V2.66667"
+          strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M9.33333 6.66667L14 2"
+          strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M2 14L6.66667 9.33333"
+          strokeWidth="1.16667"
           strokeLinecap="round"
           strokeLinejoin="round"
           stroke="currentColor"

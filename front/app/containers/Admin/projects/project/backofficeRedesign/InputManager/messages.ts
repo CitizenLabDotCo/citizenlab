@@ -1,6 +1,10 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  internalTagLabel: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.internalTagLabel',
+    defaultMessage: '{tagName} (internal)',
+  },
   contentWarnings: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.contentWarnings',
     defaultMessage: 'Content warnings',
@@ -1113,5 +1117,81 @@ export default defineMessages({
       observation {Import observations collected in another tool or on paper}
       other {Import inputs collected in another tool or on paper}
     }`,
+  },
+  filterChannel: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterChannel',
+    defaultMessage: 'Channel',
+  },
+  channelColumn: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelColumn',
+    defaultMessage: 'Channel',
+  },
+  channelOnline: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelOnline',
+    defaultMessage: 'Online',
+  },
+  channelPaper: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelPaper',
+    defaultMessage: 'Paper',
+  },
+  channelSpreadsheet: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelSpreadsheet',
+    defaultMessage: 'Spreadsheet',
+  },
+  channelEmail: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelEmail',
+    defaultMessage: 'Email',
+  },
+  channelWhatsapp: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelWhatsapp',
+    defaultMessage: 'WhatsApp',
+  },
+  channelSms: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelSms',
+    defaultMessage: 'SMS',
+  },
+  channelAudio: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelAudio',
+    defaultMessage: 'Audio',
+  },
+  channelPhone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelPhone',
+    defaultMessage: 'Phone',
+  },
+  likelySpam: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.likelySpam',
+    defaultMessage: 'Likely spam',
+  },
+  likelySpamReasons: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.likelySpamReasons',
+    defaultMessage: 'Likely spam: {reasons}',
+  },
+  spamReasonDuplicate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonDuplicate',
+    defaultMessage: 'the same text as an earlier input',
+  },
+  spamReasonBurst: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonBurst',
+    defaultMessage: 'sent with many similar inputs within minutes',
+  },
+  spamReasonGibberish: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonGibberish',
+    defaultMessage: 'random letters',
+  },
+  spamReasonLinks: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonLinks',
+    defaultMessage: 'mostly links',
+  },
+  notSpam: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notSpam',
+    defaultMessage: 'Not spam',
+  },
+  notSpamDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notSpamDone',
+    defaultMessage: 'Marked {count} as not spam',
+  },
+  notSpamFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notSpamFailed',
+    defaultMessage: 'Could not mark as not spam. Please try again.',
   },
 });

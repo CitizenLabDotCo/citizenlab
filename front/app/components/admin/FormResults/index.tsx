@@ -2,6 +2,8 @@ import React from 'react';
 
 import { Box, Text, Title } from '@citizenlab/cl2-component-library';
 
+import { IIdeaQueryParameters } from 'api/ideas/types';
+
 import { useIntl } from 'utils/cl-intl';
 
 import FormResultsPage from './FormResultsPage';
@@ -12,12 +14,14 @@ import useSurveyResultsData from './useSurveyResultsData';
 type Props = {
   projectId?: string;
   phaseId?: string;
+  /** Shows only the responses the input manager lists with these parameters. */
+  filters?: IIdeaQueryParameters<string[]>;
 };
 
-const FormResults = ({ projectId, phaseId }: Props) => {
+const FormResults = ({ projectId, phaseId, filters }: Props) => {
   const { formatMessage } = useIntl();
   const { results, totalSubmissions, logicConfig, isReady } =
-    useSurveyResultsData({ projectId, phaseId });
+    useSurveyResultsData({ projectId, phaseId, filters });
 
   if (!isReady) {
     return null;

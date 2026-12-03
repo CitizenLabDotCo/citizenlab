@@ -36,6 +36,12 @@ Analysis::Engine.routes.draw do
           end
         end
       end
+
+      resources :phases, only: [] do
+        resource :auto_tag_run, only: %i[show create]
+        resources :questions, only: %i[index show create update], controller: 'phase_questions'
+        resources :chats, only: %i[index], controller: 'phase_chats'
+      end
     end
   end
 end

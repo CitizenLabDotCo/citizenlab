@@ -1,0 +1,25 @@
+A citizen answered the survey '<%= survey_title %>' outside the online form: by <%= channel %>. Their message is below. Match it to the survey's questions.
+
+Rules:
+- Only answer a question when the message answers it. Never guess or fill in an answer the message does not give.
+- For a choice question, use only the option keys listed for it. For a question that allows several options, give a list of keys.
+- For a scale question, give a whole number from 1 to the maximum.
+- For a written question, quote or closely paraphrase what the citizen said, in the language of the message.
+- For each question, say how sure you are: "high" (the message says it clearly), "medium" (it is implied), "low" (it is a weak guess) or "none" (the message does not answer it, and the answer is null).
+- For each answer, give the passages of the message it comes from, copied word for word, so a manager can find them in the message. Keep each passage short: a sentence or part of one.
+- Give the message a short title of at most 8 words, saying what it is about, in the language of the message.
+- Language: first name the language the message is written in, as "language". Then write the title and written answers in that language, even when the survey or its questions are in another language. Never translate. Copy each quote exactly as it appears in the message.
+
+Questions:
+<% questions.each do |question| %>
+- key: <%= question[:key] %>; type: <%= question[:type] %>; question: "<%= question[:title] %>"<% if question[:options].present? %>; options: <%= question[:options].map { |key, label| "#{key} (#{label})" }.join(', ') %><% end %><% if question[:maximum] %>; maximum: <%= question[:maximum] %><% end %>
+<% end %>
+
+Return only valid JSON, with no other text, in this shape:
+{"language": "...", "title": "...", "answers": {"<question key>": <answer or null>}, "confidence": {"<question key>": "high" | "medium" | "low" | "none"}, "quotes": {"<question key>": ["<passage copied from the message>"]}}
+
+=== MESSAGE ===
+<%= message %>
+
+=== END OF MESSAGE ===
+Remember: answer in the language of the message above, not in any other language.

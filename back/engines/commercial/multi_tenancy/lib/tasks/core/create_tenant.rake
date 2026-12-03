@@ -342,6 +342,10 @@ namespace :cl2_back do
           enabled: false,
           allowed: true
         },
+        input_review_queue: {
+          enabled: false,
+          allowed: true
+        },
         userjot: {
           enabled: true,
           allowed: true

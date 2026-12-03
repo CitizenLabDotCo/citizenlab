@@ -31,6 +31,16 @@ describe Facets::IdeaInputTopic do
       expect(described_class.new.counts(Idea.all)).to eq({ parent_topic.id => 1, child_topic.id => 1 })
     end
 
+    it 'only counts the given topics, and an idea only under the parent of a given topic' do
+      internal_child = create(:input_topic, project:, parent: parent_topic, internal: true)
+      create(:idea, project:, input_topics: [internal_child])
+      create(:idea, project:, input_topics: [child_topic])
+
+      counts = described_class.new(topics: InputTopic.publicly_visible).counts(Idea.all)
+
+      expect(counts).to eq({ parent_topic.id => 1, child_topic.id => 1 })
+    end
+
     it 'only counts the ideas in the scope' do
       create(:idea, project:, input_topics: [other_topic])
       create(:idea, input_topics: [other_topic])

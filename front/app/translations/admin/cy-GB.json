@@ -2259,7 +2259,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Mae gweinyddwyr a rheolwyr yn cael eu gadael allan, fel y nodir yng ngosodiadau'r platfform.",
   "app.containers.Admin.projects.project.insights.age": "Oedran",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "Dadansoddiad AI",
-  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": "Cael crynodeb dadansoddi AI",
   "app.containers.Admin.projects.project.insights.areas": "Ardaloedd",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Syniadau cysylltiedig",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Ni ellir cyfrifo'r gyfradd gwblhau pan nad oes ymatebion i'r arolwg yn bodoli",

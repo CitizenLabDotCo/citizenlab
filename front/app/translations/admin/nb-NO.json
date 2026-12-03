@@ -2258,7 +2258,6 @@
   "app.containers.Admin.projects.project.insights.adminsLeftOut": "Administratorer og prosjektledere er utelatt, som angitt i plattforminnstillingene.",
   "app.containers.Admin.projects.project.insights.age": "Alder",
   "app.containers.Admin.projects.project.insights.aiAnalysis": "AI-analyse",
-  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": "Få et AI-analysesammendrag",
   "app.containers.Admin.projects.project.insights.areas": "Områder",
   "app.containers.Admin.projects.project.insights.associatedIdeas": "Tilknyttede ideer",
   "app.containers.Admin.projects.project.insights.cannotCalculateCompletionRateNoSurveyResponses": "Kan ikke beregne fullføringsgrad når det ikke finnes noen svar på undersøkelsen",

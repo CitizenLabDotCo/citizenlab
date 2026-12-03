@@ -4,7 +4,7 @@ import { Button, Key, Tag as AriaTag } from 'react-aria-components';
 
 import { useIntl } from 'utils/cl-intl';
 
-import Icon from '../Icon';
+import Icon, { IconName } from '../Icon';
 
 import messages from './messages';
 import styles from './TagGroup.module.css';
@@ -13,16 +13,19 @@ import '../tokens.css';
 type TagProps = {
   children: string;
   id?: Key;
+  // Before the text, e.g. a sparkle on a tag AI added.
+  icon?: IconName;
 };
 
 // Removable when the TagGroup has onRemove.
-const Tag = ({ children, id }: TagProps) => {
+const Tag = ({ children, id, icon }: TagProps) => {
   const { formatMessage } = useIntl();
 
   return (
     <AriaTag id={id} textValue={children} className={styles.tag}>
       {({ allowsRemoving }) => (
         <>
+          {icon && <Icon name={icon} className={styles.icon} />}
           {children}
           {allowsRemoving && (
             <Button

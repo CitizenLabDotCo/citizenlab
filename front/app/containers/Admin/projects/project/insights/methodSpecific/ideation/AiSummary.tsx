@@ -21,6 +21,7 @@ import useAnalysisSummary from 'api/analysis_summaries/useAnalysisSummary';
 import useRegenerateAnalysisSummary from 'api/analysis_summaries/useRegenerateAnalysisSummary';
 import useAddAnalysisSummaryPreCheck from 'api/analysis_summary_pre_check/useAddAnalysisSummaryPreCheck';
 import { ParticipationMethod } from 'api/phases/types';
+import usePhase from 'api/phases/usePhase';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
@@ -28,7 +29,7 @@ import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 import { getAnalysisScope } from 'containers/Admin/projects/_shared/components/AnalysisBanner/utils';
 import InsightBody from 'containers/Admin/projects/project/analysis/Insights/InsightBody';
 import SummaryHeader from 'containers/Admin/projects/project/analysis/Insights/SummaryHeader';
-
+import useListInsightsNavigation from 'containers/Admin/projects/project/backofficeRedesign/ListInsights/useListInsightsNavigation';
 
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
@@ -54,6 +55,8 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
   const { isPdfRenderMode } = usePdfExportContext();
   const redesigned = useProjectBackofficeRedesign() && !isPdfRenderMode;
   const { projectId } = useParams({ strict: false }) as { projectId: string };
+  const { data: phase } = usePhase(phaseId);
+  const { backToList } = useListInsightsNavigation(phase?.data);
   const [automaticSummaryCreated, setAutomaticSummaryCreated] = useState(false);
   const [analysisCreationAttempted, setAnalysisCreationAttempted] =
     useState(false);
@@ -204,7 +207,8 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
     }
   };
 
-  const isLoading = isLoadingAnalyses || isLoadingInsights || isCreatingAnalysis;
+  const isLoading =
+    isLoadingAnalyses || isLoadingInsights || isCreatingAnalysis;
 
   if (redesigned && isLoading) {
     return (
@@ -324,7 +328,7 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
       <WordExportableInsight exportId="ai-summary" skipExport>
         <AiSummaryCard
           coverage={`${missingInputsCount} / ${inputCount}`}
-          onExplore={handleExplore}
+          onExplore={backToList}
         >
           <InsightBody
             text={summary ?? null}

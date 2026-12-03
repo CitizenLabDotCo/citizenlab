@@ -2,26 +2,41 @@ import React, { lazy, Suspense, useState } from 'react';
 
 import Spinner from 'design-system/Spinner';
 
+import useAutoTagRun from 'api/auto_tag_runs/useAutoTagRun';
 import useIdeas from 'api/ideas/useIdeas';
 import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
 import { IPhaseData } from 'api/phases/types';
 import usePhases from 'api/phases/usePhases';
 import { IProjectData } from 'api/projects/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocalize from 'hooks/useLocalize';
 
 import { ManagerType } from 'components/admin/PostManager';
 
+import { useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
 import EmptySideColumn from '../Phase/EmptySideColumn';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
+import ReviewStat from '../ReviewQueue/ReviewStat';
+import ReviewStatCard from '../ReviewQueue/ReviewStatCard';
+import ReviewView from '../ReviewQueue/ReviewView';
+import useReviewQueue from '../ReviewQueue/useReviewQueue';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
 import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
+import AskAiBar from './AskAi/AskAiBar';
+import AskAiPanel from './AskAi/AskAiPanel';
+import CitedIdea from './AskAi/CitedIdea';
+import askAiMessages from './AskAi/messages';
+import useAskAi from './AskAi/useAskAi';
+import useAskAiAvailable from './AskAi/useAskAiAvailable';
+import AutoTag from './AutoTag';
 import { BatchAttribute } from './BatchBar/useBatchActions';
-import { ColumnKey, getColumns } from './columns';
+import ChannelsCard from './Channels/ChannelsCard';
+import { ColumnKey, getColumns, orderColumns } from './columns';
 import EditInputModal from './EditInputModal';
 import EmptyState from './EmptyState';
 import FilterChips from './FilterMenu/FilterChips';
@@ -63,6 +78,7 @@ interface Props {
 }
 
 const InputManager = ({ project, phase }: Props) => {
+  const { formatMessage } = useIntl();
   const localize = useLocalize();
   const { termCount } = useInputTermLabels();
   const type: ManagerType =
@@ -91,6 +107,7 @@ const InputManager = ({ project, phase }: Props) => {
     selectedIdeaId,
     setFilters,
     clearFilters,
+    showOnly,
     setSort,
     setPage,
     setSearchTerm,
@@ -117,6 +134,23 @@ const InputManager = ({ project, phase }: Props) => {
   const { data: phases } = usePhases(project.id);
   const counts = usePhaseCounts(scope);
   const { statuses, tagOptions } = usePickerOptions(type, project.id);
+  const tagLabels = new Map(
+    tagOptions.map((option) => [option.value, option.label])
+  );
+  const analysisEnabled = useFeatureFlag({ name: 'analysis' });
+  const { data: autoTagRun } = useAutoTagRun(phase.id, {
+    enabled: analysisEnabled,
+  });
+  const askAiAvailable = useAskAiAvailable();
+  const askAi = useAskAi();
+  const reviewQueue = useReviewQueue(phase);
+  const reviewView = reviewQueue.isOpen && (
+    <ReviewView
+      phase={phase}
+      items={reviewQueue.items}
+      onClose={reviewQueue.close}
+    />
+  );
   const presets = useStatPresets({ type, phase, counts, statuses });
   const activePreset = presets.find((preset) =>
     isOnlyFilter(filters, preset.filter)
@@ -134,7 +168,15 @@ const InputManager = ({ project, phase }: Props) => {
     listedPhaseId === phase.id
       ? phase
       : phases?.data.find((item) => item.id === listedPhaseId);
-  const { available, initial } = getColumns(listedPhase, isProposals);
+  const { available, initial: phaseColumns } = getColumns(
+    listedPhase,
+    isProposals
+  );
+  // Once the phase is auto-tagged, its auto tags show from the start.
+  const initial =
+    autoTagRun?.data.attributes.status === 'succeeded'
+      ? orderColumns([...phaseColumns, 'autoTags'])
+      : phaseColumns;
   const listedVotingMethod = listedPhase?.attributes.voting_method;
   const { data: leaders, isPlaceholderData: isChangingLeader } = useIdeas(
     {
@@ -187,7 +229,9 @@ const InputManager = ({ project, phase }: Props) => {
   });
 
   const hasFilters =
-    categories.some((category) => category.isActive) || !!searchTerm;
+    categories.some((category) => category.isActive) ||
+    !!searchTerm ||
+    filters.ids.length > 0;
   const listBody = getListBody(counts?.total, hasFilters, pageIdeas.length);
 
   // Without the counts, an empty phase would first show the full list with
@@ -202,12 +246,18 @@ const InputManager = ({ project, phase }: Props) => {
     return (
       <ManageLayout
         side={
-          phase.attributes.participation_method === 'ideation' ? (
-            <OfflineCollection phase={phase} />
-          ) : (
-            <EmptySideColumn />
-          )
+          <>
+            <ReviewStatCard queue={reviewQueue} />
+            {phase.attributes.participation_method === 'ideation' ? (
+              <OfflineCollection phase={phase}>
+                <ChannelsCard phase={phase} />
+              </OfflineCollection>
+            ) : (
+              <EmptySideColumn />
+            )}
+          </>
         }
+        cover={reviewView}
       >
         <EmptyState />
       </ManageLayout>
@@ -226,8 +276,49 @@ const InputManager = ({ project, phase }: Props) => {
           selectedIds={selection.selectedIds}
           filters={filters}
           setFilters={setFilters}
+          autoTag={
+            analysisEnabled && (
+              <AutoTag
+                phase={phase}
+                listFilters={filterParameters}
+                allFilters={scope}
+                listedCount={filteredTotal}
+                allCount={counts?.total}
+                isFiltered={hasFilters}
+                countLabel={termCount}
+                tagOptions={tagOptions}
+              />
+            )
+          }
+          reviewStat={<ReviewStat queue={reviewQueue} />}
         />
       }
+      cover={reviewView}
+      aside={
+        askAiAvailable &&
+        askAi.state.visibility === 'open' && (
+          <AskAiPanel
+            phaseId={phase.id}
+            phaseTitle={localize(phase.attributes.title_multiloc)}
+            askAi={askAi}
+            scopeSources={{
+              listFilters: filterParameters,
+              allFilters: scope,
+              selectedIds: selection.selectedIds,
+            }}
+            listedCount={filteredTotal}
+            allCount={counts?.total}
+            isFiltered={hasFilters}
+            countLabel={termCount}
+            renderInput={(ideaId) => <CitedIdea ideaId={ideaId} />}
+            onManageInput={openPanel}
+            onShowInputs={showOnly}
+          />
+        )
+      }
+      asideWidth={askAi.width}
+      isAsideExpanded={askAi.state.isExpanded}
+      footer={askAiAvailable && <AskAiBar phaseId={phase.id} askAi={askAi} />}
     >
       <ListToolbar
         type={type}
@@ -271,6 +362,16 @@ const InputManager = ({ project, phase }: Props) => {
               setFilters({ phase: filters.phase }, { replace: true }),
           }
         }
+        cited={
+          filters.ids.length > 0
+            ? {
+                label: formatMessage(askAiMessages.citedFilter, {
+                  count: filters.ids.length,
+                }),
+                onRemove: () => setFilters({ ids: [] }),
+              }
+            : undefined
+        }
         onClearAll={clearFilters}
       />
       <div className={styles.list}>
@@ -311,11 +412,7 @@ const InputManager = ({ project, phase }: Props) => {
                 leadingVoteCount={leadingVoteCount}
                 onSort={setSort}
                 statuses={statuses}
-                tagLabels={
-                  new Map(
-                    tagOptions.map((option) => [option.value, option.label])
-                  )
-                }
+                tagLabels={tagLabels}
                 selectedIds={new Set(selection.selectedIds)}
                 onSelectOnPage={selection.selectOnPage}
                 total={filteredTotal}

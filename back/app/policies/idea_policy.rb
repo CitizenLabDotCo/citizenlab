@@ -110,6 +110,39 @@ class IdeaPolicy < ApplicationPolicy
     (user && UserRoleService.new.can_moderate_project?(record.project, user)) || update?
   end
 
+  # Managers can correct the answers of a submitted survey response, which its
+  # respondent can no longer change. Each change is kept in the answer history.
+  def update_answers?
+    return false if !active? || !record.submitted_or_published?
+    # Community monitor surveys are left out for now.
+    return false if !record.participation_method_on_creation.instance_of?(ParticipationMethod::NativeSurvey)
+
+    UserRoleService.new.can_moderate_project?(record.project, user)
+  end
+
+  def answer_edits?
+    update_answers?
+  end
+
+  # Spam signals are staff data, like the channel an input came in through.
+  def dismiss_spam?
+    active? && UserRoleService.new.can_moderate_project?(record.project, user)
+  end
+
+  # Tags are staff data too, on survey responses as well as on ideas.
+  def update_tags?
+    active? && UserRoleService.new.can_moderate_project?(record.project, user)
+  end
+
+  # Managers can add a survey response they received offline, e.g. on paper.
+  def create_manual_response?
+    return false if !active?
+    # Community monitor surveys are left out for now.
+    return false if !record.participation_method_on_creation.instance_of?(ParticipationMethod::NativeSurvey)
+
+    UserRoleService.new.can_moderate_project?(record.project, user)
+  end
+
   private
 
   def draft_denied_reason(phase)

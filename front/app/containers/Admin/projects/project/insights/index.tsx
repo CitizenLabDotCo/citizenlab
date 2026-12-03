@@ -34,6 +34,8 @@ import { captureAllMapScreenshots } from 'utils/mapViewRegistry';
 import { useParams } from 'utils/router';
 
 import { getAnalysisScope } from '../../_shared/components/AnalysisBanner/utils';
+import ListFilters from '../backofficeRedesign/ListInsights/ListFilters';
+import useListInsightsNavigation from '../backofficeRedesign/ListInsights/useListInsightsNavigation';
 import InsightsSkeleton from '../backofficeRedesign/WorkspaceSkeleton/InsightsSkeleton';
 
 import DemographicsSection from './demographics/DemographicsSection';
@@ -92,6 +94,7 @@ const InsightsContent = () => {
   };
   const { data: phase } = usePhase(phaseId);
   const redesigned = useProjectBackofficeRedesign();
+  const { backToList } = useListInsightsNavigation(phase?.data);
   const { formatMessage } = useIntl();
   const [dropdownOpened, setDropdownOpened] = useState(false);
   const inputResponseExport = useInputResponseExport({ projectId, phaseId });
@@ -341,13 +344,12 @@ const InsightsContent = () => {
     <SurveyActions phase={phase.data} />
   ) : (
     <div className={styles.panelActions}>
-      {supportsAiAnalysis && (
+      {supportsAiAnalysis && backToList && (
         <Disclosure
           header="button"
-          title={formatMessage(messages.aiAnalysisSummary)}
+          title={formatMessage(messages.aiInManage)}
           actionIcon="sparkles-16"
-          onPress={handleGoToAnalysis}
-          isPending={isCreatingAnalysis}
+          onPress={backToList}
         />
       )}
       {participationMethod === 'poll' && (
@@ -448,7 +450,10 @@ const InsightsContent = () => {
                 {panelActions}
               </RecommendedActions>
             </div>
-            <div className={styles.dashboardPanel}>{dashboard}</div>
+            <div className={styles.dashboardPanel}>
+              <ListFilters phase={phase.data} />
+              {dashboard}
+            </div>
           </div>
         </div>
       ) : (
