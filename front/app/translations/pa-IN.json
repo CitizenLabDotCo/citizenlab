@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "ਹੋ ਗਿਆ",
   "app.components.FileRepositorySelectAndUpload.or": "ਜਾਂ",
   "app.components.FileRepositorySelectAndUpload.removeFile": "ਹਟਾਓ",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "{fileName} ਹਟਾਓ",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "ਮੌਜੂਦਾ ਫਾਈਲ ਚੁਣੋ",
   "app.components.FileRepositorySelectAndUpload.selectFile": "ਫਾਈਲ ਚੁਣੋ",
   "app.components.FileUploader.a11y_file": "ਫਾਈਲ:",

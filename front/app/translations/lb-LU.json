@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "Fäerdeg",
   "app.components.FileRepositorySelectAndUpload.or": "oder",
   "app.components.FileRepositorySelectAndUpload.removeFile": "Ewechhuelen",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "{fileName} ewechhuelen",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "Existéierend Datei auswielen",
   "app.components.FileRepositorySelectAndUpload.selectFile": "Datei auswielen",
   "app.components.FileUploader.a11y_file": "Datei:",

@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "Gotovo",
   "app.components.FileRepositorySelectAndUpload.or": "ili",
   "app.components.FileRepositorySelectAndUpload.removeFile": "Ukloni",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "Ukloni {fileName}",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "Odaberite postojeću datoteku",
   "app.components.FileRepositorySelectAndUpload.selectFile": "Odaberite datoteku",
   "app.components.FileUploader.a11y_file": "Datoteka:",

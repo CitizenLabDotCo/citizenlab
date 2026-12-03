@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "Ferdig",
   "app.components.FileRepositorySelectAndUpload.or": "eller",
   "app.components.FileRepositorySelectAndUpload.removeFile": "Fjern",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "Fjern {fileName}",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "Velg eksisterende fil",
   "app.components.FileRepositorySelectAndUpload.selectFile": "Velg fil",
   "app.components.FileUploader.a11y_file": "Fil:",

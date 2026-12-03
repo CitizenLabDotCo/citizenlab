@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "Kész",
   "app.components.FileRepositorySelectAndUpload.or": "vagy",
   "app.components.FileRepositorySelectAndUpload.removeFile": "Eltávolítás",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "{fileName} eltávolítása",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "Válasszon ki egy meglévő fájlt",
   "app.components.FileRepositorySelectAndUpload.selectFile": "Fájl kiválasztása",
   "app.components.FileUploader.a11y_file": "Fájl:",

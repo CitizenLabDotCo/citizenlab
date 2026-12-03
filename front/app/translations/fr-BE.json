@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "Terminé",
   "app.components.FileRepositorySelectAndUpload.or": "ou",
   "app.components.FileRepositorySelectAndUpload.removeFile": "Retirer",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "Retirer {fileName}",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "Choisir des fichiers existants",
   "app.components.FileRepositorySelectAndUpload.selectFile": "Sélectionnez un fichier",
   "app.components.FileUploader.a11y_file": "Fichier:",

@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "Déanta",
   "app.components.FileRepositorySelectAndUpload.or": "nó",
   "app.components.FileRepositorySelectAndUpload.removeFile": "Bain",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "Bain {fileName}",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "Roghnaigh comhad atá ann cheana féin",
   "app.components.FileRepositorySelectAndUpload.selectFile": "Roghnaigh comhad",
   "app.components.FileUploader.a11y_file": "Comhad:",

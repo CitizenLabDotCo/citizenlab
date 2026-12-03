@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "Fet",
   "app.components.FileRepositorySelectAndUpload.or": "o",
   "app.components.FileRepositorySelectAndUpload.removeFile": "Elimina",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "Elimina {fileName}",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "Selecciona un fitxer existent",
   "app.components.FileRepositorySelectAndUpload.selectFile": "Selecciona un fitxer",
   "app.components.FileUploader.a11y_file": "Dossier:",

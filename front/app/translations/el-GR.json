@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "Τέλος",
   "app.components.FileRepositorySelectAndUpload.or": "ή",
   "app.components.FileRepositorySelectAndUpload.removeFile": "Αφαίρεση",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "Αφαίρεση {fileName}",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "Επιλογή υπάρχοντος αρχείου",
   "app.components.FileRepositorySelectAndUpload.selectFile": "Επιλέξτε αρχείο",
   "app.components.FileUploader.a11y_file": "Αρχείο:",

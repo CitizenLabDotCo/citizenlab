@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "Bitti",
   "app.components.FileRepositorySelectAndUpload.or": "veya",
   "app.components.FileRepositorySelectAndUpload.removeFile": "Kaldır",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "{fileName} dosyasını kaldır",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "Mevcut dosyayı seçin",
   "app.components.FileRepositorySelectAndUpload.selectFile": "Dosya seçiniz",
   "app.components.FileUploader.a11y_file": "Dosya:",

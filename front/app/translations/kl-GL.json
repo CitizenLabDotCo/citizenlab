@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "Naammassivoq",
   "app.components.FileRepositorySelectAndUpload.or": "or",
   "app.components.FileRepositorySelectAndUpload.removeFile": "Peeruk",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "{fileName} peeruk",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "Select existing file",
   "app.components.FileRepositorySelectAndUpload.selectFile": "Select file",
   "app.components.FileUploader.a11y_file": "Fiili:",

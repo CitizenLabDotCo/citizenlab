@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "مکمل",
   "app.components.FileRepositorySelectAndUpload.or": "یا",
   "app.components.FileRepositorySelectAndUpload.removeFile": "ہٹائیں",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "{fileName} ہٹائیں",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "موجودہ فائل کو منتخب کریں۔",
   "app.components.FileRepositorySelectAndUpload.selectFile": "فائل منتخب کریں۔",
   "app.components.FileUploader.a11y_file": "فائل:",

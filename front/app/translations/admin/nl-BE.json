@@ -2634,7 +2634,6 @@
   "app.containers.Admin.projects.project.publishWhoCanFindDescription": "Of inwoners dit project kunnen ontdekken, of het alleen via een link kunnen bereiken.",
   "app.containers.Admin.projects.project.publishWhoCanOpen": "Wie dit kan openen",
   "app.containers.Admin.projects.project.publishWhoCanOpenDescription": "Wie dit project mag openen en mag deelnemen.",
-  "app.containers.Admin.projects.project.publishWhoCanSee": "Wie kan dit zien",
   "app.containers.Admin.projects.project.questionFormTitle": "Vragenformulier",
   "app.containers.Admin.projects.project.questionsUpdateFailed": "De vragen konden niet worden bijgewerkt. Probeer het opnieuw.",
   "app.containers.Admin.projects.project.readyForReview": "Klaar voor beoordeling",

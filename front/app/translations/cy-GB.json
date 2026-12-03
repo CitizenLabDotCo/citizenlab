@@ -283,7 +283,6 @@
   "app.components.FileRepositorySelectAndUpload.done": "Wedi gorffen",
   "app.components.FileRepositorySelectAndUpload.or": "neu",
   "app.components.FileRepositorySelectAndUpload.removeFile": "Dileu",
-  "app.components.FileRepositorySelectAndUpload.removeFileAriaLabel": "Dileu {fileName}",
   "app.components.FileRepositorySelectAndUpload.selectExistingFile": "Dewiswch ffeil sy'n bodoli eisoes",
   "app.components.FileRepositorySelectAndUpload.selectFile": "Dewis ffeil",
   "app.components.FileUploader.a11y_file": "Ffeil:",
