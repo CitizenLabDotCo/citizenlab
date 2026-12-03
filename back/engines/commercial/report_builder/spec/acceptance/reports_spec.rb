@@ -420,9 +420,6 @@ resource 'Reports' do
           expect(report.phase_id).to eq(@phase.id)
         end
 
-        # A phase may hold several reports, but no screen reaches past its first one
-        # yet, so two admins asking at once must not leave one of them holding a
-        # report nobody can open or delete.
         context 'when the phase already has a report' do
           let!(:existing) { create(:report, phase: @phase) }
 
@@ -730,7 +727,6 @@ resource 'Reports' do
         )
       end
 
-      # A project can have several reports, and a run on one is not a run on the others.
       example 'Generate a report while another report of the project is being generated', :active_job_que_adapter, document: false do
         project = create(:project)
         running, other = create_list(:report, 2, project: project)

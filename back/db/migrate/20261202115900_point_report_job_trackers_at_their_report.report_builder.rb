@@ -2,23 +2,20 @@
 
 # This migration comes from report_builder (originally 20261202120000)
 
-# The report jobs used to track against the phase or the project a report was
-# about; they now track against the report itself, because either can have
-# several. A run that is still going when this ships would otherwise be invisible
-# to the frontend's poll and to the guard that refuses a second run, which would
-# let a second paid generation start and race the first onto the same layout.
+# Report jobs used to track against the phase or project a report was about; they now
+# track against the report. A run still going when this ships would otherwise be
+# invisible to the poll and to the guard against a second run, letting a second paid
+# generation race the first onto the same layout.
 #
-# Only unfinished trackers are moved. A finished one is history, and with several
-# reports now possible there is no longer one right answer for which report an old
-# phase-wide tracker belonged to.
+# Finished trackers are left alone: with several reports possible there is no one
+# right answer for which report an old phase-wide tracker belonged to.
 class PointReportJobTrackersAtTheirReport < ActiveRecord::Migration[7.1]
   REPORT_JOBS = %w[
     ReportBuilder::GenerateReportJob
     ReportBuilder::ReviseReportJob
   ].freeze
 
-  # Rewriting rows this migration does not change the shape of; strong_migrations
-  # cannot see into execute, so the assurance is given here.
+  # strong_migrations cannot see into execute; these statements only rewrite rows.
   def up
     safety_assured do
       %w[Phase Project].each do |context_type|
@@ -35,8 +32,6 @@ class PointReportJobTrackersAtTheirReport < ActiveRecord::Migration[7.1]
     end
   end
 
-  # The report knows the phase or project it was about, so the old context can be
-  # worked out again from it.
   def down
     safety_assured do
       execute(<<~SQL.squish)

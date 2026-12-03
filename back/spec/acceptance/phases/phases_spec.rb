@@ -85,8 +85,7 @@ resource 'Phases' do
         data: { id: phase.project_id, type: 'project' }
       })
 
-      # `report` is the one a screen with room for one shows, and `report_public` is
-      # about that one: a page that is told it is public goes on to show it.
+      # `report_public` is about the report named here, not about the visible one.
       expect(json_response.dig(:data, :relationships, :report)).to match({
         data: { id: first_report.id, type: 'report' }
       })

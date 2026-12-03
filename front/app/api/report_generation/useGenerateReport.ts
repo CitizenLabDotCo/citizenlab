@@ -25,9 +25,9 @@ const useGenerateReport = () => {
 
   return useMutation<IJob, CLErrors, GenerateParams>({
     mutationFn: generateReport,
-    // Kicks the poll into action — also on a 409, to show the running job. Returned,
-    // so the mutation is pending until the poll has the job: in between, a report
-    // without content and without a run looks like one whose run failed.
+    // Kicks the poll into action — also on a 409, to show the running job. Returned
+    // so the mutation stays pending until the poll has the job: in between, a report
+    // with neither content nor a run reads as one whose run failed.
     onSettled: (_data, _error, { reportId }) =>
       queryClient.invalidateQueries({
         queryKey: reportGenerationKeys.list({ reportId }),

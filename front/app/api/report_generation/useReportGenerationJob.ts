@@ -10,8 +10,8 @@ import { isReportGenerationInProgress } from './util';
 
 export const REPORT_GENERATION_JOB_TYPE = 'ReportBuilder::GenerateReportJob';
 
-// A run is tracked against the report it writes. A project or a phase can have
-// several reports, and a run on one of them is not a run on the others.
+// A project or a phase can have several reports, and a run on one of them is not a
+// run on the others.
 const REPORT_CONTEXT_TYPE = 'ReportBuilder::Report';
 
 const fetchReportGenerationJobs = (reportId?: string): Promise<IJobs> =>

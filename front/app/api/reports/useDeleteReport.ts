@@ -24,8 +24,8 @@ const useDeleteReport = () => {
         queryKey: phasesKeys.all(),
       });
 
-      // A project names its report, and a report does not say which project it is
-      // about, so every project that was fetched on its own goes stale.
+      // A project names its report, and all this mutation has is an id, so every
+      // project that was fetched on its own goes stale.
       queryClient.invalidateQueries({
         queryKey: projectsKeys.items(),
       });

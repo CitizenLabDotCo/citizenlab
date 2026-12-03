@@ -53,9 +53,8 @@ module Jobs
       raise NotImplementedError
     end
 
-    # The project the tracker belongs to, which its policy authorizes against: without
-    # one it denies everyone but admins. Override it for a context that does not hold
-    # its project in +project_id+.
+    # The project the tracker's policy authorizes against: without one it denies
+    # everyone but admins.
     def job_tracking_project_id(context)
       context.try(:project_id)
     end
