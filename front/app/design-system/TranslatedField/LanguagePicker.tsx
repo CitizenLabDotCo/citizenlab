@@ -58,7 +58,7 @@ const LanguagePicker = ({
         aria-label={`${ariaLabel}: ${selected.name}`}
         isDisabled={isDisabled}
       >
-        <span>{selected.name}</span>
+        <span>{selected.code ?? selected.name}</span>
         <Icon name="chevron-down-12" className={styles.chevron} />
       </AriaButton>
       <Popover

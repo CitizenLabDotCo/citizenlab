@@ -24,10 +24,9 @@ import useUpdateIdeaOfficialFeedback from 'api/idea_official_feedback/useUpdateI
 import useAppConfigurationLocales from 'hooks/useAppConfigurationLocales';
 import useLocale from 'hooks/useLocale';
 
-import { appLocalePairs } from 'containers/App/constants';
-
 import hasText from 'components/admin/MultilocFields/hasText';
 import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
+import toLanguages from 'components/admin/MultilocFields/toLanguages';
 import { Section } from 'components/admin/Section';
 import { panelTextAreaStyle } from 'components/PostShowComponents/Comments/commentsVariant';
 import { formatEditableCommentContent } from 'components/PostShowComponents/utils';
@@ -374,11 +373,7 @@ const OfficialFeedbackForm = ({
           {framed ? (
             <TranslatedFrame
               aria-label={formatMessage(messages.officialUpdateBody)}
-              languages={tenantLocales.map((option) => ({
-                id: option,
-                name: appLocalePairs[option],
-                done: hasText(formValues.bodyMultiloc[option]),
-              }))}
+              languages={toLanguages(tenantLocales, formValues.bodyMultiloc)}
               selectedLanguage={selectedLocale}
               onLanguageChange={(id) => {
                 const option = tenantLocales.find((option) => option === id);

@@ -5,12 +5,11 @@ import { Multiloc, SupportedLocale } from 'typings';
 import TextArea from 'design-system/TextArea';
 import TranslatedTextArea from 'design-system/TranslatedTextArea';
 
-import { appLocalePairs } from 'containers/App/constants';
-
 import hasText from './hasText';
 import LanguageButtonContext from './LanguageButtonContext';
 import LocaleSwitcher from './LocaleSwitcher';
 import styles from './MultilocFields.module.css';
+import toLanguages from './toLanguages';
 import useSelectedLocale from './useSelectedLocale';
 import 'design-system/tokens.css';
 
@@ -58,11 +57,7 @@ const MultilocTextArea = ({
         onBlur={onBlur}
         inputRef={inputRef}
         errorMessage={errorMessage}
-        languages={locales.map((locale) => ({
-          id: locale,
-          name: appLocalePairs[locale],
-          done: hasText(valueMultiloc?.[locale]),
-        }))}
+        languages={toLanguages(locales, valueMultiloc)}
         selectedLanguage={selectedLocale}
         onLanguageChange={(languageId) =>
           setSelectedLocale(locales.find((locale) => locale === languageId))

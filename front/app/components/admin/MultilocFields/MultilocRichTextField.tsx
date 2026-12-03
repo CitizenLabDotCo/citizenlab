@@ -6,11 +6,11 @@ import { LanguageCount, LanguagePicker } from 'design-system/TranslatedField';
 
 import { appLocalePairs } from 'containers/App/constants';
 
-import hasText from './hasText';
 import LanguageButtonContext from './LanguageButtonContext';
 import LocaleSwitcher from './LocaleSwitcher';
 import styles from './MultilocFields.module.css';
 import RichTextField from './RichTextField';
+import toLanguages from './toLanguages';
 import useSelectedLocale from './useSelectedLocale';
 import 'design-system/tokens.css';
 
@@ -71,11 +71,7 @@ const MultilocRichTextField = ({
   const inToolbar = redesigned && locales.length > 1;
   const switcherAbove = !redesigned && locales.length > 1;
 
-  const languages = locales.map((option) => ({
-    id: option,
-    name: appLocalePairs[option],
-    done: hasText(valueMultiloc?.[option]),
-  }));
+  const languages = toLanguages(locales, valueMultiloc);
 
   return (
     <div id={id} className={styles.field}>

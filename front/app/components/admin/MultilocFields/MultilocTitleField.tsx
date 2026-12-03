@@ -12,6 +12,7 @@ import hasText from './hasText';
 import LanguageButtonContext from './LanguageButtonContext';
 import LocaleSwitcher from './LocaleSwitcher';
 import styles from './MultilocFields.module.css';
+import toLanguages from './toLanguages';
 import useSelectedLocale from './useSelectedLocale';
 import 'design-system/tokens.css';
 
@@ -63,11 +64,7 @@ const MultilocTitleField = ({
           onChange({ ...valueMultiloc, [selectedLocale]: text })
         }
         errorMessage={errorMessage ?? error}
-        languages={locales.map((option) => ({
-          id: option,
-          name: appLocalePairs[option],
-          done: hasText(valueMultiloc?.[option]),
-        }))}
+        languages={toLanguages(locales, valueMultiloc)}
         selectedLanguage={selectedLocale}
         onLanguageChange={(id) =>
           setSelectedLocale(locales.find((option) => option === id))
