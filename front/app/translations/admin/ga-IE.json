@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Is féidir tuilleadh eolais a fháil faoi conas nasc le haghaidh Foirmeacha Google a leabú i {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "an t-alt tacaíochta seo",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "An chaoi a dtaispeántar smaointe",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "An chaoi a dtaispeántar moltaí",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Smaoineamh",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Tionscnamh",

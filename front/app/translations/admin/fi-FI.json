@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Lisätietoja linkin upottamisesta Google Formsille on osoitteessa {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "tämä tukiartikkeli",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Miten ideat näytetään",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Ehdotusten näyttötapa",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Idea",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Aloite",

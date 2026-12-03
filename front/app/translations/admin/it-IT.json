@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Maggiori informazioni su come incorporare un link per Google Forms possono essere trovate su {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "questo articolo di supporto",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Come vengono mostrate le idee",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Come vengono mostrate le proposte",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Idea",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Iniziativa",

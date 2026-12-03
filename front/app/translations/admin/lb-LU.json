@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Méi Informatiounen doriwwer, wéi Dir e Link fir Google Forms abanne kënnt, fannt Dir ënner {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "Dëse Begleedartikel",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Wéi Iddien ugewisen ginn",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Wéi Propositioune gewise ginn",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Iddi",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Initiativ",

@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Du kan finde flere oplysninger om, hvordan du indlejrer et link til Google Forms, i {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "{tenantName, select,  {https://matomo.org/} other {https://support.govocal.com/da/articles/527596-oprettelse-af-et-eksternt-undersogelsesprojekt}}",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "denne supportartikel",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Hvordan idéer vises",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Hvordan forslag vises",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "{tenantName, select, DeloitteDK {Indlæg} other {Idé}}",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Borgerforslag",

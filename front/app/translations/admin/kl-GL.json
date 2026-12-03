@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Google Forms-imut linki qanoq ilillugu atassusernissaa pillugu suli paasissutissanik ujarlerneq uani {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "una ikiuutissatut allaatigisaq",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Isumassarsiat qanoq takutinneqartarnerat",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Siunnersuutit qanoq takutinneqarnissaat",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Isumassarsiaq",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Suliniut",

@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Daugiau informacijos apie tai, kaip įterpti \"Google\" formų nuorodą, rasite {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "šis paramos straipsnis",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Kaip rodomos idėjos",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Kaip rodomi pasiūlymai",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Idėja",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Iniciatyva",

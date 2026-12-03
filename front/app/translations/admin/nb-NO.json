@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Du finner mer informasjon om hvordan du legger inn en lenke i Google Skjemaer på {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "denne støtteartikkelen",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Hvordan ideer vises",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Hvordan forslag vises",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Idé",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Initiativ",

@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Ceir rhagor o wybodaeth am sut i fewnosod dolen ar gyfer Google Forms yn {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "yr erthygl gefnogaeth hon",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Sut mae syniadau'n cael eu dangos",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Sut mae cynigion yn cael eu dangos",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Syniad",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Menter",

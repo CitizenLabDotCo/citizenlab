@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Više informacija o tome kako ugraditi vezu za Google Forms može se pronaći na {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "ovaj članak podrške",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Kako se prikazuju ideje",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Kako se prikazuju prijedlozi",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Ideja",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Inicijativa",

@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Περισσότερες πληροφορίες σχετικά με τον τρόπο ενσωμάτωσης ενός συνδέσμου για τις Φόρμες Google μπορείτε να βρείτε στο {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "αυτό το άρθρο υποστήριξης",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Πώς εμφανίζονται οι ιδέες",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Πώς εμφανίζονται οι προτάσεις",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Ιδέα",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Πρωτοβουλία",

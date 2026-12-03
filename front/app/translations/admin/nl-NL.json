@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Meer informatie over het embedden van Google Forms vind je in {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "dit support-artikel",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Hoe ideeën worden weergegeven",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Hoe voorstellen worden getoond",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Idee",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Initiatief",

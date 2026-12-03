@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Vairāk informācijas par to, kā iestrādāt saiti uz Google Forms, var atrast sadaļā {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "šis atbalsta raksts",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Kā tiek rādītas idejas",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Kā tiek rādīti priekšlikumi",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Ideja",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Iniciatīva",

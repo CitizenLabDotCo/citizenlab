@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Trobareu més informació sobre com inserir un enllaç per a Google Forms a {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "aquest article de suport",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Com es mostren les idees",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Com es mostren les propostes",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Idea",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Iniciativa",

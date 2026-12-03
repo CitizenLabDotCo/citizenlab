@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "يمكنك العثور في {googleFormsTooltipLink} على مزيد من المعلومات حول كيفية تضمين رابط بشأن نماذج Google.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "مقالة الدعم هذه",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "كيفية عرض الأفكار",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "كيفاش كيتعرضوا المقترحات",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "الفكرة",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "مبادرة",

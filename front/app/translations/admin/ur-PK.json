@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "گوگل فارمز کے لیے لنک کو ایمبیڈ کرنے کے بارے میں مزید معلومات {googleFormsTooltipLink}میں مل سکتی ہے۔",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "یہ سپورٹ آرٹیکل",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "خیالات کیسے دکھائے جاتے ہیں",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "تجاویز کیسے دکھائی جاتی ہیں",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "خیال",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "پہل",

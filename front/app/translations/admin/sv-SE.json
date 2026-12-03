@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Mer information om hur du bäddar in en länk för Google Formulär finns i {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "den här supportartikeln",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Hur idéer visas",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Hur förslag visas",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Idé",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Initiativ",

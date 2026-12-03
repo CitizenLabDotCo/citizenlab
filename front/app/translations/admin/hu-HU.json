@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "More information on how to embed a link for Google Forms can be found in {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "this support article",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Az ötletek megjelenítési módja",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Javaslatok megjelenítési módja",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Idea",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Kezdeményezés",

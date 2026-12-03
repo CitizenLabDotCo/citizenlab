@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "Więcej informacji o tym, jak osadzić link dla Google Forms można znaleźć w {googleFormsTooltipLink}.",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "ten artykuł pomocniczy",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "Sposób wyświetlania pomysłów",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "Sposób wyświetlania propozycji",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "Pomysł",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "Inicjatywa",

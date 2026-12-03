@@ -582,7 +582,6 @@
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltip": "ਗੂਗਲ ਫਾਰਮ ਲਈ ਲਿੰਕ ਨੂੰ ਕਿਵੇਂ ਏਮਬੈਡ ਕਰਨਾ ਹੈ ਇਸ ਬਾਰੇ ਹੋਰ ਜਾਣਕਾਰੀ {googleFormsTooltipLink}ਵਿੱਚ ਲੱਭੀ ਜਾ ਸਕਦੀ ਹੈ।",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLink2": "https://support.govocal.com/en/articles/527596-creating-an-external-survey-project",
   "app.components.app.containers.AdminPage.ProjectEdit.googleFormsTooltipLinkText": "ਇਹ ਸਹਾਇਤਾ ਲੇਖ",
-  "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": "ਵਿਚਾਰ ਕਿਵੇਂ ਦਿਖਾਏ ਜਾਂਦੇ ਹਨ",
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": "ਪ੍ਰਸਤਾਵ ਕਿਵੇਂ ਦਿਖਾਏ ਜਾਂਦੇ ਹਨ",
   "app.components.app.containers.AdminPage.ProjectEdit.ideaTerm": "ਵਿਚਾਰ",
   "app.components.app.containers.AdminPage.ProjectEdit.initiativeTerm": "ਪਹਿਲ",
