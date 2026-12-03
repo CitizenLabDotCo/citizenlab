@@ -1,10 +1,9 @@
-import React, { useContext } from 'react';
+import React from 'react';
 
 import { Box } from '@citizenlab/cl2-component-library';
 
 import { BUILDER_CONTENT_MAX_WIDTH } from 'components/admin/ContentBuilder/constants';
 import useCraftComponentDefaultPadding from 'components/admin/ContentBuilder/useCraftComponentDefaultPadding';
-import { VerticalRhythmContext } from 'components/admin/ContentBuilder/verticalRhythm';
 
 import useBrandStyle from '../../useBrandStyle';
 
@@ -21,9 +20,6 @@ const LAYOUTS = {
 const Divider = () => {
   const brandStyle = useBrandStyle();
   const padding = useCraftComponentDefaultPadding();
-  // Where the page spaces its widgets itself, the kit's own vertical padding would double
-  // the gap around the divider.
-  const pageSpacesWidgets = useContext(VerticalRhythmContext);
   const Layout = LAYOUTS[brandStyle];
 
   // At least 24px tall, so a thin style is easy to click and drag in the builder. It applies
@@ -40,7 +36,7 @@ const Divider = () => {
       flexDirection="column"
       justifyContent="center"
     >
-      <Layout withPadding={!pageSpacesWidgets} />
+      <Layout />
     </Box>
   );
 };

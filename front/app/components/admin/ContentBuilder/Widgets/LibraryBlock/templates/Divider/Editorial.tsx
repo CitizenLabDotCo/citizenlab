@@ -20,7 +20,7 @@ const SerifAsterisks = styled(Asterisks)`
   font-family: ${SERIF};
 `;
 
-const Editorial = ({ withPadding }: { withPadding: boolean }) => {
+const Editorial = () => {
   const { data: appConfiguration } = useAppConfiguration();
   // The style's serif gives way to a platform's own font.
   const hasCustomFont =
@@ -31,7 +31,6 @@ const Editorial = ({ withPadding }: { withPadding: boolean }) => {
       data-cy="e2e-library-divider-editorial"
       display="flex"
       justifyContent="center"
-      py={withPadding ? '36px' : undefined}
       aria-hidden
     >
       {hasCustomFont ? (

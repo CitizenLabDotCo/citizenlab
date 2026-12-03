@@ -5,7 +5,7 @@ import { useTheme } from 'styled-components';
 
 import Dot from './Dot';
 
-const Friendly = ({ withPadding }: { withPadding: boolean }) => {
+const Friendly = () => {
   const theme = useTheme();
   const tint = theme.colors.tenantPrimaryLighten75;
 
@@ -16,7 +16,6 @@ const Friendly = ({ withPadding }: { withPadding: boolean }) => {
       alignItems="center"
       justifyContent="center"
       gap="20px"
-      py={withPadding ? '34px' : undefined}
       aria-hidden
     >
       <Box

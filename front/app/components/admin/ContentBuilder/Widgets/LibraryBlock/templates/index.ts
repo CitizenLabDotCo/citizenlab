@@ -16,7 +16,8 @@ type LibraryTemplate = {
   icon: IconNames;
 };
 
-// In toolbox order.
+// In toolbox order. A template draws only its content and adds no vertical padding: the
+// builders space Library blocks themselves (see verticalRhythm.ts), the same way everywhere.
 export const LIBRARY_TEMPLATES: LibraryTemplate[] = [
   {
     id: 'divider',

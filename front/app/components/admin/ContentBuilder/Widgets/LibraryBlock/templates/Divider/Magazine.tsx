@@ -5,7 +5,7 @@ import { useTheme } from 'styled-components';
 
 import Dot from './Dot';
 
-const Magazine = ({ withPadding }: { withPadding: boolean }) => {
+const Magazine = () => {
   const theme = useTheme();
 
   return (
@@ -14,7 +14,6 @@ const Magazine = ({ withPadding }: { withPadding: boolean }) => {
       display="flex"
       alignItems="center"
       gap="18px"
-      py={withPadding ? '14px' : undefined}
       aria-hidden
     >
       <Box flex="1" height="1px" bgColor={colors.divider} />
