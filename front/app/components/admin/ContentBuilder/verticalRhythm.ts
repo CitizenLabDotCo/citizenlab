@@ -79,9 +79,13 @@ export const getBoundaryMargin = (
   return BOUNDARY_MARGINS.flow[size];
 };
 
+const LIBRARY_BLOCK = 'LibraryBlock';
+
 // Margin above the current craft node, derived from the roles of the node and
-// its previous sibling. Undefined when rhythm is off for this builder, the
-// node has no role (regions, columns' inner containers), or it comes first.
+// its previous sibling. Undefined when the node has no role (regions, columns'
+// inner containers) or comes first. Builders without the rhythm still space the
+// boundaries of a Library block this way: Library blocks never pad themselves,
+// so their spacing is the same in every builder.
 export const useVerticalRhythmMargin = (): string | undefined => {
   const rhythmEnabled = useContext(VerticalRhythmContext);
   const isPhone = useBreakpoint('phone');
@@ -91,7 +95,7 @@ export const useVerticalRhythmMargin = (): string | undefined => {
   }));
   const { query } = useEditor();
 
-  if (!rhythmEnabled || !parent) return undefined;
+  if (!parent) return undefined;
 
   const siblingIds = query.node(parent).get().data.nodes;
   const index = siblingIds.indexOf(id);
@@ -99,9 +103,23 @@ export const useVerticalRhythmMargin = (): string | undefined => {
 
   const previousName = query.node(siblingIds[index - 1]).get().data.name;
 
+  if (rhythmEnabled) {
+    return getBoundaryMargin(
+      WIDGET_ROLES[previousName],
+      WIDGET_ROLES[name],
+      isPhone
+    );
+  }
+
+  if (name !== LIBRARY_BLOCK && previousName !== LIBRARY_BLOCK) {
+    return undefined;
+  }
+
+  // Many widgets in these builders have no role; spacing them as text keeps a
+  // Library block clear of them.
   return getBoundaryMargin(
-    WIDGET_ROLES[previousName],
-    WIDGET_ROLES[name],
+    WIDGET_ROLES[previousName] ?? 'flow',
+    WIDGET_ROLES[name] ?? 'flow',
     isPhone
   );
 };
