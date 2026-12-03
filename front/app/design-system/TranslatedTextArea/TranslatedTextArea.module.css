@@ -4,6 +4,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* A narrow frame shows the language code in its toolbar (see LanguagePicker). */
+  container-type: inline-size;
   border: var(--gv-border-width-1) solid var(--gv-border-control);
   border-radius: var(--gv-radius-10);
   background: var(--gv-surface-panel);

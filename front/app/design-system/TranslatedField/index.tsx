@@ -14,6 +14,7 @@ import LanguageCount from './LanguageCount';
 import LanguagePicker from './LanguagePicker';
 import styles from './TranslatedField.module.css';
 import { TranslationLanguage } from './types';
+import useIsNarrow from './useIsNarrow';
 import '../tokens.css';
 
 export type { TranslationLanguage };
@@ -65,8 +66,10 @@ const TranslatedField = ({
   onLanguageChange,
   hasText,
 }: Props) => {
+  const rootRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement | null>(null);
+  const isNarrow = useIsNarrow(rootRef);
 
   if (languages.length < 2) {
     const fieldProps = {
@@ -103,6 +106,7 @@ const TranslatedField = ({
 
   return (
     <AriaTextField
+      ref={rootRef}
       className={inputStyles.field}
       id={id}
       value={value}
@@ -115,6 +119,19 @@ const TranslatedField = ({
       {label !== undefined && (
         <FieldLabel tooltip={labelTooltip}>{label}</FieldLabel>
       )}
+      {isNarrow && (
+        <div className={styles.narrowRow}>
+          <LanguagePicker
+            variant="bare"
+            aria-label={label ?? ariaLabel}
+            languages={languages}
+            selectedLanguage={selectedLanguage}
+            onLanguageChange={pickLanguage}
+            isDisabled={isDisabled}
+          />
+          <LanguageCount languages={languages} hasText={hasText} />
+        </div>
+      )}
       <div className={fieldStyles.control}>
         <Group
           ref={fieldRef}
@@ -122,15 +139,17 @@ const TranslatedField = ({
           isInvalid={!!errorMessage}
           isDisabled={isDisabled}
         >
-          <LanguagePicker
-            variant="inline"
-            aria-label={label ?? ariaLabel}
-            languages={languages}
-            selectedLanguage={selectedLanguage}
-            onLanguageChange={pickLanguage}
-            isDisabled={isDisabled}
-            fieldRef={fieldRef}
-          />
+          {!isNarrow && (
+            <LanguagePicker
+              variant="inline"
+              aria-label={label ?? ariaLabel}
+              languages={languages}
+              selectedLanguage={selectedLanguage}
+              onLanguageChange={pickLanguage}
+              isDisabled={isDisabled}
+              fieldRef={fieldRef}
+            />
+          )}
           <Input
             ref={setInput}
             className={styles.input}
@@ -138,7 +157,9 @@ const TranslatedField = ({
             autoComplete="off"
             autoFocus={autoFocus}
           />
-          <LanguageCount languages={languages} hasText={hasText} />
+          {!isNarrow && (
+            <LanguageCount languages={languages} hasText={hasText} />
+          )}
         </Group>
         <FieldHelp description={description} errorMessage={errorMessage} />
       </div>

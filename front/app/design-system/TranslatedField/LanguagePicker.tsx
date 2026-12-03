@@ -13,6 +13,7 @@ import { useIntl } from 'utils/cl-intl';
 
 import Icon from '../Icon';
 import surfaces from '../surfaces.module.css';
+import Tooltip from '../Tooltip';
 
 import messages from './messages';
 import styles from './TranslatedField.module.css';
@@ -26,10 +27,17 @@ type Props = {
   selectedLanguage: string;
   onLanguageChange: (id: string) => void;
   // Inline: the left segment of a field. Toolbar: the first segment of an editor's toolbar.
-  variant: 'inline' | 'toolbar';
+  // Bare: the code alone above a narrow field (Figma Language button · bare).
+  variant: 'inline' | 'toolbar' | 'bare';
   isDisabled?: boolean;
   // Inline, the menu hangs under the whole field rather than under the picker.
   fieldRef?: RefObject<HTMLDivElement>;
+};
+
+const PICKER_CLASS = {
+  inline: styles.inlinePicker,
+  toolbar: styles.toolbarPicker,
+  bare: styles.barePicker,
 };
 
 // Opens the language menu: a check for each language done, a dashed circle
@@ -49,18 +57,39 @@ const LanguagePicker = ({
     languages.find((language) => language.id === selectedLanguage) ??
     languages[0];
 
+  const trigger = (
+    <AriaButton
+      className={PICKER_CLASS[variant]}
+      aria-label={`${ariaLabel}: ${selected.name}`}
+      isDisabled={isDisabled}
+    >
+      {variant === 'bare' && (
+        <span className={styles.pickerText}>
+          {selected.code ?? selected.name}
+        </span>
+      )}
+      {variant === 'inline' && <span>{selected.name}</span>}
+      {variant === 'toolbar' && (
+        <>
+          <span className={styles.pickerName}>{selected.name}</span>
+          {/* A narrow card has room for the code only (see the CSS). */}
+          <span className={styles.pickerCode} aria-hidden>
+            {selected.code ?? selected.name}
+          </span>
+        </>
+      )}
+      <Icon name="chevron-down-12" className={styles.chevron} />
+    </AriaButton>
+  );
+
   return (
     <MenuTrigger>
-      <AriaButton
-        className={
-          variant === 'inline' ? styles.inlinePicker : styles.toolbarPicker
-        }
-        aria-label={`${ariaLabel}: ${selected.name}`}
-        isDisabled={isDisabled}
-      >
-        <span>{selected.code ?? selected.name}</span>
-        <Icon name="chevron-down-12" className={styles.chevron} />
-      </AriaButton>
+      {/* The bare picker shows only the code; its tooltip names the language. */}
+      {variant === 'bare' ? (
+        <Tooltip content={selected.name}>{trigger}</Tooltip>
+      ) : (
+        trigger
+      )}
       <Popover
         triggerRef={variant === 'inline' ? fieldRef : undefined}
         placement="bottom start"
