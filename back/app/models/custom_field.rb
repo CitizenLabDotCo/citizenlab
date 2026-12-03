@@ -149,6 +149,7 @@ class CustomField < ApplicationRecord
   before_validation :generate_key, on: :create
   before_validation :sanitize_description_multiloc
   before_validation :clear_logic_unless_supported
+  before_destroy { FormLogic::Store.forget_field!(self) }
   after_create(if: :domicile?) { Area.recreate_custom_field_options }
 
   scope :registration, -> { where(resource_type: 'User') }

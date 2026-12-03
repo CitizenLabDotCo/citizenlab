@@ -43,6 +43,7 @@ class CustomFieldOption < ApplicationRecord
 
   plain_text_multiloc :title_multiloc
   before_validation :generate_key, on: :create
+  before_destroy { FormLogic::Store.forget_option!(self) }
 
   # Options of the domicile custom field are associated with an area.
   # The two associated resources are kept in sync: changes to the
