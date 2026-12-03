@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Logika",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Širok raspon vrsta pitanja",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Nije dostupno u vašem paketu.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Prijedlozi i peticije",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Dopustite sudionicima da učitaju ideje uz ograničenje vremena i glasova.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Prijedlozi, peticije ili inicijative",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Brza anketa",

@@ -4495,6 +4495,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Rhesymeg",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Ystod eang o fathau o gwestiynau",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Ddim ar gael yn eich cynllun.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Cynigion a deisebau",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Caniatáu i gyfranogwyr uwchlwytho syniadau gyda therfyn amser a phleidlais.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Cynigion, deisebau neu fentrau",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Pôl cyflym",

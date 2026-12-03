@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Logiikka",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Laaja valikoima kysymystyyppejä",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Ei saatavilla tilauksessasi.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Ehdotukset ja aloitteet",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Salli osallistujien ladata ideoita aika- ja äänirajoituksin.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Ehdotukset, vetoomukset tai aloitteet",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Pikakysely",

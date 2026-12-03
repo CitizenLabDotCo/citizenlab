@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Logik",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Große Auswahl an Fragetypen",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "In Ihrer Lizenz nicht verfügbar.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Vorschläge und Petitionen",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Erlauben Sie den Teilnehmern das Hochladen von Ideen mit einem Zeit- und Abstimmungslimit.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Vorschläge, Petitionen oder Initiativen",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Blitz-Umfrage",

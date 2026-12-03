@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "ਤਰਕ",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "ਪ੍ਰਸ਼ਨ ਕਿਸਮਾਂ ਦੀ ਵਿਸ਼ਾਲ ਸ਼੍ਰੇਣੀ",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "ਤੁਹਾਡੀ ਯੋਜਨਾ ਵਿੱਚ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "ਪ੍ਰਸਤਾਵ ਅਤੇ ਪਟੀਸ਼ਨਾਂ",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "ਭਾਗੀਦਾਰਾਂ ਨੂੰ ਇੱਕ ਸਮਾਂ ਅਤੇ ਵੋਟ ਸੀਮਾ ਦੇ ਨਾਲ ਵਿਚਾਰ ਅੱਪਲੋਡ ਕਰਨ ਦਿਓ।",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "ਪ੍ਰਸਤਾਵ, ਪਟੀਸ਼ਨਾਂ ਜਾਂ ਪਹਿਲਕਦਮੀਆਂ",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "ਤਤਕਾਲ ਪੋਲ",

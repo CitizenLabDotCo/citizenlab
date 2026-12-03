@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Logikk",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Bredt utvalg av spørsmålstyper",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Ikke tilgjengelig i din plan.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Forslag og underskriftskampanjer",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Tillat deltakerne å laste opp ideer med en tids- og stemmebegrensning.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Forslag, underskriftskampanjer eller initiativer",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Rask avstemning",

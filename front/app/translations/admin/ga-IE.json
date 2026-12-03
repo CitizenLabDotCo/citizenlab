@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Lóighic",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Raon leathan cineálacha ceisteanna",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Níl sé ar fáil i do phlean.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Moltaí agus achainíocha",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Lig do rannpháirtithe smaointe a uaslódáil faoi theorainn ama agus vótála.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Tograí, achainíocha nó tionscnaimh",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Vótaíocht thapa",

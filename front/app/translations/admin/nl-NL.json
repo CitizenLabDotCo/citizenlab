@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Logica",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Breed scala aan vraagtypes",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Niet beschikbaar in je abonnement.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Voorstellen en petities",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Laat deelnemers ideeën uploaden met een tijdslimiet en een stemmenlimiet.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Voorstellen, petities of initiatieven",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Snelle peiling",

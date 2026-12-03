@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Logique",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Nombreux types de questions",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Non disponible dans votre abonnement.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Propositions et pétitions",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Invitez les participants à soumettre leurs propositions, qui devront recevoir un certain nombre de soutiens dans un délai imparti.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Recueillir des propositions ou des pétitions",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Sondage rapide",

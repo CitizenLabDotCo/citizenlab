@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Λογική",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Μεγάλο εύρος τύπων ερωτήσεων",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Δεν είναι διαθέσιμο στο πρόγραμμά σας.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Προτάσεις και αιτήματα",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Επιτρέψτε στους συμμετέχοντες να υποβάλλουν ιδέες με χρονικό περιορισμό και όριο ψήφων.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Προτάσεις, αναφορές ή πρωτοβουλίες",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Γρήγορη δημοσκόπηση",

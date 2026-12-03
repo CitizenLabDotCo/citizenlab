@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Lògica",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Àmplia gamma de tipus de preguntes",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "No disponible al teu pla.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Propostes i peticions",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Permet que els participants publiquin idees amb un límit de temps i de vots.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Propostes, peticions o iniciatives",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Enquesta ràpida",

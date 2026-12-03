@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Logika",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Szeroki zakres typów pytań",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Niedostępne w Twoim planie.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Propozycje i petycje",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Pozwól uczestnikom na przesyłanie pomysłów z limitem czasu i głosów.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Wnioski, petycje lub inicjatywy",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Szybka ankieta",

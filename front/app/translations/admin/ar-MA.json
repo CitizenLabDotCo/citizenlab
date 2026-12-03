@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "منطق",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "مجموعة واسعة من أنواع الأسئلة",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "غير متوفر في خطتك.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "مقترحات وعرائض",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "السماح للمشاركين برفع الأفكار مع تحديد مهلة زمنية وحد أقصى للأصوات.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "مقترحات، عرائض أو مبادرات",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "استطلاع سريع",

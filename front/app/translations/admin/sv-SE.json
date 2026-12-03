@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Logik",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Brett utbud av frågetyper",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Inte tillgängligt i din plan.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Förslag och namninsamlingar",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Ge deltagare möjlighet att ladda upp idéer med en tids- och röstbegränsning genom karta eller idékort.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "E-petion - samla in förslag som invånare kan rösta på",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Snabb omröstning",

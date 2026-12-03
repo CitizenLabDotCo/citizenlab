@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Mantık",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Çok çeşitli soru tipleri",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Planınızda mevcut değil.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Öneriler ve imza kampanyaları",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Katılımcıların bir zaman ve oy sınırı ile fikir yüklemelerine izin verin.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Teklifler, dilekçeler veya girişimler",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Hızlı anket",

@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Logika",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Platus klausimų tipų pasirinkimas",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Neprieinama jūsų plane.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Pasiūlymai ir peticijos",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Leiskite dalyviams įkelti idėjas, nustatydami laiko ir balsavimo limitą.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Pasiūlymai, peticijos ar iniciatyvos",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Greita apklausa",

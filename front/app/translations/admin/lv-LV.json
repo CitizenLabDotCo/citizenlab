@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Loģika",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Plašs jautājumu veidu klāsts",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Nav pieejams jūsu plānā.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Priekšlikumi un petīcijas",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Ļaujiet dalībniekiem augšupielādēt idejas, nosakot laika un balsošanas ierobežojumu.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Priekšlikumi, lūgumraksti vai iniciatīvas",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Ātra aptauja",

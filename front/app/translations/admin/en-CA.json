@@ -4494,6 +4494,7 @@
   "app.containers.AdminPage.phase.methodPicker.logic1": "Logic",
   "app.containers.AdminPage.phase.methodPicker.manyQuestionTypes1": "Wide range of question types",
   "app.containers.AdminPage.phase.methodPicker.notAvailableInYourPlan1": "Not available in your plan.",
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": "Proposals and petitions",
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": "Allow participants to upload ideas with a time and vote limit.",
   "app.containers.AdminPage.phase.methodPicker.proposalsTitle": "Proposals, petitions or initiatives",
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Quick poll",
