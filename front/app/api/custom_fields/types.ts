@@ -6,6 +6,7 @@ import { IFormCustomFieldStatementData } from 'api/custom_field_statements/types
 import { IMapConfig } from 'api/map_config/types';
 
 import { Keys } from 'utils/cl-react-query/types';
+import { Program } from 'utils/formLogic/types';
 
 import customFieldsKeys from './keys';
 
@@ -72,7 +73,6 @@ export type LogicType = {
 };
 
 export interface IAttributes {
-  temp_id?: string;
   logic: LogicType;
   key: string;
   code?: string;
@@ -152,7 +152,6 @@ export type IFlatCustomField = Omit<
   'attributes' | 'relationships'
 > &
   IAttributes & {
-    isLocalOnly?: boolean;
     mapConfig?: IMapConfig;
     options?: IOptionsType[];
     matrix_statements?: IMatrixStatementsType[];
@@ -160,11 +159,6 @@ export type IFlatCustomField = Omit<
   };
 
 export type ICustomFieldSettingsTab = 'content' | 'logic';
-
-export type IFlatCustomFieldWithIndex = IFlatCustomField & {
-  index: number;
-  defaultTab?: ICustomFieldSettingsTab;
-};
 
 type Optional<T, K extends keyof T> = Pick<Partial<T>, K> & Omit<T, K>;
 
@@ -204,7 +198,6 @@ export type IFlatCreateCustomField = Omit<
   >,
   'matrix_statements'
 > & {
-  isLocalOnly: boolean;
   matrix_statements?: ICreateMatrixStatementsType[];
 };
 
@@ -215,8 +208,6 @@ export interface ICustomFields {
     | IFormCustomFieldStatementData
     | ICustomFieldOptionImage['data']
   )[];
-}
-
-export interface ICustomField {
-  data: ICustomFieldResponse;
+  // Only with publicFields: the form's logic, compiled by the backend.
+  meta?: { logic_program?: Program };
 }

@@ -120,7 +120,7 @@ module ReportBuilder
         end
 
         def layout
-          render json: ContentBuilder::WebApi::V1::LayoutSerializer.new(
+          render json: ReportLayoutSerializer.new(
             report.layout,
             params: jsonapi_serializer_params
           ).serializable_hash
@@ -204,10 +204,9 @@ module ReportBuilder
           started = chat.with_lock do
             next false if chat.running? || report.running_generation_tracker
 
-            # The run writes the prompt it builds around these words onto this same
-            # message, as its context: the panel shows the question, the model is sent
-            # the question with the report.
-            turn = chat.messages.create!(role: 'user', content: message, author: current_user)
+            # Shown in the panel only. The model is sent the admin's words inside a
+            # prompt that carries the report, which the run records itself.
+            turn = chat.messages.create!(role: 'user', content: message, replayed: false, author: current_user)
             chat.update!(status: 'running', last_error_code: nil, turn_started_at: Time.current)
             # In the same transaction, so a turn is never marked running without a
             # job to end it.
@@ -256,7 +255,10 @@ module ReportBuilder
             .perform_later(
               report,
               instruction: message,
-              locale: current_user.locale.to_s,
+              # The report's own locale, not the locale of whoever is asking: a report
+              # is written in one language, and a chart added to it in another is a
+              # chart the rest of the report cannot be read with.
+              locale: (report.chat&.locale.presence || current_user.locale).to_s,
               craftjs_json: params[:craftjs_json]&.to_unsafe_h,
               # Which turn this job answers: by the time it runs, the chat may have
               # given up on it and moved on to a newer question.

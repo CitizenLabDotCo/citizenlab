@@ -18,6 +18,10 @@ module InputTypeStrategy
       true
     end
 
+    def supports_logic?
+      true
+    end
+
     def answers_eq(answers, value)
       answers.where("(value #>> '{}')::integer = ?", value)
     end
@@ -32,6 +36,10 @@ module InputTypeStrategy
 
     def answers_lteq(answers, value)
       answers.where("(value #>> '{}')::integer <= ?", value)
+    end
+
+    def logic_operators
+      %w[eq one_of none_of gt gte lt lte present absent]
     end
   end
 end

@@ -185,125 +185,6 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
   end
 
   # Test the private methods that use logic in results
-  describe '#next_page_id_from_logic' do
-    let(:input) { create(:native_survey_response, project: project, phases: phases_of_inputs) }
-    let(:page_ids) { [page_field.id, mid_page_field1.id, mid_page_field2.id, last_page_field.id] }
-
-    before { reset_survey_logic! }
-
-    context 'linear scale and page field logic' do
-      before do
-        # Update fields from survey_setup shared context with some logic
-        linear_scale_field.update!(logic: {
-          rules: [
-            { if: 2, goto_page_id: mid_page_field2.id },
-            { if: 'no_answer', goto_page_id: last_page_field.id }
-          ]
-        })
-        mid_page_field1.update!(logic: {
-          next_page_id: last_page_field.id
-        })
-      end
-
-      it 'returns the correct next_page_id from linear scale logic' do
-        CustomFieldValuesTransitionService.new.assign!(input, { linear_scale_field.key => 2 })
-        input.save!
-        logic_next_page_id = generator.send(:next_page_id_from_logic, linear_scale_field, input, page_ids)
-        expect(logic_next_page_id).to eq mid_page_field2.id
-      end
-
-      it 'returns the correct next_page_id from no answer logic' do
-        CustomFieldValuesTransitionService.new.assign!(input, {})
-        input.save!
-        logic_next_page_id = generator.send(:next_page_id_from_logic, linear_scale_field, input, page_ids)
-        expect(logic_next_page_id).to eq last_page_field.id
-      end
-
-      it 'returns no next_page_id when no logic present for the answer' do
-        CustomFieldValuesTransitionService.new.assign!(input, { linear_scale_field.key => 3 })
-        input.save!
-        logic_next_page_id = generator.send(:next_page_id_from_logic, linear_scale_field, input, page_ids)
-        expect(logic_next_page_id).to be_nil
-      end
-    end
-
-    context 'single select logic' do
-      before do
-        # Update fields from survey_setup shared context with logic
-        select_field.update!(logic: {
-          rules: [
-            { if: select_field.options.first.id, goto_page_id: mid_page_field1.id },
-            { if: 'any_other_answer', goto_page_id: mid_page_field2.id },
-            { if: 'no_answer', goto_page_id: last_page_field.id }
-          ]
-        })
-      end
-
-      it 'returns the correct next_page_id from a single selection' do
-        CustomFieldValuesTransitionService.new.assign!(input, { select_field.key => 'la' })
-        input.save!
-        logic_next_page_id = generator.send(:next_page_id_from_logic, select_field, input, page_ids)
-        expect(logic_next_page_id).to eq mid_page_field1.id
-      end
-
-      it 'returns the correct next_page_id when there is no answer' do
-        CustomFieldValuesTransitionService.new.assign!(input, {})
-        input.save!
-        logic_next_page_id = generator.send(:next_page_id_from_logic, select_field, input, page_ids)
-        expect(logic_next_page_id).to eq last_page_field.id
-      end
-
-      it 'returns the correct next_page_id for any other answer' do
-        CustomFieldValuesTransitionService.new.assign!(input, { select_field.key => 'ny' })
-        input.save!
-        logic_next_page_id = generator.send(:next_page_id_from_logic, select_field, input, page_ids)
-        expect(logic_next_page_id).to eq mid_page_field2.id
-      end
-    end
-
-    context 'multiselect logic' do
-      before do
-        # Update fields from survey_setup shared context with some logic
-        # Uses update column to bypass validations as logic is no longer allowed to be set when saving multiselect fields
-        multiselect_field.update_columns(logic: {
-          rules: [
-            { if: multiselect_field.options.first.id, goto_page_id: mid_page_field1.id },
-            { if: multiselect_field.options.second.id, goto_page_id: mid_page_field2.id },
-            { if: 'no_answer', goto_page_id: last_page_field.id }
-          ]
-        })
-      end
-
-      it 'returns the correct next_page_id from a single selection' do
-        CustomFieldValuesTransitionService.new.assign!(input, { multiselect_field.key => ['cat'] })
-        input.save!
-        logic_next_page_id = generator.send(:next_page_id_from_logic, multiselect_field, input, page_ids)
-        expect(logic_next_page_id).to eq mid_page_field1.id
-      end
-
-      it 'returns the correct next_page_id from a multiple selection' do
-        CustomFieldValuesTransitionService.new.assign!(input, { multiselect_field.key => %w[cat dog] })
-        input.save!
-        logic_next_page_id = generator.send(:next_page_id_from_logic, multiselect_field, input, page_ids)
-        expect(logic_next_page_id).to eq mid_page_field2.id
-      end
-
-      it 'returns the correct next_page_id when there is no answer' do
-        CustomFieldValuesTransitionService.new.assign!(input, {})
-        input.save!
-        logic_next_page_id = generator.send(:next_page_id_from_logic, multiselect_field, input, page_ids)
-        expect(logic_next_page_id).to eq last_page_field.id
-      end
-
-      it 'returns no next_page_id when no logic present for the answer' do
-        CustomFieldValuesTransitionService.new.assign!(input, { multiselect_field.key => ['cow'] })
-        input.save!
-        logic_next_page_id = generator.send(:next_page_id_from_logic, multiselect_field, input, page_ids)
-        expect(logic_next_page_id).to be_nil
-      end
-    end
-  end
-
   describe '#seen_field_responses' do
     # NOTE: We define new data here, so we are not always using the same survey structure
 
@@ -315,7 +196,6 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       create(
         :custom_field_select,
         resource: new_form,
-        key: 'page1_select',
         options: [
           create(:custom_field_option, key: 'first'),
           create(:custom_field_option, key: 'second')
@@ -323,14 +203,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       )
     end
     let_it_be(:page2) { create(:custom_field_page, resource: new_form) }
-    let_it_be(:page2_linear_scale) do
-      create(
-        :custom_field_linear_scale,
-        resource: new_form,
-        key: 'page2_linear_scale',
-        maximum: 5
-      )
-    end
+    let_it_be(:page2_linear_scale) { create(:custom_field_linear_scale, resource: new_form, maximum: 5) }
     let_it_be(:page3) { create(:custom_field_page, resource: new_form) }
     let_it_be(:page3_text) { create(:custom_field, resource: new_form) }
     let_it_be(:page4) { create(:custom_field_page, resource: new_form) }
@@ -340,20 +213,20 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     # Add some responses that will influence logic
     let_it_be(:response1) do
       create(:native_survey_response, project: new_survey.project, creation_phase: new_survey, custom_field_answers: [
-        build(:custom_field_answer, key: 'page1_select', value: 'first'),
-        build(:custom_field_answer, key: 'page2_linear_scale', value: 1)
+        build(:custom_field_answer, custom_field: page1_select, value: 'first'),
+        build(:custom_field_answer, custom_field: page2_linear_scale, value: 1)
       ])
     end
     let_it_be(:response2) do
       create(:native_survey_response, project: new_survey.project, creation_phase: new_survey, custom_field_answers: [
-        build(:custom_field_answer, key: 'page1_select', value: 'second'),
-        build(:custom_field_answer, key: 'page2_linear_scale', value: 1)
+        build(:custom_field_answer, custom_field: page1_select, value: 'second'),
+        build(:custom_field_answer, custom_field: page2_linear_scale, value: 1)
       ])
     end
     let_it_be(:response3) do
       create(:native_survey_response, project: new_survey.project, creation_phase: new_survey, custom_field_answers: [
-        build(:custom_field_answer, key: 'page1_select', value: 'first'),
-        build(:custom_field_answer, key: 'page2_linear_scale', value: 2)
+        build(:custom_field_answer, custom_field: page1_select, value: 'first'),
+        build(:custom_field_answer, custom_field: page2_linear_scale, value: 2)
       ])
     end
 

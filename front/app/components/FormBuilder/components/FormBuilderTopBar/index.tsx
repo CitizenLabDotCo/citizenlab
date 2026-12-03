@@ -10,7 +10,6 @@ import {
   Toggle,
   IconTooltip,
 } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 import styled from 'styled-components';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
@@ -55,6 +54,8 @@ type FormBuilderTopBarProps = {
   setAutosaveEnabled: Dispatch<SetStateAction<boolean>>;
   phaseId: string;
   onFormSave?: () => void;
+  isDirty: boolean;
+  customFields: IFlatCustomField[];
   // Nothing can be saved meanwhile, e.g. while the AI assistant works on the form.
   locked?: boolean;
 };
@@ -67,6 +68,8 @@ const FormBuilderTopBar = ({
   setAutosaveEnabled,
   phaseId,
   onFormSave,
+  isDirty,
+  customFields,
   locked = false,
 }: FormBuilderTopBarProps) => {
   const localize = useLocalize();
@@ -80,11 +83,6 @@ const FormBuilderTopBar = ({
   const { data: submissionCount } = useSubmissionsCount({
     phaseId,
   });
-  const {
-    formState: { isDirty },
-    watch,
-  } = useFormContext();
-  const customFields = watch('customFields') as IFlatCustomField[];
   const [showLeaveModal, setShowLeaveModal] = useState(false);
 
   const closeModal = () => {

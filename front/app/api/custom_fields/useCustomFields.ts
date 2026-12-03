@@ -27,6 +27,7 @@ const useCustomFields = ({
   return {
     ...result,
     data: flatCustomFields,
+    logicProgram: result.data?.meta?.logic_program,
   };
 };
 

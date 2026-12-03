@@ -7,15 +7,15 @@ class FormLogicService
     @option_index = fields.flat_map(&:options).index_by(&:id)
   end
 
-  def replace_temp_ids!(page_temp_ids_to_ids_mapping, option_temp_ids_to_ids_mapping)
+  # New options are referenced from logic by their temp_id until they are saved.
+  def replace_temp_ids!(option_temp_ids_to_ids_mapping)
     fields.each do |field|
       next if field.logic.blank?
 
-      if field.page?
-        replace_temp_ids_in_page_logic!(field, page_temp_ids_to_ids_mapping)
-      else
-        replace_temp_ids_in_field_logic!(field, page_temp_ids_to_ids_mapping, option_temp_ids_to_ids_mapping)
-      end
+      # Keys the walker does not know are kept, so the structure validation still sees them.
+      logic = field.logic.merge(FormLogic::ReferenceWalker.remap(field.logic, option_temp_ids_to_ids_mapping))
+      remove_impossible_rules!(field, logic) unless field.page?
+      field.update! logic: logic
     end
   end
 
@@ -30,16 +30,6 @@ class FormLogicService
       end
       all_valid && field_valid
     end
-  end
-
-  def remove_select_logic_option_from_custom_fields(frozen_custom_field_option)
-    custom_field = frozen_custom_field_option.custom_field
-
-    return unless custom_field&.logic.present? &&
-                  custom_field.logic['rules'].pluck('if').include?(frozen_custom_field_option.id)
-
-    custom_field.logic['rules'].reject! { |rule| rule['if'] == frozen_custom_field_option.id }
-    custom_field.save!
   end
 
   private
@@ -155,36 +145,22 @@ class FormLogicService
     )
   end
 
-  def replace_temp_ids_in_page_logic!(field, page_temp_ids_to_ids_mapping)
-    logic = field.logic
-    target_id = logic['next_page_id']
-    if page_temp_ids_to_ids_mapping.include?(target_id)
-      logic['next_page_id'] = page_temp_ids_to_ids_mapping[target_id]
-    end
-    field.update! logic: logic
+  # Remove rules on answers the question can't have, such as deleted options or values above the scale maximum
+  def remove_impossible_rules!(field, logic)
+    allowed_if_values = allowed_if_values(field)
+    logic['rules'].reject! { |rule| allowed_if_values.exclude?(rule['if']) } if allowed_if_values && logic['rules'].is_a?(Array)
   end
 
-  def replace_temp_ids_in_field_logic!(field, page_temp_ids_to_ids_mapping, option_temp_ids_to_ids_mapping)
-    logic = field.logic
-    rules = logic.fetch('rules', [])
-    rules.each do |rule|
-      value = rule['if']
-      if option_temp_ids_to_ids_mapping.include?(value)
-        rule['if'] = option_temp_ids_to_ids_mapping[value]
-      end
-      target_id = rule['goto_page_id']
-      if page_temp_ids_to_ids_mapping.include?(target_id)
-        rule['goto_page_id'] = page_temp_ids_to_ids_mapping[target_id]
-      end
-
-      # Remove any select options that do not exist - unless 'any_other_answer' or 'no_answer'
-      allowed_if_values = field.options.pluck(:id)
-      allowed_if_values << 'any_other_answer'
-      allowed_if_values << 'no_answer' unless field.required?
-      if field.supports_options? && allowed_if_values.exclude?(rule['if'])
-        rules.delete(rule)
-      end
+  def allowed_if_values(field)
+    answer_values = if field.supports_options?
+      field.options.pluck(:id)
+    elsif field.supports_linear_scale?
+      (1..field.maximum).to_a
     end
-    field.update! logic: logic
+    return unless answer_values
+
+    answer_values << 'any_other_answer'
+    answer_values << 'no_answer' unless field.required?
+    answer_values
   end
 end

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import {
   Box,
@@ -7,13 +7,16 @@ import {
   stylingConsts,
   colors,
 } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 
 import {
   ICustomFieldSettingsTab,
-  IFlatCustomFieldWithIndex,
+  IFlatCustomField,
 } from 'api/custom_fields/types';
 
+import {
+  FieldValidationErrors,
+  ServerFieldErrors,
+} from 'components/FormBuilder/edit/validation';
 import { getTranslatedStringKey } from 'components/FormBuilder/fieldLabels';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 import CloseIconButton from 'components/UI/CloseIconButton';
@@ -25,32 +28,51 @@ import messages from '../messages';
 import tracks from '../tracks';
 
 import ContentSettings from './ContentSettings';
+import { FieldChange, useFieldEditor } from './fieldEditor';
 import LogicSettings from './LogicSettings';
 import PrintSupportTooltip from './PrintSupportTooltip';
 
 interface Props {
-  field: IFlatCustomFieldWithIndex;
+  field: IFlatCustomField;
+  // All of the builder's fields: logic targets depend on the other fields.
+  fields: IFlatCustomField[];
+  onChange: (id: string, change: FieldChange) => void;
+  currentTab: ICustomFieldSettingsTab;
+  setCurrentTab: (tab: ICustomFieldSettingsTab) => void;
+  validationErrors?: FieldValidationErrors;
+  // Errors the server returned for this field on the last save.
+  serverErrors?: ServerFieldErrors;
+  // After a failed save, every validation error shows, not only those of
+  // inputs that were left.
+  showAllErrors: boolean;
   closeSettings: (triggerAutosave?: boolean) => void;
   builderConfig: ResolvedFormBuilderConfig;
 }
 
 const FormBuilderSettings = ({
   field,
+  fields,
+  onChange,
+  currentTab,
+  setCurrentTab,
+  validationErrors,
+  serverErrors,
+  showAllErrors,
   closeSettings,
   builderConfig,
 }: Props) => {
-  const [currentTab, setCurrentTab] = useState<ICustomFieldSettingsTab>(
-    field.defaultTab || 'content'
-  );
-  const { watch } = useFormContext();
+  const editor = useFieldEditor({
+    field,
+    onChange,
+    validationErrors,
+    serverErrors,
+    showAllErrors,
+  });
 
-  const translatedStringKey = getTranslatedStringKey(
-    watch(`customFields.${field.index}.input_type`),
-    field.key
-  );
+  const fieldType = field.input_type;
+  const translatedStringKey = getTranslatedStringKey(fieldType, field.key);
   const tabNotActiveBorder = `1px solid ${colors.grey400}`;
   const tabActiveBorder = `4px solid ${colors.primary}`;
-  const fieldType = watch(`customFields.${field.index}.input_type`);
 
   const getShowTabbedSettings = () => {
     const isFieldWithLogicTab = [
@@ -149,15 +171,14 @@ const FormBuilderSettings = ({
         </Box>
       )}
       {(!showTabbedSettings ||
-        !builderConfig.isLogicEnabled || // TODO: Fix this the next time the file is edited.
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        (showTabbedSettings && currentTab === 'content')) && (
-        <ContentSettings field={field} builderConfig={builderConfig} />
+        !builderConfig.isLogicEnabled ||
+        currentTab === 'content') && (
+        <ContentSettings editor={editor} builderConfig={builderConfig} />
       )}
       {showTabbedSettings && currentTab === 'logic' && (
         <LogicSettings
-          field={field}
-          key={field.index}
+          editor={editor}
+          fields={fields}
           builderConfig={builderConfig}
         />
       )}

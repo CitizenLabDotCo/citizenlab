@@ -70,6 +70,11 @@ module AIAssistant
       conversation.with_lock { conversation.messages.create!(run: self, **attributes) }
     end
 
+    # What this run sent to and got from the model, oldest first, with their tool calls:
+    # what the next turn replays. The closing reply the panel shows is left out — the
+    # model wrote that sentence itself, and would be sent its own words back.
+    def replayed_messages = messages.replayed.includes(:tool_calls)
+
     # This run's work is what the subject holds, as opposed to a run that stopped for
     # a respectable reason and still wrote nothing.
     def applied? = applied_at.present?
@@ -87,7 +92,7 @@ module AIAssistant
     def cancel_requested? = cancel_requested_at.present?
     def stopped_early? = STOPPED_EARLY.include?(stopped_because)
 
-    def rounds = messages.where(role: 'assistant').count
+    def rounds = replayed_messages.where(role: 'assistant').count
 
     # What the run cost, once the provider's cache is taken into account. A cache read
     # figure of zero on a multi-round run means the prompt is not stable and every

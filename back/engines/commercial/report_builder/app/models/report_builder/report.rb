@@ -182,9 +182,12 @@ module ReportBuilder
       chat.with_lock do
         next unless chat.running?
 
-        # No run wrote it, so it is not replayed to the model; it is the admin's
-        # answer, and it is theirs because their question is what went unanswered.
-        chat.messages.create!(role: 'assistant', content: FAILED_TURN_REPLY, author_id: latest_question&.author_id)
+        # The panel's answer, not the model's: no run wrote it, and the model never
+        # hears it. It is the admin's because their question is what went unanswered.
+        chat.messages.create!(
+          role: 'assistant', content: FAILED_TURN_REPLY, replayed: false,
+          author_id: latest_question&.author_id
+        )
         chat.fail_turn!(error_code)
       end
     end

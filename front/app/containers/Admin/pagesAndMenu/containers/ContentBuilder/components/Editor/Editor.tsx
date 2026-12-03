@@ -1,12 +1,13 @@
 import React, { lazy, Suspense } from 'react';
 
-import { colors } from '@citizenlab/cl2-component-library';
+import { Box, colors } from '@citizenlab/cl2-component-library';
 import {
   Editor as CraftEditor,
   SerializedNodes,
   Resolver,
 } from '@craftjs/core';
 
+import { useVerticalRhythmMargin } from 'components/admin/ContentBuilder/verticalRhythm';
 import { ScopedDndContext } from 'components/admin/ResourceList/SortableList';
 
 // Only the builder renders nodes through RenderNode; previews use PlainDiv.
@@ -23,7 +24,9 @@ type EditorProps = {
 
 // Without this, craftjs crashes.
 const PlainDiv = ({ render }) => {
-  return <div>{render}</div>;
+  const marginTop = useVerticalRhythmMargin();
+
+  return <Box mt={marginTop}>{render}</Box>;
 };
 
 const LazyRenderNode = ({ render }: { render: React.ReactNode }) => (

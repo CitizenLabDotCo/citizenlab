@@ -1,5 +1,4 @@
 import { createSurveyProject } from './utils';
-import { v4 as uuidv4 } from 'uuid';
 
 describe('Survey question logic', () => {
   let projectId: string | undefined;
@@ -20,108 +19,60 @@ describe('Survey question logic', () => {
     }
   });
 
-  it.skip('allows setting logic for select question', () => {
+  it('allows setting logic for select question before the form is saved', () => {
     cy.setAdminLoginCookie();
-    cy.intercept('GET', `/web_api/v1/phases/${phaseId}/custom_fields**`).as(
-      'getCustomFields'
-    );
     cy.visit(`/admin/projects/${projectId}/phases/${phaseId}/survey-form/edit`);
-    cy.wait('@getCustomFields', { timeout: 10000 });
-
-    cy.dataCy('e2e-field-row').first();
-    cy.wait(1000);
-
     cy.dataCy('e2e-field-row').should('have.length', 3);
 
-    // Add a new page
+    // The helper moves each new page down after dropping it, which needs the
+    // canvas to have settled.
     cy.wait(1000);
-    cy.dataCy('e2e-page').click();
+    cy.addItemToFormBuilder('#toolbox_page');
     cy.dataCy('e2e-field-row').should('have.length', 4);
-
-    // Add another page
     cy.wait(1000);
-    cy.dataCy('e2e-page').click();
+    cy.addItemToFormBuilder('#toolbox_page');
     cy.dataCy('e2e-field-row').should('have.length', 5);
+
+    // Set the logic of the question before the new pages are saved
+    cy.dataCy('e2e-field-row').eq(1).click();
+    cy.dataCy('e2e-form-builder-logic-tab').click();
+    // Two options, any other answer and no answer
+    cy.dataCy('e2e-add-rule-button').should('have.length', 4);
+
+    // First option goes straight to the ending
+    cy.dataCy('e2e-add-rule-button').first().click();
+    cy.dataCy('e2e-rule-input-select').first().find('select').select('Ending');
+
+    // No answer goes to page 3
+    cy.dataCy('e2e-add-rule-button').eq(2).click();
+    cy.dataCy('e2e-rule-input-select').eq(1).find('select').select('Page 3');
 
     cy.intercept(
       'PATCH',
       `/web_api/v1/phases/${phaseId}/custom_fields/update_all`
     ).as('updateCustomFields');
-    cy.intercept('GET', `/web_api/v1/phases/${phaseId}/custom_fields**`).as(
-      'getCustomFieldsAfterSave'
-    );
-
-    // Save
-    // TODO: this should not be necessary, but it is because of a bug
-    // where we can't change survey logic until we save the survey
-    // See https://www.notion.so/govocal/Cannot-add-survey-logic-sometimes-1929663b7b268020a8b4c9fb6912269a
     cy.get('form').submit();
-    cy.wait('@updateCustomFields');
-    cy.wait('@getCustomFieldsAfterSave');
-
+    cy.wait('@updateCustomFields').its('response.statusCode').should('eq', 200);
     cy.get('[data-testid="feedbackSuccessMessage"]').should('be.visible');
 
-    // Open settings
-    cy.dataCy('e2e-field-row').eq(1).click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-
-    // Set first answer to go straight to ending
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').first().should('be.visible');
-    cy.wait(1000);
-    cy.dataCy('e2e-rule-input-select').first().find('select');
-    cy.wait(1000);
-    cy.dataCy('e2e-rule-input-select')
-      .first()
-      .find('select')
-      .select('Ending', { force: true });
-    cy.wait(3000);
-    cy.dataCy('e2e-rule-input-select').first().should('be.visible');
-
-    // Set no answer to go to page 3
-    cy.dataCy('e2e-add-rule-button').eq(2).click();
-
-    cy.dataCy('e2e-rule-input-select').eq(1).find('select').select('Page 3');
-    cy.wait(1000);
-
-    // Save again
-    cy.get('form').submit();
-    cy.wait(1000);
-    cy.get('[data-testid="feedbackSuccessMessage"]');
-    cy.wait(1000);
-
-    // Take survey and make sure it works as expected
+    // Take the survey
     cy.visit(`/projects/${projectSlug}/surveys/new/${phaseId}`);
-    cy.reload();
 
-    // Select first option
-    cy.get('[data-testid="radio-container"]').first().click({ force: true });
+    // The first option ends the survey
+    cy.get('[data-testid="radio-container"]').first().click();
+    cy.dataCy('e2e-submit-form').should('exist');
 
-    // Make sure submit button is shown
-    cy.dataCy('e2e-submit-form');
-    cy.wait(2000);
-
-    // Instead select option 2
+    // The second option has no rule: the next page is page 2
     cy.get('[data-testid="radio-container"]').eq(1).click();
-
-    // Go to next page
-    cy.wait(1000);
     cy.dataCy('e2e-next-page').click();
+    cy.dataCy('e2e-page-number-2').should('exist');
 
-    // Make sure we're on page 2
-    cy.dataCy('e2e-page-number-2');
-
-    // Go back, deselect option 2
-    cy.wait(1000);
+    // Without an answer, the next page is page 3
     cy.dataCy('e2e-previous-page').click();
-    cy.dataCy('e2e-page-number-1');
-    cy.wait(1000);
+    cy.dataCy('e2e-page-number-1').should('exist');
     cy.get('[data-testid="radio-container"]').eq(1).click();
-
-    // Go to next page, make sure we're on page 3
-    cy.wait(1000);
     cy.dataCy('e2e-next-page').click();
-    cy.dataCy('e2e-page-number-3');
+    cy.dataCy('e2e-page-number-3').should('exist');
   });
 });
 
@@ -143,7 +94,7 @@ describe('Bug: ambiguity around missing values in survey logic', () => {
           const body = {
             custom_fields: [
               {
-                id: 'd99d4aaf-0b15-4b49-b9dc-58be06c6656',
+                id: 'd99d4aaf-0b15-4b49-b9dc-58be06c66560',
                 input_type: 'page',
                 logic: {},
                 required: false,
@@ -382,6 +333,10 @@ describe('Bug: ambiguity around missing values in survey logic', () => {
     cy.get('[data-testid="radio-container"]').first();
     cy.wait(1000);
     cy.get('[data-testid="radio-container"]').first().click();
+    cy.get('[data-testid="radio-container"]')
+      .first()
+      .find('input')
+      .should('be.checked');
 
     // Go to next page
     cy.wait(1000);
@@ -389,7 +344,7 @@ describe('Bug: ambiguity around missing values in survey logic', () => {
     cy.wait(1000);
     cy.dataCy('e2e-next-page').click();
 
-    // Expect to be on page 3
-    cy.dataCy('e2e-page-number-3');
+    // Option 1 goes to page 2
+    cy.dataCy('e2e-page-number-2').should('exist');
   });
 });

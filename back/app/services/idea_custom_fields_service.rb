@@ -54,12 +54,18 @@ class IdeaCustomFieldsService
     enabled_fields_with_other_options.select(&:supports_xlsx_import?)
   end
 
-  def fields_to_validate_on_import
-    # Currently we do not handle forms with logic, since we cannot validate required
-    # fields as the logic may hide required fields based on previous answers.
-    return [] if form_has_logic?
-
-    enabled_fields.select { |f| f.required? && !f.built_in? && f.supports_submission? }
+  # The required questions on the idea's path through the form's logic that it leaves
+  # unanswered. Built-in fields are left to the idea's own validations.
+  def unanswered_required_fields_on_import(idea)
+    fields = @import_fields ||= enabled_fields
+    @import_guard ||= FormLogic::SubmissionGuard.new(fields)
+    answer_values = idea.answer_values_by_key
+    values = fields.reject(&:page?).each_with_object({}) do |field, result|
+      value = answer_values[field.key]
+      result[field.key] = value unless value.nil?
+    end
+    missing_keys = @import_guard.call(values, publishing: true).missing_required_keys
+    fields.select { |f| missing_keys.include?(f.key) && !f.built_in? && f.supports_submission? }
   end
 
   def enabled_fields
@@ -111,7 +117,6 @@ class IdeaCustomFieldsService
   def duplicate_all_fields
     fields = all_fields
     logic_id_map = {}
-    logic_catch_all_values = %w[any_other_answer no_answer]
     copied_fields = fields.map do |field|
       # Duplicate fields to return with a new id
       copied_field = field.dup
@@ -153,26 +158,19 @@ class IdeaCustomFieldsService
       copied_field
     end
 
-    # Update the logic
-    copied_fields.map do |field|
-      if field.logic['rules']
-        field.logic['rules'].map! do |rule|
-          rule['if'] = logic_id_map[rule['if']] unless logic_catch_all_values.include?(rule['if'])
-          rule['goto_page_id'] = logic_id_map[rule['goto_page_id']]
-          rule
-        end
-      elsif field.logic['next_page_id']
-        field.logic['next_page_id'] = logic_id_map[field.logic['next_page_id']]
-      end
-      field
+    # Update the logic. A rule or page default whose target is not in the form is dropped, as
+    # the copy could not be saved with it. The old literal end target is kept, as the logic
+    # engine still follows it.
+    copied_fields.each do |field|
+      logic = field.logic
+      missing_targets = (Array(logic['rules']).pluck('goto_page_id') + [logic['next_page_id']]).uniq
+        .reject { |target| logic_id_map.key?(target) || target == FormLogic::LegacyNormalizer::OLD_END_TARGET }
+      logic = missing_targets.reduce(logic) { |result, target| FormLogic::ReferenceWalker.drop_field(result, target) }
+      field.logic = FormLogic::ReferenceWalker.remap(logic, logic_id_map)
     end
   end
 
   private
-
-  def form_has_logic?
-    all_fields.any? { |field| field.logic.present? && field.logic != { 'rules' => [] } }
-  end
 
   # @param fields [Enumerable<CustomField>]
   # @return [Array<CustomField>]

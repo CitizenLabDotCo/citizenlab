@@ -144,7 +144,8 @@ resource 'Reports' do
           relationships: {
             layout: { data: { id: layout.id, type: 'content_builder_layout' } },
             owner: { data: { id: report.owner_id, type: 'user' } },
-            phase: { data: nil }
+            phase: { data: nil },
+            project: { data: nil }
           }
         )
 
@@ -391,7 +392,8 @@ resource 'Reports' do
           relationships: {
             layout: { data: { id: be_a(String), type: 'content_builder_layout' } },
             owner: { data: { id: be_a(String), type: 'user' } },
-            phase: { data: nil }
+            phase: { data: nil },
+            project: { data: nil }
           }
         )
 
@@ -853,8 +855,9 @@ resource 'Reports' do
 
       example 'Read the report chat' do
         run = create(:report_run, report: report, kind: 'revision', applied_at: Time.current)
-        run.append_message!(role: 'user', content: 'shorter please', model_text: 'shorter please. The report reads:')
-        run.append_message!(role: 'assistant', content: 'Done.', model_text: 'Patched it.')
+        report.chat!(locale: 'en').messages.create!(role: 'user', content: 'shorter please', replayed: false)
+        run.append_message!(role: 'user', content: 'shorter please. The report reads:', displayed: false)
+        run.append_message!(role: 'assistant', content: 'Done.', replayed: false)
 
         do_request
         assert_status 200
@@ -868,7 +871,7 @@ resource 'Reports' do
 
       example 'An answer from a run that saved nothing did not change the layout', document: false do
         run = create(:report_run, report: report, kind: 'revision')
-        run.append_message!(role: 'assistant', content: 'It shows weekly participants.')
+        run.append_message!(role: 'assistant', content: 'It shows weekly participants.', replayed: false)
 
         do_request
         expect(response_data[:attributes][:turns].last[:changed_layout]).to be false
@@ -876,7 +879,7 @@ resource 'Reports' do
 
       example 'A turn the model still owes an answer to is pending', document: false do
         chat = report.chat!(locale: 'en')
-        chat.messages.create!(role: 'user', content: 'shorter please')
+        chat.messages.create!(role: 'user', content: 'shorter please', replayed: false)
         chat.update!(status: 'running', turn_started_at: Time.current)
 
         do_request
@@ -885,7 +888,7 @@ resource 'Reports' do
 
       example 'A turn whose job never came back is answered as failed', document: false do
         chat = report.chat!(locale: 'en')
-        chat.messages.create!(role: 'user', content: 'shorter please')
+        chat.messages.create!(role: 'user', content: 'shorter please', replayed: false)
         chat.update!(status: 'running', turn_started_at: 2.hours.ago)
 
         do_request
@@ -952,7 +955,7 @@ resource 'Reports' do
         # The model gets the admin's words inside a prompt the run writes itself.
         # A report's chat is shared, so who asked is only recorded on the message.
         expect(report.chat.messages.sole).to have_attributes(
-          content: message, model_text: nil, author_id: current_user.id
+          content: message, displayed: true, replayed: false, author_id: current_user.id
         )
       end
 
@@ -982,6 +985,20 @@ resource 'Reports' do
 
         enqueued = QueJob.by_job_class(ReportBuilder::ReviseReportJob).last
         expect(enqueued.args.to_json).to include 'only-in-the-editor'
+      end
+
+      # Otherwise an admin reading the platform in another language gets a chart
+      # written in theirs, in the middle of a report written in one language.
+      example 'The turn is written in the report\'s language, not the reader\'s', :active_job_que_adapter,
+        document: false do
+        report.chat!(locale: 'en')
+        current_user.update!(locale: 'nl-NL')
+
+        do_request
+        assert_status 201
+
+        enqueued = QueJob.by_job_class(ReportBuilder::ReviseReportJob).last
+        expect(enqueued.args.to_json).to include '"locale":"en"'
       end
 
       example '[error] Ask while a turn is running', :active_job_que_adapter do

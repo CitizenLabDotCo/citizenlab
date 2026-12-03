@@ -159,6 +159,65 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       end
     end
 
+    context 'rules that are not about an option' do
+      let!(:scale_field) do
+        create(:custom_field_linear_scale, resource: custom_form, title_multiloc: { 'en' => 'How much?' }, maximum: 5).tap do |field|
+          field.insert_at(select_field.ordering + 1)
+        end
+      end
+
+      before do
+        select_field.update!(logic: { 'rules' => [
+          { 'if' => select_field.options.first.id, 'goto_page_id' => page2.id },
+          { 'if' => 'any_other_answer', 'goto_page_id' => end_page.id },
+          { 'if' => 'no_answer', 'goto_page_id' => end_page.id }
+        ] })
+        scale_field.update!(logic: { 'rules' => [{ 'if' => 1, 'goto_page_id' => end_page.id }] })
+      end
+
+      it 'describes any_other_answer for each option it covers, no_answer and linear scale rules' do
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+
+        instructions = fields.find { |f| f[:id] == scale_field.id }[:logic_instructions]
+        expect(instructions.split('<br>')).to eq [
+          '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section B</strong> next.</em>',
+          '<em>If you answered <strong>B</strong> for Question 1, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you did not answer Question 1, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you answered <strong>1</strong> for Question 2, you <strong>do not</strong> need to answer any further questions.</em>'
+        ]
+      end
+
+      it 'puts the page default after the question rules, as respondents follow it only when no rule applies' do
+        page1.update!(logic: { 'next_page_id' => page2.id })
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+
+        instructions = fields.find { |f| f[:id] == scale_field.id }[:logic_instructions].split('<br>')
+        expect(instructions.size).to eq 5
+        expect(instructions.last).to eq '<em>Go to <strong>Section B</strong> next.</em>'
+      end
+    end
+
+    context 'rules that jump to a later page' do
+      let!(:page3) { create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Third page' }).tap { |page| page.insert_at(end_page.ordering) } }
+
+      it 'describes an option rule and page logic that jump to it' do
+        select_field.update!(logic: { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => page3.id }] })
+        page2.update!(logic: { 'next_page_id' => page3.id })
+        fields = build_field_hashes
+        generator.attach_logic_instructions(fields)
+
+        expect(fields.find { |f| f[:id] == select_field.id }[:logic_instructions])
+          .to eq '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section C</strong> next.</em>'
+        expect(fields.find { |f| f[:id] == text_field.id }[:logic_instructions]).to eq '<em>Go to <strong>Section C</strong> next.</em>'
+      end
+    end
+
     context 'no logic on the form' do
       it 'does not attach any instructions' do
         fields = build_field_hashes

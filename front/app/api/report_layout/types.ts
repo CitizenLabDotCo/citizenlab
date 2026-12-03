@@ -14,6 +14,7 @@ export interface ReportLayout {
     code: 'report';
     created_at: string;
     updated_at: string;
+    data_refreshed_at: string | null;
     craftjs_json: CraftJson;
   };
 }

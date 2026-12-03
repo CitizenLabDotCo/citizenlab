@@ -2,6 +2,9 @@
 
 module IdeaCustomFields
   class UpdateAllService
+    # Lowercase only: the database stores ids in lowercase, and logic must point to them as stored.
+    UUID_FORMAT = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/
+
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
 
     def initialize(custom_form, current_user, custom_fields:, fields_last_updated_at: nil, form_save_type: nil, form_opened_at: nil, params_size: nil)
@@ -18,16 +21,19 @@ module IdeaCustomFields
     end
 
     def update_all
-      validation_errors = validate
-      return Result.failure(validation_errors) if validation_errors
-
-      page_temp_ids_to_ids_mapping = {}
       option_temp_ids_to_ids_mapping = {}
 
-      update_fields!(page_temp_ids_to_ids_mapping, option_temp_ids_to_ids_mapping)
-      @custom_form.reload if @custom_form.persisted?
-      update_logic!(page_temp_ids_to_ids_mapping, option_temp_ids_to_ids_mapping)
-      update_form!
+      ActiveRecord::Base.transaction do
+        # Concurrent saves of the same form wait here, so the stale check sees the other save's changes.
+        @custom_form.lock! if @custom_form.persisted?
+        validation_errors = validate
+        raise UpdateAllFailedError, validation_errors if validation_errors
+
+        update_fields!(option_temp_ids_to_ids_mapping)
+        @custom_form.reload if @custom_form.persisted?
+        update_logic!(option_temp_ids_to_ids_mapping)
+        update_form!
+      end
 
       Result.success(IdeaCustomFieldsService.new(@custom_form).all_fields)
     rescue UpdateAllFailedError => e
@@ -56,57 +62,68 @@ module IdeaCustomFields
       raise UpdateAllFailedError, { form: [{ error: 'stale_data' }] }
     end
 
-    def update_fields!(page_temp_ids_to_ids_mapping, option_temp_ids_to_ids_mapping)
+    def update_fields!(option_temp_ids_to_ids_mapping)
       idea_custom_fields_service = IdeaCustomFieldsService.new(@custom_form)
       fields = idea_custom_fields_service.all_fields
       fields_by_id = fields.index_by(&:id)
       given_fields = @custom_fields_from_params
       given_field_ids = given_fields.pluck(:id)
 
-      ActiveRecord::Base.transaction do
-        delete_fields = []
-        delete_fields = fields.reject { |field| given_field_ids.include?(field.id) } if @custom_form.persisted?
-        delete_fields.each { |field| delete_field!(field) }
+      delete_fields = []
+      delete_fields = fields.reject { |field| given_field_ids.include?(field.id) } if @custom_form.persisted?
+      delete_fields.each { |field| delete_field!(field) }
 
-        processed_field_ids = []
+      processed_field_ids = []
 
-        given_fields.each_with_index do |field_params, index|
-          options_params = field_params.delete(:options)
-          statements_params = field_params.delete(:matrix_statements)
+      given_fields.each_with_index do |field_params, index|
+        options_params = field_params.delete(:options)
+        statements_params = field_params.delete(:matrix_statements)
 
-          if field_params[:id] && fields_by_id.key?(field_params[:id])
-            field = fields_by_id[field_params[:id]]
-            next unless update_field!(field, field_params, index)
-          else
-            field = create_field!(field_params, page_temp_ids_to_ids_mapping, index)
-            next unless field
-          end
-
-          if options_params
-            option_mapping = update_options!(field, options_params, index)
-            option_temp_ids_to_ids_mapping.merge!(option_mapping)
-          end
-
-          update_statements!(field, statements_params, index) if statements_params
-          relate_map_config_to_field(field, field_params, index)
-          processed_field_ids << field.id
-          count_fields(field)
+        # Logic points to a new page by the id the page is sent with.
+        if field_params[:temp_id].present?
+          @errors[index.to_s] = { temp_id: [{ error: 'unsupported' }] }
+          next
         end
 
-        raise UpdateAllFailedError, @errors if @errors.present?
+        if field_params[:id] && fields_by_id.key?(field_params[:id])
+          field = fields_by_id[field_params[:id]]
+          next unless update_field!(field, field_params, index)
+        else
+          field = create_field!(field_params, index)
+          next unless field
+        end
 
-        CustomField.where(resource: @custom_form).bulk_reorder!(processed_field_ids)
+        if options_params
+          option_mapping = update_options!(field, options_params, index)
+          option_temp_ids_to_ids_mapping.merge!(option_mapping)
+        end
+
+        update_statements!(field, statements_params, index) if statements_params
+        relate_map_config_to_field(field, field_params, index)
+        processed_field_ids << field.id
+        count_fields(field)
       end
+
+      raise UpdateAllFailedError, @errors if @errors.present?
+
+      CustomField.where(resource: @custom_form).bulk_reorder!(processed_field_ids)
     end
 
-    def create_field!(field_params, page_temp_ids_to_ids_mapping, index)
+    def create_field!(field_params, index)
       participation_method = @custom_form.participation_context.pmethod
       if field_params['code'].nil? && participation_method.allowed_extra_field_input_types.exclude?(field_params['input_type'])
         @errors[index.to_s] = { input_type: [{ error: 'inclusion', value: field_params['input_type'] }] }
         return false
       end
 
-      create_params = field_params.except('temp_id').to_h
+      # A new field is created with the id the client sends, so ids stay the same across saves.
+      id_error = new_field_id_error(field_params[:id])
+      if id_error
+        @errors[index.to_s] = { id: [{ error: id_error }] }
+        return false
+      end
+
+      create_params = field_params.to_h
       if create_params.key?('code') && !create_params['code'].nil?
         default_field = participation_method.default_fields(@custom_form).find do |field|
           field.code == create_params['code']
@@ -119,13 +136,19 @@ module IdeaCustomFields
 
       SideFxCustomFieldService.new.before_create(field, @current_user)
       if field.save
-        page_temp_ids_to_ids_mapping[field_params[:temp_id]] = field.id if field_params[:temp_id]
         SideFxCustomFieldService.new.after_create(field, @current_user)
         field
       else
         @errors[index.to_s] = field.errors.details
         false
       end
+    end
+
+    def new_field_id_error(id)
+      return if id.nil?
+      return 'invalid' unless UUID_FORMAT.match?(id.to_s)
+
+      'taken' if CustomField.exists?(id: id)
     end
 
     def update_field!(field, field_params, index)
@@ -199,7 +222,7 @@ module IdeaCustomFields
       return unless image_id
 
       if image_id == ''
-        option.image.destroy!
+        option.image&.destroy!
       else
         begin
           image = CustomFieldOptionImage.find(image_id)
@@ -298,10 +321,10 @@ module IdeaCustomFields
       @errors[field_index.to_s][:statements][statement_index.to_s] = statements_errors
     end
 
-    def update_logic!(page_temp_ids_to_ids_mapping, option_temp_ids_to_ids_mapping)
+    def update_logic!(option_temp_ids_to_ids_mapping)
       fields = IdeaCustomFieldsService.new(@custom_form).all_fields
       form_logic = FormLogicService.new(fields)
-      form_logic.replace_temp_ids!(page_temp_ids_to_ids_mapping, option_temp_ids_to_ids_mapping)
+      form_logic.replace_temp_ids!(option_temp_ids_to_ids_mapping)
 
       return if form_logic.valid?
 
