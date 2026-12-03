@@ -41,7 +41,7 @@ class LLMSelector
     ::Analysis::LLM::Gemini3Pro,
     ::Analysis::LLM::Gemini3Flash,
     ::Analysis::LLM::MistralSmall4,
-    ::Analysis::LLM::MistralLarge4
+    ::Analysis::LLM::MistralLarge4Low
   ]
 
   USE_CASES = [
@@ -60,19 +60,19 @@ class LLMSelector
     LLMUseCase.new(
       key: 'sensemaking_comments_summarization',
       description: 'Summarization of the comments on one input in sensemaking',
-      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeOpus46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4],
+      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeOpus46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4Low],
       default_model: ::Analysis::LLM::GPT54
     ),
     LLMUseCase.new(
       key: 'wise_voice_detection',
       description: 'Detection of authors with special knowledge (wise voices) in inputs and comments',
-      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4],
+      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4Low],
       default_model: ::Analysis::LLM::GPT54
     ),
     LLMUseCase.new(
       key: 'authoring_assistance_custom_prompt',
       description: 'Answer to a custom prompt in the authoring assistance for an input',
-      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4],
+      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4Low],
       default_model: ::Analysis::LLM::GPT54
     ),
     LLMUseCase.new(
@@ -97,7 +97,7 @@ class LLMSelector
     LLMUseCase.new(
       key: 'idea_feed_live_topic_model',
       description: 'Automatically manage the tags in the Idea Feed constantly.',
-      supported_models: [::Analysis::LLM::ClaudeOpus46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4],
+      supported_models: [::Analysis::LLM::ClaudeOpus46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4Low],
       default_model: ::Analysis::LLM::ClaudeOpus46
     ),
     LLMUseCase.new(
@@ -117,7 +117,7 @@ class LLMSelector
     LLMUseCase.new(
       key: 'form_sync',
       description: 'Extract handwritten survey responses from scanned PDF forms',
-      supported_models: [::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Flash, ::Analysis::LLM::MistralLarge4],
+      supported_models: [::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Flash, ::Analysis::LLM::MistralLarge4Low],
       default_model: ::Analysis::LLM::ClaudeSonnet46
     ),
     LLMUseCase.new(

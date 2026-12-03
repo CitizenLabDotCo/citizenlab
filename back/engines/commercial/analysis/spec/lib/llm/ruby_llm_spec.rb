@@ -77,4 +77,38 @@ RSpec.describe Analysis::LLM::RubyLLM do
       end
     end
   end
+
+  describe 'chat_params' do
+    context 'when the model defines chat params' do
+      let(:subclass) do
+        Class.new(described_class) do
+          def model
+            'gpt-vocal'
+          end
+
+          def chat_params
+            { reasoning_effort: 'low' }
+          end
+        end
+      end
+
+      it 'sends them with the chat' do
+        expect(chat).to receive(:with_params).with(reasoning_effort: 'low').and_return(chat)
+
+        service.chat('Hello?')
+      end
+
+      it 'sends them with the streamed chat' do
+        expect(chat).to receive(:with_params).with(reasoning_effort: 'low').and_return(chat)
+
+        service.chat_async('Hello?') { nil }
+      end
+    end
+
+    it 'sends no params when the model defines none' do
+      expect(chat).not_to receive(:with_params)
+
+      service.chat('Hello?')
+    end
+  end
 end
