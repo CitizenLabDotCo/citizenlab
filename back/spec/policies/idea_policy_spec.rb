@@ -358,7 +358,7 @@ describe IdeaPolicy do
     let!(:space) { create(:space) }
     let(:project) { create(:single_phase_native_survey_project, space: space) }
     let!(:folder) { create(:project_folder, projects: [project], space: space) }
-    let(:idea) { create(:native_survey_response, project: project) }
+    let(:idea) { create(:native_survey_response, project: project, channel: 'paper') }
 
     context 'for a visitor' do
       let(:user) { nil }
@@ -529,6 +529,16 @@ describe IdeaPolicy do
 
       it_behaves_like 'moderator on native survey response outside their scope'
     end
+
+    context 'when the response was submitted online' do
+      let(:idea) { create(:native_survey_response, project: project, channel: 'online') }
+      let(:user) { create(:admin) }
+
+      it do
+        is_expected.not_to permit(:update_answers)
+        is_expected.to permit(:answer_edits)
+      end
+    end
   end
 
   context 'on a community monitor survey response' do
@@ -536,7 +546,7 @@ describe IdeaPolicy do
     let(:idea) do
       create(:idea_status_proposed)
       project = create(:community_monitor_project)
-      create(:native_survey_response, project: project, creation_phase: project.phases.first)
+      create(:native_survey_response, project: project, creation_phase: project.phases.first, channel: 'paper')
     end
 
     it { is_expected.not_to permit(:update_answers) }

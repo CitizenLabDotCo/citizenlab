@@ -223,6 +223,35 @@ describe WebApi::V1::IdeaSerializer do
     end
   end
 
+  describe 'answers_editable' do
+    let(:channel) { 'paper' }
+    let(:survey_response) do
+      create(:idea_status_proposed)
+      create(:native_survey_response, channel:)
+    end
+
+    def answers_editable_for(user)
+      described_class.new(survey_response, params: { current_user: user }).serializable_hash.dig(:data, :attributes)
+    end
+
+    it 'is true for the managers of the project on a paper response' do
+      moderator = create(:project_moderator, projects: [survey_response.project])
+      expect(answers_editable_for(moderator)[:answers_editable]).to be true
+    end
+
+    context 'on an online response' do
+      let(:channel) { 'online' }
+
+      it 'is false for the managers of the project' do
+        expect(answers_editable_for(create(:admin))[:answers_editable]).to be false
+      end
+    end
+
+    it 'is hidden from the respondent' do
+      expect(answers_editable_for(survey_response.author)).not_to have_key(:answers_editable)
+    end
+  end
+
   describe 'input_topics' do
     let(:idea) { create(:idea) }
     let(:public_tag) { create(:input_topic, project: idea.project) }

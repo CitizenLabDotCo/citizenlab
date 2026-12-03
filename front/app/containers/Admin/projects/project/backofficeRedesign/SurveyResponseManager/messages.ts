@@ -136,6 +136,11 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.editAnswers',
     defaultMessage: 'Edit answers',
   },
+  onlineAnswersNotEditable: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.onlineAnswersNotEditable',
+    defaultMessage:
+      "Online responses can't be edited. Only responses from other channels (paper, phone…) can be corrected.",
+  },
   saveAnswers: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.saveAnswers',
     defaultMessage: 'Save changes',

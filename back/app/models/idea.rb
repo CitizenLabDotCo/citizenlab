@@ -470,6 +470,10 @@ class Idea < ApplicationRecord
     deleted_at.present?
   end
 
+  def online?
+    channel == 'online'
+  end
+
   # Only native survey responses go to the bin. Other inputs are deleted at once.
   def binnable?
     participation_method_on_creation.instance_of?(ParticipationMethod::NativeSurvey)
