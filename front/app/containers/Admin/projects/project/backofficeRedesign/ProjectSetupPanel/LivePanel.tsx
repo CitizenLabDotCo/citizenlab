@@ -1,9 +1,12 @@
 import React from 'react';
 
+import { router } from 'routes';
+
 import { IProjectData } from 'api/projects/types';
 
+import useLocale from 'hooks/useLocale';
+
 import { useIntl } from 'utils/cl-intl';
-import clHistory from 'utils/cl-router/history';
 
 import backofficeRedesignMessages from '../messages';
 
@@ -20,6 +23,7 @@ interface Props {
 
 const LivePanel = ({ project }: Props) => {
   const { formatMessage } = useIntl();
+  const locale = useLocale();
   const projectId = project.id;
 
   const collecting = project.attributes.participation_status === 'active';
@@ -44,8 +48,12 @@ const LivePanel = ({ project }: Props) => {
           behaviour={{
             kind: 'action',
             icon: 'chevron-right-16',
+            // Through the router, so the guard can ask about unsaved changes.
             onClick: () =>
-              clHistory.push(`/admin/projects/${projectId}/messaging`),
+              router.navigate({
+                to: '/$locale/admin/projects/$projectId/messaging',
+                params: { locale, projectId },
+              }),
           }}
         />
       </div>
