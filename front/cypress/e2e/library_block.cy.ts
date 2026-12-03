@@ -1,8 +1,8 @@
 import { randomString } from '../support/commands';
 
 // A layout naming a widget its builder does not know fails to load, and the page shows an
-// error instead of its content. So each public builder must know LibraryBlock before one can
-// be stored anywhere. Most layouts here are seeded through the API, so those tests do not
+// error instead of its content. So each public builder must know every Library widget before
+// one can be stored anywhere. Most layouts here are seeded through the API, so those tests do not
 // depend on how a block gets added.
 
 const node = (override: Record<string, unknown>) => ({
@@ -15,7 +15,7 @@ const node = (override: Record<string, unknown>) => ({
   ...override,
 });
 
-const contentNodes = (parent: string, text: string, templateId: string) => ({
+const contentNodes = (parent: string, text: string) => ({
   TEXT: node({
     type: { resolvedName: 'TextMultiloc' },
     props: { text: { en: `<p>${text}</p>` } },
@@ -23,10 +23,9 @@ const contentNodes = (parent: string, text: string, templateId: string) => ({
     displayName: 'TextMultiloc',
   }),
   LIBRARY_BLOCK: node({
-    type: { resolvedName: 'LibraryBlock' },
-    props: { templateId },
+    type: { resolvedName: 'LibraryDivider' },
     parent,
-    displayName: 'LibraryBlock',
+    displayName: 'LibraryDivider',
   }),
 });
 
@@ -49,23 +48,18 @@ const EMPTY_PROJECT_LAYOUT = {
 };
 
 // Homepage and folder description layouts store their root as a plain div.
-const divLayout = (text: string, templateId = 'divider') => ({
+const divLayout = (text: string) => ({
   ROOT: node({
     type: 'div',
     nodes: ['TEXT', 'LIBRARY_BLOCK'],
     isCanvas: true,
     displayName: 'div',
   }),
-  ...contentNodes('ROOT', text, templateId),
+  ...contentNodes('ROOT', text),
 });
 
 // Root and body regions, as the custom page and project page builders store them.
-const regionLayout = (
-  root: string,
-  body: string,
-  text: string,
-  templateId = 'divider'
-) => ({
+const regionLayout = (root: string, body: string, text: string) => ({
   ROOT: node({
     type: { resolvedName: root },
     nodes: ['BODY'],
@@ -81,11 +75,11 @@ const regionLayout = (
     isCanvas: true,
     displayName: body,
   }),
-  ...contentNodes('BODY', text, templateId),
+  ...contentNodes('BODY', text),
 });
 
-const projectLayout = (text: string, templateId?: string) =>
-  regionLayout('ProjectPageRoot', 'ProjectPageBody', text, templateId);
+const projectLayout = (text: string) =>
+  regionLayout('ProjectPageRoot', 'ProjectPageBody', text);
 
 // Changes the app configuration the front end receives, so no shared setting is changed and
 // a failed test leaves nothing to restore.
@@ -219,6 +213,9 @@ describe('Library block', () => {
           position: 'inside',
         }
       );
+      cy.get('[data-cy="e2e-library-divider"]').click();
+      cy.get('#e2e-content-builder-settings').should('contain', 'Divider');
+      cy.get('#e2e-delete-button').should('exist');
       cy.get('#e2e-content-builder-topbar-save').click();
       cy.wait('@saveLayout');
 
@@ -240,24 +237,6 @@ describe('Library block', () => {
       cy.clearCookies();
       cy.visit(`/projects/${project.slug}`);
       cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
-    });
-  });
-
-  describe('with an unknown template', () => {
-    it('renders the page around it and shows a placeholder in the builder', () => {
-      if (!project) throw new Error('project not created');
-
-      cy.apiUpdateProjectPageLayout(
-        project.id,
-        projectLayout(text, 'no-such-template')
-      );
-      cy.visit(`/projects/${project.slug}`);
-      cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-library-divider"]').should('not.exist');
-
-      cy.setAdminLoginCookie();
-      cy.visit(`/admin/project-page-builder/projects/${project.id}`);
-      cy.contains('This block is not available').should('be.visible');
     });
   });
 });
