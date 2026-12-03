@@ -7,23 +7,15 @@ import useBrandStyle from 'hooks/useBrandStyle';
 import { BUILDER_CONTENT_MAX_WIDTH } from 'components/admin/ContentBuilder/constants';
 import useCraftComponentDefaultPadding from 'components/admin/ContentBuilder/useCraftComponentDefaultPadding';
 
-import Editorial from './Editorial';
-import Friendly from './Friendly';
-import Magazine from './Magazine';
+import LIBRARY_DIVIDER_LAYOUTS from './layouts';
 import messages from './messages';
-
-const LAYOUTS = {
-  editorial: Editorial,
-  friendly: Friendly,
-  magazine: Magazine,
-};
 
 // Every public builder must resolve this widget: a saved layout naming a widget
 // its builder does not know fails to load.
 const LibraryDivider = () => {
   const brandStyle = useBrandStyle();
   const padding = useCraftComponentDefaultPadding();
-  const Layout = LAYOUTS[brandStyle];
+  const Layout = LIBRARY_DIVIDER_LAYOUTS[brandStyle];
 
   // At least 24px tall, so a thin style is easy to click and drag in the builder. It applies
   // on published pages too, so the builder shows what visitors see.

@@ -1,7 +1,7 @@
 import { IAppConfigurationSettings } from 'api/app_configuration/types';
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 
-type BrandStyle = NonNullable<
+export type BrandStyle = NonNullable<
   IAppConfigurationSettings['block_library']
 >['brand_style'];
 
