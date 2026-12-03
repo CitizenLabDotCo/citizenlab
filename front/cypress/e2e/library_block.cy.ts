@@ -213,7 +213,6 @@ describe('Library block', () => {
           position: 'inside',
         }
       );
-      cy.get('[data-cy="e2e-library-divider"]').click();
       cy.get('#e2e-content-builder-settings').should('contain', 'Divider');
       cy.get('#e2e-delete-button').should('exist');
       cy.get('#e2e-content-builder-topbar-save').click();
