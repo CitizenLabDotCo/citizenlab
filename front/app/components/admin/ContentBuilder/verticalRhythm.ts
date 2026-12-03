@@ -20,7 +20,7 @@ const WIDGET_ROLES: Record<string, WidgetRole> = {
   VideoEmbed: 'flow',
   ButtonMultiloc: 'flow',
   WhiteSpace: 'flow',
-  LibraryBlock: 'flow',
+  LibraryDivider: 'flow',
   HtmlBlockMultiloc: 'flow',
   FileAttachment: 'flow',
   PageLink: 'flow',
@@ -79,7 +79,9 @@ export const getBoundaryMargin = (
   return BOUNDARY_MARGINS.flow[size];
 };
 
-const LIBRARY_BLOCK = 'LibraryBlock';
+// Every Library widget is listed here and in WIDGET_ROLES by hand; nothing checks it. One
+// missing here gets no spacing on the homepage and folder pages.
+const LIBRARY_WIDGETS = new Set(['LibraryDivider']);
 
 // Margin above the current craft node, derived from the roles of the node and
 // its previous sibling. Undefined when the node has no role (regions, columns'
@@ -111,7 +113,7 @@ export const useVerticalRhythmMargin = (): string | undefined => {
     );
   }
 
-  if (name !== LIBRARY_BLOCK && previousName !== LIBRARY_BLOCK) {
+  if (!LIBRARY_WIDGETS.has(name) && !LIBRARY_WIDGETS.has(previousName)) {
     return undefined;
   }
 

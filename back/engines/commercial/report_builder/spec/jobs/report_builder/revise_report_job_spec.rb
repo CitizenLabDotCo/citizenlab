@@ -52,6 +52,29 @@ RSpec.describe ReportBuilder::ReviseReportJob do
       .to receive(:stopped_because).and_return(stopped)
   end
 
+  describe '#perform_later with tracking', :active_job_que_adapter do
+    it 'creates a tracker on the report, in the project of its phase' do
+      job = nil
+      expect { job = enqueue_job }.to change(Jobs::Tracker, :count).by(1)
+
+      expect(job.tracker).to have_attributes(
+        root_job_type: 'ReportBuilder::ReviseReportJob',
+        context: report,
+        project_id: phase.project_id,
+        owner_id: owner.id,
+        total: 1
+      )
+    end
+
+    context 'when the report is about a whole project' do
+      let(:report) { create(:report, :with_project) }
+
+      it 'creates a tracker on the report, in its project' do
+        expect(enqueue_job.tracker).to have_attributes(context: report, project_id: report.project_id)
+      end
+    end
+  end
+
   describe '#run', :active_job_que_adapter do
     it 'writes the revised layout and answers in the chat' do
       stub_revision({ layout: revised_layout, reply: 'Trimmed the summary.' })

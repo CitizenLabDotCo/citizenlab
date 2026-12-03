@@ -242,6 +242,61 @@ describe McpServer::Tools::UpdateProjectLayout do
         end
       end
 
+      describe 'Library widgets' do
+        def divider = craftjs_node('LibraryDivider', parent: body)
+
+        context 'with the block_library feature on' do
+          before { SettingsService.new.activate_feature!('block_library') }
+
+          it 'adds a LibraryDivider to the page body' do
+            response = patch(nodes: { body => body_with(%w[T1 DIV1]), 'DIV1' => divider })
+
+            expect(response).not_to be_error
+            expect(layout.reload.craftjs_json[body]['nodes']).to eq(%w[T1 DIV1] + seeded_widget_ids)
+            expect(layout.craftjs_json.dig('DIV1', 'type', 'resolvedName')).to eq('LibraryDivider')
+          end
+        end
+
+        context 'with the block_library feature off' do
+          it 'rejects creating any Library widget, naming the feature' do
+            ContentBuilder::Craftjs::LibraryWidgetSpecs::SPECS.each_key do |widget|
+              response = patch(nodes: { body => body_with(%w[T1 NEW]), 'NEW' => craftjs_node(widget, parent: body) })
+
+              expect(response).to be_error
+              expect(response.content.first[:text]).to include("NEW: #{widget} requires the 'block_library' feature")
+              expect(layout.reload.craftjs_json).to eq(initial_graph)
+            end
+          end
+
+          # Reusing an existing node's id must not bypass the check.
+          it 'rejects converting an existing content node into a LibraryDivider' do
+            response = patch(nodes: { 'T1' => divider })
+
+            expect(response).to be_error
+            expect(response.content.first[:text]).to include("T1: LibraryDivider requires the 'block_library' feature")
+            expect(layout.reload.craftjs_json.dig('T1', 'type', 'resolvedName')).to eq('TextMultiloc')
+          end
+
+          context 'with a LibraryDivider already on the page' do
+            let(:initial_graph) { project_page_craftjs('T1' => text_node, 'DIV1' => divider) }
+
+            it 'moves it' do
+              response = patch(nodes: { body => body_with(%w[DIV1 T1]), 'DIV1' => divider })
+
+              expect(response).not_to be_error
+              expect(layout.reload.craftjs_json[body]['nodes']).to eq(%w[DIV1 T1] + seeded_widget_ids)
+            end
+
+            it 'deletes it' do
+              response = patch(delete_node_ids: ['DIV1'])
+
+              expect(response).not_to be_error
+              expect(layout.reload.craftjs_json).not_to have_key('DIV1')
+            end
+          end
+        end
+      end
+
       describe 'slot widgets' do
         # A TwoColumn with both columns wired through linkedNodes Containers, as the FE writes them.
         def two_column

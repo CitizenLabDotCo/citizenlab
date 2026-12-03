@@ -4,8 +4,7 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableElement';
 import Section from 'components/admin/ContentBuilder/Toolbox/Section';
-import LibraryBlock from 'components/admin/ContentBuilder/Widgets/LibraryBlock';
-import { LIBRARY_TEMPLATES } from 'components/admin/ContentBuilder/Widgets/LibraryBlock/templates';
+import LibraryDivider from 'components/admin/ContentBuilder/Widgets/LibraryDivider';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -19,15 +18,12 @@ const LibraryBlocksSection = () => {
 
   return (
     <Section>
-      {LIBRARY_TEMPLATES.map(({ id, title, icon }) => (
-        <DraggableElement
-          key={id}
-          id={`e2e-draggable-library-${id}`}
-          component={<LibraryBlock templateId={id} />}
-          icon={icon}
-          label={formatMessage(title)}
-        />
-      ))}
+      <DraggableElement
+        id="e2e-draggable-library-divider"
+        component={<LibraryDivider />}
+        icon="minus"
+        label={formatMessage(LibraryDivider.craft.custom.title)}
+      />
     </Section>
   );
 };
