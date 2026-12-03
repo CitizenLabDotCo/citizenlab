@@ -76,7 +76,9 @@ module MultiTenancy
         'Project' => %w[description_multiloc],
         'ProjectFolders::Folder' => %w[description_multiloc],
         'User' => %w[custom_field_values gender birthyear domicile],
-        'Idea' => %w[custom_field_values]
+        'Idea' => %w[custom_field_values],
+        # Its ids point to the source's records. The logic is copied as FormLogicRule rows.
+        'CustomField' => %w[logic]
       }.freeze
 
       def initialize(save_temp_remote_urls: false)
