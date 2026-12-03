@@ -28,9 +28,9 @@ export default defineMessages({
     defaultMessage:
       'Hidden from those places. Only people with the link can reach it.',
   },
-  publishWhoCanSee: {
-    id: 'app.containers.Admin.projects.project.publishWhoCanSee',
-    defaultMessage: 'Who can see it',
+  publishWhoCanOpen: {
+    id: 'app.containers.Admin.projects.project.publishWhoCanOpen',
+    defaultMessage: 'Who can open it',
   },
   publishWhoCanOpenDescription: {
     id: 'app.containers.Admin.projects.project.publishWhoCanOpenDescription',

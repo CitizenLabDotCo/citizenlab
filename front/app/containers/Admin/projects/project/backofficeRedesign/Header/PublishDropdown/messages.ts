@@ -21,10 +21,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.publishStateArchived',
     defaultMessage: 'Archived',
   },
-  publishWhoCanOpen: {
-    id: 'app.containers.Admin.projects.project.publishWhoCanOpen',
-    defaultMessage: 'Who can open it',
-  },
   publishOpenEveryoneDescription: {
     id: 'app.containers.Admin.projects.project.publishOpenEveryoneDescription3',
     defaultMessage: 'Any resident can open it and take part.',

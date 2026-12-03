@@ -3,6 +3,7 @@ import React, { FormEvent, useState } from 'react';
 import { CLErrors, Multiloc } from 'typings';
 
 import Banner from 'design-system/Banner';
+import { InCardContext } from 'design-system/Field';
 import RadioGroup from 'design-system/RadioGroup';
 
 import { Visibility } from 'api/projects/types';
@@ -116,60 +117,47 @@ const NewProjectForm = ({ id, failed, apiErrors, onSubmit }: Props) => {
     });
   };
 
+  // Figma New project: every label is small and grey, as in a setting card.
   return (
-    <form
-      id={id}
-      onSubmit={handleSubmit}
-      className={`intercom-projects-new-project-name ${styles.form}`}
-    >
-      <div className={styles.titleField}>
-        <MultilocTextField
-          id="e2e-project-title-setting-field"
-          label={formatMessage(messages.projectTitleLabel)}
-          valueMultiloc={titleMultiloc}
-          onChange={handleTitleChange}
-          placeholder={formatMessage(messages.titlePlaceholder)}
-          placeholderInLanguage={(language) =>
-            formatMessage(messages.titlePlaceholderInLanguage, { language })
-          }
-          errorMessage={titleErrorText}
-        />
-        {titleApiErrorText && <Banner tone="error">{titleApiErrorText}</Banner>}
-      </div>
-
-      <FormSection label={formatMessage(messages.context)}>
-        <ProjectContextPickers
-          spaceId={context.space_id}
-          folderId={context.folder_id}
-          projectInRoot
-          onChange={setContext}
-        />
-      </FormSection>
-
-      <RadioGroup
-        label={formatMessage(visibilityMessages.publishWhoCanFind)}
-        name="new-project-find"
-        value={listed}
-        onChange={handleListedChange}
+    <InCardContext.Provider value>
+      <form
+        id={id}
+        onSubmit={handleSubmit}
+        className={`intercom-projects-new-project-name ${styles.form}`}
       >
-        {FIND_OPTIONS.map((option) => (
-          <ChoiceRadio
-            key={option.value}
-            value={option.value}
-            title={formatMessage(option.label)}
-            description={formatMessage(option.description)}
+        <div className={styles.titleField}>
+          <MultilocTextField
+            id="e2e-project-title-setting-field"
+            label={formatMessage(messages.projectTitleLabel)}
+            valueMultiloc={titleMultiloc}
+            onChange={handleTitleChange}
+            placeholder={formatMessage(messages.titlePlaceholder)}
+            placeholderInLanguage={(language) =>
+              formatMessage(messages.titlePlaceholderInLanguage, { language })
+            }
+            errorMessage={titleErrorText}
           />
-        ))}
-      </RadioGroup>
+          {titleApiErrorText && (
+            <Banner tone="error">{titleApiErrorText}</Banner>
+          )}
+        </div>
 
-      <div className={styles.section}>
+        <FormSection label={formatMessage(messages.context)}>
+          <ProjectContextPickers
+            spaceId={context.space_id}
+            folderId={context.folder_id}
+            projectInRoot
+            onChange={setContext}
+          />
+        </FormSection>
+
         <RadioGroup
-          label={formatMessage(visibilityMessages.publishWhoCanSee)}
-          name="new-project-open"
-          value={visibleTo}
-          onChange={handleVisibleToChange}
+          label={formatMessage(visibilityMessages.publishWhoCanFind)}
+          name="new-project-find"
+          value={listed}
+          onChange={handleListedChange}
         >
-          {OPEN_OPTIONS.map((option) => (
+          {FIND_OPTIONS.map((option) => (
             <ChoiceRadio
               key={option.value}
               value={option.value}
@@ -178,19 +166,37 @@ const NewProjectForm = ({ id, failed, apiErrors, onSubmit }: Props) => {
             />
           ))}
         </RadioGroup>
-        {visibleTo === 'groups' && (
-          <GroupsPicker
-            groupIds={groupIds}
-            showError={groupsError}
-            onChange={handleGroupsChange}
-          />
-        )}
-      </div>
 
-      {failed && (
-        <Banner tone="error">{formatMessage(messages.createError)}</Banner>
-      )}
-    </form>
+        <div className={styles.section}>
+          <RadioGroup
+            label={formatMessage(visibilityMessages.publishWhoCanOpen)}
+            name="new-project-open"
+            value={visibleTo}
+            onChange={handleVisibleToChange}
+          >
+            {OPEN_OPTIONS.map((option) => (
+              <ChoiceRadio
+                key={option.value}
+                value={option.value}
+                title={formatMessage(option.label)}
+                description={formatMessage(option.description)}
+              />
+            ))}
+          </RadioGroup>
+          {visibleTo === 'groups' && (
+            <GroupsPicker
+              groupIds={groupIds}
+              showError={groupsError}
+              onChange={handleGroupsChange}
+            />
+          )}
+        </div>
+
+        {failed && (
+          <Banner tone="error">{formatMessage(messages.createError)}</Banner>
+        )}
+      </form>
+    </InCardContext.Provider>
   );
 };
 

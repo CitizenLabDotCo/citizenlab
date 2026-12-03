@@ -24,6 +24,7 @@ const ProjectContextPickers = ({
     folderId,
     projectInRoot,
     onChange,
+    layout: 'pill',
   });
 
   if (!pickers) return null;

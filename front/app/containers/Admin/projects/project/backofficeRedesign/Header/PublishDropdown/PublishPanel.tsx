@@ -172,7 +172,7 @@ const PublishPanel = ({
         </ListBox>
 
         <h3 id={openLabelId} className={styles.groupLabel}>
-          {formatMessage(messages.publishWhoCanOpen)}
+          {formatMessage(visibilityMessages.publishWhoCanOpen)}
         </h3>
         <ListBox
           aria-labelledby={openLabelId}
@@ -199,24 +199,24 @@ const PublishPanel = ({
 
         {/* The email goes out on publishing, so a live project has no row for it. */}
         {isDraftOrScheduled && (
-        <div className={styles.email}>
-          <PopoverSwitchRow
-            isSelected={publication_email_enabled && !emailToggleDisabled}
-            disabledReason={
-              emailToggleDisabled
-                ? formatMessage(messages.publishEmailUnavailable)
-                : undefined
-            }
-            onChange={() => setSendEmail(!publication_email_enabled)}
-            description={
-              count !== undefined
-                ? formatMessage(messages.publishEmailRecipients, { count })
-                : undefined
-            }
-          >
-            {formatMessage(messages.publishSendEmail)}
-          </PopoverSwitchRow>
-        </div>
+          <div className={styles.email}>
+            <PopoverSwitchRow
+              isSelected={publication_email_enabled && !emailToggleDisabled}
+              disabledReason={
+                emailToggleDisabled
+                  ? formatMessage(messages.publishEmailUnavailable)
+                  : undefined
+              }
+              onChange={() => setSendEmail(!publication_email_enabled)}
+              description={
+                count !== undefined
+                  ? formatMessage(messages.publishEmailRecipients, { count })
+                  : undefined
+              }
+            >
+              {formatMessage(messages.publishSendEmail)}
+            </PopoverSwitchRow>
+          </div>
         )}
       </div>
 

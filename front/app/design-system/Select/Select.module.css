@@ -64,6 +64,25 @@
   gap: var(--gv-space-16);
 }
 
+/* Pill: the label and the pill sit together; the pill fits its value up to the
+   compact width, then cuts it. */
+.field.inline.pill {
+  justify-content: flex-start;
+  gap: var(--gv-space-12);
+}
+
+.pill .compact {
+  width: auto;
+  max-width: 205px;
+}
+
+.pill .compact .value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .inlineLabel {
   composes: ui from '../typography.module.css';
   color: var(--gv-text-primary);
