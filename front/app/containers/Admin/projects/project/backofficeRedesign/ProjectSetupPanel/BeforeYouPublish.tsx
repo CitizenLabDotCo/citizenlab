@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import useProjectReview from 'api/project_reviews/useProjectReview';
 import { IProjectData } from 'api/projects/types';
 
@@ -34,6 +35,7 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
   const projectId = project.id;
   const { readiness } = useSetupReadiness(project);
   const [methodModalOpened, setMethodModalOpened] = useState(false);
+  const { data: appConfiguration } = useAppConfiguration();
 
   const isProjectReviewEnabled = useFeatureFlag({ name: 'project_review' });
   const { data: projectReview } = useProjectReview(projectId);
@@ -76,7 +78,10 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
       {scheduled_at && (
         <p className={styles.scheduled}>
           {formatMessage(messages.scheduledToPublish, {
+            // In the platform's time zone, like the Schedule modal.
             date: formatDate(scheduled_at, {
+              timeZone:
+                appConfiguration?.data.attributes.settings.core.timezone,
               day: 'numeric',
               month: 'long',
               hour: 'numeric',
