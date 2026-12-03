@@ -231,14 +231,15 @@ class Idea < ApplicationRecord
   # > is supported as a quick way to try out cross-model searching.
 
   # Only the taggings in `taggings` count, such as the ones the user may see.
-  scope :with_some_input_topics, (proc do |input_topics, taggings = IdeasInputTopic.all|
+  # Lambdas: a proc would spread an array of topics over its optional arguments.
+  scope :with_some_input_topics, (lambda do |input_topics, taggings = IdeasInputTopic.all|
     where(id: taggings.where(input_topic: input_topics).select(:idea_id))
   end)
 
   # Same as with_some_input_topics, but also includes ideas assigned to child topics.
   # Only the tags in `within` and the taggings in `taggings` count, such as the
   # ones the user may see.
-  scope :with_some_input_topics_and_children, (proc do |input_topics, within = InputTopic.all, taggings = IdeasInputTopic.all|
+  scope :with_some_input_topics_and_children, (lambda do |input_topics, within = InputTopic.all, taggings = IdeasInputTopic.all|
     input_topics = Array(input_topics)
     input_topic_ids = within.where(id: input_topics).or(
       within.where(parent_id: input_topics)
