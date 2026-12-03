@@ -13,6 +13,7 @@ import { IPhaseData, InputTerm } from 'api/phases/types';
 import { IProjectData } from 'api/projects/types';
 
 import { usePageSave } from 'components/admin/PageSaveContext';
+import { usePhasePreviewDraft } from 'components/admin/PhasePreview/DraftContext';
 import PageLoadingFallbackContext from 'components/UI/PageLoading/FallbackContext';
 
 import { removeSearchParams } from 'utils/cl-router/removeSearchParams';
@@ -23,6 +24,7 @@ import EarlyAccessBanner from '../earlyAccess/EarlyAccessBanner';
 import { sectionFromPathname } from './_shared/sections';
 import WorkspaceHeader from './Header';
 import { HeaderDropdownName } from './Header/HeaderDropdown';
+import { TagCountProvider } from './InputTags/TagCountContext';
 import PanelToggleButton from './PanelToggleButton';
 import { useParticipationPanel } from './ParticipationPanelContext';
 import GoesLiveNote from './Phase/GoesLiveNote';
@@ -88,6 +90,8 @@ const ProjectWorkspace = ({
     null
   );
   const pageSave = usePageSave();
+  // The term as edited, so the tags page and the setup card name the tags alike.
+  const editedInputTerm = usePhasePreviewDraft(phase?.id).input_term;
 
   const section = sectionFromPathname(pathname, project.id);
   const activeView = providedActiveView ?? viewFromPathname(pathname);
@@ -192,7 +196,10 @@ const ProjectWorkspace = ({
               project={project}
               phase={phase}
               inputTerm={
-                phase?.attributes.input_term ?? draft?.inputTerm ?? 'idea'
+                editedInputTerm ??
+                phase?.attributes.input_term ??
+                draft?.inputTerm ??
+                'idea'
               }
             />
           </Suspense>
@@ -237,47 +244,49 @@ const ProjectWorkspace = ({
   );
 
   return (
-    <div ref={workspaceRef} className={styles.workspace}>
-      <EarlyAccessBanner />
-      <WorkspaceHeader
-        project={project}
-        phase={phase}
-        draftLabel={draft?.label}
-        draftParentLabel={draft?.parentLabel}
-        saveLabel={draft?.saveLabel}
-        activeView={activeView}
-        viewSwitch={viewSwitch}
-        editingMap={editingMap}
-        section={section}
-        openDropdown={openDropdown}
-        onOpenDropdown={setOpenDropdown}
-      />
+    <TagCountProvider>
+      <div ref={workspaceRef} className={styles.workspace}>
+        <EarlyAccessBanner />
+        <WorkspaceHeader
+          project={project}
+          phase={phase}
+          draftLabel={draft?.label}
+          draftParentLabel={draft?.parentLabel}
+          saveLabel={draft?.saveLabel}
+          activeView={activeView}
+          viewSwitch={viewSwitch}
+          editingMap={editingMap}
+          section={section}
+          openDropdown={openDropdown}
+          onOpenDropdown={setOpenDropdown}
+        />
 
-      <div className={styles.columns}>
-        {!inPhase && setupSlot}
+        <div className={styles.columns}>
+          {!inPhase && setupSlot}
 
-        {/* Always in this slot, so moving between the project and a phase
+          {/* Always in this slot, so moving between the project and a phase
               keeps the same panel instead of mounting a new one. */}
-        {participationSlot}
+          {participationSlot}
 
-        {inPhase && phaseSlot}
+          {inPhase && phaseSlot}
 
-        {phase && activeView !== 'build' ? (
-          <ViewContent phase={phase} view={activeView}>
-            {mainSlot}
-          </ViewContent>
-        ) : (
-          <div className={styles.mainColumn}>
-            {mainSlot}
-            {showParticipation && !inPhase && collapsed && (
-              <div className={styles.floatingToggle}>
-                <PanelToggleButton variant="bordered" />
-              </div>
-            )}
-          </div>
-        )}
+          {phase && activeView !== 'build' ? (
+            <ViewContent phase={phase} view={activeView}>
+              {mainSlot}
+            </ViewContent>
+          ) : (
+            <div className={styles.mainColumn}>
+              {mainSlot}
+              {showParticipation && !inPhase && collapsed && (
+                <div className={styles.floatingToggle}>
+                  <PanelToggleButton variant="bordered" />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </TagCountProvider>
   );
 };
 
