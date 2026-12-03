@@ -77,11 +77,21 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
   end
 
   # The tags of a survey response are staff data: its respondent doesn't see them.
-  # Nor does anyone but a moderator see an idea's internal tags.
+  # Nor does anyone but a moderator see an idea's internal tags, or its auto tags.
   has_many :input_topics, serializer: WebApi::V1::InputTopicSerializer, if: proc { |input, params|
     input.participation_method_on_creation.supports_public_visibility? || can_moderate?(input, params)
   } do |input, params|
-    can_moderate?(input, params) ? input.input_topics : input.input_topics.select(&:publicly_visible?)
+    if can_moderate?(input, params)
+      input.input_topics
+    else
+      auto_ids = input.ideas_input_topics.select(&:auto?).map(&:input_topic_id)
+      input.input_topics.select { |topic| topic.publicly_visible? && auto_ids.exclude?(topic.id) }
+    end
+  end
+
+  # The tags of `input_topics` that AI put on the input.
+  attribute :auto_topic_ids, if: proc { |input, params| can_moderate?(input, params) } do |input|
+    input.ideas_input_topics.select(&:auto?).map(&:input_topic_id)
   end
   has_many :idea_images, serializer: WebApi::V1::ImageSerializer
   has_many :phases

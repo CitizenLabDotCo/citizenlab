@@ -11,12 +11,14 @@ import useLocale from 'hooks/useLocale';
 import { useIntl } from 'utils/cl-intl';
 import { timeAgo } from 'utils/dateUtils';
 
+import AutoTagList from '../InputManager/AutoTag/AutoTagList';
+import autoTagMessages from '../InputManager/AutoTag/messages';
 import ChannelLabel from '../InputManager/ChannelLabel';
 import RowTitleButton from '../InputManager/IdeaTable/RowTitleButton';
 import TagChips from '../InputManager/IdeaTable/TagChips';
 import LikelySpamMark from '../InputManager/LikelySpamMark';
 import inputManagerMessages from '../InputManager/messages';
-import { topicIds } from '../InputManager/utils';
+import { manualTopicIds } from '../InputManager/utils';
 
 import { answerText } from './answers';
 import messages from './messages';
@@ -74,7 +76,15 @@ const ResponseRow = ({
       <Cell>
         <TagChips
           label={formatMessage(inputManagerMessages.tagsColumn)}
-          labels={topicIds(response).flatMap((id) => tagLabels.get(id) ?? [])}
+          labels={manualTopicIds(response).flatMap(
+            (id) => tagLabels.get(id) ?? []
+          )}
+        />
+      </Cell>
+      <Cell>
+        <AutoTagList
+          idea={response}
+          label={formatMessage(autoTagMessages.autoTags)}
         />
       </Cell>
       {columns.map((question) => (

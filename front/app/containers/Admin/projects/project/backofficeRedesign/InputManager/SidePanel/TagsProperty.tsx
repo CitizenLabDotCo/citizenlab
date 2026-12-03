@@ -14,7 +14,7 @@ import { useIntl } from 'utils/cl-intl';
 
 import messages from '../messages';
 import useTagOptions from '../useTagOptions';
-import { topicIds } from '../utils';
+import { autoTopicIds, manualTopicIds } from '../utils';
 
 import PropertyRow from './PropertyRow';
 import styles from './SidePanel.module.css';
@@ -27,14 +27,17 @@ interface Props {
 // Tags an idea or a survey response.
 const TagsProperty = ({ idea }: Props) => {
   const { formatMessage } = useIntl();
-  const tagOptions = useTagOptions(idea.relationships.project.data.id);
+  // An auto tag shows apart, in Auto tags.
+  const tagOptions = useTagOptions(idea.relationships.project.data.id).filter(
+    (option) => !autoTopicIds(idea).includes(option.value)
+  );
   const { mutate: updateIdea } = useUpdateIdea();
   const { mutate: updateTags } = useUpdateIdeaTags();
   // The picked tags show straight away. They give way to the saved ones once
   // the last save is done, or roll back if it fails.
   const [pendingTagIds, setPendingTagIds] = useState<string[] | null>(null);
   const lastSave = useRef(0);
-  const selected = pendingTagIds ?? topicIds(idea);
+  const selected = pendingTagIds ?? manualTopicIds(idea);
   const label = formatMessage(messages.filterTags);
 
   const saveTags = (tagIds: string[]) => {

@@ -23,10 +23,18 @@ import styles from './SideColumn.module.css';
 interface Props {
   formType: FormType;
   pdfImportSupported: boolean;
+  // Off when the phase's paper form or spreadsheet channel is off.
+  showScans?: boolean;
+  showSpreadsheet?: boolean;
 }
 
 // The library's Import paper form body: scans, then a spreadsheet.
-const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
+const PaperFormImport = ({
+  formType,
+  pdfImportSupported,
+  showScans = true,
+  showSpreadsheet = true,
+}: Props) => {
   const { formatMessage } = useIntl();
   const { inputTerm } = useInputTermLabels();
   const { projectId, phaseId } = useParams({ strict: false }) as {
@@ -43,10 +51,11 @@ const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
   if (!phaseId) return null;
 
   const importerPath = `/admin/projects/${projectId}/phases/${phaseId}/input-importer`;
+  const scansShown = pdfImportSupported && showScans;
 
   return (
     <div className={styles.paperImport}>
-      {pdfImportSupported && (
+      {scansShown && (
         <Text variant="ui" tone="secondary">
           <FormattedMessage
             {...managerMessages.noOfflineForm}
@@ -67,7 +76,7 @@ const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
           />
         </Text>
       )}
-      {pdfImportSupported && (
+      {scansShown && (
         <>
           <div className={styles.importSection}>
             <div>
@@ -95,34 +104,36 @@ const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
               </Button>
             </span>
           </div>
-          <Divider />
+          {showSpreadsheet && <Divider />}
         </>
       )}
-      <div className={styles.importSection}>
-        <div>
-          <Text variant="ui" tone="primary">
-            {formatMessage(messages.spreadsheet)}
-          </Text>
-          <Text variant="small" tone="secondary">
-            {formatMessage(managerMessages.spreadsheetDescription, {
-              inputTerm,
-            })}
-          </Text>
+      {showSpreadsheet && (
+        <div className={styles.importSection}>
+          <div>
+            <Text variant="ui" tone="primary">
+              {formatMessage(messages.spreadsheet)}
+            </Text>
+            <Text variant="small" tone="secondary">
+              {formatMessage(managerMessages.spreadsheetDescription, {
+                inputTerm,
+              })}
+            </Text>
+          </div>
+          <span>
+            <Button
+              href={inputImporterAllowed ? importerPath : undefined}
+              disabledReason={
+                inputImporterAllowed
+                  ? undefined
+                  : formatMessage(upsellMessages.tooltipContent)
+              }
+            >
+              {formatMessage(messages.importFile)}
+            </Button>
+          </span>
         </div>
-        <span>
-          <Button
-            href={inputImporterAllowed ? importerPath : undefined}
-            disabledReason={
-              inputImporterAllowed
-                ? undefined
-                : formatMessage(upsellMessages.tooltipContent)
-            }
-          >
-            {formatMessage(messages.importFile)}
-          </Button>
-        </span>
-      </div>
-      {pdfImportSupported && (
+      )}
+      {scansShown && (
         <PDFExportModal
           open={exportOpened}
           formType={formType}

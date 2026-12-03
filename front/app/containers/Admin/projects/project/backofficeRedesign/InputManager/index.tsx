@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useState } from 'react';
 
 import Spinner from 'design-system/Spinner';
 
+import useAutoTagRun from 'api/auto_tag_runs/useAutoTagRun';
 import useIdeas from 'api/ideas/useIdeas';
 import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
 import { IPhaseData } from 'api/phases/types';
@@ -32,8 +33,10 @@ import CitedIdea from './AskAi/CitedIdea';
 import askAiMessages from './AskAi/messages';
 import useAskAi from './AskAi/useAskAi';
 import useAskAiAvailable from './AskAi/useAskAiAvailable';
+import AutoTag from './AutoTag';
 import { BatchAttribute } from './BatchBar/useBatchActions';
-import { ColumnKey, getColumns } from './columns';
+import ChannelsCard from './Channels/ChannelsCard';
+import { ColumnKey, getColumns, orderColumns } from './columns';
 import EditInputModal from './EditInputModal';
 import EmptyState from './EmptyState';
 import FilterChips from './FilterMenu/FilterChips';
@@ -46,7 +49,6 @@ import NoMatches from './NoMatches';
 import SideColumn from './SideColumn';
 import OfflineCollection from './SideColumn/OfflineCollection';
 import SidePanel from './SidePanel';
-import TagSuggestionsModal from './TagSuggestions/TagSuggestionsModal';
 import useInputTermLabels from './useInputTermLabels';
 import useManagerParams, { DEFAULT_SORT } from './useManagerParams';
 import usePanelNavigation from './usePanelNavigation';
@@ -136,7 +138,9 @@ const InputManager = ({ project, phase }: Props) => {
     tagOptions.map((option) => [option.value, option.label])
   );
   const analysisEnabled = useFeatureFlag({ name: 'analysis' });
-  const [suggestingTags, setSuggestingTags] = useState(false);
+  const { data: autoTagRun } = useAutoTagRun(phase.id, {
+    enabled: analysisEnabled,
+  });
   const askAiAvailable = useAskAiAvailable();
   const askAi = useAskAi();
   const reviewQueue = useReviewQueue(phase);
@@ -164,7 +168,15 @@ const InputManager = ({ project, phase }: Props) => {
     listedPhaseId === phase.id
       ? phase
       : phases?.data.find((item) => item.id === listedPhaseId);
-  const { available, initial } = getColumns(listedPhase, isProposals);
+  const { available, initial: phaseColumns } = getColumns(
+    listedPhase,
+    isProposals
+  );
+  // Once the phase is auto-tagged, its auto tags show from the start.
+  const initial =
+    autoTagRun?.data.attributes.status === 'succeeded'
+      ? orderColumns([...phaseColumns, 'autoTags'])
+      : phaseColumns;
   const listedVotingMethod = listedPhase?.attributes.voting_method;
   const { data: leaders, isPlaceholderData: isChangingLeader } = useIdeas(
     {
@@ -237,7 +249,9 @@ const InputManager = ({ project, phase }: Props) => {
           <>
             <ReviewStatCard queue={reviewQueue} />
             {phase.attributes.participation_method === 'ideation' ? (
-              <OfflineCollection phase={phase} />
+              <OfflineCollection phase={phase}>
+                <ChannelsCard phase={phase} />
+              </OfflineCollection>
             ) : (
               <EmptySideColumn />
             )}
@@ -262,8 +276,19 @@ const InputManager = ({ project, phase }: Props) => {
           selectedIds={selection.selectedIds}
           filters={filters}
           setFilters={setFilters}
-          onSuggestTags={
-            analysisEnabled ? () => setSuggestingTags(true) : undefined
+          autoTag={
+            analysisEnabled && (
+              <AutoTag
+                phase={phase}
+                listFilters={filterParameters}
+                allFilters={scope}
+                listedCount={filteredTotal}
+                allCount={counts?.total}
+                isFiltered={hasFilters}
+                countLabel={termCount}
+                tagOptions={tagOptions}
+              />
+            )
           }
           reviewStat={<ReviewStat queue={reviewQueue} />}
         />
@@ -418,16 +443,6 @@ const InputManager = ({ project, phase }: Props) => {
         onClose={() => setSelectedIdeaId(undefined)}
         isEditing={!!editingIdeaId}
       />
-      {suggestingTags && filteredTotal !== undefined && (
-        <TagSuggestionsModal
-          phaseId={phase.id}
-          filters={filterParameters}
-          listedCount={filteredTotal}
-          countLabel={termCount}
-          tagLabels={tagLabels}
-          onClose={() => setSuggestingTags(false)}
-        />
-      )}
       {editingIdeaId && (
         <EditInputModal
           key={editingIdeaId}

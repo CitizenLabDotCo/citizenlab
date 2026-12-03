@@ -12,10 +12,11 @@ import TextField from 'design-system/TextField';
 import { InputReviewKind } from 'api/input_review_items/types';
 import useAddInputReviewItem from 'api/input_review_items/useAddInputReviewItem';
 import { ManualChannel, manualChannels } from 'api/manual_responses/types';
+import { IPhaseData } from 'api/phases/types';
 
 import { useIntl } from 'utils/cl-intl';
 
-import { CHANNEL_LABELS } from '../InputManager/channels';
+import { CHANNEL_LABELS, isChannelOn } from '../InputManager/channels';
 
 import messages from './messages';
 import styles from './ReviewQueue.module.css';
@@ -24,7 +25,7 @@ const isManualChannel = (value: unknown): value is ManualChannel =>
   manualChannels.some((channel) => channel === value);
 
 interface Props {
-  phaseId: string;
+  phase: IPhaseData;
   onClose: () => void;
 }
 
@@ -32,9 +33,15 @@ interface Props {
  * A manager adding a message received on another channel: pasted, or read
  * from a text file in the browser. AI reads it once it is in the queue.
  */
-const AddItemModal = ({ phaseId, onClose }: Props) => {
+const AddItemModal = ({ phase, onClose }: Props) => {
   const { formatMessage } = useIntl();
-  const [channel, setChannel] = useState<ManualChannel>('whatsapp');
+  const channels = manualChannels.filter((option) =>
+    isChannelOn(phase, option)
+  );
+  const [channel, setChannel] = useState<ManualChannel>(
+    // Phone is always on.
+    channels.includes('whatsapp') ? 'whatsapp' : 'phone'
+  );
   const [kind, setKind] = useState<InputReviewKind>('structured');
   const [fromLabel, setFromLabel] = useState('');
   const [rawText, setRawText] = useState('');
@@ -48,7 +55,7 @@ const AddItemModal = ({ phaseId, onClose }: Props) => {
   const save = () =>
     addItem(
       {
-        phaseId,
+        phaseId: phase.id,
         channel,
         kind,
         raw_text: rawText,
@@ -85,7 +92,7 @@ const AddItemModal = ({ phaseId, onClose }: Props) => {
             if (isManualChannel(value)) setChannel(value);
           }}
         >
-          {manualChannels.map((option) => (
+          {channels.map((option) => (
             <ListBoxOption key={option} id={option}>
               {formatMessage(CHANNEL_LABELS[option])}
             </ListBoxOption>

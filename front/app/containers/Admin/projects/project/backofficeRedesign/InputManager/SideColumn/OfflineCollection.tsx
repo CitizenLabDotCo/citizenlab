@@ -14,6 +14,7 @@ import { trackEventByName } from 'utils/analytics';
 import { useIntl } from 'utils/cl-intl';
 import { useLocation } from 'utils/router';
 
+import { isChannelOn } from '../channels';
 import messages from '../messages';
 
 import Card from './Card';
@@ -35,6 +36,8 @@ const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
   const { mutateAsync: addIdea } = useAddIdea();
   const { data: project } = useProjectById(phase.relationships.project.data.id);
   const addLabel = formatMessage(messages.addInput, { inputTerm });
+  const showScans = isChannelOn(phase, 'paper');
+  const showSpreadsheet = isChannelOn(phase, 'spreadsheet');
 
   return (
     <Card fillHeight={fillHeight}>
@@ -49,11 +52,15 @@ const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
           setAddOpened(true);
         }}
       />
-      <OfflineFormsButton
-        participationMethod={phase.attributes.participation_method}
-        label={formatMessage(messages.importPaperForm)}
-        cardIcon="upload-16"
-      />
+      {(showScans || showSpreadsheet) && (
+        <OfflineFormsButton
+          participationMethod={phase.attributes.participation_method}
+          label={formatMessage(messages.importPaperForm)}
+          cardIcon="upload-16"
+          showScans={showScans}
+          showSpreadsheet={showSpreadsheet}
+        />
+      )}
       {children}
       {addOpened && (
         <AddInputModal

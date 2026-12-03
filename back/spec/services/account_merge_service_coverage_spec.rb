@@ -21,7 +21,7 @@ describe 'AccountMergeService coverage' do # rubocop:disable RSpec/DescribeClass
       'ai_assistant_messages.author_id' => admin_reason,
       'ai_assistant_tool_calls.decided_by_id' => admin_reason,
       'analysis_chats.user_id' => admin_reason,
-      'analysis_tag_suggestion_runs.user_id' => admin_reason,
+      'analysis_auto_tag_runs.user_id' => admin_reason,
       'content_builder_custom_blocks.created_by_id' => admin_reason,
       'email_bans.banned_by_id' => admin_reason,
       'email_campaigns_campaigns.author_id' => admin_reason,

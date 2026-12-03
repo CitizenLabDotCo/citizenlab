@@ -15,6 +15,7 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { getSortDirection } from 'utils/paginationUtils';
 
+import autoTagMessages from '../InputManager/AutoTag/messages';
 import headerSelectionHandler from '../InputManager/headerSelection';
 import inputManagerMessages from '../InputManager/messages';
 
@@ -137,6 +138,9 @@ const ResponseTable = ({
           </ColumnHeader>
           <ColumnHeader id="tags" defaultWidth={160} showChevron={false}>
             {formatMessage(inputManagerMessages.tagsColumn)}
+          </ColumnHeader>
+          <ColumnHeader id="autoTags" defaultWidth={160} showChevron={false}>
+            {formatMessage(autoTagMessages.autoTags)}
           </ColumnHeader>
           {shownQuestions.map((question) => (
             <ColumnHeader

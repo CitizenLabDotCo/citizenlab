@@ -245,6 +245,27 @@ describe WebApi::V1::IdeaSerializer do
       moderator = create(:project_moderator, projects: [idea.project])
       expect(input_topic_ids_for(moderator)).to contain_exactly(public_tag.id, internal_tag.id, child_of_internal_tag.id)
     end
+
+    context 'with auto tags' do
+      let(:auto_public_tag) { create(:input_topic, project: idea.project) }
+
+      before { IdeasInputTopic.create!(idea:, input_topic: auto_public_tag, auto_tagging_method: 'sentiment') }
+
+      def auto_topic_ids_for(user)
+        described_class.new(idea.reload, params: { current_user: user }).serializable_hash.dig(:data, :attributes, :auto_topic_ids)
+      end
+
+      it 'never shows them to a resident, even on a public tag' do
+        expect(input_topic_ids_for(create(:user))).to eq [public_tag.id]
+        expect(auto_topic_ids_for(create(:user))).to be_nil
+      end
+
+      it 'lists them apart to a moderator of the project' do
+        moderator = create(:project_moderator, projects: [idea.project])
+        expect(input_topic_ids_for(moderator)).to include(auto_public_tag.id)
+        expect(auto_topic_ids_for(moderator)).to eq [auto_public_tag.id]
+      end
+    end
   end
 
   def internal_comments_count_for_current_user(idea, current_user)

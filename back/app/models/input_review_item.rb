@@ -33,6 +33,8 @@ class InputReviewItem < ApplicationRecord
   validates :reject_reason, inclusion: { in: REJECT_REASONS }, allow_nil: true, if: :rejected?
   validates :received_at, presence: true
   validate :phase_takes_review_items
+  # Turning a channel off later leaves its items in the queue.
+  validate :channel_enabled_on_phase, on: :create
   validate :decisions_are_known
 
   before_validation :mask_from_label
@@ -68,6 +70,12 @@ class InputReviewItem < ApplicationRecord
     return if phase.nil? || PARTICIPATION_METHODS.include?(phase.participation_method)
 
     errors.add(:phase, :inclusion)
+  end
+
+  def channel_enabled_on_phase
+    return if phase.nil? || phase.channel_enabled?(channel)
+
+    errors.add(:channel, :disabled_on_phase, message: 'is turned off for this phase')
   end
 
   def decisions_are_known

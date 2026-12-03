@@ -5,6 +5,7 @@ import postManagerMessages from 'components/admin/PostManager/messages';
 
 import { MessageDescriptor } from 'utils/cl-intl';
 
+import autoTagMessages from './AutoTag/messages';
 import messages from './messages';
 
 export type ColumnKey =
@@ -13,6 +14,7 @@ export type ColumnKey =
   | 'status'
   | 'assignee'
   | 'tags'
+  | 'autoTags'
   | 'channel'
   | 'likes'
   | 'dislikes'
@@ -41,6 +43,7 @@ export const COLUMNS: Record<ColumnKey, Column> = {
   status: { label: messages.statusColumn, sort: 'status' },
   assignee: { label: postManagerMessages.assignee, sort: 'assignee' },
   tags: { label: messages.tagsColumn },
+  autoTags: { label: autoTagMessages.autoTags },
   channel: { label: messages.channelColumn },
   likes: { label: postManagerMessages.likes, sort: 'likes_count' },
   dislikes: { label: postManagerMessages.dislikes, sort: 'dislikes_count' },
@@ -73,6 +76,7 @@ const COLUMN_ORDER: ColumnKey[] = [
   'assignee',
   'tags',
   'channel',
+  'autoTags',
   'totalVotes',
   'totalPicks',
   'votes',
@@ -95,6 +99,7 @@ const GENERAL_COLUMNS: ColumnKey[] = [
   'assignee',
   'tags',
   'channel',
+  'autoTags',
   'likes',
   'dislikes',
   'comments',

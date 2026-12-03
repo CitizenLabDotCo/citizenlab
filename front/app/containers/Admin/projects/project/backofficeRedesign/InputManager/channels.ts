@@ -1,6 +1,7 @@
 import { IconName } from 'design-system/Icon';
 
 import { IdeaChannel, ideaChannels } from 'api/ideas/types';
+import { IPhaseData, PhaseChannel, phaseChannels } from 'api/phases/types';
 
 import { MessageDescriptor } from 'utils/cl-intl';
 
@@ -8,6 +9,15 @@ import messages from './messages';
 
 export const isChannel = (value: unknown): value is IdeaChannel =>
   ideaChannels.some((channel) => channel === value);
+
+const isPhaseChannel = (channel: IdeaChannel): channel is PhaseChannel =>
+  phaseChannels.some((phaseChannel) => phaseChannel === channel);
+
+// Online and phone are always on. Without the setting (it is only sent to
+// moderators), every channel counts as on.
+export const isChannelOn = (phase: IPhaseData, channel: IdeaChannel) =>
+  !isPhaseChannel(channel) ||
+  (phase.attributes.channels ?? phaseChannels).includes(channel);
 
 export const CHANNEL_LABELS: Record<IdeaChannel, MessageDescriptor> = {
   online: messages.channelOnline,

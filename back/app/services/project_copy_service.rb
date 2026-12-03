@@ -403,7 +403,8 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'voting_filtering_enabled' => phase.voting_filtering_enabled,
         'voting_term_plural_multiloc' => phase.voting_term_plural_multiloc,
         'voting_term_singular_multiloc' => phase.voting_term_singular_multiloc,
-        'placement_type' => phase.placement_type
+        'placement_type' => phase.placement_type,
+        'channels' => phase.channels
       }
       if yml_phase['participation_method'] == 'voting'
         yml_phase['voting_method'] = phase.voting_method

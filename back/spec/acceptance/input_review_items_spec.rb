@@ -90,6 +90,22 @@ resource 'Input review items' do
       end
     end
 
+    context 'when the channel is turned off for the phase' do
+      before { phase.update!(channels: %w[whatsapp]) }
+
+      example_request '[error] Add a message from a channel that is off', document: false do
+        assert_status 422
+        expect(json_response_body.dig(:errors, :channel, 0, :error)).to eq 'disabled_on_phase'
+      end
+    end
+
+    example 'Keep the messages of a channel turned off later', document: false do
+      item = create(:input_review_item, phase:, channel: 'email')
+      phase.update!(channels: %w[whatsapp])
+
+      expect(item.reload).to be_valid
+    end
+
     include_examples 'only for managers of the project, with the feature on'
   end
 

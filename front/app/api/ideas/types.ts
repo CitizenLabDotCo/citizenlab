@@ -129,6 +129,9 @@ export interface IIdeaData {
     edited_by_manager_at?: string | null;
     /** Only sent to moderators of the input's project. */
     likely_spam?: boolean;
+    /** The tags of `input_topics` that AI put on the input. Only sent to
+     * moderators of the input's project. */
+    auto_topic_ids?: string[];
     /** The reasons it is likely spam that no manager dismissed. Only sent to
      * moderators of the input's project. */
     spam_reasons?: SpamReason[];

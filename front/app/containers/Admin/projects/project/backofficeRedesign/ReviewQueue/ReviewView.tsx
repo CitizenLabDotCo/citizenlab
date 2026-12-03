@@ -89,7 +89,7 @@ const ReviewView = ({ phase, items, onClose }: Props) => {
         </EmptyState>
       )}
       {adding && (
-        <AddItemModal phaseId={phase.id} onClose={() => setAdding(false)} />
+        <AddItemModal phase={phase} onClose={() => setAdding(false)} />
       )}
     </div>
   );

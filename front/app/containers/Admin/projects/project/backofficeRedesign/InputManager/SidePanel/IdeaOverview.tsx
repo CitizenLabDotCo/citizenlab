@@ -22,8 +22,8 @@ import { FormattedMessage } from 'utils/cl-intl';
 
 import messages from '../messages';
 
-
 import AssigneeProperty from './AssigneeProperty';
+import AutoTagsProperty from './AutoTagsProperty';
 import CommonGroundReactions from './CommonGroundReactions';
 import IdeaContent from './IdeaContent';
 import PhasesProperty from './PhasesProperty';
@@ -91,9 +91,7 @@ const IdeaOverview = ({
             />
           </span>
           {attributes.published_at && (
-            <span>
-              {dayFirstDate(attributes.published_at, locale)}
-            </span>
+            <span>{dayFirstDate(attributes.published_at, locale)}</span>
           )}
         </div>
         <div className={styles.reactionsRow}>
@@ -121,6 +119,7 @@ const IdeaOverview = ({
         <StatusProperty idea={idea} type={type} />
         <AssigneeProperty idea={idea} />
         <TagsProperty idea={idea} />
+        <AutoTagsProperty idea={idea} />
         {showPhases && <PhasesProperty idea={idea} />}
         <VotingDetails idea={idea} phase={listedPhase} />
       </div>

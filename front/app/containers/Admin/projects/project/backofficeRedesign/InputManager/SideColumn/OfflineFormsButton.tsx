@@ -21,12 +21,17 @@ interface Props {
   participationMethod: ParticipationMethod;
   label?: string;
   cardIcon?: IconName;
+  // Off when the phase's paper form or spreadsheet channel is off.
+  showScans?: boolean;
+  showSpreadsheet?: boolean;
 }
 
 const OfflineFormsButton = ({
   participationMethod,
   label,
   cardIcon,
+  showScans,
+  showSpreadsheet,
 }: Props) => {
   const { formatMessage } = useIntl();
   const [opened, setOpened] = useState(false);
@@ -52,6 +57,8 @@ const OfflineFormsButton = ({
         <PaperFormImport
           formType={survey ? 'survey' : 'input_form'}
           pdfImportSupported={isPDFUploadSupported(participationMethod)}
+          showScans={showScans}
+          showSpreadsheet={showSpreadsheet}
         />
       </Modal>
     </>

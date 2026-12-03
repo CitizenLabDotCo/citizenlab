@@ -33,6 +33,11 @@
   cursor: default;
 }
 
+.icon {
+  flex-shrink: 0;
+  color: var(--gv-icon-selected-chip);
+}
+
 .tag[data-allows-removing] {
   padding: 0 5px 0 11px;
 }

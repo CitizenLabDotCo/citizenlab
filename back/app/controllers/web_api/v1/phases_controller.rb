@@ -429,6 +429,7 @@ class WebApi::V1::PhasesController < ApplicationController
       :similarity_threshold_body,
       {
         available_views: [],
+        channels: [],
         title_multiloc: CL2_SUPPORTED_LOCALES,
         description_multiloc: CL2_SUPPORTED_LOCALES,
         draft_description_multiloc: CL2_SUPPORTED_LOCALES,

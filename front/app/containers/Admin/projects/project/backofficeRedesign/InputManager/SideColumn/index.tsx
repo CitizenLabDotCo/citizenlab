@@ -13,8 +13,8 @@ import { useIntl } from 'utils/cl-intl';
 import listInsightsMessages from '../../ListInsights/messages';
 import useListInsightsNavigation from '../../ListInsights/useListInsightsNavigation';
 import InputImporterModal from '../../Phase/BuildPanel/BuildFields/MethodSection/VotingOptionsSection/InputImporterModal';
+import ChannelsCard from '../Channels/ChannelsCard';
 import messages from '../messages';
-import tagSuggestionMessages from '../TagSuggestions/messages';
 import { ManagerFilters, SetFilters } from '../useManagerParams';
 import { PhaseCounts } from '../usePhaseCounts';
 
@@ -35,8 +35,8 @@ interface Props {
   selectedIds: string[];
   filters: ManagerFilters;
   setFilters: SetFilters;
-  /** Left out where AI suggestions are not available. */
-  onSuggestTags?: () => void;
+  // The Auto-tag card, where AI analysis is available.
+  autoTag?: ReactNode;
   // The count of messages to review, under the other stats.
   reviewStat?: ReactNode;
 }
@@ -50,7 +50,7 @@ const SideColumn = ({
   selectedIds,
   filters,
   setFilters,
-  onSuggestTags,
+  autoTag,
   reviewStat,
 }: Props) => {
   const isVoting = phase.attributes.participation_method === 'voting';
@@ -106,14 +106,8 @@ const SideColumn = ({
         </Card>
       ) : (
         <OfflineCollection phase={phase}>
-          {onSuggestTags && (
-            <Disclosure
-              header="button"
-              title={formatMessage(tagSuggestionMessages.suggestTags)}
-              actionIcon="sparkles-16"
-              onPress={onSuggestTags}
-            />
-          )}
+          {autoTag}
+          <ChannelsCard phase={phase} />
           {openInInsights}
           {exports}
         </OfflineCollection>

@@ -21,6 +21,23 @@ describe IdeaTagsService do
     expect(responses.map { it.reload.input_topics }).to eq [[other], [other]]
   end
 
+  it 'makes an auto tag a manual one when a manager adds it' do
+    IdeasInputTopic.create!(idea: responses.first, input_topic: other, auto_tagging_method: 'nlp_topic')
+
+    service.update!(responses.take(1), add_topic_ids: [other.id])
+
+    expect(responses.first.ideas_input_topics.sole).not_to be_auto
+  end
+
+  it 'removes one auto tag, leaving the others' do
+    IdeasInputTopic.create!(idea: responses.first, input_topic: other, auto_tagging_method: 'nlp_topic')
+    IdeasInputTopic.create!(idea: responses.first, input_topic: parent, auto_tagging_method: 'nlp_topic')
+
+    service.update!(responses.take(1), remove_topic_ids: [other.id])
+
+    expect(responses.first.reload.input_topics).to eq [parent]
+  end
+
   it 'removes a tag' do
     responses.each { it.input_topics << other }
 

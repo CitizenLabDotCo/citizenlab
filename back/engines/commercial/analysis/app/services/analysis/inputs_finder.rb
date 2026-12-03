@@ -18,6 +18,7 @@ module Analysis
     def execute
       inputs = analysis.inputs
 
+      inputs = filter_input_ids(inputs)
       inputs = filter_tags(inputs)
       inputs = filter_input_custom_field_no_empty_values(inputs)
       inputs = filter_input_follow_up_not_empty(inputs)
@@ -34,6 +35,13 @@ module Analysis
     end
 
     private
+
+    # The inputs a manager listed in the input manager (see ListedInputs).
+    def filter_input_ids(inputs)
+      return inputs unless params[:input_ids]
+
+      inputs.where(id: params[:input_ids])
+    end
 
     def filter_tags(inputs)
       return inputs unless params[:tag_ids]

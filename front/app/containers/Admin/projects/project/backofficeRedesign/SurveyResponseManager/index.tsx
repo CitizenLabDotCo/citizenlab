@@ -23,14 +23,14 @@ import AskAiPanel from '../InputManager/AskAi/AskAiPanel';
 import askAiMessages from '../InputManager/AskAi/messages';
 import useAskAi from '../InputManager/AskAi/useAskAi';
 import useAskAiAvailable from '../InputManager/AskAi/useAskAiAvailable';
+import AutoTag from '../InputManager/AutoTag';
 import useBatchFeedback from '../InputManager/BatchBar/useBatchFeedback';
+import ChannelsCard from '../InputManager/Channels/ChannelsCard';
 import FilterMenu from '../InputManager/FilterMenu';
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
 import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
-import tagSuggestionMessages from '../InputManager/TagSuggestions/messages';
-import TagSuggestionsModal from '../InputManager/TagSuggestions/TagSuggestionsModal';
 import useManagerParams from '../InputManager/useManagerParams';
 import usePanelNavigation from '../InputManager/usePanelNavigation';
 import useSelection from '../InputManager/useSelection';
@@ -118,7 +118,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
 
   const [chosenColumns, setChosenColumns] = useState<string[] | null>(null);
   const [addOpened, setAddOpened] = useState(false);
-  const [suggestingTags, setSuggestingTags] = useState(false);
   const analysisEnabled = useFeatureFlag({ name: 'analysis' });
   const askAiAvailable = useAskAiAvailable();
   const askAi = useAskAi();
@@ -287,16 +286,20 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
               />
             )}
             {analysisEnabled && (
-              <SetupCard
-                id="suggest-tags"
-                title={formatMessage(tagSuggestionMessages.suggestTags)}
-                behaviour={{
-                  kind: 'action',
-                  icon: 'sparkles-16',
-                  onClick: () => setSuggestingTags(true),
-                }}
+              <AutoTag
+                phase={phase}
+                listFilters={filterParameters}
+                allFilters={scope}
+                listedCount={filteredTotal}
+                allCount={phaseTotal}
+                isFiltered={isFiltered}
+                countLabel={(count) =>
+                  formatMessage(messages.responseCount, { count })
+                }
+                tagOptions={tagOptions}
               />
             )}
+            <ChannelsCard phase={phase} />
           </Card>
         </>
       }
@@ -444,18 +447,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         onDelete={(responseId) => deleteResponses([responseId])}
       />
       {addResponseModal}
-      {suggestingTags && filteredTotal !== undefined && (
-        <TagSuggestionsModal
-          phaseId={phase.id}
-          filters={filterParameters}
-          listedCount={filteredTotal}
-          countLabel={(count) =>
-            formatMessage(messages.responseCount, { count })
-          }
-          tagLabels={tagLabels}
-          onClose={() => setSuggestingTags(false)}
-        />
-      )}
     </ManageLayout>
   );
 };

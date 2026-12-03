@@ -78,25 +78,9 @@ module Analysis
 
     # Returns the project tag when this created it.
     def move_tag!(tag, project, report)
-      topic, outcome = project_tag_for(project, project_tag_name(tag))
+      topic, outcome = InternalTagFinder.new(project).find_or_create(project_tag_name(tag))
       report.add_tag(topic, outcome: outcome, taggings_copied: copy_taggings!(tag, topic, project))
       topic if topic.previously_new_record?
-    end
-
-    # The project tag an analysis tag's taggings go onto, and how it was found:
-    # :merged into an internal tag of the same name, :created, or
-    # :kept_separate from a public tag of the same name. Copying taggings onto
-    # a public tag would show it to residents on those inputs, so they go onto
-    # an internal "<name> (AI analysis)" tag instead, reused on a rerun.
-    def project_tag_for(project, name)
-      existing = find_topic(project, name)
-      return [existing, :merged] if existing && !existing.publicly_visible?
-      return [create_topic!(project, name), :created] if !existing
-
-      separate_name = "#{name} (AI analysis)"
-      separate = find_topic(project, separate_name)
-      separate = nil if separate&.publicly_visible?
-      [separate || create_topic!(project, separate_name), :kept_separate]
     end
 
     # OPEN QUESTION: the analyses of a survey's questions each have their own
@@ -105,21 +89,6 @@ module Analysis
     # question title here (tag.analysis.main_custom_field).
     def project_tag_name(tag)
       tag.name
-    end
-
-    # Matched on any of the tag's titles: an analysis tag has a name, not a
-    # locale. Only top-level tags, as when a manager adds a tag.
-    def find_topic(project, name)
-      project.input_topics.roots.find do |topic|
-        topic.title_multiloc.values.any? { |title| title.to_s.casecmp?(name) }
-      end
-    end
-
-    # Internal, as the analysis tags were only seen by managers: a manager
-    # makes it public.
-    def create_topic!(project, name)
-      locale = AppConfiguration.instance.settings('core', 'locales').first
-      project.input_topics.create!(title_multiloc: { locale => name }, description_multiloc: {}, internal: true)
     end
 
     # Inputs moved to another project since keep their analysis tag only.

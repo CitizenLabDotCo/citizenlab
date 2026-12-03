@@ -5,6 +5,7 @@
 # #form_topic_ids works out what the topics question of a form sets.
 class IdeaTagsService
   # All or nothing: when one tag can't go on one of the inputs, nothing changes.
+  # Adding a tag the input already has as an auto tag makes it a manual one.
   def update!(inputs, add_topic_ids: [], remove_topic_ids: [])
     added = find_topics(add_topic_ids, inputs)
     removed = find_topics(remove_topic_ids, inputs)
@@ -12,7 +13,8 @@ class IdeaTagsService
     ActiveRecord::Base.transaction do
       IdeasInputTopic.where(idea: inputs, input_topic: removed).destroy_all
       inputs.product(added).each do |input, topic|
-        IdeasInputTopic.find_or_create_by!(idea: input, input_topic: topic)
+        tagging = IdeasInputTopic.find_or_create_by!(idea: input, input_topic: topic)
+        tagging.update!(auto_tagging_method: nil) if tagging.auto?
       end
     end
   end
