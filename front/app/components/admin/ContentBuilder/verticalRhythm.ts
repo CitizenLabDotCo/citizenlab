@@ -79,6 +79,8 @@ export const getBoundaryMargin = (
   return BOUNDARY_MARGINS.flow[size];
 };
 
+// Every Library widget is listed here and in WIDGET_ROLES by hand; nothing checks it. One
+// missing here gets no spacing on the homepage and folder pages.
 const LIBRARY_WIDGETS = new Set(['LibraryDivider']);
 
 // Margin above the current craft node, derived from the roles of the node and
