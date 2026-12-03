@@ -156,7 +156,7 @@ const CreatePhaseForm = ({
         'data-cy': 'e2e-create-phase-cancel',
       }}
       primaryAction={{
-        label: formatMessage(messages.createMethod),
+        label: formatMessage(messages.create),
         disabledReason,
         isPending,
         onPress: create,

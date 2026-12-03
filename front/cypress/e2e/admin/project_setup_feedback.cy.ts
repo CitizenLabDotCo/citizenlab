@@ -252,8 +252,8 @@ describe('Project setup feedback', () => {
     cy.get('[role="dialog"]').contains('button', 'Done').click();
     cy.get('[role="dialog"]').should('not.exist');
     cy.contains('button', 'Attachments').should('contain', '1 file').click();
-    cy.get('[role="dialog"] [aria-label="Remove example.pdf"]').click();
-    cy.get('[role="dialog"] [aria-label="Remove example.pdf"]').should(
+    cy.get('[role="dialog"] [aria-label="Delete example.pdf"]').click();
+    cy.get('[role="dialog"] [aria-label="Delete example.pdf"]').should(
       'not.exist'
     );
     cy.get('[role="dialog"]').contains('button', 'Done').click();

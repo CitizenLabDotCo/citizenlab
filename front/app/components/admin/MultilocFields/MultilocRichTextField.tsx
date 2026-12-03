@@ -2,6 +2,7 @@ import React, { ReactNode, RefCallback, useContext } from 'react';
 
 import { Multiloc, SupportedLocale } from 'typings';
 
+import { InCardContext } from 'design-system/Field';
 import { LanguageCount, LanguagePicker } from 'design-system/TranslatedField';
 
 import { appLocalePairs } from 'containers/App/constants';
@@ -63,6 +64,7 @@ const MultilocRichTextField = ({
   withCTAButton,
 }: Props) => {
   const redesigned = useContext(LanguageButtonContext);
+  const inCard = useContext(InCardContext);
   const { locales, selectedLocale, setSelectedLocale } = useSelectedLocale();
 
   if (!selectedLocale) return null;
@@ -79,7 +81,11 @@ const MultilocRichTextField = ({
         <div
           className={label === undefined ? styles.localeRow : styles.labelRow}
         >
-          {label !== undefined && <span className={styles.label}>{label}</span>}
+          {label !== undefined && (
+            <span className={inCard ? styles.labelInCard : styles.label}>
+              {label}
+            </span>
+          )}
           {switcherAbove && (
             <LocaleSwitcher
               aria-label={ariaLabel}
