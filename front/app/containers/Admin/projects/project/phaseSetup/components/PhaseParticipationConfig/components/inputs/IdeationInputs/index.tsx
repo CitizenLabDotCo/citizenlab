@@ -304,7 +304,9 @@ const IdeationInputs = ({
       <>
         <div className={styles.heading}>
           <PanelHeading
-            label={formatMessage(configMessages.howIdeasAreShown)}
+            label={formatMessage(configMessages.howInputsAreShown, {
+              inputTerm: input_term ?? 'idea',
+            })}
           />
         </div>
         <ExpandAllContext.Provider value={NO_EXPAND_ALL}>
