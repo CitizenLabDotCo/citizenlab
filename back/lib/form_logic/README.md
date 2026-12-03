@@ -54,11 +54,14 @@ deleted option) is taken out of an `any` rule that has other conditions; otherwi
 dropped.
 
 Rollout:
-1. (now) The stored v1 logic is the source. Every save writes the rows from it
+1. The stored v1 logic is the source. Every save writes the rows from it
    (`Store.sync_from_stored!` in `UpdateAllService` and the option `DestroyService`). The task
    `single_use:sync_form_logic_rules` fills them for older forms; `single_use:check_form_logic_rules`
    compares the programs compiled from both (`StoreCheck`).
-2. Every reader compiles from the rows.
+2. (now) `FormLogic.compile` reads both for the fields of a saved form, reports to Sentry when
+   their programs differ ("Survey logic rows differ from the stored logic") and runs the one
+   `FormLogic::READ_FROM_ROWS` picks. Ship it after the sync task ran, with the flag off; turn
+   it on once Sentry stays quiet.
 3. The rows are the source; the API keeps the v1 shape.
 
 ## Engine logic (in memory)

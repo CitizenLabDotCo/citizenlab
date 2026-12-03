@@ -13,7 +13,7 @@ module FormLogic
     # nil when they match, otherwise both programs in the compared form.
     def diff(form)
       fields = Store.stored_fields(form)
-      from_stored = canonical(FormLogic.compile(fields), fields)
+      from_stored = canonical(FormLogic.compile(fields, FormLogic.normalize(fields).logic), fields)
       from_rows = canonical(FormLogic.compile(fields, Store.read(form)), fields)
       from_stored == from_rows ? nil : { 'stored' => from_stored, 'rows' => from_rows }
     end
