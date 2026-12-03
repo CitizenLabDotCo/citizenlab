@@ -4,10 +4,7 @@ import { get, isEmpty, omitBy } from 'lodash-es';
 import styled from 'styled-components';
 import { UploadFile, Multiloc } from 'typings';
 
-import {
-  IAppConfigurationStyle,
-  IAppConfigurationSettings,
-} from 'api/app_configuration/types';
+import { IUpdatedAppConfigurationProperties } from 'api/app_configuration/types';
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import useUpdateAppConfiguration from 'api/app_configuration/useUpdateAppConfiguration';
 
@@ -21,14 +18,8 @@ import { isNilOrError } from 'utils/helperUtils';
 
 import sharedSettingsMessages from '../messages';
 
-import Branding from './Branding';
+import Branding, { BrandingColors } from './Branding';
 import getSubmitState from './getSubmitState';
-
-export interface IAttributesDiff {
-  settings?: Partial<IAppConfigurationSettings>;
-  logo?: UploadFile;
-  style?: IAppConfigurationStyle;
-}
 
 export const StyledSection = styled(Section)`
   margin-bottom 20px;
@@ -40,7 +31,8 @@ export const StyledSectionTitle = styled(SectionTitle)`
 
 const SettingsCustomizeTab = () => {
   const [logo, setLogo] = useState<UploadFile[] | null>(null);
-  const [attributesDiff, setAttributesDiff] = useState<IAttributesDiff>({});
+  const [attributesDiff, setAttributesDiff] =
+    useState<IUpdatedAppConfigurationProperties>({});
   const [titleError, setTitleError] = useState<Multiloc>({});
   const [subtitleError, setSubtitleError] = useState<Multiloc>({});
 
@@ -88,23 +80,22 @@ const SettingsCustomizeTab = () => {
     }
   };
 
-  const getSetting = (setting: string) => {
-    return (
-      // TODO: Fix this the next time the file is edited.
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      get(attributesDiff, `settings.${setting}`) ??
-      get(appConfiguration, `data.attributes.settings.${setting}`)
-    );
-  };
-
   if (!isNilOrError(locale) && !isNilOrError(appConfiguration)) {
+    const savedCore = appConfiguration.data.attributes.settings.core;
+    const editedCore = attributesDiff.settings?.core;
+    const colors: BrandingColors = {
+      color_main: editedCore?.color_main ?? savedCore.color_main,
+      color_secondary: editedCore?.color_secondary ?? savedCore.color_secondary,
+      color_text: editedCore?.color_text ?? savedCore.color_text,
+    };
+
     return (
       <form onSubmit={save}>
         <Branding
           logo={logo}
+          colors={colors}
           setAttributesDiff={setAttributesDiff}
           setLogo={setLogo}
-          getSetting={getSetting}
         />
 
         <SubmitWrapper
