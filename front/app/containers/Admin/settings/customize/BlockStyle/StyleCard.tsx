@@ -62,7 +62,14 @@ const StyleCard = ({
         </Box>
       }
     />
-    <StylePreview brandStyle={brandStyle} colors={colors} />
+    <Box
+      as="label"
+      htmlFor={`block-style-${brandStyle}`}
+      display="block"
+      cursor="pointer"
+    >
+      <StylePreview brandStyle={brandStyle} colors={colors} />
+    </Box>
   </Box>
 );
 

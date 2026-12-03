@@ -42,7 +42,8 @@ describe('Branding settings: block style', () => {
     cy.visit('/admin/settings/branding');
 
     cy.contains('Library blocks also use this color').should('be.visible');
-    cy.get('[data-cy="e2e-block-style-friendly"] label').click();
+    // The preview selects its style too, not only the radio.
+    cy.get('[data-cy="e2e-block-style-preview-friendly"]').click();
     cy.get('.e2e-submit-wrapper-button').click();
     cy.wait('@saveConfig')
       .its('request.body.settings.block_library.brand_style')
