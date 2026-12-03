@@ -12,9 +12,9 @@ module ContentBuilder
     #
     # The allowlist covers the project page and custom page toolboxes, both page scaffolds,
     # and node types found in existing graphs. ExtraSurveysWidget, PageLink and the Library
-    # widgets sit behind feature flags, but those gate rendering or the FE toolbox, never
-    # whether a stored graph may hold the node. The '' enum entries exist because the FE
-    # writes empty strings as prop defaults.
+    # widgets sit behind feature flags. Those gate rendering, the FE toolbox or (for the Library
+    # widgets) creating one through MCP, never whether a stored graph may hold the node. The ''
+    # enum entries exist because the FE writes empty strings as prop defaults.
     module WidgetSpecs
       # Node types kept only for graphs that already contain them: editable and
       # deletable in place, but never newly created.
