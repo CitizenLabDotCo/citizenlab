@@ -93,8 +93,9 @@ class WebApi::V1::IdeasController < ApplicationController
     render json: raw_json(Facets::CountsService.new.counts(filtered_ideas, scopes_by_facet))
   end
 
+  # Moderators also open the inputs in the bin.
   def show
-    render_show Idea.find params[:id]
+    render_show Idea.with_deleted.find params[:id]
   end
 
   def show_xlsx
@@ -300,9 +301,17 @@ class WebApi::V1::IdeasController < ApplicationController
     end
   end
 
+  # Survey responses go to the bin, where they can be restored for a while.
   def destroy
     input = Idea.find params[:id]
     authorize input
+
+    if input.binnable?
+      input.move_to_bin!(current_user)
+      sidefx.after_move_to_bin(input, current_user)
+      return head :ok
+    end
+
     input = input.destroy
     if input.destroyed?
       sidefx.after_destroy(input, current_user)
@@ -313,6 +322,7 @@ class WebApi::V1::IdeasController < ApplicationController
   end
 
   # All or nothing: when one input can't be found or deleted, none are deleted.
+  # Survey responses go to the bin, as in #destroy.
   def bulk_destroy
     ids = Array(params.require(:ids)).uniq
     inputs = Idea.where(id: ids).to_a
@@ -320,7 +330,12 @@ class WebApi::V1::IdeasController < ApplicationController
 
     inputs.each { |input| authorize input, :destroy? }
 
-    destroyed = ActiveRecord::Base.transaction { inputs.map(&:destroy!) }
+    binned, others = inputs.partition(&:binnable?)
+    destroyed = ActiveRecord::Base.transaction do
+      binned.each { |input| input.move_to_bin!(current_user) }
+      others.map(&:destroy!)
+    end
+    binned.each { |input| sidefx.after_move_to_bin(input, current_user) }
     destroyed.each { |input| sidefx.after_destroy(input, current_user) }
 
     head :ok
@@ -370,7 +385,14 @@ class WebApi::V1::IdeasController < ApplicationController
   private
 
   # Only the index and its filter counts list survey responses, and only on request.
-  def find_ideas(scope: policy_scope(Idea).submitted_or_published, finder_params: params)
+  # With `deleted`, the inputs in the bin instead, for its moderators only.
+  def ideas_scope
+    return policy_scope(Idea) if params[:deleted].to_s != 'true'
+
+    policy_scope(Idea.deleted, policy_scope_class: IdeaPolicy::DeletedScope)
+  end
+
+  def find_ideas(scope: ideas_scope.submitted_or_published, finder_params: params)
     IdeasFinder.new(finder_params, scope:, current_user:, survey_responses: action_name.in?(%w[index filter_counts]) && params[:survey_responses].to_s == 'true').find_records
   end
 
@@ -395,7 +417,7 @@ class WebApi::V1::IdeasController < ApplicationController
   end
 
   def filtered_ideas
-    @filtered_ideas ||= find_ideas(scope: policy_scope(Idea))
+    @filtered_ideas ||= find_ideas(scope: ideas_scope)
   end
 
   # The ideas with every filter applied except the given one, so a facet
@@ -403,7 +425,7 @@ class WebApi::V1::IdeasController < ApplicationController
   def ideas_without_filter(filter_path)
     return filtered_ideas if params.dig(*Array(filter_path)).blank?
 
-    find_ideas(scope: policy_scope(Idea), finder_params: finder_params_without(filter_path))
+    find_ideas(scope: ideas_scope, finder_params: finder_params_without(filter_path))
   end
 
   def finder_params_without(filter_path)

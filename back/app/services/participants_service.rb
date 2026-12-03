@@ -246,7 +246,7 @@ class ParticipantsService
       end
 
       user.reactions.destroy_all
-      user.ideas.destroy_all
+      Idea.with_deleted.where(author: user).destroy_all
       user.baskets.destroy_all
       user.poll_responses.destroy_all
       user.volunteers.destroy_all

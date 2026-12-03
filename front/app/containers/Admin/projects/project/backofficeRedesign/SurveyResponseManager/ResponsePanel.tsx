@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 
+import Banner from 'design-system/Banner';
+import Button from 'design-system/Button';
 import IconButton from 'design-system/IconButton';
 import DesignSystemSidePanel from 'design-system/SidePanel';
 import Spinner from 'design-system/Spinner';
@@ -9,7 +11,6 @@ import useIdeaById from 'api/ideas/useIdeaById';
 
 import { useIntl } from 'utils/cl-intl';
 
-import inputManagerMessages from '../InputManager/messages';
 import AutoTagsProperty from '../InputManager/SidePanel/AutoTagsProperty';
 import LikelySpamBanner from '../InputManager/SidePanel/LikelySpamBanner';
 import PanelHeader, {
@@ -18,7 +19,6 @@ import PanelHeader, {
 import TagsProperty from '../InputManager/SidePanel/TagsProperty';
 
 import AnswerHistory from './AnswerHistory';
-import DeleteResponsesDialog from './DeleteResponsesDialog';
 import messages from './messages';
 import ResponseAnswerForm from './ResponseAnswerForm';
 import ResponseAnswers from './ResponseAnswers';
@@ -32,6 +32,7 @@ interface Props {
   navigation: PanelNavigation | undefined;
   onClose: () => void;
   onDelete: (responseId: string) => void;
+  onRestore: (responseId: string) => void;
 }
 
 const ResponsePanel = ({
@@ -41,13 +42,14 @@ const ResponsePanel = ({
   navigation,
   onClose,
   onDelete,
+  onRestore,
 }: Props) => {
-  const { formatMessage } = useIntl();
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const { formatMessage, formatDate } = useIntl();
   // Kept by id, so moving to another response leaves the edit.
   const [editingId, setEditingId] = useState<string>();
   const { data: response, isPlaceholderData } = useIdeaById(responseId);
   const isLoaded = !!response && !isPlaceholderData;
+  const restorableUntil = response?.data.attributes.restorable_until;
 
   return (
     <DesignSystemSidePanel
@@ -77,36 +79,55 @@ const ResponsePanel = ({
         )}
         {response && isLoaded && editingId !== response.data.id && (
           <div className={styles.response}>
-            <div className={styles.panelActions}>
-              <IconButton
-                variant="bordered"
-                icon="square-pen-16"
-                aria-label={formatMessage(messages.editAnswers)}
-                onPress={() => setEditingId(response.data.id)}
-              />
-              <IconButton
-                variant="bordered"
-                icon="trash-2-16"
-                aria-label={formatMessage(inputManagerMessages.delete)}
-                onPress={() => setDeleteDialogOpen(true)}
-              />
-            </div>
-            <LikelySpamBanner idea={response.data} />
-            <TagsProperty idea={response.data} />
-            <AutoTagsProperty idea={response.data} />
+            {restorableUntil ? (
+              <Banner
+                tone="neutral"
+                action={
+                  <Button size={28} onPress={() => onRestore(response.data.id)}>
+                    {formatMessage(messages.restore)}
+                  </Button>
+                }
+              >
+                {formatMessage(messages.restorableUntil, {
+                  date: formatDate(restorableUntil, {
+                    day: 'numeric',
+                    month: 'long',
+                  }),
+                })}
+              </Banner>
+            ) : (
+              <div className={styles.panelActions}>
+                <IconButton
+                  variant="bordered"
+                  icon="square-pen-16"
+                  aria-label={formatMessage(messages.editAnswers)}
+                  onPress={() => setEditingId(response.data.id)}
+                />
+                <IconButton
+                  variant="bordered"
+                  icon="trash-2-16"
+                  aria-label={formatMessage(messages.moveToDeleted, {
+                    count: 1,
+                  })}
+                  onPress={() => onDelete(response.data.id)}
+                />
+              </div>
+            )}
+            {/* A response in the bin can only be read or restored. */}
+            {!restorableUntil && (
+              <>
+                <LikelySpamBanner idea={response.data} />
+                <TagsProperty idea={response.data} />
+                <AutoTagsProperty idea={response.data} />
+              </>
+            )}
             <ResponseAnswers response={response.data} questions={questions} />
-            <AnswerHistory response={response.data} questions={questions} />
+            {!restorableUntil && (
+              <AnswerHistory response={response.data} questions={questions} />
+            )}
           </div>
         )}
       </div>
-      {responseId && (
-        <DeleteResponsesDialog
-          count={1}
-          isOpen={deleteDialogOpen}
-          onOpenChange={setDeleteDialogOpen}
-          onConfirm={() => onDelete(responseId)}
-        />
-      )}
     </DesignSystemSidePanel>
   );
 };

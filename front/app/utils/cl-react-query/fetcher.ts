@@ -51,8 +51,6 @@ interface Delete {
   queryParams?: never;
   cacheIndividualItems?: never;
   apiPath?: Path;
-  /** Lets the request finish after the page is closed. */
-  keepalive?: boolean;
 }
 
 type FetcherArgs = Get | Patch | Put | Post | Delete;
@@ -104,7 +102,6 @@ async function fetcher({
   queryParams,
   cacheIndividualItems = true,
   apiPath = API_PATH as Path,
-  keepalive = false,
 }) {
   const methodMap = {
     get: 'GET',
@@ -133,7 +130,6 @@ async function fetcher({
     method: methodMap[action],
     body: body ? JSON.stringify(body) : undefined,
     credentials: 'include', // Include cookies (session, auth tokens) with all requests
-    keepalive,
     headers: {
       'Content-Type': 'application/json',
     },

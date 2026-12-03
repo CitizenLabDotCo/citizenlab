@@ -46,6 +46,11 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
     can_moderate?(object, params)
   }
 
+  # Only the bin lists deleted inputs, and only to their moderators.
+  attributes :deleted_at, :restorable_until, if: proc { |object|
+    object.deleted?
+  }
+
   attribute :likely_spam, if: proc { |object, params|
     can_moderate?(object, params)
   } do |object|

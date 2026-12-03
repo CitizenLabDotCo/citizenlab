@@ -134,6 +134,17 @@ class SideFxIdeaService
     )
   end
 
+  # The input no longer loads through the default scope, so the activity names it by class and id.
+  def after_move_to_bin(idea, user)
+    ParticipantsService.new.clear_project_participants_count_cache(idea.project)
+    LogActivityJob.perform_later(encode_frozen_resource(idea), 'moved_to_bin', user, idea.deleted_at.to_i, project_id: idea.project_id)
+  end
+
+  def after_restore(idea, user)
+    ParticipantsService.new.clear_project_participants_count_cache(idea.project)
+    LogActivityJob.perform_later(idea, 'restored', user, Time.now.to_i, project_id: idea.project_id)
+  end
+
   # @param [Jobs::TrackableJob] job
   def after_copy(job, user)
     LogActivityJob.perform_later(

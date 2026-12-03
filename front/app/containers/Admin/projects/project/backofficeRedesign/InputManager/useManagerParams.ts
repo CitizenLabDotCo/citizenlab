@@ -29,6 +29,8 @@ export interface ManagerFilters {
   reply?: ReplyFilter;
   contentWarnings?: boolean;
   likelySpam?: boolean;
+  /** A survey's responses in the bin, instead of the others. */
+  deleted?: boolean;
   source?: SourceFilter;
   phase?: string;
   // The inputs an AI answer cites.
@@ -53,6 +55,7 @@ const NO_REPLACED_FILTERS = {
   feedback_needed: undefined,
   content_warnings: undefined,
   likely_spam: undefined,
+  deleted: undefined,
   source: undefined,
   phase: undefined,
   ids: undefined,
@@ -83,6 +86,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
           : undefined,
       contentWarnings: search.content_warnings === 'true',
       likelySpam: search.likely_spam === 'true',
+      deleted: search.deleted === 'true',
       source: isSourceFilter(search.source) ? search.source : undefined,
       phase: search.phase === ALL_PHASES ? undefined : search.phase || phaseId,
       ids: list(search.ids),
@@ -142,6 +146,9 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       }
       if ('likelySpam' in changes) {
         updates.likely_spam = changes.likelySpam ? 'true' : undefined;
+      }
+      if ('deleted' in changes) {
+        updates.deleted = changes.deleted ? 'true' : undefined;
       }
       if ('source' in changes) updates.source = changes.source;
       if ('ids' in changes) updates.ids = joined(changes.ids ?? []);

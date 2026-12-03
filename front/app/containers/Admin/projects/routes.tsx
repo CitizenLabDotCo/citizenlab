@@ -516,6 +516,8 @@ const phasesSearchSchema = yup.object({
   feedback_needed: yup.string().oneOf(['true', 'false']).optional(),
   content_warnings: yup.string().oneOf(['true']).optional(),
   likely_spam: yup.string().oneOf(['true']).optional(),
+  // A survey's deleted responses, in the bin.
+  deleted: yup.string().oneOf(['true']).optional(),
   source: yup.string().oneOf(['online', 'imported']).optional(),
   phase: yup.string().optional(),
   // Comma-separated input ids: the inputs an AI answer cites.

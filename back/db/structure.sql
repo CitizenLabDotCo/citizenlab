@@ -163,6 +163,7 @@ ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rai
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_47abdd0847;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_46dd2ccfd1;
 ALTER TABLE IF EXISTS ONLY public.email_campaigns_examples DROP CONSTRAINT IF EXISTS fk_rails_465d6356b2;
+ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_42830e8048;
 ALTER TABLE IF EXISTS ONLY public.followers DROP CONSTRAINT IF EXISTS fk_rails_3d258d3942;
 ALTER TABLE IF EXISTS ONLY public.analysis_analyses DROP CONSTRAINT IF EXISTS fk_rails_3c57357702;
 ALTER TABLE IF EXISTS ONLY public.ai_assistant_messages DROP CONSTRAINT IF EXISTS fk_rails_3a3c7671fe;
@@ -378,6 +379,7 @@ DROP INDEX IF EXISTS public.index_ideas_on_project_id;
 DROP INDEX IF EXISTS public.index_ideas_on_manual_votes_last_updated_by_id;
 DROP INDEX IF EXISTS public.index_ideas_on_location_point;
 DROP INDEX IF EXISTS public.index_ideas_on_idea_status_id;
+DROP INDEX IF EXISTS public.index_ideas_on_deleted_by_id;
 DROP INDEX IF EXISTS public.index_ideas_on_creation_phase_id;
 DROP INDEX IF EXISTS public.index_ideas_on_body_multiloc;
 DROP INDEX IF EXISTS public.index_ideas_on_author_id;
@@ -2010,7 +2012,9 @@ CREATE TABLE public.ideas (
     neutral_reactions_count integer DEFAULT 0 NOT NULL,
     weglot_data jsonb DEFAULT '{}'::jsonb NOT NULL,
     channel character varying DEFAULT 'online'::character varying NOT NULL,
-    edited_by_manager_at timestamp(6) without time zone
+    edited_by_manager_at timestamp(6) without time zone,
+    deleted_at timestamp(6) without time zone,
+    deleted_by_id uuid
 );
 
 
@@ -2159,7 +2163,7 @@ CREATE VIEW public.analytics_fact_participations AS
      LEFT JOIN public.phases ph ON ((ph.id = i.creation_phase_id)))
      JOIN public.analytics_dimension_types idea ON (((idea.name)::text = 'idea'::text)))
      LEFT JOIN public.analytics_dimension_types survey ON (((survey.name)::text = 'survey'::text)))
-  WHERE ((i.publication_status)::text = 'published'::text)
+  WHERE (((i.publication_status)::text = 'published'::text) AND (i.deleted_at IS NULL))
 UNION ALL
  SELECT c.id,
     c.author_id AS dimension_user_id,
@@ -4286,7 +4290,7 @@ CREATE VIEW public.reporting_input_question_answers AS
              LEFT JOIN public.custom_forms phase_form ON ((((phase_form.participation_context_type)::text = 'Phase'::text) AND (phase_form.participation_context_id = i.creation_phase_id))))
              LEFT JOIN public.custom_forms project_form ON ((((project_form.participation_context_type)::text = 'Project'::text) AND (project_form.participation_context_id = i.project_id))))
              LEFT JOIN public.phases form_ph ON (((phase_form.id IS NOT NULL) AND (form_ph.id = i.creation_phase_id))))
-          WHERE ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text]))
+          WHERE (((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[])) AND (i.deleted_at IS NULL))
         )
  SELECT i.id AS input_id,
     q.id AS question_id,
@@ -4300,11 +4304,11 @@ CREATE VIEW public.reporting_input_question_answers AS
           ORDER BY t.key
          LIMIT 1)) AS question_label,
         CASE
-            WHEN ((q.input_type)::text = ANY (ARRAY[('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])) THEN NULL::text
+            WHEN ((q.input_type)::text = ANY ((ARRAY['number'::character varying, 'linear_scale'::character varying, 'rating'::character varying, 'sentiment_linear_scale'::character varying, 'file_upload'::character varying, 'shapefile_upload'::character varying, 'point'::character varying, 'line'::character varying, 'polygon'::character varying])::text[])) THEN NULL::text
             ELSE (a.value #>> '{}'::text[])
         END AS value_text,
         CASE
-            WHEN (((q.input_type)::text = ANY (ARRAY[('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text])) AND (jsonb_typeof(a.value) = 'number'::text)) THEN ((a.value #>> '{}'::text[]))::numeric
+            WHEN (((q.input_type)::text = ANY ((ARRAY['number'::character varying, 'linear_scale'::character varying, 'rating'::character varying, 'sentiment_linear_scale'::character varying])::text[])) AND (jsonb_typeof(a.value) = 'number'::text)) THEN ((a.value #>> '{}'::text[]))::numeric
             ELSE NULL::numeric
         END AS value_numeric,
     COALESCE(NULLIF((label.multiloc ->> ( SELECT (((ac.settings -> 'core'::text) -> 'locales'::text) ->> 0)
@@ -4321,18 +4325,18 @@ CREATE VIEW public.reporting_input_question_answers AS
     NULL::text AS statement_key,
     NULL::text AS statement_label,
         CASE
-            WHEN ((q.input_type)::text = ANY (ARRAY[('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])) THEN a.value
+            WHEN ((q.input_type)::text = ANY ((ARRAY['point'::character varying, 'line'::character varying, 'polygon'::character varying])::text[])) THEN a.value
             ELSE NULL::jsonb
         END AS value_geojson
    FROM (((form_inputs i
-     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY (ARRAY[('text'::character varying)::text, ('multiline_text'::character varying)::text, ('select'::character varying)::text, ('select_image'::character varying)::text, ('checkbox'::character varying)::text, ('date'::character varying)::text, ('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])))))
+     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY ((ARRAY['text'::character varying, 'multiline_text'::character varying, 'select'::character varying, 'select_image'::character varying, 'checkbox'::character varying, 'date'::character varying, 'number'::character varying, 'linear_scale'::character varying, 'rating'::character varying, 'sentiment_linear_scale'::character varying, 'file_upload'::character varying, 'shapefile_upload'::character varying, 'point'::character varying, 'line'::character varying, 'polygon'::character varying])::text[])))))
      JOIN public.custom_field_answers a ON ((((a.answerable_type)::text = 'Idea'::text) AND (a.answerable_id = i.id) AND ((a.key)::text = (q.key)::text))))
      CROSS JOIN LATERAL ( SELECT
                 CASE
-                    WHEN ((q.input_type)::text = ANY (ARRAY[('select'::character varying)::text, ('select_image'::character varying)::text])) THEN ( SELECT o.title_multiloc
+                    WHEN ((q.input_type)::text = ANY ((ARRAY['select'::character varying, 'select_image'::character varying])::text[])) THEN ( SELECT o.title_multiloc
                        FROM public.custom_field_options o
                       WHERE ((o.custom_field_id = q.id) AND ((o.key)::text = (a.value #>> '{}'::text[]))))
-                    WHEN (((q.input_type)::text = ANY (ARRAY[('linear_scale'::character varying)::text, ('sentiment_linear_scale'::character varying)::text])) AND (jsonb_typeof(a.value) = 'number'::text)) THEN
+                    WHEN (((q.input_type)::text = ANY ((ARRAY['linear_scale'::character varying, 'sentiment_linear_scale'::character varying])::text[])) AND (jsonb_typeof(a.value) = 'number'::text)) THEN
                     CASE (a.value #>> '{}'::text[])
                         WHEN '1'::text THEN q.linear_scale_label_1_multiloc
                         WHEN '2'::text THEN q.linear_scale_label_2_multiloc
@@ -4349,7 +4353,7 @@ CREATE VIEW public.reporting_input_question_answers AS
                     END
                     ELSE NULL::jsonb
                 END AS multiloc) label)
-  WHERE (((q.input_type)::text <> ALL (ARRAY[('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text])) OR (EXISTS ( SELECT 1
+  WHERE (((q.input_type)::text <> ALL ((ARRAY['file_upload'::character varying, 'shapefile_upload'::character varying])::text[])) OR (EXISTS ( SELECT 1
            FROM public.file_attachments fa
           WHERE (fa.id =
                 CASE
@@ -4391,7 +4395,7 @@ UNION ALL
     NULL::text AS statement_label,
     NULL::jsonb AS value_geojson
    FROM ((((form_inputs i
-     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY (ARRAY[('multiselect'::character varying)::text, ('multiselect_image'::character varying)::text])))))
+     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY ((ARRAY['multiselect'::character varying, 'multiselect_image'::character varying])::text[])))))
      JOIN public.custom_field_answers a ON ((((a.answerable_type)::text = 'Idea'::text) AND (a.answerable_id = i.id) AND ((a.key)::text = (q.key)::text))))
      CROSS JOIN LATERAL jsonb_array_elements_text(a.value) selected(value))
      LEFT JOIN public.custom_field_options o ON (((o.custom_field_id = q.id) AND ((o.key)::text = selected.value))))
@@ -4578,9 +4582,13 @@ CREATE VIEW public.reporting_contributions AS
             ideas.manual_votes_last_updated_at,
             ideas.neutral_reactions_count,
             ideas.weglot_data,
+            ideas.channel,
+            ideas.edited_by_manager_at,
+            ideas.deleted_at,
+            ideas.deleted_by_id,
             COALESCE(ideas.submitted_at, ideas.published_at, ideas.created_at) AS contributed_at
            FROM public.ideas
-          WHERE ((ideas.publication_status)::text = 'published'::text)) i
+          WHERE (((ideas.publication_status)::text = 'published'::text) AND (ideas.deleted_at IS NULL))) i
      LEFT JOIN public.phases creation_ph ON ((creation_ph.id = i.creation_phase_id)))
      LEFT JOIN public.phases inferred_ph ON (((i.creation_phase_id IS NULL) AND (inferred_ph.project_id = i.project_id) AND ((inferred_ph.placement_type)::text = 'on_timeline'::text) AND (i.contributed_at >= inferred_ph.start_at) AND ((inferred_ph.end_at IS NULL) OR (i.contributed_at < inferred_ph.end_at)))))
 UNION ALL
@@ -4626,7 +4634,7 @@ UNION ALL
              LEFT JOIN public.ideas ri ON ((((reactions.reactable_type)::text = 'Idea'::text) AND (ri.id = reactions.reactable_id))))
              LEFT JOIN public.comments rc ON ((((reactions.reactable_type)::text = 'Comment'::text) AND (rc.id = reactions.reactable_id))))
              LEFT JOIN public.ideas rci ON ((rci.id = rc.idea_id)))
-          WHERE ((reactions.reactable_type)::text = ANY (ARRAY[('Idea'::character varying)::text, ('Comment'::character varying)::text]))) r
+          WHERE ((reactions.reactable_type)::text = ANY ((ARRAY['Idea'::character varying, 'Comment'::character varying])::text[]))) r
      LEFT JOIN public.phases input_creation_ph ON ((input_creation_ph.id = r.input_creation_phase_id)))
      LEFT JOIN public.phases inferred_ph ON (((inferred_ph.project_id = r.project_id) AND ((inferred_ph.placement_type)::text = 'on_timeline'::text) AND (r.created_at >= inferred_ph.start_at) AND ((inferred_ph.end_at IS NULL) OR (r.created_at < inferred_ph.end_at)))))
 UNION ALL
@@ -4790,7 +4798,7 @@ CREATE VIEW public.reporting_input_analysis_tags AS
      JOIN public.analysis_analyses a ON ((a.id = t.analysis_id)))
      LEFT JOIN public.phases ph ON ((ph.id = a.phase_id)))
      JOIN public.ideas i ON ((i.id = tg.input_id)))
-  WHERE ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text]));
+  WHERE (((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[])) AND (i.deleted_at IS NULL));
 
 
 --
@@ -4824,7 +4832,7 @@ CREATE VIEW public.reporting_input_phases AS
     ip.created_at
    FROM (public.ideas_phases ip
      JOIN public.ideas i ON ((i.id = ip.idea_id)))
-  WHERE ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text]));
+  WHERE (((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[])) AND (i.deleted_at IS NULL));
 
 
 --
@@ -4922,7 +4930,7 @@ CREATE VIEW public.reporting_input_tags AS
    FROM ((public.ideas_input_topics iit
      JOIN public.input_topics it ON ((it.id = iit.input_topic_id)))
      JOIN public.ideas i ON ((i.id = iit.idea_id)))
-  WHERE ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text]));
+  WHERE (((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[])) AND (i.deleted_at IS NULL));
 
 
 --
@@ -4993,7 +5001,7 @@ CREATE VIEW public.reporting_inputs AS
    FROM ((public.ideas i
      LEFT JOIN public.phases creation_ph ON ((creation_ph.id = i.creation_phase_id)))
      LEFT JOIN public.idea_statuses s ON ((s.id = i.idea_status_id)))
-  WHERE ((i.publication_status)::text = ANY (ARRAY[('submitted'::character varying)::text, ('published'::character varying)::text]));
+  WHERE (((i.publication_status)::text = ANY ((ARRAY['submitted'::character varying, 'published'::character varying])::text[])) AND (i.deleted_at IS NULL));
 
 
 --
@@ -5272,32 +5280,32 @@ CREATE VIEW public.reporting_platform_baselines AS
            FROM (projects p
              LEFT JOIN contributions c ON ((c.project_id = p.id)))
         UNION ALL
-         SELECT 'contributions_per_project'::text,
+         SELECT 'contributions_per_project'::text AS text,
             p.id,
             COALESCE(c.contributions, (0)::bigint) AS "coalesce"
            FROM (projects p
              LEFT JOIN contributions c ON ((c.project_id = p.id)))
         UNION ALL
-         SELECT 'visitors_per_project'::text,
+         SELECT 'visitors_per_project'::text AS text,
             p.id,
             COALESCE(v.visitors, (0)::bigint) AS "coalesce"
            FROM (projects p
              LEFT JOIN visitors v ON ((v.project_id = p.id)))
         UNION ALL
-         SELECT 'phases_per_project'::text,
+         SELECT 'phases_per_project'::text AS text,
             p.id,
             COALESCE(pc.phases, (0)::bigint) AS "coalesce"
            FROM (projects p
              LEFT JOIN phase_counts pc ON ((pc.project_id = p.id)))
         UNION ALL
-         SELECT 'online_voters_per_voting_phase'::text,
+         SELECT 'online_voters_per_voting_phase'::text AS text,
             ph.project_id,
             COALESCE(ph.online_voters_count, 0) AS "coalesce"
            FROM (public.reporting_phases ph
              JOIN projects p ON ((p.id = ph.project_id)))
           WHERE (((ph.participation_method)::text = 'voting'::text) AND (ph.start_at <= now()))
         UNION ALL
-         SELECT 'survey_responses_per_survey_phase'::text,
+         SELECT 'survey_responses_per_survey_phase'::text AS text,
             ph.project_id,
             COALESCE(sr.responses, (0)::bigint) AS "coalesce"
            FROM ((public.reporting_phases ph
@@ -8610,6 +8618,13 @@ CREATE INDEX index_ideas_on_creation_phase_id ON public.ideas USING btree (creat
 
 
 --
+-- Name: index_ideas_on_deleted_by_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_ideas_on_deleted_by_id ON public.ideas USING btree (deleted_by_id);
+
+
+--
 -- Name: index_ideas_on_idea_status_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10153,6 +10168,14 @@ ALTER TABLE ONLY public.followers
 
 
 --
+-- Name: ideas fk_rails_42830e8048; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ideas
+    ADD CONSTRAINT fk_rails_42830e8048 FOREIGN KEY (deleted_by_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: email_campaigns_examples fk_rails_465d6356b2; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11391,6 +11414,8 @@ ALTER TABLE ONLY public.analysis_questions
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261203160101'),
+('20261203160000'),
 ('20261203141100'),
 ('20261203141000'),
 ('20261203140000'),

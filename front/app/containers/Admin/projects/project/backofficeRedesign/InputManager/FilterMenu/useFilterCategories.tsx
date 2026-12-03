@@ -42,7 +42,8 @@ export type FilterCategoryKey =
   | 'cause'
   | 'agreement'
   | 'contentWarnings'
-  | 'likelySpam';
+  | 'likelySpam'
+  | 'deleted';
 
 export interface FilterCategory {
   key: FilterCategoryKey;

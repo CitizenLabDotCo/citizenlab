@@ -40,6 +40,16 @@ class IdeaPolicy < ApplicationPolicy
     end
   end
 
+  # The bin of deleted survey responses, for the moderators of their project.
+  class DeletedScope < ApplicationPolicy::Scope
+    def resolve
+      return scope.none if !user&.active?
+      return scope.all if user.admin?
+
+      scope.where(project: UserRoleService.new.moderatable_projects(user))
+    end
+  end
+
   def index_xlsx?
     active? && (admin? || user&.moderator?)
   end
@@ -72,6 +82,7 @@ class IdeaPolicy < ApplicationPolicy
   end
 
   def show?
+    return moderates_project? if record.deleted?
     return true if record.draft? && owner?
 
     if record.participation_method_on_creation.supports_public_visibility?
@@ -108,6 +119,14 @@ class IdeaPolicy < ApplicationPolicy
 
   def destroy?
     (user && UserRoleService.new.can_moderate_project?(record.project, user)) || update?
+  end
+
+  def restore?
+    record.deleted? && moderates_project?
+  end
+
+  def destroy_permanently?
+    record.deleted? && moderates_project?
   end
 
   # Managers can correct the answers of a submitted survey response, which its
@@ -160,6 +179,10 @@ class IdeaPolicy < ApplicationPolicy
 
   def owner?
     user && record.author_id == user.id
+  end
+
+  def moderates_project?
+    !!active? && UserRoleService.new.can_moderate_project?(record.project, user)
   end
 end
 

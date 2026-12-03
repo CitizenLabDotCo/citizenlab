@@ -114,7 +114,7 @@ class WebApi::V1::PhasesController < ApplicationController
   def destroy
     sidefx.before_destroy(@phase, current_user)
     phase = ActiveRecord::Base.transaction do
-      @phase.ideas.each(&:destroy!) if @phase.pmethod.destroy_ideas_on_phase_destroy?
+      @phase.ideas.with_deleted.each(&:destroy!) if @phase.pmethod.destroy_ideas_on_phase_destroy?
 
       @phase.destroy
     end
@@ -271,7 +271,7 @@ class WebApi::V1::PhasesController < ApplicationController
   def delete_inputs
     sidefx.before_delete_inputs @phase, current_user
     ActiveRecord::Base.transaction do
-      @phase.ideas.each(&:destroy!)
+      @phase.ideas.with_deleted.each(&:destroy!)
     end
     sidefx.after_delete_inputs @phase, current_user
     head :ok

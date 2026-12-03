@@ -197,10 +197,17 @@ resource 'Survey response answers' do
       end
     end
 
+    shared_examples 'keeps the edit history in the bin' do |description|
+      example description, document: false do
+        expect { do_request }.not_to change(IdeaAnswerEdit, :count)
+        assert_status 200
+      end
+    end
+
     delete 'web_api/v1/ideas/:id' do
       let(:id) { survey_response.id }
 
-      include_examples 'removes the edit history', 'The edit history goes with a deleted response'
+      include_examples 'keeps the edit history in the bin', 'The edit history stays with a response in the bin'
     end
 
     delete 'web_api/v1/ideas/bulk_destroy' do
@@ -208,7 +215,16 @@ resource 'Survey response answers' do
 
       let(:ids) { [survey_response.id] }
 
-      include_examples 'removes the edit history', 'The edit history goes with responses deleted in bulk'
+      include_examples 'keeps the edit history in the bin', 'The edit history stays with responses moved to the bin in bulk'
+    end
+
+    delete 'web_api/v1/ideas/bulk_destroy_permanently' do
+      parameter :ids, 'The ids of the deleted inputs to delete for good.', required: true
+
+      let!(:binned) { survey_response.tap { |response| response.move_to_bin!(user) } }
+      let(:ids) { [binned.id] }
+
+      include_examples 'removes the edit history', 'The edit history goes with a response deleted for good'
     end
 
     delete 'web_api/v1/phases/:id/inputs' do

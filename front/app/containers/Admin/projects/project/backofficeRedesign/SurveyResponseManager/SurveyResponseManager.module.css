@@ -175,8 +175,15 @@
   color: var(--gv-text-primary);
 }
 
+/* A badge wraps below the date rather than spill into the next column. */
 .submitted {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--gv-space-8);
+  gap: var(--gv-space-4) var(--gv-space-8);
+}
+
+.stats {
+  composes: panel from '../../../../../../design-system/surfaces.module.css';
+  padding: var(--gv-space-8);
 }

@@ -3,7 +3,12 @@
 class NotificationPolicy < ApplicationPolicy
   class Scope < ApplicationPolicy::Scope
     def resolve
-      user ? scope.where(recipient_id: user.id) : scope.none
+      return scope.none if !user
+
+      # Not about an input in the bin, as it is gone for now.
+      scope
+        .where(recipient_id: user.id)
+        .where('notifications.idea_id IS NULL OR notifications.idea_id NOT IN (?)', Idea.deleted.select(:id))
     end
   end
 

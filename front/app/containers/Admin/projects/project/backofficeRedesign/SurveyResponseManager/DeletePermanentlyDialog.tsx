@@ -4,8 +4,6 @@ import AlertDialog from 'design-system/AlertDialog';
 
 import { useIntl } from 'utils/cl-intl';
 
-import inputManagerMessages from '../InputManager/messages';
-
 import messages from './messages';
 
 interface Props {
@@ -15,7 +13,8 @@ interface Props {
   onConfirm: () => void;
 }
 
-const DeleteResponsesDialog = ({
+/** Confirms deleting responses from the bin, which can't be undone. */
+const DeletePermanentlyDialog = ({
   count,
   isOpen,
   onOpenChange,
@@ -27,25 +26,16 @@ const DeleteResponsesDialog = ({
     <AlertDialog
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      title={
-        count === 1
-          ? formatMessage(inputManagerMessages.deleteTermTitle, {
-              inputTerm: 'response',
-            })
-          : formatMessage(inputManagerMessages.deleteTermsTitle3, {
-              inputTerm: 'response',
-              count,
-            })
-      }
-      confirmLabel={formatMessage(inputManagerMessages.delete)}
+      title={formatMessage(messages.deletePermanentlyTitle, { count })}
+      confirmLabel={formatMessage(messages.deletePermanently)}
       onConfirm={() => {
         onConfirm();
         onOpenChange(false);
       }}
     >
-      {formatMessage(messages.deleteResponsesExplanation, { count })}
+      {formatMessage(messages.deletePermanentlyExplanation, { count })}
     </AlertDialog>
   );
 };
 
-export default DeleteResponsesDialog;
+export default DeletePermanentlyDialog;

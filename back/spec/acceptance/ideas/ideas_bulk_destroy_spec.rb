@@ -34,9 +34,10 @@ resource 'Ideas' do
       json_parse(response_body).dig(:data, :attributes, :total)
     end
 
-    example_request 'Delete several survey responses' do
+    example_request 'Delete several survey responses, which go to the bin' do
       assert_status 200
       expect(Idea.where(id: ids)).to be_empty
+      expect(Idea.deleted.where(id: ids, deleted_by: user).count).to eq 2
       expect(Idea.exists?(kept_response.id)).to be true
     end
 
@@ -47,8 +48,8 @@ resource 'Ideas' do
       expect(survey_response_count).to eq 1
     end
 
-    example 'Logs a deleted activity for each input', document: false do
-      expect { do_request }.to have_enqueued_job(LogActivityJob).with(anything, 'deleted', user, anything, anything).exactly(2).times
+    example 'Logs a moved to bin activity for each survey response', document: false do
+      expect { do_request }.to have_enqueued_job(LogActivityJob).with(anything, 'moved_to_bin', user, anything, anything).exactly(2).times
     end
 
     describe 'with ideas from an ideation phase' do
@@ -57,9 +58,9 @@ resource 'Ideas' do
       let!(:comment) { create(:comment, idea: ideas.first) }
       let(:ids) { ideas.map(&:id) }
 
-      example_request 'Delete several ideas, with their comments' do
+      example_request 'Delete several ideas at once, with their comments' do
         assert_status 200
-        expect(Idea.where(id: ids)).to be_empty
+        expect(Idea.with_deleted.where(id: ids)).to be_empty
         expect(Comment.exists?(comment.id)).to be false
         expect(ideation_project.reload.ideas_count).to eq 0
       end

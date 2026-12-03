@@ -203,7 +203,7 @@ Metrics/BlockNesting:
   Max: 5
 
 Metrics/ClassLength:
-  Max: 578
+  Max: 592
 
 Metrics/CyclomaticComplexity:
   Max: 22
