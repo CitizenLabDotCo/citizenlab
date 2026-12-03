@@ -108,7 +108,7 @@ parameters:
   # Model used by the ai-code-review workflow.
   code_review_model:
     type: string
-    default: "claude-sonnet-5-5"
+    default: "claude-opus-5-5"
 
   # Set by .circleci/monorepo.sh for every package that did not change. This
   # causes the builds to still happen, necessary for the epic platform
@@ -241,6 +241,9 @@ jobs:
       - run:
           name: Test copying the AI assistant's skills
           command: bin/setup-llm-skills.test.sh
+      - run:
+          name: Test the AI code review scripts
+          command: .circleci/ai-code-review/review.test.sh
 
   # Runs Claude Code's built-in code review on one pull request and posts the
   # findings as inline comments from the review bot. Started only through the
@@ -252,9 +255,10 @@ jobs:
   # final findings are printed, never the session transcript.
   #
   # IF THIS REPO OR ITS CIRCLECI PROJECT EVER BECOMES PRIVATE, remove the three
-  # things marked "public logs" below. They only make the job harder to debug:
+  # things marked "public logs" below and in .circleci/ai-code-review/review.sh.
+  # They only make the job harder to debug:
   #   1. the discarded output of the overlay set-up step
-  #   2. the plain (final findings only) output of the review step
+  #   2. the review step printing only its findings, not the session
   #   3. the instruction telling the review not to quote private configuration
   ai-code-review:
     resource_class: medium
@@ -331,91 +335,11 @@ jobs:
             fi
       - run:
           name: Review the pull request
-          command: |
-            claude --version
-            started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-            # Public logs (2): plain output prints only the final findings. A
-            # streamed or verbose format would put overlay content in a public
-            # build log. If the repo goes private, add
-            # `--output-format stream-json --verbose` and store the transcript
-            # as an artifact.
-            # Public logs (3): the --append-system-prompt line can go too.
-
-            # The review prints nothing until it ends, so this keeps CircleCI
-            # from stopping the step for being silent. It also means CircleCI
-            # never stops a review that hangs: `timeout` below does that.
-            ( while sleep 300; do echo "Review still running..."; done ) &
-            heartbeat=$!
-            trap 'kill "$heartbeat" 2>/dev/null || true' EXIT
-
-            # The pull request's text is untrusted input to the review, so the
-            # session gets only what it needs: read-only git, reading the pull
-            # request, and posting inline comments on it. --strict-mcp-config
-            # stops the overlay's MCP servers from starting. The denied reads
-            # keep it away from the job's environment variables and credentials,
-            # which hold the tokens this job runs with.
-            repo="$CIRCLE_PROJECT_USERNAME/$CIRCLE_PROJECT_REPONAME"
-            comments="repos/$repo/pulls/$PR_NUMBER/comments"
-            timeout 30m claude -p "/code-review high $PR_NUMBER --comment" \
-              --model "$REVIEW_MODEL" \
-              --strict-mcp-config \
-              --allowedTools "Read" "Grep" "Glob" \
-                "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)" "Bash(git blame:*)" \
-                "Bash(git status:*)" "Bash(git merge-base:*)" "Bash(git rev-parse:*)" \
-                "Bash(git cat-file:*)" "Bash(git ls-files:*)" \
-                "Bash(gh pr view:*)" "Bash(gh pr diff:*)" "Bash(gh repo view:*)" \
-                "Bash(gh api $comments:*)" \
-              --disallowedTools "Read(//proc/**)" "Read(//sys/**)" "Read(~/.ssh/**)" \
-                "Read(~/.config/**)" "Read(~/.gitconfig)" "Read(~/.git-credentials)" \
-                "Bash(git diff --no-index:*)" \
-              --append-system-prompt "Your findings are posted as comments on a public pull request and printed to a public build log. The project's Claude configuration (everything under .claude/ and every CLAUDE.md) is private. Cite rule IDs where they apply, but never quote or closely paraphrase that configuration and never print its contents. Post each inline comment with a command that starts exactly with: gh api $comments (put any flags after that path). No other way of commenting is permitted. End your final message with a line of the form 'Findings: N', where N is the number of findings you reported (0 if there are none)." \
-              | tee /tmp/review-output.txt
-
-            # A denied command doesn't fail the review, so check that findings
-            # reached the pull request: count the inline comments the bot posted
-            # during this step and compare with what the review says it found.
-            bot=$(gh api user --jq .login)
-            posted=$(gh api --paginate "$comments" \
-              --jq "[.[] | select(.user.login == \"$bot\" and .created_at >= \"$started\")] | length" \
-              | awk '{total += $1} END {print total + 0}')
-            found=$(grep -oE '^Findings: [0-9]+' /tmp/review-output.txt | tail -1 | grep -oE '[0-9]+' || true)
-            echo "Findings reported: ${found:-unknown}. Inline comments posted: $posted."
-
-            if [[ -n "$found" && "$found" -gt 0 && "$posted" -eq 0 ]]; then
-              echo "unposted" > /tmp/review-outcome
-              echo "The review reported findings but posted no inline comments."
-              exit 1
-            fi
-            echo "posted $posted" > /tmp/review-outcome
+          command: .circleci/ai-code-review/review.sh
       - run:
           name: Tell the pull request how the review went
           when: always
-          command: |
-            # Runs after a failed step too. Submitting a review clears the bot's
-            # pending review request, so GitHub offers to request it again.
-            # Without the file, the job stopped before it knew the pull request
-            # was one to review, so it says nothing.
-            [[ -f /tmp/review-outcome ]] || exit 0
-            read -r outcome posted < /tmp/review-outcome
-
-            case "$outcome" in
-              posted)
-                if [[ "$posted" -gt 0 ]]; then
-                  body="AI code review finished: $posted inline comment(s) on this pull request. Fix each one, or reply to say why not."
-                else
-                  body="AI code review finished and posted no inline comments."
-                fi
-                ;;
-              unposted)
-                body="AI code review found problems but could not post them as inline comments. They are in the build log: $CIRCLE_BUILD_URL"
-                ;;
-              *)
-                body="AI code review did not finish. See the build log: $CIRCLE_BUILD_URL"
-                ;;
-            esac
-
-            gh pr review "$PR_NUMBER" --repo "$CIRCLE_PROJECT_USERNAME/$CIRCLE_PROJECT_REPONAME" --comment \
-              --body "$body Request a review from me again to run it after changes."
+          command: .circleci/ai-code-review/report.sh
 
   changelogger:
     resource_class: small
