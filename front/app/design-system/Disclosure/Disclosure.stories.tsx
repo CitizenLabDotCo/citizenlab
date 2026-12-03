@@ -99,6 +99,26 @@ export const HeaderStatic: Story = {
   ),
 };
 
+// A description under the title, as in Import paper form.
+export const WithDescription: Story = {
+  render: () => (
+    <Column>
+      <Disclosure
+        header="static"
+        title="Paper forms"
+        description="Ideas collected on paper"
+        actions={<IconButton icon="upload-16" aria-label="Import scans" />}
+      />
+      <Disclosure
+        header="static"
+        title="Spreadsheet"
+        description="Ideas collected in another tool or on paper"
+        actions={<IconButton icon="upload-16" aria-label="Import file" />}
+      />
+    </Column>
+  ),
+};
+
 // Every optional slot of the header, in Figma order.
 export const Slots: Story = {
   render: () => (

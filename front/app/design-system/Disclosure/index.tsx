@@ -20,6 +20,8 @@ import '../tokens.css';
 
 type SharedProps = {
   title: ReactNode;
+  // A line under the title (Figma Setting card, Show description).
+  description?: ReactNode;
   // A Review status.
   status?: ReactNode;
   // A Badge. Hidden while the card is expanded.
@@ -69,13 +71,25 @@ type Props =
   | MenuHeaderProps
   | StaticHeaderProps;
 
-// The status goes last, so it keeps the same place next to the card's control
-// whether or not a summary is shown.
-const HeaderContent = ({ title, status, summary }: SharedProps) => (
+// As in the Figma Setting card: the status comes before the summary, and an
+// optional description sits under the title.
+const HeaderContent = ({
+  title,
+  description,
+  status,
+  summary,
+}: SharedProps) => (
   <>
-    <span className={styles.title}>{title}</span>
-    {summary && <span className={styles.summary}>{summary}</span>}
+    {description ? (
+      <span className={styles.titleBlock}>
+        <span className={styles.title}>{title}</span>
+        <span className={styles.description}>{description}</span>
+      </span>
+    ) : (
+      <span className={styles.title}>{title}</span>
+    )}
     {status && <span className={styles.slot}>{status}</span>}
+    {summary && <span className={styles.summary}>{summary}</span>}
   </>
 );
 

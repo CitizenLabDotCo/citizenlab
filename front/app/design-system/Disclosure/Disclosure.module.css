@@ -3,6 +3,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  container: setting-card / inline-size;
   border: var(--gv-border-width-1) solid var(--gv-border-default);
   border-radius: var(--gv-radius-8);
   background: var(--gv-surface-panel);
@@ -109,6 +110,26 @@
   text-overflow: ellipsis;
 }
 
+/* With a description, the title and the line under it share the title's place,
+   and the header gets 12 above and below (Figma Setting card, Show description). */
+.titleBlock {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gv-space-2);
+  min-width: 0;
+}
+
+.header:has(> .titleBlock) {
+  padding-top: var(--gv-space-12);
+  padding-bottom: var(--gv-space-12);
+}
+
+.description {
+  composes: small from '../typography.module.css';
+  color: var(--gv-text-secondary);
+}
+
 .slot {
   display: flex;
   flex-shrink: 0;
@@ -121,6 +142,35 @@
 
 .card[data-expanded] .summary {
   display: none;
+}
+
+/* Narrow (Figma Setting card, Width=Narrow): under 400 px a card with a
+   summary keeps its whole title on one line. The summary gives way first, cut
+   with "…" between 56 and 96 px; the status keeps only its icon. 400 and 96
+   have no token, and a container query cannot read one. */
+@container setting-card (max-width: 399px) {
+  .header:has(> .summary) > .title,
+  .trigger:has(> .summary) > .title {
+    flex: 1 0 auto;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .summary {
+    flex-shrink: 1;
+    min-width: var(--gv-space-56);
+    max-width: 96px;
+  }
+
+  .header:has(> .summary) > .slot [data-status-label],
+  .trigger:has(> .summary) > .slot [data-status-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .iconBox {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
-import Button from 'design-system/Button';
-import Divider from 'design-system/Divider';
+import Disclosure from 'design-system/Disclosure';
+import IconButton from 'design-system/IconButton';
 import Text from 'design-system/Text';
 import UnstyledButton from 'design-system/UnstyledButton';
 
@@ -67,22 +67,21 @@ const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
           />
         </Text>
       )}
-      {pdfImportSupported && (
-        <>
-          <div className={styles.importSection}>
-            <div>
-              <Text variant="ui" tone="primary">
-                {formatMessage(managerMessages.paperForms)}
-              </Text>
-              <Text variant="small" tone="secondary">
-                {formatMessage(managerMessages.paperFormsDescription, {
-                  inputTerm,
-                })}
-              </Text>
-            </div>
-            <span>
-              <Button
-                href={printedFormsEnabled ? importerPath : undefined}
+      {/* Figma Import paper form: one setting card per way in, each with an
+          import button. */}
+      <div className={styles.importCards}>
+        {pdfImportSupported && (
+          <Disclosure
+            header="static"
+            title={formatMessage(managerMessages.paperForms)}
+            description={formatMessage(managerMessages.paperFormsDescription, {
+              inputTerm,
+            })}
+            actions={
+              <IconButton
+                icon="upload-16"
+                aria-label={formatMessage(messages.importScans)}
+                href={importerPath}
                 disabledReason={
                   printedFormsEnabled
                     ? undefined
@@ -90,37 +89,29 @@ const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
                         messages.unlockScanningTooltip1
                       )} ${formatMessage(messages.unlockScanningTooltip2)}`
                 }
-              >
-                {formatMessage(messages.importScans)}
-              </Button>
-            </span>
-          </div>
-          <Divider />
-        </>
-      )}
-      <div className={styles.importSection}>
-        <div>
-          <Text variant="ui" tone="primary">
-            {formatMessage(messages.spreadsheet)}
-          </Text>
-          <Text variant="small" tone="secondary">
-            {formatMessage(managerMessages.spreadsheetDescription, {
-              inputTerm,
-            })}
-          </Text>
-        </div>
-        <span>
-          <Button
-            href={inputImporterAllowed ? importerPath : undefined}
-            disabledReason={
-              inputImporterAllowed
-                ? undefined
-                : formatMessage(upsellMessages.tooltipContent)
+              />
             }
-          >
-            {formatMessage(messages.importFile)}
-          </Button>
-        </span>
+          />
+        )}
+        <Disclosure
+          header="static"
+          title={formatMessage(messages.spreadsheet)}
+          description={formatMessage(managerMessages.spreadsheetDescription, {
+            inputTerm,
+          })}
+          actions={
+            <IconButton
+              icon="upload-16"
+              aria-label={formatMessage(messages.importFile)}
+              href={importerPath}
+              disabledReason={
+                inputImporterAllowed
+                  ? undefined
+                  : formatMessage(upsellMessages.tooltipContent)
+              }
+            />
+          }
+        />
       </div>
       {pdfImportSupported && (
         <PDFExportModal

@@ -65,18 +65,17 @@
   margin-top: var(--gv-space-16);
 }
 
-/* The Import paper form body: one gap between the line, sections and divider. */
+/* Figma Import paper form: 24 under the intro line, 8 between the cards. */
 .paperImport {
   display: flex;
   flex-direction: column;
-  gap: var(--gv-space-12);
+  gap: var(--gv-space-24);
 }
 
-.importSection {
+.importCards {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--gv-space-12);
+  gap: var(--gv-space-8);
 }
 
 .inlineLink {
