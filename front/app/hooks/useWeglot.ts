@@ -4,12 +4,13 @@ import {
   WEGLOT_INITIALIZED_EVENT,
   WEGLOT_LANGUAGE_CHANGED_EVENT,
   WEGLOT_READY_EVENT,
+  getWeglotCurrentLanguage,
   getWeglotLanguages,
 } from 'utils/weglot';
 
 const readWeglot = () => ({
   languages: getWeglotLanguages(),
-  currentLang: window.Weglot?.getCurrentLang() ?? null,
+  currentLang: getWeglotCurrentLanguage(),
 });
 
 // The languages the tenant's Weglot project offers and the one the page is

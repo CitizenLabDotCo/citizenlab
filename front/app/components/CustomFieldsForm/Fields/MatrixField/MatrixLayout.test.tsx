@@ -37,6 +37,7 @@ const TRANSLATED_LABEL = 'Ich stimme nicht zu';
 let availableWidth = 600;
 // Lets a test make the available width depend on what is rendered
 let getAvailableWidth = () => availableWidth;
+let getPageScrollbarWidth = () => 0;
 // Like a table with a width of 100%: never narrower than the available space
 const tableWidth = (element: Element) =>
   Math.max(
@@ -75,8 +76,10 @@ describe('Matrix layout', () => {
   beforeEach(() => {
     availableWidth = 600;
     getAvailableWidth = () => availableWidth;
+    getPageScrollbarWidth = () => 0;
     ({ deliverResizes, uninstall: uninstallFakeLayout } = installFakeLayout({
       availableWidth: () => getAvailableWidth(),
+      pageScrollbarWidth: () => getPageScrollbarWidth(),
       contentWidth: tableWidth,
     }));
   });
@@ -186,8 +189,10 @@ describe('Matrix layout', () => {
   it('settles on the list when showing it removes the page scrollbar', () => {
     // The table is taller than the list here (long statements wrap in the
     // statement column), so the page only has a scrollbar while the table is
-    // shown, and the scrollbar takes 15px.
-    getAvailableWidth = () => (document.querySelector('table') ? 585 : 600);
+    // shown. It takes 30px, as a classic scrollbar does at about 55% zoom.
+    const tableShown = () => !!document.querySelector('table');
+    getAvailableWidth = () => (tableShown() ? 570 : 600);
+    getPageScrollbarWidth = () => (tableShown() ? 30 : 0);
     renderMatrix();
     deliverResizes();
 

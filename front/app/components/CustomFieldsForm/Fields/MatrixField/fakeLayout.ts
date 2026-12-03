@@ -10,6 +10,9 @@ interface Widths {
   availableWidth: () => number;
   // The space the table needs: scrollWidth and the header row's reported width
   contentWidth: (element: Element) => number;
+  // The width the page's vertical scrollbar takes from the layout, which the
+  // page's clientWidth leaves out. No scrollbar by default.
+  pageScrollbarWidth?: () => number;
 }
 
 type ResizeCallback = (
@@ -19,7 +22,11 @@ type ResizeCallback = (
   }[]
 ) => void;
 
-export const installFakeLayout = ({ availableWidth, contentWidth }: Widths) => {
+export const installFakeLayout = ({
+  availableWidth,
+  contentWidth,
+  pageScrollbarWidth = () => 0,
+}: Widths) => {
   const observers: FakeResizeObserver[] = [];
 
   // Like the browser: reports a width when it changes, reports 0 for an
@@ -66,7 +73,11 @@ export const installFakeLayout = ({ availableWidth, contentWidth }: Widths) => {
   });
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
     configurable: true,
-    get: () => availableWidth(),
+    get(this: HTMLElement) {
+      return this === document.documentElement
+        ? window.innerWidth - pageScrollbarWidth()
+        : availableWidth();
+    },
   });
   Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
     configurable: true,

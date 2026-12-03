@@ -75,8 +75,12 @@ const StyledTr = styled(Tr)`
 `;
 
 const LONG_LABEL_THRESHOLD = 10; // Threshold for long labels, used to apply specific styling
-// Classic scrollbars are about 15-17px wide
-const SCROLLBAR_ALLOWANCE = 20;
+
+// The width the page's vertical scrollbar takes from the layout: 0 when there
+// is none or it overlays the content. Measured rather than assumed, because
+// browser zoom and system themes change it.
+const getPageScrollbarWidth = () =>
+  window.innerWidth - document.documentElement.clientWidth;
 
 interface Props {
   value?: Record<string, number>;
@@ -125,7 +129,8 @@ const Matrix = ({
   // changes. The table width can change independently of the container, e.g.
   // when fonts load.
   // While the statement list is shown, a new container width only counts if it
-  // is clearly wider than the one at which the table overflowed.
+  // is wider than the one at which the table overflowed by more than the page
+  // scrollbar's width.
   // We also measure again when the content changes (labels, number of columns,
   // statements, locale, or the language a translation tool shows the page in),
   // because shorter content can fit where the old content did not.
@@ -153,15 +158,16 @@ const Matrix = ({
     containerWidth?: number;
     tableWidth?: number;
     windowWidth: number;
+    pageScrollbarWidth: number;
     isOverflowing: boolean;
   } | null>(null);
   // Showing the statement list must not trigger a new measurement by itself.
   // That would bring back the table, and tools that translate the page would
   // make it overflow again, in an endless loop. Showing the list can add or
   // remove a page scrollbar (it can be taller or shorter than the table), so
-  // narrower container widths are ignored, and so are wider ones within a
-  // scrollbar width. The table width is ignored because the removed header row
-  // reports a width of 0.
+  // narrower container widths are ignored, and so is growth up to the width of
+  // the scrollbar the page had when the table overflowed. The table width is
+  // ignored because the removed header row reports a width of 0.
   const needsMeasuring =
     overflowMeasurement === null ||
     overflowMeasurement.contentSignature !== contentSignature ||
@@ -171,7 +177,8 @@ const Matrix = ({
         // The table can overflow before the first container width is reported
         (overflowMeasurement.containerWidth === undefined ||
           containerWidth >
-            overflowMeasurement.containerWidth + SCROLLBAR_ALLOWANCE)
+            overflowMeasurement.containerWidth +
+              overflowMeasurement.pageScrollbarWidth)
       : overflowMeasurement.containerWidth !== containerWidth ||
         overflowMeasurement.tableWidth !== tableWidth);
   const showTable = needsMeasuring || !overflowMeasurement.isOverflowing;
@@ -186,6 +193,7 @@ const Matrix = ({
       containerWidth,
       tableWidth,
       windowWidth,
+      pageScrollbarWidth: getPageScrollbarWidth(),
       isOverflowing: tableElement.scrollWidth > tableElement.clientWidth,
     });
   }, [

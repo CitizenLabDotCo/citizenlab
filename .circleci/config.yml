@@ -108,7 +108,7 @@ parameters:
   # Model used by the ai-code-review workflow.
   code_review_model:
     type: string
-    default: "claude-opus-5-5"
+    default: "claude-sonnet-5-5"
 
   # Set by .circleci/monorepo.sh for every package that did not change. This
   # causes the builds to still happen, necessary for the epic platform
