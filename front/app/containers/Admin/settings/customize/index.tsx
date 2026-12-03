@@ -19,8 +19,9 @@ import { isNilOrError } from 'utils/helperUtils';
 
 import sharedSettingsMessages from '../messages';
 
-import Branding, { BrandingColors } from './Branding';
+import Branding from './Branding';
 import getSubmitState from './getSubmitState';
+import { BrandingColors } from './types';
 
 export const StyledSection = styled(Section)`
   margin-bottom 20px;

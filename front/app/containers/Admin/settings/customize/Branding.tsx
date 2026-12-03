@@ -11,10 +11,7 @@ import { get } from 'lodash-es';
 import styled from 'styled-components';
 import { UploadFile } from 'typings';
 
-import {
-  IAppConfigurationSettingsCore,
-  IUpdatedAppConfigurationProperties,
-} from 'api/app_configuration/types';
+import { IUpdatedAppConfigurationProperties } from 'api/app_configuration/types';
 
 import { BrandStyle } from 'hooks/useBrandStyle';
 import useFeatureFlag from 'hooks/useFeatureFlag';
@@ -33,16 +30,11 @@ import { FormattedMessage } from 'utils/cl-intl';
 
 import BlockStyle from './BlockStyle';
 import messages from './messages';
+import { BrandingColors } from './types';
 
 const ContrastWarning = styled(Warning)`
   margin-top: 10px;
 `;
-
-// The colours as currently edited: unsaved changes over the saved settings.
-export type BrandingColors = Pick<
-  IAppConfigurationSettingsCore,
-  'color_main' | 'color_secondary' | 'color_text'
->;
 
 interface Props {
   logo: UploadFile[] | null;

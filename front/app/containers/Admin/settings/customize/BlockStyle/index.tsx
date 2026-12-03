@@ -12,8 +12,8 @@ import { SectionField, SubSectionTitle } from 'components/admin/Section';
 
 import { FormattedMessage } from 'utils/cl-intl';
 
-import { BrandingColors } from '../Branding';
 import messages from '../messages';
+import { BrandingColors } from '../types';
 
 import StyleCard from './StyleCard';
 

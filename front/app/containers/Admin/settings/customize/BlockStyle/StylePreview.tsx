@@ -7,7 +7,7 @@ import { BrandStyle } from 'hooks/useBrandStyle';
 
 import LIBRARY_DIVIDER_LAYOUTS from 'components/admin/ContentBuilder/Widgets/LibraryDivider/layouts';
 
-import { BrandingColors } from '../Branding';
+import { BrandingColors } from '../types';
 
 interface Props {
   brandStyle: BrandStyle;

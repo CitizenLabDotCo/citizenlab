@@ -13,7 +13,7 @@ import { BrandStyle } from 'hooks/useBrandStyle';
 
 import { FormattedMessage } from 'utils/cl-intl';
 
-import { BrandingColors } from '../Branding';
+import { BrandingColors } from '../types';
 
 import StylePreview from './StylePreview';
 
