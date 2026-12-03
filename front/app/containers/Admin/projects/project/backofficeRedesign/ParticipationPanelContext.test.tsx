@@ -6,6 +6,7 @@ import { IPhaseData, PhasePlacementFilter } from 'api/phases/types';
 import { renderHook } from 'utils/testUtils/rtl';
 
 import {
+  COLLAPSED_MAX_WIDTH,
   ParticipationPanelProvider,
   useParticipationPanel,
 } from './ParticipationPanelContext';
@@ -38,6 +39,10 @@ const wrapper = ({ children }: { children: ReactNode }) => (
   </ParticipationPanelProvider>
 );
 
+beforeEach(() => {
+  window.innerWidth = COLLAPSED_MAX_WIDTH + 1;
+});
+
 const renderPanel = () =>
   renderHook(() => useParticipationPanel(), { wrapper }).result.current;
 
@@ -66,4 +71,10 @@ it('starts open when the project only has spotlight surveys', () => {
 it('starts open when the project has a timeline phase', () => {
   mockPhases = [phase('on_timeline')];
   expect(renderPanel().collapsed).toBe(false);
+});
+
+it('starts collapsed in a window up to 1440 px wide', () => {
+  mockPhases = [phase('on_timeline')];
+  window.innerWidth = COLLAPSED_MAX_WIDTH;
+  expect(renderPanel().collapsed).toBe(true);
 });
