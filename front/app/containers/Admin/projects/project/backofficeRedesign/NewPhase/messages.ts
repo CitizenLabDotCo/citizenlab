@@ -17,4 +17,8 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.addDatesToCreate',
     defaultMessage: 'Add the dates to create the method',
   },
+  addDocumentUrlToCreate: {
+    id: 'app.containers.Admin.projects.project.addDocumentUrlToCreate',
+    defaultMessage: 'Add the document URL to create the method',
+  },
 });

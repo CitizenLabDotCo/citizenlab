@@ -5,6 +5,7 @@ import { CLErrors, Multiloc } from 'typings';
 import Banner from 'design-system/Banner';
 import { fieldStyles } from 'design-system/Field';
 import Modal from 'design-system/Modal';
+import TextField from 'design-system/TextField';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import { ParticipationMethod } from 'api/phases/types';
@@ -17,6 +18,7 @@ import PhaseDatePicker, {
 } from 'containers/Admin/projects/project/phaseSetup/components/PhaseDatePicker';
 import usePhaseDateRanges from 'containers/Admin/projects/project/phaseSetup/components/PhaseDatePicker/usePhaseDateRanges';
 import { isSurveyMethod } from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/SurveyMethodChoices';
+import configMessages from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/messages';
 import phaseSetupMessages from 'containers/Admin/projects/project/phaseSetup/messages';
 import useNewPhaseDefaults from 'containers/Admin/projects/project/phaseSetup/useNewPhaseDefaults';
 import { validateDates } from 'containers/Admin/projects/project/phaseSetup/validate';
@@ -37,6 +39,7 @@ import messages from './messages';
 import 'design-system/tokens.css';
 
 const TITLE_ID = 'create-phase-title';
+const DOCUMENT_URL_ID = 'create-phase-document-url';
 
 // An edited field drops its error from the last attempt.
 const withoutErrors = (errors: CLErrors | null, fields: string[]) =>
@@ -53,8 +56,9 @@ interface Props {
   onCreated: (phaseId: string) => void;
 }
 
-// Asks for the two things a phase needs before it can be saved, its title and
-// dates, then saves it with the method's defaults. Every setting then opens on a
+// Asks for what a phase needs before it can be saved, its title and dates (and
+// the document's URL for document annotation), then saves it with the method's
+// defaults. Every setting then opens on a
 // saved phase.
 const CreatePhaseModal = (props: Props) => {
   const { data: phases } = usePhases(props.projectId);
@@ -91,6 +95,7 @@ const CreatePhaseForm = ({
 
   const [title, setTitle] = useState<Multiloc>({});
   const [dates, setDates] = useState<PhaseDates>(initialDates);
+  const [documentUrl, setDocumentUrl] = useState('');
   const [dateError, setDateError] = useState<string>();
   const [errors, setErrors] = useState<CLErrors | null>(null);
 
@@ -100,11 +105,14 @@ const CreatePhaseForm = ({
     newPhase: true,
   });
 
+  const asksDocumentUrl = participationMethod === 'document_annotation';
   const titleDone = Object.values(title).some(hasText);
   const disabledReason = !titleDone
     ? formatMessage(messages.addTitleToCreate)
     : !dates.start_at
     ? formatMessage(messages.addDatesToCreate)
+    : asksDocumentUrl && !documentUrl.trim()
+    ? formatMessage(messages.addDocumentUrlToCreate)
     : undefined;
 
   const datesLabel = formatMessage(
@@ -113,6 +121,10 @@ const CreatePhaseForm = ({
       : phaseSetupMessages.datesLabel
   );
   const baseError = apiErrorText(errors?.base);
+  const documentUrlLabel = formatMessage(
+    configMessages.konveioDocumentAnnotationEmbedUrl
+  );
+  const documentUrlError = apiErrorText(errors?.document_annotation_embed_url);
 
   const create = async () => {
     if (!newPhaseDefaults || isPending) return;
@@ -134,6 +146,7 @@ const CreatePhaseForm = ({
         ...newPhaseDefaults(participationMethod, standalone),
         title_multiloc: title,
         ...dates,
+        ...(asksDocumentUrl && { document_annotation_embed_url: documentUrl }),
       });
       onCreated(phase.id);
     } catch (error) {
@@ -205,6 +218,30 @@ const CreatePhaseForm = ({
               }}
               variant="panel"
               label={datesLabel}
+            />
+          </div>
+        )}
+        {asksDocumentUrl && (
+          <div className={styles.field}>
+            <label
+              htmlFor={DOCUMENT_URL_ID}
+              className={fieldStyles.labelInCard}
+            >
+              {documentUrlLabel}
+            </label>
+            <TextField
+              id={DOCUMENT_URL_ID}
+              aria-label={documentUrlLabel}
+              placeholder="https://"
+              value={documentUrl}
+              isInvalid={!!documentUrlError}
+              errorMessage={documentUrlError}
+              onChange={(url) => {
+                setDocumentUrl(url);
+                setErrors((errors) =>
+                  withoutErrors(errors, ['document_annotation_embed_url'])
+                );
+              }}
             />
           </div>
         )}
