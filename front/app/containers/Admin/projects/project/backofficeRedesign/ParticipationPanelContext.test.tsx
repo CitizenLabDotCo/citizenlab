@@ -41,9 +41,21 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 const renderPanel = () =>
   renderHook(() => useParticipationPanel(), { wrapper }).result.current;
 
-it('starts open when the project has no phases', () => {
+it('starts collapsed when the project has no phases', () => {
   mockPhases = [];
-  expect(renderPanel().collapsed).toBe(false);
+  expect(renderPanel().collapsed).toBe(true);
+});
+
+it('opens on its own once the first phase is added', () => {
+  mockPhases = [];
+  const { result, rerender } = renderHook(() => useParticipationPanel(), {
+    wrapper,
+  });
+  expect(result.current.collapsed).toBe(true);
+
+  mockPhases = [phase('on_timeline')];
+  rerender();
+  expect(result.current.collapsed).toBe(false);
 });
 
 it('starts open when the project only has spotlight surveys', () => {

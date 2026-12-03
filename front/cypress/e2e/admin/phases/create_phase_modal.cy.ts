@@ -26,6 +26,8 @@ describe('Creating a phase from its title and dates', () => {
       'createPhase'
     );
     cy.visit(`/admin/projects/${projectId}?project_backoffice_redesign`);
+    // A project without phases starts with the participation panel closed.
+    cy.get('#e2e-setup-card-methods').find('button').click();
     cy.get('[aria-label="Add phase"]').first().click();
     cy.get('[role="dialog"]')
       .contains(/^Ideation$/)
