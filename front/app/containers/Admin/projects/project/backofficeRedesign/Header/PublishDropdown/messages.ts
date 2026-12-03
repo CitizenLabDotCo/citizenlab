@@ -21,10 +21,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.publishStateArchived',
     defaultMessage: 'Archived',
   },
-  publishOpenEveryoneDescription: {
-    id: 'app.containers.Admin.projects.project.publishOpenEveryoneDescription3',
-    defaultMessage: 'Any resident can open it and take part.',
-  },
   publishSendEmail: {
     id: 'app.containers.Admin.projects.project.publishSendEmail',
     defaultMessage: 'Send a "Project published" email',

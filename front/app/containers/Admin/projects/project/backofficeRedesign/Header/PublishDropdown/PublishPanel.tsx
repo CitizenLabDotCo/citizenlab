@@ -185,11 +185,7 @@ const PublishPanel = ({
               key={option.value}
               id={option.value}
               icon={OPTION_ICONS[option.value]}
-              description={formatMessage(
-                option.value === 'public'
-                  ? messages.publishOpenEveryoneDescription
-                  : option.description
-              )}
+              description={formatMessage(option.description)}
             >
               {formatMessage(option.label)}
             </ListBoxOption>

@@ -40,9 +40,9 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.publishOpenEveryone',
     defaultMessage: 'Everyone',
   },
-  publishOpenEveryoneDescription2: {
-    id: 'app.containers.Admin.projects.project.publishOpenEveryoneDescription2',
-    defaultMessage: 'Any resident can see it.',
+  publishOpenEveryoneDescription: {
+    id: 'app.containers.Admin.projects.project.publishOpenEveryoneDescription3',
+    defaultMessage: 'Any resident can open it and take part.',
   },
   publishOpenAdmins: {
     id: 'app.containers.Admin.projects.project.publishOpenAdmins',
