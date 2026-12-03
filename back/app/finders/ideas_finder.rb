@@ -61,7 +61,7 @@ class IdeasFinder < ApplicationFinder
     return if input_topics.blank?
 
     @records.includes(:input_topics)
-    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics)
+    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings)
   end
   alias input_topic_condition input_topics_condition
 
@@ -70,12 +70,17 @@ class IdeasFinder < ApplicationFinder
     return if input_topics.blank?
 
     @records.includes(:input_topics)
-    scope(:with_some_input_topics, visible_input_topics.where(id: input_topics))
+    scope(:with_some_input_topics, visible_input_topics.where(id: input_topics), visible_taggings)
   end
 
   # Filtering on an internal tag would give away which ideas have it.
   def visible_input_topics
     InputTopicPolicy::Scope.new(current_user, InputTopic).resolve
+  end
+
+  # Nor on an auto tag, which only moderators see.
+  def visible_taggings
+    IdeasInputTopicPolicy::Scope.new(current_user, IdeasInputTopic).resolve
   end
 
   def phase_condition(phase)

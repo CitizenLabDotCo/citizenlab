@@ -2,10 +2,12 @@
 
 module Facets
   class IdeaInputTopic
-    # topics: the tags that count, such as the ones the user may see. An idea
-    # counts under each of these tags it has, and under their parents.
-    def initialize(topics: InputTopic.all)
+    # topics and taggings: the tags and the taggings that count, such as the
+    # ones the user may see. An idea counts under each of these tags it has,
+    # and under their parents.
+    def initialize(topics: InputTopic.all, taggings: IdeasInputTopic.all)
       @topics = topics
+      @taggings = taggings
     end
 
     def key = 'input_topic_id'
@@ -21,7 +23,7 @@ module Facets
     private
 
     def pairs_sql
-      tags = IdeasInputTopic.where(input_topic_id: @topics.select(:id))
+      tags = @taggings.where(input_topic_id: @topics.select(:id))
       own = tags.select('ideas_input_topics.idea_id, ideas_input_topics.input_topic_id AS topic_id')
       parents = tags
         .joins(:input_topic)

@@ -63,9 +63,10 @@ class InputTopic < ApplicationRecord
     where(internal: false).where(parent_id: nil).or(where(internal: false).where.not(parent_id: internal_parents))
   }
 
-  # counted_topics: the tags whose ideas count, such as the ones the user may see.
-  scope :order_ideas_count, lambda { |ideas, direction: :asc, counted_topics: InputTopic.all|
-    topics_counts = Facets::IdeaInputTopic.new(topics: counted_topics).counts(ideas)
+  # counted_topics and counted_taggings: the tags and taggings that count, such
+  # as the ones the user may see.
+  scope :order_ideas_count, lambda { |ideas, direction: :asc, counted_topics: InputTopic.all, counted_taggings: IdeasInputTopic.all|
+    topics_counts = Facets::IdeaInputTopic.new(topics: counted_topics, taggings: counted_taggings).counts(ideas)
     sorted_ids = ids.sort_by do |id|
       count = topics_counts[id] || 0
       direction == :desc ? -count : count

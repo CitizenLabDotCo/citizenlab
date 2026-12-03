@@ -378,7 +378,7 @@ class WebApi::V1::IdeasController < ApplicationController
   def filter_count_facets
     [
       [Facets::Column.new(:idea_status_id), :idea_status],
-      [Facets::IdeaInputTopic.new(topics: policy_scope(InputTopic)), :input_topics],
+      [Facets::IdeaInputTopic.new(topics: policy_scope(InputTopic), taggings: policy_scope(IdeasInputTopic)), :input_topics],
       *answer_facets,
       *staff_data_facets
     ]

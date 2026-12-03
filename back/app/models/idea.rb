@@ -210,20 +210,20 @@ class Idea < ApplicationRecord
   # > it will be impossible to speed up searches with database indexes. However, it
   # > is supported as a quick way to try out cross-model searching.
 
-  scope :with_some_input_topics, (proc do |input_topics|
-    ideas = joins(:ideas_input_topics).where(ideas_input_topics: { input_topic: input_topics })
-    where(id: ideas)
+  # Only the taggings in `taggings` count, such as the ones the user may see.
+  scope :with_some_input_topics, (proc do |input_topics, taggings = IdeasInputTopic.all|
+    where(id: taggings.where(input_topic: input_topics).select(:idea_id))
   end)
 
   # Same as with_some_input_topics, but also includes ideas assigned to child topics.
-  # Only the tags in `within` count, such as the ones the user may see.
-  scope :with_some_input_topics_and_children, (proc do |input_topics, within = InputTopic.all|
+  # Only the tags in `within` and the taggings in `taggings` count, such as the
+  # ones the user may see.
+  scope :with_some_input_topics_and_children, (proc do |input_topics, within = InputTopic.all, taggings = IdeasInputTopic.all|
     input_topics = Array(input_topics)
     input_topic_ids = within.where(id: input_topics).or(
       within.where(parent_id: input_topics)
     ).pluck(:id)
-    ideas = joins(:ideas_input_topics).where(ideas_input_topics: { input_topic_id: input_topic_ids })
-    where(id: ideas)
+    where(id: taggings.where(input_topic_id: input_topic_ids).select(:idea_id))
   end)
 
   scope :in_phase, (proc do |phase_id|

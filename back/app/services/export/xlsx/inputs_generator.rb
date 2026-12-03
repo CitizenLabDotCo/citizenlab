@@ -58,10 +58,11 @@ module Export
         generate_sheet(workbook, eager_load_inputs(phase.inputs_for_export), phase, redacted_field_keys: redacted_field_keys)
       end
 
-      # The author's own copy, so it leaves out the internal tags.
+      # The author's own copy, so it leaves out the internal tags and the auto tags.
       def generate_input_sheet(workbook, input)
+        manual_topic_ids = input.ideas_input_topics.where(auto_tagging_method: nil).select(:input_topic_id)
         ActiveRecord::Associations::Preloader.new(
-          records: [input], associations: :input_topics, scope: InputTopic.publicly_visible
+          records: [input], associations: :input_topics, scope: InputTopic.publicly_visible.where(id: manual_topic_ids)
         ).call
         generate_sheet(workbook, [input], input.creation_phase)
       end

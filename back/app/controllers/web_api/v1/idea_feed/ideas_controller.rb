@@ -9,7 +9,7 @@ module WebApi
 
         def index
           scope = policy_scope(Idea)
-          scope = scope.with_some_input_topics_and_children(params[:topics], policy_scope(InputTopic)) if params[:topics]
+          scope = scope.with_some_input_topics_and_children(params[:topics], policy_scope(InputTopic), policy_scope(IdeasInputTopic)) if params[:topics]
 
           feed_service = ::IdeaFeed::FeedService.new(
             @phase,

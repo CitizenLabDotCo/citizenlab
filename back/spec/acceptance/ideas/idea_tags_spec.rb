@@ -212,4 +212,76 @@ resource 'Input tags' do
       end
     end
   end
+
+  context 'with an auto tag on a public tag' do
+    let(:project) { create(:single_phase_ideation_project) }
+    let(:first_response) { nil }
+    let(:second_response) { nil }
+    let!(:auto_tagged) { create(:idea, project:, phases: project.phases) }
+    let!(:tagged) { create(:idea, project:, phases: project.phases, input_topics: [safety]) }
+
+    before do
+      IdeasInputTopic.create!(idea: auto_tagged, input_topic: parking, auto_tagging_method: 'nlp_topic')
+      create(:idea, project:, phases: project.phases, input_topics: [safety])
+    end
+
+    get 'web_api/v1/ideas' do
+      example 'A resident filtering on the tag does not find the auto-tagged idea', document: false do
+        header_token_for respondent
+        do_request(projects: [project.id], input_topics: [parking.id])
+
+        assert_status 200
+        expect(response_data).to be_empty
+      end
+
+      example 'A manager filtering on the tag finds it', document: false do
+        do_request(projects: [project.id], input_topics: [parking.id])
+
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [auto_tagged.id]
+      end
+    end
+
+    get 'web_api/v1/ideas/filter_counts' do
+      example 'A resident does not count the auto tags', document: false do
+        header_token_for respondent
+        do_request(projects: [project.id])
+
+        assert_status 200
+        expect(response_data.dig(:attributes, :input_topic_id)).to eq({ safety.id.to_sym => 2 })
+      end
+
+      example 'A manager counts the auto tags', document: false do
+        do_request(projects: [project.id])
+
+        assert_status 200
+        expect(response_data.dig(:attributes, :input_topic_id)).to eq({ safety.id.to_sym => 2, parking.id.to_sym => 1 })
+      end
+    end
+
+    get 'web_api/v1/projects/:project_id/input_topics' do
+      let(:project_id) { project.id }
+
+      let!(:more_auto_tagged) do
+        create_list(:idea, 2, project:, phases: project.phases).each do |idea|
+          IdeasInputTopic.create!(idea:, input_topic: parking, auto_tagging_method: 'nlp_topic')
+        end
+      end
+
+      example 'A resident sorting by inputs leaves out the auto tags', document: false do
+        header_token_for respondent
+        do_request(sort: '-ideas_count')
+
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [safety.id, parking.id]
+      end
+
+      example 'A manager sorting by inputs counts them', document: false do
+        do_request(sort: '-ideas_count')
+
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [parking.id, safety.id]
+      end
+    end
+  end
 end
