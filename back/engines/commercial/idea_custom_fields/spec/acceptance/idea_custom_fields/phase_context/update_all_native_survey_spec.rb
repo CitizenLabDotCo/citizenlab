@@ -2550,8 +2550,8 @@ resource 'Idea Custom Fields' do
         field_to_update.update!(
           logic: {
             rules: [
-              [{ if: 1, goto_page_id: page2.id }],
-              [{ if: 2, goto_page_id: page3.id }]
+              { if: 1, goto_page_id: page2.id },
+              { if: 2, goto_page_id: page3.id }
             ]
           },
           required: true

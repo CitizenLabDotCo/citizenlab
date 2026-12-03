@@ -19,9 +19,11 @@ describe CustomFields::Options::DestroyService do
     end
 
     context 'when custom field option that is a survey logic option is destroyed' do
-      let(:custom_field1) { create(:custom_field, :for_custom_form, input_type: 'select') }
-      let(:custom_field2) { create(:custom_field, :for_custom_form, input_type: 'page', page_layout: 'default') }
-      let(:custom_field3) { create(:custom_field, :for_custom_form, input_type: 'page', page_layout: 'default') }
+      let(:form) { create(:custom_form) }
+      let!(:page1) { create(:custom_field_page, resource: form) }
+      let!(:custom_field1) { create(:custom_field, resource: form, input_type: 'select') }
+      let!(:custom_field2) { create(:custom_field_page, resource: form) }
+      let!(:custom_field3) { create(:custom_field_page, resource: form) }
       let(:option1) { create(:custom_field_option, custom_field: custom_field1, key: 'option_1') }
       let(:option2) { create(:custom_field_option, custom_field: custom_field1, key: 'option_2') }
       let(:logic) do
@@ -66,13 +68,15 @@ describe CustomFields::Options::DestroyService do
     end
 
     context 'when an option with logic of a legacy multiselect field is destroyed' do
-      let(:multiselect_field) { create(:custom_field_multiselect, :with_options, :for_custom_form, created_at: Time.utc(2025, 6, 1)) }
+      let(:form) { create(:custom_form) }
+      let!(:page1) { create(:custom_field_page, resource: form) }
+      let!(:multiselect_field) { create(:custom_field_multiselect, :with_options, resource: form, created_at: Time.utc(2025, 6, 1)) }
       let(:option) { multiselect_field.options.first }
       let(:other_option) { multiselect_field.options.second }
-      let(:page) { create(:custom_field_page, resource: multiselect_field.resource) }
+      let!(:page) { create(:custom_field_page, resource: form) }
 
       before do
-        multiselect_field.update_columns(logic: { rules: [{ if: option.id, goto_page_id: page.id }, { if: other_option.id, goto_page_id: page.id }] })
+        store_legacy_logic(multiselect_field, { rules: [{ if: option.id, goto_page_id: page.id }, { if: other_option.id, goto_page_id: page.id }] })
       end
 
       it 'removes the rule of the deleted option and keeps the others' do
@@ -83,9 +87,11 @@ describe CustomFields::Options::DestroyService do
     end
 
     context 'when the last option with a rule of a select is destroyed' do
-      let(:select_field) { create(:custom_field_select, :with_options, :for_custom_form) }
+      let(:form) { create(:custom_form) }
+      let!(:page1) { create(:custom_field_page, resource: form) }
+      let!(:select_field) { create(:custom_field_select, :with_options, resource: form) }
       let(:option) { select_field.options.first }
-      let(:page) { create(:custom_field_page, resource: select_field.resource) }
+      let!(:page) { create(:custom_field_page, resource: form) }
 
       before { select_field.update!(logic: { rules: [{ if: option.id, goto_page_id: page.id }, { if: 'any_other_answer', goto_page_id: page.id }] }) }
 

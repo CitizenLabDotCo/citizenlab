@@ -206,34 +206,81 @@ RSpec.describe CustomField do
       end
     end
 
-    it 'stores the logic of a rating field' do
-      field = create(:custom_field_rating, resource: create(:custom_form), maximum: 5)
-      field.update!(logic: { 'rules' => [{ 'if' => 1, 'goto_page_id' => 'some_page_id' }] })
-      field.reload.update!(title_multiloc: { 'en' => 'Changed' })
+    context 'when saved in a form' do
+      let(:form) { create(:custom_form) }
+      let!(:page1) { create(:custom_field_page, resource: form) }
+      let(:question) { create(:custom_field_rating, resource: form, maximum: 5) }
+      let!(:page2) { create(:custom_field_page, resource: form) }
 
-      expect(field.reload.logic).to eq({ 'rules' => [{ 'if' => 1, 'goto_page_id' => 'some_page_id' }] })
-    end
+      before { question.insert_at(1) }
 
-    %w[multiselect multiselect_image].each do |input_type|
-      it "keeps the logic of a legacy #{input_type} field when it is saved" do
-        field = create(:custom_field, input_type: input_type, resource: create(:custom_form), created_at: Time.utc(2025, 6, 1))
-        field.update_column(:logic, { 'rules' => [{ 'if' => 'option-id', 'goto_page_id' => 'some_page_id' }] })
-        field.reload.update!(title_multiloc: { 'en' => 'Changed' })
-        expect(field.reload.logic).to eq({ 'rules' => [{ 'if' => 'option-id', 'goto_page_id' => 'some_page_id' }] })
+      it 'stores the logic of a rating field' do
+        question.update!(logic: { 'rules' => [{ 'if' => 1, 'goto_page_id' => page2.id }] })
+        question.reload.update!(title_multiloc: { 'en' => 'Changed' })
+
+        expect(question.reload.logic).to eq({ 'rules' => [{ 'if' => 1, 'goto_page_id' => page2.id }] })
+      end
+
+      %w[multiselect multiselect_image].each do |input_type|
+        it "keeps the logic of a legacy #{input_type} field when it is saved" do
+          field = create(:custom_field, input_type: input_type, resource: form, created_at: Time.utc(2025, 6, 1))
+          field.insert_at(1)
+          option = create(:custom_field_option, custom_field: field)
+          store_legacy_logic(field, { 'rules' => [{ 'if' => option.id, 'goto_page_id' => page2.id }] })
+
+          field.update!(title_multiloc: { 'en' => 'Changed' })
+
+          expect(field.reload.logic).to eq({ 'rules' => [{ 'if' => option.id, 'goto_page_id' => page2.id }] })
+        end
+      end
+
+      it 'does not add logic to a multiselect field created after the cutoff' do
+        field = create(:custom_field_multiselect, :with_options, resource: form)
+        field.insert_at(1)
+
+        field.update!(logic: { 'rules' => [{ 'if' => field.options.first.id, 'goto_page_id' => page2.id }] })
+
+        expect(field.reload.logic).to eq({})
+      end
+
+      it 'does not add logic to a legacy multiselect field that has none' do
+        field = create(:custom_field_multiselect, :with_options, resource: form, created_at: Time.utc(2025, 6, 1))
+        field.insert_at(1)
+
+        field.update!(logic: { 'rules' => [{ 'if' => field.options.first.id, 'goto_page_id' => page2.id }] })
+
+        expect(field.reload.logic).to eq({})
       end
     end
+  end
 
-    it 'clears the logic of a multiselect field created after the cutoff when it is saved' do
-      field = create(:custom_field_multiselect, resource: create(:custom_form))
-      field.update_column(:logic, { 'rules' => [{ 'if' => 'option-id', 'goto_page_id' => 'some_page_id' }] })
-      field.reload.update!(title_multiloc: { 'en' => 'Changed' })
-      expect(field.reload.logic).to eq({})
+  describe '#logic' do
+    let(:form) { create(:custom_form) }
+    let!(:page1) { create(:custom_field_page, resource: form) }
+    let!(:select) { create(:custom_field_select, :with_options, resource: form) }
+    let!(:page2) { create(:custom_field_page, resource: form) }
+
+    it 'is saved as the rows of the form, keeping the logic of the other fields' do
+      page1.update!(logic: { 'next_page_id' => page2.id })
+
+      select.update!(logic: { 'rules' => [{ 'if' => select.options.first.id, 'goto_page_id' => page2.id }] })
+
+      expect(FormLogicRule.where(form_id: form.id).count).to eq(2)
+      expect(page1.reload.logic).to eq({ 'next_page_id' => page2.id })
+      expect(described_class.find(select.id).logic).to eq({ 'rules' => [{ 'if' => select.options.first.id, 'goto_page_id' => page2.id }] })
     end
 
-    it 'does not add logic to a legacy multiselect field that has none' do
-      field = create(:custom_field_multiselect, resource: create(:custom_form), created_at: Time.utc(2025, 6, 1))
-      field.update!(logic: { 'rules' => [{ 'if' => 'option-id', 'goto_page_id' => 'some_page_id' }] })
-      expect(field.reload.logic).to eq({})
+    it 'is not written when the field is saved without assigning it' do
+      page1.update!(logic: { 'next_page_id' => page2.id })
+      expect(FormLogic::Store).not_to receive(:write_field_v1!)
+
+      page1.reload.update!(title_multiloc: { 'en' => 'Changed' })
+    end
+
+    it 'is copied with the field' do
+      page1.update!(logic: { 'next_page_id' => page2.id })
+
+      expect(page1.reload.dup.logic).to eq({ 'next_page_id' => page2.id })
     end
   end
 

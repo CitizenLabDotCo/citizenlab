@@ -15,7 +15,7 @@ class FormLogicService
       # Keys the walker does not know are kept, so the structure validation still sees them.
       logic = field.logic.merge(FormLogic::ReferenceWalker.remap(field.logic, option_temp_ids_to_ids_mapping))
       remove_impossible_rules!(field, logic) unless field.page?
-      field.update! logic: logic
+      field.logic = logic
     end
   end
 

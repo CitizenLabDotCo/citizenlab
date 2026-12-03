@@ -12,8 +12,9 @@ describe 'single_use form logic rules tasks' do
 
   before do
     load_rake_tasks_if_not_loaded
-    # Stored as before the release that adds the rows: no sync ran.
-    select.update_column(:logic, { 'rules' => [{ 'if' => select.options.first.id, 'goto_page_id' => page2.id }] })
+    # Stored by a release that only wrote `custom_fields.logic`: there are no rows.
+    logic = { 'rules' => [{ 'if' => select.options.first.id, 'goto_page_id' => page2.id }] }
+    CustomField.where(id: select.id).update_all(['logic = CAST(? AS jsonb)', logic.to_json])
   end
 
   # TenantScript writes its report to the working directory, so run in a throwaway one.

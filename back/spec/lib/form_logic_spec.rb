@@ -46,43 +46,13 @@ RSpec.describe FormLogic do
   end
 
   describe 'the logic of a saved form' do
-    let(:rows_logic) { { page2.id => { 'next' => end_page.id } } }
-
-    before { FormLogic::Store.sync_from_stored!(form) }
-
-    it 'runs the stored logic and reports nothing while the rows match it' do
-      expect(ErrorReporter).not_to receive(:report_msg)
-      expect(ErrorReporter).not_to receive(:report)
-
-      expect(described_class.walk(fields, colour.id => 'red').path).to eq([page1.id, page3.id, end_page.id])
-    end
-
-    it 'reports rows that differ from the stored logic, and still runs the stored logic' do
-      FormLogic::Store.write!(form, fields, rows_logic)
-      expect(ErrorReporter).to receive(:report_msg).with(
-        'Survey logic rows differ from the stored logic',
-        hash_including(extra: hash_including(custom_form_id: form.id), fingerprint: ['form_logic_rows_differ', form.id])
-      )
-
-      expect(described_class.walk(fields, colour.id => 'blue').path).to eq([page1.id, page2.id, page3.id, end_page.id])
-    end
-
-    it 'runs the rows when they are the source' do
-      stub_const('FormLogic::READ_FROM_ROWS', true)
-      FormLogic::Store.write!(form, fields, rows_logic)
-      allow(ErrorReporter).to receive(:report_msg)
+    it 'is read from the rows' do
+      FormLogic::Store.write!(form, fields, { page2.id => { 'next' => end_page.id } })
 
       expect(described_class.walk(fields, colour.id => 'blue').path).to eq([page1.id, page2.id, end_page.id])
     end
 
-    it 'runs the stored logic when the rows cannot be read' do
-      allow(FormLogic::Store).to receive(:read).and_raise(ActiveRecord::StatementInvalid, 'no table')
-      expect(ErrorReporter).to receive(:report).with(an_instance_of(ActiveRecord::StatementInvalid), extra: { custom_form_id: form.id })
-
-      expect(described_class.walk(fields, colour.id => 'red').path).to eq([page1.id, page3.id, end_page.id])
-    end
-
-    it 'does not read rows for fields of no saved form' do
+    it 'is not read from the rows for fields of no saved form' do
       engine_fields = fields.map { |field| FormLogic::Field.from_custom_field(field).tap { |f| f.form_id = nil } }
       expect(FormLogic::Store).not_to receive(:read)
 
@@ -105,9 +75,11 @@ RSpec.describe FormLogic do
 
   describe '.normalize' do
     it 'reports what it changed' do
-      page2.update_column(:logic, { 'next_page_id' => page1.id })
+      engine_fields = fields.map do |field|
+        FormLogic::Field.from_custom_field(field, logic: field == page2 ? { 'next_page_id' => page1.id } : field.logic)
+      end
 
-      expect(described_class.normalize(fields).report).to eq(
+      expect(described_class.normalize(engine_fields).report).to eq(
         [{ field_id: page2.id, reason: :target_not_forward, rule: { 'next_page_id' => page1.id } }]
       )
     end

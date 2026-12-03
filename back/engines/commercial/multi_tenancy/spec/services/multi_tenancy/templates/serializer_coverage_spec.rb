@@ -41,10 +41,6 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
         custom_field_option_id
       ], # domicile CustomFieldOption is deliberately skipped in TenantSerializer
 
-      'CustomField' => %w[
-        logic
-      ], # Logic cannot be easily serialized
-
       'CustomForm' => %w[
         fields_last_updated_at
       ], # bookkeeping timestamp; the form's print settings are serialized

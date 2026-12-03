@@ -163,20 +163,17 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(FormLogic::StoreCheck.diff(custom_form)).to be_nil
     end
 
-    it 'saves the form and reports to Sentry when writing the rows fails' do
-      allow(FormLogic::Store).to receive(:sync_from_stored!).and_raise(ArgumentError, 'boom')
-      expect(ErrorReporter).to receive(:report).with(
-        an_instance_of(FormLogic::Store::ShadowSyncFailed).and(having_attributes(cause: an_instance_of(ArgumentError))),
-        extra: { form_id: custom_form.id }
-      )
+    it 'keeps the logic of a field sent without logic' do
+      page1.update!(logic: { next_page_id: page3.id })
+      params = page_params(page1).except(:logic)
 
       result = save([
-        page_params(page1, { next_page_id: page2.id }), select_params(select.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } }, {}),
+        params, select_params(select.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } }, {}),
         page_params(page2), page_params(page3), page_params(end_page)
       ])
 
       expect(result).to be_success
-      expect(page1.reload.logic).to eq('next_page_id' => page2.id)
+      expect(page1.reload.logic).to eq({ 'next_page_id' => page3.id })
     end
 
     it 'writes no rows when the logic is invalid' do
