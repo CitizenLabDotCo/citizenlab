@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Beküldési űrlap",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Új kérdés létrehozása",
   "app.containers.Admin.projects.project.createForm": "Űrlap létrehozása",
+  "app.containers.Admin.projects.project.createPhaseButton": "Létrehozás",
   "app.containers.Admin.projects.project.createPhaseCancel": "Mégse",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {# nappal ezelőtt} other {# nappal ezelőtt}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {# nap van hátra} other {# nap van hátra}}",

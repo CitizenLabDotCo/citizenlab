@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Katkı formu",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Yeni bir soru oluştur",
   "app.containers.Admin.projects.project.createForm": "Form oluştur",
+  "app.containers.Admin.projects.project.createPhaseButton": "Oluştur",
   "app.containers.Admin.projects.project.createPhaseCancel": "İptal et",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {# gün önce} other {# gün önce}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {# gün kaldı} other {# gün kaldı}}",

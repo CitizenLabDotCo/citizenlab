@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Bidragsskjema",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Opprett et nytt spørsmål",
   "app.containers.Admin.projects.project.createForm": "Opprett skjema",
+  "app.containers.Admin.projects.project.createPhaseButton": "Opprett",
   "app.containers.Admin.projects.project.createPhaseCancel": "Avbryt",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {# dag siden} other {# dager siden}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {# dag igjen} other {# dager igjen}}",

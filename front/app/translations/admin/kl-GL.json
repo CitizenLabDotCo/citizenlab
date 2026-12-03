@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Tapersiinermi immersugassaq",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Apeqqut nutaaq pilersiguk",
   "app.containers.Admin.projects.project.createForm": "Immersugassiaq piliariuk",
+  "app.containers.Admin.projects.project.createPhaseButton": "Pilersiguk",
   "app.containers.Admin.projects.project.createPhaseCancel": "Taamaatiguk",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {Ullut # matuma siorna} other {Ullut # matuma siorna}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {ullunnguaq ataaseq sinneruppoq} other {ullut # sinnerupput}}",

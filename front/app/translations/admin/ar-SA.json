@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "نموذج المساهمة",
   "app.containers.Admin.projects.project.createDemographicQuestion": "إنشاء سؤال جديد",
   "app.containers.Admin.projects.project.createForm": "إنشاء نموذج",
+  "app.containers.Admin.projects.project.createPhaseButton": "إنشاء",
   "app.containers.Admin.projects.project.createPhaseCancel": "إلغاء",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {منذ يوم واحد} other {منذ # أيام}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {# يوم متبقٍ} other {# أيام متبقية}}",

@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Modulo del contributo",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Crea una nuova domanda",
   "app.containers.Admin.projects.project.createForm": "Crea modulo",
+  "app.containers.Admin.projects.project.createPhaseButton": "Crea",
   "app.containers.Admin.projects.project.createPhaseCancel": "Annulla",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {# giorno fa} other {# giorni fa}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {# giorno rimasto} other {# giorni rimasti}}",

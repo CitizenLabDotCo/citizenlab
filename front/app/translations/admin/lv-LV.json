@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Ieguldījumu veidlapa",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Izveidot jaunu jautājumu",
   "app.containers.Admin.projects.project.createForm": "Izveidot formu",
+  "app.containers.Admin.projects.project.createPhaseButton": "Izveidot",
   "app.containers.Admin.projects.project.createPhaseCancel": "Atcelt",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {pirms # dienas} other {pirms # dienām}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {Palikusi # diena} other {Palikušas # dienas}}",

@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Bijdrageformulier",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Maak een nieuwe vraag aan",
   "app.containers.Admin.projects.project.createForm": "Formulier maken",
+  "app.containers.Admin.projects.project.createPhaseButton": "Aanmaken",
   "app.containers.Admin.projects.project.createPhaseCancel": "Annuleren",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {# dag geleden} other {# dagen geleden}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {# dag resterend} other {# dagen resterend}}",

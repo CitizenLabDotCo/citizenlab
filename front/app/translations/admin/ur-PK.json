@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "شراکت کا فارم",
   "app.containers.Admin.projects.project.createDemographicQuestion": "نیا سوال بنائیں",
   "app.containers.Admin.projects.project.createForm": "فارم بنائیں",
+  "app.containers.Admin.projects.project.createPhaseButton": "بنائیں",
   "app.containers.Admin.projects.project.createPhaseCancel": "منسوخ کریں",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {# دن پہلے} other {# دن پہلے}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {# دن باقی} other {# دن باقی}}",

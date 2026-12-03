@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "ਯੋਗਦਾਨ ਫਾਰਮ",
   "app.containers.Admin.projects.project.createDemographicQuestion": "ਇੱਕ ਨਵਾਂ ਸਵਾਲ ਬਣਾਓ",
   "app.containers.Admin.projects.project.createForm": "ਫਾਰਮ ਬਣਾਓ",
+  "app.containers.Admin.projects.project.createPhaseButton": "ਬਣਾਓ",
   "app.containers.Admin.projects.project.createPhaseCancel": "ਰੱਦ ਕਰੋ",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {# ਦਿਨ ਪਹਿਲਾਂ} other {# ਦਿਨ ਪਹਿਲਾਂ}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {# ਦਿਨ ਬਾਕੀ} other {# ਦਿਨ ਬਾਕੀ}}",

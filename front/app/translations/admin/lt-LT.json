@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Indėlio forma",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Sukurti naują klausimą",
   "app.containers.Admin.projects.project.createForm": "Sukurti formą",
+  "app.containers.Admin.projects.project.createPhaseButton": "Sukurti",
   "app.containers.Admin.projects.project.createPhaseCancel": "Atšaukti",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {prieš # dieną} few {prieš # dienas} other {prieš # dienų}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {Liko # diena} other {Liko # dienos}}",

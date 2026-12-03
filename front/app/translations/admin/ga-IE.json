@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Foirm ranníocaíochta",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Cruthaigh ceist nua",
   "app.containers.Admin.projects.project.createForm": "Cruthaigh foirm",
+  "app.containers.Admin.projects.project.createPhaseButton": "Cruthaigh",
   "app.containers.Admin.projects.project.createPhaseCancel": "Cealaigh",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {# lá ó shin} other {# lá ó shin}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {# lá fágtha} other {# lá fágtha}}",

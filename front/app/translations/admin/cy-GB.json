@@ -2032,6 +2032,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Ffurflen gyfraniadau",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Creu cwestiwn newydd",
   "app.containers.Admin.projects.project.createForm": "Creu ffurflen",
+  "app.containers.Admin.projects.project.createPhaseButton": "Creu",
   "app.containers.Admin.projects.project.createPhaseCancel": "Canslo",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {# diwrnod yn ôl} other {# diwrnod yn ôl}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {# diwrnod ar ôl} other {# diwrnod ar ôl}}",

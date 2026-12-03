@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Bäitragsformular",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Eng nei Fro erstellen",
   "app.containers.Admin.projects.project.createForm": "Formulaire erstellen",
+  "app.containers.Admin.projects.project.createPhaseButton": "Erstellen",
   "app.containers.Admin.projects.project.createPhaseCancel": "Ofbriechen",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {virun # Dag} other {virun # Deeg}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {Nach # Dag} other {Nach # Deeg}}",

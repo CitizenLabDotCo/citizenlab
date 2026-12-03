@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Bidragsformulär",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Skapa en ny fråga",
   "app.containers.Admin.projects.project.createForm": "Skapa formulär",
+  "app.containers.Admin.projects.project.createPhaseButton": "Skapa",
   "app.containers.Admin.projects.project.createPhaseCancel": "Avbryt",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {för # dag sedan} other {för # dagar sedan}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {# dag kvar} other {# dagar kvar}}",

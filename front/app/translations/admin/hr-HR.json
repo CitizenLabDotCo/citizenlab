@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Obrazac za doprinos",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Stvori novo pitanje",
   "app.containers.Admin.projects.project.createForm": "Izradi obrazac",
+  "app.containers.Admin.projects.project.createPhaseButton": "Izradi",
   "app.containers.Admin.projects.project.createPhaseCancel": "Odustani",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {prije # dan} other {prije # dana}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {preostao je # dan} other {preostalo je # dana}}",

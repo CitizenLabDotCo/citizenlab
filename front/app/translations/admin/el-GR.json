@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Φόρμα συνεισφοράς",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Δημιουργία νέας ερώτησης",
   "app.containers.Admin.projects.project.createForm": "Δημιουργία φόρμας",
+  "app.containers.Admin.projects.project.createPhaseButton": "Δημιουργία",
   "app.containers.Admin.projects.project.createPhaseCancel": "Ακύρωση",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {πριν από # ημέρα} other {πριν από # ημέρες}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {απομένει # ημέρα} other {απομένουν # ημέρες}}",

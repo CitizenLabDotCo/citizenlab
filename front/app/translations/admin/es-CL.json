@@ -2031,6 +2031,7 @@
   "app.containers.Admin.projects.project.contributionFormTitle": "Formulario de aportación",
   "app.containers.Admin.projects.project.createDemographicQuestion": "Crear una pregunta nueva",
   "app.containers.Admin.projects.project.createForm": "Crear formulario",
+  "app.containers.Admin.projects.project.createPhaseButton": "Crear",
   "app.containers.Admin.projects.project.createPhaseCancel": "Cancelar",
   "app.containers.Admin.projects.project.dateStatusDaysAgo": "{days, plural, one {hace # día} other {hace # días}}",
   "app.containers.Admin.projects.project.dateStatusDaysLeft": "{days, plural, one {Queda # día} other {Quedan # días}}",
