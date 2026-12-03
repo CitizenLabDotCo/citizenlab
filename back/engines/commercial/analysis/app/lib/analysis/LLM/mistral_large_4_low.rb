@@ -1,6 +1,6 @@
 module Analysis
   module LLM
-    class MistralLarge4 < RubyLLM
+    class MistralLarge4Low < RubyLLM
       # The model ID as returned by RubyLLM.models.chat_models
       def model
         'mistral-large-4-0'
@@ -19,6 +19,12 @@ module Analysis
           provider: 'mistral',
           assume_model_exists: true
         }
+      end
+
+      # Large 4 always reasons. The API default (`high`) was 2 to 4 times slower than `low`
+      # in our tests, without being more accurate.
+      def chat_params
+        { reasoning_effort: 'low' }
       end
 
       def chat_context

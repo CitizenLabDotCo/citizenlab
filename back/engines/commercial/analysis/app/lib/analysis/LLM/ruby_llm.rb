@@ -6,7 +6,7 @@ module Analysis
         # only reads the paths inside `ask`. So hold on to the objects until then.
         text, tempfiles = extract_text_and_files(prompt)
 
-        chat = chat_context.chat(model:, **chat_options)
+        chat = build_chat
 
         if params[:response_schema]
           chat = chat.with_schema(params[:response_schema])
@@ -20,9 +20,7 @@ module Analysis
       end
 
       def chat_async(prompt, **params)
-        chat = chat_context.chat(model:, **chat_options)
-
-        chat.ask(prompt, **params) do |chunk|
+        build_chat.ask(prompt, **params) do |chunk|
           yield(chunk.content)
         end
       end
@@ -51,7 +49,17 @@ module Analysis
         {}
       end
 
+      # Override in subclass to send raw parameters with every request (e.g. `reasoning_effort`)
+      def chat_params
+        {}
+      end
+
       private
+
+      def build_chat
+        chat = chat_context.chat(model:, **chat_options)
+        chat_params.present? ? chat.with_params(**chat_params) : chat
+      end
 
       # RubyLLM's chat.ask() only accepts a string message + file paths (via `with:`).
       # When prompt is a Message object (e.g. text + PDF), we need to separate them.
