@@ -63,6 +63,7 @@ interface Props {
 }
 
 const InputManager = ({ project, phase }: Props) => {
+  const isLive = project.attributes.publication_status !== 'draft';
   const localize = useLocalize();
   const { termCount } = useInputTermLabels();
   const type: ManagerType =
@@ -209,7 +210,7 @@ const InputManager = ({ project, phase }: Props) => {
           )
         }
       >
-        <EmptyState />
+        <EmptyState isLive={isLive} />
       </ManageLayout>
     );
   }
@@ -296,7 +297,7 @@ const InputManager = ({ project, phase }: Props) => {
           <ListRowsSkeleton />
         ) : (
           <div className={isChangingList ? styles.changing : undefined}>
-            {listBody === 'empty' && <EmptyState />}
+            {listBody === 'empty' && <EmptyState isLive={isLive} />}
             {listBody === 'noMatches' && (
               <NoMatches onClearFilters={clearFilters} />
             )}

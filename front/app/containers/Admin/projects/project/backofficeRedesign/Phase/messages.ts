@@ -48,6 +48,28 @@ export default defineMessages({
       other {Once the project is live, you can review and manage inputs here}
     }`,
   },
+  manageEmptyLive: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmptyLive',
+    defaultMessage: `{inputTerm, select,
+      idea {When residents add ideas, you can review and manage them here}
+      option {When residents add options, you can review and manage them here}
+      project {When residents add projects, you can review and manage them here}
+      question {When residents add questions, you can review and manage them here}
+      issue {When residents add issues, you can review and manage them here}
+      contribution {When residents add contributions, you can review and manage them here}
+      proposal {When residents add proposals, you can review and manage them here}
+      initiative {When residents add initiatives, you can review and manage them here}
+      petition {When residents add petitions, you can review and manage them here}
+      comment {When residents add comments, you can review and manage them here}
+      response {When residents add responses, you can review and manage them here}
+      suggestion {When residents add suggestions, you can review and manage them here}
+      topic {When residents add topics, you can review and manage them here}
+      post {When residents add posts, you can review and manage them here}
+      story {When residents add stories, you can review and manage them here}
+      observation {When residents add observations, you can review and manage them here}
+      other {When residents add inputs, you can review and manage them here}
+    }`,
+  },
   insightsEmpty: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsEmpty',
     defaultMessage:

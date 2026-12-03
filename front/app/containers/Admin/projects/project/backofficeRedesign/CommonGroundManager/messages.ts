@@ -91,4 +91,9 @@ export default defineMessages({
     defaultMessage:
       'Once the project is live, you can review and manage reactions here',
   },
+  manageEmptyLive: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmptyLive',
+    defaultMessage:
+      'When residents react, you can review and manage reactions here',
+  },
 });

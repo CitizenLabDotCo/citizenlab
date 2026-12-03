@@ -51,4 +51,9 @@ export default defineMessages({
     defaultMessage:
       'Once the project is live, you can review and manage volunteers here',
   },
+  manageEmptyLive: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.manageEmptyLive',
+    defaultMessage:
+      'When residents volunteer, you can review and manage volunteers here',
+  },
 });

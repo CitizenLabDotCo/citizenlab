@@ -193,11 +193,9 @@ const CommonGroundManager = ({ project, phase }: Props) => {
   // Nothing in the phase yet: the library drops the stats and the actions.
   if (phaseTotal === 0) {
     return (
-      <ManageLayout
-        side={<EmptySideColumn />}
-      >
+      <ManageLayout side={<EmptySideColumn />}>
         {importBanner}
-        <EmptyList />
+        <EmptyList isLive={project.attributes.publication_status !== 'draft'} />
       </ManageLayout>
     );
   }

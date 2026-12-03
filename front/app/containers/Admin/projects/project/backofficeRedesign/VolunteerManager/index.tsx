@@ -6,6 +6,7 @@ import Text from 'design-system/Text';
 import useCauses from 'api/causes/useCauses';
 import { exportVolunteers } from 'api/causes/util';
 import { IPhaseData } from 'api/phases/types';
+import useProjectById from 'api/projects/useProjectById';
 import { VolunteersSort } from 'api/volunteers/types';
 import useVolunteers from 'api/volunteers/useVolunteers';
 
@@ -43,6 +44,10 @@ const VolunteerManager = ({ phase }: Props) => {
   const [sort, setSort] = useState<VolunteersSort>('-created_at');
   const [page, setPage] = useState(1);
   const [signedUp, setSignedUp] = useState<'this_week' | 'earlier'>();
+
+  const { data: project } = useProjectById(phase.relationships.project.data.id);
+  const isLive =
+    !!project && project.data.attributes.publication_status !== 'draft';
 
   const { data: causes } = useCauses({ phaseId: phase.id });
   const {
@@ -138,11 +143,11 @@ const VolunteerManager = ({ phase }: Props) => {
   // Nothing in the phase yet: the library drops the stats and the export.
   if (phaseTotal === 0) {
     return (
-      <ManageLayout
-        side={<EmptySideColumn />}
-      >
+      <ManageLayout side={<EmptySideColumn />}>
         <DesignSystemEmptyState context="panel" illustration="large">
-          {formatMessage(messages.manageEmpty)}
+          {formatMessage(
+            isLive ? messages.manageEmptyLive : messages.manageEmpty
+          )}
         </DesignSystemEmptyState>
       </ManageLayout>
     );
