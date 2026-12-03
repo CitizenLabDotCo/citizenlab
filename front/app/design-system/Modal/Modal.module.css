@@ -118,6 +118,12 @@
   overflow: auto;
 }
 
+.tabsBody {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
 .footer {
   box-sizing: border-box;
   display: flex;

@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 import { IconName } from 'design-system/Icon';
 import Modal, { DialogAction } from 'design-system/Modal';
 import VerticalTabs, {
-  TabPanel,
   VerticalTab,
   VerticalTabList,
+  VerticalTabPanel,
 } from 'design-system/VerticalTabs';
 
 import { MessageDescriptor, useIntl } from 'utils/cl-intl';
@@ -89,13 +89,10 @@ const SettingsModal = ({
       }}
       title={header}
       size={size}
+      layout="tabs"
       primaryAction={primaryAction}
     >
-      <div
-        className={`${styles.frame} ${
-          tabStyle === 'rail' ? styles.flush : styles.inset
-        }`}
-      >
+      <div className={styles.frame}>
         {notice && <div className={styles.notice}>{notice}</div>}
         <VerticalTabs
           className={styles.layout}
@@ -113,9 +110,9 @@ const SettingsModal = ({
             ))}
           </VerticalTabList>
           {orderedSections.map(({ name, content }) => (
-            <TabPanel key={name} id={name} className={styles.tabPanel}>
+            <VerticalTabPanel key={name} id={name}>
               {content}
-            </TabPanel>
+            </VerticalTabPanel>
           ))}
         </VerticalTabs>
       </div>

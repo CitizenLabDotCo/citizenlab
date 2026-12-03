@@ -2,17 +2,16 @@ import React, { ReactNode } from 'react';
 
 import { Key, Tabs as AriaTabs } from 'react-aria-components';
 
-import { TabPanel } from '../Tabs';
-
 import VerticalTab from './VerticalTab';
 import VerticalTabList from './VerticalTabList';
+import VerticalTabPanel from './VerticalTabPanel';
 import styles from './VerticalTabs.module.css';
 import '../tokens.css';
 
-export { VerticalTab, VerticalTabList, TabPanel };
+export { VerticalTab, VerticalTabList, VerticalTabPanel };
 
 type Props = {
-  // A VerticalTabList followed by its TabPanels.
+  // A VerticalTabList followed by its VerticalTabPanels.
   children: ReactNode;
   className?: string;
   selectedKey: Key;

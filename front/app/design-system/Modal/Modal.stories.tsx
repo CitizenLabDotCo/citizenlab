@@ -1,6 +1,13 @@
 import React, { ComponentProps, useState } from 'react';
 
+import { Key } from 'react-aria-components';
+
 import Button from '../Button';
+import VerticalTabs, {
+  VerticalTab,
+  VerticalTabList,
+  VerticalTabPanel,
+} from '../VerticalTabs';
 
 import Modal from '.';
 
@@ -87,4 +94,44 @@ export const WithTrigger: Story = {
 export const Dismissable: Story = {
   args: { isDismissable: true },
   render: (args) => <WithTriggerExample {...args} />,
+};
+
+const tabs = ['General information', 'Resources'];
+
+// Enough slots to make the panel scroll, so the fade at its bottom shows.
+const TabsBody = () => {
+  const [selectedKey, setSelectedKey] = useState<Key>(tabs[0]);
+
+  return (
+    <VerticalTabs selectedKey={selectedKey} onSelectionChange={setSelectedKey}>
+      <VerticalTabList>
+        {tabs.map((tab) => (
+          <VerticalTab key={tab} id={tab} icon="settings-16">
+            {tab}
+          </VerticalTab>
+        ))}
+      </VerticalTabList>
+      {tabs.map((tab) => (
+        <VerticalTabPanel key={tab} id={tab}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((slot) => (
+              <Slot key={slot} />
+            ))}
+          </div>
+        </VerticalTabPanel>
+      ))}
+    </VerticalTabs>
+  );
+};
+
+// Figma Overlays/Modal · Layout=Tabs: the tab column and the panel start on
+// the head line, and only the panel scrolls.
+export const Tabs: Story = {
+  args: {
+    title: 'Settings',
+    size: 866,
+    layout: 'tabs',
+    secondaryAction: undefined,
+    children: <TabsBody />,
+  },
 };

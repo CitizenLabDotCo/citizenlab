@@ -15,7 +15,7 @@
   width: max-content;
   min-width: 168px;
   max-width: 240px;
-  padding: var(--gv-space-16) var(--gv-space-8);
+  padding: var(--gv-space-10);
   gap: var(--gv-space-4);
   border-right: var(--gv-border-width-1) solid var(--gv-border-divider);
   background: var(--gv-surface-panel-subtle);
@@ -27,7 +27,7 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  padding: var(--gv-space-6) var(--gv-space-12);
+  padding: var(--gv-space-8) var(--gv-space-12);
   gap: var(--gv-space-10);
   border-radius: var(--gv-radius-8);
   color: var(--gv-text-body-subtle);
@@ -83,12 +83,23 @@
   font-weight: var(--gv-font-weight-medium);
 }
 
+/* The 24 px fade at the bottom edge covers the panel's bottom padding when
+   scrolled to the end, so the last line still shows in full. */
+.panel {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  padding: var(--gv-space-24);
+  overflow-y: auto;
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - var(--gv-space-24)),
+    transparent
+  );
+}
+
 .rail {
   width: 203px;
   padding: var(--gv-space-8) var(--gv-space-20) var(--gv-space-18)
     var(--gv-space-8);
-}
-
-.rail .tab {
-  padding: var(--gv-space-8) var(--gv-space-12);
 }

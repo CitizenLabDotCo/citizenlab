@@ -10,6 +10,9 @@ export type { DialogAction } from './DialogLayout';
 
 type ModalProps = DialogLayoutProps & {
   size?: 440 | 560 | 866 | 920;
+  // Tabs: the body has no padding and does not scroll, so a tab column and a
+  // scrolling panel can run from the head line to the footer line.
+  layout?: 'default' | 'tabs';
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   // Also dismiss it on a press on the backdrop.
@@ -28,6 +31,7 @@ const Modal = ({
   showClose = true,
   isCloseDisabled,
   size = 560,
+  layout = 'default',
   isOpen,
   onOpenChange,
   isDismissable = false,
@@ -51,6 +55,7 @@ const Modal = ({
         leadingAction={leadingAction}
         showClose={showClose}
         isCloseDisabled={isCloseDisabled}
+        bodyClassName={layout === 'tabs' ? styles.tabsBody : undefined}
         data-cy={dataCy}
       >
         {children}
