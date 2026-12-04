@@ -1599,7 +1599,7 @@
   "app.containers.Admin.projects.PhasePlacement.moveToTimelineExplanation": "L'enquête devient une phase de la chronologie. Elle conserve ses questions et ses réponses, et son lien continue de fonctionner.",
   "app.containers.Admin.projects.PhasePlacement.moveToTimelineTitle": "Déplacer cette enquête vers la chronologie ?",
   "app.containers.Admin.projects.PhasePlacement.movedToSpotlight": "Se déplace vers sa propre section de la page du projet. Conserve ses dates{count, plural, =0 {} one { et sa # réponse} other { et ses # réponses}}.",
-  "app.containers.Admin.projects.PhasePlacement.movedToTimeline": "S'insère dans la chronologie à ses propres dates, {dates}.",
+  "app.containers.Admin.projects.PhasePlacement.movedToTimeline": "S'insère dans la frise chronologique à ses propres dates, {dates}.",
   "app.containers.Admin.projects.PhasePlacement.newLastPhase": "« {phaseName} » devient la dernière phase de la chronologie. Elle se termine le {date}.",
   "app.containers.Admin.projects.PhasePlacement.overlapEndBefore": "Conflit de dates avec la phase « {phaseName} ». Clôturez cette phase au plus tard le {date}, ou modifiez les dates de l'autre phase.",
   "app.containers.Admin.projects.PhasePlacement.overlapOpenEnded": "« {phaseName} » n'a pas de date de fin. Ajoutez-lui une date de fin avant le début de cette phase.",

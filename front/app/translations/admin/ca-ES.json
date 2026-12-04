@@ -233,7 +233,7 @@
   "app.components.admin.ActionForm.piiExcludedFromResults": "Dades d'identificació personal (PII) excloses dels resultats",
   "app.components.admin.ActionForm.platformDefaultsTooltip": "Aquesta acció segueix els valors predeterminats de la plataforma. Substitueix-los per definir qui pot participar només en aquesta fase.",
   "app.components.admin.ActionForm.requireUserToSetAPassword2": "Exigeix als usuaris que estableixin una contrasenya",
-  "app.components.admin.ActionForm.requireUserToSetAPassword3": "Exigeix a l'usuari que estableixi una contrasenya",
+  "app.components.admin.ActionForm.requireUserToSetAPassword3": "Requereix que l'usuari estableixi una contrasenya",
   "app.components.admin.ActionForm.revertToPlatformDefaults": "Restablir els valors predeterminats de la plataforma",
   "app.components.admin.ActionForm.revertToPlatformDefaultsCancelButton": "Cancel·lar",
   "app.components.admin.ActionForm.revertToPlatformDefaultsConfirmButton": "Restablir",
