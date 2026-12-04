@@ -69,8 +69,8 @@ RSpec.describe Analysis::LLM::RubyLLM do
       end
 
       it 'keeps the tempfiles readable until the gem has read them, even if GC runs first' do
-        # Ruby's GC can keep a stray object alive by chance. Several files make sure
-        # that at least one unreferenced tempfile gets collected.
+        # Ruby's GC is conservative and may leave an unreferenced tempfile alive, so this
+        # test does not catch a regression every time. Several files make a miss less likely.
         files = create_list(:global_file, 5)
         message = Analysis::LLM::Message.new('Summarize these documents', *files)
         sent_contents = nil
