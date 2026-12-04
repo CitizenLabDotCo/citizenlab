@@ -1,5 +1,24 @@
 # frozen_string_literal: true
 
+# Keeps one row of each analytics dimension type, and removes the copies and the types that are
+# no longer in `PopulateDimensionsService.types` (TAN-9259).
+#
+# The unique index on (name, parent) treats NULL parents as distinct, so the types without a
+# parent could be stored many times over. The participations view joins the types by name, so each
+# copy repeats every matching row: its queries get slow, and counts that are not distinct are too
+# high.
+#
+# Run it after the release in which `populate_types` inserts only the missing types; before that,
+# the next deploy adds the copies again. Re-running it is safe. Its report gives, per tenant, the
+# rows before and after and the unused types removed. It also lists, without changing them, the
+# published participation widgets that show votes, whose stored counts may be too high.
+#
+#     rake single_use:remove_duplicate_dimension_types                     # dry run, all tenants
+#     rake 'single_use:remove_duplicate_dimension_types[execute]'          # write, all tenants
+#     rake 'single_use:remove_duplicate_dimension_types[execute,foo.com]'  # write, one tenant
+#
+# A unique index that refuses the copies can only be added once this has run on every tenant.
+
 namespace :single_use do
   desc "Remove copies of analytics dimension types, and the types no longer used. Dry run unless passed 'execute'."
   task :remove_duplicate_dimension_types, %i[execute host] => [:environment] do |_t, args|
