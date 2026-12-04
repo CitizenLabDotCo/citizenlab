@@ -82,12 +82,6 @@ module IdeaCustomFields
         logic_given = field_params.key?(:logic)
         logic_params = field_params.delete(:logic)
 
-        # Logic points to a new page by the id the page is sent with.
-        if field_params[:temp_id].present?
-          @errors[index.to_s] = { temp_id: [{ error: 'unsupported' }] }
-          next
-        end
-
         if field_params[:id] && fields_by_id.key?(field_params[:id])
           field = fields_by_id[field_params[:id]]
           next unless update_field!(field, field_params, index)
@@ -204,9 +198,9 @@ module IdeaCustomFields
 
     # Like a field, a new option is created with the id the client sends, which logic can point to.
     def create_option!(option_params, field, field_index, option_index)
-      error = new_child_error(CustomFieldOption, option_params)
-      if error
-        add_options_errors(error, field_index, option_index)
+      id_error = new_id_error(CustomFieldOption, option_params[:id])
+      if id_error
+        add_options_errors({ id: [{ error: id_error }] }, field_index, option_index)
         return false
       end
 
@@ -259,13 +253,6 @@ module IdeaCustomFields
       CustomFields::Options::DestroyService.new.destroy!(option, @current_user)
     end
 
-    def new_child_error(model, params)
-      return { temp_id: [{ error: 'unsupported' }] } if params[:temp_id].present?
-
-      id_error = new_id_error(model, params[:id])
-      { id: [{ error: id_error }] } if id_error
-    end
-
     def add_options_errors(options_errors, field_index, option_index)
       @errors[field_index.to_s] ||= {}
       @errors[field_index.to_s][:options] ||= {}
@@ -297,9 +284,9 @@ module IdeaCustomFields
     end
 
     def create_statement!(statement_params, field, field_index, statement_index)
-      error = new_child_error(CustomFieldMatrixStatement, statement_params)
-      if error
-        add_statements_errors(error, field_index, statement_index)
+      id_error = new_id_error(CustomFieldMatrixStatement, statement_params[:id])
+      if id_error
+        add_statements_errors({ id: [{ error: id_error }] }, field_index, statement_index)
         return false
       end
 

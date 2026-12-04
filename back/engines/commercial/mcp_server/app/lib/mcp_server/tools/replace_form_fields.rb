@@ -273,11 +273,7 @@ class McpServer::Tools::ReplaceFormFields < McpServer::BaseTool
     # Actionable prose for errors about how new fields, options and statements are identified.
     FIELD_ERROR_MESSAGES = {
       %w[id invalid] => 'The id of a new record must be a lowercase UUID. Generate a new one.',
-      %w[id taken] => 'The id of a new record is already in use. Generate a new UUID.',
-      %w[temp_id unsupported] => <<~MSG.squish
-        temp_id is not supported: give a new record a newly generated UUID as its `id`, and
-        point logic rules at that id.
-      MSG
+      %w[id taken] => 'The id of a new record is already in use. Generate a new UUID.'
     }.freeze
     NESTED_ERRORS = { options: 'option', statements: 'statement' }.freeze
 

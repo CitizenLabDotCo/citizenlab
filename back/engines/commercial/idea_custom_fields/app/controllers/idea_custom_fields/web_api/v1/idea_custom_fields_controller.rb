@@ -110,7 +110,6 @@ module IdeaCustomFields
     def update_all_params
       params.permit(:fields_last_updated_at, :form_opened_at, :form_save_type, custom_fields: [
         :id,
-        :temp_id,
         :code,
         :key,
         :input_type,
@@ -149,7 +148,6 @@ module IdeaCustomFields
           options: [
             :id,
             :key,
-            :temp_id,
             :image_id,
             :other,
             {
@@ -159,7 +157,6 @@ module IdeaCustomFields
           matrix_statements: [
             :id,
             :key,
-            :temp_id,
             { title_multiloc: CL2_SUPPORTED_LOCALES }
           ],
           logic: {} }

@@ -92,16 +92,6 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
       expect(result.errors).to eq({ '1' => { id: [{ error: 'invalid' }] } })
     end
-
-    it 'rejects a temp_id on a field' do
-      result = described_class.new(custom_form, user, custom_fields: [
-        { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc },
-        { temp_id: 'TEMP-ID-PAGE', input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
-        { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
-      ].map(&:with_indifferent_access)).update_all
-
-      expect(result.errors).to eq({ '1' => { temp_id: [{ error: 'unsupported' }] } })
-    end
   end
 
   describe 'new options and matrix statements' do
@@ -148,15 +138,6 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(result.errors).to eq({
         '1' => { options: { '0' => { id: [{ error: 'taken' }] } } },
         '2' => { statements: { '0' => { id: [{ error: 'invalid' }] } } }
-      })
-    end
-
-    it 'rejects a temp_id' do
-      result = save(option: { temp_id: 'TEMP-ID-OPTION' }, statement: { temp_id: 'TEMP-ID-STATEMENT' })
-
-      expect(result.errors).to eq({
-        '1' => { options: { '0' => { temp_id: [{ error: 'unsupported' }] } } },
-        '2' => { statements: { '0' => { temp_id: [{ error: 'unsupported' }] } } }
       })
     end
   end

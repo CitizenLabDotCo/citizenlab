@@ -125,18 +125,6 @@ resource 'Idea Custom Fields' do
       expect(response_logic(select_field)).to eq({ rules: [{ if: bird_id, goto_page_id: page3.id }] })
     end
 
-    example '[error] Rejects a new option with a temp_id', document: false do
-      options = [
-        { id: cat.id, title_multiloc: cat.title_multiloc },
-        { id: dog.id, title_multiloc: dog.title_multiloc },
-        { temp_id: 'TEMP-ID-OPTION', title_multiloc: { en: 'Bird' } }
-      ]
-      do_request form_params(select_field => { options:, logic: { rules: [{ if: 'TEMP-ID-OPTION', goto_page_id: page3.id }] } })
-
-      assert_status 422
-      expect(select_field.options.reload.pluck(:key)).to match_array %w[cat dog]
-    end
-
     example 'Keeps linear scale rules on the lowest and highest value of the scale', document: false do
       rules = [{ if: 1, goto_page_id: page3.id }, { if: 5, goto_page_id: form_end.id }]
       do_request form_params(scale_field => { logic: { rules: } })
@@ -428,14 +416,6 @@ resource 'Idea Custom Fields' do
         assert_status 200
         new_page = CustomField.find_by(resource: custom_form, title_multiloc: { en: 'New page' })
         expect(rating_field.reload.logic).to eq({ 'rules' => [{ 'if' => 2, 'goto_page_id' => new_page.id }] })
-      end
-
-      example '[error] Rejects a new page with a temp_id', document: false do
-        request = rating_request(logic: { rules: [{ if: 2, goto_page_id: 'TEMP-ID-PAGE' }, { if: 3, goto_page_id: form_end.id }] })
-        request[:custom_fields].insert(5, { temp_id: 'TEMP-ID-PAGE', input_type: 'page', page_layout: 'default', title_multiloc: { en: 'New page' } })
-
-        expect { do_request request }.not_to change(CustomField, :count)
-        assert_status 422
       end
 
       example 'Drops rating rules on a string or on a value outside the rating without an error', document: false do
