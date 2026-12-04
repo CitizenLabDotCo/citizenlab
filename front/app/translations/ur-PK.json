@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "کیلنڈر کھولیں",
   "app.designSystem.DateRangePicker.removeEndDate": "ختم ہونے کی تاریخ ہٹائیں",
   "app.designSystem.DateRangePicker.startDate": "شروع ہونے کی تاریخ",
+  "app.designSystem.DateRangePicker.unavailableDay": "یہ دن دستیاب نہیں ہے، مثال کے طور پر اس لیے کہ اس وقت ایک اور مرحلہ چل رہا ہے۔ کیلنڈر میں موجود کسی دن کا انتخاب کریں۔",
   "app.designSystem.DropZone.browse": "براؤز کریں",
   "app.designSystem.DropZone.dropOrBrowse": "فائل یہاں چھوڑیں یا {browse}",
   "app.designSystem.DropZone.dropToUpload": "اپ لوڈ کرنے کے لیے یہاں چھوڑیں",

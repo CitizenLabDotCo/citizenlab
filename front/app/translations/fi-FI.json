@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "Avaa kalenteri",
   "app.designSystem.DateRangePicker.removeEndDate": "Poista päättymispäivä",
   "app.designSystem.DateRangePicker.startDate": "Alkamispäivä",
+  "app.designSystem.DateRangePicker.unavailableDay": "Tämä päivä ei ole käytettävissä, esimerkiksi koska toinen vaihe on käynnissä silloin. Valitse kalenterin tarjoama päivä.",
   "app.designSystem.DropZone.browse": "selaa",
   "app.designSystem.DropZone.dropOrBrowse": "Pudota tiedosto tähän tai {browse}",
   "app.designSystem.DropZone.dropToUpload": "Pudota ladataksesi",

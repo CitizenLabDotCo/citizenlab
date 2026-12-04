@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "Atvērt kalendāru",
   "app.designSystem.DateRangePicker.removeEndDate": "Noņemt beigu datumu",
   "app.designSystem.DateRangePicker.startDate": "Sākuma datums",
+  "app.designSystem.DateRangePicker.unavailableDay": "Šī diena nav pieejama, piemēram, tādēļ, ka tajā laikā norisinās cita fāze. Izvēlieties dienu, ko piedāvā kalendārs.",
   "app.designSystem.DropZone.browse": "pārlūkot",
   "app.designSystem.DropZone.dropOrBrowse": "Nometiet failu šeit vai {browse}",
   "app.designSystem.DropZone.dropToUpload": "Nometiet šeit, lai augšupielādētu",

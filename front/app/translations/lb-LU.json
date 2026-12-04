@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "De Kalenner opmaachen",
   "app.designSystem.DateRangePicker.removeEndDate": "De Schlussdatum ewechhuelen",
   "app.designSystem.DateRangePicker.startDate": "Startdatum",
+  "app.designSystem.DateRangePicker.unavailableDay": "Dësen Dag ass net disponibel, zum Beispill well dann eng aner Phas leeft. Wielt en Dag aus, deen de Kalenner ubitt.",
   "app.designSystem.DropZone.browse": "duerchsichen",
   "app.designSystem.DropZone.dropOrBrowse": "Eng Datei hei falen loossen oder {browse}",
   "app.designSystem.DropZone.dropToUpload": "Hei falen loosse fir eropzelueden",

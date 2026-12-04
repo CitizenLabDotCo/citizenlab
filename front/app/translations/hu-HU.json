@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "Naptár megnyitása",
   "app.designSystem.DateRangePicker.removeEndDate": "Befejezés dátumának eltávolítása",
   "app.designSystem.DateRangePicker.startDate": "Kezdés dátuma",
+  "app.designSystem.DateRangePicker.unavailableDay": "Ez a nap nem érhető el, például azért, mert egy másik szakasz fut ekkor. Válasszon a naptárban felkínált napok közül.",
   "app.designSystem.DropZone.browse": "tallózás",
   "app.designSystem.DropZone.dropOrBrowse": "Húzzon ide egy fájlt, vagy {browse}",
   "app.designSystem.DropZone.dropToUpload": "Húzza ide a feltöltéshez",

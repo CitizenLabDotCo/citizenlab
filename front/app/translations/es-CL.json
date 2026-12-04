@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "Abrir el calendario",
   "app.designSystem.DateRangePicker.removeEndDate": "Eliminar la fecha de finalización",
   "app.designSystem.DateRangePicker.startDate": "Fecha de inicio",
+  "app.designSystem.DateRangePicker.unavailableDay": "Este día no está disponible; por ejemplo, porque coincide con otra fase. Elige un día disponible en el calendario.",
   "app.designSystem.DropZone.browse": "explorar",
   "app.designSystem.DropZone.dropOrBrowse": "Arrastra un archivo aquí o {browse}",
   "app.designSystem.DropZone.dropToUpload": "Suelta para subir",

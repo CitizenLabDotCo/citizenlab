@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "Agor y calendr",
   "app.designSystem.DateRangePicker.removeEndDate": "Tynnu'r dyddiad gorffen",
   "app.designSystem.DateRangePicker.startDate": "Dyddiad dechrau",
+  "app.designSystem.DateRangePicker.unavailableDay": "Nid yw'r diwrnod hwn ar gael, er enghraifft oherwydd bod cyfnod arall yn rhedeg bryd hynny. Dewiswch ddiwrnod y mae'r calendr yn ei gynnig.",
   "app.designSystem.DropZone.browse": "pori",
   "app.designSystem.DropZone.dropOrBrowse": "Gollwng ffeil yma neu {browse}",
   "app.designSystem.DropZone.dropToUpload": "Gollwng i uwchlwytho",

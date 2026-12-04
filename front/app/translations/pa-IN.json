@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "ਕੈਲੰਡਰ ਖੋਲ੍ਹੋ",
   "app.designSystem.DateRangePicker.removeEndDate": "ਸਮਾਪਤੀ ਮਿਤੀ ਹਟਾਓ",
   "app.designSystem.DateRangePicker.startDate": "ਸ਼ੁਰੂਆਤੀ ਮਿਤੀ",
+  "app.designSystem.DateRangePicker.unavailableDay": "ਇਹ ਦਿਨ ਉਪਲਬਧ ਨਹੀਂ ਹੈ, ਉਦਾਹਰਨ ਲਈ ਕਿਉਂਕਿ ਉਸ ਸਮੇਂ ਕੋਈ ਹੋਰ ਪੜਾਅ ਚੱਲ ਰਿਹਾ ਹੈ। ਕੈਲੰਡਰ ਵਿੱਚ ਉਪਲਬਧ ਦਿਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਚੁਣੋ।",
   "app.designSystem.DropZone.browse": "ਬ੍ਰਾਊਜ਼ ਕਰੋ",
   "app.designSystem.DropZone.dropOrBrowse": "ਇੱਥੇ ਫ਼ਾਈਲ ਸੁੱਟੋ ਜਾਂ {browse}",
   "app.designSystem.DropZone.dropToUpload": "ਅੱਪਲੋਡ ਕਰਨ ਲਈ ਇੱਥੇ ਸੁੱਟੋ",

@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "Open de kalender",
   "app.designSystem.DateRangePicker.removeEndDate": "De einddatum verwijderen",
   "app.designSystem.DateRangePicker.startDate": "Startdatum",
+  "app.designSystem.DateRangePicker.unavailableDay": "Deze dag is niet beschikbaar, bijvoorbeeld omdat er dan een andere fase loopt. Kies een dag die de kalender aanbiedt.",
   "app.designSystem.DropZone.browse": "bladeren",
   "app.designSystem.DropZone.dropOrBrowse": "Sleep een bestand hierheen of {browse}",
   "app.designSystem.DropZone.dropToUpload": "Sleep hierheen om te uploaden",

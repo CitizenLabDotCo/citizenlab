@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "Åpne kalenderen",
   "app.designSystem.DateRangePicker.removeEndDate": "Fjern sluttdatoen",
   "app.designSystem.DateRangePicker.startDate": "Startdato",
+  "app.designSystem.DateRangePicker.unavailableDay": "Denne dagen er ikke tilgjengelig, for eksempel fordi en annen fase pågår da. Velg en dag kalenderen tilbyr.",
   "app.designSystem.DropZone.browse": "bla gjennom",
   "app.designSystem.DropZone.dropOrBrowse": "Slipp en fil her eller {browse}",
   "app.designSystem.DropZone.dropToUpload": "Slipp for å laste opp",

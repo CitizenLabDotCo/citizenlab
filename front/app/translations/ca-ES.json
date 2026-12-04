@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "Obrir el calendari",
   "app.designSystem.DateRangePicker.removeEndDate": "Eliminar la data de finalització",
   "app.designSystem.DateRangePicker.startDate": "Data d'inici",
+  "app.designSystem.DateRangePicker.unavailableDay": "Aquest dia no està disponible, per exemple perquè ja hi ha una altra fase programada. Tria un dia que ofereixi el calendari.",
   "app.designSystem.DropZone.browse": "explora",
   "app.designSystem.DropZone.dropOrBrowse": "Deixa anar un fitxer aquí o {browse}",
   "app.designSystem.DropZone.dropToUpload": "Deixa anar per pujar",

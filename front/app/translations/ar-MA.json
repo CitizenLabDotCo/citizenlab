@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "فتح التقويم",
   "app.designSystem.DateRangePicker.removeEndDate": "إزالة تاريخ الانتهاء",
   "app.designSystem.DateRangePicker.startDate": "تاريخ البدء",
+  "app.designSystem.DateRangePicker.unavailableDay": "هذا اليوم غير متاح، لأن مرحلة أخرى جارية فيه مثلاً. اختر يوماً يتيحه التقويم.",
   "app.designSystem.DropZone.browse": "تصفح",
   "app.designSystem.DropZone.dropOrBrowse": "حط الملف هنا أو {browse}",
   "app.designSystem.DropZone.dropToUpload": "حط هنا للرفع",

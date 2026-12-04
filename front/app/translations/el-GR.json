@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "Άνοιγμα ημερολογίου",
   "app.designSystem.DateRangePicker.removeEndDate": "Αφαίρεση της ημερομηνίας λήξης",
   "app.designSystem.DateRangePicker.startDate": "Ημερομηνία έναρξης",
+  "app.designSystem.DateRangePicker.unavailableDay": "Αυτή η ημέρα δεν είναι διαθέσιμη, για παράδειγμα επειδή μια άλλη φάση εκτελείται τότε. Επιλέξτε μια ημέρα που προσφέρει το ημερολόγιο.",
   "app.designSystem.DropZone.browse": "περιήγηση",
   "app.designSystem.DropZone.dropOrBrowse": "Σύρετε ένα αρχείο εδώ ή {browse}",
   "app.designSystem.DropZone.dropToUpload": "Σύρετε εδώ για μεταφόρτωση",

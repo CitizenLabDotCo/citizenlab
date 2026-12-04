@@ -2715,6 +2715,7 @@
   "app.designSystem.DateRangePicker.openCalendar": "Takvimi aç",
   "app.designSystem.DateRangePicker.removeEndDate": "Bitiş tarihini kaldır",
   "app.designSystem.DateRangePicker.startDate": "Başlangıç tarihi",
+  "app.designSystem.DateRangePicker.unavailableDay": "Bu gün uygun değil, örneğin başka bir aşama o tarihte gerçekleşiyor olabilir. Takvimin sunduğu bir günü seçin.",
   "app.designSystem.DropZone.browse": "göz atın",
   "app.designSystem.DropZone.dropOrBrowse": "Dosyayı buraya bırakın veya {browse}",
   "app.designSystem.DropZone.dropToUpload": "Yüklemek için sürükleyip bırakın",
