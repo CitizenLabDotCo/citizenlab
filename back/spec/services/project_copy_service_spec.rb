@@ -159,7 +159,9 @@ describe ProjectCopyService do
       copied_page1, copied_select, copied_page2, copied_end = copied_form.custom_fields.to_a
       expect(copied_select.logic).to eq({ 'rules' => [{ 'if' => copied_select.options.first.id, 'goto_page_id' => copied_end.id }] })
       expect(copied_page1.logic).to eq({ 'next_page_id' => copied_page2.id })
-      expect(FormLogicRule.where(form_id: form.id).count).to eq(2)
+      expect(FormLogicRule.where(form_id: copied_form.id).count).to eq(2)
+      expect(stored_logic_column(copied_select)).to eq(copied_select.logic)
+      expect(FormLogic::StoreCheck.diff(copied_form)).to be_nil
     end
 
     it 'successfully exports custom field text images' do
