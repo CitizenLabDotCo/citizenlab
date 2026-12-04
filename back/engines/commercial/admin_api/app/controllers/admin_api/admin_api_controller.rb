@@ -9,7 +9,11 @@ module AdminApi
     rescue_from ActiveRecord::RecordNotFound, with: :send_not_found
 
     def authenticate_request
-      return if request.headers['Authorization'] == ENV.fetch('ADMIN_API_TOKEN')
+      expected = ENV.fetch('ADMIN_API_TOKEN')
+      provided = request.headers['Authorization']
+      # A compare in constant time: the time of the answer says nothing about the token.
+      # An absent or empty header never matches, also when the variable is empty.
+      return if provided.present? && ActiveSupport::SecurityUtils.secure_compare(provided, expected)
 
       render json: { error: 'Not Authorized' }, status: :unauthorized
       false
