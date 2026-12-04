@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import usePhase from 'api/phases/usePhase';
 import useUpdateProject from 'api/projects/useUpdateProject';
@@ -9,19 +9,28 @@ import ProjectAssignee from 'components/admin/ProjectAssignee';
 import { removeSearchParams } from 'utils/cl-router/removeSearchParams';
 import { useParams, useSearch } from 'utils/router';
 
+export type AssigneeDraft = string | null | undefined;
+
 interface Props {
   phaseId?: string;
+  /** The pick not saved yet; held by the caller so its summary can show it. */
+  assignee: AssigneeDraft;
+  onAssigneeChange: (assignee: AssigneeDraft) => void;
 }
 
-const ModerationAssignee = ({ phaseId }: Props) => {
+const ModerationAssignee = ({
+  phaseId,
+  assignee,
+  onAssigneeChange: setAssignee,
+}: Props) => {
   const { setup_action } = useSearch({ strict: false });
   // The assignee belongs to the project, so a phase not saved yet can set it too.
   const { projectId: routeProjectId } = useParams({ strict: false });
   const { data: phase } = usePhase(phaseId);
   const { mutateAsync: updateProject } = useUpdateProject();
-  const [assignee, setAssignee] = useState<string | null | undefined>();
   const projectId =
-    phase?.data.relationships.project.data.id ?? (phaseId ? undefined : routeProjectId);
+    phase?.data.relationships.project.data.id ??
+    (phaseId ? undefined : routeProjectId);
 
   useRegisterPageSaver('assignee', {
     dirty: assignee !== undefined,
