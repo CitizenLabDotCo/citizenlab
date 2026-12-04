@@ -4,6 +4,7 @@ import { useRouter } from '@tanstack/react-router';
 
 import useFileAttachments from 'api/file_attachments/useFileAttachments';
 import { IPhaseData } from 'api/phases/types';
+import usePhase from 'api/phases/usePhase';
 import usePhases from 'api/phases/usePhases';
 import useProjectById from 'api/projects/useProjectById';
 
@@ -26,12 +27,16 @@ interface Props {
   phase?: IPhaseData;
 }
 
-const PhasePreview = ({ projectId, phase }: Props) => {
+const PhasePreview = ({ projectId, phase: givenPhase }: Props) => {
   const { formatMessage } = useIntl();
   const locale = useLocale();
   const router = useRouter();
   const { data: project } = useProjectById(projectId);
   const { data: phases } = usePhases(projectId);
+  // The cached phase, so counts such as the voting options follow inputs
+  // added since the page opened.
+  const { data: cachedPhase } = usePhase(givenPhase?.id);
+  const phase = givenPhase && (cachedPhase?.data ?? givenPhase);
   const edits = usePhasePreviewDraft(phase?.id);
   const { data: attachments } = useFileAttachments({
     attachable_id: phase?.id,

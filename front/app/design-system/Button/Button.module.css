@@ -221,3 +221,32 @@
   width: 100%;
   min-width: 0;
 }
+
+/* A button that is a link keeps its variant's text colour: the app's global
+   link colours for a:hover, a:focus and a:visited would win otherwise. */
+a.primary:is(:hover, :focus, :visited),
+a.danger:is(:hover, :focus, :visited) {
+  color: var(--gv-text-inverse);
+}
+
+a.secondary:is(:hover, :focus, :visited),
+a.quiet:is(:hover, :focus),
+a.quietSubtle:is(:hover, :focus) {
+  color: var(--gv-text-primary);
+}
+
+a.quiet:visited:not(:hover, :focus) {
+  color: var(--gv-text-secondary);
+}
+
+a.quietSubtle:visited:not(:hover, :focus) {
+  color: var(--gv-text-tertiary);
+}
+
+a.quietDanger:is(:hover, :focus, :visited) {
+  color: var(--gv-text-danger);
+}
+
+a.live:is(:hover, :focus, :visited) {
+  color: var(--gv-component-status-text-live);
+}

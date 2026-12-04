@@ -18,7 +18,9 @@ import useExpandAll from 'containers/Admin/projects/_shared/components/SettingsP
 import usePhaseEmailCampaigns from 'containers/Admin/projects/project/admin_phase_email_wrapper/usePhaseEmailCampaigns';
 import projectMessages from 'containers/Admin/projects/project/messages';
 import PhaseParticipationConfig from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig';
-import ModerationAssignee from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/inputs/_shared/ModerationAssignee';
+import ModerationAssignee, {
+  AssigneeDraft,
+} from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/inputs/_shared/ModerationAssignee';
 import useAssigneeSummary from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/inputs/_shared/useAssigneeSummary';
 import configMessages from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/messages';
 import { ValidationErrors } from 'containers/Admin/projects/project/phaseSetup/typings';
@@ -28,7 +30,10 @@ import {
   usePageSave,
   useRegisterPageSaver,
 } from 'components/admin/PageSaveContext';
-import { usePhasePreviewPublisher } from 'components/admin/PhasePreview/DraftContext';
+import {
+  usePhasePreviewDraft,
+  usePhasePreviewPublisher,
+} from 'components/admin/PhasePreview/DraftContext';
 import postManagerMessages from 'components/admin/PostManager/messages';
 
 import { useIntl } from 'utils/cl-intl';
@@ -101,8 +106,10 @@ const MethodSettings = ({ phase }: Props) => {
   );
   const expandAll = useExpandAll();
   // Only voting shows the assignee card here; the other methods' cards fetch their own.
+  const [assigneeDraft, setAssigneeDraft] = useState<AssigneeDraft>();
   const assigneeSummary = useAssigneeSummary(
-    phase.attributes.participation_method === 'voting' ? phase.id : undefined
+    phase.attributes.participation_method === 'voting' ? phase.id : undefined,
+    assigneeDraft
   );
 
   useEffect(() => {
@@ -127,6 +134,16 @@ const MethodSettings = ({ phase }: Props) => {
   );
 
   const preview = usePhasePreviewPublisher('settings', phase.id);
+  // Build edits the input term, so the wording here follows its draft and
+  // what was saved since this form was seeded.
+  const editedInputTerm = usePhasePreviewDraft(phase.id).input_term;
+  const shownFormData = {
+    ...formData,
+    input_term:
+      editedInputTerm ??
+      phaseWithRelationships?.data.attributes.input_term ??
+      formData.input_term,
+  };
 
   const participationMethod = phase.attributes.participation_method;
   const accessOnlyActions = ACCESS_ONLY_ACTIONS[participationMethod];
@@ -201,7 +218,7 @@ const MethodSettings = ({ phase }: Props) => {
         ) : (
           <PhaseParticipationConfig
             phase={phaseWithRelationships}
-            formData={formData}
+            formData={shownFormData}
             validationErrors={validationErrors}
             apiErrors={errors}
             onChange={handleChange}
@@ -265,7 +282,11 @@ const MethodSettings = ({ phase }: Props) => {
               defaultOpen={setup_action === 'moderation'}
               summary={assigneeSummary}
             >
-              <ModerationAssignee phaseId={phase.id} />
+              <ModerationAssignee
+                phaseId={phase.id}
+                assignee={assigneeDraft}
+                onAssigneeChange={setAssigneeDraft}
+              />
             </PanelGroup>
           </div>
         )}

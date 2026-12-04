@@ -1,3 +1,4 @@
+import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import { IPhaseData } from 'api/phases/types';
 
 import useLocalize from 'hooks/useLocalize';
@@ -17,7 +18,11 @@ const useMoveNotices = (
   const { toTimelineCheck, toSpotlightCheck, shownOnProjectPage } =
     placementMove;
   const { start_at, end_at } = phase.attributes;
-  const longDate = (date: string) => formatDate(date, { dateStyle: 'long' });
+  const { data: appConfiguration } = useAppConfiguration();
+  // In the platform's time zone, like the dates in the modal.
+  const timeZone = appConfiguration?.data.attributes.settings.core.timezone;
+  const longDate = (date: string) =>
+    formatDate(date, { dateStyle: 'long', timeZone });
 
   const notices: string[] = [];
   const addNotice = (

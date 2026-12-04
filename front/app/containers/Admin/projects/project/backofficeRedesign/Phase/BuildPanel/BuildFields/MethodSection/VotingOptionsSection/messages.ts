@@ -6,8 +6,8 @@ export default defineMessages({
     defaultMessage: 'Options to vote on',
   },
   addVotingOption: {
-    id: 'app.containers.Admin.projects.project.addVotingOption',
-    defaultMessage: 'Add input',
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.addVotingOption',
+    defaultMessage: 'Add an option',
   },
   importVotingOptions: {
     id: 'app.containers.Admin.projects.project.importVotingOptions',

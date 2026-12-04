@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode, useEffect, useId, useState } from 'react';
 
 import {
   CalendarDate,
@@ -24,6 +24,7 @@ import DateSegments from '../DateField/DateSegments';
 import dayFirstLocale from '../DateField/dayFirstLocale';
 import pickerStyles from '../DatePicker/DatePicker.module.css';
 import Divider from '../Divider';
+import { FieldError } from '../Field';
 import Icon from '../Icon';
 import IconButton from '../IconButton';
 
@@ -87,6 +88,8 @@ type DayFieldProps = {
   onChange: (day: CalendarDate) => void;
   isInvalid?: boolean;
   isRefused: (day: CalendarDate) => boolean;
+  /** Tells whether the last typed day was refused, to explain why. */
+  onRefusedChange: (refused: boolean) => void;
   minValue?: DateValue;
   maxValue?: DateValue;
   isDateUnavailable?: (date: DateValue) => boolean;
@@ -105,6 +108,7 @@ const DayField = ({
   onChange,
   isInvalid,
   isRefused,
+  onRefusedChange,
   minValue,
   maxValue,
   isDateUnavailable,
@@ -127,6 +131,12 @@ const DayField = ({
 
   const refused = !!typed && !isSameDay(typed, day) && isRefused(typed);
 
+  // A day set another way (the calendar, a save) clears the explanation.
+  const dayKey = day?.toString();
+  useEffect(() => {
+    onRefusedChange(false);
+  }, [dayKey, onRefusedChange]);
+
   return (
     <I18nProvider locale={dayFirstLocale(locale)}>
       <AriaDatePicker<CalendarDate>
@@ -136,7 +146,14 @@ const DayField = ({
         value={typed}
         onChange={(value) => {
           setTyped(value);
-          if (value && !isRefused(value)) onChange(value);
+          const isValueRefused = !!value && isRefused(value);
+          onRefusedChange(isValueRefused);
+          if (value && !isValueRefused) onChange(value);
+        }}
+        // A refused day goes back to the one in use when leaving the field,
+        // so the box never shows a day that won't be saved.
+        onFocusChange={(isFocused) => {
+          if (!isFocused && refused) setTyped(day);
         }}
         isInvalid={isInvalid || refused}
         minValue={minValue}
@@ -199,6 +216,10 @@ const DayPressRangePicker = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const [addingEnd, setAddingEnd] = useState(false);
+  const [startRefused, setStartRefused] = useState(false);
+  const [endRefused, setEndRefused] = useState(false);
+  const refusedId = useId();
+  const hasRefused = startRefused || endRefused;
 
   const range = toCalendarRange(value);
   const start = range?.start ?? null;
@@ -248,7 +269,10 @@ const DayPressRangePicker = ({
   );
 
   const shared = {
-    'aria-describedby': ariaDescribedBy,
+    'aria-describedby':
+      [ariaDescribedBy, hasRefused ? refusedId : undefined]
+        .filter(Boolean)
+        .join(' ') || undefined,
     isInvalid,
     minValue,
     maxValue,
@@ -260,55 +284,65 @@ const DayPressRangePicker = ({
   };
 
   return (
-    <div className={styles.range}>
-      <DayField
-        {...shared}
-        aria-label={formatMessage(messages.startDate)}
-        day={start}
-        onChange={onStartChange}
-        isRefused={(day) =>
-          unavailable(day) ||
-          (!!end && (day.compare(end) > 0 || crossesUnavailable(day, end)))
-        }
-      />
-      {showEnd ? (
-        <>
-          <span className={styles.arrow} aria-hidden>
-            →
-          </span>
-          <DayField
-            {...shared}
-            aria-label={formatMessage(messages.endDate)}
-            day={end}
-            onChange={(day) => {
-              setAddingEnd(false);
-              onEndChange(day);
-            }}
-            isRefused={(day) =>
-              unavailable(day) ||
-              (!!start &&
-                (day.compare(start) < 0 || crossesUnavailable(start, day)))
-            }
-            autoFocus={addingEnd && !end}
-          />
-          <IconButton
-            icon="x-16"
-            size={28}
-            aria-label={formatMessage(messages.removeEndDate)}
-            onPress={() => {
-              setAddingEnd(false);
-              if (end) onRemoveEnd();
-            }}
-          />
-        </>
-      ) : (
-        start && (
-          <Button variant="quiet" onPress={() => setAddingEnd(true)}>
-            {formatMessage(messages.addEndDate)}
-          </Button>
-        )
+    <>
+      <div className={styles.range}>
+        <DayField
+          {...shared}
+          aria-label={formatMessage(messages.startDate)}
+          day={start}
+          onChange={onStartChange}
+          onRefusedChange={setStartRefused}
+          isRefused={(day) =>
+            unavailable(day) ||
+            (!!end && (day.compare(end) > 0 || crossesUnavailable(day, end)))
+          }
+        />
+        {showEnd ? (
+          <>
+            <span className={styles.arrow} aria-hidden>
+              →
+            </span>
+            <DayField
+              {...shared}
+              aria-label={formatMessage(messages.endDate)}
+              day={end}
+              onChange={(day) => {
+                setAddingEnd(false);
+                onEndChange(day);
+              }}
+              onRefusedChange={setEndRefused}
+              isRefused={(day) =>
+                unavailable(day) ||
+                (!!start &&
+                  (day.compare(start) < 0 || crossesUnavailable(start, day)))
+              }
+              autoFocus={addingEnd && !end}
+            />
+            <IconButton
+              icon="x-16"
+              size={28}
+              aria-label={formatMessage(messages.removeEndDate)}
+              onPress={() => {
+                setAddingEnd(false);
+                setEndRefused(false);
+                if (end) onRemoveEnd();
+              }}
+            />
+          </>
+        ) : (
+          start && (
+            <Button variant="quiet" onPress={() => setAddingEnd(true)}>
+              {formatMessage(messages.addEndDate)}
+            </Button>
+          )
+        )}
+      </div>
+      {hasRefused && (
+        <FieldError id={refusedId}>
+          {formatMessage(messages.unavailableDay)}
+        </FieldError>
       )}
-    </div>
+    </>
   );
 };
 

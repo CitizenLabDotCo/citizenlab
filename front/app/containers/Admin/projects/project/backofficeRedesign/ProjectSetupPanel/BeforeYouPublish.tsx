@@ -33,7 +33,7 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
   const { formatMessage, formatDate } = useIntl();
   const participationPanel = useParticipationPanel();
   const projectId = project.id;
-  const { readiness } = useSetupReadiness(project);
+  const { readiness, isLoading } = useSetupReadiness(project);
   const [methodModalOpened, setMethodModalOpened] = useState(false);
   const { data: appConfiguration } = useAppConfiguration();
 
@@ -54,7 +54,7 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
     !project.attributes.first_published_at;
 
   const getTitle = () => {
-    if (!allReady) return formatMessage(messages.beforeYouPublish);
+    if (!allReady || isLoading) return formatMessage(messages.beforeYouPublish);
     return formatMessage(
       needsReview ? messages.readyForReview : messages.readyToPublish
     );
@@ -67,7 +67,8 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
       <PanelHeading
         title={getTitle()}
         meta={
-          allReady
+          // Until everything is loaded, the count would start low and jump.
+          allReady || isLoading
             ? undefined
             : formatMessage(messages.itemsReady, {
                 ready: SETUP_ITEMS.length - missingCount,
@@ -94,14 +95,14 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
       <div className={styles.cards}>
         <SetupCards
           project={project}
-          readiness={readiness}
+          readiness={isLoading ? undefined : readiness}
           onOpenSettings={onOpenSettings}
         />
         <SetupCard
           id="e2e-setup-card-methods"
           tooltip={formatMessage(setupCardMessages.methodsTooltip)}
           title={formatMessage(setupCardMessages.methodsTitle)}
-          ready={readiness.methods}
+          ready={isLoading ? undefined : readiness.methods}
           behaviour={
             participationPanel.collapsed
               ? {

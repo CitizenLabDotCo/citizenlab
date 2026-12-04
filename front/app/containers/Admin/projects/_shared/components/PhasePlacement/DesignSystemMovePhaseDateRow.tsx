@@ -53,7 +53,11 @@ const DesignSystemMovePhaseDateRow = ({
     : formatMessage(projectPageMessages.phaseOpenEnded, {
         startDate: longDate(start_at),
       });
-  const errorText = usePhaseDateErrorText(phase, longDate);
+  // The boundary keeps its time: a phase ending on a day runs until its end,
+  // so "on or after" the day alone would still overlap.
+  const errorText = usePhaseDateErrorText(phase, (date: string) =>
+    formatDate(date, { dateStyle: 'long', timeStyle: 'short', timeZone })
+  );
   const hasErrors = errors.length > 0;
   // A closed row shows its conflict in red dates; its messages show once open.
   const errorsShown = open && hasErrors;
