@@ -6,18 +6,17 @@ module BulkImportIdeas
 
     self.priority = 60
 
-    def run(idea_import_files, import_user, locale, phase, personal_data_enabled, first_idea_index)
+    def run(idea_import_files, import_user, locale, phase, personal_data_enabled, _first_idea_index)
       file_parser = Parsers::IdeaPdfFileParser.new(import_user, locale, phase.id, personal_data_enabled)
       import_service = Importers::IdeaImporter.new(import_user, locale)
 
       all_ideas = []
-      empty_forms = []
-      idea_import_files.each.with_index(first_idea_index) do |file, form_number|
-        next if IdeaImport.exists?(file_id: file.id)
+      idea_import_files.each do |file|
+        next if IdeaImport.exists?(file_id: file.id) || unread_file_ids.include?(file.id)
 
         idea_rows = file_parser.parse_rows(file)
         if idea_rows.empty?
-          empty_forms << form_label(form_number, file.num_pages)
+          record_unread_file(file)
           next
         end
 
@@ -28,7 +27,7 @@ module BulkImportIdeas
       SideFxBulkImportService.new.after_success(import_user, phase, 'idea', 'pdf', all_ideas, import_service.imported_users) if all_ideas.any?
       # Raised only now so that the other forms are still imported. The tracker is where
       # the error gets reported: expiring the job counts the empty forms as failed.
-      raise BulkImportIdeas::Error.new('bulk_import_pdf_forms_not_read', value: empty_forms.join(', ')) if empty_forms.any? && tracked?
+      raise forms_not_read_error if unread_file_ids.any? && tracked?
 
       complete_if_done!
     end
@@ -41,6 +40,27 @@ module BulkImportIdeas
       RubyLLM::ServerError,
       RubyLLM::ServiceUnavailableError
     ].freeze
+
+    # Kept on the Que job, so that a retry neither parses these files again nor forgets them.
+    def unread_file_ids
+      @unread_file_ids ||= tracked? ? que_job.data.fetch('unread_file_ids', []).dup : []
+    end
+
+    def record_unread_file(file)
+      unread_file_ids << file.id
+      que_job.update!(data: que_job.data.merge('unread_file_ids' => unread_file_ids)) if tracked?
+    end
+
+    def forms_not_read_error
+      forms = idea_import_files.each.with_index(first_idea_index).filter_map do |file, number|
+        form_label(number, file.num_pages) if unread_file_ids.include?(file.id)
+      end
+      BulkImportIdeas::Error.new('bulk_import_pdf_forms_not_read', value: forms.join(', '))
+    end
+
+    def forms_not_read_error?(error)
+      error.is_a?(BulkImportIdeas::Error) && error.key == 'bulk_import_pdf_forms_not_read'
+    end
 
     # The form number and its pages in the uploaded PDF, e.g. "2 (3-4)".
     def form_label(number, pages_per_form)
@@ -56,6 +76,12 @@ module BulkImportIdeas
     end
 
     def expire
+      # When another error ends the job, that error is the job's last error, so the empty
+      # forms are recorded next to it (see QueJob#errors_to_report).
+      if unread_file_ids.any? && !forms_not_read_error?(last_error)
+        que_job.update!(data: que_job.data.merge('extra_errors' => [forms_not_read_error.to_s]))
+      end
+
       finalize_failure(idea_import_files, import_user, phase, last_error)
       super
     end
@@ -87,6 +113,10 @@ module BulkImportIdeas
 
     def phase
       arguments[3]
+    end
+
+    def first_idea_index
+      arguments[5]
     end
 
     # Required by Jobs::TrackableJob

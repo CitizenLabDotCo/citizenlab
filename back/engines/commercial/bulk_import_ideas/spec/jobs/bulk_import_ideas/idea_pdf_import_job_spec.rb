@@ -28,7 +28,7 @@ RSpec.describe BulkImportIdeas::IdeaPdfImportJob do
       it 'imports all files and tracks progress' do
         job = described_class.new
         tracker = create_tracker(job, files.count)
-        allow(job).to receive_messages(tracked?: true, tracker: tracker)
+        allow(job).to receive_messages(tracked?: true, tracker: tracker, que_job: instance_double(QueJob, data: {}))
 
         job.run(files, admin, 'en', phase, false, 1)
 
@@ -209,10 +209,13 @@ RSpec.describe BulkImportIdeas::IdeaPdfImportJob do
       end
 
       context 'when a later file in the batch fails' do
+        let(:parsed_files) { [] }
+
         before do
           failures = [error]
           allow_any_instance_of(BulkImportIdeas::Parsers::Pdf::LLMFormParser)
             .to receive(:parse) do |_llm_parser, file_uploader|
+              parsed_files << file_uploader.model
               next nil if file_uploader.model == files[1]
               raise failures.pop if file_uploader.model == files[2] && failures.any?
 
@@ -235,6 +238,24 @@ RSpec.describe BulkImportIdeas::IdeaPdfImportJob do
             expect(Jobs::Tracker.sole.job_errors)
               .to eq [{ error: 'bulk_import_pdf_forms_not_read', value: '2 (2)', row: nil }]
           end
+
+          it 'does not parse the empty file again on the retry' do
+            work_job(run_import.sole)
+
+            expect(parsed_files.count(files[1])).to eq 1
+          end
+
+          it 'still names the empty file when the retries run out' do
+            allow(described_class).to receive(:max_retry_count).and_return(0)
+
+            run_import
+
+            expect(Jobs::Tracker.sole).to have_attributes(progress: 3, total: 3, error_count: 2)
+            expect(Jobs::Tracker.sole.job_errors).to eq [
+              { error: 'uncaught_error' },
+              { error: 'bulk_import_pdf_forms_not_read', value: '2 (2)', row: nil }
+            ]
+          end
         end
 
         context 'with a permanent error' do
@@ -245,6 +266,15 @@ RSpec.describe BulkImportIdeas::IdeaPdfImportJob do
 
             expect(Jobs::Tracker.sole).to have_attributes(progress: 3, total: 3, error_count: 2)
             expect(Jobs::Tracker.sole).to be_completed
+          end
+
+          it 'reports the error and names the empty file' do
+            run_import
+
+            expect(Jobs::Tracker.sole.job_errors).to eq [
+              { error: 'bulk_import_idea_not_valid', value: 'bad', row: nil },
+              { error: 'bulk_import_pdf_forms_not_read', value: '2 (2)', row: nil }
+            ]
           end
         end
       end
