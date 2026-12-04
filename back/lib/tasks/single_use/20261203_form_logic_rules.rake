@@ -22,7 +22,7 @@
 #     rake 'single_use:check_form_logic_rules[foo.com]' # one tenant
 namespace :single_use do
   forms_with_logic = lambda do
-    form_ids = CustomField.where(resource_type: 'CustomForm').where.not(logic: {}).distinct.pluck(:resource_id) |
+    form_ids = CustomField.where(resource_type: 'CustomForm').where("logic <> '{}'::jsonb").distinct.pluck(:resource_id) |
                FormLogicRule.distinct.pluck(:form_id)
     CustomForm.where(id: form_ids)
   end

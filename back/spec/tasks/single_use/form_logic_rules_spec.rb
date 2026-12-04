@@ -37,6 +37,15 @@ describe 'single_use form logic rules tasks' do
       expect(FormLogic::StoreCheck.diff(form)).to be_nil
     end
 
+    it 'skips forms without logic' do
+      other_form = create(:custom_form)
+      create(:custom_field_page, resource: other_form)
+      expect(FormLogic::Store).not_to receive(:sync_from_stored!).with(other_form)
+      allow(FormLogic::Store).to receive(:sync_from_stored!).and_call_original
+
+      task.invoke('execute')
+    end
+
     it 'writes nothing in a dry run' do
       task.invoke
 
