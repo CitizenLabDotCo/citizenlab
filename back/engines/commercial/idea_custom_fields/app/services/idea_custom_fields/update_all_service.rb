@@ -331,7 +331,7 @@ module IdeaCustomFields
       fields = IdeaCustomFieldsService.new(@custom_form).all_fields
       fields.each do |field|
         field.logic = @logic_params[field.id] if @logic_params.key?(field.id)
-        field.logic = {} unless field.supports_logic?
+        field.logic = supported_logic(field)
       end
       form_logic = FormLogicService.new(fields)
       form_logic.replace_temp_ids!(option_temp_ids_to_ids_mapping)
@@ -346,6 +346,15 @@ module IdeaCustomFields
         logic_errors[index.to_s] = field.errors.details
       end
       raise UpdateAllFailedError, logic_errors
+    end
+
+    # Jumps only start from the types that support them; any question or page of a form with
+    # logic can have a display condition.
+    def supported_logic(field)
+      logic = field.logic.is_a?(Hash) ? field.logic : {}
+      logic = logic.slice('display') unless field.supports_logic?
+      display_supported = logic['display'].present? && @custom_form.participation_context.pmethod.supports_form_logic?
+      display_supported ? logic : logic.except('display')
     end
 
     def update_form!

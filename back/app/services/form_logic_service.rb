@@ -20,7 +20,7 @@ class FormLogicService
   end
 
   def valid?
-    fields.inject(true) do |all_valid, field|
+    jumps_valid = fields.inject(true) do |all_valid, field|
       next all_valid unless field.logic?
 
       field_valid = if field.page?
@@ -30,33 +30,52 @@ class FormLogicService
       end
       all_valid && field_valid
     end
+    valid_display? && jumps_valid
   end
 
   private
 
   attr_reader :fields, :field_index, :option_index
 
+  # A display condition is in the engine's format, so the engine validates it.
+  def valid_display?
+    logic = fields.each_with_object({}) do |field, display_logic|
+      display_logic[field.id] = field.logic.slice('display') if field.logic.key?('display')
+    end
+    return true if logic.empty?
+
+    FormLogic::Validator.new(fields, logic).call.each do |field_id, errors|
+      errors.each do |error|
+        field_index[field_id].errors.add(:logic, error[:error], **error.slice(:path, :value), message: "has an invalid display condition at #{error[:path]}")
+      end
+    end.empty?
+  end
+
   def valid_field_logic_structure?(field)
     logic = field.logic
-    if logic.keys == ['rules']
+    if (logic.keys - %w[rules display]).empty? && logic['rules'].is_a?(Array)
       all_rules_are_valid = logic['rules'].all? do |rule|
         rule.keys == %w[if goto_page_id]
       end
       return true if all_rules_are_valid
     end
+    return true if logic.keys == ['display']
+
     add_invalid_structure_error(field)
     false
   end
 
   def valid_page_logic_structure?(field)
-    return true if field.logic.keys == ['next_page_id']
+    return true if (field.logic.keys - %w[next_page_id display]).empty?
 
     add_invalid_structure_error(field)
     false
   end
 
   def valid_next_page?(field)
-    target_id = field.logic['next_page_id'] # Present because we passed the `valid_page_logic_structure?` check.
+    return true unless field.logic.key?('next_page_id')
+
+    target_id = field.logic['next_page_id']
 
     # Order is important here, because `target_after_source?` and `target_is_page?`
     # rely on `valid_next_page_id?` to return true. In those methods,
@@ -65,7 +84,7 @@ class FormLogicService
   end
 
   def valid_rules?(field)
-    field.logic['rules'].all? do |rule|
+    Array(field.logic['rules']).all? do |rule|
       target_id = rule['goto_page_id'] # Present because we passed the `valid_field_logic_structure?` check.
 
       # Order is important here, because `target_after_source?` and `target_is_page?`

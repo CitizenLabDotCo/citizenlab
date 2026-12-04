@@ -7,13 +7,16 @@ module FormLogic
   #
   # v1: questions have `{ "rules": [{ "if": <option id | value | "any_other_answer" |
   # "no_answer">, "goto_page_id": <page id> }] }`, pages have `{ "next_page_id": <page id> }`.
+  # Questions and pages can also have a `display` condition, already in the engine's format,
+  # which is passed on as it is.
   #
   # Semantics:
   # - a matching question rule wins; otherwise the page default; otherwise the next page;
   # - of all matching rules on a page, of one question or several, the farthest target wins;
   # - rules on disabled questions are not seen.
-  # Returns { page id => { "jumps" => [...], "next" => ... } } and a report of everything
-  # that was dropped or looks wrong.
+  # Returns { page id => { "jumps" => [...], "next" => ..., "display" => ... },
+  # question id => { "display" => ... } } and a report of everything that was dropped or looks
+  # wrong.
   class LegacyNormalizer
     Result = Struct.new(:logic, :report, keyword_init: true)
 
@@ -36,6 +39,7 @@ module FormLogic
         page_logic = normalize_page(page, questions)
         result[page.id] = page_logic if page_logic.any?
       end
+      add_display(logic)
       Result.new(logic: logic, report: @report)
     end
 
@@ -62,6 +66,13 @@ module FormLogic
       result['jumps'] = jumps if jumps.any?
       result['next'] = target(page, next_page_id, { 'next_page_id' => next_page_id }) if next_page_id
       result
+    end
+
+    def add_display(logic)
+      @fields.each do |field|
+        display = field.logic.is_a?(Hash) && field.logic['display']
+        (logic[field.id] ||= {})['display'] = display if display.present?
+      end
     end
 
     def rules(field)

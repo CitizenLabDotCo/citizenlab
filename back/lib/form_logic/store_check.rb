@@ -37,8 +37,9 @@ module FormLogic
         result['next'] = target.call(i, page['next']) if page.key?('next')
         result
       end
+      # Display conditions are not in `custom_fields.logic` (Store.write_stored!).
       fields_section = (program['fields'] || {}).transform_values do |field|
-        field.to_h { |key, value| [key, key == 'required' ? value : sorted(value)] }
+        field.except('display').to_h { |key, value| [key, key == 'required' ? value : sorted(value)] }
       end
       { 'pages' => canonical_pages, 'fields' => fields_section }
     end

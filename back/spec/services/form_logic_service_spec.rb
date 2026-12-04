@@ -195,6 +195,34 @@ describe FormLogicService do
       end
     end
 
+    context 'for display conditions' do
+      let(:option) { question2.options.first }
+
+      it 'accepts a display condition on a question or page, also next to jumps' do
+        question2.update! logic: { 'display' => { 'field' => question1.id, 'op' => 'eq', 'value' => 2 } }
+        page3.update! logic: { 'next_page_id' => last_page.id, 'display' => { 'field' => question2.id, 'op' => 'one_of', 'value' => [option.id] } }
+        question1.update! logic: { 'rules' => [{ 'if' => 1, 'goto_page_id' => page3.id }] }
+
+        expect(form_logic.valid?).to be true
+      end
+
+      it 'rejects a display condition on the question itself, next to valid jumps' do
+        question1.update! logic: { 'rules' => [{ 'if' => 1, 'goto_page_id' => page3.id }], 'display' => { 'field' => question1.id, 'op' => 'present' } }
+
+        expect(form_logic.valid?).to be false
+        expect(question1.errors.details).to eq(logic: [{ error: :source_after_target, path: 'display', value: question1.id }])
+      end
+
+      it 'reports what the engine finds wrong in a display condition' do
+        page3.update! logic: { 'display' => { 'field' => question2.id, 'op' => 'one_of', 'value' => ['nope'] } }
+        question2.update! logic: { 'display' => { 'field' => question1.id, 'op' => 'contains_any', 'value' => [1] } }
+
+        expect(form_logic.valid?).to be false
+        expect(page3.errors.details).to eq(logic: [{ error: :unknown_option, path: 'display', value: 'nope' }])
+        expect(question2.errors.details).to eq(logic: [{ error: :operator_not_supported, path: 'display', value: 'contains_any' }])
+      end
+    end
+
     context 'for logic on pages' do
       context 'when logic has a good structure' do
         it 'returns true' do

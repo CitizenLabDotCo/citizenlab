@@ -237,10 +237,23 @@ RSpec.describe FormLogic::Store do
     it 'leaves out rules v1 cannot tell' do
       described_class.write!(form, form.custom_fields.order(:ordering).to_a, {
         page1.id => { 'jumps' => [{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'present' }, { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }] }, 'goto' => page3.id }] },
-        satisfied.id => { 'display' => { 'field' => often.id, 'op' => 'present' } }
+        satisfied.id => { 'required_if' => { 'field' => often.id, 'op' => 'present' } }
       })
 
       expect(described_class.v1(form)).to eq({})
+    end
+
+    it 'gives display conditions of questions and pages in the engine format, next to their jumps' do
+      display = { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }
+      described_class.write!(form, form.custom_fields.order(:ordering).to_a, {
+        page2.id => { 'next' => page4.id, 'display' => display },
+        satisfied.id => { 'display' => { 'any' => [display, { 'field' => often.id, 'op' => 'absent' }] } }
+      })
+
+      expect(described_class.v1(form)).to eq(
+        page2.id => { 'next_page_id' => page4.id, 'display' => display },
+        satisfied.id => { 'display' => { 'any' => [display, { 'field' => often.id, 'op' => 'absent' }] } }
+      )
     end
   end
 
@@ -250,6 +263,13 @@ RSpec.describe FormLogic::Store do
 
       expect(stored_logic_column(often)).to eq({ 'rules' => [{ 'if' => never.id, 'goto_page_id' => page3.id }] })
       expect(stored_logic_column(page1)).to eq({})
+    end
+
+    it 'leaves display conditions out of custom_fields.logic' do
+      page2.update!(logic: { 'next_page_id' => page4.id, 'display' => { 'field' => often.id, 'op' => 'present' } })
+
+      expect(stored_logic_column(page2)).to eq({ 'next_page_id' => page4.id })
+      expect(FormLogic::StoreCheck.diff(form)).to be_nil
     end
   end
 

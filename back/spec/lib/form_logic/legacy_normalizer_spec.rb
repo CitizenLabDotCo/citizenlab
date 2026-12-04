@@ -28,6 +28,19 @@ RSpec.describe FormLogic::LegacyNormalizer do
     expect(result.report).to eq([])
   end
 
+  it 'passes display conditions of questions and pages on as they are, next to the jumps' do
+    display = { 'field' => 'q', 'op' => 'one_of', 'value' => %w[a-id] }
+    q = question('q', 'select', [rule('a-id', 'p4')], options: %w[a])
+    why = question('why', 'text').tap { |field| field.logic = { 'display' => display } }
+    p3 = page('p3', { 'next_page_id' => 'p4', 'display' => display })
+
+    expect(normalize(page('p1'), q, why, page('p2'), p3, page('p4')).logic).to eq(
+      'p1' => { 'jumps' => [{ 'when' => display, 'goto' => 'p4' }] },
+      'why' => { 'display' => display },
+      'p3' => { 'next' => 'p4', 'display' => display }
+    )
+  end
+
   it 'keeps a page default as next' do
     expect(normalize(page('p1', { 'next_page_id' => 'p3' }), *pages).logic).to eq('p1' => { 'next' => 'p3' })
   end

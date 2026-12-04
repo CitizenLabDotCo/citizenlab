@@ -59,13 +59,17 @@ dropped.
 
 The v1 shape is kept at the edges, until the builder writes engine logic:
 - `Store.v1` reads the rows as v1 (`CustomForm#logic_by_field` keeps it per form), which
-  `CustomField#logic` and the API serve. A jump with several conditions, and display and
-  required_if rules, can't be told in v1 and are left out.
+  `CustomField#logic` and the API serve. A question or page can also have a `display` key, a
+  condition in the engine's format, which `LegacyNormalizer` passes on as it is. A jump with
+  several conditions, and required_if rules, can't be told in v1 and are left out.
+- The builder save keeps `display` on questions of every type of a form with logic, and the
+  `Validator` checks it (`FormLogicService#valid_display?`).
 - Assigning `CustomField#logic` and saving the field writes the form's rows
   (`Store.write_field_v1!`). The builder save writes all fields' logic at once (`Store.write_v1!`),
   once every field and option it points to exists.
 - `custom_fields.logic` is hidden from the model (`ignored_columns`). `Store.write!` writes the
-  v1 of the rows to it, so a rollback to a release that reads it runs the same logic. After such
+  v1 of the rows to it, without display conditions, so a rollback to a release that reads it
+  runs the same jumps. After such
   a rollback, `single_use:sync_form_logic_rules` rebuilds the rows from it;
   `single_use:check_form_logic_rules` reports forms whose rows and column differ (`StoreCheck`).
   Run the check once after this release: it should report no form.

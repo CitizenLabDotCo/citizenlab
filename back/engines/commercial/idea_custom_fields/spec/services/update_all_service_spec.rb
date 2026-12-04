@@ -187,6 +187,81 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
     end
   end
 
+  describe 'display conditions' do
+    let(:phase) { create(:native_survey_phase) }
+    let!(:custom_form) { create(:custom_form, participation_context: phase) }
+    let!(:page1) { create(:custom_field_page, resource: custom_form) }
+    let!(:select) { create(:custom_field_select, :with_options, resource: custom_form) }
+    let!(:text) { create(:custom_field_text, resource: custom_form) }
+    let!(:page2) { create(:custom_field_page, resource: custom_form) }
+    let!(:end_page) { create(:custom_field_form_end_page, resource: custom_form) }
+    let(:user) { create(:admin) }
+
+    def params(field, logic = {})
+      { id: field.id, input_type: field.input_type, title_multiloc: field.title_multiloc, key: field.key, logic: logic }
+        .tap { |p| p[:page_layout] = 'default' if field.page? }
+    end
+
+    def select_params(logic = {}, extra_options: [])
+      params(select, logic).merge(options: select.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } } + extra_options)
+    end
+
+    def save(fields)
+      described_class.new(custom_form, user, custom_fields: fields.map(&:with_indifferent_access)).update_all
+    end
+
+    it 'saves display conditions on a question of any type and on a page, also on a new option' do
+      option = select.options.first
+      result = save([
+        params(page1),
+        select_params({ rules: [{ if: option.id, goto_page_id: end_page.id }] }, extra_options: [{ temp_id: 'TEMP-1', title_multiloc: { 'en' => 'New' } }]),
+        params(text, { display: { field: select.id, op: 'one_of', value: ['TEMP-1'] } }),
+        params(page2, { display: { any: [{ field: text.id, op: 'present' }, { field: select.id, op: 'absent' }] } }),
+        params(end_page)
+      ])
+
+      expect(result).to be_success
+      new_option = select.options.find_by!(title_multiloc: { 'en' => 'New' })
+      expect(FormLogic::Store.read(custom_form)).to eq(
+        page1.id => { 'jumps' => [{ 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => end_page.id }] },
+        text.id => { 'display' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option.id] } },
+        page2.id => { 'display' => { 'any' => [{ 'field' => text.id, 'op' => 'present' }, { 'field' => select.id, 'op' => 'absent' }] } }
+      )
+      expect(text.reload.logic).to eq('display' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option.id] })
+    end
+
+    it 'removes a display condition that is no longer sent' do
+      text.update!(logic: { display: { field: select.id, op: 'present' } })
+
+      result = save([params(page1), select_params, params(text), params(page2), params(end_page)])
+
+      expect(result).to be_success
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+    end
+
+    it 'returns what is wrong with a display condition by field index, and saves nothing' do
+      result = save([
+        params(page1), select_params,
+        params(text, { display: { field: page2.id, op: 'present' } }),
+        params(page2), params(end_page)
+      ])
+
+      expect(result.errors).to include('2' => { logic: [{ error: :source_is_page, path: 'display', value: page2.id }] })
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+    end
+
+    it 'drops display conditions in a form of a method without logic' do
+      without_logic = ParticipationMethod::NativeSurvey.new(phase)
+      allow(without_logic).to receive(:supports_form_logic?).and_return(false)
+      allow(ParticipationMethod::NativeSurvey).to receive(:new).and_return(without_logic)
+
+      result = save([params(page1), select_params, params(text, { display: { field: select.id, op: 'present' } }), params(page2), params(end_page)])
+
+      expect(result).to be_success
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+    end
+  end
+
   describe 'performance' do
     let(:phase) { create(:native_survey_phase) }
     let!(:custom_form) { create(:custom_form, participation_context: phase) }

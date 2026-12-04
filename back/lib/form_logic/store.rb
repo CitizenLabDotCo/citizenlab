@@ -56,17 +56,19 @@ module FormLogic
     end
 
     # The rows in the v1 shape, keyed by field id: `{ "rules" => [...] }` for a question,
-    # `{ "next_page_id" => ... }` for a page. A jump with several conditions can't be told in v1,
-    # so it is left out; display and required_if rules too.
+    # `{ "next_page_id" => ... }` for a page, and `{ "display" => Cond }` in the engine's format
+    # for either. A jump with several conditions can't be told in v1, so it is left out;
+    # required_if rules too.
     def v1(form)
       V1.new(form_id(form)).call
     end
 
     # Writes the rows in the v1 shape to `custom_fields.logic`, so a release that reads it still
-    # runs the same logic.
+    # runs the same logic. Without display conditions: such a release can't run them, and its
+    # builder would refuse to save a field that has one.
     def write_stored!(form)
       CustomField.where(resource_type: 'CustomForm', resource_id: form_id(form)).update_all(
-        ["logic = COALESCE(CAST(? AS jsonb) -> CAST(id AS text), '{}'::jsonb)", v1(form).to_json]
+        ["logic = COALESCE(CAST(? AS jsonb) -> CAST(id AS text), '{}'::jsonb)", V1.new(form_id(form)).call(display: false).to_json]
       )
       form.forget_logic! if form.is_a?(CustomForm)
     end
@@ -172,11 +174,10 @@ module FormLogic
         @form_id = form_id
       end
 
-      def call
-        jumps = FormLogicRule.where(form_id: @form_id, action: 'jump').order(:position)
+      def call(display: true)
+        rules = FormLogicRule.where(form_id: @form_id, action: display ? %w[jump display] : 'jump').order(:position)
           .includes(conditions: { condition_options: :option }).to_a
-        return {} if jumps.empty?
-
+        jumps = rules.select { |rule| rule.action == 'jump' }
         result = {}
         by_question = Hash.new { |hash, key| hash[key] = [] }
         jumps.group_by(&:page_id).each do |page_id, page_jumps|
@@ -190,8 +191,11 @@ module FormLogic
           end
         end
         by_question.each do |question_id, conditions|
-          rules = question_rules(conditions)
-          result[question_id] = { 'rules' => rules } if rules.any?
+          question_rules = question_rules(conditions)
+          result[question_id] = { 'rules' => question_rules } if question_rules.any?
+        end
+        rules.select { |rule| rule.action == 'display' }.group_by(&:field_id).each do |field_id, display_rules|
+          (result[field_id] ||= {}).merge!(Store.read_question(display_rules))
         end
         result
       end
