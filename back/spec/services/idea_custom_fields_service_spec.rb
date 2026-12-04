@@ -386,6 +386,25 @@ describe IdeaCustomFieldsService do
       expect(fields[8].map_config).to be_nil
     end
 
+    it 'turns a point field into a multipoint field limited to one location' do
+      create(:custom_field_page, resource: custom_form)
+      point_field = create(:custom_field_point, resource: custom_form, required: true, map_config: create(:map_config))
+
+      fields = service.duplicate_all_fields
+
+      expect(fields[1]).to have_attributes(
+        input_type: 'multipoint',
+        select_count_enabled: true,
+        maximum_select_count: 1,
+        minimum_select_count: nil,
+        title_multiloc: point_field.title_multiloc,
+        required: true
+      )
+      expect(fields[1].supports_select_count?).to be true
+      expect(fields[1].map_config.id).not_to eq point_field.map_config.id
+      expect(point_field.reload.input_type).to eq 'point'
+    end
+
     it 'keeps the values of copied linear scale rules and the catch-all rules' do
       create(:custom_field_page, resource: custom_form)
       scale_field = create(:custom_field_linear_scale, resource: custom_form, maximum: 5)

@@ -49,7 +49,6 @@ export const nativeSurveyConfig: FormBuilderConfig = {
     'image_files',
     'topic_ids',
     'multiselect_image',
-    'point',
     'line',
     'polygon',
     'multipoint',

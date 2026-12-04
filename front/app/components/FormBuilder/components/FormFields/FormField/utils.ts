@@ -79,6 +79,15 @@ const addCopyNoun = (titleMultiloc: Multiloc, copyNoun: string) => {
   return copiedTitleMultiloc;
 };
 
+// New 'point' questions can no longer be created, so a copy turns one into
+// the multipoint question that behaves the same.
+const POINT_AS_MULTIPOINT: Partial<IFlatCreateCustomField> = {
+  input_type: 'multipoint',
+  select_count_enabled: true,
+  maximum_select_count: 1,
+  minimum_select_count: undefined,
+};
+
 // A new, unsaved question with the same settings. It starts without logic, and
 // its options and statements are new too. The map config of a mapping question
 // isn't copied here: duplicating it is a request.
@@ -119,5 +128,6 @@ export const buildFieldCopy = (
     ...(copiedStatements.length > 0
       ? { matrix_statements: copiedStatements }
       : {}),
+    ...(field.input_type === 'point' ? POINT_AS_MULTIPOINT : {}),
   };
 };

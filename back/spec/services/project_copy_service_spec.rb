@@ -161,6 +161,45 @@ describe ProjectCopyService do
       expect(copied_fields.map(&:logic)).to all(eq({}))
     end
 
+    describe 'point fields' do
+      let(:project) { create(:single_phase_native_survey_project) }
+      let(:form) { create(:custom_form, participation_context: project.phases.first) }
+      let!(:point_field) { create(:custom_field_point, resource: form, map_config: create(:map_config, zoom_level: 17)) }
+
+      it 'turns a point field into a multipoint field limited to one location when the ideas are not copied' do
+        copied_project = service.import(service.export(project, local_copy: true), local_copy: true)
+
+        copied_field = copied_project.phases.first.custom_form.custom_fields.first
+        expect(copied_field).to have_attributes(
+          input_type: 'multipoint',
+          select_count_enabled: true,
+          maximum_select_count: 1,
+          minimum_select_count: nil,
+          title_multiloc: point_field.title_multiloc
+        )
+        expect(copied_field.map_config.zoom_level).to eq 17
+      end
+
+      it 'keeps a point field and its answers when the ideas are copied' do
+        create(:idea_status_proposed)
+        location = { 'type' => 'Point', 'coordinates' => [4.35, 50.85] }
+        create(:idea, project: project, phases: project.phases, creation_phase: project.phases.first, custom_field_answers: [build(:custom_field_answer, key: point_field.key, value: location, custom_field: point_field)])
+
+        template = service.export project, include_ideas: true
+
+        tenant = create(:tenant)
+        tenant.switch do
+          configure_platform_locales ['en']
+          create(:idea_status_proposed)
+          service.import template
+
+          copied_field = CustomField.find_by!(key: point_field.key)
+          expect(copied_field.input_type).to eq 'point'
+          expect(Idea.first.answer_for_key(copied_field.key)&.value).to eq location
+        end
+      end
+    end
+
     it 'successfully exports custom field text images' do
       description_multiloc = { 'en' => '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />' }
       field = create(:custom_field, :for_custom_form, description_multiloc: description_multiloc)

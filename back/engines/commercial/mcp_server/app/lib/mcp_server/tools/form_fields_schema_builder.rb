@@ -136,7 +136,7 @@ class McpServer::Tools::FormFieldsSchemaBuilder
 
           - native_survey: page, number, linear_scale, rating, text, multiline_text,
             select, multiselect, multiselect_image, file_upload, shapefile_upload,
-            point, line, polygon, multipoint, ranking, matrix_linear_scale,
+            line, polygon, multipoint, ranking, matrix_linear_scale,
             sentiment_linear_scale
           - ideation: page, number, linear_scale, rating, text, multiline_text,
             select, multiselect, multiselect_image, ranking, sentiment_linear_scale,
@@ -146,6 +146,10 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           The types text_multiloc, html_multiloc, image_files, files, topic_ids, and
           cosponsor_ids are reserved for built-in fields (identified by a non-null
           `code`) and cannot be used for new fields.
+
+          Existing native_survey fields can still have the type point. Echo it back
+          unchanged, but use multipoint with select_count_enabled true and
+          maximum_select_count 1 for a new single-location question.
         DESC
         enum: %w[
           page number linear_scale rating text multiline_text select multiselect
@@ -223,7 +227,7 @@ class McpServer::Tools::FormFieldsSchemaBuilder
 
       # Select / multiselect family
       dropdown_layout: { type: 'boolean', description: 'Only for select / multiselect. Render as a dropdown rather than radio buttons / checkboxes.' },
-      select_count_enabled: { type: 'boolean', description: 'Only for multiselect / multiselect_image. Enable min/max select-count enforcement.' },
+      select_count_enabled: { type: 'boolean', description: 'Only for multiselect / multiselect_image / multipoint. Enable min/max select-count enforcement.' },
       minimum_select_count: { type: %w[integer null] },
       maximum_select_count: { type: %w[integer null] },
 
