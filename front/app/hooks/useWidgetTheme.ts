@@ -1,7 +1,7 @@
 import { IAppConfigurationSettings } from 'api/app_configuration/types';
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 
-type WidgetTheme = NonNullable<
+export type WidgetTheme = NonNullable<
   IAppConfigurationSettings['themed_widgets']
 >['widget_theme'];
 

@@ -24,10 +24,7 @@ import {
 
 import { useIntl } from 'utils/cl-intl';
 import { removeFocusAfterMouseClick } from 'utils/helperUtils';
-import {
-  getLanguageEndonym,
-  reportMissingWeglotLanguages,
-} from 'utils/weglot';
+import { getLanguageEndonym, reportMissingWeglotLanguages } from 'utils/weglot';
 
 import messages from './messages';
 
