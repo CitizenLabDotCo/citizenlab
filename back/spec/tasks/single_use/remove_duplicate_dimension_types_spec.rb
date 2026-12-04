@@ -2,7 +2,6 @@
 
 require 'rails_helper'
 
-# NOTE: single-use task specs are excluded from the suite (see spec_helper's `config.pattern`).
 # rubocop:disable RSpec/DescribeClass
 describe 'single_use:remove_duplicate_dimension_types' do
   let(:task) { Rake::Task['single_use:remove_duplicate_dimension_types'] }
