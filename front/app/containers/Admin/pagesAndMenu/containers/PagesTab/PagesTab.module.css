@@ -1,0 +1,30 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gv-space-12);
+  padding-block: var(--gv-space-12);
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-12);
+}
+
+.title {
+  composes: body from '../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-primary);
+}
+
+.tag {
+  composes: small from '../../../../../design-system/typography.module.css';
+  color: var(--gv-text-secondary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-4);
+}

@@ -91,6 +91,33 @@ describe('PagesTab removed default items', () => {
     });
   });
 
+  it('allows one add at a time, so two adds cannot overfill the menu', async () => {
+    removedDefaultItems = [
+      buildNavbarItem('projects-id', 'projects', 'All projects'),
+      buildNavbarItem('events-id', 'events', 'Events'),
+    ];
+    let releasePost: () => void = () => {};
+    server.use(
+      http.post('*/nav_bar_items', async ({ request }) => {
+        postedBody = await request.json();
+        await new Promise<void>((resolve) => {
+          releasePost = resolve;
+        });
+        return HttpResponse.json({ data: removedDefaultItems[0] });
+      })
+    );
+    render(<PagesTab />);
+
+    const [first, second] = await screen.findAllByRole('button', {
+      name: /add to menu/i,
+    });
+    await userEvent.click(first);
+    await waitFor(() => expect(postedBody).toBeDefined());
+
+    expect(second).toBeDisabled();
+    releasePost();
+  });
+
   it('disables the add button when the navbar is full', async () => {
     navbarItemsInMenu = Array.from({ length: MAX_NAVBAR_ITEMS }, (_, i) =>
       buildNavbarItem(`item-${i}`, 'custom', `Item ${i}`)
@@ -125,9 +152,9 @@ describe('PagesTab removed default items', () => {
 
     await screen.findByText('Events');
     // Only the custom page has a delete control.
-    expect(screen.getAllByRole('button', { name: /delete page/i })).toHaveLength(
-      1
-    );
+    expect(
+      screen.getAllByRole('button', { name: /delete page/i })
+    ).toHaveLength(1);
     expect(screen.getByText('My custom page')).toBeInTheDocument();
   });
 

@@ -88,7 +88,9 @@ const MenuTab = () => {
         subtitle={formatMessage(messages.menuSubtitle)}
         rightSideCTA={
           <Tooltip
-            content={formatMessage(pagesAndMenuMessages.navBarMaxItems)}
+            content={formatMessage(pagesAndMenuMessages.navBarMaxItems, {
+              max: MAX_NAVBAR_ITEMS,
+            })}
             disabled={!navbarIsFull}
           >
             <ButtonWithLink

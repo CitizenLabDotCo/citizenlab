@@ -14,7 +14,7 @@ export default defineMessages({
     defaultMessage: 'Pages & menu | {orgName}',
   },
   navBarMaxItems: {
-    id: 'app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems',
-    defaultMessage: 'You can only add up to 6 items to the navigation bar',
+    id: 'app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems2',
+    defaultMessage: 'You can only add up to {max} items to the navigation bar',
   },
 });

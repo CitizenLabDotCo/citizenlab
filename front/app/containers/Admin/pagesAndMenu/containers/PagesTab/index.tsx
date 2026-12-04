@@ -1,18 +1,15 @@
 import React from 'react';
 
-import {
-  Box,
-  colors,
-  Divider,
-  IconButton,
-  stylingConsts,
-  Text,
-  Tooltip,
-} from '@citizenlab/cl2-component-library';
+import Button from 'design-system/Button';
+import Divider from 'design-system/Divider';
+import EmptyState from 'design-system/EmptyState';
+import IconButton from 'design-system/IconButton';
 
 import { ICustomPageData, TCustomPageCode } from 'api/custom_pages/types';
 import useCustomPages from 'api/custom_pages/useCustomPages';
 import useDeleteCustomPage from 'api/custom_pages/useDeleteCustomPage';
+import { INavbarItem } from 'api/navbar/types';
+import useAddNavbarItem from 'api/navbar/useAddNavbarItem';
 import useNavbarItems from 'api/navbar/useNavbarItems';
 import { MAX_NAVBAR_ITEMS } from 'api/navbar/util';
 
@@ -21,16 +18,15 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 import PagesMenuTabs from 'containers/Admin/pagesAndMenu/components/PagesMenuTabs';
 import SectionFormWrapper from 'containers/Admin/pagesAndMenu/components/SectionFormWrapper';
 import customPageMessages from 'containers/Admin/pagesAndMenu/containers/CustomPages/messages';
+import pagesAndMenuMessages from 'containers/Admin/pagesAndMenu/messages';
 import { ADMIN_PAGES_MENU_PATH } from 'containers/Admin/pagesAndMenu/routes';
 
 import T from 'components/T';
-import ButtonWithLink from 'components/UI/ButtonWithLink';
 
 import { useIntl } from 'utils/cl-intl';
-import clHistory from 'utils/cl-router/history';
-import Link from 'utils/cl-router/Link';
 
 import messages from './messages';
+import styles from './PagesTab.module.css';
 import RemovedDefaultItemRow from './RemovedDefaultItemRow';
 
 // Policy pages (terms, privacy, cookie) are managed in Settings, not here.
@@ -46,6 +42,11 @@ const PagesTab = () => {
   const { formatMessage } = useIntl();
   const { data: pages } = useCustomPages();
   const { mutate: deleteCustomPage } = useDeleteCustomPage();
+  const {
+    mutate: addNavbarItem,
+    isPending: isAdding,
+    variables: addedItem,
+  } = useAddNavbarItem();
   // Full titles: they are posted back when the item is added to the menu.
   const { data: navbarItems } = useNavbarItems({ truncateTitles: false });
   const { data: removedDefaultItems } = useNavbarItems({
@@ -71,109 +72,101 @@ const PagesTab = () => {
     }
   };
 
+  const handleAdd = (navbarItem: INavbarItem) => {
+    addNavbarItem({
+      type: 'default_item',
+      navbarCode: navbarItem.attributes.code,
+      navbarId: navbarItem.id,
+      titleMultiloc: navbarItem.attributes.title_multiloc,
+      slug: navbarItem.attributes.slug,
+    });
+  };
+
+  const isAddingItem = (navbarItem: INavbarItem) =>
+    isAdding &&
+    addedItem.type === 'default_item' &&
+    addedItem.navbarId === navbarItem.id;
+
   return (
     <PagesMenuTabs activeTab="pages">
       <SectionFormWrapper
         title={formatMessage(messages.pagesTitle)}
         subtitle={formatMessage(messages.pagesSubtitle)}
         rightSideCTA={
-          <Tooltip
-            content={formatMessage(
-              customPageMessages.contactGovSuccessToAccessPages
-            )}
-            disabled={canCreateCustomPages}
-          >
-            <Box>
-              <ButtonWithLink
-                buttonStyle="admin-dark"
-                icon="plus-circle"
-                id="create-custom-page"
-                to={`${ADMIN_PAGES_MENU_PATH}/pages/new`}
-                className="intercom-admin-pages-menu-add-page"
-                disabled={!canCreateCustomPages}
-              >
-                {formatMessage(messages.newCustomPage)}
-              </ButtonWithLink>
-            </Box>
-          </Tooltip>
+          // Product tours anchor on this class; the design-system Button takes none.
+          <span className="intercom-admin-pages-menu-add-page">
+            <Button
+              variant="primary"
+              icon="plus-16"
+              id="create-custom-page"
+              href={`${ADMIN_PAGES_MENU_PATH}/pages/new`}
+              disabledReason={
+                canCreateCustomPages
+                  ? undefined
+                  : formatMessage(
+                      customPageMessages.contactGovSuccessToAccessPages
+                    )
+              }
+            >
+              {formatMessage(messages.newCustomPage)}
+            </Button>
+          </span>
         }
       >
-        <Box>
+        <div>
           {/* Wait for the navbar items: until then we can't tell if it is full. */}
           {navbarItems &&
             removedDefaultItems?.data.map((navbarItem) => (
               <RemovedDefaultItemRow
                 key={navbarItem.id}
                 navbarItem={navbarItem}
-                navbarIsFull={navbarIsFull}
+                onAdd={handleAdd}
+                isPending={isAddingItem(navbarItem)}
+                // One add at a time: each one changes the item count.
+                isDisabled={isAdding && !isAddingItem(navbarItem)}
+                disabledReason={
+                  navbarIsFull
+                    ? formatMessage(pagesAndMenuMessages.navBarMaxItems, {
+                        max: MAX_NAVBAR_ITEMS,
+                      })
+                    : undefined
+                }
               />
             ))}
-        </Box>
+        </div>
         {customPages.length === 0 ? (
-          <Text color="textSecondary" py="16px">
-            {formatMessage(messages.noPages)}
-          </Text>
+          <EmptyState>{formatMessage(messages.noPages)}</EmptyState>
         ) : (
-          <Box>
+          <div>
             {customPages.map((page) => (
               <React.Fragment key={page.id}>
-                <Box
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="space-between"
-                >
-                  <Text>
+                <div className={styles.row}>
+                  <p className={styles.title}>
                     <T value={page.attributes.title_multiloc} />
-                  </Text>
-                  <Box display="flex" gap="12px" alignItems="center">
+                  </p>
+                  <div className={styles.actions}>
                     <IconButton
-                      iconName="edit"
-                      onClick={() =>
-                        clHistory.push(
-                          `${ADMIN_PAGES_MENU_PATH}/pages/${page.id}/settings`
-                        )
-                      }
-                      a11y_buttonActionMessage={formatMessage(
-                        messages.editPage
-                      )}
-                      iconColor={colors.textSecondary}
-                      iconColorOnHover={colors.primary}
-                      p="4px"
-                      border={`1px solid ${colors.borderLight}`}
-                      borderRadius={stylingConsts.borderRadius}
+                      icon="square-pen-16"
+                      aria-label={formatMessage(messages.editPage)}
+                      href={`${ADMIN_PAGES_MENU_PATH}/pages/${page.id}/settings`}
                     />
-                    <Link to={`/pages/${page.attributes.slug}`} target="_blank">
-                      <IconButton
-                        iconName="eye"
-                        onClick={() => {}}
-                        a11y_buttonActionMessage={formatMessage(
-                          messages.viewPage
-                        )}
-                        iconColor={colors.textSecondary}
-                        iconColorOnHover={colors.primary}
-                        p="4px"
-                        border={`1px solid ${colors.borderLight}`}
-                        borderRadius={stylingConsts.borderRadius}
-                      />
-                    </Link>
                     <IconButton
-                      iconName="delete"
-                      onClick={handleClickDelete(page.id)}
-                      a11y_buttonActionMessage={formatMessage(
-                        messages.deletePage
-                      )}
-                      iconColor={colors.textSecondary}
-                      iconColorOnHover={colors.red600}
-                      p="4px"
-                      border={`1px solid ${colors.borderLight}`}
-                      borderRadius={stylingConsts.borderRadius}
+                      icon="eye-16"
+                      aria-label={formatMessage(messages.viewPage)}
+                      href={`/pages/${page.attributes.slug}`}
+                      target="_blank"
                     />
-                  </Box>
-                </Box>
+                    <IconButton
+                      icon="trash-2-16"
+                      aria-label={formatMessage(messages.deletePage)}
+                      onPress={handleClickDelete(page.id)}
+                    />
+                  </div>
+                </div>
                 <Divider />
               </React.Fragment>
             ))}
-          </Box>
+          </div>
         )}
       </SectionFormWrapper>
     </PagesMenuTabs>
