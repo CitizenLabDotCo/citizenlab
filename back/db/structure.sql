@@ -9379,7 +9379,7 @@ CREATE INDEX index_report_builder_reports_on_phase_id ON public.report_builder_r
 -- Name: index_report_builder_reports_on_project_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_report_builder_reports_on_project_id ON public.report_builder_reports USING btree (project_id);
+CREATE INDEX index_report_builder_reports_on_project_id ON public.report_builder_reports USING btree (project_id);
 
 
 --
@@ -11295,6 +11295,8 @@ SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261203120000'),
+('20261202115900'),
+('20261130092521'),
 ('20261124133741'),
 ('20261113090000'),
 ('20261106130200'),

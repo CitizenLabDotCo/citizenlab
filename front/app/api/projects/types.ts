@@ -165,6 +165,10 @@ export interface IProjectData {
     report?: {
       data: IRelationship | null;
     };
+    // Every report of the project, oldest first; only for those who can moderate it.
+    reports?: {
+      data: IRelationship[];
+    };
     permissions?: {
       data: IRelationship[];
     };
