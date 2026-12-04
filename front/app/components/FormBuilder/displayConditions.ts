@@ -1,0 +1,204 @@
+import {
+  ICustomFieldInputType,
+  IFlatCustomField,
+  IOptionsType,
+} from 'api/custom_fields/types';
+
+import { Condition, Leaf, Operator } from 'utils/formLogic/types';
+
+// A display condition shows a question or page only for some answers to an
+// earlier question. It's stored in the engine's format (see
+// back/lib/form_logic/README.md), with option ids, or the temp_id of an option
+// that isn't saved yet.
+
+// Mirrors InputTypeStrategy#logic_operators on the backend, which checks them.
+const SCALE_OPERATORS: Operator[] = [
+  'eq',
+  'one_of',
+  'none_of',
+  'gt',
+  'gte',
+  'lt',
+  'lte',
+  'present',
+  'absent',
+];
+const MULTIPLE_CHOICE_OPERATORS: Operator[] = [
+  'contains_any',
+  'contains_all',
+  'contains_other_than',
+  'present',
+  'absent',
+];
+const OPERATORS_BY_TYPE: Partial<Record<ICustomFieldInputType, Operator[]>> = {
+  select: ['one_of', 'none_of', 'present', 'absent'],
+  multiselect: MULTIPLE_CHOICE_OPERATORS,
+  multiselect_image: MULTIPLE_CHOICE_OPERATORS,
+  linear_scale: SCALE_OPERATORS,
+  rating: SCALE_OPERATORS,
+  page: [],
+  // An unticked checkbox is answered with false.
+  checkbox: [],
+};
+
+export const logicOperators = (inputType: ICustomFieldInputType) =>
+  OPERATORS_BY_TYPE[inputType] ?? ['present', 'absent'];
+
+// The operators the builder offers.
+export type DisplayOperator =
+  | 'one_of'
+  | 'none_of'
+  | 'contains_any'
+  | 'contains_all'
+  | 'present'
+  | 'absent';
+
+const DISPLAY_OPERATORS: DisplayOperator[] = [
+  'one_of',
+  'none_of',
+  'contains_any',
+  'contains_all',
+  'present',
+  'absent',
+];
+
+const isDisplayOperator = (op: Operator): op is DisplayOperator =>
+  DISPLAY_OPERATORS.some((displayOperator) => displayOperator === op);
+
+export const displayOperators = (source: IFlatCustomField) =>
+  logicOperators(source.input_type).filter(isDisplayOperator);
+
+export const takesValues = (op: Operator) =>
+  op !== 'present' && op !== 'absent';
+
+const isScale = (field: IFlatCustomField) =>
+  field.input_type === 'linear_scale' || field.input_type === 'rating';
+
+export const optionValue = (option: IOptionsType) =>
+  option.id ?? option.temp_id;
+
+export type DisplayValue = { value: string | number; option?: IOptionsType };
+
+// The answers a condition on this question can list.
+export const sourceValues = (source: IFlatCustomField): DisplayValue[] => {
+  if (isScale(source)) {
+    return Array.from({ length: source.maximum ?? 0 }, (_, i) => ({
+      value: i + 1,
+    }));
+  }
+  return (source.options ?? []).flatMap((option) => {
+    const value = optionValue(option);
+    return value ? [{ value, option }] : [];
+  });
+};
+
+// The questions a display condition of this field can use: enabled questions
+// before it that support a condition.
+export const displaySources = (
+  field: IFlatCustomField,
+  fields: IFlatCustomField[]
+) => {
+  const index = fields.findIndex(({ id }) => id === field.id);
+  return fields
+    .slice(0, Math.max(index, 0))
+    .filter(
+      (source) =>
+        source.input_type !== 'page' &&
+        source.enabled !== false &&
+        displayOperators(source).length > 0
+    );
+};
+
+export const isLeaf = (condition: Condition | undefined): condition is Leaf =>
+  !!condition && 'field' in condition;
+
+const leaves = (condition: Condition): Leaf[] => {
+  if ('all' in condition) return condition.all.flatMap(leaves);
+  if ('any' in condition) return condition.any.flatMap(leaves);
+  if ('not' in condition) return leaves(condition.not);
+  return [condition];
+};
+
+// Whether every question the condition uses comes before the field and can
+// be used with that operator. Answers that no longer exist are pruned on
+// every change, so they never make a condition invalid.
+export const isDisplayConditionValid = (
+  field: IFlatCustomField,
+  fields: IFlatCustomField[]
+) => {
+  const { display } = field.logic;
+  if (!display) return true;
+
+  const sources = displaySources(field, fields);
+  return leaves(display).every((leaf) => {
+    const source = sources.find(({ id }) => id === leaf.field);
+    return !!source && logicOperators(source.input_type).includes(leaf.op);
+  });
+};
+
+const EXCLUDING_OPERATORS: Operator[] = ['none_of', 'contains_other_than'];
+
+// The leaf without answers its question no longer has; null when it can't
+// match anymore. Like the backend: a list that excludes answers and is left
+// empty means any answer.
+const pruneLeaf = (
+  leaf: Leaf,
+  fieldsById: Map<string, IFlatCustomField>
+): Leaf | null => {
+  const source = fieldsById.get(leaf.field);
+  if (!source) return null;
+  if (!Array.isArray(leaf.value)) return leaf;
+
+  const known = new Set(sourceValues(source).map(({ value }) => value));
+  const values: unknown[] = leaf.value;
+  const kept = values.filter(
+    (value): value is string | number =>
+      (typeof value === 'string' || typeof value === 'number') &&
+      known.has(value)
+  );
+  if (kept.length === leaf.value.length) return leaf;
+  if (kept.length > 0) return { ...leaf, value: kept };
+  return EXCLUDING_OPERATORS.includes(leaf.op)
+    ? { field: leaf.field, op: 'present' }
+    : null;
+};
+
+const pruneCondition = (
+  condition: Condition,
+  fieldsById: Map<string, IFlatCustomField>
+): Condition | null => {
+  if ('all' in condition || 'any' in condition) {
+    const group = 'all' in condition ? 'all' : 'any';
+    const parts = 'all' in condition ? condition.all : condition.any;
+    const pruned = parts
+      .map((part) => pruneCondition(part, fieldsById))
+      .filter((part): part is Condition => part !== null);
+    if (pruned.length < parts.length) return null;
+    if (pruned.every((part, i) => part === parts[i])) return condition;
+    return group === 'all' ? { all: pruned } : { any: pruned };
+  }
+  if ('not' in condition) {
+    const pruned = pruneCondition(condition.not, fieldsById);
+    if (pruned === null) return null;
+    return pruned === condition.not ? condition : { not: pruned };
+  }
+  return pruneLeaf(condition, fieldsById);
+};
+
+// Drops what display conditions use that is no longer in the form: a
+// condition on a deleted question goes, a deleted answer leaves its list.
+// Returns the same array when nothing changed.
+export const pruneDisplayConditions = (
+  fields: IFlatCustomField[]
+): IFlatCustomField[] => {
+  const fieldsById = new Map(fields.map((field) => [field.id, field]));
+  const result = fields.map((field) => {
+    const { display, ...logic } = field.logic;
+    if (!display) return field;
+
+    const pruned = pruneCondition(display, fieldsById);
+    if (pruned === display) return field;
+    return { ...field, logic: pruned ? { ...logic, display: pruned } : logic };
+  });
+  return result.every((field, i) => field === fields[i]) ? fields : result;
+};

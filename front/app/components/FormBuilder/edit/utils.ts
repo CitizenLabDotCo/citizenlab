@@ -343,7 +343,10 @@ export const createValidationSchema = (formatMessage: FormatMessage) => {
           max_characters: nullableNumber,
           minimum_select_count: nullableNumber,
           maximum_select_count: nullableNumber,
-          logic: validateLogic(formatMessage(messages.logicValidationError)),
+          logic: validateLogic(
+            formatMessage(messages.logicValidationError),
+            formatMessage(messages.displayConditionValidationError)
+          ),
         })
       )
       .required(),
@@ -445,7 +448,8 @@ export const transformFieldForSubmission = (
           logic: field.logic,
         }
       : {
-          logic: [],
+          // Any question can be shown only for some answers.
+          logic: field.logic.display ? { display: field.logic.display } : {},
         }),
     required: field.required,
     enabled: field.enabled,

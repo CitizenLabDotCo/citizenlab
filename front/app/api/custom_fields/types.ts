@@ -6,7 +6,7 @@ import { IFormCustomFieldStatementData } from 'api/custom_field_statements/types
 import { IMapConfig } from 'api/map_config/types';
 
 import { Keys } from 'utils/cl-react-query/types';
-import { Program } from 'utils/formLogic/types';
+import { Condition, Program } from 'utils/formLogic/types';
 
 import customFieldsKeys from './keys';
 
@@ -70,6 +70,9 @@ export type QuestionRuleType = { if: string | number; goto_page_id: string };
 export type LogicType = {
   rules?: QuestionRuleType[];
   next_page_id?: string;
+  // Shows the question or page only when it matches. In the engine's format,
+  // with option ids.
+  display?: Condition;
 };
 
 export interface IAttributes {

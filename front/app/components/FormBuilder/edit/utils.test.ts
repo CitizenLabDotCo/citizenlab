@@ -436,6 +436,21 @@ describe('transformFieldForSubmission', () => {
     expect(result).not.toHaveProperty('temp_id');
   });
 
+  it('sends the display condition of a question without jump logic', () => {
+    const display = { field: 'q1', op: 'present' as const };
+    const field = makeCustomField({
+      id: 'why',
+      input_type: 'text',
+      logic: { display },
+    });
+    const plain = makeCustomField({ id: 'other', input_type: 'text' });
+
+    expect(transformFieldForSubmission(field, [field]).logic).toEqual({
+      display,
+    });
+    expect(transformFieldForSubmission(plain, [plain]).logic).toEqual({});
+  });
+
   const multipointField = (
     overrides: Partial<IFlatCustomField> = {}
   ): IFlatCustomField =>
@@ -446,6 +461,7 @@ describe('transformFieldForSubmission', () => {
       required: false,
       enabled: true,
       title_multiloc: { en: 'Which locations?' },
+      logic: {},
       ...overrides,
     } as IFlatCustomField);
 
@@ -500,6 +516,7 @@ describe('transformFieldForSubmission', () => {
       required: false,
       enabled: true,
       title_multiloc: { en: 'Which tags?' },
+      logic: {},
       ...overrides,
     } as IFlatCustomField);
 

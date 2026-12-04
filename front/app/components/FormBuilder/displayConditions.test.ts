@@ -1,0 +1,190 @@
+import { IFlatCustomField } from 'api/custom_fields/types';
+
+import { Condition } from 'utils/formLogic/types';
+import { makeCustomField } from 'utils/testUtils/customFields';
+
+import {
+  displayOperators,
+  displaySources,
+  isDisplayConditionValid,
+  pruneDisplayConditions,
+  sourceValues,
+} from './displayConditions';
+
+const page = (id: string) =>
+  makeCustomField({ id, input_type: 'page', logic: {} });
+
+const select = makeCustomField({
+  id: 'colour',
+  input_type: 'select',
+  logic: {},
+  options: [
+    { id: 'red', title_multiloc: { en: 'Red' } },
+    { temp_id: 'TEMP-blue', title_multiloc: { en: 'Blue' } },
+  ],
+});
+const scale = makeCustomField({
+  id: 'score',
+  input_type: 'linear_scale',
+  maximum: 3,
+  logic: {},
+});
+const text = makeCustomField({ id: 'why', input_type: 'text', logic: {} });
+const checkbox = makeCustomField({
+  id: 'agree',
+  input_type: 'checkbox',
+  logic: {},
+});
+
+const withDisplay = (
+  field: IFlatCustomField,
+  display: Condition
+): IFlatCustomField => ({ ...field, logic: { ...field.logic, display } });
+
+describe('displayOperators', () => {
+  it('follows the operators the backend allows for the type', () => {
+    expect(displayOperators(select)).toEqual([
+      'one_of',
+      'none_of',
+      'present',
+      'absent',
+    ]);
+    expect(displayOperators(scale)).toEqual([
+      'one_of',
+      'none_of',
+      'present',
+      'absent',
+    ]);
+    expect(displayOperators(text)).toEqual(['present', 'absent']);
+    expect(displayOperators(checkbox)).toEqual([]);
+  });
+});
+
+describe('sourceValues', () => {
+  it('lists options by id or temp_id, and scale values', () => {
+    expect(sourceValues(select).map(({ value }) => value)).toEqual([
+      'red',
+      'TEMP-blue',
+    ]);
+    expect(sourceValues(scale).map(({ value }) => value)).toEqual([1, 2, 3]);
+  });
+});
+
+describe('displaySources', () => {
+  it('gives the enabled questions before the field that support a condition', () => {
+    const disabled = { ...text, id: 'off', enabled: false };
+    const later = { ...text, id: 'later' };
+    const fields = [page('p1'), select, checkbox, disabled, page('p2'), scale];
+
+    expect(displaySources(page('p2'), fields).map(({ id }) => id)).toEqual([
+      'colour',
+    ]);
+    expect(
+      displaySources(scale, [...fields, later]).map(({ id }) => id)
+    ).toEqual(['colour']);
+    expect(displaySources(page('p1'), fields)).toEqual([]);
+  });
+});
+
+describe('isDisplayConditionValid', () => {
+  it('accepts a condition on an earlier question with an operator it supports', () => {
+    const field = withDisplay(text, {
+      field: 'colour',
+      op: 'one_of',
+      value: ['red'],
+    });
+
+    expect(isDisplayConditionValid(field, [page('p1'), select, field])).toBe(
+      true
+    );
+  });
+
+  it('rejects a condition on a later question, or with an operator its type lacks', () => {
+    const later = withDisplay(text, { field: 'colour', op: 'present' });
+    const wrongOperator = withDisplay(text, {
+      field: 'colour',
+      op: 'contains_any',
+      value: ['red'],
+    });
+
+    expect(isDisplayConditionValid(later, [page('p1'), later, select])).toBe(
+      false
+    );
+    expect(
+      isDisplayConditionValid(wrongOperator, [
+        page('p1'),
+        select,
+        wrongOperator,
+      ])
+    ).toBe(false);
+  });
+});
+
+describe('pruneDisplayConditions', () => {
+  it('returns the same fields when nothing is left out', () => {
+    const fields = [
+      page('p1'),
+      select,
+      withDisplay(text, { field: 'colour', op: 'one_of', value: ['red'] }),
+    ];
+
+    expect(pruneDisplayConditions(fields)).toBe(fields);
+  });
+
+  it('drops a condition on a deleted question, keeping the rest of the logic', () => {
+    const page2 = {
+      ...page('p2'),
+      logic: { next_page_id: 'p3', display: { field: 'gone', op: 'present' } },
+    } satisfies IFlatCustomField;
+
+    expect(pruneDisplayConditions([page('p1'), page2])[1].logic).toEqual({
+      next_page_id: 'p3',
+    });
+  });
+
+  it('takes a deleted option out of the list', () => {
+    const field = withDisplay(text, {
+      field: 'colour',
+      op: 'one_of',
+      value: ['red', 'deleted'],
+    });
+
+    expect(
+      pruneDisplayConditions([page('p1'), select, field])[2].logic.display
+    ).toEqual({ field: 'colour', op: 'one_of', value: ['red'] });
+  });
+
+  it('drops a condition left without options, unless it excludes them', () => {
+    const including = withDisplay(text, {
+      field: 'colour',
+      op: 'one_of',
+      value: ['deleted'],
+    });
+    const excluding = withDisplay(
+      { ...text, id: 'other' },
+      { field: 'colour', op: 'none_of', value: ['deleted'] }
+    );
+
+    const pruned = pruneDisplayConditions([
+      page('p1'),
+      select,
+      including,
+      excluding,
+    ]);
+
+    expect(pruned[2].logic).toEqual({});
+    expect(pruned[3].logic.display).toEqual({ field: 'colour', op: 'present' });
+  });
+
+  it('drops scale values above a lowered maximum', () => {
+    const field = withDisplay(text, {
+      field: 'score',
+      op: 'one_of',
+      value: [1, 5],
+    });
+
+    expect(
+      pruneDisplayConditions([page('p1'), scale, field])[2].logic.display
+    ).toEqual({ field: 'score', op: 'one_of', value: [1] });
+  });
+});

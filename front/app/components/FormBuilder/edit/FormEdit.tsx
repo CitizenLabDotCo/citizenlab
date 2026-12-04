@@ -48,6 +48,7 @@ import { useSearch } from 'utils/router';
 import { DragAndDrop, Drop } from '../components/DragAndDrop';
 import { pageDNDType } from '../components/FormFields/constants';
 import FormStatus from '../components/FormStatus';
+import { pruneDisplayConditions } from '../displayConditions';
 import messages from '../messages';
 import { ResolvedFormBuilderConfig } from '../utils';
 
@@ -294,11 +295,15 @@ const FormEdit = ({
   };
 
   const onFieldChange = useCallback((id: string, change: FieldChange) => {
+    // A changed type gives a question a new id, and options can be deleted:
+    // display conditions that use them go too.
     setFields((fields) =>
-      replaceField(fields, id, (field) => ({
-        ...field,
-        ...(typeof change === 'function' ? change(field) : change),
-      }))
+      pruneDisplayConditions(
+        replaceField(fields, id, (field) => ({
+          ...field,
+          ...(typeof change === 'function' ? change(field) : change),
+        }))
+      )
     );
     // Only a type switch gives a field a new id, and it doesn't use a function.
     const newId = typeof change === 'function' ? undefined : change.id;
@@ -313,14 +318,16 @@ const FormEdit = ({
     () => ({
       onEdit: select,
       onDelete: (id) => {
-        setFields((fields) => deleteField(fields, id));
+        setFields((fields) => pruneDisplayConditions(deleteField(fields, id)));
         setPanel((current) => closeIfSelected(current, id));
       },
       onDeletePageAndLogic: (id) => {
         setFields((fields) => {
           const page = fields.find((field) => field.id === id);
           if (!page) return fields;
-          return deleteField(removeLogicTargeting(fields, page), id);
+          return pruneDisplayConditions(
+            deleteField(removeLogicTargeting(fields, page), id)
+          );
         });
         setPanel((current) => closeIfSelected(current, id));
       },

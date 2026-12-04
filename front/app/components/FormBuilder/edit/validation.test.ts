@@ -95,6 +95,28 @@ describe('validateFields', () => {
     expect(validateFields(fields, schema)).toEqual({});
   });
 
+  it('accepts a page shown only for an answer to an earlier question', () => {
+    const fields = makeForm({
+      page2Attributes: {
+        logic: { display: { field: 'q1', op: 'one_of', value: ['option-a'] } },
+      },
+    });
+
+    expect(validateFields(fields, schema)).toEqual({});
+  });
+
+  it('reports a display condition on a question that does not come before', () => {
+    const fields = makeForm({
+      selectAttributes: { logic: { display: { field: 'q1', op: 'present' } } },
+    });
+
+    const errors = validateFields(fields, schema);
+
+    expect(errors[fields[1].id]?.logic).toBe(
+      'The condition can only use a question that comes before this one'
+    );
+  });
+
   it('reports the errors of several fields at once', () => {
     const fields = makeForm({
       selectAttributes: { title_multiloc: { en: '' } },
