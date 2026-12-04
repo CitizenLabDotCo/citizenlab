@@ -57,6 +57,11 @@ export default defineMessages({
     id: 'app.containers.AdminPage.SettingsPage.brandingDescription',
     defaultMessage: 'Add your logo and set the platform colors.',
   },
+  brandingDescriptionWithBlockStyle: {
+    id: 'app.containers.AdminPage.SettingsPage.brandingDescriptionWithBlockStyle',
+    defaultMessage:
+      'Add your logo, set the platform colors and choose a style for Library blocks.',
+  },
   colorsTitle: {
     id: 'app.containers.AdminPage.SettingsPage.colorsTitle',
     defaultMessage: 'Colors',

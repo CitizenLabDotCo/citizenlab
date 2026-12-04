@@ -173,7 +173,11 @@ export default ({
         <FormattedMessage {...messages.brandingTitle} />
       </SectionTitle>
       <SectionDescription>
-        <FormattedMessage {...messages.brandingDescription} />
+        <FormattedMessage
+          {...(blockLibraryEnabled
+            ? messages.brandingDescriptionWithBlockStyle
+            : messages.brandingDescription)}
+        />
       </SectionDescription>
 
       <SubSectionTitle className="intercom-settings-tab-branding-colors">

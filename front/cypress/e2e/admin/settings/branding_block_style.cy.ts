@@ -43,6 +43,7 @@ describe('Branding settings: block style', () => {
     cy.visit('/admin/settings/branding');
 
     cy.contains('Library blocks also use this color').should('be.visible');
+    cy.contains('choose a style for Library blocks').should('be.visible');
     // The preview selects its style too, not only the radio.
     cy.get('[data-cy="e2e-block-style-preview-friendly"]').click();
     cy.get('.e2e-submit-wrapper-button').click();
@@ -78,5 +79,6 @@ describe('Branding settings: block style', () => {
     cy.get('#tenant-logo-dropzone').should('exist');
     cy.get('#block-style-editorial').should('not.exist');
     cy.contains('Library blocks also use this color').should('not.exist');
+    cy.contains('Add your logo and set the platform colors.').should('exist');
   });
 });
