@@ -6,7 +6,7 @@ module ContentBuilder
     # what may be shown: only counts, and only over ProjectSet, so adding a figure here
     # makes it public on every platform with themed widgets on.
     #
-    # Answers are cached for a day, as the widgets say "refreshed daily".
+    # Answers are cached for a day, so a figure can be up to a day old.
     class Service
       FIGURES = {
         participants: Figures::Participants,
