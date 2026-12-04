@@ -186,7 +186,11 @@ const WorkspaceHeader = ({
       <div className={styles.actions}>
         {!editingMap &&
           (inPhase || pageSave?.dirty ? (
-            <SaveChangesButton key={phase?.id} label={saveButtonLabel} />
+            <SaveChangesButton
+              key={phase?.id}
+              label={saveButtonLabel}
+              backHref={projectPath}
+            />
           ) : (
             <>
               <div
