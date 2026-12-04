@@ -47,4 +47,22 @@ describe Analytics::PopulateDimensionsService do
       expect { described_class.run }.to change(Analytics::DimensionDate, :count).by(10)
     end
   end
+
+  describe '.populate_types' do
+    before { described_class.populate_types }
+
+    # The unique index treats NULL parents as distinct, so it never stops a copy of these.
+    it 'does not copy the types without a parent when a stored type is no longer in the list' do
+      Analytics::DimensionType.create!(name: 'follower', parent: 'topic')
+
+      expect { 2.times { described_class.populate_types } }.not_to change(Analytics::DimensionType, :count)
+    end
+
+    it 'adds only the types that are missing' do
+      Analytics::DimensionType.where(name: 'basket').delete_all
+
+      expect { described_class.populate_types }.to change(Analytics::DimensionType, :count).by(1)
+      expect(Analytics::DimensionType.where(name: 'basket', parent: nil).count).to eq 1
+    end
+  end
 end

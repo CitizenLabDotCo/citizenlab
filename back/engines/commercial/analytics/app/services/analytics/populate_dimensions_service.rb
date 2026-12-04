@@ -8,8 +8,15 @@ module Analytics
         populate_types
       end
 
+      # Inserts only the missing types. The unique index on (name, parent) treats NULL parents
+      # as distinct, so inserting a type that is already stored would add a copy of it.
       def populate_types
-        types = [
+        missing = types.as_json - Analytics::DimensionType.all.as_json(only: %i[name parent])
+        Analytics::DimensionType.insert_all(missing) if missing.any?
+      end
+
+      def types
+        [
           { name: 'idea', parent: 'post' },
           { name: 'proposal', parent: 'post' },
           { name: 'comment', parent: 'idea' },
@@ -23,11 +30,6 @@ module Analytics
           { name: 'event_attendance', parent: nil },
           *Follower::FOLLOWABLE_TYPES.map { |type| { name: 'follower', parent: type.downcase } }
         ]
-
-        current_types = Analytics::DimensionType.all.as_json(only: %i[name parent])
-        return if current_types.to_set == types.as_json.to_set
-
-        Analytics::DimensionType.insert_all(types)
       end
 
       private
