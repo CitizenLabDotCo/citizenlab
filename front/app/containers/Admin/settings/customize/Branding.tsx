@@ -13,8 +13,8 @@ import { UploadFile } from 'typings';
 
 import { IUpdatedAppConfigurationProperties } from 'api/app_configuration/types';
 
-import { BrandStyle } from 'hooks/useBrandStyle';
 import useFeatureFlag from 'hooks/useFeatureFlag';
+import { WidgetTheme } from 'hooks/useWidgetTheme';
 
 import {
   Section,
@@ -28,9 +28,9 @@ import Warning from 'components/UI/Warning';
 
 import { FormattedMessage } from 'utils/cl-intl';
 
-import BlockStyle from './BlockStyle';
 import messages from './messages';
 import { BrandingColors } from './types';
+import WidgetThemePicker from './WidgetThemePicker';
 
 const ContrastWarning = styled(Warning)`
   margin-top: 10px;
@@ -39,7 +39,7 @@ const ContrastWarning = styled(Warning)`
 interface Props {
   logo: UploadFile[] | null;
   colors: BrandingColors;
-  brandStyle: BrandStyle;
+  widgetTheme: WidgetTheme;
   setAttributesDiff: Dispatch<
     SetStateAction<IUpdatedAppConfigurationProperties>
   >;
@@ -65,11 +65,11 @@ const contrastRatioWithWhite = (hexColor: string) => {
 export default ({
   logo,
   colors,
-  brandStyle,
+  widgetTheme,
   setAttributesDiff,
   setLogo,
 }: Props) => {
-  const blockLibraryEnabled = useFeatureFlag({ name: 'block_library' });
+  const themedWidgetsEnabled = useFeatureFlag({ name: 'themed_widgets' });
 
   const handleColorPickerOnChange =
     (colorName: TenantColor) => (hexColor: string) => {
@@ -87,14 +87,14 @@ export default ({
       });
     };
 
-  const handleBrandStyleChange = (newBrandStyle: BrandStyle) => {
+  const handleWidgetThemeChange = (newWidgetTheme: WidgetTheme) => {
     setAttributesDiff((attributesDiff) => ({
       ...attributesDiff,
       settings: {
         ...attributesDiff.settings,
-        block_library: {
-          ...attributesDiff.settings?.block_library,
-          brand_style: newBrandStyle,
+        themed_widgets: {
+          ...attributesDiff.settings?.themed_widgets,
+          widget_theme: newWidgetTheme,
         },
       },
     }));
@@ -139,7 +139,7 @@ export default ({
       </SectionTitle>
       <SectionDescription>
         <FormattedMessage
-          {...(blockLibraryEnabled
+          {...(themedWidgetsEnabled
             ? messages.brandingDescriptionWithBlockStyle
             : messages.brandingDescription)}
         />
@@ -172,7 +172,7 @@ export default ({
                 onChange={handleColorPickerOnChange(colorName)}
               />
             )}
-            {colorName === 'color_secondary' && blockLibraryEnabled && (
+            {colorName === 'color_secondary' && themedWidgetsEnabled && (
               <Text mt="8px" mb="0px" variant="bodyS" color="textSecondary">
                 <FormattedMessage {...messages.secondaryColorBlockAccentHint} />
               </Text>
@@ -201,10 +201,10 @@ export default ({
         );
       })}
 
-      <BlockStyle
-        value={brandStyle}
+      <WidgetThemePicker
+        value={widgetTheme}
         colors={colors}
-        onChange={handleBrandStyleChange}
+        onChange={handleWidgetThemeChange}
       />
 
       <SectionField key={'logo'}>

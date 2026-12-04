@@ -9,34 +9,34 @@ import {
 } from '@citizenlab/cl2-component-library';
 import { MessageDescriptor } from 'react-intl';
 
-import { BrandStyle } from 'hooks/useBrandStyle';
+import { WidgetTheme } from 'hooks/useWidgetTheme';
 
 import { FormattedMessage } from 'utils/cl-intl';
 
 import { BrandingColors } from '../types';
 
-import StylePreview from './StylePreview';
+import ThemePreview from './ThemePreview';
 
 interface Props {
-  brandStyle: BrandStyle;
+  widgetTheme: WidgetTheme;
   name: MessageDescriptor;
   description: MessageDescriptor;
-  selectedStyle: BrandStyle;
+  selectedTheme: WidgetTheme;
   colors: BrandingColors;
-  onChange: (brandStyle: BrandStyle) => void;
+  onChange: (widgetTheme: WidgetTheme) => void;
 }
 
-const StyleCard = ({
-  brandStyle,
+const ThemeCard = ({
+  widgetTheme,
   name,
   description,
-  selectedStyle,
+  selectedTheme,
   colors,
   onChange,
 }: Props) => (
   <Box
     border={`solid 1px ${
-      brandStyle === selectedStyle
+      widgetTheme === selectedTheme
         ? libraryColors.primary
         : libraryColors.grey400
     }`}
@@ -45,10 +45,10 @@ const StyleCard = ({
     mb="12px"
   >
     <Radio
-      id={`block-style-${brandStyle}`}
-      name="block-style"
-      value={brandStyle}
-      currentValue={selectedStyle}
+      id={`widget-theme-${widgetTheme}`}
+      name="widget-theme"
+      value={widgetTheme}
+      currentValue={selectedTheme}
       onChange={onChange}
       label={
         <Box>
@@ -63,13 +63,13 @@ const StyleCard = ({
     />
     <Box
       as="label"
-      htmlFor={`block-style-${brandStyle}`}
+      htmlFor={`widget-theme-${widgetTheme}`}
       display="block"
       cursor="pointer"
     >
-      <StylePreview brandStyle={brandStyle} colors={colors} />
+      <ThemePreview widgetTheme={widgetTheme} colors={colors} />
     </Box>
   </Box>
 );
 
-export default StyleCard;
+export default ThemeCard;

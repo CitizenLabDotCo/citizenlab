@@ -8,8 +8,8 @@ import { IUpdatedAppConfigurationProperties } from 'api/app_configuration/types'
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import useUpdateAppConfiguration from 'api/app_configuration/useUpdateAppConfiguration';
 
-import { toBrandStyle } from 'hooks/useBrandStyle';
 import useLocale from 'hooks/useLocale';
+import { toWidgetTheme } from 'hooks/useWidgetTheme';
 
 import { Section, SectionTitle } from 'components/admin/Section';
 import StickyContainer from 'components/admin/StickyContainer';
@@ -100,10 +100,10 @@ const SettingsCustomizeTab = () => {
       color_secondary: editedCore?.color_secondary ?? savedCore.color_secondary,
       color_text: editedCore?.color_text ?? savedCore.color_text,
     };
-    const brandStyle =
-      attributesDiff.settings?.block_library?.brand_style ??
-      toBrandStyle(
-        appConfiguration.data.attributes.settings.block_library?.brand_style
+    const widgetTheme =
+      attributesDiff.settings?.themed_widgets?.widget_theme ??
+      toWidgetTheme(
+        appConfiguration.data.attributes.settings.themed_widgets?.widget_theme
       );
 
     return (
@@ -111,7 +111,7 @@ const SettingsCustomizeTab = () => {
         <Branding
           logo={logo}
           colors={colors}
-          brandStyle={brandStyle}
+          widgetTheme={widgetTheme}
           setAttributesDiff={setAttributesDiff}
           setLogo={setLogo}
         />

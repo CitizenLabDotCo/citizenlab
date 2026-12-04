@@ -7,7 +7,7 @@ import useWidgetTheme from 'hooks/useWidgetTheme';
 import { BUILDER_CONTENT_MAX_WIDTH } from 'components/admin/ContentBuilder/constants';
 import useCraftComponentDefaultPadding from 'components/admin/ContentBuilder/useCraftComponentDefaultPadding';
 
-import LIBRARY_DIVIDER_LAYOUTS from './layouts';
+import THEMED_DIVIDER_LAYOUTS from './layouts';
 import messages from './messages';
 
 // Every public builder must resolve this widget: a saved layout naming a widget
@@ -15,7 +15,7 @@ import messages from './messages';
 const ThemedDivider = () => {
   const widgetTheme = useWidgetTheme();
   const padding = useCraftComponentDefaultPadding();
-  const Layout = LIBRARY_DIVIDER_LAYOUTS[widgetTheme];
+  const Layout = THEMED_DIVIDER_LAYOUTS[widgetTheme];
 
   // At least 24px tall, so a thin theme is easy to click and drag in the builder. It applies
   // on published pages too, so the builder shows what visitors see.

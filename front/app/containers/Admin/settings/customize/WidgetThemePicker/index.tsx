@@ -5,8 +5,8 @@ import { MessageDescriptor } from 'react-intl';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 
-import { BrandStyle } from 'hooks/useBrandStyle';
 import useFeatureFlag from 'hooks/useFeatureFlag';
+import { WidgetTheme } from 'hooks/useWidgetTheme';
 
 import { SectionField, SubSectionTitle } from 'components/admin/Section';
 
@@ -15,41 +15,41 @@ import { FormattedMessage } from 'utils/cl-intl';
 import messages from '../messages';
 import { BrandingColors } from '../types';
 
-import StyleCard from './StyleCard';
+import ThemeCard from './ThemeCard';
 
 const OPTIONS: {
-  brandStyle: BrandStyle;
+  widgetTheme: WidgetTheme;
   name: MessageDescriptor;
   description: MessageDescriptor;
 }[] = [
   {
-    brandStyle: 'editorial',
+    widgetTheme: 'editorial',
     name: messages.blockStyleEditorial,
     description: messages.blockStyleEditorialDescription,
   },
   {
-    brandStyle: 'friendly',
+    widgetTheme: 'friendly',
     name: messages.blockStyleFriendly,
     description: messages.blockStyleFriendlyDescription,
   },
   {
-    brandStyle: 'magazine',
+    widgetTheme: 'magazine',
     name: messages.blockStyleMagazine,
     description: messages.blockStyleMagazineDescription,
   },
 ];
 
 interface Props {
-  value: BrandStyle;
+  value: WidgetTheme;
   colors: BrandingColors;
-  onChange: (brandStyle: BrandStyle) => void;
+  onChange: (widgetTheme: WidgetTheme) => void;
 }
 
-const BlockStyle = ({ value, colors, onChange }: Props) => {
-  const blockLibraryEnabled = useFeatureFlag({ name: 'block_library' });
+const WidgetThemePicker = ({ value, colors, onChange }: Props) => {
+  const themedWidgetsEnabled = useFeatureFlag({ name: 'themed_widgets' });
   const { data: appConfiguration } = useAppConfiguration();
 
-  if (!blockLibraryEnabled) return null;
+  if (!themedWidgetsEnabled) return null;
 
   const hasCustomFont =
     !!appConfiguration?.data.attributes.style?.customFontName;
@@ -58,7 +58,7 @@ const BlockStyle = ({ value, colors, onChange }: Props) => {
     <SectionField>
       <Box as="fieldset" border="none" p="0px" m="0px">
         <legend>
-          <SubSectionTitle className="intercom-settings-tab-branding-block-style">
+          <SubSectionTitle className="intercom-settings-tab-branding-widget-theme">
             <FormattedMessage {...messages.blockStyleTitle} />
           </SubSectionTitle>
         </legend>
@@ -71,13 +71,13 @@ const BlockStyle = ({ value, colors, onChange }: Props) => {
             </>
           )}
         </Text>
-        {OPTIONS.map(({ brandStyle, name, description }) => (
-          <StyleCard
-            key={brandStyle}
-            brandStyle={brandStyle}
+        {OPTIONS.map(({ widgetTheme, name, description }) => (
+          <ThemeCard
+            key={widgetTheme}
+            widgetTheme={widgetTheme}
             name={name}
             description={description}
-            selectedStyle={value}
+            selectedTheme={value}
             colors={colors}
             onChange={onChange}
           />
@@ -87,4 +87,4 @@ const BlockStyle = ({ value, colors, onChange }: Props) => {
   );
 };
 
-export default BlockStyle;
+export default WidgetThemePicker;
