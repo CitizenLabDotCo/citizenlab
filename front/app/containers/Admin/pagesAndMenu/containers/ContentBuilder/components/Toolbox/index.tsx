@@ -11,8 +11,8 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import Container from 'components/admin/ContentBuilder/Toolbox/Container';
 import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableElement';
-import LibraryBlocksSection from 'components/admin/ContentBuilder/Toolbox/LibraryBlocksSection';
 import Section from 'components/admin/ContentBuilder/Toolbox/Section';
+import ThemedWidgetsSection from 'components/admin/ContentBuilder/Toolbox/ThemedWidgetsSection';
 import AccordionMultiloc, {
   accordionMultilocTitle,
 } from 'components/admin/ContentBuilder/Widgets/AccordionMultiloc';
@@ -126,7 +126,7 @@ const HomepageBuilderToolbox = () => {
 
   return (
     <Container>
-      <LibraryBlocksSection />
+      <ThemedWidgetsSection />
       <Section>
         <DraggableElement
           id="e2e-draggable-homepage-banner"

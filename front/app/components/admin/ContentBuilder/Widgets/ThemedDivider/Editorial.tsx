@@ -28,7 +28,7 @@ const Editorial = () => {
 
   return (
     <Box
-      data-cy="e2e-library-divider-editorial"
+      data-cy="e2e-themed-divider-editorial"
       display="flex"
       justifyContent="center"
       aria-hidden
