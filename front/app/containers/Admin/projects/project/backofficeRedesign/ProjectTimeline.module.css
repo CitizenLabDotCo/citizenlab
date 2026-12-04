@@ -26,3 +26,9 @@
 .divider {
   margin: var(--gv-space-12) var(--gv-space-10) var(--gv-space-8);
 }
+
+/* Below the ghost timeline the library leaves more room above Events. */
+.dividerEmpty {
+  composes: divider;
+  margin-bottom: var(--gv-space-18);
+}

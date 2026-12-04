@@ -29,6 +29,7 @@ const ProjectTimeline = ({ projectId, withNewMethod }: Props) => {
   const [methodModalOpened, setMethodModalOpened] = useState(false);
   const { data: phases } = usePhases(projectId);
   const hasPhases = !!phases && phases.data.length > 0;
+  const isEmpty = !!phases && phases.data.length === 0;
   const addPhaseLabel = formatMessage(projectPageMessages.addPhase);
 
   return (
@@ -75,7 +76,7 @@ const ProjectTimeline = ({ projectId, withNewMethod }: Props) => {
         variant="panel"
         withPhaseOptions
       />
-      <div className={styles.divider}>
+      <div className={isEmpty ? styles.dividerEmpty : styles.divider}>
         <Divider />
       </div>
       <TimelineEvents projectId={projectId} />
