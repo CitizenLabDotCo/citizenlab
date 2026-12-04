@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} جوابات",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "سروے کا سوال",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} اب تک",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "تقسیم کار",
   "app.components.admin.DatePhasePicker.Input.endTime": "اختتام کا وقت:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "کھلا ختم ہوا۔",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "ایک دن کا مرحلہ منتخب کیا گیا",

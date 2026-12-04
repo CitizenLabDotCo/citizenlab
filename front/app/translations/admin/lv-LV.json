@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} atbildes",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Aptaujas jautājums",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} līdz šim",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Atdalītājs",
   "app.components.admin.DatePhasePicker.Input.endTime": "Beigu laiks:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Atklāts",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Izvēlēts vienas dienas posms",

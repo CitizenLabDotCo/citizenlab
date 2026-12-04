@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} risposte",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Domanda del sondaggio",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} fino ad ora",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Separatore",
   "app.components.admin.DatePhasePicker.Input.endTime": "Ora di fine:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Aperto",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Selezionata fase di un solo giorno",

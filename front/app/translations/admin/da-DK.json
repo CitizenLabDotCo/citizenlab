@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} svar",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Spørgsmål til undersøgelsen",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} indtil nu",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Skillelinje",
   "app.components.admin.DatePhasePicker.Input.endTime": "Sluttidspunkt:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Åben for alle",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Fase på én dag valgt",

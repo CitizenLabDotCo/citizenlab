@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} svar",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Enkätfråga",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} fram till nu",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Avgränsare",
   "app.components.admin.DatePhasePicker.Input.endTime": "Sluttid:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Öppet för alla",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Endagsfas vald",

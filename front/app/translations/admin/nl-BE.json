@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} reacties",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Enquêtevraag",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} tot nu toe",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Scheidingslijn",
   "app.components.admin.DatePhasePicker.Input.endTime": "Eindtijd:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Open einde",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Fase van één dag geselecteerd",

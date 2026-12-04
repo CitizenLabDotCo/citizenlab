@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "freagraí {count}",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Ceist suirbhé",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} go dtí seo",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Deighilteoir",
   "app.components.admin.DatePhasePicker.Input.endTime": "Am críochnaithe:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Oscailte",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Céim aon lae roghnaithe",

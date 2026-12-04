@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} ਜਵਾਬ",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "ਸਰਵੇਖਣ ਸਵਾਲ",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} ਹੁਣ ਤੱਕ",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "ਵਿਭਾਜਕ",
   "app.components.admin.DatePhasePicker.Input.endTime": "ਖਤਮ ਹੋਣ ਦਾ ਸਮਾਂ:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "ਖੁੱਲ੍ਹਾ ਸਮਾਪਤ ਹੋਇਆ",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "ਇੱਕ ਦਿਨ ਦਾ ਪੜਾਅ ਚੁਣਿਆ ਗਿਆ",

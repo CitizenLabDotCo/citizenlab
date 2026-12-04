@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} Äntwerten",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Ëmfro-Fro",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} bis elo",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Trennlinn",
   "app.components.admin.DatePhasePicker.Input.endTime": "Endzäit:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Oppent Enn",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Phas vun engem eenzegen Dag ausgewielt",

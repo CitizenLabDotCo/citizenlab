@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} απαντήσεις",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Ερώτηση έρευνας",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} έως τώρα",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Διαχωριστικό",
   "app.components.admin.DatePhasePicker.Input.endTime": "Ώρα λήξης:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Ανοιχτού τύπου",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Επιλέχθηκε φάση μίας ημέρας",

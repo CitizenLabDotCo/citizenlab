@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} vastauksia",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Kysely kysymys",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} tähän asti",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Erotin",
   "app.components.admin.DatePhasePicker.Input.endTime": "Päättymisaika:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Avoin loppu",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Yhden päivän vaihe valittu",

@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} odgovora",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Anketno pitanje",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} do sada",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Razdjelnik",
   "app.components.admin.DatePhasePicker.Input.endTime": "Vrijeme završetka:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Otvoreni kraj",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Odabrana je jednodnevna faza",

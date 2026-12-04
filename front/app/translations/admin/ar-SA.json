@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} الردود",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "مسح السؤال",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} حتى الآن",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "فاصل",
   "app.components.admin.DatePhasePicker.Input.endTime": "وقت الانتهاء:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "نهاية مفتوحة",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "تم اختيار مرحلة ليوم واحد",

@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} válasz",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Kérdőív kérdése",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} időponttól mostanáig",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Elválasztó",
   "app.components.admin.DatePhasePicker.Input.endTime": "Befejezés időpontja:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Nyitott végű",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Egynapos szakasz kiválasztva",

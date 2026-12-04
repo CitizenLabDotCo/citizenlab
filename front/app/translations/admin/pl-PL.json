@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} odpowiedzi",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Pytanie ankietowe",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} aż do teraz",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Separator",
   "app.components.admin.DatePhasePicker.Input.endTime": "Godzina zakończenia:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Otwarty",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Wybrano etap jednodniowy",

@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} respostas",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Pergunta da pesquisa",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} até o momento",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Divisor",
   "app.components.admin.DatePhasePicker.Input.endTime": "Horário de término:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Aberto",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Fase de um único dia selecionada",

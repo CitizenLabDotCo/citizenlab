@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} respostes",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Pregunta de l'enquesta",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} fins ara",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Separador",
   "app.components.admin.DatePhasePicker.Input.endTime": "Hora de finalització:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "De resposta oberta",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "S'ha seleccionat una fase d'un sol dia",

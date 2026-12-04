@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} yanıtlar",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Anket sorusu",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} şimdiye kadar",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Ayırıcı",
   "app.components.admin.DatePhasePicker.Input.endTime": "Bitiş saati:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "Açık uçlu",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Tek günlük aşama seçildi",

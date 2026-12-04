@@ -319,6 +319,7 @@
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} ymatebion",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.surveyQuestion": "Cwestiwn arolwg",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.untilNow": "{date} hyd yn hyn",
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": "Rhannwr",
   "app.components.admin.DatePhasePicker.Input.endTime": "Amser gorffen:",
   "app.components.admin.DatePhasePicker.Input.openEnded": "penagored",
   "app.components.admin.DatePhasePicker.Input.sameDaySelection": "Cam un diwrnod wedi'i ddewis",
