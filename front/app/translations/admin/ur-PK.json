@@ -314,7 +314,6 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "آنے والے اور جاری",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "وہ ایونٹس شامل کریں جو ہیں",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "یہاں سے ایونٹس دکھائیں",
-  "app.components.admin.ContentBuilder.Widgets.LibraryDivider.dividerTitle": "تقسیم کار",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "کوئی سوال منتخب نہیں کیا گیا۔ براہ کرم پہلے ایک سوال منتخب کریں۔",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "کوئی جواب نہیں۔",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} جوابات",

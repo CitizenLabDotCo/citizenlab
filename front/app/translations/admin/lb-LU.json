@@ -314,7 +314,6 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "Zukünfteg a lafend",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "Eventer mat abezéien, déi",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "Eventer weise vun",
-  "app.components.admin.ContentBuilder.Widgets.LibraryDivider.dividerTitle": "Trennlinn",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "Keng Fro ausgewielt. Wielt wgl. fir d'éischt eng Fro aus.",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "Keng Äntwert",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} Äntwerten",
