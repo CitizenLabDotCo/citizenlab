@@ -7,9 +7,12 @@ import { render, screen } from 'utils/testUtils/rtl';
 
 import LogicSettings from '.';
 
-const renderLogicSettings = (question: IFlatCustomField) => {
+const renderLogicSettings = (
+  question: IFlatCustomField,
+  page1Logic: IFlatCustomField['logic'] = {}
+) => {
   const fields = [
-    makeCustomField({ id: 'page-1', input_type: 'page' }),
+    makeCustomField({ id: 'page-1', input_type: 'page', logic: page1Logic }),
     question,
     makeCustomField({ id: 'page-2', input_type: 'page' }),
     makeCustomField({ id: 'page-end', key: 'form_end', input_type: 'page' }),
@@ -25,6 +28,7 @@ const renderLogicSettings = (question: IFlatCustomField) => {
         touch: jest.fn(),
       }}
       fields={fields}
+      onFieldsChange={jest.fn()}
       builderConfig={undefined}
     />
   );
@@ -80,4 +84,22 @@ describe('LogicSettings answers', () => {
       expect(screen.getByText('If not answered')).toBeInTheDocument();
     }
   );
+});
+
+describe('LogicSettings rules', () => {
+  it("shows the jumps of the question's page as its rules", () => {
+    renderLogicSettings(select(false), {
+      jumps: [
+        {
+          when: { field: 'q', op: 'one_of', value: ['option-a'] },
+          goto: 'page-2',
+        },
+        { when: { field: 'q', op: 'absent' }, goto: 'end' },
+      ],
+    });
+
+    expect(
+      document.querySelectorAll('[data-cy="e2e-rule-input-select"]')
+    ).toHaveLength(2);
+  });
 });

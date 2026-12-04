@@ -1,40 +1,8 @@
 import { SupportedLocale } from 'typings';
 
-import { IFlatCustomField, IOptionsType } from 'api/custom_fields/types';
+import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { isNilOrError } from 'utils/helperUtils';
-
-export const getOptionRule = (
-  option: IOptionsType,
-  field: IFlatCustomField
-) => {
-  // TODO: Fix this the next time the file is edited.
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  const rules = field.logic?.rules;
-  if (!isNilOrError(rules) && option.id) {
-    const rule = rules.find((rule) => rule.if === option.id);
-    if (rule && rule.if && rule.goto_page_id) {
-      return rule;
-    }
-  }
-  return undefined;
-};
-
-export const getLinearScaleRule = (
-  option: { key: number; label: string },
-  field: IFlatCustomField
-) => {
-  // TODO: Fix this the next time the file is edited.
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  const rules = field.logic?.rules;
-  if (!isNilOrError(rules) && option.key) {
-    const rule = rules.find((rule) => rule.if === option.key);
-    if (rule && rule.if && rule.goto_page_id) {
-      return rule;
-    }
-  }
-  return undefined;
-};
 
 export const getLinearOrRatingOptions = (maximum: number) => {
   const linearScaleOptionArray = Array.from(

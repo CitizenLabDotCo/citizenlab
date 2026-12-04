@@ -115,6 +115,7 @@ const Harness = ({
     <FormBuilderSettings
       field={field}
       fields={fields}
+      onFieldsChange={setFields}
       onChange={(id, change) => {
         onChange(id, typeof change === 'function' ? change(field) : change);
         setFields((fields) =>
@@ -200,15 +201,19 @@ describe('FormBuilderSettings state', () => {
     });
 
     expect(onChange).toHaveBeenLastCalledWith(fields[0].id, {
-      logic: { next_page_id: 'page-3' },
+      logic: { next: 'page-3' },
     });
   });
 
-  it('reports a rule for an option that was just added', () => {
+  it("stores a rule for an option that was just added on the question's page", () => {
     const fields = makeFields();
+    let latestFields = fields;
     const { onChange, rerender } = renderPanel({
       initialFields: fields,
       id: fields[2].id,
+      onRender: (rendered) => {
+        latestFields = rendered;
+      },
     });
 
     const addAnswer = document.querySelector('[data-cy="e2e-add-answer"]');
@@ -232,8 +237,13 @@ describe('FormBuilderSettings state', () => {
       .filter(Boolean);
     const newOptionId = optionChanges[optionChanges.length - 1][2].id;
     expect(newOptionId).toEqual(expect.any(String));
-    expect(onChange).toHaveBeenLastCalledWith(fields[2].id, {
-      logic: { rules: [{ if: newOptionId, goto_page_id: 'page-3' }] },
+    expect(latestFields[0].logic).toEqual({
+      jumps: [
+        {
+          when: { field: 'choice', op: 'one_of', value: [newOptionId] },
+          goto: 'page-3',
+        },
+      ],
     });
   });
 

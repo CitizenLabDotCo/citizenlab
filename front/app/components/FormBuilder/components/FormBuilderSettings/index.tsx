@@ -13,6 +13,7 @@ import {
   IFlatCustomField,
 } from 'api/custom_fields/types';
 
+import { questionRules } from 'components/FormBuilder/edit/logic';
 import {
   FieldValidationErrors,
   ServerFieldErrors,
@@ -37,6 +38,10 @@ interface Props {
   // All of the builder's fields: logic targets depend on the other fields.
   fields: IFlatCustomField[];
   onChange: (id: string, change: FieldChange) => void;
+  // A question's logic is stored on its page.
+  onFieldsChange: (
+    update: (fields: IFlatCustomField[]) => IFlatCustomField[]
+  ) => void;
   currentTab: ICustomFieldSettingsTab;
   setCurrentTab: (tab: ICustomFieldSettingsTab) => void;
   validationErrors?: FieldValidationErrors;
@@ -53,6 +58,7 @@ const FormBuilderSettings = ({
   field,
   fields,
   onChange,
+  onFieldsChange,
   currentTab,
   setCurrentTab,
   validationErrors,
@@ -83,7 +89,7 @@ const FormBuilderSettings = ({
     ].includes(fieldType);
 
     // For backwards compatibility (pre-2026), we only show the logic tab for multiselect/multiselect_image if they already have logic.
-    const fieldHasLogic = field.logic.rules && field.logic.rules.length > 0;
+    const fieldHasLogic = questionRules(fields, field.id).length > 0;
     const isMultiselectWithLogic =
       ['multiselect', 'multiselect_image'].includes(fieldType) &&
       fieldHasLogic &&
@@ -179,6 +185,7 @@ const FormBuilderSettings = ({
         <LogicSettings
           editor={editor}
           fields={fields}
+          onFieldsChange={onFieldsChange}
           builderConfig={builderConfig}
         />
       )}

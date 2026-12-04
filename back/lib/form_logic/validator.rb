@@ -7,6 +7,7 @@ module FormLogic
   class Validator
     PAGE_KEYS = %w[jumps next].freeze
     QUESTION_KEYS = %w[display required_if].freeze
+    JUMP_KEYS = %w[when goto].freeze
     LEAF_KEYS = %w[field op value].freeze
     GROUP_KEYS = %w[all any not].freeze
     OPTION_OPERATORS = Conditions::LIST_OPERATORS
@@ -53,6 +54,7 @@ module FormLogic
         path = "jumps.#{index}"
         next @errors << error(:invalid_logic, path) unless jump.is_a?(Hash)
 
+        (jump.keys - JUMP_KEYS).each { |key| @errors << error(:unknown_key, "#{path}.#{key}") }
         validate_condition(jump['when'], "#{path}.when", last_position_on(page))
         validate_target(page, jump['goto'], "#{path}.goto")
       end

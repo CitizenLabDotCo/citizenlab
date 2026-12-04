@@ -4,10 +4,8 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 
 import {
   deleteField,
-  hasLogicTargeting,
   insertField,
   moveField,
-  removeLogicTargeting,
   replaceField,
 } from './state';
 
@@ -49,52 +47,6 @@ describe('list operations', () => {
 
     expect(ids(result)).toEqual(['p1', 'q2', 'q1', 'p2']);
     expect(ids(fields)).toEqual(['p1', 'q1', 'q2', 'p2']);
-  });
-});
-
-describe('logic targeting a page', () => {
-  const makeFields = () => [
-    page('p1', { logic: { next_page_id: 'p3' } }),
-    makeCustomField({
-      id: 'q1',
-      input_type: 'select',
-      logic: {
-        rules: [
-          { if: 'a', goto_page_id: 'p2' },
-          { if: 'b', goto_page_id: 'p3' },
-        ],
-      },
-    }),
-    page('p2'),
-    page('p3'),
-    page('end', { key: 'form_end' }),
-  ];
-
-  it('finds rules and page logic that go to a page', () => {
-    const fields = makeFields();
-
-    expect(hasLogicTargeting(fields, fields[2])).toBe(true);
-    expect(hasLogicTargeting(fields, fields[3])).toBe(true);
-    expect(hasLogicTargeting(fields, fields[4])).toBe(false);
-  });
-
-  it('removes only the logic that goes to the page', () => {
-    const fields = makeFields();
-
-    const result = removeLogicTargeting(fields, fields[3]);
-
-    expect(result[0].logic).toEqual({});
-    expect(result[1].logic.rules).toEqual([{ if: 'a', goto_page_id: 'p2' }]);
-    expect(hasLogicTargeting(result, result[3])).toBe(false);
-    expect(result[2]).toBe(fields[2]);
-  });
-
-  it('leaves fields without logic to the page untouched', () => {
-    const fields = makeFields();
-
-    const result = removeLogicTargeting(fields, fields[4]);
-
-    result.forEach((field, index) => expect(field).toBe(fields[index]));
   });
 });
 
@@ -157,5 +109,39 @@ describe('deleteField', () => {
     const fields = makeFields();
 
     expect(deleteField(fields, 'unknown')).toBe(fields);
+  });
+
+  describe('with jumps on the deleted page', () => {
+    const jump = (field: string, goto: string) => ({
+      when: { field, op: 'absent' as const },
+      goto,
+    });
+    const makeFieldsWithJumps = () => [
+      page('p1', { logic: { jumps: [jump('q1', 'p3')] } }),
+      question('q1'),
+      page('p2', { logic: { jumps: [jump('q2', 'end')], next: 'p3' } }),
+      question('q2'),
+      page('p3'),
+      page('end', { key: 'form_end' }),
+    ];
+
+    it('gives them to the page before, which gets its questions', () => {
+      const result = deleteField(makeFieldsWithJumps(), 'p2');
+
+      expect(ids(result)).toEqual(['p1', 'q1', 'q2', 'p3', 'end']);
+      expect(result[0].logic).toEqual({
+        jumps: [jump('q2', 'end'), jump('q1', 'p3')],
+      });
+    });
+
+    it('gives those of the first page to the next page', () => {
+      const result = deleteField(makeFieldsWithJumps(), 'p1');
+
+      expect(ids(result)).toEqual(['p2', 'q1', 'q2', 'p3', 'end']);
+      expect(result[0].logic).toEqual({
+        jumps: [jump('q2', 'end'), jump('q1', 'p3')],
+        next: 'p3',
+      });
+    });
   });
 });

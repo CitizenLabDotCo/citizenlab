@@ -308,9 +308,7 @@ class SurveyWalker {
     if (target === END) return null;
 
     const targetIndex =
-      target === undefined || target === null
-        ? index + 1
-        : this.pageIndex.get(target);
+      target === null ? index + 1 : this.pageIndex.get(target);
     if (
       targetIndex === undefined ||
       targetIndex <= index ||

@@ -1,6 +1,5 @@
 // What the survey form does with the fields' logic: the semantics of the logic itself are
 // pinned by the walker fixtures (utils/formLogic/walkSurvey.test.ts).
-import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { Condition, FieldLogic } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
@@ -44,7 +43,7 @@ const pagesWith = (logic: Logic = {}, { userPage = true } = {}) =>
       question('q3', logic),
       ...(userPage ? [page('user_page', logic), question('u_gender', logic)] : []),
       page('form_end', logic),
-    ].filter((field): field is IFlatCustomField => !!field)
+    ]
   );
 
 const answerIs = (id: string, value: string): Condition => ({

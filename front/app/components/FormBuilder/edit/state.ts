@@ -1,8 +1,9 @@
 import {
   IFlatCreateCustomField,
   IFlatCustomField,
-  LogicType,
 } from 'api/custom_fields/types';
+
+import { moveJumps } from './logic';
 
 // A field that isn't saved yet doesn't have what the server adds, like its
 // `key` or `created_at`, which the saved field type requires. The builder
@@ -41,43 +42,9 @@ export const moveField = (
   return result;
 };
 
-const isPageReference = (
-  pageId: string | null | undefined,
-  page: IFlatCustomField
-) => !!pageId && pageId === page.id;
-
-export const hasLogicTargeting = (
-  fields: IFlatCustomField[],
-  page: IFlatCustomField
-): boolean =>
-  fields.some(({ logic }) =>
-    logic.rules
-      ? logic.rules.some((rule) => isPageReference(rule.goto_page_id, page))
-      : isPageReference(logic.next_page_id, page)
-  );
-
-export const removeLogicTargeting = (
-  fields: IFlatCustomField[],
-  page: IFlatCustomField
-): IFlatCustomField[] =>
-  fields.map((field) => {
-    const { logic } = field;
-    if (logic.rules) {
-      const rules = logic.rules.filter(
-        (rule) => !isPageReference(rule.goto_page_id, page)
-      );
-      if (rules.length === logic.rules.length) return field;
-      return { ...field, logic: { ...logic, rules } };
-    }
-    if (isPageReference(logic.next_page_id, page)) {
-      const emptyLogic: LogicType = {};
-      return { ...field, logic: emptyLogic };
-    }
-    return field;
-  });
-
-// Built-in fields are disabled instead of deleted. When the first page is
-// deleted, its questions move to the next page.
+// Built-in fields are disabled instead of deleted. A deleted page's questions
+// join the page before it; those of the first page move to the next page. Its
+// jumps go with them.
 export const deleteField = (
   fields: IFlatCustomField[],
   id: string
@@ -90,18 +57,27 @@ export const deleteField = (
     return replaceField(fields, id, (field) => ({ ...field, enabled: false }));
   }
 
-  if (index === 0 && field.input_type === 'page') {
+  if (field.input_type !== 'page') {
+    return fields.filter((field) => field.id !== id);
+  }
+
+  if (index === 0) {
     const nextPageIndex = fields.findIndex(
       (field, i) => i !== 0 && field.input_type === 'page'
     );
-    if (nextPageIndex !== -1) {
-      return [
-        fields[nextPageIndex],
-        ...fields.slice(1, nextPageIndex),
-        ...fields.slice(nextPageIndex + 1),
-      ];
-    }
+    if (nextPageIndex === -1) return fields.slice(1);
+    const moved = moveJumps(fields, field, fields[nextPageIndex].id);
+    return [
+      moved[nextPageIndex],
+      ...moved.slice(1, nextPageIndex),
+      ...moved.slice(nextPageIndex + 1),
+    ];
   }
 
-  return fields.filter((field) => field.id !== id);
+  const previousPage = fields
+    .slice(0, index)
+    .reverse()
+    .find((field) => field.input_type === 'page');
+  const moved = previousPage ? moveJumps(fields, field, previousPage.id) : fields;
+  return moved.filter((field) => field.id !== id);
 };

@@ -4,7 +4,10 @@ import { Box, colors } from '@citizenlab/cl2-component-library';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { hasLogicTargeting } from 'components/FormBuilder/edit/state';
+import {
+  hasLogicTargeting,
+  questionRules,
+} from 'components/FormBuilder/edit/logic';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { detectConflictsByPage, getNestedGroupData } from '../../edit/utils';
@@ -60,7 +63,8 @@ const FormFields = ({
   const renderField = (field: IFlatCustomField) => {
     const showsLogic =
       builderConfig.isLogicEnabled &&
-      (field.input_type === 'page' || (field.logic.rules?.length ?? 0) > 0);
+      (field.input_type === 'page' ||
+        questionRules(fields, field.id).length > 0);
 
     return (
       <FormField
