@@ -21,6 +21,7 @@ import Feedback from 'components/HookForm/Feedback';
 
 import clHistory from 'utils/cl-router/history';
 import { handleHookFormSubmissionError } from 'utils/errorUtils';
+import { Program } from 'utils/formLogic/types';
 import { isPage } from 'utils/helperUtils';
 import { useLocation, useSearch } from 'utils/router';
 
@@ -44,7 +45,7 @@ import {
 import {
   determineNextPageNumber,
   determinePreviousPageNumber,
-  getSkippedPageIndices,
+  getHiddenQuestionKeys,
 } from './logic';
 import SubmitConfirmation from './SubmitConfirmation';
 
@@ -55,6 +56,7 @@ const StyledForm = styled.form`
 type SurveyPage = {
   page: IFlatCustomField;
   pages: Pages;
+  logicProgram?: Program;
   pageQuestions: IFlatCustomField[];
   currentPageIndex: number;
   setCurrentPageIndex: React.Dispatch<React.SetStateAction<number>>;
@@ -89,6 +91,7 @@ type SurveyPage = {
 const SurveyPage = ({
   page,
   pages,
+  logicProgram,
   pageQuestions,
   lastPageIndex,
   participationMethod,
@@ -141,7 +144,8 @@ const SurveyPage = ({
 
   const nextPageNumber = determineNextPageNumber({
     pages,
-    currentPage: page,
+    program: logicProgram,
+    currentPageIndex,
     formData: methods.watch(),
   });
 
@@ -167,29 +171,24 @@ const SurveyPage = ({
   // any previously filled values from now-skipped pages are removed
   useEffect(() => {
     const subscription = methods.watch((formData) => {
-      const skippedPageIndices = getSkippedPageIndices({
+      getHiddenQuestionKeys({
         pages,
+        program: logicProgram,
         formData,
-      });
-
-      // Clear all field values from skipped pages
-      skippedPageIndices.forEach((skippedPageIndex) => {
-        const skippedPage = pages[skippedPageIndex];
-        skippedPage.pageQuestions.forEach((question) => {
-          const currentValue = methods.getValues(question.key);
-          // Only clear if there's actually a value to clear
-          if (currentValue !== undefined && currentValue !== null) {
-            methods.setValue(question.key, undefined, {
-              shouldValidate: false,
-              shouldDirty: false,
-            });
-          }
-        });
+      }).forEach((key) => {
+        const currentValue = methods.getValues(key);
+        // Only clear if there's actually a value to clear
+        if (currentValue !== undefined && currentValue !== null) {
+          methods.setValue(key, undefined, {
+            shouldValidate: false,
+            shouldDirty: false,
+          });
+        }
       });
     });
 
     return () => subscription.unsubscribe();
-  }, [methods, pages]);
+  }, [methods, pages, logicProgram]);
 
   const onFormSubmit = async (formValues: FormValues) => {
     // Go to the project page if this is the last page.

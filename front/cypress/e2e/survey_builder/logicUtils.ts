@@ -37,22 +37,23 @@ export type LogicSurvey = {
   fields: CustomFieldsResponse;
 };
 
-// Pages and options are created with a temp_id that rules can point at; the
-// update_all endpoint swaps those for the real ids when it saves the logic.
+// A new page is created with the id it's given, so rules can go to it. New
+// options get a temp_id that rules can point at; the update_all endpoint
+// swaps those for the real ids when it saves the logic.
+type PageOptions = { id?: string; nextPageId?: string };
+
 const pageField = ({
-  tempId,
+  id,
   title,
   key,
-  nextPageTempId,
-}: {
-  tempId: string;
+  nextPageId,
+}: PageOptions & {
   title: string;
   key?: 'page1' | 'form_end';
-  nextPageTempId?: string;
 }): FieldParams => ({
-  temp_id: tempId,
+  ...(id ? { id } : {}),
   input_type: 'page',
-  logic: nextPageTempId ? { next_page_id: nextPageTempId } : {},
+  logic: nextPageId ? { next_page_id: nextPageId } : {},
   required: false,
   enabled: true,
   title_multiloc: { en: title },
@@ -64,15 +65,14 @@ const pageField = ({
   include_in_printed_form: key !== 'form_end',
 });
 
-export const firstPage = (tempId: string, nextPageTempId?: string) =>
-  pageField({ tempId, title: 'Page one', key: 'page1', nextPageTempId });
+export const firstPage = (options: PageOptions = {}) =>
+  pageField({ ...options, title: 'Page one', key: 'page1' });
 
-export const page = (tempId: string, title: string, nextPageTempId?: string) =>
-  pageField({ tempId, title, nextPageTempId });
+export const page = (title: string, options: PageOptions = {}) =>
+  pageField({ ...options, title });
 
-export const endPage = (tempId: string) =>
+export const endPage = () =>
   pageField({
-    tempId,
     title: 'Thank you for sharing your input!',
     key: 'form_end',
   });

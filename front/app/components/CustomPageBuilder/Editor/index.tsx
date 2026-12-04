@@ -20,6 +20,7 @@ import HtmlBlockMultiloc from 'components/admin/ContentBuilder/Widgets/HtmlBlock
 import IframeMultiloc from 'components/admin/ContentBuilder/Widgets/IframeMultiloc';
 import ImageMultiloc from 'components/admin/ContentBuilder/Widgets/ImageMultiloc';
 import ImageTextCards from 'components/admin/ContentBuilder/Widgets/ImageTextCards';
+import LibraryDivider from 'components/admin/ContentBuilder/Widgets/LibraryDivider';
 import OpenToParticipation from 'components/admin/ContentBuilder/Widgets/OpenToParticipation';
 import PageLink from 'components/admin/ContentBuilder/Widgets/PageLink';
 import Published from 'components/admin/ContentBuilder/Widgets/Published';
@@ -64,6 +65,7 @@ const Editor = ({ onNodesChange, isPreview, children }: EditorProps) => {
           ProjectsByFilter,
           AccordionMultiloc,
           WhiteSpace,
+          LibraryDivider,
           InfoWithAccordions,
           AboutBox,
           // Bridge widget: resolvable so derived layouts render, absent from the toolbox.

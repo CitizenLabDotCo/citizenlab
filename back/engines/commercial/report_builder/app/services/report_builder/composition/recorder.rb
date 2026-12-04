@@ -29,13 +29,17 @@ module ReportBuilder
       # @param message [Hash] as the composer keeps it (see Messages).
       # @param usage [#input_tokens, #output_tokens, nil] the provider's counts for the
       #   round that produced an assistant message.
-      def record(message, usage: nil)
+      # @param replayed [Boolean] whether the next turn sends this back to the model.
+      #   False for an errand the run ran on the side, such as a translation: it is
+      #   worth keeping a record of, but it is not part of the conversation the model
+      #   continues, and replaying it would send the whole report back as prose.
+      def record(message, usage: nil, replayed: true)
         return if @run.nil?
 
         if message[:role] == 'assistant'
-          record_assistant(message, usage)
+          record_assistant(message, usage, replayed)
         else
-          record_user(message)
+          record_user(message, replayed)
         end
       rescue StandardError => e
         ErrorReporter.report(e, extra: { run_id: @run.id })
@@ -43,11 +47,12 @@ module ReportBuilder
 
       private
 
-      def record_assistant(message, usage)
+      def record_assistant(message, usage, replayed)
         row = append(
           role: 'assistant',
           content: Messages.assistant_text(message),
           displayed: false,
+          replayed: replayed,
           input_tokens: token_count(usage, :input_tokens),
           output_tokens: token_count(usage, :output_tokens)
         )
@@ -64,7 +69,7 @@ module ReportBuilder
 
       # A user message from the composer is the results of the calls just made, a
       # prompt, or both.
-      def record_user(message)
+      def record_user(message, replayed)
         message[:content].each do |block|
           result = block[:tool_result]
           next if result.nil?
@@ -76,7 +81,7 @@ module ReportBuilder
         end
 
         text = message[:content].filter_map { |block| block[:text] }.join("\n")
-        append(role: 'user', content: text, displayed: false) if text.present?
+        append(role: 'user', content: text, displayed: false, replayed: replayed) if text.present?
       end
 
       def append(**attributes)

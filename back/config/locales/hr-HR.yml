@@ -184,6 +184,8 @@ hr-HR:
       logic_go_to_section: Sljedeće idite na <strong>%{section}</strong>.
       logic_if_answered_end: Ako ste odgovorili <strong>%{option}</strong> na pitanje %{question}, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
       logic_if_answered_go_to: Ako ste odgovorili <strong>%{option}</strong> na pitanje %{question}, sljedeće idite na <strong>%{section}</strong>.
+      logic_if_not_answered_end: Ako niste odgovorili na pitanje %{question}, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_not_answered_go_to: Ako niste odgovorili na pitanje %{question}, prijeđite na <strong>%{section}</strong>.
       logic_no_further_questions: Na temelju vaših odgovora, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
       logic_section: Odjeljak %{letter}
       matrix_print_description: Za svaki red označite jedan krug križićem kako biste naznačili svoju preferenciju.

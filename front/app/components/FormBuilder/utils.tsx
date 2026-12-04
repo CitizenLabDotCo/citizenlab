@@ -6,7 +6,6 @@ import { SupportedLocale } from 'typings';
 import {
   ICustomFieldInputType,
   IFlatCustomField,
-  IFlatCustomFieldWithIndex,
 } from 'api/custom_fields/types';
 import { IPhaseData } from 'api/phases/types';
 
@@ -14,6 +13,7 @@ import { isNilOrError } from 'utils/helperUtils';
 
 import CharacterLimitSettings from './components/FormBuilderSettings/CharacterLimitSettings';
 import ConfigOptionsWithLocaleSwitcher from './components/FormBuilderSettings/ConfigOptionsWithLocaleSwitcher';
+import { FieldEditor } from './components/FormBuilderSettings/fieldEditor';
 import FieldGroupSettings from './components/FormBuilderSettings/FieldGroupSettings';
 import LinearAndRatingSettings from './components/FormBuilderSettings/LinearAndRatingSettings';
 import MatrixSettings from './components/FormBuilderSettings/MatrixSettings';
@@ -87,26 +87,38 @@ export const getIsPostingEnabled = (
 // TODO: Clean this up and make it an actual component
 // Function to return additional settings based on input type
 export function getAdditionalSettings(
-  field: IFlatCustomFieldWithIndex,
-  inputType: ICustomFieldInputType,
+  editor: FieldEditor,
   locales: SupportedLocale[],
   platformLocale: SupportedLocale
 ) {
-  switch (inputType) {
+  const { field, update, touch, error } = editor;
+  const optionsEditor = (
+    <ConfigOptionsWithLocaleSwitcher
+      options={field.options ?? []}
+      onChange={(updateOptions) =>
+        update((field) => ({ options: updateOptions(field.options ?? []) }))
+      }
+      onBlur={() => touch('options')}
+      error={error('options')}
+      locales={locales}
+      platformLocale={platformLocale}
+      inputType={field.input_type}
+    />
+  );
+
+  switch (field.input_type) {
     case 'sentiment_linear_scale':
       return (
         <SentimentLinearScaleSettings
+          editor={editor}
           platformLocale={platformLocale}
-          maximumName={`customFields.${field.index}.maximum`}
-          askFollowUpName={`customFields.${field.index}.ask_follow_up`}
-          labelBaseName={`customFields.${field.index}`}
           locales={locales}
         />
       );
     case 'matrix_linear_scale':
       return (
         <MatrixSettings
-          field={field}
+          editor={editor}
           locales={locales}
           platformLocale={platformLocale}
         />
@@ -115,113 +127,46 @@ export function getAdditionalSettings(
     case 'multiselect':
       return (
         <>
-          <ConfigOptionsWithLocaleSwitcher
-            name={`customFields.${field.index}.options`}
-            locales={locales}
-            platformLocale={platformLocale}
-            inputType={field.input_type}
-          />
-          <MultiselectSettings
-            selectOptionsName={`customFields.${field.index}.options`}
-            minimumSelectCountName={`customFields.${field.index}.minimum_select_count`}
-            maximumSelectCountName={`customFields.${field.index}.maximum_select_count`}
-            selectCountToggleName={`customFields.${field.index}.select_count_enabled`}
-          />
-          <OptionsSettings
-            inputType={field.input_type}
-            randomizeName={`customFields.${field.index}.random_option_ordering`}
-            dropdownLayoutName={`customFields.${field.index}.dropdown_layout`}
-            selectOptionsName={`customFields.${field.index}.options`}
-          />
+          {optionsEditor}
+          <MultiselectSettings editor={editor} />
+          <OptionsSettings editor={editor} />
         </>
       );
     case 'ranking':
-      return (
-        <>
-          <ConfigOptionsWithLocaleSwitcher
-            name={`customFields.${field.index}.options`}
-            locales={locales}
-            platformLocale={platformLocale}
-            inputType={field.input_type}
-          />
-          <OptionsSettings
-            inputType={field.input_type}
-            randomizeName={`customFields.${field.index}.random_option_ordering`}
-            dropdownLayoutName={`customFields.${field.index}.dropdown_layout`}
-            selectOptionsName={`customFields.${field.index}.options`}
-          />
-        </>
-      );
     case 'select':
       return (
         <>
-          <ConfigOptionsWithLocaleSwitcher
-            name={`customFields.${field.index}.options`}
-            locales={locales}
-            platformLocale={platformLocale}
-            inputType={field.input_type}
-          />
-          <OptionsSettings
-            inputType={field.input_type}
-            randomizeName={`customFields.${field.index}.random_option_ordering`}
-            dropdownLayoutName={`customFields.${field.index}.dropdown_layout`}
-            selectOptionsName={`customFields.${field.index}.options`}
-          />
+          {optionsEditor}
+          <OptionsSettings editor={editor} />
         </>
       );
     case 'page':
       return (
         <>
-          <PageLayoutSettings
-            field={field}
-            pageLayoutName={`customFields.${field.index}.page_layout`}
-          />
-          <FieldGroupSettings locale={platformLocale} field={field} />
-          {field.key === 'form_end' && (
-            <PageButtonSettings
-              pageButtonLabelMultilocName={`customFields.${field.index}.page_button_label_multiloc`}
-              pageButtonLinkName={`customFields.${field.index}.page_button_link`}
-            />
-          )}
-          <PointSettings
-            mapConfigIdName={`customFields.${field.index}.map_config_id`}
-            pageLayoutName={`customFields.${field.index}.page_layout`}
-            field={field}
-          />
+          <PageLayoutSettings editor={editor} />
+          <FieldGroupSettings editor={editor} />
+          {field.key === 'form_end' && <PageButtonSettings editor={editor} />}
+          <PointSettings editor={editor} />
         </>
       );
     case 'linear_scale':
     case 'rating':
       return (
         <LinearAndRatingSettings
+          editor={editor}
           platformLocale={platformLocale}
-          maximumName={`customFields.${field.index}.maximum`}
-          labelBaseName={`customFields.${field.index}`}
           locales={locales}
-          inputType={inputType}
         />
       );
     case 'point':
     case 'line':
     case 'polygon':
-      return (
-        <PointSettings
-          mapConfigIdName={`customFields.${field.index}.map_config_id`}
-          field={field}
-        />
-      );
+      return <PointSettings editor={editor} />;
     case 'multipoint':
       return (
         <>
-          <PointSettings
-            mapConfigIdName={`customFields.${field.index}.map_config_id`}
-            field={field}
-          />
-          <PinCountSettings
-            minimumSelectCountName={`customFields.${field.index}.minimum_select_count`}
-            maximumSelectCountName={`customFields.${field.index}.maximum_select_count`}
-            selectCountToggleName={`customFields.${field.index}.select_count_enabled`}
-          />
+          <PointSettings editor={editor} />
+          <PinCountSettings editor={editor} />
         </>
       );
     case 'text':
@@ -230,18 +175,18 @@ export function getAdditionalSettings(
     case 'html_multiloc':
       return (
         <CharacterLimitSettings
-          minCharactersName={`customFields.${field.index}.min_characters`}
-          maxCharactersName={`customFields.${field.index}.max_characters`}
+          minCharacters={field.min_characters}
+          maxCharacters={field.max_characters}
+          onMinCharactersChange={(min_characters) => update({ min_characters })}
+          onMaxCharactersChange={(max_characters) => update({ max_characters })}
+          onMinCharactersBlur={() => touch('min_characters')}
+          onMaxCharactersBlur={() => touch('max_characters')}
+          minCharactersError={error('min_characters')}
+          maxCharactersError={error('max_characters')}
         />
       );
     case 'topic_ids':
-      return (
-        <TopicsSettings
-          minimumSelectCountName={`customFields.${field.index}.minimum_select_count`}
-          maximumSelectCountName={`customFields.${field.index}.maximum_select_count`}
-          selectCountToggleName={`customFields.${field.index}.select_count_enabled`}
-        />
-      );
+      return <TopicsSettings editor={editor} />;
     default:
       return null;
   }

@@ -1,6 +1,15 @@
 import { MessageDescriptor } from 'react-intl';
+import { Multiloc } from 'typings';
 
+import {
+  IFlatCreateCustomField,
+  IFlatCustomField,
+} from 'api/custom_fields/types';
+
+import { newFieldId } from 'components/FormBuilder/edit/state';
 import { Conflict, LogicConflictType } from 'components/FormBuilder/edit/utils';
+
+import { generateTempId } from 'utils/helperUtils';
 
 import messages from './messages';
 
@@ -60,3 +69,55 @@ export function getConflictMessageKey(
   // No conflicts found
   return undefined;
 }
+
+const addCopyNoun = (titleMultiloc: Multiloc, copyNoun: string) => {
+  const copiedTitleMultiloc: Multiloc = {};
+  Object.keys(titleMultiloc).forEach((locale) => {
+    const title = titleMultiloc[locale];
+    copiedTitleMultiloc[locale] = title !== '' ? `${title} (${copyNoun})` : '';
+  });
+  return copiedTitleMultiloc;
+};
+
+// A new, unsaved question with the same settings. It starts without logic, and
+// its options and statements are new too. The map config of a mapping question
+// isn't copied here: duplicating it is a request.
+export const buildFieldCopy = (
+  field: IFlatCustomField,
+  copyNoun: string
+): IFlatCreateCustomField => {
+  const {
+    id: _id,
+    logic: _logic,
+    key: _key,
+    code: _code,
+    title_multiloc,
+    options,
+    matrix_statements,
+    ...rest
+  } = field;
+
+  const copiedOptions = (options ?? []).map(
+    ({ id: _optionId, temp_id: _optionTempId, ...option }) => ({
+      ...option,
+      temp_id: generateTempId(),
+    })
+  );
+  const copiedStatements = (matrix_statements ?? []).map(
+    ({ id: _statementId, ...statement }) => ({
+      ...statement,
+      temp_id: generateTempId(),
+    })
+  );
+
+  return {
+    ...rest,
+    id: newFieldId(),
+    logic: { rules: [] },
+    title_multiloc: addCopyNoun(title_multiloc, copyNoun),
+    ...(copiedOptions.length > 0 ? { options: copiedOptions } : {}),
+    ...(copiedStatements.length > 0
+      ? { matrix_statements: copiedStatements }
+      : {}),
+  };
+};

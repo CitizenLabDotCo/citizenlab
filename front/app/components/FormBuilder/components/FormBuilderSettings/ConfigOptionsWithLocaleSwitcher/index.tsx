@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 import {
   Box,
@@ -8,27 +8,23 @@ import {
   Toggle,
   IconTooltip,
 } from '@citizenlab/cl2-component-library';
-import { get } from 'lodash-es';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import {
-  Controller,
-  useFieldArray,
-  useFormContext,
-  useWatch,
-} from 'react-hook-form';
-import { SupportedLocale, CLError, RHFErrors } from 'typings';
+import { flushSync } from 'react-dom';
+import { SupportedLocale } from 'typings';
 
 import { ICustomFieldInputType, IOptionsType } from 'api/custom_fields/types';
 
 import { List, Row } from 'components/admin/ResourceList';
 import SortableRow from 'components/admin/ResourceList/SortableRow';
 import { SectionField } from 'components/admin/Section';
-import Error, { TFieldName } from 'components/UI/Error';
 
 import { useIntl } from 'utils/cl-intl';
 import { convertUrlToUploadFile } from 'utils/fileUtils';
-import { generateTempId, isNilOrError } from 'utils/helperUtils';
+import { generateTempId } from 'utils/helperUtils';
+
+import { SettingError } from '../fieldEditor';
+import SettingErrorMessage from '../inputs/SettingErrorMessage';
 
 import messages from './messages';
 import SelectFieldOption, { OptionImageType } from './SelectFieldOption';
@@ -42,8 +38,13 @@ import {
 } from './utils';
 
 interface Props {
-  name: string;
-  onSelectedLocaleChange?: (locale: SupportedLocale) => void;
+  options: IOptionsType[];
+  // Gets the options as they are when the change is applied, which can be
+  // after an image upload during which other options were edited.
+  onChange: (update: (options: IOptionsType[]) => IOptionsType[]) => void;
+  // Shows the options' validation errors.
+  onBlur: () => void;
+  error?: SettingError;
   locales: SupportedLocale[];
   allowDeletingAllOptions?: boolean;
   platformLocale: SupportedLocale;
@@ -51,37 +52,37 @@ interface Props {
   listType?: ListType;
 }
 
-const ConfigSelectWithLocaleSwitcher = ({
-  onSelectedLocaleChange,
-  name,
+// The "other" option always comes last.
+const otherOptionLast = (options: IOptionsType[]) => [
+  ...options.filter((option) => !option.other),
+  ...options.filter((option) => option.other),
+];
+
+const isSameOption = (a: IOptionsType, b: IOptionsType) =>
+  a.id ? a.id === b.id : !!a.temp_id && a.temp_id === b.temp_id;
+
+const ConfigOptionsWithLocaleSwitcher = ({
+  options,
+  onChange,
+  onBlur,
+  error,
   locales,
   allowDeletingAllOptions = false,
   listType = 'default',
   platformLocale,
   inputType,
 }: Props) => {
-  const {
-    control,
-    formState: { errors: formContextErrors },
-    trigger,
-    setValue,
-  } = useFormContext();
-
-  // Handles drag and drop
-  const { move, update, append, remove, insert } = useFieldArray({
-    name,
-  });
-
-  const [selectedLocale, setSelectedLocale] = useState<SupportedLocale | null>(
-    platformLocale
-  );
+  const [selectedLocale, setSelectedLocale] =
+    useState<SupportedLocale>(platformLocale);
   const { formatMessage } = useIntl();
-  const selectOptions = useWatch({ name }) as any as IOptionsType[];
   const [optionImages, setOptionImages] = useState<OptionImageType>({});
   const optionImagesLoaded = useRef({});
 
+  const choices = otherOptionLast(options);
+  const hasOtherOption = choices.some((choice) => choice.other === true);
+
   useEffect(() => {
-    selectOptions.forEach((option) => {
+    options.forEach((option) => {
       const image = option.image;
 
       if (image?.attributes.versions.medium) {
@@ -104,310 +105,233 @@ const ConfigSelectWithLocaleSwitcher = ({
         }
       }
     });
-  }, [selectOptions, optionImages]);
+  }, [options]);
 
-  // Handles locale change
-  useEffect(() => {
-    setSelectedLocale(platformLocale);
-    onSelectedLocaleChange?.(platformLocale);
-  }, [platformLocale, onSelectedLocaleChange]);
-
-  const addOption = useCallback(() => {
-    const otherOptionIndex = selectOptions.findIndex(
-      (choice) => choice.other === true
-    );
-    const hasOtherOption = otherOptionIndex !== -1;
-
-    const insertIndex = hasOtherOption
-      ? otherOptionIndex
-      : selectOptions.length;
-
-    const newOption = {
+  const addOption = () => {
+    const insertIndex = hasOtherOption ? choices.length - 1 : choices.length;
+    // Logic rules refer to an unsaved option by its temp_id.
+    const newOption: IOptionsType = {
+      temp_id: generateTempId(),
       title_multiloc: {},
       ...(inputType === 'multiselect_image' && { image_id: '' }),
     };
 
-    insert(insertIndex, newOption);
+    // Rendered at once, so the new option's input exists to be focused.
+    flushSync(() => {
+      onChange(() => [
+        ...choices.slice(0, insertIndex),
+        newOption,
+        ...choices.slice(insertIndex),
+      ]);
+    });
     document.getElementById(`e2e-option-input-${insertIndex}`)?.focus();
-  }, [insert, inputType, selectOptions]);
-
-  // Handles adding an option when pressing enter
-  // It only works when the focus is on the input fields
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        document
-          .getElementById('select-options')
-          ?.contains(document.activeElement) &&
-        event.key === 'Enter'
-      ) {
-        addOption();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [addOption]);
-
-  const handleOnSelectedLocaleChange = useCallback(
-    (newSelectedLocale: SupportedLocale) => {
-      setSelectedLocale(newSelectedLocale);
-      onSelectedLocaleChange?.(newSelectedLocale);
-    },
-    [onSelectedLocaleChange]
-  );
-
-  const handleDragRow = useCallback(
-    (fromIndex: number, toIndex: number) => {
-      move(fromIndex, toIndex);
-    },
-    [move]
-  );
-
-  const removeOption = useCallback(
-    (index: number) => {
-      remove(index);
-      trigger();
-    },
-    [remove, trigger]
-  );
-
-  const addOtherOption = useCallback(() => {
-    append({
-      title_multiloc: { [platformLocale]: formatMessage(messages.other) },
-      other: true,
-    });
-  }, [append, platformLocale, formatMessage]);
-
-  const updateChoice = (choice: IOptionsType, index: number) => {
-    update(index, {
-      ...choice,
-      ...(!choice.id && !choice.temp_id ? { temp_id: generateTempId() } : {}),
-    });
   };
 
-  const updateChoiceTitle = useCallback(
-    (value: string, index: number, locale: SupportedLocale) => {
-      setValue(`${name}.${index}.title_multiloc.${locale}`, value);
-    },
-    [setValue, name]
-  );
+  const moveOption = (fromIndex: number, toIndex: number) => {
+    const moved = [...choices];
+    const [option] = moved.splice(fromIndex, 1);
+    moved.splice(toIndex, 0, option);
+    onChange(() => otherOptionLast(moved));
+  };
 
-  const handleMultilinePaste = useCallback(
-    (lines, index) => {
-      if (!selectedLocale) return;
-      if (lines.length > 20) return;
+  const removeOption = (index: number) => {
+    onChange(() => choices.filter((_, i) => i !== index));
+    onBlur();
+  };
 
-      updateFormOnMultlinePaste({
-        update,
-        append,
-        locale: selectedLocale,
-        lines,
-        index,
-        options: selectOptions,
-      });
-    },
-    [update, append, selectOptions, selectedLocale]
-  );
-
-  const defaultOptionValues = [{}];
-  const errors = get(formContextErrors, name) as RHFErrors;
-  const apiError = errors?.error && ([errors] as CLError[]);
-  const validationError = errors?.message;
-
-  const toggleOtherOption = useCallback(() => {
-    const hasOtherOption = selectOptions.some(
-      (choice) => choice.other === true
+  const updateChoice = (
+    choice: IOptionsType,
+    changes: Partial<IOptionsType>
+  ) => {
+    onChange((options) =>
+      options.map((option) =>
+        isSameOption(option, choice) ? { ...option, ...changes } : option
+      )
     );
-    if (hasOtherOption) {
-      removeOption(selectOptions.length - 1);
-    } else {
-      addOtherOption();
-    }
-  }, [selectOptions, addOtherOption, removeOption]);
+  };
 
-  if (!selectedLocale) {
-    return null;
-  }
+  const updateChoiceTitle = (
+    value: string,
+    index: number,
+    locale: SupportedLocale
+  ) => {
+    onChange(() =>
+      choices.map((choice, i) =>
+        i === index
+          ? {
+              ...choice,
+              title_multiloc: { ...choice.title_multiloc, [locale]: value },
+            }
+          : choice
+      )
+    );
+  };
+
+  const handleMultilinePaste = (lines: string[], index: number) => {
+    if (lines.length > 20) return;
+
+    const pasted = [...choices];
+    updateFormOnMultlinePaste({
+      update: (optionIndex, option) => {
+        pasted[optionIndex] = option;
+      },
+      append: (option) => {
+        pasted.push(option);
+      },
+      locale: selectedLocale,
+      lines,
+      index,
+      options: choices,
+    });
+    onChange(() => otherOptionLast(pasted));
+  };
+
+  const toggleOtherOption = () => {
+    if (hasOtherOption) {
+      removeOption(choices.length - 1);
+    } else {
+      onChange(() => [
+        ...choices,
+        {
+          temp_id: generateTempId(),
+          title_multiloc: { [platformLocale]: formatMessage(messages.other) },
+          other: true,
+        },
+      ]);
+    }
+  };
+
+  const canDeleteLastOption = allowDeletingAllOptions || choices.length > 1;
+  const validatedValues = choices.map((choice) => ({
+    title_multiloc: choice.title_multiloc,
+  }));
 
   return (
-    <>
-      <Controller
-        name={name}
-        control={control}
-        defaultValue={defaultOptionValues}
-        render={({ field: { ref: _ref, value: options, onBlur } }) => {
-          const choices: IOptionsType[] = options;
-          const hasOtherOption = choices.some(
-            (choice) => choice.other === true
-          );
+    <Box
+      as="fieldset"
+      border="none"
+      p="0"
+      m="0"
+      onBlur={onBlur}
+      // Enter in one of the option inputs adds an option.
+      onKeyDown={(event: React.KeyboardEvent) => {
+        if (event.key === 'Enter') addOption();
+      }}
+      id="select-options"
+    >
+      <SectionField>
+        <Box
+          display="flex"
+          flexWrap="wrap"
+          justifyContent="space-between"
+          marginBottom="12px"
+        >
+          <Box marginTop="4px" marginRight="8px">
+            <Label>{formatMessage(getFieldLabelText(listType))}</Label>
+          </Box>
+          <Box>
+            <LocaleSwitcher
+              onSelectedLocaleChange={(locale: SupportedLocale) =>
+                setSelectedLocale(locale)
+              }
+              locales={locales}
+              selectedLocale={selectedLocale}
+              values={validatedValues}
+            />
+          </Box>
+        </Box>
+        <DndProvider backend={HTML5Backend}>
+          <List key={choices.length}>
+            {choices.map((choice, index) => {
+              const multilinePasteAllowed = allowMultilinePaste({
+                options: choices,
+                index,
+                locale: selectedLocale,
+              });
 
-          const canDeleteLastOption =
-            allowDeletingAllOptions || choices.length > 1;
-          const validatedValues = choices.map((choice) => ({
-            title_multiloc: choice.title_multiloc,
-          }));
+              return (
+                <Box key={index}>
+                  {choice.other === true ? (
+                    <Row key={choice.id || choice.temp_id} isLastItem={true}>
+                      <SelectFieldOption
+                        choice={choice}
+                        index={index}
+                        locale={selectedLocale}
+                        inputType={inputType}
+                        canDeleteLastOption={canDeleteLastOption}
+                        removeOption={removeOption}
+                        onChoiceUpdate={updateChoice}
+                        onTitleChange={updateChoiceTitle}
+                        optionImages={optionImages}
+                      />
+                    </Row>
+                  ) : (
+                    <SortableRow
+                      id={
+                        choice.temp_id
+                          ? `${choice.temp_id}-${index}`
+                          : `${choice.id}-${index}`
+                      }
+                      index={index}
+                      moveRow={moveOption}
+                      dragByHandle
+                    >
+                      <SelectFieldOption
+                        choice={choice}
+                        index={index}
+                        locale={selectedLocale}
+                        inputType={inputType}
+                        canDeleteLastOption={canDeleteLastOption}
+                        optionImages={optionImages}
+                        removeOption={removeOption}
+                        onChoiceUpdate={updateChoice}
+                        onTitleChange={updateChoiceTitle}
+                        onMultilinePaste={
+                          multilinePasteAllowed
+                            ? handleMultilinePaste
+                            : undefined
+                        }
+                      />
+                    </SortableRow>
+                  )}
+                </Box>
+              );
+            })}
+          </List>
+        </DndProvider>
+        <Button
+          icon="plus-circle"
+          buttonStyle="secondary-outlined"
+          data-cy="e2e-add-answer"
+          onClick={addOption}
+          text={formatMessage(getAddButtonText(listType))}
+          type="button"
+        />
 
-          return (
-            <Box
-              as="fieldset"
-              border="none"
-              p="0"
-              m="0"
-              onBlur={() => {
-                onBlur();
-                trigger();
-              }}
-              id="select-options"
-            >
-              <SectionField>
-                <Box
-                  display="flex"
-                  flexWrap="wrap"
-                  justifyContent="space-between"
-                  marginBottom="12px"
-                >
-                  <Box marginTop="4px" marginRight="8px">
-                    <Label>{formatMessage(getFieldLabelText(listType))}</Label>
-                  </Box>
-                  <Box>
-                    <LocaleSwitcher
-                      onSelectedLocaleChange={handleOnSelectedLocaleChange}
-                      locales={!isNilOrError(locales) ? locales : []}
-                      selectedLocale={selectedLocale}
-                      values={validatedValues}
+        <SettingErrorMessage error={error} />
+
+        {!inputTypesNoOther.includes(inputType) && (
+          <Box mt="24px" data-cy="e2e-other-option-toggle">
+            <Toggle
+              label={
+                <Box display="flex">
+                  {formatMessage(messages.otherOption)}
+                  <Box pl="4px">
+                    <IconTooltip
+                      placement="top-start"
+                      content={formatMessage(messages.otherOptionTooltip)}
                     />
                   </Box>
                 </Box>
-                <DndProvider backend={HTML5Backend}>
-                  {/* TODO: Fix this the next time the file is edited. */}
-                  {/* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition */}
-                  <List key={choices?.length}>
-                    {choices // TODO: Fix this the next time the file is edited.
-                      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-                      ?.sort((a, b) => {
-                        const aValue = a.other ? 1 : 0;
-                        const bValue = b.other ? 1 : 0;
-
-                        return aValue - bValue;
-                      })
-                      .map((choice, index) => {
-                        const multilinePasteAllowed = allowMultilinePaste({
-                          options,
-                          index,
-                          locale: selectedLocale,
-                        });
-
-                        return (
-                          <Box key={index}>
-                            {choice.other === true ? (
-                              <Row
-                                key={choice.id || choice.temp_id}
-                                isLastItem={true}
-                              >
-                                <SelectFieldOption
-                                  choice={choice}
-                                  index={index}
-                                  locale={selectedLocale}
-                                  inputType={inputType}
-                                  canDeleteLastOption={canDeleteLastOption}
-                                  removeOption={removeOption}
-                                  onChoiceUpdate={updateChoice}
-                                  onTitleChange={updateChoiceTitle}
-                                  optionImages={optionImages}
-                                />
-                              </Row>
-                            ) : (
-                              <SortableRow
-                                id={
-                                  choice.temp_id
-                                    ? `${choice.temp_id}-${index}`
-                                    : `${choice.id}-${index}`
-                                }
-                                index={index}
-                                moveRow={handleDragRow}
-                                dragByHandle
-                              >
-                                <SelectFieldOption
-                                  choice={choice}
-                                  index={index}
-                                  locale={selectedLocale}
-                                  inputType={inputType}
-                                  canDeleteLastOption={canDeleteLastOption}
-                                  optionImages={optionImages}
-                                  removeOption={removeOption}
-                                  onChoiceUpdate={updateChoice}
-                                  onTitleChange={updateChoiceTitle}
-                                  onMultilinePaste={
-                                    multilinePasteAllowed
-                                      ? handleMultilinePaste
-                                      : undefined
-                                  }
-                                />
-                              </SortableRow>
-                            )}
-                          </Box>
-                        );
-                      })}
-                  </List>
-                </DndProvider>
-                <Button
-                  icon="plus-circle"
-                  buttonStyle="secondary-outlined"
-                  data-cy="e2e-add-answer"
-                  onClick={addOption}
-                  text={formatMessage(getAddButtonText(listType))}
-                  type="button"
-                />
-
-                {validationError && (
-                  <Error
-                    marginTop="8px"
-                    marginBottom="8px"
-                    text={validationError}
-                    scrollIntoView={false}
-                  />
-                )}
-                {apiError && (
-                  <Error
-                    fieldName={name as TFieldName}
-                    apiErrors={apiError}
-                    marginTop="8px"
-                    marginBottom="8px"
-                    scrollIntoView={false}
-                  />
-                )}
-
-                {!inputTypesNoOther.includes(inputType) && (
-                  <Box mt="24px" data-cy="e2e-other-option-toggle">
-                    <Toggle
-                      label={
-                        <Box display="flex">
-                          {formatMessage(messages.otherOption)}
-                          <Box pl="4px">
-                            <IconTooltip
-                              placement="top-start"
-                              content={formatMessage(
-                                messages.otherOptionTooltip
-                              )}
-                            />
-                          </Box>
-                        </Box>
-                      }
-                      checked={hasOtherOption}
-                      onChange={toggleOtherOption}
-                    />
-                  </Box>
-                )}
-              </SectionField>
-            </Box>
-          );
-        }}
-      />
-    </>
+              }
+              checked={hasOtherOption}
+              onChange={toggleOtherOption}
+            />
+          </Box>
+        )}
+      </SectionField>
+    </Box>
   );
 };
 
-export default ConfigSelectWithLocaleSwitcher;
+export default ConfigOptionsWithLocaleSwitcher;

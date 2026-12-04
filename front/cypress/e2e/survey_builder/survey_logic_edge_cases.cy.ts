@@ -1,3 +1,5 @@
+import { v4 as uuidv4 } from 'uuid';
+
 import {
   adminRequest,
   createSurveyWithFields,
@@ -47,14 +49,15 @@ describe('Survey logic edge cases (respondent form)', () => {
     }
   });
 
-  it('goes to the next page instead of the any-other-answer target for a select, while the results treat that page as skipped (currently existing bug, B2)', () => {
+  it('follows the any-other-answer rule of a select, and the results treat the skipped page the same way', () => {
     const question = 'Where do you live?';
     const optionWithRule = 'City centre';
     const optionWithoutRule = 'Somewhere else';
+    const pageThree = uuidv4();
 
     createSurveyWithFields(
       [
-        firstPage('p1'),
+        firstPage(),
         selectQuestion({
           title: question,
           options: [
@@ -62,15 +65,15 @@ describe('Survey logic edge cases (respondent form)', () => {
             { tempId: 'opt-elsewhere', title: optionWithoutRule },
           ],
           rules: [
-            { if: 'opt-centre', goto_page_id: 'p3' },
-            { if: 'any_other_answer', goto_page_id: 'p3' },
+            { if: 'opt-centre', goto_page_id: pageThree },
+            { if: 'any_other_answer', goto_page_id: pageThree },
           ],
         }),
-        page('p2', 'Page two'),
+        page('Page two'),
         textQuestion(PAGE_2_QUESTION),
-        page('p3', 'Page three'),
+        page('Page three', { id: pageThree }),
         textQuestion(PAGE_3_QUESTION),
-        endPage('end'),
+        endPage(),
       ],
       (id) => {
         projectId = id;
@@ -96,24 +99,18 @@ describe('Survey logic edge cases (respondent form)', () => {
       pickOption(optionWithoutRule);
       cy.clickInputFormPageButton('e2e-next-page');
       cy.wait('@updateIdea');
-      cy.dataCy('e2e-page-number-2').should('exist');
-      cy.contains(PAGE_2_QUESTION).should('exist');
-
-      cy.get(`input#${page2Question.attributes.key}`).type('Seen anyway');
-      cy.clickInputFormPageButton('e2e-next-page');
-      cy.wait('@updateIdea');
       cy.dataCy('e2e-page-number-3').should('exist');
+      cy.contains(PAGE_2_QUESTION).should('not.exist');
 
       cy.clickInputFormPageButton('e2e-submit-form');
       cy.wait('@updateIdea').then((interception) => {
         const idea: Record<string, unknown> = interception.request.body.idea;
         expect(idea.publication_status).to.equal('published');
-        expect(idea[page2Question.attributes.key]).to.equal('Seen anyway');
+        expect(idea[page2Question.attributes.key]).to.equal(undefined);
       });
       cy.dataCy('e2e-after-submission').should('exist');
 
-      // The results apply the any-other-answer rule, so the answered page-two
-      // question counts as not seen
+      // The results apply the any-other-answer rule too
       adminRequest<SurveyResultsResponse>({
         method: 'GET',
         url: `web_api/v1/phases/${survey.phaseId}/survey_results`,
@@ -157,23 +154,24 @@ describe('Survey logic edge cases (respondent form)', () => {
     const sceneryQuestion = 'Describe the scenery';
     const remarksQuestion = 'Any final remarks?';
     let ideaId: string | undefined;
+    const pageThree = uuidv4();
 
     createSurveyWithFields(
       [
-        firstPage('p1'),
+        firstPage(),
         selectQuestion({
           title: 'Which route do you take?',
           options: [
             { tempId: 'opt-scenic', title: 'Scenic route' },
             { tempId: 'opt-direct', title: 'Direct route' },
           ],
-          rules: [{ if: 'opt-direct', goto_page_id: 'p3' }],
+          rules: [{ if: 'opt-direct', goto_page_id: pageThree }],
         }),
-        page('p2', 'Page two'),
+        page('Page two'),
         textQuestion(sceneryQuestion),
-        page('p3', 'Page three'),
+        page('Page three', { id: pageThree }),
         textQuestion(remarksQuestion),
-        endPage('end'),
+        endPage(),
       ],
       (id) => {
         projectId = id;

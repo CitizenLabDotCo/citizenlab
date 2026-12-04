@@ -76,7 +76,7 @@ describe ReportBuilder::Composition::SystemPrompt do
       # The report skill is private, so the example skill stands in for it.
       example_skill = AIAssistant::Skill.find('example-skill', ['references/guide.md'])
       allow(AIAssistant::Skill).to receive(:find)
-        .with('project-report', described_class::SKILL_FILES)
+        .with('project-report-in-app', described_class::SKILL_FILES)
         .and_return(example_skill)
 
       text = prompt.text

@@ -253,12 +253,17 @@ class ProjectsFinderAdminService
     raw_max_start_date = params[:max_start_date]
     return scope if raw_min_start_date.blank? && raw_max_start_date.blank?
 
-    min_start_date = parse_date(raw_min_start_date) || Date.new(1970, 1, 1)
-    max_start_date = parse_date(raw_max_start_date) || Date.new(2100, 1, 1)
+    min_start_date = parse_date(raw_min_start_date)&.to_date || Date.new(1970, 1, 1)
+    max_start_date = parse_date(raw_max_start_date)&.to_date || Date.new(2100, 1, 1)
 
+    # start_at is a timestamp at tenant-local midnight, so compare against
+    # tenant-local day boundaries rather than bare dates (read as UTC midnight).
     overlapping_project_ids = Phase
       .group(:project_id)
-      .having('min(start_at) >= ? AND min(start_at) <= ?', min_start_date, max_start_date)
+      .having(
+        'min(start_at) >= ? AND min(start_at) < ?',
+        min_start_date.in_time_zone, max_start_date.next_day.in_time_zone
+      )
       .select(:project_id)
 
     scope.where(id: overlapping_project_ids)
