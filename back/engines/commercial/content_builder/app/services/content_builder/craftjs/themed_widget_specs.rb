@@ -2,11 +2,11 @@
 
 module ContentBuilder
   module Craftjs
-    # Widget conventions for the Block Library widgets. Every public builder resolves all of
+    # Widget conventions for the themed widgets. Every public builder resolves all of
     # them, so WidgetSpecs and HomepageWidgetSpecs both merge these in.
-    module LibraryWidgetSpecs
+    module ThemedWidgetSpecs
       SPECS = {
-        'LibraryDivider' => {}
+        'ThemedDivider' => {}
       }.freeze
     end
   end

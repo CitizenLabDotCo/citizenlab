@@ -118,7 +118,7 @@ module ContentBuilder
             'ctaType' => %w[customized_button no_button]
           }
         }
-      }.merge(LibraryWidgetSpecs::SPECS).freeze
+      }.merge(ThemedWidgetSpecs::SPECS).freeze
 
       PROJECT_PAGE_SPECS = SPECS.except(*CUSTOM_PAGE_WIDGETS).freeze
       # Homepage widget rules live in HomepageWidgetSpecs (keeps this module within length limits).

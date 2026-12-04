@@ -57,14 +57,14 @@ class McpServer::LayoutWidgets
       WhiteSpace — vertical spacing. props: {"size":"small"|"medium"|"large","withDivider":false}
         custom: {"title":{"id":"app.containers.AdminPage.ProjectDescription.whiteSpace","defaultMessage":"White space"}}
     DOC
-    'LibraryDivider' => <<~DOC,
-      LibraryDivider — a decorative break between two sections, from the Block Library. props: {}
-        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.LibraryDivider.dividerTitle","defaultMessage":"Divider"}}
-        It has no settings. It is drawn in the platform's block style (editorial, friendly or
-        magazine), which is one setting for the whole platform, not a prop: send no style, colour
+    'ThemedDivider' => <<~DOC,
+      ThemedDivider — a decorative break between two sections, one of the themed widgets. props: {}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle","defaultMessage":"Divider"}}
+        It has no settings. It is drawn in the platform's widget theme (editorial, friendly or
+        magazine), which is one setting for the whole platform, not a prop: send no theme, colour
         or size. The page spaces it from its neighbours itself, so put no WhiteSpace next to it.
         Use it instead of a WhiteSpace with withDivider when the page already holds widgets whose
-        name starts with Library, or the user asks for one. Creating one needs the 'block_library'
+        name starts with Themed, or the user asks for one. Creating one needs the 'themed_widgets'
         feature; one already on the page can be moved or deleted without it.
     DOC
     'AboutBox' => <<~DOC,
