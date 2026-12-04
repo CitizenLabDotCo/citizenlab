@@ -50,8 +50,24 @@ module AIAssistant
     end
 
     def valid_answers?(answers)
-      asked = @tool_call.arguments['questions'].pluck('question')
-      answers.present? && answers.all? { |answer| asked.include?(answer['question']) && answer['answer'].present? }
+      questions = @tool_call.arguments['questions'].index_by { |question| question['question'] }
+      answers.present? && answers.all? do |answer|
+        question = questions[answer['question']]
+        question.present? && valid_answer?(answer['answer'], multi_select: question['multi_select'])
+      end
+    end
+
+    # A multi-select question takes a list, so a comma in a written answer can't split it.
+    def valid_answer?(answer, multi_select:)
+      if multi_select
+        answer.is_a?(Array) && answer.present? && answer.all? { |text| non_blank_string?(text) }
+      else
+        non_blank_string?(answer)
+      end
+    end
+
+    def non_blank_string?(value)
+      value.is_a?(String) && value.present?
     end
 
     def decide(approved:, action:, reason: nil)

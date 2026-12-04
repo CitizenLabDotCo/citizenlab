@@ -113,7 +113,11 @@ resource 'AI assistant tool calls' do
 
   post 'web_api/v1/ai_assistant_tool_calls/:id/answer' do
     with_options scope: :ai_assistant_tool_call do
-      parameter :answers, 'The answers to the questions, each with its question and answer', required: true
+      parameter :answers, <<~DESC.squish, required: true
+        The answers to the questions, each with its question and answer. The answer to a
+        multi-select question is a list of strings: the options picked and any text the user wrote.
+        Other answers are one string.
+      DESC
     end
 
     let(:tool_call) do
@@ -121,10 +125,20 @@ resource 'AI assistant tool calls' do
         :ai_assistant_tool_call,
         message: create(:ai_assistant_message, conversation:, role: 'assistant'),
         name: 'ask_user',
-        arguments: { 'questions' => [{ 'question' => 'When should it start?', 'options' => %w[Soon Later] }] }
+        arguments: {
+          'questions' => [
+            { 'question' => 'When should it start?', 'options' => %w[Soon Later] },
+            { 'question' => 'Who is it for?', 'options' => %w[Youth Seniors], 'multi_select' => true }
+          ]
+        }
       )
     end
-    let(:answers) { [{ question: 'When should it start?', answer: 'Soon' }] }
+    let(:answers) do
+      [
+        { question: 'When should it start?', answer: 'Soon' },
+        { question: 'Who is it for?', answer: ['Youth', 'Students, 16 and over'] }
+      ]
+    end
 
     context 'when the owner' do
       before { header_token_for(conversation.user) }
@@ -138,7 +152,7 @@ resource 'AI assistant tool calls' do
       end
 
       example '[error] Answer questions that were not asked', document: false do
-        do_request(ai_assistant_tool_call: { answers: [{ question: 'Who is it for?', answer: 'Everyone' }] })
+        do_request(ai_assistant_tool_call: { answers: [{ question: 'Where will it run?', answer: 'Online' }] })
 
         assert_status 422
         expect(json_response_body.dig(:errors, :answers, 0, :error)).to eq 'invalid'

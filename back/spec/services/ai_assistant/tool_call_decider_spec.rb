@@ -111,10 +111,20 @@ describe AIAssistant::ToolCallDecider do
         :ai_assistant_tool_call,
         message: assistant_message,
         name: 'ask_user',
-        arguments: { 'questions' => [{ 'question' => 'When should it start?', 'options' => %w[Soon Later] }] }
+        arguments: {
+          'questions' => [
+            { 'question' => 'When should it start?', 'options' => %w[Soon Later] },
+            { 'question' => 'Who is it for?', 'options' => %w[Youth Seniors], 'multi_select' => true }
+          ]
+        }
       )
     end
-    let(:answers) { [{ 'question' => 'When should it start?', 'answer' => 'Soon' }] }
+    let(:answers) do
+      [
+        { 'question' => 'When should it start?', 'answer' => 'Soon' },
+        { 'question' => 'Who is it for?', 'answer' => ['Youth', 'Students, 16 and over'] }
+      ]
+    end
 
     before { tool_call.update!(status: 'executed') }
 
@@ -151,9 +161,8 @@ describe AIAssistant::ToolCallDecider do
 
       where(:case_name, :invalid_answers) do
         'no answers'       | []
-        'a blank answer'   | [{ 'question' => 'When should it start?', 'answer' => ' ' }]
         'no question'      | [{ 'answer' => 'Soon' }]
-        'another question' | [{ 'question' => 'Who is it for?', 'answer' => 'Everyone' }]
+        'another question' | [{ 'question' => 'Where will it run?', 'answer' => 'Online' }]
       end
 
       with_them do
@@ -164,8 +173,36 @@ describe AIAssistant::ToolCallDecider do
       end
     end
 
+    context 'with an answer of the wrong shape' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:case_name, :start_answer, :audience_answer) do
+        'a blank answer'                     | ' '      | %w[Youth]
+        'a list for a single-choice answer'  | %w[Soon] | %w[Youth]
+        'a number'                           | 3        | %w[Youth]
+        'a string for a multi-select answer' | 'Soon'   | 'Youth'
+        'an empty list'                      | 'Soon'   | []
+        'a blank item in the list'           | 'Soon'   | ['Youth', ' ']
+      end
+
+      with_them do
+        it 'refuses it' do
+          invalid_answers = [
+            { 'question' => 'When should it start?', 'answer' => start_answer },
+            { 'question' => 'Who is it for?', 'answer' => audience_answer }
+          ]
+
+          expect(described_class.new(question, user).answer!(invalid_answers)).to eq(:invalid_answers)
+          expect(question.reload.status).to eq('awaiting_user')
+        end
+      end
+    end
+
     it 'refuses answers longer than a message' do
-      long_answers = [{ 'question' => 'When should it start?', 'answer' => 'a' * AIAssistant::Message::MAX_CONTENT_LENGTH }]
+      long_answers = [
+        { 'question' => 'When should it start?', 'answer' => 'a' * AIAssistant::Message::MAX_CONTENT_LENGTH },
+        { 'question' => 'Who is it for?', 'answer' => %w[Youth] }
+      ]
 
       expect(described_class.new(question, user).answer!(long_answers)).to eq(:too_long)
       expect(question.reload.status).to eq('awaiting_user')

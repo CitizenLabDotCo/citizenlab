@@ -19,7 +19,7 @@ class WebApi::V1::AIAssistant::ToolCallsController < ApplicationController
   private
 
   def answer_params
-    params.require(:ai_assistant_tool_call).permit(answers: %i[question answer])[:answers].to_a.map(&:to_h)
+    params.require(:ai_assistant_tool_call).permit(answers: [:question, :answer, { answer: [] }])[:answers].to_a.map(&:to_h)
   end
 
   def set_tool_call
