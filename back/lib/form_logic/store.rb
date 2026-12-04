@@ -12,6 +12,7 @@ module FormLogic
   # `sync_from_stored!`, which runs wherever the stored logic changes.
   module Store
     class UnsupportedLogic < StandardError; end
+    class ShadowSyncFailed < StandardError; end
 
     module_function
 
@@ -24,6 +25,19 @@ module FormLogic
       result = LegacyNormalizer.new(fields.map { |field| field.dup.tap { |f| f.enabled = true } }).call
       write!(form, fields, result.logic)
       result.report
+    end
+
+    # `sync_from_stored!` for a save of the stored logic. Nothing reads the rows yet, so a failure
+    # is reported instead of failing the save; StoreCheck then shows the form as different.
+    def shadow_sync!(form)
+      ActiveRecord::Base.transaction(requires_new: true) { sync_from_stored!(form) }
+    rescue StandardError => e
+      begin
+        raise ShadowSyncFailed, "Syncing the logic rows of form #{form.id} failed: #{e.class}: #{e.message}"
+      rescue ShadowSyncFailed => failure
+        ErrorReporter.report(failure, extra: { form_id: form.id })
+      end
+      nil
     end
 
     # Replaces the form's rows with `logic`: engine logic keyed by the id of the page or question

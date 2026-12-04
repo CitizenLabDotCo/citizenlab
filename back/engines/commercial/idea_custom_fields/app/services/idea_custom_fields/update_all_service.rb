@@ -32,7 +32,7 @@ module IdeaCustomFields
         update_fields!(option_temp_ids_to_ids_mapping)
         @custom_form.reload if @custom_form.persisted?
         update_logic!(option_temp_ids_to_ids_mapping)
-        FormLogic::Store.sync_from_stored!(@custom_form) if @custom_form.persisted?
+        FormLogic::Store.shadow_sync!(@custom_form) if @custom_form.persisted?
         update_form!
       end
 

@@ -41,7 +41,7 @@ module CustomFields
         return if logic == cf.logic
 
         cf.update!(logic: logic)
-        FormLogic::Store.sync_from_stored!(cf.resource)
+        FormLogic::Store.shadow_sync!(cf.resource)
       end
 
       def delete_ranking_option_from_ideas(option)
