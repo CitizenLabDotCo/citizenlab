@@ -8,10 +8,13 @@
 # copy repeats every matching row: its queries get slow, and counts that are not distinct are too
 # high.
 #
-# Run it after the release in which `populate_types` inserts only the missing types; before that,
-# the next deploy adds the copies again. Re-running it is safe. Its report gives, per tenant, the
-# rows before and after and the unused types removed. It also lists, without changing them, the
-# published participation widgets that show votes, whose stored counts may be too high.
+# Run it after the release in which `populate_types` inserts only the missing types. Re-running it
+# is safe. Its report gives, per tenant, the rows before and after and the unused types removed.
+#
+# It also lists, without changing them, the published participation widgets that show votes, and
+# writes that list to a `_widgets_to_check` JSON file. Their stored counts may be too high, but
+# only on tenants that had copies of `basket` when the report was published: the list covers every
+# tenant, so it is wider than that.
 #
 #     rake single_use:remove_duplicate_dimension_types                     # dry run, all tenants
 #     rake 'single_use:remove_duplicate_dimension_types[execute]'          # write, all tenants
@@ -27,7 +30,9 @@ namespace :single_use do
 
     # Stored widget data keeps the counts of its publish date, so a participation widget published
     # while the copies existed may show too many votes. Listed only: correcting them is separate work.
-    summary = lambda do |_script|
+    summary = lambda do |script|
+      widgets_file = script.report_file.sub(/\.json\z/, '_widgets_to_check.json')
+      File.write(widgets_file, JSON.pretty_generate(reports_to_check))
       next if reports_to_check.empty?
 
       puts "\n   ⚠️  Published participation widgets with votes, to check for inflated counts:"
@@ -35,6 +40,7 @@ namespace :single_use do
         puts "\n      #{host}"
         rows.each { |row| puts "         report #{row[:report_id]}, widget #{row[:graph_id]}" }
       end
+      puts "\n   📝 Widgets to check: #{widgets_file}"
     end
 
     TenantScript.run(
@@ -44,15 +50,15 @@ namespace :single_use do
       tenants: Tenant.not_deleted,
       summary: summary
     ) do |tenant, script|
-      # The ids are UUIDs: sorting their text keeps the same row on every run.
-      groups = Analytics::DimensionType.order(Arel.sql('id::text')).group_by { |type| [type.name, type.parent] }
+      # Ordered, so that a dry run and the real run keep the same row of each type.
+      groups = Analytics::DimensionType.order(:id).group_by { |type| [type.name, type.parent] }
       copies = groups.values.flat_map { |types| types.drop(1) }
       unused = groups.reject { |(name, parent), _| listed.include?({ 'name' => name, 'parent' => parent }) }.values.map(&:first)
 
       if copies.any?
         rows = groups.values.sum(&:size)
         copies_by_type = copies.group_by { |type| [type.name, type.parent].compact.join('/') }.transform_values(&:size)
-        script.reporter.add_change(rows, rows - copies.size, context: { tenant: tenant.host, copies_removed: copies_by_type })
+        script.reporter.add_change(rows, rows - copies.size - unused.size, context: { tenant: tenant.host, copies_removed: copies_by_type })
       end
 
       unused.each do |type|
@@ -65,9 +71,10 @@ namespace :single_use do
         node = unit.report.layout&.craftjs_json&.dig(unit.graph_id)
         next unless node.is_a?(Hash) && node.dig('type', 'resolvedName') == 'ParticipationWidget'
 
-        # The third series of the widget's data is the votes (Queries::Analytics::Participation).
-        votes = unit.data.is_a?(Array) ? unit.data[2] : nil
-        next unless votes.is_a?(Array) && votes.any? { |row| row.is_a?(Hash) && row['count'].to_i.positive? }
+        # The widget's data holds the votes twice (Queries::Analytics::Participation): third, the
+        # series of its period; sixth, the total of its comparison period, if it has one.
+        votes = unit.data.is_a?(Array) ? unit.data.values_at(2, 5).grep(Array).flatten : []
+        next unless votes.any? { |row| row.is_a?(Hash) && row['count'].to_i.positive? }
 
         reports_to_check << { host: tenant.host, report_id: unit.report_id, graph_id: unit.graph_id }
       end

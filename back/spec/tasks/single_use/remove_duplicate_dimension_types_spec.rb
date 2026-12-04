@@ -45,6 +45,15 @@ describe 'single_use:remove_duplicate_dimension_types' do
     expect(pairs).to match_array(Analytics::PopulateDimensionsService.types.map { |type| type.values_at(:name, :parent) })
   end
 
+  it 'reports the rows before and after' do
+    store_copies_and_unused_type
+
+    expect { task.invoke('execute') }.to output.to_stdout
+
+    change = JSON.parse(File.read('remove_duplicate_dimension_types.json'))['changes'].first
+    expect(change.values_at('old_value', 'new_value')).to eq [20, 16]
+  end
+
   it 'leaves a platform with nothing to fix alone' do
     expect { task.invoke('execute') }
       .to not_change { Analytics::DimensionType.order(:id).pluck(:id) }
@@ -61,14 +70,53 @@ describe 'single_use:remove_duplicate_dimension_types' do
     expect(Analytics::FactParticipation.count).to eq 1
   end
 
-  it 'lists published participation widgets that show votes, without changing them' do
-    report = create(:report, phase: create(:phase))
-    report.layout.update!(craftjs_json: { 'ROOT' => {}, 'w1' => { 'type' => { 'resolvedName' => 'ParticipationWidget' } } })
-    unit = create(:published_graph_data_unit, report: report, graph_id: 'w1', data: [[], [], [{ 'count' => 3 }]])
+  context 'with published widgets' do
+    let(:report) { create(:report, phase: create(:phase)) }
+    let(:participation_widget) { { 'type' => { 'resolvedName' => 'ParticipationWidget' } } }
+    let(:no_votes) { [{ 'count' => 0 }] }
 
-    expect { task.invoke('execute') }
-      .to not_change { unit.reload.data }
-      .and output(/Published participation widgets with votes.*report #{report.id}, widget w1/m).to_stdout
+    def publish(graph_id, data)
+      create(:published_graph_data_unit, report: report, graph_id: graph_id, data: data)
+    end
+
+    before do
+      report.layout.update!(craftjs_json: {
+        'ROOT' => {},
+        'votes' => participation_widget,
+        'compared' => participation_widget,
+        'none' => participation_widget,
+        'other' => { 'type' => { 'resolvedName' => 'TextMultiloc' } }
+      })
+    end
+
+    it 'lists participation widgets that show votes, without changing them' do
+      unit = publish('votes', [[], [], [{ 'count' => 3 }]])
+
+      expect { task.invoke('execute') }
+        .to not_change { unit.reload.data }
+        .and output(/Published participation widgets with votes.*report #{report.id}, widget votes/m).to_stdout
+    end
+
+    it 'lists a widget with votes only in its comparison period' do
+      publish('compared', [[], [], [], no_votes, no_votes, [{ 'count' => 900 }]])
+
+      expect { task.invoke }.to output(/report #{report.id}, widget compared/).to_stdout
+    end
+
+    it 'leaves out widgets without votes and other widgets' do
+      publish('none', [[], [], [], no_votes, no_votes, no_votes])
+      publish('other', [[], [], [{ 'count' => 3 }]])
+
+      expect { task.invoke }.to output(/\A(?!.*Published participation widgets)/m).to_stdout
+    end
+
+    it 'writes the list to its own file, in a dry run too' do
+      publish('votes', [[], [], [{ 'count' => 3 }]])
+      list = [{ 'host' => Tenant.current.host, 'report_id' => report.id, 'graph_id' => 'votes' }]
+
+      expect { task.invoke }.to output(/Widgets to check/).to_stdout
+      expect(JSON.parse(File.read('remove_duplicate_dimension_types_dry_run_widgets_to_check.json'))).to eq list
+    end
   end
 end
 # rubocop:enable RSpec/DescribeClass
