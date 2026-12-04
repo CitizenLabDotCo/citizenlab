@@ -25,7 +25,7 @@ const ThemedDivider = () => {
   const padding = useCraftComponentDefaultPadding();
   const Layout = LAYOUTS[widgetTheme];
 
-  // At least 24px tall, so a thin style is easy to click and drag in the builder. It applies
+  // At least 24px tall, so a thin theme is easy to click and drag in the builder. It applies
   // on published pages too, so the builder shows what visitors see.
   return (
     <Box

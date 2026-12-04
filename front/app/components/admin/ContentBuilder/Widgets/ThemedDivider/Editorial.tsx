@@ -22,7 +22,7 @@ const SerifAsterisks = styled(Asterisks)`
 
 const Editorial = () => {
   const { data: appConfiguration } = useAppConfiguration();
-  // The style's serif gives way to a platform's own font.
+  // The theme's serif gives way to a platform's own font.
   const hasCustomFont =
     !!appConfiguration?.data.attributes.style?.customFontName;
 
