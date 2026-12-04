@@ -21,7 +21,8 @@ module Analysis
 
       def chat_async(prompt, **params)
         build_chat.ask(prompt, **params) do |chunk|
-          yield(chunk.content)
+          # Reasoning models stream their thinking first, in chunks without content.
+          yield(chunk.content) unless chunk.content.nil?
         end
       end
 

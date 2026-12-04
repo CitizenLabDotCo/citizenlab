@@ -149,6 +149,20 @@ RSpec.describe Analysis::LLM::RubyLLM do
     end
   end
 
+  describe 'chat_async' do
+    it 'yields the text of the chunks, skipping the reasoning ones' do
+      chunks = ['', nil, nil, 'Les', ' ', 'habitants']
+        .map { |content| instance_double(RubyLLM::Chunk, content:) }
+
+      allow(chat).to receive(:ask) { |_prompt, &on_chunk| chunks.each(&on_chunk) }
+
+      yielded = []
+      service.chat_async('Hello?') { |text| yielded << text }
+
+      expect(yielded).to eq(['', 'Les', ' ', 'habitants'])
+    end
+  end
+
   describe 'chat_params' do
     context 'when the model defines chat params' do
       let(:subclass) do
