@@ -1,4 +1,4 @@
-import React, { Dispatch, SetStateAction, useState } from 'react';
+import React, { Dispatch, SetStateAction } from 'react';
 
 import {
   Label,
@@ -46,25 +46,21 @@ interface Props {
   setLogo: (logo: UploadFile[] | null) => void;
 }
 
-interface ContrastRatios {
-  color_main: number | null;
-  color_secondary: number | null;
-  color_text: number | null;
-}
-
-interface ContrastRatioWarnings {
-  color_main: boolean;
-  color_secondary: boolean;
-  color_text: boolean;
-}
-
-type TenantColor = keyof ContrastRatios;
+type TenantColor = keyof BrandingColors;
 
 const TENANT_COLORS: TenantColor[] = [
   'color_main',
   'color_secondary',
   'color_text',
 ];
+
+const contrastRatioWithWhite = (hexColor: string) => {
+  const rgbColor = hexToRgb(hexColor);
+  if (!rgbColor) return null;
+
+  const { r, g, b } = rgbColor;
+  return calculateContrastRatio([255, 255, 255], [r, g, b]);
+};
 
 export default ({
   logo,
@@ -75,39 +71,8 @@ export default ({
 }: Props) => {
   const blockLibraryEnabled = useFeatureFlag({ name: 'block_library' });
 
-  const [contrastRatios, setContrastRatios] = useState<ContrastRatios>({
-    color_main: null,
-    color_secondary: null,
-    color_text: null,
-  });
-
-  const [contrastRatioWarnings, setContrastRatioWarnings] =
-    useState<ContrastRatioWarnings>({
-      color_main: false,
-      color_secondary: false,
-      color_text: false,
-    });
-
   const handleColorPickerOnChange =
     (colorName: TenantColor) => (hexColor: string) => {
-      let contrastRatio: number | null = null;
-      const rgbColor = hexToRgb(hexColor);
-
-      if (rgbColor) {
-        const { r, g, b } = rgbColor;
-        contrastRatio = calculateContrastRatio([255, 255, 255], [r, g, b]);
-      }
-
-      setContrastRatios((state) => ({
-        ...state,
-        [colorName]: contrastRatio,
-      }));
-
-      setContrastRatioWarnings((state) => ({
-        ...state,
-        [colorName]: contrastRatio && contrastRatio < 4.5 ? true : false,
-      }));
-
       setAttributesDiff((attributesDiff) => {
         return {
           ...attributesDiff,
@@ -185,9 +150,8 @@ export default ({
       </SubSectionTitle>
 
       {TENANT_COLORS.map((colorName) => {
-        const contrastRatioOfColor = contrastRatios[colorName];
-        const contrastRatioWarningOfColor = contrastRatioWarnings[colorName];
         const color = colors[colorName];
+        const contrastRatio = color ? contrastRatioWithWhite(color) : null;
 
         return (
           <SectionField key={colorName}>
@@ -213,7 +177,7 @@ export default ({
                 <FormattedMessage {...messages.secondaryColorBlockAccentHint} />
               </Text>
             )}
-            {contrastRatioWarningOfColor && contrastRatioOfColor && (
+            {contrastRatio !== null && contrastRatio < 4.5 && (
               <ContrastWarning>
                 <FormattedMessage
                   {...messages.contrastRatioTooLow}
@@ -228,7 +192,7 @@ export default ({
                       </a>
                     ),
                     lineBreak: <br />,
-                    contrastRatio: contrastRatioOfColor.toFixed(2),
+                    contrastRatio: contrastRatio.toFixed(2),
                   }}
                 />
               </ContrastWarning>
