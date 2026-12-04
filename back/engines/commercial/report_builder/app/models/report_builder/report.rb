@@ -23,7 +23,7 @@
 #  index_report_builder_reports_on_name_tsvector  (name_tsvector) USING gin
 #  index_report_builder_reports_on_owner_id       (owner_id)
 #  index_report_builder_reports_on_phase_id       (phase_id)
-#  index_report_builder_reports_on_project_id     (project_id) UNIQUE
+#  index_report_builder_reports_on_project_id     (project_id)
 #
 # Foreign Keys
 #
@@ -41,6 +41,7 @@ module ReportBuilder
     # never both.
     belongs_to :project, optional: true
     has_many :published_graph_data_units, dependent: :destroy
+    has_many :jobs_trackers, class_name: '::Jobs::Tracker', as: :context, dependent: :destroy
     # The conversation in which the model wrote and revised the report. One per report,
     # shared by everyone who may edit it, so it has no owner. Its runs are
     # AIAssistant::Run rows.
@@ -111,8 +112,8 @@ module ReportBuilder
             WHERE jobs_trackers.root_job_type = :job
               AND jobs_trackers.completed_at IS NULL
               AND jobs_trackers.created_at > :since
-              AND jobs_trackers.context_type = 'Project'
-              AND jobs_trackers.context_id = report_builder_reports.project_id
+              AND jobs_trackers.context_type = 'ReportBuilder::Report'
+              AND jobs_trackers.context_id = report_builder_reports.id
           )
         SQL
         job: ReportBuilder::GenerateReportJob.name,
@@ -124,8 +125,6 @@ module ReportBuilder
     }
 
     validates :name, uniqueness: true, allow_nil: true
-    validates :phase_id, uniqueness: true, unless: :supports_multiple_phase_reports?, allow_nil: true
-    validates :project_id, uniqueness: true, allow_nil: true
     validates :project_id, absence: true, if: :phase?
     validates :visible, inclusion: { in: [false], unless: :phase? }
     validates :year, numericality: { in: 2024..2050 }, allow_nil: true
@@ -213,14 +212,9 @@ module ReportBuilder
     # same question the listable scope asks in SQL, for a single report. Failed
     # jobs complete their tracker (with job_errors), so they don't block a new run.
     def running_generation_tracker
-      context = phase || project
-      # A report about neither cannot be generated, and `context: nil` would match
-      # trackers that have none.
-      return nil if context.nil?
-
       ::Jobs::Tracker
         .where(
-          context: context,
+          context: self,
           root_job_type: ReportBuilder::GenerateReportJob.name,
           completed_at: nil
         )
@@ -245,10 +239,6 @@ module ReportBuilder
       notifications.each do |notification|
         notification.destroy! unless notification.update(report: nil)
       end
-    end
-
-    def supports_multiple_phase_reports?
-      phase&.pmethod&.supports_multiple_phase_reports?
     end
   end
 end

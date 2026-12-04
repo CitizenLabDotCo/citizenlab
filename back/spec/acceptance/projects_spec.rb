@@ -191,6 +191,43 @@ resource 'Projects' do
     get 'web_api/v1/projects/:id' do
       let(:id) { @projects.first.id }
 
+      example 'Get the reports of a project while LLM reporting is on', document: false do
+        first_report = create(:report, project: @projects.first, created_at: 2.days.ago)
+        later_report = create(:report, project: @projects.first, created_at: 1.day.ago)
+        SettingsService.new.activate_feature!('llm_reporting')
+
+        do_request
+        expect(json_response.dig(:data, :relationships, :report, :data, :id)).to eq first_report.id
+        expect(json_response.dig(:data, :relationships, :reports, :data).pluck(:id))
+          .to eq [first_report.id, later_report.id]
+      end
+
+      example 'Get the reports of a project as its moderator', document: false do
+        report = create(:report, project: @projects.first)
+        SettingsService.new.activate_feature!('llm_reporting')
+        header_token_for create(:project_moderator, projects: [@projects.first])
+
+        do_request
+        expect(json_response.dig(:data, :relationships, :reports, :data).pluck(:id)).to eq [report.id]
+      end
+
+      example 'Leave the list of reports of a project out for a resident', document: false do
+        create(:report, project: @projects.first)
+        SettingsService.new.activate_feature!('llm_reporting')
+        header_token_for create(:user)
+
+        do_request
+        assert_status 200
+        expect(json_response.dig(:data, :relationships).keys).not_to include :reports
+      end
+
+      example 'Leave the reports of a project out while LLM reporting is off', document: false do
+        create(:report, project: @projects.first)
+
+        do_request
+        expect(json_response.dig(:data, :relationships).keys).not_to include(:report, :reports)
+      end
+
       example 'Get one project by id' do
         Permissions::PermissionsUpdateService.new.update_all_permissions
         do_request
