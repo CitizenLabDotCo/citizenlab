@@ -95,6 +95,25 @@ RSpec.describe Analysis::LLM::RubyLLM do
         expect { service.chat(message) }
           .to raise_error(Analysis::LLM::UnsupportedAttachmentError, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
       end
+
+      it 'deletes the tempfiles already written when a later file cannot be attached' do
+        pdf = create(:global_file)
+        xlsx = build(:global_file, name: 'data.xlsx', mime_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        message = Analysis::LLM::Message.new('Summarize', pdf, xlsx)
+
+        # Set up after the factories, so only the tempfiles written by `chat` are recorded.
+        tempfiles = []
+        allow(Tempfile).to receive(:new).and_wrap_original do |original, *args, **kwargs|
+          original.call(*args, **kwargs).tap do |tempfile|
+            allow(tempfile).to receive(:close!).and_call_original
+            tempfiles << tempfile
+          end
+        end
+
+        expect { service.chat(message) }.to raise_error(Analysis::LLM::UnsupportedAttachmentError)
+        expect(tempfiles.size).to eq(1)
+        expect(tempfiles.first).to have_received(:close!)
+      end
     end
 
     context 'mixed files' do

@@ -74,6 +74,10 @@ module Analysis
         end
 
         [texts.join("\n"), tempfiles]
+      rescue StandardError
+        # The caller never gets these tempfiles, so nothing else can delete them.
+        tempfiles&.each(&:close!)
+        raise
       end
 
       # RubyLLM's `with:` param expects local file paths, not Files::File objects.
