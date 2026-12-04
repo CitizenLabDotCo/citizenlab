@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Lägg till frågor för att ladda ner formuläret",
   "app.containers.Admin.projects.project.addStatement": "Lägg till",
   "app.containers.Admin.projects.project.addTitleToCreate": "Lägg till en titel för att skapa metoden",
-  "app.containers.Admin.projects.project.addVotingOption": "Lägg till bidrag",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Sammanfattning av AI",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Kommentarer",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Sammanfattning av kommentarer är tillgänglig när det finns 5 eller fler kommentarer.",

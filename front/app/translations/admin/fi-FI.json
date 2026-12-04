@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Lisää kysymyksiä ladataksesi lomakkeen",
   "app.containers.Admin.projects.project.addStatement": "Lisää",
   "app.containers.Admin.projects.project.addTitleToCreate": "Lisää otsikko luodaksesi osallistumistavan",
-  "app.containers.Admin.projects.project.addVotingOption": "Lisää syöte",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "AI yhteenveto",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Kommentit",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Kommenttien yhteenveto on käytettävissä, kun kommentteja on 5 tai enemmän.",

@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Pievienojiet jautājumus, lai lejupielādētu veidlapu",
   "app.containers.Admin.projects.project.addStatement": "Pievienot",
   "app.containers.Admin.projects.project.addTitleToCreate": "Pievienojiet nosaukumu, lai izveidotu metodi",
-  "app.containers.Admin.projects.project.addVotingOption": "Pievienot iesniegumu",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "AI kopsavilkums",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Komentāri",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Komentāru kopsavilkums ir pieejams, ja ir 5 vai vairāk komentāri.",

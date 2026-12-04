@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Ajoutez des questions pour télécharger le formulaire",
   "app.containers.Admin.projects.project.addStatement": "Ajouter",
   "app.containers.Admin.projects.project.addTitleToCreate": "Ajouter un titre pour créer la méthode",
-  "app.containers.Admin.projects.project.addVotingOption": "Ajouter une contribution",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Résumé",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Commentaires",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "La fonction résumé est uniquement disponible à partir de 5 commentaires.",

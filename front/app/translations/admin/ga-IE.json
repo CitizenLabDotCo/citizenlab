@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Cuir ceisteanna leis chun an fhoirm a íoslódáil",
   "app.containers.Admin.projects.project.addStatement": "Cuir leis",
   "app.containers.Admin.projects.project.addTitleToCreate": "Cuir teideal leis chun an modh a chruthú",
-  "app.containers.Admin.projects.project.addVotingOption": "Cuir ionchur leis",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Achoimre ar Intleacht Shaorga",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Tráchtanna",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Bíonn achoimre ar thráchtanna ar fáil nuair a bhíonn 5 thrácht nó níos mó ann.",

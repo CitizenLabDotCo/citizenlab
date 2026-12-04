@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Tilføj spørgsmål for at downloade formularen",
   "app.containers.Admin.projects.project.addStatement": "Tilføj",
   "app.containers.Admin.projects.project.addTitleToCreate": "Tilføj en titel for at oprette metoden",
-  "app.containers.Admin.projects.project.addVotingOption": "Tilføj input",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Sammenfatning af AI",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Kommentarer",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Sammenfatning af kommentarer er tilgængelig, når der er 5 eller flere kommentarer.",

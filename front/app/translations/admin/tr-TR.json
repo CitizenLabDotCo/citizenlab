@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Formu indirmek için sorular ekleyin",
   "app.containers.Admin.projects.project.addStatement": "Ekle",
   "app.containers.Admin.projects.project.addTitleToCreate": "Yöntemi oluşturmak için bir başlık ekleyin",
-  "app.containers.Admin.projects.project.addVotingOption": "Girdi ekle",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Yapay Zeka Özeti",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Yorumlar",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Yorum özeti, 5 veya daha fazla yorum olduğunda kullanılabilir.",

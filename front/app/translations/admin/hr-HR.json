@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Dodajte pitanja kako biste preuzeli obrazac",
   "app.containers.Admin.projects.project.addStatement": "Dodaj",
   "app.containers.Admin.projects.project.addTitleToCreate": "Dodajte naslov za izradu metode",
-  "app.containers.Admin.projects.project.addVotingOption": "Dodaj doprinos",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "AI Sažetak",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Komentari",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Sažetak komentara dostupan je kada ima 5 ili više komentara.",

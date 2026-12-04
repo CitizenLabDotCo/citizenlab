@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Pridėkite klausimų, kad galėtumėte atsisiųsti formą",
   "app.containers.Admin.projects.project.addStatement": "Pridėti",
   "app.containers.Admin.projects.project.addTitleToCreate": "Pridėkite pavadinimą, kad sukurtumėte metodą",
-  "app.containers.Admin.projects.project.addVotingOption": "Pridėti įrašą",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "AI santrauka",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Komentarai",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Komentarų santrauka pateikiama, kai yra 5 ar daugiau komentarų.",

@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Legg til spørsmål for å laste ned skjemaet",
   "app.containers.Admin.projects.project.addStatement": "Legg til",
   "app.containers.Admin.projects.project.addTitleToCreate": "Legg til en tittel for å opprette metoden",
-  "app.containers.Admin.projects.project.addVotingOption": "Legg til innspill",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Sammendrag av AI",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Kommentarer",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Sammendrag av kommentarer er tilgjengelig når det er 5 eller flere kommentarer.",

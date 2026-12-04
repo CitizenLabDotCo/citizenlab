@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Προσθέστε ερωτήσεις για να κατεβάσετε τη φόρμα",
   "app.containers.Admin.projects.project.addStatement": "Προσθήκη",
   "app.containers.Admin.projects.project.addTitleToCreate": "Προσθέστε έναν τίτλο για να δημιουργήσετε τη μέθοδο",
-  "app.containers.Admin.projects.project.addVotingOption": "Προσθήκη πρότασης",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Σύνοψη AI",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Σχόλια",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Η σύνοψη σχολίων είναι διαθέσιμη όταν υπάρχουν 5 ή περισσότερα σχόλια.",

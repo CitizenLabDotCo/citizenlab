@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "فارم ڈاؤن لوڈ کرنے کے لیے سوالات شامل کریں",
   "app.containers.Admin.projects.project.addStatement": "شامل کریں",
   "app.containers.Admin.projects.project.addTitleToCreate": "طریقہ کار بنانے کے لیے عنوان شامل کریں",
-  "app.containers.Admin.projects.project.addVotingOption": "ان پٹ شامل کریں",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "AI کا خلاصہ",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "تبصرے",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "تبصرے کا خلاصہ دستیاب ہوتا ہے جب 5 یا زیادہ تبصرے ہوتے ہیں۔",

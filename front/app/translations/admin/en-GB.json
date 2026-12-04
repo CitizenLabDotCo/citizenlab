@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Add questions to download the form",
   "app.containers.Admin.projects.project.addStatement": "Add",
   "app.containers.Admin.projects.project.addTitleToCreate": "Add a title to create the method",
-  "app.containers.Admin.projects.project.addVotingOption": "Add input",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "AI Summary",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Comments",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Comment summary is available when there are 5 or more comments.",

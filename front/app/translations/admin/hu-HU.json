@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Adjon hozzá kérdéseket az űrlap letöltéséhez",
   "app.containers.Admin.projects.project.addStatement": "Hozzáadás",
   "app.containers.Admin.projects.project.addTitleToCreate": "A módszer létrehozásához adj meg egy címet",
-  "app.containers.Admin.projects.project.addVotingOption": "Bejegyzés hozzáadása",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "AI-összefoglaló",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Hozzászólások",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "A hozzászólások összefoglalása akkor érhető el, ha legalább 5 hozzászólás érkezett.",

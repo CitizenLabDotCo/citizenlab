@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Afegeix preguntes per descarregar el formulari",
   "app.containers.Admin.projects.project.addStatement": "Afegir",
   "app.containers.Admin.projects.project.addTitleToCreate": "Afegeix un títol per crear el mètode",
-  "app.containers.Admin.projects.project.addVotingOption": "Afegir aportació",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Resum per IA",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Comentaris",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "El resum dels comentaris està disponible quan hi ha 5 o més comentaris.",

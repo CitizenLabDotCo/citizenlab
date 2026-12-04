@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Adicione perguntas para baixar o formulário",
   "app.containers.Admin.projects.project.addStatement": "Adicionar",
   "app.containers.Admin.projects.project.addTitleToCreate": "Adicione um título para criar o método",
-  "app.containers.Admin.projects.project.addVotingOption": "Adicionar contribuição",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Resumo da IA",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Comentários",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "O resumo do comentário está disponível quando há 5 ou mais comentários.",

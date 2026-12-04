@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Ychwanegwch gwestiynau i lwytho'r ffurflen i lawr",
   "app.containers.Admin.projects.project.addStatement": "Ychwanegu",
   "app.containers.Admin.projects.project.addTitleToCreate": "Ychwanegwch deitl i greu'r dull",
-  "app.containers.Admin.projects.project.addVotingOption": "Ychwanegu mewnbwn",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Crynodeb AI",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Sylwadau",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Mae crynodeb o sylwadau ar gael pan fydd 5 neu fwy o sylwadau.",

@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Dodaj pytania, aby pobrać formularz",
   "app.containers.Admin.projects.project.addStatement": "Dodaj",
   "app.containers.Admin.projects.project.addTitleToCreate": "Dodaj tytuł, aby utworzyć metodę",
-  "app.containers.Admin.projects.project.addVotingOption": "Dodaj zgłoszenie",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Podsumowanie AI",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Komentarze",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Podsumowanie komentarzy jest dostępne, gdy jest ich 5 lub więcej.",

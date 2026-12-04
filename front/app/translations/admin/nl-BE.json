@@ -1807,7 +1807,6 @@
   "app.containers.Admin.projects.project.addQuestionsLead": "Stel de vragenlijst vanaf nul samen, of hergebruik een eerdere vragenlijst.",
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Voeg vragen toe om het formulier te downloaden",
   "app.containers.Admin.projects.project.addStatement": "Toevoegen",
-  "app.containers.Admin.projects.project.addVotingOption": "Bijdrage toevoegen",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "AI Samenvatting",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Reacties",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "De samenvatting van reacties is beschikbaar als er 5 of meer reacties zijn.",

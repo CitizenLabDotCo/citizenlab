@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Aggiungi domande per scaricare il modulo",
   "app.containers.Admin.projects.project.addStatement": "Aggiungi",
   "app.containers.Admin.projects.project.addTitleToCreate": "Aggiungi un titolo per creare il metodo",
-  "app.containers.Admin.projects.project.addVotingOption": "Aggiungi contributo",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "Riepilogo AI",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Commenti",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Il riepilogo dei commenti è disponibile quando ci sono 5 o più commenti.",

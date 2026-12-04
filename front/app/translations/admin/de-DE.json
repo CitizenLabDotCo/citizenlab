@@ -1809,7 +1809,6 @@
   "app.containers.Admin.projects.project.addQuestionsToDownload": "Fügen Sie Fragen hinzu, um das Formular herunterzuladen",
   "app.containers.Admin.projects.project.addStatement": "Hinzufügen",
   "app.containers.Admin.projects.project.addTitleToCreate": "Einen Titel hinzufügen, um die Methode zu erstellen",
-  "app.containers.Admin.projects.project.addVotingOption": "Beitrag hinzufügen",
   "app.containers.Admin.projects.project.analysis.Comments.aiSummary": "KI-Zusammenfassung",
   "app.containers.Admin.projects.project.analysis.Comments.comments": "Kommentare",
   "app.containers.Admin.projects.project.analysis.Comments.commentsSummaryVisibilityExplanation": "Die Zusammenfassung der Kommentare ist verfügbar, wenn es 5 oder mehr Kommentare gibt.",
