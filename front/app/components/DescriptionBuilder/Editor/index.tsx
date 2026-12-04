@@ -12,7 +12,7 @@ import HtmlBlockMultiloc from 'components/admin/ContentBuilder/Widgets/HtmlBlock
 import IframeMultiloc from 'components/admin/ContentBuilder/Widgets/IframeMultiloc';
 import ImageMultiloc from 'components/admin/ContentBuilder/Widgets/ImageMultiloc';
 import ImageTextCards from 'components/admin/ContentBuilder/Widgets/ImageTextCards';
-import LibraryBlock from 'components/admin/ContentBuilder/Widgets/LibraryBlock';
+import LibraryDivider from 'components/admin/ContentBuilder/Widgets/LibraryDivider';
 import PageLink from 'components/admin/ContentBuilder/Widgets/PageLink';
 import Published from 'components/admin/ContentBuilder/Widgets/Published';
 import Selection from 'components/admin/ContentBuilder/Widgets/Selection';
@@ -55,7 +55,7 @@ const Editor: React.FC<EditorProps> = ({
         AboutBox,
         AccordionMultiloc,
         WhiteSpace,
-        LibraryBlock,
+        LibraryDivider,
         InfoWithAccordions,
         ImageTextCards,
         ButtonMultiloc,

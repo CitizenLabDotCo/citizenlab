@@ -314,7 +314,7 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "قادمة وجارية",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "تضمين الأحداث التي تكون",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "عرض أحداث من",
-  "app.components.admin.ContentBuilder.Widgets.LibraryBlock.libraryBlockTitle": "كتلة المكتبة",
+  "app.components.admin.ContentBuilder.Widgets.LibraryDivider.dividerTitle": "فاصل",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "لم يتم اختيار أي سؤال. يرجى اختيار سؤال أولاً.",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "لا توجد إجابة",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} إجابة",
