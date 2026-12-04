@@ -246,15 +246,11 @@ VCR.configure do |config|
   config.cassette_library_dir = Rails.root / 'spec' / 'fixtures' / 'vcr_cassettes'
   config.configure_rspec_metadata!
 
-  # Filter out sensitive data from cassettes
-  sensitive_data = {
-    '<OPENAI_API_KEY>' => ENV.fetch('OPENAI_API_KEY', nil),
-    '<ASSEMBLYAI_API_KEY>' => ENV.fetch('ASSEMBLYAI_API_KEY', nil)
-  }
-
-  sensitive_data.each do |placeholder, secret|
-    config.filter_sensitive_data(placeholder) { secret.to_s } if secret.present?
-  end
+  # Remove API keys from cassettes. Not perfect: each key's value gets replaced everywhere
+  # in the cassette, so a short dummy value (like `FOO_API_KEY=test`) would also replace
+  # unrelated text that happens to match.
+  api_keys = ENV.select { |name, value| name.include?('API_KEY') && value.present? }
+  api_keys.each { |name, value| config.filter_sensitive_data("<#{name}>") { value } }
 end
 
 RspecApiDocumentation.configure do |config|
