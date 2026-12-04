@@ -42,8 +42,8 @@ describe('Branding settings: widget theme', () => {
     cy.intercept('PATCH', '**/web_api/v1/app_configuration').as('saveConfig');
     cy.visit('/admin/settings/branding');
 
-    cy.contains('Library blocks also use this color').should('be.visible');
-    cy.contains('choose a style for Library blocks').should('be.visible');
+    cy.contains('Themed widgets also use this color').should('be.visible');
+    cy.contains('choose a theme for themed widgets').should('be.visible');
     // The preview selects its theme too, not only the radio.
     cy.get('[data-cy="e2e-widget-theme-preview-friendly"]').click();
     cy.get('.e2e-submit-wrapper-button').click();
@@ -78,7 +78,7 @@ describe('Branding settings: widget theme', () => {
     cy.get('#color-input-color_secondary').should('exist');
     cy.get('#tenant-logo-dropzone').should('exist');
     cy.get('#widget-theme-editorial').should('not.exist');
-    cy.contains('Library blocks also use this color').should('not.exist');
+    cy.contains('Themed widgets also use this color').should('not.exist');
     cy.contains('Add your logo and set the platform colors.').should('exist');
   });
 });

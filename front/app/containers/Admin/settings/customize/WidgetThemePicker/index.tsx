@@ -24,18 +24,18 @@ const OPTIONS: {
 }[] = [
   {
     widgetTheme: 'editorial',
-    name: messages.blockStyleEditorial,
-    description: messages.blockStyleEditorialDescription,
+    name: messages.widgetThemeEditorial,
+    description: messages.widgetThemeEditorialDescription,
   },
   {
     widgetTheme: 'friendly',
-    name: messages.blockStyleFriendly,
-    description: messages.blockStyleFriendlyDescription,
+    name: messages.widgetThemeFriendly,
+    description: messages.widgetThemeFriendlyDescription,
   },
   {
     widgetTheme: 'magazine',
-    name: messages.blockStyleMagazine,
-    description: messages.blockStyleMagazineDescription,
+    name: messages.widgetThemeMagazine,
+    description: messages.widgetThemeMagazineDescription,
   },
 ];
 
@@ -59,15 +59,15 @@ const WidgetThemePicker = ({ value, colors, onChange }: Props) => {
       <Box as="fieldset" border="none" p="0px" m="0px">
         <legend>
           <SubSectionTitle className="intercom-settings-tab-branding-widget-theme">
-            <FormattedMessage {...messages.blockStyleTitle} />
+            <FormattedMessage {...messages.widgetThemeTitle} />
           </SubSectionTitle>
         </legend>
         <Text mt="0px" mb="16px" color="textSecondary">
-          <FormattedMessage {...messages.blockStyleDescription} />
+          <FormattedMessage {...messages.widgetThemeDescription} />
           {hasCustomFont && (
             <>
               {' '}
-              <FormattedMessage {...messages.blockStyleCustomFontNote} />
+              <FormattedMessage {...messages.widgetThemeCustomFontNote} />
             </>
           )}
         </Text>

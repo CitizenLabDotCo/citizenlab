@@ -140,7 +140,7 @@ export default ({
       <SectionDescription>
         <FormattedMessage
           {...(themedWidgetsEnabled
-            ? messages.brandingDescriptionWithBlockStyle
+            ? messages.brandingDescriptionWithWidgetTheme
             : messages.brandingDescription)}
         />
       </SectionDescription>
@@ -174,7 +174,9 @@ export default ({
             )}
             {colorName === 'color_secondary' && themedWidgetsEnabled && (
               <Text mt="8px" mb="0px" variant="bodyS" color="textSecondary">
-                <FormattedMessage {...messages.secondaryColorBlockAccentHint} />
+                <FormattedMessage
+                  {...messages.secondaryColorThemedWidgetsHint}
+                />
               </Text>
             )}
             {contrastRatio !== null && contrastRatio < 4.5 && (

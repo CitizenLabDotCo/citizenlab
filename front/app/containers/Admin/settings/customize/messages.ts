@@ -57,55 +57,55 @@ export default defineMessages({
     id: 'app.containers.AdminPage.SettingsPage.brandingDescription',
     defaultMessage: 'Add your logo and set the platform colors.',
   },
-  brandingDescriptionWithBlockStyle: {
-    id: 'app.containers.AdminPage.SettingsPage.brandingDescriptionWithBlockStyle',
+  brandingDescriptionWithWidgetTheme: {
+    id: 'app.containers.AdminPage.SettingsPage.brandingDescriptionWithWidgetTheme',
     defaultMessage:
-      'Add your logo, set the platform colors and choose a style for Library blocks.',
+      'Add your logo, set the platform colors and choose a theme for themed widgets.',
   },
   colorsTitle: {
     id: 'app.containers.AdminPage.SettingsPage.colorsTitle',
     defaultMessage: 'Colors',
   },
-  secondaryColorBlockAccentHint: {
-    id: 'app.containers.AdminPage.SettingsPage.secondaryColorBlockAccentHint',
-    defaultMessage: 'Library blocks also use this color, as their accent.',
+  secondaryColorThemedWidgetsHint: {
+    id: 'app.containers.AdminPage.SettingsPage.secondaryColorThemedWidgetsHint',
+    defaultMessage: 'Themed widgets also use this color, as their accent.',
   },
-  blockStyleTitle: {
-    id: 'app.containers.AdminPage.SettingsPage.blockStyleTitle',
-    defaultMessage: 'Block style',
+  widgetThemeTitle: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeTitle',
+    defaultMessage: 'Theme',
   },
-  blockStyleDescription: {
-    id: 'app.containers.AdminPage.SettingsPage.blockStyleDescription',
+  widgetThemeDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeDescription',
     defaultMessage:
-      'Choose one style for all Library blocks on your platform. Blocks already on your pages change with it.',
+      'Choose a theme for all the themed widgets on your platform. Existing themed widgets on your pages change with it.',
   },
-  blockStyleCustomFontNote: {
-    id: 'app.containers.AdminPage.SettingsPage.blockStyleCustomFontNote',
+  widgetThemeCustomFontNote: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeCustomFontNote',
     defaultMessage:
-      "Your platform's custom font replaces the style's own font.",
+      "Your platform's custom font replaces the theme's own font.",
   },
-  blockStyleEditorial: {
-    id: 'app.containers.AdminPage.SettingsPage.blockStyleEditorial',
+  widgetThemeEditorial: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeEditorial',
     defaultMessage: 'Editorial',
   },
-  blockStyleEditorialDescription: {
-    id: 'app.containers.AdminPage.SettingsPage.blockStyleEditorialDescription',
+  widgetThemeEditorialDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeEditorialDescription',
     defaultMessage: 'Serif headings, thin lines and sparing use of color.',
   },
-  blockStyleFriendly: {
-    id: 'app.containers.AdminPage.SettingsPage.blockStyleFriendly',
+  widgetThemeFriendly: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeFriendly',
     defaultMessage: 'Friendly',
   },
-  blockStyleFriendlyDescription: {
-    id: 'app.containers.AdminPage.SettingsPage.blockStyleFriendlyDescription',
+  widgetThemeFriendlyDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeFriendlyDescription',
     defaultMessage: 'Rounded shapes, soft tints and a warm tone.',
   },
-  blockStyleMagazine: {
-    id: 'app.containers.AdminPage.SettingsPage.blockStyleMagazine',
+  widgetThemeMagazine: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeMagazine',
     defaultMessage: 'Magazine',
   },
-  blockStyleMagazineDescription: {
-    id: 'app.containers.AdminPage.SettingsPage.blockStyleMagazineDescription',
+  widgetThemeMagazineDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeMagazineDescription',
     defaultMessage: 'Bold headings, strong lines and a strong accent.',
   },
 
