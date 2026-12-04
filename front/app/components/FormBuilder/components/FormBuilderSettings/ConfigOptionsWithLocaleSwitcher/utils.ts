@@ -1,8 +1,8 @@
 import { SupportedLocale } from 'typings';
+import { v4 as uuidv4 } from 'uuid';
 
 import { IOptionsType } from 'api/custom_fields/types';
 
-import { newId } from 'components/FormBuilder/edit/state';
 
 
 import messages from './messages';
@@ -68,7 +68,7 @@ export const updateFormOnMultlinePaste = ({
         title_multiloc: {
           [locale]: sanitizeLine(line),
         },
-        id: newId(),
+        id: uuidv4(),
       });
     }
   });

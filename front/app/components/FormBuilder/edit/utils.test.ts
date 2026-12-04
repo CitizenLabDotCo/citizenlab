@@ -1,3 +1,5 @@
+import { v4 as uuidv4 } from 'uuid';
+
 import {
   ICustomFieldInputType,
   IFlatCustomField,
@@ -9,7 +11,6 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 
 import { questionDNDType } from '../components/FormFields/constants';
 
-import { newId } from './state';
 import {
   LogicConflictType,
   applyDrop,
@@ -428,7 +429,7 @@ describe('transformFieldForSubmission', () => {
 
   // The server creates a field it doesn't know yet with this id.
   it('sends the id of a new field', () => {
-    const field = makeCustomField({ id: newId(), input_type: 'page' });
+    const field = makeCustomField({ id: uuidv4(), input_type: 'page' });
 
     const result = transformFieldForSubmission(field, [field]);
 

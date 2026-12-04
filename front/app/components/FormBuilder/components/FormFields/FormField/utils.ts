@@ -1,12 +1,12 @@
 import { MessageDescriptor } from 'react-intl';
 import { Multiloc } from 'typings';
+import { v4 as uuidv4 } from 'uuid';
 
 import {
   IFlatCreateCustomField,
   IFlatCustomField,
 } from 'api/custom_fields/types';
 
-import { newId } from 'components/FormBuilder/edit/state';
 import { Conflict, LogicConflictType } from 'components/FormBuilder/edit/utils';
 
 
@@ -99,19 +99,19 @@ export const buildFieldCopy = (
   const copiedOptions = (options ?? []).map(
     ({ id: _optionId, ...option }) => ({
       ...option,
-      id: newId(),
+      id: uuidv4(),
     })
   );
   const copiedStatements = (matrix_statements ?? []).map(
     ({ id: _statementId, ...statement }) => ({
       ...statement,
-      id: newId(),
+      id: uuidv4(),
     })
   );
 
   return {
     ...rest,
-    id: newId(),
+    id: uuidv4(),
     logic: { rules: [] },
     title_multiloc: addCopyNoun(title_multiloc, copyNoun),
     ...(copiedOptions.length > 0 ? { options: copiedOptions } : {}),

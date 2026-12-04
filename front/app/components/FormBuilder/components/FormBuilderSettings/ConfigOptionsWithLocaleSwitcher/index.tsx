@@ -12,13 +12,13 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { flushSync } from 'react-dom';
 import { SupportedLocale } from 'typings';
+import { v4 as uuidv4 } from 'uuid';
 
 import { ICustomFieldInputType, IOptionsType } from 'api/custom_fields/types';
 
 import { List, Row } from 'components/admin/ResourceList';
 import SortableRow from 'components/admin/ResourceList/SortableRow';
 import { SectionField } from 'components/admin/Section';
-import { newId } from 'components/FormBuilder/edit/state';
 
 import { useIntl } from 'utils/cl-intl';
 import { convertUrlToUploadFile } from 'utils/fileUtils';
@@ -110,7 +110,7 @@ const ConfigOptionsWithLocaleSwitcher = ({
   const addOption = () => {
     const insertIndex = hasOtherOption ? choices.length - 1 : choices.length;
     const newOption: IOptionsType = {
-      id: newId(),
+      id: uuidv4(),
       title_multiloc: {},
       ...(inputType === 'multiselect_image' && { image_id: '' }),
     };
@@ -192,7 +192,7 @@ const ConfigOptionsWithLocaleSwitcher = ({
       onChange(() => [
         ...choices,
         {
-          id: newId(),
+          id: uuidv4(),
           title_multiloc: { [platformLocale]: formatMessage(messages.other) },
           other: true,
         },

@@ -1,4 +1,5 @@
 import { FormatMessage } from 'typings';
+import { v4 as uuidv4 } from 'uuid';
 import { object, boolean, array, string, number } from 'yup';
 
 import {
@@ -24,7 +25,6 @@ import {
   findIndexById,
   insertField,
   moveField,
-  newId,
   replaceField,
 } from './state';
 
@@ -355,7 +355,7 @@ export const createNewField = (
   formatMessage: FormatMessage
 ) => {
   return {
-    id: newId(),
+    id: uuidv4(),
     logic: {
       ...(type !== 'page' ? { rules: [] } : undefined),
     },
@@ -412,13 +412,13 @@ export const createNewField = (
     ask_follow_up: false,
     options: [
       {
-        id: newId(),
+        id: uuidv4(),
         title_multiloc: {},
       },
     ],
     matrix_statements: [
       {
-        id: newId(),
+        id: uuidv4(),
         title_multiloc: {},
       },
     ],
