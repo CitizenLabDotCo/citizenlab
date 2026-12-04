@@ -45,14 +45,18 @@ RSpec.describe Analysis::LLM::RubyLLM do
           it 'writes the text to the tempfile as UTF-8' do
             file = create(:global_file, name: fixture)
             message = Analysis::LLM::Message.new('Summarize this transcript', file)
+            content = nil
+
+            # Nothing holds the tempfile once `chat` returns, so the GC may delete it. Read it during `ask`.
+            allow(chat).to receive(:ask) do |_text, with:|
+              content = File.read(with.first)
+              instance_double(RubyLLM::Message, content: 'answer')
+            end
 
             service.chat(message)
 
-            expect(chat).to have_received(:ask) do |_text, with:|
-              content = File.read(with.first)
-              expect(content).to be_valid_encoding
-              expected_texts.each { |text| expect(content).to include(text) }
-            end
+            expect(content).to be_valid_encoding
+            expected_texts.each { |text| expect(content).to include(text) }
           end
         end
       end
