@@ -110,6 +110,14 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
         Tenant
       ],
 
+      # Survey logic rows, derived from `custom_fields.logic` for now. Copied once they
+      # replace it as the source.
+      form_logic: %w[
+        FormLogicCondition
+        FormLogicConditionOption
+        FormLogicRule
+      ],
+
       # Analytics read models (the materialized/base-table ones; the view-backed
       # Analytics models are filtered out structurally). Derived from live data and
       # rebuilt downstream — never seeded from a template.
