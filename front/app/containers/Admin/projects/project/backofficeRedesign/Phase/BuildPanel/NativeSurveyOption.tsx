@@ -1,17 +1,14 @@
-import React from 'react';
-
-import { useRouter } from '@tanstack/react-router';
+import React, { useState } from 'react';
 
 import Button from 'design-system/Button';
 
 import useCustomFields from 'api/custom_fields/useCustomFields';
 
-import useLocale from 'hooks/useLocale';
-
 import ChoiceRadio from 'containers/Admin/projects/_shared/components/ChoiceRadio';
 import SummaryPill from 'containers/Admin/projects/_shared/components/SummaryPill';
 
 import actionFormMessages from 'components/admin/ActionForm/messages';
+import PDFExportModal from 'components/admin/FormSync/PDFExportModal';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -34,8 +31,7 @@ const NativeSurveyOption = ({
   onAddQuestions,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const router = useRouter();
-  const locale = useLocale();
+  const [downloadOpened, setDownloadOpened] = useState(false);
   const { data: customFields } = useCustomFields({ projectId, phaseId });
 
   const nQuestions = (customFields ?? []).filter(
@@ -78,17 +74,20 @@ const NativeSurveyOption = ({
                 ? undefined
                 : formatMessage(methodSectionMessages.addQuestionsToDownload)
             }
-            href={
-              hasQuestions
-                ? router.buildLocation({
-                    to: '/$locale/admin/projects/$projectId/phases/$phaseId/survey-form',
-                    params: { locale, projectId, phaseId },
-                  }).href
-                : undefined
-            }
-            target="_blank"
+            // The download window of the survey, as in Edit survey. It
+            // saves the start and end text and downloads the PDF.
+            onPress={() => setDownloadOpened(true)}
           />
         </div>
+      )}
+      {downloadOpened && (
+        <PDFExportModal
+          open
+          formType="survey"
+          onClose={() => setDownloadOpened(false)}
+          phaseId={phaseId}
+          variant="panel"
+        />
       )}
     </div>
   );

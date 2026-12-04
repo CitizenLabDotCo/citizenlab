@@ -22,6 +22,13 @@ jest.mock('api/custom_fields/useCustomFields', () => () => ({
 
 jest.mock('hooks/useLocale', () => () => 'en');
 
+jest.mock(
+  'components/admin/FormSync/PDFExportModal',
+  () =>
+    ({ phaseId, formType }: { phaseId: string; formType: string }) =>
+      <div role="dialog" aria-label={`Download ${formType} ${phaseId}`} />
+);
+
 const onAddQuestions = jest.fn();
 
 const renderOption = async () => {
@@ -58,12 +65,23 @@ describe('NativeSurveyOption', () => {
     mockFields = [{ enabled: true, input_type: 'text' }];
     await renderOption();
 
-    expect(screen.getByRole('link', { name: 'Download form' })).toHaveAttribute(
-      'href',
-      '/en/admin/projects/project-id/phases/phase-id/survey-form'
-    );
     await userEvent.click(screen.getByRole('button', { name: 'Edit survey' }));
     expect(onAddQuestions).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the download window of the survey from the download icon', async () => {
+    mockFields = [{ enabled: true, input_type: 'text' }];
+    await renderOption();
+
+    expect(
+      screen.queryByRole('dialog', { name: 'Download survey phase-id' })
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Download form' })
+    );
+    expect(
+      screen.getByRole('dialog', { name: 'Download survey phase-id' })
+    ).toBeInTheDocument();
   });
 
   it('offers Add questions when there are no enabled questions', async () => {
