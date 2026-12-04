@@ -135,7 +135,7 @@ module FormLogic
     end
 
     def scale?(source)
-      LegacyNormalizer::SCALE_TYPES.include?(source.input_type)
+      Conditions::SCALE_TYPES.include?(source.input_type)
     end
 
     def scale_value?(source, value)

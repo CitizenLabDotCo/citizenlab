@@ -182,18 +182,24 @@ class McpServer::Tools::FormFieldsSchemaBuilder
       logic: {
         type: 'object',
         description: <<~DESC.squish
-          Branching logic. Native survey only. 
-          
-          Shape on selection fields:
-          { "rules": [{ "if": "<option_id|'any_other_answer'|'no_answer'>", "goto_page_id": "<page_id>" }] }. 
+          Branching logic. Native survey only. Only pages carry it; send `{}` on questions.
 
-          Shape on linear_scale and rating fields: the same, with "if" an integer from 1 to `maximum`
-          instead of an option id. Rules on any other value are dropped on save.
-          
-          Shape on pages: 
-          { "next_page_id": "<page_id>" }. 
-       
-          A new page or option is referenced by the id it's created with.
+          Shape on pages:
+          { "jumps": [{ "when": <condition>, "goto": "<page_id>|end" }], "next": "<page_id>|end" }.
+          The jumps run in order and the first one whose condition matches decides the next page;
+          if none matches, `next` does; without `next`, the following page comes next. A jump
+          starts from a question on the page or before it, to a later page.
+
+          A condition is { "field": "<question_id>", "op": "<operator>", "value": ... }, or
+          { "all": [<condition>, ...] } / { "any": [<condition>, ...] } of such conditions.
+          Operators per type: select `one_of`, `none_of`; linear_scale and rating `eq`, `one_of`,
+          `none_of`, `gt`, `gte`, `lt`, `lte`; all of these also `present` and `absent` (no
+          value). `value` is a list of option ids for select, a number or a list of numbers from 1
+          to `maximum` for scales.
+
+          A new page or option is referenced by the id it's created with. Options that no
+          longer exist, values off the scale and `absent` on a required question are dropped on
+          save.
         DESC
       },
 

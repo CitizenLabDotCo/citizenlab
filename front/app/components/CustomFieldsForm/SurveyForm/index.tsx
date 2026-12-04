@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import { Box, Spinner } from '@citizenlab/cl2-component-library';
 
@@ -16,7 +16,6 @@ import useOnQuerySuccess from 'hooks/useOnQuerySuccess';
 
 import { customerAnalyticsEvents, trackEventByName } from 'utils/analytics';
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
-import { reportError } from 'utils/loggingUtils';
 
 import { FormValues } from '../Page/types';
 import { convertCustomFieldsToNestedPages } from '../util';
@@ -69,23 +68,12 @@ const SurveyForm = ({
 
   const { mutateAsync: addIdea } = useAddIdea();
   const { mutateAsync: updateIdea } = useUpdateIdea();
-  const {
-    data: customFields,
-    logicProgram,
-    isLoading: isLoadingCustomFields,
-  } = useCustomFields({
+  const { data: customFields, isLoading: isLoadingCustomFields } =
+    useCustomFields({
     projectId,
     phaseId,
     publicFields: true,
   });
-
-  // The backend sends the logic program with the public fields. Without it the survey runs
-  // without its logic, so that should never go unnoticed.
-  useEffect(() => {
-    if (customFields && !logicProgram) {
-      reportError(new Error('Survey fields arrived without a logic program'));
-    }
-  }, [customFields, logicProgram]);
 
   const nestedPagesData = convertCustomFieldsToNestedPages(customFields || []);
 
@@ -174,7 +162,6 @@ const SurveyForm = ({
           key={currentPageIndex}
           page={nestedPagesData[currentPageIndex].page}
           pages={nestedPagesData}
-          logicProgram={logicProgram}
           pageQuestions={nestedPagesData[currentPageIndex].pageQuestions}
           currentPageIndex={currentPageIndex}
           lastPageIndex={lastPageIndex}
