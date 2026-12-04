@@ -147,20 +147,17 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
         ],
         'next' => page2.id
       })
-      expect(FormLogic::StoreCheck.diff(custom_form)).to be_nil
     end
 
     it 'deletes a page, a question and an option that rows refer to in one save' do
       option = select.options.first
       select.update!(logic: { rules: [{ if: option.id, goto_page_id: page3.id }] })
       page2.update!(logic: { next_page_id: page3.id })
-      FormLogic::Store.sync_from_stored!(custom_form)
 
       result = save([page_params(page1), page_params(page2), page_params(end_page)])
 
       expect(result).to be_success
       expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
-      expect(FormLogic::StoreCheck.diff(custom_form)).to be_nil
     end
 
     it 'keeps the logic of a field sent without logic' do

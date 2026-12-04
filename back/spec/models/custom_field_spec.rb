@@ -233,7 +233,7 @@ RSpec.describe CustomField do
           field = create(:custom_field, input_type: input_type, resource: form, created_at: Time.utc(2025, 6, 1))
           field.insert_at(1)
           option = create(:custom_field_option, custom_field: field)
-          store_legacy_logic(field, { 'rules' => [{ 'if' => option.id, 'goto_page_id' => page2.id }] })
+          store_v1_logic(field, { 'rules' => [{ 'if' => option.id, 'goto_page_id' => page2.id }] })
 
           field.update!(title_multiloc: { 'en' => 'Changed' })
 

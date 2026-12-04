@@ -1,17 +1,12 @@
 # frozen_string_literal: true
 
 module FormLogicHelper
-  # Puts `logic` in `custom_fields.logic`, as releases before the form_logic_* rows stored it,
-  # and fills the rows from it, as the sync task did. Logic the rows can't hold (unknown pages
-  # and options, unsupported input types) is dropped, as it was for production data.
-  def store_legacy_logic(field, logic)
-    CustomField.where(id: field.id).update_all(['logic = CAST(? AS jsonb)', logic.to_json])
-    FormLogic::Store.sync_from_stored!(field.resource) if field.resource_type == 'CustomForm'
+  # Writes v1 logic for one field into its form's rows, without saving the field: logic the field
+  # would refuse (an input type that doesn't support logic, a stale target) is kept as far as the
+  # rows can hold it, as for data saved by older releases.
+  def store_v1_logic(field, logic)
+    field.logic = logic
+    FormLogic::Store.write_field_v1!(field)
     field.reload
-  end
-
-  # What `custom_fields.logic` holds, without the rows.
-  def stored_logic_column(field)
-    CustomField.where(id: field.id).pick(Arel.sql('logic'))
   end
 end

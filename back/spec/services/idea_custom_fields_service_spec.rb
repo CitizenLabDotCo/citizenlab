@@ -407,12 +407,12 @@ describe IdeaCustomFieldsService do
       page1 = create(:custom_field_page, resource: custom_form)
       select_field = create(:custom_field_select, :with_options, resource: custom_form)
       page2 = create(:custom_field_page, resource: custom_form)
-      store_legacy_logic(select_field, { 'rules' => [
+      store_v1_logic(select_field, { 'rules' => [
         { 'if' => select_field.options.first.id, 'goto_page_id' => 'deleted-page-id' },
         { 'if' => select_field.options.second.id, 'goto_page_id' => nil },
         { 'if' => 'no_answer', 'goto_page_id' => page2.id }
       ] })
-      store_legacy_logic(page1, { 'next_page_id' => 'deleted-page-id' })
+      store_v1_logic(page1, { 'next_page_id' => 'deleted-page-id' })
 
       fields = service.duplicate_all_fields
 
@@ -427,8 +427,8 @@ describe IdeaCustomFieldsService do
     it 'keeps a rule and a page default to the old literal end target' do
       page1 = create(:custom_field_page, resource: custom_form)
       select_field = create(:custom_field_select, :with_options, resource: custom_form)
-      store_legacy_logic(select_field, { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => 'form_end' }] })
-      store_legacy_logic(page1, { 'next_page_id' => 'form_end' })
+      store_v1_logic(select_field, { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => 'form_end' }] })
+      store_v1_logic(page1, { 'next_page_id' => 'form_end' })
 
       fields = service.duplicate_all_fields
 

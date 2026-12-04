@@ -6,8 +6,8 @@ module FormLogic
 
   class InvalidProgram < StandardError; end
 
-  # fields: the form's custom fields (records or FormLogic::Field) in form order, with their
-  # stored logic.
+  # fields: the form's custom fields (records or FormLogic::Field) in form order, with their v1
+  # logic.
   def self.normalize(fields)
     LegacyNormalizer.new(fields).call
   end

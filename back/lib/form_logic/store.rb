@@ -9,20 +9,12 @@ module FormLogic
   # the page through `field_id`, like a question's. A page's jumps are ordered by
   # `position` and the first one that matches wins; a jump without conditions is the page default.
   #
-  # The rows are the source. The form builder, the API and `CustomField#logic` still use the v1
-  # shape: `v1` reads the rows in it and `write_v1!` writes it. `custom_fields.logic` is kept as
-  # the v1 of the rows (`write!` writes it), but nothing reads it except `sync_from_stored!` and
-  # StoreCheck.
+  # The form builder, the API and `CustomField#logic` still use the v1 shape: `v1` reads the rows
+  # in it and `write_v1!` writes it.
   module Store
     class UnsupportedLogic < StandardError; end
 
     module_function
-
-    # Rebuilds the form's rows from the logic in `custom_fields.logic`. Returns the normalizer's
-    # report of what it dropped or found wrong.
-    def sync_from_stored!(form)
-      write_v1!(form, stored_fields(form))
-    end
 
     # Replaces the form's rows with the v1 logic of `fields`, the form's fields in order.
     # Returns the normalizer's report of what it dropped or found wrong.
@@ -49,10 +41,8 @@ module FormLogic
     # Replaces the form's rows with `logic`: engine logic keyed by the id of the page or question
     # it belongs to, as LegacyNormalizer returns it.
     def write!(form, fields, logic)
-      FormLogicRule.transaction do
-        Writer.new(form, fields).call(logic)
-        write_stored!(form)
-      end
+      FormLogicRule.transaction { Writer.new(form, fields).call(logic) }
+      form.forget_logic! if form.is_a?(CustomForm)
     end
 
     # The rows in the v1 shape, keyed by field id: `{ "rules" => [...] }` for a question,
@@ -61,16 +51,6 @@ module FormLogic
     # required_if rules too.
     def v1(form)
       V1.new(form_id(form)).call
-    end
-
-    # Writes the rows in the v1 shape to `custom_fields.logic`, so a release that reads it still
-    # runs the same logic. Without display conditions: such a release can't run them, and its
-    # builder would refuse to save a field that has one.
-    def write_stored!(form)
-      CustomField.where(resource_type: 'CustomForm', resource_id: form_id(form)).update_all(
-        ["logic = COALESCE(CAST(? AS jsonb) -> CAST(id AS text), '{}'::jsonb)", V1.new(form_id(form)).call(display: false).to_json]
-      )
-      form.forget_logic! if form.is_a?(CustomForm)
     end
 
     # The form's rows as engine logic, keyed like the input of `write!`. Takes the form or its id.
@@ -122,13 +102,6 @@ module FormLogic
       end
     end
 
-    # The form's fields with the logic in `custom_fields.logic`.
-    def stored_fields(form)
-      records = CustomField.where(resource: form).includes(:options).order(:ordering).to_a
-      stored = CustomField.where(id: records.map(&:id)).pluck(:id, Arel.sql('logic')).to_h
-      records.map { |record| Field.from_custom_field(record, logic: stored[record.id] || {}) }
-    end
-
     def form_id(form)
       form.is_a?(CustomForm) ? form.id : form
     end
@@ -174,8 +147,8 @@ module FormLogic
         @form_id = form_id
       end
 
-      def call(display: true)
-        rules = FormLogicRule.where(form_id: @form_id, action: display ? %w[jump display] : 'jump').order(:position)
+      def call
+        rules = FormLogicRule.where(form_id: @form_id, action: %w[jump display]).order(:position)
           .includes(conditions: { condition_options: :option }).to_a
         jumps = rules.select { |rule| rule.action == 'jump' }
         result = {}
