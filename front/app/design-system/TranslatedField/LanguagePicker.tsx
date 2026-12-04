@@ -27,7 +27,7 @@ type Props = {
   selectedLanguage: string;
   onLanguageChange: (id: string) => void;
   // Inline: the left segment of a field. Toolbar: the first segment of an editor's toolbar.
-  // Bare: the code alone above a narrow field (Figma Language button · bare).
+  // Bare: the picker alone above a narrow field (Figma Language button · bare).
   variant: 'inline' | 'toolbar' | 'bare';
   isDisabled?: boolean;
   // Inline, the menu hangs under the whole field rather than under the picker.
@@ -63,33 +63,18 @@ const LanguagePicker = ({
       aria-label={`${ariaLabel}: ${selected.name}`}
       isDisabled={isDisabled}
     >
-      {variant === 'bare' && (
-        <span className={styles.pickerText}>
-          {selected.code ?? selected.name}
-        </span>
-      )}
-      {variant === 'inline' && <span>{selected.name}</span>}
-      {variant === 'toolbar' && (
-        <>
-          <span className={styles.pickerName}>{selected.name}</span>
-          {/* A narrow card has room for the code only (see the CSS). */}
-          <span className={styles.pickerCode} aria-hidden>
-            {selected.code ?? selected.name}
-          </span>
-        </>
-      )}
+      {/* Every picker shows the code, e.g. "en-GB"; its tooltip names the
+          language. */}
+      <span className={variant === 'bare' ? styles.pickerText : undefined}>
+        {selected.code ?? selected.name}
+      </span>
       <Icon name="chevron-down-12" className={styles.chevron} />
     </AriaButton>
   );
 
   return (
     <MenuTrigger>
-      {/* The bare picker shows only the code; its tooltip names the language. */}
-      {variant === 'bare' ? (
-        <Tooltip content={selected.name}>{trigger}</Tooltip>
-      ) : (
-        trigger
-      )}
+      <Tooltip content={selected.name}>{trigger}</Tooltip>
       <Popover
         triggerRef={variant === 'inline' ? fieldRef : undefined}
         placement="bottom start"

@@ -77,17 +77,17 @@ describe('TranslatedField', () => {
     expect(onLanguageChange).toHaveBeenCalledWith('fr-BE');
   });
 
-  it('shows the full name when the field is wide', () => {
+  it('shows the language code when the field is wide', () => {
     render(
       <TranslatedField
         {...props}
-        languages={[{ ...languages[0], code: 'EN' }, languages[1]]}
+        languages={[{ ...languages[0], code: 'en-GB' }, languages[1]]}
       />
     );
 
     expect(
       screen.getByRole('button', { name: 'Project title: English' })
-    ).toHaveTextContent(/^English$/);
+    ).toHaveTextContent(/^en-GB$/);
   });
 
   describe('under 400 px wide', () => {
@@ -111,13 +111,13 @@ describe('TranslatedField', () => {
       window.ResizeObserver = OriginalResizeObserver;
     });
 
-    it('moves the picker above the field with the short code', async () => {
+    it('moves the picker above the field with the language code', async () => {
       const user = userEvent.setup();
       render(
         <TranslatedField
           {...props}
           languages={[
-            { ...languages[0], code: 'EN' },
+            { ...languages[0], code: 'en-GB' },
             { ...languages[1], code: 'NL' },
           ]}
         />
@@ -126,7 +126,7 @@ describe('TranslatedField', () => {
       const picker = screen.getByRole('button', {
         name: 'Project title: English',
       });
-      expect(picker).toHaveTextContent(/^EN$/);
+      expect(picker).toHaveTextContent(/^en-GB$/);
       expect(screen.getAllByRole('status')).toHaveLength(1);
 
       await user.click(picker);

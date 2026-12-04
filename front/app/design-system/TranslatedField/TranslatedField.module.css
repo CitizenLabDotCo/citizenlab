@@ -46,22 +46,6 @@
   border-radius: calc(var(--gv-radius-10) - var(--gv-border-width-1)) 0 0 0;
 }
 
-/* The code shows only where the name does not fit (below). */
-.pickerCode {
-  display: none;
-}
-
-/* In a narrow card the editor toolbar keeps one line: the code replaces the name. */
-@container (max-width: 399px) {
-  .toolbarPicker .pickerName {
-    display: none;
-  }
-
-  .toolbarPicker .pickerCode {
-    display: inline;
-  }
-}
-
 /* Bare (Figma Language button · bare): the code alone above a narrow field,
    with a dotted underline on hover and while open, and no fill. */
 .barePicker {
