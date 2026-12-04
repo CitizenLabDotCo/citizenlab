@@ -51,7 +51,7 @@ class McpServer::Tools::UpdateHomepageLayout < McpServer::BaseTool
 
       stored = layout.craftjs_json || {}
       protect_fixed_widgets!(stored)
-      protect_library_widgets!(stored)
+      protect_themed_widgets!(stored)
       show_events_empty_message!(stored)
       graph = patched_graph(stored)
       preserve_no_delete!(stored, graph)

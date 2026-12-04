@@ -38,9 +38,6 @@ import IframeMultiloc, {
 import ImageMultiloc, {
   imageMultilocTitle,
 } from 'components/admin/ContentBuilder/Widgets/ImageMultiloc';
-import LibraryDivider, {
-  libraryDividerTitle,
-} from 'components/admin/ContentBuilder/Widgets/LibraryDivider';
 import OpenToParticipation, {
   openToParticipationTitle,
 } from 'components/admin/ContentBuilder/Widgets/OpenToParticipation';
@@ -53,6 +50,9 @@ import Selection, {
 import Spotlight, {
   spotlightTitle,
 } from 'components/admin/ContentBuilder/Widgets/Spotlight';
+import ThemedDivider, {
+  themedDividerTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
 import ThreeColumn, {
   threeColumnTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
@@ -100,7 +100,7 @@ export const WIDGETS = {
   Selection,
   Spotlight,
   EventsList,
-  LibraryDivider,
+  ThemedDivider,
 
   // Homepage builder widgets
   Areas,
@@ -148,7 +148,7 @@ export const WIDGET_TITLES: Record<WidgetName, MessageDescriptor> = {
   Selection: selectionTitle,
   Spotlight: spotlightTitle,
   EventsList: eventsListTitle,
-  LibraryDivider: libraryDividerTitle,
+  ThemedDivider: themedDividerTitle,
 
   // Homepage builder widgets
   Areas: areasTitle,

@@ -1655,20 +1655,20 @@
         }
       },
 
-      "block_library": {
+      "themed_widgets": {
         "type": "object",
-        "title": "Block Library",
-        "description": "Ready-made, on-brand blocks for the content builders, styled by one platform-wide block style. Under development, not ready for customer use.",
+        "title": "Themed widgets",
+        "description": "Ready-made, on-brand widgets for the content builders, drawn in one platform-wide widget theme. Under development, not ready for customer use.",
         "development": true,
         "additionalProperties": false,
         "required": ["allowed", "enabled"],
-        "required-settings": ["brand_style"],
+        "required-settings": ["widget_theme"],
         "properties": {
           "allowed": { "type": "boolean", "default": false },
           "enabled": { "type": "boolean", "default": false },
-          "brand_style": {
-            "title": "Block style",
-            "description": "The style every Library block on the platform is rendered in.",
+          "widget_theme": {
+            "title": "Widget theme",
+            "description": "The theme every themed widget on the platform is drawn in.",
             "type": "string",
             "enum": ["editorial", "friendly", "magazine"],
             "default": "editorial",

@@ -105,23 +105,23 @@ describe McpServer::Tools::UpdateHomepageLayout do
     expect(layout.reload.craftjs_json).not_to have_key('BAD')
   end
 
-  context 'with a LibraryDivider' do
+  context 'with a ThemedDivider' do
     let(:root_with_divider) { layout.craftjs_json['ROOT'].merge('nodes' => %w[HOMEPAGEBANNER PROJECTS DIV1]) }
 
-    it 'adds it under ROOT when the block_library feature is on' do
-      SettingsService.new.activate_feature!('block_library')
+    it 'adds it under ROOT when the themed_widgets feature is on' do
+      SettingsService.new.activate_feature!('themed_widgets')
 
-      response = run(nodes: { 'ROOT' => root_with_divider, 'DIV1' => craftjs_node('LibraryDivider', parent: 'ROOT') })
+      response = run(nodes: { 'ROOT' => root_with_divider, 'DIV1' => craftjs_node('ThemedDivider', parent: 'ROOT') })
 
       expect(response).not_to be_error
-      expect(layout.reload.craftjs_json.dig('DIV1', 'type', 'resolvedName')).to eq('LibraryDivider')
+      expect(layout.reload.craftjs_json.dig('DIV1', 'type', 'resolvedName')).to eq('ThemedDivider')
     end
 
-    it 'refuses to add it when the block_library feature is off, saving nothing' do
-      response = run(nodes: { 'ROOT' => root_with_divider, 'DIV1' => craftjs_node('LibraryDivider', parent: 'ROOT') })
+    it 'refuses to add it when the themed_widgets feature is off, saving nothing' do
+      response = run(nodes: { 'ROOT' => root_with_divider, 'DIV1' => craftjs_node('ThemedDivider', parent: 'ROOT') })
 
       expect(response).to be_error
-      expect(response.content.first[:text]).to include("requires the 'block_library' feature")
+      expect(response.content.first[:text]).to include("requires the 'themed_widgets' feature")
       expect(layout.reload.craftjs_json).to eq(homepage_craftjs)
     end
   end
