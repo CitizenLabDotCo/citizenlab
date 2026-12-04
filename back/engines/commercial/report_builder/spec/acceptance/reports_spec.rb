@@ -220,11 +220,25 @@ resource 'Reports' do
       context 'when the report is about a whole project' do
         let!(:report) { create(:report, project: create(:project)) }
 
-        example 'Copy the report without the project association', document: false do
+        example 'Copy the report as another report about the project', document: false do
           do_request
           assert_status 201
 
-          expect(ReportBuilder::Report.find(response_data[:id]).project_id).to be_nil
+          copy = ReportBuilder::Report.find(response_data[:id])
+          expect(copy.project_id).to eq report.project_id
+          expect(copy.scope_project_ids).to eq report.scope_project_ids
+          expect(report.project.reports).to eq [report, copy]
+        end
+
+        example 'Copy an admin\'s project report as a moderator of the project', document: false do
+          moderator = create(:project_moderator, projects: [report.project])
+          header_token_for moderator
+
+          do_request
+          assert_status 201
+          expect(ReportBuilder::Report.find(response_data[:id])).to have_attributes(
+            project_id: report.project_id, owner_id: moderator.id
+          )
         end
       end
 
@@ -404,6 +418,17 @@ resource 'Reports' do
 
           report = ReportBuilder::Report.find(response_data[:id])
           expect(report.phase_id).to eq(@phase.id)
+        end
+
+        context 'when the phase already has a report' do
+          let!(:existing) { create(:report, phase: @phase) }
+
+          example_request 'returns the report the phase already has' do
+            assert_status 200
+
+            expect(response_data[:id]).to eq existing.id
+            expect(@phase.reload.reports.count).to eq 1
+          end
         end
       end
 
@@ -661,7 +686,7 @@ resource 'Reports' do
           relationships: hash_including(
             owner: { data: { id: current_user.id, type: 'user' } },
             project: { data: { id: phase.project_id, type: 'project' } },
-            context: { data: { id: phase.id, type: 'phase' } }
+            context: { data: { id: report.id, type: 'report' } }
           )
         )
       end
@@ -669,7 +694,7 @@ resource 'Reports' do
       example '[error] Generate a report while a run is already in progress', :active_job_que_adapter do
         create(
           :jobs_tracker,
-          context: phase,
+          context: report,
           root_job_type: ReportBuilder::GenerateReportJob.name,
           project: phase.project
         )
@@ -696,7 +721,21 @@ resource 'Reports' do
         do_request(id: project_report.id)
 
         assert_status 202
-        expect(response_data.dig(:relationships, :context, :data, :type)).to eq 'project'
+        expect(response_data[:relationships]).to include(
+          context: { data: { id: project_report.id, type: 'report' } },
+          project: { data: { id: project_report.project_id, type: 'project' } }
+        )
+      end
+
+      example 'Generate a report while another report of the project is being generated', :active_job_que_adapter, document: false do
+        project = create(:project)
+        running, other = create_list(:report, 2, project: project)
+        create(:jobs_tracker, context: running, root_job_type: ReportBuilder::GenerateReportJob.name, project: project)
+
+        expect { do_request(id: other.id) }
+          .to change { QueJob.by_job_class(ReportBuilder::GenerateReportJob).count }.by(1)
+
+        assert_status 202
       end
 
       example '[error] Generate a report about neither a phase nor a project' do
@@ -920,7 +959,7 @@ resource 'Reports' do
       example '[error] Ask for a change while the report is being generated', :active_job_que_adapter do
         create(
           :jobs_tracker,
-          context: report.phase,
+          context: report,
           root_job_type: ReportBuilder::GenerateReportJob.name,
           project: report.phase.project
         )

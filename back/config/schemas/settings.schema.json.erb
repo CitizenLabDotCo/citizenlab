@@ -1653,6 +1653,28 @@
           "allowed": { "type": "boolean", "default": false },
           "enabled": { "type": "boolean", "default": false }
         }
+      },
+
+      "themed_widgets": {
+        "type": "object",
+        "title": "Themed widgets",
+        "description": "Ready-made, on-brand widgets for the content builders, drawn in one platform-wide widget theme. Under development, not ready for customer use.",
+        "development": true,
+        "additionalProperties": false,
+        "required": ["allowed", "enabled"],
+        "required-settings": ["widget_theme"],
+        "properties": {
+          "allowed": { "type": "boolean", "default": false },
+          "enabled": { "type": "boolean", "default": false },
+          "widget_theme": {
+            "title": "Widget theme",
+            "description": "The theme every themed widget on the platform is drawn in.",
+            "type": "string",
+            "enum": ["editorial", "friendly", "magazine"],
+            "default": "editorial",
+            "admin_writable": true
+          }
+        }
       }
     },
   "dependencies": {

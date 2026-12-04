@@ -12,6 +12,7 @@ import { FormBuilderConfig } from 'components/FormBuilder/utils';
 import Warning from 'components/UI/Warning';
 
 import { FormattedMessage } from 'utils/cl-intl';
+import { generateTempId } from 'utils/helperUtils';
 
 import AccessRightsNotice from './AccessRightsNotice';
 import messages from './messages';
@@ -89,7 +90,11 @@ export const clearOptionAndStatementIds = (
     if (field.options && field.options.length > 0) {
       newField.options = field.options.map((option: IOptionsType) => {
         const { id: _id, ...optionWithoutId } = option;
-        return { ...optionWithoutId };
+        // Logic rules refer to an unsaved option by its temp_id.
+        return {
+          ...optionWithoutId,
+          temp_id: option.temp_id ?? generateTempId(),
+        };
       });
     }
 

@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 
 import { Box } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 
 import useFormSubmissionCount from 'api/submission_count/useSubmissionCount';
 
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
-import Feedback from 'components/HookForm/Feedback';
 import SuccessFeedback from 'components/HookForm/Feedback/SuccessFeedback';
 import Error from 'components/UI/Error';
 import Warning from 'components/UI/Warning';
@@ -22,6 +20,9 @@ type FormStatusProps = {
   builderConfig: ResolvedFormBuilderConfig;
   projectId: string;
   phaseId: string;
+  isDirty: boolean;
+  hasErrors: boolean;
+  staleData: boolean;
 };
 
 const FormStatus = ({
@@ -35,6 +36,9 @@ const FormStatus = ({
   },
   projectId,
   phaseId,
+  isDirty,
+  hasErrors,
+  staleData,
 }: FormStatusProps) => {
   const { data: submissionCount } = useFormSubmissionCount({
     phaseId,
@@ -42,9 +46,6 @@ const FormStatus = ({
   const { formatMessage } = useIntl();
   const [accessRightsMessageIsVisible, setAccessRightsMessageIsVisible] =
     useState(true);
-  const {
-    formState: { errors, isDirty },
-  } = useFormContext();
 
   const handleAccessRightsClose = () => setAccessRightsMessageIsVisible(false);
 
@@ -52,12 +53,9 @@ const FormStatus = ({
     return null;
   }
 
-  const hasErrors = !!Object.keys(errors).length;
   const editedAndCorrect = !isSubmitting && isDirty && !hasErrors;
   const showSuccessMessage =
-    successMessageIsVisible &&
-    !editedAndCorrect &&
-    Object.keys(errors).length === 0;
+    successMessageIsVisible && !editedAndCorrect && !hasErrors;
   const totalSubmissions = submissionCount.data.attributes.totalSubmissions;
   const showWarningNotice = totalSubmissions > 0;
 
@@ -93,19 +91,13 @@ const FormStatus = ({
             marginTop="8px"
             marginBottom="8px"
             text={formatMessage(
-              errors['staleData']
-                ? messages.staleDataErrorMessage
-                : messages.errorMessage
+              staleData ? messages.staleDataErrorMessage : messages.errorMessage
             )}
             scrollIntoView={false}
           />
         </Box>
       )}
 
-      <Feedback
-        successMessage={formatMessage(formSavedSuccessMessage)}
-        onlyShowErrors
-      />
       {showSuccessMessage && (
         <SuccessFeedback
           successMessage={formatMessage(formSavedSuccessMessage)}

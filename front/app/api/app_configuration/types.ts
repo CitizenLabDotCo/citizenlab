@@ -212,6 +212,9 @@ export interface IAppConfigurationSettings {
   llm_reporting?: AppConfigurationFeature;
   ai_assistant?: AppConfigurationFeature;
   userjot?: AppConfigurationFeature;
+  themed_widgets?: AppConfigurationFeature & {
+    widget_theme: 'editorial' | 'friendly' | 'magazine';
+  };
 }
 
 export type TAppConfigurationSettingCore = keyof IAppConfigurationSettingsCore;

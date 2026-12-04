@@ -48,16 +48,24 @@ const useRawCustomFields = ({
   copy,
   publicFields = false,
 }: Params) => {
+  // `copy: false` and no `copy` are the same request, so they share a key.
+  const copyParam = copy ? true : undefined;
   return useQuery<ICustomFields, CLErrors, ICustomFields, CustomFieldsKeys>({
     queryKey: customFieldsKeys.list({
       projectId,
       phaseId,
       inputTypes,
-      copy,
+      copy: copyParam,
       publicFields,
     }),
     queryFn: () =>
-      fetchCustomFields({ projectId, phaseId, inputTypes, copy, publicFields }),
+      fetchCustomFields({
+        projectId,
+        phaseId,
+        inputTypes,
+        copy: copyParam,
+        publicFields,
+      }),
     enabled: !!(projectId ?? phaseId),
   });
 };

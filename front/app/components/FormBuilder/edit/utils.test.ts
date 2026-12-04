@@ -5,8 +5,14 @@ import {
 
 import { LIST_LAYOUT_MAX_OPTIONS } from 'components/CustomFieldsForm/constants';
 
+import { makeCustomField } from 'utils/testUtils/customFields';
+
+import { questionDNDType } from '../components/FormFields/constants';
+
+import { newFieldId } from './state';
 import {
   LogicConflictType,
+  applyDrop,
   detectConflictsByPage,
   getReorderedFields,
   transformFieldForSubmission,
@@ -392,6 +398,44 @@ describe('transformFieldForSubmission', () => {
     });
   });
 
+  // Left out of the request, an emptied limit would keep its saved value.
+  it('sends an emptied character limit as null', () => {
+    const field = makeCustomField({
+      id: 'field1',
+      input_type: 'text',
+      min_characters: undefined,
+      max_characters: 10,
+    });
+
+    expect(transformFieldForSubmission(field, [field])).toMatchObject({
+      min_characters: null,
+      max_characters: 10,
+    });
+  });
+
+  it('sends an emptied maximum select count as null', () => {
+    const field = makeCustomField({
+      id: 'field1',
+      input_type: 'multiselect',
+      select_count_enabled: true,
+      maximum_select_count: undefined,
+    });
+
+    expect(transformFieldForSubmission(field, [field])).toMatchObject({
+      maximum_select_count: null,
+    });
+  });
+
+  // The server creates a field it doesn't know yet with this id.
+  it('sends the id of a new field', () => {
+    const field = makeCustomField({ id: newFieldId(), input_type: 'page' });
+
+    const result = transformFieldForSubmission(field, [field]);
+
+    expect(result).toMatchObject({ id: field.id });
+    expect(result).not.toHaveProperty('temp_id');
+  });
+
   const multipointField = (
     overrides: Partial<IFlatCustomField> = {}
   ): IFlatCustomField =>
@@ -408,7 +452,6 @@ describe('transformFieldForSubmission', () => {
   it('submits the pin counts for a multipoint field', () => {
     const result = transformFieldForSubmission(
       multipointField({
-        select_count_enabled: true,
         minimum_select_count: 2,
         maximum_select_count: 5,
       }),
@@ -422,9 +465,47 @@ describe('transformFieldForSubmission', () => {
     });
   });
 
-  it('clears the pin counts when the limit is turned off', () => {
+  it('keeps the pin counts enabled when they are left empty, so empty reads as no limit', () => {
+    const result = transformFieldForSubmission(multipointField(), []);
+
+    expect(result).toMatchObject({
+      select_count_enabled: true,
+      minimum_select_count: null,
+      maximum_select_count: null,
+    });
+  });
+
+  it('submits one pin count when only the other is set', () => {
     const result = transformFieldForSubmission(
-      multipointField({
+      multipointField({ maximum_select_count: 3 }),
+      []
+    );
+
+    expect(result).toMatchObject({
+      select_count_enabled: true,
+      minimum_select_count: null,
+      maximum_select_count: 3,
+    });
+  });
+
+  // transformFieldForSubmission reads a handful of attributes, so the fixture
+  // carries those rather than every attribute a saved field has.
+  const topicsField = (
+    overrides: Partial<IFlatCustomField> = {}
+  ): IFlatCustomField =>
+    ({
+      id: 'field-2',
+      input_type: 'topic_ids',
+      key: 'topics',
+      required: false,
+      enabled: true,
+      title_multiloc: { en: 'Which tags?' },
+      ...overrides,
+    } as IFlatCustomField);
+
+  it('still clears the tag counts when the topics limit is turned off', () => {
+    const result = transformFieldForSubmission(
+      topicsField({
         select_count_enabled: false,
         minimum_select_count: 2,
         maximum_select_count: 5,
@@ -504,7 +585,7 @@ describe('detectConflictsByPage combinations', () => {
     ).toEqual([LogicConflictType.INTER_QUESTION_CONFLICT]);
   });
 
-  it('reports an inter-question conflict even when both questions jump to the same page (currently existing bug, N2)', () => {
+  it('reports no inter-question conflict when both questions jump to the same page', () => {
     const first = makeQuestion('q1', 'select', [
       { if: 'option-a', goto_page_id: 'page3' },
     ]);
@@ -514,7 +595,7 @@ describe('detectConflictsByPage combinations', () => {
 
     expect(
       conflictTypes([makeGroup('page1', {}, [first, second])], 'page1')
-    ).toEqual([LogicConflictType.INTER_QUESTION_CONFLICT]);
+    ).toBeUndefined();
   });
 
   it('does not report a select question whose options jump to different pages', () => {
@@ -564,7 +645,7 @@ describe('detectConflictsByPage combinations', () => {
       { if: 'option-a', goto_page_id: 'page4' },
     ]);
     const second = makeQuestion('q2', 'select', [
-      { if: 'option-a', goto_page_id: 'page4' },
+      { if: 'option-a', goto_page_id: 'page3' },
     ]);
     const groups = [
       makeGroup('page1', { next_page_id: 'page3' }, []),
@@ -581,5 +662,93 @@ describe('detectConflictsByPage combinations', () => {
         },
       ],
     });
+  });
+});
+
+describe('applyDrop', () => {
+  const makeFields = () => [
+    makeCustomField({ id: 'p1', input_type: 'page' }),
+    makeCustomField({ id: 'q1', input_type: 'text' }),
+    makeCustomField({ id: 'q2', input_type: 'text' }),
+    makeCustomField({
+      id: 'title',
+      key: 'title_multiloc',
+      input_type: 'text_multiloc',
+      enabled: false,
+    }),
+    makeCustomField({ id: 'end', key: 'form_end', input_type: 'page' }),
+  ];
+
+  const drop = (
+    fields: IFlatCustomField[],
+    draggableId: string,
+    destination: { droppableId: string; index: number } | null,
+    source = { droppableId: fields[0].id, index: 0 }
+  ) =>
+    applyDrop({
+      result: {
+        draggableId,
+        type: questionDNDType,
+        source,
+        destination,
+        reason: 'DROP',
+        mode: 'FLUID',
+      },
+      fields,
+      builtInFields: ['title_multiloc'],
+      createField: (inputType) =>
+        makeCustomField({ id: 'new', input_type: inputType }),
+    });
+
+  const ids = (fields: IFlatCustomField[] | undefined) =>
+    fields?.map((field) => field.id);
+
+  it('reorders the questions on a page without opening one', () => {
+    const fields = makeFields();
+    const result = drop(
+      fields,
+      fields[2].id,
+      { droppableId: fields[0].id, index: 0 },
+      { droppableId: fields[0].id, index: 1 }
+    );
+
+    expect(ids(result?.fields)).toEqual(['p1', 'q2', 'q1', 'title', 'end']);
+    expect(result?.selectId).toBeUndefined();
+  });
+
+  it('adds a field from the toolbox where it was dropped and opens it', () => {
+    const fields = makeFields();
+    const result = drop(fields, 'toolbox_text', {
+      droppableId: fields[0].id,
+      index: 1,
+    });
+
+    expect(ids(result?.fields)).toEqual([
+      'p1',
+      'q1',
+      'new',
+      'q2',
+      'title',
+      'end',
+    ]);
+    expect(result?.selectId).toBe('new');
+  });
+
+  it('enables a disabled built-in field and opens it', () => {
+    const fields = makeFields();
+    const result = drop(fields, 'toolbox_title_multiloc', {
+      droppableId: fields[0].id,
+      index: 0,
+    });
+
+    expect(ids(result?.fields)).toEqual(['p1', 'title', 'q1', 'q2', 'end']);
+    expect(result?.fields.find((field) => field.id === 'title')?.enabled).toBe(
+      true
+    );
+    expect(result?.selectId).toBe(fields[3].id);
+  });
+
+  it('changes nothing when dropped outside the form', () => {
+    expect(drop(makeFields(), 'toolbox_text', null)).toBeNull();
   });
 });

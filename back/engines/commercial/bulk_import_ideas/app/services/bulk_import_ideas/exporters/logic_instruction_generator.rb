@@ -37,10 +37,7 @@ module BulkImportIdeas::Exporters
         page_field = group.find { |f| f[:input_type] == 'page' }
         next unless page_field
 
-        logic_fields = @logic_fields_per_page[page_field[:id]]
-        next if logic_fields.blank?
-
-        instructions_html = build_logic_instructions_html(logic_fields, fields)
+        instructions_html = build_logic_instructions(page_field[:id], fields)
         next if instructions_html.blank?
 
         # Attach to the last question, or to the page itself if there are no questions
@@ -57,41 +54,27 @@ module BulkImportIdeas::Exporters
         @section_labels[page.id] = logic_t('logic_section', letter: index_to_letter(index))
       end
 
-      @option_id_map = {}
-      @printable_fields.each do |field|
-        field.options.each { |opt| @option_id_map[opt.id] = opt }
-      end
-
-      @logic_fields_per_page = Hash.new { |h, k| h[k] = [] }
-      current_page_id = nil
-      @printable_fields.each do |field|
-        if field.page?
-          current_page_id = field.id
-          @logic_fields_per_page[current_page_id] << field if field.logic? && field.logic['next_page_id'].present?
-        elsif field.logic? && field.logic['rules'].present?
-          @logic_fields_per_page[current_page_id] << field
-        end
-      end
+      @questions = @printable_fields.reject(&:page?).index_by(&:id)
+      program = FormLogic.compile(@printable_fields.select(&:id))
+      @logic_pages = program['pages'].index_by { |page| page['id'] }
     end
 
+    # A to Z, then AA, AB and so on, like spreadsheet columns
     def index_to_letter(index)
-      ('A'..'Z').to_a[index] || (index + 1).to_s
+      index.times.reduce('A') { |letters, _| letters.next }
     end
 
-    def build_logic_instructions_html(logic_fields, field_hashes)
-      lines = logic_fields.flat_map do |field|
-        if field.page?
-          page_logic_instruction(field)
-        else
-          question_logic_instructions(field, field_hashes)
-        end
-      end
+    def build_logic_instructions(page_id, field_hashes)
+      page = @logic_pages[page_id]
+      return if page.nil?
 
-      lines.compact.join('<br>')
+      # The page default goes last: respondents follow it only when no question rule applies.
+      lines = page['fields'].flat_map { |question_id| question_logic_instructions(page, question_id, field_hashes) }
+      lines << page_logic_instruction(page['next']) if page['next']
+      lines.compact.join('<br>').presence
     end
 
-    def page_logic_instruction(field)
-      target_id = field.logic['next_page_id']
+    def page_logic_instruction(target_id)
       if end_page?(target_id)
         "<em>#{logic_t('logic_no_further_questions')}</em>"
       else
@@ -100,33 +83,66 @@ module BulkImportIdeas::Exporters
       end
     end
 
-    def question_logic_instructions(field, field_hashes)
-      question_num = field_hashes.find { |f| f[:id] == field.id }&.dig(:question_number_int)
-      return [] unless question_num
+    # One line per answer on the printed form (each option or scale value, then no answer)
+    # that jumps: the first jump of the page that only depends on this question and matches
+    # that answer, as respondents would follow it.
+    def question_logic_instructions(page, question_id, field_hashes)
+      question = @questions[question_id]
+      question_num = field_hashes.find { |f| f[:id] == question_id }&.dig(:question_number_int)
+      return [] unless question && question_num
 
-      sorted_rules = field.logic['rules']&.sort_by do |rule|
-        opt = @option_id_map[rule['if'].to_s]
-        opt ? field.options.index(opt) : Float::INFINITY
-      end
+      jumps = jumps_using_only(page, question_id)
+      return [] if jumps.empty?
 
-      sorted_rules&.filter_map do |rule|
-        option = @option_id_map[rule['if'].to_s]
-        next unless option
-
-        letter = index_to_letter(field.options.index(option))
-        target_id = rule['goto_page_id']
-
-        if end_page?(target_id)
-          "<em>#{logic_t('logic_if_answered_end', option: letter, question: question_num)}</em>"
-        else
-          label = @section_labels[target_id]
-          "<em>#{logic_t('logic_if_answered_go_to', option: letter, question: question_num, section: label)}</em>" if label
-        end
+      (printed_answers(question) + [:no_answer]).filter_map do |answer|
+        answers = answer == :no_answer ? {} : { question_id => answer_value(question, answer) }
+        jump = jumps.find { |j| FormLogic::Conditions.match?(j['when'], answers) }
+        jump && answer_logic_instruction(question, answer, question_num, jump['goto'])
       end
     end
 
+    def jumps_using_only(page, question_id)
+      Array(page['jumps']).select do |jump|
+        FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields] == [question_id]
+      end
+    end
+
+    def printed_answers(question)
+      return (1..question.maximum.to_i).to_a if question.supports_linear_scale?
+
+      question.options.map(&:answer_key)
+    end
+
+    def answer_value(question, answer)
+      question.supports_multiple_selection? ? [answer] : answer
+    end
+
+    def answer_logic_instruction(question, answer, question_num, target_id)
+      if answer == :no_answer
+        return "<em>#{logic_t('logic_if_not_answered_end', question: question_num)}</em>" if end_page?(target_id)
+
+        label = @section_labels[target_id]
+        return label && "<em>#{logic_t('logic_if_not_answered_go_to', question: question_num, section: label)}</em>"
+      end
+
+      option = answer_label(question, answer)
+      return unless option
+      return "<em>#{logic_t('logic_if_answered_end', option: option, question: question_num)}</em>" if end_page?(target_id)
+
+      label = @section_labels[target_id]
+      "<em>#{logic_t('logic_if_answered_go_to', option: option, question: question_num, section: label)}</em>" if label
+    end
+
+    # The letter of an option as printed, or a scale value as it is.
+    def answer_label(question, answer)
+      return answer.to_s if answer.is_a?(Numeric)
+
+      index = question.options.index { |option| option.answer_key == answer }
+      index_to_letter(index) if index
+    end
+
     def end_page?(page_id)
-      @all_fields.find { |f| f.id == page_id }&.form_end_page?
+      page_id == FormLogic::END_TARGET || @all_fields.find { |f| f.id == page_id }&.form_end_page?
     end
 
     def logic_t(key, **params)

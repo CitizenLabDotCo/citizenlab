@@ -69,6 +69,38 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
     end
   end
 
+  describe 'labels beyond Z' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:index, :label) do
+      25  | 'Z'
+      26  | 'AA'
+      51  | 'AZ'
+      52  | 'BA'
+      701 | 'ZZ'
+      702 | 'AAA'
+    end
+
+    with_them do
+      it 'labels the option' do
+        option = select_field.options.first
+
+        expect(generator.option_title(select_field, option, index)).to eq "#{label}) Red"
+      end
+    end
+
+    it 'labels sections after the 26th page with two letters' do
+      pages = Array.new(25) do
+        create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Extra page' }).tap do |page|
+          page.insert_at(end_page.reload.ordering)
+        end
+      end
+
+      expect(generator.field_title(pages[23], 'Extra page')).to eq 'Section Z: Extra page'
+      expect(generator.field_title(pages[24], 'Extra page')).to eq 'Section AA: Extra page'
+    end
+  end
+
   describe '#attach_logic_instructions' do
     context 'page-level logic pointing to another page' do
       before do
@@ -175,14 +207,31 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         scale_field.update!(logic: { 'rules' => [{ 'if' => 1, 'goto_page_id' => end_page.id }] })
       end
 
-      it 'leaves out any_other_answer, no_answer and linear scale rules (currently existing bug, B9)' do
+      it 'describes any_other_answer for each option it covers, no_answer and linear scale rules' do
         pf = IdeaCustomFieldsService.new(custom_form).printable_fields
         gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
         fields = build_field_hashes_from(pf)
         gen.attach_logic_instructions(fields)
 
         instructions = fields.find { |f| f[:id] == scale_field.id }[:logic_instructions]
-        expect(instructions).to eq '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section B</strong> next.</em>'
+        expect(instructions.split('<br>')).to eq [
+          '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section B</strong> next.</em>',
+          '<em>If you answered <strong>B</strong> for Question 1, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you did not answer Question 1, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you answered <strong>1</strong> for Question 2, you <strong>do not</strong> need to answer any further questions.</em>'
+        ]
+      end
+
+      it 'puts the page default after the question rules, as respondents follow it only when no rule applies' do
+        page1.update!(logic: { 'next_page_id' => page2.id })
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+
+        instructions = fields.find { |f| f[:id] == scale_field.id }[:logic_instructions].split('<br>')
+        expect(instructions.size).to eq 5
+        expect(instructions.last).to eq '<em>Go to <strong>Section B</strong> next.</em>'
       end
     end
 
@@ -191,13 +240,80 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
       it 'describes an option rule and page logic that jump to it' do
         select_field.update!(logic: { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => page3.id }] })
-        page1.update!(logic: { 'next_page_id' => page3.id })
+        page2.update!(logic: { 'next_page_id' => page3.id })
+        fields = build_field_hashes
+        generator.attach_logic_instructions(fields)
+
+        expect(fields.find { |f| f[:id] == select_field.id }[:logic_instructions])
+          .to eq '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section C</strong> next.</em>'
+        expect(fields.find { |f| f[:id] == text_field.id }[:logic_instructions]).to eq '<em>Go to <strong>Section C</strong> next.</em>'
+      end
+    end
+
+    context 'rules about options after the 26th' do
+      before do
+        (3..28).each do |number|
+          select_field.options.create!(key: "option_#{number}", title_multiloc: { 'en' => "Option #{number}" })
+        end
+        select_field.update!(logic: { 'rules' => [
+          { 'if' => select_field.options[26].id, 'goto_page_id' => page2.id },
+          { 'if' => select_field.options[27].id, 'goto_page_id' => end_page.id }
+        ] })
+      end
+
+      it 'continues with AA and AB after Z, on the options and in the instructions', :aggregate_failures do
+        options = select_field.options
+        expect(generator.option_title(select_field, options[25], 25)).to eq 'Z) Option 26'
+        expect(generator.option_title(select_field, options[26], 26)).to eq 'AA) Option 27'
+        expect(generator.option_title(select_field, options[27], 27)).to eq 'AB) Option 28'
+
         fields = build_field_hashes
         generator.attach_logic_instructions(fields)
 
         instructions = fields.find { |f| f[:id] == select_field.id }[:logic_instructions]
-        expect(instructions).to include 'If you answered <strong>A</strong> for Question 1, go to <strong>Section C</strong> next.'
-        expect(instructions).to include 'Go to <strong>Section C</strong> next.'
+        expect(instructions).to include 'If you answered <strong>AA</strong> for Question 1, go to <strong>Section B</strong> next.'
+        expect(instructions).to include 'If you answered <strong>AB</strong> for Question 1, you <strong>do not</strong> need to answer any further questions.'
+      end
+
+      it 'prints the instructions in option order, not in the order the rules are stored' do
+        select_field.update!(logic: { 'rules' => [
+          { 'if' => select_field.options[26].id, 'goto_page_id' => page2.id },
+          { 'if' => select_field.options[1].id, 'goto_page_id' => page2.id },
+          { 'if' => select_field.options[25].id, 'goto_page_id' => end_page.id }
+        ] })
+        fields = build_field_hashes
+        generator.attach_logic_instructions(fields)
+
+        instructions = fields.find { |f| f[:id] == select_field.id }[:logic_instructions]
+        expect(instructions).to eq [
+          '<em>If you answered <strong>B</strong> for Question 1, go to <strong>Section B</strong> next.</em>',
+          '<em>If you answered <strong>Z</strong> for Question 1, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you answered <strong>AA</strong> for Question 1, go to <strong>Section B</strong> next.</em>'
+        ].join('<br>')
+      end
+    end
+
+    context "rules about another question's option" do
+      let!(:other_field) do
+        create(:custom_field_select, resource: custom_form, key: 'other_select', title_multiloc: { 'en' => 'Other' }).tap do |field|
+          field.options.create!(key: 'yes', title_multiloc: { 'en' => 'Yes' })
+          field.insert_at(page2.ordering + 1)
+        end
+      end
+
+      before do
+        select_field.update!(logic: { 'rules' => [
+          { 'if' => other_field.options.first.id, 'goto_page_id' => end_page.id },
+          { 'if' => select_field.options.first.id, 'goto_page_id' => page2.id }
+        ] })
+      end
+
+      it 'leaves them out' do
+        fields = build_field_hashes
+        generator.attach_logic_instructions(fields)
+
+        instructions = fields.find { |f| f[:id] == select_field.id }[:logic_instructions]
+        expect(instructions).to eq '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section B</strong> next.</em>'
       end
     end
 

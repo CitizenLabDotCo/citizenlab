@@ -28,7 +28,7 @@ describe('updateFormOnMultlinePaste', () => {
   it('correctly sanitizes line with summarization points', () => {
     const lines = ['• One', '• Two', '• Three'];
 
-    const options = [{ title_multiloc: { en: '' } }];
+    const options = [{ temp_id: 'TEMP-1', title_multiloc: { en: '' } }];
 
     const update = jest.fn();
     const append = jest.fn();
@@ -47,7 +47,7 @@ describe('updateFormOnMultlinePaste', () => {
       title_multiloc: {
         en: 'One',
       },
-      temp_id: expect.any(String),
+      temp_id: 'TEMP-1',
     });
 
     expect(append).toHaveBeenCalledTimes(2);

@@ -2,7 +2,7 @@ import React from 'react';
 
 import { get } from 'lodash-es';
 import { Controller, useFormContext } from 'react-hook-form';
-import { CLError, Multiloc } from 'typings';
+import { Multiloc } from 'typings';
 
 import TextArea from 'design-system/TextArea';
 
@@ -13,15 +13,13 @@ import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
 import useSelectedLocale from 'components/admin/MultilocFields/useSelectedLocale';
 
+import { isCLError } from 'utils/errorUtils';
+
 import styles from './IdeaOfficialFeedbackModal.module.css';
 import 'design-system/tokens.css';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
-
-// handleHookFormSubmissionError stores an API error as the field's error.
-const isCLError = (value: unknown): value is CLError =>
-  isRecord(value) && typeof value.error === 'string';
 
 const getMessage = (value: unknown) =>
   isRecord(value) && typeof value.message === 'string'
@@ -55,6 +53,7 @@ const FormMultilocField = ({ name, label, placeholder, multiline }: Props) => {
 
   const getErrorMessage = () => {
     const fieldError: unknown = get(errors, name);
+    // handleHookFormSubmissionError stores an API error as the field's error.
     if (isCLError(fieldError)) return apiErrorText([fieldError]);
     if (!isRecord(fieldError)) return undefined;
 

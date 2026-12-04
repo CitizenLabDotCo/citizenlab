@@ -13,17 +13,12 @@ export const isRuleValid = (
     return true;
   }
 
-  const indexOfTargetPage = fields.findIndex(function (field) {
-    return (
-      field.id === rule.goto_page_id || field.temp_id === rule.goto_page_id
-    );
-  });
-  const indexOfSourceField = fields.findIndex(function (field) {
-    return (
-      field.id === fieldBeingValidatedId ||
-      field.temp_id === fieldBeingValidatedId
-    );
-  });
+  const indexOfTargetPage = fields.findIndex(
+    (field) => field.id === rule.goto_page_id
+  );
+  const indexOfSourceField = fields.findIndex(
+    (field) => field.id === fieldBeingValidatedId
+  );
   return indexOfTargetPage > indexOfSourceField;
 };
 
@@ -36,10 +31,10 @@ export const isPageRuleValid = (
     return true;
   }
   const indexOfTargetPage = fields.findIndex(
-    (field) => field.id === nextPageId || field.temp_id === nextPageId
+    (field) => field.id === nextPageId
   );
   const indexOfSourceField = fields.findIndex(
-    (field) => field.id === sourcePageId || field.temp_id === sourcePageId
+    (field) => field.id === sourcePageId
   );
   return indexOfTargetPage > indexOfSourceField;
 };

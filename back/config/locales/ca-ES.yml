@@ -183,6 +183,8 @@ ca-ES:
       logic_go_to_section: Aneu a <strong>%{section}</strong> a continuació.
       logic_if_answered_end: Si heu respost <strong>%{option}</strong> a la pregunta %{question}, <strong>no cal</strong> que respongueu cap més pregunta.
       logic_if_answered_go_to: Si heu respost <strong>%{option}</strong> a la pregunta %{question}, aneu a <strong>%{section}</strong> a continuació.
+      logic_if_not_answered_end: Si no heu respost a la pregunta %{question}, <strong>no cal</strong> que respongueu a cap més pregunta.
+      logic_if_not_answered_go_to: Si no heu respost a la pregunta %{question}, aneu a <strong>%{section}</strong> a continuació.
       logic_no_further_questions: Segons les vostres respostes, <strong>no cal</strong> que respongueu cap més pregunta.
       logic_section: Secció %{letter}
       matrix_print_description: Per a cada fila, marqueu un cercle amb una creu per indicar la vostra preferència.
