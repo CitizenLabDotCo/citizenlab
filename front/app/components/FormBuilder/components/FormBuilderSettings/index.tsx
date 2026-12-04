@@ -74,25 +74,9 @@ const FormBuilderSettings = ({
   const tabNotActiveBorder = `1px solid ${colors.grey400}`;
   const tabActiveBorder = `4px solid ${colors.primary}`;
 
-  const getShowTabbedSettings = () => {
-    const isFieldWithLogicTab = [
-      'linear_scale',
-      'select',
-      'rating',
-      'page',
-    ].includes(fieldType);
-
-    // For backwards compatibility (pre-2026), we only show the logic tab for multiselect/multiselect_image if they already have logic.
-    const fieldHasLogic = field.logic.rules && field.logic.rules.length > 0;
-    const isMultiselectWithLogic =
-      ['multiselect', 'multiselect_image'].includes(fieldType) &&
-      fieldHasLogic &&
-      field.created_at < '2026-01-18';
-
-    const isFormEndPage = fieldType === 'page' && field.key === 'form_end';
-
-    return (isFieldWithLogicTab || isMultiselectWithLogic) && !isFormEndPage;
-  };
+  // Every question and page can have a display condition.
+  const getShowTabbedSettings = () =>
+    !(fieldType === 'page' && field.key === 'form_end');
 
   const showTabbedSettings = getShowTabbedSettings();
 

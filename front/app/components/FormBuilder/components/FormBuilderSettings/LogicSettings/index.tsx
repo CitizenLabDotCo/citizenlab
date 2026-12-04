@@ -15,8 +15,10 @@ import { isNilOrError } from 'utils/helperUtils';
 import messages from '../../messages';
 import { FieldEditor } from '../fieldEditor';
 
+import DisplayConditionInput from './DisplayConditionInput';
 import { PageRuleInput } from './PageRuleInput';
 import { Answer, QuestionRuleInput } from './QuestionRuleInput';
+import { supportsJumps } from './supportsJumps';
 
 type LogicSettingsProps = {
   editor: FieldEditor;
@@ -41,16 +43,19 @@ const LogicSettings = ({
     editor.touch('logic');
   };
 
+  const jumps = supportsJumps(field);
+
   // For Select Field
-  let answers: Answer[] | undefined = selectOptions
-    ? selectOptions.flatMap((option) => {
-        const key = option.id || option.temp_id;
-        const label = option.title_multiloc[locale]?.toString();
-        return key && label ? [{ key, label }] : [];
-      })
-    : undefined;
+  let answers: Answer[] | undefined =
+    jumps && selectOptions
+      ? selectOptions.flatMap((option) => {
+          const key = option.id || option.temp_id;
+          const label = option.title_multiloc[locale]?.toString();
+          return key && label ? [{ key, label }] : [];
+        })
+      : undefined;
   // For Linear Scale and Rating Fields
-  if (['linear_scale', 'rating'].includes(field.input_type)) {
+  if (jumps && ['linear_scale', 'rating'].includes(field.input_type)) {
     const linearScaleOptionArray = Array.from(
       { length: linearScaleMaximum },
       (_, i) => i + 1
@@ -77,6 +82,14 @@ const LogicSettings = ({
 
   return (
     <>
+      {builderConfig?.isLogicEnabled && (
+        <DisplayConditionInput
+          field={field}
+          fields={fields}
+          onLogicChange={onLogicChange}
+          validationError={validationError}
+        />
+      )}
       {field.input_type === 'page' ? (
         <>
           <Box mb="24px">
@@ -112,16 +125,19 @@ const LogicSettings = ({
         </>
       ) : (
         <>
-          {['multiselect', 'multiselect_image'].includes(field.input_type) && (
-            <Box mb="24px">
-              {builderConfig &&
-                !isNilOrError(builderConfig.supportArticleLink) && (
-                  <Warning>
-                    <FormattedMessage {...messages.multipleChoiceHelperText} />
-                  </Warning>
-                )}
-            </Box>
-          )}
+          {['multiselect', 'multiselect_image'].includes(field.input_type) &&
+            answers && (
+              <Box mb="24px">
+                {builderConfig &&
+                  !isNilOrError(builderConfig.supportArticleLink) && (
+                    <Warning>
+                      <FormattedMessage
+                        {...messages.multipleChoiceHelperText}
+                      />
+                    </Warning>
+                  )}
+              </Box>
+            )}
           {answers &&
             answers.map((answer) => (
               <Box key={answer.key}>

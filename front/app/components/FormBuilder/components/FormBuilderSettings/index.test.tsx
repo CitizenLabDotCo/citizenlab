@@ -66,71 +66,26 @@ const renderSettings = (
   );
 };
 
-const multiselectRules = {
-  rules: [{ if: 'option-a', goto_page_id: 'page-2' }],
-};
-
 describe('FormBuilderSettings logic tab', () => {
-  it.each(['select', 'linear_scale', 'rating', 'page'] as const)(
-    'shows the logic tab for a %s field',
-    (inputType) => {
-      renderSettings(makeField(inputType));
-
-      expect(screen.getByText('Logic')).toBeInTheDocument();
-    }
-  );
-
+  // Every question and page can have a display condition.
   it.each([
+    'select',
+    'linear_scale',
+    'rating',
+    'page',
     'multiselect',
     'multiselect_image',
     'ranking',
     'text',
     'sentiment_linear_scale',
-  ] as const)('hides the logic tab for a %s field', (inputType) => {
+  ] as const)('shows the logic tab for a %s field', (inputType) => {
     renderSettings(makeField(inputType));
 
-    expect(screen.queryByText('Logic')).not.toBeInTheDocument();
-    expect(screen.getByText('Content settings')).toBeInTheDocument();
+    expect(screen.getByText('Logic')).toBeInTheDocument();
   });
 
   it('hides the logic tab for the end page', () => {
     renderSettings(makeField('page', { key: 'form_end' }));
-
-    expect(screen.queryByText('Logic')).not.toBeInTheDocument();
-  });
-
-  it.each(['multiselect', 'multiselect_image'] as const)(
-    'shows the logic tab for a %s field created before 2026-01-18 that has rules',
-    (inputType) => {
-      renderSettings(
-        makeField(inputType, {
-          created_at: '2026-01-17T23:59:59.000Z',
-          logic: multiselectRules,
-        })
-      );
-
-      expect(screen.getByText('Logic')).toBeInTheDocument();
-    }
-  );
-
-  it('hides the logic tab for a multiselect field created on 2026-01-18 that has rules', () => {
-    renderSettings(
-      makeField('multiselect', {
-        created_at: '2026-01-18T00:00:00.000Z',
-        logic: multiselectRules,
-      })
-    );
-
-    expect(screen.queryByText('Logic')).not.toBeInTheDocument();
-  });
-
-  it('hides the logic tab for an old multiselect field without rules', () => {
-    renderSettings(
-      makeField('multiselect', {
-        created_at: '2025-01-01T00:00:00.000Z',
-        logic: { rules: [] },
-      })
-    );
 
     expect(screen.queryByText('Logic')).not.toBeInTheDocument();
   });
