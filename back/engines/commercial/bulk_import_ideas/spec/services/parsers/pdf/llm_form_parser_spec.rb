@@ -90,21 +90,34 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
       expect(result[:fields]).to eq({ 'postcode' => 'SE17 1AA' })
     end
 
-    it 'still returns the answers when the schema is too complex for compilation' do
-      allow(llm_instance).to receive(:chat) do |_message, **kwargs|
-        if kwargs[:response_schema]
-          raise RubyLLM::BadRequestError.new(nil, <<~MESSAGE.squish)
+    context 'when the provider rejects the schema' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:error_message) do
+        [
+          [<<~MESSAGE.squish],
             The model returned the following errors: compilation exceeded limits: Schema is too complex
             for compilation. Try reducing the number of tools or simplifying tool schemas.
           MESSAGE
-        end
-
-        json_response
+          ['schema is too complex'],
+          ['The grammar is too large'],
+          ['Grammar  is too large']
+        ]
       end
 
-      result = parser.parse_idea('mock_uploader', 1)
+      with_them do
+        it 'still returns the answers' do
+          allow(llm_instance).to receive(:chat) do |_message, **kwargs|
+            raise RubyLLM::BadRequestError.new(nil, error_message) if kwargs[:response_schema]
 
-      expect(result[:fields]).to eq({ 'postcode' => 'SE17 1AA' })
+            json_response
+          end
+
+          result = parser.parse_idea('mock_uploader', 1)
+
+          expect(result[:fields]).to eq({ 'postcode' => 'SE17 1AA' })
+        end
+      end
     end
 
     it 'reports a parsing timeout when the signature expires during the retry' do
@@ -121,7 +134,7 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
       )
     end
 
-    it 're-raises non-grammar BadRequestError' do
+    it 're-raises a BadRequestError that is not a schema rejection' do
       allow(llm_instance).to receive(:chat)
         .and_raise(RubyLLM::BadRequestError.new(nil, 'invalid request'))
 
@@ -291,6 +304,9 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
           'X'         | { 'agree' => 'checked' }
           'true'      | { 'agree' => 'checked' }
           'yes'       | { 'agree' => 'checked' }
+          ' checked ' | { 'agree' => 'checked' }
+          'Oui'       | { 'agree' => 'checked' }
+          'ja'        | { 'agree' => 'checked' }
           true        | { 'agree' => 'checked' }
           1           | { 'agree' => 'checked' }
           ''          | {}
@@ -325,6 +341,9 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
           '3'          | { 'age' => '3' }
           0            | { 'age' => 0 }
           3.5          | { 'age' => 3.5 }
+          '42 years'   | { 'age' => '42' }
+          '€50'        | { 'age' => '50' }
+          '1 000'      | { 'age' => '1000' }
           -1           | {}
           '-1'         | {}
           'N/A'        | {}
@@ -353,9 +372,11 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
           3     | { 'pool' => 3 }
           '3'   | { 'pool' => '3' }
           '5'   | { 'pool' => '5' }
+          '4 - Agree' | { 'pool' => '4' }
           0     | {}
           6     | {}
           '6'   | {}
+          '6 - Strongly agree' | {}
           3.5   | {}
           '-1'  | {}
           'N/A' | {}
@@ -413,6 +434,10 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
             # rubocop:disable Lint/BinaryOperatorWithIdenticalOperands
             true          | true
             # rubocop:enable Lint/BinaryOperatorWithIdenticalOperands
+            'Checked'     | true
+            ' x '         | true
+            'oui'         | true
+            1             | true
             ''            | false
             'unchecked'   | false
             'No'          | false
@@ -420,7 +445,6 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
             # rubocop:disable Lint/BinaryOperatorWithIdenticalOperands
             false         | false
             # rubocop:enable Lint/BinaryOperatorWithIdenticalOperands
-            1             | false
             ['checked']   | false
             '_NOT_FOUND_' | false
           end

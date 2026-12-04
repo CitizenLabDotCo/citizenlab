@@ -3,8 +3,11 @@
 module BulkImportIdeas::Parsers::Pdf
   class LLMFormParser
     # The provider words its limits on compiling a response schema in more than one way
-    SCHEMA_REJECTED_MESSAGES = ['grammar is too large', 'Schema is too complex'].freeze
-    NUMBER_PATTERN = /\A-?\d+(\.\d+)?\z/
+    SCHEMA_REJECTED_PATTERN = /grammar\s+is\s+too\s+large|schema\s+is\s+too\s+complex/i
+    NUMBER_PATTERN = /-?\d+(\.\d+)?/
+    # Without a schema the model may answer in the form's language. These cover
+    # English plus our most common other languages: French, Dutch, German and Danish.
+    CHECKED_ANSWERS = %w[checked x true yes oui ja].freeze
 
     def initialize(phase, locale, personal_data_enabled: false, printable_fields: nil)
       @phase = phase
@@ -51,7 +54,7 @@ module BulkImportIdeas::Parsers::Pdf
     def chat_with_schema_fallback(message)
       llm.chat(message, response_schema: schema_builder.output_schema)
     rescue RubyLLM::BadRequestError => e
-      raise unless SCHEMA_REJECTED_MESSAGES.any? { |text| e.message.include?(text) }
+      raise unless e.message.match?(SCHEMA_REJECTED_PATTERN)
 
       llm.chat(message)
     end
@@ -104,7 +107,7 @@ module BulkImportIdeas::Parsers::Pdf
     def personal_data_answer(answer, personal_field)
       # The import reads any consent value as a yes, so only a ticked box can pass
       if personal_field == :consent
-        'checked' if [true, 'checked'].include?(answer)
+        checkbox_answer(answer)
       elsif answer.is_a?(String)
         answer
       end
@@ -129,19 +132,23 @@ module BulkImportIdeas::Parsers::Pdf
     end
 
     def checkbox_answer(answer)
-      'checked' if answer == 1 || %w[checked x true yes].include?(answer.to_s.downcase)
+      'checked' if answer == 1 || CHECKED_ANSWERS.include?(answer.to_s.strip.downcase)
     end
 
-    # A scale has a maximum, and only takes the whole numbers up to it
+    # A scale has a maximum, and only takes the whole numbers up to it.
+    # Without a schema the model may copy text around the number ("42 years"),
+    # so only the number is kept.
     def numeric_answer(answer, maximum)
-      text = answer.to_s.strip
-      return unless text.match?(NUMBER_PATTERN)
+      return unless answer.is_a?(String) || answer.is_a?(Numeric)
+
+      text = answer.to_s.gsub(/(?<=\d) (?=\d{3}\b)/, '')[NUMBER_PATTERN] # "1 000" is one number
+      return unless text
 
       number = text.to_f
       return if number == -1 # How the schema says "unanswered"
       return if maximum && (1..maximum).to_a.exclude?(number)
 
-      answer
+      answer.is_a?(Numeric) ? answer : text
     end
 
     def build_matrix_answer(answer, field_info)
