@@ -18,7 +18,7 @@ describe 'single_use:clear_unsupported_logic' do
     end_page = create(:custom_field_form_end_page, resource: custom_form)
     fields.each do |field|
       value = field.options.any? ? field.options.first.id : 1
-      store_legacy_logic(field, { 'rules' => [{ 'if' => value, 'goto_page_id' => end_page.id }] })
+      store_v1_logic(field, { 'rules' => [{ 'if' => value, 'goto_page_id' => end_page.id }] })
     end
   end
 

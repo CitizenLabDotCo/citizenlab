@@ -115,7 +115,7 @@ resource 'Phases' do
       end
       options = multiselect_field.options.index_by(&:key)
       # The builder can no longer create multiselect logic
-      store_legacy_logic(multiselect_field, { 'rules' => [
+      store_v1_logic(multiselect_field, { 'rules' => [
         { 'if' => options['cat'].id, 'goto_page_id' => page2.id },
         { 'if' => options['dog'].id, 'goto_page_id' => form_end.id },
         { 'if' => 'any_other_answer', 'goto_page_id' => page3.id }
@@ -182,7 +182,7 @@ resource 'Phases' do
     end
 
     example 'Ignores a linear scale rule stored with a string value', document: false do
-      store_legacy_logic(scale_field, { rules: [{ if: '3', goto_page_id: form_end.id }, { if: 4, goto_page_id: form_end.id }] })
+      store_v1_logic(scale_field, { rules: [{ if: '3', goto_page_id: form_end.id }, { if: 4, goto_page_id: form_end.id }] })
       respond(scale_field: 3)
       respond(scale_field: 4)
 

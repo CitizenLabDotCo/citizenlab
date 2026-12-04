@@ -42,7 +42,7 @@ RSpec.describe InputTypeStrategy::Multiselect do
       field = create(:custom_field_multiselect, resource: form, created_at: created_at)
       option = create(:custom_field_option, custom_field: field)
       page2 = create(:custom_field_page, resource: form)
-      store_legacy_logic(field, { 'rules' => with_rules ? [{ 'if' => option.id, 'goto_page_id' => page2.id }] : [] })
+      store_v1_logic(field, { 'rules' => with_rules ? [{ 'if' => option.id, 'goto_page_id' => page2.id }] : [] })
     end
 
     it 'is true for a question created before the cutoff that has rules' do
