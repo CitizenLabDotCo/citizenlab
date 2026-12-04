@@ -7874,6 +7874,16 @@
     "verified_at": "2026-07-03T08:05:46.333374Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": {
+    "state": "verified",
+    "verified_at": "2026-12-04T12:27:32.748094Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": {
+    "state": "verified",
+    "verified_at": "2026-12-04T12:27:32.748094Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": {
     "state": "verified",
     "verified_at": "2026-07-03T08:05:46.333374Z",
