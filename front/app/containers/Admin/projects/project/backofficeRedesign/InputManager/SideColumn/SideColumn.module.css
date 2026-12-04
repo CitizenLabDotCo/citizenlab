@@ -7,6 +7,12 @@
   padding: var(--gv-space-16);
 }
 
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-10);
+}
+
 .fillHeight {
   flex-grow: 1;
 }

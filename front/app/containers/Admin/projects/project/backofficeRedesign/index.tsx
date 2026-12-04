@@ -149,7 +149,7 @@ const ProjectWorkspace = ({
   const showParticipation = withParticipation && !editingEmail;
   const participationSlot = showParticipation && (
     <div
-      className={styles.participationSlot}
+      className={`${styles.participationSlot} intercom-product-tour-project-participation`}
       data-collapsed={collapsed || undefined}
       data-rail={inPhase || undefined}
       data-animate={animate || undefined}

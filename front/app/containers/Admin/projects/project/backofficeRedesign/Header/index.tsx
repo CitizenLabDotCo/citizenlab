@@ -189,7 +189,9 @@ const WorkspaceHeader = ({
             <SaveChangesButton key={phase?.id} label={saveButtonLabel} />
           ) : (
             <>
-              <div className={styles.dropdowns}>
+              <div
+                className={`${styles.dropdowns} intercom-product-tour-project-share-and-publish`}
+              >
                 <ShareDropdown
                   project={project}
                   opened={openDropdown === 'share'}

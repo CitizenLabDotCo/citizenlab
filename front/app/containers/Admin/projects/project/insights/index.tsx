@@ -448,7 +448,11 @@ const InsightsContent = () => {
                 {panelActions}
               </RecommendedActions>
             </div>
-            <div className={styles.dashboardPanel}>{dashboard}</div>
+            <div
+              className={`${styles.dashboardPanel} intercom-product-tour-insights-dashboard`}
+            >
+              {dashboard}
+            </div>
           </div>
         </div>
       ) : (

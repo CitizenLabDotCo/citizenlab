@@ -96,49 +96,54 @@ const RecommendedActions = ({ phase, children }: Props) => {
       aria-label={formatMessage(messages.recommendedActions)}
       className={styles.panel}
     >
-      <p className={styles.title}>
-        {formatMessage(messages.recommendedActions)}
-      </p>
-      {reportBuilderEnabled && (
-        <Disclosure
-          header="button"
-          title={formatMessage(messages.addReport)}
-          actionIcon="file-chart-column-16"
-          isPending={isPending}
-          onPress={addPhaseReport}
-        />
-      )}
-      {isError && (
-        <Banner tone="error">
-          {formatMessage(messages.reportCreationFailed)}
-        </Banner>
-      )}
-      <MenuTrigger>
-        <Disclosure
-          header="button"
-          title={formatMessage(messages.shareResults)}
-          actionIcon="chevron-down-16"
-        />
-        <Menu aria-label={formatMessage(messages.shareResults)}>
-          <MenuItem href={messagingHref}>
-            {formatMessage(messages.goToMessaging)}
-          </MenuItem>
-          <MenuItem href={projectPageEditorHref}>
-            {formatMessage(messages.editProjectPage)}
-          </MenuItem>
-          <MenuItem href={informationPhaseHref}>
-            {formatMessage(messages.createInformationPhase)}
-          </MenuItem>
-        </Menu>
-      </MenuTrigger>
-      {children}
-      {phase.attributes.participation_method === 'document_annotation' && (
-        <div role="note">
-          <Banner tone="neutral">
-            {formatMessage(projectMessages.konveioParticipationDataNotice)}
+      {/* Only the actions, so the product tour does not light up the whole column. */}
+      <div
+        className={`${styles.actions} intercom-product-tour-insights-actions`}
+      >
+        <p className={styles.title}>
+          {formatMessage(messages.recommendedActions)}
+        </p>
+        {reportBuilderEnabled && (
+          <Disclosure
+            header="button"
+            title={formatMessage(messages.addReport)}
+            actionIcon="file-chart-column-16"
+            isPending={isPending}
+            onPress={addPhaseReport}
+          />
+        )}
+        {isError && (
+          <Banner tone="error">
+            {formatMessage(messages.reportCreationFailed)}
           </Banner>
-        </div>
-      )}
+        )}
+        <MenuTrigger>
+          <Disclosure
+            header="button"
+            title={formatMessage(messages.shareResults)}
+            actionIcon="chevron-down-16"
+          />
+          <Menu aria-label={formatMessage(messages.shareResults)}>
+            <MenuItem href={messagingHref}>
+              {formatMessage(messages.goToMessaging)}
+            </MenuItem>
+            <MenuItem href={projectPageEditorHref}>
+              {formatMessage(messages.editProjectPage)}
+            </MenuItem>
+            <MenuItem href={informationPhaseHref}>
+              {formatMessage(messages.createInformationPhase)}
+            </MenuItem>
+          </Menu>
+        </MenuTrigger>
+        {children}
+        {phase.attributes.participation_method === 'document_annotation' && (
+          <div role="note">
+            <Banner tone="neutral">
+              {formatMessage(projectMessages.konveioParticipationDataNotice)}
+            </Banner>
+          </div>
+        )}
+      </div>
     </aside>
   );
 };

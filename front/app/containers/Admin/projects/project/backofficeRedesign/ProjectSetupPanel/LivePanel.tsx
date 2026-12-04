@@ -37,25 +37,29 @@ const LivePanel = ({ project }: Props) => {
             : backofficeRedesignMessages.participation
         )}
       />
-      <ParticipantsGraph project={project} />
+      <div className="intercom-product-tour-project-participants">
+        <ParticipantsGraph project={project} />
+      </div>
       <PanelDivider />
-      <PanelHeading title={formatMessage(messages.nextActions)} />
+      <div className="intercom-product-tour-project-next-actions">
+        <PanelHeading title={formatMessage(messages.nextActions)} />
 
-      <div className={styles.actions}>
-        <SetupCard
-          id="e2e-next-action-message-participants"
-          title={formatMessage(messages.actionMessageParticipants)}
-          behaviour={{
-            kind: 'action',
-            icon: 'chevron-right-16',
-            // Through the router, so the guard can ask about unsaved changes.
-            onClick: () =>
-              router.navigate({
-                to: '/$locale/admin/projects/$projectId/messaging',
-                params: { locale, projectId },
-              }),
-          }}
-        />
+        <div className={styles.actions}>
+          <SetupCard
+            id="e2e-next-action-message-participants"
+            title={formatMessage(messages.actionMessageParticipants)}
+            behaviour={{
+              kind: 'action',
+              icon: 'chevron-right-16',
+              // Through the router, so the guard can ask about unsaved changes.
+              onClick: () =>
+                router.navigate({
+                  to: '/$locale/admin/projects/$projectId/messaging',
+                  params: { locale, projectId },
+                }),
+            }}
+          />
+        </div>
       </div>
     </div>
   );
