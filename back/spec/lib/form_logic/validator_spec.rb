@@ -220,16 +220,20 @@ RSpec.describe FormLogic::Validator do
       logic = { 'p1' => { 'jumps' => [
         { 'when' => leaf('colour', 'contains_any', %w[red-id]), 'goto' => 'p3' },
         { 'when' => leaf('tags', 'one_of', %w[a-id]), 'goto' => 'p3' },
-        { 'when' => leaf('text', 'present'), 'goto' => 'p3' },
+        { 'when' => leaf('text', 'gt', 3), 'goto' => 'p3' },
         { 'when' => leaf('score', 'between', [1, 2]), 'goto' => 'p3' }
       ] } }
 
       expect(errors_for(logic)['p1']).to eq([
         { error: :operator_not_supported, path: 'jumps.0.when', value: 'contains_any' },
         { error: :operator_not_supported, path: 'jumps.1.when', value: 'one_of' },
-        { error: :operator_not_supported, path: 'jumps.2.when', value: 'present' },
+        { error: :operator_not_supported, path: 'jumps.2.when', value: 'gt' },
         { error: :unknown_operator, path: 'jumps.3.when', value: 'between' }
       ])
+    end
+
+    it 'accepts whether a question of any type was answered' do
+      expect(errors_for('later' => { 'display' => { 'any' => [leaf('text', 'present'), leaf('text', 'absent')] } })).to eq({})
     end
 
     it 'rejects a value on present and absent' do
