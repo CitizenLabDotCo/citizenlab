@@ -126,6 +126,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.associatedIdeas',
     defaultMessage: 'Associated ideas',
   },
+  statementsPosted: {
+    id: 'app.containers.Admin.projects.project.insights.statementsPosted',
+    defaultMessage: 'Statements posted',
+  },
   ideasPosted: {
     id: 'app.containers.Admin.projects.project.insights.ideasPosted',
     defaultMessage: 'Ideas posted',

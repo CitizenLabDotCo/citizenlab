@@ -14,7 +14,6 @@ import { ManagerType } from 'components/admin/PostManager';
 
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
-import EmptySideColumn from '../Phase/EmptySideColumn';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
@@ -33,6 +32,7 @@ import ListToolbar from './ListToolbar';
 import NoMatches from './NoMatches';
 import SideColumn from './SideColumn';
 import OfflineCollection from './SideColumn/OfflineCollection';
+import VotingOptionActions from './SideColumn/VotingOptionActions';
 import SidePanel from './SidePanel';
 import useInputTermLabels from './useInputTermLabels';
 import useManagerParams, { DEFAULT_SORT } from './useManagerParams';
@@ -64,6 +64,7 @@ interface Props {
 
 const InputManager = ({ project, phase }: Props) => {
   const isLive = project.attributes.publication_status !== 'draft';
+  const isVoting = phase.attributes.participation_method === 'voting';
   const localize = useLocalize();
   const { termCount } = useInputTermLabels();
   const type: ManagerType =
@@ -198,19 +199,19 @@ const InputManager = ({ project, phase }: Props) => {
   }
 
   // Nothing in the phase yet: the library drops the stats, the export and the
-  // toolbar. Ideation keeps its ways to add ideas; the others show the notebook.
+  // toolbar, but keeps the ways to add the first inputs.
   if (counts?.total === 0 && !hasFilters) {
     return (
       <ManageLayout
         side={
-          phase.attributes.participation_method === 'ideation' ? (
-            <OfflineCollection phase={phase} />
+          isVoting ? (
+            <VotingOptionActions phase={phase} />
           ) : (
-            <EmptySideColumn />
+            <OfflineCollection phase={phase} />
           )
         }
       >
-        <EmptyState isLive={isLive} />
+        <EmptyState isLive={isLive} isVoting={isVoting} />
       </ManageLayout>
     );
   }
@@ -297,9 +298,14 @@ const InputManager = ({ project, phase }: Props) => {
           <ListRowsSkeleton />
         ) : (
           <div className={isChangingList ? styles.changing : undefined}>
-            {listBody === 'empty' && <EmptyState isLive={isLive} />}
+            {listBody === 'empty' && (
+              <EmptyState isLive={isLive} isVoting={isVoting} />
+            )}
             {listBody === 'noMatches' && (
-              <NoMatches onClearFilters={clearFilters} />
+              <NoMatches
+                onClearFilters={clearFilters}
+                hasSearch={!!searchTerm}
+              />
             )}
             {listBody === 'table' && (
               <IdeaTable

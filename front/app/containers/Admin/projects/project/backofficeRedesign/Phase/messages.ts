@@ -70,6 +70,11 @@ export default defineMessages({
       other {When residents add inputs, you can review and manage them here}
     }`,
   },
+  manageEmptyVoting: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmptyVoting',
+    defaultMessage:
+      'Add or import what residents vote on, then follow the votes here',
+  },
   insightsEmpty: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsEmpty',
     defaultMessage:

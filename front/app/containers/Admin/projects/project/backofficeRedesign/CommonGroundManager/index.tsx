@@ -28,10 +28,10 @@ import SidePanel from '../InputManager/SidePanel';
 import usePanelNavigation from '../InputManager/usePanelNavigation';
 import useSelection from '../InputManager/useSelection';
 import ImportInputsModal from '../Phase/BuildPanel/BuildFields/MethodSection/CommonGroundSection/ImportInputsModal';
-import EmptySideColumn from '../Phase/EmptySideColumn';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
+import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
 import AddStatementModal from './AddStatementModal';
 import EditStatementModal from './EditStatementModal';
@@ -190,12 +190,60 @@ const CommonGroundManager = ({ project, phase }: Props) => {
     </Banner>
   );
 
-  // Nothing in the phase yet: the library drops the stats and the actions.
+  const modals = (
+    <>
+      {editingIdea && (
+        <EditStatementModal
+          idea={editingIdea}
+          phaseId={phase.id}
+          onSaved={refreshResults}
+          onClose={() => setEditingId(null)}
+        />
+      )}
+      {addOpened && (
+        <AddStatementModal
+          phaseId={phase.id}
+          onSaved={refreshResults}
+          onClose={() => setAddOpened(false)}
+        />
+      )}
+      {importOpened && (
+        <ImportInputsModal
+          projectId={project.id}
+          phaseId={phase.id}
+          onImport={(fromPhaseId) =>
+            copyInputs({ toPhaseId: phase.id, fromPhaseId })
+          }
+          onClose={() => setImportOpened(false)}
+        />
+      )}
+    </>
+  );
+
+  // Wait for the counts, so the stats and the list arrive together.
+  if (phaseTotal === undefined && !isError) {
+    return <ManageSkeleton />;
+  }
+
+  // Nothing in the phase yet: the library drops the stats, but admins still
+  // need a way to add the first statements.
   if (phaseTotal === 0) {
     return (
-      <ManageLayout side={<EmptySideColumn />}>
+      <ManageLayout
+        side={
+          <StatementSideColumn
+            projectId={project.id}
+            stats={undefined}
+            filters={[]}
+            selectedIds={[]}
+            onAdd={() => setAddOpened(true)}
+            onImport={() => setImportOpened(true)}
+          />
+        }
+      >
         {importBanner}
         <EmptyList isLive={project.attributes.publication_status !== 'draft'} />
+        {modals}
       </ManageLayout>
     );
   }
@@ -261,7 +309,7 @@ const CommonGroundManager = ({ project, phase }: Props) => {
       {isError && <ListLoadError onRetry={() => refetch()} />}
       {!ideas && !isError && <ListRowsSkeleton />}
       {ideas && pageIdeas.length === 0 && !!phaseTotal && (
-        <NoMatches onClearFilters={clearFilters} />
+        <NoMatches onClearFilters={clearFilters} hasSearch={!!search} />
       )}
       {pageIdeas.length > 0 && (
         <StatementTable
@@ -304,31 +352,7 @@ const CommonGroundManager = ({ project, phase }: Props) => {
         onClose={() => setPreviewId(null)}
         isEditing={!!editingIdea}
       />
-      {editingIdea && (
-        <EditStatementModal
-          idea={editingIdea}
-          phaseId={phase.id}
-          onSaved={refreshResults}
-          onClose={() => setEditingId(null)}
-        />
-      )}
-      {addOpened && (
-        <AddStatementModal
-          phaseId={phase.id}
-          onSaved={refreshResults}
-          onClose={() => setAddOpened(false)}
-        />
-      )}
-      {importOpened && (
-        <ImportInputsModal
-          projectId={project.id}
-          phaseId={phase.id}
-          onImport={(fromPhaseId) =>
-            copyInputs({ toPhaseId: phase.id, fromPhaseId })
-          }
-          onClose={() => setImportOpened(false)}
-        />
-      )}
+      {modals}
     </ManageLayout>
   );
 };

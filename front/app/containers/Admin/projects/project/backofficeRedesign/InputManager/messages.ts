@@ -1114,4 +1114,21 @@ export default defineMessages({
       other {Import inputs collected in another tool or on paper}
     }`,
   },
+  noSearchMatches: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatches',
+    defaultMessage: 'Nothing matches your search',
+  },
+  noSearchMatchesDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatchesDescription',
+    defaultMessage:
+      'Try other words, or clear the search and filters to see everything.',
+  },
+  clearSearchAndFilters: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearSearchAndFilters',
+    defaultMessage: 'Clear search and filters',
+  },
+  copyOrRemovePhase: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyOrRemovePhase',
+    defaultMessage: 'Copy to or remove from phase',
+  },
 });
