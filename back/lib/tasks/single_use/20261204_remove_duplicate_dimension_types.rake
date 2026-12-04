@@ -1,0 +1,57 @@
+# frozen_string_literal: true
+
+namespace :single_use do
+  desc "Remove copies of analytics dimension types, and the types no longer used. Dry run unless passed 'execute'."
+  task :remove_duplicate_dimension_types, %i[execute host] => [:environment] do |_t, args|
+    listed = Analytics::PopulateDimensionsService.types.as_json
+    reports_to_check = []
+
+    # Stored widget data keeps the counts of its publish date, so a participation widget published
+    # while the copies existed may show too many votes. Listed only: correcting them is separate work.
+    summary = lambda do |_script|
+      next if reports_to_check.empty?
+
+      puts "\n   ⚠️  Published participation widgets with votes, to check for inflated counts:"
+      reports_to_check.group_by { |row| row[:host] }.each do |host, rows|
+        puts "\n      #{host}"
+        rows.each { |row| puts "         report #{row[:report_id]}, widget #{row[:graph_id]}" }
+      end
+    end
+
+    TenantScript.run(
+      'remove_duplicate_dimension_types',
+      args: args,
+      description: 'removing copies of analytics dimension types and types no longer used',
+      tenants: Tenant.not_deleted,
+      summary: summary
+    ) do |tenant, script|
+      # The ids are UUIDs: sorting their text keeps the same row on every run.
+      groups = Analytics::DimensionType.order(Arel.sql('id::text')).group_by { |type| [type.name, type.parent] }
+      copies = groups.values.flat_map { |types| types.drop(1) }
+      unused = groups.reject { |(name, parent), _| listed.include?({ 'name' => name, 'parent' => parent }) }.values.map(&:first)
+
+      if copies.any?
+        rows = groups.values.sum(&:size)
+        copies_by_type = copies.group_by { |type| [type.name, type.parent].compact.join('/') }.transform_values(&:size)
+        script.reporter.add_change(rows, rows - copies.size, context: { tenant: tenant.host, copies_removed: copies_by_type })
+      end
+
+      unused.each do |type|
+        script.reporter.add_delete(type.class.name, type.id, context: { tenant: tenant.host, name: type.name, parent: type.parent })
+      end
+
+      Analytics::DimensionType.where(id: copies + unused).delete_all if script.execute?
+
+      ReportBuilder::PublishedGraphDataUnit.includes(report: :layout).find_each do |unit|
+        node = unit.report.layout&.craftjs_json&.dig(unit.graph_id)
+        next unless node.is_a?(Hash) && node.dig('type', 'resolvedName') == 'ParticipationWidget'
+
+        # The third series of the widget's data is the votes (Queries::Analytics::Participation).
+        votes = unit.data.is_a?(Array) ? unit.data[2] : nil
+        next unless votes.is_a?(Array) && votes.any? { |row| row.is_a?(Hash) && row['count'].to_i.positive? }
+
+        reports_to_check << { host: tenant.host, report_id: unit.report_id, graph_id: unit.graph_id }
+      end
+    end
+  end
+end
