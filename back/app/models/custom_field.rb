@@ -495,8 +495,9 @@ class CustomField < ApplicationRecord
     end
   end
 
+  # Jumps only start from the types that support them; any field can have a display condition.
   def clear_logic_unless_supported
-    @logic = {} if @logic_assigned && !supports_logic?
+    @logic = @logic.slice('display') if @logic_assigned && !supports_logic?
   end
 
   def logic_from_rows

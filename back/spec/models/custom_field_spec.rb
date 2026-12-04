@@ -190,6 +190,13 @@ RSpec.describe CustomField do
       expect(field.logic).to eq({})
     end
 
+    it 'keeps the display condition of a field that does not support jumps' do
+      field = build(:custom_field, resource: create(:custom_form), input_type: 'text')
+      field.logic = { 'rules' => [], 'display' => { 'field' => 'some_field_id', 'op' => 'present' } }
+      field.valid?
+      expect(field.logic).to eq({ 'display' => { 'field' => 'some_field_id', 'op' => 'present' } })
+    end
+
     %w[page select linear_scale rating].each do |input_type|
       it "keeps the logic of a #{input_type} field" do
         field = build(:custom_field, resource: create(:custom_form), input_type: input_type, logic: { 'next_page_id' => 'some_page_id' })
