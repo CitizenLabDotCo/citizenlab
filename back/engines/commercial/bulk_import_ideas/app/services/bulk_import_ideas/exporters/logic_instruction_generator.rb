@@ -59,8 +59,9 @@ module BulkImportIdeas::Exporters
       @logic_pages = program['pages'].index_by { |page| page['id'] }
     end
 
+    # A to Z, then AA, AB and so on, like spreadsheet columns
     def index_to_letter(index)
-      ('A'..'Z').to_a[index] || (index + 1).to_s
+      index.times.reduce('A') { |letters, _| letters.next }
     end
 
     def build_logic_instructions(page_id, field_hashes)
