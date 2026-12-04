@@ -34,9 +34,9 @@ module Analytics
           row per selected or ranked option, matrix questions one row per
           answered statement. File and shapefile upload answers only record that
           a file is attached, and only while that file still exists, as on the
-          survey results page. Point, line and polygon answers carry their
-          geometry in value_geojson. Inputs that skipped a question have no row
-          for it.
+          survey results page. Point, line, polygon and multipoint answers carry
+          their geometry in value_geojson. Inputs that skipped a question have
+          no row for it.
         DOC
       end
 
@@ -50,7 +50,7 @@ module Analytics
             'multiselect_image', 'ranking', 'checkbox', 'text', 'multiline_text',
             'date', 'number', 'linear_scale', 'rating', 'sentiment_linear_scale',
             'matrix_linear_scale', 'file_upload', 'shapefile_upload', 'point',
-            'line' or 'polygon'.
+            'line', 'polygon' or 'multipoint'.
           DOC
           'question_label' => 'Question text, resolved to the platform primary locale.',
           'value_text' => <<~DOC.squish,
@@ -100,12 +100,16 @@ module Analytics
             NULL for other question types.
           DOC
           'value_geojson' => <<~DOC.squish
-            For 'point', 'line' and 'polygon' questions, the drawn shape as a
-            GeoJSON geometry object (type 'Point', 'LineString' or 'Polygon').
-            Coordinates are [longitude, latitude] pairs in WGS 84, longitude
-            first: for a point, value_geojson -> 'coordinates' ->> 0 is the
-            longitude and ->> 1 the latitude. NULL for other question types,
-            including 'shapefile_upload', whose shapes stay in the uploaded file.
+            For 'point', 'line', 'polygon' and 'multipoint' questions, the drawn
+            shape as a GeoJSON geometry object (type 'Point', 'LineString',
+            'Polygon' or 'MultiPoint'). Coordinates are [longitude, latitude]
+            pairs in WGS 84, longitude first: for a point, value_geojson ->
+            'coordinates' ->> 0 is the longitude and ->> 1 the latitude. A
+            'multipoint' answer holds all the pins one participant dropped, in
+            one row: its 'coordinates' is a list of such pairs, one per pin, so
+            count pins with jsonb_array_length(value_geojson -> 'coordinates').
+            NULL for other question types, including 'shapefile_upload', whose
+            shapes stay in the uploaded file.
           DOC
         }
       end

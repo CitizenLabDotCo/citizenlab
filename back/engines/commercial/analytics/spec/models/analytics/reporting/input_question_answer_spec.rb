@@ -270,7 +270,8 @@ RSpec.describe Analytics::Reporting::InputQuestionAnswer do
         [
           [:custom_field_point, { 'type' => 'Point', 'coordinates' => [4.35, 50.85] }],
           [:custom_field_line, { 'type' => 'LineString', 'coordinates' => [[4.35, 50.85], [4.36, 50.86]] }],
-          [:custom_field_polygon, { 'type' => 'Polygon', 'coordinates' => [[[4.35, 50.85], [4.36, 50.85], [4.36, 50.86], [4.35, 50.85]]] }]
+          [:custom_field_polygon, { 'type' => 'Polygon', 'coordinates' => [[[4.35, 50.85], [4.36, 50.85], [4.36, 50.86], [4.35, 50.85]]] }],
+          [:custom_field_multipoint, { 'type' => 'MultiPoint', 'coordinates' => [[4.35, 50.85], [4.36, 50.86]] }]
         ]
       end
 
@@ -287,18 +288,35 @@ RSpec.describe Analytics::Reporting::InputQuestionAnswer do
       end
     end
 
-    it 'counts the mapping answers the survey results page counts' do
-      point = create(:custom_field_point, resource: form)
-      create(:idea_status_proposed)
-      [[4.35, 50.85], [4.36, 50.86]].each do |coordinates|
-        create(:native_survey_response, project: project)
-          .custom_field_answers.create!(custom_field: point, key: point.key, value: { 'type' => 'Point', 'coordinates' => coordinates })
+    describe 'mapping answer counts' do
+      where(:factory, :answers) do
+        [
+          [:custom_field_point, [
+            { 'type' => 'Point', 'coordinates' => [4.35, 50.85] },
+            { 'type' => 'Point', 'coordinates' => [4.36, 50.86] }
+          ]],
+          [:custom_field_multipoint, [
+            { 'type' => 'MultiPoint', 'coordinates' => [[4.35, 50.85], [4.36, 50.86]] },
+            { 'type' => 'MultiPoint', 'coordinates' => [[4.37, 50.87]] }
+          ]]
+        ]
       end
-      view_count = described_class.where(question_id: point.id).count
-      results_page_count = Surveys::ResultsGenerator.new(project.phases.first).generate_result_for_field(point.id)[:questionResponseCount]
 
-      expect(view_count).to eq results_page_count
-      expect(results_page_count).to eq 2
+      with_them do
+        it 'counts the mapping answers the survey results page counts' do
+          question = create(factory, resource: form)
+          create(:idea_status_proposed)
+          answers.each do |value|
+            create(:native_survey_response, project: project)
+              .custom_field_answers.create!(custom_field: question, key: question.key, value: value)
+          end
+          view_count = described_class.where(question_id: question.id).count
+          results_page_count = Surveys::ResultsGenerator.new(project.phases.first).generate_result_for_field(question.id)[:questionResponseCount]
+
+          expect(view_count).to eq results_page_count
+          expect(results_page_count).to eq 2
+        end
+      end
     end
 
     it 'records a shapefile upload answer like a file upload: no file name, no geometry' do
