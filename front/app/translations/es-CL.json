@@ -2758,6 +2758,7 @@
   "app.errors.bulk_import_maximum_ideas_exceeded": "Se ha superado el máximo de ideas de {value}.",
   "app.errors.bulk_import_maximum_pdf_pages_exceeded": "Se ha superado el máximo de {value} páginas en un PDF.",
   "app.errors.bulk_import_not_enough_pdf_pages": "El PDF cargado no tiene suficientes páginas - debería tener al menos el mismo número de páginas que la plantilla descargada.",
+  "app.errors.bulk_import_pdf_forms_not_read": "No se han podido leer las respuestas, por lo que no se ha creado ninguna aportación. Número de formulario (páginas): {value}. Revisa estas páginas y, a continuación, vuelve a subir solo estas páginas o introduce las respuestas manualmente.",
   "app.errors.bulk_import_pdf_pages_not_divisible": "El número total de páginas del PDF debe ser divisible de forma uniforme por el número especificado de páginas por formulario.",
   "app.errors.bulk_import_pdf_parsing_timeout": "El PDF subido está tardando demasiado en procesarse. Prueba a exportar el PDF de nuevo desde el archivo original y vuelve a subirlo.",
   "app.errors.bulk_import_publication_date_invalid_format": "Idea con formato de fecha de publicación no válido \"{value}\". Por favor, utiliza el formato \"DD-MM-AAAA\".",

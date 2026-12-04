@@ -2758,6 +2758,7 @@
   "app.errors.bulk_import_maximum_ideas_exceeded": "Maksymalna liczba pomysłów {value} została przekroczona.",
   "app.errors.bulk_import_maximum_pdf_pages_exceeded": "Przekroczono maksymalną liczbę stron {value} w pliku PDF.",
   "app.errors.bulk_import_not_enough_pdf_pages": "Przesłany plik PDF nie ma wystarczającej liczby stron - powinien mieć co najmniej tyle samo stron, co pobrany szablon.",
+  "app.errors.bulk_import_pdf_forms_not_read": "Nie udało się odczytać żadnych odpowiedzi, więc nie utworzono zgłoszenia. Numer formularza (strony): {value}. Sprawdź te strony, a następnie prześlij ponownie tylko te strony lub wprowadź odpowiedzi ręcznie.",
   "app.errors.bulk_import_pdf_pages_not_divisible": "Całkowita liczba stron w pliku PDF musi być równo podzielna przez określoną liczbę stron na formularz.",
   "app.errors.bulk_import_pdf_parsing_timeout": "Przetwarzanie przesłanego pliku PDF trwa zbyt długo. Spróbuj ponownie wyeksportować plik PDF ze źródła, a następnie prześlij go jeszcze raz.",
   "app.errors.bulk_import_publication_date_invalid_format": "Pomysł z nieprawidłowym formatem daty publikacji \"{value}\". Użyj formatu \"DD-MM-RRRR\".",

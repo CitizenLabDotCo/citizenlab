@@ -2758,6 +2758,7 @@
   "app.errors.bulk_import_maximum_ideas_exceeded": "Het maximum van {value} ideeën is overschreden.",
   "app.errors.bulk_import_maximum_pdf_pages_exceeded": "Het maximum van {value} pagina's in een PDF is overschreden.",
   "app.errors.bulk_import_not_enough_pdf_pages": "De geüploade PDF heeft niet genoeg pagina's - hij moet minstens evenveel pagina's hebben als de gedownloade sjabloon.",
+  "app.errors.bulk_import_pdf_forms_not_read": "Er konden geen antwoorden worden gelezen, dus er is geen bijdrage aangemaakt. Formuliernummer (pagina's): {value}. Controleer deze pagina's, upload vervolgens alleen deze pagina's opnieuw of voer de antwoorden handmatig in.",
   "app.errors.bulk_import_pdf_pages_not_divisible": "Het totale aantal pagina's in de PDF moet deelbaar zijn door het opgegeven aantal pagina's per formulier.",
   "app.errors.bulk_import_pdf_parsing_timeout": "Het verwerken van de geüploade pdf duurt te lang. Probeer de pdf opnieuw te exporteren vanuit de bron en upload deze vervolgens opnieuw.",
   "app.errors.bulk_import_publication_date_invalid_format": "Idee met ongeldig datumformaat \"{value}\". Gebruik het formaat \"DD-MM-JJJJ\".",

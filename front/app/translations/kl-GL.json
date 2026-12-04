@@ -2758,6 +2758,7 @@
   "app.errors.bulk_import_maximum_ideas_exceeded": "The maximum of {value} ideas has been exceeded.",
   "app.errors.bulk_import_maximum_pdf_pages_exceeded": "The maximum of {value} pages in a PDF has been exceeded.",
   "app.errors.bulk_import_not_enough_pdf_pages": "The uploaded PDF does not have enough pages - it should have at least the same number of pages as the downloaded template.",
+  "app.errors.bulk_import_pdf_forms_not_read": "Akissutit atuarneqarsinnaanngillat, taamaattumik ilanngussamik pilersitsisoqanngilaq. Immersugassap normua (quppernerit): {value}. Quppernerit taakku misissukkit, taavalu quppernerit taakkuinnaat nassiuteqqillugit imaluunniit akissutit nammineerlutit allallugit.",
   "app.errors.bulk_import_pdf_pages_not_divisible": "The total number of pages in the PDF must be evenly divisible by the specified number of pages per form.",
   "app.errors.bulk_import_pdf_parsing_timeout": "PDF-i ilisat suliarineqarnera sivisunaarpoq. PDF-i sumiiffimmit aallarfianit nutaamik aniatillugu misiliguk, taavalu nutaamik ilillugu.",
   "app.errors.bulk_import_publication_date_invalid_format": "Idea with invalid publication date format \"{value}\". Please use the format \"DD-MM-YYYY\".",

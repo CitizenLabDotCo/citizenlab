@@ -2758,6 +2758,7 @@
   "app.errors.bulk_import_maximum_ideas_exceeded": "Premašen je maksimum od {value} ideja.",
   "app.errors.bulk_import_maximum_pdf_pages_exceeded": "Premašen je maksimum od {value} stranica u PDF-u.",
   "app.errors.bulk_import_not_enough_pdf_pages": "Učitani PDF nema dovoljno stranica - trebao bi imati barem isti broj stranica kao preuzeti predložak.",
+  "app.errors.bulk_import_pdf_forms_not_read": "Nije bilo moguće pročitati nijedan odgovor, stoga unos nije kreiran. Broj obrasca (stranice): {value}. Provjerite ove stranice, a zatim ponovno učitajte samo te stranice ili ručno unesite odgovore.",
   "app.errors.bulk_import_pdf_pages_not_divisible": "Ukupan broj stranica u PDF-u mora biti djeljiv s navedenim brojem stranica po obrascu.",
   "app.errors.bulk_import_pdf_parsing_timeout": "Obrada učitanog PDF-a traje predugo. Pokušajte ponovno izvesti PDF iz izvora i zatim ga ponovno učitajte.",
   "app.errors.bulk_import_publication_date_invalid_format": "Ideja s nevažećim formatom datuma objave \"{value}\". Molimo koristite format \"DD-MM-GGGG\".",
