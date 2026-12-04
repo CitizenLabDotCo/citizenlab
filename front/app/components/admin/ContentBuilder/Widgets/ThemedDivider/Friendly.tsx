@@ -11,7 +11,7 @@ const Friendly = () => {
 
   return (
     <Box
-      data-cy="e2e-library-divider-friendly"
+      data-cy="e2e-themed-divider-friendly"
       display="flex"
       alignItems="center"
       justifyContent="center"

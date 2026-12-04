@@ -10,7 +10,7 @@ const Magazine = () => {
 
   return (
     <Box
-      data-cy="e2e-library-divider-magazine"
+      data-cy="e2e-themed-divider-magazine"
       display="flex"
       alignItems="center"
       gap="18px"

@@ -22,13 +22,13 @@ const SerifAsterisks = styled(Asterisks)`
 
 const Editorial = () => {
   const { data: appConfiguration } = useAppConfiguration();
-  // The style's serif gives way to a platform's own font.
+  // The theme's serif gives way to a platform's own font.
   const hasCustomFont =
     !!appConfiguration?.data.attributes.style?.customFontName;
 
   return (
     <Box
-      data-cy="e2e-library-divider-editorial"
+      data-cy="e2e-themed-divider-editorial"
       display="flex"
       justifyContent="center"
       aria-hidden

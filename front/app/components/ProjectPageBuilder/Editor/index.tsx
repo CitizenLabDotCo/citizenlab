@@ -14,9 +14,9 @@ import HtmlBlockMultiloc from 'components/admin/ContentBuilder/Widgets/HtmlBlock
 import IframeMultiloc from 'components/admin/ContentBuilder/Widgets/IframeMultiloc';
 import ImageMultiloc from 'components/admin/ContentBuilder/Widgets/ImageMultiloc';
 import ImageTextCards from 'components/admin/ContentBuilder/Widgets/ImageTextCards';
-import LibraryDivider from 'components/admin/ContentBuilder/Widgets/LibraryDivider';
 import PageLink from 'components/admin/ContentBuilder/Widgets/PageLink';
 import TextMultiloc from 'components/admin/ContentBuilder/Widgets/TextMultiloc';
+import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
 import ThreeColumn from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
 import TwoColumn from 'components/admin/ContentBuilder/Widgets/TwoColumn';
 import WhiteSpace from 'components/admin/ContentBuilder/Widgets/WhiteSpace';
@@ -56,7 +56,7 @@ const Editor = ({ onNodesChange, isPreview, children }: EditorProps) => {
           AboutBox,
           AccordionMultiloc,
           WhiteSpace,
-          LibraryDivider,
+          ThemedDivider,
           InfoWithAccordions,
           RichTextMultiloc,
           HtmlBlockMultiloc,

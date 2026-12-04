@@ -21,10 +21,13 @@ jest.mock(
   'components/admin/ContentBuilder/useCraftComponentDefaultPadding',
   () => jest.fn(() => '0px')
 );
-jest.mock('components/ProjectAndFolderCards/ProjectAndFolderCardsInner', () => ({
-  __esModule: true,
-  default: () => <div data-testid="cards" />,
-}));
+jest.mock(
+  'components/ProjectAndFolderCards/ProjectAndFolderCardsInner',
+  () => ({
+    __esModule: true,
+    default: () => <div data-testid="cards" />,
+  })
+);
 jest.mock('components/LandingPages/citizen/EventsWidget', () => ({
   __esModule: true,
   default: () => null,
