@@ -68,6 +68,9 @@ The v1 shape is kept at the edges, until the builder writes engine logic:
   v1 of the rows to it, so a rollback to a release that reads it runs the same logic. After such
   a rollback, `single_use:sync_form_logic_rules` rebuilds the rows from it;
   `single_use:check_form_logic_rules` reports forms whose rows and column differ (`StoreCheck`).
+  Run the check once after this release: it should report no form.
+- The next release drops the column, with `StoreCheck` and both tasks. From then on, a rollback
+  to a release before this one loses the logic.
 
 Project copies and tenant templates copy the rows.
 
