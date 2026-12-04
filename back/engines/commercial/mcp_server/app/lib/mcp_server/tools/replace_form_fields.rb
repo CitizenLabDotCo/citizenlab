@@ -25,9 +25,9 @@ class McpServer::Tools::ReplaceFormFields < McpServer::BaseTool
     <<~DESC
       Replaces the field list of the form attached to a native_survey phase, a
       community_monitor phase, or an ideation project. The fields array is the complete new
-      form — any existing field whose id is not in the array is deleted. New fields are
-      created with the id they're given: generate a new lowercase UUID for a new page that logic rules
-      go to. New options use temp_id to be referenced from logic rules.
+      form — any existing field whose id is not in the array is deleted. New fields, options
+      and matrix statements are created with the id they're given: generate a new lowercase
+      UUID for a new page or option that logic rules refer to.
 
       Fails if any responses (ideas) exist on the container — except for community monitors,
       which run continuously and stay editable. A community monitor form can be freely
@@ -270,15 +270,16 @@ class McpServer::Tools::ReplaceFormFields < McpServer::BaseTool
       MSG
     }.freeze
 
-    # Actionable prose for field errors about how new fields are identified.
+    # Actionable prose for errors about how new fields, options and statements are identified.
     FIELD_ERROR_MESSAGES = {
-      %w[id invalid] => 'The id of a new field must be a lowercase UUID. Generate a new one.',
-      %w[id taken] => 'The id of a new field is already in use. Generate a new UUID.',
+      %w[id invalid] => 'The id of a new record must be a lowercase UUID. Generate a new one.',
+      %w[id taken] => 'The id of a new record is already in use. Generate a new UUID.',
       %w[temp_id unsupported] => <<~MSG.squish
-        Fields don't take a temp_id: give a new field a newly generated UUID as its `id`, and
-        point logic rules at that id. Only options use temp_id.
+        temp_id is not supported: give a new record a newly generated UUID as its `id`, and
+        point logic rules at that id.
       MSG
     }.freeze
+    NESTED_ERRORS = { options: 'option', statements: 'statement' }.freeze
 
     def validation_error(errors)
       # Fall back to the raw error key, so unmapped validation errors still surface.
@@ -296,11 +297,25 @@ class McpServer::Tools::ReplaceFormFields < McpServer::BaseTool
       errors.except(:form).flat_map do |index, field_errors|
         next [] unless field_errors.is_a?(Hash)
 
-        field_errors.flat_map do |attribute, attribute_errors|
-          Array(attribute_errors).filter_map do |error|
-            message = error.is_a?(Hash) && FIELD_ERROR_MESSAGES[[attribute.to_s, error[:error]]]
-            "Field #{index}: #{message}" if message
+        messages = id_error_messages(field_errors, "Field #{index}")
+        NESTED_ERRORS.each do |nested, noun|
+          next unless field_errors[nested].is_a?(Hash)
+
+          field_errors[nested].each do |nested_index, nested_errors|
+            messages += id_error_messages(nested_errors, "Field #{index}, #{noun} #{nested_index}") if nested_errors.is_a?(Hash)
           end
+        end
+        messages
+      end
+    end
+
+    def id_error_messages(record_errors, prefix)
+      record_errors.flat_map do |attribute, attribute_errors|
+        next [] unless attribute_errors.is_a?(Array)
+
+        attribute_errors.filter_map do |error|
+          message = error.is_a?(Hash) && FIELD_ERROR_MESSAGES[[attribute.to_s, error[:error]]]
+          "#{prefix}: #{message}" if message
         end
       end
     end

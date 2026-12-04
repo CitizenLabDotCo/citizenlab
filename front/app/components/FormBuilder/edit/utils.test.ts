@@ -9,7 +9,7 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 
 import { questionDNDType } from '../components/FormFields/constants';
 
-import { newFieldId } from './state';
+import { newId } from './state';
 import {
   LogicConflictType,
   applyDrop,
@@ -428,12 +428,11 @@ describe('transformFieldForSubmission', () => {
 
   // The server creates a field it doesn't know yet with this id.
   it('sends the id of a new field', () => {
-    const field = makeCustomField({ id: newFieldId(), input_type: 'page' });
+    const field = makeCustomField({ id: newId(), input_type: 'page' });
 
     const result = transformFieldForSubmission(field, [field]);
 
     expect(result).toMatchObject({ id: field.id });
-    expect(result).not.toHaveProperty('temp_id');
   });
 
   const multipointField = (

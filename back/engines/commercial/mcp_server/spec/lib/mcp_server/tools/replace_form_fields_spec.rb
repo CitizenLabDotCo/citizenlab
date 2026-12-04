@@ -119,8 +119,51 @@ describe McpServer::Tools::ReplaceFormFields do
       )
 
       expect(response).to be_error
-      expect(response.content.sole[:text]).to include("Field 1: Fields don't take a temp_id")
+      expect(response.content.sole[:text]).to include('Field 1: temp_id is not supported')
       expect(CustomField.exists?(question.id)).to be(true)
+    end
+
+    it 'creates a new option with the id it is given, which logic can point to' do
+      select_id = SecureRandom.uuid
+      option_id = SecureRandom.uuid
+
+      response = run(
+        container_type: 'phase',
+        container_id: phase.id,
+        fields: [
+          { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc },
+          {
+            id: select_id, input_type: 'select', title_multiloc: { 'en' => 'Select' },
+            options: [{ id: option_id, title_multiloc: { 'en' => 'Yes' } }],
+            logic: { rules: [{ if: option_id, goto_page_id: end_page.id }] }
+          },
+          { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+        ]
+      )
+
+      expect(response).not_to be_error
+      select = CustomField.find(select_id)
+      expect(select.options.sole.id).to eq option_id
+      expect(select.logic).to eq('rules' => [{ 'if' => option_id, 'goto_page_id' => end_page.id }])
+    end
+
+    it 'explains how to identify a new option when it is given a temp_id' do
+      select_id = SecureRandom.uuid
+      response = run(
+        container_type: 'phase',
+        container_id: phase.id,
+        fields: [
+          { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc },
+          {
+            id: select_id, input_type: 'select', title_multiloc: { 'en' => 'Select' },
+            options: [{ temp_id: 'TEMP-ID-OPTION', title_multiloc: { 'en' => 'Yes' } }]
+          },
+          { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+        ]
+      )
+
+      expect(response).to be_error
+      expect(response.content.sole[:text]).to include('Field 1, option 0: temp_id is not supported')
     end
 
     it 'refuses when responses have already been submitted' do

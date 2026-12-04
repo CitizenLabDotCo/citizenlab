@@ -18,10 +18,10 @@ import { ICustomFieldInputType, IOptionsType } from 'api/custom_fields/types';
 import { List, Row } from 'components/admin/ResourceList';
 import SortableRow from 'components/admin/ResourceList/SortableRow';
 import { SectionField } from 'components/admin/Section';
+import { newId } from 'components/FormBuilder/edit/state';
 
 import { useIntl } from 'utils/cl-intl';
 import { convertUrlToUploadFile } from 'utils/fileUtils';
-import { generateTempId } from 'utils/helperUtils';
 
 import { SettingError } from '../fieldEditor';
 import SettingErrorMessage from '../inputs/SettingErrorMessage';
@@ -59,7 +59,7 @@ const otherOptionLast = (options: IOptionsType[]) => [
 ];
 
 const isSameOption = (a: IOptionsType, b: IOptionsType) =>
-  a.id ? a.id === b.id : !!a.temp_id && a.temp_id === b.temp_id;
+  !!a.id && a.id === b.id;
 
 const ConfigOptionsWithLocaleSwitcher = ({
   options,
@@ -109,9 +109,8 @@ const ConfigOptionsWithLocaleSwitcher = ({
 
   const addOption = () => {
     const insertIndex = hasOtherOption ? choices.length - 1 : choices.length;
-    // Logic rules refer to an unsaved option by its temp_id.
     const newOption: IOptionsType = {
-      temp_id: generateTempId(),
+      id: newId(),
       title_multiloc: {},
       ...(inputType === 'multiselect_image' && { image_id: '' }),
     };
@@ -193,7 +192,7 @@ const ConfigOptionsWithLocaleSwitcher = ({
       onChange(() => [
         ...choices,
         {
-          temp_id: generateTempId(),
+          id: newId(),
           title_multiloc: { [platformLocale]: formatMessage(messages.other) },
           other: true,
         },
@@ -252,7 +251,7 @@ const ConfigOptionsWithLocaleSwitcher = ({
               return (
                 <Box key={index}>
                   {choice.other === true ? (
-                    <Row key={choice.id || choice.temp_id} isLastItem={true}>
+                    <Row key={choice.id} isLastItem={true}>
                       <SelectFieldOption
                         choice={choice}
                         index={index}
@@ -267,11 +266,7 @@ const ConfigOptionsWithLocaleSwitcher = ({
                     </Row>
                   ) : (
                     <SortableRow
-                      id={
-                        choice.temp_id
-                          ? `${choice.temp_id}-${index}`
-                          : `${choice.id}-${index}`
-                      }
+                      id={`${choice.id}-${index}`}
                       index={index}
                       moveRow={moveOption}
                       dragByHandle

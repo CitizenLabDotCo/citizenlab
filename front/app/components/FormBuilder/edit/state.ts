@@ -6,10 +6,10 @@ import {
   LogicType,
 } from 'api/custom_fields/types';
 
-// The id of a new field. The server creates the field with the id it's sent,
-// so the id stays the same once the field is saved, and logic can point to a
-// new page by it.
-export const newFieldId = () => uuidv4();
+// The id of a new field, option or matrix statement. The server creates it with
+// the id it's sent, so the id stays the same once it's saved, and logic can
+// point to a new page or option by it.
+export const newId = () => uuidv4();
 
 // A field that isn't saved yet doesn't have what the server adds, like its
 // `key` or `created_at`, which the saved field type requires. The builder

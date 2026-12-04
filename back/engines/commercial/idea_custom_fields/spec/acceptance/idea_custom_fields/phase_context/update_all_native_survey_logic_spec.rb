@@ -111,7 +111,21 @@ resource 'Idea Custom Fields' do
       expect(response_logic(select_field)).to eq({ rules: [{ if: dog.id, goto_page_id: form_end.id }] })
     end
 
-    example 'Replaces the temp id of a new option in a rule by the option id', document: false do
+    example 'Stores a rule on a new option, which it refers to by the id the option is sent with', document: false do
+      bird_id = '00000000-0000-4000-8000-00000000b1d0'
+      options = [
+        { id: cat.id, title_multiloc: cat.title_multiloc },
+        { id: dog.id, title_multiloc: dog.title_multiloc },
+        { id: bird_id, title_multiloc: { en: 'Bird' } }
+      ]
+      do_request form_params(select_field => { options:, logic: { rules: [{ if: bird_id, goto_page_id: page3.id }] } })
+
+      assert_status 200
+      expect(select_field.reload.options.find_by(title_multiloc: { en: 'Bird' }).id).to eq bird_id
+      expect(response_logic(select_field)).to eq({ rules: [{ if: bird_id, goto_page_id: page3.id }] })
+    end
+
+    example '[error] Rejects a new option with a temp_id', document: false do
       options = [
         { id: cat.id, title_multiloc: cat.title_multiloc },
         { id: dog.id, title_multiloc: dog.title_multiloc },
@@ -119,9 +133,8 @@ resource 'Idea Custom Fields' do
       ]
       do_request form_params(select_field => { options:, logic: { rules: [{ if: 'TEMP-ID-OPTION', goto_page_id: page3.id }] } })
 
-      assert_status 200
-      bird = select_field.reload.options.find_by(title_multiloc: { en: 'Bird' })
-      expect(response_logic(select_field)).to eq({ rules: [{ if: bird.id, goto_page_id: page3.id }] })
+      assert_status 422
+      expect(select_field.options.reload.pluck(:key)).to match_array %w[cat dog]
     end
 
     example 'Keeps linear scale rules on the lowest and highest value of the scale', document: false do
@@ -292,11 +305,11 @@ resource 'Idea Custom Fields' do
       expect(scale_field.reload.logic).to eq({})
     end
 
-    example '[error] Persists no unresolved temp id when the target page does not exist', document: false do
-      do_request form_params(page1 => { logic: { next_page_id: 'TEMP-ID-MISSING' } })
+    example '[error] Persists no logic when the target page does not exist', document: false do
+      do_request form_params(page1 => { logic: { next_page_id: 'missing-page' } })
 
       assert_status 422
-      expect(logic_errors).to eq({ '0': [{ error: 'invalid_next_page_id', value: 'TEMP-ID-MISSING' }] })
+      expect(logic_errors).to eq({ '0': [{ error: 'invalid_next_page_id', value: 'missing-page' }] })
       expect(page1.reload.logic).to eq({})
     end
 
@@ -321,7 +334,7 @@ resource 'Idea Custom Fields' do
             options: [
               { id: cat.id, title_multiloc: cat.title_multiloc },
               { id: dog.id, title_multiloc: dog.title_multiloc },
-              { temp_id: 'TEMP-ID-OPTION', title_multiloc: { en: 'Bird' } }
+              { id: '00000000-0000-4000-8000-00000000b1d0', title_multiloc: { en: 'Bird' } }
             ]
           },
           scale_field => invalid_logic
@@ -417,17 +430,12 @@ resource 'Idea Custom Fields' do
         expect(rating_field.reload.logic).to eq({ 'rules' => [{ 'if' => 2, 'goto_page_id' => new_page.id }] })
       end
 
-      example 'Accepts a new page that logic refers to by its temp_id, as older builders send it', document: false do
+      example '[error] Rejects a new page with a temp_id', document: false do
         request = rating_request(logic: { rules: [{ if: 2, goto_page_id: 'TEMP-ID-PAGE' }, { if: 3, goto_page_id: form_end.id }] })
         request[:custom_fields].insert(5, { temp_id: 'TEMP-ID-PAGE', input_type: 'page', page_layout: 'default', title_multiloc: { en: 'New page' } })
-        do_request request
 
-        assert_status 200
-        new_page = CustomField.find_by(resource: custom_form, title_multiloc: { en: 'New page' })
-        expect(rating_field.reload.logic).to eq({ 'rules' => [
-          { 'if' => 2, 'goto_page_id' => new_page.id },
-          { 'if' => 3, 'goto_page_id' => form_end.id }
-        ] })
+        expect { do_request request }.not_to change(CustomField, :count)
+        assert_status 422
       end
 
       example 'Drops rating rules on a string or on a value outside the rating without an error', document: false do
@@ -497,8 +505,8 @@ resource 'Idea Custom Fields' do
       request[:custom_fields].insert(2, {
         input_type: 'multiselect',
         title_multiloc: { en: 'New multiselect' },
-        options: [{ temp_id: 'TEMP-ID-A', title_multiloc: { en: 'A' } }],
-        logic: { rules: [{ if: 'TEMP-ID-A', goto_page_id: page3.id }] }
+        options: [{ id: '00000000-0000-4000-8000-00000000000a', title_multiloc: { en: 'A' } }],
+        logic: { rules: [{ if: '00000000-0000-4000-8000-00000000000a', goto_page_id: page3.id }] }
       })
       do_request request
 

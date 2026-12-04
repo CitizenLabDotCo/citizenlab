@@ -230,11 +230,11 @@ describe IdeaCustomFieldsService do
         expect(fields[1].id).not_to eq select_field.id
         expect(fields[1].logic).to match({
           'rules' => [
-            { 'if' => fields[1].options[0].temp_id, 'goto_page_id' => fields[5].id },
+            { 'if' => fields[1].options[0].id, 'goto_page_id' => fields[5].id },
             { 'if' => 'no_answer', 'goto_page_id' => fields[5].id }
           ]
         })
-        expect(fields[1].options[0].temp_id).to match 'TEMP-ID-'
+        expect(fields[1].options[0].id).not_to eq select_field.options[0].id
 
         # page 2
         expect(fields[2].id).not_to eq page2.id
@@ -255,7 +255,7 @@ describe IdeaCustomFieldsService do
 
         # multi select field
         expect(fields[6].id).not_to eq multi_select_field.id
-        expect(fields[6].options[0].temp_id).to match 'TEMP-ID-'
+        expect(fields[6].options[0].id).not_to eq multi_select_field.options[0].id
 
         # map field - duplicates map config
         expect(fields[7].id).not_to eq map_field.id
@@ -351,10 +351,10 @@ describe IdeaCustomFieldsService do
       expect(fields[1].id).not_to eq select_field.id
       expect(fields[1].logic).to match({
         'rules' => [
-          { 'if' => fields[1].options[0].temp_id, 'goto_page_id' => fields[5].id }
+          { 'if' => fields[1].options[0].id, 'goto_page_id' => fields[5].id }
         ]
       })
-      expect(fields[1].options[0].temp_id).to match 'TEMP-ID-'
+      expect(fields[1].options[0].id).not_to eq select_field.options[0].id
 
       # page 2
       expect(fields[2].id).not_to eq page2.id
@@ -375,7 +375,7 @@ describe IdeaCustomFieldsService do
 
       # multi select field
       expect(fields[6].id).not_to eq multi_select_field.id
-      expect(fields[6].options[0].temp_id).to match 'TEMP-ID-'
+      expect(fields[6].options[0].id).not_to eq multi_select_field.options[0].id
 
       # map field - duplicates map config
       expect(fields[7].id).not_to eq map_field.id
@@ -417,8 +417,8 @@ describe IdeaCustomFieldsService do
       fields = service.duplicate_all_fields
 
       expect(fields[1].logic).to eq('rules' => [
-        { 'if' => fields[1].options.first.temp_id, 'goto_page_id' => 'form_end' },
-        { 'if' => fields[1].options.second.temp_id, 'goto_page_id' => fields[2].id },
+        { 'if' => fields[1].options.first.id, 'goto_page_id' => 'form_end' },
+        { 'if' => fields[1].options.second.id, 'goto_page_id' => fields[2].id },
         { 'if' => 'no_answer', 'goto_page_id' => fields[2].id }
       ])
       expect(fields[0].logic).to eq('next_page_id' => 'form_end')
@@ -432,7 +432,7 @@ describe IdeaCustomFieldsService do
 
       fields = service.duplicate_all_fields
 
-      expect(fields[1].logic).to eq('rules' => [{ 'if' => fields[1].options.first.temp_id, 'goto_page_id' => 'form_end' }])
+      expect(fields[1].logic).to eq('rules' => [{ 'if' => fields[1].options.first.id, 'goto_page_id' => 'form_end' }])
       expect(fields[0].logic).to eq('next_page_id' => 'form_end')
     end
 

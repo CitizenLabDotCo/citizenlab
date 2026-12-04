@@ -13,7 +13,6 @@ import {
   fieldAreaDNDType,
 } from 'components/FormBuilder/components/FormFields/constants';
 
-import { generateTempId } from 'utils/helperUtils';
 import validateElementTitle from 'utils/yup/validateElementTitle';
 import validateLogic from 'utils/yup/validateLogic';
 import validateOneOptionForMultiSelect from 'utils/yup/validateOneOptionForMultiSelect';
@@ -25,7 +24,7 @@ import {
   findIndexById,
   insertField,
   moveField,
-  newFieldId,
+  newId,
   replaceField,
 } from './state';
 
@@ -356,7 +355,7 @@ export const createNewField = (
   formatMessage: FormatMessage
 ) => {
   return {
-    id: newFieldId(),
+    id: newId(),
     logic: {
       ...(type !== 'page' ? { rules: [] } : undefined),
     },
@@ -413,12 +412,13 @@ export const createNewField = (
     ask_follow_up: false,
     options: [
       {
-        temp_id: generateTempId(),
+        id: newId(),
         title_multiloc: {},
       },
     ],
     matrix_statements: [
       {
+        id: newId(),
         title_multiloc: {},
       },
     ],

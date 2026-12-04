@@ -54,7 +54,6 @@ export type IOptionsType = {
   key?: string;
   title_multiloc: Multiloc;
   other?: boolean;
-  temp_id?: string;
   image_id?: string;
   image?: ICustomFieldOptionImage['data'];
 };
@@ -165,7 +164,6 @@ type Optional<T, K extends keyof T> = Pick<Partial<T>, K> & Omit<T, K>;
 export type ICreateMatrixStatementsType = {
   id?: string;
   title_multiloc: Multiloc;
-  temp_id?: string;
 };
 
 export type IFlatCreateCustomField = Omit<

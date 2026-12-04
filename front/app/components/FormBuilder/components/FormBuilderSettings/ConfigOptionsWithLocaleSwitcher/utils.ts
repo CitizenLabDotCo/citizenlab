@@ -2,7 +2,8 @@ import { SupportedLocale } from 'typings';
 
 import { IOptionsType } from 'api/custom_fields/types';
 
-import { generateTempId } from 'utils/helperUtils';
+import { newId } from 'components/FormBuilder/edit/state';
+
 
 import messages from './messages';
 
@@ -67,7 +68,7 @@ export const updateFormOnMultlinePaste = ({
         title_multiloc: {
           [locale]: sanitizeLine(line),
         },
-        temp_id: generateTempId(),
+        id: newId(),
       });
     }
   });

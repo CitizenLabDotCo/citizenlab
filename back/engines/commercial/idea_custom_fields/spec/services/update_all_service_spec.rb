@@ -104,6 +104,63 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
     end
   end
 
+  describe 'new options and matrix statements' do
+    let(:phase) { create(:native_survey_phase) }
+    let!(:custom_form) { create(:custom_form, participation_context: phase) }
+    let!(:page) { create(:custom_field_page, resource: custom_form) }
+    let!(:select) { create(:custom_field_select, resource: custom_form) }
+    let!(:matrix) { create(:custom_field_matrix_linear_scale, resource: custom_form) }
+    let!(:end_page) { create(:custom_field_form_end_page, resource: custom_form) }
+    let(:user) { create(:admin) }
+
+    def save(option: {}, statement: {})
+      described_class.new(custom_form, user, custom_fields: [
+        { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc },
+        { id: select.id, input_type: 'select', title_multiloc: select.title_multiloc, options: [{ title_multiloc: { 'en' => 'New' }, **option }] },
+        {
+          id: matrix.id, input_type: 'matrix_linear_scale', title_multiloc: matrix.title_multiloc,
+          matrix_statements: [{ title_multiloc: { 'en' => 'New' }, **statement }]
+        },
+        { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+      ].map(&:with_indifferent_access)).update_all
+    end
+
+    it 'creates them with the ids they were sent' do
+      option_id = SecureRandom.uuid
+      statement_id = SecureRandom.uuid
+
+      result = save(option: { id: option_id }, statement: { id: statement_id })
+
+      expect(result).to be_success
+      expect(select.reload.options.sole.id).to eq option_id
+      expect(matrix.reload.matrix_statements.sole.id).to eq statement_id
+    end
+
+    it 'creates them with a new id when they are sent without one' do
+      expect(save).to be_success
+      expect(select.reload.options.sole.title_multiloc).to eq('en' => 'New')
+      expect(matrix.reload.matrix_statements.sole.title_multiloc).to eq('en' => 'New')
+    end
+
+    it 'rejects ids that are taken or not a uuid' do
+      result = save(option: { id: create(:custom_field_option).id }, statement: { id: 'statement-1' })
+
+      expect(result.errors).to eq({
+        '1' => { options: { '0' => { id: [{ error: 'taken' }] } } },
+        '2' => { statements: { '0' => { id: [{ error: 'invalid' }] } } }
+      })
+    end
+
+    it 'rejects a temp_id' do
+      result = save(option: { temp_id: 'TEMP-ID-OPTION' }, statement: { temp_id: 'TEMP-ID-STATEMENT' })
+
+      expect(result.errors).to eq({
+        '1' => { options: { '0' => { temp_id: [{ error: 'unsupported' }] } } },
+        '2' => { statements: { '0' => { temp_id: [{ error: 'unsupported' }] } } }
+      })
+    end
+  end
+
   describe 'logic rows' do
     let(:phase) { create(:native_survey_phase) }
     let!(:custom_form) { create(:custom_form, participation_context: phase) }
@@ -128,21 +185,20 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
     it 'writes the saved logic as rows, with new options' do
       option = select.options.first
-      old_option_ids = select.options.pluck(:id)
+      new_option_id = SecureRandom.uuid
       result = save([
         page_params(page1, { next_page_id: page2.id }),
         select_params(
-          [{ id: option.id, title_multiloc: option.title_multiloc }, { temp_id: 'TEMP-1', title_multiloc: { 'en' => 'New' } }],
-          { rules: [{ if: option.id, goto_page_id: page3.id }, { if: 'TEMP-1', goto_page_id: end_page.id }] }
+          [{ id: option.id, title_multiloc: option.title_multiloc }, { id: new_option_id, title_multiloc: { 'en' => 'New' } }],
+          { rules: [{ if: option.id, goto_page_id: page3.id }, { if: new_option_id, goto_page_id: end_page.id }] }
         ),
         page_params(page2), page_params(page3), page_params(end_page)
       ])
 
       expect(result).to be_success
-      new_option = select.reload.options.where.not(id: old_option_ids).sole
       expect(FormLogic::Store.read(custom_form)).to eq(page1.id => {
         'jumps' => [
-          { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option.id] }, 'goto' => end_page.id },
+          { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] }, 'goto' => end_page.id },
           { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => page3.id }
         ],
         'next' => page2.id

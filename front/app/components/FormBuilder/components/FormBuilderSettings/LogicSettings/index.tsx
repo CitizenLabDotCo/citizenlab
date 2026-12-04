@@ -44,7 +44,7 @@ const LogicSettings = ({
   // For Select Field
   let answers: Answer[] | undefined = selectOptions
     ? selectOptions.flatMap((option) => {
-        const key = option.id || option.temp_id;
+        const key = option.id;
         const label = option.title_multiloc[locale]?.toString();
         return key && label ? [{ key, label }] : [];
       })

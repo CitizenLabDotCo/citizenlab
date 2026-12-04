@@ -88,14 +88,9 @@ class McpServer::Tools::FormFieldsSchemaBuilder
     {
       id: {
         type: 'string',
-        description: 'UUID. Identifies the record to update; omit for new records.'
-      },
-      temp_id: {
-        type: 'string',
-        writeOnly: true,
         description: <<~DESC.squish
-          Handle to reference a new option from logic rules before it has an id.
-          Remapped to the real ID on save.
+          UUID. Identifies the record to update. A new record is created with the id it's
+          given: generate a new lowercase UUID to reference it from logic, or omit it.
         DESC
       }
     }
@@ -190,7 +185,7 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           Branching logic. Native survey only. 
           
           Shape on selection fields:
-          { "rules": [{ "if": "<option_id|option temp_id|'any_other_answer'|'no_answer'>", "goto_page_id": "<page_id>" }] }. 
+          { "rules": [{ "if": "<option_id|'any_other_answer'|'no_answer'>", "goto_page_id": "<page_id>" }] }. 
 
           Shape on linear_scale and rating fields: the same, with "if" an integer from 1 to `maximum`
           instead of an option id. Rules on any other value are dropped on save.
@@ -198,8 +193,7 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           Shape on pages: 
           { "next_page_id": "<page_id>" }. 
        
-          Option temp IDs are remapped to real IDs on save. A new page is referenced by the
-          id it's created with.
+          A new page or option is referenced by the id it's created with.
         DESC
       },
 

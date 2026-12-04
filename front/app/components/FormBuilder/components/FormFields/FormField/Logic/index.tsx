@@ -78,7 +78,7 @@ const Logic = ({
         field.options &&
         field.options.map((option) => {
           const optionRule = getOptionRule(option, field);
-          const key = `${field.id}_${option.id || option.temp_id}`;
+          const key = `${field.id}_${option.id}`;
 
           return (
             <QuestionRuleDisplay

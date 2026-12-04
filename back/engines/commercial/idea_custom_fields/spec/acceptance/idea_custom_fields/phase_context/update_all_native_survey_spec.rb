@@ -977,7 +977,7 @@ resource 'Idea Custom Fields' do
                 options: [
                   { id: option1.id, title_multiloc: { en: 'Option 1' } },
                   { id: option2.id, title_multiloc: { en: 'Option 2' } },
-                  { temp_id: 'TEMP-ID-OPTION', title_multiloc: { en: 'Option 3' }, image_id: '' }
+                  { title_multiloc: { en: 'Option 3' }, image_id: '' }
                 ]
               },
               final_page
@@ -1154,7 +1154,7 @@ resource 'Idea Custom Fields' do
               enabled: true,
               options: [
                 {
-                  temp_id: SecureRandom.uuid,
+                  id: SecureRandom.uuid,
                   title_multiloc: { en: 'New option' },
                   image_id: option_image.id
                 }
@@ -2834,14 +2834,14 @@ resource 'Idea Custom Fields' do
               enabled: true,
               options: [
                 {
-                  title_multiloc: { 'en' => 'New option' },
-                  temp_id: 'TEMP-ID-2'
+                  id: '00000000-0000-4000-8000-000000000b02',
+                  title_multiloc: { 'en' => 'New option' }
                 }
               ],
               logic: {
                 rules: [
-                  { if: 'TEMP-ID-2', goto_page_id: '00000000-0000-4000-8000-000000000a99' },
-                  { if: 'TEMP-ID-NON-EXISTENT', goto_page_id: '00000000-0000-4000-8000-000000000aab' }
+                  { if: '00000000-0000-4000-8000-000000000b02', goto_page_id: '00000000-0000-4000-8000-000000000a99' },
+                  { if: '00000000-0000-4000-8000-000000000bff', goto_page_id: '00000000-0000-4000-8000-000000000aab' }
                 ]
               }
             },
@@ -2853,12 +2853,12 @@ resource 'Idea Custom Fields' do
               enabled: true,
               options: [
                 {
-                  title_multiloc: { 'en' => 'New option' },
-                  temp_id: 'TEMP-ID-4'
+                  id: '00000000-0000-4000-8000-000000000b04',
+                  title_multiloc: { 'en' => 'New option' }
                 }
               ],
               logic: {
-                rules: [{ if: 'TEMP-ID-4', goto_page_id: '00000000-0000-4000-8000-000000000aab' }]
+                rules: [{ if: '00000000-0000-4000-8000-000000000b04', goto_page_id: '00000000-0000-4000-8000-000000000aab' }]
               }
             },
             {
