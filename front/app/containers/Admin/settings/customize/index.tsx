@@ -12,16 +12,26 @@ import { toBrandStyle } from 'hooks/useBrandStyle';
 import useLocale from 'hooks/useLocale';
 
 import { Section, SectionTitle } from 'components/admin/Section';
+import StickyContainer from 'components/admin/StickyContainer';
 import SubmitWrapper from 'components/admin/SubmitWrapper';
 
 import { convertUrlToUploadFile } from 'utils/fileUtils';
 import { isNilOrError } from 'utils/helperUtils';
+import { defaultAdminCardPadding } from 'utils/styleConstants';
 
 import sharedSettingsMessages from '../messages';
 
 import Branding from './Branding';
 import getSubmitState from './getSubmitState';
 import { BrandingColors } from './types';
+
+// StickyContainer's offsets match PageWrapper's padding; the settings card's is smaller.
+const SaveBar = styled(StickyContainer)`
+  width: calc(100% + ${defaultAdminCardPadding * 2}px);
+  margin-left: -${defaultAdminCardPadding}px;
+  margin-bottom: -${defaultAdminCardPadding}px;
+  padding-left: ${defaultAdminCardPadding}px;
+`;
 
 export const StyledSection = styled(Section)`
   margin-bottom 20px;
@@ -106,20 +116,22 @@ const SettingsCustomizeTab = () => {
           setLogo={setLogo}
         />
 
-        <SubmitWrapper
-          loading={isPending}
-          status={getSubmitState({
-            errors: error,
-            saved: isSuccess,
-            attributeDiff: attributesDiff,
-          })}
-          messages={{
-            buttonSave: sharedSettingsMessages.save,
-            buttonSuccess: sharedSettingsMessages.saveSuccess,
-            messageError: sharedSettingsMessages.saveErrorMessage,
-            messageSuccess: sharedSettingsMessages.saveSuccessMessage,
-          }}
-        />
+        <SaveBar>
+          <SubmitWrapper
+            loading={isPending}
+            status={getSubmitState({
+              errors: error,
+              saved: isSuccess,
+              attributeDiff: attributesDiff,
+            })}
+            messages={{
+              buttonSave: sharedSettingsMessages.save,
+              buttonSuccess: sharedSettingsMessages.saveSuccess,
+              messageError: sharedSettingsMessages.saveErrorMessage,
+              messageSuccess: sharedSettingsMessages.saveSuccessMessage,
+            }}
+          />
+        </SaveBar>
       </form>
     );
   }
