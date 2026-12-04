@@ -212,8 +212,8 @@ export interface IAppConfigurationSettings {
   llm_reporting?: AppConfigurationFeature;
   ai_assistant?: AppConfigurationFeature;
   userjot?: AppConfigurationFeature;
-  block_library?: AppConfigurationFeature & {
-    brand_style: 'editorial' | 'friendly' | 'magazine';
+  themed_widgets?: AppConfigurationFeature & {
+    widget_theme: 'editorial' | 'friendly' | 'magazine';
   };
 }
 

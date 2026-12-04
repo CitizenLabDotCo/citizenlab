@@ -20,7 +20,7 @@ const WIDGET_ROLES: Record<string, WidgetRole> = {
   VideoEmbed: 'flow',
   ButtonMultiloc: 'flow',
   WhiteSpace: 'flow',
-  LibraryDivider: 'flow',
+  ThemedDivider: 'flow',
   HtmlBlockMultiloc: 'flow',
   FileAttachment: 'flow',
   PageLink: 'flow',
@@ -79,14 +79,14 @@ export const getBoundaryMargin = (
   return BOUNDARY_MARGINS.flow[size];
 };
 
-// Every Library widget is listed here and in WIDGET_ROLES by hand; nothing checks it. One
+// Every themed widget is listed here and in WIDGET_ROLES by hand; nothing checks it. One
 // missing here gets no spacing on the homepage and folder pages.
-const LIBRARY_WIDGETS = new Set(['LibraryDivider']);
+const THEMED_WIDGETS = new Set(['ThemedDivider']);
 
 // Margin above the current craft node, derived from the roles of the node and
 // its previous sibling. Undefined when the node has no role (regions, columns'
 // inner containers) or comes first. Builders without the rhythm still space the
-// boundaries of a Library block this way: Library blocks never pad themselves,
+// boundaries of a themed widget this way: themed widgets never pad themselves,
 // so their spacing is the same in every builder.
 export const useVerticalRhythmMargin = (): string | undefined => {
   const rhythmEnabled = useContext(VerticalRhythmContext);
@@ -113,12 +113,12 @@ export const useVerticalRhythmMargin = (): string | undefined => {
     );
   }
 
-  if (!LIBRARY_WIDGETS.has(name) && !LIBRARY_WIDGETS.has(previousName)) {
+  if (!THEMED_WIDGETS.has(name) && !THEMED_WIDGETS.has(previousName)) {
     return undefined;
   }
 
   // Many widgets in these builders have no role; spacing them as text keeps a
-  // Library block clear of them.
+  // themed widget clear of them.
   return getBoundaryMargin(
     WIDGET_ROLES[previousName] ?? 'flow',
     WIDGET_ROLES[name] ?? 'flow',

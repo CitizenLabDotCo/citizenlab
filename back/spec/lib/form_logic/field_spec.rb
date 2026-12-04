@@ -48,6 +48,13 @@ RSpec.describe FormLogic::Field do
       expect(option.answer_key).to eq(area.id)
     end
 
+    it 'reads the form of a form field, and no form for a user field' do
+      form = create(:custom_form)
+
+      expect(described_class.from_custom_field(create(:custom_field_page, resource: form)).form_id).to eq(form.id)
+      expect(described_class.from_custom_field(create(:custom_field_select)).form_id).to be_nil
+    end
+
     it 'reads the maximum of a linear scale' do
       field = create(:custom_field_linear_scale, maximum: 7)
 
