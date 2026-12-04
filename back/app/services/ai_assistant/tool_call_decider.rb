@@ -6,7 +6,8 @@ module AIAssistant
   # decided, the conversation continues so the model can react to the outcome.
   #
   # Returns :ok, :busy (the conversation isn't waiting for a decision), :expired,
-  # :not_awaiting_user (already decided), or for answers :not_a_question or :too_long.
+  # :not_awaiting_user (already decided), :is_a_question for an approval or rejection of
+  # questions, or for answers :not_a_question, :invalid_answers or :too_long.
   class ToolCallDecider
     def initialize(tool_call, user)
       @tool_call = tool_call
@@ -15,10 +16,14 @@ module AIAssistant
     end
 
     def approve!
+      return :is_a_question if question?
+
       decide(approved: true, action: 'approved') { run_tool }
     end
 
     def reject!(reason = nil)
+      return :is_a_question if question?
+
       reason = reason.presence
       decide(approved: false, action: 'rejected', reason:) do
         { result: { denied: true, reason: }.compact.to_json }
@@ -28,6 +33,9 @@ module AIAssistant
     # The answers to an ask_user call become its result, like the output of any other tool.
     def answer!(answers)
       return :not_a_question unless question?
+      # Only a call awaiting the user is sure to hold valid questions.
+      return :not_awaiting_user unless @tool_call.awaiting_user?
+      return :invalid_answers unless valid_answers?(answers)
 
       result = { answers: }.to_json
       return :too_long if result.size > Message::MAX_CONTENT_LENGTH
@@ -39,6 +47,11 @@ module AIAssistant
 
     def question?
       @tool_call.name == AskUserTool::NAME
+    end
+
+    def valid_answers?(answers)
+      asked = @tool_call.arguments['questions'].pluck('question')
+      answers.present? && answers.all? { |answer| asked.include?(answer['question']) && answer['answer'].present? }
     end
 
     def decide(approved:, action:, reason: nil)
