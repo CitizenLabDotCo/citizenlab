@@ -68,6 +68,11 @@
   height: 640px;
 }
 
+/* After the sizes, so it wins over their fixed height. */
+.hug {
+  height: auto;
+}
+
 /* Shared by Modal, Alert dialog and Side panel. */
 .dialog {
   box-sizing: border-box;

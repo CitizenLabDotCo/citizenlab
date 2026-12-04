@@ -30,6 +30,10 @@ export default defineMessages({
     id: 'app.components.admin.ActionForm.requireUserToSetAPassword2',
     defaultMessage: 'Require users to set a password',
   },
+  requireUserToSetAPassword3: {
+    id: 'app.components.admin.ActionForm.requireUserToSetAPassword3',
+    defaultMessage: 'Require user to set a password',
+  },
   password: {
     id: 'app.components.admin.ActionForm.password3',
     defaultMessage: 'Password',

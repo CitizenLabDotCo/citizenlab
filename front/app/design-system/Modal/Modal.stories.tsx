@@ -63,6 +63,11 @@ export const Size560 = sizeStory(560);
 export const Size866 = sizeStory(866);
 export const Size920 = sizeStory(920);
 
+// A wide modal that takes the height of its content, up to the maximum.
+export const Size866Hug: Story = {
+  args: { size: 866, height: 'hug' },
+};
+
 export const WithDescription: Story = {
   args: { description: 'One line that says what happens here.' },
 };
