@@ -62,8 +62,9 @@ module AIAssistant
       tools.find { |tool| tool.name == name }
     end
 
+    # AskUserTool joins these once the chat can show its questions (TAN-9252).
     def llm_tools(turn)
-      tools.map { |tool| Turn::LLMTool.new(tool, turn) } + [AskUserTool.new(turn)]
+      tools.map { |tool| Turn::LLMTool.new(tool, turn) }
     end
 
     def stale?(_tool_call)
