@@ -4061,6 +4061,7 @@
   "app.containers.AdminPage.SettingsPage.blockStyleMagazineDescription": "Bold headings, strong lines and a strong accent.",
   "app.containers.AdminPage.SettingsPage.blockStyleTitle": "Block style",
   "app.containers.AdminPage.SettingsPage.brandingDescription": "Add your logo and set the platform colors.",
+  "app.containers.AdminPage.SettingsPage.brandingDescriptionWithBlockStyle": "Add your logo, set the platform colors and choose a style for Library blocks.",
   "app.containers.AdminPage.SettingsPage.brandingTitle": "Platform branding",
   "app.containers.AdminPage.SettingsPage.chooseLayout": "Layout",
   "app.containers.AdminPage.SettingsPage.color_primary": "Primary color",
