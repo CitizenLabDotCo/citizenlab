@@ -38,7 +38,10 @@ module CustomFields
         return unless cf.resource_type == 'CustomForm' && cf.supports_options? && cf.logic?
 
         logic = FormLogic::ReferenceWalker.drop_option(cf.logic, option.id)
-        cf.update!(logic: logic) if logic != cf.logic
+        return if logic == cf.logic
+
+        cf.update!(logic: logic)
+        FormLogic::Store.shadow_sync!(cf.resource)
       end
 
       def delete_ranking_option_from_ideas(option)
