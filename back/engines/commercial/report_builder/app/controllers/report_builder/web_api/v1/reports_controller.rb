@@ -43,6 +43,13 @@ module ReportBuilder
 
         def create
           report = authorize(ReportBuilder::Report.new(create_params))
+
+          # No screen reaches past a phase's first report yet, so two admins asking at
+          # once would leave one of them holding a report nobody can open or delete.
+          # A copy never lands here: it comes off the phase.
+          existing = existing_phase_report(report)
+          return render json: serialize_report(existing), status: :ok if existing
+
           side_fx_service.before_create(report, current_user)
           return send_unprocessable_entity(report) unless report.save
 
@@ -58,11 +65,11 @@ module ReportBuilder
             copy = report.dup.tap do |copy_|
               copy_.name = generate_copy_name(report.name)
               copy_.owner_id = current_user.id
-              # Copies are never associated with a phase or a project, even if the source
-              # report was. That's because there can be only one report per phase and
-              # one per project.
+              # A copy of a project report stays about the project, so it reads the same
+              # rows as the report it was copied from. A copy of a phase report is taken
+              # off the phase: it is a draft to work on, not one more report for the
+              # phase to show.
               copy_.phase_id = nil
-              copy_.project_id = nil
               copy_.visible = false
               copy_.layout = report.layout.duplicate!
             end
@@ -278,6 +285,13 @@ module ReportBuilder
           @report ||= authorize(
             ReportBuilder::Report.includes(:layout).find(params[:id])
           )
+        end
+
+        # Ordered as Phase#report orders them, so this is the one the screens show.
+        def existing_phase_report(report)
+          return nil if report.phase_id.blank?
+
+          ReportBuilder::Report.where(phase_id: report.phase_id).order(:created_at, :id).first
         end
 
         def create_params
