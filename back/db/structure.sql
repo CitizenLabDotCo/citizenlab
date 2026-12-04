@@ -4248,7 +4248,7 @@ CREATE VIEW public.reporting_input_question_answers AS
           ORDER BY t.key
          LIMIT 1)) AS question_label,
         CASE
-            WHEN ((q.input_type)::text = ANY (ARRAY[('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])) THEN NULL::text
+            WHEN ((q.input_type)::text = ANY (ARRAY[('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text, ('multipoint'::character varying)::text])) THEN NULL::text
             ELSE (a.value #>> '{}'::text[])
         END AS value_text,
         CASE
@@ -4269,11 +4269,11 @@ CREATE VIEW public.reporting_input_question_answers AS
     NULL::text AS statement_key,
     NULL::text AS statement_label,
         CASE
-            WHEN ((q.input_type)::text = ANY (ARRAY[('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])) THEN a.value
+            WHEN ((q.input_type)::text = ANY (ARRAY[('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text, ('multipoint'::character varying)::text])) THEN a.value
             ELSE NULL::jsonb
         END AS value_geojson
    FROM (((form_inputs i
-     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY (ARRAY[('text'::character varying)::text, ('multiline_text'::character varying)::text, ('select'::character varying)::text, ('select_image'::character varying)::text, ('checkbox'::character varying)::text, ('date'::character varying)::text, ('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])))))
+     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY (ARRAY[('text'::character varying)::text, ('multiline_text'::character varying)::text, ('select'::character varying)::text, ('select_image'::character varying)::text, ('checkbox'::character varying)::text, ('date'::character varying)::text, ('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text, ('multipoint'::character varying)::text])))))
      JOIN public.custom_field_answers a ON ((((a.answerable_type)::text = 'Idea'::text) AND (a.answerable_id = i.id) AND ((a.key)::text = (q.key)::text))))
      CROSS JOIN LATERAL ( SELECT
                 CASE
@@ -11294,6 +11294,7 @@ SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261204120000'),
+('20261203150100'),
 ('20261203120000'),
 ('20261202115900'),
 ('20261130092521'),
