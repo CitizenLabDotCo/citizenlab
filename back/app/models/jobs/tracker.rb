@@ -131,7 +131,7 @@ module Jobs
     def job_errors
       jobs
         .where.not(expired_at: nil) # Only include jobs that have exhausted their retries.
-        .filter_map(&:last_error)
+        .flat_map(&:errors_to_report)
     end
 
     def increment_progress(progress = 1, error_count = 0)
