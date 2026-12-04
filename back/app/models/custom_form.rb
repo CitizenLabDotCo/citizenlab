@@ -38,10 +38,10 @@ class CustomForm < ApplicationRecord
     update!(fields_last_updated_at: Time.now)
   end
 
-  # The v1 logic of the form's fields, keyed by field id (FormLogic::Store.v1). Read once for
+  # The logic of the form's fields, keyed by field id (FormLogic::Store.read). Read once for
   # all fields loaded through `custom_fields`.
   def logic_by_field
-    @logic_by_field ||= FormLogic::Store.v1(self)
+    @logic_by_field ||= FormLogic::Store.read(self)
   end
 
   def forget_logic!

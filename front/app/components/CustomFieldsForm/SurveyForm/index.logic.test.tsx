@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Condition, Program, ProgramPage } from 'utils/formLogic/types';
+import { Condition, Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen, userEvent, waitFor } from 'utils/testUtils/rtl';
 
@@ -35,12 +35,6 @@ const mockUpdateIdea = jest.fn();
 
 let mockAuthUser: { data: { id: string; attributes: object } } | undefined;
 jest.mock('api/me/useAuthUser', () => () => ({ data: mockAuthUser }));
-
-const mockReportError = jest.fn();
-jest.mock('utils/loggingUtils', () => ({
-  ...jest.requireActual('utils/loggingUtils'),
-  reportError: (error: unknown) => mockReportError(error),
-}));
 
 jest.mock('utils/analytics', () => ({
   ...jest.requireActual('utils/analytics'),
@@ -91,9 +85,14 @@ jest.mock('api/phases/usePhases', () => () => ({
   data: { data: [phaseData] },
 }));
 
-const page = (id: string, title: string) =>
+const page = (
+  id: string,
+  title: string,
+  logic: ReturnType<typeof makeCustomField>['logic'] = {}
+) =>
   makeCustomField({
     id,
+    logic,
     key: id === 'page-end' ? 'form_end' : id.replace('-', '_'),
     input_type: 'page',
     title_multiloc: { en: title },
@@ -123,19 +122,18 @@ const choiceQuestion = () =>
     ],
   });
 
-// The program refers to answer keys, as the backend compiles it.
+// Conditions list option ids; answers hold option keys.
 const choiceIs = (...keys: string[]): Condition => ({
   field: 'choice',
   op: 'one_of',
-  value: keys,
+  value: keys.map((key) => `id-${key}`),
 });
 
 type SurveyFormData = {
   fields: ReturnType<typeof page>[];
-  program?: Program;
 };
 
-// The logic of the first page, as the backend compiles it.
+// The logic of the first page.
 const buildForm = ({
   jumps = [
     { when: choiceIs('yes'), goto: 'page-end' },
@@ -143,11 +141,11 @@ const buildForm = ({
   ],
   next,
 }: {
-  jumps?: ProgramPage['jumps'];
+  jumps?: Jump[];
   next?: string;
 } = {}): SurveyFormData => ({
   fields: [
-    page('page-1', 'First page'),
+    page('page-1', 'First page', { jumps, ...(next ? { next } : {}) }),
     choiceQuestion(),
     page('page-2', 'Second page'),
     textQuestion('q_two', 'Question Two'),
@@ -155,21 +153,11 @@ const buildForm = ({
     textQuestion('q_three', 'Question Three'),
     page('page-end', 'Thank you'),
   ],
-  program: {
-    pages: [
-      { id: 'page-1', fields: ['choice'], jumps, ...(next ? { next } : {}) },
-      { id: 'page-2', fields: ['q_two'] },
-      { id: 'page-3', fields: ['q_three'] },
-      { id: 'page-end', fields: [] },
-    ],
-    fields: {},
-  },
 });
 
 let mockForm: SurveyFormData = buildForm();
 jest.mock('api/custom_fields/useCustomFields', () => () => ({
   data: mockForm.fields,
-  logicProgram: mockForm.program,
   isLoading: false,
 }));
 
@@ -223,30 +211,6 @@ describe('SurveyForm with logic', () => {
       dataUpdatedAt: 1,
     };
     mockForm = buildForm();
-    mockReportError.mockClear();
-  });
-
-  it('reports nothing when the fields come with a logic program', async () => {
-    renderSurvey();
-
-    expect(
-      await screen.findByRole('button', { name: /next/i })
-    ).toBeInTheDocument();
-    expect(mockReportError).not.toHaveBeenCalled();
-  });
-
-  it('reports fields that come without a logic program, and goes to the next page', async () => {
-    mockForm = { ...buildForm(), program: undefined };
-    const user = userEvent.setup();
-    renderSurvey();
-
-    await choose(user, 'Yes');
-    await clickNext(user);
-
-    expect(await screen.findByLabelText(/Question Two/)).toBeInTheDocument();
-    expect(mockReportError).toHaveBeenCalledWith(
-      new Error('Survey fields arrived without a logic program')
-    );
   });
 
   it('switches the button to Submit when the chosen answer jumps to the end', async () => {

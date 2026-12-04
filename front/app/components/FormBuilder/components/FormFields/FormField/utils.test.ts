@@ -13,7 +13,7 @@ describe('buildFieldCopy', () => {
       { id: 'option-a', key: 'a', title_multiloc: { en: 'Red' } },
       { id: 'option-b', key: 'b', title_multiloc: { en: 'Blue' } },
     ],
-    logic: { rules: [{ if: 'option-a', goto_page_id: 'page-2' }] },
+    logic: { display: { field: 'other', op: 'present' } },
   });
 
   it('gives the copy a new id and no key or logic', () => {
@@ -21,7 +21,7 @@ describe('buildFieldCopy', () => {
 
     expect(copy.id).not.toBe('q');
     expect(copy).not.toHaveProperty('key');
-    expect(copy.logic).toEqual({ rules: [] });
+    expect(copy.logic).toEqual({});
     expect(copy.required).toBe(true);
   });
 

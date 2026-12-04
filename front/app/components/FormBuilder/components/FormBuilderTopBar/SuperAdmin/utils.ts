@@ -7,6 +7,17 @@ import {
   LogicType,
 } from 'api/custom_fields/types';
 
+const remapIds = (value: unknown, idMapping: Record<string, string>): unknown => {
+  if (typeof value === 'string') return idMapping[value] ?? value;
+  if (Array.isArray(value)) return value.map((item) => remapIds(item, idMapping));
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, remapIds(item, idMapping)])
+    );
+  }
+  return value;
+};
+
 // Function to replace all IDs with new UUIDs and update logic references
 export const replaceIdsWithNewUuids = (
   fields: IFlatCustomField[]
@@ -56,27 +67,8 @@ export const replaceIdsWithNewUuids = (
       );
     }
 
-    // Update logic references
-    const logic = field.logic;
-    const newLogic: LogicType = {};
-
-    if (logic.next_page_id) {
-      newLogic.next_page_id =
-        idMapping[logic.next_page_id] ?? logic.next_page_id;
-    }
-
-    if (logic.rules) {
-      newLogic.rules = logic.rules.map((rule) => ({
-        ...rule,
-        goto_page_id: idMapping[rule.goto_page_id] ?? rule.goto_page_id,
-        if:
-          typeof rule.if === 'string' && idMapping[rule.if]
-            ? idMapping[rule.if]
-            : rule.if,
-      }));
-    }
-
-    result.logic = newLogic;
+    // Logic refers to fields, options and pages by id.
+    result.logic = remapIds(field.logic, idMapping) as LogicType;
 
     return result;
   };

@@ -324,25 +324,61 @@ module IdeaCustomFields
       @errors[field_index.to_s][:statements][statement_index.to_s] = statements_errors
     end
 
+    # Logic in the engine's format: a page has `jumps` and `next`. Questions don't have logic of
+    # their own yet. A field that isn't sent keeps its logic.
     def update_logic!
       fields = IdeaCustomFieldsService.new(@custom_form).all_fields
-      fields.each do |field|
-        field.logic = @logic_params[field.id] if @logic_params.key?(field.id)
-        field.logic = {} unless field.supports_logic?
+      logic = fields.each_with_object({}) do |field, result|
+        field_logic = @logic_params.key?(field.id) ? plain_logic(@logic_params[field.id]) : field.logic
+        result[field.id] = field_logic if field_logic.present?
       end
-      form_logic = FormLogicService.new(fields)
-      form_logic.remove_impossible_rules!
+      logic = FormLogic::Pruner.new(fields).call(logic)
 
-      if form_logic.valid?
-        FormLogic::Store.write_v1!(@custom_form, fields) if @custom_form.persisted?
-        return
+      logic_errors = logic_errors(fields, logic)
+      if logic_errors.any?
+        raise UpdateAllFailedError, fields.each_with_index.to_h { |field, index| [index.to_s, logic_errors[field.id] ? { logic: logic_errors[field.id] } : {}] }
       end
 
-      logic_errors = {}
-      fields.each_with_index do |field, index|
-        logic_errors[index.to_s] = field.errors.details
+      FormLogic::Store.write!(@custom_form, fields, logic) if @custom_form.persisted?
+    end
+
+    def plain_logic(value)
+      value = value.to_unsafe_h if value.respond_to?(:to_unsafe_h)
+      value.nil? ? {} : JSON.parse(value.to_json)
+    end
+
+    # { field id => [{ error:, path:, value: }] }
+    def logic_errors(fields, logic)
+      # Disabled questions keep their jumps, so they work again once enabled. Pages are never disabled.
+      engine_fields = fields.map { |field| FormLogic::Field.from_custom_field(field, logic: {}).tap { |f| f.enabled = true } }
+      errors = FormLogic::Validator.new(engine_fields, logic).call
+      fields_by_id = fields.index_by(&:id)
+      logic.each do |field_id, field_logic|
+        field = fields_by_id[field_id]
+        next unless field && field_logic.is_a?(Hash)
+
+        field_errors = field.page? ? jump_errors(field_logic, fields_by_id) : field_logic.keys.map { |key| { error: :unknown_key, path: key } }
+        (errors[field_id] ||= []).concat(field_errors) if field_errors.any?
       end
-      raise UpdateAllFailedError, logic_errors
+      errors
+    end
+
+    # A jump starts from a question that supports jumps, and the rows hold one level of conditions.
+    def jump_errors(page_logic, fields_by_id)
+      return [] unless page_logic['jumps'].is_a?(Array)
+
+      page_logic['jumps'].each_with_index.flat_map do |jump, index|
+        path = "jumps.#{index}.when"
+        condition = jump.is_a?(Hash) ? jump['when'] : nil
+        next [] unless condition.is_a?(Hash)
+        next [{ error: :unsupported_condition, path: path }] unless FormLogic::Store.flat?(condition)
+
+        leaves = (condition['all'] || condition['any'] || [condition])
+        leaves.filter_map do |leaf|
+          source = fields_by_id[leaf['field']]
+          { error: :source_not_supported, path: path, value: leaf['field'] } if source && !source.page? && !source.supports_logic?
+        end
+      end
     end
 
     def update_form!

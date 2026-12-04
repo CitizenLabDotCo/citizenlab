@@ -38,11 +38,12 @@ RSpec.describe InputTypeStrategy::MultiselectImage do
 
     # A question between two pages, with a rule on its first option to the second page.
     def stored_field(created_at:, with_rules:)
-      create(:custom_field_page, resource: form)
+      page1 = create(:custom_field_page, resource: form)
       field = create(:custom_field_multiselect_image, resource: form, created_at: created_at)
       option = create(:custom_field_option, custom_field: field)
       page2 = create(:custom_field_page, resource: form)
-      store_v1_logic(field, { 'rules' => with_rules ? [{ 'if' => option.id, 'goto_page_id' => page2.id }] : [] })
+      store_logic(form, page1.id => { 'jumps' => with_rules ? [jump(field, :contains_any, [option.id], goto: page2)] : [] })
+      field.reload
     end
 
     it 'is true for a question created before the cutoff that has rules' do

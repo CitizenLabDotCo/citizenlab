@@ -97,14 +97,14 @@ describe McpServer::Tools::ReplaceFormFields do
         container_type: 'phase',
         container_id: phase.id,
         fields: [
-          { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, logic: { next_page_id: new_page_id } },
+          { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, logic: { next: new_page_id } },
           { id: new_page_id, input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
           { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
         ]
       )
 
       expect(response).not_to be_error
-      expect(page.reload.logic).to eq('next_page_id' => new_page_id)
+      expect(page.reload.logic).to eq('next' => new_page_id)
     end
 
     it 'creates a new option with the id it is given, which logic can point to' do
@@ -115,20 +115,21 @@ describe McpServer::Tools::ReplaceFormFields do
         container_type: 'phase',
         container_id: phase.id,
         fields: [
-          { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc },
+          {
+            id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc,
+            logic: { jumps: [{ when: { field: select_id, op: 'one_of', value: [option_id] }, goto: 'end' }] }
+          },
           {
             id: select_id, input_type: 'select', title_multiloc: { 'en' => 'Select' },
-            options: [{ id: option_id, title_multiloc: { 'en' => 'Yes' } }],
-            logic: { rules: [{ if: option_id, goto_page_id: end_page.id }] }
+            options: [{ id: option_id, title_multiloc: { 'en' => 'Yes' } }]
           },
           { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
         ]
       )
 
       expect(response).not_to be_error
-      select = CustomField.find(select_id)
-      expect(select.options.sole.id).to eq option_id
-      expect(select.logic).to eq('rules' => [{ 'if' => option_id, 'goto_page_id' => end_page.id }])
+      expect(CustomField.find(select_id).options.sole.id).to eq option_id
+      expect(page.reload.logic).to eq('jumps' => [{ 'when' => { 'field' => select_id, 'op' => 'one_of', 'value' => [option_id] }, 'goto' => 'end' }])
     end
 
     it 'refuses when responses have already been submitted' do

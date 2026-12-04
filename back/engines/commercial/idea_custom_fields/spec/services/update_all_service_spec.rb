@@ -56,7 +56,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
     def save(new_page_id)
       described_class.new(custom_form, user, custom_fields: [
-        { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, logic: { next_page_id: new_page_id } },
+        { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, logic: { next: new_page_id } },
         { id: new_page_id, input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
         { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
       ].map(&:with_indifferent_access)).update_all
@@ -69,7 +69,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
       expect(result).to be_success
       expect(CustomField.find(new_page_id)).to have_attributes(resource: custom_form, title_multiloc: { 'en' => 'New page' })
-      expect(page.reload.logic).to eq({ 'next_page_id' => new_page_id })
+      expect(page.reload.logic).to eq({ 'next' => new_page_id })
     end
 
     it 'rejects the id of a field in another form' do
@@ -156,8 +156,12 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, key: page.key, logic: logic }
     end
 
-    def select_params(options, logic)
-      { id: select.id, input_type: 'select', title_multiloc: select.title_multiloc, options: options, logic: logic }
+    def select_params(options)
+      { id: select.id, input_type: 'select', title_multiloc: select.title_multiloc, options: options }
+    end
+
+    def current_options
+      select.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } }
     end
 
     def save(fields)
@@ -168,18 +172,21 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       option = select.options.first
       new_option_id = SecureRandom.uuid
       result = save([
-        page_params(page1, { next_page_id: page2.id }),
-        select_params(
-          [{ id: option.id, title_multiloc: option.title_multiloc }, { id: new_option_id, title_multiloc: { 'en' => 'New' } }],
-          { rules: [{ if: option.id, goto_page_id: page3.id }, { if: new_option_id, goto_page_id: end_page.id }] }
-        ),
+        page_params(page1, {
+          jumps: [
+            { when: { field: select.id, op: 'one_of', value: [new_option_id] }, goto: 'end' },
+            { when: { field: select.id, op: 'one_of', value: [option.id] }, goto: page3.id }
+          ],
+          next: page2.id
+        }),
+        select_params([{ id: option.id, title_multiloc: option.title_multiloc }, { id: new_option_id, title_multiloc: { 'en' => 'New' } }]),
         page_params(page2), page_params(page3), page_params(end_page)
       ])
 
       expect(result).to be_success
       expect(FormLogic::Store.read(custom_form)).to eq(page1.id => {
         'jumps' => [
-          { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] }, 'goto' => end_page.id },
+          { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] }, 'goto' => 'end' },
           { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => page3.id }
         ],
         'next' => page2.id
@@ -188,8 +195,8 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
     it 'deletes a page, a question and an option that rows refer to in one save' do
       option = select.options.first
-      select.update!(logic: { rules: [{ if: option.id, goto_page_id: page3.id }] })
-      page2.update!(logic: { next_page_id: page3.id })
+      page1.update!(logic: { 'jumps' => [jump(select, :one_of, [option.id], goto: page3)] })
+      page2.update!(logic: { 'next' => page3.id })
 
       result = save([page_params(page1), page_params(page2), page_params(end_page)])
 
@@ -198,22 +205,22 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
     end
 
     it 'keeps the logic of a field sent without logic' do
-      page1.update!(logic: { next_page_id: page3.id })
+      page1.update!(logic: { 'next' => page3.id })
       params = page_params(page1).except(:logic)
 
       result = save([
-        params, select_params(select.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } }, {}),
+        params, select_params(current_options),
         page_params(page2), page_params(page3), page_params(end_page)
       ])
 
       expect(result).to be_success
-      expect(page1.reload.logic).to eq({ 'next_page_id' => page3.id })
+      expect(page1.reload.logic).to eq({ 'next' => page3.id })
     end
 
     it 'writes no rows when the logic is invalid' do
       result = save([
-        page_params(page1), select_params(select.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } }, {}),
-        page_params(page2, { next_page_id: page1.id }), page_params(page3), page_params(end_page)
+        page_params(page1), select_params(current_options),
+        page_params(page2, { next: page1.id }), page_params(page3), page_params(end_page)
       ])
 
       expect(result).not_to be_success

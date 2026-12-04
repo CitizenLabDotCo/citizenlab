@@ -4,14 +4,14 @@ require 'rails_helper'
 require 'rspec_api_documentation/dsl'
 
 resource 'Idea Custom Fields' do
-  explanation 'Survey logic saved through the form builder.'
+  explanation 'Survey logic saved through the form builder: the jumps and next page of each page.'
   before { header 'Content-Type', 'application/json' }
 
   patch 'web_api/v1/phases/:phase_id/custom_fields/update_all' do
     parameter :custom_fields, type: :array
     with_options scope: 'custom_fields[]' do
       parameter :id, 'The ID of an existing custom field to update.', required: false
-      parameter :logic, 'The logic JSON for the field'
+      parameter :logic, 'The logic of a page: its jumps and next page.'
     end
 
     let(:phase) { create(:native_survey_phase) }
@@ -54,157 +54,164 @@ resource 'Idea Custom Fields' do
     end
 
     def response_logic(field)
-      response_data.find { |data| data[:id] == field.id }.dig(:attributes, :logic)
+      response_data.find { |data| data[:id] == field.id }.dig(:attributes, :logic).deep_stringify_keys
     end
 
     def logic_errors
       json_response_body[:errors].transform_values { |errors| errors[:logic] }.compact
     end
 
-    example 'Stores option, any_other_answer and no_answer rules of an optional select' do
-      rules = [
-        { if: cat.id, goto_page_id: page3.id },
-        { if: 'any_other_answer', goto_page_id: form_end.id },
-        { if: 'no_answer', goto_page_id: page2.id }
+    def stored_values(page)
+      page.reload.logic.fetch('jumps', []).map { |jump| jump['when']['value'] }
+    end
+
+    example 'Stores the jumps on the options, any other answer and no answer of an optional select' do
+      jumps = [
+        jump(select_field, :none_of, [cat.id], goto: 'end'),
+        jump(select_field, :absent, goto: page2),
+        jump(select_field, :one_of, [cat.id], goto: page3)
       ]
-      do_request form_params(select_field => { logic: { rules: } })
+      do_request form_params(page1 => { logic: { jumps: } })
 
       assert_status 200
-      expect(response_logic(select_field)).to eq({ rules: })
-      expect(select_field.reload.logic['rules'].pluck('if')).to eq [cat.id, 'any_other_answer', 'no_answer']
+      expect(response_logic(page1)).to eq({ 'jumps' => jumps })
+      expect(page1.reload.logic).to eq({ 'jumps' => jumps })
+      expect(response_logic(select_field)).to eq({})
     end
 
-    example 'Drops the no_answer rule of a required select without an error (current behaviour)', document: false do
-      rules = [{ if: cat.id, goto_page_id: page3.id }, { if: 'no_answer', goto_page_id: page2.id }]
-      do_request form_params(select_field => { required: true, logic: { rules: } })
+    example 'Stores a jump to the end page as a jump to the end', document: false do
+      do_request form_params(page1 => { logic: { jumps: [jump(select_field, :one_of, [cat.id], goto: form_end)], next: form_end.id } })
 
       assert_status 200
-      expect(response_logic(select_field)).to eq({ rules: [{ if: cat.id, goto_page_id: page3.id }] })
+      expect(page1.reload.logic).to eq({ 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')], 'next' => 'end' })
     end
 
-    example 'Drops a rule whose option does not exist without an error (current behaviour)', document: false do
-      rules = [{ if: 'unknown-option-id', goto_page_id: page3.id }, { if: dog.id, goto_page_id: page3.id }]
-      do_request form_params(select_field => { logic: { rules: } })
+    example 'Drops the no-answer jump of a required select without an error', document: false do
+      jumps = [jump(select_field, :one_of, [cat.id], goto: page3), jump(select_field, :absent, goto: page2)]
+      do_request form_params(select_field => { required: true }, page1 => { logic: { jumps: } })
 
       assert_status 200
-      expect(response_logic(select_field)).to eq({ rules: [{ if: dog.id, goto_page_id: page3.id }] })
+      expect(page1.reload.logic).to eq({ 'jumps' => [jumps.first] })
     end
 
-    example 'Drops each of two consecutive rules with unknown options', document: false do
-      rules = [
-        { if: 'unknown-option-1', goto_page_id: page3.id },
-        { if: 'unknown-option-2', goto_page_id: page3.id },
-        { if: dog.id, goto_page_id: page3.id }
+    example 'Drops unknown options from a jump, and a jump left without options, without an error', document: false do
+      jumps = [
+        jump(select_field, :one_of, %w[unknown-option-1], goto: page3),
+        jump(select_field, :one_of, ['unknown-option-2', dog.id], goto: page3)
       ]
-      do_request form_params(select_field => { logic: { rules: } })
+      do_request form_params(page1 => { logic: { jumps: } })
 
       assert_status 200
-      expect(response_logic(select_field)[:rules].pluck(:if)).to eq [dog.id]
+      expect(stored_values(page1)).to eq [[dog.id]]
     end
 
-    example 'Drops the rule of an option deleted in the same request', document: false do
+    example 'Drops the jump on an option deleted in the same request', document: false do
       options = [{ id: dog.id, title_multiloc: dog.title_multiloc }]
-      rules = [{ if: cat.id, goto_page_id: page3.id }, { if: dog.id, goto_page_id: form_end.id }]
-      do_request form_params(select_field => { options:, logic: { rules: } })
+      jumps = [jump(select_field, :one_of, [cat.id], goto: page3), jump(select_field, :one_of, [dog.id], goto: 'end')]
+      do_request form_params(select_field => { options: }, page1 => { logic: { jumps: } })
 
       assert_status 200
-      expect(response_logic(select_field)).to eq({ rules: [{ if: dog.id, goto_page_id: form_end.id }] })
+      expect(page1.reload.logic).to eq({ 'jumps' => [jumps.second] })
     end
 
-    example 'Stores a rule on a new option, which it refers to by the id the option is sent with', document: false do
+    example 'Stores a jump on a new option, which it refers to by the id the option is sent with', document: false do
       bird_id = '00000000-0000-4000-8000-00000000b1d0'
       options = [
         { id: cat.id, title_multiloc: cat.title_multiloc },
         { id: dog.id, title_multiloc: dog.title_multiloc },
         { id: bird_id, title_multiloc: { en: 'Bird' } }
       ]
-      do_request form_params(select_field => { options:, logic: { rules: [{ if: bird_id, goto_page_id: page3.id }] } })
+      jumps = [jump(select_field, :one_of, [bird_id], goto: page3)]
+      do_request form_params(select_field => { options: }, page1 => { logic: { jumps: } })
 
       assert_status 200
       expect(select_field.reload.options.find_by(title_multiloc: { en: 'Bird' }).id).to eq bird_id
-      expect(response_logic(select_field)).to eq({ rules: [{ if: bird_id, goto_page_id: page3.id }] })
+      expect(page1.reload.logic).to eq({ 'jumps' => jumps })
     end
 
-    example 'Keeps linear scale rules on the lowest and highest value of the scale', document: false do
-      rules = [{ if: 1, goto_page_id: page3.id }, { if: 5, goto_page_id: form_end.id }]
-      do_request form_params(scale_field => { logic: { rules: } })
+    example 'Keeps linear scale jumps on the lowest and highest value of the scale', document: false do
+      jumps = [jump(scale_field, :eq, 5, goto: 'end'), jump(scale_field, :eq, 1, goto: page3)]
+      do_request form_params(page2 => { logic: { jumps: } })
 
       assert_status 200
-      expect(scale_field.reload.logic['rules'].pluck('if')).to eq [1, 5]
+      expect(stored_values(page2)).to eq [5, 1]
     end
 
-    example 'Drops linear scale rules on a string or on a value outside the scale without an error', document: false do
-      rules = [
-        { if: 0, goto_page_id: form_end.id },
-        { if: 1, goto_page_id: form_end.id },
-        { if: '2', goto_page_id: form_end.id },
-        { if: 6, goto_page_id: form_end.id },
-        { if: 99, goto_page_id: form_end.id },
-        { if: 'yes', goto_page_id: form_end.id }
-      ]
-      do_request form_params(scale_field => { logic: { rules: } })
+    example 'Drops linear scale jumps on a string or on a value outside the scale without an error', document: false do
+      jumps = [0, 1, '2', 6, 99, 'yes'].map { |value| jump(scale_field, :eq, value, goto: 'end') }
+      do_request form_params(page2 => { logic: { jumps: } })
 
       assert_status 200
-      expect(scale_field.reload.logic['rules'].pluck('if')).to eq [1]
+      expect(stored_values(page2)).to eq [1]
     end
 
-    example 'Drops the no_answer rule of a linear scale that is made required', document: false do
-      rules = [{ if: 'no_answer', goto_page_id: page3.id }, { if: 2, goto_page_id: form_end.id }, { if: 'any_other_answer', goto_page_id: page3.id }]
-      scale_field.update!(logic: { rules: })
-      do_request form_params(scale_field => { required: true, logic: { rules: } })
+    example 'Drops the no-answer jump of a linear scale that is made required', document: false do
+      jumps = [jump(scale_field, :eq, 2, goto: 'end'), jump(scale_field, :absent, goto: page3), jump(scale_field, :none_of, [2], goto: page3)]
+      page2.update!(logic: { 'jumps' => jumps })
+      do_request form_params(scale_field => { required: true }, page2 => { logic: { jumps: } })
 
       assert_status 200
       expect(scale_field.reload.required).to be true
-      expect(scale_field.logic['rules'].pluck('if')).to eq [2, 'any_other_answer']
+      expect(page2.reload.logic).to eq({ 'jumps' => [jumps.first, jumps.third] })
     end
 
-    example 'Drops the linear scale rules above a lowered maximum', document: false do
-      rules = [{ if: 3, goto_page_id: page3.id }, { if: 4, goto_page_id: form_end.id }, { if: 5, goto_page_id: form_end.id }]
-      scale_field.update!(logic: { rules: })
-      do_request form_params(scale_field => { maximum: 3, logic: { rules: } })
+    example 'Drops the linear scale jumps above a lowered maximum', document: false do
+      jumps = [3, 4, 5].map { |value| jump(scale_field, :eq, value, goto: 'end') }
+      page2.update!(logic: { 'jumps' => jumps })
+      do_request form_params(scale_field => { maximum: 3 }, page2 => { logic: { jumps: } })
 
       assert_status 200
       expect(scale_field.reload.maximum).to eq 3
-      expect(scale_field.logic['rules'].pluck('if')).to eq [3]
+      expect(stored_values(page2)).to eq [3]
     end
 
-    example 'Stores any_other_answer and no_answer rules of a linear scale', document: false do
-      rules = [{ if: 'any_other_answer', goto_page_id: form_end.id }, { if: 'no_answer', goto_page_id: page3.id }]
-      do_request form_params(scale_field => { logic: { rules: } })
-
-      assert_status 200
-      expect(response_logic(scale_field)).to eq({ rules: })
-    end
-
-    example 'Stores rules of several questions on the same page', document: false do
+    example 'Stores the jumps of several questions on the same page, and its next page', document: false do
       other_select = create(:custom_field_select, :with_options, resource: custom_form)
       fields = [page1, select_field, other_select, page2, scale_field, page3, form_end]
-      request = {
-        custom_fields: fields.map { |field| field_params(field) }.tap do |params|
-          params[1][:logic] = { rules: [{ if: cat.id, goto_page_id: page3.id }] }
-          params[2][:logic] = { rules: [{ if: other_select.options.first.id, goto_page_id: form_end.id }] }
-          params[0][:logic] = { next_page_id: page2.id }
-        end
+      logic = {
+        'jumps' => [
+          jump(other_select, :one_of, [other_select.options.first.id], goto: 'end'),
+          jump(select_field, :one_of, [cat.id], goto: page3)
+        ],
+        'next' => page2.id
       }
+      request = { custom_fields: fields.map { |field| field_params(field, **(field == page1 ? { logic: } : {})) } }
       do_request request
 
       assert_status 200
-      expect(response_logic(select_field)).to eq({ rules: [{ if: cat.id, goto_page_id: page3.id }] })
-      expect(response_logic(other_select)).to eq({ rules: [{ if: other_select.options.first.id, goto_page_id: form_end.id }] })
-      expect(response_logic(page1)).to eq({ next_page_id: page2.id })
+      expect(response_logic(page1)).to eq logic
+    end
+
+    example 'Keeps the logic of a page that the request sends without logic', document: false do
+      logic = { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: page3)], 'next' => page3.id }
+      page1.update!(logic:)
+      do_request form_params(page1 => { title_multiloc: { en: 'Changed title' } })
+
+      assert_status 200
+      expect(page1.reload.title_multiloc).to eq({ 'en' => 'Changed title' })
+      expect(page1.logic).to eq logic
+    end
+
+    example 'Removes the logic of a page when the request sends empty logic', document: false do
+      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: page3)] })
+      do_request form_params(page1 => { logic: {} })
+
+      assert_status 200
+      expect(page1.reload.logic).to eq({})
     end
 
     example '[error] Rejects a disabled page and persists nothing', document: false do
       do_request form_params(
         page3 => { enabled: false },
-        select_field => { title_multiloc: { en: 'Changed title' }, logic: { rules: [{ if: cat.id, goto_page_id: page3.id }] } }
+        select_field => { title_multiloc: { en: 'Changed title' } },
+        page1 => { logic: { jumps: [jump(select_field, :one_of, [cat.id], goto: page3)] } }
       )
 
       assert_status 422
       expect(json_response_body[:errors]).to eq({ '4': { enabled: [{ error: 'inclusion', value: false }] } })
       expect(page3.reload.enabled).to be true
       expect(select_field.reload.title_multiloc).not_to eq({ 'en' => 'Changed title' })
-      expect(select_field.logic).to eq({})
+      expect(page1.reload.logic).to eq({})
     end
 
     example '[error] Rejects a disabled end page', document: false do
@@ -239,77 +246,76 @@ resource 'Idea Custom Fields' do
       expect(CustomField.find_by(resource: custom_form, title_multiloc: { en: 'New page' }).enabled).to be true
     end
 
-    example 'Allows page logic that jumps to the end page', document: false do
-      do_request form_params(page1 => { logic: { next_page_id: form_end.id } })
-
-      assert_status 200
-      expect(response_logic(page1)).to eq({ next_page_id: form_end.id })
-    end
-
-    example '[error] Rejects the literal form_end as a target', document: false do
-      do_request form_params(page1 => { logic: { next_page_id: 'form_end' } })
+    example '[error] Rejects the old target form_end', document: false do
+      do_request form_params(page1 => { logic: { next: 'form_end' } })
 
       assert_status 422
-      expect(logic_errors).to eq({ '0': [{ error: 'invalid_next_page_id', value: 'form_end' }] })
+      expect(logic_errors).to eq({ '0': [{ error: 'unknown_target', path: 'next', value: 'form_end' }] })
     end
 
-    example '[error] Rejects a rule that jumps backwards', document: false do
-      do_request form_params(scale_field => { logic: { rules: [{ if: 1, goto_page_id: page1.id }] } })
+    example '[error] Rejects logic in the old format', document: false do
+      do_request form_params(
+        page1 => { logic: { next_page_id: page3.id } },
+        select_field => { logic: { rules: [{ if: cat.id, goto_page_id: page3.id }] } }
+      )
 
       assert_status 422
-      expect(logic_errors).to eq({ '3': [{ error: 'target_before_source_not_allowed', value: page1.id }] })
+      expect(logic_errors.keys).to eq %i[0 1]
+      expect(logic_errors.values.flatten.pluck(:error).uniq).to eq ['unknown_key']
+      expect(page1.reload.logic).to eq({})
     end
 
-    example '[error] Rejects page logic that targets the page itself', document: false do
-      do_request form_params(page2 => { logic: { next_page_id: page2.id } })
+    example '[error] Rejects a jump that goes backwards', document: false do
+      do_request form_params(page2 => { logic: { jumps: [jump(scale_field, :eq, 1, goto: page1)] } })
 
       assert_status 422
-      expect(logic_errors).to eq({ '2': [{ error: 'target_before_source_not_allowed', value: page2.id }] })
+      expect(logic_errors).to eq({ '2': [{ error: 'target_not_forward', path: 'jumps.0.goto', value: page1.id }] })
     end
 
-    example '[error] Rejects a rule that targets a question', document: false do
-      do_request form_params(select_field => { logic: { rules: [{ if: cat.id, goto_page_id: scale_field.id }] } })
+    example '[error] Rejects a next page that is the page itself', document: false do
+      do_request form_params(page2 => { logic: { next: page2.id } })
 
       assert_status 422
-      expect(logic_errors).to eq({ '1': [{ error: 'only_page_allowed_as_target', value: scale_field.id }] })
+      expect(logic_errors).to eq({ '2': [{ error: 'target_not_forward', path: 'next', value: page2.id }] })
     end
 
-    example '[error] Rejects page logic with rules', document: false do
-      do_request form_params(page1 => { logic: { rules: [{ if: 1, goto_page_id: page3.id }] } })
+    example '[error] Rejects a jump to a question', document: false do
+      do_request form_params(page1 => { logic: { jumps: [jump(select_field, :one_of, [cat.id], goto: scale_field)] } })
 
       assert_status 422
-      expect(logic_errors).to eq({ '0': [{ error: 'invalid_structure' }] })
+      expect(logic_errors).to eq({ '0': [{ error: 'unknown_target', path: 'jumps.0.goto', value: scale_field.id }] })
     end
 
     example '[error] Persists none of the changes when logic is invalid', document: false do
       do_request form_params(
-        select_field => { title_multiloc: { en: 'Changed title' }, logic: { rules: [{ if: cat.id, goto_page_id: page3.id }] } },
-        scale_field => { logic: { rules: [{ if: 1, goto_page_id: page1.id }] } }
+        select_field => { title_multiloc: { en: 'Changed title' } },
+        page1 => { logic: { jumps: [jump(select_field, :one_of, [cat.id], goto: page3)] } },
+        page2 => { logic: { jumps: [jump(scale_field, :eq, 1, goto: page1)] } }
       )
 
       assert_status 422
       expect(select_field.reload.title_multiloc).not_to eq({ 'en' => 'Changed title' })
-      expect(select_field.logic).to eq({})
-      expect(scale_field.reload.logic).to eq({})
+      expect(page1.reload.logic).to eq({})
+      expect(page2.reload.logic).to eq({})
     end
 
     example '[error] Persists no logic when the target page does not exist', document: false do
-      do_request form_params(page1 => { logic: { next_page_id: 'missing-page' } })
+      do_request form_params(page1 => { logic: { next: 'missing-page' } })
 
       assert_status 422
-      expect(logic_errors).to eq({ '0': [{ error: 'invalid_next_page_id', value: 'missing-page' }] })
+      expect(logic_errors).to eq({ '0': [{ error: 'unknown_target', path: 'next', value: 'missing-page' }] })
       expect(page1.reload.logic).to eq({})
     end
 
     context 'when logic is invalid' do
-      let(:invalid_logic) { { logic: { rules: [{ if: 1, goto_page_id: page1.id }] } } }
+      let(:invalid_logic) { { logic: { jumps: [jump(scale_field, :eq, 1, goto: page1)] } } }
 
       example '[error] Keeps a field left out of the request and its answers', document: false do
         text_field = create(:custom_field_text, resource: custom_form, key: 'text_field')
         response = create(:idea, project: phase.project, creation_phase: phase, phases: [phase], custom_field_answers: [
           build(:custom_field_answer, key: 'text_field', value: 'Keep me', custom_field: text_field)
         ])
-        do_request form_params(scale_field => invalid_logic)
+        do_request form_params(page2 => invalid_logic)
 
         assert_status 422
         expect(CustomField.exists?(text_field.id)).to be true
@@ -325,7 +331,7 @@ resource 'Idea Custom Fields' do
               { id: '00000000-0000-4000-8000-00000000b1d0', title_multiloc: { en: 'Bird' } }
             ]
           },
-          scale_field => invalid_logic
+          page2 => invalid_logic
         )
         request[:custom_fields].insert(4, { id: '00000000-0000-4000-8000-000000001483', input_type: 'page', page_layout: 'default', title_multiloc: { en: 'New page' } })
 
@@ -334,23 +340,25 @@ resource 'Idea Custom Fields' do
         expect(select_field.options.reload.pluck(:key)).to match_array %w[cat dog]
       end
 
-      example '[error] Keeps an option left out of the request and the rule that uses it', document: false do
-        select_field.update!(logic: { rules: [{ if: dog.id, goto_page_id: page3.id }] })
+      example '[error] Keeps an option left out of the request and the jump that uses it', document: false do
+        logic = { 'jumps' => [jump(select_field, :one_of, [dog.id], goto: page3)] }
+        page1.update!(logic:)
         do_request form_params(
-          select_field => { options: [{ id: cat.id, title_multiloc: cat.title_multiloc }], logic: { rules: [{ if: dog.id, goto_page_id: page3.id }] } },
-          scale_field => invalid_logic
+          select_field => { options: [{ id: cat.id, title_multiloc: cat.title_multiloc }] },
+          page1 => { logic: },
+          page2 => invalid_logic
         )
 
         assert_status 422
         expect(select_field.options.reload.pluck(:key)).to match_array %w[cat dog]
-        expect(select_field.reload.logic).to eq({ 'rules' => [{ 'if' => dog.id, 'goto_page_id' => page3.id }] })
+        expect(page1.reload.logic).to eq logic
       end
 
       example '[error] Does not mark the form as updated and logs no activity', document: false do
         custom_form.update_column(:fields_last_updated_at, 1.day.ago)
         last_updated_at = custom_form.reload.fields_last_updated_at
 
-        expect { do_request form_params(select_field => { title_multiloc: { en: 'Changed title' } }, scale_field => invalid_logic) }
+        expect { do_request form_params(select_field => { title_multiloc: { en: 'Changed title' } }, page2 => invalid_logic) }
           .not_to have_enqueued_job(LogActivityJob)
         assert_status 422
         expect(custom_form.reload.fields_last_updated_at).to eq last_updated_at
@@ -360,139 +368,110 @@ resource 'Idea Custom Fields' do
     context 'with a rating question' do
       let!(:rating_field) { create(:custom_field_rating, resource: custom_form, key: 'rating_field', maximum: 5, required: false) }
 
-      def rating_request(**attributes)
-        form_params.tap do |request|
+      # The rating question is on page 2, after the linear scale.
+      def rating_request(page2_logic: nil, **attributes)
+        form_params(page2 => page2_logic ? { logic: page2_logic } : {}).tap do |request|
           request[:custom_fields].insert(4, field_params(rating_field, **attributes))
         end
       end
 
-      example 'Stores rules on every value of the rating and the catch-all rules', document: false do
-        rules = (1..5).map { |value| { if: value, goto_page_id: value.odd? ? page3.id : form_end.id } } +
-                [{ if: 'any_other_answer', goto_page_id: form_end.id }, { if: 'no_answer', goto_page_id: page3.id }]
-        do_request rating_request(logic: { rules: })
+      example 'Stores jumps on every value of the rating and on no answer', document: false do
+        jumps = (1..5).map { |value| jump(rating_field, :eq, value, goto: value.odd? ? page3 : 'end') } +
+                [jump(rating_field, :absent, goto: page3)]
+        do_request rating_request(page2_logic: { jumps: })
 
         assert_status 200
-        expect(response_logic(rating_field)).to eq({ rules: })
-        expect(rating_field.reload.logic['rules'].pluck('if')).to eq [1, 2, 3, 4, 5, 'any_other_answer', 'no_answer']
+        expect(response_logic(page2)).to eq({ 'jumps' => jumps })
+        expect(page2.reload.logic).to eq({ 'jumps' => jumps })
       end
 
-      example 'Keeps the rules of a rating question when another attribute changes', document: false do
-        rating_field.update!(logic: { rules: [{ if: 1, goto_page_id: form_end.id }] })
-        do_request rating_request(title_multiloc: { en: 'Changed title' }, logic: { rules: [{ if: 1, goto_page_id: form_end.id }] })
-
-        assert_status 200
-        expect(rating_field.reload.title_multiloc).to eq({ 'en' => 'Changed title' })
-        expect(rating_field.logic).to eq({ 'rules' => [{ 'if' => 1, 'goto_page_id' => form_end.id }] })
-      end
-
-      example 'Removes the rules of a rating question when the request sends empty logic', document: false do
-        rating_field.update!(logic: { rules: [{ if: 1, goto_page_id: form_end.id }] })
-        do_request rating_request(logic: { rules: [] })
-
-        assert_status 200
-        expect(rating_field.reload.logic).to eq({})
-      end
-
-      example 'Stores the rules of a new rating question', document: false do
+      example 'Stores the jumps on a new rating question', document: false do
+        new_rating_id = '00000000-0000-4000-8000-0000000000a1'
         request = form_params
-        request[:custom_fields].insert(4, {
-          input_type: 'rating',
-          title_multiloc: { en: 'New rating' },
-          maximum: 3,
-          logic: { rules: [{ if: 3, goto_page_id: form_end.id }] }
-        })
+        request[:custom_fields].insert(4, { id: new_rating_id, input_type: 'rating', title_multiloc: { en: 'New rating' }, maximum: 3 })
+        request[:custom_fields][2][:logic] = { jumps: [{ when: { field: new_rating_id, op: 'eq', value: 3 }, goto: 'end' }] }
         do_request request
 
         assert_status 200
-        new_rating = CustomField.find_by(resource: custom_form, title_multiloc: { en: 'New rating' })
-        expect(new_rating.logic).to eq({ 'rules' => [{ 'if' => 3, 'goto_page_id' => form_end.id }] })
+        expect(page2.reload.logic['jumps'].first['when']).to eq({ 'field' => new_rating_id, 'op' => 'eq', 'value' => 3 })
       end
 
-      example 'Stores a rating rule that goes to a new page', document: false do
-        request = rating_request(logic: { rules: [{ if: 2, goto_page_id: '00000000-0000-4000-8000-000000001483' }] })
-        request[:custom_fields].insert(5, { id: '00000000-0000-4000-8000-000000001483', input_type: 'page', page_layout: 'default', title_multiloc: { en: 'New page' } })
+      example 'Stores a rating jump that goes to a new page', document: false do
+        new_page_id = '00000000-0000-4000-8000-000000001483'
+        request = rating_request(page2_logic: { jumps: [jump(rating_field, :eq, 2, goto: new_page_id)] })
+        request[:custom_fields].insert(5, { id: new_page_id, input_type: 'page', page_layout: 'default', title_multiloc: { en: 'New page' } })
         do_request request
 
         assert_status 200
-        new_page = CustomField.find_by(resource: custom_form, title_multiloc: { en: 'New page' })
-        expect(rating_field.reload.logic).to eq({ 'rules' => [{ 'if' => 2, 'goto_page_id' => new_page.id }] })
+        expect(page2.reload.logic).to eq({ 'jumps' => [jump(rating_field, :eq, 2, goto: new_page_id)] })
       end
 
-      example 'Drops rating rules on a string or on a value outside the rating without an error', document: false do
-        rules = [0, 1, '2', 6, 'yes'].map { |value| { if: value, goto_page_id: form_end.id } }
-        do_request rating_request(logic: { rules: })
+      example 'Drops rating jumps on a string or on a value outside the rating without an error', document: false do
+        jumps = [0, 1, '2', 6, 'yes'].map { |value| jump(rating_field, :eq, value, goto: 'end') }
+        do_request rating_request(page2_logic: { jumps: })
 
         assert_status 200
-        expect(rating_field.reload.logic['rules'].pluck('if')).to eq [1]
+        expect(stored_values(page2)).to eq [1]
       end
 
-      example 'Drops the no_answer rule of a rating question that is made required', document: false do
-        rules = [{ if: 'no_answer', goto_page_id: page3.id }, { if: 'any_other_answer', goto_page_id: form_end.id }]
-        do_request rating_request(required: true, logic: { rules: })
+      example 'Drops the no-answer jump of a rating question that is made required', document: false do
+        jumps = [jump(rating_field, :absent, goto: page3), jump(rating_field, :present, goto: 'end')]
+        do_request rating_request(required: true, page2_logic: { jumps: })
 
         assert_status 200
-        expect(rating_field.reload.logic['rules'].pluck('if')).to eq ['any_other_answer']
+        expect(page2.reload.logic).to eq({ 'jumps' => [jumps.second] })
       end
 
-      example 'Drops the rating rules above a lowered maximum', document: false do
-        rules = [{ if: 3, goto_page_id: page3.id }, { if: 4, goto_page_id: form_end.id }]
-        do_request rating_request(maximum: 3, logic: { rules: })
+      example 'Drops the rating jumps above a lowered maximum', document: false do
+        jumps = [jump(rating_field, :eq, 4, goto: 'end'), jump(rating_field, :eq, 3, goto: page3)]
+        do_request rating_request(maximum: 3, page2_logic: { jumps: })
 
         assert_status 200
         expect(rating_field.reload.maximum).to eq 3
-        expect(rating_field.logic['rules'].pluck('if')).to eq [3]
+        expect(stored_values(page2)).to eq [3]
       end
 
-      example '[error] Rejects a rating rule that jumps backwards and persists nothing', document: false do
-        do_request rating_request(title_multiloc: { en: 'Changed title' }, logic: { rules: [{ if: 1, goto_page_id: page1.id }] })
+      example '[error] Rejects a rating jump that goes backwards and persists nothing', document: false do
+        do_request rating_request(title_multiloc: { en: 'Changed title' }, page2_logic: { jumps: [jump(rating_field, :eq, 1, goto: page1)] })
 
         assert_status 422
-        expect(logic_errors).to eq({ '4': [{ error: 'target_before_source_not_allowed', value: page1.id }] })
+        expect(logic_errors).to eq({ '2': [{ error: 'target_not_forward', path: 'jumps.0.goto', value: page1.id }] })
         expect(rating_field.reload.title_multiloc).not_to eq({ 'en' => 'Changed title' })
-        expect(rating_field.logic).to eq({})
+        expect(page2.reload.logic).to eq({})
       end
 
-      example '[error] Rejects a rating rule that targets a question', document: false do
-        text_field = create(:custom_field_text, resource: custom_form)
-        request = rating_request(logic: { rules: [{ if: 1, goto_page_id: text_field.id }] })
-        request[:custom_fields].insert(6, field_params(text_field))
-        do_request request
+      example 'Drops keys that a jump does not have', document: false do
+        do_request rating_request(page2_logic: { jumps: [jump(rating_field, :eq, 1, goto: 'end').merge('extra' => 'x')] })
 
-        assert_status 422
-        expect(logic_errors).to eq({ '4': [{ error: 'only_page_allowed_as_target', value: text_field.id }] })
-      end
-
-      example '[error] Rejects a rating rule with an invalid structure', document: false do
-        do_request rating_request(logic: { rules: [{ if: 1, goto_page_id: form_end.id, extra: 'x' }] })
-
-        assert_status 422
-        expect(logic_errors).to eq({ '4': [{ error: 'invalid_structure' }] })
+        assert_status 200
+        expect(page2.reload.logic).to eq({ 'jumps' => [jump(rating_field, :eq, 1, goto: 'end')] })
       end
     end
 
-    example 'Drops the rules of a sentiment scale question without an error (current behaviour)', document: false do
+    example '[error] Rejects a jump on a sentiment scale question', document: false do
       sentiment_field = create(:custom_field_sentiment_linear_scale, resource: custom_form)
-      request = form_params
-      request[:custom_fields].insert(4, field_params(sentiment_field, logic: { rules: [{ if: 1, goto_page_id: form_end.id }] }))
+      request = form_params(page2 => { logic: { jumps: [jump(sentiment_field, :eq, 1, goto: 'end')] } })
+      request[:custom_fields].insert(4, field_params(sentiment_field))
       do_request request
 
-      assert_status 200
-      expect(response_logic(sentiment_field)).to eq({})
+      assert_status 422
+      expect(logic_errors.keys).to eq [:'2']
     end
 
-    example 'Drops the rules of a new multiselect question without an error', document: false do
-      request = form_params
+    example '[error] Rejects a jump on a new multiselect question', document: false do
+      multiselect_id = '00000000-0000-4000-8000-0000000000b1'
+      option_id = '00000000-0000-4000-8000-00000000000a'
+      request = form_params(page1 => { logic: { jumps: [{ when: { field: multiselect_id, op: 'contains_any', value: [option_id] }, goto: page3.id }] } })
       request[:custom_fields].insert(2, {
+        id: multiselect_id,
         input_type: 'multiselect',
         title_multiloc: { en: 'New multiselect' },
-        options: [{ id: '00000000-0000-4000-8000-00000000000a', title_multiloc: { en: 'A' } }],
-        logic: { rules: [{ if: '00000000-0000-4000-8000-00000000000a', goto_page_id: page3.id }] }
+        options: [{ id: option_id, title_multiloc: { en: 'A' } }]
       })
       do_request request
 
-      assert_status 200
-      expect(response_data[2].dig(:attributes, :input_type)).to eq 'multiselect'
-      expect(response_data[2].dig(:attributes, :logic)).to eq({})
+      assert_status 422
+      expect(logic_errors).to eq({ '0': [{ error: 'source_not_supported', path: 'jumps.0.when', value: multiselect_id }] })
     end
 
     context 'with a multiselect question created before multiselect logic was discontinued' do
@@ -500,110 +479,92 @@ resource 'Idea Custom Fields' do
         create(:custom_field_multiselect, :with_options, resource: custom_form, created_at: Time.utc(2025, 6, 1)).tap { |field| field.insert_at(2) }
       end
       let(:first_option) { multiselect_field.options.first }
-      let(:legacy_rules) { [{ 'if' => first_option.id, 'goto_page_id' => page3.id }] }
+      let(:stored_logic) { { 'jumps' => [jump(multiselect_field, :contains_any, [first_option.id], goto: page3)] } }
 
-      before { store_v1_logic(multiselect_field, { 'rules' => legacy_rules }) }
+      before { page1.update!(logic: stored_logic) }
 
-      def multiselect_request(**attributes)
-        form_params.tap do |request|
+      def multiselect_request(page1_logic: nil, **attributes)
+        form_params(page1 => page1_logic ? { logic: page1_logic } : {}).tap do |request|
           request[:custom_fields].insert(2, field_params(multiselect_field, **attributes))
         end
       end
 
-      example 'Keeps its rules on save when the request does not send logic', document: false do
+      example 'Keeps its jumps on save when the request does not send logic', document: false do
         do_request multiselect_request
 
         assert_status 200
-        expect(multiselect_field.reload.logic).to eq({ 'rules' => legacy_rules })
+        expect(page1.reload.logic).to eq stored_logic
       end
 
-      example 'Keeps its rules on save when another attribute changes', document: false do
-        do_request multiselect_request(title_multiloc: { en: 'Changed title' }, logic: { rules: legacy_rules })
+      example 'Keeps its jumps on save when another attribute changes', document: false do
+        do_request multiselect_request(title_multiloc: { en: 'Changed title' }, page1_logic: stored_logic)
 
         assert_status 200
         expect(multiselect_field.reload.title_multiloc).to eq({ 'en' => 'Changed title' })
-        expect(response_logic(multiselect_field)).to eq({ rules: legacy_rules.map(&:symbolize_keys) })
+        expect(response_logic(page1)).to eq stored_logic
       end
 
-      example 'Stores changes to its rules', document: false do
-        rules = [{ if: first_option.id, goto_page_id: form_end.id }, { if: 'any_other_answer', goto_page_id: page3.id }]
-        do_request multiselect_request(logic: { rules: })
+      example 'Stores changes to its jumps', document: false do
+        logic = {
+          'jumps' => [
+            jump(multiselect_field, :contains_any, [first_option.id], goto: 'end'),
+            jump(multiselect_field, :contains_other_than, [first_option.id], goto: page3)
+          ]
+        }
+        do_request multiselect_request(page1_logic: logic)
 
         assert_status 200
-        expect(response_logic(multiselect_field)).to eq({ rules: })
+        expect(response_logic(page1)).to eq logic
       end
 
-      example 'Removes its logic when the option of its only rule is deleted in the same request', document: false do
+      example 'Removes its only jump when the option of that jump is deleted in the same request', document: false do
         options = multiselect_field.options.drop(1).map { |option| { id: option.id, title_multiloc: option.title_multiloc } }
-        do_request multiselect_request(options:, logic: { rules: legacy_rules })
+        do_request multiselect_request(options:, page1_logic: stored_logic)
 
         assert_status 200
-        expect(multiselect_field.reload.logic).to eq({})
+        expect(page1.reload.logic).to eq({})
       end
 
-      example '[error] Rejects a rule of it that jumps backwards', document: false do
-        do_request multiselect_request(logic: { rules: [{ if: first_option.id, goto_page_id: page1.id }] })
+      example '[error] Rejects a jump on it that goes backwards', document: false do
+        do_request multiselect_request(page1_logic: { jumps: [jump(multiselect_field, :contains_any, [first_option.id], goto: page1)] })
 
         assert_status 422
-        expect(logic_errors).to eq({ '2': [{ error: 'target_before_source_not_allowed', value: page1.id }] })
-        expect(multiselect_field.reload.logic).to eq({ 'rules' => legacy_rules })
+        expect(logic_errors).to eq({ '0': [{ error: 'target_not_forward', path: 'jumps.0.goto', value: page1.id }] })
+        expect(page1.reload.logic).to eq stored_logic
       end
     end
 
-    example 'Keeps the rules of a multiselect image question created before multiselect logic was discontinued', document: false do
+    example 'Keeps the jumps on a multiselect image question created before multiselect logic was discontinued', document: false do
       image_field = create(:custom_field_multiselect_image, :with_options, resource: custom_form, created_at: Time.utc(2025, 6, 1))
       image_field.insert_at(2)
-      rules = [{ 'if' => image_field.options.first.id, 'goto_page_id' => page3.id }]
-      store_v1_logic(image_field, { 'rules' => rules })
-      request = form_params
+      logic = { 'jumps' => [jump(image_field, :contains_any, [image_field.options.first.id], goto: page3)] }
+      page1.update!(logic:)
+      request = form_params(page1 => { logic: })
       request[:custom_fields].insert(2, field_params(image_field))
       do_request request
 
       assert_status 200
-      expect(image_field.reload.logic).to eq({ 'rules' => rules })
+      expect(page1.reload.logic).to eq logic
     end
 
-    example 'Wipes the rules of a multiselect question created after multiselect logic was discontinued', document: false do
-      multiselect_field = create(:custom_field_multiselect, :with_options, resource: custom_form)
-      store_v1_logic(multiselect_field, { 'rules' => [{ 'if' => multiselect_field.options.first.id, 'goto_page_id' => page3.id }] })
-      request = form_params
-      request[:custom_fields].insert(2, field_params(multiselect_field))
-      do_request request
-
-      assert_status 200
-      expect(multiselect_field.reload.logic).to eq({})
-    end
-
-    example 'Drops new rules of a multiselect question created before multiselect logic was discontinued that had none', document: false do
-      multiselect_field = create(:custom_field_multiselect, :with_options, resource: custom_form, created_at: Time.utc(2025, 6, 1))
-      request = form_params
-      request[:custom_fields].insert(2, field_params(multiselect_field, logic: { rules: [{ if: multiselect_field.options.first.id, goto_page_id: page3.id }] }))
-      do_request request
-
-      assert_status 200
-      expect(multiselect_field.reload.logic).to eq({})
-    end
-
-    example 'Drops the rules of a ranking question without an error', document: false do
+    example '[error] Rejects a jump on a ranking question', document: false do
       ranking_field = create(:custom_field_ranking, :with_options, resource: custom_form)
-      rules = [{ if: ranking_field.options.first.id, goto_page_id: form_end.id }]
-      request = form_params
-      request[:custom_fields].insert(4, field_params(ranking_field, logic: { rules: }))
+      request = form_params(page2 => { logic: { jumps: [jump(ranking_field, :contains_any, [ranking_field.options.first.id], goto: 'end')] } })
+      request[:custom_fields].insert(4, field_params(ranking_field))
       do_request request
 
-      assert_status 200
-      expect(response_logic(ranking_field)).to eq({})
-      expect(ranking_field.reload.logic).to eq({})
+      assert_status 422
+      expect(logic_errors.keys).to eq [:'2']
     end
 
-    example 'Drops the rules of a text question without an error', document: false do
+    example '[error] Rejects a jump on a text question', document: false do
       text_field = create(:custom_field_text, resource: custom_form)
-      request = form_params
-      request[:custom_fields].insert(4, field_params(text_field, logic: { rules: [{ if: 'yes', goto_page_id: form_end.id }] }))
+      request = form_params(page2 => { logic: { jumps: [jump(text_field, :eq, 'yes', goto: 'end')] } })
+      request[:custom_fields].insert(4, field_params(text_field))
       do_request request
 
-      assert_status 200
-      expect(response_logic(text_field)).to eq({})
+      assert_status 422
+      expect(logic_errors.keys).to eq [:'2']
     end
   end
 end

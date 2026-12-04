@@ -13,6 +13,7 @@ import { LogicType, IFlatCustomField } from 'api/custom_fields/types';
 
 import { getTitleFromPageId } from 'components/FormBuilder/components/FormFields/FormField/Logic/utils';
 import { getFieldNumbers } from 'components/FormBuilder/components/utils';
+import { pageNext, withPageNext } from 'components/FormBuilder/edit/logic';
 import { findNextPageAfterCurrentPage } from 'components/FormBuilder/utils';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 import Error from 'components/UI/Error';
@@ -39,18 +40,18 @@ export const PageRuleInput = ({
 }: RuleInputProps) => {
   const pages = usePages(field, fields);
   const { formatMessage } = useIntl();
-  const selectedPage = field.logic.next_page_id;
+  const selectedPage = pageNext(fields, field);
   const [showRuleInput, setShowRuleInput] = useState(!!selectedPage);
   const isRuleInvalid =
     !!selectedPage && !isPageRuleValid(fields, field.id, selectedPage);
 
   const onSelectionChange = (page: IOption) => {
-    onLogicChange({ next_page_id: page.value });
+    onLogicChange(withPageNext(fields, field, page.value.toString()));
   };
 
   const removeRule = () => {
     setShowRuleInput(false);
-    onLogicChange({});
+    onLogicChange(withPageNext(fields, field, undefined));
   };
 
   // Get the default next page when no rule is set
