@@ -25,14 +25,19 @@ namespace :single_use do
       args: args,
       description: 'clearing logic on input types that do not support it'
     ) do |tenant, script|
-      CustomField.where.not(logic: {}).find_each do |field|
-        next if field.supports_logic?
+      form_ids = FormLogicRule.distinct.pluck(:form_id)
+      CustomField.where(resource_type: 'CustomForm', resource_id: form_ids).find_each do |field|
+        next if field.supports_logic? || !field.logic?
 
         script.reporter.add_change(
           field.logic, {},
           context: { tenant: tenant.host, custom_field_id: field.id, input_type: field.input_type, resource_id: field.resource_id }
         )
-        field.update_column(:logic, {}) if script.execute?
+        next unless script.execute?
+
+        field.logic = {}
+        # Saving writes the logic of the form, whether or not the field is valid.
+        field.save!(validate: false)
       end
     end
   end

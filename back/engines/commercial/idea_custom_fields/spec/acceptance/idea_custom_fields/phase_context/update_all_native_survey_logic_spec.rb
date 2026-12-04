@@ -389,7 +389,7 @@ resource 'Idea Custom Fields' do
         do_request rating_request(logic: { rules: [] })
 
         assert_status 200
-        expect(rating_field.reload.logic).to eq({ 'rules' => [] })
+        expect(rating_field.reload.logic).to eq({})
       end
 
       example 'Stores the rules of a new rating question', document: false do
@@ -508,11 +508,13 @@ resource 'Idea Custom Fields' do
     end
 
     context 'with a multiselect question created before multiselect logic was discontinued' do
-      let!(:multiselect_field) { create(:custom_field_multiselect, :with_options, resource: custom_form, created_at: Time.utc(2025, 6, 1)) }
+      let!(:multiselect_field) do
+        create(:custom_field_multiselect, :with_options, resource: custom_form, created_at: Time.utc(2025, 6, 1)).tap { |field| field.insert_at(2) }
+      end
       let(:first_option) { multiselect_field.options.first }
       let(:legacy_rules) { [{ 'if' => first_option.id, 'goto_page_id' => page3.id }] }
 
-      before { multiselect_field.update_column(:logic, { 'rules' => legacy_rules }) }
+      before { store_legacy_logic(multiselect_field, { 'rules' => legacy_rules }) }
 
       def multiselect_request(**attributes)
         form_params.tap do |request|
@@ -562,8 +564,9 @@ resource 'Idea Custom Fields' do
 
     example 'Keeps the rules of a multiselect image question created before multiselect logic was discontinued', document: false do
       image_field = create(:custom_field_multiselect_image, :with_options, resource: custom_form, created_at: Time.utc(2025, 6, 1))
+      image_field.insert_at(2)
       rules = [{ 'if' => image_field.options.first.id, 'goto_page_id' => page3.id }]
-      image_field.update_column(:logic, { 'rules' => rules })
+      store_legacy_logic(image_field, { 'rules' => rules })
       request = form_params
       request[:custom_fields].insert(2, field_params(image_field))
       do_request request
@@ -574,7 +577,7 @@ resource 'Idea Custom Fields' do
 
     example 'Wipes the rules of a multiselect question created after multiselect logic was discontinued', document: false do
       multiselect_field = create(:custom_field_multiselect, :with_options, resource: custom_form)
-      multiselect_field.update_column(:logic, { 'rules' => [{ 'if' => multiselect_field.options.first.id, 'goto_page_id' => page3.id }] })
+      store_legacy_logic(multiselect_field, { 'rules' => [{ 'if' => multiselect_field.options.first.id, 'goto_page_id' => page3.id }] })
       request = form_params
       request[:custom_fields].insert(2, field_params(multiselect_field))
       do_request request

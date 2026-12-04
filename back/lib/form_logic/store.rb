@@ -8,48 +8,71 @@ module FormLogic
   # display or required_if rules on one question combine with OR. A page's jumps are ordered by
   # `position` and the first one that matches wins; a jump without conditions is the page default.
   #
-  # Until the builder writes rows, they are derived from the stored (v1) logic by
-  # `sync_from_stored!`, which runs wherever the stored logic changes.
+  # The rows are the source. The form builder, the API and `CustomField#logic` still use the v1
+  # shape: `v1` reads the rows in it and `write_v1!` writes it. `custom_fields.logic` is kept as
+  # the v1 of the rows (`write!` writes it), but nothing reads it except `sync_from_stored!` and
+  # StoreCheck.
   module Store
     class UnsupportedLogic < StandardError; end
-    class ShadowSyncFailed < StandardError; end
 
     module_function
 
-    # Rebuilds the form's rows from the stored (v1) logic of its fields. Returns the
-    # normalizer's report of what it dropped or found wrong.
+    # Rebuilds the form's rows from the logic in `custom_fields.logic`. Returns the normalizer's
+    # report of what it dropped or found wrong.
     def sync_from_stored!(form)
-      fields = stored_fields(form)
+      write_v1!(form, stored_fields(form))
+    end
+
+    # Replaces the form's rows with the v1 logic of `fields`, the form's fields in order.
+    # Returns the normalizer's report of what it dropped or found wrong.
+    def write_v1!(form, fields)
+      fields = fields.map { |field| Field.wrap(field) }
       # Disabled questions keep their rules, so they still work once enabled again. The compiler
-      # leaves them out, as it does with the stored logic.
+      # leaves them out.
       result = LegacyNormalizer.new(fields.map { |field| field.dup.tap { |f| f.enabled = true } }).call
       write!(form, fields, result.logic)
       result.report
     end
 
-    # `sync_from_stored!` for a save of the stored logic. Nothing reads the rows yet, so a failure
-    # is reported instead of failing the save; StoreCheck then shows the form as different.
-    def shadow_sync!(form)
-      ActiveRecord::Base.transaction(requires_new: true) { sync_from_stored!(form) }
-    rescue StandardError => e
-      begin
-        raise ShadowSyncFailed, "Syncing the logic rows of form #{form.id} failed: #{e.class}: #{e.message}"
-      rescue ShadowSyncFailed => failure
-        ErrorReporter.report(failure, extra: { form_id: form.id })
+    # Replaces the form's rows with the field's v1 logic, and the logic of the other fields as
+    # the rows have it.
+    def write_field_v1!(field)
+      form = field.resource
+      current = v1(form)
+      fields = CustomField.where(resource: form).includes(:options).order(:ordering).map do |record|
+        Field.from_custom_field(record, logic: record.id == field.id ? field.logic : current.fetch(record.id, {}))
       end
-      nil
+      write_v1!(form, fields)
     end
 
     # Replaces the form's rows with `logic`: engine logic keyed by the id of the page or question
     # it belongs to, as LegacyNormalizer returns it.
     def write!(form, fields, logic)
-      Writer.new(form, fields).call(logic)
+      FormLogicRule.transaction do
+        Writer.new(form, fields).call(logic)
+        write_stored!(form)
+      end
+    end
+
+    # The rows in the v1 shape, keyed by field id: `{ "rules" => [...] }` for a question,
+    # `{ "next_page_id" => ... }` for a page. A jump with several conditions can't be told in v1,
+    # so it is left out; display and required_if rules too.
+    def v1(form)
+      V1.new(form_id(form)).call
+    end
+
+    # Writes the rows in the v1 shape to `custom_fields.logic`, so a release that reads it still
+    # runs the same logic.
+    def write_stored!(form)
+      CustomField.where(resource_type: 'CustomForm', resource_id: form_id(form)).update_all(
+        ["logic = COALESCE(CAST(? AS jsonb) -> CAST(id AS text), '{}'::jsonb)", v1(form).to_json]
+      )
+      form.forget_logic! if form.is_a?(CustomForm)
     end
 
     # The form's rows as engine logic, keyed like the input of `write!`. Takes the form or its id.
     def read(form)
-      form_id = form.is_a?(CustomForm) ? form.id : form
-      rules = FormLogicRule.where(form_id: form_id).order(:position)
+      rules = FormLogicRule.where(form_id: form_id(form)).order(:position)
         .includes(conditions: { condition_options: :option }).to_a
       logic = {}
       rules.select(&:page_id).group_by(&:page_id).each { |page_id, jumps| logic[page_id] = read_page(jumps) }
@@ -95,8 +118,15 @@ module FormLogic
       end
     end
 
+    # The form's fields with the logic in `custom_fields.logic`.
     def stored_fields(form)
-      CustomField.where(resource: form).includes(:options).order(:ordering).map { |field| Field.from_custom_field(field) }
+      records = CustomField.where(resource: form).includes(:options).order(:ordering).to_a
+      stored = CustomField.where(id: records.map(&:id)).pluck(:id, Arel.sql('logic')).to_h
+      records.map { |record| Field.from_custom_field(record, logic: stored[record.id] || {}) }
+    end
+
+    def form_id(form)
+      form.is_a?(CustomForm) ? form.id : form
     end
 
     def read_page(jumps)
@@ -135,6 +165,82 @@ module FormLogic
       leaf
     end
 
+    class V1
+      def initialize(form_id)
+        @form_id = form_id
+      end
+
+      def call
+        jumps = FormLogicRule.where(form_id: @form_id, action: 'jump').order(:position)
+          .includes(conditions: { condition_options: :option }).to_a
+        return {} if jumps.empty?
+
+        result = {}
+        by_question = Hash.new { |hash, key| hash[key] = [] }
+        jumps.group_by(&:page_id).each do |page_id, page_jumps|
+          page_jumps.sort_by(&:position).each do |jump|
+            if jump.conditions.empty?
+              result[page_id] = { 'next_page_id' => goto(jump) }
+              # Jumps after one without conditions can never match.
+              break
+            end
+            by_question[jump.conditions.first.source_field_id] << [jump.conditions.first, goto(jump)] if jump.conditions.one?
+          end
+        end
+        by_question.each do |question_id, conditions|
+          rules = question_rules(conditions)
+          result[question_id] = { 'rules' => rules } if rules.any?
+        end
+        result
+      end
+
+      private
+
+      # In the order the builder shows them: by option or value, then any other answer, then no
+      # answer. The order doesn't change the path: v1 runs the farthest matching target.
+      def question_rules(conditions)
+        explicit = conditions.flat_map { |condition, _| explicit_values(condition) }.to_set
+        rules = conditions.flat_map do |condition, goto|
+          values = case condition.operator
+          when 'one_of', 'contains_any', 'eq' then explicit_values(condition)
+          when 'absent' then ['no_answer']
+          # "Any other answer" is stored as the answers that have a rule of their own.
+          when 'none_of', 'contains_other_than' then list(condition).to_set == explicit ? ['any_other_answer'] : []
+          when 'present' then explicit.empty? ? ['any_other_answer'] : []
+          else []
+          end
+          values.map { |value| [sort_key(condition, value), { 'if' => value, 'goto_page_id' => goto }] }
+        end
+        rules.each_with_index.sort_by { |(key, _rule), index| [*key, index] }.map { |(_key, rule), _index| rule }
+      end
+
+      def sort_key(condition, value)
+        case value
+        when 'any_other_answer' then [1, 0]
+        when 'no_answer' then [2, 0]
+        when Numeric then [0, value]
+        else [0, condition.condition_options.find { |link| link.option_id == value }&.option&.ordering || 0]
+        end
+      end
+
+      def explicit_values(condition)
+        %w[one_of contains_any eq].include?(condition.operator) ? list(condition) : []
+      end
+
+      def list(condition)
+        condition.condition_options.any? ? condition.condition_options.map(&:option_id) : Array(condition.value)
+      end
+
+      def goto(jump)
+        jump.target_end ? end_page_id : jump.target_page_id
+      end
+
+      def end_page_id
+        @end_page_id ||= CustomField.where(resource_type: 'CustomForm', resource_id: @form_id, input_type: 'page', key: 'form_end').pick(:id) ||
+                         LegacyNormalizer::OLD_END_TARGET
+      end
+    end
+
     class Writer
       def initialize(form, fields)
         @form = form
@@ -145,14 +251,12 @@ module FormLogic
       end
 
       def call(logic)
-        FormLogicRule.transaction do
-          FormLogicRule.where(form_id: @form.id).delete_all
-          logic.each do |owner_id, owner_logic|
-            owner = @fields_by_id[owner_id]
-            next unless owner
+        FormLogicRule.where(form_id: @form.id).delete_all
+        logic.each do |owner_id, owner_logic|
+          owner = @fields_by_id[owner_id]
+          next unless owner
 
-            owner.page? ? write_page(owner, owner_logic) : write_question(owner, owner_logic)
-          end
+          owner.page? ? write_page(owner, owner_logic) : write_question(owner, owner_logic)
         end
       end
 

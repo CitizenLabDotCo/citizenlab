@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module FormLogic
-  # Checks that a form's rows give respondents the same survey as its stored (v1) logic, by
-  # comparing the programs compiled from both. Differences no walk can see are ignored: every
+  # Checks that a form's rows give respondents the same survey as the v1 logic in
+  # `custom_fields.logic`, by comparing the programs compiled from both. Differences no walk can see are ignored: every
   # target that ends the walk (the end page, "end", an unknown or earlier page) counts as the
   # same, a missing target counts as the next page, and lists are compared as sets.
   module StoreCheck

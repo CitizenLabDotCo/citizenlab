@@ -7,10 +7,19 @@ require 'rails_helper'
 describe 'single_use:clear_unsupported_logic' do
   let(:task) { Rake::Task['single_use:clear_unsupported_logic'] }
   let(:custom_form) { create(:custom_form, participation_context: create(:native_survey_phase)) }
-  let(:rules) { { 'rules' => [{ 'if' => 1, 'goto_page_id' => 'page-id' }] } }
+  let!(:page) { create(:custom_field_page, resource: custom_form) }
 
   def field_with_stored_logic(factory, *traits, **attributes)
-    create(factory, *traits, resource: custom_form, **attributes).tap { |field| field.update_column(:logic, rules) }
+    create(factory, *traits, resource: custom_form, **attributes)
+  end
+
+  # After the fields, so the rules jump forward.
+  def store_rules(fields)
+    end_page = create(:custom_field_form_end_page, resource: custom_form)
+    fields.each do |field|
+      value = field.options.any? ? field.options.first.id : 1
+      store_legacy_logic(field, { 'rules' => [{ 'if' => value, 'goto_page_id' => end_page.id }] })
+    end
   end
 
   before { load_rake_tasks_if_not_loaded }
@@ -29,6 +38,7 @@ describe 'single_use:clear_unsupported_logic' do
       field_with_stored_logic(:custom_field_text),
       field_with_stored_logic(:custom_field_multiselect, :with_options)
     ]
+    store_rules(fields)
 
     task.invoke('execute')
 
@@ -40,19 +50,20 @@ describe 'single_use:clear_unsupported_logic' do
       field_with_stored_logic(:custom_field_select, :with_options),
       field_with_stored_logic(:custom_field_linear_scale),
       field_with_stored_logic(:custom_field_rating, maximum: 5),
-      field_with_stored_logic(:custom_field_multiselect, :with_options, created_at: Time.utc(2025, 6, 1)),
-      create(:custom_field_page, resource: custom_form, logic: { 'next_page_id' => 'page-id' })
+      field_with_stored_logic(:custom_field_multiselect, :with_options, created_at: Time.utc(2025, 6, 1))
     ]
+    store_rules(fields)
+    expect(fields.map(&:logic)).to all(be_present)
 
     expect { task.invoke('execute') }.not_to(change { fields.map { |field| field.reload.logic } })
   end
 
   it 'does not change anything in a dry run' do
-    ranking_field = field_with_stored_logic(:custom_field_ranking, :with_options)
+    multiselect_field = field_with_stored_logic(:custom_field_multiselect, :with_options)
+    store_rules([multiselect_field])
+    expect(multiselect_field.logic).to be_present
 
-    task.invoke
-
-    expect(ranking_field.reload.logic).to eq rules
+    expect { task.invoke }.not_to(change { multiselect_field.reload.logic })
   end
 end
 # rubocop:enable RSpec/DescribeClass

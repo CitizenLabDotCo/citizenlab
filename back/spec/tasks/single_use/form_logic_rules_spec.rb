@@ -12,8 +12,9 @@ describe 'single_use form logic rules tasks' do
 
   before do
     load_rake_tasks_if_not_loaded
-    # Stored as before the release that adds the rows: no sync ran.
-    select.update_column(:logic, { 'rules' => [{ 'if' => select.options.first.id, 'goto_page_id' => page2.id }] })
+    # Stored by a release that only wrote `custom_fields.logic`: there are no rows.
+    logic = { 'rules' => [{ 'if' => select.options.first.id, 'goto_page_id' => page2.id }] }
+    CustomField.where(id: select.id).update_all(['logic = CAST(? AS jsonb)', logic.to_json])
   end
 
   # TenantScript writes its report to the working directory, so run in a throwaway one.
@@ -34,6 +35,15 @@ describe 'single_use form logic rules tasks' do
 
       expect(FormLogicRule.where(form_id: form.id).count).to eq 1
       expect(FormLogic::StoreCheck.diff(form)).to be_nil
+    end
+
+    it 'skips forms without logic' do
+      other_form = create(:custom_form)
+      create(:custom_field_page, resource: other_form)
+      expect(FormLogic::Store).not_to receive(:sync_from_stored!).with(other_form)
+      allow(FormLogic::Store).to receive(:sync_from_stored!).and_call_original
+
+      task.invoke('execute')
     end
 
     it 'writes nothing in a dry run' do

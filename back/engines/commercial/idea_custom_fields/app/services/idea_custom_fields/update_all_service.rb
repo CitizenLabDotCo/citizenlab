@@ -16,6 +16,7 @@ module IdeaCustomFields
       @form_opened_at = form_opened_at
       @params_size = params_size
       @errors = {}
+      @logic_params = {}
       @page_count = 0
       @field_count = 0
     end
@@ -32,7 +33,7 @@ module IdeaCustomFields
         update_fields!(option_temp_ids_to_ids_mapping)
         @custom_form.reload if @custom_form.persisted?
         update_logic!(option_temp_ids_to_ids_mapping)
-        FormLogic::Store.shadow_sync!(@custom_form) if @custom_form.persisted?
+        @custom_form.reload if @custom_form.persisted?
         update_form!
       end
 
@@ -79,6 +80,9 @@ module IdeaCustomFields
       given_fields.each_with_index do |field_params, index|
         options_params = field_params.delete(:options)
         statements_params = field_params.delete(:matrix_statements)
+        # Logic is written once all fields and options exist, as it points to them.
+        logic_given = field_params.key?(:logic)
+        logic_params = field_params.delete(:logic)
 
         # Logic points to a new page by the id the page is sent with.
         if field_params[:temp_id].present?
@@ -99,6 +103,7 @@ module IdeaCustomFields
           option_temp_ids_to_ids_mapping.merge!(option_mapping)
         end
 
+        @logic_params[field.id] = logic_params if logic_given
         update_statements!(field, statements_params, index) if statements_params
         relate_map_config_to_field(field, field_params, index)
         processed_field_ids << field.id
@@ -324,10 +329,17 @@ module IdeaCustomFields
 
     def update_logic!(option_temp_ids_to_ids_mapping)
       fields = IdeaCustomFieldsService.new(@custom_form).all_fields
+      fields.each do |field|
+        field.logic = @logic_params[field.id] if @logic_params.key?(field.id)
+        field.logic = {} unless field.supports_logic?
+      end
       form_logic = FormLogicService.new(fields)
       form_logic.replace_temp_ids!(option_temp_ids_to_ids_mapping)
 
-      return if form_logic.valid?
+      if form_logic.valid?
+        FormLogic::Store.write_v1!(@custom_form, fields) if @custom_form.persisted?
+        return
+      end
 
       logic_errors = {}
       fields.each_with_index do |field, index|

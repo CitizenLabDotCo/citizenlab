@@ -16,13 +16,13 @@ RSpec.describe FormLogic::StoreCheck do
     page2.update!(logic: { 'next_page_id' => page3.id })
   end
 
-  it 'finds no difference after a sync' do
-    FormLogic::Store.sync_from_stored!(form)
-
+  it 'finds no difference after a save, which writes both' do
     expect(described_class.diff(form)).to be_nil
   end
 
   it 'finds rows that are missing' do
+    FormLogicRule.where(form_id: form.id).delete_all
+
     expect(described_class.diff(form)).to include('stored', 'rows')
   end
 
@@ -34,8 +34,7 @@ RSpec.describe FormLogic::StoreCheck do
   end
 
   it 'counts every target that ends the walk as the same' do
-    page2.update_column(:logic, { 'next_page_id' => SecureRandom.uuid })
-    FormLogic::Store.sync_from_stored!(form)
+    store_legacy_logic(page2, { 'next_page_id' => SecureRandom.uuid })
 
     expect(FormLogicRule.find_by(page_id: page2.id)).to have_attributes(target_end: true)
     expect(described_class.diff(form)).to be_nil
