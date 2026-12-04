@@ -14219,6 +14219,11 @@
     "verified_at": "2026-03-18T12:49:36.657470Z",
     "verified_by": "Admin"
   },
+  "app.errors.bulk_import_pdf_forms_not_read": {
+    "state": "verified",
+    "verified_at": "2026-12-04T12:27:13.599091Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.errors.bulk_import_pdf_pages_not_divisible": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.657470Z",
