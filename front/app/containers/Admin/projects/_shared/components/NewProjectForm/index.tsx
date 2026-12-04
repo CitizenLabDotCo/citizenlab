@@ -40,9 +40,17 @@ interface Props {
   failed: boolean;
   apiErrors: CLErrors;
   onSubmit: (values: NewProjectValues) => void;
+  // Whether the spaces and folders have loaded, so the project can be created.
+  onReadyChange?: (ready: boolean) => void;
 }
 
-const NewProjectForm = ({ id, failed, apiErrors, onSubmit }: Props) => {
+const NewProjectForm = ({
+  id,
+  failed,
+  apiErrors,
+  onSubmit,
+  onReadyChange,
+}: Props) => {
   const { formatMessage } = useIntl();
   const locales = useAppConfigurationLocales();
   const apiErrorText = useApiErrorText();
@@ -148,6 +156,7 @@ const NewProjectForm = ({ id, failed, apiErrors, onSubmit }: Props) => {
             folderId={context.folder_id}
             projectInRoot
             onChange={setContext}
+            onReadyChange={onReadyChange}
           />
         </FormSection>
 
