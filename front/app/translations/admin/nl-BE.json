@@ -1406,6 +1406,7 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Menu-item bekijken",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Organiseer het menu dat op je hele site verschijnt. Voeg nieuwe items toe en sleep om de volgorde te wijzigen.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Menu",
+  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems2": "Je kunt maximaal {max} items aan de navigatiebalk toevoegen.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Nieuw menu-item",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "De navigatiebalk toont alleen projecten of mappen waartoe de gebruiker toegang heeft.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Toevoegen",

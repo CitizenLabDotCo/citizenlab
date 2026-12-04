@@ -1406,6 +1406,7 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Menüpont megtekintése",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Rendszerezze az oldalon megjelenő menüt. Adjon hozzá új elemeket, és húzással rendezze át őket.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Menü",
+  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems2": "Legfeljebb {max} elemet adhat hozzá a navigációs sávhoz.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Új menüpont",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "A navigációs sáv csak azokat a projekteket vagy mappákat jeleníti meg, amelyekhez a felhasználónak hozzáférése van.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Hozzáadás",

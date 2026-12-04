@@ -1406,6 +1406,7 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Vis menyelement",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Organiser menyen som vises på hele nettstedet ditt. Legg til nye elementer og dra for å endre rekkefølgen.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Meny",
+  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems2": "Du kan bare legge til opptil {max} elementer i navigasjonsmenyen",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Nytt menyelement",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "Navigasjonslinjen vil bare vise prosjekter eller mapper brukeren har tilgang til.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Legg til",
