@@ -19,6 +19,8 @@ export interface CardButton {
   actionLabel?: string;
   expanded?: boolean;
   disabled?: boolean;
+  // Disabled, but focusable with a tooltip that says how to enable it.
+  disabledReason?: string;
   describedBy?: string;
 }
 
@@ -108,6 +110,7 @@ const SetupCardButton = ({
       summary={action}
       actionIcon={ACTION_ICONS[button.icon]}
       isDisabled={button.disabled}
+      disabledReason={button.disabledReason}
       onPress={button.onClick}
     />
   );

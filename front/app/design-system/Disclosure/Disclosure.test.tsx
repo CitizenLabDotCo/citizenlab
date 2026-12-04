@@ -62,3 +62,30 @@ it('opens its menu from the header', async () => {
 
   expect(onAction).toHaveBeenCalledWith('new');
 });
+
+it('keeps a button header with a disabled reason focusable and inert', async () => {
+  const user = userEvent.setup();
+  const onPress = jest.fn();
+
+  render(
+    <Disclosure
+      header="button"
+      title="Use a previous survey"
+      actionIcon="chevron-right-16"
+      disabledReason="Delete the questions to use a previous survey"
+      onPress={onPress}
+    />
+  );
+
+  await user.tab();
+  const trigger = screen.getByRole('button', { name: 'Use a previous survey' });
+  expect(trigger).toHaveFocus();
+  expect(trigger).toHaveAttribute('aria-disabled', 'true');
+  expect(await screen.findByRole('tooltip')).toHaveTextContent(
+    'Delete the questions to use a previous survey'
+  );
+
+  await user.keyboard('{Enter}');
+  await user.click(trigger);
+  expect(onPress).not.toHaveBeenCalled();
+});

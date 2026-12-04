@@ -1,9 +1,9 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  savedSurveyQuestions: {
-    id: 'app.containers.Admin.projects.project.savedSurveyQuestions',
-    defaultMessage: 'Questions added',
+  surveyQuestions: {
+    id: 'app.containers.Admin.projects.project.surveyQuestions',
+    defaultMessage: 'Survey questions',
   },
   deleteSurveyQuestions: {
     id: 'app.containers.Admin.projects.project.deleteSurveyQuestions',
@@ -71,10 +71,14 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.switchConfirm',
     defaultMessage: 'Change',
   },
-  surveySetupLead: {
-    id: 'app.containers.Admin.projects.project.surveySetupLead',
+  addQuestionsLead: {
+    id: 'app.containers.Admin.projects.project.addQuestionsLead',
     defaultMessage:
-      'Build the survey, or bring in responses you collected offline.',
+      'Build the survey from scratch, or reuse one you ran before.',
+  },
+  editSurveyLead: {
+    id: 'app.containers.Admin.projects.project.editSurveyLead',
+    defaultMessage: 'Edit the questions, or delete them to start over.',
   },
   startFromScratch: {
     id: 'app.containers.Admin.projects.project.startFromScratch',

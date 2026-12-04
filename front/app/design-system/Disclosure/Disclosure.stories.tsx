@@ -71,6 +71,12 @@ export const HeaderButton: Story = {
       />
       <Disclosure
         header="button"
+        title="Use a previous survey"
+        actionIcon="chevron-right-16"
+        disabledReason="Delete the questions to use a previous survey"
+      />
+      <Disclosure
+        header="button"
         title="Idea tags"
         actionIcon="chevron-right-16"
         status={<ReviewStatus status="reviewed" />}

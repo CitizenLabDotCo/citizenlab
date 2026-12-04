@@ -83,8 +83,16 @@
   transition-timing-function: var(--gv-motion-easing-standard);
 }
 
-.trigger[data-disabled] {
+.trigger[data-disabled],
+.trigger[data-reason] {
   cursor: default;
+}
+
+/* With a disabled reason the header stays focusable for its tooltip, but
+   looks and acts disabled: no hover or press fill. */
+.trigger[data-reason][data-hovered],
+.trigger[data-reason][data-pressed] {
+  background: none;
 }
 
 .trigger[data-hovered] {
@@ -191,6 +199,11 @@
 .trigger[data-pressed] .iconBox,
 .trigger[data-focus-visible] .iconBox {
   color: var(--gv-icon-primary);
+}
+
+.trigger[data-reason][data-hovered] .iconBox,
+.trigger[data-reason][data-pressed] .iconBox {
+  color: var(--gv-icon-tertiary);
 }
 
 .chevron {
