@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { CLErrors } from 'typings';
 
@@ -40,6 +40,7 @@ import SurveyPlacement from './BuildPanel/SurveyPlacement';
 import EditAccessButton from './EditAccessButton';
 import messages from './messages';
 import styles from './MethodSettings.module.css';
+import { NotificationDraftProvider } from './NotificationDraftContext';
 import ParticipantActionsGroup from './ParticipantActionsGroup';
 import PhaseNotifications from './PhaseNotifications';
 import 'design-system/tokens.css';
@@ -87,6 +88,17 @@ const MethodSettings = ({ phase }: Props) => {
   const { setup_action } = useSearch({ strict: false });
   const openedSection = useRef<HTMLDivElement>(null);
   const campaigns = usePhaseEmailCampaigns(phase.id);
+  // Whether each notification is switched on in the card, saved or not.
+  const [notificationDraft, setNotificationDraft] = useState<
+    Record<string, boolean>
+  >({});
+  const setNotificationEnabled = useCallback(
+    (campaignId: string, enabled?: boolean) =>
+      setNotificationDraft(({ [campaignId]: _, ...others }) =>
+        enabled === undefined ? others : { ...others, [campaignId]: enabled }
+      ),
+    []
+  );
   const expandAll = useExpandAll();
   // Only voting shows the assignee card here; the other methods' cards fetch their own.
   const assigneeSummary = useAssigneeSummary(
@@ -229,7 +241,8 @@ const MethodSettings = ({ phase }: Props) => {
                 ? undefined
                 : formatMessage(messages.notificationsOnSummary, {
                     count: campaigns.campaigns.filter(
-                      ({ attributes }) => attributes.enabled
+                      ({ id, attributes }) =>
+                        notificationDraft[id] ?? attributes.enabled
                     ).length,
                   })
             }
@@ -239,7 +252,9 @@ const MethodSettings = ({ phase }: Props) => {
               }
             }}
           >
-            <PhaseNotifications phase={phase} />
+            <NotificationDraftProvider value={setNotificationEnabled}>
+              <PhaseNotifications phase={phase} />
+            </NotificationDraftProvider>
           </PanelGroup>
         </div>
 

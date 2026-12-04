@@ -17,6 +17,7 @@ import upsellMessages from 'components/UpsellTooltip/messages';
 import { useIntl } from 'utils/cl-intl';
 
 import 'design-system/tokens.css';
+import { usePublishNotificationDraft } from './NotificationDraftContext';
 import styles from './NotificationRow.module.css';
 import useNotificationDescription from './useNotificationDescription';
 
@@ -56,6 +57,8 @@ const NotificationRow = ({ campaign, projectId, phaseId }: Props) => {
   const {
     field: { value: enabled, onChange: setEnabled },
   } = useController({ control, name: 'enabled' });
+
+  usePublishNotificationDraft(campaign.id, enabled);
 
   useRegisterPageSaver(`notification-${campaign.id}`, {
     dirty: isDirty,

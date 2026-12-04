@@ -18,8 +18,8 @@ export default defineMessages({
     defaultMessage: 'Add a report',
   },
   notificationsOnSummary: {
-    id: 'app.containers.Admin.projects.project.notificationsOnSummary',
-    defaultMessage: '{count} on',
+    id: 'app.containers.Admin.projects.project.notificationsOnSummary2',
+    defaultMessage: '{count, plural, =0 {Off} other {# on}}',
   },
   participantCommunicationsDescription: {
     id: 'app.containers.Admin.projects.project.participantCommunicationsDescription',
