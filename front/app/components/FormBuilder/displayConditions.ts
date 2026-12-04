@@ -119,21 +119,33 @@ const leaves = (condition: Condition): Leaf[] => {
   return [condition];
 };
 
-// Whether every question the condition uses comes before the field and can
-// be used with that operator. Answers that no longer exist are pruned on
-// every change, so they never make a condition invalid.
-export const isDisplayConditionValid = (
+export type DisplayConditionError = 'source' | 'answers';
+
+// What is wrong with the field's display condition: a question it uses that
+// doesn't come before the field or doesn't support the operator, or a list of
+// answers that is empty. Answers that no longer exist are pruned on every
+// change, so they never make a condition invalid.
+export const displayConditionError = (
   field: IFlatCustomField,
   fields: IFlatCustomField[]
-) => {
+): DisplayConditionError | undefined => {
   const { display } = field.logic;
-  if (!display) return true;
+  if (!display) return undefined;
 
   const sources = displaySources(field, fields);
-  return leaves(display).every((leaf) => {
+  const conditionLeaves = leaves(display);
+  const sourceError = conditionLeaves.some((leaf) => {
     const source = sources.find(({ id }) => id === leaf.field);
-    return !!source && logicOperators(source.input_type).includes(leaf.op);
+    return !source || !logicOperators(source.input_type).includes(leaf.op);
   });
+  if (sourceError) return 'source';
+
+  const answersMissing = conditionLeaves.some(
+    (leaf) =>
+      takesValues(leaf.op) &&
+      (!Array.isArray(leaf.value) || leaf.value.length === 0)
+  );
+  return answersMissing ? 'answers' : undefined;
 };
 
 const EXCLUDING_OPERATORS: Operator[] = ['none_of', 'contains_other_than'];

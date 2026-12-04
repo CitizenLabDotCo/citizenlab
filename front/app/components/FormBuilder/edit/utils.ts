@@ -343,10 +343,10 @@ export const createValidationSchema = (formatMessage: FormatMessage) => {
           max_characters: nullableNumber,
           minimum_select_count: nullableNumber,
           maximum_select_count: nullableNumber,
-          logic: validateLogic(
-            formatMessage(messages.logicValidationError),
-            formatMessage(messages.displayConditionValidationError)
-          ),
+          logic: validateLogic(formatMessage(messages.logicValidationError), {
+            source: formatMessage(messages.displayConditionValidationError),
+            answers: formatMessage(messages.displayConditionAnswersError),
+          }),
         })
       )
       .required(),

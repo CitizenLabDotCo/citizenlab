@@ -93,12 +93,17 @@ const invalidSchema = {
   ],
 };
 
+const displayMessages = {
+  source: 'Display condition source is invalid',
+  answers: 'Display condition has no answers',
+};
+
 describe('validateLogic', () => {
   const schema = object().shape({
     customFields: array().of(
       object().shape({
         input_type: string(),
-        logic: validateLogic('Logic is invalid'),
+        logic: validateLogic('Logic is invalid', displayMessages),
       })
     ),
   });
@@ -122,7 +127,7 @@ describe('validateLogic rules', () => {
     customFields: array().of(
       object().shape({
         input_type: string(),
-        logic: validateLogic('Logic is invalid'),
+        logic: validateLogic('Logic is invalid', displayMessages),
       })
     ),
   });

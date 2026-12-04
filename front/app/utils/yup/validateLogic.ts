@@ -2,7 +2,10 @@ import { object, array } from 'yup';
 
 import { IFlatCustomField, QuestionRuleType } from 'api/custom_fields/types';
 
-import { isDisplayConditionValid } from 'components/FormBuilder/displayConditions';
+import {
+  DisplayConditionError,
+  displayConditionError,
+} from 'components/FormBuilder/displayConditions';
 
 import { isNilOrError } from 'utils/helperUtils';
 
@@ -41,19 +44,21 @@ export const isPageRuleValid = (
   return indexOfTargetPage > indexOfSourceField;
 };
 
-const validateLogic = (message: string, displayMessage: string) => {
+const validateLogic = (
+  message: string,
+  displayMessages: Record<DisplayConditionError, string>
+) => {
   return object({
     rules: array(object()),
   })
-    .test(
-      'display condition uses earlier questions',
-      displayMessage,
-      (_value, obj) => {
-        const fields: IFlatCustomField[] | undefined =
-          obj.from?.[2]?.value.customFields;
-        return !fields || isDisplayConditionValid(obj.parent, fields);
-      }
-    )
+    .test('display condition', (_value, context) => {
+      const fields: IFlatCustomField[] | undefined =
+        context.from?.[2]?.value.customFields;
+      const error = fields && displayConditionError(context.parent, fields);
+      return error
+        ? context.createError({ message: displayMessages[error] })
+        : true;
+    })
     .when('input_type', ([input_type], schema) => {
       if (
         [

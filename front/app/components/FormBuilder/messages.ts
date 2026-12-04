@@ -36,6 +36,10 @@ export default defineMessages({
     defaultMessage:
       'The condition can only use a question that comes before this one',
   },
+  displayConditionAnswersError: {
+    id: 'app.components.formBuilder.displayConditionAnswersError',
+    defaultMessage: 'Pick at least one answer for the condition',
+  },
   page: {
     id: 'app.components.formBuilder.Page',
     defaultMessage: 'Page',

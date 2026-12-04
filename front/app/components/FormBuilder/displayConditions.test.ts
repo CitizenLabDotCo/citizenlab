@@ -6,7 +6,7 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 import {
   displayOperators,
   displaySources,
-  isDisplayConditionValid,
+  displayConditionError,
   pruneDisplayConditions,
   sourceValues,
 } from './displayConditions';
@@ -86,7 +86,7 @@ describe('displaySources', () => {
   });
 });
 
-describe('isDisplayConditionValid', () => {
+describe('displayConditionError', () => {
   it('accepts a condition on an earlier question with an operator it supports', () => {
     const field = withDisplay(text, {
       field: 'colour',
@@ -94,9 +94,9 @@ describe('isDisplayConditionValid', () => {
       value: ['red'],
     });
 
-    expect(isDisplayConditionValid(field, [page('p1'), select, field])).toBe(
-      true
-    );
+    expect(
+      displayConditionError(field, [page('p1'), select, field])
+    ).toBeUndefined();
   });
 
   it('rejects a condition on a later question, or with an operator its type lacks', () => {
@@ -107,16 +107,24 @@ describe('isDisplayConditionValid', () => {
       value: ['red'],
     });
 
-    expect(isDisplayConditionValid(later, [page('p1'), later, select])).toBe(
-      false
+    expect(displayConditionError(later, [page('p1'), later, select])).toBe(
+      'source'
     );
     expect(
-      isDisplayConditionValid(wrongOperator, [
-        page('p1'),
-        select,
-        wrongOperator,
-      ])
-    ).toBe(false);
+      displayConditionError(wrongOperator, [page('p1'), select, wrongOperator])
+    ).toBe('source');
+  });
+
+  it('rejects a list without answers', () => {
+    const field = withDisplay(text, {
+      field: 'colour',
+      op: 'one_of',
+      value: [],
+    });
+
+    expect(displayConditionError(field, [page('p1'), select, field])).toBe(
+      'answers'
+    );
   });
 });
 
