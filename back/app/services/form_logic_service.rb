@@ -7,15 +7,17 @@ class FormLogicService
     @option_index = fields.flat_map(&:options).index_by(&:id)
   end
 
-  # New options are referenced from logic by their temp_id until they are saved.
-  def replace_temp_ids!(option_temp_ids_to_ids_mapping)
+  # Removes rules on answers a question can't have, such as deleted options or values above the
+  # scale maximum.
+  def remove_impossible_rules!
     fields.each do |field|
-      next if field.logic.blank?
+      next if field.logic.blank? || field.page?
 
-      # Keys the walker does not know are kept, so the structure validation still sees them.
-      logic = field.logic.merge(FormLogic::ReferenceWalker.remap(field.logic, option_temp_ids_to_ids_mapping))
-      remove_impossible_rules!(field, logic) unless field.page?
-      field.logic = logic
+      allowed_if_values = allowed_if_values(field)
+      rules = field.logic['rules']
+      next unless allowed_if_values && rules.is_a?(Array)
+
+      field.logic = field.logic.merge('rules' => rules.reject { |rule| allowed_if_values.exclude?(rule['if']) })
     end
   end
 
@@ -143,12 +145,6 @@ class FormLogicService
       message: 'has target that is not a page',
       value: target_id
     )
-  end
-
-  # Remove rules on answers the question can't have, such as deleted options or values above the scale maximum
-  def remove_impossible_rules!(field, logic)
-    allowed_if_values = allowed_if_values(field)
-    logic['rules'].reject! { |rule| allowed_if_values.exclude?(rule['if']) } if allowed_if_values && logic['rules'].is_a?(Array)
   end
 
   def allowed_if_values(field)

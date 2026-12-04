@@ -323,7 +323,7 @@ describe FormLogicService do
     end
   end
 
-  describe '#replace_temp_ids_in_field_logic!' do
+  describe '#remove_impossible_rules!' do
     let(:page1) { fields[2] }
     let(:question1) { fields[3] }
     let(:option1) { question1.options[0] }
@@ -341,7 +341,7 @@ describe FormLogicService do
     end
 
     it 'silently removes rules on select fields with option ids that do not exist' do
-      form_logic.replace_temp_ids!({})
+      form_logic.remove_impossible_rules!
 
       expect(question1.logic).to eq('rules' => [{ 'if' => option1.id, 'goto_page_id' => page2.id }])
     end
@@ -354,19 +354,19 @@ describe FormLogicService do
         { 'if' => option1.id, 'goto_page_id' => page2.id }
       ] })
 
-      form_logic.replace_temp_ids!({})
+      form_logic.remove_impossible_rules!
 
       expect(question1.logic['rules'].pluck('if')).to eq [option1.id]
     end
 
-    it 'keeps the rules of new options next to rules with unknown options' do
+    it 'keeps the rules of existing options between rules with unknown options' do
       question1.update!(logic: { 'rules' => [
         { 'if' => 'UNKNOWN_1', 'goto_page_id' => page2.id },
-        { 'if' => 'TEMP-ID-OPTION', 'goto_page_id' => page2.id },
+        { 'if' => option2.id, 'goto_page_id' => page2.id },
         { 'if' => 'UNKNOWN_2', 'goto_page_id' => page2.id }
       ] })
 
-      form_logic.replace_temp_ids!({ 'TEMP-ID-OPTION' => option2.id })
+      form_logic.remove_impossible_rules!
 
       expect(question1.logic['rules'].pluck('if')).to eq [option2.id]
     end
@@ -377,7 +377,7 @@ describe FormLogicService do
         { 'if' => 'UNKNOWN_2', 'goto_page_id' => page2.id }
       ] })
 
-      form_logic.replace_temp_ids!({})
+      form_logic.remove_impossible_rules!
 
       expect(question1.logic).to eq('rules' => [])
     end
@@ -385,20 +385,12 @@ describe FormLogicService do
     it 'keeps no_answer on an optional select and drops it on a required select' do
       rules = [{ 'if' => 'no_answer', 'goto_page_id' => page2.id }, { 'if' => 'any_other_answer', 'goto_page_id' => page2.id }]
       question1.update!(required: false, logic: { 'rules' => rules })
-      form_logic.replace_temp_ids!({})
+      form_logic.remove_impossible_rules!
       expect(question1.logic['rules'].pluck('if')).to eq %w[no_answer any_other_answer]
 
       question1.update!(required: true, logic: { 'rules' => rules })
-      described_class.new(fields.map(&:reload)).replace_temp_ids!({})
+      described_class.new(fields.map(&:reload)).remove_impossible_rules!
       expect(question1.logic['rules'].pluck('if')).to eq %w[any_other_answer]
-    end
-
-    it 'replaces temp ids of options' do
-      question1.update!(logic: { 'rules' => [{ 'if' => 'TEMP-ID-OPTION', 'goto_page_id' => last_page.id }] })
-
-      form_logic.replace_temp_ids!({ 'TEMP-ID-OPTION' => option2.id })
-
-      expect(question1.logic).to eq('rules' => [{ 'if' => option2.id, 'goto_page_id' => last_page.id }])
     end
 
     describe 'linear scale rules' do
@@ -416,7 +408,7 @@ describe FormLogicService do
           { 'if' => 'no_answer', 'goto_page_id' => page2.id }
         ] })
 
-        form_logic.replace_temp_ids!({})
+        form_logic.remove_impossible_rules!
 
         expect(scale.logic['rules'].pluck('if')).to eq [1, 5, 'any_other_answer', 'no_answer']
         expect(form_logic).to be_valid
@@ -428,7 +420,7 @@ describe FormLogicService do
           { 'if' => 'any_other_answer', 'goto_page_id' => page2.id }
         ] })
 
-        form_logic.replace_temp_ids!({})
+        form_logic.remove_impossible_rules!
 
         expect(scale.logic['rules'].pluck('if')).to eq ['any_other_answer']
       end
@@ -439,7 +431,7 @@ describe FormLogicService do
           { 'if' => 4, 'goto_page_id' => page2.id }
         ] })
 
-        form_logic.replace_temp_ids!({})
+        form_logic.remove_impossible_rules!
 
         expect(scale.logic['rules'].pluck('if')).to eq [3]
       end
@@ -448,7 +440,7 @@ describe FormLogicService do
     it 'leaves page logic as it is' do
       page1.update!(logic: { 'next_page_id' => last_page.id })
 
-      form_logic.replace_temp_ids!({ 'TEMP-ID-OPTION' => option2.id })
+      form_logic.remove_impossible_rules!
 
       expect(page1.logic).to eq('next_page_id' => last_page.id)
     end

@@ -230,10 +230,10 @@ describe('FormBuilderSettings state', () => {
     const optionChanges = onChange.mock.calls
       .map(([, changes]) => changes.options)
       .filter(Boolean);
-    const newOptionTempId = optionChanges[optionChanges.length - 1][2].temp_id;
-    expect(newOptionTempId).toEqual(expect.any(String));
+    const newOptionId = optionChanges[optionChanges.length - 1][2].id;
+    expect(newOptionId).toEqual(expect.any(String));
     expect(onChange).toHaveBeenLastCalledWith(fields[2].id, {
-      logic: { rules: [{ if: newOptionTempId, goto_page_id: 'page-3' }] },
+      logic: { rules: [{ if: newOptionId, goto_page_id: 'page-3' }] },
     });
   });
 

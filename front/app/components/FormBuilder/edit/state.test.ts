@@ -7,7 +7,6 @@ import {
   hasLogicTargeting,
   insertField,
   moveField,
-  newFieldId,
   removeLogicTargeting,
   replaceField,
 } from './state';
@@ -19,18 +18,6 @@ const question = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
   makeCustomField({ id, input_type: 'text', ...attributes });
 
 const ids = (fields: IFlatCustomField[]) => fields.map((field) => field.id);
-
-describe('newFieldId', () => {
-  // The server creates a new field with this id, so it must be a uuid.
-  it('hands out a different uuid every time', () => {
-    const id = newFieldId();
-
-    expect(id).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
-    );
-    expect(newFieldId()).not.toBe(id);
-  });
-});
 
 describe('list operations', () => {
   const fields = [page('p1'), question('q1'), question('q2'), page('p2')];

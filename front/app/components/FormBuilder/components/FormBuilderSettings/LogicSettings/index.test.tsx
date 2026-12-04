@@ -37,7 +37,7 @@ const select = (required: boolean) =>
     required,
     options: [
       { id: 'option-a', key: 'a', title_multiloc: { en: 'Option A' } },
-      { temp_id: 'TEMP-b', title_multiloc: { en: 'Option B' } },
+      { id: 'option-b', key: 'b', title_multiloc: { en: 'Option B' } },
       { id: 'option-untitled', key: 'c', title_multiloc: { en: '' } },
     ],
   });

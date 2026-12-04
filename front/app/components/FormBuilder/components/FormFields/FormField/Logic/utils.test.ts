@@ -9,7 +9,7 @@ import {
 } from './utils';
 
 const savedOption = { id: 'option-a', title_multiloc: { en: 'Option A' } };
-const newOption = { temp_id: 'TEMP-b', title_multiloc: { en: 'Option B' } };
+const newOption = { id: 'option-b', title_multiloc: { en: 'Option B' } };
 
 const select = makeCustomField({
   id: 'q',
@@ -18,7 +18,7 @@ const select = makeCustomField({
   logic: {
     rules: [
       { if: 'option-a', goto_page_id: 'page-2' },
-      { if: 'TEMP-b', goto_page_id: '' },
+      { if: 'option-b', goto_page_id: '' },
       { if: 'any_other_answer', goto_page_id: 'page-3' },
     ],
   },
@@ -36,14 +36,14 @@ describe('getOptionRule', () => {
     expect(getOptionRule(newOption, select)).toBeUndefined();
   });
 
-  it('finds the rule of a new option by its temporary id', () => {
+  it('finds the rule of a new option by its id', () => {
     const withTarget = makeCustomField({
       ...select,
-      logic: { rules: [{ if: 'TEMP-b', goto_page_id: 'page-2' }] },
+      logic: { rules: [{ if: 'option-b', goto_page_id: 'page-2' }] },
     });
 
     expect(getOptionRule(newOption, withTarget)).toEqual({
-      if: 'TEMP-b',
+      if: 'option-b',
       goto_page_id: 'page-2',
     });
   });
@@ -93,9 +93,9 @@ describe('getTitleFromAnswerId', () => {
     expect(getTitleFromAnswerId(select, 4, 'en')).toBe('4');
   });
 
-  it('returns the option title for an option id or temporary id', () => {
+  it('returns the option title for an option id', () => {
     expect(getTitleFromAnswerId(select, 'option-a', 'en')).toBe('Option A');
-    expect(getTitleFromAnswerId(select, 'TEMP-b', 'en')).toBe('Option B');
+    expect(getTitleFromAnswerId(select, 'option-b', 'en')).toBe('Option B');
   });
 
   it('returns nothing for catch-all conditions and missing options', () => {

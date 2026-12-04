@@ -155,7 +155,7 @@ describe WebApi::V1::CustomFieldSerializer do
         :custom_field_page,
         :for_custom_form,
         key: 'page_1',
-        logic: { next_page_id: 'TEMP-ID-1' }
+        logic: { next_page_id: 'next-page-id' }
       )
     end
 
@@ -168,7 +168,7 @@ describe WebApi::V1::CustomFieldSerializer do
         input_type: 'page',
         key: 'page_1',
         page_layout: 'default',
-        logic: { 'next_page_id' => 'TEMP-ID-1' }
+        logic: { 'next_page_id' => 'next-page-id' }
       }))
     end
   end
