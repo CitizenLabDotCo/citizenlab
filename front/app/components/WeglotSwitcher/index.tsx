@@ -11,6 +11,8 @@ import { useTheme } from 'styled-components';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 
+import useWeglot from 'hooks/useWeglot';
+
 import {
   Container,
   DropdownButton,
@@ -23,20 +25,11 @@ import {
 import { useIntl } from 'utils/cl-intl';
 import { removeFocusAfterMouseClick } from 'utils/helperUtils';
 import {
-  WEGLOT_INITIALIZED_EVENT,
-  WEGLOT_LANGUAGE_CHANGED_EVENT,
-  WEGLOT_READY_EVENT,
   getLanguageEndonym,
-  getWeglotLanguages,
   reportMissingWeglotLanguages,
 } from 'utils/weglot';
 
 import messages from './messages';
-
-const readWeglot = () => ({
-  languages: getWeglotLanguages(),
-  currentLang: window.Weglot?.getCurrentLang() ?? null,
-});
 
 interface Props {
   className?: string;
@@ -61,34 +54,7 @@ const WeglotSwitcher = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const isRtlTheme = !!theme.isRtl;
   const opensUpwards = openUpwards || floating;
-  const [{ languages, currentLang }, setWeglot] = useState(readWeglot);
-
-  useEffect(() => {
-    const sync = () => setWeglot(readWeglot());
-
-    // Weglot may already be on the page (a remount), or still loading from
-    // their CDN. Either way we only ever subscribe once it exists.
-    const attach = () => {
-      // initialize() returns before the project settings have been fetched,
-      // so the languages and current language are only readable once Weglot
-      // reports itself initialized.
-      window.Weglot?.on(WEGLOT_INITIALIZED_EVENT, sync);
-      window.Weglot?.on(WEGLOT_LANGUAGE_CHANGED_EVENT, sync);
-      sync();
-    };
-
-    if (window.Weglot) {
-      attach();
-    } else {
-      window.addEventListener(WEGLOT_READY_EVENT, attach);
-    }
-
-    return () => {
-      window.removeEventListener(WEGLOT_READY_EVENT, attach);
-      window.Weglot?.off(WEGLOT_INITIALIZED_EVENT, sync);
-      window.Weglot?.off(WEGLOT_LANGUAGE_CHANGED_EVENT, sync);
-    };
-  }, []);
+  const { languages, currentLang } = useWeglot();
 
   const optedIn =
     appConfiguration?.data.attributes.settings.core

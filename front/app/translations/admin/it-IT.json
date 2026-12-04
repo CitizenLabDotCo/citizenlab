@@ -314,7 +314,7 @@
   "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": "In arrivo e in corso",
   "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": "Includi eventi che sono",
   "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": "Mostra eventi da",
-  "app.components.admin.ContentBuilder.Widgets.LibraryBlock.libraryBlockTitle": "Blocco della libreria",
+  "app.components.admin.ContentBuilder.Widgets.LibraryDivider.dividerTitle": "Separatore",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": "Nessuna domanda selezionata. Seleziona prima una domanda.",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.noAnswer": "Nessuna risposta",
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.numberOfResponses": "{count} risposte",
