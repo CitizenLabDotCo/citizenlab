@@ -47,9 +47,11 @@ combine with OR. A page's jumps run in `position` order and the first match wins
 conditions is the page default. "Any other answer" is stored as what the engine runs: `none_of` /
 `contains_other_than` with the options or values that have their own rule.
 
-Deleting what a row refers to: a rule that uses a deleted question loses its whole condition and
-is dropped; a jump to a deleted page ends the survey; a deleted option leaves its list, with the
-semantics of `ReferenceWalker.drop_option` (`Store.forget_field!`, `Store.forget_option!`).
+Deleting what a row refers to (`Store.forget_field!`, `Store.forget_option!`): a deleted option
+leaves its list, with the semantics of `ReferenceWalker.drop_option`; a jump to a deleted page ends
+the survey. A condition that can no longer match (it needs an answer to a deleted question, or a
+deleted option) is taken out of an `any` rule that has other conditions; otherwise the rule is
+dropped.
 
 Rollout:
 1. (now) The stored v1 logic is the source. Every save writes the rows from it

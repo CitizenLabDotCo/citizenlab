@@ -223,6 +223,39 @@ RSpec.describe FormLogic::Store do
       expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'field' => satisfied.id, 'op' => 'present' }, 'goto' => page4.id }])
     end
 
+    it 'takes a deleted question out of an any rule, and keeps the rule' do
+      write([{ 'when' => { 'any' => [
+        { 'field' => often.id, 'op' => 'present' },
+        { 'field' => satisfied.id, 'op' => 'gte', 'value' => 4 }
+      ] }, 'goto' => page4.id }])
+
+      often.destroy!
+
+      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'field' => satisfied.id, 'op' => 'gte', 'value' => 4 }, 'goto' => page4.id }])
+    end
+
+    it 'drops an any rule when only the deleted question is left, or when it asks for no answer' do
+      write([
+        { 'when' => { 'any' => [{ 'field' => often.id, 'op' => 'present' }, { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }] }, 'goto' => page3.id },
+        { 'when' => { 'any' => [{ 'field' => often.id, 'op' => 'absent' }, { 'field' => satisfied.id, 'op' => 'present' }] }, 'goto' => page4.id }
+      ])
+
+      often.destroy!
+
+      expect(described_class.read(form)).to eq({})
+    end
+
+    it 'takes a condition that can no longer match because of a deleted option out of an any rule' do
+      write([{ 'when' => { 'any' => [
+        { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] },
+        { 'field' => satisfied.id, 'op' => 'present' }
+      ] }, 'goto' => page4.id }])
+
+      never.destroy!
+
+      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'field' => satisfied.id, 'op' => 'present' }, 'goto' => page4.id }])
+    end
+
     it 'ends the survey instead of jumping to a deleted page' do
       write([{ 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => page3.id }])
 

@@ -43,26 +43,41 @@ module FormLogic
       logic
     end
 
-    # Before a question or page is deleted: a rule that uses its answer loses part of its
-    # condition, so it is dropped as a whole; a jump to it ends the survey, as it did before.
+    # Before a question or page is deleted: from now on its answer is always missing. A condition
+    # on it that needs an answer leaves an `any` rule; any other rule that uses it is dropped as a
+    # whole, rather than reinterpreted. A jump to it ends the survey, as it did before.
     def forget_field!(field)
-      FormLogicRule.where(id: FormLogicCondition.where(source_field_id: field.id).select(:rule_id)).delete_all
+      FormLogicCondition.where(source_field_id: field.id).includes(:rule).group_by(&:rule).each do |rule, conditions|
+        forget_conditions!(rule, conditions, always_match: conditions.any? { |condition| condition.operator == 'absent' })
+      end
       FormLogicRule.where(target_page_id: field.id).update_all(target_page_id: nil, target_end: true)
     end
 
     # Before an option is deleted, with the semantics of ReferenceWalker.drop_option: the option
-    # leaves the list; a `contains_all` rule, or a rule whose list is left empty, is dropped; an
-    # excluding list that is left empty matches any answer.
+    # leaves the list, and an excluding list that is left empty matches any answer. A
+    # `contains_all` condition, or one whose list is left empty, can no longer match: it leaves an
+    # `any` rule, and drops any other rule.
     def forget_option!(option)
-      FormLogicConditionOption.where(option_id: option.id).includes(condition: :condition_options).find_each do |link|
+      links = FormLogicConditionOption.where(option_id: option.id).includes(condition: %i[condition_options rule])
+      dead = links.select do |link|
         condition = link.condition
         remaining = condition.condition_options.count { |other| other.option_id != option.id }
-        if condition.operator == 'contains_all' || (remaining.zero? && Conditions::EXCLUDING_OPERATORS.exclude?(condition.operator))
-          FormLogicRule.where(id: condition.rule_id).delete_all
-        else
-          link.delete
-          condition.update!(operator: 'present', value: nil) if remaining.zero?
-        end
+        next true if condition.operator == 'contains_all' || (remaining.zero? && Conditions::EXCLUDING_OPERATORS.exclude?(condition.operator))
+
+        link.delete
+        condition.update!(operator: 'present', value: nil) if remaining.zero?
+        false
+      end
+      dead.map(&:condition).group_by(&:rule).each { |rule, conditions| forget_conditions!(rule, conditions, always_match: false) }
+    end
+
+    # Conditions that can never match again are no-ops in an `any` rule that has other conditions.
+    def forget_conditions!(rule, conditions, always_match:)
+      others = rule.conditions.where.not(id: conditions.map(&:id))
+      if !always_match && rule.match == 'any' && others.exists?
+        FormLogicCondition.where(id: conditions.map(&:id)).delete_all
+      else
+        FormLogicRule.where(id: rule.id).delete_all
       end
     end
 
