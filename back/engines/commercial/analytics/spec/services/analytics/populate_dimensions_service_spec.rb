@@ -20,8 +20,8 @@ describe Analytics::PopulateDimensionsService do
       expect(Analytics::DimensionDate.count).to be >= 180
     end
 
-    it 'has 20 dimension types' do
-      expect(Analytics::DimensionType.count).to eq(16)
+    it 'has every listed dimension type once' do
+      expect(Analytics::DimensionType.count).to eq(described_class.types.size)
     end
 
     it 'does not add any extra types if it is run again' do

@@ -9,7 +9,7 @@ module Analytics
       end
 
       # Inserts only the missing types. The unique index on (name, parent) treats NULL parents
-      # as distinct, so inserting a type that is already stored would add a copy of it.
+      # as distinct, so inserting the whole list would add a copy of each type without a parent.
       def populate_types
         missing = types.as_json - Analytics::DimensionType.all.as_json(only: %i[name parent])
         Analytics::DimensionType.insert_all(missing) if missing.any?
