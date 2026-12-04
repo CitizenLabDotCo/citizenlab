@@ -320,6 +320,33 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         page5.id => contain_exactly(response1.id, response2.id, response3.id)
       })
     end
+
+    it 'counts a question or page with a display condition only for the responses it was shown to' do
+      page1_select.update!(logic: {})
+      page2_linear_scale.update!(logic: {})
+      page3_text.update!(logic: { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
+      page4.update!(logic: { 'display' => { 'field' => page2_linear_scale.id, 'op' => 'one_of', 'value' => [1] } })
+
+      responses = generator.send(:seen_field_responses)
+      expect(responses).to match({
+        page1.id => contain_exactly(response1.id, response2.id, response3.id),
+        page1_select.id => contain_exactly(response1.id, response2.id, response3.id),
+        page2.id => contain_exactly(response1.id, response2.id, response3.id),
+        page2_linear_scale.id => contain_exactly(response1.id, response2.id, response3.id),
+        page3.id => contain_exactly(response1.id, response2.id, response3.id),
+        page3_text.id => contain_exactly(response2.id),
+        page4.id => contain_exactly(response1.id, response2.id),
+        page4_text.id => contain_exactly(response1.id, response2.id),
+        page5.id => contain_exactly(response1.id, response2.id, response3.id)
+      })
+    end
+
+    it 'gives the number of responses that were shown a question as its total' do
+      page3_text.update!(logic: { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
+
+      result = Surveys::ResultsGenerator.new(new_survey).generate_result_for_field(page3_text.id)
+      expect(result[:totalResponseCount]).to eq 1
+    end
   end
 
   describe '#add_logic_to_results' do
