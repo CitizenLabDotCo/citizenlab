@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Bezeichnung",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Ordner",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Projekt",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Zum Menü hinzufügen",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Standard",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Seite löschen",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Sind Sie sicher, dass Sie diese Seite löschen möchten? Dies kann nicht rückgängig gemacht werden.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Seite bearbeiten",

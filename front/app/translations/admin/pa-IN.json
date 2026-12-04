@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "ਲੇਬਲ",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "ਫੋਲਡਰ",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "ਪ੍ਰੋਜੈਕਟ",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "ਮੀਨੂ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰੋ",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "ਮੂਲ",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "ਪੰਨਾ ਮਿਟਾਓ",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "ਕੀ ਤੁਸੀਂ ਯਕੀਨੀ ਤੌਰ 'ਤੇ ਇਸ ਪੰਨੇ ਨੂੰ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ? ਇਸ ਨੂੰ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "ਪੇਜ ਸੋਧੋ",

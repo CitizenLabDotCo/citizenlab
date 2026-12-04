@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Címke",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Mappa",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Projekt",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Hozzáadás a menühöz",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Alapértelmezett",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Oldal törlése",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Biztosan törölni szeretné ezt az oldalt? Ez a művelet nem vonható vissza.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Oldal szerkesztése",

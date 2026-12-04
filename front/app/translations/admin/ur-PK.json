@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "لیبل",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "فولڈر",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "پراجیکٹ",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "مینو میں شامل کریں",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "طے شدہ",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "صفحہ حذف کریں",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "کیا آپ واقعی اس صفحہ کو حذف کرنا چاہتے ہیں؟ اسے واپس نہیں لایا جا سکتا۔",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "صفحہ میں ترمیم کریں",

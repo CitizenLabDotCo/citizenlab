@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Etiqueta",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Carpeta",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Projecte",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Afegeix al menú",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Predeterminat",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Suprimeix la pàgina",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Segur que vols suprimir aquesta pàgina? Aquesta acció no es pot desfer.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Edita la pàgina",

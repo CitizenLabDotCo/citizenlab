@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Ετικέτα",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Φάκελος",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Έργο",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Προσθήκη στο μενού",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Προεπιλεγμένο",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Διαγραφή σελίδας",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Είστε βέβαιοι ότι θέλετε να διαγράψετε αυτήν τη σελίδα; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Επεξεργασία σελίδας",

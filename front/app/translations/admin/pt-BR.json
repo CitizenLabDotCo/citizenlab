@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Rótulo",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Pasta",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Projeto",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Adicionar ao menu",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Padrão",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Excluir página",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Tem certeza de que deseja excluir esta página? Esta ação não pode ser desfeita.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Editar página",

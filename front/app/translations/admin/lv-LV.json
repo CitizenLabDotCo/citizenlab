@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Etiķete",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Mape",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Projekts",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Pievienot izvēlnei",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Noklusējuma",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Dzēst lapu",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Vai tiešām vēlaties dzēst šo lapu? Šo darbību nevarēs atsaukt.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Rediģēt lapu",

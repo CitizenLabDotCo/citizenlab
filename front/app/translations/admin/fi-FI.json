@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Nimi",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Kansio",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Projekti",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Lisää valikkoon",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Oletus",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Poista sivu",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Haluatko varmasti poistaa tämän sivun? Tätä toimintoa ei voi peruuttaa.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Muokkaa sivua",

@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Lipéad",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Fillteán",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Tionscadal",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Cuir leis an roghchlár",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Réamhshocraithe",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Scrios an leathanach",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "An bhfuil tú cinnte gur mhaith leat an leathanach seo a scriosadh? Ní féidir é seo a chur ar ceal.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Cuir an leathanach in eagar",

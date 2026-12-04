@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Label",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Map",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Project",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Toevoegen aan menu",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Standaard",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Pagina verwijderen",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Weet je zeker dat je deze pagina wilt verwijderen? Dit kan niet ongedaan worden gemaakt.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Pagina bewerken",

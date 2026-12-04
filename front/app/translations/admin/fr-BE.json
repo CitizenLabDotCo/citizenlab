@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Libellé",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Dossier",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Projet",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Ajouter au menu",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Par défaut",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Supprimer la page",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Êtes-vous sûr de vouloir supprimer cette page ? Cette action est irréversible.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Modifier la page",

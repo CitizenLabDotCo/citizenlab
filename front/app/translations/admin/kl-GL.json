@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Taaguut",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Mappi",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Suliniut",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Menumut ilannguguk",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Nalinginnaasoq",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Qupperneq piiaruk",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Qularinngiliuk qupperneq una piiarusullugu? Kingusinnerusukkut utertinneqarsinnaanngilaq.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Qupperneq aaqqissuuguk",

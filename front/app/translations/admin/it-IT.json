@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Etichetta",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Cartella",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Progetto",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Aggiungi al menu",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Predefinito",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Elimina pagina",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Sei sicuro di voler eliminare questa pagina? L'azione non può essere annullata.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Modifica pagina",

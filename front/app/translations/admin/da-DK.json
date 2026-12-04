@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Label",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Mappe",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Projekt",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Tilføj til menu",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Standard",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Slet side",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Er du sikker på, at du vil slette denne side? Dette kan ikke fortrydes.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Rediger side",

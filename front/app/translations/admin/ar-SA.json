@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "التسمية",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "مجلد",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "مشروع",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "إضافة إلى القائمة",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "افتراضي",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "حذف الصفحة",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "هل أنت متأكد من رغبتك في حذف هذه الصفحة؟ لا يمكن التراجع عن هذا الإجراء.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "تعديل الصفحة",

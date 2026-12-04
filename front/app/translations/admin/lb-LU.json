@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Label",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Dossier",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Projet",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "An de Menü bäisetzen",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Standard",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Säit läschen",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Sidd Dir sécher, datt Dir dës Säit läsche wëllt? Dëst kann net réckgängeg gemaach ginn.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Säit beaarbechten",

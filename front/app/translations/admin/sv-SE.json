@@ -1436,6 +1436,8 @@
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.singleItemLabel": "Etikett",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeFolder": "Mapp",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.typeProject": "Projekt",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": "Lägg till i menyn",
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": "Standard",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": "Ta bort sida",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePageConfirmation": "Är du säker på att du vill ta bort den här sidan? Detta kan inte ångras.",
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.editPage": "Redigera sida",
