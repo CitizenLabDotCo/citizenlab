@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useMemo, useState } from 'react';
 
 import { Box, useBreakpoint } from '@citizenlab/cl2-component-library';
 import { FormProvider } from 'react-hook-form';
@@ -122,10 +122,31 @@ const SurveyPage = ({
   const ideaId = (initialIdeaId || searchParams.idea_id) ?? undefined;
   const { data: idea } = useIdeaById(ideaId);
 
+  const visibleQuestionsFor = (formData: Record<string, unknown>) => {
+    const hiddenKeys = new Set(
+      getHiddenQuestionKeys({ pages, program: logicProgram, formData })
+    );
+    return pageQuestions.filter((question) => !hiddenKeys.has(question.key));
+  };
+
   const { methods, setShowFormFeedback, showFormFeedback } = usePageForm({
     pageQuestions,
     defaultValues,
+    getVisibleQuestions: visibleQuestionsFor,
   });
+  const formData = methods.watch();
+
+  // Questions appear and disappear as the respondent answers.
+  const visibleQuestionIds = visibleQuestionsFor(formData)
+    .map((question) => question.id)
+    .join(',');
+  const visibleQuestions = useMemo(
+    () =>
+      pageQuestions.filter((question) =>
+        visibleQuestionIds.split(',').includes(question.id)
+      ),
+    [pageQuestions, visibleQuestionIds]
+  );
 
   // Map logic
   const shouldShowMap = !isAdminPage && isMapPage;
@@ -146,7 +167,7 @@ const SurveyPage = ({
     pages,
     program: logicProgram,
     currentPageIndex,
-    formData: methods.watch(),
+    formData,
   });
 
   const [showSubmitConfirmation, setShowSubmitConfirmation] = useState(false);
@@ -230,7 +251,7 @@ const SurveyPage = ({
   const showIdeaId = idea ? !idea.data.relationships.author?.data : false;
 
   const formCompletionPercentage = getFormCompletionPercentage({
-    pageQuestions,
+    pageQuestions: visibleQuestions,
     currentPageIndex,
     lastPageIndex,
     formValues: methods.getValues(),
@@ -248,7 +269,7 @@ const SurveyPage = ({
     methods.handleSubmit((formValues) => {
       if (
         isSubmissionPage &&
-        hasUnansweredQuestions(pageQuestions, formValues)
+        hasUnansweredQuestions(visibleQuestions, formValues)
       ) {
         setShowSubmitConfirmation(true);
         return;
@@ -261,7 +282,7 @@ const SurveyPage = ({
     setShowSubmitConfirmation(false);
 
     const formValues = methods.getValues();
-    const firstUnanswered = pageQuestions.find((q) =>
+    const firstUnanswered = visibleQuestions.find((q) =>
       isNillish(formValues[q.key])
     );
 
@@ -372,7 +393,7 @@ const SurveyPage = ({
                       )}
 
                       <CustomFields
-                        questions={pageQuestions}
+                        questions={visibleQuestions}
                         projectId={projectId}
                         ideaId={ideaId}
                         phase={phase}
@@ -439,7 +460,7 @@ const SurveyPage = ({
             isLoading={methods.formState.isSubmitting}
             isAdminPage={isAdminPage}
             isMapPage={isMapPage}
-            pageQuestions={pageQuestions}
+            pageQuestions={visibleQuestions}
             currentPageIndex={currentPageIndex}
           />
         </Box>

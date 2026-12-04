@@ -488,3 +488,120 @@ describe('SurveyForm with logic', () => {
     expect(mockAddIdea).not.toHaveBeenCalled();
   });
 });
+
+describe('SurveyForm with display conditions', () => {
+  // "Why not?" shows on the first page when the answer is No; page 2 only
+  // when it is Yes.
+  const showHideForm = (): SurveyFormData => ({
+    fields: [
+      page('page-1', 'First page'),
+      choiceQuestion(),
+      { ...textQuestion('why', 'Why not?'), required: true },
+      page('page-2', 'Second page'),
+      textQuestion('q_two', 'Question Two'),
+      page('page-3', 'Third page'),
+      textQuestion('q_three', 'Question Three'),
+      page('page-end', 'Thank you'),
+    ],
+    program: {
+      pages: [
+        { id: 'page-1', fields: ['choice', 'why'] },
+        { id: 'page-2', fields: ['q_two'], display: choiceIs('yes') },
+        { id: 'page-3', fields: ['q_three'] },
+        { id: 'page-end', fields: [] },
+      ],
+      fields: {
+        choice: { required: false },
+        why: { required: true, display: choiceIs('no') },
+        q_two: { required: false },
+        q_three: { required: false },
+      },
+    },
+  });
+
+  beforeEach(() => {
+    mockAddIdea.mockClear();
+    mockAuthUser = undefined;
+    mockDraftIdeaQuery = {
+      data: undefined,
+      isLoading: false,
+      isSuccess: true,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1,
+    };
+    mockForm = showHideForm();
+  });
+
+  it('shows a question on the same page as soon as the answer matches, and hides it again', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await screen.findByRole('radio', { name: 'No' });
+    expect(screen.queryByLabelText(/Why not\?/)).not.toBeInTheDocument();
+
+    await choose(user, 'No');
+    expect(await screen.findByLabelText(/Why not\?/)).toBeInTheDocument();
+
+    await choose(user, 'Yes');
+    await waitFor(() =>
+      expect(screen.queryByLabelText(/Why not\?/)).not.toBeInTheDocument()
+    );
+  });
+
+  it('does not require a hidden question', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'Yes');
+    await clickNext(user);
+
+    expect(await screen.findByLabelText(/Question Two/)).toBeInTheDocument();
+  });
+
+  it('requires a shown required question', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    await clickNext(user);
+
+    expect(await screen.findByLabelText(/Why not\?/)).toBeInTheDocument();
+    expect(screen.queryByText('Question Three')).not.toBeInTheDocument();
+    expect(screen.queryByText('Question Two')).not.toBeInTheDocument();
+  });
+
+  it('skips a hidden page', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'Maybe');
+    await clickNext(user);
+
+    expect(await screen.findByLabelText(/Question Three/)).toBeInTheDocument();
+  });
+
+  it('does not send the answer of a question that was hidden again', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    await user.type(await screen.findByLabelText(/Why not\?/), 'too far');
+    await choose(user, 'Maybe');
+    await clickNext(user);
+    await user.type(await screen.findByLabelText(/Question Three/), 'done');
+    await user.click(screen.getByRole('button', { name: /submit/i }));
+
+    await waitFor(() => expect(mockAddIdea).toHaveBeenCalledTimes(1));
+    expect(mockAddIdea).toHaveBeenCalledWith({
+      phaseId: 'phase-1',
+      requestBody: expect.not.objectContaining({ why: expect.anything() }),
+    });
+    expect(mockAddIdea).toHaveBeenCalledWith({
+      phaseId: 'phase-1',
+      requestBody: expect.objectContaining({
+        choice: 'maybe',
+        q_three: 'done',
+      }),
+    });
+  });
+});
