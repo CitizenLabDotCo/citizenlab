@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 
+import { InCardContext } from '../Field';
+
 import RadioGroup, { Radio } from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -71,6 +73,26 @@ export const AriaLabelOnly: Story = {
         <Radio value="single">Single vote</Radio>
         <Radio value="multiple">Multiple votes</Radio>
       </RadioGroup>
+    );
+  },
+};
+
+// Inside a setting card the labels are 12/16.
+export const InCard: Story = {
+  render: function Render() {
+    const [value, setValue] = useState('unlimited');
+    return (
+      <InCardContext.Provider value>
+        <RadioGroup
+          aria-label="Number of likes per participant"
+          orientation="horizontal"
+          value={value}
+          onChange={setValue}
+        >
+          <Radio value="unlimited">Unlimited</Radio>
+          <Radio value="limited">Limited</Radio>
+        </RadioGroup>
+      </InCardContext.Provider>
     );
   },
 };

@@ -1,6 +1,8 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useContext } from 'react';
 
 import { Switch as AriaSwitch } from 'react-aria-components';
+
+import { InCardContext } from '../Field';
 
 import styles from './Switch.module.css';
 import SwitchTrack from './SwitchTrack';
@@ -12,7 +14,8 @@ type LabelProps =
   | { children?: undefined; 'aria-label': string };
 
 type SwitchProps = LabelProps & {
-  // 36 for forms and panels, 28 in a banner, 26 for the side panel.
+  // 26 in the back office (Figma Forms/Switch). 36 and 28 are kept for the
+  // stories.
   size: 36 | 28 | 26;
   isSelected?: boolean;
   onChange?: (isSelected: boolean) => void;
@@ -32,28 +35,35 @@ const Switch = ({
   labelAlign = 'center',
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
-}: SwitchProps) => (
-  <AriaSwitch
-    className={`${styles.switch} ${labelAlign === 'top' ? styles.top : ''}`}
-    isSelected={isSelected}
-    onChange={onChange}
-    isDisabled={isDisabled}
-    id={id}
-    aria-label={ariaLabel}
-    aria-describedby={ariaDescribedBy}
-  >
-    {({ isSelected, isFocusVisible }) => (
-      <>
-        <SwitchTrack
-          size={size}
-          isSelected={isSelected}
-          isFocusVisible={isFocusVisible}
-        />
-        {children}
-      </>
-    )}
-  </AriaSwitch>
-);
+}: SwitchProps) => {
+  // Figma Forms/Switch row: the label is 12/16 inside a card, 13/20 elsewhere.
+  const inCard = useContext(InCardContext);
+
+  return (
+    <AriaSwitch
+      className={`${styles.switch} ${inCard ? styles.inCard : ''} ${
+        labelAlign === 'top' ? styles.top : ''
+      }`}
+      isSelected={isSelected}
+      onChange={onChange}
+      isDisabled={isDisabled}
+      id={id}
+      aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
+    >
+      {({ isSelected, isFocusVisible }) => (
+        <>
+          <SwitchTrack
+            size={size}
+            isSelected={isSelected}
+            isFocusVisible={isFocusVisible}
+          />
+          {children}
+        </>
+      )}
+    </AriaSwitch>
+  );
+};
 
 export { SwitchTrack };
 

@@ -121,7 +121,7 @@ const DemographicsForm = ({
               {formatMessage(personalInfoMessages.personalInfo)}
             </Text>
             <Switch
-              size={28}
+              size={26}
               labelAlign="top"
               isSelected={values.require_name}
               onChange={(require_name) => onStage({ require_name })}

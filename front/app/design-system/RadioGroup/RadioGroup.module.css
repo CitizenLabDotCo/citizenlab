@@ -13,12 +13,19 @@
 }
 
 .radio {
-  composes: body from '../typography.module.css';
+  composes: ui from '../typography.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--gv-space-10);
   color: var(--gv-text-body);
   cursor: pointer;
+}
+
+/* Inside a card the label is smaller, under the card's title. */
+/* Doubled to win over the composed type style. */
+.radio.inCard {
+  font-size: var(--gv-font-size-12);
+  line-height: var(--gv-font-line-height-16);
 }
 
 .radio[data-disabled],

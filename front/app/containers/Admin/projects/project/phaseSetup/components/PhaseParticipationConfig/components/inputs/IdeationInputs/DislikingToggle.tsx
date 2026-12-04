@@ -69,10 +69,7 @@ const DislikingToggle = ({
             handleReactingDislikeEnabledOnChange(!reacting_dislike_enabled)
           }
         >
-          <span
-            className={styles.label}
-            data-off={!reacting_dislike_enabled || undefined}
-          >
+          <span className={styles.label}>
             {formatMessage(messages.dislikingPosts2)}
           </span>
         </Switch>
