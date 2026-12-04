@@ -2676,7 +2676,6 @@ CREATE TABLE public.custom_fields (
     resource_id uuid,
     hidden boolean DEFAULT false NOT NULL,
     maximum integer,
-    logic jsonb DEFAULT '{}'::jsonb NOT NULL,
     select_count_enabled boolean DEFAULT false NOT NULL,
     maximum_select_count integer,
     minimum_select_count integer,
@@ -11294,6 +11293,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261204120000'),
 ('20261203120000'),
 ('20261124133741'),
 ('20261113090000'),
