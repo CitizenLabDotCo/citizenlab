@@ -107,7 +107,11 @@ module Analytics
             'coordinates' ->> 0 is the longitude and ->> 1 the latitude. A
             'multipoint' answer holds all the pins one participant dropped, in
             one row: its 'coordinates' is a list of such pairs, one per pin, so
-            count pins with jsonb_array_length(value_geojson -> 'coordinates').
+            count pins with CASE WHEN starts_with((value_geojson ->
+            'coordinates')::text, '[') THEN jsonb_array_length(value_geojson ->
+            'coordinates') END. Keep the check: a malformed answer can hold a
+            'coordinates' that is not a list, and jsonb_array_length fails on
+            it.
             NULL for other question types, including 'shapefile_upload', whose
             shapes stay in the uploaded file.
           DOC
