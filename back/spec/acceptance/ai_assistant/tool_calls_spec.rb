@@ -59,6 +59,25 @@ resource 'AI assistant tool calls' do
         assert_status 422
         expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'tool_call_expired'
       end
+
+      context 'when the call asks questions' do
+        let(:tool_call) do
+          create(
+            :ai_assistant_tool_call,
+            message: create(:ai_assistant_message, conversation:, role: 'assistant'),
+            name: 'ask_user',
+            arguments: { 'questions' => [{ 'question' => 'When should it start?', 'options' => %w[Soon Later] }] }
+          )
+        end
+
+        example '[error] Approve the questions of the assistant', document: false do
+          do_request
+
+          assert_status 422
+          expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'tool_call_is_a_question'
+          expect(tool_call.reload.status).to eq('awaiting_user')
+        end
+      end
     end
 
     context 'when another super admin' do
@@ -116,6 +135,14 @@ resource 'AI assistant tool calls' do
         assert_status 200
         expect(response_data[:attributes]).to include(status: 'executed', answers:)
         expect(conversation.reload.status).to eq('running')
+      end
+
+      example '[error] Answer questions that were not asked', document: false do
+        do_request(ai_assistant_tool_call: { answers: [{ question: 'Who is it for?', answer: 'Everyone' }] })
+
+        assert_status 422
+        expect(json_response_body.dig(:errors, :answers, 0, :error)).to eq 'invalid'
+        expect(tool_call.reload.status).to eq('awaiting_user')
       end
     end
 

@@ -134,8 +134,38 @@ describe AIAssistant::ToolCallDecider do
       expect(tool_call.reload.status).to eq('awaiting_user')
     end
 
+    it 'refuses to approve or reject the questions' do
+      expect(described_class.new(question, user).approve!).to eq(:is_a_question)
+      expect(described_class.new(question, user).reject!).to eq(:is_a_question)
+      expect(question.reload.status).to eq('awaiting_user')
+    end
+
+    it 'refuses answers to questions already answered' do
+      question.update!(status: 'executed')
+
+      expect(described_class.new(question, user).answer!(answers)).to eq(:not_awaiting_user)
+    end
+
+    context 'with answers that do not answer the questions' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:case_name, :invalid_answers) do
+        'no answers'       | []
+        'a blank answer'   | [{ 'question' => 'When should it start?', 'answer' => ' ' }]
+        'no question'      | [{ 'answer' => 'Soon' }]
+        'another question' | [{ 'question' => 'Who is it for?', 'answer' => 'Everyone' }]
+      end
+
+      with_them do
+        it 'refuses them' do
+          expect(described_class.new(question, user).answer!(invalid_answers)).to eq(:invalid_answers)
+          expect(question.reload.status).to eq('awaiting_user')
+        end
+      end
+    end
+
     it 'refuses answers longer than a message' do
-      long_answers = [{ 'question' => 'Why?', 'answer' => 'a' * AIAssistant::Message::MAX_CONTENT_LENGTH }]
+      long_answers = [{ 'question' => 'When should it start?', 'answer' => 'a' * AIAssistant::Message::MAX_CONTENT_LENGTH }]
 
       expect(described_class.new(question, user).answer!(long_answers)).to eq(:too_long)
       expect(question.reload.status).to eq('awaiting_user')
