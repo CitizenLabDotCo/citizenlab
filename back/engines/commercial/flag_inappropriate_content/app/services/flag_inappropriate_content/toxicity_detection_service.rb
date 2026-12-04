@@ -22,15 +22,16 @@ module FlagInappropriateContent
     }.freeze
 
     def initialize
-      # Some clusters (e.g. Canada) are not allowed to send data to the US or Europe.
-      return if ENV.fetch('AWS_TOXICITY_DETECTION_REGION', nil).blank?
-
-      @llm = LLMSelector.new.llm_class_for_use_case('toxicity_detection').new
+      llm_class = LLMSelector.new.llm_class_for_use_case('toxicity_detection')
+      # Clusters without the provider's settings (e.g. no Bedrock region) skip detection
+      # rather than fail every job.
+      @llm = llm_class.new if llm_class.configured?
     end
 
     # @return [InappropriateContentFlag, nil] The flag if one was created, nil otherwise
     def flag_toxicity!(flaggable, attributes: nil)
       return unless AppConfiguration.instance.feature_activated? 'flag_inappropriate_content'
+      return unless @llm # Detection is skipped: leave any existing flags
 
       attributes ||= default_attributes(flaggable)
       flag_service = InappropriateContentFlagService.new
@@ -46,6 +47,8 @@ module FlagInappropriateContent
     end
 
     def check_toxicity(flaggable, attributes: nil)
+      return unless @llm
+
       attributes ||= default_attributes(flaggable)
       text = flaggable_to_text(flaggable, attributes)
       return if text.blank?
@@ -84,8 +87,6 @@ module FlagInappropriateContent
     end
 
     def classify_toxicity(text, flaggable)
-      return if !@llm # Some clusters (e.g. Canada) are not allowed to send data to the US or Europe.
-
       prompt = Analysis::LLM::Prompt.new.fetch(
         'toxicity_detection',
         text:,

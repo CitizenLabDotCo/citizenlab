@@ -196,4 +196,26 @@ RSpec.describe Analysis::LLM::RubyLLM do
       service.chat('Hello?')
     end
   end
+
+  describe '.configured?' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:api_key, :configured) do
+      'key' | true
+      nil   | false
+      ''    | false
+    end
+
+    with_them do
+      it 'checks that every setting the provider requires is present' do
+        key = api_key
+        model_class = Class.new(described_class) do
+          define_method(:chat_options) { { provider: 'mistral' } }
+          define_method(:chat_context) { RubyLLM.context { |config| config.mistral_api_key = key } }
+        end
+
+        expect(model_class.configured?).to eq configured
+      end
+    end
+  end
 end

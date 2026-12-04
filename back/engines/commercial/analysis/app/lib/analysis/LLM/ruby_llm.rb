@@ -1,6 +1,16 @@
 module Analysis
   module LLM
     class RubyLLM < Base
+      # Not using RubyLLM's `Provider.configured?` because it treats empty strings as set.
+      def self.configured?
+        llm = new
+        provider = ::RubyLLM::Provider.resolve(llm.chat_options.fetch(:provider))
+
+        provider.configuration_requirements.all? do |req|
+          llm.chat_context.config.public_send(req).present?
+        end
+      end
+
       def chat(prompt, **params)
         # A Tempfile is deleted once its object is garbage collected, and the gem
         # only reads the paths inside `ask`. So hold on to the objects until then.

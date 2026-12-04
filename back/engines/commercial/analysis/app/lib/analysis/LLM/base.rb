@@ -16,6 +16,11 @@ module Analysis
         raise NotImplementedError
       end
 
+      # Whether this cluster has the settings needed to call the model
+      def self.configured?
+        raise NotImplementedError
+      end
+
       def context_window
         raise NotImplementedError
       end
