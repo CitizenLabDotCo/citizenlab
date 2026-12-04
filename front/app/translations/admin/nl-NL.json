@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Nieuwe vragenlijst",
   "app.containers.Admin.projects.project.nextActions": "Volgende acties",
   "app.containers.Admin.projects.project.notOnProjectPage": "Niet op de projectpagina",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} op",
   "app.containers.Admin.projects.project.observationFormTitle": "Observatieformulier",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Print het formulier, verzamel antwoorden op papier en importeer ze vervolgens in Beheren",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Toevoegen aan fase",

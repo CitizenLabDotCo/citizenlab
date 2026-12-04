@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "ਨਵਾਂ ਸਰਵੇਖਣ",
   "app.containers.Admin.projects.project.nextActions": "ਅਗਲੀਆਂ ਕਾਰਵਾਈਆਂ",
   "app.containers.Admin.projects.project.notOnProjectPage": "ਪ੍ਰੋਜੈਕਟ ਪੰਨੇ 'ਤੇ ਨਹੀਂ",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} 'ਤੇ",
   "app.containers.Admin.projects.project.observationFormTitle": "ਨਿਰੀਖਣ ਫਾਰਮ",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "ਫਾਰਮ ਨੂੰ ਪ੍ਰਿੰਟ ਕਰੋ, ਕਾਗਜ਼ 'ਤੇ ਜਵਾਬ ਇਕੱਠੇ ਕਰੋ, ਫਿਰ ਉਹਨਾਂ ਨੂੰ ਪ੍ਰਬੰਧਨ (Manage) ਵਿੱਚ ਇੰਪੋਰਟ ਕਰੋ",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "ਪੜਾਅ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰੋ",

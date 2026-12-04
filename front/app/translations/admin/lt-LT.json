@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Nauja apklausa",
   "app.containers.Admin.projects.project.nextActions": "Kiti veiksmai",
   "app.containers.Admin.projects.project.notOnProjectPage": "Nėra projekto puslapyje",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} įjungta",
   "app.containers.Admin.projects.project.observationFormTitle": "Pastebėjimų forma",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Atsispausdinkite formą, surinkite atsakymus popieriuje, tada importuokite juos skiltyje „Valdymas“",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Pridėti į fazę",

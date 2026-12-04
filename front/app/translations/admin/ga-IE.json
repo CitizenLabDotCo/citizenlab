@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Suirbhé nua",
   "app.containers.Admin.projects.project.nextActions": "Na chéad ghníomhartha eile",
   "app.containers.Admin.projects.project.notOnProjectPage": "Níl ar leathanach an tionscadail",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} ar",
   "app.containers.Admin.projects.project.observationFormTitle": "Foirm breathnóireachta",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Priontáil an fhoirm, bailigh freagraí ar pháipéar, ansin iompórtáil iad i mBainistigh",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Cuir leis an gcéim",

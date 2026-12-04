@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Nei Ëmfro",
   "app.containers.Admin.projects.project.nextActions": "Nächst Aktiounen",
   "app.containers.Admin.projects.project.notOnProjectPage": "Net op der Projetsäit",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} op",
   "app.containers.Admin.projects.project.observationFormTitle": "Observatioun-Formulaire",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Dréckt de Formular aus, sammelt d'Äntwerten op Pabeier an importéiert se dann ënner „Verwalten“",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Zu enger Phas bäisetzen",

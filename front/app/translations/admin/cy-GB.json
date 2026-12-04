@@ -2451,7 +2451,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Arolwg newydd",
   "app.containers.Admin.projects.project.nextActions": "Camau nesaf",
   "app.containers.Admin.projects.project.notOnProjectPage": "Ddim ar dudalen y prosiect",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} ar",
   "app.containers.Admin.projects.project.observationFormTitle": "Ffurflen arsylwi",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Argraffwch y ffurflen, casglwch atebion ar bapur, yna eu mewnforio yn Rheoli",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Ychwanegu at y cyfnod",

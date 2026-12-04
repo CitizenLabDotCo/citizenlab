@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Új kérdőív",
   "app.containers.Admin.projects.project.nextActions": "Következő lépések",
   "app.containers.Admin.projects.project.notOnProjectPage": "Nincs a projektoldalon",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} bekapcsolva",
   "app.containers.Admin.projects.project.observationFormTitle": "Megfigyelés űrlap",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Nyomtassa ki az űrlapot, gyűjtse össze a válaszokat papíron, majd importálja őket a Kezelés menüpontban",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Hozzáadás a szakaszhoz",

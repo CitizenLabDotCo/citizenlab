@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Νέα έρευνα",
   "app.containers.Admin.projects.project.nextActions": "Επόμενες ενέργειες",
   "app.containers.Admin.projects.project.notOnProjectPage": "Όχι στη σελίδα του έργου",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} σε",
   "app.containers.Admin.projects.project.observationFormTitle": "Φόρμα παρατήρησης",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Εκτυπώστε τη φόρμα, συλλέξτε απαντήσεις σε χαρτί και, στη συνέχεια, εισαγάγετέ τις στη Διαχείριση",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Προσθήκη στη φάση",

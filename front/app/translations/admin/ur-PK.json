@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "نیا سروے",
   "app.containers.Admin.projects.project.nextActions": "اگلے اقدامات",
   "app.containers.Admin.projects.project.notOnProjectPage": "پراجیکٹ پیج پر نہیں",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} پر",
   "app.containers.Admin.projects.project.observationFormTitle": "مشاہدے کا فارم",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "فارم پرنٹ کریں، کاغذ پر جوابات جمع کریں، پھر 'انتظام' میں انہیں امپورٹ کریں",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "مرحلے میں شامل کریں۔",

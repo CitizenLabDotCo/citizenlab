@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Uusi kysely",
   "app.containers.Admin.projects.project.nextActions": "Seuraavat toimenpiteet",
   "app.containers.Admin.projects.project.notOnProjectPage": "Ei projektisivulla",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} päällä",
   "app.containers.Admin.projects.project.observationFormTitle": "Havaintolomake",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Tulosta lomake, kerää vastaukset paperilla ja tuo ne sitten Hallitse-näkymässä",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Lisää vaiheeseen",

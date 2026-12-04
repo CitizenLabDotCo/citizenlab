@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Ny spørreundersøkelse",
   "app.containers.Admin.projects.project.nextActions": "Neste handlinger",
   "app.containers.Admin.projects.project.notOnProjectPage": "Ikke på prosjektsiden",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} på",
   "app.containers.Admin.projects.project.observationFormTitle": "Observasjonsskjema",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Skriv ut skjemaet, samle inn svar på papir, og importer dem deretter i Administrer",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Legg til i fase",

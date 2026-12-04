@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Nova enquesta",
   "app.containers.Admin.projects.project.nextActions": "Properes accions",
   "app.containers.Admin.projects.project.notOnProjectPage": "No és a la pàgina del projecte",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} el",
   "app.containers.Admin.projects.project.observationFormTitle": "Formulari de l'observació",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Imprimeix el formulari, recull les respostes en paper i després importa-les a Gestió",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Afegeix a la fase",

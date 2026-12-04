@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Jauna aptauja",
   "app.containers.Admin.projects.project.nextActions": "Nākamās darbības",
   "app.containers.Admin.projects.project.notOnProjectPage": "Nav projekta lapā",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} ieslēgts",
   "app.containers.Admin.projects.project.observationFormTitle": "Novērojuma veidlapa",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Izdrukājiet veidlapu, apkopojiet atbildes papīra formātā un pēc tam importējiet tās sadaļā Pārvaldība",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Pievienot fāzei",

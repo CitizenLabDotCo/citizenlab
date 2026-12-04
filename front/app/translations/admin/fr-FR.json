@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Nouvelle enquête",
   "app.containers.Admin.projects.project.nextActions": "Actions suivantes",
   "app.containers.Admin.projects.project.notOnProjectPage": "Non affichée",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} le",
   "app.containers.Admin.projects.project.observationFormTitle": "Formulaire d'observation",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Imprimez le formulaire, recueillez les réponses sur papier, puis importez-les dans Gérer",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Ajouter à la phase",

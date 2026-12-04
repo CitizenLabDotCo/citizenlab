@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Misissuineq nutaaq",
   "app.containers.Admin.projects.project.nextActions": "Iliuusissat tulliuttut",
   "app.containers.Admin.projects.project.notOnProjectPage": "Pilersaarutip qupperneraniinngitsut",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} uani",
   "app.containers.Admin.projects.project.observationFormTitle": "Maluginiakkanut immersugassaq",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Immersugassaq naqiguk, akissutit pappialami katersukkit, taavalu Aqutara-mi ikkullugit",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Immikkoortumut ilannguguk",

@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Nowa ankieta",
   "app.containers.Admin.projects.project.nextActions": "Następne działania",
   "app.containers.Admin.projects.project.notOnProjectPage": "Poza stroną projektu",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} na",
   "app.containers.Admin.projects.project.observationFormTitle": "Formularz obserwacji",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Wydrukuj formularz, zbierz odpowiedzi na papierze, a następnie zaimportuj je w sekcji Zarządzaj",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Dodaj do fazy",

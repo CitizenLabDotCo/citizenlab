@@ -2450,7 +2450,6 @@
   "app.containers.Admin.projects.project.newSurvey": "Nova anketa",
   "app.containers.Admin.projects.project.nextActions": "Sljedeće radnje",
   "app.containers.Admin.projects.project.notOnProjectPage": "Nije na stranici projekta",
-  "app.containers.Admin.projects.project.notificationsOnSummary": "{count} na",
   "app.containers.Admin.projects.project.observationFormTitle": "Obrazac zapažanja",
   "app.containers.Admin.projects.project.offlineCollectionTooltip": "Ispišite obrazac, prikupite odgovore na papiru, a zatim ih uvezite u kartici Upravljanje",
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": "Dodaj u fazu",
