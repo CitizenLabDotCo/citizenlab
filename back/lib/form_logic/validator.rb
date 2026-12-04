@@ -5,7 +5,7 @@ module FormLogic
   # Returns { field id => [{ error:, path:, value: }] }, empty when valid. `path` points into
   # the field's logic, e.g. "jumps.0.when.all.1". Each condition gets at most one error.
   class Validator
-    PAGE_KEYS = %w[jumps next].freeze
+    PAGE_KEYS = %w[jumps next display].freeze
     QUESTION_KEYS = %w[display required_if].freeze
     LEAF_KEYS = %w[field op value].freeze
     GROUP_KEYS = %w[all any not].freeze
@@ -45,6 +45,7 @@ module FormLogic
     end
 
     def validate_page(page, logic)
+      validate_page_display(page, logic['display']) unless logic['display'].nil?
       validate_target(page, logic['next'], 'next') unless logic['next'].nil?
       return if logic['jumps'].nil?
       return @errors << error(:invalid_logic, 'jumps') unless logic['jumps'].is_a?(Array)
@@ -56,6 +57,13 @@ module FormLogic
         validate_condition(jump['when'], "#{path}.when", last_position_on(page))
         validate_target(page, jump['goto'], "#{path}.goto")
       end
+    end
+
+    # The user fields page is not part of the stored form, and can't be skipped.
+    def validate_page_display(page, condition)
+      return @errors << error(:display_not_allowed, 'display') if page.user_page?
+
+      validate_condition(condition, 'display', @position[page.id] - 1)
     end
 
     def validate_question(question, logic)

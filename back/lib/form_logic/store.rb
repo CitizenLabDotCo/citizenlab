@@ -5,7 +5,8 @@ module FormLogic
   # that every page, question and option it refers to is a foreign key.
   #
   # Rows are flat: a rule has a list of conditions combined with `match` (all or any). Several
-  # display or required_if rules on one question combine with OR. A page's jumps are ordered by
+  # display or required_if rules on one question combine with OR; a page's display rules belong to
+  # the page through `field_id`, like a question's. A page's jumps are ordered by
   # `position` and the first one that matches wins; a jump without conditions is the page default.
   #
   # The rows are the source. The form builder, the API and `CustomField#logic` still use the v1
@@ -76,7 +77,8 @@ module FormLogic
         .includes(conditions: { condition_options: :option }).to_a
       logic = {}
       rules.select(&:page_id).group_by(&:page_id).each { |page_id, jumps| logic[page_id] = read_page(jumps) }
-      rules.select(&:field_id).group_by(&:field_id).each { |field_id, rules_of_field| logic[field_id] = read_question(rules_of_field) }
+      # A page's display rules are owned by the page as a field, next to its jumps.
+      rules.select(&:field_id).group_by(&:field_id).each { |field_id, rules_of_field| (logic[field_id] ||= {}).merge!(read_question(rules_of_field)) }
       logic
     end
 
@@ -256,7 +258,8 @@ module FormLogic
           owner = @fields_by_id[owner_id]
           next unless owner
 
-          owner.page? ? write_page(owner, owner_logic) : write_question(owner, owner_logic)
+          write_page(owner, owner_logic) if owner.page?
+          write_display_rules(owner, owner_logic)
         end
       end
 
@@ -279,8 +282,10 @@ module FormLogic
         end
       end
 
-      def write_question(question, logic)
-        %w[display required_if].each do |action|
+      # Display rules of a page or question, and required_if rules of a question.
+      def write_display_rules(owner, logic)
+        actions = owner.page? ? %w[display] : %w[display required_if]
+        actions.each do |action|
           next unless logic[action]
 
           # Rules of one action combine with OR, so an `any` of groups is one rule per group.
@@ -289,7 +294,7 @@ module FormLogic
             conditions = flatten(group)
             next unless conditions
 
-            rule = FormLogicRule.create!(form_id: @form.id, field_id: question.id, action: action, position: position, match: conditions.first)
+            rule = FormLogicRule.create!(form_id: @form.id, field_id: owner.id, action: action, position: position, match: conditions.first)
             write_conditions(rule, conditions.last)
           end
         end

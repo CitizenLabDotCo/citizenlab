@@ -141,9 +141,13 @@ export const walkSurvey = (program: Program, answers: Answers): Walk => {
     answers: {},
   };
 
-  let index: number | null = program.pages.length > 0 ? 0 : null;
-  while (index !== null) {
+  let index: number | null = 0;
+  while (index !== null && index < program.pages.length) {
     const page = program.pages[index];
+    if (page.display && !matches(page.display, walk.answers)) {
+      index += 1;
+      continue;
+    }
     walk.path.push(page.id);
 
     (page.fields ?? []).forEach((id) => {

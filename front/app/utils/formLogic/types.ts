@@ -30,6 +30,8 @@ export type PageTarget = string;
 export interface ProgramPage {
   id: string;
   fields?: string[];
+  // A page whose display condition doesn't match is skipped with its questions.
+  display?: Condition;
   jumps?: { when: Condition; goto: PageTarget }[];
   next?: PageTarget | null;
 }

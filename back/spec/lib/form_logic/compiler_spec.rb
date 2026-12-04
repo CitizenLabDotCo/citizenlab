@@ -184,6 +184,21 @@ RSpec.describe FormLogic::Compiler do
     expect(compile([page('p1'), question('why', 'text')], logic)['fields']['why']).to eq('required' => false)
   end
 
+  it 'compiles a page display condition, turning option ids into keys' do
+    fields = [page('p1'), colour, page('p2'), question('why', 'text')]
+    logic = { 'p2' => { 'display' => { 'field' => 'colour', 'op' => 'one_of', 'value' => %w[red-id] } } }
+
+    expect(compile(fields, logic)['pages'].last).to eq(
+      'id' => 'p2', 'fields' => %w[why], 'display' => { 'field' => 'colour', 'op' => 'one_of', 'value' => %w[red] }
+    )
+  end
+
+  it 'drops a page display condition that uses a field that is not in the form, so the page is always shown' do
+    logic = { 'p2' => { 'display' => { 'field' => 'nope', 'op' => 'present' } } }
+
+    expect(compile([page('p1'), colour, page('p2')], logic)['pages'].last).to eq('id' => 'p2', 'fields' => [])
+  end
+
   it 'ignores logic of fields that are not in the form' do
     logic = { 'gone' => { 'next' => 'p1' }, 'colour' => { 'jumps' => [] } }
 

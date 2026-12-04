@@ -48,6 +48,8 @@ module FormLogic
       end
       compiled['jumps'] = jumps if jumps.any?
       compiled['next'] = resolve_target(page, logic['next']) if logic['next']
+      display = logic['display'] && compile_condition(logic['display'])
+      compiled['display'] = display if display
       compiled
     end
 

@@ -75,6 +75,7 @@ class GenerateWalkerParity
     pages.each do |page|
       page['jumps'] = Array.new(rand(0..3)) { { 'when' => condition(question_ids), 'goto' => targets.sample } } if rand < 0.7
       page['next'] = (targets + [nil]).sample if rand < 0.4
+      page['display'] = condition(question_ids) if rand < 0.25
     end
     fields = question_ids.to_h do |q|
       settings = { 'required' => REQUIRED_VALUES.sample }

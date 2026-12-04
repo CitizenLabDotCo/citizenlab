@@ -1,0 +1,499 @@
+{
+  "description": "Pages with a display condition (`display` on the page): a hidden page is skipped with its questions.",
+  "programs": {
+    "topics": {
+      "pages": [
+        {
+          "id": "p1",
+          "fields": [
+            "topic"
+          ]
+        },
+        {
+          "id": "p2",
+          "fields": [
+            "park_q"
+          ],
+          "display": {
+            "field": "topic",
+            "op": "one_of",
+            "value": [
+              "park"
+            ]
+          },
+          "jumps": [
+            {
+              "when": {
+                "field": "park_q",
+                "op": "eq",
+                "value": 5
+              },
+              "goto": "end"
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "fields": [
+            "road_q"
+          ],
+          "display": {
+            "field": "topic",
+            "op": "one_of",
+            "value": [
+              "road"
+            ]
+          },
+          "next": "p5"
+        },
+        {
+          "id": "p4",
+          "fields": [
+            "other_q"
+          ]
+        },
+        {
+          "id": "p5",
+          "fields": [
+            "final"
+          ]
+        }
+      ],
+      "fields": {
+        "topic": {
+          "required": true
+        },
+        "park_q": {
+          "required": true
+        },
+        "road_q": {
+          "required": true
+        },
+        "other_q": {},
+        "final": {}
+      }
+    },
+    "chain": {
+      "pages": [
+        {
+          "id": "p1",
+          "fields": [
+            "a"
+          ]
+        },
+        {
+          "id": "p2",
+          "fields": [
+            "b"
+          ],
+          "display": {
+            "field": "a",
+            "op": "present"
+          }
+        },
+        {
+          "id": "p3",
+          "fields": [
+            "c"
+          ],
+          "display": {
+            "field": "b",
+            "op": "present"
+          }
+        },
+        {
+          "id": "p4",
+          "fields": [
+            "d"
+          ],
+          "display": {
+            "field": "b",
+            "op": "absent"
+          }
+        }
+      ],
+      "fields": {
+        "a": {},
+        "b": {},
+        "c": {},
+        "d": {}
+      }
+    },
+    "jump_into_hidden": {
+      "pages": [
+        {
+          "id": "p1",
+          "fields": [
+            "q"
+          ],
+          "jumps": [
+            {
+              "when": {
+                "field": "q",
+                "op": "eq",
+                "value": 1
+              },
+              "goto": "p3"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "fields": [
+            "x"
+          ]
+        },
+        {
+          "id": "p3",
+          "fields": [
+            "y"
+          ],
+          "display": {
+            "field": "q",
+            "op": "eq",
+            "value": 2
+          }
+        },
+        {
+          "id": "p4",
+          "fields": [
+            "z"
+          ]
+        }
+      ],
+      "fields": {
+        "q": {},
+        "x": {},
+        "y": {},
+        "z": {}
+      }
+    },
+    "trailing": {
+      "pages": [
+        {
+          "id": "p1",
+          "fields": [
+            "q"
+          ]
+        },
+        {
+          "id": "p2",
+          "fields": [
+            "x"
+          ],
+          "display": {
+            "field": "q",
+            "op": "eq",
+            "value": 1
+          }
+        }
+      ],
+      "fields": {
+        "q": {},
+        "x": {}
+      }
+    },
+    "own_page": {
+      "pages": [
+        {
+          "id": "p1",
+          "fields": [
+            "q"
+          ]
+        },
+        {
+          "id": "p2",
+          "fields": [
+            "r"
+          ],
+          "display": {
+            "field": "r",
+            "op": "present"
+          }
+        }
+      ],
+      "fields": {
+        "q": {},
+        "r": {}
+      }
+    }
+  },
+  "cases": [
+    {
+      "description": "hidden page: off the path, its questions not visible, not required, answers dropped; its `next` does not count",
+      "program": "topics",
+      "answers": {
+        "topic": "park",
+        "park_q": 3,
+        "road_q": "x",
+        "other_q": "o",
+        "final": "f"
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p2",
+          "p4",
+          "p5"
+        ],
+        "visible_ids": [
+          "topic",
+          "park_q",
+          "other_q",
+          "final"
+        ],
+        "required_ids": [
+          "topic",
+          "park_q"
+        ],
+        "answers": {
+          "topic": "park",
+          "park_q": 3,
+          "other_q": "o",
+          "final": "f"
+        }
+      }
+    },
+    {
+      "description": "shown page: its jumps run",
+      "program": "topics",
+      "answers": {
+        "topic": "park",
+        "park_q": 5,
+        "road_q": "x"
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p2"
+        ],
+        "visible_ids": [
+          "topic",
+          "park_q"
+        ],
+        "required_ids": [
+          "topic",
+          "park_q"
+        ],
+        "answers": {
+          "topic": "park",
+          "park_q": 5
+        }
+      }
+    },
+    {
+      "description": "hidden page: its jumps do not run, even with an answer left on it",
+      "program": "topics",
+      "answers": {
+        "topic": "road",
+        "park_q": 5,
+        "road_q": 1
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p3",
+          "p5"
+        ],
+        "visible_ids": [
+          "topic",
+          "road_q",
+          "final"
+        ],
+        "required_ids": [
+          "topic",
+          "road_q"
+        ],
+        "answers": {
+          "topic": "road",
+          "road_q": 1
+        }
+      }
+    },
+    {
+      "description": "no answers: every page with a condition on an answer is hidden",
+      "program": "topics",
+      "answers": {},
+      "expected": {
+        "path": [
+          "p1",
+          "p4",
+          "p5"
+        ],
+        "visible_ids": [
+          "topic",
+          "other_q",
+          "final"
+        ],
+        "required_ids": [
+          "topic"
+        ],
+        "answers": {}
+      }
+    },
+    {
+      "description": "a page shown by an answer on a shown page",
+      "program": "chain",
+      "answers": {
+        "a": 1,
+        "b": 2,
+        "c": 3,
+        "d": 4
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p2",
+          "p3"
+        ],
+        "visible_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "required_ids": [],
+        "answers": {
+          "a": 1,
+          "b": 2,
+          "c": 3
+        }
+      }
+    },
+    {
+      "description": "an answer on a hidden page is never seen by later pages",
+      "program": "chain",
+      "answers": {
+        "b": 2,
+        "c": 3,
+        "d": 4
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p4"
+        ],
+        "visible_ids": [
+          "a",
+          "d"
+        ],
+        "required_ids": [],
+        "answers": {
+          "d": 4
+        }
+      }
+    },
+    {
+      "description": "a jump to a hidden page goes on with the page after it",
+      "program": "jump_into_hidden",
+      "answers": {
+        "q": 1,
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p4"
+        ],
+        "visible_ids": [
+          "q",
+          "z"
+        ],
+        "required_ids": [],
+        "answers": {
+          "q": 1,
+          "z": 1
+        }
+      }
+    },
+    {
+      "description": "a page shown after one without a jump",
+      "program": "jump_into_hidden",
+      "answers": {
+        "q": 2
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p2",
+          "p3",
+          "p4"
+        ],
+        "visible_ids": [
+          "q",
+          "x",
+          "y",
+          "z"
+        ],
+        "required_ids": [],
+        "answers": {
+          "q": 2
+        }
+      }
+    },
+    {
+      "description": "a hidden last page ends the walk",
+      "program": "trailing",
+      "answers": {
+        "q": 2,
+        "x": 1
+      },
+      "expected": {
+        "path": [
+          "p1"
+        ],
+        "visible_ids": [
+          "q"
+        ],
+        "required_ids": [],
+        "answers": {
+          "q": 2
+        }
+      }
+    },
+    {
+      "description": "a shown last page",
+      "program": "trailing",
+      "answers": {
+        "q": 1,
+        "x": 1
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p2"
+        ],
+        "visible_ids": [
+          "q",
+          "x"
+        ],
+        "required_ids": [],
+        "answers": {
+          "q": 1,
+          "x": 1
+        }
+      }
+    },
+    {
+      "description": "a page that depends on its own question is never shown",
+      "program": "own_page",
+      "answers": {
+        "q": 1,
+        "r": 1
+      },
+      "expected": {
+        "path": [
+          "p1"
+        ],
+        "visible_ids": [
+          "q"
+        ],
+        "required_ids": [],
+        "answers": {
+          "q": 1
+        }
+      }
+    }
+  ]
+}

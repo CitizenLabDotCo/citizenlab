@@ -6,7 +6,7 @@ module FormLogic
   #
   # Program (produced by Compiler, sent to the FE as-is; everything is a field id):
   #   {
-  #     "pages":  [{ "id": "<page id>", "fields": ["<question id>", ...],
+  #     "pages":  [{ "id": "<page id>", "fields": ["<question id>", ...], "display": Cond,
   #                  "jumps": [{ "when": Cond, "goto": "<page id>" | "end" }],
   #                  "next": "<page id>" | "end" | null }],
   #     "fields": { "<question id>": { "required": true, "display": Cond, "required_if": Cond } }
@@ -17,6 +17,8 @@ module FormLogic
   # Semantics, identical in walkSurvey.ts:
   # - Jumps are first-match; no match means `next`; `next: null` means the following page.
   # - "end", an unknown page, the current page or an earlier page ends the walk.
+  # - A page whose `display` doesn't match is skipped with its questions: it is not on the path,
+  #   and its jumps and `next` don't count, so the walk goes on with the following page.
   # - Conditions only see answers to questions that were visible on the walk so far, so an
   #   answer left behind on a hidden question or skipped page never triggers anything.
   class SurveyWalker
@@ -36,10 +38,12 @@ module FormLogic
     def walk(answers)
       answers = answers.to_h.transform_keys(&:to_s)
       walk = Walk.new(path: [], visible_ids: [], required_ids: [], answers: {})
-      index = @pages.empty? ? nil : 0
+      index = 0
 
-      while index
+      while index && index < @pages.size
         page = @pages[index]
+        next index += 1 unless displayed?(page, walk.answers)
+
         walk.path << page['id']
         (page['fields'] || []).each { |id| visit_field(id, answers, walk) }
         index = next_index(page, index, walk.answers)
@@ -49,6 +53,12 @@ module FormLogic
     end
 
     private
+
+    def displayed?(page, seen_answers)
+      return true unless page['display']
+
+      Conditions.match?(page['display'], seen_answers)
+    end
 
     def visit_field(id, answers, walk)
       field = @fields[id] || {}

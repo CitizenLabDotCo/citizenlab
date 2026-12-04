@@ -64,8 +64,8 @@ RSpec.describe FormLogic::Validator do
 
   describe 'shape' do
     it 'rejects keys that do not belong to a page' do
-      expect(errors_for('p1' => { 'display' => leaf('colour', 'present'), 'foo' => 1 })).to eq(
-        'p1' => [{ error: :unknown_key, path: 'display' }, { error: :unknown_key, path: 'foo' }]
+      expect(errors_for('p1' => { 'required_if' => leaf('colour', 'present'), 'foo' => 1 })).to eq(
+        'p1' => [{ error: :unknown_key, path: 'required_if' }, { error: :unknown_key, path: 'foo' }]
       )
     end
 
@@ -181,6 +181,26 @@ RSpec.describe FormLogic::Validator do
           { error: :source_after_target, path: 'display', value: 'why' },
           { error: :source_after_target, path: 'required_if', value: 'tags' }
         ]
+      )
+    end
+
+    it 'accepts a page display condition on a question of an earlier page' do
+      expect(errors_for('p2' => { 'display' => leaf('colour', 'one_of', %w[red-id]) })).to eq({})
+    end
+
+    it 'rejects a page display condition on a question of the page itself or a later page' do
+      expect(errors_for('p2' => { 'display' => leaf('later', 'present') }, 'p1' => { 'display' => leaf('colour', 'present') })).to eq(
+        'p2' => [{ error: :source_after_target, path: 'display', value: 'later' }],
+        'p1' => [{ error: :source_after_target, path: 'display', value: 'colour' }]
+      )
+    end
+
+    it 'rejects a display condition on the end page and the user fields page' do
+      fields << page('user', key: 'user_page')
+
+      expect(errors_for('the-end' => { 'display' => leaf('colour', 'present') }, 'user' => { 'display' => leaf('colour', 'present') })).to eq(
+        'the-end' => [{ error: :logic_on_end_page, path: '' }],
+        'user' => [{ error: :display_not_allowed, path: 'display' }]
       )
     end
 

@@ -42,7 +42,7 @@ foreign key (`FormLogic::Store`):
 
 | Table | Holds |
 |---|---|
-| `form_logic_rules` | One rule: its owner (`page_id` for a jump, `field_id` for display/required_if), `action`, `position`, `match` (all/any), and for a jump `target_page_id` or `target_end` |
+| `form_logic_rules` | One rule: its owner (`page_id` for a jump, `field_id` for display/required_if, also for a page's display), `action`, `position`, `match` (all/any), and for a jump `target_page_id` or `target_end` |
 | `form_logic_conditions` | The rule's conditions: `operator`, `source_field_id`, `value` (literals only) |
 | `form_logic_condition_options` | The options in a condition's list |
 
@@ -78,7 +78,7 @@ Project copies and tenant templates copy the rows.
 
 ```jsonc
 // page
-{ "jumps": [{ "when": Cond, "goto": "<page id>" | "end" }], "next": "<page id>" | "end" }
+{ "display": Cond, "jumps": [{ "when": Cond, "goto": "<page id>" | "end" }], "next": "<page id>" | "end" }
 // question
 { "display": Cond, "required_if": Cond }
 // Cond
@@ -88,6 +88,10 @@ Project copies and tenant templates copy the rows.
 
 The program has the same shape, but with option answer keys instead of option ids, and with
 every page and question in order (see `survey_walker.rb`).
+
+`display` shows a question or a page only when its condition matches; its source must come
+before it. A hidden page is skipped with its questions: its jumps and `next` don't count, and the
+walk goes on with the page after it.
 
 ## Files
 
