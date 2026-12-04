@@ -1406,7 +1406,6 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Skatīt izvēlnes vienumu",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Organizējiet izvēlni, kas redzama visā jūsu vietnē. Pievienojiet jaunus vienumus un velciet, lai mainītu to secību.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Izvēlne",
-  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems": "Navigācijas joslai varat pievienot ne vairāk kā 6 vienumus",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Jauns izvēlnes vienums",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "Navigācijas joslā tiks rādīti tikai tie projekti vai mapes, kuriem lietotājam ir piekļuve.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Pievienot",

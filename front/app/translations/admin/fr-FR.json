@@ -1406,7 +1406,6 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Voir l'élément de menu",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Organisez le menu qui apparaît sur l'ensemble de votre site. Ajoutez de nouveaux éléments et faites-les glisser pour les réorganiser.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Menu",
-  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems": "Vous ne pouvez ajouter que jusqu'à 6 éléments à la barre de navigation",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Nouvel élément de menu",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "La barre de navigation n'affichera que les projets ou dossiers auxquels l'utilisateur a accès.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Ajouter",

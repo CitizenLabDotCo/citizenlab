@@ -1406,7 +1406,6 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "عرض عنصر القائمة",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "قم بتنظيم القائمة التي تظهر عبر موقعك. أضف عناصر جديدة واسحب لإعادة الترتيب.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "القائمة",
-  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems": "يمكنك إضافة ما يصل إلى 6 عناصر فقط إلى شريط التنقل",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "عنصر قائمة جديد",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "لن يعرض شريط التنقل إلا المشاريع أو المجلدات التي يمكن للمستخدم الوصول إليها.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "إضافة",

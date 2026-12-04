@@ -1406,7 +1406,6 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Menüpunkt anzeigen",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Organisieren Sie das Menü, das auf Ihrer gesamten Website erscheint. Fügen Sie neue Elemente hinzu und verschieben Sie diese, um die Reihenfolge zu ändern.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Menü",
-  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems": "Sie können bis zu 6 Elemente zur Navigationsleiste hinzufügen.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Neuer Menüpunkt",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "Die Navigationsleiste zeigt nur Projekte oder Ordner an, auf die die Nutzer*in zugreifen kann.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Hinzufügen",

@@ -1406,7 +1406,6 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Visualitza l'element del menú",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Organitza el menú que apareix a tot el lloc web. Afegeix elements nous i arrossega'ls per reordenar-los.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Menú",
-  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems": "Només pots afegir fins a 6 elements a la barra de navegació",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Nou element del menú",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "La barra de navegació només mostrarà els projectes o carpetes als quals l'usuari tingui accés.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Afegeix",

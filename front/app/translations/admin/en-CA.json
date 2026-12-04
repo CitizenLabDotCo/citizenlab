@@ -1406,7 +1406,6 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "View menu item",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Organize the menu that appears across your site. Add new items and drag to reorder.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Menu",
-  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems": "You can only add up to 6 items to the navigation bar",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "New menu item",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "The navigation bar will only show projects or folders the user can access.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Add",

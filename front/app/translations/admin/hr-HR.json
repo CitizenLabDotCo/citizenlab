@@ -1406,7 +1406,6 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Pregledaj stavku izbornika",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Organizirajte izbornik koji se pojavljuje na cijeloj vašoj stranici. Dodajte nove stavke i povucite ih za promjenu redoslijeda.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Izbornik",
-  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems": "Možete dodati najviše 6 stavki u navigacijsku traku",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Nova stavka izbornika",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "Navigacijska traka prikazivat će samo projekte ili mape kojima korisnik može pristupiti.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Dodaj",

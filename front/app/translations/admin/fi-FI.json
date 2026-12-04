@@ -1406,7 +1406,6 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Näytä valikkokohde",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Järjestä sivustollasi näkyvä valikko. Lisää uusia kohteita ja muuta järjestystä raahaamalla.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Valikko",
-  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems": "Voit lisätä navigointipalkkiin enintään 6 kohdetta",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Uusi valikkokohde",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "Navigointipalkissa näkyvät vain ne projektit tai kansiot, joihin käyttäjällä on pääsy.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Lisää",

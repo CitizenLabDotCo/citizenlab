@@ -1406,7 +1406,6 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Féach ar mhír an roghchláir",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Eagraigh an roghchlár a fheictear ar fud do shuímh. Cuir míreanna nua leis agus tarraing iad chun iad a athordú.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Roghchlár",
-  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems": "Ní féidir leat ach suas le 6 mhír a chur leis an mbarra nascleanúna",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Mír nua roghchláir",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "Ní thaispeánfaidh an barra nascleanúna ach tionscadail nó fillteáin a bhfuil rochtain ag an úsáideoir orthu.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Cuir leis",

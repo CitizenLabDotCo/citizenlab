@@ -1406,7 +1406,6 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Menü-Element uweisen",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Organiséiert de Menü, deen op Ärer ganzer Säit erschéngt. Füügt nei Elementer bäi an zitt se fir d'Reiefolleg z'änneren.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Menü",
-  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems": "Dir kënnt héchstens 6 Elementer an d'Navigatiounsläischt bäifüügen.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Neit Menü-Element",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "D'Navigatiounsläischt weist nëmme Projeten oder Dossieren un, op déi de Benotzer Zougrëff huet.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Bäifüügen",

@@ -1406,7 +1406,6 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Vis menupunkt",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Organiser den menu, der vises på jeres platform. Tilføj nye punkter, og træk for at ændre rækkefølgen.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Menu",
-  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems": "Du kan kun tilføje op til 6 punkter til navigationslinjen",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Nyt menupunkt",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "Navigationslinjen viser kun projekter eller mapper, som brugeren har adgang til.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Tilføj",
