@@ -52,6 +52,12 @@ RSpec.describe FormLogic do
       expect(described_class.walk(fields, colour.id => 'blue').path).to eq([page1.id, page2.id, end_page.id])
     end
 
+    it 'is read from the rows only, not also through each record' do
+      fields.each { |field| expect(field).not_to receive(:logic) }
+
+      described_class.compile(fields)
+    end
+
     it 'is not read from the rows for fields of no saved form' do
       engine_fields = fields.map { |field| FormLogic::Field.from_custom_field(field).tap { |f| f.form_id = nil } }
       expect(FormLogic::Store).not_to receive(:read)

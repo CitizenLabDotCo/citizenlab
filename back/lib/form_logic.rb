@@ -13,10 +13,19 @@ module FormLogic
   end
 
   def self.compile(fields, logic = nil)
-    fields = fields.map { |field| Field.wrap(field) }
+    fields = fields.map { |field| engine_field(field, with_logic: logic.nil?) }
     logic ||= form_logic(fields)
     Compiler.new(fields, logic).call
   end
+
+  # The logic of a record of a saved form is not needed here: `form_logic` reads the rows.
+  def self.engine_field(field, with_logic:)
+    return field if field.is_a?(Field)
+
+    saved_form = field.resource_type == 'CustomForm' && field.resource_id
+    with_logic && !saved_form ? Field.from_custom_field(field) : Field.from_custom_field(field, logic: {})
+  end
+  private_class_method :engine_field
 
   # The logic of a saved form is in its rows. Fields of no saved form carry their own.
   def self.form_logic(fields)
