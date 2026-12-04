@@ -106,12 +106,15 @@ module Analytics
             pairs in WGS 84, longitude first: for a point, value_geojson ->
             'coordinates' ->> 0 is the longitude and ->> 1 the latitude. A
             'multipoint' answer holds all the pins one participant dropped, in
-            one row: its 'coordinates' is a list of such pairs, one per pin, so
-            count pins with CASE WHEN starts_with((value_geojson ->
-            'coordinates')::text, '[') THEN jsonb_array_length(value_geojson ->
-            'coordinates') END. Keep the check: a malformed answer can hold a
-            'coordinates' that is not a list, and jsonb_array_length fails on
-            it.
+            one row: its 'coordinates' is a list of such pairs, one per pin. To
+            count pins, keep only rows with question_type = 'multipoint' and sum
+            CASE WHEN starts_with((value_geojson -> 'coordinates')::text, '[')
+            THEN jsonb_array_length(value_geojson -> 'coordinates') END. The
+            filter is needed: a point, line or polygon answer also has a list in
+            'coordinates', so the same expression would count its numbers,
+            vertices or rings. Keep the starts_with check: a malformed answer
+            can hold a 'coordinates' that is not a list, and jsonb_array_length
+            fails on it.
             NULL for other question types, including 'shapefile_upload', whose
             shapes stay in the uploaded file.
           DOC
