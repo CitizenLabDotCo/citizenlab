@@ -1406,6 +1406,7 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Peržiūrėti meniu elementą",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Tvarkykite meniu, kuris rodomas visoje jūsų svetainėje. Pridėkite naujų elementų ir vilkite juos, kad pakeistumėte tvarką.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Meniu",
+  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems2": "Į navigacijos juostą galite pridėti ne daugiau kaip {max} elementų",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Naujas meniu elementas",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "Navigacijos juostoje bus rodomi tik tie projektai ar aplankai, prie kurių naudotojas turi prieigą.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Pridėti",
