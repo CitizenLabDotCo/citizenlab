@@ -54,6 +54,9 @@
   --gv-navy-950: #00202e;
   --gv-red-900: #740c04;
   --gv-slate-850: #2c373d;
+  --gv-teal-300: #22d1d1;
+  --gv-teal-75: #e1eeee;
+  --gv-blue-300: #6aa3d6;
 
   /* surface */
   --gv-surface-canvas: var(--gv-slate-100);
@@ -168,12 +171,17 @@
   --gv-component-filter-text-applied: var(--gv-teal-700);
   --gv-component-filter-text: var(--gv-text-body-subtle);
   --gv-component-rail-phase-border-done: var(--gv-green-300);
+  /* The ghost timeline of a project with no phases yet. */
+  --gv-component-rail-empty-dot: var(--gv-teal-300);
+  --gv-component-rail-empty-bar: var(--gv-teal-75);
   --gv-component-status-text-live: var(--gv-green-900);
   --gv-component-switch-surface-off-pressed: var(--gv-slate-300);
   --gv-component-switch-surface-on-panel-pressed: var(--gv-slate-850);
   --gv-component-switch-surface-on-panel: var(--gv-slate-750);
   --gv-component-tag-list-surface-new: var(--gv-blue-10);
   --gv-component-tooltip-surface: var(--gv-neutral-800);
+  /* Bars, pins and tints in the method picker illustrations. */
+  --gv-component-method-illustration-accent: var(--gv-blue-300);
 
   /* Spacing */
   --gv-space-0: 0px;

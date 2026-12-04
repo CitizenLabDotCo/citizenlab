@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Fragment, ReactNode } from 'react';
 
 import {
   Box,
@@ -9,6 +9,7 @@ import {
 } from '@citizenlab/cl2-component-library';
 
 import DsBadge from 'design-system/Badge';
+import MethodIllustration from 'design-system/MethodIllustration';
 import { PressEvent } from 'design-system/types';
 
 import { ParticipationMethod } from 'api/phases/types';
@@ -40,9 +41,20 @@ interface Props {
     method: ParticipationMethod
   ) => void;
   variant?: 'default' | 'panel';
-  /** Only these methods, when given. Cards keep their usual order. */
+  /** Only these methods, when given. The panel shows them in this order. */
   methods?: readonly ParticipationMethod[];
 }
+
+const PANEL_ORDER: readonly ParticipationMethod[] = [
+  'ideation',
+  'native_survey',
+  'proposals',
+  'common_ground',
+  'voting',
+  'information',
+  'volunteering',
+  'document_annotation',
+];
 
 const ParticipationMethodChoices = ({
   isSelected = () => false,
@@ -65,114 +77,115 @@ const ParticipationMethodChoices = ({
   });
 
   if (variant === 'panel') {
+    const cards: Partial<Record<ParticipationMethod, ReactNode>> = {
+      ideation: (
+        <ParticipationMethodChoice
+          variant="panel"
+          title={formatMessage(PARTICIPATION_METHOD_LABELS.ideation)}
+          subtitle={formatMessage(messages2.ideationDescription)}
+          onPress={(event) => onSelect(event, 'ideation')}
+          art={<MethodIllustration method="ideation" />}
+          participation_method="ideation"
+        />
+      ),
+      native_survey: (
+        <ParticipationMethodChoice
+          variant="panel"
+          title={formatMessage(PARTICIPATION_METHOD_LABELS.native_survey)}
+          subtitle={formatMessage(messages2.surveyDescription)}
+          onPress={(event) => onSelect(event, 'native_survey')}
+          art={<MethodIllustration method="native_survey" />}
+          participation_method="native_survey"
+          notes={
+            <DsBadge use="note" tone="selected">
+              {formatMessage(messages2.runsAlongsideOtherPhases)}
+            </DsBadge>
+          }
+        />
+      ),
+      proposals: (
+        <ParticipationMethodChoice
+          variant="panel"
+          title={formatMessage(messages2.proposalsAndPetitionsTitle)}
+          subtitle={formatMessage(messages2.proposalsDescription)}
+          onPress={(event) => onSelect(event, 'proposals')}
+          art={<MethodIllustration method="proposals" />}
+          participation_method="proposals"
+        />
+      ),
+      common_ground: commonGroundEnabled && (
+        <ParticipationMethodChoice
+          variant="panel"
+          title={formatMessage(PARTICIPATION_METHOD_LABELS.common_ground)}
+          subtitle={formatMessage(messages2.commonGroundDescription)}
+          onPress={(event) => onSelect(event, 'common_ground')}
+          art={<MethodIllustration method="common_ground" />}
+          participation_method="common_ground"
+          notes={<DsBadge use="note">{formatMessage(messages.beta)}</DsBadge>}
+          tooltip={formatMessage(messages.betaTooltip)}
+        />
+      ),
+      voting: (
+        <ParticipationMethodChoice
+          variant="panel"
+          title={formatMessage(PARTICIPATION_METHOD_LABELS.voting)}
+          subtitle={formatMessage(messages2.votingDescription)}
+          onPress={(event) => onSelect(event, 'voting')}
+          art={<MethodIllustration method="voting" />}
+          participation_method="voting"
+        />
+      ),
+      information: (
+        <ParticipationMethodChoice
+          variant="panel"
+          title={formatMessage(PARTICIPATION_METHOD_LABELS.information)}
+          subtitle={formatMessage(messages2.reportingDescription)}
+          onPress={(event) => onSelect(event, 'information')}
+          art={<MethodIllustration method="information" />}
+          participation_method="information"
+        />
+      ),
+      volunteering: (
+        <ParticipationMethodChoice
+          variant="panel"
+          title={formatMessage(PARTICIPATION_METHOD_LABELS.volunteering)}
+          subtitle={formatMessage(messages2.volunteeringDescription)}
+          onPress={(event) => onSelect(event, 'volunteering')}
+          art={<MethodIllustration method="volunteering" />}
+          participation_method="volunteering"
+        />
+      ),
+      document_annotation: documentAnnotationAllowed ? (
+        documentAnnotationEnabled && (
+          <ParticipationMethodChoice
+            variant="panel"
+            title={formatMessage(
+              PARTICIPATION_METHOD_LABELS.document_annotation
+            )}
+            subtitle={formatMessage(messages2.documentDescription)}
+            onPress={(event) => onSelect(event, 'document_annotation')}
+            art={<MethodIllustration method="document_annotation" />}
+            participation_method="document_annotation"
+          />
+        )
+      ) : (
+        <ParticipationMethodChoice
+          variant="panel"
+          title={formatMessage(PARTICIPATION_METHOD_LABELS.document_annotation)}
+          subtitle={formatMessage(messages2.documentDescription)}
+          art={<MethodIllustration method="document_annotation" />}
+          participation_method="document_annotation"
+          notes={<DsBadge use="note">{formatMessage(messages2.addOn)}</DsBadge>}
+          disabledReason={formatMessage(messages.contactGovSuccessToAccess)}
+        />
+      ),
+    };
+
     return (
       <>
-        {shows('ideation') && (
-          <ParticipationMethodChoice
-            variant="panel"
-            title={formatMessage(PARTICIPATION_METHOD_LABELS.ideation)}
-            subtitle={formatMessage(messages2.ideationDescription)}
-            onPress={(event) => onSelect(event, 'ideation')}
-            image={ideationImage}
-            participation_method="ideation"
-          />
-        )}
-        {shows('proposals') && (
-          <ParticipationMethodChoice
-            variant="panel"
-            title={formatMessage(messages2.proposalsAndPetitionsTitle)}
-            subtitle={formatMessage(messages2.proposalsDescription)}
-            onPress={(event) => onSelect(event, 'proposals')}
-            image={proposalsImage}
-            participation_method="proposals"
-          />
-        )}
-        {commonGroundEnabled && shows('common_ground') && (
-          <ParticipationMethodChoice
-            variant="panel"
-            title={formatMessage(PARTICIPATION_METHOD_LABELS.common_ground)}
-            subtitle={formatMessage(messages2.commonGroundDescription)}
-            onPress={(event) => onSelect(event, 'common_ground')}
-            image={commonGroundImage}
-            participation_method="common_ground"
-            notes={<DsBadge use="note">{formatMessage(messages.beta)}</DsBadge>}
-            tooltip={formatMessage(messages.betaTooltip)}
-          />
-        )}
-        {shows('native_survey') && (
-          <ParticipationMethodChoice
-            variant="panel"
-            title={formatMessage(PARTICIPATION_METHOD_LABELS.native_survey)}
-            subtitle={formatMessage(messages2.surveyDescription)}
-            onPress={(event) => onSelect(event, 'native_survey')}
-            image={surveyImage}
-            participation_method="native_survey"
-            notes={
-              <DsBadge use="note">
-                {formatMessage(messages2.runsAlongsideOtherPhases)}
-              </DsBadge>
-            }
-          />
-        )}
-        {shows('voting') && (
-          <ParticipationMethodChoice
-            variant="panel"
-            title={formatMessage(PARTICIPATION_METHOD_LABELS.voting)}
-            subtitle={formatMessage(messages2.votingDescription)}
-            onPress={(event) => onSelect(event, 'voting')}
-            image={votingImage}
-            participation_method="voting"
-          />
-        )}
-        {shows('information') && (
-          <ParticipationMethodChoice
-            variant="panel"
-            title={formatMessage(PARTICIPATION_METHOD_LABELS.information)}
-            subtitle={formatMessage(messages2.reportingDescription)}
-            onPress={(event) => onSelect(event, 'information')}
-            image={informationImage}
-            participation_method="information"
-          />
-        )}
-        {shows('volunteering') && (
-          <ParticipationMethodChoice
-            variant="panel"
-            title={formatMessage(PARTICIPATION_METHOD_LABELS.volunteering)}
-            subtitle={formatMessage(messages2.volunteeringDescription)}
-            onPress={(event) => onSelect(event, 'volunteering')}
-            image={volunteeringImage}
-            participation_method="volunteering"
-          />
-        )}
-        {shows('document_annotation') &&
-          (documentAnnotationAllowed ? (
-            documentAnnotationEnabled && (
-              <ParticipationMethodChoice
-                variant="panel"
-                title={formatMessage(
-                  PARTICIPATION_METHOD_LABELS.document_annotation
-                )}
-                subtitle={formatMessage(messages2.documentDescription)}
-                onPress={(event) => onSelect(event, 'document_annotation')}
-                image={documentImage}
-                participation_method="document_annotation"
-              />
-            )
-          ) : (
-            <ParticipationMethodChoice
-              variant="panel"
-              title={formatMessage(
-                PARTICIPATION_METHOD_LABELS.document_annotation
-              )}
-              subtitle={formatMessage(messages2.documentDescription)}
-              image={documentImage}
-              participation_method="document_annotation"
-              notes={
-                <DsBadge use="note">{formatMessage(messages2.addOn)}</DsBadge>
-              }
-              disabledReason={formatMessage(messages.contactGovSuccessToAccess)}
-            />
-          ))}
+        {(methods ?? PANEL_ORDER).map((method) => (
+          <Fragment key={method}>{cards[method]}</Fragment>
+        ))}
       </>
     );
   }

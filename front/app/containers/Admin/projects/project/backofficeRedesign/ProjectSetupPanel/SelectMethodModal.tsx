@@ -25,7 +25,7 @@ const METHOD_GROUPS: {
   {
     name: 'gather',
     label: messages.methodGroupGatherInput,
-    methods: ['ideation', 'proposals', 'native_survey', 'document_annotation'],
+    methods: ['ideation', 'native_survey', 'proposals', 'document_annotation'],
   },
   {
     name: 'decide',
