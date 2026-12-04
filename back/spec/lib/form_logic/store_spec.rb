@@ -36,26 +36,31 @@ RSpec.describe FormLogic::Store do
     end
   end
 
-  def stored_engine_logic
-    sorted_lists(FormLogic.normalize(described_class.stored_fields(form)).logic)
+  # The form's fields, with v1 logic by field.
+  def v1_fields(logic_by_field = {})
+    logic_by_id = logic_by_field.transform_keys(&:id)
+    form.custom_fields.includes(:options).order(:ordering).map do |field|
+      FormLogic::Field.from_custom_field(field, logic: logic_by_id[field.id] || {})
+    end
   end
 
-  # Only `custom_fields.logic`, as a release before the rows wrote it.
-  def write_column(field, logic)
-    CustomField.where(id: field.id).update_all(['logic = CAST(? AS jsonb)', logic.to_json])
+  def engine_logic(fields)
+    sorted_lists(FormLogic.normalize(fields).logic)
   end
 
-  describe '.sync_from_stored!' do
+  describe '.write_v1!' do
     it 'stores the rules of a question as jumps of its page, farthest target first, with the page default last' do
-      often.update!(logic: { 'rules' => [
-        { 'if' => monthly.id, 'goto_page_id' => page3.id },
-        { 'if' => never.id, 'goto_page_id' => end_page.id },
-        { 'if' => 'any_other_answer', 'goto_page_id' => page4.id },
-        { 'if' => 'no_answer', 'goto_page_id' => page2.id }
-      ] })
-      page1.update!(logic: { 'next_page_id' => page3.id })
+      fields = v1_fields(
+        often => { 'rules' => [
+          { 'if' => monthly.id, 'goto_page_id' => page3.id },
+          { 'if' => never.id, 'goto_page_id' => end_page.id },
+          { 'if' => 'any_other_answer', 'goto_page_id' => page4.id },
+          { 'if' => 'no_answer', 'goto_page_id' => page2.id }
+        ] },
+        page1 => { 'next_page_id' => page3.id }
+      )
 
-      described_class.sync_from_stored!(form)
+      described_class.write_v1!(form, fields)
 
       expect(rows).to contain_exactly(
         { owner: page1.id, action: 'jump', position: 0, match: 'all', target: end_page.id, conditions: [[often.id, 'one_of', [never.id]]] },
@@ -64,22 +69,22 @@ RSpec.describe FormLogic::Store do
         { owner: page1.id, action: 'jump', position: 3, match: 'all', target: page2.id, conditions: [[often.id, 'absent', []]] },
         { owner: page1.id, action: 'jump', position: 4, match: 'all', target: page3.id, conditions: [] }
       )
-      expect(sorted_lists(described_class.read(form))).to eq(stored_engine_logic)
+      expect(sorted_lists(described_class.read(form))).to eq(engine_logic(fields))
     end
 
     it 'stores scale values as literals' do
-      satisfied.update!(logic: { 'rules' => [
+      fields = v1_fields(satisfied => { 'rules' => [
         { 'if' => 1, 'goto_page_id' => page4.id },
         { 'if' => 'any_other_answer', 'goto_page_id' => page3.id }
       ] })
 
-      described_class.sync_from_stored!(form)
+      described_class.write_v1!(form, fields)
 
       expect(rows).to contain_exactly(
         { owner: page2.id, action: 'jump', position: 0, match: 'all', target: page4.id, conditions: [[satisfied.id, 'eq', 1, []]] },
         { owner: page2.id, action: 'jump', position: 1, match: 'all', target: page3.id, conditions: [[satisfied.id, 'none_of', [1], []]] }
       )
-      expect(sorted_lists(described_class.read(form))).to eq(stored_engine_logic)
+      expect(sorted_lists(described_class.read(form))).to eq(engine_logic(fields))
     end
 
     it 'stores legacy multiselect rules with the multiple choice operators' do
@@ -87,29 +92,31 @@ RSpec.describe FormLogic::Store do
       topics.insert_at(page3.reload.ordering + 1)
       playground = create(:custom_field_option, custom_field: topics, key: 'playground')
       create(:custom_field_option, custom_field: topics, key: 'paths')
-      write_column(topics, { 'rules' => [
+      fields = v1_fields(topics => { 'rules' => [
         { 'if' => playground.id, 'goto_page_id' => page4.id },
         { 'if' => 'any_other_answer', 'goto_page_id' => end_page.id }
       ] })
 
-      described_class.sync_from_stored!(form)
+      described_class.write_v1!(form, fields)
 
       expect(rows.map { |row| row[:conditions] }).to eq([
         [[topics.id, 'contains_other_than', [playground.id]]],
         [[topics.id, 'contains_any', [playground.id]]]
       ])
-      expect(sorted_lists(described_class.read(form))).to eq(stored_engine_logic)
+      expect(sorted_lists(described_class.read(form))).to eq(engine_logic(fields))
     end
 
     it 'stores a target the walk cannot go to as the end, and a missing target as the next page' do
-      write_column(often, { 'rules' => [
-        { 'if' => never.id, 'goto_page_id' => SecureRandom.uuid },
-        { 'if' => monthly.id, 'goto_page_id' => page1.id },
-        { 'if' => daily.id, 'goto_page_id' => nil }
-      ] })
-      write_column(page3, { 'next_page_id' => 'form_end' })
+      fields = v1_fields(
+        often => { 'rules' => [
+          { 'if' => never.id, 'goto_page_id' => SecureRandom.uuid },
+          { 'if' => monthly.id, 'goto_page_id' => page1.id },
+          { 'if' => daily.id, 'goto_page_id' => nil }
+        ] },
+        page3 => { 'next_page_id' => 'form_end' }
+      )
 
-      described_class.sync_from_stored!(form)
+      described_class.write_v1!(form, fields)
 
       expect(rows.map { |row| [row[:owner], row[:target]] }).to contain_exactly(
         [page1.id, :end], [page1.id, :end], [page1.id, page2.id], [page3.id, :end]
@@ -117,28 +124,25 @@ RSpec.describe FormLogic::Store do
     end
 
     it 'keeps the rules of a disabled question' do
-      often.update!(logic: { 'rules' => [{ 'if' => never.id, 'goto_page_id' => page3.id }] })
       often.update_column(:enabled, false)
 
-      described_class.sync_from_stored!(form)
+      described_class.write_v1!(form, v1_fields(often => { 'rules' => [{ 'if' => never.id, 'goto_page_id' => page3.id }] }))
 
       expect(rows.size).to eq(1)
     end
 
     it 'replaces the rows the form had' do
-      often.update!(logic: { 'rules' => [{ 'if' => never.id, 'goto_page_id' => page3.id }] })
-      described_class.sync_from_stored!(form)
-      often.update!(logic: {})
+      described_class.write_v1!(form, v1_fields(often => { 'rules' => [{ 'if' => never.id, 'goto_page_id' => page3.id }] }))
 
-      described_class.sync_from_stored!(form)
+      described_class.write_v1!(form, v1_fields)
 
       expect(rows).to be_empty
     end
 
     it 'returns what the normalizer dropped' do
-      write_column(often, { 'rules' => [{ 'if' => SecureRandom.uuid, 'goto_page_id' => page3.id }] })
+      fields = v1_fields(often => { 'rules' => [{ 'if' => SecureRandom.uuid, 'goto_page_id' => page3.id }] })
 
-      expect(described_class.sync_from_stored!(form)).to match([hash_including(field_id: often.id, reason: :unknown_option)])
+      expect(described_class.write_v1!(form, fields)).to match([hash_including(field_id: often.id, reason: :unknown_option)])
       expect(rows).to be_empty
     end
   end
@@ -221,15 +225,6 @@ RSpec.describe FormLogic::Store do
       })
 
       expect(described_class.v1(form)).to eq({})
-    end
-  end
-
-  describe '.write!' do
-    it 'writes the rows in the v1 shape to custom_fields.logic' do
-      often.update!(logic: { 'rules' => [{ 'if' => never.id, 'goto_page_id' => page3.id }] })
-
-      expect(stored_logic_column(often)).to eq({ 'rules' => [{ 'if' => never.id, 'goto_page_id' => page3.id }] })
-      expect(stored_logic_column(page1)).to eq({})
     end
   end
 

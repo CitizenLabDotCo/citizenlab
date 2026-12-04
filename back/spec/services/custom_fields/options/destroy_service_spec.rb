@@ -55,15 +55,14 @@ describe CustomFields::Options::DestroyService do
 
       before do
         select.update!(logic: { rules: [{ if: option1.id, goto_page_id: page2.id }, { if: option2.id, goto_page_id: page2.id }] })
-        FormLogic::Store.sync_from_stored!(form)
       end
 
-      it 'keeps the rows in step with the stored logic' do
+      it 'removes the option from the rows' do
         service.destroy!(option1, current_user)
 
         expect(FormLogicConditionOption.where(option_id: option1.id)).to be_empty
         expect(FormLogicConditionOption.where(option_id: option2.id).count).to eq 1
-        expect(FormLogic::StoreCheck.diff(form)).to be_nil
+        expect(select.reload.logic).to eq('rules' => [{ 'if' => option2.id, 'goto_page_id' => page2.id }])
       end
     end
 
@@ -76,7 +75,7 @@ describe CustomFields::Options::DestroyService do
       let!(:page) { create(:custom_field_page, resource: form) }
 
       before do
-        store_legacy_logic(multiselect_field, { rules: [{ if: option.id, goto_page_id: page.id }, { if: other_option.id, goto_page_id: page.id }] })
+        store_v1_logic(multiselect_field, { rules: [{ if: option.id, goto_page_id: page.id }, { if: other_option.id, goto_page_id: page.id }] })
       end
 
       it 'removes the rule of the deleted option and keeps the others' do
