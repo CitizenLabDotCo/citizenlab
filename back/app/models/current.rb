@@ -4,7 +4,8 @@ class Current < ActiveSupport::CurrentAttributes
   attribute :tenant, :app_configuration
   attribute :location_headers
 
-  # Request origin ('mcp' or 'ai_assistant' during a tool run, else nil). Read by LogActivityJob.
+  # Request origin ('mcp' or 'ai_assistant' during a tool run, 'admin_api' during a call
+  # to /admin_api/v2, else nil). Read by LogActivityJob.
   attribute :activity_channel
 
   # Per-request cache of the global 'visiting' permission, which every inherited
