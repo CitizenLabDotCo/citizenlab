@@ -31,7 +31,6 @@ const ReportsDropdown = ({ reportIds }: Props) => {
     <Box position="relative" ref={containerRef}>
       <Button
         buttonStyle="secondary-outlined"
-        icon="stars"
         size="s"
         padding="4px 8px"
         onClick={() => setOpened(!opened)}
