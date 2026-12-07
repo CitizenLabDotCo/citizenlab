@@ -7,7 +7,7 @@ require 'jwt'
 module AdminApi
   module ServiceTokens
     # Checks a service token: the header, then the caller and the signature,
-    # then the claims. The tenant rule is in the controller.
+    # then the claims.
     class Verifier
       # Seconds that `iat` can be ahead of our clock.
       MAX_IAT_AHEAD = 30
@@ -31,8 +31,6 @@ module AdminApi
         def jti = claims['jti']
         def tenant_id = claims['tenant']
         def subject = claims['sub']
-
-        def subject? = claims.key?('sub')
       end
 
       # @param registry [Registry]

@@ -157,7 +157,9 @@ describe AdminApi::V2::BaseController do
     end
   end
 
-  describe 'the tenant rule' do
+  describe 'the tenant of the token' do
+    let(:staff) { add_service_caller(name: 'staff:test') }
+
     it 'refuses a token with no claim `tenant`' do
       get_tenant service_token(compass, sub: compass_host)
       expect_refusal(:forbidden, 'tenant_not_linked')
@@ -167,6 +169,9 @@ describe AdminApi::V2::BaseController do
 
       get_tenant service_token(compass, sub: compass_host, claims: { tenant: [tenant.id] })
       expect_refusal(:forbidden, 'tenant_not_linked')
+
+      get_tenant service_token(staff)
+      expect_refusal(:forbidden, 'tenant_not_linked')
     end
 
     it 'refuses an unknown tenant id with the same answer' do
@@ -174,14 +179,14 @@ describe AdminApi::V2::BaseController do
       get_tenant service_token(compass, tenant: unknown, sub: compass_host), id: unknown
       expect_refusal(:forbidden, 'tenant_not_linked')
 
-      get_tenant service_token(compass, tenant: unknown), id: unknown
+      get_tenant service_token(staff, tenant: unknown), id: unknown
       expect_refusal(:forbidden, 'tenant_not_linked')
 
       get_tenant service_token(compass, tenant: 'not-a-uuid', sub: compass_host), id: 'not-a-uuid'
       expect_refusal(:forbidden, 'tenant_not_linked')
     end
 
-    it 'refuses a deleted tenant, with a `sub` and without' do
+    it 'refuses a deleted tenant' do
       other = create(:tenant)
       link_tenant_to_compass(tenant_host: compass_host, tenant: other)
       other.update!(deleted_at: Time.zone.now)
@@ -189,11 +194,11 @@ describe AdminApi::V2::BaseController do
       get_tenant service_token(compass, tenant: other.id, sub: compass_host), id: other.id
       expect_refusal(:forbidden, 'tenant_not_linked')
 
-      get_tenant service_token(compass, tenant: other.id), id: other.id
+      get_tenant service_token(staff, tenant: other.id), id: other.id
       expect_refusal(:forbidden, 'tenant_not_linked')
     end
 
-    describe 'a token with a `sub`' do
+    describe 'of a Compass caller' do
       it 'refuses a tenant with no link' do
         config = AppConfiguration.instance
         config.settings['compass'] = { 'allowed' => false, 'enabled' => false }
@@ -205,6 +210,12 @@ describe AdminApi::V2::BaseController do
 
       it 'refuses a link that names another `sub`' do
         get_tenant service_token(compass, tenant: tenant.id, sub: 'other-city.compass.test')
+
+        expect_refusal(:forbidden, 'tenant_not_linked')
+      end
+
+      it 'refuses a token with no `sub`' do
+        get_tenant service_token(compass, tenant: tenant.id)
 
         expect_refusal(:forbidden, 'tenant_not_linked')
       end
@@ -242,39 +253,65 @@ describe AdminApi::V2::BaseController do
         expect_refusal(:forbidden, 'tenant_not_linked')
       end
 
-      # The link names the tenant on the side of the caller.
-      it 'accepts each caller of the registry that sends the `sub` of the link' do
+      # The host decides, the deployment of Compass does not.
+      it 'accepts a second Compass caller that sends the `sub` of the link' do
         other = add_service_caller(name: 'compass:other')
         get_tenant service_token(other, tenant: tenant.id, sub: compass_host)
 
         expect(response).to have_http_status(:ok)
       end
+
+      it 'refuses a caller with the name `compass` and no `sub`' do
+        get_tenant service_token(add_service_caller(name: 'compass'), tenant: tenant.id)
+
+        expect_refusal(:forbidden, 'tenant_not_linked')
+      end
+
+      it 'accepts a token with or without `act`' do
+        get_tenant service_token(compass, tenant: tenant.id, sub: compass_host, claims: { act: nil })
+        expect(response).to have_http_status(:ok)
+
+        get_tenant service_token(compass, tenant: tenant.id, sub: compass_host, claims: { act: { type: 'system', name: 'Scheduler' } })
+        expect(response).to have_http_status(:ok)
+      end
     end
 
-    # Each caller in the registry is trusted to send `sub` when it calls for one of its tenants.
-    describe 'a token with no `sub`' do
-      it 'accepts a tenant with a link' do
-        get_tenant service_token(compass, tenant: tenant.id)
+    describe 'of a caller of a kind with no rule' do
+      def unlink_tenant
+        config = AppConfiguration.instance
+        config.settings['compass'] = { 'allowed' => false, 'enabled' => false }
+        config.save!
+      end
+
+      it 'accepts a token with no `sub` for a tenant with a link' do
+        get_tenant service_token(staff, tenant: tenant.id)
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body.dig('tenant', 'id')).to eq tenant.id
       end
 
       it 'accepts a token with no `sub` for a tenant with no link' do
-        config = AppConfiguration.instance
-        config.settings['compass'] = { 'allowed' => false, 'enabled' => false }
-        config.save!
-        get_tenant service_token(compass, tenant: tenant.id)
+        unlink_tenant
+        get_tenant service_token(staff, tenant: tenant.id)
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body.dig('tenant', 'id')).to eq tenant.id
       end
 
-      it 'accepts a token with or without `act`' do
-        get_tenant service_token(compass, tenant: tenant.id, claims: { act: nil })
+      it 'accepts a `sub` that is not the link' do
+        get_tenant service_token(staff, tenant: tenant.id, sub: 'someone@staff.test')
         expect(response).to have_http_status(:ok)
 
-        get_tenant service_token(compass, tenant: tenant.id, claims: { act: { type: 'system', name: 'Scheduler' } })
+        unlink_tenant
+        get_tenant service_token(staff, tenant: tenant.id, sub: compass_host)
+        expect(response).to have_http_status(:ok)
+      end
+
+      it 'takes the kind from the part of the name before the first `:`' do
+        get_tenant service_token(add_service_caller(name: 'staff:compass:test'), tenant: tenant.id)
+        expect(response).to have_http_status(:ok)
+
+        get_tenant service_token(add_service_caller(name: 'compass-staff'), tenant: tenant.id)
         expect(response).to have_http_status(:ok)
       end
     end
@@ -292,10 +329,10 @@ describe AdminApi::V2::BaseController do
         get_tenant(token, id: other.id)
         expect_refusal(:forbidden, 'tenant_not_linked')
 
-        get_tenant service_token(compass, tenant: tenant.id), id: other.id
+        get_tenant service_token(staff, tenant: tenant.id), id: other.id
         expect_refusal(:forbidden, 'tenant_not_linked')
 
-        get_tenant service_token(compass, tenant: other.id), id: tenant.id
+        get_tenant service_token(staff, tenant: other.id), id: tenant.id
         expect_refusal(:forbidden, 'tenant_not_linked')
       end
 
@@ -356,7 +393,7 @@ describe AdminApi::V2::BaseController do
 
       expect_refusal(:forbidden, 'tenant_not_linked')
       expect(Rails.logger).to have_received(:warn)
-        .with(a_string_including('code=tenant_not_linked', 'does not name the `sub`', 'compass:test', 'jti-of-this-call'))
+        .with(a_string_including('code=tenant_not_linked', 'the rule of the caller refuses the tenant', 'compass:test', 'jti-of-this-call'))
     end
 
     it 'gets the reason of a refused tenant id in the path' do

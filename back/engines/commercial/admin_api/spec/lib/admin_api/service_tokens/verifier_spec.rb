@@ -92,13 +92,8 @@ describe AdminApi::ServiceTokens::Verifier do
 
       expect(verified.caller.name).to eq 'compass:test'
       expect(verified).to have_attributes(
-        issuer: 'compass:test', tenant_id: 'abc', subject: 'city.compass.test', subject?: true, jti: 'id-1'
+        issuer: 'compass:test', tenant_id: 'abc', subject: 'city.compass.test', jti: 'id-1'
       )
-    end
-
-    it 'says if the token has a `sub`' do
-      expect(verifier.verify(token, now: now)).to have_attributes(subject: nil, subject?: false)
-      expect(verifier.verify(token(claims: { sub: '' }), now: now)).to have_attributes(subject: '', subject?: true)
     end
 
     it 'gives the `jti` of a refused token, for the log' do

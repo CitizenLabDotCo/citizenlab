@@ -12,6 +12,10 @@ module AdminApi
     class BaseController < ActionController::API
       ACTIVITY_CHANNEL = 'admin_api'
 
+      # Kind of caller (its name before the first `:`) => the rule for its tenants.
+      # A caller of a kind with no rule can act on each tenant.
+      CALLER_RULES = { 'compass' => CompassLink }.freeze
+
       before_action :no_store
       before_action :set_activity_channel
       before_action :verify_service_token
@@ -39,10 +43,6 @@ module AdminApi
         request.authorization.to_s[/\ABearer (\S+)\z/, 1]
       end
 
-      # The tenant rule. A `sub` (the tenant on the side of the caller) must be
-      # the `tenant_host` of the active feature `compass`. A token with no `sub`
-      # skips this check: each caller in the registry is trusted to send `sub`
-      # when it calls for one of its tenants.
       def switch_to_tenant_of_token(&)
         @tenant = tenant_of_token
         return refuse(:forbidden, 'tenant_not_linked', @tenant_refusal) unless @tenant
@@ -50,30 +50,24 @@ module AdminApi
         @tenant.switch(&)
       end
 
-      # @return [Tenant, nil] nil when the tenant rule refuses the call. Each
-      #   refusal gets the same answer, so the answer hides which tenants exist.
+      # @return [Tenant, nil] nil for a refusal. Each refusal gets the same
+      #   answer, so the answer hides which tenants exist.
       def tenant_of_token
         tenant_id = service_token.tenant_id
         return deny_tenant('the token has no claim `tenant`') unless tenant_id.is_a?(String) && tenant_id.present?
 
         found = Tenant.not_deleted.find_by(id: tenant_id)
         return deny_tenant('unknown tenant') unless found
-        return deny_tenant('the tenant does not name the `sub` of the token') if service_token.subject? && !linked?(found)
+        return deny_tenant('the rule of the caller refuses the tenant') unless allowed_by_caller_rule?(found)
 
         found
       rescue Apartment::TenantNotFound, ActiveRecord::RecordNotFound
         deny_tenant('the tenant has no schema or no configuration')
       end
 
-      # `present?` refuses an empty `sub`, also when `tenant_host` is empty.
-      def linked?(candidate)
-        subject = service_token.subject
-        link = candidate.configuration.settings('compass')
-
-        subject.is_a?(String) && subject.present? &&
-          link.is_a?(Hash) &&
-          link['allowed'] == true && link['enabled'] == true &&
-          link['tenant_host'] == subject
+      def allowed_by_caller_rule?(candidate)
+        rule = CALLER_RULES[service_token.issuer.partition(':').first]
+        rule.nil? || rule.allows?(service_token, candidate)
       end
 
       def deny_tenant(reason)

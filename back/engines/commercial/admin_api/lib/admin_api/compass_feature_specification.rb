@@ -3,7 +3,7 @@
 require 'citizen_lab/mixins/feature_specification'
 
 module AdminApi
-  # The link of a platform with a tenant of Go Vocal Compass. `/admin_api/v2`
+  # The link of a platform with a tenant of Go Vocal Compass. AdminApi::CompassLink
   # compares `tenant_host` with the `sub` of a service token.
   #
   # Only Go Vocal writes the link: keep `admin_writable_setting_names` empty.
