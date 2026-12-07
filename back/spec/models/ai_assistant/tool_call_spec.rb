@@ -11,6 +11,13 @@ describe AIAssistant::ToolCall do
     end
   end
 
+  describe '#question?' do
+    it 'is true for calls of the tool that asks the user questions' do
+      expect(build(:ai_assistant_tool_call, name: 'ask_user')).to be_question
+      expect(build(:ai_assistant_tool_call, name: 'replace_form_fields')).not_to be_question
+    end
+  end
+
   describe '#result_for_llm' do
     it 'reports calls without a result as interrupted' do
       expect(build(:ai_assistant_tool_call, status: 'pending', result: nil).result_for_llm).to include('interrupted')

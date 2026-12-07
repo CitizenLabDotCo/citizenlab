@@ -16,13 +16,13 @@ module AIAssistant
     end
 
     def approve!
-      return :is_a_question if question?
+      return :is_a_question if @tool_call.question?
 
       decide(approved: true, action: 'approved') { run_tool }
     end
 
     def reject!(reason = nil)
-      return :is_a_question if question?
+      return :is_a_question if @tool_call.question?
 
       reason = reason.presence
       decide(approved: false, action: 'rejected', reason:) do
@@ -32,7 +32,7 @@ module AIAssistant
 
     # The answers to an ask_user call become its result, like the output of any other tool.
     def answer!(answers)
-      return :not_a_question unless question?
+      return :not_a_question unless @tool_call.question?
 
       # Only a call the user can still decide on is sure to hold valid questions.
       undecidable = why_not_decidable
@@ -46,10 +46,6 @@ module AIAssistant
     end
 
     private
-
-    def question?
-      @tool_call.name == AskUserTool::NAME
-    end
 
     def valid_answers?(answers)
       questions = @tool_call.arguments['questions'].index_by { |question| question['question'] }

@@ -39,6 +39,8 @@ module AIAssistant
     # An approved change runs in the request that approves it, so one still approved after
     # this was interrupted.
     RUN_TIMEOUT = 10.minutes
+    # The tool the model calls to ask the user questions (see AskUserTool).
+    ASK_USER_TOOL = 'ask_user'
 
     belongs_to :message, class_name: 'AIAssistant::Message', inverse_of: :tool_calls
     belongs_to :decided_by, class_name: 'User', optional: true
@@ -54,6 +56,10 @@ module AIAssistant
 
     def expired?
       awaiting_user? && created_at < AWAITING_USER_TTL.ago
+    end
+
+    def question?
+      name == ASK_USER_TOOL
     end
 
     # What the model gets back as the result of this call.

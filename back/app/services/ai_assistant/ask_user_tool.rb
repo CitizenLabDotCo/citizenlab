@@ -4,7 +4,6 @@ module AIAssistant
   # Stops the turn to ask the user questions. Their answers become the result of the call
   # (see ToolCallDecider#answer!), and the turn continues from there.
   class AskUserTool < RubyLLM::Tool
-    NAME = 'ask_user'
     ASKED_TEXT = 'Sent to the administrator, who will answer.'
 
     SCHEMA = {
@@ -50,7 +49,7 @@ module AIAssistant
       @turn = turn
     end
 
-    def name = NAME
+    def name = ToolCall::ASK_USER_TOOL
 
     def description
       <<~DESC.squish

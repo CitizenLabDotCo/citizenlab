@@ -8,6 +8,6 @@ class WebApi::V1::AIAssistant::ToolCallSerializer < WebApi::V1::BaseSerializer
   attributes :name, :arguments, :status, :reason, :decided_at, :created_at
 
   attribute :answers do |tool_call|
-    JSON.parse(tool_call.result)['answers'] if tool_call.name == AIAssistant::AskUserTool::NAME && tool_call.executed?
+    JSON.parse(tool_call.result)['answers'] if tool_call.question? && tool_call.executed?
   end
 end
