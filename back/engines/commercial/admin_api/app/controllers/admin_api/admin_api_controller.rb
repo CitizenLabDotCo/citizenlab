@@ -11,8 +11,8 @@ module AdminApi
     def authenticate_request
       expected = ENV.fetch('ADMIN_API_TOKEN')
       provided = request.headers['Authorization']
-      # A compare in constant time: the time of the answer says nothing about the token.
-      # An absent or empty header never matches, also when the variable is empty.
+      # A compare in constant time hides how much of the token is correct.
+      # `present?` refuses an empty header, also when ADMIN_API_TOKEN is empty.
       return if provided.present? && ActiveSupport::SecurityUtils.secure_compare(provided, expected)
 
       render json: { error: 'Not Authorized' }, status: :unauthorized

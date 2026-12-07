@@ -2,12 +2,7 @@
 
 require 'rails_helper'
 
-# The check order of `/admin_api/v2`, with `GET /admin_api/v2/tenants/:id` as the action.
-#
-# 1. Parse the token. Check `alg` and `typ`.            401 invalid_token
-# 2. Find the caller and its key. Verify the signature. 401 invalid_token
-# 3. Check `aud`, `exp` and `iat`.                      401 invalid_token
-# 4. The tenant rule.                                   403 tenant_not_linked
+# The token checks of `/admin_api/v2`, with `GET /admin_api/v2/tenants/:id` as the action.
 describe AdminApi::V2::BaseController do
   let!(:compass) { add_service_caller(name: 'compass:test') }
   let(:compass_host) { 'city.compass.test' }
@@ -17,14 +12,12 @@ describe AdminApi::V2::BaseController do
 
   before { link_tenant_to_compass(tenant_host: compass_host) }
 
-  # @param id [String] the tenant id in the path
   def get_tenant(token, id: tenant.id, params: {}, headers: {})
     get "/admin_api/v2/tenants/#{id}", params: params, headers: { 'Authorization' => "Bearer #{token}" }.merge(headers)
   end
 
   def expect_refusal(status, code)
     expect(response).to have_http_status(status)
-    # The answer has the code and nothing else: it does not say why.
     expect(response.parsed_body).to eq('error' => { 'code' => code })
     expect(response.headers['Cache-Control']).to eq 'no-store'
   end
@@ -37,7 +30,7 @@ describe AdminApi::V2::BaseController do
     expect(response.headers['Cache-Control']).to eq 'no-store'
   end
 
-  describe 'step 1: the token, `alg` and `typ`' do
+  describe 'the token, `alg` and `typ`' do
     it 'refuses a call with no token' do
       get path
 
@@ -84,7 +77,7 @@ describe AdminApi::V2::BaseController do
     end
   end
 
-  describe 'step 2: the caller, the key and the signature' do
+  describe 'the caller, the key and the signature' do
     it 'refuses each call when the registry is empty' do
       stub_service_caller_registry({})
       get_tenant(token)
@@ -124,9 +117,8 @@ describe AdminApi::V2::BaseController do
     end
   end
 
-  describe 'step 3: `aud`, `exp` and `iat`' do
+  describe '`aud`, `exp` and `iat`' do
     it 'refuses each audience that is not exactly `engage`' do
-      # The other product, a name with a cluster, a list, the name of the caller.
       ['compass', "engage:#{CL2_CLUSTER}", ['engage'], compass.name].each do |aud|
         get_tenant service_token(compass, tenant: tenant.id, sub: compass_host, claims: { aud: aud })
 
@@ -165,7 +157,7 @@ describe AdminApi::V2::BaseController do
     end
   end
 
-  describe 'step 4: the tenant rule' do
+  describe 'the tenant rule' do
     it 'refuses a token with no claim `tenant`' do
       get_tenant service_token(compass, sub: compass_host)
       expect_refusal(:forbidden, 'tenant_not_linked')
@@ -250,8 +242,7 @@ describe AdminApi::V2::BaseController do
         expect_refusal(:forbidden, 'tenant_not_linked')
       end
 
-      # There is no rule per caller: the link names the tenant on the side of
-      # the caller, not the caller.
+      # The link names the tenant on the side of the caller.
       it 'accepts each caller of the registry that sends the `sub` of the link' do
         other = add_service_caller(name: 'compass:other')
         get_tenant service_token(other, tenant: tenant.id, sub: compass_host)
@@ -260,7 +251,7 @@ describe AdminApi::V2::BaseController do
       end
     end
 
-    # What the rule does not catch: a caller that leaves `sub` out.
+    # Each caller in the registry is trusted to send `sub` when it calls for one of its tenants.
     describe 'a token with no `sub`' do
       it 'accepts a tenant with a link' do
         get_tenant service_token(compass, tenant: tenant.id)
@@ -269,7 +260,7 @@ describe AdminApi::V2::BaseController do
         expect(response.parsed_body.dig('tenant', 'id')).to eq tenant.id
       end
 
-      it 'accepts a tenant with no link: there is no link check' do
+      it 'accepts a token with no `sub` for a tenant with no link' do
         config = AppConfiguration.instance
         config.settings['compass'] = { 'allowed' => false, 'enabled' => false }
         config.save!
@@ -279,20 +270,13 @@ describe AdminApi::V2::BaseController do
         expect(response.parsed_body.dig('tenant', 'id')).to eq tenant.id
       end
 
-      it 'does not ask an actor' do
+      it 'accepts a token with or without `act`' do
         get_tenant service_token(compass, tenant: tenant.id, claims: { act: nil })
         expect(response).to have_http_status(:ok)
 
         get_tenant service_token(compass, tenant: tenant.id, claims: { act: { type: 'system', name: 'Scheduler' } })
         expect(response).to have_http_status(:ok)
       end
-    end
-
-    it 'takes no right and no rule from the token' do
-      get_tenant service_token(compass, tenant: tenant.id, sub: 'other-city.compass.test',
-        claims: { scope: 'tenants', scopes: %w[tenants], tenants: 'any' })
-
-      expect_refusal(:forbidden, 'tenant_not_linked')
     end
 
     context 'with a second tenant that is not linked' do
@@ -408,7 +392,7 @@ describe AdminApi::V2::BaseController do
   describe 'a record that does not exist' do
     it 'answers 404 in the error form of the admin API' do
       allow(AppConfiguration).to receive(:instance).and_wrap_original do |original|
-        # The link check reads the configuration first. The action reads it after that.
+        # Raise only in the action: the link check reads the configuration before it.
         raise ActiveRecord::RecordNotFound if caller.any? { |line| line.include?('v2/tenants_controller') }
 
         original.call

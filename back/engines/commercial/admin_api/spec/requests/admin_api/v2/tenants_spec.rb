@@ -2,9 +2,8 @@
 
 require 'rails_helper'
 
-# The answer of `GET /admin_api/v2/tenants/:id` is a limited tenant. The
-# settings of a tenant hold secrets of the customer (client secrets of sign-in
-# methods, API keys), so no value of a setting can be in the answer.
+# The answer has only fixed fields and a boolean per feature: tenant settings
+# hold customer secrets.
 describe AdminApi::V2::TenantsController do
   let(:compass) { add_service_caller(name: 'compass:test') }
   let(:compass_host) { 'city.compass.test' }
@@ -20,7 +19,6 @@ describe AdminApi::V2::TenantsController do
     response.parsed_body
   end
 
-  # Each value of a JSON structure that is not an object or a list.
   def leaves(value)
     case value
     when Hash then value.values.flat_map { |item| leaves(item) }
@@ -88,8 +86,7 @@ describe AdminApi::V2::TenantsController do
       expect(body.dig('tenant', 'features')).to include('core' => true, 'esri_integration' => true)
     end
 
-    # The settings are written with no validation here: the answer must be safe
-    # for each content of the column, also for one that the schema refuses.
+    # `update_column` skips the validation: the answer must be safe for each content of the column.
     it 'gives no value of a setting, for each feature and each form of the settings' do
       settings = config.settings.transform_values do |feature|
         feature.merge('client_secret' => secret, 'nested' => { 'api_key' => secret, 'list' => [secret, { 'key' => secret }] })
@@ -109,7 +106,6 @@ describe AdminApi::V2::TenantsController do
       expect(features.values).to all(be(true).or(be(false)))
       expect(features).to include('odd_values' => false, 'odd_objects' => false)
       expect(features.keys).not_to include('half_feature', 'no_feature', 'list')
-      # Only these attributes of the answer are not true or false.
       expect(leaves(body['tenant'].except('id', 'host', 'name', 'locales', 'lifecycle_stage')))
         .to all(be(true).or(be(false)))
     end

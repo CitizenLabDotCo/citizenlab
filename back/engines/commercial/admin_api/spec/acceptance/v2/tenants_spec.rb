@@ -21,7 +21,6 @@ resource 'V2 Tenants', admin_api: true do
 
   before { link_tenant_to_compass(tenant_host: compass_host) }
 
-  # @param states [Hash] feature name => active or not
   def switch_features(states)
     config = AppConfiguration.instance
     states.each do |feature, active|
@@ -38,7 +37,7 @@ resource 'V2 Tenants', admin_api: true do
     response_field :lifecycle_stage, 'The lifecycle stage of the tenant', scope: :tenant
     response_field :features, 'Each feature of the tenant: true when it is allowed and enabled', scope: :tenant
 
-    # Not in the published API docs: they are public, and this API is for our own services.
+    # `document: false`: the published API docs are public, and this API is for our own services.
     example 'The tenant of the token, in a limited form', document: false do
       switch_features('community_monitor' => true, 'polls' => false)
 

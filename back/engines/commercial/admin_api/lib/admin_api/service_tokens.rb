@@ -1,19 +1,15 @@
 # frozen_string_literal: true
 
 module AdminApi
-  # Service tokens: the signed tokens that other Go Vocal services send to
-  # `/admin_api/v2`. A token is a JWT with the algorithm ES256 and a life of
-  # 60 seconds. The registry of callers says which services can call, and with
-  # which keys.
-  #
-  # This cluster only checks tokens. It does not sign them.
+  # Service tokens: the signed JWTs with a short life that other Go Vocal
+  # services send to `/admin_api/v2`. The registry has the callers and their
+  # public keys. This side only checks tokens.
   module ServiceTokens
     ALGORITHM = 'ES256'
     TYP = 'govocal-service+jwt'
 
-    # The claim `aud` of each token must be exactly this string. The audience
-    # is the product, with no cluster name: a token that a service makes for
-    # another product does not work here.
+    # The claim `aud` must be exactly this product name, so a token for
+    # another product is refused.
     AUDIENCE = 'engage'
   end
 end

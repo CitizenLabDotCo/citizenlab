@@ -3,9 +3,8 @@
 require 'rails_helper'
 require 'rspec_api_documentation/dsl'
 
-# The link data of a platform with Compass is the feature `compass` and its
-# setting `tenant_host`. Only Go Vocal writes them. An admin of the platform
-# must not be able to make or to change a link through the web API.
+# The feature `compass` is the link of a platform with Compass. Only Go Vocal
+# writes it, also through the web API.
 resource 'The feature `compass` in the web API' do
   let(:link) { { 'allowed' => true, 'enabled' => true, 'tenant_host' => 'city.compass.test' } }
 
@@ -56,14 +55,12 @@ resource 'The feature `compass` in the web API' do
       end
     end
 
-    # The standard rule of the settings: a super admin (an admin with an email
-    # address of Go Vocal) can change each setting.
+    # A super admin (an admin with an email address of Go Vocal) can change each setting.
     context 'when the user is a super admin' do
       before { header_token_for create(:super_admin) }
 
-      # The setting `caller` of an earlier version is not in the schema.
       example '[error] A super admin writes a setting that the feature does not have', document: false do
-        do_request(app_configuration: { settings: { compass: { caller: 'compass:test' } } })
+        do_request(app_configuration: { settings: { compass: { something: 'else' } } })
 
         assert_status 422
         expect(AppConfiguration.instance.reload.settings('compass')).to eq link

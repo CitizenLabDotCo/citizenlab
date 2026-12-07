@@ -34,13 +34,11 @@ AdminApi::Engine.routes.draw do
 
   post '/graphql', to: 'graphql#execute'
 
-  # The routes for other Go Vocal services. They take a signed service token,
-  # not the static token of the routes above (see AdminApi::V2::BaseController).
+  # For other Go Vocal services, with a service token (see AdminApi::V2::BaseController).
   namespace :v2 do
     resources :tenants, only: [:show]
 
-    # A path that this release does not have. Without this route the answer
-    # comes from the middleware and has no `Cache-Control: no-store`.
+    # A catch-all, so that each 404 of `/admin_api/v2` has `Cache-Control: no-store`.
     not_found = lambda do |_env|
       headers = { 'content-type' => 'application/json; charset=utf-8', 'cache-control' => 'no-store' }
       [404, headers, ['{"error":{"code":"not_found"}}']]

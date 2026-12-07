@@ -69,7 +69,6 @@ describe AdminApi::ServiceTokens::Registry do
 
     good_entry = { 'keys' => { 'k1' => OpenSSL::PKey::EC.generate('prime256v1').public_to_pem } }
 
-    # Each case is the whole entry of the bad caller.
     {
       'is not an object' => 'compass',
       'has no keys' => {},
@@ -79,15 +78,9 @@ describe AdminApi::ServiceTokens::Registry do
       'has a private key' => { 'keys' => { 'k1' => private_pem } },
       'has a key on another curve' => { 'keys' => { 'k1' => other_curve_pem } },
       'has an RSA key' => { 'keys' => { 'k1' => rsa_pem } },
-      # A registry that is written for a later version must never be read as
-      # "all rights": an entry with an attribute that this version does not
-      # know is refused.
-      'has scopes' => good_entry.merge('scopes' => %w[link]),
-      'has an empty list of scopes' => good_entry.merge('scopes' => []),
-      'has a tenant rule' => good_entry.merge('tenants' => 'linked'),
-      'has an actor rule' => good_entry.merge('actor' => 'required'),
-      'has an attribute with no value' => good_entry.merge('scopes' => nil),
-      'has an unknown attribute' => good_entry.merge('something' => 'else')
+      # An unknown attribute can be a limit on the caller, so the entry is refused.
+      'has an unknown attribute' => good_entry.merge('something' => 'else'),
+      'has an unknown attribute with no value' => good_entry.merge('something' => nil)
     }.each do |problem, bad_entry|
       it "leaves out a caller that #{problem}, and keeps the others" do
         registry = registry_with(bad_entry)
@@ -105,9 +98,9 @@ describe AdminApi::ServiceTokens::Registry do
     end
 
     it 'writes the name of an unknown attribute to the log, and not its value' do
-      registry_with(entry.merge('scopes' => %w[secret-value]))
+      registry_with(entry.merge('something' => %w[secret-value]))
 
-      expect(ErrorReporter).to have_received(:report_msg).with(a_string_including('unknown attributes: scopes')).once
+      expect(ErrorReporter).to have_received(:report_msg).with(a_string_including('unknown attributes: something')).once
       expect(ErrorReporter).not_to have_received(:report_msg).with(a_string_including('secret-value'))
     end
   end

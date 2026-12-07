@@ -5,23 +5,13 @@ require 'openssl'
 
 module AdminApi
   module ServiceTokens
-    # The callers that can use `/admin_api/v2`. The source is the variable
-    # ADMIN_API_CALLERS: one JSON object, with the name of each caller as key.
+    # The callers that can use `/admin_api/v2`, from the variable ADMIN_API_CALLERS:
     #
-    #   { "<caller>": { "keys": { "<key id>": "<public key, PEM>" } } }
+    #   { "<caller>": { "keys": { "<key id>": "<EC public key on P-256, PEM>" } } }
     #
-    # An entry is a name and its keys, and nothing more. A caller in the
-    # registry can call each route of `/admin_api/v2`.
-    #
-    # - `keys`: EC public keys on the curve P-256. More than one key lets a
-    #   caller change its key with no downtime.
-    # - An entry with another attribute is left out. A registry that is written
-    #   for a later version (with scopes, or with a rule per caller) must never
-    #   be read as "all rights".
-    #
-    # The registry fails closed. No variable means no callers. A value that is
-    # not valid JSON means no callers. An entry that is not valid is left out.
-    # Each problem is written to the log, and none of them stops the boot.
+    # A second key lets a caller change its key with no downtime.
+    # The registry fails closed: a bad value or entry is reported and left out,
+    # and the boot continues.
     class Registry
       ENV_VAR = 'ADMIN_API_CALLERS'
       CURVE = 'prime256v1'
@@ -32,7 +22,6 @@ module AdminApi
       class InvalidEntry < StandardError; end
 
       class << self
-        # The registry of this process. It is read one time, at the first use.
         def current
           @current ||= from_env
         end
@@ -54,7 +43,7 @@ module AdminApi
 
           new(data)
         rescue JSON::ParserError
-          # The value can hold keys. Do not write it to the log.
+          # The value can hold keys, so the report has only the name of the variable.
           report("#{ENV_VAR} is not valid JSON. No caller can use /admin_api/v2.")
           new({})
         end
@@ -94,7 +83,8 @@ module AdminApi
         raise InvalidEntry, 'the name is empty' if name.blank?
         raise InvalidEntry, 'the entry is not an object' unless entry.is_a?(Hash)
 
-        # Only the names of the attributes go to the log, never a value.
+        # An unknown attribute can be a limit on the caller, so the entry is
+        # left out. The log gets only the names: a value can be a secret.
         unknown = entry.keys - ATTRIBUTES
         raise InvalidEntry, "unknown attributes: #{unknown.join(', ')}" if unknown.any?
 
@@ -120,7 +110,6 @@ module AdminApi
         unless key.is_a?(OpenSSL::PKey::EC) && key.group.curve_name == CURVE
           raise InvalidEntry, "the key #{key_id.inspect} is not an EC key on the curve P-256"
         end
-        # A private key must never be in a registry.
         raise InvalidEntry, "the key #{key_id.inspect} is a private key" if key.private?
 
         key

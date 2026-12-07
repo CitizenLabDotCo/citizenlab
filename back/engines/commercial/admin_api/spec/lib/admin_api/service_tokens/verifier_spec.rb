@@ -3,8 +3,8 @@
 require 'rails_helper'
 
 describe AdminApi::ServiceTokens::Verifier do
-  # The shared test vector: the same file is in each repository that signs or
-  # checks service tokens. Do not change it here.
+  # The shared test vector. Each repository that signs or checks service
+  # tokens has the same file: keep the copies equal.
   vector = JSON.parse(Rails.root.join('engines/commercial/admin_api/spec/fixtures/service_token_vector.json').read)
 
   describe 'the shared test vector' do
@@ -106,7 +106,7 @@ describe AdminApi::ServiceTokens::Verifier do
         .to raise_error(described_class::InvalidToken) { |error| expect(error.jti).to eq 'id-2' }
     end
 
-    describe 'step 1: the form, `alg` and `typ`' do
+    describe 'the form, `alg` and `typ`' do
       it 'refuses a value that is not a token' do
         [nil, '', 'abc', 'a.b', 'a.b.c.d', '..'].each { |value| expect_refused(value, /three parts|decoded/) }
       end
@@ -150,7 +150,7 @@ describe AdminApi::ServiceTokens::Verifier do
       end
     end
 
-    describe 'step 2: the caller, the key and the signature' do
+    describe 'the caller, the key and the signature' do
       it 'refuses a caller that is not in the registry' do
         expect_refused(token(claims: { iss: 'compass:unknown' }), /unknown caller/)
         expect_refused(token(claims: { iss: nil }), /unknown caller/)
@@ -183,7 +183,7 @@ describe AdminApi::ServiceTokens::Verifier do
       end
     end
 
-    describe 'step 3: `aud`, `exp` and `iat`' do
+    describe '`aud`, `exp` and `iat`' do
       it 'accepts only the audience `engage`' do
         expect(audience).to eq 'engage'
         expect { verifier.verify(token(claims: { aud: 'engage' }), now: now) }.not_to raise_error

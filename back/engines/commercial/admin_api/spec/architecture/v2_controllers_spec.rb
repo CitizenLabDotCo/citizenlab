@@ -2,8 +2,8 @@
 
 require 'rails_helper'
 
-# `/admin_api/v2` has no scopes: a caller in the registry can call each route.
-# So each controller must get the token checks of the base controller.
+# A caller in the registry can call each route of `/admin_api/v2`, so each
+# controller must have the token checks of the base controller.
 describe AdminApi::V2::BaseController do
   before(:all) { Rails.autoloaders.main.eager_load_namespace(AdminApi::V2) } # rubocop:disable RSpec/BeforeAfterAll
 

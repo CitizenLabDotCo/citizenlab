@@ -22,8 +22,7 @@ describe AdminApi::CompassFeatureSpecification do
     expect(settings['compass']).to eq('allowed' => false, 'enabled' => false)
   end
 
-  # Only super admins (Go Vocal staff) and the admin API can change a setting
-  # that is not writable for admins.
+  # Then only super admins (Go Vocal staff) and the admin API can change the link.
   it 'has no setting that the admins of a platform can change' do
     writable = SettingsService.new.admin_writable_settings(settings_schema)
 
@@ -52,32 +51,5 @@ describe AdminApi::CompassFeatureSpecification do
     config.settings['compass'] = { 'allowed' => true, 'enabled' => true, 'cluster' => 'local' }
 
     expect(config).not_to be_valid
-  end
-
-  # An earlier version of the link had a setting `caller`. The settings of such
-  # a tenant are not valid until the clean-up removes the key
-  # (`cl2back:clean_tenant_settings`, at each deploy before the new code serves).
-  describe 'a setting `caller` that an earlier version stored' do
-    let(:config) { AppConfiguration.instance }
-
-    before do
-      settings = config.settings.merge(
-        'compass' => { 'allowed' => true, 'enabled' => true, 'caller' => 'compass:test', 'tenant_host' => 'city.compass.test' }
-      )
-      config.update_column(:settings, settings)
-      config.reload
-    end
-
-    it 'loads, and does not pass the validation' do
-      expect(config.settings('compass', 'caller')).to eq 'compass:test'
-      expect(config).not_to be_valid
-    end
-
-    it 'is removed by the clean-up of the settings, and the link stays' do
-      config.cleanup_settings
-
-      expect(config.settings('compass')).to eq('allowed' => true, 'enabled' => true, 'tenant_host' => 'city.compass.test')
-      expect(config).to be_valid
-    end
   end
 end

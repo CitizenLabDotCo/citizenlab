@@ -2,7 +2,6 @@
 
 require 'rails_helper'
 
-# The routes of the admin API with no version keep their static token.
 describe AdminApi::AdminApiController do
   let(:static_token) { ENV.fetch('ADMIN_API_TOKEN') }
 
@@ -17,7 +16,7 @@ describe AdminApi::AdminApiController do
     expect(response.parsed_body.pluck('host')).to include('example.org')
   end
 
-  it 'still selects the tenant with a parameter or a header' do
+  it 'selects the tenant with a parameter or a header' do
     tenant = Tenant.current
 
     get '/admin_api/areas', params: { tenant_id: tenant.id }, headers: { 'Authorization' => static_token }

@@ -6,25 +6,18 @@ require 'jwt'
 
 module AdminApi
   module ServiceTokens
-    # Checks a service token: the first three steps of the fixed check order.
-    #
-    # 1. Parse the token. Check `alg` and `typ`.
-    # 2. Find the caller `iss` and its key `kid`. Verify the signature.
-    # 3. Check `aud`, `exp` and `iat`.
-    #
-    # The first failure ends the check. The tenant rule (step 4) belongs to the
-    # controller: it needs the tenants.
+    # Checks a service token: the header, then the caller and the signature,
+    # then the claims. The tenant rule is in the controller.
     class Verifier
-      # A token can be at most this many seconds ahead of our clock.
+      # Seconds that `iat` can be ahead of our clock.
       MAX_IAT_AHEAD = 30
-      # The longest life of a token, in seconds (`exp - iat`).
+      # The longest life of a token (`exp - iat`), in seconds.
       MAX_LIFETIME = 120
 
-      # The reason is for the log only. An answer must never show it.
+      # The reason is for the log only.
       class InvalidToken < StandardError
         attr_reader :reason
-        # The claim `jti` of the refused token, when it could be read. It is
-        # not verified: write it to the log with `inspect`.
+        # The unverified `jti` of the refused token: log it with `inspect`.
         attr_accessor :jti
 
         def initialize(reason)
@@ -39,13 +32,11 @@ module AdminApi
         def tenant_id = claims['tenant']
         def subject = claims['sub']
 
-        # True when the token has the claim `sub`, also with an empty value.
         def subject? = claims.key?('sub')
       end
 
       # @param registry [Registry]
-      # @param audience [String] the product of this receiver. The claim `aud`
-      #   must be exactly this string.
+      # @param audience [String] the expected claim `aud`
       def initialize(registry:, audience:)
         @registry = registry
         @audience = audience
@@ -58,17 +49,14 @@ module AdminApi
       def verify(token, now: Time.now.to_i)
         header, claims = parse(token)
 
-        # Step 1. The header decides the algorithm before a key is used: a token
-        # with `none` or with an HMAC algorithm never reaches a key.
+        # `alg` first: only an ES256 token reaches a key (`none` and HMAC stop here).
         invalid!('alg is not ES256') unless header['alg'] == ALGORITHM
         invalid!('typ is not the service token type') unless header['typ'] == TYP
 
-        # Step 2.
         entry = @registry.find(claims['iss']) || invalid!('unknown caller')
         key = (entry.keys[header['kid']] if header['kid'].is_a?(String)) || invalid!('unknown key id')
         verify_signature(token, key)
 
-        # Step 3.
         check_claims(claims, now)
 
         VerifiedToken.new(caller: entry, claims: claims)
@@ -96,15 +84,14 @@ module AdminApi
       end
 
       def verify_signature(token, key)
-        # The claims are checked below against `now`, so the gem checks only
-        # the signature. It accepts no algorithm other than ES256.
+        # The gem checks only the signature: `check_claims` checks the times against `now`.
         JWT.decode(token, key, true, algorithm: ALGORITHM, verify_expiration: false, verify_not_before: false)
       rescue JWT::DecodeError => e
         invalid!("the signature check failed (#{e.class.name.demodulize})")
       end
 
       def check_claims(claims, now)
-        # A list is refused, also a list that has the audience.
+        # `aud` must be one string: a list that has the audience is refused too.
         invalid!('aud is not this receiver') unless claims['aud'].is_a?(String) && claims['aud'] == @audience
 
         exp = claims['exp']
