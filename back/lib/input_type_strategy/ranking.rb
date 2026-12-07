@@ -9,5 +9,9 @@ module InputTypeStrategy
     def supports_pdf_import?
       true
     end
+
+    def logic_operators
+      %w[present absent]
+    end
   end
 end

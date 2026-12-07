@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 
 import {
   Box,
@@ -6,7 +6,7 @@ import {
   Title,
   stylingConsts,
 } from '@citizenlab/cl2-component-library';
-import { useEditor, SerializedNodes } from '@craftjs/core';
+import { useEditor } from '@craftjs/core';
 import styled from 'styled-components';
 
 import useReportChat from 'api/report_chat/useReportChat';
@@ -14,7 +14,6 @@ import useSendReportChatMessage, {
   isConversationBusy,
 } from 'api/report_chat/useSendReportChatMessage';
 import useCancelReportGeneration from 'api/report_generation/useCancelReportGeneration';
-import useReportLayout from 'api/report_layout/useReportLayout';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
@@ -37,15 +36,14 @@ const MAX_MESSAGE_LENGTH = 5000;
 
 interface Props {
   reportId: string;
-  setSaved: (savedNodes: SerializedNodes) => void;
 }
 
 // The report chat. It sits where the widget settings sit, and shows whenever no
 // widget is selected, so the panel is either "this block" or "the whole report".
-const ChatPanel = ({ reportId, setSaved }: Props) => {
+const ChatPanel = ({ reportId }: Props) => {
   const llmReportingEnabled = useFeatureFlag({ name: 'llm_reporting' });
   const { formatMessage } = useIntl();
-  const { actions, query } = useEditor();
+  const { query } = useEditor();
   const [draft, setDraft] = useState('');
 
   const { data: chat } = useReportChat(reportId, {
@@ -58,35 +56,9 @@ const ChatPanel = ({ reportId, setSaved }: Props) => {
   } = useSendReportChatMessage();
   const { mutate: cancelTurn, isPending: stopping } =
     useCancelReportGeneration();
-  const { refetch: refetchLayout } = useReportLayout(reportId);
 
   const pending = chat?.data.attributes.pending ?? false;
   const turns = chat?.data.attributes.turns ?? [];
-  const lastTurn = turns.at(-1);
-
-  // A turn that changed the report wrote a new layout server-side, so the editor
-  // has to be told. Only a turn this panel watched finish counts, and only one that
-  // actually changed something: pulling the stored layout after a turn that just
-  // answered a question would throw away edits the admin has not saved.
-  const watchedTurnRef = useRef(false);
-
-  useEffect(() => {
-    if (pending) {
-      watchedTurnRef.current = true;
-      return;
-    }
-    if (!watchedTurnRef.current) return;
-    watchedTurnRef.current = false;
-    if (!lastTurn?.changed_layout) return;
-
-    refetchLayout().then(({ data }) => {
-      const craftjsJson = data?.data.attributes.craftjs_json;
-      if (!craftjsJson) return;
-
-      actions.deserialize(craftjsJson);
-      setSaved(craftjsJson);
-    });
-  }, [pending, lastTurn, refetchLayout, actions, setSaved]);
 
   if (!llmReportingEnabled) return null;
 

@@ -7,20 +7,18 @@ import {
   Text,
   Select,
 } from '@citizenlab/cl2-component-library';
-import { Controller, useFormContext } from 'react-hook-form';
 
 import { useIntl } from 'utils/cl-intl';
+
+import { FieldEditor } from '../fieldEditor';
 
 import messages from './messages';
 
 interface Props {
-  maximumName: string;
-  inputType: 'linear_scale' | 'rating' | 'matrix_linear_scale';
+  editor: FieldEditor;
 }
 
-const RangeInput = ({ maximumName, inputType }: Props) => {
-  const { control, setValue } = useFormContext();
-  const defaultValues = [{}];
+const RangeInput = ({ editor: { field, update } }: Props) => {
   const { formatMessage } = useIntl();
 
   const rangeOptions = [
@@ -34,42 +32,33 @@ const RangeInput = ({ maximumName, inputType }: Props) => {
     { value: 9, label: '9' },
     { value: 10, label: '10' },
     { value: 11, label: '11' },
-  ].filter((option) => (inputType === 'rating' ? option.value <= 10 : true));
+  ].filter((option) =>
+    field.input_type === 'rating' ? option.value <= 10 : true
+  );
 
   return (
-    <Controller
-      name={maximumName}
-      control={control}
-      defaultValue={defaultValues}
-      render={({ field: { ref: _ref, value } }) => {
-        return (
-          <>
-            <Box marginBottom="8px">
-              <Label>
-                {formatMessage(messages.range)}
-                <IconTooltip
-                  maxTooltipWidth={250}
-                  content={formatMessage(messages.selectRangeTooltip)}
-                />
-              </Label>
-              <Box display="flex" gap={'16px'}>
-                <Text fontWeight="bold">{'1'}</Text>
-                <Text>{formatMessage(messages.toLabel)}</Text>
-                <Box width="60px" my="auto">
-                  <Select
-                    value={value}
-                    options={rangeOptions}
-                    onChange={(value) => {
-                      setValue(maximumName, value.value, { shouldDirty: true });
-                    }}
-                  />
-                </Box>
-              </Box>
-            </Box>
-          </>
-        );
-      }}
-    />
+    <Box marginBottom="8px">
+      <Label>
+        {formatMessage(messages.range)}
+        <IconTooltip
+          maxTooltipWidth={250}
+          content={formatMessage(messages.selectRangeTooltip)}
+        />
+      </Label>
+      <Box display="flex" gap={'16px'}>
+        <Text fontWeight="bold">{'1'}</Text>
+        <Text>{formatMessage(messages.toLabel)}</Text>
+        <Box width="60px" my="auto">
+          <Select
+            value={field.maximum}
+            options={rangeOptions}
+            onChange={(option) => {
+              update({ maximum: Number(option.value) });
+            }}
+          />
+        </Box>
+      </Box>
+    </Box>
   );
 };
 

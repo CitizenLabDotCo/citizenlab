@@ -118,7 +118,6 @@ class CustomField < ApplicationRecord
   validates :minimum_select_count, absence: true, unless: :select_count_enabled_and_supported?
   validates :page_layout, presence: true, inclusion: { in: PAGE_LAYOUTS }, if: :page?
   validates :page_layout, absence: true, unless: :page?
-  # Pages cannot be disabled
   validates :enabled, inclusion: { in: [true] }, if: :page?
   validates :question_category, absence: true, unless: :supports_category?
   validates :question_category, inclusion: { in: QUESTION_CATEGORIES }, allow_nil: true, if: :supports_category?
@@ -150,6 +149,7 @@ class CustomField < ApplicationRecord
   before_validation :generate_key, on: :create
   before_validation :sanitize_description_multiloc
   before_validation :clear_logic_unless_supported
+  before_destroy { FormLogic::Store.forget_field!(self) }
   after_create(if: :domicile?) { Area.recreate_custom_field_options }
 
   scope :registration, -> { where(resource_type: 'User') }

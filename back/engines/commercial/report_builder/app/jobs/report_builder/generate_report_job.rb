@@ -30,7 +30,12 @@ module ReportBuilder
       # The record exists before the first model call: the run writes its messages
       # through it, the versions it writes point at it, and the cancel endpoint marks
       # it while the run is going.
-      run_record = ::AIAssistant::Run.create!(conversation: report.chat!(locale: locale), kind: Report::GENERATION_KIND)
+      # The chat keeps the language it was opened in, even when a later generation
+      # writes the report in another one: it holds what admins actually said to each
+      # other, and a conversation does not change language halfway through.
+      run_record = ::AIAssistant::Run.create!(
+        conversation: report.chat!(locale: locale), kind: Report::GENERATION_KIND
+      )
       composer = Composition::ReportComposer.new(
         report.reported_project,
         locale: locale,
@@ -86,12 +91,15 @@ module ReportBuilder
       mark_as_complete!
     end
 
-    # The phase or the project, not the report: the tracker's project (which its
-    # policy authorizes against) is derived from the context, and the frontend polls
-    # by the context it has at hand.
+    # The report itself, not its phase or project: either can have several reports,
+    # and a run on one of them is not a run on the others.
     def job_tracking_context
-      report = arguments.first
-      report.phase || report.project
+      arguments.first
+    end
+
+    # A phase report has no project of its own; the tracker takes the phase's.
+    def job_tracking_project_id(report)
+      report.reported_project&.id
     end
 
     # Same signature as +run+.

@@ -3,6 +3,8 @@ import React from 'react';
 import { Box, Title, colors } from '@citizenlab/cl2-component-library';
 import { get } from 'lodash-es';
 
+import { IFlatCustomField } from 'api/custom_fields/types';
+
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 
@@ -20,10 +22,14 @@ import LayoutFields from './LayoutFields';
 import ToolboxItem from './ToolboxItem';
 
 interface FormBuilderToolboxProps {
+  fields: IFlatCustomField[];
   builderConfig: ResolvedFormBuilderConfig;
 }
 
-const FormBuilderToolbox = ({ builderConfig }: FormBuilderToolboxProps) => {
+const FormBuilderToolbox = ({
+  fields,
+  builderConfig,
+}: FormBuilderToolboxProps) => {
   const isFormMappingEnabled = useFeatureFlag({
     name: 'form_mapping',
   });
@@ -58,7 +64,7 @@ const FormBuilderToolbox = ({ builderConfig }: FormBuilderToolboxProps) => {
       <Box overflowY="auto" w="100%" display="inline">
         <LayoutFields builderConfig={builderConfig} />
         {builderConfig.displayBuiltInFields && (
-          <BuiltInFields builderConfig={builderConfig} />
+          <BuiltInFields fields={fields} builderConfig={builderConfig} />
         )}
         <Box display="flex" alignItems="center" ml="16px" mt="16px">
           <Title

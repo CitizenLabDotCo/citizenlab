@@ -121,8 +121,11 @@ module ReportBuilder
     end
 
     def job_tracking_context
-      report = arguments.first
-      report.phase || report.project
+      arguments.first
+    end
+
+    def job_tracking_project_id(report)
+      report.reported_project&.id
     end
 
     def estimate_tracker_total(_report, **_kwargs)

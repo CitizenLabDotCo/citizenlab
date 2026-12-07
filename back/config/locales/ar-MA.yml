@@ -187,6 +187,8 @@ ar-MA:
       logic_go_to_section: دوز لـ <strong>%{section}</strong> من بعد.
       logic_if_answered_end: إذا جاوبتي بـ <strong>%{option}</strong> ف السؤال %{question}، <strong>ما كاينش</strong> علاش تزيد تجاوب على أسئلة أخرى.
       logic_if_answered_go_to: إذا جاوبتي بـ <strong>%{option}</strong> ف السؤال %{question}، دوز لـ <strong>%{section}</strong> من بعد.
+      logic_if_not_answered_end: إذا لم تجب على السؤال %{question}، فـ <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
+      logic_if_not_answered_go_to: إذا لم تجب على السؤال %{question}، فانتقل إلى <strong>%{section}</strong> كخطوة تالية.
       logic_no_further_questions: على حساب الأجوبة ديالك، <strong>ما كاينش</strong> علاش تزيد تجاوب على أسئلة أخرى.
       logic_section: القسم %{letter}
       matrix_print_description: بالنسبة لكل صف، قم بوضع علامة على دائرة بعلامة X للإشارة إلى تفضيلاتك.

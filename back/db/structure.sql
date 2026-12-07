@@ -29,8 +29,10 @@ ALTER TABLE IF EXISTS ONLY public.custom_field_bins DROP CONSTRAINT IF EXISTS fk
 ALTER TABLE IF EXISTS ONLY public.analysis_comments_summaries DROP CONSTRAINT IF EXISTS fk_rails_e51f754cf7;
 ALTER TABLE IF EXISTS ONLY public.project_imports DROP CONSTRAINT IF EXISTS fk_rails_e32dbeb2df;
 ALTER TABLE IF EXISTS ONLY public.permissions_custom_fields DROP CONSTRAINT IF EXISTS fk_rails_e211dc8f99;
+ALTER TABLE IF EXISTS ONLY public.form_logic_rules DROP CONSTRAINT IF EXISTS fk_rails_e1bb306f8a;
 ALTER TABLE IF EXISTS ONLY public.baskets_ideas DROP CONSTRAINT IF EXISTS fk_rails_dfb57cbce2;
 ALTER TABLE IF EXISTS ONLY public.files_projects DROP CONSTRAINT IF EXISTS fk_rails_df4dbb0098;
+ALTER TABLE IF EXISTS ONLY public.form_logic_rules DROP CONSTRAINT IF EXISTS fk_rails_dea9719106;
 ALTER TABLE IF EXISTS ONLY public.project_reviews DROP CONSTRAINT IF EXISTS fk_rails_de7c38cbc4;
 ALTER TABLE IF EXISTS ONLY public.official_feedbacks DROP CONSTRAINT IF EXISTS fk_rails_ddd7e21dfa;
 ALTER TABLE IF EXISTS ONLY public.impact_tracking_pageviews DROP CONSTRAINT IF EXISTS fk_rails_dd3b2cc184;
@@ -123,10 +125,12 @@ ALTER TABLE IF EXISTS ONLY public.analysis_heatmap_cells DROP CONSTRAINT IF EXIS
 ALTER TABLE IF EXISTS ONLY public.nav_bar_items DROP CONSTRAINT IF EXISTS fk_rails_7832d74868;
 ALTER TABLE IF EXISTS ONLY public.idea_files DROP CONSTRAINT IF EXISTS fk_rails_7768309984;
 ALTER TABLE IF EXISTS ONLY public.analysis_questions DROP CONSTRAINT IF EXISTS fk_rails_74e779db86;
+ALTER TABLE IF EXISTS ONLY public.form_logic_rules DROP CONSTRAINT IF EXISTS fk_rails_74b9b0540c;
 ALTER TABLE IF EXISTS ONLY public.analysis_additional_custom_fields DROP CONSTRAINT IF EXISTS fk_rails_74744744a6;
 ALTER TABLE IF EXISTS ONLY public.groups_projects DROP CONSTRAINT IF EXISTS fk_rails_73e1dee5fd;
 ALTER TABLE IF EXISTS ONLY public.oauth_access_tokens DROP CONSTRAINT IF EXISTS fk_rails_732cb83ab7;
 ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_730408dafc;
+ALTER TABLE IF EXISTS ONLY public.form_logic_rules DROP CONSTRAINT IF EXISTS fk_rails_71dbc553d6;
 ALTER TABLE IF EXISTS ONLY public.email_campaigns_campaigns_groups DROP CONSTRAINT IF EXISTS fk_rails_712f4ad915;
 ALTER TABLE IF EXISTS ONLY public.sms_deliveries DROP CONSTRAINT IF EXISTS fk_rails_704e460729;
 ALTER TABLE IF EXISTS ONLY public.groups_permissions DROP CONSTRAINT IF EXISTS fk_rails_6fa6389d80;
@@ -142,6 +146,7 @@ ALTER TABLE IF EXISTS ONLY public.internal_comments DROP CONSTRAINT IF EXISTS fk
 ALTER TABLE IF EXISTS ONLY public.analysis_taggings DROP CONSTRAINT IF EXISTS fk_rails_604cfbcd8d;
 ALTER TABLE IF EXISTS ONLY public.idea_imports DROP CONSTRAINT IF EXISTS fk_rails_5ea1f11fd5;
 ALTER TABLE IF EXISTS ONLY public.ai_assistant_messages DROP CONSTRAINT IF EXISTS fk_rails_5ce890a954;
+ALTER TABLE IF EXISTS ONLY public.form_logic_condition_options DROP CONSTRAINT IF EXISTS fk_rails_5b48015e2a;
 ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_5ac7668cd3;
 ALTER TABLE IF EXISTS ONLY public.content_builder_custom_blocks DROP CONSTRAINT IF EXISTS fk_rails_59b0c3817e;
 ALTER TABLE IF EXISTS ONLY public.event_files DROP CONSTRAINT IF EXISTS fk_rails_577d1fb456;
@@ -153,6 +158,7 @@ ALTER TABLE IF EXISTS ONLY public.identities DROP CONSTRAINT IF EXISTS fk_rails_
 ALTER TABLE IF EXISTS ONLY public.permissions_custom_fields DROP CONSTRAINT IF EXISTS fk_rails_50335fc43f;
 ALTER TABLE IF EXISTS ONLY public.analytics_dimension_projects_fact_visits DROP CONSTRAINT IF EXISTS fk_rails_4ecebb6e8a;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_4aea6afa11;
+ALTER TABLE IF EXISTS ONLY public.form_logic_conditions DROP CONSTRAINT IF EXISTS fk_rails_48503e53ed;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_47abdd0847;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_46dd2ccfd1;
 ALTER TABLE IF EXISTS ONLY public.email_campaigns_examples DROP CONSTRAINT IF EXISTS fk_rails_465d6356b2;
@@ -174,6 +180,7 @@ ALTER TABLE IF EXISTS ONLY public.cosponsorships DROP CONSTRAINT IF EXISTS fk_ra
 ALTER TABLE IF EXISTS ONLY public.phases DROP CONSTRAINT IF EXISTS fk_rails_2c74f68dd3;
 ALTER TABLE IF EXISTS ONLY public.analysis_analyses DROP CONSTRAINT IF EXISTS fk_rails_2a92a64a56;
 ALTER TABLE IF EXISTS ONLY public.events_attendances DROP CONSTRAINT IF EXISTS fk_rails_29ccdf5b04;
+ALTER TABLE IF EXISTS ONLY public.form_logic_condition_options DROP CONSTRAINT IF EXISTS fk_rails_26b6f94abb;
 ALTER TABLE IF EXISTS ONLY public.areas_static_pages DROP CONSTRAINT IF EXISTS fk_rails_231f268568;
 ALTER TABLE IF EXISTS ONLY public.idea_import_files DROP CONSTRAINT IF EXISTS fk_rails_229b6de93f;
 ALTER TABLE IF EXISTS ONLY public.project_images DROP CONSTRAINT IF EXISTS fk_rails_2119c24213;
@@ -188,6 +195,7 @@ ALTER TABLE IF EXISTS ONLY public.project_files DROP CONSTRAINT IF EXISTS fk_rai
 ALTER TABLE IF EXISTS ONLY public.invites DROP CONSTRAINT IF EXISTS fk_rails_06b2d7a3a8;
 ALTER TABLE IF EXISTS ONLY public.internal_comments DROP CONSTRAINT IF EXISTS fk_rails_04be8cf6ba;
 ALTER TABLE IF EXISTS ONLY public.events DROP CONSTRAINT IF EXISTS fk_rails_0434b48643;
+ALTER TABLE IF EXISTS ONLY public.form_logic_conditions DROP CONSTRAINT IF EXISTS fk_rails_033474890c;
 ALTER TABLE IF EXISTS ONLY public.claim_tokens DROP CONSTRAINT IF EXISTS fk_rails_0176970569;
 ALTER TABLE IF EXISTS ONLY public.ai_assistant_runs DROP CONSTRAINT IF EXISTS fk_rails_0106f3c346;
 ALTER TABLE IF EXISTS ONLY public.analytics_dimension_locales_fact_visits DROP CONSTRAINT IF EXISTS fk_rails_00698f2e02;
@@ -397,6 +405,14 @@ DROP INDEX IF EXISTS public.index_groups_permissions_on_permission_id;
 DROP INDEX IF EXISTS public.index_groups_permissions_on_group_id;
 DROP INDEX IF EXISTS public.index_groups_on_slug;
 DROP INDEX IF EXISTS public.index_global_topics_on_include_in_onboarding;
+DROP INDEX IF EXISTS public.index_form_logic_rules_on_target_page_id;
+DROP INDEX IF EXISTS public.index_form_logic_rules_on_page_id_and_position;
+DROP INDEX IF EXISTS public.index_form_logic_rules_on_form_id;
+DROP INDEX IF EXISTS public.index_form_logic_rules_on_field_id_and_action_and_position;
+DROP INDEX IF EXISTS public.index_form_logic_conditions_on_source_field_id;
+DROP INDEX IF EXISTS public.index_form_logic_conditions_on_rule_id_and_position;
+DROP INDEX IF EXISTS public.index_form_logic_conditions_on_rule_id;
+DROP INDEX IF EXISTS public.index_form_logic_condition_options_on_option_id;
 DROP INDEX IF EXISTS public.index_followers_on_user_id;
 DROP INDEX IF EXISTS public.index_followers_on_followable_id_and_followable_type;
 DROP INDEX IF EXISTS public.index_followers_on_followable;
@@ -553,6 +569,7 @@ DROP INDEX IF EXISTS public.index_activities_on_acted_at;
 DROP INDEX IF EXISTS public.inappropriate_content_flags_flaggable;
 DROP INDEX IF EXISTS public.idx_on_webhooks_subscription_id_status_c35145e2df;
 DROP INDEX IF EXISTS public.idx_on_context_type_context_id_root_job_type_d5d424e7c3;
+DROP INDEX IF EXISTS public.idx_on_condition_id_option_id_cebbae9bc8;
 DROP INDEX IF EXISTS public.i_v_user;
 DROP INDEX IF EXISTS public.i_v_timestamp;
 DROP INDEX IF EXISTS public.i_v_referrer_type;
@@ -650,6 +667,9 @@ ALTER TABLE IF EXISTS ONLY public.groups_projects DROP CONSTRAINT IF EXISTS grou
 ALTER TABLE IF EXISTS ONLY public.groups DROP CONSTRAINT IF EXISTS groups_pkey;
 ALTER TABLE IF EXISTS ONLY public.groups_permissions DROP CONSTRAINT IF EXISTS groups_permissions_pkey;
 ALTER TABLE IF EXISTS ONLY public.global_topics DROP CONSTRAINT IF EXISTS global_topics_pkey;
+ALTER TABLE IF EXISTS ONLY public.form_logic_rules DROP CONSTRAINT IF EXISTS form_logic_rules_pkey;
+ALTER TABLE IF EXISTS ONLY public.form_logic_conditions DROP CONSTRAINT IF EXISTS form_logic_conditions_pkey;
+ALTER TABLE IF EXISTS ONLY public.form_logic_condition_options DROP CONSTRAINT IF EXISTS form_logic_condition_options_pkey;
 ALTER TABLE IF EXISTS ONLY public.followers DROP CONSTRAINT IF EXISTS followers_pkey;
 ALTER TABLE IF EXISTS ONLY public.flag_inappropriate_content_inappropriate_content_flags DROP CONSTRAINT IF EXISTS flag_inappropriate_content_inappropriate_content_flags_pkey;
 ALTER TABLE IF EXISTS ONLY public.files_transcripts DROP CONSTRAINT IF EXISTS files_transcripts_pkey;
@@ -824,6 +844,9 @@ DROP TABLE IF EXISTS public.groups_projects;
 DROP TABLE IF EXISTS public.groups_permissions;
 DROP TABLE IF EXISTS public.groups;
 DROP TABLE IF EXISTS public.global_topics;
+DROP TABLE IF EXISTS public.form_logic_rules;
+DROP TABLE IF EXISTS public.form_logic_conditions;
+DROP TABLE IF EXISTS public.form_logic_condition_options;
 DROP TABLE IF EXISTS public.followers;
 DROP TABLE IF EXISTS public.flag_inappropriate_content_inappropriate_content_flags;
 DROP TABLE IF EXISTS public.files_transcripts;
@@ -3014,6 +3037,59 @@ CREATE TABLE public.followers (
 
 
 --
+-- Name: form_logic_condition_options; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.form_logic_condition_options (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    condition_id uuid NOT NULL,
+    option_id uuid NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: form_logic_conditions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.form_logic_conditions (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    rule_id uuid NOT NULL,
+    "position" integer NOT NULL,
+    operator character varying NOT NULL,
+    source_field_id uuid NOT NULL,
+    value jsonb,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT form_logic_conditions_operator CHECK (((operator)::text = ANY ((ARRAY['present'::character varying, 'absent'::character varying, 'eq'::character varying, 'one_of'::character varying, 'none_of'::character varying, 'contains_any'::character varying, 'contains_all'::character varying, 'contains_other_than'::character varying, 'gt'::character varying, 'gte'::character varying, 'lt'::character varying, 'lte'::character varying])::text[])))
+);
+
+
+--
+-- Name: form_logic_rules; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.form_logic_rules (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    form_id uuid NOT NULL,
+    page_id uuid,
+    field_id uuid,
+    action character varying NOT NULL,
+    "position" integer NOT NULL,
+    match character varying DEFAULT 'all'::character varying NOT NULL,
+    target_page_id uuid,
+    target_end boolean DEFAULT false NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT form_logic_rules_action CHECK (((action)::text = ANY ((ARRAY['jump'::character varying, 'display'::character varying, 'required_if'::character varying])::text[]))),
+    CONSTRAINT form_logic_rules_match CHECK (((match)::text = ANY ((ARRAY['all'::character varying, 'any'::character varying])::text[]))),
+    CONSTRAINT form_logic_rules_owner CHECK (((((action)::text = 'jump'::text) AND (page_id IS NOT NULL) AND (field_id IS NULL)) OR (((action)::text <> 'jump'::text) AND (field_id IS NOT NULL) AND (page_id IS NULL)))),
+    CONSTRAINT form_logic_rules_target CHECK (((((action)::text = 'jump'::text) AND ((target_page_id IS NOT NULL) <> target_end)) OR (((action)::text <> 'jump'::text) AND (target_page_id IS NULL) AND (NOT target_end))))
+);
+
+
+--
 -- Name: global_topics; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4173,7 +4249,7 @@ CREATE VIEW public.reporting_input_question_answers AS
           ORDER BY t.key
          LIMIT 1)) AS question_label,
         CASE
-            WHEN ((q.input_type)::text = ANY (ARRAY[('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])) THEN NULL::text
+            WHEN ((q.input_type)::text = ANY (ARRAY[('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text, ('multipoint'::character varying)::text])) THEN NULL::text
             ELSE (a.value #>> '{}'::text[])
         END AS value_text,
         CASE
@@ -4194,11 +4270,11 @@ CREATE VIEW public.reporting_input_question_answers AS
     NULL::text AS statement_key,
     NULL::text AS statement_label,
         CASE
-            WHEN ((q.input_type)::text = ANY (ARRAY[('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])) THEN a.value
+            WHEN ((q.input_type)::text = ANY (ARRAY[('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text, ('multipoint'::character varying)::text])) THEN a.value
             ELSE NULL::jsonb
         END AS value_geojson
    FROM (((form_inputs i
-     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY (ARRAY[('text'::character varying)::text, ('multiline_text'::character varying)::text, ('select'::character varying)::text, ('select_image'::character varying)::text, ('checkbox'::character varying)::text, ('date'::character varying)::text, ('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text])))))
+     JOIN public.custom_fields q ON ((((q.resource_type)::text = 'CustomForm'::text) AND (q.resource_id = i.form_id) AND ((q.input_type)::text = ANY (ARRAY[('text'::character varying)::text, ('multiline_text'::character varying)::text, ('select'::character varying)::text, ('select_image'::character varying)::text, ('checkbox'::character varying)::text, ('date'::character varying)::text, ('number'::character varying)::text, ('linear_scale'::character varying)::text, ('rating'::character varying)::text, ('sentiment_linear_scale'::character varying)::text, ('file_upload'::character varying)::text, ('shapefile_upload'::character varying)::text, ('point'::character varying)::text, ('line'::character varying)::text, ('polygon'::character varying)::text, ('multipoint'::character varying)::text])))))
      JOIN public.custom_field_answers a ON ((((a.answerable_type)::text = 'Idea'::text) AND (a.answerable_id = i.id) AND ((a.key)::text = (q.key)::text))))
      CROSS JOIN LATERAL ( SELECT
                 CASE
@@ -6308,6 +6384,30 @@ ALTER TABLE ONLY public.followers
 
 
 --
+-- Name: form_logic_condition_options form_logic_condition_options_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_condition_options
+    ADD CONSTRAINT form_logic_condition_options_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: form_logic_conditions form_logic_conditions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_conditions
+    ADD CONSTRAINT form_logic_conditions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: form_logic_rules form_logic_rules_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_rules
+    ADD CONSTRAINT form_logic_rules_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: global_topics global_topics_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7068,6 +7168,13 @@ CREATE INDEX i_v_timestamp ON public.analytics_fact_visits USING btree (matomo_l
 --
 
 CREATE INDEX i_v_user ON public.analytics_fact_visits USING btree (dimension_user_id);
+
+
+--
+-- Name: idx_on_condition_id_option_id_cebbae9bc8; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX idx_on_condition_id_option_id_cebbae9bc8 ON public.form_logic_condition_options USING btree (condition_id, option_id);
 
 
 --
@@ -8163,6 +8270,62 @@ CREATE INDEX index_followers_on_user_id ON public.followers USING btree (user_id
 
 
 --
+-- Name: index_form_logic_condition_options_on_option_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_form_logic_condition_options_on_option_id ON public.form_logic_condition_options USING btree (option_id);
+
+
+--
+-- Name: index_form_logic_conditions_on_rule_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_form_logic_conditions_on_rule_id ON public.form_logic_conditions USING btree (rule_id);
+
+
+--
+-- Name: index_form_logic_conditions_on_rule_id_and_position; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_form_logic_conditions_on_rule_id_and_position ON public.form_logic_conditions USING btree (rule_id, "position");
+
+
+--
+-- Name: index_form_logic_conditions_on_source_field_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_form_logic_conditions_on_source_field_id ON public.form_logic_conditions USING btree (source_field_id);
+
+
+--
+-- Name: index_form_logic_rules_on_field_id_and_action_and_position; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_form_logic_rules_on_field_id_and_action_and_position ON public.form_logic_rules USING btree (field_id, action, "position") WHERE (field_id IS NOT NULL);
+
+
+--
+-- Name: index_form_logic_rules_on_form_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_form_logic_rules_on_form_id ON public.form_logic_rules USING btree (form_id);
+
+
+--
+-- Name: index_form_logic_rules_on_page_id_and_position; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_form_logic_rules_on_page_id_and_position ON public.form_logic_rules USING btree (page_id, "position") WHERE (page_id IS NOT NULL);
+
+
+--
+-- Name: index_form_logic_rules_on_target_page_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_form_logic_rules_on_target_page_id ON public.form_logic_rules USING btree (target_page_id);
+
+
+--
 -- Name: index_global_topics_on_include_in_onboarding; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -9216,7 +9379,7 @@ CREATE INDEX index_report_builder_reports_on_phase_id ON public.report_builder_r
 -- Name: index_report_builder_reports_on_project_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_report_builder_reports_on_project_id ON public.report_builder_reports USING btree (project_id);
+CREATE INDEX index_report_builder_reports_on_project_id ON public.report_builder_reports USING btree (project_id);
 
 
 --
@@ -9629,6 +9792,14 @@ ALTER TABLE ONLY public.claim_tokens
 
 
 --
+-- Name: form_logic_conditions fk_rails_033474890c; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_conditions
+    ADD CONSTRAINT fk_rails_033474890c FOREIGN KEY (source_field_id) REFERENCES public.custom_fields(id) ON DELETE RESTRICT;
+
+
+--
 -- Name: events fk_rails_0434b48643; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9738,6 +9909,14 @@ ALTER TABLE ONLY public.idea_import_files
 
 ALTER TABLE ONLY public.areas_static_pages
     ADD CONSTRAINT fk_rails_231f268568 FOREIGN KEY (static_page_id) REFERENCES public.static_pages(id);
+
+
+--
+-- Name: form_logic_condition_options fk_rails_26b6f94abb; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_condition_options
+    ADD CONSTRAINT fk_rails_26b6f94abb FOREIGN KEY (option_id) REFERENCES public.custom_field_options(id) ON DELETE RESTRICT;
 
 
 --
@@ -9909,6 +10088,14 @@ ALTER TABLE ONLY public.notifications
 
 
 --
+-- Name: form_logic_conditions fk_rails_48503e53ed; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_conditions
+    ADD CONSTRAINT fk_rails_48503e53ed FOREIGN KEY (rule_id) REFERENCES public.form_logic_rules(id) ON DELETE CASCADE;
+
+
+--
 -- Name: notifications fk_rails_4aea6afa11; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9994,6 +10181,14 @@ ALTER TABLE ONLY public.content_builder_custom_blocks
 
 ALTER TABLE ONLY public.ideas
     ADD CONSTRAINT fk_rails_5ac7668cd3 FOREIGN KEY (project_id) REFERENCES public.projects(id);
+
+
+--
+-- Name: form_logic_condition_options fk_rails_5b48015e2a; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_condition_options
+    ADD CONSTRAINT fk_rails_5b48015e2a FOREIGN KEY (condition_id) REFERENCES public.form_logic_conditions(id) ON DELETE CASCADE;
 
 
 --
@@ -10117,6 +10312,14 @@ ALTER TABLE ONLY public.email_campaigns_campaigns_groups
 
 
 --
+-- Name: form_logic_rules fk_rails_71dbc553d6; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_rules
+    ADD CONSTRAINT fk_rails_71dbc553d6 FOREIGN KEY (page_id) REFERENCES public.custom_fields(id) ON DELETE CASCADE;
+
+
+--
 -- Name: ideas fk_rails_730408dafc; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10146,6 +10349,14 @@ ALTER TABLE ONLY public.groups_projects
 
 ALTER TABLE ONLY public.analysis_additional_custom_fields
     ADD CONSTRAINT fk_rails_74744744a6 FOREIGN KEY (analysis_id) REFERENCES public.analysis_analyses(id);
+
+
+--
+-- Name: form_logic_rules fk_rails_74b9b0540c; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_rules
+    ADD CONSTRAINT fk_rails_74b9b0540c FOREIGN KEY (field_id) REFERENCES public.custom_fields(id) ON DELETE CASCADE;
 
 
 --
@@ -10885,6 +11096,14 @@ ALTER TABLE ONLY public.project_reviews
 
 
 --
+-- Name: form_logic_rules fk_rails_dea9719106; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_rules
+    ADD CONSTRAINT fk_rails_dea9719106 FOREIGN KEY (target_page_id) REFERENCES public.custom_fields(id) ON DELETE RESTRICT;
+
+
+--
 -- Name: files_projects fk_rails_df4dbb0098; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10898,6 +11117,14 @@ ALTER TABLE ONLY public.files_projects
 
 ALTER TABLE ONLY public.baskets_ideas
     ADD CONSTRAINT fk_rails_dfb57cbce2 FOREIGN KEY (basket_id) REFERENCES public.baskets(id);
+
+
+--
+-- Name: form_logic_rules fk_rails_e1bb306f8a; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_rules
+    ADD CONSTRAINT fk_rails_e1bb306f8a FOREIGN KEY (form_id) REFERENCES public.custom_forms(id) ON DELETE CASCADE;
 
 
 --
@@ -11067,6 +11294,10 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261203150100'),
+('20261203120000'),
+('20261202115900'),
+('20261130092521'),
 ('20261124133741'),
 ('20261113090000'),
 ('20261106130200'),

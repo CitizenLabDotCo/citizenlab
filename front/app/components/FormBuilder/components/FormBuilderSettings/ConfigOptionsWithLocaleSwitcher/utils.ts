@@ -61,7 +61,6 @@ export const updateFormOnMultlinePaste = ({
           ...option.title_multiloc,
           [locale]: sanitizeLine(line),
         },
-        ...(!option.id && !option.temp_id ? { temp_id: generateTempId() } : {}),
       });
     } else {
       append({

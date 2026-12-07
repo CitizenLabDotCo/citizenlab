@@ -43,6 +43,28 @@ describe CustomFields::Options::DestroyService do
       end
     end
 
+    context 'when an option that logic rows refer to is destroyed' do
+      let(:form) { create(:custom_form) }
+      let!(:page1) { create(:custom_field_page, resource: form) }
+      let!(:select) { create(:custom_field_select, :with_options, resource: form) }
+      let!(:page2) { create(:custom_field_page, resource: form) }
+      let(:option1) { select.options.first }
+      let(:option2) { select.options.second }
+
+      before do
+        select.update!(logic: { rules: [{ if: option1.id, goto_page_id: page2.id }, { if: option2.id, goto_page_id: page2.id }] })
+        FormLogic::Store.sync_from_stored!(form)
+      end
+
+      it 'keeps the rows in step with the stored logic' do
+        service.destroy!(option1, current_user)
+
+        expect(FormLogicConditionOption.where(option_id: option1.id)).to be_empty
+        expect(FormLogicConditionOption.where(option_id: option2.id).count).to eq 1
+        expect(FormLogic::StoreCheck.diff(form)).to be_nil
+      end
+    end
+
     context 'when an option with logic of a legacy multiselect field is destroyed' do
       let(:multiselect_field) { create(:custom_field_multiselect, :with_options, :for_custom_form, created_at: Time.utc(2025, 6, 1)) }
       let(:option) { multiselect_field.options.first }
@@ -71,6 +93,11 @@ describe CustomFields::Options::DestroyService do
         service.destroy!(option, current_user)
 
         expect(select_field.reload.logic).to eq('rules' => [{ 'if' => 'any_other_answer', 'goto_page_id' => page.id }])
+      end
+
+      it 'leaves the field untouched when the destroyed option has no rule' do
+        expect { service.destroy!(select_field.options.second, current_user) }
+          .not_to(change { select_field.reload.updated_at })
       end
     end
 

@@ -71,18 +71,30 @@ export const getTitleFromAnswerId = (
   return undefined;
 };
 
-export const getTitleFromPageId = (
-  pageId: string | undefined,
-  pageMessage: string,
-  fieldNumbers: Record<string, number>,
-  formCustomFields: IFlatCustomField[],
-  lastPageMessage: string
-) => {
+export const getTitleFromPageId = ({
+  pageId,
+  fieldNumbers,
+  formCustomFields,
+  pageMessage,
+  lastPageMessage,
+  pageNotInFormMessage,
+}: {
+  pageId: string | undefined;
+  fieldNumbers: Record<string, number>;
+  formCustomFields: IFlatCustomField[];
+  pageMessage: string;
+  lastPageMessage: string;
+  pageNotInFormMessage: string;
+}) => {
   if (!pageId) return;
 
   const lastCustomField = formCustomFields[formCustomFields.length - 1];
   if (pageId === lastCustomField.id) {
     return lastPageMessage;
+  }
+
+  if (!(pageId in fieldNumbers)) {
+    return pageNotInFormMessage;
   }
 
   return `${pageMessage} ${fieldNumbers[pageId]}`;

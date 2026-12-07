@@ -31,11 +31,11 @@ describe('Survey logic in the builder', () => {
 
     createSurveyWithFields(
       [
-        firstPage('p1'),
+        firstPage(),
         ratingQuestion({ title: ratingTitle }),
-        page('p2', 'Page two'),
+        page('Page two'),
         textQuestion('Question on page two'),
-        endPage('end'),
+        endPage(),
       ],
       (id) => {
         projectId = id;

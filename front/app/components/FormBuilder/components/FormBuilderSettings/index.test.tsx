@@ -1,10 +1,9 @@
 import React from 'react';
 
-import { FormProvider, useForm } from 'react-hook-form';
-
 import {
   ICustomFieldInputType,
-  IFlatCustomFieldWithIndex,
+  ICustomFieldSettingsTab,
+  IFlatCustomField,
 } from 'api/custom_fields/types';
 
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
@@ -35,8 +34,8 @@ const builderConfig: ResolvedFormBuilderConfig = {
 
 const makeField = (
   inputType: ICustomFieldInputType,
-  attributes: Partial<IFlatCustomFieldWithIndex> = {}
-): IFlatCustomFieldWithIndex => ({
+  attributes: Partial<IFlatCustomField> = {}
+): IFlatCustomField => ({
   ...makeCustomField({
     id: 'field-1',
     key: 'field_1',
@@ -44,29 +43,27 @@ const makeField = (
     title_multiloc: { en: 'Field' },
     created_at: '2025-06-01T00:00:00.000Z',
   }),
-  index: 0,
+  id: 'field-1',
   ...attributes,
 });
 
 const renderSettings = (
-  field: IFlatCustomFieldWithIndex,
-  config: ResolvedFormBuilderConfig = builderConfig
+  field: IFlatCustomField,
+  config: ResolvedFormBuilderConfig = builderConfig,
+  tab: ICustomFieldSettingsTab = 'content'
 ) => {
-  const Wrapper = () => {
-    const methods = useForm({ defaultValues: { customFields: [field] } });
-
-    return (
-      <FormProvider {...methods}>
-        <FormBuilderSettings
-          field={field}
-          closeSettings={() => undefined}
-          builderConfig={config}
-        />
-      </FormProvider>
-    );
-  };
-
-  render(<Wrapper />);
+  render(
+    <FormBuilderSettings
+      field={field}
+      fields={[field]}
+      onChange={() => undefined}
+      currentTab={tab}
+      setCurrentTab={() => undefined}
+      showAllErrors={false}
+      closeSettings={() => undefined}
+      builderConfig={config}
+    />
+  );
 };
 
 const multiselectRules = {
@@ -149,7 +146,7 @@ describe('FormBuilderSettings logic tab', () => {
   });
 
   it('opens on the logic tab when asked to', () => {
-    renderSettings(makeField('select', { defaultTab: 'logic' }));
+    renderSettings(makeField('select'), builderConfig, 'logic');
 
     expect(screen.getByText('Logic settings')).toBeInTheDocument();
     expect(screen.queryByText('Content settings')).not.toBeInTheDocument();

@@ -1,14 +1,20 @@
-import React, { useState } from 'react';
+import React, { Dispatch, SetStateAction } from 'react';
 
 import {
   Label,
   ColorPickerInput,
+  Text,
   calculateContrastRatio,
   hexToRgb,
 } from '@citizenlab/cl2-component-library';
 import { get } from 'lodash-es';
 import styled from 'styled-components';
 import { UploadFile } from 'typings';
+
+import { IUpdatedAppConfigurationProperties } from 'api/app_configuration/types';
+
+import useFeatureFlag from 'hooks/useFeatureFlag';
+import { WidgetTheme } from 'hooks/useWidgetTheme';
 
 import {
   Section,
@@ -23,6 +29,8 @@ import Warning from 'components/UI/Warning';
 import { FormattedMessage } from 'utils/cl-intl';
 
 import messages from './messages';
+import { BrandingColors } from './types';
+import WidgetThemePicker from './WidgetThemePicker';
 
 const ContrastWarning = styled(Warning)`
   margin-top: 10px;
@@ -30,24 +38,15 @@ const ContrastWarning = styled(Warning)`
 
 interface Props {
   logo: UploadFile[] | null;
-  setAttributesDiff: (state: any) => void;
-  getSetting: (setting: string) => any;
+  colors: BrandingColors;
+  widgetTheme: WidgetTheme;
+  setAttributesDiff: Dispatch<
+    SetStateAction<IUpdatedAppConfigurationProperties>
+  >;
   setLogo: (logo: UploadFile[] | null) => void;
 }
 
-interface ContrastRatios {
-  color_main: number | null;
-  color_secondary: number | null;
-  color_text: number | null;
-}
-
-interface ContrastRatioWarnings {
-  color_main: boolean;
-  color_secondary: boolean;
-  color_text: boolean;
-}
-
-type TenantColor = keyof ContrastRatios;
+type TenantColor = keyof BrandingColors;
 
 const TENANT_COLORS: TenantColor[] = [
   'color_main',
@@ -55,40 +54,25 @@ const TENANT_COLORS: TenantColor[] = [
   'color_text',
 ];
 
-export default ({ logo, setAttributesDiff, getSetting, setLogo }: Props) => {
-  const [contrastRatios, setContrastRatios] = useState<ContrastRatios>({
-    color_main: null,
-    color_secondary: null,
-    color_text: null,
-  });
+const contrastRatioWithWhite = (hexColor: string) => {
+  const rgbColor = hexToRgb(hexColor);
+  if (!rgbColor) return null;
 
-  const [contrastRatioWarnings, setContrastRatioWarnings] =
-    useState<ContrastRatioWarnings>({
-      color_main: false,
-      color_secondary: false,
-      color_text: false,
-    });
+  const { r, g, b } = rgbColor;
+  return calculateContrastRatio([255, 255, 255], [r, g, b]);
+};
+
+export default ({
+  logo,
+  colors,
+  widgetTheme,
+  setAttributesDiff,
+  setLogo,
+}: Props) => {
+  const themedWidgetsEnabled = useFeatureFlag({ name: 'themed_widgets' });
 
   const handleColorPickerOnChange =
     (colorName: TenantColor) => (hexColor: string) => {
-      let contrastRatio: number | null = null;
-      const rgbColor = hexToRgb(hexColor);
-
-      if (rgbColor) {
-        const { r, g, b } = rgbColor;
-        contrastRatio = calculateContrastRatio([255, 255, 255], [r, g, b]);
-      }
-
-      setContrastRatios((state) => ({
-        ...state,
-        [colorName]: contrastRatio,
-      }));
-
-      setContrastRatioWarnings((state) => ({
-        ...state,
-        [colorName]: contrastRatio && contrastRatio < 4.5 ? true : false,
-      }));
-
       setAttributesDiff((attributesDiff) => {
         return {
           ...attributesDiff,
@@ -102,6 +86,19 @@ export default ({ logo, setAttributesDiff, getSetting, setLogo }: Props) => {
         };
       });
     };
+
+  const handleWidgetThemeChange = (newWidgetTheme: WidgetTheme) => {
+    setAttributesDiff((attributesDiff) => ({
+      ...attributesDiff,
+      settings: {
+        ...attributesDiff.settings,
+        themed_widgets: {
+          ...attributesDiff.settings?.themed_widgets,
+          widget_theme: newWidgetTheme,
+        },
+      },
+    }));
+  };
 
   const handleLogoOnAdd = (newImage: UploadFile[]) => {
     setLogo([newImage[0]]);
@@ -141,7 +138,11 @@ export default ({ logo, setAttributesDiff, getSetting, setLogo }: Props) => {
         <FormattedMessage {...messages.brandingTitle} />
       </SectionTitle>
       <SectionDescription>
-        <FormattedMessage {...messages.brandingDescription} />
+        <FormattedMessage
+          {...(themedWidgetsEnabled
+            ? messages.brandingDescriptionWithWidgetTheme
+            : messages.brandingDescription)}
+        />
       </SectionDescription>
 
       <SubSectionTitle className="intercom-settings-tab-branding-colors">
@@ -149,12 +150,12 @@ export default ({ logo, setAttributesDiff, getSetting, setLogo }: Props) => {
       </SubSectionTitle>
 
       {TENANT_COLORS.map((colorName) => {
-        const contrastRatioOfColor = contrastRatios[colorName];
-        const contrastRatioWarningOfColor = contrastRatioWarnings[colorName];
+        const color = colors[colorName];
+        const contrastRatio = color ? contrastRatioWithWhite(color) : null;
 
         return (
           <SectionField key={colorName}>
-            <Label>
+            <Label htmlFor={`color-input-${colorName}`}>
               <FormattedMessage
                 {...{
                   color_main: messages.color_primary,
@@ -163,12 +164,22 @@ export default ({ logo, setAttributesDiff, getSetting, setLogo }: Props) => {
                 }[colorName]}
               />
             </Label>
-            <ColorPickerInput
-              type="text"
-              value={getSetting(`core.${colorName}`)}
-              onChange={handleColorPickerOnChange(colorName)}
-            />
-            {contrastRatioWarningOfColor && contrastRatioOfColor && (
+            {color && (
+              <ColorPickerInput
+                id={`color-input-${colorName}`}
+                type="text"
+                value={color}
+                onChange={handleColorPickerOnChange(colorName)}
+              />
+            )}
+            {colorName === 'color_secondary' && themedWidgetsEnabled && (
+              <Text mt="8px" mb="0px" variant="bodyS" color="textSecondary">
+                <FormattedMessage
+                  {...messages.secondaryColorThemedWidgetsHint}
+                />
+              </Text>
+            )}
+            {contrastRatio !== null && contrastRatio < 4.5 && (
               <ContrastWarning>
                 <FormattedMessage
                   {...messages.contrastRatioTooLow}
@@ -183,7 +194,7 @@ export default ({ logo, setAttributesDiff, getSetting, setLogo }: Props) => {
                       </a>
                     ),
                     lineBreak: <br />,
-                    contrastRatio: contrastRatioOfColor.toFixed(2),
+                    contrastRatio: contrastRatio.toFixed(2),
                   }}
                 />
               </ContrastWarning>
@@ -191,6 +202,12 @@ export default ({ logo, setAttributesDiff, getSetting, setLogo }: Props) => {
           </SectionField>
         );
       })}
+
+      <WidgetThemePicker
+        value={widgetTheme}
+        colors={colors}
+        onChange={handleWidgetThemeChange}
+      />
 
       <SectionField key={'logo'}>
         <SubSectionTitle>

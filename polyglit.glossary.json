@@ -225,6 +225,9 @@
   "custom content": {
     "nl-NL": "aangepaste inhoud"
   },
+  "Mill Road": {
+    "de-DE": "Bahnhofsstraße"
+  },
   "map layers": {
     "nl-NL": "kaartlagen"
   },
@@ -448,6 +451,9 @@
   "FormSync": {
     "de-DE": "Papier-Scans",
     "nl-NL": "FormSync"
+  },
+  "participants": {
+    "de-DE": "Teilnehmende"
   },
   "save": {
     "da-DK": "gem",

@@ -1,0 +1,283 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe FormLogic::Store do
+  let(:form) { create(:custom_form) }
+  let!(:page1) { create(:custom_field_page, resource: form, key: 'page1') }
+  let!(:often) { create(:custom_field_select, resource: form, key: 'often') }
+  let!(:never) { create(:custom_field_option, custom_field: often, key: 'never') }
+  let!(:monthly) { create(:custom_field_option, custom_field: often, key: 'monthly') }
+  let!(:daily) { create(:custom_field_option, custom_field: often, key: 'daily') }
+  let!(:page2) { create(:custom_field_page, resource: form, key: 'page2') }
+  let!(:satisfied) { create(:custom_field_linear_scale, resource: form, key: 'satisfied', maximum: 5) }
+  let!(:page3) { create(:custom_field_page, resource: form, key: 'page3') }
+  let!(:page4) { create(:custom_field_page, resource: form, key: 'page4') }
+  let!(:end_page) { create(:custom_field_form_end_page, resource: form) }
+
+  def rows
+    FormLogicRule.where(form_id: form.id).includes(conditions: :condition_options).order(:page_id, :field_id, :position).map do |rule|
+      {
+        owner: rule.page_id || rule.field_id, action: rule.action, position: rule.position, match: rule.match,
+        target: rule.target_end ? :end : rule.target_page_id,
+        conditions: rule.conditions.map do |condition|
+          [condition.source_field_id, condition.operator, condition.value, condition.condition_options.map(&:option_id).sort].compact
+        end
+      }
+    end
+  end
+
+  # Option lists are sets: rows keep them in option order.
+  def sorted_lists(logic)
+    case logic
+    when Hash then logic.to_h { |key, value| [key, key == 'value' && value.is_a?(Array) ? value.sort_by(&:to_s) : sorted_lists(value)] }
+    when Array then logic.map { |value| sorted_lists(value) }
+    else logic
+    end
+  end
+
+  def stored_engine_logic
+    sorted_lists(FormLogic.normalize(form.custom_fields.order(:ordering).to_a).logic)
+  end
+
+  describe '.sync_from_stored!' do
+    it 'stores the rules of a question as jumps of its page, farthest target first, with the page default last' do
+      often.update!(logic: { 'rules' => [
+        { 'if' => monthly.id, 'goto_page_id' => page3.id },
+        { 'if' => never.id, 'goto_page_id' => end_page.id },
+        { 'if' => 'any_other_answer', 'goto_page_id' => page4.id },
+        { 'if' => 'no_answer', 'goto_page_id' => page2.id }
+      ] })
+      page1.update!(logic: { 'next_page_id' => page3.id })
+
+      described_class.sync_from_stored!(form)
+
+      expect(rows).to contain_exactly(
+        { owner: page1.id, action: 'jump', position: 0, match: 'all', target: end_page.id, conditions: [[often.id, 'one_of', [never.id]]] },
+        { owner: page1.id, action: 'jump', position: 1, match: 'all', target: page4.id, conditions: [[often.id, 'none_of', [monthly.id, never.id].sort]] },
+        { owner: page1.id, action: 'jump', position: 2, match: 'all', target: page3.id, conditions: [[often.id, 'one_of', [monthly.id]]] },
+        { owner: page1.id, action: 'jump', position: 3, match: 'all', target: page2.id, conditions: [[often.id, 'absent', []]] },
+        { owner: page1.id, action: 'jump', position: 4, match: 'all', target: page3.id, conditions: [] }
+      )
+      expect(sorted_lists(described_class.read(form))).to eq(stored_engine_logic)
+    end
+
+    it 'stores scale values as literals' do
+      satisfied.update!(logic: { 'rules' => [
+        { 'if' => 1, 'goto_page_id' => page4.id },
+        { 'if' => 'any_other_answer', 'goto_page_id' => page3.id }
+      ] })
+
+      described_class.sync_from_stored!(form)
+
+      expect(rows).to contain_exactly(
+        { owner: page2.id, action: 'jump', position: 0, match: 'all', target: page4.id, conditions: [[satisfied.id, 'eq', 1, []]] },
+        { owner: page2.id, action: 'jump', position: 1, match: 'all', target: page3.id, conditions: [[satisfied.id, 'none_of', [1], []]] }
+      )
+      expect(sorted_lists(described_class.read(form))).to eq(stored_engine_logic)
+    end
+
+    it 'stores legacy multiselect rules with the multiple choice operators' do
+      topics = create(:custom_field_multiselect, resource: form, key: 'topics', created_at: Time.utc(2025, 6, 1))
+      topics.insert_at(page3.reload.ordering + 1)
+      playground = create(:custom_field_option, custom_field: topics, key: 'playground')
+      create(:custom_field_option, custom_field: topics, key: 'paths')
+      topics.update_column(:logic, { 'rules' => [
+        { 'if' => playground.id, 'goto_page_id' => page4.id },
+        { 'if' => 'any_other_answer', 'goto_page_id' => end_page.id }
+      ] })
+
+      described_class.sync_from_stored!(form)
+
+      expect(rows.map { |row| row[:conditions] }).to eq([
+        [[topics.id, 'contains_other_than', [playground.id]]],
+        [[topics.id, 'contains_any', [playground.id]]]
+      ])
+      expect(sorted_lists(described_class.read(form))).to eq(stored_engine_logic)
+    end
+
+    it 'stores a target the walk cannot go to as the end, and a missing target as the next page' do
+      often.update_column(:logic, { 'rules' => [
+        { 'if' => never.id, 'goto_page_id' => SecureRandom.uuid },
+        { 'if' => monthly.id, 'goto_page_id' => page1.id },
+        { 'if' => daily.id, 'goto_page_id' => nil }
+      ] })
+      page3.update_column(:logic, { 'next_page_id' => 'form_end' })
+
+      described_class.sync_from_stored!(form)
+
+      expect(rows.map { |row| [row[:owner], row[:target]] }).to contain_exactly(
+        [page1.id, :end], [page1.id, :end], [page1.id, page2.id], [page3.id, :end]
+      )
+    end
+
+    it 'keeps the rules of a disabled question' do
+      often.update!(logic: { 'rules' => [{ 'if' => never.id, 'goto_page_id' => page3.id }] })
+      often.update_column(:enabled, false)
+
+      described_class.sync_from_stored!(form)
+
+      expect(rows.size).to eq(1)
+    end
+
+    it 'replaces the rows the form had' do
+      often.update!(logic: { 'rules' => [{ 'if' => never.id, 'goto_page_id' => page3.id }] })
+      described_class.sync_from_stored!(form)
+      often.update!(logic: {})
+
+      described_class.sync_from_stored!(form)
+
+      expect(rows).to be_empty
+    end
+
+    it 'returns what the normalizer dropped' do
+      often.update_column(:logic, { 'rules' => [{ 'if' => SecureRandom.uuid, 'goto_page_id' => page3.id }] })
+
+      expect(described_class.sync_from_stored!(form)).to match([hash_including(field_id: often.id, reason: :unknown_option)])
+      expect(rows).to be_empty
+    end
+  end
+
+  describe '.write! and .read' do
+    let(:fields) { form.custom_fields.order(:ordering).to_a }
+
+    it 'round-trips display and required_if rules with all, any and several rules' do
+      logic = {
+        satisfied.id => {
+          'display' => { 'any' => [
+            { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id, monthly.id] }, { 'field' => often.id, 'op' => 'present' }] },
+            { 'field' => often.id, 'op' => 'absent' }
+          ] },
+          'required_if' => { 'any' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [daily.id] }, { 'field' => often.id, 'op' => 'absent' }] }
+        }
+      }
+
+      described_class.write!(form, fields, logic)
+
+      expect(rows.map { |row| row.slice(:action, :position, :match) }).to contain_exactly(
+        { action: 'display', position: 0, match: 'all' },
+        { action: 'display', position: 1, match: 'all' },
+        { action: 'required_if', position: 0, match: 'any' }
+      )
+      expect(described_class.read(form)).to eq(logic)
+    end
+
+    it 'drops a rule on a question that is not in the form, and an option list without known options' do
+      logic = { page1.id => { 'jumps' => [
+        { 'when' => { 'field' => SecureRandom.uuid, 'op' => 'present' }, 'goto' => page3.id },
+        { 'when' => { 'field' => often.id, 'op' => 'one_of', 'value' => [SecureRandom.uuid] }, 'goto' => page3.id },
+        { 'when' => { 'field' => often.id, 'op' => 'none_of', 'value' => [SecureRandom.uuid] }, 'goto' => page4.id }
+      ] } }
+
+      described_class.write!(form, fields, logic)
+
+      expect(described_class.read(form)).to eq(page1.id => { 'jumps' => [{ 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => page4.id }] })
+    end
+
+    it 'refuses conditions that are not flat' do
+      logic = { satisfied.id => { 'display' => { 'not' => { 'field' => often.id, 'op' => 'absent' } } } }
+
+      expect { described_class.write!(form, fields, logic) }.to raise_error(described_class::UnsupportedLogic)
+    end
+  end
+
+  describe 'deleting what the rows refer to' do
+    let(:fields) { form.custom_fields.order(:ordering).to_a }
+
+    def write(jumps)
+      described_class.write!(form, fields, page1.id => { 'jumps' => jumps })
+    end
+
+    it 'takes a deleted option out of a list' do
+      write([{ 'when' => { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id, monthly.id] }, 'goto' => page3.id }])
+
+      never.destroy!
+
+      expect(described_class.read(form)[page1.id]['jumps'].first['when']['value']).to eq([monthly.id])
+    end
+
+    it 'drops a rule whose list loses its last option, or a contains_all rule' do
+      write([{ 'when' => { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }, 'goto' => page3.id }])
+
+      never.destroy!
+
+      expect(described_class.read(form)).to eq({})
+    end
+
+    it 'turns an emptied excluding list into any answer' do
+      write([{ 'when' => { 'field' => often.id, 'op' => 'none_of', 'value' => [never.id] }, 'goto' => page3.id }])
+
+      never.destroy!
+
+      expect(described_class.read(form)[page1.id]['jumps'].first['when']).to eq('field' => often.id, 'op' => 'present')
+    end
+
+    it 'drops a rule that uses a deleted question' do
+      write([
+        { 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => page3.id },
+        { 'when' => { 'field' => satisfied.id, 'op' => 'present' }, 'goto' => page4.id }
+      ])
+
+      often.destroy!
+
+      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'field' => satisfied.id, 'op' => 'present' }, 'goto' => page4.id }])
+    end
+
+    it 'takes a deleted question out of an any rule, and keeps the rule' do
+      write([{ 'when' => { 'any' => [
+        { 'field' => often.id, 'op' => 'present' },
+        { 'field' => satisfied.id, 'op' => 'gte', 'value' => 4 }
+      ] }, 'goto' => page4.id }])
+
+      often.destroy!
+
+      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'field' => satisfied.id, 'op' => 'gte', 'value' => 4 }, 'goto' => page4.id }])
+    end
+
+    it 'drops an any rule when only the deleted question is left, or when it asks for no answer' do
+      write([
+        { 'when' => { 'any' => [{ 'field' => often.id, 'op' => 'present' }, { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }] }, 'goto' => page3.id },
+        { 'when' => { 'any' => [{ 'field' => often.id, 'op' => 'absent' }, { 'field' => satisfied.id, 'op' => 'present' }] }, 'goto' => page4.id }
+      ])
+
+      often.destroy!
+
+      expect(described_class.read(form)).to eq({})
+    end
+
+    it 'takes a condition that can no longer match because of a deleted option out of an any rule' do
+      write([{ 'when' => { 'any' => [
+        { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] },
+        { 'field' => satisfied.id, 'op' => 'present' }
+      ] }, 'goto' => page4.id }])
+
+      never.destroy!
+
+      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'field' => satisfied.id, 'op' => 'present' }, 'goto' => page4.id }])
+    end
+
+    it 'ends the survey instead of jumping to a deleted page' do
+      write([{ 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => page3.id }])
+
+      page3.destroy!
+
+      expect(described_class.read(form)[page1.id]['jumps'].first['goto']).to eq(FormLogic::END_TARGET)
+    end
+
+    it 'drops the rules of a deleted page' do
+      write([{ 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => page3.id }])
+
+      page1.destroy!
+
+      expect(described_class.read(form)).to eq({})
+    end
+
+    it 'deletes the rows with their form' do
+      write([{ 'when' => { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }, 'goto' => page3.id }])
+
+      form.destroy!
+
+      expect(FormLogicRule.count + FormLogicCondition.count + FormLogicConditionOption.count).to eq(0)
+    end
+  end
+end
