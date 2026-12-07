@@ -74,7 +74,7 @@ resource 'AI assistant tool calls' do
           do_request
 
           assert_status 422
-          expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'tool_call_is_a_question'
+          expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'tool_call_needs_answers'
           expect(tool_call.reload.status).to eq('awaiting_user')
         end
       end

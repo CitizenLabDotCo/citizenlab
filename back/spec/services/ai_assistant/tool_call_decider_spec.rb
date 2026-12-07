@@ -147,13 +147,13 @@ describe AIAssistant::ToolCallDecider do
     it 'refuses to mark a change as done with answers' do
       tool_call.update!(status: 'awaiting_user')
 
-      expect(described_class.new(tool_call, user).answer!(answers)).to eq(:not_a_question)
+      expect(described_class.new(tool_call, user).answer!(answers)).to eq(:needs_approval)
       expect(tool_call.reload.status).to eq('awaiting_user')
     end
 
     it 'refuses to approve or reject the questions' do
-      expect(described_class.new(question, user).approve!).to eq(:is_a_question)
-      expect(described_class.new(question, user).reject!).to eq(:is_a_question)
+      expect(described_class.new(question, user).approve!).to eq(:needs_answers)
+      expect(described_class.new(question, user).reject!).to eq(:needs_answers)
       expect(question.reload.status).to eq('awaiting_user')
     end
 

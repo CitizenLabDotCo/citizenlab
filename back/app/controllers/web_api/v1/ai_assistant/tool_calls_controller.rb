@@ -38,10 +38,10 @@ class WebApi::V1::AIAssistant::ToolCallsController < ApplicationController
       render json: { errors: { base: [{ error: 'tool_call_expired' }] } }, status: :unprocessable_entity
     when :not_awaiting_user
       render json: { errors: { base: [{ error: 'tool_call_not_awaiting_user' }] } }, status: :conflict
-    when :not_a_question
-      render json: { errors: { base: [{ error: 'tool_call_not_a_question' }] } }, status: :unprocessable_entity
-    when :is_a_question
-      render json: { errors: { base: [{ error: 'tool_call_is_a_question' }] } }, status: :unprocessable_entity
+    when :needs_approval
+      render json: { errors: { base: [{ error: 'tool_call_needs_approval' }] } }, status: :unprocessable_entity
+    when :needs_answers
+      render json: { errors: { base: [{ error: 'tool_call_needs_answers' }] } }, status: :unprocessable_entity
     when :invalid_answers
       render json: { errors: { answers: [{ error: 'invalid' }] } }, status: :unprocessable_entity
     when :too_long

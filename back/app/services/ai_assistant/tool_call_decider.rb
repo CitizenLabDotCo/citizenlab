@@ -6,8 +6,8 @@ module AIAssistant
   # decided, the conversation continues so the model can react to the outcome.
   #
   # Returns :ok, :busy (the conversation isn't waiting for a decision), :expired,
-  # :not_awaiting_user (already decided), :is_a_question for an approval or rejection of
-  # questions, or for answers :not_a_question, :invalid_answers or :too_long.
+  # :not_awaiting_user (already decided), :needs_answers for an approval or rejection of
+  # questions, or for answers :needs_approval, :invalid_answers or :too_long.
   class ToolCallDecider
     def initialize(tool_call, user)
       @tool_call = tool_call
@@ -16,13 +16,13 @@ module AIAssistant
     end
 
     def approve!
-      return :is_a_question if @tool_call.question?
+      return :needs_answers if @tool_call.question?
 
       decide(approved: true, action: 'approved') { run_tool }
     end
 
     def reject!(reason = nil)
-      return :is_a_question if @tool_call.question?
+      return :needs_answers if @tool_call.question?
 
       reason = reason.presence
       decide(approved: false, action: 'rejected', reason:) do
@@ -32,7 +32,7 @@ module AIAssistant
 
     # The answers to an ask_user call become its result, like the output of any other tool.
     def answer!(answers)
-      return :not_a_question unless @tool_call.question?
+      return :needs_approval unless @tool_call.question?
 
       # Only a call the user can still decide on is sure to hold valid questions.
       undecidable = why_not_decidable
