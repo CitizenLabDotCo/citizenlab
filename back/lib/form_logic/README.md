@@ -112,7 +112,7 @@ Project copies and tenant templates copy the rows.
 | E6 Builder save | `update_all_service.rb` | `Pruner`, `Validator` |
 
 The builder keeps today's per-question view ("if this answer, go to that page"): it reads and
-writes a page's jumps through `components/FormBuilder/logic/jumps.ts`.
+writes a page's jumps through `components/FormBuilder/edit/logic.ts`.
 
 Not done: `SubmissionGuard` on idea create and update.
 
