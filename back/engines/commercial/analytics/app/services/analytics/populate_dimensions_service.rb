@@ -8,6 +8,7 @@ module Analytics
         populate_types
       end
 
+      # Inserts only the missing types, so it does not rely on the unique index to skip the rest.
       def populate_types
         missing = types.as_json - Analytics::DimensionType.all.as_json(only: %i[name parent])
         Analytics::DimensionType.insert_all(missing) if missing.any?
