@@ -26,9 +26,9 @@ module ReportBuilder
       # with room for corrections. A run that needs more than this is not converging.
       MAX_ROUNDS = 32
 
-      # A turn's wall clock. The round cap bounds the model; this bounds everything
-      # else: a slow database or a renderer that hangs must not keep a job going all
-      # night. Read between rounds, like the cancel flag.
+      # A turn's working time, over all its attempts. The round cap bounds the model;
+      # this bounds everything else: a slow database or a renderer that hangs must not
+      # keep a job going all night. Read between rounds, like the cancel flag.
       MAX_TURN_SECONDS = 60 * 60
 
       # The whole layout must fit one reply, or the loop degenerates into
@@ -42,6 +42,11 @@ module ReportBuilder
       HTTP_READ_TIMEOUT_SECONDS = 900
       HTTP_OPEN_TIMEOUT_SECONDS = 10
 
+      # The two conversations of a generation, as a checkpoint names them: writing the
+      # report, and repairing what the render found.
+      COMPOSE_STAGE = 'compose'
+      REVIEW_STAGE = 'review'
+
       # Query results go into the transcript, so they are sampled rather than passed
       # whole: the model needs the shape and the spread, not every row.
       SAMPLE_ROWS = 15
@@ -52,8 +57,13 @@ module ReportBuilder
       # @param author [User, nil] who the authored blocks are attributed to.
       # @param run_record [AIAssistant::Run, nil] this run's row. Its messages are
       #   written to the report's conversation as they happen, the versions it writes
-      #   point back at it, and it carries the cancel flag the loop reads.
-      def initialize(project, locale:, phase: nil, author: nil, client: nil, layout_record: nil, run_record: nil)
+      #   point back at it, it carries the cancel flag the loop reads, and its
+      #   checkpoint is what a later attempt continues from.
+      # @param heartbeat [#call, nil] called with every checkpoint, so whoever watches
+      #   the job sees it is alive as often as the run row does.
+      def initialize(
+        project, locale:, phase: nil, author: nil, client: nil, layout_record: nil, run_record: nil, heartbeat: nil
+      )
         @project = project
         @locale = locale
         @phase = phase
@@ -63,6 +73,7 @@ module ReportBuilder
         # to scope its data token to.
         @layout_record = layout_record
         @run_record = run_record
+        @heartbeat = heartbeat
         @recorder = Recorder.new(run_record, author: author)
         @authored_blocks = []
         # What the report held when this run started, and the graph as it stands now.
@@ -75,6 +86,12 @@ module ReportBuilder
         @usage = Hash.new(0)
         @stopped_because = 'failed'
         @turn_started_at = nil
+        # What a checkpoint carries besides the layout: which of the run's two
+        # conversations is going, and how much of each bound earlier attempts used.
+        @stage = COMPOSE_STAGE
+        @rounds = Hash.new(0)
+        @seconds_before = 0.0
+        @review_from = nil
         # The nodes this run patched. A turn translates only these: every other text
         # in the report already has its languages, and some were corrected by hand.
         @patched_node_ids = Set.new
@@ -84,7 +101,8 @@ module ReportBuilder
       attr_reader :transcript, :stopped_because
 
       # What the run cost: its own rounds, the translation of the layout, and the
-      # translation a chart writer paid for on its behalf.
+      # translation a chart writer paid for on its behalf. For a resumed run that
+      # includes its earlier attempts, up to their last checkpoint.
       def usage
         total = @usage.dup
         (@block_writer&.usage || {}).each { |field, count| total[field] += count }
@@ -94,11 +112,25 @@ module ReportBuilder
       # Which model wrote this run, for the record.
       def model_name = model_id
 
+      # @param resume [Boolean] continue this run from its checkpoint and its recorded
+      #   messages instead of starting it, when it has any. For a job that is running
+      #   again after a kill or a failure.
       # @return [Hash] a validated craftjs_json graph.
       # @raise [ComposeError] if no valid layout was produced within MAX_ROUNDS.
-      def compose
+      def compose(resume: false)
         start_turn
-        result = run_loop([{ role: 'user', content: [{ text: brief }] }])
+        history = resume ? restore_checkpoint : []
+        nudge = resume_nudge
+        if history.any? && @stage == REVIEW_STAGE
+          @stopped_because = 'done'
+          return localize(keeping(@layout) { review_loop(@layout, continued(history, nudge), prompt: nudge) })
+        end
+
+        result = if history.any?
+          run_loop(continued(history, nudge), prompt: nudge, patched: @layout.present?)
+        else
+          run_loop([{ role: 'user', content: [{ text: brief }] }])
+        end
         @stopped_because = result[:stopped]
         raise ComposeError, "no report was written (#{result[:stopped]})" if result[:layout].nil?
 
@@ -111,7 +143,10 @@ module ReportBuilder
         # The charts were authored for a report that never got written — whether the
         # model gave up or the provider threw. Nothing lists a block or can reach one
         # without a report placing it, so they would only sit in the database.
-        discard_authored_blocks
+        #
+        # Only without a run record. A recorded run may be continued by a retry, which
+        # needs the charts its checkpoint places; its job clears up once it is over.
+        discard_authored_blocks if @run_record.nil?
         raise
       end
 
@@ -132,17 +167,16 @@ module ReportBuilder
       REVIEW_ROUNDS = 5
 
       def review(layout)
-        return layout if checker.nil?
+        keeping(layout) do
+          next layout if checker.nil?
 
-        outcome = checker.check(checker.layout_target(layout))
-        # A renderer that is down has said nothing about the report, so there is nothing
-        # to repair and a repair conversation is paid rounds spent on no information.
-        return layout if !outcome[:error] || outcome[:unavailable]
+          outcome = checker.check(checker.layout_target(layout))
+          # A renderer that is down has said nothing about the report, so there is nothing
+          # to repair and a repair conversation is paid rounds spent on no information.
+          next layout if !outcome[:error] || outcome[:unavailable]
 
-        # "Not worth fixing" is an answer here, not a model that stopped short: without
-        # this the loop would nudge it to use the tools for every remaining round.
-        result = run_loop(
-          [{ role: 'user', content: [{ text: <<~TEXT }] }], allow_answer_only: true, max_rounds: REVIEW_ROUNDS
+          @stage = REVIEW_STAGE
+          review_loop(layout, [{ role: 'user', content: [{ text: <<~TEXT }] }])
             I rendered the report you just wrote. Some checks failed:
 
             #{outcome[:text]}
@@ -150,18 +184,7 @@ module ReportBuilder
             Fix what is actually broken with patch_layout and stop. If a failure is not
             worth fixing, say so and stop — do not rewrite the report.
           TEXT
-        )
-
-        # Running out of review rounds is the bound working, not the report failing;
-        # the clock and the cancel flag are the only ways a review changes the verdict.
-        @stopped_because = result[:stopped] if %w[timeout cancelled].include?(result[:stopped])
-        result[:layout] || layout
-      rescue StandardError => e
-        # What failed is this pass, not the report: most likely a provider error, since
-        # the client does not retry. The report was written and validated before it, so
-        # it is kept and the run is still done. Nothing else would surface the error.
-        ErrorReporter.report(e)
-        layout
+        end
       end
 
       # One turn of the chat: answer the admin, and change the report if that is what
@@ -192,21 +215,57 @@ module ReportBuilder
 
       private
 
+      # The repair conversation, separate from the render that opens it so that a
+      # resumed run can come back into it without rendering again.
+      #
+      # @param messages [Array<Hash>] the review conversation, ending on its prompt.
+      def review_loop(layout, messages, prompt: messages.last)
+        # "Not worth fixing" is an answer here, not a model that stopped short: without
+        # this the loop would nudge it to use the tools for every remaining round.
+        result = run_loop(messages, prompt: prompt, allow_answer_only: true, max_rounds: REVIEW_ROUNDS)
+
+        # Running out of review rounds is the bound working, not the report failing;
+        # the clock and the cancel flag are the only ways a review changes the verdict.
+        @stopped_because = result[:stopped] if %w[timeout cancelled].include?(result[:stopped])
+        result[:layout] || layout
+      end
+
+      # What fails in the review is that pass, not the report: most likely a provider
+      # error, since the client does not retry. The report was written and validated
+      # before it, so it is kept and the run is still done. Nothing else would surface
+      # the error.
+      def keeping(layout)
+        yield
+      rescue StandardError => e
+        ErrorReporter.report(e)
+        layout
+      end
+
       # @param messages [Array<Hash>] the conversation so far, ending on the prompt
       #   this loop answers. Only that prompt is new: anything before it is on record.
+      # @param prompt [Hash] that prompt, when the last message holds more than it: a
+      #   resumed conversation can end on recorded tool results with the prompt added.
+      # @param max_rounds [Integer] for the whole run. Rounds an earlier attempt spent
+      #   in this stage count against it.
+      # @param patched [Boolean] whether the report already holds this run's work, as
+      #   it does when an earlier attempt patched it.
       # @return [Hash] { layout:, reply:, stopped: } — stopped is one of
       #   AIAssistant::Run::STOP_REASONS; the caller decides what it means.
-      def run_loop(messages, allow_answer_only: false, max_rounds: MAX_ROUNDS)
+      def run_loop(messages, prompt: messages.last, allow_answer_only: false, max_rounds: MAX_ROUNDS, patched: false)
         reply = nil
-        patched = false
-        @recorder.record(messages.last)
+        prompt_row = @recorder.record(prompt)
+        # Where a resume into the review starts reading: that conversation begins at
+        # its own prompt, not at the brief.
+        @review_from ||= prompt_row&.id if @stage == REVIEW_STAGE
 
-        max_rounds.times do
+        [max_rounds - @rounds[@stage], 0].max.times do
           return finish(patched, reply, 'cancelled') if cancel_requested?
           return finish(patched, reply, 'timeout') if turn_over?
 
+          checkpoint!
           response = converse(messages)
           record_usage(response)
+          @rounds[@stage] += 1
           assistant = Messages.serialize(response.output.message)
           add(messages, assistant, usage: response.usage)
           reply = Messages.assistant_text(assistant) || reply
@@ -234,10 +293,18 @@ module ReportBuilder
             next
           end
 
-          outcomes = calls.map { |call| [call, execute(call)] }
+          # Each result is recorded as its tool returns, not when the round is over. A
+          # run killed mid-round is replayed from the record, and a call recorded as
+          # unanswered reads as one that never ran: the model would write the same
+          # chart again.
+          outcomes = calls.map do |call|
+            outcome = execute(call)
+            @recorder.record_tool_result(call[:id], outcome)
+            [call, outcome]
+          end
           patched ||= outcomes.any? { |_call, outcome| outcome[:patched] }
 
-          add(messages, Messages.results_message(outcomes))
+          messages << Messages.results_message(outcomes)
         end
 
         # Out of rounds. Every patch was validated before it landed, so what is here
@@ -262,7 +329,102 @@ module ReportBuilder
       def turn_over?
         return false if @turn_started_at.nil?
 
-        Process.clock_gettime(Process::CLOCK_MONOTONIC) - @turn_started_at > MAX_TURN_SECONDS
+        seconds_spent > MAX_TURN_SECONDS
+      end
+
+      # The run's working time over all its attempts. Time between attempts is not
+      # counted, so a kill and a wait in the queue neither use up the hour nor start
+      # a new one.
+      def seconds_spent
+        @seconds_before + (Process.clock_gettime(Process::CLOCK_MONOTONIC) - @turn_started_at)
+      end
+
+      # Writes down what a later attempt needs to continue this run. The layout only
+      # lives in memory until the run ends, and saving the report itself mid-run would
+      # publish a half-built one.
+      #
+      # Not best effort, unlike the recorder: a run that cannot write its checkpoint
+      # must not go on, or a resume would replay patches the checkpoint does not hold.
+      def checkpoint!
+        return if @run_record.nil?
+
+        @run_record.update!(
+          checkpoint: (@run_record.checkpoint || {}).merge(
+            'layout' => @layout,
+            'current_layout' => @current_layout,
+            'phase' => @stage,
+            'rounds' => @rounds,
+            'seconds' => seconds_spent.round(1),
+            'usage' => usage,
+            'review_from' => @review_from
+          ),
+          # Also when nothing above changed: this write is the run's sign of life.
+          updated_at: Time.current
+        )
+        @heartbeat&.call
+      end
+
+      # Takes up where the checkpoint left the run.
+      #
+      # @return [Array<Hash>] the conversation the run was in, as Messages.history
+      #   shapes it. Empty when there is nothing to continue from.
+      def restore_checkpoint
+        state = @run_record&.checkpoint
+        return [] if state.blank?
+
+        @layout = state['layout'] || {}
+        @rounds.merge!(state['rounds'] || {})
+        @seconds_before = state['seconds'].to_f
+        # Carried here because a killed attempt gets no chance to report what it cost.
+        add_usage((state['usage'] || {}).transform_values(&:to_i))
+        @review_from = state['review_from']
+        # A review without its first message on record cannot be replayed on its own,
+        # so the run goes back to the end of composing and is reviewed afresh.
+        @stage = state['phase'] == REVIEW_STAGE && @review_from ? REVIEW_STAGE : COMPOSE_STAGE
+        # The charts of earlier attempts: the model may place them, and the cleanup at
+        # the end of the run can only delete what is in this list.
+        @authored_blocks |= blocks_from_this_run
+
+        history = Messages.history(recorded_messages.to_a)
+        return history if history.any? || @stage == COMPOSE_STAGE
+
+        @stage = COMPOSE_STAGE
+        Messages.history(recorded_messages.to_a)
+      end
+
+      # A recorded conversation can end on tool results, which are a user turn, and
+      # turns must alternate: the nudge then joins that turn instead of following it.
+      def continued(history, nudge)
+        last = history.last
+        return history + [nudge] unless last[:role] == 'user'
+
+        history[0..-2] + [last.merge(content: last[:content] + nudge[:content])]
+      end
+
+      # The review is a conversation of its own that starts at its prompt, so a resume
+      # into it leaves out everything the run said while composing.
+      def recorded_messages
+        rows = @run_record.replayed_messages
+        return rows unless @stage == REVIEW_STAGE
+
+        first = @run_record.messages.find_by(id: @review_from)
+        first ? rows.where(position: first.position..) : rows.none
+      end
+
+      # The last message of a resumed conversation. Not in the system prompt, which is
+      # the same bytes for every report so that the provider's cache carries across them.
+      def resume_nudge
+        left = [(@stage == REVIEW_STAGE ? REVIEW_ROUNDS : MAX_ROUNDS) - @rounds[@stage], 0].max
+        { role: 'user', content: [{ text: <<~TEXT }] }
+          This run was interrupted and is now continuing. The report is as your last
+          successful patch_layout left it, and the charts you stored are still there.
+
+          - A tool call answered as interrupted may or may not have taken effect. Call
+            get_layout before you rely on one.
+          - The screenshots of earlier checks are gone. What those checks said still
+            stands, so only check again what you are about to change.
+          - You have #{left} rounds left. Carry on from where you stopped; do not start over.
+        TEXT
       end
 
       # The admin pressed stop. Read fresh each time: the flag is set by a web request
@@ -297,10 +459,10 @@ module ReportBuilder
         { layout: @layout, reply: reply, stopped: stopped }
       end
 
-      def block_ids_in(layout)
-        return [] unless layout.is_a?(Hash)
+      def block_ids_in(layout) = UnplacedBlocks.block_ids_in(layout)
 
-        layout.values.filter_map { |node| node.is_a?(Hash) ? node.dig('props', 'blockId') : nil }
+      def blocks_from_this_run
+        ContentBuilder::CustomBlockVersion.where(run_id: @run_record.id).distinct.pluck(:custom_block_id)
       end
 
       # Every chart an earlier run wrote for this report, placed or not: a version
@@ -329,22 +491,29 @@ module ReportBuilder
       # same block ids, so a chart this report has dropped may still be the one a copy
       # shows. Nothing else deletes a block, so leaving those is the whole guarantee.
       def discard_unplaced_blocks(layout)
-        kept = block_ids_in(layout) | block_ids_in(@current_layout) | blocks_from_earlier_runs
-        ContentBuilder::CustomBlock.where(id: @authored_blocks - kept).destroy_all
+        UnplacedBlocks.discard(@authored_blocks - blocks_from_earlier_runs, layouts: [layout, @current_layout])
       end
 
       # A tool that fails on our side is a tool result, not an exception: the model is
       # told, and decides whether to try again or go on without it. The handlers rescue
       # what they can explain; this catches what they cannot.
       def execute(call)
-        handle(call)
-      rescue StandardError => e
-        ErrorReporter.report(e, extra: { tool: call[:name] })
-        {
-          error: true,
-          text: "#{call[:name]} failed on our side (#{e.class}). Try it once more; if it " \
-                'fails again, carry on without it.'
-        }
+        outcome = begin
+          handle(call)
+        rescue StandardError => e
+          ErrorReporter.report(e, extra: { tool: call[:name] })
+          {
+            error: true,
+            text: "#{call[:name]} failed on our side (#{e.class}). Try it once more; if it " \
+                  'fails again, carry on without it.'
+          }
+        end
+
+        # Before the result is recorded, and outside the rescue above: a patch the
+        # record shows as a success must already be in the checkpoint, and a checkpoint
+        # that cannot be written has to end the attempt rather than read as a tool error.
+        checkpoint! if outcome[:patched]
+        outcome
       end
 
       def handle(call)

@@ -706,6 +706,23 @@ resource 'Reports' do
         expect(json_response_body.dig(:errors, :base).first[:error]).to eq 'generation_in_progress'
       end
 
+      # A deploy killed the job mid-run: the row waits to be run again, and nothing
+      # touches the tracker meanwhile.
+      example '[error] Generate a report while a killed run waits in the queue', :active_job_que_adapter, document: false do
+        create(
+          :jobs_tracker,
+          context: report,
+          root_job_type: ReportBuilder::GenerateReportJob.name,
+          project: phase.project,
+          updated_at: 2.hours.ago
+        )
+
+        expect { do_request }
+          .not_to change { QueJob.by_job_class(ReportBuilder::GenerateReportJob).count }
+
+        assert_status 409
+      end
+
       example '[error] Generate a report while a chat turn is running', :active_job_que_adapter do
         report.chat!(locale: 'en').update!(status: 'running', turn_started_at: Time.current)
 
@@ -812,11 +829,21 @@ resource 'Reports' do
       end
 
       example '[error] Nothing is running, once a lost run is given up on', document: false do
-        create(:report_run, report: report, stopped_because: nil, created_at: 2.hours.ago)
+        create(:report_run, report: report, stopped_because: nil, updated_at: 2.hours.ago)
 
         do_request
 
         assert_status 404
+      end
+
+      example 'Stop a run whose killed job waits in the queue', document: false do
+        run = create(:report_run, report: report, stopped_because: nil, updated_at: 2.hours.ago)
+        create(:jobs_tracker, context: report, root_job_type: ReportBuilder::GenerateReportJob.name)
+
+        do_request
+
+        assert_status 202
+        expect(run.reload.cancel_requested_at).to be_present
       end
 
       example '[error] Nothing is running' do

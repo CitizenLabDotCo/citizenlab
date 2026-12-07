@@ -1353,7 +1353,8 @@ CREATE TABLE public.ai_assistant_runs (
     cancel_requested_at timestamp(6) without time zone,
     applied_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    checkpoint jsonb
 );
 
 
@@ -11294,6 +11295,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261207130000'),
 ('20261203150100'),
 ('20261203120000'),
 ('20261202115900'),

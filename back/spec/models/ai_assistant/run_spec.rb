@@ -18,6 +18,15 @@ RSpec.describe AIAssistant::Run do
       expect(run.messages).to eq [first, last]
     end
 
+    # The recorder goes on after a message it could not write, and the run row is
+    # saved many times after that.
+    it 'leaves the run saveable when the message is refused' do
+      expect { run.append_message!(role: 'user', content: 'Nobody reads this.', displayed: false, replayed: false) }
+        .to raise_error(ActiveRecord::RecordInvalid)
+
+      expect { run.update!(stopped_because: 'done') }.not_to raise_error
+    end
+
     it 'continues the numbering of the messages that came before it' do
       earlier = create(:ai_assistant_run, conversation: run.conversation)
       write(earlier, 'user', 'Generate the report.')

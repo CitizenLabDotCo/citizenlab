@@ -134,6 +134,12 @@ module Jobs
         .filter_map(&:last_error)
     end
 
+    # Is que still going to run, or still running, a job of this tree? True as well
+    # for a job that was killed mid-run or waits for a retry: its row stays unfinished.
+    def live?
+      jobs.exists?(finished_at: nil, expired_at: nil)
+    end
+
     def increment_progress(progress = 1, error_count = 0)
       if error_count > progress
         raise ArgumentError, 'error_count must be less than or equal to progress'

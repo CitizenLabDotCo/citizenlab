@@ -10,6 +10,10 @@ module ReportBuilder
   class ReviseReportJob < ApplicationJob
     include Jobs::TrackableJob
 
+    # Same reasoning as GenerateReportJob: a turn that adds a chart holds its thread
+    # for a minute or more.
+    self.priority = 60
+
     # A turn that fails on a malformed model reply fails the same way on every
     # attempt, and each attempt is a paid model call.
     MAX_RETRY_COUNT = 1

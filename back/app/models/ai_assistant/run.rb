@@ -14,6 +14,7 @@
 #  applied_at          :datetime
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
+#  checkpoint          :jsonb
 #
 # Indexes
 #
@@ -38,8 +39,13 @@ module AIAssistant
   # run starts, so a run that is still going has a record: the cancel endpoint marks
   # it, and what the run writes points back at it.
   #
-  # +kind+ and the surface's reading of a run are the surface's own; what is here is
-  # true of any run.
+  # A run can outlive the job that runs it. +checkpoint+ holds what the surface needs
+  # to continue the run after a kill or a retry, and +stopped_because+ stays empty
+  # until the run has really ended, so a run waiting to be continued still counts as
+  # running everywhere.
+  #
+  # +kind+, +checkpoint+ and the surface's reading of a run are the surface's own;
+  # what is here is true of any run.
   class Run < ApplicationRecord
     STOP_REASONS = %w[done round_cap timeout cancelled failed].freeze
     # The run ended before the model said it was done: what it wrote is kept, and
@@ -66,8 +72,14 @@ module AIAssistant
     # Under the conversation's lock, because a message is numbered by reading the
     # highest position so far, and a person's next message can arrive from a web
     # request while this run is writing.
+    #
+    # Created by id, not through the associations: a message that fails to save would
+    # stay in this run's messages as an unsaved record, and every later save of the
+    # run would then fail on it.
     def append_message!(**attributes)
-      conversation.with_lock { conversation.messages.create!(run: self, **attributes) }
+      conversation.with_lock do
+        AIAssistant::Message.create!(conversation_id: conversation_id, run_id: id, **attributes)
+      end
     end
 
     # What this run sent to and got from the model, oldest first, with their tool calls:
