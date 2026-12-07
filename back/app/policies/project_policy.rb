@@ -58,7 +58,7 @@ class ProjectPolicy < ApplicationPolicy
 
   # The projects a user may analyse with reporting SQL. Not Scope: a moderator can
   # see every public project, but may only analyse the ones they moderate. Same
-  # rule as ReportBuilder::LiveGraphDataUnitPolicy.
+  # rule as Analytics::LiveGraphDataUnitPolicy.
   class ReportingScope < ApplicationPolicy::Scope
     def resolve
       return scope.none unless user&.active?

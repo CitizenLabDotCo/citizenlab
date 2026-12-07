@@ -690,8 +690,8 @@ RSpec.describe Insights::BasePhaseInsightsService do
     end
   end
 
-  # Documenting similar behaviour to that in Queries::Analytics::Participation
-  # and Queries::Visitors (as on 02-12-2025).
+  # Documenting similar behaviour to that in Analytics::Queries::Participation
+  # and Analytics::Queries::Visitors (as on 02-12-2025).
   # i.e. timeseries data simply excludes any date groups with zero counts, and
   # the FE is responsible for filling in gaps if needed.
   describe '#participants_and_visitors_chart_data' do

@@ -6,6 +6,24 @@ The data is modelled following the conventions of a **star schema**.
 These views and tables sit in the same tenant schema. However, in the future it is intended
 that these analytics tables and views may be moved to schemas in an entirely separate database.
 
+### Graph data units
+
+Named statistics queries: one class per dashboard card or report widget, in
+`app/services/analytics/queries/`, registered by widget name in
+`Analytics::QueryRepository`.
+
+- `GET /web_api/v1/graph_data_units/live`: admins and moderators
+  (`LiveGraphDataUnitPolicy`). The admin dashboard cards and the report builder
+  widgets use it.
+- `GET /web_api/v1/graph_data_units/public`: any visitor, for the names in
+  `QueryRepository::PUBLIC_RESOLVED_NAMES` only (`PublicGraphDataUnitPolicy`).
+  Themed widgets use it, with the `themed_widgets` feature on.
+- A published report keeps a copy of each graph's data. The report builder engine
+  stores and serves those copies (`/web_api/v1/reports/graph_data_units/published`).
+
+A new number for the dashboard or a report is a new query class here, not a new
+endpoint.
+
 ### Copying migrations & views
 
 In case you add new views through a new migration (as you should), you still need to make sure they are copied to the migrations of the main app as well. You can do so with the following command.
