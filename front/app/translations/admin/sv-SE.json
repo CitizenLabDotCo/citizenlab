@@ -1458,6 +1458,7 @@
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.MenuItemRow.viewItem": "Visa menyalternativ",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuSubtitle2": "Organisera menyn som visas på din webbplats. Lägg till nya objekt och dra för att ändra ordning.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.menuTitle": "Meny",
+  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems2": "Du kan bara lägga till upp till {max} objekt i navigeringsfältet.",
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": "Nytt menyalternativ",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.accessWarning": "Navigeringsfältet visar endast projekt eller mappar som användaren har åtkomst till.",
   "app.containers.Admin.pagesAndMenu.containers.NewMenuItemModal.addItemButton": "Lägg till",
