@@ -4,7 +4,7 @@ module ContentBuilder
   module WebApi
     module V1
       # Live counts for themed widgets, which any visitor's browser asks for. See
-      # LiveFigures::Service for what is counted and how long an answer is kept.
+      # ReportBuilder::LiveFigures::Service for what is counted and how long an answer is kept.
       class LiveFiguresController < ::ApplicationController
         SCOPE_TYPES = %w[platform].freeze
 
@@ -18,7 +18,7 @@ module ContentBuilder
             return render json: { errors: { scope_type: [{ error: 'inclusion' }] } }, status: :unprocessable_entity
           end
 
-          service = LiveFigures::Service.new(include_unlisted: params[:include_unlisted] == 'true')
+          service = ReportBuilder::LiveFigures::Service.new(include_unlisted: params[:include_unlisted] == 'true')
           render json: raw_json(service.platform, type: 'live_figures')
         end
       end

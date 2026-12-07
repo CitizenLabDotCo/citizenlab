@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module ContentBuilder
+module ReportBuilder
   module LiveFigures
     module Figures
       # Only phases that have ended: visitors see a phase's vote total once it is over,

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module ContentBuilder
+module ReportBuilder
   module LiveFigures
     module Figures
       # Published comments, from the counter the project page shows.

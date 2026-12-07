@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-module ContentBuilder
+module ReportBuilder
   module LiveFigures
     module Figures
-      module Ideas
+      module Participants
         def self.call(projects)
-          Inputs.ideas(projects).count
+          ParticipantsService.new.projects_participants_count(projects)
         end
       end
     end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module ContentBuilder
+module ReportBuilder
   module LiveFigures
     module Figures
       module InputsWithOfficialResponse

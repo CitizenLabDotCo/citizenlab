@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module ContentBuilder
+module ReportBuilder
   module LiveFigures
     module Figures
       # The published inputs of a set of projects, split by type the way visitors see them.

@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-describe ContentBuilder::LiveFigures::ProjectSet do
+describe ReportBuilder::LiveFigures::ProjectSet do
   describe '.for_platform' do
     let!(:published) { create(:project) }
     let!(:archived) { create(:project, admin_publication_attributes: { publication_status: 'archived' }) }

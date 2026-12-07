@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module ContentBuilder
+module ReportBuilder
   module LiveFigures
     # The projects whose activity the live figures count. Every figure counts inside this
     # set, so no figure decides on its own what the public may see.

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module ContentBuilder
+module ReportBuilder
   module LiveFigures
     # The live figures themed widgets show to any visitor. FIGURES is the full list of
     # what may be shown: only counts, and only over ProjectSet, so adding a figure here

@@ -4,7 +4,7 @@ require 'rails_helper'
 
 # Each figure counts inside the set of projects it is given. Every example also puts data
 # in a project outside the set, which must not count.
-describe ContentBuilder::LiveFigures::Figures do
+describe ReportBuilder::LiveFigures::Figures do
   let(:project) { create(:project) }
   let(:outside) { create(:project) }
   let(:projects) { Project.where(id: project) }

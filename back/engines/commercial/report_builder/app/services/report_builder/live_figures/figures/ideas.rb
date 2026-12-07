@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-module ContentBuilder
+module ReportBuilder
   module LiveFigures
     module Figures
-      module EventRegistrations
+      module Ideas
         def self.call(projects)
-          Event.where(project: projects).sum(:attendees_count)
+          Inputs.ideas(projects).count
         end
       end
     end

@@ -4,7 +4,7 @@ require 'rails_helper'
 
 # The platform cache key is the same in every example, so each one starts from an empty
 # cache.
-describe ContentBuilder::LiveFigures::Service, :clear_cache do
+describe ReportBuilder::LiveFigures::Service, :clear_cache do
   before_all { Analytics::PopulateDimensionsService.populate_types }
 
   let!(:listed) { create(:project) }
@@ -35,7 +35,7 @@ describe ContentBuilder::LiveFigures::Service, :clear_cache do
 
     it 'does not query again once cached' do
       described_class.new.platform
-      expect(ContentBuilder::LiveFigures::ProjectSet).not_to receive(:for_platform)
+      expect(ReportBuilder::LiveFigures::ProjectSet).not_to receive(:for_platform)
 
       described_class.new.platform
     end
