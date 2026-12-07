@@ -158,7 +158,12 @@ class SurveyWalker {
   }
 
   walk(answers: Answers): Walk {
-    const walk: Walk = { path: [], visibleIds: [], requiredIds: [], answers: {} };
+    const walk: Walk = {
+      path: [],
+      visibleIds: [],
+      requiredIds: [],
+      answers: {},
+    };
     const seen: Answers = {};
     let index: number | null = this.pages.length > 0 ? 0 : null;
 
@@ -242,8 +247,7 @@ class SurveyWalker {
     if ('not' in condition) return this.knownQuestions(condition.not);
 
     return (
-      typeof condition.field === 'string' &&
-      this.questions.has(condition.field)
+      typeof condition.field === 'string' && this.questions.has(condition.field)
     );
   }
 
@@ -271,10 +275,18 @@ class SurveyWalker {
     return index === undefined || pageIndex === undefined || index <= pageIndex;
   }
 
-  private visitQuestion(id: string, answers: Answers, walk: Walk, seen: Answers) {
+  private visitQuestion(
+    id: string,
+    answers: Answers,
+    walk: Walk,
+    seen: Answers
+  ) {
     const question = this.questions.get(id);
     const logic = logicOf(question);
-    if (this.applies(logic.display) && !matches(logic.display as Condition, seen)) {
+    if (
+      this.applies(logic.display) &&
+      !matches(logic.display as Condition, seen)
+    ) {
       return;
     }
 

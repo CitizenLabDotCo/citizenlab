@@ -35,7 +35,9 @@ const pageTwo = makeCustomField({
   id: 'page-2',
   input_type: 'page',
   logic: {
-    jumps: [{ when: { field: 'scale-q', op: 'eq', value: 3 }, goto: 'page-end' }],
+    jumps: [
+      { when: { field: 'scale-q', op: 'eq', value: 3 }, goto: 'page-end' },
+    ],
   },
 });
 const scale = makeCustomField({

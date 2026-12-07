@@ -61,9 +61,7 @@ describe('validateLogic rules', () => {
       goto: 'page-1',
     };
 
-    expect(await isValid(formWithQuestion('linear_scale', [jump]))).toBe(
-      false
-    );
+    expect(await isValid(formWithQuestion('linear_scale', [jump]))).toBe(false);
   });
 
   it('rejects a rule that targets the page the question is on', async () => {
@@ -165,18 +163,14 @@ describe('isRuleValid and isPageRuleValid', () => {
   });
 
   it('accepts only targets after the source question', () => {
-    expect(isRuleValid({ if: 'x', goto: 'page-2' }, 'q', fields)).toBe(
-      true
-    );
-    expect(isRuleValid({ if: 'x', goto: 'page-1' }, 'q', fields)).toBe(
-      false
-    );
+    expect(isRuleValid({ if: 'x', goto: 'page-2' }, 'q', fields)).toBe(true);
+    expect(isRuleValid({ if: 'x', goto: 'page-1' }, 'q', fields)).toBe(false);
   });
 
   it('accepts any target when the source question is not in the fields', () => {
-    expect(
-      isRuleValid({ if: 'x', goto: 'page-1' }, 'unknown', fields)
-    ).toBe(true);
+    expect(isRuleValid({ if: 'x', goto: 'page-1' }, 'unknown', fields)).toBe(
+      true
+    );
   });
 
   it('accepts a page without a next page and checks the order otherwise', () => {

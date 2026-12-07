@@ -33,18 +33,18 @@ const question = (id: string, logic: Logic) =>
   });
 
 const pagesWith = (logic: Logic = {}, { userPage = true } = {}) =>
-  convertCustomFieldsToNestedPages(
-    [
-      page('p1', logic),
-      question('q1', logic),
-      page('p2', logic),
-      question('q2', logic),
-      page('p3', logic),
-      question('q3', logic),
-      ...(userPage ? [page('user_page', logic), question('u_gender', logic)] : []),
-      page('form_end', logic),
-    ]
-  );
+  convertCustomFieldsToNestedPages([
+    page('p1', logic),
+    question('q1', logic),
+    page('p2', logic),
+    question('q2', logic),
+    page('p3', logic),
+    question('q3', logic),
+    ...(userPage
+      ? [page('user_page', logic), question('u_gender', logic)]
+      : []),
+    page('form_end', logic),
+  ]);
 
 const answerIs = (id: string, value: string): Condition => ({
   field: `${id}-id`,
@@ -146,7 +146,19 @@ describe('getHiddenQuestionKeys', () => {
 
   it('matches an option answer by the option id the logic refers to', () => {
     const pages = convertCustomFieldsToNestedPages([
-      makeCustomField({ id: 'p1', key: 'p1', input_type: 'page', logic: { jumps: [{ when: { field: 'q1-id', op: 'one_of', value: ['yes-id'] }, goto: 'p3' }] } }),
+      makeCustomField({
+        id: 'p1',
+        key: 'p1',
+        input_type: 'page',
+        logic: {
+          jumps: [
+            {
+              when: { field: 'q1-id', op: 'one_of', value: ['yes-id'] },
+              goto: 'p3',
+            },
+          ],
+        },
+      }),
       makeCustomField({
         id: 'q1-id',
         key: 'q1',

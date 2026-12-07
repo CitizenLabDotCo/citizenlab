@@ -169,7 +169,7 @@ const SurveyPage = ({
     const subscription = methods.watch((formData) => {
       getHiddenQuestionKeys({
         pages,
-            formData,
+        formData,
       }).forEach((key) => {
         const currentValue = methods.getValues(key);
         // Only clear if there's actually a value to clear

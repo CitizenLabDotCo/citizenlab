@@ -54,9 +54,7 @@ export const getHiddenQuestionKeys = ({
   pages: Pages;
   formData?: Record<string, unknown>;
 }): string[] => {
-  const visibleIds = new Set(
-    walkPages({ pages, formData }).visibleIds
-  );
+  const visibleIds = new Set(walkPages({ pages, formData }).visibleIds);
 
   return pages.flatMap(({ pageQuestions }) =>
     pageQuestions

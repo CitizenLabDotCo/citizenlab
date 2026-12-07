@@ -7,12 +7,20 @@ import {
   LogicType,
 } from 'api/custom_fields/types';
 
-const remapIds = (value: unknown, idMapping: Record<string, string>): unknown => {
+const remapIds = (
+  value: unknown,
+  idMapping: Record<string, string>
+): unknown => {
   if (typeof value === 'string') return idMapping[value] ?? value;
-  if (Array.isArray(value)) return value.map((item) => remapIds(item, idMapping));
+  if (Array.isArray(value)) {
+    return value.map((item) => remapIds(item, idMapping));
+  }
   if (value && typeof value === 'object') {
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, remapIds(item, idMapping)])
+      Object.entries(value).map(([key, item]) => [
+        key,
+        remapIds(item, idMapping),
+      ])
     );
   }
   return value;

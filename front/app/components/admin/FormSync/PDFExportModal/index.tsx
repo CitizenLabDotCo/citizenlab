@@ -73,8 +73,7 @@ const PDFExportModal = ({
   const phaseId = phase.id;
 
   const formHasLogic = customFields?.some(
-    (field) =>
-      (field.logic.jumps?.length ?? 0) > 0 || !!field.logic.next
+    (field) => (field.logic.jumps?.length ?? 0) > 0 || !!field.logic.next
   );
 
   const schema = object({

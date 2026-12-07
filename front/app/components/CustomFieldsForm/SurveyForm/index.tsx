@@ -70,10 +70,10 @@ const SurveyForm = ({
   const { mutateAsync: updateIdea } = useUpdateIdea();
   const { data: customFields, isLoading: isLoadingCustomFields } =
     useCustomFields({
-    projectId,
-    phaseId,
-    publicFields: true,
-  });
+      projectId,
+      phaseId,
+      publicFields: true,
+    });
 
   const nestedPagesData = convertCustomFieldsToNestedPages(customFields || []);
 
