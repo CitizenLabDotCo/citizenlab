@@ -6,7 +6,7 @@ module ReportBuilder
   # them; any other scope is refused until it has its own check.
   class PublicGraphDataUnitPolicy < ::ApplicationPolicy
     def public?
-      QueryRepository::PUBLIC_RESOLVED_NAMES.include?(record[:resolved_name]) &&
+      Analytics::QueryRepository::PUBLIC_RESOLVED_NAMES.include?(record[:resolved_name]) &&
         record.dig(:props, :scope_type) == 'platform'
     end
   end

@@ -18,7 +18,7 @@ class ReportBuilder::ReportPublisher
       type = node_obj['type']
       resolved_name = type.is_a?(Hash) ? type['resolvedName'] : next
 
-      data = ReportBuilder::QueryRepository.new(@current_user).data_by_graph(resolved_name, node_obj['props'])
+      data = Analytics::QueryRepository.new(@current_user).data_by_graph(resolved_name, node_obj['props'])
       next unless data
 
       ReportBuilder::PublishedGraphDataUnit.create!(

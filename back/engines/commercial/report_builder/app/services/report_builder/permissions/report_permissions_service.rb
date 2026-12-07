@@ -31,9 +31,9 @@ class ReportBuilder::Permissions::ReportPermissionsService
     report.layout.craftjs_json.each_value do |node_obj|
       type = node_obj['type']
       resolved_name = type.is_a?(Hash) ? type['resolvedName'] : next
-      next unless ReportBuilder::QueryRepository::GRAPH_RESOLVED_NAMES_CLASSES.key?(resolved_name)
+      next unless Analytics::QueryRepository::GRAPH_RESOLVED_NAMES_CLASSES.key?(resolved_name)
 
-      props = ReportBuilder::QueryRepository.normalize_props(node_obj['props'])
+      props = Analytics::QueryRepository.normalize_props(node_obj['props'])
       phase_id = props['phase_id']
       project_id = props['project_id']
 

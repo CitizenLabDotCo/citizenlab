@@ -224,7 +224,7 @@ resource 'Graph data units' do
     example_request 'Get the live figures of the platform' do
       assert_status 200
       expect(response_data[:type]).to eq 'report_builder_data_units'
-      expect(response_data[:attributes].keys).to match_array(ReportBuilder::Queries::LiveFigures::FIGURES.keys)
+      expect(response_data[:attributes].keys).to match_array(Analytics::Queries::LiveFigures::FIGURES.keys)
       expect(response_data[:attributes][:ideas]).to eq 2
     end
 
@@ -286,8 +286,8 @@ resource 'Graph data units' do
     end
 
     example '[error] Get a query that is not public, or no query', document: false do
-      names = ReportBuilder::QueryRepository::GRAPH_RESOLVED_NAMES_CLASSES.keys -
-              ReportBuilder::QueryRepository::PUBLIC_RESOLVED_NAMES
+      names = Analytics::QueryRepository::GRAPH_RESOLVED_NAMES_CLASSES.keys -
+              Analytics::QueryRepository::PUBLIC_RESOLVED_NAMES
       users = [nil, create(:user), create(:admin)]
 
       (names + ['UnknownWidget', nil]).product(users).each do |name, user|
