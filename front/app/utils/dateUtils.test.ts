@@ -227,6 +227,7 @@ describe('in America/Santiago time zone', () => {
 
   afterAll(() => {
     jest.useRealTimers();
+    moment.tz.setDefault();
   });
 
   describe('general time safety checks', () => {
@@ -335,6 +336,7 @@ describe('in Asia/Tokyo time zone', () => {
 
   afterAll(() => {
     jest.useRealTimers();
+    moment.tz.setDefault();
   });
 
   describe('general time safety checks', () => {
