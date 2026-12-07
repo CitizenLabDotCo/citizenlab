@@ -6,7 +6,7 @@ RSpec.describe Analytics::PublicGraphDataUnitPolicy do
   subject { described_class.new(user, { resolved_name: resolved_name, props: props.with_indifferent_access }) }
 
   let(:user) { nil }
-  let(:resolved_name) { 'LiveFiguresWidget' }
+  let(:resolved_name) { 'ImpactStatsWidget' }
   let(:props) { { scope_type: 'platform' } }
 
   context 'when a visitor asks for a public query on platform scope' do

@@ -19,7 +19,7 @@ module Analytics
       'DeviceTypesWidget' => Queries::DeviceTypes,
       'VisitorsLanguagesWidget' => Queries::VisitorsLanguages,
       'InternalAdoptionWidget' => Queries::InternalAdoption,
-      'LiveFiguresWidget' => Queries::LiveFigures
+      'ImpactStatsWidget' => Queries::ImpactStats
     }.freeze
 
     # Queries any visitor may read, through GraphDataUnitsController#public. Each gives
@@ -29,7 +29,7 @@ module Analytics
     # other readers of the registry changed: ReportBuilder::ReportPublisher would freeze
     # the figures into a phase report, and ReportBuilder::Permissions::ReportPermissionsService
     # would treat them as platform data that a moderator may not edit around.
-    PUBLIC_RESOLVED_NAMES = %w[LiveFiguresWidget].freeze
+    PUBLIC_RESOLVED_NAMES = %w[ImpactStatsWidget].freeze
 
     # Widget props reach the backend in two spellings: snake_case from the live
     # endpoint, camelCase from the stored craftjs JSON. Whatever authorizes a

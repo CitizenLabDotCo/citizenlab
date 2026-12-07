@@ -5,8 +5,8 @@ require 'rspec_api_documentation/dsl'
 
 resource 'Graph data units' do
   explanation <<~DESC
-    Named statistics queries for the admin dashboard and report widgets, and the live
-    figures that themed widgets show to any visitor.
+    Named statistics queries for the admin dashboard and report widgets, and the figures
+    the Impact stats widget shows to any visitor.
   DESC
 
   header 'Content-Type', 'application/json'
@@ -141,13 +141,13 @@ resource 'Graph data units' do
   # The platform cache key is the same in every example, so each one starts from an empty
   # cache.
   get '/web_api/v1/graph_data_units/public' do
-    parameter :resolved_name, 'Name of a query any visitor may read. Only "LiveFiguresWidget" for now.', required: true
+    parameter :resolved_name, 'Name of a query any visitor may read. Only "ImpactStatsWidget" for now.', required: true
     parameter :props, <<~DESC, required: true
       scope_type: what to count, only "platform" for now. include_unlisted: with "true",
       also count projects that open by link but are in no public list.
     DESC
 
-    let(:resolved_name) { 'LiveFiguresWidget' }
+    let(:resolved_name) { 'ImpactStatsWidget' }
     let(:props) { { scope_type: 'platform' } }
 
     before do
@@ -159,14 +159,14 @@ resource 'Graph data units' do
 
     after { Rails.cache.clear }
 
-    example_request 'Get the live figures of the platform' do
+    example_request 'Get the impact stats of the platform' do
       assert_status 200
       expect(response_data[:type]).to eq 'report_builder_data_units'
-      expect(response_data[:attributes].keys).to match_array(Analytics::Queries::LiveFigures::FIGURES.keys)
+      expect(response_data[:attributes].keys).to match_array(Analytics::Queries::ImpactStats::FIGURES)
       expect(response_data[:attributes][:ideas]).to eq 2
     end
 
-    example 'Get the live figures including link-only projects' do
+    example 'Get the impact stats including link-only projects' do
       do_request(props: { scope_type: 'platform', include_unlisted: 'true' })
 
       assert_status 200
