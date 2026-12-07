@@ -18,8 +18,8 @@ module ReportBuilder
       'ProjectsTimelineWidget' => Queries::ProjectsTimeline,
       'DeviceTypesWidget' => Queries::DeviceTypes,
       'VisitorsLanguagesWidget' => Queries::VisitorsLanguages,
-      'InternalAdoptionWidget' => Queries::InternalAdoption
-
+      'InternalAdoptionWidget' => Queries::InternalAdoption,
+      'LiveFiguresWidget' => Queries::LiveFigures
     }.freeze
 
     # Widget props reach the backend in two spellings: snake_case from the live

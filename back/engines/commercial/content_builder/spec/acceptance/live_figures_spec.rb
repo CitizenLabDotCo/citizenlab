@@ -33,7 +33,7 @@ resource 'LiveFigures', :clear_cache do
       assert_status 200
       expect(response_data[:type]).to eq 'live_figures'
       expect(response_data[:attributes].keys)
-        .to match_array(ReportBuilder::LiveFigures::Service::FIGURES.keys)
+        .to match_array(ReportBuilder::Queries::LiveFigures::FIGURES.keys)
       expect(response_data[:attributes][:ideas]).to eq 1
     end
 
