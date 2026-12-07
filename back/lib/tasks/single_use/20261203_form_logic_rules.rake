@@ -1,24 +1,28 @@
 # frozen_string_literal: true
 
-# Survey logic is moving from `custom_fields.logic` to the form_logic_* tables (FormLogic::Store).
-# While the stored logic is still the source, every save writes both.
+# Survey logic is in the form_logic_* tables (FormLogic::Store). `custom_fields.logic` keeps a
+# copy in the v1 shape, written from the rows.
 #
-# `sync_form_logic_rules` fills the tables for forms saved before that: run it after the release
-# that adds the tables. Re-running it is safe. Its report lists, per form, the rules created and
-# what the normalizer dropped (rules that never fired, such as ones on deleted options).
+# `sync_form_logic_rules` rebuilds the tables from `custom_fields.logic`. It filled them for forms
+# saved before the tables existed. Once the rows are the source, run it only for forms saved by a
+# release that wrote `custom_fields.logic` alone (after a rollback). Its report lists, per form,
+# the rules created and what the normalizer dropped (rules that never fired, such as ones on
+# deleted options).
 #
 #     rake single_use:sync_form_logic_rules                     # dry run, all tenants
 #     rake 'single_use:sync_form_logic_rules[execute]'          # write, all tenants
 #     rake 'single_use:sync_form_logic_rules[execute,foo.com]'  # write, one tenant
 #
 # `check_form_logic_rules` only reads: it reports every form whose rows would take respondents
-# along other paths than its stored logic (FormLogic::StoreCheck). Expect none.
+# along other paths than `custom_fields.logic` (FormLogic::StoreCheck). Expect none: since
+# `custom_fields.logic` is written from the rows, this checks that the rows survive the round
+# trip through the v1 shape, as every save of the form builder makes them do.
 #
 #     rake single_use:check_form_logic_rules            # all tenants
 #     rake 'single_use:check_form_logic_rules[foo.com]' # one tenant
 namespace :single_use do
   forms_with_logic = lambda do
-    form_ids = CustomField.where(resource_type: 'CustomForm').where.not(logic: {}).distinct.pluck(:resource_id) |
+    form_ids = CustomField.where(resource_type: 'CustomForm').where("logic <> '{}'::jsonb").distinct.pluck(:resource_id) |
                FormLogicRule.distinct.pluck(:form_id)
     CustomForm.where(id: form_ids)
   end

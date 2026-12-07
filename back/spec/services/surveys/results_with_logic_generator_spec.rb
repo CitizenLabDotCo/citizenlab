@@ -141,7 +141,8 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         expect(results[result_index(select_field)][:logic]).to eq({
           answer: {
             'la' => { id: select_field.options[0].id, nextPageNumber: 4, numQuestionsSkipped: 11 },
-            'ny' => { id: select_field.options[1].id, nextPageNumber: 2, numQuestionsSkipped: 11 }
+            # A jump to the question's own page ends the survey.
+            'ny' => { id: select_field.options[1].id, nextPageNumber: 4, numQuestionsSkipped: 11 }
           }
         })
 

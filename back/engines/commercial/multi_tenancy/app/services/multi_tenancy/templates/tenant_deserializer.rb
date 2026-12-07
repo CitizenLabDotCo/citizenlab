@@ -76,7 +76,9 @@ module MultiTenancy
         'Project' => %w[description_multiloc],
         'ProjectFolders::Folder' => %w[description_multiloc],
         'User' => %w[custom_field_values gender birthyear domicile],
-        'Idea' => %w[custom_field_values]
+        'Idea' => %w[custom_field_values],
+        # Its ids point to the source's records. The logic is copied as FormLogicRule rows.
+        'CustomField' => %w[logic]
       }.freeze
 
       def initialize(save_temp_remote_urls: false)
@@ -105,7 +107,7 @@ module MultiTenancy
         # console or running Rake tasks.
         #
         # Note: It's safe to call wrap multiple times because the executor is re-entrant.
-        ::Rails.application.executor.wrap do
+        created_objects_ids = ::Rails.application.executor.wrap do
           Current.set(loading_tenant_template: true) do
             if bulk
               deserialize_in_bulk(template, validate, max_time, local_copy, reuse_by)
@@ -114,11 +116,19 @@ module MultiTenancy
             end
           end
         end
+        write_stored_form_logic(created_objects_ids)
 
         # check_inconsistent_data! if validate # TODO: Re-enable after fixing inconsistent data on templates.
+        created_objects_ids
       end
 
       private
+
+      # A release that reads custom_fields.logic (after a rollback) must find the copied logic there.
+      def write_stored_form_logic(created_objects_ids)
+        form_ids = FormLogicRule.where(id: created_objects_ids.fetch('FormLogicRule', [])).distinct.pluck(:form_id)
+        form_ids.each { |form_id| FormLogic::Store.write_stored!(form_id) }
+      end
 
       def deserialize_in_bulk(template, validate, max_time, local_copy, reuse_by)
         deferred_classes = DEFERRED_COUNTER_CACHE_MODELS.keys.map(&:constantize)

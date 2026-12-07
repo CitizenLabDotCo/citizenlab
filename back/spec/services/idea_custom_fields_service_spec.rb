@@ -403,28 +403,32 @@ describe IdeaCustomFieldsService do
       expect(scale_field.reload.logic['rules'].first['if']).to eq 2
     end
 
-    it 'drops a rule and a page default to a page that is not in the form' do
+    it 'keeps a stored target that is not in the form as the end, and a missing target as the next page' do
       page1 = create(:custom_field_page, resource: custom_form)
       select_field = create(:custom_field_select, :with_options, resource: custom_form)
       page2 = create(:custom_field_page, resource: custom_form)
-      select_field.update_column(:logic, { 'rules' => [
+      store_legacy_logic(select_field, { 'rules' => [
         { 'if' => select_field.options.first.id, 'goto_page_id' => 'deleted-page-id' },
         { 'if' => select_field.options.second.id, 'goto_page_id' => nil },
         { 'if' => 'no_answer', 'goto_page_id' => page2.id }
       ] })
-      page1.update_column(:logic, { 'next_page_id' => 'deleted-page-id' })
+      store_legacy_logic(page1, { 'next_page_id' => 'deleted-page-id' })
 
       fields = service.duplicate_all_fields
 
-      expect(fields[1].logic).to eq('rules' => [{ 'if' => 'no_answer', 'goto_page_id' => fields[2].id }])
-      expect(fields[0].logic).to eq({})
+      expect(fields[1].logic).to eq('rules' => [
+        { 'if' => fields[1].options.first.temp_id, 'goto_page_id' => 'form_end' },
+        { 'if' => fields[1].options.second.temp_id, 'goto_page_id' => fields[2].id },
+        { 'if' => 'no_answer', 'goto_page_id' => fields[2].id }
+      ])
+      expect(fields[0].logic).to eq('next_page_id' => 'form_end')
     end
 
     it 'keeps a rule and a page default to the old literal end target' do
       page1 = create(:custom_field_page, resource: custom_form)
       select_field = create(:custom_field_select, :with_options, resource: custom_form)
-      select_field.update_column(:logic, { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => 'form_end' }] })
-      page1.update_column(:logic, { 'next_page_id' => 'form_end' })
+      store_legacy_logic(select_field, { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => 'form_end' }] })
+      store_legacy_logic(page1, { 'next_page_id' => 'form_end' })
 
       fields = service.duplicate_all_fields
 
