@@ -15,7 +15,7 @@ module Surveys
 
     def visit_page(field)
       result = super
-      next_page_id = program_page(field.id)&.dig('next')
+      next_page_id = logic_walker.pages.find { |page| page.id == field.id }&.next_target
       result[:logic][:nextPageId] = next_page_id if next_page_id
       result
     end
@@ -42,7 +42,7 @@ module Surveys
 
       target_for = lambda do |answer|
         answers = answer.nil? ? {} : { field.id => answer }
-        jumps.find { |jump| FormLogic::Conditions.match?(jump['when'], answers) }&.dig('goto')
+        logic_walker.matching_jump(jumps, answers)&.dig('goto')
       end
 
       option_logic = answer_options(field).each_with_object({}) do |option, accu|
@@ -57,8 +57,7 @@ module Surveys
     end
 
     def question_jumps(field)
-      page = logic_program['pages'].find { |p| p['fields'].include?(field.id) }
-      Array(page&.dig('jumps')).select do |jump|
+      Array(logic_walker.page_of(field.id)&.jumps).select do |jump|
         FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields] == [field.id]
       end
     end
@@ -73,10 +72,6 @@ module Surveys
           { id: option.id, key: option.key, answer: multiple ? [option.answer_key] : option.answer_key }
         end
       end
-    end
-
-    def program_page(page_id)
-      logic_program['pages'].find { |page| page['id'] == page_id }
     end
 
     # Replace logicNextPageId with logicNextPageNumber & add number used by FE in logic tooltip

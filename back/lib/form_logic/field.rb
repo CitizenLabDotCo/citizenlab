@@ -21,7 +21,7 @@ module FormLogic
     def self.from_h(attributes)
       new(
         id: attributes.fetch('id'),
-        key: attributes.fetch('key'),
+        key: attributes['key'],
         input_type: attributes.fetch('input_type'),
         required: attributes['required'] == true,
         enabled: attributes['enabled'] != false,

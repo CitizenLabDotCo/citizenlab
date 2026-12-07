@@ -1,12 +1,18 @@
+import { v4 as uuidv4 } from 'uuid';
+
 import { setSurveyFields } from '../native_survey/utils';
 
 type Multiloc = Record<string, string>;
 
-type RuleParams = { if: string | number; goto_page_id: string };
+// An option id, a scale value, 'any_other_answer' or 'no_answer'.
+type RuleParams = { if: string | number; goto: string };
 type FieldParams = Record<string, unknown>;
 
-export type SavedRule = { if: string | number | null; goto_page_id: string };
-export type SavedLogic = { rules?: SavedRule[]; next_page_id?: string };
+export type SavedJump = {
+  when: { field: string; op: string; value?: unknown };
+  goto: string;
+};
+export type SavedLogic = { jumps?: SavedJump[]; next?: string };
 
 export type CustomFieldResource = {
   id: string;
@@ -37,7 +43,7 @@ export type LogicSurvey = {
   fields: CustomFieldsResponse;
 };
 
-// A new page or option is created with the id it's given, so rules can go to
+// A new page or option is created with the id it's given, so jumps can go to
 // the page or point at the option.
 type PageOptions = { id?: string; nextPageId?: string };
 
@@ -52,7 +58,7 @@ const pageField = ({
 }): FieldParams => ({
   ...(id ? { id } : {}),
   input_type: 'page',
-  logic: nextPageId ? { next_page_id: nextPageId } : {},
+  logic: nextPageId ? { next: nextPageId } : {},
   required: false,
   enabled: true,
   title_multiloc: { en: title },
@@ -76,7 +82,52 @@ export const endPage = () =>
     key: 'form_end',
   });
 
-const logicFor = (rules: RuleParams[]) => (rules.length > 0 ? { rules } : {});
+// A question's rules are stored as jumps on its page: see withJumps.
+const RULES = 'rulesForPage';
+
+const ruleCondition = (
+  field: string,
+  rule: RuleParams,
+  rules: RuleParams[]
+) => {
+  if (rule.if === 'no_answer') return { field, op: 'absent' };
+  if (rule.if === 'any_other_answer') {
+    const explicit = rules
+      .map((other) => other.if)
+      .filter((value) => value !== 'any_other_answer' && value !== 'no_answer');
+    return explicit.length > 0
+      ? { field, op: 'none_of', value: explicit }
+      : { field, op: 'present' };
+  }
+  if (typeof rule.if === 'number') return { field, op: 'eq', value: rule.if };
+  return { field, op: 'one_of', value: [rule.if] };
+};
+
+const withJumps = (fields: FieldParams[]): FieldParams[] => {
+  const result = fields.map(({ [RULES]: _, ...field }) => field);
+  let pageIndex = -1;
+  fields.forEach((field, index) => {
+    if (field.input_type === 'page') {
+      pageIndex = index;
+      return;
+    }
+    const rules = (field[RULES] ?? []) as RuleParams[];
+    if (rules.length === 0) return;
+    const page = result[pageIndex];
+    const logic = page.logic as SavedLogic;
+    page.logic = {
+      ...logic,
+      jumps: [
+        ...(logic.jumps ?? []),
+        ...rules.map((rule) => ({
+          when: ruleCondition(field.id as string, rule, rules),
+          goto: rule.goto,
+        })),
+      ],
+    };
+  });
+  return result;
+};
 
 export const selectQuestion = ({
   title,
@@ -87,8 +138,10 @@ export const selectQuestion = ({
   options: { id: string; title: string }[];
   rules?: RuleParams[];
 }): FieldParams => ({
+  id: uuidv4(),
   input_type: 'select',
-  logic: logicFor(rules),
+  logic: {},
+  [RULES]: rules,
   required: false,
   enabled: true,
   title_multiloc: { en: title },
@@ -108,8 +161,10 @@ const scaleQuestion = (
   inputType: 'linear_scale' | 'rating',
   { title, rules = [] }: { title: string; rules?: RuleParams[] }
 ): FieldParams => ({
+  id: uuidv4(),
   input_type: inputType,
-  logic: logicFor(rules),
+  logic: {},
+  [RULES]: rules,
   required: false,
   enabled: true,
   title_multiloc: { en: title },
@@ -146,16 +201,18 @@ export const createSurveyWithFields = (
     .createProjectWithNativeSurveyPhase()
     .then(({ projectId, projectSlug, phaseId }) => {
       onProjectCreated(projectId);
-      return setSurveyFields(cy, phaseId, fields).then((response) => {
-        const body: CustomFieldsResponse = response.body;
-        const survey: LogicSurvey = {
-          projectId,
-          projectSlug,
-          phaseId,
-          fields: body,
-        };
-        return survey;
-      });
+      return setSurveyFields(cy, phaseId, withJumps(fields)).then(
+        (response) => {
+          const body: CustomFieldsResponse = response.body;
+          const survey: LogicSurvey = {
+            projectId,
+            projectSlug,
+            phaseId,
+            fields: body,
+          };
+          return survey;
+        }
+      );
     });
 
 export const fieldByTitle = (fields: CustomFieldsResponse, title: string) => {

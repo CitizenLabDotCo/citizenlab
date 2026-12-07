@@ -6,7 +6,7 @@ import { IFormCustomFieldStatementData } from 'api/custom_field_statements/types
 import { IMapConfig } from 'api/map_config/types';
 
 import { Keys } from 'utils/cl-react-query/types';
-import { Program } from 'utils/formLogic/types';
+import { FieldLogic } from 'utils/formLogic/types';
 
 import customFieldsKeys from './keys';
 
@@ -64,12 +64,8 @@ export type IMatrixStatementsType = {
   title_multiloc: Multiloc;
 };
 
-export type QuestionRuleType = { if: string | number; goto_page_id: string };
-
-export type LogicType = {
-  rules?: QuestionRuleType[];
-  next_page_id?: string;
-};
+// A field's logic, as the backend stores it: a page's jumps and next page.
+export type LogicType = FieldLogic;
 
 export interface IAttributes {
   logic: LogicType;
@@ -206,6 +202,4 @@ export interface ICustomFields {
     | IFormCustomFieldStatementData
     | ICustomFieldOptionImage['data']
   )[];
-  // Only with publicFields: the form's logic, compiled by the backend.
-  meta?: { logic_program?: Program };
 }

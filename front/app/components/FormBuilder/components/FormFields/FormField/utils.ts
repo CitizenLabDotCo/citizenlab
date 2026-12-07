@@ -112,7 +112,7 @@ export const buildFieldCopy = (
   return {
     ...rest,
     id: uuidv4(),
-    logic: { rules: [] },
+    logic: {},
     title_multiloc: addCopyNoun(title_multiloc, copyNoun),
     ...(copiedOptions.length > 0 ? { options: copiedOptions } : {}),
     ...(copiedStatements.length > 0

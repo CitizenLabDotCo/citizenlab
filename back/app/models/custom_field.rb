@@ -152,7 +152,6 @@ class CustomField < ApplicationRecord
     :linear_scale_label_11_multiloc
   before_validation :generate_key, on: :create
   before_validation :sanitize_description_multiloc
-  before_validation :clear_logic_unless_supported
   after_save :write_assigned_logic
   before_destroy { FormLogic::Store.forget_field!(self) }
   after_create(if: :domicile?) { Area.recreate_custom_field_options }
@@ -175,8 +174,8 @@ class CustomField < ApplicationRecord
     end
   end
 
-  # The field's logic in the v1 shape: `{ "rules" => [...] }` for a question,
-  # `{ "next_page_id" => ... }` for a page.
+  # The field's logic in the engine's format (FormLogic::Store.read): `{ "jumps" => [...],
+  # "next" => ... }` for a page, `{ "display" => ..., "required_if" => ... }` for a question.
   def logic
     @logic = logic_from_rows if @logic.nil?
     @logic
@@ -191,12 +190,7 @@ class CustomField < ApplicationRecord
   end
 
   def logic?
-    logic.present? && logic != { 'rules' => [] }
-  end
-
-  # The logic as saved, before any assigned logic is saved.
-  def logic_in_database
-    logic_from_rows
+    logic.present?
   end
 
   def reload(...)
@@ -495,10 +489,6 @@ class CustomField < ApplicationRecord
     end
   end
 
-  def clear_logic_unless_supported
-    @logic = {} if @logic_assigned && !supports_logic?
-  end
-
   def logic_from_rows
     return {} unless persisted? && resource_type == 'CustomForm' && resource
 
@@ -512,7 +502,7 @@ class CustomField < ApplicationRecord
     return unless resource_type == 'CustomForm' && resource&.persisted?
     return if previously_new_record? && @logic.blank?
 
-    FormLogic::Store.write_field_v1!(self)
+    FormLogic::Store.write_field!(self)
   end
 
   def initialize_dup(other)

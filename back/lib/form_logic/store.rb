@@ -8,55 +8,37 @@ module FormLogic
   # display or required_if rules on one question combine with OR. A page's jumps are ordered by
   # `position` and the first one that matches wins; a jump without conditions is the page default.
   #
-  # The form builder, the API and `CustomField#logic` still use the v1 shape: `v1` reads the rows
-  # in it and `write_v1!` writes it.
+  # The form builder, the API and `CustomField#logic` use the engine's logic of one page or
+  # question: `read` gives it for every field of a form, `write!` stores it.
   module Store
     class UnsupportedLogic < StandardError; end
 
     module_function
 
-    # Replaces the form's rows with the v1 logic of `fields`, the form's fields in order.
-    # Returns the normalizer's report of what it dropped or found wrong.
-    def write_v1!(form, fields)
-      fields = fields.map { |field| Field.wrap(field) }
-      # Disabled questions keep their rules, so they still work once enabled again. The compiler
-      # leaves them out.
-      result = LegacyNormalizer.new(fields.map { |field| field.dup.tap { |f| f.enabled = true } }).call
-      write!(form, fields, result.logic)
-      result.report
-    end
-
-    # Replaces the form's rows with the field's v1 logic, and the logic of the other fields as
-    # the rows have it.
-    def write_field_v1!(field)
+    # Replaces the form's rows with the field's logic, and the logic of the other fields as the
+    # rows have it.
+    def write_field!(field)
       form = field.resource
-      current = v1(form)
-      fields = CustomField.where(resource: form).includes(:options).order(:ordering).map do |record|
-        Field.from_custom_field(record, logic: record.id == field.id ? field.logic : current.fetch(record.id, {}))
-      end
-      write_v1!(form, fields)
+      logic = read(form)
+      field.logic.present? ? logic[field.id] = field.logic : logic.delete(field.id)
+      write!(form, CustomField.where(resource: form).includes(:options).order(:ordering).to_a, logic)
     end
 
     # Replaces the form's rows with `logic`: engine logic keyed by the id of the page or question
-    # it belongs to, as LegacyNormalizer returns it.
+    # it belongs to.
     def write!(form, fields, logic)
       FormLogicRule.transaction { Writer.new(form, fields).call(logic) }
       form.forget_logic! if form.is_a?(CustomForm)
     end
 
-    # The rows in the v1 shape, keyed by field id: `{ "rules" => [...] }` for a question,
-    # `{ "next_page_id" => ... }` for a page. A jump with several conditions can't be told in v1,
-    # so it is left out; display and required_if rules too.
-    def v1(form)
-      V1.new(form_id(form)).call
-    end
-
     # The form's rows as engine logic, keyed like the input of `write!`. Takes the form or its id.
+    # A jump to the end page is the end.
     def read(form)
       rules = FormLogicRule.where(form_id: form_id(form)).order(:position)
         .includes(conditions: { condition_options: :option }).to_a
       logic = {}
-      rules.select(&:page_id).group_by(&:page_id).each { |page_id, jumps| logic[page_id] = read_page(jumps) }
+      end_page_id = (CustomField.where(resource_type: 'CustomForm', resource_id: form_id(form), input_type: 'page', key: 'form_end').pick(:id) if rules.any?(&:target_page_id))
+      rules.select(&:page_id).group_by(&:page_id).each { |page_id, jumps| logic[page_id] = read_page(jumps, end_page_id) }
       rules.select(&:field_id).group_by(&:field_id).each { |field_id, rules_of_field| logic[field_id] = read_question(rules_of_field) }
       logic
     end
@@ -103,10 +85,10 @@ module FormLogic
       form.is_a?(CustomForm) ? form.id : form
     end
 
-    def read_page(jumps)
+    def read_page(jumps, end_page_id)
       result = {}
       jumps.sort_by(&:position).each do |jump|
-        target = jump.target_end ? END_TARGET : jump.target_page_id
+        target = jump.target_end || jump.target_page_id == end_page_id ? END_TARGET : jump.target_page_id
         if jump.conditions.empty?
           # Jumps after one without conditions can never match.
           result['next'] = target
@@ -139,86 +121,12 @@ module FormLogic
       leaf
     end
 
-    class V1
-      def initialize(form_id)
-        @form_id = form_id
-      end
-
-      def call
-        jumps = FormLogicRule.where(form_id: @form_id, action: 'jump').order(:position)
-          .includes(conditions: { condition_options: :option }).to_a
-        return {} if jumps.empty?
-
-        result = {}
-        by_question = Hash.new { |hash, key| hash[key] = [] }
-        jumps.group_by(&:page_id).each do |page_id, page_jumps|
-          page_jumps.sort_by(&:position).each do |jump|
-            if jump.conditions.empty?
-              result[page_id] = { 'next_page_id' => goto(jump) }
-              # Jumps after one without conditions can never match.
-              break
-            end
-            by_question[jump.conditions.first.source_field_id] << [jump.conditions.first, goto(jump)] if jump.conditions.one?
-          end
-        end
-        by_question.each do |question_id, conditions|
-          rules = question_rules(conditions)
-          result[question_id] = { 'rules' => rules } if rules.any?
-        end
-        result
-      end
-
-      private
-
-      # In the order the builder shows them: by option or value, then any other answer, then no
-      # answer. The order doesn't change the path: v1 runs the farthest matching target.
-      def question_rules(conditions)
-        explicit = conditions.flat_map { |condition, _| explicit_values(condition) }.to_set
-        rules = conditions.flat_map do |condition, goto|
-          values = case condition.operator
-          when 'one_of', 'contains_any', 'eq' then explicit_values(condition)
-          when 'absent' then ['no_answer']
-          # "Any other answer" is stored as the answers that have a rule of their own.
-          when 'none_of', 'contains_other_than' then list(condition).to_set == explicit ? ['any_other_answer'] : []
-          when 'present' then explicit.empty? ? ['any_other_answer'] : []
-          else []
-          end
-          values.map { |value| [sort_key(condition, value), { 'if' => value, 'goto_page_id' => goto }] }
-        end
-        rules.each_with_index.sort_by { |(key, _rule), index| [*key, index] }.map { |(_key, rule), _index| rule }
-      end
-
-      def sort_key(condition, value)
-        case value
-        when 'any_other_answer' then [1, 0]
-        when 'no_answer' then [2, 0]
-        when Numeric then [0, value]
-        else [0, condition.condition_options.find { |link| link.option_id == value }&.option&.ordering || 0]
-        end
-      end
-
-      def explicit_values(condition)
-        %w[one_of contains_any eq].include?(condition.operator) ? list(condition) : []
-      end
-
-      def list(condition)
-        condition.condition_options.any? ? condition.condition_options.map(&:option_id) : Array(condition.value)
-      end
-
-      def goto(jump)
-        jump.target_end ? end_page_id : jump.target_page_id
-      end
-
-      def end_page_id
-        @end_page_id ||= CustomField.where(resource_type: 'CustomForm', resource_id: @form_id, input_type: 'page', key: 'form_end').pick(:id) ||
-                         LegacyNormalizer::OLD_END_TARGET
-      end
-    end
-
     class Writer
       def initialize(form, fields)
         @form = form
-        @fields = fields.map { |field| Field.wrap(field) }
+        # The writer doesn't use the fields' own logic, and reading it from records loads the
+        # whole form's logic once per record.
+        @fields = fields.map { |field| field.is_a?(Field) ? field : Field.from_custom_field(field, logic: {}) }
         @fields_by_id = @fields.index_by(&:id)
         @pages = @fields.select(&:page?)
         @page_index = @pages.each_with_index.to_h { |page, index| [page.id, index] }
@@ -270,8 +178,7 @@ module FormLogic
       end
 
       # [match, leaves] for a leaf or a group of leaves; nil when a leaf can't be stored (its
-      # question or all its options are not in the form), which drops the rule, as the compiler
-      # does.
+      # question or all its options are not in the form), which drops the rule.
       def flatten(condition)
         match, leaves = if group?(condition)
           key = condition.key?('all') ? 'all' : 'any'
@@ -318,14 +225,15 @@ module FormLogic
         end
       end
 
-      # A target the walk can't go to ends it, so it is stored as the end; no target means the
-      # next page.
+      # A target the walk can't go to ends it, so it is stored as the end, as is the end page; no
+      # target means the next page.
       def target(page, goto)
         return { target_end: true } if goto == END_TARGET
 
         index = @page_index[page.id]
         target_index = goto.nil? ? index + 1 : @page_index[goto]
         return { target_end: true } if target_index.nil? || target_index <= index || target_index >= @pages.size
+        return { target_end: true } if @pages[target_index].form_end?
 
         { target_page_id: @pages[target_index].id }
       end

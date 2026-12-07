@@ -21,6 +21,7 @@ import validateOneStatementForMatrix from 'utils/yup/validateOneStatementForMatr
 
 import messages from '../messages';
 
+import { pageNext, questionRules } from './logic';
 import {
   findIndexById,
   insertField,
@@ -205,10 +206,15 @@ export function detectConflictsByPage(
     conflictsByPage[pageId]!.push(conflict);
   }
 
+  const fields = groupedData.flatMap(({ groupElement, questions }) => [
+    groupElement,
+    ...questions,
+  ]);
+
   groupedData.forEach((pageGroup) => {
     const { groupElement, questions } = pageGroup;
     const pageId = pageGroup.id;
-    const pageNextId = groupElement.logic.next_page_id;
+    const pageNextId = pageNext(fields, groupElement);
 
     // Gather goto-page-ids for the page-level logic check
     const questionGotoIdsForPage = new Set<string>();
@@ -217,16 +223,14 @@ export function detectConflictsByPage(
     let questionsWithGotoCount = 0;
 
     questions.forEach((question) => {
+      const rules = questionRules(fields, question.id);
       // 1) Check MULTIPLE_GOTO_IN_MULTISELECT
       if (
-        (question.input_type === 'multiselect' ||
-          question.input_type === 'multiselect_image') &&
-        question.logic.rules
+        question.input_type === 'multiselect' ||
+        question.input_type === 'multiselect_image'
       ) {
-        const distinctGotoIds = new Set(
-          question.logic.rules.map((rule) => rule.goto_page_id)
-        );
-        if (distinctGotoIds.size > 1 && question.logic.rules.length > 1) {
+        const distinctGotoIds = new Set(rules.map((rule) => rule.goto));
+        if (distinctGotoIds.size > 1) {
           addConflict(pageId, {
             conflictType: LogicConflictType.MULTIPLE_GOTO_IN_MULTISELECT,
             pageId,
@@ -235,8 +239,7 @@ export function detectConflictsByPage(
       }
 
       // Collect all goto-page-ids from this question
-      const questionGotoIds =
-        question.logic.rules?.map((rule) => rule.goto_page_id) || [];
+      const questionGotoIds = rules.map((rule) => rule.goto);
 
       if (questionGotoIds.length > 0) {
         questionsWithGotoCount += 1;
@@ -249,7 +252,7 @@ export function detectConflictsByPage(
     });
 
     // 2) Check QUESTION_VS_PAGE_LOGIC
-    // If the page has a next_page_id, any mismatch is a conflict
+    // If the page has a next page, any mismatch is a conflict
     if (pageNextId) {
       for (const gotoId of questionGotoIdsForPage) {
         if (gotoId !== pageNextId) {
@@ -356,9 +359,7 @@ export const createNewField = (
 ) => {
   return {
     id: uuidv4(),
-    logic: {
-      ...(type !== 'page' ? { rules: [] } : undefined),
-    },
+    logic: {},
     description_multiloc: {},
     input_type: type,
     required: false,
@@ -433,20 +434,8 @@ export const transformFieldForSubmission = (
   return {
     id: field.id,
     input_type: field.input_type,
-    ...([
-      'multiselect',
-      'linear_scale',
-      'select',
-      'page',
-      'rating',
-      'multiselect_image',
-    ].includes(field.input_type)
-      ? {
-          logic: field.logic,
-        }
-      : {
-          logic: [],
-        }),
+    // Questions have no logic of their own yet: their rules are page jumps.
+    logic: field.input_type === 'page' ? field.logic : {},
     required: field.required,
     enabled: field.enabled,
     answers_visible_to: field.answers_visible_to,

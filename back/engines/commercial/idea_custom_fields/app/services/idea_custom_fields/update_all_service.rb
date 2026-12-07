@@ -5,6 +5,12 @@ module IdeaCustomFields
     # Lowercase only: the database stores ids in lowercase, and logic must point to them as stored.
     UUID_FORMAT = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/
 
+    # The engine can run more than the builder can show (groups, gt/gte/lt/lte, contains_all,
+    # several options in one jump). Until the builder shows it, saving refuses it, so that API
+    # and MCP clients can't create logic that admins can't see or edit.
+    BUILDER_OPERATORS = %w[one_of contains_any eq none_of contains_other_than present absent].freeze
+    SINGLE_OPTION_OPERATORS = %w[one_of contains_any].freeze
+
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
 
     def initialize(custom_form, current_user, custom_fields:, fields_last_updated_at: nil, form_save_type: nil, form_opened_at: nil, params_size: nil)
@@ -324,25 +330,89 @@ module IdeaCustomFields
       @errors[field_index.to_s][:statements][statement_index.to_s] = statements_errors
     end
 
+    # Logic in the engine's format: a page has `jumps` and `next`. Questions don't have logic of
+    # their own yet. A field that isn't sent keeps its logic.
     def update_logic!
       fields = IdeaCustomFieldsService.new(@custom_form).all_fields
-      fields.each do |field|
-        field.logic = @logic_params[field.id] if @logic_params.key?(field.id)
-        field.logic = {} unless field.supports_logic?
+      logic = fields.each_with_object({}) do |field, result|
+        field_logic = @logic_params.key?(field.id) ? plain_logic(@logic_params[field.id]) : field.logic
+        result[field.id] = field_logic if field_logic.present?
       end
-      form_logic = FormLogicService.new(fields)
-      form_logic.remove_impossible_rules!
+      logic = FormLogic::Pruner.new(fields).call(logic)
+      logic = drop_unsupported_jumps(logic, fields)
 
-      if form_logic.valid?
-        FormLogic::Store.write_v1!(@custom_form, fields) if @custom_form.persisted?
-        return
+      logic_errors = logic_errors(fields, logic)
+      if logic_errors.any?
+        errors_by_index = fields.each_with_index.to_h { |field, index| [index.to_s, logic_errors[field.id] ? { logic: logic_errors[field.id] } : {}] }
+        raise UpdateAllFailedError, errors_by_index
       end
 
-      logic_errors = {}
-      fields.each_with_index do |field, index|
-        logic_errors[index.to_s] = field.errors.details
+      FormLogic::Store.write!(@custom_form, fields, logic) if @custom_form.persisted?
+    end
+
+    def plain_logic(value)
+      value = value.to_unsafe_h if value.respond_to?(:to_unsafe_h)
+      value.nil? ? {} : JSON.parse(value.to_json)
+    end
+
+    # Whether a question supports logic can change without the jumps changing (a copied multiselect
+    # is no longer a legacy one), and the builder can't show or remove such jumps, so they are
+    # dropped rather than refused.
+    def drop_unsupported_jumps(logic, fields)
+      supported = fields.select(&:supports_logic?).to_set(&:id)
+      logic.transform_values do |field_logic|
+        next field_logic unless field_logic.is_a?(Hash) && field_logic['jumps'].is_a?(Array)
+
+        jumps = field_logic['jumps'].select do |jump|
+          !jump.is_a?(Hash) || FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields].all? { |id| supported.include?(id) }
+        end
+        jumps.any? ? field_logic.merge('jumps' => jumps) : field_logic.except('jumps')
       end
-      raise UpdateAllFailedError, logic_errors
+    end
+
+    # { field id => [{ error:, path:, value: }] }
+    def logic_errors(fields, logic)
+      # Disabled questions keep their jumps, so they work again once enabled. Pages are never disabled.
+      engine_fields = fields.map { |field| FormLogic::Field.from_custom_field(field, logic: {}).tap { |f| f.enabled = true } }
+      errors = FormLogic::Validator.new(engine_fields, logic).call
+      fields_by_id = fields.index_by(&:id)
+      logic.each do |field_id, field_logic|
+        field = fields_by_id[field_id]
+        next unless field && field_logic.is_a?(Hash)
+
+        field_errors = field.page? ? jump_errors(field_logic) : field_logic.keys.map { |key| { error: :unknown_key, path: key } }
+        (errors[field_id] ||= []).concat(field_errors) if field_errors.any?
+      end
+      errors
+    end
+
+    # A jump's condition is one the builder can show: a single condition with an operator and
+    # value the builder offers. Malformed conditions are left to FormLogic::Validator.
+    def jump_errors(page_logic)
+      return [] unless page_logic['jumps'].is_a?(Array)
+
+      page_logic['jumps'].each_with_index.filter_map do |jump, index|
+        leaf = jump.is_a?(Hash) ? jump['when'] : nil
+        next unless leaf.is_a?(Hash)
+
+        code, value = builder_error(leaf)
+        next unless code
+
+        error = { error: code, path: "jumps.#{index}.when" }
+        value.nil? ? error : error.merge(value: value)
+      end
+    end
+
+    # [code, value] or nil.
+    def builder_error(leaf)
+      return [:unsupported_condition] if leaf.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
+
+      operator = leaf['op']
+      return [:unsupported_operator, operator] if FormLogic::Conditions::OPERATORS.include?(operator) && BUILDER_OPERATORS.exclude?(operator)
+
+      values = leaf['value']
+      single_option = !values.is_a?(Array) || values.empty? || (values.one? && values.first.is_a?(String))
+      [:unsupported_value, values] if SINGLE_OPTION_OPERATORS.include?(operator) && !single_option
     end
 
     def update_form!
