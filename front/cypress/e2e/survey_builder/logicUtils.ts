@@ -22,7 +22,7 @@ export type CustomFieldResource = {
 type IncludedResource = {
   id: string;
   type: string;
-  attributes: { key?: string; title_multiloc?: Multiloc; temp_id?: string };
+  attributes: { key?: string; title_multiloc?: Multiloc };
 };
 
 export type CustomFieldsResponse = {
@@ -37,9 +37,8 @@ export type LogicSurvey = {
   fields: CustomFieldsResponse;
 };
 
-// A new page is created with the id it's given, so rules can go to it. New
-// options get a temp_id that rules can point at; the update_all endpoint
-// swaps those for the real ids when it saves the logic.
+// A new page or option is created with the id it's given, so rules can go to
+// the page or point at the option.
 type PageOptions = { id?: string; nextPageId?: string };
 
 const pageField = ({
@@ -85,7 +84,7 @@ export const selectQuestion = ({
   rules = [],
 }: {
   title: string;
-  options: { tempId: string; title: string }[];
+  options: { id: string; title: string }[];
   rules?: RuleParams[];
 }): FieldParams => ({
   input_type: 'select',
@@ -95,7 +94,7 @@ export const selectQuestion = ({
   title_multiloc: { en: title },
   description_multiloc: {},
   options: options.map((option) => ({
-    temp_id: option.tempId,
+    id: option.id,
     title_multiloc: { en: option.title },
     other: false,
   })),

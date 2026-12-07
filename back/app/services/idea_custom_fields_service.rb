@@ -123,12 +123,11 @@ class IdeaCustomFieldsService
       copied_field.id = SecureRandom.uuid
       logic_id_map[field.id] = copied_field.id
 
-      # Duplicate options to return them with a new id and a temp_id to enable logic copying
+      # Duplicate options with a new id, which the copied logic points to
       copied_options = field.options.map do |option|
         copied_option = option.dup
         copied_option.id = SecureRandom.uuid
-        copied_option.temp_id = "TEMP-ID-#{SecureRandom.uuid}"
-        logic_id_map[option.id] = copied_option.temp_id
+        logic_id_map[option.id] = copied_option.id
         copied_option
       end
       copied_field.options = copied_options

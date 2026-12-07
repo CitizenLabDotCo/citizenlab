@@ -1,15 +1,8 @@
-import { v4 as uuidv4 } from 'uuid';
-
 import {
   IFlatCreateCustomField,
   IFlatCustomField,
   LogicType,
 } from 'api/custom_fields/types';
-
-// The id of a new field. The server creates the field with the id it's sent,
-// so the id stays the same once the field is saved, and logic can point to a
-// new page by it.
-export const newFieldId = () => uuidv4();
 
 // A field that isn't saved yet doesn't have what the server adds, like its
 // `key` or `created_at`, which the saved field type requires. The builder

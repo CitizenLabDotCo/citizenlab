@@ -11,7 +11,7 @@ describe('buildFieldCopy', () => {
     title_multiloc: { en: 'Colour', 'fr-FR': '' },
     options: [
       { id: 'option-a', key: 'a', title_multiloc: { en: 'Red' } },
-      { temp_id: 'TEMP-b', title_multiloc: { en: 'Blue' } },
+      { id: 'option-b', key: 'b', title_multiloc: { en: 'Blue' } },
     ],
     logic: { rules: [{ if: 'option-a', goto_page_id: 'page-2' }] },
   });
@@ -39,11 +39,9 @@ describe('buildFieldCopy', () => {
       { en: 'Red' },
       { en: 'Blue' },
     ]);
-    options.forEach((option) => {
-      expect(option.id).toBeUndefined();
-      expect(option.temp_id).toBeDefined();
-      expect(option.temp_id).not.toBe('TEMP-b');
-    });
+    const ids = options.map((option) => option.id);
+    ids.forEach((id) => expect(id).toEqual(expect.any(String)));
+    expect(new Set([...ids, 'option-a', 'option-b']).size).toBe(4);
   });
 
   it('copies matrix statements as new statements', () => {
@@ -57,8 +55,8 @@ describe('buildFieldCopy', () => {
 
     const [statement] = buildFieldCopy(matrix, 'copy').matrix_statements ?? [];
 
-    expect(statement.id).toBeUndefined();
-    expect(statement.temp_id).toBeDefined();
+    expect(statement.id).toEqual(expect.any(String));
+    expect(statement.id).not.toBe('statement-1');
     expect(statement.title_multiloc).toEqual({ en: 'Parks' });
   });
 

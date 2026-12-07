@@ -1,4 +1,5 @@
 import { FormatMessage } from 'typings';
+import { v4 as uuidv4 } from 'uuid';
 import { object, boolean, array, string, number } from 'yup';
 
 import {
@@ -13,7 +14,6 @@ import {
   fieldAreaDNDType,
 } from 'components/FormBuilder/components/FormFields/constants';
 
-import { generateTempId } from 'utils/helperUtils';
 import validateElementTitle from 'utils/yup/validateElementTitle';
 import validateLogic from 'utils/yup/validateLogic';
 import validateOneOptionForMultiSelect from 'utils/yup/validateOneOptionForMultiSelect';
@@ -25,7 +25,6 @@ import {
   findIndexById,
   insertField,
   moveField,
-  newFieldId,
   replaceField,
 } from './state';
 
@@ -356,7 +355,7 @@ export const createNewField = (
   formatMessage: FormatMessage
 ) => {
   return {
-    id: newFieldId(),
+    id: uuidv4(),
     logic: {
       ...(type !== 'page' ? { rules: [] } : undefined),
     },
@@ -413,12 +412,13 @@ export const createNewField = (
     ask_follow_up: false,
     options: [
       {
-        temp_id: generateTempId(),
+        id: uuidv4(),
         title_multiloc: {},
       },
     ],
     matrix_statements: [
       {
+        id: uuidv4(),
         title_multiloc: {},
       },
     ],

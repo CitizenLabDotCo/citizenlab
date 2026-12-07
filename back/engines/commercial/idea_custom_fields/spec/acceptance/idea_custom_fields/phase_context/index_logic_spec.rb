@@ -173,14 +173,14 @@ resource 'Idea Custom Fields' do
         expect(response_data.pluck(:id) & custom_form.custom_fields.ids).to be_empty
         new_ids = custom_form.custom_fields.order(:ordering).map(&:id).zip(response_data.pluck(:id)).to_h
         copied_select = response_data[1]
-        copied_cat_temp_id = json_response_body[:included]
+        copied_cat_id = json_response_body[:included]
           .select { |included| included[:type] == 'custom_field_option' }
           .find { |option| option.dig(:attributes, :key) == 'cat' && copied_select.dig(:relationships, :options, :data).pluck(:id).include?(option[:id]) }
-          .dig(:attributes, :temp_id)
+          .fetch(:id)
 
-        expect(copied_cat_temp_id).to start_with('TEMP-ID-')
+        expect(CustomFieldOption.exists?(copied_cat_id)).to be(false)
         expect(copied_select.dig(:attributes, :logic)).to eq({ rules: [
-          { if: copied_cat_temp_id, goto_page_id: new_ids[page3.id] },
+          { if: copied_cat_id, goto_page_id: new_ids[page3.id] },
           { if: 'any_other_answer', goto_page_id: new_ids[form_end.id] },
           { if: 'no_answer', goto_page_id: new_ids[page2.id] }
         ] })

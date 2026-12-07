@@ -54,6 +54,7 @@ describe('Survey logic edge cases (respondent form)', () => {
     const optionWithRule = 'City centre';
     const optionWithoutRule = 'Somewhere else';
     const pageThree = uuidv4();
+    const centre = uuidv4();
 
     createSurveyWithFields(
       [
@@ -61,11 +62,11 @@ describe('Survey logic edge cases (respondent form)', () => {
         selectQuestion({
           title: question,
           options: [
-            { tempId: 'opt-centre', title: optionWithRule },
-            { tempId: 'opt-elsewhere', title: optionWithoutRule },
+            { id: centre, title: optionWithRule },
+            { id: uuidv4(), title: optionWithoutRule },
           ],
           rules: [
-            { if: 'opt-centre', goto_page_id: pageThree },
+            { if: centre, goto_page_id: pageThree },
             { if: 'any_other_answer', goto_page_id: pageThree },
           ],
         }),
@@ -155,6 +156,7 @@ describe('Survey logic edge cases (respondent form)', () => {
     const remarksQuestion = 'Any final remarks?';
     let ideaId: string | undefined;
     const pageThree = uuidv4();
+    const direct = uuidv4();
 
     createSurveyWithFields(
       [
@@ -162,10 +164,10 @@ describe('Survey logic edge cases (respondent form)', () => {
         selectQuestion({
           title: 'Which route do you take?',
           options: [
-            { tempId: 'opt-scenic', title: 'Scenic route' },
-            { tempId: 'opt-direct', title: 'Direct route' },
+            { id: uuidv4(), title: 'Scenic route' },
+            { id: direct, title: 'Direct route' },
           ],
-          rules: [{ if: 'opt-direct', goto_page_id: pageThree }],
+          rules: [{ if: direct, goto_page_id: pageThree }],
         }),
         page('Page two'),
         textQuestion(sceneryQuestion),

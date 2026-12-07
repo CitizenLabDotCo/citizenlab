@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { Box } from '@citizenlab/cl2-component-library';
+import { v4 as uuidv4 } from 'uuid';
 
 import { IPermissionsPhaseCustomFieldData } from 'api/permissions_phase_custom_fields/types';
 import { IUserCustomFieldData } from 'api/user_custom_fields/types';
@@ -11,7 +12,6 @@ import useLocale from 'hooks/useLocale';
 import Modal from 'components/UI/Modal';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
-import { generateTempId } from 'utils/helperUtils';
 
 import { AddFieldScreen } from './AddFieldScreen';
 import messages from './messages';
@@ -42,7 +42,7 @@ const FieldSelectionModal = ({
   const defaultFormValues = {
     options: [
       {
-        temp_id: generateTempId(),
+        id: uuidv4(),
         title_multiloc: { [locale]: formatMessage(messages.option1) },
       },
     ],

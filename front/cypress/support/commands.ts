@@ -2294,7 +2294,6 @@ const createBaseCustomField =
 const getOptions = (input_type: string, imageId?: string, optionCount = 2) => {
   if (['select', 'multiselect', 'multiselect_image'].indexOf(input_type) > -1) {
     return Array.from({ length: optionCount }, (_, index) => ({
-      temp_id: `TEMP-ID-${randomString()}`,
       title_multiloc: { en: `${input_type}: Option ${index + 1}` },
       ...(imageId ? { image_id: imageId } : {}),
     }));

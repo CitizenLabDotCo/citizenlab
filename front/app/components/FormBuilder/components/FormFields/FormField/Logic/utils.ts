@@ -11,10 +11,8 @@ export const getOptionRule = (
   // TODO: Fix this the next time the file is edited.
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   const rules = field.logic?.rules;
-  if (!isNilOrError(rules) && (option.id || option.temp_id)) {
-    const rule = rules.find(
-      (rule) => rule.if === option.id || rule.if === option.temp_id
-    );
+  if (!isNilOrError(rules) && option.id) {
+    const rule = rules.find((rule) => rule.if === option.id);
     if (rule && rule.if && rule.goto_page_id) {
       return rule;
     }
@@ -63,9 +61,7 @@ export const getTitleFromAnswerId = (
     // Otherwise this is an option ID, return the related option title
     // TODO: Fix this the next time the file is edited.
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    const option = field?.options?.find(
-      (option) => option.id === answerId || option.temp_id === answerId
-    );
+    const option = field?.options?.find((option) => option.id === answerId);
     return option?.title_multiloc[locale];
   }
   return undefined;

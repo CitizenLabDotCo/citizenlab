@@ -107,20 +107,28 @@ describe McpServer::Tools::ReplaceFormFields do
       expect(page.reload.logic).to eq('next_page_id' => new_page_id)
     end
 
-    it 'explains how to identify a new page when it is given a temp_id' do
+    it 'creates a new option with the id it is given, which logic can point to' do
+      select_id = SecureRandom.uuid
+      option_id = SecureRandom.uuid
+
       response = run(
         container_type: 'phase',
         container_id: phase.id,
         fields: [
           { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc },
-          { temp_id: 'TEMP-ID-PAGE', input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
+          {
+            id: select_id, input_type: 'select', title_multiloc: { 'en' => 'Select' },
+            options: [{ id: option_id, title_multiloc: { 'en' => 'Yes' } }],
+            logic: { rules: [{ if: option_id, goto_page_id: end_page.id }] }
+          },
           { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
         ]
       )
 
-      expect(response).to be_error
-      expect(response.content.sole[:text]).to include("Field 1: Fields don't take a temp_id")
-      expect(CustomField.exists?(question.id)).to be(true)
+      expect(response).not_to be_error
+      select = CustomField.find(select_id)
+      expect(select.options.sole.id).to eq option_id
+      expect(select.logic).to eq('rules' => [{ 'if' => option_id, 'goto_page_id' => end_page.id }])
     end
 
     it 'refuses when responses have already been submitted' do
