@@ -29,8 +29,6 @@ interface Props {
   reportId?: string;
 }
 
-// The project's reports in the header: it writes one, shows the run while it lasts,
-// and afterwards opens what the project has and offers to write another.
 const GenerateReportButton = ({
   projectId,
   reportId: projectReportId,
@@ -120,16 +118,11 @@ const GenerateReportButton = ({
   const writtenReportId =
     settled && hasContent && !failed ? reportId : undefined;
 
-  // Every report but the one being followed, which is open only once it is known to
-  // have been written. The others were written before it, so a run on a new report
-  // leaves them there to open, and a report left empty offers nothing.
   const openableReportIds = (projectReports ?? [])
     .map(({ id }) => id)
     .filter((id) => id !== reportId || id === writtenReportId);
   const [firstOpenable] = openableReportIds;
 
-  // Starting a run, waiting for it and reading the layout all keep the generate
-  // button's shape and label, and only the spinner inside it changes.
   const busy =
     running || creating || starting || loadingLayout || fetchingProject;
 
@@ -143,8 +136,6 @@ const GenerateReportButton = ({
         processing={busy}
         disabled={busy}
         onClick={() => {
-          // A written report is left alone: asking again adds a report rather than
-          // overwriting the one the project already shows.
           if (writtenReportId) {
             addAndGenerate();
             return;
