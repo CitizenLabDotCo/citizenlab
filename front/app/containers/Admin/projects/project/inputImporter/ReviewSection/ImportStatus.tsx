@@ -12,6 +12,7 @@ import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import messages from './messages';
 
 interface Props {
+  importing: boolean;
   hasErrors: boolean;
   progress: number;
   total: number;
@@ -20,6 +21,7 @@ interface Props {
 }
 
 const ImportStatus = ({
+  importing,
   hasErrors,
   progress,
   total,
@@ -29,7 +31,11 @@ const ImportStatus = ({
   const theme = useTheme();
   const { formatMessage } = useIntl();
 
-  if (hasErrors) {
+  const errorMessages = errors.map((error, index) => (
+    <Error key={index} apiErrors={[error]} />
+  ));
+
+  if (!importing && hasErrors) {
     const succeeded = progress - errorCount;
     return (
       <Container>
@@ -43,9 +49,7 @@ const ImportStatus = ({
           showBackground={false}
           scrollIntoView={false}
         />
-        {errors.map((error, index) => (
-          <Error key={index} apiErrors={[error]} />
-        ))}
+        {errorMessages}
       </Container>
     );
   }
@@ -78,6 +82,7 @@ const ImportStatus = ({
         color={theme.colors.primary}
         bgColor={colors.grey200}
       />
+      {errorMessages}
     </Container>
   );
 };

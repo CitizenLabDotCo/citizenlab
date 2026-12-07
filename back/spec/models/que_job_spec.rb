@@ -99,6 +99,30 @@ RSpec.describe QueJob, :active_job_que_adapter do
     end
   end
 
+  describe '#errors_to_report' do
+    let!(:que_job) do
+      id = TestJob.perform_later.job_id
+      described_class.by_job_id!(id)
+    end
+
+    it 'returns nothing when the job has no errors' do
+      expect(que_job.errors_to_report).to eq []
+    end
+
+    it 'returns the last error followed by the errors recorded in the data' do
+      que_job.update!(
+        error_count: 1,
+        last_error_message: 'BulkImportIdeas::Error: bulk_import_idea_not_valid##bad##',
+        data: que_job.data.merge('extra_errors' => ['bulk_import_pdf_forms_not_read##2 (3-4)##'])
+      )
+
+      expect(que_job.errors_to_report).to eq [
+        { error: 'bulk_import_idea_not_valid', value: 'bad', row: nil },
+        { error: 'bulk_import_pdf_forms_not_read', value: '2 (3-4)', row: nil }
+      ]
+    end
+  end
+
   describe '#failed?' do
     let!(:que_job) do
       id = TestJob.perform_later.job_id
