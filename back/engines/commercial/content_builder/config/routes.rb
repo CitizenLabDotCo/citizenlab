@@ -33,7 +33,6 @@ ContentBuilder::Engine.routes.draw do
         get 'versions/:number/bundle', to: 'custom_block_versions#bundle', constraints: { number: /\d+/ }
       end
       resources :reporting_queries, only: %i[create]
-      get 'live_figures', to: 'live_figures#show'
       # Replaces every stored answer a layout holds. Keyed by layout, because the
       # layout is what asks the questions.
       post 'content_builder_layouts/:layout_id/refresh_snapshots',
