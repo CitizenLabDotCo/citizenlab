@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe ReportBuilder::PublicGraphDataUnitPolicy do
+RSpec.describe Analytics::PublicGraphDataUnitPolicy do
   subject { described_class.new(user, { resolved_name: resolved_name, props: props.with_indifferent_access }) }
 
   let(:user) { nil }

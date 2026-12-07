@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module ReportBuilder
+module Analytics
   # Reading a query that is open to visitors. The record is the query's resolved name and
   # its props. Platform figures count only what any visitor may see, so anyone may read
   # them; any other scope is refused until it has its own check.

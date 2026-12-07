@@ -1,4 +1,4 @@
-module ReportBuilder
+module Analytics
   class LiveGraphDataUnitPolicy < ::ApplicationPolicy
     def live?
       phase_id = record[:phase_id]

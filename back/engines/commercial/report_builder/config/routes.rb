@@ -16,9 +16,7 @@ ReportBuilder::Engine.routes.draw do
         collection do
           resources :graph_data_units, only: %i[] do
             collection do
-              get :live
               get :published
-              get :public
             end
           end
         end

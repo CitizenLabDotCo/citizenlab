@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe ReportBuilder::LiveGraphDataUnitPolicy do
+RSpec.describe Analytics::LiveGraphDataUnitPolicy do
   # The controller hands the policy props that have already been normalized.
   subject { described_class.new(user, props.with_indifferent_access) }
 
