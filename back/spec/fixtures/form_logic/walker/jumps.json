@@ -326,6 +326,21 @@
       "expected": {"path": ["p1"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
     },
     {
+      "description": "a matching jump without a target goes to the next page",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"jumps": [{"when": {"field": "q", "op": "present"}}]}},
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q", "q2", "q3"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
       "description": "an empty jumps list behaves like no jumps",
       "form": {
         "fields": [

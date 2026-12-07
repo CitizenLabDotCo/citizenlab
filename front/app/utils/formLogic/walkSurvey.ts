@@ -200,7 +200,7 @@ class SurveyWalker {
         ? [
             {
               when: jump.when as Condition,
-              goto: this.resolveTarget(page, jump.goto as Target) as PageTarget,
+              goto: this.jumpTarget(page, jump.goto as Target) as PageTarget,
             },
           ]
         : []
@@ -208,7 +208,11 @@ class SurveyWalker {
   }
 
   private pageNext(page: FormField): PageTarget | null {
-    const target = logicOf(page).next;
+    return this.jumpTarget(page, logicOf(page).next);
+  }
+
+  // No target means the next page.
+  private jumpTarget(page: FormField, target: Target): PageTarget | null {
     return target === undefined || target === null
       ? null
       : this.resolveTarget(page, target) ?? null;
