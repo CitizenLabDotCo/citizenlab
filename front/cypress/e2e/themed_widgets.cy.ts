@@ -1,9 +1,9 @@
 import { randomString } from '../support/commands';
 
 // A layout naming a widget its builder does not know fails to load, and the page shows an
-// error instead of its content. So each public builder must know every Library widget before
+// error instead of its content. So each public builder must know every themed widget before
 // one can be stored anywhere. Most layouts here are seeded through the API, so those tests do not
-// depend on how a block gets added.
+// depend on how a widget gets added.
 
 const node = (override: Record<string, unknown>) => ({
   nodes: [],
@@ -22,10 +22,10 @@ const contentNodes = (parent: string, text: string) => ({
     parent,
     displayName: 'TextMultiloc',
   }),
-  LIBRARY_BLOCK: node({
-    type: { resolvedName: 'LibraryDivider' },
+  THEMED_WIDGET: node({
+    type: { resolvedName: 'ThemedDivider' },
     parent,
-    displayName: 'LibraryDivider',
+    displayName: 'ThemedDivider',
   }),
 });
 
@@ -51,7 +51,7 @@ const EMPTY_PROJECT_LAYOUT = {
 const divLayout = (text: string) => ({
   ROOT: node({
     type: 'div',
-    nodes: ['TEXT', 'LIBRARY_BLOCK'],
+    nodes: ['TEXT', 'THEMED_WIDGET'],
     isCanvas: true,
     displayName: 'div',
   }),
@@ -69,7 +69,7 @@ const regionLayout = (root: string, body: string, text: string) => ({
   }),
   BODY: node({
     type: { resolvedName: body },
-    nodes: ['TEXT', 'LIBRARY_BLOCK'],
+    nodes: ['TEXT', 'THEMED_WIDGET'],
     custom: { region: true },
     parent: 'ROOT',
     isCanvas: true,
@@ -83,25 +83,25 @@ const projectLayout = (text: string) =>
 
 // Changes the app configuration the front end receives, so no shared setting is changed and
 // a failed test leaves nothing to restore.
-const stubBlockLibrary = ({
+const stubThemedWidgets = ({
   enabled = true,
-  brandStyle = 'editorial',
+  widgetTheme = 'editorial',
 }: {
   enabled?: boolean;
-  brandStyle?: string;
+  widgetTheme?: string;
 }) => {
   cy.intercept('GET', '**/web_api/v1/app_configuration', (request) => {
     request.continue((response) => {
-      response.body.data.attributes.settings.block_library = {
+      response.body.data.attributes.settings.themed_widgets = {
         allowed: true,
         enabled,
-        brand_style: brandStyle,
+        widget_theme: widgetTheme,
       };
     });
   });
 };
 
-describe('Library block', () => {
+describe('Themed widgets', () => {
   const text = randomString();
   let homepageLayout: Record<string, unknown> | undefined;
   let page: { id: string; slug: string } | undefined;
@@ -149,7 +149,7 @@ describe('Library block', () => {
       cy.apiUpdateHomepageLayout({ craftjs_json: divLayout(text) });
       cy.visit('/');
       cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
+      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
     });
 
     it('renders a custom page holding one', () => {
@@ -161,7 +161,7 @@ describe('Library block', () => {
       );
       cy.visit(`/pages/${page.slug}`);
       cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
+      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
     });
 
     it('renders a project page holding one', () => {
@@ -170,7 +170,7 @@ describe('Library block', () => {
       cy.apiUpdateProjectPageLayout(project.id, projectLayout(text));
       cy.visit(`/projects/${project.slug}`);
       cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
+      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
     });
 
     it('renders a folder page holding one', () => {
@@ -179,19 +179,19 @@ describe('Library block', () => {
       cy.apiUpdateFolderLayout(folder.id, divLayout(text));
       cy.visit(`/folders/${folder.slug}`);
       cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
+      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
     });
   });
 
   describe('Divider', () => {
-    ['editorial', 'friendly', 'magazine'].forEach((brandStyle) => {
-      it(`renders in the ${brandStyle} style`, () => {
+    ['editorial', 'friendly', 'magazine'].forEach((widgetTheme) => {
+      it(`renders in the ${widgetTheme} theme`, () => {
         if (!project) throw new Error('project not created');
 
-        stubBlockLibrary({ brandStyle });
+        stubThemedWidgets({ widgetTheme });
         cy.apiUpdateProjectPageLayout(project.id, projectLayout(text));
         cy.visit(`/projects/${project.slug}`);
-        cy.get(`[data-cy="e2e-library-divider-${brandStyle}"]`).should(
+        cy.get(`[data-cy="e2e-themed-divider-${widgetTheme}"]`).should(
           'be.visible'
         );
       });
@@ -200,14 +200,14 @@ describe('Library block', () => {
     it('is added from the toolbox and shown on the published page', () => {
       if (!project) throw new Error('project not created');
 
-      stubBlockLibrary({});
+      stubThemedWidgets({});
       cy.apiUpdateProjectPageLayout(project.id, EMPTY_PROJECT_LAYOUT);
       cy.setAdminLoginCookie();
       cy.intercept('**/content_builder_layouts/project_page/upsert').as(
         'saveLayout'
       );
       cy.visit(`/admin/project-page-builder/projects/${project.id}`);
-      cy.get('#e2e-draggable-library-divider').dragAndDrop(
+      cy.get('#e2e-draggable-themed-divider').dragAndDrop(
         '#e2e-project-page-body',
         {
           position: 'inside',
@@ -220,22 +220,22 @@ describe('Library block', () => {
 
       cy.clearCookies();
       cy.visit(`/projects/${project.slug}`);
-      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
+      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
     });
 
     it('is not offered when the feature is off, but a stored one still shows', () => {
       if (!project) throw new Error('project not created');
 
-      stubBlockLibrary({ enabled: false });
+      stubThemedWidgets({ enabled: false });
       cy.apiUpdateProjectPageLayout(project.id, projectLayout(text));
       cy.setAdminLoginCookie();
       cy.visit(`/admin/project-page-builder/projects/${project.id}`);
       cy.get('#e2e-draggable-white-space').should('exist');
-      cy.get('#e2e-draggable-library-divider').should('not.exist');
+      cy.get('#e2e-draggable-themed-divider').should('not.exist');
 
       cy.clearCookies();
       cy.visit(`/projects/${project.slug}`);
-      cy.get('[data-cy="e2e-library-divider"]').should('be.visible');
+      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
     });
   });
 });

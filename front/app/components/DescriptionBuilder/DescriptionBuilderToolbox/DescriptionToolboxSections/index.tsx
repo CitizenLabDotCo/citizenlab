@@ -3,8 +3,8 @@ import React from 'react';
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableElement';
-import LibraryBlocksSection from 'components/admin/ContentBuilder/Toolbox/LibraryBlocksSection';
 import Section from 'components/admin/ContentBuilder/Toolbox/Section';
+import ThemedWidgetsSection from 'components/admin/ContentBuilder/Toolbox/ThemedWidgetsSection';
 import AboutBox from 'components/admin/ContentBuilder/Widgets/AboutBox';
 import AccordionMultiloc from 'components/admin/ContentBuilder/Widgets/AccordionMultiloc';
 import ButtonMultiloc from 'components/admin/ContentBuilder/Widgets/ButtonMultiloc';
@@ -35,7 +35,7 @@ const DescriptionToolboxSections = () => {
 
   return (
     <>
-      <LibraryBlocksSection />
+      <ThemedWidgetsSection />
       <Section>
         <DraggableElement
           id="e2e-draggable-image-text-cards"

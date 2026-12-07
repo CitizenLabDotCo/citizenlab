@@ -23,14 +23,14 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
     describe 'page fields' do
       it 'returns correct logic values for a page field in full results' do
-        page_field.update!(logic: { next_page_id: last_page_field.id })
+        page_field.update!(logic: { 'next' => last_page_field.id })
         page_result = generator.generate_results[:results][result_index(page_field)]
         expect(page_result[:inputType]).to eq 'page'
         expect(page_result[:logic]).to eq({ nextPageNumber: 4, numQuestionsSkipped: 14 })
       end
 
       it 'uses the logic IDs correctly to flag hidden fields' do
-        page_field.update!(logic: { next_page_id: mid_page_field2.id })
+        page_field.update!(logic: { 'next' => mid_page_field2.id })
 
         logic_ids = [page_field.id]
         results_with_logic_ids = generator.generate_results(logic_ids: logic_ids)
@@ -51,13 +51,11 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
     describe 'linear scale fields' do
       it 'returns correct response numbers based on linear scale and page logic - example 1' do
-        mid_page_field1.update!(logic: { next_page_id: last_page_field.id })
-        linear_scale_field.update!(logic: {
-          rules: [
-            { if: 2, goto_page_id: mid_page_field2.id },
-            { if: 'no_answer', goto_page_id: last_page_field.id }
-          ]
-        })
+        mid_page_field1.update!(logic: { 'next' => last_page_field.id })
+        page_field.update!(logic: { 'jumps' => [
+          jump(linear_scale_field, :eq, 2, goto: mid_page_field2),
+          jump(linear_scale_field, :absent, goto: last_page_field)
+        ] })
 
         results = generator.generate_results[:results]
 
@@ -79,12 +77,10 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       end
 
       it 'returns correct response numbers based on linear scale logic - example 2' do
-        linear_scale_field.update!(logic: {
-          rules: [
-            { if: 3, goto_page_id: mid_page_field2.id },
-            { if: 4, goto_page_id: last_page_field.id }
-          ]
-        })
+        page_field.update!(logic: { 'jumps' => [
+          jump(linear_scale_field, :eq, 3, goto: mid_page_field2),
+          jump(linear_scale_field, :eq, 4, goto: last_page_field)
+        ] })
 
         results = generator.generate_results[:results]
 
@@ -103,11 +99,9 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       end
 
       it 'uses the logic IDs correctly to flag hidden fields' do
-        linear_scale_field.update!(logic: {
-          rules: [
-            { if: 3, goto_page_id: mid_page_field2.id }
-          ]
-        })
+        page_field.update!(logic: { 'jumps' => [
+          jump(linear_scale_field, :eq, 3, goto: mid_page_field2)
+        ] })
 
         logic_ids = ["#{linear_scale_field.id}_3"]
         results_with_logic_ids = generator.generate_results(logic_ids: logic_ids)
@@ -128,12 +122,10 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
     describe 'select fields' do
       it 'returns correct response numbers based on select field logic' do
-        select_field.update!(logic: {
-          rules: [
-            { if: select_field.options.first.id, goto_page_id: last_page_field.id },
-            { if: select_field.options.second.id, goto_page_id: mid_page_field1.id }
-          ]
-        })
+        mid_page_field1.update!(logic: { 'jumps' => [
+          jump(select_field, :one_of, [select_field.options.first.id], goto: last_page_field),
+          jump(select_field, :one_of, [select_field.options.second.id], goto: mid_page_field1)
+        ] })
 
         results = generator.generate_results[:results]
 
@@ -153,11 +145,9 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       end
 
       it 'uses the logic IDs correctly to flag hidden fields' do
-        select_field.update!(logic: {
-          rules: [
-            { if: select_field.options.first.id, goto_page_id: last_page_field.id }
-          ]
-        })
+        mid_page_field1.update!(logic: { 'jumps' => [
+          jump(select_field, :one_of, [select_field.options.first.id], goto: last_page_field)
+        ] })
 
         logic_ids = [select_field.options.first.id]
         results_with_logic_ids = generator.generate_results(logic_ids: logic_ids)
@@ -250,12 +240,9 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'identifies which fields were seen per response when there is select logic' do
-      page1_select.update!(logic: {
-        rules: [
-          { if: page1_select.options.first.id, goto_page_id: page5.id }
-        ]
-      })
-      page2_linear_scale.update!(logic: {})
+      page1.update!(logic: { 'jumps' => [
+        jump(page1_select, :one_of, [page1_select.options.first.id], goto: page5)
+      ] })
 
       responses = generator.send(:seen_field_responses)
       expect(responses.count).to eq 9
@@ -273,12 +260,9 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'identifies which fields were seen per response when there is linear scale logic' do
-      page1_select.update!(logic: {})
-      page2_linear_scale.update!(logic: {
-        rules: [
-          { if: 1, goto_page_id: page4.id }
-        ]
-      })
+      page2.update!(logic: { 'jumps' => [
+        jump(page2_linear_scale, :eq, 1, goto: page4)
+      ] })
 
       responses = generator.send(:seen_field_responses)
       expect(responses.count).to eq 9
@@ -296,16 +280,12 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'identifies which fields were seen per response when there are multiple logic rules' do
-      page1_select.update!(logic: {
-        rules: [
-          { if: page1_select.options.last.id, goto_page_id: page4.id }
-        ]
-      })
-      page2_linear_scale.update!(logic: {
-        rules: [
-          { if: 'any_other_answer', goto_page_id: page5.id }
-        ]
-      })
+      page1.update!(logic: { 'jumps' => [
+        jump(page1_select, :one_of, [page1_select.options.last.id], goto: page4)
+      ] })
+      page2.update!(logic: { 'jumps' => [
+        jump(page2_linear_scale, :present, goto: page5)
+      ] })
 
       # NOTE: For this test some fields are not seen at all so the fields do not appear in the object
       responses = generator.send(:seen_field_responses)
@@ -322,8 +302,6 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'counts a question or page with a display condition only for the responses it was shown to' do
-      page1_select.update!(logic: {})
-      page2_linear_scale.update!(logic: {})
       page3_text.update!(logic: { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
       page4.update!(logic: { 'display' => { 'field' => page2_linear_scale.id, 'op' => 'one_of', 'value' => [1] } })
 

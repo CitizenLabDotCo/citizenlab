@@ -2767,6 +2767,7 @@
   "app.errors.bulk_import_maximum_ideas_exceeded": "Tá an uasmhéid de {value} smaointe sáraithe.",
   "app.errors.bulk_import_maximum_pdf_pages_exceeded": "Tá an uasmhéid de {value} leathanach i PDF sáraithe.",
   "app.errors.bulk_import_not_enough_pdf_pages": "Níl dóthain leathanach sa PDF uaslódáilte - ba chóir go mbeadh an líon leathanach céanna ann ar a laghad agus atá sa teimpléad íoslódáilte.",
+  "app.errors.bulk_import_pdf_forms_not_read": "Níorbh fhéidir aon fhreagraí a léamh, mar sin níor cruthaíodh aon ionchur. Uimhir na foirme (leathanaigh): {value}. Seiceáil na leathanaigh seo, ansin uaslódáil na leathanaigh seo amháin arís nó cuir na freagraí isteach de láimh.",
   "app.errors.bulk_import_pdf_pages_not_divisible": "Ní mór líon iomlán na leathanach sa PDF a bheith inroinnte go cothrom ar an líon leathanach sonraithe in aghaidh an fhoirm.",
   "app.errors.bulk_import_pdf_parsing_timeout": "Tá an PDF a uaslódáladh ag tógáil an iomarca ama le próiseáil. Bain triail as an PDF a easpórtáil arís ó do bhunfhoinse agus é a uaslódáil arís.",
   "app.errors.bulk_import_publication_date_invalid_format": "Smaoineamh le formáid dáta foilsithe neamhbhailí \"{value}\". Úsáid an fhormáid \"LL-MM-BBBB\" le do thoil.",

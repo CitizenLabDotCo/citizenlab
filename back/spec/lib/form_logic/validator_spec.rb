@@ -91,6 +91,12 @@ RSpec.describe FormLogic::Validator do
       )
     end
 
+    it 'rejects keys that do not belong to a jump' do
+      expect(errors_for('p1' => { 'jumps' => [{ 'when' => leaf('colour', 'present'), 'goto' => 'p3', 'goto_page_id' => 'p3' }] })).to eq(
+        'p1' => [{ error: :unknown_key, path: 'jumps.0.goto_page_id' }]
+      )
+    end
+
     it 'rejects malformed conditions' do
       logic = { 'p1' => { 'jumps' => [
         { 'when' => { 'all' => [] }, 'goto' => 'p3' },

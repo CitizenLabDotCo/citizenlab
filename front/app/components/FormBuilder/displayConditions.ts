@@ -8,8 +8,7 @@ import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 
 // A display condition shows a question or page only for some answers to an
 // earlier question. It's stored in the engine's format (see
-// back/lib/form_logic/README.md), with option ids, or the temp_id of an option
-// that isn't saved yet.
+// back/lib/form_logic/README.md), with option ids.
 
 // Mirrors InputTypeStrategy#logic_operators on the backend, which checks them.
 const SCALE_OPERATORS: Operator[] = [
@@ -74,8 +73,7 @@ export const takesValues = (op: Operator) =>
 const isScale = (field: IFlatCustomField) =>
   field.input_type === 'linear_scale' || field.input_type === 'rating';
 
-export const optionValue = (option: IOptionsType) =>
-  option.id ?? option.temp_id;
+export const optionValue = (option: IOptionsType) => option.id;
 
 export type DisplayValue = { value: string | number; option?: IOptionsType };
 

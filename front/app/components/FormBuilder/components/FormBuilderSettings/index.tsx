@@ -37,6 +37,10 @@ interface Props {
   // All of the builder's fields: logic targets depend on the other fields.
   fields: IFlatCustomField[];
   onChange: (id: string, change: FieldChange) => void;
+  // A question's logic is stored on its page.
+  onFieldsChange: (
+    update: (fields: IFlatCustomField[]) => IFlatCustomField[]
+  ) => void;
   currentTab: ICustomFieldSettingsTab;
   setCurrentTab: (tab: ICustomFieldSettingsTab) => void;
   validationErrors?: FieldValidationErrors;
@@ -53,6 +57,7 @@ const FormBuilderSettings = ({
   field,
   fields,
   onChange,
+  onFieldsChange,
   currentTab,
   setCurrentTab,
   validationErrors,
@@ -163,6 +168,7 @@ const FormBuilderSettings = ({
         <LogicSettings
           editor={editor}
           fields={fields}
+          onFieldsChange={onFieldsChange}
           builderConfig={builderConfig}
         />
       )}

@@ -148,13 +148,14 @@ module InputTypeStrategy
     attr_reader :custom_field
 
     # Logic on multiselect questions is no longer offered, but questions created
-    # before that keep the rules they already had.
+    # before that keep the jumps they already had.
     LEGACY_MULTISELECT_LOGIC_CUTOFF = Time.utc(2026, 1, 18)
 
     def legacy_multiselect_logic?
       custom_field.created_at.present? &&
         custom_field.created_at < LEGACY_MULTISELECT_LOGIC_CUTOFF &&
-        custom_field.logic_in_database&.dig('rules').present?
+        custom_field.persisted? &&
+        FormLogicCondition.joins(:rule).exists?(source_field_id: custom_field.id, form_logic_rules: { action: 'jump' })
     end
   end
 end

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module FormLogic
-  # Turns the engine's logic (option ids, as stored) into the program the walkers run (option
-  # answer keys). The only place that knows option ids apart from answer keys, so the walkers
-  # need no knowledge of input types.
+  # Turns the engine's logic (option ids, as stored) into the program that survey pages loaded
+  # before the frontend walked the fields itself still ask for (option answer keys). Remove it
+  # once no such page can still be open.
   #
   # - Like the survey form, disabled fields are left out: questions of a disabled page join the
   #   page before it, and questions before the first page are on no page.

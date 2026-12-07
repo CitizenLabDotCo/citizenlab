@@ -3,7 +3,7 @@
 module ContentBuilder
   module Craftjs
     # Widget conventions for the platform homepage builder: the content/slot widgets shared with
-    # other builders (reused from WidgetSpecs::SPECS), the Library widgets (LibraryWidgetSpecs)
+    # other builders (reused from WidgetSpecs::SPECS), the themed widgets (ThemedWidgetSpecs)
     # and the homepage-only widgets. Kept in its own module so WidgetSpecs stays within length
     # limits. The LLM-facing docs for these widgets live in McpServer::HomepageWidgets; a spec
     # there keeps the two in sync.
@@ -36,7 +36,7 @@ module ContentBuilder
         'Spotlight' => { 'enums' => { 'publicationType' => %w[project folder] } }
       }.freeze
 
-      SPECS = WidgetSpecs::SPECS.slice(*SHARED_WIDGETS).merge(LibraryWidgetSpecs::SPECS, ONLY_SPECS).freeze
+      SPECS = WidgetSpecs::SPECS.slice(*SHARED_WIDGETS).merge(ThemedWidgetSpecs::SPECS, ONLY_SPECS).freeze
     end
   end
 end

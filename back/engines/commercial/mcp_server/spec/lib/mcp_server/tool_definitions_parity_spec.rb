@@ -23,7 +23,7 @@ RSpec.describe 'MCP tool definition parity' do # rubocop:disable RSpec/DescribeC
 
     features = %w[
       polls surveys common_ground konveio_document_annotation
-      prescreening prescreening_ideation flag_inappropriate_content disable_disliking block_library
+      prescreening prescreening_ideation flag_inappropriate_content disable_disliking themed_widgets
     ]
     settings_service = SettingsService.new
     if features_on

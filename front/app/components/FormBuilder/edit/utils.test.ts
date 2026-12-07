@@ -1,3 +1,5 @@
+import { v4 as uuidv4 } from 'uuid';
+
 import {
   ICustomFieldInputType,
   IFlatCustomField,
@@ -5,11 +7,11 @@ import {
 
 import { LIST_LAYOUT_MAX_OPTIONS } from 'components/CustomFieldsForm/constants';
 
+import { Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import { questionDNDType } from '../components/FormFields/constants';
 
-import { newFieldId } from './state';
 import {
   LogicConflictType,
   applyDrop,
@@ -228,17 +230,39 @@ describe('getReorderedFields', () => {
   });
 });
 
+type TestRule = { if?: string | number; goto_page_id: string };
+
+// The rules of the questions made by makeQuestion, which makeGroup stores as
+// jumps on its page.
+const rulesOfQuestion = new Map<string, TestRule[]>();
+
 // Utility to create a group (representing one "page")
 function makeGroup(
   pageId: string,
   pageLogic: { next_page_id?: string } = {},
   questions: IFlatCustomField[]
 ): NestedGroupingStructure {
+  const jumps: Jump[] = questions.flatMap((question) =>
+    (rulesOfQuestion.get(question.id) ?? []).map((rule, index) => ({
+      when:
+        typeof rule.if === 'number'
+          ? { field: question.id, op: 'eq' as const, value: rule.if }
+          : {
+              field: question.id,
+              op: 'one_of' as const,
+              value: [rule.if ?? `option-${index}`],
+            },
+      goto: rule.goto_page_id,
+    }))
+  );
   return {
     groupElement: {
       id: pageId,
       input_type: 'page',
-      logic: pageLogic,
+      logic: {
+        ...(jumps.length > 0 ? { jumps } : {}),
+        ...(pageLogic.next_page_id ? { next: pageLogic.next_page_id } : {}),
+      },
     } as IFlatCustomField,
     questions,
     id: pageId,
@@ -249,12 +273,13 @@ function makeGroup(
 function makeQuestion(
   id: string,
   inputType: string,
-  rules: { if?: string | number; goto_page_id: string }[] = []
+  rules: TestRule[] = []
 ): IFlatCustomField {
+  rulesOfQuestion.set(id, rules);
   return {
     id,
     input_type: inputType,
-    logic: { rules },
+    logic: {},
   } as IFlatCustomField;
 }
 
@@ -366,11 +391,34 @@ describe('transformFieldForSubmission', () => {
       id: 'field1',
       input_type: inputType,
       key: 'field1',
+      logic: {},
       dropdown_layout: dropdownLayout,
       options: Array.from({ length: optionCount }, (_, index) => ({
         id: `option-${index}`,
       })),
     } as IFlatCustomField);
+
+  it('sends the logic of a page, and only the display condition of a question', () => {
+    const logic = {
+      jumps: [{ when: { field: 'q', op: 'absent' as const }, goto: 'end' }],
+    };
+    const page = makeCustomField({ id: 'p', input_type: 'page', logic });
+    const question = makeCustomField({
+      id: 'q',
+      input_type: 'select',
+      logic: {
+        display: { field: 'other', op: 'present' },
+        required_if: { field: 'other', op: 'absent' },
+      },
+    });
+
+    expect(transformFieldForSubmission(page, [page, question]).logic).toEqual(
+      logic
+    );
+    expect(
+      transformFieldForSubmission(question, [page, question]).logic
+    ).toEqual({ display: { field: 'other', op: 'present' } });
+  });
 
   it('keeps the layout the admin picked for a short option list', () => {
     const field = optionsField('select', LIST_LAYOUT_MAX_OPTIONS, false);
@@ -428,12 +476,11 @@ describe('transformFieldForSubmission', () => {
 
   // The server creates a field it doesn't know yet with this id.
   it('sends the id of a new field', () => {
-    const field = makeCustomField({ id: newFieldId(), input_type: 'page' });
+    const field = makeCustomField({ id: uuidv4(), input_type: 'page' });
 
     const result = transformFieldForSubmission(field, [field]);
 
     expect(result).toMatchObject({ id: field.id });
-    expect(result).not.toHaveProperty('temp_id');
   });
 
   it('sends the display condition of a question without jump logic', () => {

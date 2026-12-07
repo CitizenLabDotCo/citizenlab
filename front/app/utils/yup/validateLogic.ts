@@ -1,115 +1,71 @@
-import { object, array } from 'yup';
+import { mixed, TestContext } from 'yup';
 
-import { IFlatCustomField, QuestionRuleType } from 'api/custom_fields/types';
+import { IFlatCustomField } from 'api/custom_fields/types';
 
 import {
   DisplayConditionError,
   displayConditionError,
 } from 'components/FormBuilder/displayConditions';
-
-import { isNilOrError } from 'utils/helperUtils';
+import {
+  QuestionRule,
+  isTargetAfter,
+  pageNext,
+  questionRules,
+} from 'components/FormBuilder/edit/logic';
 
 export const isRuleValid = (
-  rule: QuestionRuleType | undefined,
+  rule: QuestionRule | undefined,
   fieldBeingValidatedId: string,
   fields: IFlatCustomField[]
-) => {
-  if (rule === undefined) {
-    return true;
-  }
-
-  const indexOfTargetPage = fields.findIndex(
-    (field) => field.id === rule.goto_page_id
-  );
-  const indexOfSourceField = fields.findIndex(
-    (field) => field.id === fieldBeingValidatedId
-  );
-  return indexOfTargetPage > indexOfSourceField;
-};
+) => !rule || isTargetAfter(fields, fieldBeingValidatedId, rule.goto);
 
 export const isPageRuleValid = (
   fields: IFlatCustomField[],
   sourcePageId: string,
   nextPageId?: string
-) => {
-  if (!nextPageId) {
-    return true;
-  }
-  const indexOfTargetPage = fields.findIndex(
-    (field) => field.id === nextPageId
-  );
-  const indexOfSourceField = fields.findIndex(
-    (field) => field.id === sourcePageId
-  );
-  return indexOfTargetPage > indexOfSourceField;
-};
+) => isTargetAfter(fields, sourcePageId, nextPageId);
 
+const QUESTION_TYPES_WITH_RULES = [
+  'multiselect',
+  'multiselect_image',
+  'select',
+  'linear_scale',
+  'rating',
+];
+
+const formFields = (context: TestContext): IFlatCustomField[] | undefined =>
+  context.from?.find((ancestor) => ancestor.value?.customFields)?.value
+    .customFields;
+
+// A display condition must use earlier questions and list answers; rules and
+// the next page must go to a page after the field.
 const validateLogic = (
   message: string,
   displayMessages: Record<DisplayConditionError, string>
-) => {
-  return object({
-    rules: array(object()),
-  })
+) =>
+  mixed()
     .test('display condition', (_value, context) => {
-      const fields: IFlatCustomField[] | undefined =
-        context.from?.[2]?.value.customFields;
-      const error = fields && displayConditionError(context.parent, fields);
+      const fields = formFields(context);
+      const field: IFlatCustomField | undefined = context.parent;
+      const error = fields && field && displayConditionError(field, fields);
       return error
         ? context.createError({ message: displayMessages[error] })
         : true;
     })
-    .when('input_type', ([input_type], schema) => {
-      if (
-        [
-          'multiselect',
-          'multiselect_image',
-          'select',
-          'linear_scale',
-          'rating',
-        ].includes(input_type)
-      ) {
-        return schema.test(
-          'rules reference prior pages',
-          message,
-          (value, obj) => {
-            // Extract current state of customFields
-            const fields = obj.from?.[2].value.customFields;
+    .test('rules reference prior pages', message, (_value, context) => {
+      const fields = formFields(context);
+      const field: IFlatCustomField | undefined = context.parent;
+      if (!fields || !field) return true;
 
-            // TODO: Fix this the next time the file is edited.
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-            if (!isNilOrError(obj) && value && fields) {
-              // TODO: Fix this the next time the file is edited.
-              // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-              return (value.rules || []).every((rule) =>
-                isRuleValid(rule as any, obj.parent.id, fields)
-              );
-            }
-            return true;
-          }
-        );
-      } else if (input_type === 'page') {
-        return schema.test(
-          'rules reference prior pages',
-          message,
-          (value, obj) => {
-            const fields = obj.from?.[2].value.customFields;
-
-            // TODO: Fix this the next time the file is edited.
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-            if (!isNilOrError(obj) && (value as any)?.next_page_id && fields) {
-              return isPageRuleValid(
-                fields,
-                obj.parent.id,
-                (value as any).next_page_id
-              );
-            }
-            return true;
-          }
+      if (field.input_type === 'page') {
+        return isPageRuleValid(fields, field.id, pageNext(fields, field));
+      }
+      if (QUESTION_TYPES_WITH_RULES.includes(field.input_type)) {
+        return questionRules(fields, field.id).every((rule) =>
+          isRuleValid(rule, field.id, fields)
         );
       }
-      return schema;
+      return true;
     });
-};
 
 export default validateLogic;

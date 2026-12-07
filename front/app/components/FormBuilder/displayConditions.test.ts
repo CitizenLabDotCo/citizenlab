@@ -20,7 +20,7 @@ const select = makeCustomField({
   logic: {},
   options: [
     { id: 'red', title_multiloc: { en: 'Red' } },
-    { temp_id: 'TEMP-blue', title_multiloc: { en: 'Blue' } },
+    { id: 'blue', title_multiloc: { en: 'Blue' } },
   ],
 });
 const scale = makeCustomField({
@@ -61,10 +61,10 @@ describe('displayOperators', () => {
 });
 
 describe('sourceValues', () => {
-  it('lists options by id or temp_id, and scale values', () => {
+  it('lists options by id, and scale values', () => {
     expect(sourceValues(select).map(({ value }) => value)).toEqual([
       'red',
-      'TEMP-blue',
+      'blue',
     ]);
     expect(sourceValues(scale).map(({ value }) => value)).toEqual([1, 2, 3]);
   });
@@ -142,11 +142,11 @@ describe('pruneDisplayConditions', () => {
   it('drops a condition on a deleted question, keeping the rest of the logic', () => {
     const page2 = {
       ...page('p2'),
-      logic: { next_page_id: 'p3', display: { field: 'gone', op: 'present' } },
+      logic: { next: 'p3', display: { field: 'gone', op: 'present' } },
     } satisfies IFlatCustomField;
 
     expect(pruneDisplayConditions([page('p1'), page2])[1].logic).toEqual({
-      next_page_id: 'p3',
+      next: 'p3',
     });
   });
 

@@ -13,7 +13,7 @@ const colour = makeCustomField({
   title_multiloc: { en: 'Favourite colour' },
   options: [
     { id: 'red', key: 'red', title_multiloc: { en: 'Red' } },
-    { temp_id: 'TEMP-blue', title_multiloc: { en: 'Blue' } },
+    { id: 'blue', key: 'blue', title_multiloc: { en: 'Blue' } },
   ],
 });
 const why = makeCustomField({
@@ -108,7 +108,7 @@ describe('DisplayConditionInput', () => {
   it('keeps the rest of the logic when the condition is removed', () => {
     const onLogicChange = renderInput(
       withDisplay(
-        { ...page2, logic: { next_page_id: 'page-end' } },
+        { ...page2, logic: { next: 'page-end' } },
         { field: 'colour', op: 'present' }
       ),
       [page1, colour, page2]
@@ -118,7 +118,7 @@ describe('DisplayConditionInput', () => {
       screen.getByRole('button', { name: 'Remove the condition' })
     );
 
-    expect(onLogicChange).toHaveBeenCalledWith({ next_page_id: 'page-end' });
+    expect(onLogicChange).toHaveBeenCalledWith({ next: 'page-end' });
   });
 
   it('shows the validation error only when the condition is wrong', () => {

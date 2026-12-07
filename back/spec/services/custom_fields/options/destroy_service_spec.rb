@@ -18,51 +18,28 @@ describe CustomFields::Options::DestroyService do
       end
     end
 
-    context 'when custom field option that is a survey logic option is destroyed' do
-      let(:form) { create(:custom_form) }
-      let!(:page1) { create(:custom_field_page, resource: form) }
-      let!(:custom_field1) { create(:custom_field, resource: form, input_type: 'select') }
-      let!(:custom_field2) { create(:custom_field_page, resource: form) }
-      let!(:custom_field3) { create(:custom_field_page, resource: form) }
-      let(:option1) { create(:custom_field_option, custom_field: custom_field1, key: 'option_1') }
-      let(:option2) { create(:custom_field_option, custom_field: custom_field1, key: 'option_2') }
-      let(:logic) do
-        { rules: [
-          { if: option1.id, goto_page_id: custom_field2.id },
-          { if: option2.id, goto_page_id: custom_field3.id }
-        ] }
-      end
-
-      before do
-        custom_field1.update!(logic: logic)
-      end
-
-      it 'removes the logic option from custom fields that contain it' do
-        service.destroy!(option1, current_user)
-
-        expect(custom_field1.reload.logic['rules'].count).to eq 1
-        expect(custom_field1.reload.logic['rules'].pluck('if')).to eq [option2.id]
-      end
-    end
-
     context 'when an option that logic rows refer to is destroyed' do
       let(:form) { create(:custom_form) }
       let!(:page1) { create(:custom_field_page, resource: form) }
       let!(:select) { create(:custom_field_select, :with_options, resource: form) }
       let!(:page2) { create(:custom_field_page, resource: form) }
+      let!(:page3) { create(:custom_field_page, resource: form) }
       let(:option1) { select.options.first }
       let(:option2) { select.options.second }
 
       before do
-        select.update!(logic: { rules: [{ if: option1.id, goto_page_id: page2.id }, { if: option2.id, goto_page_id: page2.id }] })
+        page1.update!(logic: { 'jumps' => [
+          jump(select, :one_of, [option1.id], goto: page2),
+          jump(select, :one_of, [option2.id], goto: page3)
+        ] })
       end
 
-      it 'removes the option from the rows' do
+      it 'removes the jump of the option from the rows and keeps the others' do
         service.destroy!(option1, current_user)
 
         expect(FormLogicConditionOption.where(option_id: option1.id)).to be_empty
         expect(FormLogicConditionOption.where(option_id: option2.id).count).to eq 1
-        expect(select.reload.logic).to eq('rules' => [{ 'if' => option2.id, 'goto_page_id' => page2.id }])
+        expect(page1.reload.logic).to eq('jumps' => [jump(select, :one_of, [option2.id], goto: page3)])
       end
     end
 
@@ -75,34 +52,42 @@ describe CustomFields::Options::DestroyService do
       let!(:page) { create(:custom_field_page, resource: form) }
 
       before do
-        store_v1_logic(multiselect_field, { rules: [{ if: option.id, goto_page_id: page.id }, { if: other_option.id, goto_page_id: page.id }] })
+        store_logic(form, page1.id => { 'jumps' => [
+          jump(multiselect_field, :contains_any, [option.id], goto: page),
+          jump(multiselect_field, :contains_any, [other_option.id], goto: page)
+        ] })
       end
 
-      it 'removes the rule of the deleted option and keeps the others' do
+      it 'removes the jump of the deleted option and keeps the others' do
         service.destroy!(option, current_user)
 
-        expect(multiselect_field.reload.logic).to eq('rules' => [{ 'if' => other_option.id, 'goto_page_id' => page.id }])
+        expect(page1.reload.logic).to eq('jumps' => [jump(multiselect_field, :contains_any, [other_option.id], goto: page)])
       end
     end
 
-    context 'when the last option with a rule of a select is destroyed' do
+    context 'when the last option with a jump of a select is destroyed' do
       let(:form) { create(:custom_form) }
       let!(:page1) { create(:custom_field_page, resource: form) }
       let!(:select_field) { create(:custom_field_select, :with_options, resource: form) }
       let(:option) { select_field.options.first }
       let!(:page) { create(:custom_field_page, resource: form) }
 
-      before { select_field.update!(logic: { rules: [{ if: option.id, goto_page_id: page.id }, { if: 'any_other_answer', goto_page_id: page.id }] }) }
-
-      it 'keeps the catch-all rules' do
-        service.destroy!(option, current_user)
-
-        expect(select_field.reload.logic).to eq('rules' => [{ 'if' => 'any_other_answer', 'goto_page_id' => page.id }])
+      before do
+        page1.update!(logic: { 'jumps' => [
+          jump(select_field, :one_of, [option.id], goto: page),
+          jump(select_field, :none_of, [option.id], goto: page)
+        ] })
       end
 
-      it 'leaves the field untouched when the destroyed option has no rule' do
+      it 'turns the jump on any other answer into one on any answer' do
+        service.destroy!(option, current_user)
+
+        expect(page1.reload.logic).to eq('jumps' => [jump(select_field, :present, goto: page)])
+      end
+
+      it 'leaves the logic untouched when the destroyed option has no jump' do
         expect { service.destroy!(select_field.options.second, current_user) }
-          .not_to(change { select_field.reload.updated_at })
+          .not_to(change(FormLogicCondition, :count))
       end
     end
 

@@ -38,14 +38,17 @@ module IdeaCustomFields
       else
         service.all_fields.select { |field| IdeaCustomFieldPolicy.new(pundit_user, field).show? }
       end
-      # The survey form runs the logic as the program compiled from the fields it shows.
-      meta = { logic_program: FormLogic.compile(fields) } if params[:public_fields] == 'true'
+      rendering_params = serializer_params(@custom_form)
+      if params[:public_fields] == 'true'
+        rendering_params[:logic_question_ids] = fields.reject(&:page?).to_set(&:id)
+        meta = { logic_program: FormLogic.compile(fields) }
+      end
       fields = fields.filter(&:supports_free_text_value?) if params[:support_free_text_value].present?
       fields = fields.filter { |field| params[:input_types].include?(field.input_type) } if params[:input_types].present?
 
       render json: ::WebApi::V1::CustomFieldSerializer.new(
         fields,
-        params: serializer_params(@custom_form),
+        params: rendering_params,
         include: include_in_index_response,
         meta: meta
       ).serializable_hash
@@ -76,7 +79,7 @@ module IdeaCustomFields
       update_all_service = UpdateAllService.new(
         @custom_form,
         current_user,
-        custom_fields: with_ids_for_page_temp_ids(update_all_params[:custom_fields]),
+        custom_fields: update_all_params[:custom_fields],
         fields_last_updated_at: update_all_params[:fields_last_updated_at],
         form_save_type: update_all_params[:form_save_type],
         form_opened_at: update_all_params[:form_opened_at],
@@ -110,7 +113,6 @@ module IdeaCustomFields
     def update_all_params
       params.permit(:fields_last_updated_at, :form_opened_at, :form_save_type, custom_fields: [
         :id,
-        :temp_id,
         :code,
         :key,
         :input_type,
@@ -149,7 +151,6 @@ module IdeaCustomFields
           options: [
             :id,
             :key,
-            :temp_id,
             :image_id,
             :other,
             {
@@ -159,29 +160,10 @@ module IdeaCustomFields
           matrix_statements: [
             :id,
             :key,
-            :temp_id,
             { title_multiloc: CL2_SUPPORTED_LOCALES }
           ],
           logic: {} }
       ])
-    end
-
-    # TODO: Remove once no builder from before new fields were sent with their id is open.
-    # Such a builder sends a new page with a temp_id, which logic goes to. The page is given a
-    # uuid as its id instead, and the logic goes to that id.
-    def with_ids_for_page_temp_ids(custom_fields)
-      id_map = Array(custom_fields).each_with_object({}) do |field, map|
-        map[field[:temp_id]] = SecureRandom.uuid if field[:id].blank? && field[:temp_id].present?
-      end
-      return custom_fields if id_map.empty?
-
-      custom_fields.map do |field|
-        field = field.to_h
-        field = field.except(:temp_id).merge(id: id_map[field[:temp_id]]) if id_map.key?(field[:temp_id])
-        logic = field[:logic]
-        field[:logic] = logic.merge(FormLogic::ReferenceWalker.remap(logic, id_map)) if logic.present?
-        field
-      end
     end
 
     def set_custom_form

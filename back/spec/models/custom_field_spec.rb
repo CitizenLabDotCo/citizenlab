@@ -144,10 +144,10 @@ RSpec.describe CustomField do
 
   describe '#logic?' do
     it 'returns true when there is logic' do
-      field.logic = { 'rules' => [{ if: 2, goto_page_id: 'some_page_id' }] }
+      field.logic = { 'jumps' => [{ 'when' => { 'field' => 'some_field_id', 'op' => 'present' }, 'goto' => 'end' }] }
       expect(field.logic?).to be true
 
-      field.logic = { 'next_page_id' => 'some_page_id' }
+      field.logic = { 'next' => 'some_page_id' }
       expect(field.logic?).to be true
     end
 
@@ -156,9 +156,6 @@ RSpec.describe CustomField do
       expect(field.logic?).to be false
 
       field.logic = {}
-      expect(field.logic?).to be false
-
-      field.logic = { 'rules' => [] }
       expect(field.logic?).to be false
     end
   end
@@ -175,92 +172,6 @@ RSpec.describe CustomField do
     end
   end
 
-  describe '#clear_logic_unless_supported' do
-    it 'saves logic when the field supports logic' do
-      field = create(:custom_field, resource: create(:custom_form), input_type: 'select')
-      field.logic = { 'rules' => [{ 'if' => 2, 'goto_page_id' => 'some_page_id' }] }
-      field.save!
-      expect(field.logic).to eq({ 'rules' => [{ 'if' => 2, 'goto_page_id' => 'some_page_id' }] })
-    end
-
-    it 'does not save logic when the field does not support logic' do
-      field = create(:custom_field, resource: create(:custom_form), input_type: 'multiselect')
-      field.logic = { 'rules' => [{ 'if' => 2, 'goto_page_id' => 'some_page_id' }] }
-      field.save!
-      expect(field.logic).to eq({})
-    end
-
-    it 'keeps the display condition of a field that does not support jumps' do
-      field = build(:custom_field, resource: create(:custom_form), input_type: 'text')
-      field.logic = { 'rules' => [], 'display' => { 'field' => 'some_field_id', 'op' => 'present' } }
-      field.valid?
-      expect(field.logic).to eq({ 'display' => { 'field' => 'some_field_id', 'op' => 'present' } })
-    end
-
-    %w[page select linear_scale rating].each do |input_type|
-      it "keeps the logic of a #{input_type} field" do
-        field = build(:custom_field, resource: create(:custom_form), input_type: input_type, logic: { 'next_page_id' => 'some_page_id' })
-        field.valid?
-        expect(field.logic).to eq({ 'next_page_id' => 'some_page_id' })
-      end
-    end
-
-    %w[ranking sentiment_linear_scale multiselect multiselect_image matrix_linear_scale text number select_image].each do |input_type|
-      it "silently clears the logic of a #{input_type} field" do
-        field = build(:custom_field, resource: create(:custom_form), input_type: input_type, logic: { 'rules' => [{ 'if' => 1, 'goto_page_id' => 'some_page_id' }] })
-        field.valid?
-        expect(field.logic).to eq({})
-      end
-    end
-
-    context 'when saved in a form' do
-      let(:form) { create(:custom_form) }
-      let!(:page1) { create(:custom_field_page, resource: form) }
-      let(:question) { create(:custom_field_rating, resource: form, maximum: 5) }
-      let!(:page2) { create(:custom_field_page, resource: form) }
-
-      before { question.insert_at(1) }
-
-      it 'stores the logic of a rating field' do
-        question.update!(logic: { 'rules' => [{ 'if' => 1, 'goto_page_id' => page2.id }] })
-        question.reload.update!(title_multiloc: { 'en' => 'Changed' })
-
-        expect(question.reload.logic).to eq({ 'rules' => [{ 'if' => 1, 'goto_page_id' => page2.id }] })
-      end
-
-      %w[multiselect multiselect_image].each do |input_type|
-        it "keeps the logic of a legacy #{input_type} field when it is saved" do
-          field = create(:custom_field, input_type: input_type, resource: form, created_at: Time.utc(2025, 6, 1))
-          field.insert_at(1)
-          option = create(:custom_field_option, custom_field: field)
-          store_v1_logic(field, { 'rules' => [{ 'if' => option.id, 'goto_page_id' => page2.id }] })
-
-          field.update!(title_multiloc: { 'en' => 'Changed' })
-
-          expect(field.reload.logic).to eq({ 'rules' => [{ 'if' => option.id, 'goto_page_id' => page2.id }] })
-        end
-      end
-
-      it 'does not add logic to a multiselect field created after the cutoff' do
-        field = create(:custom_field_multiselect, :with_options, resource: form)
-        field.insert_at(1)
-
-        field.update!(logic: { 'rules' => [{ 'if' => field.options.first.id, 'goto_page_id' => page2.id }] })
-
-        expect(field.reload.logic).to eq({})
-      end
-
-      it 'does not add logic to a legacy multiselect field that has none' do
-        field = create(:custom_field_multiselect, :with_options, resource: form, created_at: Time.utc(2025, 6, 1))
-        field.insert_at(1)
-
-        field.update!(logic: { 'rules' => [{ 'if' => field.options.first.id, 'goto_page_id' => page2.id }] })
-
-        expect(field.reload.logic).to eq({})
-      end
-    end
-  end
-
   describe '#logic' do
     let(:form) { create(:custom_form) }
     let!(:page1) { create(:custom_field_page, resource: form) }
@@ -268,26 +179,46 @@ RSpec.describe CustomField do
     let!(:page2) { create(:custom_field_page, resource: form) }
 
     it 'is saved as the rows of the form, keeping the logic of the other fields' do
-      page1.update!(logic: { 'next_page_id' => page2.id })
+      page1.update!(logic: { 'next' => page2.id })
 
-      select.update!(logic: { 'rules' => [{ 'if' => select.options.first.id, 'goto_page_id' => page2.id }] })
+      page1.reload.update!(logic: { 'jumps' => [jump(select, :one_of, [select.options.first.id], goto: page2)], 'next' => page2.id })
 
       expect(FormLogicRule.where(form_id: form.id).count).to eq(2)
-      expect(page1.reload.logic).to eq({ 'next_page_id' => page2.id })
-      expect(described_class.find(select.id).logic).to eq({ 'rules' => [{ 'if' => select.options.first.id, 'goto_page_id' => page2.id }] })
+      expect(described_class.find(page1.id).logic).to eq({ 'jumps' => [jump(select, :one_of, [select.options.first.id], goto: page2)], 'next' => page2.id })
+    end
+
+    it 'stores a jump to the end page as the end' do
+      end_page = create(:custom_field_form_end_page, resource: form)
+
+      page1.update!(logic: { 'next' => end_page.id })
+
+      expect(page1.reload.logic).to eq({ 'next' => 'end' })
     end
 
     it 'is not written when the field is saved without assigning it' do
-      page1.update!(logic: { 'next_page_id' => page2.id })
-      expect(FormLogic::Store).not_to receive(:write_field_v1!)
+      page1.update!(logic: { 'next' => page2.id })
+      expect(FormLogic::Store).not_to receive(:write_field!)
 
       page1.reload.update!(title_multiloc: { 'en' => 'Changed' })
     end
 
     it 'is copied with the field' do
-      page1.update!(logic: { 'next_page_id' => page2.id })
+      page1.update!(logic: { 'next' => page2.id })
 
-      expect(page1.reload.dup.logic).to eq({ 'next_page_id' => page2.id })
+      expect(page1.reload.dup.logic).to eq({ 'next' => page2.id })
+    end
+
+    %w[multiselect multiselect_image].each do |input_type|
+      it "keeps the jumps on a legacy #{input_type} field when the field is saved" do
+        field = create(:custom_field, input_type: input_type, resource: form, created_at: Time.utc(2025, 6, 1))
+        field.insert_at(2)
+        option = create(:custom_field_option, custom_field: field)
+        store_logic(form, page1.id => { 'jumps' => [jump(field, :contains_any, [option.id], goto: page2)] })
+
+        field.reload.update!(title_multiloc: { 'en' => 'Changed' })
+
+        expect(page1.reload.logic).to eq({ 'jumps' => [jump(field, :contains_any, [option.id], goto: page2)] })
+      end
     end
   end
 

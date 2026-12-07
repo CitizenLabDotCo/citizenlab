@@ -6,16 +6,14 @@ module FormLogic
 
   class InvalidProgram < StandardError; end
 
-  # fields: the form's custom fields (records or FormLogic::Field) in form order, with their v1
-  # logic.
-  def self.normalize(fields)
-    LegacyNormalizer.new(fields).call
+  def self.walker(fields, logic = nil)
+    fields = fields.map { |field| engine_field(field, with_logic: logic.nil?) }
+    SurveyWalker.new(fields, logic || form_logic(fields))
   end
 
-  def self.compile(fields, logic = nil)
-    fields = fields.map { |field| engine_field(field, with_logic: logic.nil?) }
-    logic ||= form_logic(fields)
-    Compiler.new(fields, logic).call
+  def self.compile(fields)
+    fields = fields.map { |field| engine_field(field, with_logic: true) }
+    Compiler.new(fields, form_logic(fields)).call
   end
 
   # The logic of a record of a saved form is not needed here: `form_logic` reads the rows.
@@ -30,11 +28,13 @@ module FormLogic
   # The logic of a saved form is in its rows. Fields of no saved form carry their own.
   def self.form_logic(fields)
     form_id = fields.filter_map(&:form_id).first
-    form_id ? Store.read(form_id) : normalize(fields).logic
+    return Store.read(form_id) if form_id
+
+    fields.each_with_object({}) { |field, logic| logic[field.id] = field.logic if field.logic.present? }
   end
 
   # answers: { field id => answer }
   def self.walk(fields, answers, logic = nil)
-    SurveyWalker.new(compile(fields, logic)).walk(answers)
+    walker(fields, logic).walk(answers)
   end
 end

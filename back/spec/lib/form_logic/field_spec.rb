@@ -29,7 +29,7 @@ RSpec.describe FormLogic::Field do
 
   describe '.from_custom_field' do
     it 'reads a select with its options in order, using the answer keys' do
-      field = create(:custom_field_select, key: 'colour', required: true, logic: { 'rules' => [] })
+      field = create(:custom_field_select, key: 'colour', required: true)
       blue = create(:custom_field_option, custom_field: field, key: 'blue', ordering: 1)
       red = create(:custom_field_option, custom_field: field, key: 'red', ordering: 0)
 

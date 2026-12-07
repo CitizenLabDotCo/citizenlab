@@ -50,13 +50,15 @@ const makeField = (
 const renderSettings = (
   field: IFlatCustomField,
   config: ResolvedFormBuilderConfig = builderConfig,
-  tab: ICustomFieldSettingsTab = 'content'
+  tab: ICustomFieldSettingsTab = 'content',
+  fields: IFlatCustomField[] = [field]
 ) => {
   render(
     <FormBuilderSettings
       field={field}
-      fields={[field]}
+      fields={fields}
       onChange={() => undefined}
+      onFieldsChange={() => undefined}
       currentTab={tab}
       setCurrentTab={() => undefined}
       showAllErrors={false}

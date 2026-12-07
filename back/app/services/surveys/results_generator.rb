@@ -160,13 +160,12 @@ module Surveys
 
     # Build a hash of field IDs to an array of input IDs that will have actually seen field based on logic
     # This enables us to accurately calculate the totalResponseCount for each field
-    def logic_program
-      @logic_program ||= FormLogic.compile(fields)
+    def logic_walker
+      @logic_walker ||= FormLogic.walker(fields)
     end
 
     def seen_field_responses
       @seen_field_responses ||= begin
-        walker = FormLogic::SurveyWalker.new(logic_program)
         questions = fields.reject(&:page?)
 
         @all_inputs.includes(:custom_field_answers).each_with_object({}) do |input, seen|
@@ -175,7 +174,7 @@ module Surveys
             value = values[question.key]
             result[question.id] = value unless value.nil?
           end
-          walk = walker.walk(answers)
+          walk = logic_walker.walk(answers)
           (walk.path + walk.visible_ids).each { |field_id| (seen[field_id] ||= []) << input.id }
         end
       end

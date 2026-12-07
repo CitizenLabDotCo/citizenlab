@@ -154,7 +154,6 @@ RSpec.describe FormLogic::Compiler do
     expect(program['pages'][1].slice('jumps', 'next')).to eq(
       'jumps' => [{ 'when' => { 'field' => 'colour', 'op' => 'present' }, 'goto' => 'user' }], 'next' => 'user'
     )
-    expect(FormLogic::SurveyWalker.new(program).walk('colour' => 'red').path).to eq(%w[p1 p2 user the-end])
   end
 
   it 'keeps a jump without a target, which goes to the next page, when the form has a user fields page' do
@@ -205,17 +204,5 @@ RSpec.describe FormLogic::Compiler do
     expect(compile([page('p1'), colour], logic)).to eq(
       'pages' => [{ 'id' => 'p1', 'fields' => %w[colour] }], 'fields' => { 'colour' => { 'required' => true } }
     )
-  end
-
-  it 'compiles a program the walker runs' do
-    fields = [page('p1'), colour, page('p2'), question('why', 'text'), page('p3'), page('the-end', key: 'form_end')]
-    logic = {
-      'p1' => { 'jumps' => [{ 'when' => { 'field' => 'colour', 'op' => 'one_of', 'value' => %w[red-id] }, 'goto' => 'end' }] }
-    }
-
-    walker = FormLogic::SurveyWalker.new(compile(fields, logic))
-
-    expect(walker.walk('colour' => 'red').path).to eq(%w[p1 the-end])
-    expect(walker.walk('colour' => 'blue').path).to eq(%w[p1 p2 p3 the-end])
   end
 end
