@@ -33,8 +33,10 @@ module AIAssistant
     # The answers to an ask_user call become its result, like the output of any other tool.
     def answer!(answers)
       return :not_a_question unless question?
-      # Only a call awaiting the user is sure to hold valid questions.
-      return :not_awaiting_user unless @tool_call.awaiting_user?
+
+      # Only a call the user can still decide on is sure to hold valid questions.
+      undecidable = why_not_decidable
+      return undecidable if undecidable
       return :invalid_answers unless valid_answers?(answers)
 
       result = { answers: }.to_json
@@ -75,13 +77,8 @@ module AIAssistant
     end
 
     def decide(approved:, action:, reason: nil)
-      return :busy unless @conversation.awaiting_user?
-
-      if @tool_call.expired?
-        @conversation.with_lock { @conversation.expire_calls_awaiting_user! }
-        return :expired
-      end
-
+      undecidable = why_not_decidable
+      return undecidable if undecidable
       return :not_awaiting_user unless claim(approved:, reason:)
 
       # Runs outside any transaction: the tool opens its own, which a surrounding one would
@@ -95,6 +92,17 @@ module AIAssistant
 
       log_activity(action)
       :ok
+    end
+
+    # Why the call can't be decided on now, or nil. A call waiting past its TTL expires here.
+    def why_not_decidable
+      return :expired if @tool_call.status == 'expired'
+      return :busy unless @conversation.awaiting_user?
+      return :not_awaiting_user unless @tool_call.awaiting_user?
+      return unless @tool_call.expired?
+
+      @conversation.with_lock { @conversation.expire_calls_awaiting_user! }
+      :expired
     end
 
     # Claims the call for this decision. Returns whether it worked: false if someone decided on it first.

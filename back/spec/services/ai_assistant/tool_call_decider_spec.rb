@@ -92,6 +92,13 @@ describe AIAssistant::ToolCallDecider do
       expect(conversation.reload.status).to eq('idle')
       expect(phase.reload.custom_form).to be_nil
     end
+
+    it 'refuses a call that already expired' do
+      tool_call.update!(status: 'expired')
+      conversation.update!(status: 'idle')
+
+      expect(described_class.new(tool_call, user).approve!).to eq(:expired)
+    end
   end
 
   describe '#reject!' do
@@ -154,6 +161,14 @@ describe AIAssistant::ToolCallDecider do
       question.update!(status: 'executed')
 
       expect(described_class.new(question, user).answer!(answers)).to eq(:not_awaiting_user)
+    end
+
+    it 'refuses answers to expired questions before checking the answers' do
+      question.update!(created_at: 25.hours.ago)
+
+      expect(described_class.new(question, user).answer!([])).to eq(:expired)
+      expect(question.reload.status).to eq('expired')
+      expect(described_class.new(question, user).answer!(answers)).to eq(:expired)
     end
 
     context 'with answers that do not answer each question once' do
