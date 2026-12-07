@@ -63,5 +63,12 @@ describe Analytics::PopulateDimensionsService do
       expect { described_class.populate_types }.to change(Analytics::DimensionType, :count).by(1)
       expect(Analytics::DimensionType.where(name: 'basket', parent: nil).count).to eq 1
     end
+
+    # The unique index would skip stored types anyway, so the count alone cannot show this.
+    it 'inserts nothing when no type is missing' do
+      expect(Analytics::DimensionType).not_to receive(:insert_all)
+
+      described_class.populate_types
+    end
   end
 end
