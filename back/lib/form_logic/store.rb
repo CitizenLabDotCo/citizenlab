@@ -124,7 +124,9 @@ module FormLogic
     class Writer
       def initialize(form, fields)
         @form = form
-        @fields = fields.map { |field| Field.wrap(field) }
+        # The writer doesn't use the fields' own logic, and reading it from records loads the
+        # whole form's logic once per record.
+        @fields = fields.map { |field| field.is_a?(Field) ? field : Field.from_custom_field(field, logic: {}) }
         @fields_by_id = @fields.index_by(&:id)
         @pages = @fields.select(&:page?)
         @page_index = @pages.each_with_index.to_h { |page, index| [page.id, index] }

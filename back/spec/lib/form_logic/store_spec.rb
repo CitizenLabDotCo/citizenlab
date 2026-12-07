@@ -120,6 +120,13 @@ RSpec.describe FormLogic::Store do
 
       expect(described_class.read(form)).to eq({})
     end
+
+    it "reads the form's logic once, not once per field" do
+      page1.logic = { 'next' => page3.id }
+
+      expect(described_class).to receive(:read).once.and_call_original
+      described_class.write_field!(page1)
+    end
   end
 
   describe '.write! and .read' do
