@@ -102,13 +102,14 @@ class ProjectsFinderService
   end
 
   # Returns ActiveRecord collection of projects that are either (finished OR have a last phase that contains a report)
-  # OR are archived, ordered by last phase end_at (nulls first), creation date second and ID third.
+  # OR are archived, ordered by last phase end_at (endless phases first, projects without phases last),
+  # creation date second and ID third.
   # @return [Project::ActiveRecord_Relation]
   def finished_or_archived
     return @projects unless @filter_by.in? %w[finished archived finished_and_archived]
 
     result = @projects.none
-    base_scope = @projects.joins(:phases).not_in_draft_folder
+    base_scope = @projects.not_in_draft_folder
 
     if @filter_by.in? %w[finished finished_and_archived]
       published_scope = base_scope.where(admin_publication: AdminPublication.published)
@@ -154,14 +155,19 @@ class ProjectsFinderService
     (@page_size * @page_number) + 1
   end
 
+  # Endless last phases (end_at NULL) must stay first, but projects without any phase
+  # (also NULL end date) must come last, hence the separate 'phaseless' sort key.
   def order_by_created_at_and_id_with_distinct_on(projects)
     ordered_projects_cte = projects
-      .select('DISTINCT ON (last_phase_end_at, projects.created_at, projects.id) projects.*, last_phase_end_at')
-      .order('last_phase_end_at DESC, projects.created_at ASC, projects.id ASC')
+      .select(<<~SQL.squish)
+        DISTINCT ON (last_phase_id IS NULL, last_phase_end_at, projects.created_at, projects.id)
+        projects.*, last_phase_end_at, (last_phase_id IS NULL) AS phaseless
+      SQL
+      .order(Arel.sql('last_phase_id IS NULL, last_phase_end_at DESC, projects.created_at ASC, projects.id ASC'))
 
     Project.with(ordered_projects: ordered_projects_cte)
       .from('ordered_projects AS projects')
-      .order('last_phase_end_at DESC, created_at ASC, id ASC')
+      .order('phaseless ASC, last_phase_end_at DESC, created_at ASC, id ASC')
   end
 
   def joins_last_phases_with_reports(projects)
