@@ -6,9 +6,8 @@ describe AdminApi::CompassFeatureSpecification do
   let(:settings_schema) { AppConfiguration::Settings.json_schema }
   let(:schema) { settings_schema.dig('properties', 'compass') }
 
-  it 'is a feature of the app configuration, with the two settings of the link' do
-    expect(schema['properties'].keys).to match_array %w[allowed enabled caller tenant_host]
-    expect(schema.dig('properties', 'caller', 'type')).to eq 'string'
+  it 'is a feature of the app configuration, with the one setting of the link' do
+    expect(schema['properties'].keys).to match_array %w[allowed enabled tenant_host]
     expect(schema.dig('properties', 'tenant_host', 'type')).to eq 'string'
   end
 
@@ -33,18 +32,18 @@ describe AdminApi::CompassFeatureSpecification do
   end
 
   it 'keeps the link data out of the settings that the web API sends to the front end' do
-    settings = { 'compass' => { 'allowed' => true, 'enabled' => true, 'caller' => 'compass:test', 'tenant_host' => 'city.compass.test' } }
+    settings = { 'compass' => { 'allowed' => true, 'enabled' => true, 'tenant_host' => 'city.compass.test' } }
 
     expect(SettingsService.new.format_for_front_end(settings, settings_schema))
       .to eq('compass' => { 'allowed' => true, 'enabled' => true })
   end
 
-  it 'accepts a link, and empty values for a link that was removed' do
+  it 'accepts a link, and an empty value for a link that was removed' do
     config = AppConfiguration.instance
-    config.settings['compass'] = { 'allowed' => true, 'enabled' => true, 'caller' => 'compass:test', 'tenant_host' => 'city.compass.test' }
+    config.settings['compass'] = { 'allowed' => true, 'enabled' => true, 'tenant_host' => 'city.compass.test' }
     expect(config).to be_valid
 
-    config.settings['compass'] = { 'allowed' => true, 'enabled' => false, 'caller' => '', 'tenant_host' => '' }
+    config.settings['compass'] = { 'allowed' => true, 'enabled' => false, 'tenant_host' => '' }
     expect(config).to be_valid
   end
 
@@ -53,5 +52,32 @@ describe AdminApi::CompassFeatureSpecification do
     config.settings['compass'] = { 'allowed' => true, 'enabled' => true, 'cluster' => 'local' }
 
     expect(config).not_to be_valid
+  end
+
+  # An earlier version of the link had a setting `caller`. The settings of such
+  # a tenant are not valid until the clean-up removes the key
+  # (`cl2back:clean_tenant_settings`, at each deploy before the new code serves).
+  describe 'a setting `caller` that an earlier version stored' do
+    let(:config) { AppConfiguration.instance }
+
+    before do
+      settings = config.settings.merge(
+        'compass' => { 'allowed' => true, 'enabled' => true, 'caller' => 'compass:test', 'tenant_host' => 'city.compass.test' }
+      )
+      config.update_column(:settings, settings)
+      config.reload
+    end
+
+    it 'loads, and does not pass the validation' do
+      expect(config.settings('compass', 'caller')).to eq 'compass:test'
+      expect(config).not_to be_valid
+    end
+
+    it 'is removed by the clean-up of the settings, and the link stays' do
+      config.cleanup_settings
+
+      expect(config.settings('compass')).to eq('allowed' => true, 'enabled' => true, 'tenant_host' => 'city.compass.test')
+      expect(config).to be_valid
+    end
   end
 end

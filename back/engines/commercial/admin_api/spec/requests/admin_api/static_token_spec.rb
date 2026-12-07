@@ -54,7 +54,7 @@ describe AdminApi::AdminApiController do
 
   it 'refuses a service token' do
     compass = add_service_caller(name: 'compass:test')
-    link_tenant_to(compass, tenant_host: 'city.compass.test')
+    link_tenant_to_compass(tenant_host: 'city.compass.test')
 
     get_tenants('Authorization' => "Bearer #{service_token(compass, tenant: Tenant.current.id, sub: 'city.compass.test')}")
 

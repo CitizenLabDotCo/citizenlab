@@ -4,27 +4,31 @@ require 'rails_helper'
 
 describe AdminApi::ServiceTokens::Registry do
   let(:public_pem) { OpenSSL::PKey::EC.generate('prime256v1').public_to_pem }
-  let(:entry) { { 'keys' => { 'k1' => public_pem }, 'scopes' => %w[link], 'tenants' => 'linked' } }
+  let(:entry) { { 'keys' => { 'k1' => public_pem } } }
 
   before { allow(ErrorReporter).to receive(:report_msg) }
 
   describe '.from_json' do
     it 'reads the callers' do
-      registry = described_class.from_json({ 'compass:test' => entry, 'staff:test' => entry.merge('tenants' => 'any', 'actor' => 'required') }.to_json)
+      other_pem = OpenSSL::PKey::EC.generate('prime256v1').public_to_pem
+      registry = described_class.from_json(
+        { 'compass:test' => entry, 'staff:test' => { 'keys' => { 'old' => public_pem, 'new' => other_pem } } }.to_json
+      )
 
       expect(registry.caller_names).to eq %w[compass:test staff:test]
-      expect(registry.find('compass:test')).to have_attributes(
-        name: 'compass:test', scopes: %w[link], tenants: 'linked', actor: nil,
-        linked_tenants_only?: true, actor_required?: false
-      )
+      expect(registry.find('compass:test').name).to eq 'compass:test'
       expect(registry.find('compass:test').keys.keys).to eq %w[k1]
       expect(registry.find('compass:test').keys['k1'].public_to_pem).to eq public_pem
-      expect(registry.find('staff:test')).to have_attributes(linked_tenants_only?: false, actor_required?: true)
+      expect(registry.find('staff:test').keys.transform_values(&:public_to_pem)).to eq('old' => public_pem, 'new' => other_pem)
       expect(ErrorReporter).not_to have_received(:report_msg)
     end
 
+    it 'gives a caller a name and its keys, and nothing more' do
+      expect(described_class::Caller.members).to eq %i[name keys]
+    end
+
     it 'reads a PEM with `\n` for the line ends, as in an environment file' do
-      json = %({"compass:test":{"keys":{"k1":#{public_pem.to_json}},"scopes":["link"],"tenants":"linked"}})
+      json = %({"compass:test":{"keys":{"k1":#{public_pem.to_json}}}})
 
       expect(json).to include('\n')
       expect(json).not_to include("\n")
@@ -63,24 +67,30 @@ describe AdminApi::ServiceTokens::Registry do
     other_curve_pem = OpenSSL::PKey::EC.generate('secp384r1').public_to_pem
     rsa_pem = OpenSSL::PKey::RSA.generate(2048).public_to_pem
 
-    # Each case changes one attribute of a good entry. A nil value removes it.
+    good_entry = { 'keys' => { 'k1' => OpenSSL::PKey::EC.generate('prime256v1').public_to_pem } }
+
+    # Each case is the whole entry of the bad caller.
     {
       'is not an object' => 'compass',
-      'has no keys' => { 'keys' => nil },
+      'has no keys' => {},
+      'has keys with no value' => { 'keys' => nil },
       'has an empty list of keys' => { 'keys' => {} },
       'has a key that is not PEM' => { 'keys' => { 'k1' => 'nonsense' } },
       'has a private key' => { 'keys' => { 'k1' => private_pem } },
       'has a key on another curve' => { 'keys' => { 'k1' => other_curve_pem } },
       'has an RSA key' => { 'keys' => { 'k1' => rsa_pem } },
-      'has no scopes' => { 'scopes' => nil },
-      'has scopes that are not a list' => { 'scopes' => 'link' },
-      'has no tenant rule' => { 'tenants' => nil },
-      'has an unknown tenant rule' => { 'tenants' => 'all' },
-      'has an unknown actor rule' => { 'actor' => 'optional' },
-      'has an unknown attribute' => { 'tenant' => 'any' }
-    }.each do |problem, change|
+      # A registry that is written for a later version must never be read as
+      # "all rights": an entry with an attribute that this version does not
+      # know is refused.
+      'has scopes' => good_entry.merge('scopes' => %w[link]),
+      'has an empty list of scopes' => good_entry.merge('scopes' => []),
+      'has a tenant rule' => good_entry.merge('tenants' => 'linked'),
+      'has an actor rule' => good_entry.merge('actor' => 'required'),
+      'has an attribute with no value' => good_entry.merge('scopes' => nil),
+      'has an unknown attribute' => good_entry.merge('something' => 'else')
+    }.each do |problem, bad_entry|
       it "leaves out a caller that #{problem}, and keeps the others" do
-        registry = registry_with(change.is_a?(Hash) ? entry.merge(change).compact : change)
+        registry = registry_with(bad_entry)
 
         expect(registry.find('bad')).to be_nil
         expect(registry.find('good')).to be_present
@@ -89,9 +99,16 @@ describe AdminApi::ServiceTokens::Registry do
     end
 
     it 'does not write a key to the log' do
-      registry_with('keys' => { 'k1' => private_pem }, 'scopes' => %w[link], 'tenants' => 'linked')
+      registry_with('keys' => { 'k1' => private_pem })
 
       expect(ErrorReporter).not_to have_received(:report_msg).with(a_string_including('PRIVATE KEY'))
+    end
+
+    it 'writes the name of an unknown attribute to the log, and not its value' do
+      registry_with(entry.merge('scopes' => %w[secret-value]))
+
+      expect(ErrorReporter).to have_received(:report_msg).with(a_string_including('unknown attributes: scopes')).once
+      expect(ErrorReporter).not_to have_received(:report_msg).with(a_string_including('secret-value'))
     end
   end
 

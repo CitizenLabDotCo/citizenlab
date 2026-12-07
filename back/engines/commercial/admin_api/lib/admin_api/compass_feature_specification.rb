@@ -4,9 +4,9 @@ require 'citizen_lab/mixins/feature_specification'
 
 module AdminApi
   # The link of a platform with a tenant of Go Vocal Compass. The feature and
-  # its two settings are the link data: a call of Compass to `/admin_api/v2` is
-  # valid only when the feature is active, `caller` is equal to the issuer of
-  # the token and `tenant_host` is equal to its subject.
+  # its setting are the link data: a call to `/admin_api/v2` with a `sub` in
+  # its token is valid only when the feature is active and `tenant_host` is
+  # equal to that `sub`.
   #
   # Only Go Vocal writes the link. No setting is in
   # `admin_writable_setting_names`, so the admins of the platform cannot change
@@ -34,13 +34,7 @@ module AdminApi
       false
     end
 
-    # `private`: the web API does not send these settings to the front end.
-    add_setting 'caller', schema: {
-      type: 'string',
-      title: 'Caller',
-      description: 'The name of the Compass deployment that can call for this platform, in the form "compass:<deployment>".',
-      private: true
-    }
+    # `private`: the web API does not send this setting to the front end.
     add_setting 'tenant_host', schema: {
       type: 'string',
       title: 'Compass tenant host',

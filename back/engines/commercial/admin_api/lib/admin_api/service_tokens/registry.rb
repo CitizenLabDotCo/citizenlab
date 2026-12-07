@@ -8,20 +8,16 @@ module AdminApi
     # The callers that can use `/admin_api/v2`. The source is the variable
     # ADMIN_API_CALLERS: one JSON object, with the name of each caller as key.
     #
-    #   {
-    #     "<caller>": {
-    #       "keys": { "<key id>": "<public key, PEM>" },
-    #       "scopes": ["link"],
-    #       "tenants": "linked",
-    #       "actor": "required"
-    #     }
-    #   }
+    #   { "<caller>": { "keys": { "<key id>": "<public key, PEM>" } } }
+    #
+    # An entry is a name and its keys, and nothing more. A caller in the
+    # registry can call each route of `/admin_api/v2`.
     #
     # - `keys`: EC public keys on the curve P-256. More than one key lets a
     #   caller change its key with no downtime.
-    # - `tenants`: `linked` (the tenant in the token must name this caller in
-    #   its link data) or `any` (no tenant rule).
-    # - `actor`: optional. `required` means that the token must name a user.
+    # - An entry with another attribute is left out. A registry that is written
+    #   for a later version (with scopes, or with a rule per caller) must never
+    #   be read as "all rights".
     #
     # The registry fails closed. No variable means no callers. A value that is
     # not valid JSON means no callers. An entry that is not valid is left out.
@@ -29,22 +25,9 @@ module AdminApi
     class Registry
       ENV_VAR = 'ADMIN_API_CALLERS'
       CURVE = 'prime256v1'
-      TENANT_RULES = %w[linked any].freeze
-      ACTOR_RULES = [nil, 'required'].freeze
+      ATTRIBUTES = %w[keys].freeze
 
-      Caller = Struct.new(:name, :keys, :scopes, :tenants, :actor, keyword_init: true) do
-        def scope?(scope)
-          scopes.include?(scope.to_s)
-        end
-
-        def linked_tenants_only?
-          tenants == 'linked'
-        end
-
-        def actor_required?
-          actor == 'required'
-        end
-      end
+      Caller = Struct.new(:name, :keys, keyword_init: true)
 
       class InvalidEntry < StandardError; end
 
@@ -111,16 +94,11 @@ module AdminApi
         raise InvalidEntry, 'the name is empty' if name.blank?
         raise InvalidEntry, 'the entry is not an object' unless entry.is_a?(Hash)
 
-        unknown = entry.keys - %w[keys scopes tenants actor]
+        # Only the names of the attributes go to the log, never a value.
+        unknown = entry.keys - ATTRIBUTES
         raise InvalidEntry, "unknown attributes: #{unknown.join(', ')}" if unknown.any?
 
-        Caller.new(
-          name: name,
-          keys: build_keys(entry['keys']),
-          scopes: build_scopes(entry['scopes']),
-          tenants: one_of(entry['tenants'], TENANT_RULES, 'tenants'),
-          actor: one_of(entry['actor'], ACTOR_RULES, 'actor')
-        ).freeze
+        Caller.new(name: name, keys: build_keys(entry['keys'])).freeze
       end
 
       def build_keys(keys)
@@ -146,20 +124,6 @@ module AdminApi
         raise InvalidEntry, "the key #{key_id.inspect} is a private key" if key.private?
 
         key
-      end
-
-      def build_scopes(scopes)
-        unless scopes.is_a?(Array) && scopes.all? { |scope| scope.is_a?(String) && scope.present? }
-          raise InvalidEntry, '`scopes` must be a list of names'
-        end
-
-        scopes.dup.freeze
-      end
-
-      def one_of(value, allowed, attribute)
-        return value if allowed.include?(value)
-
-        raise InvalidEntry, "`#{attribute}` must be one of: #{allowed.map { |v| v || '(absent)' }.join(', ')}"
       end
     end
   end

@@ -12,13 +12,39 @@ describe AdminApi::ServiceTokens::Verifier do
       expect(vector['typ']).to eq AdminApi::ServiceTokens::TYP
     end
 
+    it 'is version 2, with a family for each product' do
+      expect(vector['version']).to eq 2
+      expect(vector['families'].values.pluck('receiver')).to match_array %w[compass engage]
+    end
+
+    it 'has the audience of this product in the family of the calls to Engage' do
+      expect(vector.dig('families', 'compass_to_engage', 'receiver')).to eq AdminApi::ServiceTokens::AUDIENCE
+    end
+
+    it 'has, in each family, tokens that must be refused for their audience' do
+      vector['families'].each_value do |family|
+        refused = family['tokens'].reject { |entry| entry['valid'] }.pluck('name')
+
+        expect(refused).to include('wrong_aud', 'aud_of_the_other_product', 'aud_is_a_list', 'no_aud')
+        expect(family['tokens'].count { |entry| entry['valid'] }).to be >= 1
+      end
+    end
+
     vector['families'].each do |family_name, family|
       describe "family #{family_name}" do
         let(:verifier) do
           described_class.new(
             registry: AdminApi::ServiceTokens::Registry.new(family['registry']),
-            own_name: family['receiver']
+            audience: family['receiver']
           )
+        end
+
+        it 'has a registry that this version can read' do
+          allow(ErrorReporter).to receive(:report_msg)
+          registry = AdminApi::ServiceTokens::Registry.new(family['registry'])
+
+          expect(registry.caller_names).to eq [family['caller']]
+          expect(ErrorReporter).not_to have_received(:report_msg)
         end
 
         family['tokens'].each do |entry|
@@ -42,10 +68,10 @@ describe AdminApi::ServiceTokens::Verifier do
 
   describe '#verify' do
     let(:now) { 1_800_000_000 }
-    let(:own_name) { 'engage:somewhere' }
+    let(:audience) { AdminApi::ServiceTokens::AUDIENCE }
     let(:compass) { add_service_caller(name: 'compass:test', key_id: 'key-1') }
     let(:other_compass) { add_service_caller(name: 'compass:other', key_id: 'key-2') }
-    let(:verifier) { described_class.new(registry: registry, own_name: own_name) }
+    let(:verifier) { described_class.new(registry: registry, audience: audience) }
     let(:registry) do
       compass
       other_compass
@@ -53,7 +79,7 @@ describe AdminApi::ServiceTokens::Verifier do
     end
 
     def token(claims: {}, header: {}, signer: compass)
-      service_token(signer, claims: { aud: own_name }.merge(claims), header: header, now: now)
+      service_token(signer, claims: claims, header: header, now: now)
     end
 
     def expect_refused(token, reason, at: now)
@@ -66,12 +92,17 @@ describe AdminApi::ServiceTokens::Verifier do
 
       expect(verified.caller.name).to eq 'compass:test'
       expect(verified).to have_attributes(
-        issuer: 'compass:test', tenant_id: 'abc', subject: 'city.compass.test', jti: 'id-1', actor: nil
+        issuer: 'compass:test', tenant_id: 'abc', subject: 'city.compass.test', subject?: true, jti: 'id-1'
       )
     end
 
+    it 'says if the token has a `sub`' do
+      expect(verifier.verify(token, now: now)).to have_attributes(subject: nil, subject?: false)
+      expect(verifier.verify(token(claims: { sub: '' }), now: now)).to have_attributes(subject: '', subject?: true)
+    end
+
     it 'gives the `jti` of a refused token, for the log' do
-      expect { verifier.verify(token(claims: { aud: 'engage:elsewhere', jti: 'id-2' }), now: now) }
+      expect { verifier.verify(token(claims: { aud: 'compass', jti: 'id-2' }), now: now) }
         .to raise_error(described_class::InvalidToken) { |error| expect(error.jti).to eq 'id-2' }
     end
 
@@ -88,7 +119,7 @@ describe AdminApi::ServiceTokens::Verifier do
       end
 
       it 'refuses the algorithm `none`' do
-        unsigned = JWT.encode({ iss: 'compass:test', aud: own_name, iat: now, exp: now + 60 }, nil, 'none',
+        unsigned = JWT.encode({ iss: 'compass:test', aud: audience, iat: now, exp: now + 60 }, nil, 'none',
           { typ: AdminApi::ServiceTokens::TYP, kid: 'key-1' })
 
         expect_refused(unsigned, /alg/)
@@ -96,7 +127,7 @@ describe AdminApi::ServiceTokens::Verifier do
 
       it 'refuses HS256 with the public key as the secret, before a key is used' do
         public_pem = compass.private_key.public_to_pem
-        forged = JWT.encode({ iss: 'compass:test', aud: own_name, iat: now, exp: now + 60 }, public_pem, 'HS256',
+        forged = JWT.encode({ iss: 'compass:test', aud: audience, iat: now, exp: now + 60 }, public_pem, 'HS256',
           { typ: AdminApi::ServiceTokens::TYP, kid: 'key-1' })
         allow(registry).to receive(:find).and_call_original
 
@@ -153,10 +184,28 @@ describe AdminApi::ServiceTokens::Verifier do
     end
 
     describe 'step 3: `aud`, `exp` and `iat`' do
-      it 'refuses another receiver' do
-        expect_refused(token(claims: { aud: 'engage:elsewhere' }), /aud/)
+      it 'accepts only the audience `engage`' do
+        expect(audience).to eq 'engage'
+        expect { verifier.verify(token(claims: { aud: 'engage' }), now: now) }.not_to raise_error
+      end
+
+      it 'refuses the audience of the other product' do
+        expect_refused(token(claims: { aud: 'compass' }), /aud/)
+      end
+
+      it 'refuses an audience with a cluster name, and each other string' do
+        ['engage:local', 'engage:somewhere', 'Engage', 'engage ', '', 'compass:test'].each do |aud|
+          expect_refused(token(claims: { aud: aud }), /aud/)
+        end
+      end
+
+      it 'refuses a token with no audience' do
         expect_refused(token(claims: { aud: nil }), /aud/)
-        expect_refused(token(claims: { aud: [own_name] }), /aud/)
+      end
+
+      it 'refuses a list as audience, also a list with the right audience' do
+        expect_refused(token(claims: { aud: ['engage'] }), /aud/)
+        expect_refused(token(claims: { aud: %w[engage compass] }), /aud/)
       end
 
       it 'accepts a token until `exp`, and not at `exp`' do
@@ -181,7 +230,7 @@ describe AdminApi::ServiceTokens::Verifier do
     end
 
     it 'checks the signature before the claims' do
-      forged = token(signer: other_compass, claims: { iss: 'compass:test', aud: 'engage:elsewhere' }, header: { kid: 'key-1' })
+      forged = token(signer: other_compass, claims: { iss: 'compass:test', aud: 'compass' }, header: { kid: 'key-1' })
 
       expect_refused(forged, /signature/)
     end

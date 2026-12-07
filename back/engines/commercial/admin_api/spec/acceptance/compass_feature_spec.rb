@@ -4,10 +4,10 @@ require 'rails_helper'
 require 'rspec_api_documentation/dsl'
 
 # The link data of a platform with Compass is the feature `compass` and its
-# settings `caller` and `tenant_host`. Only Go Vocal writes them. An admin of
-# the platform must not be able to make or to change a link through the web API.
+# setting `tenant_host`. Only Go Vocal writes them. An admin of the platform
+# must not be able to make or to change a link through the web API.
 resource 'The feature `compass` in the web API' do
-  let(:link) { { 'allowed' => true, 'enabled' => true, 'caller' => 'compass:test', 'tenant_host' => 'city.compass.test' } }
+  let(:link) { { 'allowed' => true, 'enabled' => true, 'tenant_host' => 'city.compass.test' } }
 
   before do
     header 'Content-Type', 'application/json'
@@ -23,7 +23,6 @@ resource 'The feature `compass` in the web API' do
       before { admin_header_token }
 
       {
-        'caller' => 'compass:other',
         'tenant_host' => 'attacker.compass.test',
         'enabled' => false,
         'allowed' => false
@@ -62,6 +61,14 @@ resource 'The feature `compass` in the web API' do
     context 'when the user is a super admin' do
       before { header_token_for create(:super_admin) }
 
+      # The setting `caller` of an earlier version is not in the schema.
+      example '[error] A super admin writes a setting that the feature does not have', document: false do
+        do_request(app_configuration: { settings: { compass: { caller: 'compass:test' } } })
+
+        assert_status 422
+        expect(AppConfiguration.instance.reload.settings('compass')).to eq link
+      end
+
       example 'A super admin changes the link', document: false do
         do_request(app_configuration: { settings: { compass: { tenant_host: 'other.compass.test' } } })
 
@@ -74,7 +81,7 @@ resource 'The feature `compass` in the web API' do
       before { header_token_for create(:project_moderator) }
 
       example '[error] A project manager changes the link', document: false do
-        do_request(app_configuration: { settings: { compass: { caller: 'compass:other' } } })
+        do_request(app_configuration: { settings: { compass: { tenant_host: 'other.compass.test' } } })
 
         expect(status).to be_in([401, 403])
         expect(AppConfiguration.instance.reload.settings('compass')).to eq link
@@ -88,7 +95,7 @@ resource 'The feature `compass` in the web API' do
 
       assert_status 200
       expect(response_data.dig(:attributes, :settings, :compass)).to eq(allowed: true, enabled: true)
-      expect(response_body).not_to include('compass:test', 'city.compass.test')
+      expect(response_body).not_to include('city.compass.test')
     end
   end
 end

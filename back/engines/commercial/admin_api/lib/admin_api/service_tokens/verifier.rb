@@ -12,8 +12,8 @@ module AdminApi
     # 2. Find the caller `iss` and its key `kid`. Verify the signature.
     # 3. Check `aud`, `exp` and `iat`.
     #
-    # The first failure ends the check. The scope, the tenant rule and the actor
-    # rule (steps 4 and 5) belong to the controller: they need the action.
+    # The first failure ends the check. The tenant rule (step 4) belongs to the
+    # controller: it needs the tenants.
     class Verifier
       # A token can be at most this many seconds ahead of our clock.
       MAX_IAT_AHEAD = 30
@@ -38,14 +38,17 @@ module AdminApi
         def jti = claims['jti']
         def tenant_id = claims['tenant']
         def subject = claims['sub']
-        def actor = claims['act']
+
+        # True when the token has the claim `sub`, also with an empty value.
+        def subject? = claims.key?('sub')
       end
 
       # @param registry [Registry]
-      # @param own_name [String] the name of this receiver, for the claim `aud`
-      def initialize(registry:, own_name:)
+      # @param audience [String] the product of this receiver. The claim `aud`
+      #   must be exactly this string.
+      def initialize(registry:, audience:)
         @registry = registry
-        @own_name = own_name
+        @audience = audience
       end
 
       # @param token [String] the JWT in compact form
@@ -101,7 +104,8 @@ module AdminApi
       end
 
       def check_claims(claims, now)
-        invalid!('aud is not this receiver') unless claims['aud'] == @own_name
+        # A list is refused, also a list that has the audience.
+        invalid!('aud is not this receiver') unless claims['aud'].is_a?(String) && claims['aud'] == @audience
 
         exp = claims['exp']
         iat = claims['iat']

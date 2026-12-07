@@ -37,7 +37,7 @@ AdminApi::Engine.routes.draw do
   # The routes for other Go Vocal services. They take a signed service token,
   # not the static token of the routes above (see AdminApi::V2::BaseController).
   namespace :v2 do
-    resource :link, only: [:show]
+    resources :tenants, only: [:show]
 
     # A path that this release does not have. Without this route the answer
     # comes from the middleware and has no `Cache-Control: no-store`.
