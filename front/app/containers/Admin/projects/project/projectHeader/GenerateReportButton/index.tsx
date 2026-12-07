@@ -29,8 +29,6 @@ interface Props {
   reportId?: string;
 }
 
-// One control for the whole life of a project's reports: it writes the first one,
-// shows the run while it lasts, and afterwards opens what the project has.
 const GenerateReportButton = ({
   projectId,
   reportId: projectReportId,
@@ -98,44 +96,33 @@ const GenerateReportButton = ({
 
   const generate = (id: string) => generateReport({ reportId: id });
 
+  const addAndGenerate = () =>
+    addReport(
+      { project_id: projectId },
+      { onSuccess: (report) => generate(report.data.id) }
+    );
+
   // The cached project may predate a report someone else made, and a second report
   // would be accepted along with a second paid run.
   const createAndGenerate = async () => {
     const { data: project, isError } = await refetchProject();
     if (isError || !project || project.data.relationships.report?.data) return;
 
-    addReport(
-      { project_id: projectId },
-      { onSuccess: (report) => generate(report.data.id) }
-    );
+    addAndGenerate();
   };
 
   // Wait for the layout before deciding: until it is read there is no telling
   // whether this report has content, and guessing wrong offers to overwrite a
   // finished one.
   const settled = !running && !loadingLayout;
+  const writtenReportId =
+    settled && hasContent && !failed ? reportId : undefined;
 
-  if (settled && reportId && hasContent && !failed) {
-    if (projectReports && projectReports.length > 1) {
-      return <ReportsDropdown reportIds={projectReports.map(({ id }) => id)} />;
-    }
+  const openableReportIds = (projectReports ?? [])
+    .map(({ id }) => id)
+    .filter((id) => id !== reportId || id === writtenReportId);
+  const [firstOpenable] = openableReportIds;
 
-    return (
-      <ButtonWithLink
-        to="/admin/reporting/report-builder/$reportId/editor"
-        params={{ reportId }}
-        buttonStyle="secondary-outlined"
-        icon="stars"
-        size="s"
-        padding="4px 8px"
-      >
-        {formatMessage(messages.openReport)}
-      </ButtonWithLink>
-    );
-  }
-
-  // One button throughout: starting a run, waiting for it and reading the layout all
-  // keep its shape and label, and only the spinner inside it changes.
   const busy =
     running || creating || starting || loadingLayout || fetchingProject;
 
@@ -149,6 +136,11 @@ const GenerateReportButton = ({
         processing={busy}
         disabled={busy}
         onClick={() => {
+          if (writtenReportId) {
+            addAndGenerate();
+            return;
+          }
+
           if (reportId) {
             generate(reportId);
             return;
@@ -157,15 +149,22 @@ const GenerateReportButton = ({
           createAndGenerate();
         }}
       >
-        {formatMessage(
-          label({
-            busy: running || creating || starting,
-            failed,
-            reportId,
-            hasContent,
-          })
-        )}
+        {formatMessage(messages.generateReport)}
       </ButtonWithLink>
+      {firstOpenable &&
+        (openableReportIds.length > 1 ? (
+          <ReportsDropdown reportIds={openableReportIds} />
+        ) : (
+          <ButtonWithLink
+            to="/admin/reporting/report-builder/$reportId/editor"
+            params={{ reportId: firstOpenable }}
+            buttonStyle="secondary-outlined"
+            size="s"
+            padding="4px 8px"
+          >
+            {formatMessage(messages.openReport)}
+          </ButtonWithLink>
+        ))}
       {/* The run keeps going until the loop reads the flag between rounds, so the
           button stays while the tracker still says running. */}
       {running && reportId && (
@@ -182,24 +181,6 @@ const GenerateReportButton = ({
       )}
     </Box>
   );
-};
-
-const label = ({
-  busy,
-  failed,
-  reportId,
-  hasContent,
-}: {
-  busy: boolean;
-  failed: boolean;
-  reportId?: string;
-  hasContent: boolean;
-}) => {
-  if (busy) return messages.generatingReport;
-  // Retrying is only on offer when there is something to retry: a run that failed,
-  // or a report left empty by one that did.
-  if (failed || (reportId && !hasContent)) return messages.retryReport;
-  return messages.generateReport;
 };
 
 export default GenerateReportButton;
