@@ -51,7 +51,6 @@ describe Analytics::PopulateDimensionsService do
   describe '.populate_types' do
     before { described_class.populate_types }
 
-    # The unique index treats NULL parents as distinct, so it never stops a copy of these.
     it 'does not copy the types without a parent when a stored type is no longer in the list' do
       Analytics::DimensionType.create!(name: 'follower', parent: 'topic')
 
@@ -63,6 +62,17 @@ describe Analytics::PopulateDimensionsService do
 
       expect { described_class.populate_types }.to change(Analytics::DimensionType, :count).by(1)
       expect(Analytics::DimensionType.where(name: 'basket', parent: nil).count).to eq 1
+    end
+
+    it 'cannot store a second copy of a type without a parent' do
+      expect { Analytics::DimensionType.create!(name: 'basket', parent: nil) }
+        .to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
+    # Two runs at once can both find a type missing; the second insert must be a no-op.
+    it 'skips a type without a parent that is already stored when inserting it' do
+      expect { Analytics::DimensionType.insert_all([{ name: 'basket', parent: nil }]) }
+        .not_to change(Analytics::DimensionType, :count)
     end
   end
 end

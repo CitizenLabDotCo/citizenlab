@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+# Named `*_spec.ignore.rb` as the task has run, so the default run skips it. It passes only on a
+# schema from before 20261207180000_make_dimension_types_unique_with_null_parents, whose index
+# refuses the copies these examples store.
+
 require 'rails_helper'
 
 # rubocop:disable RSpec/DescribeClass
