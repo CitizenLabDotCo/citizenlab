@@ -19,6 +19,7 @@
 #  resource_id                    :uuid
 #  hidden                         :boolean          default(FALSE), not null
 #  maximum                        :integer
+#  logic                          :jsonb            not null
 #  select_count_enabled           :boolean          default(FALSE), not null
 #  maximum_select_count           :integer
 #  minimum_select_count           :integer
@@ -55,6 +56,10 @@
 class CustomField < ApplicationRecord
   include BulkReorderable
   include PlainTextMultiloc
+
+  # Backup only, no longer written; the form_logic_* rows are the source of truth (FormLogic::Store)
+  # and `logic` is their v1 view.
+  self.ignored_columns += %w[logic]
 
   delegate :page?, :supports_submission?, :supports_average?, :supports_options?, :supports_other_option?, :supports_option_images?,
     :supports_follow_up?, :supports_text?, :supports_linear_scale?, :supports_linear_scale_labels?, :supports_matrix_statements?,
