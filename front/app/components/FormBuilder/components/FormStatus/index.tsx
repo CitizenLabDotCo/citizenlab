@@ -23,6 +23,7 @@ type FormStatusProps = {
   isDirty: boolean;
   hasErrors: boolean;
   staleData: boolean;
+  showDragAndDropHint?: boolean;
 };
 
 const FormStatus = ({
@@ -39,6 +40,7 @@ const FormStatus = ({
   isDirty,
   hasErrors,
   staleData,
+  showDragAndDropHint = true,
 }: FormStatusProps) => {
   const { data: submissionCount } = useFormSubmissionCount({
     phaseId,
@@ -81,7 +83,9 @@ const FormStatus = ({
 
   return (
     <>
-      <Warning mb="8px">{formatMessage(messages.dragAndDrop)}</Warning>
+      {showDragAndDropHint && (
+        <Warning mb="8px">{formatMessage(messages.dragAndDrop)}</Warning>
+      )}
 
       {showWarnings()}
 

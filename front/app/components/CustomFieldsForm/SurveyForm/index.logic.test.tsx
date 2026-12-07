@@ -186,6 +186,8 @@ const renderSurvey = () =>
       projectId="project-1"
       phaseId="phase-1"
       participationMethod="native_survey"
+      heading={null}
+      mainId="survey"
     />
   );
 
