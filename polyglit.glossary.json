@@ -452,6 +452,9 @@
     "de-DE": "Papier-Scans",
     "nl-NL": "FormSync"
   },
+  "participants": {
+    "de-DE": "Teilnehmende"
+  },
   "save": {
     "da-DK": "gem",
     "fr-FR": "enregistrer",
