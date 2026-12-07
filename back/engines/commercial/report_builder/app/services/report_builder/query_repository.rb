@@ -22,6 +22,15 @@ module ReportBuilder
       'LiveFiguresWidget' => Queries::LiveFigures
     }.freeze
 
+    # Queries any visitor may read, through GraphDataUnitsController#public. Each gives
+    # every caller the same answer, and lists the scopes it answers in SCOPE_TYPES.
+    #
+    # The report builder offers no widget with these names. One that did would need two
+    # other readers of the registry changed: ReportPublisher would freeze the figures into
+    # a phase report, and ReportPermissionsService would treat them as platform data that
+    # a moderator may not edit around.
+    PUBLIC_RESOLVED_NAMES = %w[LiveFiguresWidget].freeze
+
     # Widget props reach the backend in two spellings: snake_case from the live
     # endpoint, camelCase from the stored craftjs JSON. Whatever authorizes a
     # widget must read the same keys the query reads, so both go through here.

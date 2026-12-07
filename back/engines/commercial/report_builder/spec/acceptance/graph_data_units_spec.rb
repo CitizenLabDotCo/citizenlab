@@ -4,7 +4,10 @@ require 'rails_helper'
 require 'rspec_api_documentation/dsl'
 
 resource 'Graph data units' do
-  explanation 'Data units for graphs in reports'
+  explanation <<~DESC
+    Data units for graphs in reports, and the live figures that themed widgets show to
+    any visitor.
+  DESC
 
   header 'Content-Type', 'application/json'
 
@@ -193,6 +196,105 @@ resource 'Graph data units' do
       example_request 'Get published data for graph' do
         assert_status 200
         expect(json_response_body.dig(:data, :attributes, :series)).to eq(expected_series)
+      end
+    end
+  end
+
+  # The platform cache key is the same in every example, so each one starts from an empty
+  # cache.
+  get '/web_api/v1/reports/graph_data_units/public' do
+    parameter :resolved_name, 'Name of a query any visitor may read. Only "LiveFiguresWidget" for now.', required: true
+    parameter :props, <<~DESC, required: true
+      scope_type: what to count, only "platform" for now. include_unlisted: with "true",
+      also count projects that open by link but are in no public list.
+    DESC
+
+    let(:resolved_name) { 'LiveFiguresWidget' }
+    let(:props) { { scope_type: 'platform' } }
+
+    before do
+      Rails.cache.clear
+      SettingsService.new.activate_feature!('themed_widgets')
+      # The setup above gives the platform one listed project with one idea.
+      create(:idea, project: create(:project, listed: false))
+    end
+
+    after { Rails.cache.clear }
+
+    example_request 'Get the live figures of the platform' do
+      assert_status 200
+      expect(response_data[:type]).to eq 'report_builder_data_units'
+      expect(response_data[:attributes].keys).to match_array(ReportBuilder::Queries::LiveFigures::FIGURES.keys)
+      expect(response_data[:attributes][:ideas]).to eq 2
+    end
+
+    example 'Get the live figures including link-only projects' do
+      do_request(props: { scope_type: 'platform', include_unlisted: 'true' })
+
+      assert_status 200
+      expect(response_data[:attributes][:ideas]).to eq 3
+    end
+
+    example 'Keep the two totals apart in the cache', document: false do
+      do_request
+      do_request(props: { scope_type: 'platform', include_unlisted: 'true' })
+
+      expect(response_data[:attributes][:ideas]).to eq 3
+    end
+
+    example 'Ignore a preview link, as every visitor gets the same answer', document: false do
+      settings = AppConfiguration.instance.settings
+      settings['project_preview_link'] = { 'enabled' => true, 'allowed' => true }
+      AppConfiguration.instance.update!(settings: settings)
+      draft = create(:project, :draft)
+      create(:idea, project: draft)
+      header('Cookie', "preview_token=#{draft.preview_token}")
+
+      do_request
+
+      assert_status 200
+      expect(response_data[:attributes][:ideas]).to eq 2
+    end
+
+    example 'Ignore project props, as the scope decides what is counted', document: false do
+      do_request(props: { scope_type: 'platform', project_id: create(:project).id })
+
+      assert_status 200
+      expect(response_data[:attributes][:ideas]).to eq 2
+    end
+
+    example '[error] Get the figures of an unknown scope', document: false do
+      do_request(props: { scope_type: 'galaxy' })
+
+      assert_status 422
+      expect(json_response_body.dig(:errors, :scope_type, 0, :error)).to eq 'inclusion'
+    end
+
+    example '[error] Send props that are not a hash', document: false do
+      do_request(props: 'x')
+
+      assert_status 422
+    end
+
+    example '[error] Get the figures with themed widgets off', document: false do
+      SettingsService.new.deactivate_feature!('themed_widgets')
+
+      do_request
+
+      assert_status 401
+      expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'themed_widgets_disabled'
+    end
+
+    example '[error] Get a query that is not public, or no query', document: false do
+      names = ReportBuilder::QueryRepository::GRAPH_RESOLVED_NAMES_CLASSES.keys -
+              ReportBuilder::QueryRepository::PUBLIC_RESOLVED_NAMES
+      users = [nil, create(:user), create(:admin)]
+
+      (names + ['UnknownWidget', nil]).product(users).each do |name, user|
+        user ? header_token_for(user) : header('Authorization', nil)
+        do_request(resolved_name: name, props: { scope_type: 'platform', project_id: project.id })
+
+        expect(status).to eq(401), "#{name.inspect} answered #{status} for #{user&.highest_role || 'a visitor'}"
       end
     end
   end

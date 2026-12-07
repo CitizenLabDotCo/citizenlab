@@ -18,6 +18,7 @@ ReportBuilder::Engine.routes.draw do
             collection do
               get :live
               get :published
+              get :public
             end
           end
         end
