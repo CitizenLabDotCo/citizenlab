@@ -104,7 +104,6 @@ RSpec.describe ReportBuilder::GenerateReportJob do
       end
 
       # A run that produced nothing is the one whose reasoning someone needs to read.
-      # It is still running, though: the retry continues it.
       it 'fills it in even when the attempt fails, and leaves the run going' do
         allow_any_instance_of(ReportBuilder::Composition::ReportComposer)
           .to receive(:compose).and_raise(ReportBuilder::Composition::ReportComposer::ComposeError, 'nope')
@@ -228,8 +227,8 @@ RSpec.describe ReportBuilder::GenerateReportJob do
       response([content_block.new('Wrote the report.', nil)], 'end_turn')
     end
 
-    # The model patches the report in its first round. The second round is where the
-    # attempt ends, and every round after that the model is done.
+    # Round 1 patches the report, round 2 is given by the caller, and from round 3
+    # the model is done.
     def stub_rounds(second_round)
       allow(client).to receive(:converse) do |args|
         converse_calls << args[:messages].deep_dup
@@ -241,8 +240,7 @@ RSpec.describe ReportBuilder::GenerateReportJob do
       end
     end
 
-    # A stand-in for a deploy. A kill raises nothing in the job at all, but a
-    # SignalException leaves the same thing behind: que's error handling never ran.
+    # Interrupt stands in for a killed process: que's error handling never runs.
     it 'continues the same run from its checkpoint when the job is killed and run again' do
       stub_rounds(-> { raise Interrupt })
       job = enqueue_job
@@ -257,12 +255,10 @@ RSpec.describe ReportBuilder::GenerateReportJob do
 
       expect { job.perform_now }.not_to change(AIAssistant::Run, :count)
 
-      # One more round, not the report all over again.
       expect(converse_calls.size).to eq 3
       expect(report.reload.layout.craftjs_json).to eq composed_layout
       expect(run.reload).to have_attributes(stopped_because: 'done', applied_at: be_present)
       expect(run.checkpoint).to include('attempts' => 1, 'rounds' => { 'compose' => 1 })
-      # Both attempts' rounds, though the killed one never reported its own.
       expect(run.usage).to include('input_tokens' => 200)
       expect(job.tracker).to be_completed
     end
@@ -301,7 +297,7 @@ RSpec.describe ReportBuilder::GenerateReportJob do
       expect(job.tracker.updated_at).to be > 1.minute.ago
     end
 
-    # Left running by a job that is gone. Its checkpoint holds an older report.
+    # Such a run was left by another job, and its checkpoint holds an older report.
     it 'does not adopt a run that was going before this job was enqueued' do
       stale = create(:report_run, report: report, stopped_because: nil, checkpoint: { 'layout' => {} })
       stub_rounds(-> { done })
@@ -347,7 +343,6 @@ RSpec.describe ReportBuilder::GenerateReportJob do
       expect(job.tracker).to be_completed
     end
 
-    # No attempt is left to continue the run, and nothing else would end it.
     it 'fails the run it leaves behind and asks for its work to be cleared up' do
       job = enqueue_job
       run = create(:report_run, report: report, stopped_because: nil)

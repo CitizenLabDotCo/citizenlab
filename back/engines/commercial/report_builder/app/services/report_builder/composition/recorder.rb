@@ -47,8 +47,6 @@ module ReportBuilder
         nil
       end
 
-      # Fills a result in on the call it answers.
-      #
       # @param outcome [Hash] { text:, error: } as the composer's tools return it.
       def record_tool_result(tool_use_id, outcome)
         @tool_calls[tool_use_id]&.update!(

@@ -10,15 +10,14 @@ module ReportBuilder
   #
   # Progress is one unit: the composition either finishes or it does not.
   #
-  # The run outlives an attempt at it. A deploy kills the job mid-run and que runs
-  # the same row again; a failure is retried. Either way the next attempt adopts the
-  # run and continues from its checkpoint, so what is lost is the round in flight.
+  # A deploy kills the job mid-run and que runs the same row again; a failure is
+  # retried. Either way the next attempt adopts the run and continues from its
+  # checkpoint, so only the round in flight is lost.
   class GenerateReportJob < ApplicationJob
     include Jobs::TrackableJob
 
-    # A report holds its worker thread for minutes. Below the default priority it can
-    # only take the threads que keeps for any priority, which leaves the others free
-    # for work someone is waiting on.
+    # A report holds a worker thread for minutes. Above 50, only the que workers that
+    # take any priority run it, so the others stay free for urgent jobs.
     self.priority = 60
 
     # A composition that fails on a malformed model reply fails the same way on
@@ -42,8 +41,7 @@ module ReportBuilder
         author: job_tracker.owner,
         layout_record: report.layout,
         run_record: run_record,
-        # The tracker is what tells a generation that is going from one that is
-        # stuck, so it has to move as often as the run does.
+        # A fresh tracker is what tells a generation in progress from a stuck one.
         heartbeat: -> { job_tracker.touch }
       )
 
@@ -58,10 +56,9 @@ module ReportBuilder
       report.layout.craftjs_json = craftjs_json
       raise ActiveRecord::RecordInvalid, report unless ReportSaver.new(report, tracker.owner).save
 
-      # Only after the save, so that an attempt that dies before it leaves a run the
-      # next attempt can still adopt. The same moment marks the run whose work the
-      # report holds, which is where the chat history starts and what the "report may
-      # be incomplete" notification is about.
+      # Only after the save, so an attempt that dies before it can still be adopted.
+      # This also marks the run whose work the report holds, which is where the chat
+      # history starts and what the "report may be incomplete" notification is about.
       stop_run(run_record, composer.stopped_because)
       run_record.applied!
 
@@ -76,21 +73,16 @@ module ReportBuilder
 
     private
 
-    # The run this job is for: the one an earlier attempt left going, or a new one.
-    #
-    # At most one generation is going per report, because a second is refused while
-    # the tracker of the first is open, so a running generation that started after
-    # this job was enqueued is this job's own. An older one was left behind by another
-    # job and holds a report this one was not asked to continue. A run that was given
-    # up on in the meantime is not running any more: its work is discarded and this
-    # attempt starts a new one.
+    # The run an earlier attempt of this job left going, or a new one. A running
+    # generation from before this job was enqueued belongs to another job, and is not
+    # adopted.
     def find_or_adopt_run(report, locale, job_tracker)
       run_record = report.runs.running
         .where(kind: Report::GENERATION_KIND, created_at: job_tracker.created_at..)
         .where.not(checkpoint: nil)
         .newest_first.first
       if run_record
-        # How often a kill or a retry really hits a report.
+        # Counts the kills and retries this run went through.
         attempts = run_record.checkpoint['attempts'].to_i + 1
         run_record.update!(checkpoint: run_record.checkpoint.merge('attempts' => attempts))
         return run_record
@@ -108,9 +100,8 @@ module ReportBuilder
       ::AIAssistant::Run.create!(conversation: report.chat!(locale: locale), kind: Report::GENERATION_KIND)
     end
 
-    # The composer's usage already counts the earlier attempts of a run it resumed.
-    # Why the run stopped is not written here: an attempt that failed may be retried,
-    # and a run with a reason to have stopped is not adopted again.
+    # Does not write why the run stopped: a failed attempt may be retried, and only
+    # a run that is still running is adopted.
     def record_attempt(run_record, composer)
       run_record.update!(model: composer.model_name, usage: composer.usage)
     rescue StandardError => e

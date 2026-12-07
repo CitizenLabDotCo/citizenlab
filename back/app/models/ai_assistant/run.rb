@@ -39,10 +39,9 @@ module AIAssistant
   # run starts, so a run that is still going has a record: the cancel endpoint marks
   # it, and what the run writes points back at it.
   #
-  # A run can outlive the job that runs it. +checkpoint+ holds what the surface needs
-  # to continue the run after a kill or a retry, and +stopped_because+ stays empty
-  # until the run has really ended, so a run waiting to be continued still counts as
-  # running everywhere.
+  # A run can outlive the job that runs it: +checkpoint+ holds what the surface needs
+  # to continue it after a kill or a retry, and +stopped_because+ stays empty until
+  # the run has really ended.
   #
   # +kind+, +checkpoint+ and the surface's reading of a run are the surface's own;
   # what is here is true of any run.
@@ -74,8 +73,7 @@ module AIAssistant
     # request while this run is writing.
     #
     # Created by id, not through the associations: a message that fails to save would
-    # stay in this run's messages as an unsaved record, and every later save of the
-    # run would then fail on it.
+    # stay in the association unsaved and make every later save of the run fail.
     def append_message!(**attributes)
       conversation.with_lock do
         AIAssistant::Message.create!(conversation_id: conversation_id, run_id: id, **attributes)

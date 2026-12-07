@@ -706,8 +706,6 @@ resource 'Reports' do
         expect(json_response_body.dig(:errors, :base).first[:error]).to eq 'generation_in_progress'
       end
 
-      # A deploy killed the job mid-run: the row waits to be run again, and nothing
-      # touches the tracker meanwhile.
       example '[error] Generate a report while a killed run waits in the queue', :active_job_que_adapter, document: false do
         create(
           :jobs_tracker,

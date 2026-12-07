@@ -10,8 +10,8 @@ module ReportBuilder
   class ReviseReportJob < ApplicationJob
     include Jobs::TrackableJob
 
-    # Same reasoning as GenerateReportJob: a turn that adds a chart holds its thread
-    # for a minute or more.
+    # A turn that adds a chart holds a worker thread for a minute or more. See
+    # GenerateReportJob for what 60 does.
     self.priority = 60
 
     # A turn that fails on a malformed model reply fails the same way on every

@@ -18,8 +18,7 @@ RSpec.describe AIAssistant::Run do
       expect(run.messages).to eq [first, last]
     end
 
-    # The recorder goes on after a message it could not write, and the run row is
-    # saved many times after that.
+    # Callers carry on after a refused message and save the run again later.
     it 'leaves the run saveable when the message is refused' do
       expect { run.append_message!(role: 'user', content: 'Nobody reads this.', displayed: false, replayed: false) }
         .to raise_error(ActiveRecord::RecordInvalid)

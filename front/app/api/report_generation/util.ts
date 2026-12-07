@@ -1,10 +1,8 @@
 import { IJobData } from 'api/jobs/types';
 
-// A safety valve for a tracker that never completes (e.g. the worker died): it
-// stops blocking new runs after an hour without a sign of life. The tracker is
-// touched on every round of a run, so a run that is going never gets this old.
-// A job waiting in the queue does not touch it, and only the backend can see the
-// queue: its 409 is what really decides whether a new run may start.
+// A tracker that never completes (e.g. the worker died) stops blocking new runs
+// after an hour without an update. A run in progress updates it every round.
+// The backend has the final say (409): only it can see a job waiting in the queue.
 const STALE_JOB_AGE_MS = 60 * 60 * 1000;
 
 export const isReportGenerationInProgress = (

@@ -134,8 +134,8 @@ module Jobs
         .filter_map(&:last_error)
     end
 
-    # Is que still going to run, or still running, a job of this tree? True as well
-    # for a job that was killed mid-run or waits for a retry: its row stays unfinished.
+    # True while que may still run a job of this tree, including one that was killed
+    # mid-run or waits for a retry.
     def live?
       jobs.exists?(finished_at: nil, expired_at: nil)
     end

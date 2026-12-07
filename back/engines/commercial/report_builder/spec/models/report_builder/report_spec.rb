@@ -197,7 +197,6 @@ RSpec.describe ReportBuilder::Report do
       expect(described_class.listable).to include(report)
     end
 
-    # A killed job waits in the queue without touching its tracker.
     it 'hides an empty project report whose job has been quiet for a while but is still in the queue' do
       report = create(:report, :with_project)
       report.layout.update!(craftjs_json: {})
@@ -269,7 +268,6 @@ RSpec.describe ReportBuilder::Report do
       expect(report.running_generation_tracker).to be_nil
     end
 
-    # A killed job waits in the queue without touching its tracker.
     it 'is the tracker of a job that has been quiet for a while but is still in the queue' do
       tracker = generation_tracker(report, updated_at: 2.hours.ago)
 
@@ -367,7 +365,6 @@ RSpec.describe ReportBuilder::Report do
         )
       end
 
-      # The run writes its checkpoint every round, however long ago it started.
       it 'leaves a long run alone that showed a sign of life recently' do
         run = create(:report_run, report: report, stopped_because: nil, created_at: 3.hours.ago, updated_at: 5.minutes.ago)
 
@@ -376,7 +373,6 @@ RSpec.describe ReportBuilder::Report do
         expect(run.reload).to be_running
       end
 
-      # Killed by a deploy, or waiting for its retry, behind more urgent jobs.
       it 'leaves a quiet run alone while its job is still in the queue' do
         run = create(:report_run, report: report, stopped_because: nil, updated_at: lost)
         generation_tracker
@@ -404,7 +400,6 @@ RSpec.describe ReportBuilder::Report do
         expect(run.reload.stopped_because).to eq 'failed'
       end
 
-      # A row que will never poll again looks alive forever.
       it 'fails a run that has been quiet for longer than any queue, even with its job still there' do
         run = create(
           :report_run, report: report, stopped_because: nil,

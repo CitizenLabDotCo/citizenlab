@@ -906,7 +906,6 @@ describe ReportBuilder::Composition::ReportComposer do
       let(:run) { create(:report_run, report: report, stopped_because: nil) }
       let(:composer) { described_class.new(project, locale: 'en', client: client, run_record: run) }
 
-      # Saving the report itself mid-run would publish a half-built one.
       it 'writes the layout to the run after a patch, and leaves the report alone until the end' do
         stored = report.layout.craftjs_json
         seen = nil
@@ -939,7 +938,6 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(run.reload.updated_at).to be > 1.minute.ago
       end
 
-      # The record must never show a patch the checkpoint does not hold.
       it 'has the patch in the checkpoint before its result is on record' do
         stub_converse(write_layout(text_layout), done)
         status_at_checkpoint = nil
@@ -956,8 +954,7 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(AIAssistant::ToolCall.sole).to be_auto_executed
       end
 
-      # Told as a tool error, the model would patch again on top of a layout a resume
-      # does not have.
+      # Told as a tool error, the model would patch again on a layout a resume lacks.
       it 'ends the attempt when a checkpoint cannot be written, instead of telling the model' do
         stub_converse(write_layout(text_layout), done)
         allow(run).to receive(:update!).and_call_original
@@ -976,7 +973,6 @@ describe ReportBuilder::Composition::ReportComposer do
         described_class.new(project, locale: 'en', client: client).compose
       end
 
-      # A retry continues the run, and needs the charts its checkpoint places.
       it 'keeps the charts of a recorded run when an attempt fails' do
         allow(client).to receive(:converse) do
           next tool_call('author_chart_block', authored) if ContentBuilder::CustomBlock.none?
@@ -997,8 +993,8 @@ describe ReportBuilder::Composition::ReportComposer do
         described_class.new(project, locale: 'en', client: client, run_record: run, **)
       end
 
-      # An attempt that is cut off in a given round. Interrupt is not a StandardError,
-      # so nothing in the composer gets to react to it, as with a killed process.
+      # Interrupt is not a StandardError, so nothing in the composer rescues it: the
+      # attempt ends as it would for a killed process.
       def interrupted_attempt(*responses, composer: composer_for(run))
         allow(client).to receive(:converse) { responses.shift || raise(Interrupt) }
         expect { composer.compose }.to raise_error(Interrupt)
@@ -1028,7 +1024,6 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(resumed.second[:content].sole.dig(:tool_use, :name)).to eq 'patch_layout'
         expect(resumed.last[:content].first.dig(:tool_result, :status)).to eq 'success'
         expect(texts_of(resumed.last)).to include('was interrupted', '31 rounds left')
-        # The brief is on record once: only the nudge is new.
         expect(run.messages.where(role: 'user').pluck(:content))
           .to match [include('Generate the report.'), include('was interrupted')]
       end
@@ -1070,7 +1065,6 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(sent_messages).to be_empty
       end
 
-      # An hour of work, not an hour per attempt.
       it 'counts the seconds of earlier attempts against the clock' do
         interrupted_attempt(write_layout(text_layout))
         run.update!(checkpoint: run.reload.checkpoint.merge('seconds' => described_class::MAX_TURN_SECONDS))
@@ -1082,7 +1076,6 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(sent_messages).to be_empty
       end
 
-      # A killed attempt never gets to report what it cost.
       it 'counts what earlier attempts cost, as far as their last checkpoint' do
         interrupted_attempt(write_layout(text_layout))
         expect(run.reload.checkpoint['usage']).to include('input_tokens' => 100)
@@ -1105,7 +1098,6 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(sent_messages).to be_empty
       end
 
-      # The review is a conversation of its own, which starts at what the render found.
       it 'comes back into the review without rendering again, on the review conversation only' do
         stub_render(checks: [{ 'id' => 'no_overflow', 'ok' => false, 'message' => 'Too wide.' }])
         checking = { layout_record: report.layout, author: create(:admin) }

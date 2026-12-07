@@ -1,14 +1,12 @@
 # frozen_string_literal: true
 
 module ReportBuilder
-  # Clears up after a run that will never finish: the charts it wrote that no report
-  # places, and the query snapshots taken while it checked them. A run that finishes
-  # does this itself.
+  # Deletes what a run that will never finish left behind: the charts no report
+  # places, and the query snapshots of its checks.
   class DiscardOrphanedRunWorkJob < ApplicationJob
     self.priority = 90 # pretty low priority (lowest is 100)
 
-    # @param run_id [String] an id rather than the record: the run goes when its
-    #   report is deleted, and there is nothing left to clear up then.
+    # @param run_id [String] not the record: the run is deleted with its report.
     def run(run_id)
       run_record = ::AIAssistant::Run.find_by(id: run_id)
       report = run_record&.conversation&.subject
