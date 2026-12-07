@@ -1439,6 +1439,16 @@
     "verified_at": "2026-11-13T10:17:43.402264Z",
     "verified_by": "Jelena"
   },
+  "app.components.FileRepositorySelectAndUpload.deleteFile": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.components.FileRepositorySelectAndUpload.deleteFileAriaLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
   "app.components.FileRepositorySelectAndUpload.done": {
     "state": "verified",
     "verified_at": "2026-11-13T12:43:59.160829Z",
@@ -1468,6 +1478,11 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.components.FileRepositorySelectAndUpload.viewFile": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
   },
   "app.components.FileUploader.a11y_file": {
     "state": "verified",
@@ -13994,9 +14009,179 @@
     "verified_at": "2026-12-01T09:58:16.223389Z",
     "verified_by": "Jelena"
   },
+  "app.designSystem.DateRangePicker.unavailableDay": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
   "app.designSystem.LanguageSwitcher.toTranslate": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.agree": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.disagree": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.documentComment": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.documentHighlight": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.documentText": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.documentTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.fiveDaysAgo": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.ideaPotholes": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.ideaShade": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.informationDates": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.informationText": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.informationTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.pollNo": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.pollNotSure": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.pollQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.pollYes": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.proposalDaysLeft": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.proposalStatus": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.proposalTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.statement": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.statementCount": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.surveyPage": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.surveyQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.twoDaysAgo": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.unsure": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.volunteeringCount": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.volunteeringTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.votingCrossing": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.votingCrossingResult": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.votingTrees": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.votingTreesResult": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.TagPicker.searchGroups": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.TagPicker.selectedGroupsCount": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
     "verified_by": "Jelena"
   },
   "app.designSystem.TranslatedField.languagesCount": {

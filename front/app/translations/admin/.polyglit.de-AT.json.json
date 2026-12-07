@@ -944,6 +944,11 @@
     "verified_at": "2026-07-08T07:51:00.235120Z",
     "verified_by": "Jelena"
   },
+  "app.components.admin.ActionForm.AccessSections.GroupsSection.chooseGroups": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
   "app.components.admin.ActionForm.AccessSections.GroupsSection.customizeErrorMessage": {
     "state": "verified",
     "verified_at": "2026-07-08T07:51:00.235120Z",
@@ -1402,6 +1407,11 @@
   "app.components.admin.ActionForm.requireUserToSetAPassword2": {
     "state": "verified",
     "verified_at": "2026-08-27T12:19:31.178397Z",
+    "verified_by": "Jelena"
+  },
+  "app.components.admin.ActionForm.requireUserToSetAPassword3": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
     "verified_by": "Jelena"
   },
   "app.components.admin.ActionForm.resetDemographicQuestionsAndGroups": {
@@ -2987,6 +2997,11 @@
   "app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown": {
     "state": "verified",
     "verified_at": "2026-10-28T15:55:52.060698Z",
+    "verified_by": "Jelena"
+  },
+  "app.components.app.containers.AdminPage.ProjectEdit.howInputsAreShown": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
     "verified_by": "Jelena"
   },
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": {
@@ -8389,6 +8404,16 @@
     "verified_at": "2026-10-06T14:08:21.472009Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.PhasePlacement.movedToSpotlight": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.PhasePlacement.movedToTimeline": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.PhasePlacement.newLastPhase": {
     "state": "verified",
     "verified_at": "2026-10-06T14:08:21.472009Z",
@@ -9539,6 +9564,11 @@
     "verified_at": "2026-12-01T15:41:36.642283Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.addDocumentUrlToCreate": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.addFiles": {
     "state": "verified",
     "verified_at": "2026-10-16T09:16:50.388595Z",
@@ -9567,6 +9597,11 @@
   "app.containers.Admin.projects.project.addQuestions": {
     "state": "verified",
     "verified_at": "2026-09-22T06:06:23.726692Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.addQuestionsLead": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.addQuestionsSaveError": {
@@ -9689,6 +9724,11 @@
     "verified_at": "2026-11-16T10:26:08.507185Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backToProjectAfterSave": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backToProjectSetup": {
     "state": "verified",
     "verified_at": "2026-09-17T11:58:59.483714Z",
@@ -9747,6 +9787,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmpty": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:16.291918Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmptyLive": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.mostlyAgree": {
@@ -9827,6 +9872,21 @@
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.unsure": {
     "state": "verified",
     "verified_at": "2026-11-13T10:17:43.481507Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundSection.importStatementsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundSection.noOfStatementsToImport": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.DemographicsCard.notAsked": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.Event.buildView": {
@@ -10129,6 +10189,11 @@
     "verified_at": "2026-10-16T09:16:50.388595Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearSearchAndFilters": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearSelection": {
     "state": "verified",
     "verified_at": "2026-10-16T09:16:50.388595Z",
@@ -10142,6 +10207,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.contentWarnings": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:16.291918Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyOrRemovePhase": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyToPhase": {
@@ -10362,6 +10432,16 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noOtherPhasesForTerms": {
     "state": "verified",
     "verified_at": "2026-11-13T10:17:43.481507Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatches": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatchesDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noTermsDescription": {
@@ -10769,6 +10849,16 @@
     "verified_at": "2026-12-01T09:58:16.291918Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmptyLive": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmptyVoting": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.manageTabLink": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:16.291918Z",
@@ -10814,6 +10904,11 @@
     "verified_at": "2026-12-01T15:41:36.642283Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.manageEmptyLive": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.noMatchingVolunteers": {
     "state": "verified",
     "verified_at": "2026-11-13T10:17:43.481507Z",
@@ -10857,6 +10952,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.volunteers": {
     "state": "verified",
     "verified_at": "2026-11-13T10:17:43.481507Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.addVotingOption": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.beforeYouPublish": {
@@ -10992,6 +11092,11 @@
   "app.containers.Admin.projects.project.createMethod": {
     "state": "verified",
     "verified_at": "2026-12-03T08:38:27.650687Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.createPhaseButton": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.createPhaseCancel": {
@@ -11413,6 +11518,11 @@
     "state": "verified",
     "verified_at": "2026-09-17T11:58:59.483714Z",
     "verified_by": "eva@govocal.com"
+  },
+  "app.containers.Admin.projects.project.editSurveyLead": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.emptyInputTitleError": {
     "state": "verified",
@@ -12824,6 +12934,11 @@
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
   },
+  "app.containers.Admin.projects.project.insights.statementsPosted": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.insights.statusBreakdown": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",
@@ -13293,6 +13408,11 @@
     "state": "verified",
     "verified_at": "2026-09-17T11:58:59.483714Z",
     "verified_by": "eva@govocal.com"
+  },
+  "app.containers.Admin.projects.project.notificationsOnSummary2": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.observationFormTitle": {
     "state": "verified",
@@ -14694,6 +14814,31 @@
     "verified_at": "2026-11-11T12:30:41.601193Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.scheduleCancel": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.scheduleDate": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.scheduleInPast": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.scheduleTime": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.scheduleWhen": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.scheduledToPublish": {
     "state": "verified",
     "verified_at": "2026-10-28T11:24:27.570676Z",
@@ -15563,6 +15708,11 @@
     "state": "verified",
     "verified_at": "2026-07-16T09:55:33.006212Z",
     "verified_by": "eva@govocal.com"
+  },
+  "app.containers.Admin.projects.project.surveyQuestions": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.surveyQuestionsDeleted": {
     "state": "verified",
@@ -24284,6 +24434,11 @@
     "verified_at": "2026-04-13T09:59:34.471606Z",
     "verified_by": "eva@govocal.com"
   },
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",
@@ -27789,6 +27944,11 @@
     "verified_at": "2026-07-08T07:51:00.235120Z",
     "verified_by": "Jelena"
   },
+  "front.app.components.admin.ActionForm.AccessSections.AccessSection.administratorsAndManagers": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
+    "verified_by": "Jelena"
+  },
   "front.app.components.admin.ActionForm.AccessSections.AccessSection.anyone": {
     "state": "verified",
     "verified_at": "2026-07-08T07:51:00.235120Z",
@@ -27867,6 +28027,11 @@
   "front.app.components.admin.ActionForm.AccessSections.AccessSection.noSignInMethodEnabled": {
     "state": "verified",
     "verified_at": "2026-08-17T14:35:41.893467Z",
+    "verified_by": "Jelena"
+  },
+  "front.app.components.admin.ActionForm.AccessSections.AccessSection.notOpenToParticipants": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.908192Z",
     "verified_by": "Jelena"
   },
   "front.app.components.admin.ActionForm.AccessSections.AccessSection.onlyAdminsAndManagers": {
