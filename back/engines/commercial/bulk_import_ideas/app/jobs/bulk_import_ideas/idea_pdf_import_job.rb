@@ -76,14 +76,23 @@ module BulkImportIdeas
     end
 
     def expire
+      super
+      save_errors
+      finalize_failure(idea_import_files, import_user, phase, last_error)
+    end
+
+    # Que saves the error only after the job has run, but the tracker can be completed before
+    # that, and then the front end stops asking for the errors. So they are saved here first,
+    # in the format Que uses (see QueJob#last_error).
+    def save_errors
+      data = que_job.data
       # When another error ends the job, that error is the job's last error, so the empty
       # forms are recorded next to it (see QueJob#errors_to_report).
       if unread_file_ids.any? && !forms_not_read_error?(last_error)
-        que_job.update!(data: que_job.data.merge('extra_errors' => [forms_not_read_error.to_s]))
+        data = data.merge('extra_errors' => [forms_not_read_error.to_s])
       end
 
-      finalize_failure(idea_import_files, import_user, phase, last_error)
-      super
+      que_job.update!(last_error_message: "#{last_error.class}: #{last_error}".slice(0, 500), data: data)
     end
 
     def last_error

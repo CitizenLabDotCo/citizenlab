@@ -162,6 +162,18 @@ RSpec.describe BulkImportIdeas::IdeaPdfImportJob do
         end
       end
 
+      it 'reports the error by the time the tracker is completed' do
+        errors_at_completion = nil
+        allow_any_instance_of(Jobs::Tracker).to receive(:complete!).and_wrap_original do |complete, *args|
+          errors_at_completion ||= complete.receiver.job_errors
+          complete.call(*args)
+        end
+
+        run_import
+
+        expect(errors_at_completion).to eq [{ error: 'bulk_import_pdf_forms_not_read', value: '2 (2)', row: nil }]
+      end
+
       it 'still runs the success side effects for the imported forms' do
         sidefx = instance_double(BulkImportIdeas::SideFxBulkImportService, after_success: nil, after_failure: nil)
         allow(BulkImportIdeas::SideFxBulkImportService).to receive(:new).and_return(sidefx)
