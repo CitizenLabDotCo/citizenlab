@@ -82,10 +82,11 @@ const PagesTab = () => {
     });
   };
 
+  // Removed default items are unsaved, so their id is null: match on code.
   const isAddingItem = (navbarItem: INavbarItem) =>
     isAdding &&
     addedItem.type === 'default_item' &&
-    addedItem.navbarId === navbarItem.id;
+    addedItem.navbarCode === navbarItem.attributes.code;
 
   return (
     <PagesMenuTabs activeTab="pages">
@@ -118,7 +119,7 @@ const PagesTab = () => {
           {navbarItems &&
             removedDefaultItems?.data.map((navbarItem) => (
               <RemovedDefaultItemRow
-                key={navbarItem.id}
+                key={navbarItem.attributes.code}
                 navbarItem={navbarItem}
                 onAdd={handleAdd}
                 isPending={isAddingItem(navbarItem)}

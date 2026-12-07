@@ -45,7 +45,10 @@ let postedBody: unknown;
 const server = setupServer(
   http.get('*/static_pages', () => HttpResponse.json({ data: [] })),
   http.get('*/nav_bar_items/removed_default_items', () =>
-    HttpResponse.json({ data: removedDefaultItems })
+    // Like the API: removed default items are unsaved, so they have no id.
+    HttpResponse.json({
+      data: removedDefaultItems.map((item) => ({ ...item, id: null })),
+    })
   ),
   http.get('*/nav_bar_items', () =>
     HttpResponse.json({ data: navbarItemsInMenu })

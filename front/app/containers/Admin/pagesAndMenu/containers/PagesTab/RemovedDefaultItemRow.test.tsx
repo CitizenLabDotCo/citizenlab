@@ -54,7 +54,10 @@ const server = setupServer(
     })
   ),
   http.get('*/nav_bar_items/removed_default_items', () =>
-    HttpResponse.json({ data: removedDefaultItems })
+    // Like the API: removed default items are unsaved, so they have no id.
+    HttpResponse.json({
+      data: removedDefaultItems.map((item) => ({ ...item, id: null })),
+    })
   ),
   http.get('*/nav_bar_items', () =>
     HttpResponse.json({ data: navbarItemsInMenu })
@@ -91,6 +94,20 @@ describe('PagesTab removed default items', () => {
     });
   });
 
+  it('describes each add button by the item it adds', async () => {
+    removedDefaultItems = [
+      buildNavbarItem('projects-id', 'projects', 'All projects'),
+      buildNavbarItem('events-id', 'events', 'Events'),
+    ];
+    render(<PagesTab />);
+
+    const [projects, events] = await screen.findAllByRole('button', {
+      name: /add to menu/i,
+    });
+    expect(projects).toHaveAccessibleDescription('All projects');
+    expect(events).toHaveAccessibleDescription('Events');
+  });
+
   it('allows one add at a time, so two adds cannot overfill the menu', async () => {
     removedDefaultItems = [
       buildNavbarItem('projects-id', 'projects', 'All projects'),
@@ -114,6 +131,8 @@ describe('PagesTab removed default items', () => {
     await userEvent.click(first);
     await waitFor(() => expect(postedBody).toBeDefined());
 
+    expect(first).toHaveAttribute('data-pending', 'true');
+    expect(second).not.toHaveAttribute('data-pending');
     expect(second).toBeDisabled();
     releasePost();
   });

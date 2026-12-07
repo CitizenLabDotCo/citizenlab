@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useId } from 'react';
 
 import Button from 'design-system/Button';
 import Divider from 'design-system/Divider';
@@ -28,12 +28,13 @@ const RemovedDefaultItemRow = ({
   disabledReason,
 }: Props) => {
   const { formatMessage } = useIntl();
+  const titleId = useId();
 
   return (
     <>
       <div className={styles.row}>
         <div className={styles.titleGroup}>
-          <p className={styles.title}>
+          <p className={styles.title} id={titleId}>
             <T value={navbarItem.attributes.title_multiloc} />
           </p>
           <span className={styles.tag}>
@@ -43,6 +44,7 @@ const RemovedDefaultItemRow = ({
         <Button
           icon="plus-16"
           onPress={() => onAdd(navbarItem)}
+          aria-describedby={titleId}
           isPending={isPending}
           isDisabled={isDisabled}
           disabledReason={disabledReason}
