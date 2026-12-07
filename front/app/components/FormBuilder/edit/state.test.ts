@@ -2,12 +2,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
 
-import {
-  deleteField,
-  insertField,
-  moveField,
-  replaceField,
-} from './state';
+import { deleteField, insertField, moveField, replaceField } from './state';
 
 const page = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
   makeCustomField({ id, input_type: 'page', ...attributes });
@@ -70,6 +65,31 @@ describe('deleteField', () => {
       'q2',
       'end',
     ]);
+  });
+
+  it("removes a deleted question's rules from its page", () => {
+    const otherJump = {
+      when: { field: 'q2', op: 'present' as const },
+      goto: 'end',
+    };
+    const fields = [
+      page('p1', {
+        logic: {
+          jumps: [
+            { when: { field: 'q1', op: 'absent' }, goto: 'p2' },
+            otherJump,
+          ],
+        },
+      }),
+      question('q1', { input_type: 'select' }),
+      page('p2'),
+      question('q2', { input_type: 'select' }),
+      page('end', { key: 'form_end' }),
+    ];
+
+    const result = deleteField(fields, 'q1');
+
+    expect(result[0].logic).toEqual({ jumps: [otherJump] });
   });
 
   it('disables a built-in question instead of removing it', () => {

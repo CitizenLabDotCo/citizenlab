@@ -3,7 +3,7 @@ import {
   IFlatCustomField,
 } from 'api/custom_fields/types';
 
-import { moveJumps } from './logic';
+import { moveJumps, setQuestionRules } from './logic';
 
 // A field that isn't saved yet doesn't have what the server adds, like its
 // `key` or `created_at`, which the saved field type requires. The builder
@@ -42,9 +42,9 @@ export const moveField = (
   return result;
 };
 
-// Built-in fields are disabled instead of deleted. A deleted page's questions
-// join the page before it; those of the first page move to the next page. Its
-// jumps go with them.
+// Built-in fields are disabled instead of deleted. A deleted question's rules
+// go with it. A deleted page's questions join the page before it; those of the
+// first page move to the next page. Its jumps go with them.
 export const deleteField = (
   fields: IFlatCustomField[],
   id: string
@@ -58,7 +58,7 @@ export const deleteField = (
   }
 
   if (field.input_type !== 'page') {
-    return fields.filter((field) => field.id !== id);
+    return setQuestionRules(fields, id, []).filter((field) => field.id !== id);
   }
 
   if (index === 0) {
@@ -78,6 +78,8 @@ export const deleteField = (
     .slice(0, index)
     .reverse()
     .find((field) => field.input_type === 'page');
-  const moved = previousPage ? moveJumps(fields, field, previousPage.id) : fields;
+  const moved = previousPage
+    ? moveJumps(fields, field, previousPage.id)
+    : fields;
   return moved.filter((field) => field.id !== id);
 };
