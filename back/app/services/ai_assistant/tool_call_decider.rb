@@ -51,9 +51,13 @@ module AIAssistant
 
     def valid_answers?(answers)
       questions = @tool_call.arguments['questions'].index_by { |question| question['question'] }
-      answers.present? && answers.all? do |answer|
+      answered = answers.pluck('question')
+      # Every question gets exactly one answer.
+      return false unless answered.size == questions.size && answered.to_set == questions.keys.to_set
+
+      answers.all? do |answer|
         question = questions[answer['question']]
-        question.present? && valid_answer?(answer['answer'], multi_select: question['multi_select'])
+        valid_answer?(answer['answer'], multi_select: question['multi_select'])
       end
     end
 

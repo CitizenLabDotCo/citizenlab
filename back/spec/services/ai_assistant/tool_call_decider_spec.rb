@@ -156,13 +156,15 @@ describe AIAssistant::ToolCallDecider do
       expect(described_class.new(question, user).answer!(answers)).to eq(:not_awaiting_user)
     end
 
-    context 'with answers that do not answer the questions' do
+    context 'with answers that do not answer each question once' do
       using RSpec::Parameterized::TableSyntax
 
       where(:case_name, :invalid_answers) do
-        'no answers'       | []
-        'no question'      | [{ 'answer' => 'Soon' }]
-        'another question' | [{ 'question' => 'Where will it run?', 'answer' => 'Online' }]
+        'no answers'        | []
+        'a missing answer'  | [{ 'question' => 'When should it start?', 'answer' => 'Soon' }]
+        'a repeated answer' | [{ 'question' => 'When should it start?', 'answer' => 'Soon' }, { 'question' => 'When should it start?', 'answer' => 'Later' }]
+        'no question'       | [{ 'answer' => 'Soon' }, { 'question' => 'Who is it for?', 'answer' => %w[Youth] }]
+        'another question'  | [{ 'question' => 'Where will it run?', 'answer' => 'Online' }, { 'question' => 'Who is it for?', 'answer' => %w[Youth] }]
       end
 
       with_them do

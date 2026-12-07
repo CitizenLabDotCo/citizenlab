@@ -114,7 +114,7 @@ resource 'AI assistant tool calls' do
   post 'web_api/v1/ai_assistant_tool_calls/:id/answer' do
     with_options scope: :ai_assistant_tool_call do
       parameter :answers, <<~DESC.squish, required: true
-        The answers to the questions, each with its question and answer. The answer to a
+        One answer to each question, with the question and the answer. The answer to a
         multi-select question is a list of strings: the options picked and any text the user wrote.
         Other answers are one string.
       DESC
