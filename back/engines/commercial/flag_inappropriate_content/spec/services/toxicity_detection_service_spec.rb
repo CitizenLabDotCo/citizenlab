@@ -152,21 +152,34 @@ describe FlagInappropriateContent::ToxicityDetectionService do
       SettingsService.new.activate_feature! 'moderation'
       SettingsService.new.activate_feature! 'flag_inappropriate_content'
       allow(Analysis::LLM::ClaudeHaiku45).to receive(:configured?).and_return(false)
+      allow(ErrorReporter).to receive(:report_msg)
     end
 
-    it 'does not check the input' do
+    it 'does not check the input and reports it' do
       comment = create(:comment)
 
       expect(service.check_toxicity(comment)).to be_nil
       expect(Analysis::LLM::ClaudeHaiku45).not_to have_received(:new)
+      expect(ErrorReporter).to have_received(:report_msg)
+        .with('Toxicity detection skipped: the selected model is not configured', extra: { family: 'aws_anthropic' })
+        .once
     end
 
-    it 'leaves an existing flag as it is' do
+    it 'leaves an existing flag as it is and reports it once' do
       comment = create(:comment)
       flag = create(:inappropriate_content_flag, flaggable: comment, toxicity_label: 'insult')
 
       expect(service.flag_toxicity!(comment)).to be_nil
       expect(flag.reload.toxicity_label).to eq 'insult'
+      expect(ErrorReporter).to have_received(:report_msg).once
+    end
+
+    it 'reports nothing while moderation is off' do
+      SettingsService.new.deactivate_feature! 'flag_inappropriate_content'
+
+      service.flag_toxicity!(create(:comment))
+
+      expect(ErrorReporter).not_to have_received(:report_msg)
     end
   end
 
