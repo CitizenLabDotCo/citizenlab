@@ -103,6 +103,9 @@ export default defineConfig(({ mode }) => {
           tsconfigPath: path.resolve(__dirname, 'app/tsconfig.json'),
         },
         overlay: false,
+        // Production builds would otherwise run tsc alongside Vite and push
+        // deploy jobs out of memory. CI runs `npm run typecheck` separately.
+        enableBuild: false,
       }),
       ...[
         sourceMapToSentry &&

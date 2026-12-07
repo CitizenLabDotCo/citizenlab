@@ -1002,6 +1002,7 @@ jobs:
             - /root/.npm
           key: v2-npm-cache-{{ checksum "package-lock.json" }}
       - run: npm run lint
+      - run: npm run typecheck
 
   front-license-check:
     docker:
