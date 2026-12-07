@@ -12,7 +12,7 @@ const fetchGraphDataUnitsLive = <Response extends BaseResponseData>(
   queryParams: ParametersLive
 ) => {
   return fetcher<Response>({
-    path: `/reports/graph_data_units/live`,
+    path: `/graph_data_units/live`,
     action: 'get',
     queryParams,
   });

@@ -6,7 +6,7 @@ import { findResponseByQuery } from 'utils/storybook/findResponseByQuery';
 
 import { liveResponses } from './responses';
 
-const apiPath = `${API_PATH}/reports/graph_data_units/live`;
+const apiPath = `${API_PATH}/graph_data_units/live`;
 
 const endpoints = {
   'GET graph_data_units/live': http.get(apiPath, ({ request }) => {
