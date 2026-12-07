@@ -339,6 +339,7 @@ module IdeaCustomFields
         result[field.id] = field_logic if field_logic.present?
       end
       logic = FormLogic::Pruner.new(fields).call(logic)
+      logic = drop_unsupported_jumps(logic, fields)
 
       logic_errors = logic_errors(fields, logic)
       if logic_errors.any?
@@ -354,6 +355,21 @@ module IdeaCustomFields
       value.nil? ? {} : JSON.parse(value.to_json)
     end
 
+    # Whether a question supports logic can change without the jumps changing (a copied multiselect
+    # is no longer a legacy one), and the builder can't show or remove such jumps, so they are
+    # dropped rather than refused.
+    def drop_unsupported_jumps(logic, fields)
+      supported = fields.select(&:supports_logic?).to_set(&:id)
+      logic.transform_values do |field_logic|
+        next field_logic unless field_logic.is_a?(Hash) && field_logic['jumps'].is_a?(Array)
+
+        jumps = field_logic['jumps'].select do |jump|
+          !jump.is_a?(Hash) || FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields].all? { |id| supported.include?(id) }
+        end
+        jumps.any? ? field_logic.merge('jumps' => jumps) : field_logic.except('jumps')
+      end
+    end
+
     # { field id => [{ error:, path:, value: }] }
     def logic_errors(fields, logic)
       # Disabled questions keep their jumps, so they work again once enabled. Pages are never disabled.
@@ -364,22 +380,22 @@ module IdeaCustomFields
         field = fields_by_id[field_id]
         next unless field && field_logic.is_a?(Hash)
 
-        field_errors = field.page? ? jump_errors(field_logic, fields_by_id) : field_logic.keys.map { |key| { error: :unknown_key, path: key } }
+        field_errors = field.page? ? jump_errors(field_logic) : field_logic.keys.map { |key| { error: :unknown_key, path: key } }
         (errors[field_id] ||= []).concat(field_errors) if field_errors.any?
       end
       errors
     end
 
-    # A jump's condition is one the builder can show: a single condition on a question that
-    # supports jumps. Malformed conditions are left to FormLogic::Validator.
-    def jump_errors(page_logic, fields_by_id)
+    # A jump's condition is one the builder can show: a single condition with an operator and
+    # value the builder offers. Malformed conditions are left to FormLogic::Validator.
+    def jump_errors(page_logic)
       return [] unless page_logic['jumps'].is_a?(Array)
 
       page_logic['jumps'].each_with_index.filter_map do |jump, index|
         leaf = jump.is_a?(Hash) ? jump['when'] : nil
         next unless leaf.is_a?(Hash)
 
-        code, value = builder_error(leaf, fields_by_id)
+        code, value = builder_error(leaf)
         next unless code
 
         error = { error: code, path: "jumps.#{index}.when" }
@@ -388,19 +404,15 @@ module IdeaCustomFields
     end
 
     # [code, value] or nil.
-    def builder_error(leaf, fields_by_id)
+    def builder_error(leaf)
       return [:unsupported_condition] if leaf.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
 
       operator = leaf['op']
       return [:unsupported_operator, operator] if FormLogic::Conditions::OPERATORS.include?(operator) && BUILDER_OPERATORS.exclude?(operator)
 
       values = leaf['value']
-      if SINGLE_OPTION_OPERATORS.include?(operator) && values.is_a?(Array) && values.any? && !(values.one? && values.first.is_a?(String))
-        return [:unsupported_value, values]
-      end
-
-      source = fields_by_id[leaf['field']]
-      [:source_not_supported, leaf['field']] if source && !source.page? && !source.supports_logic?
+      single_option = !values.is_a?(Array) || values.empty? || (values.one? && values.first.is_a?(String))
+      [:unsupported_value, values] if SINGLE_OPTION_OPERATORS.include?(operator) && !single_option
     end
 
     def update_form!

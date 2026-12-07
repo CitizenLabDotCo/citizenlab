@@ -448,17 +448,17 @@ resource 'Idea Custom Fields' do
       end
     end
 
-    example '[error] Rejects a jump on a sentiment scale question', document: false do
+    example 'Drops a jump on a sentiment scale question', document: false do
       sentiment_field = create(:custom_field_sentiment_linear_scale, resource: custom_form)
       request = form_params(page2 => { logic: { jumps: [jump(sentiment_field, :eq, 1, goto: 'end')] } })
       request[:custom_fields].insert(4, field_params(sentiment_field))
       do_request request
 
-      assert_status 422
-      expect(logic_errors.keys).to eq [:'2']
+      assert_status 200
+      expect(page2.reload.logic).to eq({})
     end
 
-    example '[error] Rejects a jump on a new multiselect question', document: false do
+    example 'Drops a jump on a new multiselect question', document: false do
       multiselect_id = '00000000-0000-4000-8000-0000000000b1'
       option_id = '00000000-0000-4000-8000-00000000000a'
       request = form_params(page1 => { logic: { jumps: [{ when: { field: multiselect_id, op: 'contains_any', value: [option_id] }, goto: page3.id }] } })
@@ -470,8 +470,22 @@ resource 'Idea Custom Fields' do
       })
       do_request request
 
-      assert_status 422
-      expect(logic_errors).to eq({ '0': [{ error: 'source_not_supported', path: 'jumps.0.when', value: multiselect_id }] })
+      assert_status 200
+      expect(page1.reload.logic).to eq({})
+    end
+
+    example 'Drops the stored jumps of a multiselect question created after multiselect logic was discontinued', document: false do
+      # As in a copy of a survey whose multiselect question kept its logic.
+      multiselect_field = create(:custom_field_multiselect, :with_options, resource: custom_form).tap { |field| field.insert_at(2) }
+      select_jump = jump(select_field, :one_of, [cat.id], goto: page3)
+      logic = { 'jumps' => [jump(multiselect_field, :contains_any, [multiselect_field.options.first.id], goto: page3), select_jump] }
+      page1.update!(logic:)
+      request = form_params(page1 => { logic: })
+      request[:custom_fields].insert(2, field_params(multiselect_field))
+      do_request request
+
+      assert_status 200
+      expect(page1.reload.logic).to eq({ 'jumps' => [select_jump] })
     end
 
     context 'with a multiselect question created before multiselect logic was discontinued' do
@@ -547,14 +561,14 @@ resource 'Idea Custom Fields' do
       expect(page1.reload.logic).to eq logic
     end
 
-    example '[error] Rejects a jump on a ranking question', document: false do
+    example 'Drops a jump on a ranking question', document: false do
       ranking_field = create(:custom_field_ranking, :with_options, resource: custom_form)
       request = form_params(page2 => { logic: { jumps: [jump(ranking_field, :contains_any, [ranking_field.options.first.id], goto: 'end')] } })
       request[:custom_fields].insert(4, field_params(ranking_field))
       do_request request
 
-      assert_status 422
-      expect(logic_errors.keys).to eq [:'2']
+      assert_status 200
+      expect(page2.reload.logic).to eq({})
     end
 
     context 'with logic the form builder cannot show' do
@@ -611,14 +625,14 @@ resource 'Idea Custom Fields' do
       end
     end
 
-    example '[error] Rejects a jump on a text question', document: false do
+    example 'Drops a jump on a text question', document: false do
       text_field = create(:custom_field_text, resource: custom_form)
       request = form_params(page2 => { logic: { jumps: [jump(text_field, :eq, 'yes', goto: 'end')] } })
       request[:custom_fields].insert(4, field_params(text_field))
       do_request request
 
-      assert_status 422
-      expect(logic_errors.keys).to eq [:'2']
+      assert_status 200
+      expect(page2.reload.logic).to eq({})
     end
   end
 end
