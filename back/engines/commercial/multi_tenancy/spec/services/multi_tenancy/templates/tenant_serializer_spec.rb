@@ -310,7 +310,9 @@ describe MultiTenancy::Templates::TenantSerializer do
       survey_phase = create(:native_survey_phase)
       form = create(:custom_form, participation_context: survey_phase)
       page = create(:custom_field_page, resource: form, key: 'page_with_logic')
-      page.update!(logic: { next_page_id: create(:custom_field_form_end_page, resource: form).id })
+      create(:custom_field_form_end_page, resource: form)
+      store_logic(form, page.id => { next: 'end' })
+      expect(FormLogicRule.where(page_id: page.id)).to exist
 
       template = tenant_serializer.run(deserializer_format: true)
 

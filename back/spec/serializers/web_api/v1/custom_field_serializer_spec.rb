@@ -150,17 +150,13 @@ describe WebApi::V1::CustomFieldSerializer do
   end
 
   context 'page field' do
-    let(:field) do
-      create(
-        :custom_field_page,
-        :for_custom_form,
-        key: 'page_1',
-        logic: { next_page_id: 'next-page-id' }
-      )
-    end
+    let(:field) { create(:custom_field_page, :for_custom_form, key: 'page_1') }
+    let(:next_page) { create(:custom_field_page, resource: field.resource, key: 'page_2') }
 
-    it 'does not include the logic' do
-      serialized_field = described_class.new(field).serializable_hash
+    before { store_logic(field.resource, field.id => { next: next_page.id }) }
+
+    it 'includes the logic' do
+      serialized_field = described_class.new(field.reload).serializable_hash
       attributes = serialized_field[:data][:attributes]
       expect(attributes).to match(default_attributes.merge({
         title_multiloc: { 'en' => 'Cycling survey' },
@@ -168,7 +164,7 @@ describe WebApi::V1::CustomFieldSerializer do
         input_type: 'page',
         key: 'page_1',
         page_layout: 'default',
-        logic: { 'next_page_id' => 'next-page-id' }
+        logic: { 'next' => next_page.id }
       }))
     end
   end
