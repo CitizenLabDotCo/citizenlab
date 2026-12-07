@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "Suliniutip quppernera isikkussamisut takuuk",
   "app.containers.Admin.projects.project.projectDetails": "Suliniutip paasissutissartai",
   "app.containers.Admin.projects.project.projectFormTitle": "Suliniutinut immersugassaq",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "Nalunaarusiamik nutaamik pilersitsigit",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "Nalunaarusiaq ammaruk",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "Unagit",
   "app.containers.Admin.projects.project.projectHomepage": "Suliniutip saqqaa",

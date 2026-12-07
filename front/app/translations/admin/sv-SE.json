@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "Förhandsgranska projektsidan",
   "app.containers.Admin.projects.project.projectDetails": "Projektdetaljer",
   "app.containers.Admin.projects.project.projectFormTitle": "Projektformulär",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "Generera ny rapport",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "Öppna rapport",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "Stoppa",
   "app.containers.Admin.projects.project.projectHomepage": "Projektets startsida",

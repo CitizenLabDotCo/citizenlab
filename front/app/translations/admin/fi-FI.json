@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "Esikatsele projektisivua",
   "app.containers.Admin.projects.project.projectDetails": "Projektin tiedot",
   "app.containers.Admin.projects.project.projectFormTitle": "Projektilomake",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "Luo uusi raportti",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "Avaa raportti",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "Keskeytä",
   "app.containers.Admin.projects.project.projectHomepage": "Hankkeen etusivu",

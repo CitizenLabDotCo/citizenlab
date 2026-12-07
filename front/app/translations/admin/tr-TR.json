@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "Proje sayfasını önizle",
   "app.containers.Admin.projects.project.projectDetails": "Proje detayları",
   "app.containers.Admin.projects.project.projectFormTitle": "Proje formu",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "Yeni rapor oluştur",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "Raporu aç",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "Durdur",
   "app.containers.Admin.projects.project.projectHomepage": "Proje ana sayfası",

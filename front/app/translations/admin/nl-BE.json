@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "Bekijk een voorbeeld van de projectpagina",
   "app.containers.Admin.projects.project.projectDetails": "Projectdetails",
   "app.containers.Admin.projects.project.projectFormTitle": "Projectformulier",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "Nieuw rapport genereren",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "Rapport openen",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "Stoppen",
   "app.containers.Admin.projects.project.projectHomepage": "Projectstartpagina",

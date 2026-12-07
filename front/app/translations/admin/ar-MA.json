@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "معاينة صفحة المشروع",
   "app.containers.Admin.projects.project.projectDetails": "تفاصيل المشروع",
   "app.containers.Admin.projects.project.projectFormTitle": "استمارة المشروع",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "صاوب تقرير جديد",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "فتح التقرير",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "إيقاف",
   "app.containers.Admin.projects.project.projectHomepage": "الصفحة الرئيسية للمشروع",

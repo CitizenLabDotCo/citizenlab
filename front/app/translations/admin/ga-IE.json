@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "Réamhamharc ar leathanach an tionscadail",
   "app.containers.Admin.projects.project.projectDetails": "Sonraí an tionscadail",
   "app.containers.Admin.projects.project.projectFormTitle": "Foirm tionscadail",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "Gin tuairisc nua",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "Oscail tuairisc",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "Stop",
   "app.containers.Admin.projects.project.projectHomepage": "Leathanach baile an tionscadail",

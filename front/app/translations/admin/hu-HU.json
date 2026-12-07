@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "Projektoldal előnézete",
   "app.containers.Admin.projects.project.projectDetails": "Projekt részletei",
   "app.containers.Admin.projects.project.projectFormTitle": "Projekt űrlap",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "Új jelentés készítése",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "Jelentés megnyitása",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "Leállítás",
   "app.containers.Admin.projects.project.projectHomepage": "Projekt kezdőlapja",

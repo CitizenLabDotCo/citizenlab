@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "Προεπισκόπηση της σελίδας του έργου",
   "app.containers.Admin.projects.project.projectDetails": "Λεπτομέρειες έργου",
   "app.containers.Admin.projects.project.projectFormTitle": "Φόρμα έργου",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "Δημιουργία νέας αναφοράς",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "Άνοιγμα αναφοράς",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "Διακοπή",
   "app.containers.Admin.projects.project.projectHomepage": "Αρχική σελίδα έργου",

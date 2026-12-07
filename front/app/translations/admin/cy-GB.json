@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "Rhagolwg tudalen y prosiect",
   "app.containers.Admin.projects.project.projectDetails": "Manylion y prosiect",
   "app.containers.Admin.projects.project.projectFormTitle": "Ffurflen brosiect",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "Cynhyrchu adroddiad newydd",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "Agor adroddiad",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "Stopio",
   "app.containers.Admin.projects.project.projectHomepage": "Hafan y prosiect",

@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "Virschau vun der Projetsäit",
   "app.containers.Admin.projects.project.projectDetails": "Projet-Detailer",
   "app.containers.Admin.projects.project.projectFormTitle": "Projet-Formulaire",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "Neie Rapport generéieren",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "Rapport opmaachen",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "Stoppen",
   "app.containers.Admin.projects.project.projectHomepage": "Projet-Homepage",

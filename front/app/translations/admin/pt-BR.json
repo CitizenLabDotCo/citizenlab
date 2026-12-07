@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "Visualizar a página do projeto",
   "app.containers.Admin.projects.project.projectDetails": "Detalhes do projeto",
   "app.containers.Admin.projects.project.projectFormTitle": "Formulário de projeto",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "Gerar novo relatório",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "Abrir relatório",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "Parar",
   "app.containers.Admin.projects.project.projectHomepage": "Página inicial do projeto",

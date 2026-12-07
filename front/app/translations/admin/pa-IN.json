@@ -2443,6 +2443,7 @@
   "app.containers.Admin.projects.project.previewProject": "ਪ੍ਰੋਜੈਕਟ ਪੇਜ ਦੀ ਪੂਰਵ-ਝਲਕ ਦੇਖੋ",
   "app.containers.Admin.projects.project.projectDetails": "ਪ੍ਰੋਜੈਕਟ ਦੇ ਵੇਰਵੇ",
   "app.containers.Admin.projects.project.projectFormTitle": "ਪ੍ਰੋਜੈਕਟ ਫਾਰਮ",
+  "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.generateReport2": "ਨਵੀਂ ਰਿਪੋਰਟ ਤਿਆਰ ਕਰੋ",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.openReport": "ਰਿਪੋਰਟ ਖੋਲ੍ਹੋ",
   "app.containers.Admin.projects.project.projectHeader.GenerateReportButton.stopGenerating": "ਰੋਕੋ",
   "app.containers.Admin.projects.project.projectHomepage": "ਪ੍ਰੋਜੈਕਟ ਦਾ ਮੁੱਖ ਪੰਨਾ",
