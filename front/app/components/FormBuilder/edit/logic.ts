@@ -187,6 +187,32 @@ export const setQuestionRules = (
   });
 };
 
+// A type switch gives the question a new id. Its rules follow it, rebuilt for
+// its new type, unless it became multiple choice: a new multiple choice
+// question can't have rules.
+export const followNewQuestionId = (
+  before: IFlatCustomField[],
+  after: IFlatCustomField[],
+  oldId: string,
+  newId: string
+): IFlatCustomField[] => {
+  const rules = questionRules(before, oldId);
+  if (rules.length === 0) return after;
+
+  const cleared = after.map((field) => {
+    if (!isPage(field)) return field;
+    const jumps = pageJumps(field);
+    const kept = jumps.filter((jump) => !isRuleOf(jump, oldId));
+    return kept.length === jumps.length
+      ? field
+      : { ...field, logic: withJumps(field.logic, kept) };
+  });
+  const question = cleared.find((field) => field.id === newId);
+  return question && !MULTIPLE_CHOICE_TYPES.includes(question.input_type)
+    ? setQuestionRules(cleared, newId, rules)
+    : cleared;
+};
+
 // Moves the rules of questions that were moved to another page to that page.
 export const tidyLogic = (fields: IFlatCustomField[]): IFlatCustomField[] =>
   fields

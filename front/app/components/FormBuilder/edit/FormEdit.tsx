@@ -51,7 +51,7 @@ import FormStatus from '../components/FormStatus';
 import messages from '../messages';
 import { ResolvedFormBuilderConfig } from '../utils';
 
-import { removeLogicTargeting, tidyLogic } from './logic';
+import { followNewQuestionId, removeLogicTargeting, tidyLogic } from './logic';
 import {
   PanelState,
   closeIfSelected,
@@ -294,15 +294,19 @@ const FormEdit = ({
   };
 
   const onFieldChange = useCallback((id: string, change: FieldChange) => {
-    setFields((fields) =>
-      replaceField(fields, id, (field) => ({
-        ...field,
-        ...(typeof change === 'function' ? change(field) : change),
-      }))
-    );
     // Only a type switch gives a field a new id, and it doesn't use a function.
     const newId = typeof change === 'function' ? undefined : change.id;
-    if (newId !== undefined && newId !== id) {
+    const idChanged = newId !== undefined && newId !== id;
+    setFields((fields) => {
+      const updated = replaceField(fields, id, (field) => ({
+        ...field,
+        ...(typeof change === 'function' ? change(field) : change),
+      }));
+      return idChanged
+        ? followNewQuestionId(fields, updated, id, newId)
+        : updated;
+    });
+    if (idChanged) {
       setPanel((current) => followNewId(current, id, newId));
     }
   }, []);
