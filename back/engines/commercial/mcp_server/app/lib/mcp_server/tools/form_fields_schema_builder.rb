@@ -190,12 +190,15 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           if none matches, `next` does; without `next`, the following page comes next. A jump
           starts from a question on the page or before it, to a later page.
 
-          A condition is { "field": "<question_id>", "op": "<operator>", "value": ... }, or
-          { "all": [<condition>, ...] } / { "any": [<condition>, ...] } of such conditions.
-          Operators per type: select `one_of`, `none_of`; linear_scale and rating `eq`, `one_of`,
-          `none_of`, `gt`, `gte`, `lt`, `lte`; all of these also `present` and `absent` (no
-          value). `value` is a list of option ids for select, a number or a list of numbers from 1
-          to `maximum` for scales.
+          A condition is one { "field": "<question_id>", "op": "<operator>", "value": ... }, in
+          one of the forms the form builder shows. Select: `one_of` with a list of exactly one
+          option id (that answer), or `none_of` with a list of option ids (any other answer).
+          Linear_scale and rating: `eq` with a number from 1 to `maximum` (that answer), or
+          `none_of` with a list of such numbers (any other answer). Any of them: `present` (any
+          answer) or `absent` (no answer), without a value. Older multiselect questions that
+          already have jumps keep supporting them, with `contains_any` (one option) and
+          `contains_other_than` in place of `one_of` and `none_of`; other multiselects can't
+          have jumps. Groups (`all`, `any`, `not`) and other operators are refused.
 
           A new page or option is referenced by the id it's created with. Options that no
           longer exist, values off the scale and `absent` on a required question are dropped on

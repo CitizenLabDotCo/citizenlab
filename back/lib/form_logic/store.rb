@@ -81,17 +81,6 @@ module FormLogic
       end
     end
 
-    # Whether the rows can hold the condition: a leaf, or one `all` or `any` of leaves.
-    def flat?(condition)
-      return false unless condition.is_a?(Hash)
-
-      group = %w[all any].find { |key| condition.key?(key) }
-      return !condition.key?('not') unless group
-
-      parts = condition[group]
-      condition.size == 1 && parts.is_a?(Array) && parts.any? && parts.none? { |part| !part.is_a?(Hash) || (part.keys & %w[all any not]).any? }
-    end
-
     def form_id(form)
       form.is_a?(CustomForm) ? form.id : form
     end

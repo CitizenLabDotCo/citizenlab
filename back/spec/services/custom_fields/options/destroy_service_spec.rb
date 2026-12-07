@@ -87,7 +87,7 @@ describe CustomFields::Options::DestroyService do
 
       it 'leaves the logic untouched when the destroyed option has no jump' do
         expect { service.destroy!(select_field.options.second, current_user) }
-          .not_to(change { FormLogicCondition.count })
+          .not_to(change(FormLogicCondition, :count))
       end
     end
 

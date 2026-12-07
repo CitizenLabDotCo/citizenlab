@@ -557,6 +557,60 @@ resource 'Idea Custom Fields' do
       expect(logic_errors.keys).to eq [:'2']
     end
 
+    context 'with logic the form builder cannot show' do
+      let(:cat_jump) { jump(select_field, :one_of, [cat.id], goto: page3) }
+
+      example '[error] Rejects a group of conditions and persists nothing', document: false do
+        group = { 'when' => { 'any' => [cat_jump['when'], jump(select_field, :absent, goto: page3)['when']] }, 'goto' => page3.id }
+        do_request form_params(page1 => { logic: { jumps: [group] } })
+
+        assert_status 422
+        expect(logic_errors).to eq({ '0': [{ error: 'unsupported_condition', path: 'jumps.0.when' }] })
+        expect(page1.reload.logic).to eq({})
+      end
+
+      example '[error] Rejects a negated condition', document: false do
+        do_request form_params(page1 => { logic: { jumps: [{ 'when' => { 'not' => cat_jump['when'] }, 'goto' => page3.id }] } })
+
+        assert_status 422
+        expect(logic_errors).to eq({ '0': [{ error: 'unsupported_condition', path: 'jumps.0.when' }] })
+      end
+
+      example '[error] Rejects a comparison on a scale', document: false do
+        do_request form_params(page2 => { logic: { jumps: [jump(scale_field, :gte, 3, goto: page3)] } })
+
+        assert_status 422
+        expect(logic_errors).to eq({ '2': [{ error: 'unsupported_operator', path: 'jumps.0.when', value: 'gte' }] })
+      end
+
+      example '[error] Rejects a jump on several options', document: false do
+        do_request form_params(page1 => { logic: { jumps: [jump(select_field, :one_of, [cat.id, dog.id], goto: page3)] } })
+
+        assert_status 422
+        expect(logic_errors).to eq({ '0': [{ error: 'unsupported_value', path: 'jumps.0.when', value: [cat.id, dog.id] }] })
+      end
+
+      example '[error] Rejects one_of on a scale', document: false do
+        do_request form_params(page2 => { logic: { jumps: [jump(scale_field, :one_of, [3], goto: page3)] } })
+
+        assert_status 422
+        expect(logic_errors).to eq({ '2': [{ error: 'unsupported_value', path: 'jumps.0.when', value: [3] }] })
+      end
+
+      example 'Stores the conditions the builder makes', document: false do
+        jumps = [
+          jump(select_field, :none_of, [cat.id], goto: 'end'),
+          jump(select_field, :present, goto: page2),
+          cat_jump
+        ]
+        do_request form_params(page1 => { logic: { jumps: } }, page2 => { logic: { jumps: [jump(scale_field, :none_of, [1, 2], goto: page3)] } })
+
+        assert_status 200
+        expect(page1.reload.logic).to eq({ 'jumps' => jumps })
+        expect(page2.reload.logic).to eq({ 'jumps' => [jump(scale_field, :none_of, [1, 2], goto: page3)] })
+      end
+    end
+
     example '[error] Rejects a jump on a text question', document: false do
       text_field = create(:custom_field_text, resource: custom_form)
       request = form_params(page2 => { logic: { jumps: [jump(text_field, :eq, 'yes', goto: 'end')] } })

@@ -8,6 +8,7 @@ class GenerateWalkerParity
   REQUIRED_VALUES = [true, false, nil, 'true'].freeze
   SCALARS = ['a', 'b', 'c', '', ' ', 1, 2, 3, 3.0, 0, -1, true, false, '1', nil].freeze
   OPTION_KEYS = %w[a b c].freeze
+  SPECIAL_PAGE_KEYS = { 'user' => 'user_page', 'the-end' => 'form_end' }.freeze
 
   def call
     srand(20_261_204)
@@ -82,7 +83,7 @@ class GenerateWalkerParity
     questions = []
     page_ids.each do |page_id|
       page = { 'id' => page_id, 'input_type' => 'page' }
-      page['key'] = { 'user' => 'user_page', 'the-end' => 'form_end' }[page_id] if %w[user the-end].include?(page_id)
+      page['key'] = SPECIAL_PAGE_KEYS[page_id] if SPECIAL_PAGE_KEYS.key?(page_id)
       page['enabled'] = false if page['key'].nil? && rand < 0.1
       fields << page
       next if page_id == 'the-end'
@@ -116,6 +117,8 @@ class GenerateWalkerParity
   end
 end
 
+SPACED_PUNCTUATION = %w[, :].freeze
+
 # One case per line, with a space after each comma and colon outside strings.
 def one_line(value)
   in_string = escaped = false
@@ -126,7 +129,7 @@ def one_line(value)
       char
     else
       in_string = char == '"'
-      %w[, :].include?(char) ? "#{char} " : char
+      SPACED_PUNCTUATION.include?(char) ? "#{char} " : char
     end
   end.join
 end
