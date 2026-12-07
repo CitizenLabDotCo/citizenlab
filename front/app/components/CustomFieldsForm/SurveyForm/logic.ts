@@ -1,17 +1,9 @@
-import { Answers, Program, Walk } from 'utils/formLogic/types';
+import { Answers, Walk } from 'utils/formLogic/types';
 import { walkSurvey } from 'utils/formLogic/walkSurvey';
 
 import { Pages } from '../util';
 
-// Without a program the survey has no logic: every page leads to the next one.
-const sequentialProgram = (pages: Pages): Program => ({
-  pages: pages.map(({ page, pageQuestions }) => ({
-    id: page.id,
-    fields: pageQuestions.map((question) => question.id),
-  })),
-});
-
-// The program refers to questions by id, the form by key.
+// The logic refers to questions by id, the form by key.
 const answersById = (pages: Pages, formData: Record<string, unknown>) =>
   pages.reduce<Answers>((answers, { pageQuestions }) => {
     pageQuestions.forEach((question) => {
@@ -24,27 +16,26 @@ const answersById = (pages: Pages, formData: Record<string, unknown>) =>
 
 export const walkPages = ({
   pages,
-  program,
   formData = {},
 }: {
   pages: Pages;
-  program?: Program;
   formData?: Record<string, unknown>;
 }): Walk =>
-  walkSurvey(program ?? sequentialProgram(pages), answersById(pages, formData));
+  walkSurvey(
+    pages.flatMap(({ page, pageQuestions }) => [page, ...pageQuestions]),
+    answersById(pages, formData)
+  );
 
 export const determineNextPageNumber = ({
   pages,
-  program,
   currentPageIndex,
   formData,
 }: {
   pages: Pages;
-  program?: Program;
   currentPageIndex: number;
   formData?: Record<string, unknown>;
 }): number => {
-  const { path } = walkPages({ pages, program, formData });
+  const { path } = walkPages({ pages, formData });
   const currentPageId =
     currentPageIndex < pages.length ? pages[currentPageIndex].page.id : null;
   const position = currentPageId ? path.indexOf(currentPageId) : -1;
@@ -58,16 +49,12 @@ export const determineNextPageNumber = ({
 // The keys of the questions the respondent does not see with these answers.
 export const getHiddenQuestionKeys = ({
   pages,
-  program,
   formData,
 }: {
   pages: Pages;
-  program?: Program;
   formData?: Record<string, unknown>;
 }): string[] => {
-  const visibleIds = new Set(
-    walkPages({ pages, program, formData }).visibleIds
-  );
+  const visibleIds = new Set(walkPages({ pages, formData }).visibleIds);
 
   return pages.flatMap(({ pageQuestions }) =>
     pageQuestions

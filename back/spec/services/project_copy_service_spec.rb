@@ -142,23 +142,22 @@ describe ProjectCopyService do
       end
     end
 
-    it 'drops survey logic when copying a project (currently existing bug, B10)' do
+    it 'copies the survey logic' do
       project = create(:single_phase_native_survey_project, title_multiloc: { en: 'with logic' })
       form = create(:custom_form, participation_context: project.phases.first)
       page1 = create(:custom_field_page, resource: form)
       select_field = create(:custom_field_select, :with_options, resource: form)
       page2 = create(:custom_field_page, resource: form)
-      form_end = create(:custom_field_form_end_page, resource: form)
-      select_field.update!(logic: { rules: [{ if: select_field.options.first.id, goto_page_id: form_end.id }] })
-      page1.update!(logic: { next_page_id: page2.id })
+      create(:custom_field_form_end_page, resource: form)
+      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')], 'next' => page2.id })
 
       template = service.export project, local_copy: true
-      expect(template['models']['custom_field']).to all(satisfy { |field| !field.key?('logic') })
-
       copied_project = service.import(template, local_copy: true)
-      copied_fields = copied_project.phases.first.custom_form.custom_fields
-      expect(copied_fields.size).to eq 4
-      expect(copied_fields.map(&:logic)).to all(eq({}))
+
+      copied_form = copied_project.phases.first.custom_form
+      copied_page1, copied_select, copied_page2 = copied_form.custom_fields.to_a
+      expect(copied_page1.logic).to eq({ 'jumps' => [jump(copied_select, :one_of, [copied_select.options.first.id], goto: 'end')], 'next' => copied_page2.id })
+      expect(FormLogicRule.where(form_id: copied_form.id).count).to eq(2)
     end
 
     it 'successfully exports custom field text images' do

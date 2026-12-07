@@ -11,10 +11,6 @@ module FormLogic
   # removing a part of an `any` or `not` would change what it means. The exception is an
   # excluding list (`none_of`, `contains_other_than`): an answer for a deleted option counts as
   # any other answer, so the option just leaves the list, and an emptied list means any answer.
-  #
-  # `remap`, `drop_option` and `drop_field` also rewrite stored (v1) logic: a question's
-  # `rules` (`if`: option id, scale value or catch-all; `goto_page_id`) and a page's
-  # `next_page_id`.
   module ReferenceWalker
     RULE_KEYS = %w[display required_if].freeze
 
@@ -29,20 +25,17 @@ module FormLogic
 
     def remap(logic, id_map)
       map = ->(id) { id_map.fetch(id, id) }
-      remapped = rewrite(logic, page: ->(target) { target == END_TARGET ? target : map.call(target) }) do |condition|
+      rewrite(logic, page: ->(target) { target == END_TARGET ? target : map.call(target) }) do |condition|
         map_leaves(condition) do |leaf|
           remapped = leaf.merge('field' => map.call(leaf['field']))
           remapped['value'] = leaf['value'].map { |v| v.is_a?(String) ? map.call(v) : v } if list_value?(leaf)
           remapped
         end
       end
-      remapped.merge(rewrite_stored(logic, page: map) do |rule|
-        rule.merge('if' => rule['if'].is_a?(String) ? map.call(rule['if']) : rule['if'], 'goto_page_id' => map.call(rule['goto_page_id']))
-      end)
     end
 
     def drop_option(logic, option_id)
-      dropped = rewrite(logic) do |condition|
+      rewrite(logic) do |condition|
         map_leaves(condition) do |leaf|
           next leaf unless list_value?(leaf) && leaf['value'].include?(option_id)
           next nil if leaf['op'] == 'contains_all'
@@ -53,27 +46,20 @@ module FormLogic
           Conditions::EXCLUDING_OPERATORS.include?(leaf['op']) ? Conditions.any_answer(leaf) : nil
         end
       end
-      dropped.merge(rewrite_stored(logic) { |rule| rule unless rule['if'] == option_id })
+    end
+
+    # Only the rules on the given questions, for those who see only those questions.
+    def keep_questions(logic, question_ids)
+      rewrite(logic) do |condition|
+        map_leaves(condition) { |leaf| question_ids.include?(leaf['field']) ? leaf : nil }
+      end
     end
 
     # A deleted question or page.
     def drop_field(logic, field_id)
-      dropped = rewrite(logic, page: ->(target) { target == field_id ? nil : target }) do |condition|
+      rewrite(logic, page: ->(target) { target == field_id ? nil : target }) do |condition|
         map_leaves(condition) { |leaf| leaf['field'] == field_id ? nil : leaf }
       end
-      dropped.merge(rewrite_stored(logic, page: ->(target) { target == field_id ? nil : target }) do |rule|
-        rule unless rule['goto_page_id'] == field_id
-      end)
-    end
-
-    # Rewrites every stored rule with the block (nil drops the rule) and the page default with
-    # `page` (nil drops it).
-    def rewrite_stored(logic, page: ->(target) { target }, &)
-      result = {}
-      result['rules'] = logic['rules'].filter_map(&) if logic['rules'].is_a?(Array)
-      next_page_id = logic['next_page_id'] && page.call(logic['next_page_id'])
-      result['next_page_id'] = next_page_id if next_page_id
-      result
     end
 
     # Rewrites every rule's condition with the block (nil drops the rule) and every target

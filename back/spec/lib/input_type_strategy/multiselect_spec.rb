@@ -34,27 +34,30 @@ RSpec.describe InputTypeStrategy::Multiselect do
   its(:supports_logic?) { is_expected.to be false }
 
   describe '#supports_logic?' do
-    let(:rules) { { 'rules' => [{ 'if' => 'option-id', 'goto_page_id' => 'page-id' }] } }
+    let(:form) { create(:custom_form) }
 
-    def stored_field(created_at:, logic:)
-      create(:custom_field_multiselect, :for_custom_form, created_at: created_at).tap do |field|
-        field.update_column(:logic, logic)
-        field.reload
-      end
+    # A question between two pages, with a rule on its first option to the second page.
+    def stored_field(created_at:, with_rules:)
+      page1 = create(:custom_field_page, resource: form)
+      field = create(:custom_field_multiselect, resource: form, created_at: created_at)
+      option = create(:custom_field_option, custom_field: field)
+      page2 = create(:custom_field_page, resource: form)
+      store_logic(form, page1.id => { 'jumps' => with_rules ? [jump(field, :contains_any, [option.id], goto: page2)] : [] })
+      field.reload
     end
 
     it 'is true for a question created before the cutoff that has rules' do
-      field = stored_field(created_at: Time.utc(2026, 1, 17, 23, 59, 59), logic: rules)
+      field = stored_field(created_at: Time.utc(2026, 1, 17, 23, 59, 59), with_rules: true)
       expect(described_class.new(field).supports_logic?).to be true
     end
 
     it 'is false for a question created on the cutoff that has rules' do
-      field = stored_field(created_at: Time.utc(2026, 1, 18), logic: rules)
+      field = stored_field(created_at: Time.utc(2026, 1, 18), with_rules: true)
       expect(described_class.new(field).supports_logic?).to be false
     end
 
     it 'is false for a question created before the cutoff without rules' do
-      field = stored_field(created_at: Time.utc(2025, 6, 1), logic: { 'rules' => [] })
+      field = stored_field(created_at: Time.utc(2025, 6, 1), with_rules: false)
       expect(described_class.new(field).supports_logic?).to be false
     end
   end

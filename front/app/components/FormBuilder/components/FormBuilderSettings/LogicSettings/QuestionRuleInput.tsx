@@ -9,12 +9,14 @@ import {
   Text,
 } from '@citizenlab/cl2-component-library';
 
-import {
-  LogicType,
-  QuestionRuleType,
-  IFlatCustomField,
-} from 'api/custom_fields/types';
+import { IFlatCustomField } from 'api/custom_fields/types';
 
+import {
+  ANY_OTHER_ANSWER,
+  NO_ANSWER,
+  QuestionRule,
+  RuleAnswer,
+} from 'components/FormBuilder/edit/logic';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 import ErrorComponent from 'components/UI/Error';
 
@@ -26,14 +28,15 @@ import messages from '../../messages';
 import usePages from './usePages';
 
 export type Answer = {
-  key: string | number;
+  key: RuleAnswer;
   label: string | undefined;
 };
 
 type QuestionRuleInputProps = {
   field: IFlatCustomField;
   fields: IFlatCustomField[];
-  onLogicChange: (logic: LogicType) => void;
+  rules: QuestionRule[];
+  onRulesChange: (rules: QuestionRule[]) => void;
   validationError: string | undefined;
   answer: Answer;
 };
@@ -41,38 +44,33 @@ type QuestionRuleInputProps = {
 export const QuestionRuleInput = ({
   field,
   fields,
-  onLogicChange,
+  rules,
+  onRulesChange,
   answer,
   validationError,
 }: QuestionRuleInputProps) => {
   const pages = usePages(field, fields);
   const { formatMessage } = useIntl();
-  const logic = field.logic;
-  const rules: QuestionRuleType[] = logic.rules ?? [];
   const rule = rules.find((rule) => rule.if === answer.key);
-  const selectedPage = rule?.goto_page_id;
+  const selectedPage = rule?.goto;
   const ruleIsInvalid = rule ? !isRuleValid(rule, field.id, fields) : false;
   const [showRuleInput, setShowRuleInput] = useState(!!rule);
-
-  const setRules = (newRules: QuestionRuleType[]) => {
-    onLogicChange({ ...logic, rules: newRules });
-  };
 
   const otherRules = () => rules.filter((rule) => rule.if !== answer.key);
 
   const onSelectionChange = (page: IOption) => {
-    setRules([
+    onRulesChange([
       ...otherRules(),
-      { if: answer.key, goto_page_id: page.value.toString() },
+      { if: answer.key, goto: page.value.toString() },
     ]);
   };
 
   const removeRuleForAnswer = () => {
-    setRules(otherRules());
+    onRulesChange(otherRules());
   };
 
   const isCatchAllLogicRule =
-    answer.key === 'any_other_answer' || answer.key === 'no_answer';
+    answer.key === ANY_OTHER_ANSWER || answer.key === NO_ANSWER;
 
   const ruleForAnswerLabel = ['multiselect', 'multiselect_image'].includes(
     field.input_type
