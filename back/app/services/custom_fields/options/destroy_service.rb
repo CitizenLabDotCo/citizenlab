@@ -37,7 +37,7 @@ module CustomFields
         cf = option.custom_field
         return unless cf.resource_type == 'CustomForm' && cf.resource
 
-        FormLogic::Store.write_stored!(cf.resource)
+        cf.resource.forget_logic!
       end
 
       def delete_ranking_option_from_ideas(option)

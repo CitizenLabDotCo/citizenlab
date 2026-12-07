@@ -64,13 +64,6 @@ The v1 shape is kept at the edges, until the builder writes engine logic:
 - Assigning `CustomField#logic` and saving the field writes the form's rows
   (`Store.write_field_v1!`). The builder save writes all fields' logic at once (`Store.write_v1!`),
   once every field and option it points to exists.
-- `custom_fields.logic` is hidden from the model (`ignored_columns`). `Store.write!` writes the
-  v1 of the rows to it, so a rollback to a release that reads it runs the same logic. After such
-  a rollback, `single_use:sync_form_logic_rules` rebuilds the rows from it;
-  `single_use:check_form_logic_rules` reports forms whose rows and column differ (`StoreCheck`).
-  Run the check once after this release: it should report no form.
-- The next release drops the column, with `StoreCheck` and both tasks. From then on, a rollback
-  to a release before this one loses the logic.
 
 Project copies and tenant templates copy the rows.
 
@@ -103,8 +96,7 @@ every page and question in order (see `survey_walker.rb`).
 | `reference_walker.rb` | `references`, `remap`, `drop_option`, `drop_field` |
 | `describer.rb` | `static_targets`, `unreachable_page_ids`, `jumps_using` |
 | `submission_guard.rb` | Drops unseen answers, finds missing required ones; `:shadow` (default) or `:enforce` |
-| `store.rb` | Engine logic and v1 to rows and back; `custom_fields.logic`; what happens to rows when a field or option is deleted |
-| `store_check.rb` | Whether the rows give respondents the same paths as `custom_fields.logic` |
+| `store.rb` | Engine logic and v1 to rows and back; what happens to rows when a field or option is deleted |
 | `front/app/utils/formLogic/{types,walkSurvey}.ts` | The TS walker |
 
 ## Where the engine is used

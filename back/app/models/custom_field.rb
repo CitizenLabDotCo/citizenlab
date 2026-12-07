@@ -57,8 +57,8 @@ class CustomField < ApplicationRecord
   include BulkReorderable
   include PlainTextMultiloc
 
-  # The logic is in the form_logic_* rows (FormLogic::Store); `logic` is their v1 view. The
-  # column holds the same, for a release that still reads it.
+  # Backup only, no longer written; the form_logic_* rows are the source of truth (FormLogic::Store)
+  # and `logic` is their v1 view.
   self.ignored_columns += %w[logic]
 
   delegate :page?, :supports_submission?, :supports_average?, :supports_options?, :supports_other_option?, :supports_option_images?,
