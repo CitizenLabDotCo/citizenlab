@@ -90,27 +90,40 @@ export const pageOf = (fields: IFlatCustomField[], fieldId: string) => {
   return undefined;
 };
 
-export const questionRules = (
-  fields: IFlatCustomField[],
-  questionId: string
-): QuestionRule[] => {
-  const rules: QuestionRule[] = [];
+// Every question's rules, read in one pass over the pages. Fields are never
+// changed in place, so the result is kept for as long as the list is in use.
+const rulesCache = new WeakMap<
+  IFlatCustomField[],
+  Map<string, QuestionRule[]>
+>();
+
+const rulesByQuestion = (fields: IFlatCustomField[]) => {
+  const cached = rulesCache.get(fields);
+  if (cached) return cached;
+
+  const end = endPageId(fields) ?? END;
+  const result = new Map<string, QuestionRule[]>();
   fields.filter(isPage).forEach((page) => {
     pageJumps(page).forEach((jump) => {
       const rule = parseRule(jump);
-      const goto = shownTarget(fields, jump.goto);
+      const goto = jump.goto === END ? end : jump.goto;
+      if (!rule || !goto) return;
+      const rules = result.get(rule.question) ?? [];
       // The first jump of an answer is the one that matches.
-      if (
-        rule?.question === questionId &&
-        goto &&
-        !rules.some((other) => other.if === rule.answer)
-      ) {
+      if (!rules.some((other) => other.if === rule.answer)) {
         rules.push({ if: rule.answer, goto });
       }
+      result.set(rule.question, rules);
     });
   });
-  return rules;
+  rulesCache.set(fields, result);
+  return result;
 };
+
+export const questionRules = (
+  fields: IFlatCustomField[],
+  questionId: string
+): QuestionRule[] => rulesByQuestion(fields).get(questionId) ?? [];
 
 const ruleCondition = (
   question: IFlatCustomField,
