@@ -1,10 +1,9 @@
 import { IFlatCustomField } from 'api/custom_fields/types';
-import { isNewCustomFieldObject } from 'api/custom_fields/util';
 
+import { asBuilderField } from 'components/FormBuilder/edit/state';
 import { createNewField } from 'components/FormBuilder/edit/utils';
 
 import {
-  asUnsavedField,
   extractUserPage,
   getDeletePageBlocker,
   getDisplayGroups,
@@ -37,7 +36,7 @@ const field = (
     key: id,
     input_type,
     title_multiloc: { en: id },
-    logic: input_type === 'page' ? {} : { rules: [] },
+    logic: {},
     enabled: true,
     ...extra,
   } as IFlatCustomField);
@@ -57,9 +56,9 @@ const ids = (list: IFlatCustomField[] | null | undefined) =>
   list?.map((f) => f.id);
 
 const newPage = () =>
-  asUnsavedField(createNewField('page', 'en', formatMessage));
+  asBuilderField(createNewField('page', 'en', formatMessage));
 const newQuestion = () =>
-  asUnsavedField(createNewField('text', 'en', formatMessage));
+  asBuilderField(createNewField('text', 'en', formatMessage));
 
 describe('FormBuilderNew utils', () => {
   describe('page groups', () => {
@@ -119,19 +118,10 @@ describe('FormBuilderNew utils', () => {
       ]);
     });
 
-    // The cause of that bug, kept as a warning: this guard needs an `index`
-    // too, so it rejects freshly created fields. Use asUnsavedField instead.
-    it('cannot use isNewCustomFieldObject to admit new fields', () => {
-      expect(
-        isNewCustomFieldObject(createNewField('page', 'en', formatMessage))
-      ).toBe(false);
-    });
-
     it('keeps a new page unsaved: no key, so the backend assigns one', () => {
       const page = newPage();
       expect('key' in page).toBe(false);
       expect(page.input_type).toBe('page');
-      expect(page.isLocalOnly).toBe(true);
     });
 
     it('adds a page after a page was deleted', () => {
@@ -239,7 +229,7 @@ describe('FormBuilderNew utils', () => {
       const copy = result.fields[2];
       expect(copy.title_multiloc).toEqual({ en: 'a (copy)' });
       expect('key' in copy).toBe(false);
-      expect(copy.isLocalOnly).toBe(true);
+      expect(copy.id).not.toBe('a');
     });
 
     it('does not duplicate map questions', () => {
@@ -262,7 +252,7 @@ describe('FormBuilderNew utils', () => {
         'b',
       ]);
       expect(new Set(ids(list)).size).toBe(list.length);
-      expect(list[4].logic).toEqual({ rules: [] });
+      expect(list[4].logic).toEqual({});
       expect(ids(list.slice(6))).toEqual(['p2', 'c', 'p3', 'form_end']);
     });
 
@@ -342,19 +332,37 @@ describe('FormBuilderNew utils', () => {
       ).toEqual(['p1', 'a', 'b', page.id, 'p3', 'form_end']);
     });
 
-    it('removes a page and drops logic pointing at it', () => {
+    it('removes a page and drops logic going to it', () => {
+      const jumpToP2 = {
+        when: { field: 'a', op: 'one_of' as const, value: ['x'] },
+        goto: 'p2',
+      };
       const withLogic = [
-        field('p1', 'page', { logic: { next_page_id: 'p2' } }),
-        field('a', 'text', {
-          logic: { rules: [{ if: 'x', goto_page_id: 'p2' }] },
-        }),
+        field('p1', 'page', { logic: { next: 'p2', jumps: [jumpToP2] } }),
+        field('a', 'select'),
         field('p2', 'page'),
         field('c'),
       ];
       const result = removePage(withLogic, 'p2');
       expect(ids(result)).toEqual(['p1', 'a', 'c']);
       expect(result?.[0].logic).toEqual({});
-      expect(result?.[1].logic).toEqual({ rules: [] });
+    });
+
+    it("moves a deleted page's jumps to the page that gets its questions", () => {
+      const jump = {
+        when: { field: 'c', op: 'one_of' as const, value: ['x'] },
+        goto: 'p3',
+      };
+      const withLogic = [
+        field('p1', 'page'),
+        field('a'),
+        field('p2', 'page', { logic: { jumps: [jump] } }),
+        field('c', 'select'),
+        field('p3', 'page'),
+      ];
+      const result = removePage(withLogic, 'p2');
+      expect(ids(result)).toEqual(['p1', 'a', 'c', 'p3']);
+      expect(result?.[0].logic).toEqual({ jumps: [jump] });
     });
 
     it('explains why a page cannot be deleted, and refuses to', () => {

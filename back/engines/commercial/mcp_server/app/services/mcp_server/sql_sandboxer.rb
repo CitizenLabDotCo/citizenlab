@@ -102,18 +102,26 @@ module McpServer
 
     # On success, `normalized_sql` carries the query re-rendered from the parse
     # tree: a single statement, no trailing semicolon or comments, safe for the
-    # tool to wrap in a row-capping subquery.
-    Result = Data.define(:valid, :error, :normalized_sql) do
+    # tool to wrap in a row-capping subquery. `relations` names the reporting
+    # tables the query reads, in the order they appear, CTEs excluded.
+    Result = Data.define(:valid, :error, :normalized_sql, :relations) do
+      # Defaulted so a caller that only cares whether the SQL is valid can build
+      # one with the three fields it knows about.
+      def initialize(relations: [], **) = super
+
       def valid? = valid
     end
 
     # Raised internally to short-circuit validation; never escapes #validate.
     class Rejected < StandardError; end
 
-    def self.validate(sql) = new(sql).validate
+    # `tables` narrows the queryable tables, for a query that may not read them all.
+    def self.validate(sql, tables: nil) = new(sql, tables: tables).validate
 
-    def initialize(sql)
+    def initialize(sql, tables: nil)
       @sql = sql.to_s
+      @tables = tables
+      @relations = Set.new
     end
 
     def validate
@@ -121,7 +129,7 @@ module McpServer
       check_single_top_level_select!(parsed)
       validate_statements!(parsed)
       validate_tree!(parsed.tree, Set.new)
-      Result.new(valid: true, error: nil, normalized_sql: parsed.deparse)
+      Result.new(valid: true, error: nil, normalized_sql: parsed.deparse, relations: @relations.to_a)
     rescue ::PgQuery::ParseError => e
       Result.new(valid: false, error: "Could not parse SQL: #{e.message}", normalized_sql: nil)
     rescue Rejected => e
@@ -257,7 +265,11 @@ module McpServer
 
       relname = range_var.relname
       return if visible_ctes.include?(relname)
-      return if allowed_tables.include?(relname)
+
+      if allowed_tables.include?(relname)
+        @relations << relname
+        return
+      end
 
       reject!(
         "Table '#{relname}' is not queryable. Only the reporting tables exposed by " \
@@ -265,10 +277,10 @@ module McpServer
       )
     end
 
-    # The single source of truth for queryable tables, shared with the schema
-    # tool. Referenced lazily to avoid eager constant resolution at load time.
+    # By default the single source of truth for queryable tables, shared with the
+    # schema tool. Referenced lazily to avoid eager constant resolution at load time.
     def allowed_tables
-      McpServer::Tools::GetReportingSqlSchema::REPORTING_TABLE_NAMES
+      @tables || McpServer::Tools::GetReportingSqlSchema::REPORTING_TABLE_NAMES
     end
 
     def check_function!(func_call)

@@ -2,10 +2,9 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 
 import { Box, colors, useBreakpoint } from '@citizenlab/cl2-component-library';
 
-import { IPhases, IPhaseData, ParticipationMethod } from 'api/phases/types';
+import { ParticipationMethod } from 'api/phases/types';
 import usePhase from 'api/phases/usePhase';
 import usePhases from 'api/phases/usePhases';
-import { getCurrentPhase } from 'api/phases/utils';
 import { IProject } from 'api/projects/types';
 
 import useOnQuerySuccess from 'hooks/useOnQuerySuccess';
@@ -28,21 +27,9 @@ const IdeationForm = React.lazy(
   () => import('components/CustomFieldsForm/IdeationForm')
 );
 
-const getConfig = (
-  phaseFromUrl: IPhaseData | undefined,
-  phases: IPhases | undefined
-) => {
-  const participationMethod = phaseFromUrl
-    ? phaseFromUrl.attributes.participation_method
-    : getCurrentPhase(phases?.data)?.attributes.participation_method;
-
-  if (!participationMethod) return;
-  return getMethodConfig(participationMethod);
-};
-
 interface Props {
   project: IProject;
-  phaseId: string | undefined;
+  phaseId: string;
   participationMethod?: ParticipationMethod;
 }
 
@@ -57,10 +44,9 @@ const IdeasNewIdeationForm = ({
   const isSmallerThanPhone = useBreakpoint('phone');
   const [usingMapView, setUsingMapView] = useState(false);
   const searchParams = useSearch({
-    from: '/$locale/projects/$slug/ideas/new',
+    from: '/$locale/projects/$slug/ideas/new/$phaseId',
   });
   const selectedIdeaId = searchParams.selected_idea_id;
-  const participationMethodConfig = getConfig(phase?.data, phases);
 
   const hasTrackedStart = useRef(false);
   useOnQuerySuccess(phaseQuery, () => {
@@ -90,10 +76,13 @@ const IdeasNewIdeationForm = ({
     };
   }, []);
 
-  if (!participationMethodConfig || !phase) {
+  if (!phase) {
     return null;
   }
 
+  const participationMethodConfig = getMethodConfig(
+    phase.data.attributes.participation_method
+  );
   const titleText = participationMethodConfig.getFormTitle?.({
     project: project.data,
     phases: phases?.data,
@@ -160,13 +149,11 @@ const IdeasNewIdeationForm = ({
         mainId="e2e-idea-new-page"
         aside={aside}
         heading={
-          phaseId && (
-            <NewIdeaHeading
-              phase={phase.data}
-              titleText={titleText}
-              bordered={usingMapView}
-            />
-          )
+          <NewIdeaHeading
+            phase={phase.data}
+            titleText={titleText}
+            bordered={usingMapView}
+          />
         }
       >
         <Suspense>

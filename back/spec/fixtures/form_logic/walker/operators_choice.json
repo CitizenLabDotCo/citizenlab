@@ -1,0 +1,600 @@
+{
+  "description": "Single-value comparisons: `eq`, `one_of`, `none_of`.",
+  "cases": [
+    {
+      "description": "eq matches the same string",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": "red"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "eq is case sensitive",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": "red"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "Red"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "Red"}}
+    },
+    {
+      "description": "eq matches the same number",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": 3}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": 3},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": 3}}
+    },
+    {
+      "description": "eq treats 3 and 3.0 as equal",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": 3}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": 3.0},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": 3.0}}
+    },
+    {
+      "description": "eq never matches a number against a string",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": 3}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "3"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "3"}}
+    },
+    {
+      "description": "eq never matches a string against a number",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": "3"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": 3},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": 3}}
+    },
+    {
+      "description": "eq matches booleans",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": true}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": true},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": true}}
+    },
+    {
+      "description": "eq does not treat 1 as true",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": true}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": 1},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": 1}}
+    },
+    {
+      "description": "eq with a list answer never matches",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": "a"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ["a"]},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["a"]}}
+    },
+    {
+      "description": "eq with a list value never matches",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": ["a"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ["a"]},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["a"]}}
+    },
+    {
+      "description": "eq with an object value never matches",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": {"a": 1}}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": {"a": 1}},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": {"a": 1}}}
+    },
+    {
+      "description": "eq with a missing value never matches",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "a"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "a"}}
+    },
+    {
+      "description": "eq with a null value never matches a null answer",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": null}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": null},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": null}}
+    },
+    {
+      "description": "eq matches an empty string with an empty string",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": ""}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ""},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ""}}
+    },
+    {
+      "description": "eq does not match a missing answer",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": "red"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "one_of matches a listed value",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red", "blue"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "blue"},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "blue"}}
+    },
+    {
+      "description": "one_of does not match an unlisted value",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red", "blue"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "green"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "green"}}
+    },
+    {
+      "description": "one_of with an empty list never matches",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": []}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "one_of does not match a missing answer",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "one_of does not match an empty string even if listed",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": [""]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ""},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ""}}
+    },
+    {
+      "description": "one_of matches numbers",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": [1, 2]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": 2},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": 2}}
+    },
+    {
+      "description": "one_of treats 2 and 2.0 as equal",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": [2]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": 2.0},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": 2.0}}
+    },
+    {
+      "description": "one_of never matches a number against a string",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["2"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": 2},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": 2}}
+    },
+    {
+      "description": "one_of with a list answer never matches",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ["red"]},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["red"]}}
+    },
+    {
+      "description": "one_of with an object answer never matches",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": {"red": true}},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": {"red": true}}}
+    },
+    {
+      "description": "one_of with a string value never matches",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": "red"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "one_of with a string value never matches a substring",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": "reddish"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "one_of with a list containing a list never matches",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": [["red"]]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "none_of matches an unlisted value",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "blue"},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "blue"}}
+    },
+    {
+      "description": "none_of does not match a listed value",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "none_of does not match a missing answer",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "none_of does not match an empty string",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ""},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ""}}
+    },
+    {
+      "description": "none_of with an empty list matches any answer",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": []}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "none_of with a list answer never matches",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ["blue"]},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["blue"]}}
+    },
+    {
+      "description": "none_of with a string value never matches",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": "red"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "blue"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "blue"}}
+    }
+  ]
+}

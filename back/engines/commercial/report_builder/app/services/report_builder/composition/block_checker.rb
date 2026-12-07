@@ -31,8 +31,9 @@ module ReportBuilder
       # @return [Hash] { text:, error:, screenshot: } — a tool outcome.
       def check(target, screenshot: false)
         return unavailable('There is no report to check yet.') if @layout.nil?
-        # The token below lets this block's SQL read every reporting view, which
-        # ReportingQueryPolicy keeps to admins. Refuse rather than mint it for anyone else.
+        # The token below lets this block's SQL run as the author, which
+        # ReportingQueryPolicy keeps to admins and moderators. Refuse rather than mint
+        # it for anyone else.
         return unavailable('Checking is not available to this author.') unless may_run_queries?
 
         result = @client.render(
@@ -64,8 +65,11 @@ module ReportBuilder
         ContentBuilder::ReportingQueryPolicy.new(@author, :reporting_query).create?
       end
 
+      # An error where nothing looked at the report: there is none yet, the author may
+      # not run the queries, or the renderer is down. The flag tells a caller there is
+      # nothing here to repair.
       def unavailable(text)
-        { error: true, text: text, screenshot: nil }
+        { error: true, unavailable: true, text: text, screenshot: nil }
       end
 
       def token

@@ -9,7 +9,7 @@ import FormBuilder from 'components/FormBuilder/edit';
 import { useParams, useSearch } from 'utils/router';
 
 import useFormBuilderGoBackUrl from '../../../_shared/useFormBuilderGoBackUrl';
-import { nativeSurveyConfig, clearOptionAndStatementIds } from '../utils';
+import { nativeSurveyConfig } from '../utils';
 
 const SurveyFormBuilder = ({
   projectId,
@@ -33,23 +33,14 @@ const SurveyFormBuilder = ({
 
   if (!phase || !project || !formCustomFields) return null;
 
-  // Reset option and statement IDs if this is a new or copied form
-  const isFormPersisted = copyFrom
-    ? false
-    : phase.data.attributes.custom_form_persisted;
-  const newCustomFields = isFormPersisted
-    ? formCustomFields
-    : clearOptionAndStatementIds(formCustomFields);
-
   return (
     <FormBuilder
       builderConfig={nativeSurveyConfig}
-      formCustomFields={newCustomFields}
+      formCustomFields={formCustomFields}
       goBackUrl={goBackUrl}
       viewFormLink={{
-        to: '/projects/$slug/surveys/new',
-        params: { slug: project.data.attributes.slug },
-        search: { phase_id: phase.data.id },
+        to: '/projects/$slug/surveys/new/$phaseId',
+        params: { slug: project.data.attributes.slug, phaseId: phase.data.id },
       }}
     />
   );

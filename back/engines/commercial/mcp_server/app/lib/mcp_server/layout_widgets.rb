@@ -57,6 +57,16 @@ class McpServer::LayoutWidgets
       WhiteSpace — vertical spacing. props: {"size":"small"|"medium"|"large","withDivider":false}
         custom: {"title":{"id":"app.containers.AdminPage.ProjectDescription.whiteSpace","defaultMessage":"White space"}}
     DOC
+    'ThemedDivider' => <<~DOC,
+      ThemedDivider — a decorative break between two sections, one of the themed widgets. props: {}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle","defaultMessage":"Divider"}}
+        It has no settings. It is drawn in the platform's widget theme (editorial, friendly or
+        magazine), which is one setting for the whole platform, not a prop: send no theme, colour
+        or size. The page spaces it from its neighbours itself, so put no WhiteSpace next to it.
+        Use it instead of a WhiteSpace with withDivider when the page already holds widgets whose
+        name starts with Themed, or the user asks for one. Creating one needs the 'themed_widgets'
+        feature; one already on the page can be moved or deleted without it.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.
@@ -67,8 +77,7 @@ class McpServer::LayoutWidgets
         custom: {"title":{"id":"app.containers.admin.ContentBuilder.fileAttachment","defaultMessage":"File attachment"}}
     DOC
     'PageLink' => <<~DOC,
-      PageLink — link to one of the project's static pages. props: {"pageId":"<CustomPage id>","displayType":"link"|"preview"}
-        "link" renders a single titled row; "preview" renders the title plus an excerpt of the page.
+      PageLink — link to one of the project's static pages, shown as a titled row. props: {"pageId":"<CustomPage id>"}
         custom: {"title":{"id":"app.containers.admin.ContentBuilder.projectPageLink","defaultMessage":"Project Page Link"},"noPointerEvents":true}
         No tool here lists static pages, so only reuse a pageId already in this layout or one
         the user gives you — never invent one. A pageId that resolves to nothing renders nothing.

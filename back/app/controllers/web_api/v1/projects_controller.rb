@@ -43,7 +43,7 @@ class WebApi::V1::ProjectsController < ApplicationController
       :areas,
       :global_topics,
       :content_builder_layouts, # Defined in ContentBuilder engine
-      phases: [:report, { permissions: [:groups] }],
+      phases: [:reports, { permissions: [:groups] }],
       admin_publication: [:children]
     )
 
@@ -86,7 +86,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user, params).finished_or_archived
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_finished_or_archived?
 
@@ -104,7 +104,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user).followed_by_user
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_for_followed_item?
 
@@ -121,7 +121,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user, params).participation_possible
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_with_active_participatory_phase?
 
@@ -138,7 +138,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user, params).projects_for_areas
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_for_areas?
 
@@ -157,7 +157,7 @@ class WebApi::V1::ProjectsController < ApplicationController
       .order(created_at: :desc)
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_for_topics?
 
@@ -173,7 +173,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderAdminService.execute(projects, params, current_user: current_user)
 
     projects = paginate projects
-    projects = projects.includes(:space, phases: [:report, :custom_form, { permissions: [:groups], project: :admin_publication }], admin_publication: [:parent], project_images: [], groups: [])
+    projects = projects.includes(:space, phases: [:reports, :custom_form, { permissions: [:groups], project: :admin_publication }], admin_publication: [:parent], project_images: [], groups: [])
 
     moderators_per_project = UserRoleService.new.moderators_per_project(
       projects.pluck(:id)
@@ -228,7 +228,6 @@ class WebApi::V1::ProjectsController < ApplicationController
 
   def copy
     source_project = Project.find(params[:id])
-    dest_folder = source_project.folder if UserRoleService.new.can_moderate?(source_project.folder, current_user)
 
     # The authorization of this action is more complex than usual. It works in two steps:
     # - Check if the user can copy the source project.
@@ -236,6 +235,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     # In between these two steps, there is a third authorization check that is an optimization that allows us to
     # return early in some cases.
     authorize(source_project)
+    dest_folder = source_project.folder if UserRoleService.new.can_moderate?(source_project.folder, current_user)
 
     # Optimization: We perform the authorization on a dummy project that resembles the result of the copy. This
     # approach allows us to return early in some cases without performing the actual copy, which can be expensive.
@@ -272,6 +272,9 @@ class WebApi::V1::ProjectsController < ApplicationController
       params: jsonapi_serializer_params,
       include: [:admin_publication]
     ).serializable_hash, status: :created
+  rescue ActiveRecord::LockWaitTimeout
+    # Another copy that gets the same slug is still running.
+    render json: { errors: { base: [{ error: 'copy_in_progress' }] } }, status: :conflict
   end
 
   def update

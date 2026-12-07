@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 
 import {
   Box,
+  Button,
   Text,
   colors,
   TooltipContentWrapper,
@@ -10,20 +11,22 @@ import {
   DropdownListItem,
   Badge,
 } from '@citizenlab/cl2-component-library';
-import { useEditor, SerializedNodes } from '@craftjs/core';
+import { useEditor } from '@craftjs/core';
 import { SupportedLocale } from 'typings';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import usePhase from 'api/phases/usePhase';
 import useProjectById from 'api/projects/useProjectById';
-import useUpdateReportLayout from 'api/report_layout/useUpdateReportLayout';
+import useRefreshSnapshots from 'api/reporting_queries/useRefreshSnapshots';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocalize from 'hooks/useLocalize';
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
 import projectFilesMessages from 'containers/Admin/projects/project/files/components/messages';
 import insightWordMessages from 'containers/Admin/projects/project/insights/word/messages';
 import { useReportContext } from 'containers/Admin/reporting/context/ReportContext';
+import { useReportSave } from 'containers/Admin/reporting/context/ReportSaveContext';
 import { useReportWordExportContext } from 'containers/Admin/reporting/word/ReportWordExportContext';
 
 import { getResolvedName } from 'components/admin/ContentBuilder/resolvedName';
@@ -52,11 +55,12 @@ type ContentBuilderTopBarProps = {
   hasPendingState: boolean;
   selectedLocale: SupportedLocale;
   reportId: string;
+  layoutId: string;
+  dataRefreshedAt: string | null;
   isTemplate: boolean;
   saved: boolean;
   view: View;
   setView: (view: View) => void;
-  setSaved: (savedNodes: SerializedNodes) => void;
   setSelectedLocale: React.Dispatch<React.SetStateAction<SupportedLocale>>;
 };
 
@@ -75,19 +79,24 @@ const ContentBuilderTopBar = ({
   selectedLocale,
   hasPendingState,
   reportId,
+  layoutId,
+  dataRefreshedAt,
   isTemplate,
   saved,
   view,
   setView,
-  setSaved,
   setSelectedLocale,
 }: ContentBuilderTopBarProps) => {
   const { data: appConfig } = useAppConfiguration();
   const [initialized, setInitialized] = useState(false);
   const [showQuitModal, setShowQuitModal] = useState(false);
   const [downloadMenuOpened, setDownloadMenuOpened] = useState(false);
+  const [refreshedAt, setRefreshedAt] = useState(dataRefreshedAt);
+  const [refreshFailed, setRefreshFailed] = useState(false);
   const { query } = useEditor();
-  const { mutate: updateReportLayout, isPending } = useUpdateReportLayout();
+  const { save, isPending } = useReportSave();
+  const { mutate: refreshSnapshots, isPending: isRefreshing } =
+    useRefreshSnapshots();
   const { projectId, phaseId } = useReportContext();
   const { downloadWord, isDownloading, error, status, progress } =
     useReportWordExportContext();
@@ -96,10 +105,15 @@ const ContentBuilderTopBar = ({
   const backofficeRedesign = useProjectBackofficeRedesign();
 
   const localize = useLocalize();
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatDate } = useIntl();
 
+  const llmReportingEnabled = useFeatureFlag({ name: 'llm_reporting' });
   const disableSave = hasPendingState || saved;
-  const disablePrint = hasPendingState || !saved;
+  // Saving before printing is part of the generation flow, so without it unsaved
+  // changes still block the export.
+  const disablePrint = llmReportingEnabled
+    ? hasPendingState
+    : hasPendingState || !saved;
   const disableWordExport = isDownloading;
   const hasUnsavedChanges = hasPendingState || !saved;
   const disableDownloadMenu = hasUnsavedChanges && isDownloading;
@@ -133,18 +147,15 @@ const ContentBuilderTopBar = ({
     clHistory.push(goBackUrl);
   };
 
-  const handleSave = () => {
-    const nodesToSave = query.getSerializedNodes();
-    updateReportLayout(
+  const handleSave = () => save();
+
+  const handleRefreshData = () => {
+    setRefreshFailed(false);
+    refreshSnapshots(
+      { layoutId },
       {
-        id: reportId,
-        craftjs_json: nodesToSave,
-        projectId,
-      },
-      {
-        onSuccess: () => {
-          setSaved(nodesToSave);
-        },
+        onSuccess: ({ data }) => setRefreshedAt(data.attributes.executed_at),
+        onError: () => setRefreshFailed(true),
       }
     );
   };
@@ -157,8 +168,25 @@ const ContentBuilderTopBar = ({
     }
 
     const printUrl = `/admin/reporting/report-builder/${reportId}/print`;
-    window.open(printUrl, '_blank', 'noreferrer');
     setDownloadMenuOpened(false);
+
+    if (saved || !llmReportingEnabled) {
+      window.open(printUrl, '_blank', 'noreferrer');
+      return;
+    }
+
+    // The print view renders the report the server has, so unsaved edits would
+    // print a stale document. Save first, then send the tab there. The tab is
+    // opened here, still inside the click, because one opened after the save
+    // resolves is a popup and gets blocked.
+    const tab = window.open('', '_blank');
+
+    save({
+      onSuccess: () => {
+        if (tab) tab.location.href = printUrl;
+      },
+      onError: () => tab?.close(),
+    });
   };
 
   const handleDownloadWord = () => {
@@ -243,33 +271,14 @@ const ContentBuilderTopBar = ({
         return;
       }
 
-      updateReportLayout(
-        {
-          id: reportId,
-          craftjs_json: nodes,
-          projectId,
-        },
-        {
-          onSuccess: () => {
-            setSaved(nodes);
-          },
-        }
-      );
+      save();
 
       setInitialized(true);
       clearInterval(interval);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [
-    isTemplate,
-    query,
-    initialized,
-    reportId,
-    updateReportLayout,
-    projectId,
-    setSaved,
-  ]);
+  }, [isTemplate, query, initialized, save]);
 
   return (
     <Container id="e2e-report-builder-topbar" zIndex="100000">
@@ -356,6 +365,52 @@ const ContentBuilderTopBar = ({
             }
           />
         </Box>
+        {llmReportingEnabled && (
+          <Box ml="16px" display="flex" alignItems="center" gap="8px">
+            <Tooltip
+              placement="bottom"
+              keyboardOnlyFocus
+              hideOnClick={false}
+              content={
+                <TooltipContentWrapper tippytheme="light">
+                  {refreshedAt
+                    ? formatMessage(messages.refreshDataLastRefreshed2, {
+                        dateTime: formatDate(refreshedAt, {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                          hour: 'numeric',
+                          minute: 'numeric',
+                        }),
+                      })
+                    : formatMessage(messages.refreshDataNeverRefreshed)}
+                </TooltipContentWrapper>
+              }
+            >
+              <div>
+                <Button
+                  id="e2e-refresh-report-data"
+                  icon="refresh"
+                  buttonStyle="secondary-outlined"
+                  iconColor={colors.textPrimary}
+                  iconSize="16px"
+                  px="12px"
+                  py="8px"
+                  onClick={handleRefreshData}
+                  disabled={isRefreshing}
+                  processing={isRefreshing}
+                >
+                  {formatMessage(messages.refreshData)}
+                </Button>
+              </div>
+            </Tooltip>
+            {refreshFailed && !isRefreshing && (
+              <Text m="0" fontSize="s" color="error">
+                {formatMessage(messages.refreshDataError)}
+              </Text>
+            )}
+          </Box>
+        )}
         {isDownloading && getExportStatusText() && (
           <Box ml="16px">
             <Text m="0" color="textSecondary" fontSize="s">

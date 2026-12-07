@@ -53,9 +53,10 @@ class McpServer::Tools::GetFormFields < McpServer::BaseTool
       questions; extra pages and custom questions (sentiment_linear_scale) can be
       added, and the defaults may be removed while no responses exist.
 
-      In native-survey forms, fields can carry branching logic. By default, participants
-      move through fields in display order, but logic rules can skip ahead to a specific
-      page, either based on the answer to a question or at the end of a page.
+      In native-survey forms, pages can carry branching logic. By default, participants
+      move through fields in display order, but a page's jumps can skip ahead to a later
+      page, based on answers on that page or before it, and a page can set the page that
+      follows it.
 
       The response shape matches what `replace_form_fields` accepts, so you can round-trip:
       fetch fields → edit → replace.

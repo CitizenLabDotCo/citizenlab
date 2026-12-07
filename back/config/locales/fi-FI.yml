@@ -183,6 +183,8 @@ fi-FI:
       logic_go_to_section: Siirry seuraavaksi osioon <strong>%{section}</strong>.
       logic_if_answered_end: Jos vastasit <strong>%{option}</strong> kysymykseen %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_if_answered_go_to: Jos vastasit <strong>%{option}</strong> kysymykseen %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
+      logic_if_not_answered_end: Jos et vastannut kysymykseen %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_if_not_answered_go_to: Jos et vastannut kysymykseen %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
       logic_no_further_questions: Vastaustesi perusteella sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_section: Osio %{letter}
       matrix_print_description: Merkitse jokaiselle riville yksi ympyrä ristillä osoittaaksesi mieltymyksesi.

@@ -1,0 +1,261 @@
+import { v4 as uuidv4 } from 'uuid';
+
+import { setSurveyFields } from '../native_survey/utils';
+
+type Multiloc = Record<string, string>;
+
+// An option id, a scale value, 'any_other_answer' or 'no_answer'.
+type RuleParams = { if: string | number; goto: string };
+type FieldParams = Record<string, unknown>;
+
+export type SavedJump = {
+  when: { field: string; op: string; value?: unknown };
+  goto: string;
+};
+export type SavedLogic = { jumps?: SavedJump[]; next?: string };
+
+export type CustomFieldResource = {
+  id: string;
+  type: string;
+  attributes: {
+    key: string;
+    input_type: string;
+    title_multiloc: Multiloc;
+    logic: SavedLogic;
+  };
+};
+
+type IncludedResource = {
+  id: string;
+  type: string;
+  attributes: { key?: string; title_multiloc?: Multiloc };
+};
+
+export type CustomFieldsResponse = {
+  data: CustomFieldResource[];
+  included?: IncludedResource[];
+};
+
+export type LogicSurvey = {
+  projectId: string;
+  projectSlug: string;
+  phaseId: string;
+  fields: CustomFieldsResponse;
+};
+
+// A new page or option is created with the id it's given, so jumps can go to
+// the page or point at the option.
+type PageOptions = { id?: string; nextPageId?: string };
+
+const pageField = ({
+  id,
+  title,
+  key,
+  nextPageId,
+}: PageOptions & {
+  title: string;
+  key?: 'page1' | 'form_end';
+}): FieldParams => ({
+  ...(id ? { id } : {}),
+  input_type: 'page',
+  logic: nextPageId ? { next: nextPageId } : {},
+  required: false,
+  enabled: true,
+  title_multiloc: { en: title },
+  description_multiloc: {},
+  ...(key ? { key, code: null } : {}),
+  page_layout: 'default',
+  page_button_label_multiloc: {},
+  page_button_link: '',
+  include_in_printed_form: key !== 'form_end',
+});
+
+export const firstPage = (options: PageOptions = {}) =>
+  pageField({ ...options, title: 'Page one', key: 'page1' });
+
+export const page = (title: string, options: PageOptions = {}) =>
+  pageField({ ...options, title });
+
+export const endPage = () =>
+  pageField({
+    title: 'Thank you for sharing your input!',
+    key: 'form_end',
+  });
+
+// A question's rules are stored as jumps on its page: see withJumps.
+const RULES = 'rulesForPage';
+
+const ruleCondition = (
+  field: string,
+  rule: RuleParams,
+  rules: RuleParams[]
+) => {
+  if (rule.if === 'no_answer') return { field, op: 'absent' };
+  if (rule.if === 'any_other_answer') {
+    const explicit = rules
+      .map((other) => other.if)
+      .filter((value) => value !== 'any_other_answer' && value !== 'no_answer');
+    return explicit.length > 0
+      ? { field, op: 'none_of', value: explicit }
+      : { field, op: 'present' };
+  }
+  if (typeof rule.if === 'number') return { field, op: 'eq', value: rule.if };
+  return { field, op: 'one_of', value: [rule.if] };
+};
+
+const withJumps = (fields: FieldParams[]): FieldParams[] => {
+  const result = fields.map(({ [RULES]: _, ...field }) => field);
+  let pageIndex = -1;
+  fields.forEach((field, index) => {
+    if (field.input_type === 'page') {
+      pageIndex = index;
+      return;
+    }
+    const rules = (field[RULES] ?? []) as RuleParams[];
+    if (rules.length === 0) return;
+    const page = result[pageIndex];
+    const logic = page.logic as SavedLogic;
+    page.logic = {
+      ...logic,
+      jumps: [
+        ...(logic.jumps ?? []),
+        ...rules.map((rule) => ({
+          when: ruleCondition(field.id as string, rule, rules),
+          goto: rule.goto,
+        })),
+      ],
+    };
+  });
+  return result;
+};
+
+export const selectQuestion = ({
+  title,
+  options,
+  rules = [],
+}: {
+  title: string;
+  options: { id: string; title: string }[];
+  rules?: RuleParams[];
+}): FieldParams => ({
+  id: uuidv4(),
+  input_type: 'select',
+  logic: {},
+  [RULES]: rules,
+  required: false,
+  enabled: true,
+  title_multiloc: { en: title },
+  description_multiloc: {},
+  options: options.map((option) => ({
+    id: option.id,
+    title_multiloc: { en: option.title },
+    other: false,
+  })),
+  maximum_select_count: null,
+  minimum_select_count: null,
+  random_option_ordering: false,
+  dropdown_layout: false,
+});
+
+const scaleQuestion = (
+  inputType: 'linear_scale' | 'rating',
+  { title, rules = [] }: { title: string; rules?: RuleParams[] }
+): FieldParams => ({
+  id: uuidv4(),
+  input_type: inputType,
+  logic: {},
+  [RULES]: rules,
+  required: false,
+  enabled: true,
+  title_multiloc: { en: title },
+  description_multiloc: {},
+  maximum: 5,
+});
+
+export const linearScaleQuestion = (params: {
+  title: string;
+  rules?: RuleParams[];
+}) => scaleQuestion('linear_scale', params);
+
+export const ratingQuestion = (params: {
+  title: string;
+  rules?: RuleParams[];
+}) => scaleQuestion('rating', params);
+
+export const textQuestion = (title: string): FieldParams => ({
+  input_type: 'text',
+  logic: {},
+  required: false,
+  enabled: true,
+  title_multiloc: { en: title },
+  description_multiloc: {},
+});
+
+// onProjectCreated runs before the fields are saved, so a test can still
+// clean up the project when saving them fails.
+export const createSurveyWithFields = (
+  fields: FieldParams[],
+  onProjectCreated: (projectId: string) => void
+) =>
+  cy
+    .createProjectWithNativeSurveyPhase()
+    .then(({ projectId, projectSlug, phaseId }) => {
+      onProjectCreated(projectId);
+      return setSurveyFields(cy, phaseId, withJumps(fields)).then(
+        (response) => {
+          const body: CustomFieldsResponse = response.body;
+          const survey: LogicSurvey = {
+            projectId,
+            projectSlug,
+            phaseId,
+            fields: body,
+          };
+          return survey;
+        }
+      );
+    });
+
+export const fieldByTitle = (fields: CustomFieldsResponse, title: string) => {
+  const field = fields.data.find(
+    (field) => field.attributes.title_multiloc.en === title
+  );
+  if (!field) throw new Error(`No field titled "${title}"`);
+  return field;
+};
+
+export const optionByTitle = (fields: CustomFieldsResponse, title: string) => {
+  const option = (fields.included ?? []).find(
+    (resource) =>
+      resource.type === 'custom_field_option' &&
+      resource.attributes.title_multiloc?.en === title
+  );
+  if (!option) throw new Error(`No option titled "${title}"`);
+  return option;
+};
+
+export const adminRequest = <T>(options: Partial<Cypress.RequestOptions>) =>
+  cy.apiLogin('admin@govocal.com', 'democracy2.0').then((response) =>
+    cy.requestAs<T>(response.body.jwt, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+    })
+  );
+
+export const visitSurvey = (survey: LogicSurvey) => {
+  cy.visit(`/projects/${survey.projectSlug}/surveys/new/${survey.phaseId}`);
+  cy.dataCy('e2e-page-number-1').should('exist');
+};
+
+export const visitSurveyBuilder = (survey: LogicSurvey) => {
+  cy.visit(
+    `/admin/projects/${survey.projectId}/phases/${survey.phaseId}/survey-form/edit`
+  );
+};
+
+export const pickOption = (title: string) => {
+  cy.contains('[data-testid="radio-container"]', title).click();
+};
+
+export const goToPreviousPage = () => {
+  cy.dataCy('e2e-previous-page').click();
+};

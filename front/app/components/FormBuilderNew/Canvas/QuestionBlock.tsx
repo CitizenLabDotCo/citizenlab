@@ -99,7 +99,7 @@ const QuestionBlock = ({
   const hasTitle = localize(question.title_multiloc) !== '';
   const previewQuestion: IFlatCustomField = {
     ...question,
-    key: question.key || question.temp_id || question.id,
+    key: question.key || question.id,
     title_multiloc: hasTitle
       ? question.title_multiloc
       : { [locale]: formatMessage(messages.untitledQuestion) },

@@ -1,634 +1,248 @@
-import { Pages } from '../util';
+// What the survey form does with the fields' logic: the semantics of the logic itself are
+// pinned by the walker fixtures (utils/formLogic/walkSurvey.test.ts).
+
+import { Condition, FieldLogic } from 'utils/formLogic/types';
+import { makeCustomField } from 'utils/testUtils/customFields';
+
+import { convertCustomFieldsToNestedPages } from '../util';
 
 import {
   determineNextPageNumber,
   determinePreviousPageNumber,
-  getValidPagePath,
-  getSkippedPageIndices,
+  getHiddenQuestionKeys,
 } from './logic';
 
-const pages: Pages = [
-  {
-    page: {
-      id: 'b5cb88cf-1bd9-45e0-a099-3cbdc7bd98c2',
-      type: 'custom_field',
-      key: 'page1',
-      input_type: 'page',
-      title_multiloc: {},
-      required: false,
-      answers_visible_to: 'moderators',
-      show_as_filter: false,
-      ordering: 0,
-      enabled: true,
-      created_at: '2025-06-16T18:14:48.455Z',
-      updated_at: '2025-06-17T09:07:10.676Z',
-      logic: {},
-      random_option_ordering: false,
-      include_in_printed_form: true,
-      description_multiloc: {},
-      page_layout: 'default',
+type Logic = Partial<Record<string, FieldLogic>>;
 
-      matrix_statements: [],
-      options: [],
-    },
-    pageQuestions: [],
-  },
-  {
-    page: {
-      id: 'page2',
-      type: 'custom_field',
-      key: 'page2',
-      input_type: 'page',
-      title_multiloc: { en: '' },
-      required: false,
-      answers_visible_to: 'moderators',
-      show_as_filter: false,
-      ordering: 1,
-      enabled: true,
-      created_at: '',
-      updated_at: '',
-      logic: {},
-      random_option_ordering: false,
-      include_in_printed_form: true,
-      description_multiloc: {},
-      page_layout: 'default',
-      matrix_statements: [],
-      options: [],
-    },
-    pageQuestions: [],
-  },
-  {
-    page: {
-      id: 'page3',
-      type: 'custom_field',
-      key: 'page2',
-      input_type: 'page',
-      title_multiloc: { en: '' },
-      required: false,
-      answers_visible_to: 'moderators',
-      show_as_filter: false,
-      ordering: 1,
-      enabled: true,
-      created_at: '',
-      updated_at: '',
-      logic: {},
-      random_option_ordering: false,
-      include_in_printed_form: true,
-      description_multiloc: {},
-      page_layout: 'default',
-      matrix_statements: [],
-      options: [],
-    },
-    pageQuestions: [],
-  },
-  {
-    page: {
-      id: 'page4',
-      type: 'custom_field',
-      key: 'page2',
-      input_type: 'page',
-      title_multiloc: { en: '' },
-      required: false,
-      answers_visible_to: 'moderators',
-      show_as_filter: false,
-      ordering: 1,
-      enabled: true,
-      created_at: '',
-      updated_at: '',
-      logic: {},
-      random_option_ordering: false,
-      include_in_printed_form: true,
-      description_multiloc: {},
-      page_layout: 'default',
-      matrix_statements: [],
-      options: [],
-    },
-    pageQuestions: [],
-  },
-  {
-    page: {
-      id: 'page5',
-      type: 'custom_field',
-      key: 'page2',
-      input_type: 'page',
-      title_multiloc: { en: '' },
-      required: false,
-      answers_visible_to: 'moderators',
-      show_as_filter: false,
-      ordering: 1,
-      enabled: true,
-      created_at: '',
-      updated_at: '',
-      logic: {},
-      random_option_ordering: false,
-      include_in_printed_form: true,
-      description_multiloc: {},
-      page_layout: 'default',
-      matrix_statements: [],
-      options: [],
-    },
-    pageQuestions: [],
-  },
-];
-describe('Survey form logic', () => {
-  beforeEach(() => {
-    // Reset the pages array before each test
-    pages[0].page.logic = {};
-    pages[0].pageQuestions = [];
+const page = (id: string, logic: Logic) =>
+  makeCustomField({
+    id,
+    key: id,
+    input_type: 'page',
+    options: [],
+    logic: logic[id] ?? {},
   });
-  it('should determine next and previous page number based on page logic', () => {
-    pages[0].page.logic = {
-      next_page_id: 'page3',
+
+// The logic refers to questions by id, the form's answers by key.
+const question = (id: string, logic: Logic) =>
+  makeCustomField({
+    id: `${id}-id`,
+    key: id,
+    input_type: 'text',
+    logic: logic[`${id}-id`] ?? {},
+  });
+
+const pagesWith = (logic: Logic = {}, { userPage = true } = {}) =>
+  convertCustomFieldsToNestedPages([
+    page('p1', logic),
+    question('q1', logic),
+    page('p2', logic),
+    question('q2', logic),
+    page('p3', logic),
+    question('q3', logic),
+    ...(userPage
+      ? [page('user_page', logic), question('u_gender', logic)]
+      : []),
+    page('form_end', logic),
+  ]);
+
+const answerIs = (id: string, value: string): Condition => ({
+  field: `${id}-id`,
+  op: 'one_of',
+  value: [value],
+});
+
+const jumpTo = (goto: string): Logic => ({
+  p1: { jumps: [{ when: answerIs('q1', 'yes'), goto }] },
+});
+
+const nextPage = (
+  logic: Logic,
+  formData: Record<string, unknown>,
+  currentPageIndex = 0,
+  options = {}
+) =>
+  determineNextPageNumber({
+    pages: pagesWith(logic, options),
+    currentPageIndex,
+    formData,
+  });
+
+describe('determineNextPageNumber', () => {
+  it('goes to the following page without logic', () => {
+    expect(nextPage({}, {})).toBe(1);
+    expect(nextPage({}, {}, 3)).toBe(4);
+  });
+
+  it('follows a matching jump, reading the answer by question key', () => {
+    expect(nextPage(jumpTo('p3'), { q1: 'yes' })).toBe(2);
+    expect(nextPage(jumpTo('p3'), { q1: 'no' })).toBe(1);
+    expect(nextPage(jumpTo('p3'), { 'q1-id': 'yes' })).toBe(1);
+  });
+
+  it('follows the page default when no jump matches', () => {
+    const logic = {
+      p1: {
+        jumps: [{ when: answerIs('q1', 'yes'), goto: 'p3' }],
+        next: 'user_page',
+      },
     };
 
-    const nextPageIndex = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-    });
-    expect(nextPageIndex).toBe(2);
+    expect(nextPage(logic, { q1: 'no' })).toBe(3);
+    expect(nextPage(logic, { q1: 'yes' })).toBe(2);
   });
 
-  it('should determine previous and next page number based on select question logic', () => {
-    pages[0].pageQuestions = [
-      {
-        type: 'custom_field',
-        id: 'question1',
-        key: 'question1',
+  it('follows the path from a later page', () => {
+    const logic = {
+      p2: { jumps: [{ when: answerIs('q2', 'yes'), goto: 'end' }] },
+    };
+
+    expect(nextPage(logic, { q2: 'yes' }, 1)).toBe(3);
+    expect(nextPage(logic, { q2: 'no' }, 1)).toBe(2);
+  });
+
+  it('goes to the user fields page for the end, the end page or a page that ends the walk', () => {
+    expect(nextPage(jumpTo('end'), { q1: 'yes' })).toBe(3);
+    expect(nextPage(jumpTo('form_end'), { q1: 'yes' })).toBe(3);
+    expect(nextPage(jumpTo('not-a-page'), { q1: 'yes' })).toBe(3);
+    expect(nextPage(jumpTo('p1'), { q1: 'yes' })).toBe(3);
+  });
+
+  it('goes to the end page for the end without a user fields page', () => {
+    const options = { userPage: false };
+
+    expect(nextPage(jumpTo('end'), { q1: 'yes' }, 0, options)).toBe(3);
+    expect(nextPage(jumpTo('not-a-page'), { q1: 'yes' }, 0, options)).toBe(3);
+  });
+
+  it('goes to the end page from a page that is not on the path', () => {
+    expect(nextPage(jumpTo('p3'), { q1: 'yes' }, 1)).toBe(4);
+  });
+});
+
+describe('getHiddenQuestionKeys', () => {
+  const hidden = (logic: Logic, formData: Record<string, unknown>) =>
+    getHiddenQuestionKeys({ pages: pagesWith(logic), formData });
+
+  it('hides nothing without logic', () => {
+    expect(hidden({}, {})).toEqual([]);
+  });
+
+  it('hides the questions of the pages a jump skips', () => {
+    expect(hidden(jumpTo('user_page'), { q1: 'yes' })).toEqual(['q2', 'q3']);
+  });
+
+  it('follows the answers as they change', () => {
+    expect(hidden(jumpTo('p3'), {})).toEqual([]);
+    expect(hidden(jumpTo('p3'), { q1: 'yes' })).toEqual(['q2']);
+  });
+
+  it('hides a question whose display condition does not match', () => {
+    const logic = { 'q2-id': { display: answerIs('q1', 'yes') } };
+
+    expect(hidden(logic, { q1: 'no' })).toEqual(['q2']);
+    expect(hidden(logic, { q1: 'yes' })).toEqual([]);
+  });
+
+  it('matches an option answer by the option id the logic refers to', () => {
+    const pages = convertCustomFieldsToNestedPages([
+      makeCustomField({
+        id: 'p1',
+        key: 'p1',
+        input_type: 'page',
+        logic: {
+          jumps: [
+            {
+              when: { field: 'q1-id', op: 'one_of', value: ['yes-id'] },
+              goto: 'p3',
+            },
+          ],
+        },
+      }),
+      makeCustomField({
+        id: 'q1-id',
+        key: 'q1',
         input_type: 'select',
-        options: [
-          {
-            id: 'option1',
-            key: 'option1',
-            title_multiloc: { en: 'Option 1' },
-          },
-          {
-            id: 'option2',
-            key: 'option2',
-            title_multiloc: { en: 'Option 2' },
-          },
-          {
-            id: 'option3',
-            key: 'option3',
-            title_multiloc: { en: 'Option 3' },
-          },
-        ],
-        logic: {
-          rules: [
-            {
-              if: 'option1',
-              goto_page_id: 'page2',
-            },
-            {
-              if: 'option2',
-              goto_page_id: 'page3',
-            },
-            { if: 'any_other_answer', goto_page_id: 'page4' },
-            { if: 'no_answer', goto_page_id: 'page5' },
-          ],
-        },
-        title_multiloc: { en: '' },
-        description_multiloc: {},
-        required: false,
-        answers_visible_to: 'moderators',
-        show_as_filter: false,
-        ordering: 0,
-        enabled: true,
-        created_at: '',
-        updated_at: '',
-      },
-    ];
+        options: [{ id: 'yes-id', key: 'yes', title_multiloc: {} }],
+        logic: {},
+      }),
+      makeCustomField({ id: 'p2', key: 'p2', input_type: 'page', logic: {} }),
+      question('q2', {}),
+      makeCustomField({ id: 'p3', key: 'p3', input_type: 'page', logic: {} }),
+    ]);
 
-    const nextPageIndex = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: 'option1',
-      },
-    });
-    expect(nextPageIndex).toBe(1);
+    expect(getHiddenQuestionKeys({ pages, formData: { q1: 'yes' } })).toEqual([
+      'q2',
+    ]);
+  });
+});
 
-    const nextPageIndex2 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: 'option2',
-      },
-    });
-    expect(nextPageIndex2).toBe(2);
+describe('determinePreviousPageNumber', () => {
+  it('should use navigation history when available', () => {
+    // Simulate a path where user went from page 0 -> page 2 -> page 1 (through conditional logic)
+    const userNavigationHistory = [0, 2, 1];
+    const currentPageIndex = 1; // Currently on page 1
 
-    const nextPageIndex3 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: 'option3',
-      },
+    const previousPageIndex = determinePreviousPageNumber({
+      userNavigationHistory,
+      currentPageIndex,
     });
-    expect(nextPageIndex3).toBe(3);
 
-    const nextPageIndex4 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {},
-    });
-    expect(nextPageIndex4).toBe(4);
+    // Should return page 2 (the previous page in history), not page 0 (sequential previous)
+    expect(previousPageIndex).toBe(2);
   });
 
-  it('should determine previous and next page number based on multiselect question logic', () => {
-    pages[0].pageQuestions = [
-      {
-        type: 'custom_field',
-        id: 'question1',
-        key: 'question1',
-        input_type: 'multiselect',
-        options: [
-          {
-            id: 'option1',
-            key: 'option1',
-            title_multiloc: { en: 'Option 1' },
-          },
-          {
-            id: 'option2',
-            key: 'option2',
-            title_multiloc: { en: 'Option 2' },
-          },
-          {
-            id: 'option3',
-            key: 'option3',
-            title_multiloc: { en: 'Option 3' },
-          },
-        ],
-        logic: {
-          rules: [
-            {
-              if: 'option1',
-              goto_page_id: 'page2',
-            },
-            {
-              if: 'option2',
-              goto_page_id: 'page3',
-            },
-            { if: 'any_other_answer', goto_page_id: 'page4' },
-            { if: 'no_answer', goto_page_id: 'page5' },
-          ],
-        },
-        title_multiloc: { en: '' },
-        description_multiloc: {},
-        required: false,
-        answers_visible_to: 'moderators',
-        show_as_filter: false,
-        ordering: 0,
-        enabled: true,
-        created_at: '',
-        updated_at: '',
-      },
-    ];
+  it('should fallback to logic-based approach when current page not in history', () => {
+    const userNavigationHistory = [0, 2]; // History doesn't include current page
+    const currentPageIndex = 1;
 
-    const nextPageIndex = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: ['option1'],
-      },
+    const previousPageIndex = determinePreviousPageNumber({
+      userNavigationHistory,
+      currentPageIndex,
     });
-    expect(nextPageIndex).toBe(1);
 
-    const nextPageIndex2 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: ['option2'],
-      },
-    });
-    expect(nextPageIndex2).toBe(2);
-
-    const nextPageIndex3 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: ['option3'],
-      },
-    });
-    expect(nextPageIndex3).toBe(3);
-
-    const nextPageIndex4 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {},
-    });
-    expect(nextPageIndex4).toBe(4);
+    // Should fallback to original logic
+    expect(previousPageIndex).toBe(0);
   });
 
-  it('determies previous and next page number based on linear scale question logic', () => {
-    pages[0].pageQuestions = [
-      {
-        type: 'custom_field',
-        id: 'question1',
-        key: 'question1',
-        input_type: 'linear_scale',
-        maximum: 5,
-        logic: {
-          rules: [
-            {
-              if: 1,
-              goto_page_id: 'page2',
-            },
-            {
-              if: 2,
-              goto_page_id: 'page3',
-            },
-            { if: 'any_other_answer', goto_page_id: 'page4' },
-            { if: 'no_answer', goto_page_id: 'page5' },
-          ],
-        },
-        title_multiloc: { en: '' },
-        description_multiloc: {},
-        required: false,
-        answers_visible_to: 'moderators',
-        show_as_filter: false,
-        ordering: 0,
-        enabled: true,
-        created_at: '',
-        updated_at: '',
-      },
-    ];
+  it('should fallback to logic-based approach when history has only one page', () => {
+    const userNavigationHistory = [1]; // Only current page in history
+    const currentPageIndex = 1;
 
-    const nextPageIndex = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: 1,
-      },
-    });
-    expect(nextPageIndex).toBe(1);
-
-    const nextPageIndex2 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: 2,
-      },
-    });
-    expect(nextPageIndex2).toBe(2);
-
-    const nextPageIndex3 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: 3,
-      },
+    const previousPageIndex = determinePreviousPageNumber({
+      userNavigationHistory,
+      currentPageIndex,
     });
 
-    expect(nextPageIndex3).toBe(3);
-
-    const nextPageIndex4 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {},
-    });
-    expect(nextPageIndex4).toBe(4);
+    // Should fallback to original logic
+    expect(previousPageIndex).toBe(0);
   });
 
-  it('determies previous and next page number based on rating question logic', () => {
-    pages[0].pageQuestions = [
-      {
-        type: 'custom_field',
-        id: 'question1',
-        key: 'question1',
-        input_type: 'rating',
-        maximum: 5,
-        logic: {
-          rules: [
-            {
-              if: 1,
-              goto_page_id: 'page2',
-            },
-            {
-              if: 2,
-              goto_page_id: 'page3',
-            },
-            { if: 'any_other_answer', goto_page_id: 'page4' },
-            { if: 'no_answer', goto_page_id: 'page5' },
-          ],
-        },
-        title_multiloc: { en: '' },
-        description_multiloc: {},
-        required: false,
-        answers_visible_to: 'moderators',
-        show_as_filter: false,
-        ordering: 0,
-        enabled: true,
-        created_at: '',
-        updated_at: '',
-      },
-    ];
+  it('should handle complex navigation paths correctly', () => {
+    // Simulate: page 0 -> page 3 -> page 1 -> page 2 -> page 4
+    const userNavigationHistory = [0, 3, 1, 2, 4];
+    const currentPageIndex = 4;
 
-    const nextPageIndex = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: 1,
-      },
-    });
-    expect(nextPageIndex).toBe(1);
-
-    const nextPageIndex2 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: 2,
-      },
-    });
-    expect(nextPageIndex2).toBe(2);
-
-    const nextPageIndex3 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {
-        question1: 3,
-      },
+    const previousPageIndex = determinePreviousPageNumber({
+      userNavigationHistory,
+      currentPageIndex,
     });
 
-    expect(nextPageIndex3).toBe(3);
-
-    const nextPageIndex4 = determineNextPageNumber({
-      pages,
-      currentPage: pages[0].page,
-      formData: {},
-    });
-    expect(nextPageIndex4).toBe(4);
+    // Should return page 2 (the actual previous page in user's path)
+    expect(previousPageIndex).toBe(2);
   });
 
-  describe('Navigation history-based previous page determination', () => {
-    it('should use navigation history when available', () => {
-      // Simulate a path where user went from page 0 -> page 2 -> page 1 (through conditional logic)
-      const userNavigationHistory = [0, 2, 1];
-      const currentPageIndex = 1; // Currently on page 1
+  it('should handle multiple visits to the same page', () => {
+    // Simulate: page 0 -> page 1 -> page 2 -> page 1 (user went back and forth)
+    const userNavigationHistory = [0, 1, 2, 1];
+    const currentPageIndex = 1;
 
-      const previousPageIndex = determinePreviousPageNumber({
-        userNavigationHistory,
-        currentPageIndex,
-      });
-
-      // Should return page 2 (the previous page in history), not page 0 (sequential previous)
-      expect(previousPageIndex).toBe(2);
+    const previousPageIndex = determinePreviousPageNumber({
+      userNavigationHistory,
+      currentPageIndex,
     });
 
-    it('should fallback to logic-based approach when current page not in history', () => {
-      const userNavigationHistory = [0, 2]; // History doesn't include current page
-      const currentPageIndex = 1;
-
-      const previousPageIndex = determinePreviousPageNumber({
-        userNavigationHistory,
-        currentPageIndex,
-      });
-
-      // Should fallback to original logic
-      expect(previousPageIndex).toBe(0);
-    });
-
-    it('should fallback to logic-based approach when history has only one page', () => {
-      const userNavigationHistory = [1]; // Only current page in history
-      const currentPageIndex = 1;
-
-      const previousPageIndex = determinePreviousPageNumber({
-        userNavigationHistory,
-        currentPageIndex,
-      });
-
-      // Should fallback to original logic
-      expect(previousPageIndex).toBe(0);
-    });
-
-    it('should handle complex navigation paths correctly', () => {
-      // Simulate: page 0 -> page 3 -> page 1 -> page 2 -> page 4
-      const userNavigationHistory = [0, 3, 1, 2, 4];
-      const currentPageIndex = 4;
-
-      const previousPageIndex = determinePreviousPageNumber({
-        userNavigationHistory,
-        currentPageIndex,
-      });
-
-      // Should return page 2 (the actual previous page in user's path)
-      expect(previousPageIndex).toBe(2);
-    });
-
-    it('should handle multiple visits to the same page', () => {
-      // Simulate: page 0 -> page 1 -> page 2 -> page 1 (user went back and forth)
-      const userNavigationHistory = [0, 1, 2, 1];
-      const currentPageIndex = 1;
-
-      const previousPageIndex = determinePreviousPageNumber({
-        userNavigationHistory,
-        currentPageIndex,
-      });
-
-      // Should return page 2 (the most recent previous page in history)
-      expect(previousPageIndex).toBe(2);
-    });
-  });
-
-  describe('Skipped pages logic', () => {
-    beforeEach(() => {
-      pages[0].page.logic = {};
-      pages[0].pageQuestions = [
-        {
-          type: 'custom_field',
-          id: 'q1',
-          key: 'answer_q1',
-          input_type: 'select',
-          options: [
-            { id: 'yes_option', key: 'yes', title_multiloc: { en: 'Yes' } },
-            { id: 'no_option', key: 'no', title_multiloc: { en: 'No' } },
-          ],
-          logic: {
-            rules: [
-              { if: 'yes_option', goto_page_id: 'page2' },
-              { if: 'no_option', goto_page_id: 'page3' },
-            ],
-          },
-          title_multiloc: { en: 'Question 1' },
-          description_multiloc: {},
-          required: false,
-          answers_visible_to: 'moderators',
-          show_as_filter: false,
-          ordering: 0,
-          enabled: true,
-          created_at: '',
-          updated_at: '',
-        },
-      ];
-
-      pages[1].page.logic = { next_page_id: 'page4' };
-      pages[1].pageQuestions = [
-        {
-          type: 'custom_field',
-          id: 'q2',
-          key: 'answer_q2',
-          input_type: 'text',
-          logic: { rules: [] },
-          title_multiloc: { en: 'Question 2' },
-          description_multiloc: {},
-          required: false,
-          answers_visible_to: 'moderators',
-          show_as_filter: false,
-          ordering: 0,
-          enabled: true,
-          created_at: '',
-          updated_at: '',
-        },
-      ];
-
-      pages[2].page.logic = { next_page_id: 'page5' };
-      pages[2].pageQuestions = [
-        {
-          type: 'custom_field',
-          id: 'q3',
-          key: 'answer_q3',
-          input_type: 'text',
-          logic: { rules: [] },
-          title_multiloc: { en: 'Question 3' },
-          description_multiloc: {},
-          required: false,
-          answers_visible_to: 'moderators',
-          show_as_filter: false,
-          ordering: 0,
-          enabled: true,
-          created_at: '',
-          updated_at: '',
-        },
-      ];
-
-      pages[3].page.logic = {};
-      pages[3].pageQuestions = [];
-    });
-
-    it('should trace the valid path through conditional logic', () => {
-      const validPathWhenYes = getValidPagePath({
-        pages,
-        formData: { answer_q1: 'yes' },
-      });
-      expect(validPathWhenYes).toEqual([0, 1, 3, 4]);
-
-      const validPathWhenNo = getValidPagePath({
-        pages,
-        formData: { answer_q1: 'no' },
-      });
-      expect(validPathWhenNo).toEqual([0, 2, 4]);
-    });
-
-    it('should identify which pages are skipped based on current form data', () => {
-      const skippedWhenYes = getSkippedPageIndices({
-        pages,
-        formData: { answer_q1: 'yes' },
-      });
-      expect(skippedWhenYes).toEqual([2]);
-
-      const skippedWhenNo = getSkippedPageIndices({
-        pages,
-        formData: { answer_q1: 'no' },
-      });
-      expect(skippedWhenNo).toEqual([1, 3]);
-    });
+    // Should return page 2 (the most recent previous page in history)
+    expect(previousPageIndex).toBe(2);
   });
 });

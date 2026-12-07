@@ -1,13 +1,16 @@
 import { Multiloc } from 'typings';
+import { v4 as uuidv4 } from 'uuid';
 
 import {
-  ICreateMatrixStatementsType,
   ICustomFieldInputType,
   IFlatCustomField,
-  IOptionsType,
 } from 'api/custom_fields/types';
 
-import { generateTempId } from 'utils/helperUtils';
+import { removeLogicTargeting } from 'components/FormBuilder/edit/logic';
+import {
+  asBuilderField,
+  deleteField as deleteBuilderField,
+} from 'components/FormBuilder/edit/state';
 
 // The form is stored as one flat list: each page field is followed by its
 // questions, up to the next page field. These helpers translate between that
@@ -30,25 +33,6 @@ export type QuestionPosition = {
   pageId: string;
   index: number;
 };
-
-// Fields created in the builder (new or duplicated) have no `key` or `type`
-// until they're saved: the backend assigns them, and saving must not send a
-// made-up key. The rest of the form code types fields as saved ones, so new
-// fields enter the list through here.
-// Note: don't use isNewCustomFieldObject for this. It also requires an
-// `index` property, and a failing check made adding pages silently do nothing.
-type UnsavedFieldCore = Pick<
-  IFlatCustomField,
-  'id' | 'input_type' | 'title_multiloc' | 'logic'
-> & { key?: undefined };
-
-export const asUnsavedField = <T extends UnsavedFieldCore>(
-  field: T
-): IFlatCustomField =>
-  // Deliberate, and the only such conversion: the field types don't model
-  // unsaved fields (no key, new options/statements without ids). The same
-  // objects the current builder creates; `key`/`type` are set on save.
-  field as unknown as IFlatCustomField;
 
 export const isFormEndPage = (field: IFlatCustomField) =>
   field.input_type === 'page' && field.key === 'form_end';
@@ -163,9 +147,6 @@ export const movePage = (
   return reordered.flat();
 };
 
-const isLinkedTo = (pageId: string | undefined, page: IFlatCustomField) =>
-  !!pageId && (pageId === page.id || pageId === page.temp_id);
-
 // What happens to the questions of a deleted page.
 export type DeletePageMode = 'keepQuestions' | 'deleteQuestions';
 
@@ -184,7 +165,8 @@ export const getMergeTargetPage = (
 };
 
 // Removes a page, and either moves its questions to the merge target page
-// (see above) or deletes them too. Logic that pointed at the page is dropped.
+// (see above) with the page's jumps, or deletes them too. Logic that went to
+// the page is dropped.
 export const removePage = (
   fields: IFlatCustomField[],
   pageId: string,
@@ -196,48 +178,13 @@ export const removePage = (
   const [page, ...questions] = blocks[index];
   if (getDeletePageBlocker(fields, page)) return null;
 
-  let result: IFlatCustomField[];
+  const untargeted = removeLogicTargeting(fields, page);
   if (mode === 'deleteQuestions') {
-    result = [
-      ...blocks.slice(0, index).flat(),
-      ...blocks.slice(index + 1).flat(),
-    ];
-  } else if (index === 0) {
-    if (blocks.length < 2) return null;
-    const [nextPage, ...nextQuestions] = blocks[1];
-    result = [
-      nextPage,
-      ...questions,
-      ...nextQuestions,
-      ...blocks.slice(2).flat(),
-    ];
-  } else {
-    result = [
-      ...blocks.slice(0, index).flat(),
-      ...questions,
-      ...blocks.slice(index + 1).flat(),
-    ];
+    const removedIds = new Set([page.id, ...questions.map(({ id }) => id)]);
+    return untargeted.filter((field) => !removedIds.has(field.id));
   }
-
-  return result.map((field) => {
-    // `logic` is typed as always present, but older fields can lack it.
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    const logic = field.logic ?? {};
-    const rules = logic.rules;
-    const pointsAtPage =
-      isLinkedTo(logic.next_page_id, page) ||
-      (rules ?? []).some((rule) => isLinkedTo(rule.goto_page_id, page));
-    if (!pointsAtPage) return field;
-
-    return {
-      ...field,
-      logic: rules
-        ? {
-            rules: rules.filter((rule) => !isLinkedTo(rule.goto_page_id, page)),
-          }
-        : {},
-    };
-  });
+  if (index === 0 && blocks.length < 2) return null;
+  return deleteBuilderField(untargeted, pageId);
 };
 
 const MAPPING_INPUT_TYPES: ICustomFieldInputType[] = [
@@ -254,17 +201,16 @@ export const canDuplicate = (field: IFlatCustomField) =>
   !field.code &&
   !MAPPING_INPUT_TYPES.includes(field.input_type);
 
-// Copies a question or page as a new, unsaved field. Logic isn't copied.
-// Without a suffix the title is kept as is.
+// Copies a question or page as a new, unsaved field, with new ids for it and
+// its options and statements. Logic isn't copied. Without a suffix the title
+// is kept as is.
 export const duplicateField = (
   original: IFlatCustomField,
   copySuffix?: string
-) => {
+): IFlatCustomField => {
   const {
     id: _id,
-    temp_id: _tempId,
     logic: _logic,
-    isLocalOnly: _isLocalOnly,
     key: _key,
     code: _code,
     title_multiloc,
@@ -278,28 +224,20 @@ export const duplicateField = (
     title[locale] = value && copySuffix ? `${value} (${copySuffix})` : value;
   });
 
-  const duplicatedOptions: IOptionsType[] | undefined = options?.map(
-    ({ id: _optionId, temp_id: _optionTempId, ...option }) => ({
-      ...option,
-      temp_id: generateTempId(),
-    })
+  const duplicatedOptions = (options ?? []).map(
+    ({ id: _optionId, ...option }) => ({ ...option, id: uuidv4() })
   );
-  const duplicatedStatements: ICreateMatrixStatementsType[] | undefined =
-    matrix_statements?.map(({ id: _statementId, ...statement }) => ({
-      ...statement,
-      temp_id: generateTempId(),
-    }));
+  const duplicatedStatements = (matrix_statements ?? []).map(
+    ({ id: _statementId, ...statement }) => ({ ...statement, id: uuidv4() })
+  );
 
-  return asUnsavedField({
+  return asBuilderField({
     ...rest,
-    // Local ids aren't sent to the server, so any unique string works.
-    id: generateTempId(),
-    temp_id: generateTempId(),
-    logic: original.input_type === 'page' ? {} : { rules: [] },
-    isLocalOnly: true,
+    id: uuidv4(),
+    logic: {},
     title_multiloc: title,
-    ...(duplicatedOptions?.length ? { options: duplicatedOptions } : {}),
-    ...(duplicatedStatements?.length
+    ...(duplicatedOptions.length > 0 ? { options: duplicatedOptions } : {}),
+    ...(duplicatedStatements.length > 0
       ? { matrix_statements: duplicatedStatements }
       : {}),
   });
@@ -385,13 +323,14 @@ export const insertDuplicateQuestion = (
   return { fields: insertAt(fields, index + 1, [copy]), newId: copy.id };
 };
 
+// Built-in questions are disabled instead, and the question's rules go too.
 export const removeQuestion = (
   fields: IFlatCustomField[],
   questionId: string
 ): IFlatCustomField[] | null => {
   const field = fields.find((field) => field.id === questionId);
   if (!field || field.input_type === 'page') return null;
-  return fields.filter((field) => field.id !== questionId);
+  return deleteBuilderField(fields, questionId);
 };
 
 // Why a page action isn't available, shown on the disabled menu item.

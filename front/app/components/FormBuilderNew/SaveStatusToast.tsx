@@ -7,7 +7,6 @@ import {
   IconNames,
   Text,
 } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 import { MessageDescriptor } from 'react-intl';
 import styled, { keyframes } from 'styled-components';
 
@@ -64,6 +63,12 @@ type Props = {
   isSubmitting: boolean;
   successIsVisible: boolean;
   onDismissSuccess: () => void;
+  isDirty: boolean;
+  // Fields with errors that are shown.
+  hasFieldErrors: boolean;
+  staleData: boolean;
+  // A save that failed for another reason than its fields.
+  generalError: boolean;
 };
 
 // Save status of the builder, shown as a toast at the bottom of the canvas.
@@ -74,11 +79,12 @@ const SaveStatusToast = ({
   isSubmitting,
   successIsVisible,
   onDismissSuccess,
+  isDirty,
+  hasFieldErrors,
+  staleData,
+  generalError,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const {
-    formState: { errors, isDirty },
-  } = useFormContext();
 
   useEffect(() => {
     if (!successIsVisible) return;
@@ -87,14 +93,14 @@ const SaveStatusToast = ({
   }, [successIsVisible, onDismissSuccess]);
 
   const getToast = (): Toast | null => {
-    if (errors.staleData) {
+    if (staleData) {
       return {
         variant: 'error',
         message: formStatusMessages.staleDataErrorMessage,
         dismissable: false,
       };
     }
-    if (errors.submissionError) {
+    if (generalError) {
       return {
         variant: 'error',
         message: feedbackMessages.submissionErrorTitle,
@@ -102,7 +108,7 @@ const SaveStatusToast = ({
         dismissable: false,
       };
     }
-    if (Object.keys(errors).length > 0) {
+    if (hasFieldErrors) {
       return {
         variant: 'error',
         message: formStatusMessages.errorMessage,

@@ -42,7 +42,7 @@ import {
 import {
   determineNextPageNumber,
   determinePreviousPageNumber,
-  getSkippedPageIndices,
+  getHiddenQuestionKeys,
 } from './logic';
 import SubmitConfirmation from './SubmitConfirmation';
 import SurveyPageLayout from './SurveyPageLayout';
@@ -142,7 +142,7 @@ const SurveyPage = ({
 
   const nextPageNumber = determineNextPageNumber({
     pages,
-    currentPage: page,
+    currentPageIndex,
     formData: methods.watch(),
   });
 
@@ -168,24 +168,18 @@ const SurveyPage = ({
   // any previously filled values from now-skipped pages are removed
   useEffect(() => {
     const subscription = methods.watch((formData) => {
-      const skippedPageIndices = getSkippedPageIndices({
+      getHiddenQuestionKeys({
         pages,
         formData,
-      });
-
-      // Clear all field values from skipped pages
-      skippedPageIndices.forEach((skippedPageIndex) => {
-        const skippedPage = pages[skippedPageIndex];
-        skippedPage.pageQuestions.forEach((question) => {
-          const currentValue = methods.getValues(question.key);
-          // Only clear if there's actually a value to clear
-          if (currentValue !== undefined && currentValue !== null) {
-            methods.setValue(question.key, undefined, {
-              shouldValidate: false,
-              shouldDirty: false,
-            });
-          }
-        });
+      }).forEach((key) => {
+        const currentValue = methods.getValues(key);
+        // Only clear if there's actually a value to clear
+        if (currentValue !== undefined && currentValue !== null) {
+          methods.setValue(key, undefined, {
+            shouldValidate: false,
+            shouldDirty: false,
+          });
+        }
       });
     });
 

@@ -7,7 +7,6 @@ import {
   Title,
   colors,
 } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 
 import { IPhaseData } from 'api/phases/types';
 import useProjectById from 'api/projects/useProjectById';
@@ -34,6 +33,8 @@ type Props = {
   projectId: string;
   builderConfig: ResolvedFormBuilderConfig;
   viewFormLink: TypedLinkProps;
+  // Leaving asks for confirmation when there are unsaved changes.
+  isDirty: boolean;
 };
 
 // Back button, survey name, open/closed status and a link to the live survey:
@@ -44,13 +45,11 @@ const SidebarHeader = ({
   projectId,
   builderConfig,
   viewFormLink,
+  isDirty,
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const { data: project } = useProjectById(projectId);
-  const {
-    formState: { isDirty },
-  } = useFormContext();
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   const goBackUrl = builderConfig.goBackUrl || `/admin/projects/${projectId}`;
 

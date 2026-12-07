@@ -11,6 +11,7 @@ import heroBannerMessages from 'components/admin/BannerFields/messages';
 import Container from 'components/admin/ContentBuilder/Toolbox/Container';
 import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableElement';
 import Section from 'components/admin/ContentBuilder/Toolbox/Section';
+import ThemedWidgetsSection from 'components/admin/ContentBuilder/Toolbox/ThemedWidgetsSection';
 import AboutBox, {
   aboutBoxTitle,
 } from 'components/admin/ContentBuilder/Widgets/AboutBox';
@@ -109,6 +110,7 @@ const CustomPageBuilderToolbox = () => {
 
   return (
     <Container>
+      <ThemedWidgetsSection />
       <Section>
         <DraggableElement
           id="e2e-draggable-custom-page-banner"
@@ -230,6 +232,7 @@ const CustomPageBuilderToolbox = () => {
                 source="currentProject"
                 timeFilters={['upcoming', 'past']}
                 limit="all"
+                showEmptyMessage
               />
             ) : (
               <EventsList
@@ -237,6 +240,7 @@ const CustomPageBuilderToolbox = () => {
                 timeFilters={['upcoming']}
                 limit={3}
                 projectPublicationStatuses={['published']}
+                showEmptyMessage
               />
             )
           }

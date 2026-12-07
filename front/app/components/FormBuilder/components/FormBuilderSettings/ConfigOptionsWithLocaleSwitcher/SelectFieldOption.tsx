@@ -29,7 +29,10 @@ interface Props {
   canDeleteLastOption: boolean;
   locale: SupportedLocale;
   removeOption: (index: number) => void;
-  onChoiceUpdate: (choice: IOptionsType, index: number) => void;
+  onChoiceUpdate: (
+    choice: IOptionsType,
+    changes: Partial<IOptionsType>
+  ) => void;
   onTitleChange: (
     value: string,
     index: number,
@@ -84,14 +87,10 @@ const SelectFieldOption = memo(
         setIsUploading(true);
         const response = await addCustomFieldOptionImage(imageFiles[0].base64);
 
-        onChoiceUpdate(
-          {
-            ...choice,
-            image_id: response.data.id,
-            image: response.data,
-          } as IOptionsType,
-          index
-        );
+        onChoiceUpdate(choice, {
+          image_id: response.data.id,
+          image: response.data,
+        });
       } catch {
         // Do nothing for now
       } finally {
@@ -100,19 +99,14 @@ const SelectFieldOption = memo(
     };
 
     const handleOnRemoveImage = () => {
-      onChoiceUpdate(
-        {
-          ...choice,
-
-          // WARNING!
-          // THIS image_id REALLY HAS TO BE AN EMPTY STRING.
-          // IF YOU SET IT TO UNDEFINED, IT WON'T REMOVE
-          // THE IMAGE RELATION FROM THE OPTION IN THE BACKEND.
-          image_id: '',
-          image: undefined,
-        } as IOptionsType,
-        index
-      );
+      onChoiceUpdate(choice, {
+        // WARNING!
+        // THIS image_id REALLY HAS TO BE AN EMPTY STRING.
+        // IF YOU SET IT TO UNDEFINED, IT WON'T REMOVE
+        // THE IMAGE RELATION FROM THE OPTION IN THE BACKEND.
+        image_id: '',
+        image: undefined,
+      });
     };
 
     const handleKeyDown = (event: React.KeyboardEvent<Element>) => {

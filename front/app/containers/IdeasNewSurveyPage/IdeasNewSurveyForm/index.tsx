@@ -1,16 +1,11 @@
 import React, { Suspense } from 'react';
 
-import { IPhases, IPhaseData } from 'api/phases/types';
 import usePhase from 'api/phases/usePhase';
-import usePhases from 'api/phases/usePhases';
-import { getCurrentPhase } from 'api/phases/utils';
 import { IProject } from 'api/projects/types';
 
 import useLocalize from 'hooks/useLocalize';
 
 import FormPageLayout from 'components/CustomFieldsForm/Page/FormPageLayout';
-
-import { getMethodConfig } from 'utils/configs/participationMethodConfig';
 
 import IdeasNewSurveyMeta from '../IdeasNewSurveyMeta';
 
@@ -20,37 +15,17 @@ const SurveyForm = React.lazy(
   () => import('components/CustomFieldsForm/SurveyForm')
 );
 
-const getConfig = (
-  phaseFromUrl: IPhaseData | undefined,
-  phases: IPhases | undefined
-) => {
-  const participationMethod = phaseFromUrl
-    ? phaseFromUrl.attributes.participation_method
-    : getCurrentPhase(phases?.data)?.attributes.participation_method;
-
-  if (!participationMethod) return;
-  return getMethodConfig(participationMethod);
-};
-
 interface Props {
   project: IProject;
-  phaseId: string | undefined;
+  phaseId: string;
 }
 
 const IdeasNewSurveyForm = ({ project, phaseId }: Props) => {
   const localize = useLocalize();
 
-  const { data: phases } = usePhases(project.data.id);
-  const { data: phaseFromUrl } = usePhase(phaseId);
+  const { data: phaseData } = usePhase(phaseId);
 
-  const participationMethodConfig = getConfig(phaseFromUrl?.data, phases);
-  const phase = phaseFromUrl
-    ? phaseFromUrl.data
-    : getCurrentPhase(phases?.data);
-
-  if (!participationMethodConfig || !phaseId) {
-    return null;
-  }
+  const phase = phaseData?.data;
 
   if (!phase) {
     return null;

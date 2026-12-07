@@ -1,8 +1,9 @@
 import { SupportedLocale } from 'typings';
+import { v4 as uuidv4 } from 'uuid';
 
 import { IOptionsType } from 'api/custom_fields/types';
 
-import { generateTempId } from 'utils/helperUtils';
+
 
 import messages from './messages';
 
@@ -61,14 +62,13 @@ export const updateFormOnMultlinePaste = ({
           ...option.title_multiloc,
           [locale]: sanitizeLine(line),
         },
-        ...(!option.id && !option.temp_id ? { temp_id: generateTempId() } : {}),
       });
     } else {
       append({
         title_multiloc: {
           [locale]: sanitizeLine(line),
         },
-        temp_id: generateTempId(),
+        id: uuidv4(),
       });
     }
   });

@@ -15,7 +15,8 @@ module Surveys
 
     def visit_page(field)
       result = super
-      result[:logic][:nextPageId] = field.logic['next_page_id'] if field.logic['next_page_id']
+      next_page_id = logic_walker.pages.find { |page| page.id == field.id }&.next_target
+      result[:logic][:nextPageId] = next_page_id if next_page_id
       result
     end
 
@@ -33,29 +34,44 @@ module Surveys
       })
     end
 
+    # Where each answer to the question leads, from the jumps of its page that only depend on
+    # this question. Only answers that jump are returned.
     def get_option_logic(field)
-      return {} if field.logic.blank?
+      jumps = question_jumps(field)
+      return {} if jumps.empty?
 
-      is_linear_or_rating = field.supports_linear_scale?
-      options = if is_linear_or_rating
-        # Create a unique ID for this linear scale option in the full results so we can filter logic
-        (1..field.maximum).map { |value| { id: "#{field.id}_#{value}", key: value } }
-      else
-        field.ordered_options.map { |option| { id: option.id, key: option.key } }
+      target_for = lambda do |answer|
+        answers = answer.nil? ? {} : { field.id => answer }
+        logic_walker.matching_jump(jumps, answers)&.dig('goto')
       end
 
-      # NOTE: Only options with logic will be returned
-      any_other_answer_page_id = goto_page_id(field, 'any_other_answer')
-      option_logic = options.each_with_object({}) do |option, accu|
-        rule_id = is_linear_or_rating ? option[:key] : option[:id]
-        logic_next_page_id = goto_page_id(field, rule_id) || any_other_answer_page_id
-        accu[option[:key]] = { id: option[:id], nextPageId: logic_next_page_id } if logic_next_page_id
+      option_logic = answer_options(field).each_with_object({}) do |option, accu|
+        next_page_id = target_for.call(option[:answer])
+        accu[option[:key]] = { id: option[:id], nextPageId: next_page_id } if next_page_id
       end
 
-      no_answer_logic_page_id = goto_page_id(field, 'no_answer')
-      option_logic['no_answer'] = { id: "#{field.id}_no_answer", nextPageId: no_answer_logic_page_id } if no_answer_logic_page_id
+      no_answer_page_id = target_for.call(nil)
+      option_logic['no_answer'] = { id: "#{field.id}_no_answer", nextPageId: no_answer_page_id } if no_answer_page_id
 
       option_logic.present? ? { answer: option_logic } : {}
+    end
+
+    def question_jumps(field)
+      Array(logic_walker.page_of(field.id)&.jumps).select do |jump|
+        FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields] == [field.id]
+      end
+    end
+
+    def answer_options(field)
+      if field.supports_linear_scale?
+        # Create a unique ID for this linear scale option in the full results so we can filter logic
+        (1..field.maximum).map { |value| { id: "#{field.id}_#{value}", key: value, answer: value } }
+      else
+        multiple = field.supports_multiple_selection?
+        field.ordered_options.map do |option|
+          { id: option.id, key: option.key, answer: multiple ? [option.answer_key] : option.answer_key }
+        end
+      end
     end
 
     # Replace logicNextPageId with logicNextPageNumber & add number used by FE in logic tooltip

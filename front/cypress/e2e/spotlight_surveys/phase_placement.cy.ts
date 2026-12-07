@@ -57,11 +57,21 @@ describe('Moving a survey phase on and off the timeline', () => {
     cy.apiRemoveProject(projectId);
   });
 
+  // The old flow's button is aria-disabled, the redesign's natively disabled.
+  const isConfirmDisabled = ($button: JQuery<HTMLElement>) =>
+    $button.is(':disabled') || $button.attr('aria-disabled') === 'true';
+
+  const confirmButtonShouldBeDisabled = () =>
+    cy.dataCy('e2e-phase-placement-confirm').should(($button) => {
+      expect(isConfirmDisabled($button)).to.eq(true);
+    });
+
   // The confirm button stays disabled until the timeline phases have loaded.
   const confirmMove = () => {
     cy.dataCy('e2e-phase-placement-confirm')
-      .find('button')
-      .should('have.attr', 'aria-disabled', 'false')
+      .should(($button) => {
+        expect(isConfirmDisabled($button)).to.eq(false);
+      })
       .click();
   };
 
@@ -119,22 +129,32 @@ describe('Moving a survey phase on and off the timeline', () => {
       });
     });
 
-    // A moved row only changes list once the spotlight surveys are refetched.
-    const moveFromSidebar = (label: string, placementType: string) => {
-      cy.dataCy(`e2e-phase-options-${surveyPhaseId}`).click();
+    // Each placement has its own list, refetched by its own request after a
+    // move, in no fixed order. Until both have landed the survey's row can
+    // still show in the list it left, so only act once it has changed lists.
+    const LIST_BY_PLACEMENT = {
+      on_timeline: 'e2e-timeline-phases',
+      standalone: 'e2e-spotlight-surveys',
+    } as const;
+    type Placement = keyof typeof LIST_BY_PLACEMENT;
+
+    const surveyOptionsIn = (placement: Placement) =>
+      `[data-cy="${LIST_BY_PLACEMENT[placement]}"] [data-cy="e2e-phase-options-${surveyPhaseId}"]`;
+
+    const moveFromSidebar = (label: string, from: Placement, to: Placement) => {
+      cy.get(surveyOptionsIn(from)).click();
       cy.get('.e2e-action-move-phase').should('contain', label).click();
       confirmMove();
       cy.wait('@updatePhase')
         .its('response.body.data.attributes.placement_type')
-        .should('eq', placementType);
-      cy.wait('@spotlightSurveys', {
-        requestTimeout: PAGE_DATA_REQUEST_TIMEOUT,
-      });
+        .should('eq', to);
+      cy.get(surveyOptionsIn(to)).should('exist');
+      cy.get(surveyOptionsIn(from)).should('not.exist');
     };
 
     it('moves the survey from its menu in the sidebar', () => {
-      moveFromSidebar('Move to spotlight surveys', 'standalone');
-      moveFromSidebar('Move to timeline', 'on_timeline');
+      moveFromSidebar('Move to spotlight surveys', 'on_timeline', 'standalone');
+      moveFromSidebar('Move to timeline', 'standalone', 'on_timeline');
     });
 
     it('shows conflicting dates in the survey setup and allows cancelling the move', () => {
@@ -153,9 +173,7 @@ describe('Moving a survey phase on and off the timeline', () => {
 
         cy.contains('label', 'Appears on the timeline').click();
         cy.contains('Change the dates').should('be.visible');
-        cy.dataCy('e2e-phase-placement-confirm')
-          .find('button')
-          .should('have.attr', 'aria-disabled', 'true');
+        confirmButtonShouldBeDisabled();
         cy.get('[role="dialog"]')
           .find('.e2e-date-phase-picker-input')
           .should('be.visible');
@@ -226,15 +244,14 @@ describe('Moving a survey phase on and off the timeline', () => {
         cy.contains(
           'Could not load the information needed to move this survey. Try again.'
         ).should('be.visible');
-        cy.dataCy('e2e-phase-placement-confirm')
-          .find('button')
-          .should('have.attr', 'aria-disabled', 'true');
+        confirmButtonShouldBeDisabled();
         cy.then(() => {
           failLayoutRequest = false;
         });
         cy.get('[role="dialog"]')
           .contains('button', 'Retry')
-          .should('have.attr', 'aria-disabled', 'false')
+          // Pending (and ignoring presses) while a load is still running.
+          .should(($button) => expect($button).not.to.have.attr('data-pending'))
           .click();
         cy.wait('@retriedLayout').its('response.statusCode').should('eq', 200);
         confirmMove();

@@ -1,6 +1,15 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  previewProject: {
+    id: 'app.containers.Admin.projects.project.previewProject',
+    defaultMessage: 'Preview the project page',
+  },
+  failed: {
+    id: 'app.containers.Admin.projects.setupReview.failed',
+    defaultMessage: 'Review could not be saved. Select the card to try again.',
+  },
+
   archived: {
     id: 'app.containers.Admin.projects.all.components.archived',
     defaultMessage: 'Archived',
@@ -28,6 +37,11 @@ export default defineMessages({
     defaultMessage:
       'There was an error copying this project, please try again later.',
   },
+  copyProjectInProgressError: {
+    id: 'app.containers.Admin.projects.all.copyProjectInProgressError',
+    defaultMessage:
+      'Another copy with the same title is still being made. Please try again in a moment.',
+  },
   deleteProjectButtonFull: {
     id: 'app.containers.Admin.projects.all.deleteProjectButtonFull',
     defaultMessage: 'Delete project',
@@ -35,6 +49,10 @@ export default defineMessages({
   copyProjectButton: {
     id: 'app.containers.Admin.projects.all.copyProjectButton',
     defaultMessage: 'Copy project',
+  },
+  copyingProject: {
+    id: 'app.containers.Admin.projects.all.copyingProject',
+    defaultMessage: 'Copying project…',
   },
   xGroupsHaveAccess: {
     id: 'app.containers.AdminPage.ProjectEdit.xGroupsHaveAccess',

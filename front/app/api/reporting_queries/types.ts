@@ -28,3 +28,14 @@ export interface IReportingQuery {
     attributes: ReportingQueryResult;
   };
 }
+
+export interface IQuerySnapshotRefresh {
+  data: {
+    id: string;
+    type: 'query_snapshot_refresh';
+    attributes: {
+      refreshed: number;
+      executed_at: string | null;
+    };
+  };
+}

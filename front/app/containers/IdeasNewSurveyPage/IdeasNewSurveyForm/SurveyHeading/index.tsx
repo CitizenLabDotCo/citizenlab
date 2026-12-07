@@ -39,7 +39,7 @@ type Props = {
 
 const SurveyHeading = ({ titleText, phaseId, bordered = true }: Props) => {
   const { slug: projectSlug } = useParams({
-    from: '/$locale/projects/$slug/surveys/new',
+    from: '/$locale/projects/$slug/surveys/new/$phaseId',
   });
   const { data: project } = useProjectBySlug(projectSlug);
   const { data: phase } = usePhase(phaseId);
@@ -57,7 +57,7 @@ const SurveyHeading = ({ titleText, phaseId, bordered = true }: Props) => {
     setShowLeaveModal(false);
   };
   const searchParams = useSearch({
-    from: '/$locale/projects/$slug/surveys/new',
+    from: '/$locale/projects/$slug/surveys/new/$phaseId',
   });
 
   const hasBeenSubmitted = searchParams.idea_id !== undefined;

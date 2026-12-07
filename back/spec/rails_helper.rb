@@ -74,7 +74,9 @@ RSpec.configure do |config|
   config.include ApiAuthenticationHelper
   config.include ApiHelper
   config.include Base64Helper
+  config.include FormLogicHelper
   config.include GeneralHelper
+  config.include LifecycleStageHelper
   config.include PermissionsHelper
   config.include RakeHelper
   config.include StubEnvHelper

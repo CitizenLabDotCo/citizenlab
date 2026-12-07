@@ -174,23 +174,22 @@ describe ProjectsFinderAdminService do
   end
 
   describe '.filter_start_date' do
-    let!(:p1) { create_project(start_at: 5.days.ago, end_at: 5.days.from_now) }
-    let!(:p2) { create_project(start_at: 10.days.ago, end_at: 5.days.ago) }
-    let!(:p3) { create_project(start_at: 5.days.from_now, end_at: 10.days.from_now) }
-    let!(:p4) { create_project(start_at: 1.day.from_now) }
+    let(:base_date) { Date.new(2024, 6, 15) }
+    let!(:p1) { create_project(start_at: base_date - 5, end_at: base_date + 5) }
+    let!(:p2) { create_project(start_at: base_date - 10, end_at: base_date - 5) }
+    let!(:p3) { create_project(start_at: base_date + 5, end_at: base_date + 10) }
+    let!(:p4) { create_project(start_at: base_date + 2) }
     let!(:p5) do
       create_project(
-        start_at: 50.days.ago, end_at: 5.days.ago,
-        start_at2: 4.days.ago, end_at2: 3.days.from_now
+        start_at: base_date - 50, end_at: base_date - 5,
+        start_at2: base_date - 4, end_at2: base_date + 3
       )
     end
 
     it 'filters projects by start date' do
-      today = Date.current
-
       result = described_class.filter_start_date(Project, {
-        min_start_date: today - 5.days,
-        max_start_date: today + 2.days
+        min_start_date: base_date - 5,
+        max_start_date: base_date + 2
       })
 
       expect(result).to contain_exactly(p1, p4)

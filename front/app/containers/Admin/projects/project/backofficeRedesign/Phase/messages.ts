@@ -1,6 +1,40 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  participantCommunications: {
+    id: 'app.containers.Admin.projects.project.participantCommunications',
+    defaultMessage: 'Emails and notifications',
+  },
+  goesLiveWithProject: {
+    id: 'app.containers.Admin.projects.project.goesLiveWithProject',
+    defaultMessage: 'Goes live when you publish the project.',
+  },
+  goToProject: {
+    id: 'app.containers.Admin.projects.project.goToProject',
+    defaultMessage: 'Go to project',
+  },
+  addReport: {
+    id: 'app.containers.Admin.projects.project.phaseAddReport',
+    defaultMessage: 'Add a report',
+  },
+  notificationsOnSummary: {
+    id: 'app.containers.Admin.projects.project.notificationsOnSummary',
+    defaultMessage: '{count} on',
+  },
+  participantCommunicationsDescription: {
+    id: 'app.containers.Admin.projects.project.participantCommunicationsDescription',
+    defaultMessage:
+      'Participants get an email and a notification when any of these happens.',
+  },
+  noActivityInDateRange: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.noActivityInDateRange',
+    defaultMessage: 'No activity in this phase’s date range',
+  },
+  insightsDateRange: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsDateRange',
+    defaultMessage:
+      'These insights include visits and participation recorded during this phase. Activity outside its start and end dates isn’t included.',
+  },
   buildView: {
     id: 'app.containers.Admin.projects.project.buildView',
     defaultMessage: 'Build',
@@ -17,40 +51,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.phasePreviewTitle',
     defaultMessage: 'Preview of this phase',
   },
-  noInputToManage: {
-    id: 'app.containers.Admin.projects.project.noInputToManage',
-    defaultMessage:
-      'This phase collects no input, so there is nothing to manage.',
-  },
-  noInputToAnalyse: {
-    id: 'app.containers.Admin.projects.project.noInputToAnalyse',
-    defaultMessage:
-      'This phase collects no input, so there is nothing to analyse.',
-  },
-  surveyResponsesInInsights: {
-    id: 'app.containers.Admin.projects.project.surveyResponsesInInsights',
-    defaultMessage:
-      'Survey responses are not managed here. Open Insights to see them.',
-  },
-  externalToolToManage: {
-    id: 'app.containers.Admin.projects.project.externalToolToManage',
-    defaultMessage:
-      'Responses are collected in the external tool you linked, so they cannot be managed here.',
-  },
-  externalToolToAnalyse: {
-    id: 'app.containers.Admin.projects.project.externalToolToAnalyse',
-    defaultMessage:
-      'Results are collected in the external tool you linked, so they cannot be analysed here.',
-  },
-  notifications: {
-    id: 'app.containers.Admin.projects.project.notifications',
-    defaultMessage: 'Notifications',
-  },
-  saveToEditSettings: {
-    id: 'app.containers.Admin.projects.project.saveToEditSettings',
-    defaultMessage:
-      'Access rights, notifications and other settings become available once you save the phase.',
-  },
   editAccess: {
     id: 'app.containers.Admin.projects.project.editAccess',
     defaultMessage: 'Edit access',
@@ -60,28 +60,53 @@ export default defineMessages({
     defaultMessage:
       'You can specify who can take each action, and ask additional questions to participants to collect more information.',
   },
-  noInputsYet: {
-    id: 'app.containers.Admin.projects.project.noInputsYet',
-    defaultMessage: 'No inputs yet',
+  noTermsYet: {
+    id: 'app.containers.Admin.projects.project.noTermsYet3',
+    defaultMessage: `{inputTerm, select,
+      idea {No ideas yet}
+      option {No options yet}
+      project {No projects yet}
+      question {No questions yet}
+      issue {No issues yet}
+      contribution {No contributions yet}
+      proposal {No proposals yet}
+      initiative {No initiatives yet}
+      petition {No petitions yet}
+      comment {No comments yet}
+      response {No responses yet}
+      suggestion {No suggestions yet}
+      topic {No topics yet}
+      post {No posts yet}
+      story {No stories yet}
+      observation {No observations yet}
+      other {No inputs yet}
+    }`,
   },
-  noInputsYetDescription: {
-    id: 'app.containers.Admin.projects.project.noInputsYetDescription',
-    defaultMessage:
-      'Inputs appear here as participants take part. You can follow each one and add the ones collected offline.',
+  noTermsYetDescription: {
+    id: 'app.containers.Admin.projects.project.noTermsYetDescription3',
+    defaultMessage: `{inputTerm, select,
+      idea {Ideas appear here as participants take part. You can follow each one and add the ones collected offline.}
+      option {Options appear here as participants take part. You can follow each one and add the ones collected offline.}
+      project {Projects appear here as participants take part. You can follow each one and add the ones collected offline.}
+      question {Questions appear here as participants take part. You can follow each one and add the ones collected offline.}
+      issue {Issues appear here as participants take part. You can follow each one and add the ones collected offline.}
+      contribution {Contributions appear here as participants take part. You can follow each one and add the ones collected offline.}
+      proposal {Proposals appear here as participants take part. You can follow each one and add the ones collected offline.}
+      initiative {Initiatives appear here as participants take part. You can follow each one and add the ones collected offline.}
+      petition {Petitions appear here as participants take part. You can follow each one and add the ones collected offline.}
+      comment {Comments appear here as participants take part. You can follow each one and add the ones collected offline.}
+      response {Responses appear here as participants take part. You can follow each one and add the ones collected offline.}
+      suggestion {Suggestions appear here as participants take part. You can follow each one and add the ones collected offline.}
+      topic {Topics appear here as participants take part. You can follow each one and add the ones collected offline.}
+      post {Posts appear here as participants take part. You can follow each one and add the ones collected offline.}
+      story {Stories appear here as participants take part. You can follow each one and add the ones collected offline.}
+      observation {Observations appear here as participants take part. You can follow each one and add the ones collected offline.}
+      other {Inputs appear here as participants take part. You can follow each one and add the ones collected offline.}
+    }`,
   },
   noInsightsYet: {
     id: 'app.containers.Admin.projects.project.noInsightsYet',
     defaultMessage: 'No insights yet',
-  },
-  noInsightsYetDescription: {
-    id: 'app.containers.Admin.projects.project.noInsightsYetDescription',
-    defaultMessage:
-      'As participants take part, this page shows participation over time, demographics and a summary of their input.',
-  },
-  recommendedActionsHint: {
-    id: 'app.containers.Admin.projects.project.recommendedActionsHint',
-    defaultMessage:
-      'Recommended actions appear here once participants take part.',
   },
   editReport: {
     id: 'app.containers.Admin.projects.project.editReport',
@@ -110,5 +135,13 @@ export default defineMessages({
   annotatingDocumentAction: {
     id: 'app.containers.Admin.projects.project.annotatingDocumentAction',
     defaultMessage: 'Annotating the document',
+  },
+  listLoadFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.listLoadFailed',
+    defaultMessage: 'Could not load this list.',
+  },
+  retryListLoad: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.retryListLoad',
+    defaultMessage: 'Try again',
   },
 });

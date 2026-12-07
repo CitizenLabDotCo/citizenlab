@@ -53,6 +53,12 @@ module Jobs
       raise NotImplementedError
     end
 
+    # The project the tracker's policy authorizes against: without one it denies
+    # everyone but admins.
+    def job_tracking_project_id(context)
+      context.try(:project_id)
+    end
+
     def enqueue_child_job(job_class, ...)
       return job_class.perform_later(...) unless tracked?
 
@@ -87,7 +93,7 @@ module Jobs
             total: job.send(:estimate_tracker_total, ...),
             owner_id: @owner&.id,
             context: context,
-            project_id: context.try(:project_id)
+            project_id: job.send(:job_tracking_project_id, context)
           )
 
           job

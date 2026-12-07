@@ -183,6 +183,8 @@ tr-TR:
       logic_go_to_section: Bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.
       logic_if_answered_end: '%{question}. Soru için <strong>%{option}</strong> yanıtını verdiyseniz, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
       logic_if_answered_go_to: '%{question}. Soru için <strong>%{option}</strong> yanıtını verdiyseniz, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_not_answered_end: '%{question} numaralı soruyu yanıtlamadıysanız, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_not_answered_go_to: '%{question} numaralı soruyu yanıtlamadıysanız, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
       logic_no_further_questions: Yanıtlarınıza bağlı olarak, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.
       logic_section: Bölüm %{letter}
       matrix_print_description: Her sıra için, tercihinizi belirtmek üzere bir daireyi çarpı ile işaretleyin.

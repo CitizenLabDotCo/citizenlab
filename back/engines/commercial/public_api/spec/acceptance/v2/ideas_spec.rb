@@ -15,12 +15,11 @@ resource 'Posts' do
 
   # 3 Ideas
   let!(:ideas) do
-    create_list(:idea, 3, created_at: '2020-01-01').tap do |ideas|
-      ideas.each do |idea|
-        idea.custom_field_answers.build(key: 'audience_size', value: rand(101...4000))
-        idea.custom_field_answers.build(key: 'audience_type', value: 'young people')
-        idea.save!
-      end
+    size_field = create(:custom_field_number, key: 'audience_size')
+    type_field = create(:custom_field, key: 'audience_type')
+    create_list(:idea, 3, created_at: '2020-01-01').each do |idea|
+      create(:custom_field_answer, answerable: idea, custom_field: size_field, value: rand(101...4000))
+      create(:custom_field_answer, answerable: idea, custom_field: type_field, value: 'young people')
     end
   end
 
@@ -55,6 +54,8 @@ resource 'Posts' do
     route_description <<~DESC.squish
       Retrieve a paginated list of all the ideas in the platform, with the most recent
       ones appearing first.
+      The custom_field_values attribute is deprecated and will be removed in a future
+      version. Use the custom field answers endpoint (/api/v2/custom_field_answers) instead.
     DESC
 
     include_context 'common_list_params'
@@ -194,7 +195,11 @@ resource 'Posts' do
 
   get '/api/v2/ideas/:id' do
     route_summary 'Get idea'
-    route_description 'Retrieve a single idea by its ID.'
+    route_description <<~DESC.squish
+      Retrieve a single idea by its ID.
+      The custom_field_values attribute is deprecated and will be removed in a future
+      version. Use the custom field answers endpoint (/api/v2/custom_field_answers) instead.
+    DESC
 
     include_context 'common_item_params'
 
