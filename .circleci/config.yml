@@ -1002,6 +1002,22 @@ jobs:
             - /root/.npm
           key: v2-npm-cache-{{ checksum "package-lock.json" }}
       - run: npm run lint
+
+  front-typecheck:
+    docker:
+      - image: citizenlabdotco/cl2-devops-front-buildenv
+    resource_class: medium+
+    working_directory: ~/citizenlab/front
+    steps:
+      - shallow-clone
+      - restore_cache:
+          keys:
+            - v2-npm-cache-{{ checksum "package-lock.json" }}
+      - <<: *install-front-dependencies
+      - save_cache:
+          paths:
+            - /root/.npm
+          key: v2-npm-cache-{{ checksum "package-lock.json" }}
       - run: npm run typecheck
 
   front-license-check:
@@ -1199,6 +1215,7 @@ jobs:
           command: |
             TWEMOJI_HASH=$(find app/public/twemoji -type f -print0 | sort -z | xargs -0 sha1sum | sha1sum | cut -c1-12)
             echo "export TWEMOJI_BASE_URL=/twemoji/$TWEMOJI_HASH/" >> "$BASH_ENV"
+      - run: npm run typecheck
       - run:
           command: SEGMENT_API_KEY=$SEGMENT_API_KEY_PRODUCTION SENTRY_AUTH_TOKEN=$SENTRY_AUTH_TOKEN SENTRY_DSN=$SENTRY_DSN SENTRY_ENV=$SENTRY_ENV_PRODUCTION POSTHOG_API_KEY=$POSTHOG_API_KEY_PRODUCTION npm run build
           no_output_timeout: "30m"
@@ -1851,6 +1868,13 @@ workflows:
               ignore:
                 - crowdin_master
                 - /l10n_.*/
+      - front-typecheck:
+          context: citizenlab-ee-environment
+          filters:
+            branches:
+              ignore:
+                - crowdin_master
+                - /l10n_.*/
       - front-detect-deadcode:
           context: citizenlab-ee-environment
           filters:
@@ -1894,6 +1918,7 @@ workflows:
             - front-test
             - front-build
             - front-license-check
+            - front-typecheck
           filters:
             branches:
               only:
