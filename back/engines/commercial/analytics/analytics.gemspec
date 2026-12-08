@@ -16,7 +16,5 @@ Gem::Specification.new do |s|
   s.add_dependency 'rails', '~> 7.2'
   s.add_dependency 'scenic'
 
-  s.add_development_dependency 'rspec_api_documentation'
   s.add_development_dependency 'rspec-rails'
-  s.add_development_dependency 'vcr'
 end
