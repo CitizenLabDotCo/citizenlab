@@ -150,7 +150,8 @@ resource 'Graph data units' do
       before { header_token_for create(:project_moderator, projects: [project]) }
 
       {
-        'FirstSessionDateWidget' => %i[project_id phase_id]
+        'FirstSessionDateWidget' => %i[project_id phase_id],
+        'ProjectStatusWidget' => %i[phase_id]
       }.each do |name, refused_ids|
         refused_ids.each do |refused_id|
           context "with a #{refused_id} for #{name}" do

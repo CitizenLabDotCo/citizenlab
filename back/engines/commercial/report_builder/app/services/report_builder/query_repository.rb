@@ -19,7 +19,8 @@ module ReportBuilder
       'DeviceTypesWidget' => Queries::DeviceTypes,
       'VisitorsLanguagesWidget' => Queries::VisitorsLanguages,
       'InternalAdoptionWidget' => Queries::InternalAdoption,
-      'FirstSessionDateWidget' => Queries::Analytics::FirstSessionDate
+      'FirstSessionDateWidget' => Queries::Analytics::FirstSessionDate,
+      'ProjectStatusWidget' => Queries::Analytics::ProjectStatus
     }.freeze
 
     # Widget props reach the backend in two spellings: snake_case from the live
