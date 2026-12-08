@@ -22,7 +22,10 @@ export type ResolvedName =
   | 'ProjectsTimelineWidget'
   | 'DeviceTypesWidget'
   | 'InternalAdoptionWidget'
-  | 'FirstSessionDateWidget';
+  | 'FirstSessionDateWidget'
+  | 'ProjectStatusWidget'
+  | 'EventsWidget'
+  | 'InvitationsWidget';
 
 export interface BaseParams {
   resolved_name: ResolvedName;
@@ -46,7 +49,10 @@ export type ParametersLive =
   | ProjectsTimelineParams
   | DeviceTypesParams
   | InternalAdoptionParams
-  | FirstSessionDateParams;
+  | FirstSessionDateParams
+  | ProjectStatusParams
+  | EventsParams
+  | InvitationsParams;
 
 export type GroupMode = 'user_field' | 'survey_question';
 export type OptionsSortOrder = 'count' | 'original';
@@ -226,6 +232,33 @@ export interface InternalAdoptionParams extends BaseParams {
 export interface FirstSessionDateParams extends BaseParams {
   resolved_name: 'FirstSessionDateWidget';
   props: Record<string, never>;
+}
+
+export interface ProjectStatusProps extends DateProps, ProjectId {}
+
+export interface ProjectStatusParams extends BaseParams {
+  resolved_name: 'ProjectStatusWidget';
+  props: ProjectStatusProps;
+}
+
+// The back end computes no dates: "today" is the day in the browser's time zone.
+export interface EventsProps extends DateProps, ProjectId {
+  upcoming_start_at: string;
+  upcoming_end_at: string;
+  completed_start_at: string;
+  completed_end_at: string;
+}
+
+export interface EventsParams extends BaseParams {
+  resolved_name: 'EventsWidget';
+  props: EventsProps;
+}
+
+export interface InvitationsProps extends DateProps, CompareProps {}
+
+export interface InvitationsParams extends BaseParams {
+  resolved_name: 'InvitationsWidget';
+  props: InvitationsProps;
 }
 
 // published
