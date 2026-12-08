@@ -155,4 +155,37 @@ RSpec.describe ParticipationLocationService do
       expect(described_class.enabled_for?(nil)).to be false
     end
   end
+
+  describe '.exported_for?' do
+    let(:project) { create(:project, track_participation_location: true) }
+
+    before { SettingsService.new.activate_feature!('participation_location_tracking') }
+
+    it 'is true when the project tracks location' do
+      expect(described_class.exported_for?(project)).to be true
+    end
+
+    it 'is false when private attributes are left out of exports' do
+      config = AppConfiguration.instance
+      config.settings['core']['private_attributes_in_export'] = false
+      config.save!
+
+      expect(described_class.exported_for?(project)).to be false
+    end
+
+    it 'is false when the project does not track location' do
+      project.update!(track_participation_location: false)
+      expect(described_class.exported_for?(project)).to be false
+    end
+  end
+
+  describe '.exported_project_ids' do
+    it 'keeps only the projects whose exports include location' do
+      SettingsService.new.activate_feature!('participation_location_tracking')
+      tracked = create(:project, track_participation_location: true)
+      untracked = create(:project)
+
+      expect(described_class.exported_project_ids([tracked.id, untracked.id])).to eq [tracked.id]
+    end
+  end
 end

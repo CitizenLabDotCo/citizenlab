@@ -84,5 +84,14 @@ RSpec.describe ParticipationTrackingService do
 
       expect(described_class.export_includes(project)).to eq []
     end
+
+    it 'is empty when private attributes are left out of exports' do
+      SettingsService.new.activate_feature!('participation_location_tracking')
+      config = AppConfiguration.instance
+      config.settings['core']['private_attributes_in_export'] = false
+      config.save!
+
+      expect(described_class.export_includes(project)).to eq []
+    end
   end
 end

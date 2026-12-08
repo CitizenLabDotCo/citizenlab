@@ -34,6 +34,15 @@ class ParticipationLocationService
         !!project&.track_participation_location
     end
 
+    def exported_for?(project)
+      enabled_for?(project) && ParticipationTrackingService.private_attributes_in_export?
+    end
+
+    # For exports spanning several projects.
+    def exported_project_ids(project_ids)
+      Project.where(id: project_ids).select { |project| exported_for?(project) }.map(&:id)
+    end
+
     private
 
     def should_track?(trackable)

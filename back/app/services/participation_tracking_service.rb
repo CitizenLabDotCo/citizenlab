@@ -11,7 +11,13 @@ class ParticipationTrackingService
     # The tracking associations worth preloading for an export of the
     # project: only those whose columns the export can include.
     def export_includes(project)
-      ParticipationLocationService.enabled_for?(project) ? [:participation_location] : []
+      ParticipationLocationService.exported_for?(project) ? [:participation_location] : []
+    end
+
+    # What we record is private data, so exports only include it where the
+    # platform allows private attributes in exports.
+    def private_attributes_in_export?
+      AppConfiguration.instance.settings.dig('core', 'private_attributes_in_export') != false
     end
 
     private

@@ -77,7 +77,7 @@ class WebApi::V1::CommentsController < ApplicationController
     authorize(project || :comment, :index_xlsx?)
 
     @comments = policy_scope(Comment)
-      .includes(:author, :idea, *ParticipationTrackingService.export_includes(project))
+      .includes(:author, :idea)
       .order(:lft)
     @comments = @comments.where(ideas: { project_id: UserRoleService.new.moderatable_projects(current_user) })
     @comments = @comments.where(ideas: { project_id: project.id }) if project
@@ -87,8 +87,7 @@ class WebApi::V1::CommentsController < ApplicationController
       service = XlsxService.new
       xlsx = service.generate_comments_xlsx(
         @comments.includes(author: :custom_field_answers),
-        view_private_attributes: true,
-        project: project
+        view_private_attributes: true
       )
       send_data xlsx, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', filename: 'comments.xlsx'
     end

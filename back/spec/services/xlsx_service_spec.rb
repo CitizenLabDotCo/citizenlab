@@ -232,6 +232,38 @@ describe XlsxService do
         )
       end
     end
+
+    describe 'participation location columns' do
+      let(:tracked_idea) { ideas.second }
+      let(:headers) { worksheet[0].cells.map(&:value) }
+      let(:city_of_row) { ->(row) { worksheet[row].cells.map(&:value)[headers.index('Participant city')] } }
+
+      before do
+        SettingsService.new.activate_feature!('participation_location_tracking')
+        tracked_idea.project.update!(track_participation_location: true)
+        create(:participation_location, trackable: tracked_idea, city: 'Brussels')
+        create(:participation_location, trackable: ideas.third, city: 'Ghent')
+      end
+
+      it 'are the last columns, filled in only for ideas of projects that track location' do
+        expect(headers.last).to eq 'Participant longitude'
+        expect(city_of_row.call(2)).to eq 'Brussels'
+        expect(city_of_row.call(3)).to be_blank
+      end
+
+      describe 'without private attributes' do
+        let(:xlsx) { service.generate_ideas_xlsx(ideas, view_private_attributes: false) }
+
+        it 'are left out' do
+          expect(headers).not_to include('Participant city')
+        end
+      end
+
+      it 'are left out when no exported project tracks location' do
+        tracked_idea.project.update!(track_participation_location: false)
+        expect(headers).not_to include('Participant city')
+      end
+    end
   end
 
   describe 'generate_comments_xlsx' do
@@ -263,7 +295,7 @@ describe XlsxService do
 
     describe 'participation location columns' do
       let(:project) { comments.first.idea.project }
-      let(:xlsx) { service.generate_comments_xlsx(comments, view_private_attributes: true, project: project) }
+      let(:xlsx) { service.generate_comments_xlsx(comments, view_private_attributes: true) }
       let(:location_headers) do
         ['Participant country', 'Participant region', 'Participant city', 'Participant latitude', 'Participant longitude']
       end
@@ -294,8 +326,24 @@ describe XlsxService do
         expect(city_of_row.call(1)).to be_blank
       end
 
-      describe 'without a project' do
-        let(:xlsx) { service.generate_comments_xlsx(comments, view_private_attributes: true) }
+      describe 'with comments from several projects' do
+        let(:other_comment) { create(:comment) }
+        let(:xlsx) { service.generate_comments_xlsx([*comments, other_comment], view_private_attributes: true) }
+
+        it 'are filled in only for comments of projects that track location' do
+          create(:participation_location, trackable: other_comment, city: 'Ghent')
+
+          expect(city_of_row.call(1)).to eq 'Brussels'
+          expect(city_of_row.call(comments.size + 1)).to be_blank
+        end
+      end
+
+      describe 'when private attributes are left out of exports' do
+        before do
+          config = AppConfiguration.instance
+          config.settings['core']['private_attributes_in_export'] = false
+          config.save!
+        end
 
         it 'are left out' do
           expect(headers).not_to include(*location_headers)
@@ -311,7 +359,7 @@ describe XlsxService do
       end
 
       describe 'without private attributes' do
-        let(:xlsx) { service.generate_comments_xlsx(comments, view_private_attributes: false, project: project) }
+        let(:xlsx) { service.generate_comments_xlsx(comments, view_private_attributes: false) }
 
         it 'are left out' do
           expect(headers).not_to include(*location_headers)

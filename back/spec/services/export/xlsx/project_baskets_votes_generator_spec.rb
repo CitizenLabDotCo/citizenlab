@@ -84,6 +84,16 @@ describe Export::Xlsx::ProjectBasketsVotesGenerator do
       expect(user_row[header_row.index('Participant city')]).to eq 'Brussels'
     end
 
+    it 'leaves out participant location when private attributes are left out of exports' do
+      SettingsService.new.activate_feature!('participation_location_tracking')
+      project.update!(track_participation_location: true)
+      config = AppConfiguration.instance
+      config.settings['core']['private_attributes_in_export'] = false
+      config.save!
+
+      expect(workbook.worksheets[1][0].cells.map(&:value)).not_to include('Participant city')
+    end
+
     it 'contains one column for each idea in a phase, on each respective worksheet' do
       3.times do |i|
         header_row = workbook.worksheets[i][0].cells.map(&:value)

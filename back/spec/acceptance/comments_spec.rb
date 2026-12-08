@@ -183,10 +183,10 @@ resource 'Comments' do
           expect(headers).to include('Participant city')
         end
 
-        example 'XLSX export without a project leaves the participant location out', document: false do
+        example 'XLSX export without a project also includes the participant location', document: false do
           do_request(project: nil)
           headers = RubyXL::Parser.parse_buffer(response_body).worksheets[0][0].cells.map(&:value)
-          expect(headers).not_to include('Participant city')
+          expect(headers).to include('Participant city')
         end
       end
     end
