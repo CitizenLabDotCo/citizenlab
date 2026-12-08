@@ -4,10 +4,10 @@ import { IUser } from 'api/users/types';
 
 import { ignoreNetworkErrors } from '.';
 
-// These tests describe when the session gets upgraded, only through what the module
-// can observe from the outside: whether the visitor is signed in (the API's answer to
-// /users/me, and the auth cookie), and the current-user stream. They don't depend on
-// how the module finds out whether the visitor is signed in.
+// The session upgrade tests describe when the session gets upgraded, only through
+// what the module can observe from the outside: whether the visitor is signed in
+// (the API's answer to /users/me, and the auth cookie), and the current-user stream.
+// They don't depend on how the module finds out whether the visitor is signed in.
 
 // Is the browser signed in? The API sets (or clears) the auth cookie and the
 // signed-in cookie together.
@@ -17,7 +17,12 @@ const user = { data: { id: 'user-id', type: 'user' } } as unknown as IUser;
 // What a request to a path fails with, if anything.
 let requestErrors: Record<string, unknown> = {};
 
-const mockFetcher = jest.fn(({ path }: { path: string }) => {
+type FetcherArgs = {
+  path: string;
+  body?: { pageview?: { client_path: string } };
+};
+
+const mockFetcher = jest.fn(({ path }: FetcherArgs) => {
   if (path in requestErrors) {
     return Promise.reject(requestErrors[path]);
   }
@@ -27,7 +32,7 @@ const mockFetcher = jest.fn(({ path }: { path: string }) => {
 });
 jest.mock('utils/cl-react-query/fetcher', () => ({
   __esModule: true,
-  default: (args: { path: string }) => mockFetcher(args),
+  default: (args: FetcherArgs) => mockFetcher(args),
 }));
 
 jest.mock('utils/auth/signedInCookie', () => ({
@@ -189,7 +194,7 @@ describe('impact tracking: failed requests', () => {
   const pageViewsSent = () =>
     mockFetcher.mock.calls
       .filter(([{ path }]) => path === pageViewPath)
-      .map(([args]) => args.body.pageview.client_path);
+      .map(([{ body }]) => body?.pageview?.client_path);
 
   // Starts a session and returns the subjects the app sends page changes to.
   const startSession = async ({
