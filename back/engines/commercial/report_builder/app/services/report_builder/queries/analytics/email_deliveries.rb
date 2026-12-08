@@ -14,7 +14,7 @@ module ReportBuilder
       deliveries = Analytics::FactEmailDelivery
         .left_joins(:dimension_date_sent, :dimension_project)
         .where(date_condition(:dimension_date_sent, start_at, end_at))
-        .where(project_condition(project_id))
+        .where(project_condition('dimension_project.id', project_id))
       deliveries = without_admins_and_moderators(deliveries, exclude_admins_and_moderators)
 
       date_group = "dimension_date_sent.#{interval(resolution)}"

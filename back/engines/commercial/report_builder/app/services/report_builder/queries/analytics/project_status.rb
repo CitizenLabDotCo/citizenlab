@@ -6,7 +6,7 @@ module ReportBuilder
       statuses = Analytics::FactProjectStatus
         .left_joins(:dimension_date, :dimension_project)
         .where(date_condition(:dimension_date, start_at, end_at))
-        .where(project_condition(project_id))
+        .where(project_condition('dimension_project.id', project_id))
 
       archived = project_count(statuses.where(status: 'archived'))
       finished = project_count(statuses.where(finished: true))

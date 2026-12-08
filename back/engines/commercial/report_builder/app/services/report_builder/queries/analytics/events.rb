@@ -58,7 +58,7 @@ module ReportBuilder
       events = Analytics::FactEvent
         .left_joins(date_dimension, :dimension_project)
         .where(date_condition(date_dimension, from, to))
-        .where(project_condition(project_id))
+        .where(project_condition('dimension_project.id', project_id))
 
       pluck_rows(events, 'count' => 'COUNT(*)')
     end

@@ -13,7 +13,7 @@ module ReportBuilder
       inputs = Analytics::FactPost
         .left_joins(:dimension_type, :dimension_project, :dimension_date_created)
         .where(dimension_type: { name: 'idea' }, publication_status: 'published')
-        .where(project_condition(project_id))
+        .where(project_condition('dimension_project.id', project_id))
         .where(date_condition(:dimension_date_created, start_at, end_at))
       inputs = without_admins_and_moderators(inputs, exclude_admins_and_moderators)
 
