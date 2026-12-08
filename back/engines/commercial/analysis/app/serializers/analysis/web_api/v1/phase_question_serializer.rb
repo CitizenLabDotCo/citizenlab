@@ -11,6 +11,9 @@ class Analysis::WebApi::V1::PhaseQuestionSerializer < WebApi::V1::BaseSerializer
   # read were relevant, and questions to ask next.
   attributes :looked_for, :matched_count, :follow_ups
 
+  # Per cited input id, the words of the input the answer quotes.
+  attributes :quotes
+
   belongs_to :chat, record_type: :phase_chat, serializer: ::Analysis::WebApi::V1::PhaseChatSerializer
 
   attribute :status do |question|

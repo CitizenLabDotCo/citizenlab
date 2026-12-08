@@ -14,6 +14,11 @@ class Analysis::WebApi::V1::PhaseChatSerializer < WebApi::V1::BaseSerializer
     chat.phase.project.title_multiloc
   end
 
+  # Says which Manage view of the phase the chat opens in.
+  attribute :participation_method do |chat|
+    chat.phase.participation_method
+  end
+
   belongs_to :phase, serializer: WebApi::V1::PhaseSerializer
   has_one :project, serializer: WebApi::V1::ProjectSerializer do |chat|
     chat.phase.project

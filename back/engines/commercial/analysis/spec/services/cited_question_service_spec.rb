@@ -46,19 +46,23 @@ RSpec.describe Analysis::CitedQuestionService do
         FOLLOW-UP: Where exactly?
         FOLLOW-UP: Who asks for it?
         FOLLOW-UP: A third one
+        QUOTE: [2] "more benches"
+        QUOTE: [9] not sent
+        QUOTE: no number
       RESPONSE
 
       expect(described_class.parse(response, 3)).to eq(
         answer: "People want benches [2].\n- Mostly in the park [1].",
         relevant: [1, 2],
         looked_for: 'Contributions about places to sit.',
-        follow_ups: ['Where exactly?', 'Who asks for it?']
+        follow_ups: ['Where exactly?', 'Who asks for it?'],
+        quotes: { 2 => 'more benches' }
       )
     end
 
     it 'takes a response without those lines as the answer' do
       expect(described_class.parse('People want benches [2].', 3)).to eq(
-        answer: 'People want benches [2].', relevant: [], looked_for: nil, follow_ups: []
+        answer: 'People want benches [2].', relevant: [], looked_for: nil, follow_ups: [], quotes: {}
       )
     end
 
@@ -115,6 +119,19 @@ RSpec.describe Analysis::CitedQuestionService do
         matched_count: 2,
         follow_ups: ['Where exactly?']
       )
+    end
+
+    it 'keeps the words quoted from each cited input, when the input has them' do
+      allow(llm).to receive(:chat).and_return(<<~RESPONSE)
+        ANSWER:
+        People want benches [2] and trees [1].
+
+        QUOTE: [2] "benches in  the park"
+        QUOTE: [1] Plant oaks
+      RESPONSE
+      service.execute
+
+      expect(question.reload.quotes).to eq({ bench_idea.id => 'benches in  the park' })
     end
 
     context 'when the question follows up in a chat' do

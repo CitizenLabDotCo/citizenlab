@@ -103,6 +103,7 @@ module Analysis
             looked_for: nil,
             matched_count: nil,
             follow_ups: [],
+            quotes: {},
             feedback: nil
           )
           SideFxQuestionService.new.after_regenerate(question, current_user)

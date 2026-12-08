@@ -29,7 +29,10 @@ module Analysis
     HISTORY_ANSWER_LENGTH = 1_500
     MAX_FOLLOW_UPS = 2
     # The lines that follow the answer in the response.
-    MARKERS = { relevant: 'RELEVANT:', looked_for: 'LOOKED FOR:', follow_up: 'FOLLOW-UP:' }.freeze
+    MARKERS = { relevant: 'RELEVANT:', looked_for: 'LOOKED FOR:', follow_up: 'FOLLOW-UP:', quote: 'QUOTE:' }.freeze
+    # A quote is a few words to point at in the input, not a whole input.
+    MAX_QUOTE_LENGTH = 300
+    QUOTE = /\A\[#?(\d+)\]\s*"?(.+?)"?\z/
     CITED_ID = /\[([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]/
 
     class TooManyInputsError < StandardError; end
@@ -71,7 +74,10 @@ module Analysis
         answer: answer_lines.join("\n").strip,
         relevant: values.call(MARKERS[:relevant]).flat_map { |line| cited_numbers(line, count) }.uniq,
         looked_for: values.call(MARKERS[:looked_for]).first.presence,
-        follow_ups: values.call(MARKERS[:follow_up]).compact_blank.first(MAX_FOLLOW_UPS)
+        follow_ups: values.call(MARKERS[:follow_up]).compact_blank.first(MAX_FOLLOW_UPS),
+        quotes: values.call(MARKERS[:quote]).filter_map { |line| line.match(QUOTE)&.captures }
+          .to_h { |number, words| [number.to_i, words.strip] }
+          .select { |number, words| number.between?(1, count) && words.present? }
       }
     end
 
@@ -115,8 +121,25 @@ module Analysis
         # Counted here rather than taken from the LLM: the relevant inputs it
         # named, and those it cited, as long as they were sent.
         matched_count: (relevant | cited).size,
-        follow_ups: parsed[:follow_ups]
+        follow_ups: parsed[:follow_ups],
+        quotes: quotes(parsed[:quotes], inputs, cited)
       }
+    end
+
+    # Per cited input, the words the LLM quotes from it. A quote that is not in
+    # the input word for word is dropped: the LLM made it up or reworded it.
+    def quotes(numbered_quotes, inputs, cited_ids)
+      numbered_quotes.each_with_object({}) do |(number, words), quotes|
+        input = inputs[number - 1]
+        next if cited_ids.exclude?(input.id) || words.length > MAX_QUOTE_LENGTH
+        next if squished(input_to_text.formatted(input)).downcase.exclude?(squished(words).downcase)
+
+        quotes[input.id] = words
+      end
+    end
+
+    def squished(text)
+      text.gsub(/\s+/, ' ').strip
     end
 
     # The stored inputs, most recent first, leaving out those that are gone or

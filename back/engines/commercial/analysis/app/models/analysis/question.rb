@@ -20,6 +20,7 @@
 #  follow_ups         :jsonb            not null
 #  feedback           :string
 #  listed_filters     :jsonb
+#  quotes             :jsonb            not null
 #
 # Indexes
 #

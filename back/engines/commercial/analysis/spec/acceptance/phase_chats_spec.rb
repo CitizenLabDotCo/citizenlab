@@ -51,7 +51,8 @@ resource 'Phase chats' do
       expect(response_data.first[:attributes]).to include(
         name: 'Trees',
         phase_title_multiloc: phase.title_multiloc.symbolize_keys,
-        project_title_multiloc: project.title_multiloc.symbolize_keys
+        project_title_multiloc: project.title_multiloc.symbolize_keys,
+        participation_method: 'ideation'
       )
       expect(response_data.first.dig(:relationships, :phase, :data, :id)).to eq phase.id
     end
