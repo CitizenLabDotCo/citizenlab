@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Analytics project status fact' do
+RSpec.describe Analytics::MultipleQueries, '#run' do
   before_all do
     create(:single_phase_ideation_project, admin_publication_attributes: { publication_status: 'archived' }) # open ended but archived
     create(:single_phase_ideation_project, admin_publication_attributes: { publication_status: 'draft' }, phase_attrs: { start_at: '2022-01-01', end_at: '2022-01-31' }) # ended but draft

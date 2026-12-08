@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Analytics participation fact' do
+RSpec.describe Analytics::MultipleQueries, '#run' do
   before_all do
     # Using UTC explicitly, because (unfortunately) the fact_participations view uses UTC when
     # converting created_at to dates instead of tenant timezone.

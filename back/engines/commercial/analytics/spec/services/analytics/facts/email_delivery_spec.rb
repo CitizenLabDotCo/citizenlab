@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Analytics email delivery fact' do
+RSpec.describe Analytics::MultipleQueries, '#run' do
   before_all do
     create(:delivery)
     campaign1 = create(:manual_project_participants_campaign) # Has a project context associated

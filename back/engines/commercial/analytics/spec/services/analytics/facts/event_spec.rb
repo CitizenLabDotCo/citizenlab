@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Analytics event fact' do
+RSpec.describe Analytics::MultipleQueries, '#run' do
   before_all do
     # Using UTC explicitly, because (unfortunately) the fact_events view uses UTC
     # instead of the tenant timezone when converting timestamps to dates.

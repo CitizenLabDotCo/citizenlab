@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Analytics session fact' do
+RSpec.describe Analytics::MultipleQueries, '#run' do
   before do
     create_list(:session, 5)
   end

@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Analytics registration fact' do
+RSpec.describe Analytics::MultipleQueries, '#run' do
   before_all do
     # Create associated date dimensions
     create(:dimension_date, date: Date.new(2022, 8, 1))
