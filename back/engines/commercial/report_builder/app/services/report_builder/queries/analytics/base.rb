@@ -44,6 +44,13 @@ class ReportBuilder::Queries::Analytics::Base < ReportBuilder::Queries::Base
     RESOLUTION_TO_INTERVAL.fetch(resolution || 'month')
   end
 
+  # The live endpoint authorizes a moderator on the project and phase ids in the
+  # props. A query that does not filter on one of them refuses it, because it
+  # would return data from outside that project or phase.
+  def refuse_unfiltered_ids!(*ids)
+    raise Pundit::NotAuthorizedError if ids.any?(&:present?)
+  end
+
   # Keeps participations without a known user (e.g. anonymous ones), since we
   # cannot tell whether they were made by an admin or moderator.
   def exclude_admins_and_moderators_filter(exclude_admins_and_moderators)

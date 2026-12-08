@@ -144,6 +144,28 @@ resource 'Graph data units' do
       end
     end
 
+    describe 'when a moderator sends their own id to a query that does not filter on it' do
+      let(:own_phase) { create(:phase, project: project, start_at: 10.days.from_now, end_at: 20.days.from_now) }
+
+      before { header_token_for create(:project_moderator, projects: [project]) }
+
+      {
+        'FirstSessionDateWidget' => %i[project_id phase_id]
+      }.each do |name, refused_ids|
+        refused_ids.each do |refused_id|
+          context "with a #{refused_id} for #{name}" do
+            let(:resolved_name) { name }
+            let(:props) { { refused_id => refused_id == :project_id ? project.id : own_phase.id } }
+
+            example 'returns 401 (Unauthorized)', document: false do
+              do_request
+              assert_status 401
+            end
+          end
+        end
+      end
+    end
+
     include_examples 'not authorized to visitors'
     include_examples 'not authorized to normal users'
   end

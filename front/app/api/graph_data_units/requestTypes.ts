@@ -21,7 +21,8 @@ export type ResolvedName =
   | 'ProjectsWidget'
   | 'ProjectsTimelineWidget'
   | 'DeviceTypesWidget'
-  | 'InternalAdoptionWidget';
+  | 'InternalAdoptionWidget'
+  | 'FirstSessionDateWidget';
 
 export interface BaseParams {
   resolved_name: ResolvedName;
@@ -44,7 +45,8 @@ export type ParametersLive =
   | ProjectsParams
   | ProjectsTimelineParams
   | DeviceTypesParams
-  | InternalAdoptionParams;
+  | InternalAdoptionParams
+  | FirstSessionDateParams;
 
 export type GroupMode = 'user_field' | 'survey_question';
 export type OptionsSortOrder = 'count' | 'original';
@@ -219,6 +221,11 @@ export interface InternalAdoptionProps
 export interface InternalAdoptionParams extends BaseParams {
   resolved_name: 'InternalAdoptionWidget';
   props: InternalAdoptionProps;
+}
+
+export interface FirstSessionDateParams extends BaseParams {
+  resolved_name: 'FirstSessionDateWidget';
+  props: Record<string, never>;
 }
 
 // published

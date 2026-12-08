@@ -20,6 +20,7 @@ import {
 // Response types
 import { DemographicsResponse } from './responseTypes/DemographicsWidget';
 import { DeviceTypesResponse } from './responseTypes/DeviceTypesWidget';
+import { FirstSessionDateResponse } from './responseTypes/FirstSessionDateWidget';
 import { InternalAdoptionResponse } from './responseTypes/InternalAdoptionWidget';
 import { MethodsUsedResponse } from './responseTypes/MethodsUsedWidget';
 import { MostReactedIdeasResponse } from './responseTypes/MostReactedIdeasWidget';
@@ -293,5 +294,12 @@ export const useDeviceTypesLive = (props: DeviceTypesProps) => {
   return useGraphDataUnitsLive<DeviceTypesResponse>({
     resolved_name: 'DeviceTypesWidget',
     props,
+  });
+};
+
+export const useFirstSessionDateLive = () => {
+  return useGraphDataUnitsLive<FirstSessionDateResponse>({
+    resolved_name: 'FirstSessionDateWidget',
+    props: {},
   });
 };
