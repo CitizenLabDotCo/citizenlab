@@ -2027,7 +2027,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.reportTemplatePhase": "Posms, no kura veidot",
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.retryListLoad": "Mēģināt vēlreiz",
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratch": "Sākt no nulles",
-  "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratchDescription": "Tukša atskaite, ko veidojat pa blokiem.",
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratchDescription": "Tukša atskaite, kuru jūs veidojat pa blokiem.",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.cause": "Cēlonis",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.earlier": "Agrāk",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.emailColumn": "E-pasts",
