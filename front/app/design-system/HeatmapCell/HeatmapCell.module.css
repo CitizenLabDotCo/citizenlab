@@ -21,20 +21,26 @@
   color: var(--gv-text-secondary);
 }
 
-/* Figma names surface/filter-on, which has no token: surface/info is the
-   nearest (teal-50 for #E5F5F7). */
+/* Figma's Above and Below fills and their hovers have no tokens yet (the
+   nearest, surface/info and surface/danger, are visibly lighter or redder).
+   They stay local until the design system adds them. */
+.heatmapCell {
+  --heatmap-above: #e5f5f7;
+  --heatmap-above-hovered: #dcebed;
+  --heatmap-below: #fde9e8;
+  --heatmap-below-hovered: #f3e0df;
+}
+
 .above {
-  background: var(--gv-surface-info);
+  background: var(--heatmap-above);
 }
 
 .neutral {
   background: var(--gv-surface-control-subtle);
 }
 
-/* Figma names surface/danger-subtle, which has no token: surface/danger is
-   the nearest (red at 12% for #FDE9E8). */
 .below {
-  background: var(--gv-surface-danger);
+  background: var(--heatmap-below);
 }
 
 .pressable {
@@ -44,26 +50,16 @@
     var(--gv-motion-easing-standard);
 }
 
-/* Hovered: one step darker. Without darker tokens for these fills, a
-   translucent layer over the fill darkens it. */
 .pressable[data-hovered].above {
-  background: linear-gradient(
-      var(--gv-surface-selected-row),
-      var(--gv-surface-selected-row)
-    ),
-    var(--gv-surface-info);
+  background: var(--heatmap-above-hovered);
 }
 
 .pressable[data-hovered].neutral {
-  background: var(--gv-surface-muted);
+  background: var(--gv-surface-muted-hovered);
 }
 
 .pressable[data-hovered].below {
-  background: linear-gradient(
-      var(--gv-surface-danger-hovered),
-      var(--gv-surface-danger-hovered)
-    ),
-    var(--gv-surface-danger);
+  background: var(--heatmap-below-hovered);
 }
 
 /* Selected: the cell a finding opened, outlined 2 px in text/primary. */
