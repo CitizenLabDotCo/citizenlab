@@ -97,9 +97,12 @@ class ImpactStatsService
     ended.where.not(id: budgeting).sum(:votes_count) + IdeasPhase.where(phase: budgeting).sum(:baskets_count)
   end
 
-  # All phases: votes entered by hand are already public while a phase runs.
+  # All phases: votes entered by hand are already public while a phase runs. Summed per
+  # idea, not per phase: the amount is stored on the idea, so an idea in two voting
+  # phases is in both phases' manual_votes_count.
   def offline_votes(projects)
-    Phase.where(project: projects).sum(:manual_votes_count)
+    voting_phases = Phase.where(project: projects, participation_method: 'voting')
+    published_inputs(projects).where(id: IdeasPhase.where(phase: voting_phases).select(:idea_id)).sum(:manual_votes_amount)
   end
 
   def events_held(projects)

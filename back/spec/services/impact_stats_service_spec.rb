@@ -144,11 +144,22 @@ describe ImpactStatsService, :clear_cache do
     it 'counts offline votes from all phases' do
       ended = voting_phase(:budgeting_phase, project)
       running = voting_phase(:single_voting_phase, project, ended: false)
-      ended.update_columns(manual_votes_count: 2)
-      running.update_columns(manual_votes_count: 3)
-      voting_phase(:single_voting_phase, outside).update_columns(manual_votes_count: 13)
+      create(:idea, project: project, phases: [ended], manual_votes_amount: 2)
+      create(:idea, project: project, phases: [running], manual_votes_amount: 3)
+      outside_phase = voting_phase(:single_voting_phase, outside)
+      create(:idea, project: outside, phases: [outside_phase], manual_votes_amount: 13)
 
       expect(figures[:offline_votes]).to eq 5
+    end
+
+    it 'counts the offline votes of an idea in two voting phases once' do
+      first = voting_phase(:single_voting_phase, project)
+      second = voting_phase(:single_voting_phase, project, ended: false)
+      create(:idea, project: project, phases: [first, second], manual_votes_amount: 4)
+      [first, second].each(&:update_manual_votes_count!)
+
+      expect(first.manual_votes_count + second.manual_votes_count).to eq 8
+      expect(figures[:offline_votes]).to eq 4
     end
   end
 
