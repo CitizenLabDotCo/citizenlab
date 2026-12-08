@@ -273,6 +273,7 @@ en:
         other: '%{count} responses'
   xlsx_export:
     anonymous: 'Anonymous'
+    no_phase_sheet: 'No phase'
     column_headers:
       assignee_fullname: 'Assignee'
       assignee_email: 'Assignee email'
@@ -299,6 +300,11 @@ en:
       longitude: 'Longitude'
       neutral_reactions_count: 'Unsure'
       participants: 'Participants'
+      participation_location_city: 'Participant city'
+      participation_location_country: 'Participant country'
+      participation_location_latitude: 'Participant latitude'
+      participation_location_longitude: 'Participant longitude'
+      participation_location_region: 'Participant region'
       picks: 'Picks'
       project: 'Project'
       published_at: 'Published at'

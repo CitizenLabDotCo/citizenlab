@@ -440,6 +440,11 @@ pa-IN:
       manual_votes: ਔਫਲਾਈਨ ਵੋਟਾਂ
       neutral_reactions_count: ਅਨਿਸ਼ਚਿਤ
       participants: ਭਾਗ ਲੈਣ ਵਾਲੇ
+      participation_location_city: ਭਾਗੀਦਾਰ ਦਾ ਸ਼ਹਿਰ
+      participation_location_country: ਭਾਗੀਦਾਰ ਦਾ ਦੇਸ਼
+      participation_location_latitude: ਭਾਗੀਦਾਰ ਦਾ ਵਿਥਕਾਰ
+      participation_location_longitude: ਭਾਗੀਦਾਰ ਦਾ ਲੰਬਕਾਰ
+      participation_location_region: ਭਾਗੀਦਾਰ ਦਾ ਖੇਤਰ
       picks: ਪਿਕਸ
       project: ਪ੍ਰੋਜੈਕਟ
       published_at: "'ਤੇ ਪ੍ਰਕਾਸ਼ਿਤ"
@@ -450,3 +455,4 @@ pa-IN:
       title: ਸਿਰਲੇਖ
       user_data: ਉਪਭੋਗਤਾ ਡੇਟਾ
       votes_count: ਵੋਟਾਂ
+    no_phase_sheet: ਕੋਈ ਪੜਾਅ ਨਹੀਂ

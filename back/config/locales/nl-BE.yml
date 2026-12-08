@@ -440,6 +440,11 @@ nl-BE:
       manual_votes: Offline stemmen
       neutral_reactions_count: Onzeker
       participants: Deelnemers
+      participation_location_city: Stad van deelnemer
+      participation_location_country: Land van deelnemer
+      participation_location_latitude: Breedtegraad van deelnemer
+      participation_location_longitude: Lengtegraad van deelnemer
+      participation_location_region: Regio van deelnemer
       picks: Keuzes
       project: Project
       published_at: Gepubliceerd om
@@ -450,3 +455,4 @@ nl-BE:
       title: Naam
       user_data: Gebruikersgegevens
       votes_count: Stemmen
+    no_phase_sheet: Geen fase
