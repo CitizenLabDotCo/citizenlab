@@ -49,14 +49,19 @@ export type SetupReviewCard =
 
 // The channels a manager turns on or off per phase. Online and phone are
 // always on.
-export const phaseChannels = [
+// Keeps the literal types while checking every entry is a channel (written
+// without `satisfies`, which the dead code check misreads as exports).
+const ideaChannelList = <T extends readonly IdeaChannel[]>(channels: T) =>
+  channels;
+
+export const phaseChannels = ideaChannelList([
   'paper',
   'spreadsheet',
   'email',
   'whatsapp',
   'audio',
   'sms',
-] as const satisfies readonly IdeaChannel[];
+] as const);
 
 export type PhaseChannel = (typeof phaseChannels)[number];
 
