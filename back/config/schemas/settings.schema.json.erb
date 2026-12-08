@@ -959,7 +959,7 @@
       "participation_device_tracking": {
         "type": "object",
         "title": "Participation device tracking",
-        "description": "US Only: Privacy is a slightly grey area for now. Lets admins turn on participant device tracking per project. When on, we record the device of participants when they post ideas, comments, survey responses or votes themselves (a device ID, the device type, the browser and the operating system), and add it to exports. The device ID is a one-way hash of the IP address and browser, the same for one device within a project, which helps spot one person taking part several times. Nothing is recorded for anonymous posts. Exports leave it out when private attributes in exports are disabled. IP addresses are not stored.",
+        "description": "US Only: Privacy is a slightly grey area for now. Lets admins turn on participant device tracking per project. When on, we record the device of participants when they post ideas, comments, survey responses, reactions or votes themselves (a device ID, the device type, the browser and the operating system), and add it to exports (reactions are not exported yet). The device ID is a one-way hash of the IP address and browser, the same for one device within a project, which helps spot one person taking part several times. Nothing is recorded for anonymous posts. Exports leave it out when private attributes in exports are disabled. IP addresses are not stored.",
         "additionalProperties": false,
         "required": ["allowed", "enabled"],
         "properties": {
