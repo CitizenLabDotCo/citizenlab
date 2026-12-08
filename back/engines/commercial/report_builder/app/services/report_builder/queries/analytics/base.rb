@@ -97,6 +97,15 @@ class ReportBuilder::Queries::Analytics::Base < ReportBuilder::Queries::Base
     { dimension => { date: from..to } }
   end
 
+  # A condition on the project dimension, for one project id or a list of them.
+  # A blank id in a list matches rows without a project.
+  def project_condition(project_id)
+    return {} if project_id.blank?
+
+    ids = project_id.is_a?(Array) ? project_id.map(&:presence) : project_id
+    { dimension_project: { id: ids } }
+  end
+
   def check_date!(date)
     Date.parse(date)
   rescue Date::Error
