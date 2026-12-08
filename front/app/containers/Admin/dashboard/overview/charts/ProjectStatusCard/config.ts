@@ -1,10 +1,6 @@
-import { Query, QuerySchema } from 'api/analytics/types';
+import { ProjectStatusParams } from 'api/graph_data_units/requestTypes';
 
 import { formatCountValue } from 'components/admin/GraphCards/_utils/parse';
-import {
-  getDateFilter,
-  getProjectFilter,
-} from 'components/admin/GraphCards/_utils/query';
 
 import { underscoreCase } from '../../../../../../components/admin/GraphCards/StatCard/useStatCard/parse';
 import {
@@ -86,58 +82,18 @@ export const projectStatusConfig: StatCardConfig = {
     return cardData;
   },
 
-  // Analytics API query
+  // Named query and its props. Within a date range the back end returns only
+  // the archived and finished counts.
   queryHandler: ({
     projectId,
     startAtMoment,
     endAtMoment,
-  }: StatCardProps): Query => {
-    const queryBase = (
-      status?: 'published' | 'archived' | 'draft',
-      finished?: boolean
-    ): QuerySchema => {
-      const querySchema: QuerySchema = {
-        fact: 'project_status',
-        aggregations: {
-          all: 'count',
-        },
-      };
-
-      const statusFilter = status === undefined ? {} : { status };
-      const finishedFilter = finished === undefined ? {} : { finished };
-
-      const filters = {
-        ...statusFilter,
-        ...finishedFilter,
-        ...getDateFilter(`dimension_date`, startAtMoment, endAtMoment),
-        ...getProjectFilter('dimension_project', projectId),
-      };
-      if (Object.keys(filters).length !== 0) {
-        querySchema.filters = filters;
-      }
-
-      return querySchema;
-    };
-
-    const queryTotal: QuerySchema = queryBase();
-    const queryActive: QuerySchema = queryBase('published');
-    const queryArchived: QuerySchema = queryBase('archived');
-    const queryFinished: QuerySchema = queryBase(undefined, true);
-    const queryDraft: QuerySchema = queryBase('draft', false);
-
-    // Remove the total and active queries if there are start and end date filters
-    let returnQuery = [
-      queryTotal,
-      queryActive,
-      queryArchived,
-      queryFinished,
-      queryDraft,
-    ];
-    if (startAtMoment && endAtMoment) {
-      returnQuery = [queryArchived, queryFinished];
-    }
-    return {
-      query: returnQuery,
-    };
-  },
+  }: StatCardProps): ProjectStatusParams => ({
+    resolved_name: 'ProjectStatusWidget',
+    props: {
+      project_id: projectId,
+      start_at: startAtMoment?.local().format('YYYY-MM-DD'),
+      end_at: endAtMoment?.local().format('YYYY-MM-DD'),
+    },
+  }),
 };

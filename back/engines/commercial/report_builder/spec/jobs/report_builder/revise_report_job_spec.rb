@@ -52,6 +52,10 @@ RSpec.describe ReportBuilder::ReviseReportJob do
       .to receive(:stopped_because).and_return(stopped)
   end
 
+  it 'runs below the default priority, on the worker threads that take any job' do
+    expect(described_class.priority).to eq 60
+  end
+
   describe '#perform_later with tracking', :active_job_que_adapter do
     it 'creates a tracker on the report, in the project of its phase' do
       job = nil

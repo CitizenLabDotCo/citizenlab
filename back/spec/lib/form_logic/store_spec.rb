@@ -16,9 +16,9 @@ RSpec.describe FormLogic::Store do
   let!(:end_page) { create(:custom_field_form_end_page, resource: form) }
 
   def rows
-    FormLogicRule.where(form_id: form.id).includes(conditions: :condition_options).order(:page_id, :field_id, :position).map do |rule|
+    FormLogicRule.where(form_id: form.id).includes(conditions: :condition_options).order(:jump_from_page_id, :field_id, :position).map do |rule|
       {
-        owner: rule.page_id || rule.field_id, action: rule.action, position: rule.position, match: rule.match,
+        owner: rule.jump_from_page_id || rule.field_id, action: rule.action, position: rule.position, match: rule.match,
         target: rule.target_end ? :end : rule.target_page_id,
         conditions: rule.conditions.map do |condition|
           [condition.source_field_id, condition.operator, condition.value, condition.condition_options.map(&:option_id).sort].compact
