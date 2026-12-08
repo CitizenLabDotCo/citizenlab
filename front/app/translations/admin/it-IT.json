@@ -1444,6 +1444,7 @@
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.embedCode": "Codice di incorporamento",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.videoEmbed": "Incorpora video",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.warningEmbedCode": "ATTENZIONE: NON INCOLLARE CODICE DA FONTI NON ATTENDIBILI. Utilizza solo codici di incorporamento provenienti da piattaforme video affidabili come YouTube o Vimeo.",
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": "{days, plural, =0 {Inizia tra meno di un giorno} one {Inizia tra # giorno} other {Inizia tra # giorni}}",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": "Inizia tra {weeks} settimane",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xDaysAgo": "{days} giorni fa",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xWeeksAgo": "{weeks} settimane fa",

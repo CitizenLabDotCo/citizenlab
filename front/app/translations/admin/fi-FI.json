@@ -1444,6 +1444,7 @@
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.embedCode": "Upota koodi",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.videoEmbed": "Videon upottaminen",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.warningEmbedCode": "VAROITUS: ÄLÄ LIITÄ KOODIÄ EPÄLUOTETTAVISTA LÄHTEISTÄ. Käytä upotuskoodeja vain luotettavilta videoalustoilta, kuten YouTubesta tai Vimeosta.",
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": "{days, plural, =0 {Alkaa alle vuorokauden kuluttua} one {Alkaa # päivän kuluttua} other {Alkaa # päivän kuluttua}}",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": "Alkaa {weeks} viikon kuluttua",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xDaysAgo": "{days} päivää sitten",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xWeeksAgo": "{weeks} viikkoa sitten",

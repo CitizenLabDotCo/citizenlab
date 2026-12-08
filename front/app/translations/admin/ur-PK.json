@@ -1444,6 +1444,7 @@
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.embedCode": "ایمبیڈ کوڈ",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.videoEmbed": "ویڈیو ایمبیڈ کریں۔",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.warningEmbedCode": "انتباہ: غیر معتبر ذرائع سے کوڈ پیسٹ نہ کریں۔ صرف YouTube یا Vimeo جیسے بھروسہ مند ویڈیو پلیٹ فارمز سے ایمبیڈ کوڈز استعمال کریں۔",
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": "{days, plural, =0 {ایک دن سے کم وقت میں شروع ہو رہا ہے} one {# دن میں شروع ہو رہا ہے} other {# دنوں میں شروع ہو رہا ہے}}",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": "{weeks} ہفتوں میں شروع ہو رہا ہے۔",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xDaysAgo": "{days} دن پہلے",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xWeeksAgo": "{weeks} ہفتے پہلے",

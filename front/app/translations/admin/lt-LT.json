@@ -1444,6 +1444,7 @@
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.embedCode": "Įterpimo kodas",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.videoEmbed": "Vaizdo įrašo įterpimas",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.warningEmbedCode": "ĮSPĖJIMAS: NEKLIJUOKITE KODO IŠ NEPATIKIMŲ ŠALTINIŲ. Naudokite tik patikimų vaizdo įrašų platformų, tokių kaip \"YouTube\" ar \"Vimeo\", įterpimo kodus.",
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": "{days, plural, =0 {Prasidės mažiau nei po dienos} one {Prasidės po # dienos} few {Prasidės po # dienų} other {Prasidės po # dienų}}",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": "Nuo {weeks} savaičių",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xDaysAgo": "{days} prieš keletą dienų",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xWeeksAgo": "{weeks} prieš kelias savaites",

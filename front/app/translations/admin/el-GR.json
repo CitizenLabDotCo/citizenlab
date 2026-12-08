@@ -1444,6 +1444,7 @@
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.embedCode": "Κώδικας ενσωμάτωσης",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.videoEmbed": "Ενσωμάτωση βίντεο",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.warningEmbedCode": "ΠΡΟΕΙΔΟΠΟΙΗΣΗ: ΜΗΝ ΕΠΙΚΟΛΛΑΤΕ ΚΩΔΙΚΑ ΑΠΟ ΜΗ ΕΜΠΙΣΤΕΣ ΠΗΓΕΣ. Χρησιμοποιήστε μόνο κώδικες ενσωμάτωσης από έμπιστες πλατφόρμες βίντεο όπως το YouTube ή το Vimeo.",
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": "{days, plural, =0 {Ξεκινά σε λιγότερο από μία ημέρα} one {Ξεκινά σε # ημέρα} other {Ξεκινά σε # ημέρες}}",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": "Ξεκινά σε {weeks} εβδομάδες",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xDaysAgo": "{days} ημέρες πριν",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xWeeksAgo": "πριν από {weeks} εβδομάδες",

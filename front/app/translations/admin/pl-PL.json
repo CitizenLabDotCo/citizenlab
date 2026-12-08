@@ -1444,6 +1444,7 @@
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.embedCode": "Kod osadzania",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.videoEmbed": "Video Embed",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.warningEmbedCode": "OSTRZEŻENIE: NIE WKLEJAJ KODU Z NIEZAUFANYCH ŹRÓDEŁ. Używaj tylko kodów osadzania z zaufanych platform wideo, takich jak YouTube lub Vimeo.",
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": "{days, plural, =0 {Rozpocznie się za mniej niż jeden dzień} one {Rozpocznie się za # dzień} few {Rozpocznie się za # dni} many {Rozpocznie się za # dni} other {Rozpocznie się za # dni}}",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": "Od {weeks} tygodni",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xDaysAgo": "{days} dni temu",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xWeeksAgo": "{weeks} tygodnie temu",
