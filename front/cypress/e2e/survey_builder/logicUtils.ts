@@ -12,7 +12,11 @@ export type SavedJump = {
   when: { field: string; op: string; value?: unknown };
   goto: string;
 };
-export type SavedLogic = { jumps?: SavedJump[]; next?: string };
+export type SavedLogic = {
+  jumps?: SavedJump[];
+  next?: string;
+  display?: SavedJump['when'];
+};
 
 export type CustomFieldResource = {
   id: string;
