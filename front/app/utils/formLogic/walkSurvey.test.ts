@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import { Answers, Program } from './types';
+import { Answers, FormField } from './types';
 import { walkSurvey } from './walkSurvey';
 
 const FIXTURE_DIR = path.resolve(
@@ -13,7 +13,7 @@ const FIXTURE_DIR = path.resolve(
 
 interface FixtureCase {
   description: string;
-  program: Program | string;
+  form: Form | string;
   answers: Answers;
   raises?: string;
   expected?: {
@@ -24,9 +24,13 @@ interface FixtureCase {
   };
 }
 
+interface Form {
+  fields: FormField[];
+}
+
 interface FixtureFile {
   description: string;
-  programs?: Record<string, Program>;
+  forms?: Record<string, Form>;
   cases: FixtureCase[];
 }
 
@@ -39,10 +43,10 @@ const files = fs
 const readFixture = (name: string): FixtureFile =>
   JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, name), 'utf8'));
 
-const resolveProgram = (fixture: FixtureFile, program: Program | string) => {
-  if (typeof program !== 'string') return program;
-  const named = fixture.programs?.[program];
-  if (!named) throw new Error(`Unknown program ${program}`);
+const resolveForm = (fixture: FixtureFile, form: Form | string) => {
+  if (typeof form !== 'string') return form;
+  const named = fixture.forms?.[form];
+  if (!named) throw new Error(`Unknown form ${form}`);
   return named;
 };
 
@@ -63,14 +67,14 @@ describe('walkSurvey', () => {
     it.each(fixture.cases.map((c) => [c.description, c] as const))(
       '%s',
       (_description, testCase) => {
-        const program = resolveProgram(fixture, testCase.program);
+        const { fields } = resolveForm(fixture, testCase.form);
 
         if (testCase.raises) {
-          expect(() => walkSurvey(program, testCase.answers)).toThrow();
+          expect(() => walkSurvey(fields, testCase.answers)).toThrow();
           return;
         }
 
-        const walk = walkSurvey(program, testCase.answers);
+        const walk = walkSurvey(fields, testCase.answers);
         expect({
           path: walk.path,
           visible_ids: walk.visibleIds,

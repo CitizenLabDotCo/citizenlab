@@ -1,16 +1,8 @@
-const glob = require('glob');
+const { glob } = require('glob');
 const fs = require('fs');
 
 const globPromise = (pattern, ignorePattern) =>
-  new Promise((resolve, reject) => {
-    glob(pattern, { ignore: ignorePattern || [] }, (error, data) => {
-      if (error) {
-        reject(error);
-      } else {
-        resolve(data);
-      }
-    });
-  });
+  glob(pattern, { ignore: ignorePattern || [] });
 
 const readFilePromise = (fileName) =>
   new Promise((resolve, reject) => {

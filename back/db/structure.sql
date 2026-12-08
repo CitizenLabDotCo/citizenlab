@@ -406,7 +406,7 @@ DROP INDEX IF EXISTS public.index_groups_permissions_on_group_id;
 DROP INDEX IF EXISTS public.index_groups_on_slug;
 DROP INDEX IF EXISTS public.index_global_topics_on_include_in_onboarding;
 DROP INDEX IF EXISTS public.index_form_logic_rules_on_target_page_id;
-DROP INDEX IF EXISTS public.index_form_logic_rules_on_page_id_and_position;
+DROP INDEX IF EXISTS public.index_form_logic_rules_on_jump_from_page_id_and_position;
 DROP INDEX IF EXISTS public.index_form_logic_rules_on_form_id;
 DROP INDEX IF EXISTS public.index_form_logic_rules_on_field_id_and_action_and_position;
 DROP INDEX IF EXISTS public.index_form_logic_conditions_on_source_field_id;
@@ -1353,7 +1353,8 @@ CREATE TABLE public.ai_assistant_runs (
     cancel_requested_at timestamp(6) without time zone,
     applied_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    checkpoint jsonb
 );
 
 
@@ -3073,7 +3074,7 @@ CREATE TABLE public.form_logic_conditions (
 CREATE TABLE public.form_logic_rules (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     form_id uuid NOT NULL,
-    page_id uuid,
+    jump_from_page_id uuid,
     field_id uuid,
     action character varying NOT NULL,
     "position" integer NOT NULL,
@@ -3084,7 +3085,7 @@ CREATE TABLE public.form_logic_rules (
     updated_at timestamp(6) without time zone NOT NULL,
     CONSTRAINT form_logic_rules_action CHECK (((action)::text = ANY ((ARRAY['jump'::character varying, 'display'::character varying, 'required_if'::character varying])::text[]))),
     CONSTRAINT form_logic_rules_match CHECK (((match)::text = ANY ((ARRAY['all'::character varying, 'any'::character varying])::text[]))),
-    CONSTRAINT form_logic_rules_owner CHECK (((((action)::text = 'jump'::text) AND (page_id IS NOT NULL) AND (field_id IS NULL)) OR (((action)::text <> 'jump'::text) AND (field_id IS NOT NULL) AND (page_id IS NULL)))),
+    CONSTRAINT form_logic_rules_owner CHECK (((((action)::text = 'jump'::text) AND (jump_from_page_id IS NOT NULL) AND (field_id IS NULL)) OR (((action)::text <> 'jump'::text) AND (field_id IS NOT NULL) AND (jump_from_page_id IS NULL)))),
     CONSTRAINT form_logic_rules_target CHECK (((((action)::text = 'jump'::text) AND ((target_page_id IS NOT NULL) <> target_end)) OR (((action)::text <> 'jump'::text) AND (target_page_id IS NULL) AND (NOT target_end))))
 );
 
@@ -7531,7 +7532,7 @@ CREATE UNIQUE INDEX index_analytics_dimension_locales_on_name ON public.analytic
 -- Name: index_analytics_dimension_types_on_name_and_parent; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_analytics_dimension_types_on_name_and_parent ON public.analytics_dimension_types USING btree (name, parent);
+CREATE UNIQUE INDEX index_analytics_dimension_types_on_name_and_parent ON public.analytics_dimension_types USING btree (name, parent) NULLS NOT DISTINCT;
 
 
 --
@@ -8312,10 +8313,10 @@ CREATE INDEX index_form_logic_rules_on_form_id ON public.form_logic_rules USING 
 
 
 --
--- Name: index_form_logic_rules_on_page_id_and_position; Type: INDEX; Schema: public; Owner: -
+-- Name: index_form_logic_rules_on_jump_from_page_id_and_position; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_form_logic_rules_on_page_id_and_position ON public.form_logic_rules USING btree (page_id, "position") WHERE (page_id IS NOT NULL);
+CREATE UNIQUE INDEX index_form_logic_rules_on_jump_from_page_id_and_position ON public.form_logic_rules USING btree (jump_from_page_id, "position") WHERE (jump_from_page_id IS NOT NULL);
 
 
 --
@@ -10316,7 +10317,7 @@ ALTER TABLE ONLY public.email_campaigns_campaigns_groups
 --
 
 ALTER TABLE ONLY public.form_logic_rules
-    ADD CONSTRAINT fk_rails_71dbc553d6 FOREIGN KEY (page_id) REFERENCES public.custom_fields(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_rails_71dbc553d6 FOREIGN KEY (jump_from_page_id) REFERENCES public.custom_fields(id) ON DELETE CASCADE;
 
 
 --
@@ -11294,6 +11295,9 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208120000'),
+('20261207180100'),
+('20261207130000'),
 ('20261203150100'),
 ('20261203120000'),
 ('20261202115900'),

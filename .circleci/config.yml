@@ -1003,6 +1003,23 @@ jobs:
           key: v2-npm-cache-{{ checksum "package-lock.json" }}
       - run: npm run lint
 
+  front-typecheck:
+    docker:
+      - image: citizenlabdotco/cl2-devops-front-buildenv
+    resource_class: medium+
+    working_directory: ~/citizenlab/front
+    steps:
+      - shallow-clone
+      - restore_cache:
+          keys:
+            - v2-npm-cache-{{ checksum "package-lock.json" }}
+      - <<: *install-front-dependencies
+      - save_cache:
+          paths:
+            - /root/.npm
+          key: v2-npm-cache-{{ checksum "package-lock.json" }}
+      - run: npm run typecheck
+
   front-license-check:
     docker:
       - image: cimg/ruby:3.3-node
@@ -1850,6 +1867,13 @@ workflows:
               ignore:
                 - crowdin_master
                 - /l10n_.*/
+      - front-typecheck:
+          context: citizenlab-ee-environment
+          filters:
+            branches:
+              ignore:
+                - crowdin_master
+                - /l10n_.*/
       - front-detect-deadcode:
           context: citizenlab-ee-environment
           filters:
@@ -1893,6 +1917,7 @@ workflows:
             - front-test
             - front-build
             - front-license-check
+            - front-typecheck
           filters:
             branches:
               only:

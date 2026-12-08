@@ -206,13 +206,11 @@ describe IdeaCustomFieldsService do
         _multi_select_option = create(:custom_field_option, custom_field: multi_select_field)
         map_field = create(:custom_field_point, resource: custom_form, map_config: create(:map_config))
         map_field_no_config = create(:custom_field_point, resource: custom_form)
-        select_field.update!(logic: {
-          rules: [
-            { if: select_option.id, goto_page_id: page3.id },
-            { if: 'no_answer', goto_page_id: page3.id }
-          ]
-        })
-        page2.update!(logic: { next_page_id: page3.id })
+        store_field_logic(page1, { 'jumps' => [
+          jump(select_field, :one_of, [select_option.id], goto: page3),
+          jump(select_field, :absent, goto: page3)
+        ] })
+        store_field_logic(page2, { 'next' => page3.id })
 
         expect(CustomField.count).to eq 9
         expect(CustomMaps::MapConfig.count).to eq 1
@@ -225,22 +223,18 @@ describe IdeaCustomFieldsService do
 
         # page 1
         expect(fields[0].id).not_to eq page1.id
+        expect(fields[0].logic).to eq({ 'jumps' => [
+          jump(fields[1], :one_of, [fields[1].options[0].id], goto: fields[5]),
+          jump(fields[1], :absent, goto: fields[5])
+        ] })
 
         # select field
         expect(fields[1].id).not_to eq select_field.id
-        expect(fields[1].logic).to match({
-          'rules' => [
-            { 'if' => fields[1].options[0].temp_id, 'goto_page_id' => fields[5].id },
-            { 'if' => 'no_answer', 'goto_page_id' => fields[5].id }
-          ]
-        })
-        expect(fields[1].options[0].temp_id).to match 'TEMP-ID-'
+        expect(fields[1].options[0].id).not_to eq select_field.options[0].id
 
         # page 2
         expect(fields[2].id).not_to eq page2.id
-        expect(fields[2].logic).to match({
-          'next_page_id' => fields[5].id
-        })
+        expect(fields[2].logic).to eq({ 'next' => fields[5].id })
 
         # text field
         expect(fields[3].id).not_to eq text_field.id
@@ -255,7 +249,7 @@ describe IdeaCustomFieldsService do
 
         # multi select field
         expect(fields[6].id).not_to eq multi_select_field.id
-        expect(fields[6].options[0].temp_id).to match 'TEMP-ID-'
+        expect(fields[6].options[0].id).not_to eq multi_select_field.options[0].id
 
         # map field - duplicates map config
         expect(fields[7].id).not_to eq map_field.id
@@ -332,8 +326,8 @@ describe IdeaCustomFieldsService do
       _multi_select_option = create(:custom_field_option, custom_field: multi_select_field)
       map_field = create(:custom_field_point, resource: custom_form, map_config: create(:map_config))
       map_field_no_config = create(:custom_field_point, resource: custom_form)
-      select_field.update!(logic: { rules: [{ if: select_option.id, goto_page_id: page3.id }] })
-      page2.update!(logic: { next_page_id: page3.id })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_option.id], goto: page3)] })
+      store_field_logic(page2, { 'next' => page3.id })
 
       expect(CustomField.count).to eq 9
       expect(CustomMaps::MapConfig.count).to eq 1
@@ -346,21 +340,15 @@ describe IdeaCustomFieldsService do
 
       # page 1
       expect(fields[0].id).not_to eq page1.id
+      expect(fields[0].logic).to eq({ 'jumps' => [jump(fields[1], :one_of, [fields[1].options[0].id], goto: fields[5])] })
 
       # select field
       expect(fields[1].id).not_to eq select_field.id
-      expect(fields[1].logic).to match({
-        'rules' => [
-          { 'if' => fields[1].options[0].temp_id, 'goto_page_id' => fields[5].id }
-        ]
-      })
-      expect(fields[1].options[0].temp_id).to match 'TEMP-ID-'
+      expect(fields[1].options[0].id).not_to eq select_field.options[0].id
 
       # page 2
       expect(fields[2].id).not_to eq page2.id
-      expect(fields[2].logic).to match({
-        'next_page_id' => fields[5].id
-      })
+      expect(fields[2].logic).to eq({ 'next' => fields[5].id })
 
       # text field
       expect(fields[3].id).not_to eq text_field.id
@@ -375,7 +363,7 @@ describe IdeaCustomFieldsService do
 
       # multi select field
       expect(fields[6].id).not_to eq multi_select_field.id
-      expect(fields[6].options[0].temp_id).to match 'TEMP-ID-'
+      expect(fields[6].options[0].id).not_to eq multi_select_field.options[0].id
 
       # map field - duplicates map config
       expect(fields[7].id).not_to eq map_field.id
@@ -386,50 +374,35 @@ describe IdeaCustomFieldsService do
       expect(fields[8].map_config).to be_nil
     end
 
-    it 'keeps the values of copied linear scale rules and the catch-all rules' do
-      create(:custom_field_page, resource: custom_form)
+    it 'keeps the values of copied scale jumps and the jumps on any other answer' do
+      page1 = create(:custom_field_page, resource: custom_form)
       scale_field = create(:custom_field_linear_scale, resource: custom_form, maximum: 5)
       page2 = create(:custom_field_page, resource: custom_form)
-      scale_field.update!(logic: { rules: [
-        { if: 2, goto_page_id: page2.id },
-        { if: 'any_other_answer', goto_page_id: page2.id },
-        { if: 'no_answer', goto_page_id: page2.id }
+      store_field_logic(page1, { 'jumps' => [
+        jump(scale_field, :eq, 2, goto: page2),
+        jump(scale_field, :present, goto: page2),
+        jump(scale_field, :absent, goto: page2)
       ] })
 
       fields = service.duplicate_all_fields
 
-      expect(fields[1].logic['rules'].pluck('if')).to eq [2, 'any_other_answer', 'no_answer']
-      expect(fields[1].logic['rules'].pluck('goto_page_id')).to all(eq fields[2].id)
-      expect(scale_field.reload.logic['rules'].first['if']).to eq 2
-    end
-
-    it 'drops a rule and a page default to a page that is not in the form' do
-      page1 = create(:custom_field_page, resource: custom_form)
-      select_field = create(:custom_field_select, :with_options, resource: custom_form)
-      page2 = create(:custom_field_page, resource: custom_form)
-      select_field.update_column(:logic, { 'rules' => [
-        { 'if' => select_field.options.first.id, 'goto_page_id' => 'deleted-page-id' },
-        { 'if' => select_field.options.second.id, 'goto_page_id' => nil },
-        { 'if' => 'no_answer', 'goto_page_id' => page2.id }
+      expect(fields[0].logic).to eq({ 'jumps' => [
+        jump(fields[1], :eq, 2, goto: fields[2]),
+        jump(fields[1], :present, goto: fields[2]),
+        jump(fields[1], :absent, goto: fields[2])
       ] })
-      page1.update_column(:logic, { 'next_page_id' => 'deleted-page-id' })
-
-      fields = service.duplicate_all_fields
-
-      expect(fields[1].logic).to eq('rules' => [{ 'if' => 'no_answer', 'goto_page_id' => fields[2].id }])
-      expect(fields[0].logic).to eq({})
+      expect(page1.reload.logic['jumps'].first['when']['value']).to eq 2
     end
 
-    it 'keeps a rule and a page default to the old literal end target' do
+    it 'keeps jumps to the end' do
       page1 = create(:custom_field_page, resource: custom_form)
       select_field = create(:custom_field_select, :with_options, resource: custom_form)
-      select_field.update_column(:logic, { 'rules' => [{ 'if' => select_field.options.first.id, 'goto_page_id' => 'form_end' }] })
-      page1.update_column(:logic, { 'next_page_id' => 'form_end' })
+      create(:custom_field_form_end_page, resource: custom_form)
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')], 'next' => 'end' })
 
       fields = service.duplicate_all_fields
 
-      expect(fields[1].logic).to eq('rules' => [{ 'if' => fields[1].options.first.temp_id, 'goto_page_id' => 'form_end' }])
-      expect(fields[0].logic).to eq('next_page_id' => 'form_end')
+      expect(fields[0].logic).to eq({ 'jumps' => [jump(fields[1], :one_of, [fields[1].options.first.id], goto: 'end')], 'next' => 'end' })
     end
 
     describe 'remove_ignored_update_params' do
@@ -472,14 +445,14 @@ describe IdeaCustomFieldsService do
     end
 
     it 'leaves out the required questions on a page that the answers skip' do
-      required_field.update!(logic: { rules: [{ if: required_field.options.first.id, goto_page_id: form_end.id }] })
+      store_field_logic(page, { 'jumps' => [jump(required_field, :one_of, [required_field.options.first.id], goto: 'end')] })
       answer('required_select', required_field.options.first.key)
 
       expect(service.unanswered_required_fields_on_import(idea)).to eq []
     end
 
     it 'still checks the required questions on the path when the form has logic' do
-      required_field.update!(logic: { rules: [{ if: required_field.options.first.id, goto_page_id: form_end.id }] })
+      store_field_logic(page, { 'jumps' => [jump(required_field, :one_of, [required_field.options.first.id], goto: 'end')] })
       answer('required_select', required_field.options.second.key)
 
       expect(service.unanswered_required_fields_on_import(idea)).to eq [required_text]
@@ -487,7 +460,8 @@ describe IdeaCustomFieldsService do
 
     it 'still checks the required questions when only a disabled field has logic' do
       disabled_select = create(:custom_field_select, :with_options, resource: custom_form, enabled: false)
-      disabled_select.update!(logic: { rules: [{ if: disabled_select.options.first.id, goto_page_id: form_end.id }] })
+      disabled_select.insert_at(1)
+      store_field_logic(page, { 'jumps' => [jump(disabled_select, :one_of, [disabled_select.options.first.id], goto: 'end')] })
 
       expect(service.unanswered_required_fields_on_import(idea)).to eq [required_field, required_text]
     end

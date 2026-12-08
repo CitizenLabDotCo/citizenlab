@@ -123,12 +123,11 @@ class IdeaCustomFieldsService
       copied_field.id = SecureRandom.uuid
       logic_id_map[field.id] = copied_field.id
 
-      # Duplicate options to return them with a new id and a temp_id to enable logic copying
+      # Duplicate options with a new id, which the copied logic points to
       copied_options = field.options.map do |option|
         copied_option = option.dup
         copied_option.id = SecureRandom.uuid
-        copied_option.temp_id = "TEMP-ID-#{SecureRandom.uuid}"
-        logic_id_map[option.id] = copied_option.temp_id
+        logic_id_map[option.id] = copied_option.id
         copied_option
       end
       copied_field.options = copied_options
@@ -158,15 +157,10 @@ class IdeaCustomFieldsService
       copied_field
     end
 
-    # Update the logic. A rule or page default whose target is not in the form is dropped, as
-    # the copy could not be saved with it. The old literal end target is kept, as the logic
-    # engine still follows it.
+    # The logic points to the copies. Its targets are pages of the form or the end, as the rows
+    # can't point anywhere else.
     copied_fields.each do |field|
-      logic = field.logic
-      missing_targets = (Array(logic['rules']).pluck('goto_page_id') + [logic['next_page_id']]).uniq
-        .reject { |target| logic_id_map.key?(target) || target == FormLogic::LegacyNormalizer::OLD_END_TARGET }
-      logic = missing_targets.reduce(logic) { |result, target| FormLogic::ReferenceWalker.drop_field(result, target) }
-      field.logic = FormLogic::ReferenceWalker.remap(logic, logic_id_map)
+      field.logic = FormLogic::ReferenceWalker.remap(field.logic, logic_id_map)
     end
   end
 

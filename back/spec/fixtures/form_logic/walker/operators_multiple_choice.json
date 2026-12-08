@@ -3,57 +3,50 @@
   "cases": [
     {
       "description": "contains_any matches one shared option",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a", "b"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a", "b"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": ["c", "b"]},
-      "expected": {
-        "path": ["p1", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": ["c", "b"]}
-      }
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["c", "b"]}}
     },
     {
       "description": "contains_any does not match without shared options",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a", "b"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a", "b"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": ["c"]},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": ["c"]}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["c"]}}
     },
     {
       "description": "contains_any does not match an empty answer",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": []},
@@ -61,15 +54,16 @@
     },
     {
       "description": "contains_any does not match a missing answer",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {},
@@ -77,57 +71,50 @@
     },
     {
       "description": "contains_any never matches a single value",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": "a"},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": "a"}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "a"}}
     },
     {
       "description": "contains_any with an empty list never matches",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_any", "value": []}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_any", "value": []}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": ["a"]},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": ["a"]}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["a"]}}
     },
     {
       "description": "contains_any treats 1 and 1.0 as equal",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_any", "value": [1]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_any", "value": [1]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": [1.0]},
@@ -135,99 +122,84 @@
     },
     {
       "description": "contains_any ignores list items that are lists",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_any", "value": ["a"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": [["a"]]},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": [["a"]]}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": [["a"]]}}
     },
     {
       "description": "contains_any with a string value never matches",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_any", "value": "a"}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_any", "value": "a"}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": ["a"]},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": ["a"]}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["a"]}}
     },
     {
       "description": "contains_all matches when every option is chosen",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_all", "value": ["a", "b"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_all", "value": ["a", "b"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": ["b", "c", "a"]},
-      "expected": {
-        "path": ["p1", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": ["b", "c", "a"]}
-      }
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["b", "c", "a"]}}
     },
     {
       "description": "contains_all does not match when one option is missing",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_all", "value": ["a", "b"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_all", "value": ["a", "b"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": ["a"]},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": ["a"]}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["a"]}}
     },
     {
       "description": "contains_all ignores duplicates",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_all", "value": ["a", "a"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_all", "value": ["a", "a"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": ["a"]},
@@ -235,15 +207,16 @@
     },
     {
       "description": "contains_all with an empty list matches any list answer",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_all", "value": []}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_all", "value": []}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": ["x"]},
@@ -251,15 +224,16 @@
     },
     {
       "description": "contains_all with an empty list matches an empty list answer",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_all", "value": []}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_all", "value": []}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": []},
@@ -267,15 +241,16 @@
     },
     {
       "description": "contains_all with an empty list does not match a missing answer",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_all", "value": []}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_all", "value": []}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {},
@@ -283,36 +258,33 @@
     },
     {
       "description": "contains_all never matches a single value",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_all", "value": ["a"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_all", "value": ["a"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": "a"},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": "a"}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "a"}}
     },
     {
       "description": "contains_all treats 1 and 1.0 as equal",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_all", "value": [1.0]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_all", "value": [1.0]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": [1]},
@@ -320,36 +292,33 @@
     },
     {
       "description": "contains_all with a list containing a list never matches",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_all", "value": [["a"]]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_all", "value": [["a"]]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": [["a"]]},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": [["a"]]}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": [["a"]]}}
     },
     {
       "description": "contains_other_than matches an answer with a value outside the list",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": ["a"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": ["a"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": ["a", "gone"]},
@@ -357,15 +326,18 @@
     },
     {
       "description": "contains_other_than does not match when every value is in the list",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": ["a", "b"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {
+              "jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": ["a", "b"]}, "goto": "p3"}]
+            }
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": ["b", "a"]},
@@ -373,15 +345,16 @@
     },
     {
       "description": "contains_other_than with an empty list matches any non-empty answer",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": []}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": []}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": ["a"]},
@@ -389,15 +362,16 @@
     },
     {
       "description": "contains_other_than does not match an empty answer",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": ["a"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": ["a"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": []},
@@ -405,15 +379,16 @@
     },
     {
       "description": "contains_other_than does not match a missing answer",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": ["a"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": ["a"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {},
@@ -421,15 +396,16 @@
     },
     {
       "description": "contains_other_than never matches a single value",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": ["a"]}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "contains_other_than", "value": ["a"]}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": "b"},

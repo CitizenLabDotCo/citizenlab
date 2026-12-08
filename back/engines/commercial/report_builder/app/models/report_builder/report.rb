@@ -75,18 +75,18 @@ module ReportBuilder
     GENERATION_KIND = 'generation'
     REVISION_KIND = 'revision'
 
-    # How long a run is believed to be still going. A run's own clock stops it after
-    # an hour, read between rounds, so this leaves room for the round under way and
-    # for time spent waiting in the queue. Past it, the job is taken to be lost.
+    # How long a run may go without updating its row before it can be given up on.
+    # A run in progress updates it every round. One whose job was killed, or waits
+    # for a retry, does not, so past this it is lost only if no job is left in the
+    # queue to continue it.
     RUN_ASSUMED_LOST_AFTER = 90.minutes
 
     FAILED_TURN_REPLY = 'Something went wrong on my side. Please try again.'
 
-    # How long an unfinished run is believed to be still running — both for listing
-    # a report and for refusing to start a second run. Past that the report is listed
-    # and a new run allowed even with the tracker still open, so a worker that died
-    # without completing its tracker cannot hide a report for good.
-    GENERATION_ASSUMED_STALE_AFTER = 1.hour
+    # How long a queued job with no update is believed to be coming back. Past it
+    # the report is listed, a new run is allowed and the run is failed, so a row que
+    # never picks up again cannot hide or block a report for good.
+    JOB_ASSUMED_STUCK_AFTER = 3.hours
 
     # The reports the admin's report overview may show — the scope the index endpoint
     # starts from. Everything qualifies but one case: a report about a whole project
@@ -111,13 +111,22 @@ module ReportBuilder
             SELECT 1 FROM jobs_trackers
             WHERE jobs_trackers.root_job_type = :job
               AND jobs_trackers.completed_at IS NULL
-              AND jobs_trackers.created_at > :since
+              AND jobs_trackers.updated_at > :since
               AND jobs_trackers.context_type = 'ReportBuilder::Report'
               AND jobs_trackers.context_id = report_builder_reports.id
+              AND EXISTS (
+                SELECT 1 FROM public.que_jobs
+                WHERE que_jobs.finished_at IS NULL
+                  AND que_jobs.expired_at IS NULL
+                  AND (
+                    que_jobs.id = jobs_trackers.root_job_id
+                    OR que_jobs.data @> jsonb_build_object('root_job_id', jobs_trackers.root_job_id)
+                  )
+              )
           )
         SQL
         job: ReportBuilder::GenerateReportJob.name,
-        since: GENERATION_ASSUMED_STALE_AFTER.ago
+        since: JOB_ASSUMED_STUCK_AFTER.ago
       )
     }
     pg_search_scope :search_name, against: :name_tsvector, using: {
@@ -194,8 +203,17 @@ module ReportBuilder
 
     # A worker that dies without failing its job leaves a run that never stops, and
     # a chat that waits for it forever: the admin could neither ask again nor stop it.
+    #
+    # A quiet run is not lost while a job is queued to continue it: failing it would
+    # let a second generation start beside it.
     def recover_lost_runs!
-      runs.running.where(created_at: ...RUN_ASSUMED_LOST_AFTER.ago).update_all(stopped_because: 'failed', updated_at: Time.current)
+      quiet = runs.running.where(updated_at: ...RUN_ASSUMED_LOST_AFTER.ago).to_a
+      lost = quiet.reject { |run| run.updated_at > JOB_ASSUMED_STUCK_AFTER.ago && job_left_for?(run) }
+      lost.each do |run|
+        failed = ::AIAssistant::Run.running.where(id: run.id).update_all(stopped_because: 'failed', updated_at: Time.current)
+        # As a job: this method runs on every poll of the chat panel.
+        ReportBuilder::DiscardOrphanedRunWorkJob.perform_later(run.id) if failed == 1
+      end
 
       turn_started_at = chat&.running? && chat.turn_started_at
       fail_chat_turn!('turn_timed_out') if turn_started_at && turn_started_at < RUN_ASSUMED_LOST_AFTER.ago
@@ -211,16 +229,14 @@ module ReportBuilder
     # The tracker of the generation still running for this report, if any — the
     # same question the listable scope asks in SQL, for a single report. Failed
     # jobs complete their tracker (with job_errors), so they don't block a new run.
+    #
+    # Running means its job is still in the queue, which includes a killed job
+    # waiting to be run again.
     def running_generation_tracker
-      ::Jobs::Tracker
-        .where(
-          context: self,
-          root_job_type: ReportBuilder::GenerateReportJob.name,
-          completed_at: nil
-        )
-        .where(created_at: GENERATION_ASSUMED_STALE_AFTER.ago..)
+      open_trackers(ReportBuilder::GenerateReportJob)
+        .where(updated_at: JOB_ASSUMED_STUCK_AFTER.ago..)
         .order(created_at: :desc)
-        .first
+        .find(&:live?)
     end
 
     def public?
@@ -228,6 +244,15 @@ module ReportBuilder
     end
 
     private
+
+    def open_trackers(job_class)
+      ::Jobs::Tracker.where(context: self, root_job_type: job_class.name, completed_at: nil)
+    end
+
+    def job_left_for?(run)
+      job_class = run.kind == GENERATION_KIND ? ReportBuilder::GenerateReportJob : ReportBuilder::ReviseReportJob
+      open_trackers(job_class).any?(&:live?)
+    end
 
     # The last question an admin asked: the turn the chat is on, and whose author a
     # run of it belongs to.

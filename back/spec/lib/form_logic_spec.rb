@@ -15,74 +15,41 @@ RSpec.describe FormLogic do
   let(:fields) { form.custom_fields.order(:ordering).to_a }
 
   before do
-    colour.update!(logic: { 'rules' => [{ 'if' => red.id, 'goto_page_id' => page3.id }, { 'if' => 'no_answer', 'goto_page_id' => end_page.id }] })
+    store_field_logic(page1, { 'jumps' => [jump(colour, :absent, goto: end_page), jump(colour, :one_of, [red.id], goto: page3)] })
   end
 
-  describe '.compile' do
-    it 'compiles custom field records, with answer keys and field ids' do
-      expect(described_class.compile(fields)).to eq(
-        'pages' => [
-          {
-            'id' => page1.id,
-            'fields' => [colour.id],
-            'jumps' => [
-              { 'when' => { 'field' => colour.id, 'op' => 'absent' }, 'goto' => end_page.id },
-              { 'when' => { 'field' => colour.id, 'op' => 'one_of', 'value' => ['red'] }, 'goto' => page3.id }
-            ]
-          },
-          { 'id' => page2.id, 'fields' => [why.id] },
-          { 'id' => page3.id, 'fields' => [] },
-          { 'id' => end_page.id, 'fields' => [] }
-        ],
-        'fields' => { colour.id => { 'required' => true }, why.id => { 'required' => false } }
-      )
+  describe '.walker' do
+    it 'walks custom field records, with their pages, resolved targets and option keys looked up' do
+      walker = described_class.walker(fields)
+
+      expect(walker.pages.map { |page| [page.id, page.question_ids, page.next_target] }).to eq([
+        [page1.id, [colour.id], nil], [page2.id, [why.id], nil], [page3.id, [], nil], [end_page.id, [], nil]
+      ])
+      expect(walker.pages.first.jumps.pluck('goto')).to eq([end_page.id, page3.id])
+      expect(walker.matching_jump(walker.pages.first.jumps, colour.id => 'red')['goto']).to eq(page3.id)
     end
 
     it 'accepts engine fields as well as records' do
       engine_fields = fields.map { |field| FormLogic::Field.from_custom_field(field) }
 
-      expect(described_class.compile(engine_fields)).to eq(described_class.compile(fields))
+      expect(described_class.walker(engine_fields).walk(colour.id => 'red').to_h).to eq(described_class.walker(fields).walk(colour.id => 'red').to_h)
     end
   end
 
   describe 'the logic of a saved form' do
-    let(:rows_logic) { { page2.id => { 'next' => end_page.id } } }
-
-    before { FormLogic::Store.sync_from_stored!(form) }
-
-    it 'runs the stored logic and reports nothing while the rows match it' do
-      expect(ErrorReporter).not_to receive(:report_msg)
-      expect(ErrorReporter).not_to receive(:report)
-
-      expect(described_class.walk(fields, colour.id => 'red').path).to eq([page1.id, page3.id, end_page.id])
-    end
-
-    it 'reports rows that differ from the stored logic, and still runs the stored logic' do
-      FormLogic::Store.write!(form, fields, rows_logic)
-      expect(ErrorReporter).to receive(:report_msg).with(
-        'Survey logic rows differ from the stored logic',
-        hash_including(extra: hash_including(custom_form_id: form.id), fingerprint: ['form_logic_rows_differ', form.id])
-      )
-
-      expect(described_class.walk(fields, colour.id => 'blue').path).to eq([page1.id, page2.id, page3.id, end_page.id])
-    end
-
-    it 'runs the rows when they are the source' do
-      stub_const('FormLogic::READ_FROM_ROWS', true)
-      FormLogic::Store.write!(form, fields, rows_logic)
-      allow(ErrorReporter).to receive(:report_msg)
+    it 'is read from the rows' do
+      FormLogic::Store.write!(form, fields, { page2.id => { 'next' => end_page.id } })
 
       expect(described_class.walk(fields, colour.id => 'blue').path).to eq([page1.id, page2.id, end_page.id])
     end
 
-    it 'runs the stored logic when the rows cannot be read' do
-      allow(FormLogic::Store).to receive(:read).and_raise(ActiveRecord::StatementInvalid, 'no table')
-      expect(ErrorReporter).to receive(:report).with(an_instance_of(ActiveRecord::StatementInvalid), extra: { custom_form_id: form.id })
+    it 'is read from the rows only, not also through each record' do
+      fields.each { |field| expect(field).not_to receive(:logic) }
 
-      expect(described_class.walk(fields, colour.id => 'red').path).to eq([page1.id, page3.id, end_page.id])
+      described_class.walker(fields)
     end
 
-    it 'does not read rows for fields of no saved form' do
+    it 'is not read from the rows for fields of no saved form' do
       engine_fields = fields.map { |field| FormLogic::Field.from_custom_field(field).tap { |f| f.form_id = nil } }
       expect(FormLogic::Store).not_to receive(:read)
 
@@ -100,16 +67,6 @@ RSpec.describe FormLogic do
         'answers' => { colour.id => 'blue', why.id => 'x' }
       )
       expect(described_class.walk(fields, {}).path).to eq([page1.id, end_page.id])
-    end
-  end
-
-  describe '.normalize' do
-    it 'reports what it changed' do
-      page2.update_column(:logic, { 'next_page_id' => page1.id })
-
-      expect(described_class.normalize(fields).report).to eq(
-        [{ field_id: page2.id, reason: :target_not_forward, rule: { 'next_page_id' => page1.id } }]
-      )
     end
   end
 end
