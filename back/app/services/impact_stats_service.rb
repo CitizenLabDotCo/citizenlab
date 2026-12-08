@@ -80,7 +80,7 @@ class ImpactStatsService
     published_inputs(projects).supports_survey.count
   end
 
-  # Published comments, from the counter the project description page shows.
+  # Published comments, from the project's counter.
   def comments(projects)
     Project.where(id: projects).sum(:comments_count)
   end
