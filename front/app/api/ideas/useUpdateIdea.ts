@@ -90,8 +90,8 @@ export const invalidateAfterIdeaUpdate = (
   queryClient.invalidateQueries({
     queryKey: analyticsKeys.all(),
   });
-  // The dashboard cards an input change can alter: input status, and email
-  // deliveries (adding or changing an input can send automated emails).
+  // Refresh the input status and email deliveries cards (adding or changing
+  // an input can send automated emails).
   // These keys match the queries whatever their props.
   queryClient.invalidateQueries({
     queryKey: graphDataUnitKeys.item({
