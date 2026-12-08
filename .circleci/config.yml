@@ -989,8 +989,6 @@ jobs:
   front-lint:
     docker:
       - image: citizenlabdotco/cl2-devops-front-buildenv
-    # Type-aware linting loads the whole TypeScript program, like front-typecheck.
-    resource_class: medium+
     working_directory: ~/citizenlab/front
     steps:
       - shallow-clone
@@ -1003,12 +1001,7 @@ jobs:
           paths:
             - /root/.npm
           key: v2-npm-cache-{{ checksum "package-lock.json" }}
-      - run:
-          name: npm run lint
-          # Node's default heap (about 2 GB) runs out on the whole app.
-          environment:
-            NODE_OPTIONS: --max-old-space-size=4096
-          command: npm run lint
+      - run: npm run lint
 
   front-typecheck:
     docker:
