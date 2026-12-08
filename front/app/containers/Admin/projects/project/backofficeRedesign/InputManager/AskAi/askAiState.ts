@@ -1,4 +1,4 @@
-import { Scope } from './scope';
+import { PickedScope } from './scope';
 
 // The input a citation opened, among the inputs the answer cites.
 export interface OpenCitation {
@@ -29,7 +29,7 @@ export interface OpenChats {
 export interface AskAiState extends OpenChats {
   isExpanded: boolean;
   // The scope picked for the next question; null follows the default.
-  pickedScope: Scope | null;
+  pickedScope: PickedScope | null;
   citation: OpenCitation | null;
   deletedChat: DeletedChat | null;
 }
@@ -46,7 +46,7 @@ export type AskAiAction =
   | { type: 'asked'; chatId: string }
   | { type: 'deleted'; chat: DeletedChat }
   | { type: 'restored'; chatId: string }
-  | { type: 'pickScope'; scope: Scope }
+  | { type: 'pickScope'; scope: PickedScope }
   | {
       type: 'openCitation';
       inputIds: string[];

@@ -98,7 +98,11 @@ const AskAiPanel = ({
   const currentChat = chats?.data.find((item) => item.id === chatId);
   const turns = chatId ? questions?.data ?? [] : [];
   const lastTurn = turns.at(-1);
-  const scope = nextScope(state.pickedScope, turns.length > 0);
+  const scope = nextScope(
+    state.pickedScope,
+    turns.length > 0,
+    scopeSources.selectedIds
+  );
   const filters = scopeFilters(scope, scopeSources);
   const { citation, isExpanded, deletedChat } = state;
   const showsPaneOnly = !!citation && !isExpanded;
@@ -333,7 +337,13 @@ const AskAiPanel = ({
                 phaseTitle={phaseTitle}
                 countLabel={countLabel}
                 onPick={(picked) =>
-                  dispatch({ type: 'pickScope', scope: picked })
+                  dispatch({
+                    type: 'pickScope',
+                    scope: {
+                      scope: picked,
+                      selectedIds: scopeSources.selectedIds,
+                    },
+                  })
                 }
               />
             }

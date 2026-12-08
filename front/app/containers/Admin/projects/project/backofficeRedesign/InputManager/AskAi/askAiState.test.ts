@@ -108,7 +108,10 @@ describe('askAiReducer', () => {
     });
 
     expect(
-      askAiReducer(deleted, { type: 'pickScope', scope: 'all' }).deletedChat
+      askAiReducer(deleted, {
+        type: 'pickScope',
+        scope: { scope: 'all', selectedIds: [] },
+      }).deletedChat
     ).toBeNull();
     expect(
       askAiReducer(deleted, { type: 'restored', chatId: 'chat-1' })
@@ -121,8 +124,11 @@ describe('askAiReducer', () => {
   });
 
   it('forgets a picked scope once the question is asked, so follow-ups keep the chat inputs', () => {
-    const picked = askAiReducer(open, { type: 'pickScope', scope: 'all' });
-    expect(picked.pickedScope).toBe('all');
+    const picked = askAiReducer(open, {
+      type: 'pickScope',
+      scope: { scope: 'all', selectedIds: [] },
+    });
+    expect(picked.pickedScope).toEqual({ scope: 'all', selectedIds: [] });
 
     const asked = askAiReducer(picked, { type: 'asked', chatId: 'chat-1' });
     expect(asked).toMatchObject({ chatId: 'chat-1', pickedScope: null });
@@ -131,7 +137,7 @@ describe('askAiReducer', () => {
   it('switches chats with a fresh scope and no opened input', () => {
     const state: AskAiState = {
       ...withChat,
-      pickedScope: 'selected',
+      pickedScope: { scope: 'selected', selectedIds: ['a'] },
       citation: { inputIds: ['a'], index: 0, quotes: {} },
     };
 
