@@ -25,7 +25,8 @@ export type ResolvedName =
   | 'FirstSessionDateWidget'
   | 'ProjectStatusWidget'
   | 'EventsWidget'
-  | 'InvitationsWidget';
+  | 'InvitationsWidget'
+  | 'InputStatusWidget';
 
 export interface BaseParams {
   resolved_name: ResolvedName;
@@ -52,7 +53,8 @@ export type ParametersLive =
   | FirstSessionDateParams
   | ProjectStatusParams
   | EventsParams
-  | InvitationsParams;
+  | InvitationsParams
+  | InputStatusParams;
 
 export type GroupMode = 'user_field' | 'survey_question';
 export type OptionsSortOrder = 'count' | 'original';
@@ -259,6 +261,13 @@ export interface InvitationsProps extends DateProps, CompareProps {}
 export interface InvitationsParams extends BaseParams {
   resolved_name: 'InvitationsWidget';
   props: InvitationsProps;
+}
+
+export interface InputStatusProps extends DateProps, ProjectId {}
+
+export interface InputStatusParams extends BaseParams {
+  resolved_name: 'InputStatusWidget';
+  props: InputStatusProps;
 }
 
 // published

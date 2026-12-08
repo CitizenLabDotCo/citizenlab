@@ -6,6 +6,7 @@ import {
 import { CLErrors } from 'typings';
 
 import analyticsKeys from 'api/analytics/keys';
+import graphDataUnitKeys from 'api/graph_data_units/keys';
 import ideaImagesKeys from 'api/idea_images/keys';
 import ideaMarkersKeys from 'api/idea_markers/keys';
 import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
@@ -88,6 +89,13 @@ export const invalidateAfterIdeaUpdate = (
   });
   queryClient.invalidateQueries({
     queryKey: analyticsKeys.all(),
+  });
+  // Matches the dashboard's input status query whatever its props.
+  queryClient.invalidateQueries({
+    queryKey: graphDataUnitKeys.item({
+      resolved_name: 'InputStatusWidget',
+      props: {},
+    }),
   });
 };
 

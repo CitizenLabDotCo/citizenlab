@@ -278,4 +278,89 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
       )
     end
   end
+
+  describe 'InputStatusWidget' do
+    let_it_be(:times) { [Time.utc(2022, 9, 1, 12), Time.utc(2022, 9, 15, 12), Time.utc(2022, 10, 1, 12)] }
+    let_it_be(:proposed) { create(:idea_status_proposed) }
+    let_it_be(:accepted) { create(:idea_status, code: 'accepted', color: '#04884C') }
+    let_it_be(:project) { create(:project) }
+
+    before_all do
+      Analytics::PopulateDimensionsService.populate_types
+      times.each { |time| create(:dimension_date, date: time.to_date) }
+
+      create(:idea, created_at: times[0], idea_status: proposed, project: project)
+      create(:idea, created_at: times[1], idea_status: proposed, author: create(:admin))
+      idea_with_feedback = create(:idea, created_at: times[2], idea_status: accepted)
+      create(:official_feedback, idea: idea_with_feedback, created_at: times[2] + 2.days)
+      create(:idea, created_at: times[2], publication_status: 'draft', idea_status: proposed)
+    end
+
+    def front_end_query(start_at: nil, end_at: nil, project_id: nil)
+      filters = {
+        'dimension_type.name': 'idea',
+        publication_status: 'published',
+        'dimension_project.id': project_id,
+        'dimension_date_created.date': { from: start_at, to: end_at }.compact.presence
+      }.compact
+
+      [
+        {
+          fact: 'post',
+          aggregations: {
+            feedback_none: 'sum',
+            feedback_official: 'sum',
+            feedback_status_change: 'sum',
+            feedback_time_taken: 'avg'
+          },
+          filters: filters
+        },
+        {
+          fact: 'post',
+          groups: 'dimension_status.id',
+          aggregations: {
+            all: 'count',
+            'dimension_status.title_multiloc': 'first',
+            'dimension_status.color': 'first'
+          },
+          filters: filters
+        }
+      ]
+    end
+
+    # The rows by status come back in no set order.
+    def sorted(attributes)
+      feedback_rows, status_rows = attributes
+      [feedback_rows, status_rows.sort_by { |row| row['dimension_status.id'] }]
+    end
+
+    [
+      {},
+      { start_at: '2022-09-10', end_at: '2022-12-31' },
+      { start_at: '2022-09-10' },
+      { end_at: '2022-09-30' }
+    ].each do |dates|
+      context "with #{dates.presence || 'no dates'}" do
+        let(:analytics) { sorted(analytics_attributes(front_end_query(**dates))) }
+        let(:named) { sorted(named_query_attributes('InputStatusWidget', dates)) }
+
+        include_examples 'the same result with and without admins and moderators'
+      end
+
+      context "with a project and #{dates.presence || 'no dates'}" do
+        let(:analytics) { sorted(analytics_attributes(front_end_query(**dates, project_id: project.id))) }
+        let(:named) { sorted(named_query_attributes('InputStatusWidget', dates.merge(project_id: project.id))) }
+
+        include_examples 'the same result with and without admins and moderators'
+      end
+    end
+
+    it 'returns the feedback totals and the inputs by status' do
+      feedback_rows, status_rows = named_query_attributes('InputStatusWidget')
+
+      expect(feedback_rows.first).to include('sum_feedback_none' => 2, 'sum_feedback_official' => 1)
+      expect(status_rows.to_h { |row| [row['dimension_status.id'], row['count']] })
+        .to eq({ proposed.id => 2, accepted.id => 1 })
+    end
+  end
 end

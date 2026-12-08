@@ -16,11 +16,13 @@ import {
   DeviceTypesProps,
   VisitorsLanguagesProps,
   InternalAdoptionProps,
+  InputStatusProps,
 } from './requestTypes';
 // Response types
 import { DemographicsResponse } from './responseTypes/DemographicsWidget';
 import { DeviceTypesResponse } from './responseTypes/DeviceTypesWidget';
 import { FirstSessionDateResponse } from './responseTypes/FirstSessionDateWidget';
+import { InputStatusResponse } from './responseTypes/InputStatusWidget';
 import { InternalAdoptionResponse } from './responseTypes/InternalAdoptionWidget';
 import { MethodsUsedResponse } from './responseTypes/MethodsUsedWidget';
 import { MostReactedIdeasResponse } from './responseTypes/MostReactedIdeasWidget';
@@ -301,5 +303,12 @@ export const useFirstSessionDateLive = () => {
   return useGraphDataUnitsLive<FirstSessionDateResponse>({
     resolved_name: 'FirstSessionDateWidget',
     props: {},
+  });
+};
+
+export const useInputStatusLive = (props: InputStatusProps) => {
+  return useGraphDataUnitsLive<InputStatusResponse>({
+    resolved_name: 'InputStatusWidget',
+    props,
   });
 };
