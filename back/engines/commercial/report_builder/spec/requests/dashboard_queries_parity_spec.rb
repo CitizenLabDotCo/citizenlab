@@ -7,7 +7,8 @@ require 'rails_helper'
 describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
   let(:headers) { { 'Cookie' => auth_cookie(create(:admin)) } }
 
-  # The front end sends lists in the bracket format ("query[][fact]=...").
+  # The front end's analytics client sends lists in the bracket format
+  # ("query[][fact]=...").
   def analytics_attributes(query)
     get "/web_api/v1/analytics?#{Rack::Utils.build_nested_query(query: query)}", headers: headers
     expect(response).to have_http_status(:ok)
