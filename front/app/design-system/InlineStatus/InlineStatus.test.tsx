@@ -20,4 +20,13 @@ describe('InlineStatus', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onPress).toHaveBeenCalled();
   });
+
+  it('shows no action when there is nothing to do', () => {
+    render(<InlineStatus message="Could not reach Go Vocal." />);
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Could not reach Go Vocal.'
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 });

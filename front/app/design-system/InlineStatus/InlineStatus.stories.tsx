@@ -25,3 +25,10 @@ export const ConnectionLost: Story = {
 export const MessageOnly: Story = {
   args: { action: undefined },
 };
+
+export const Undo: Story = {
+  args: {
+    message: '286 responses deleted',
+    action: { label: 'Undo', onPress: () => {} },
+  },
+};
