@@ -1469,6 +1469,11 @@
     "verified_at": "2026-12-08T18:02:40.582402Z",
     "verified_by": "Luuc"
   },
+  "app.components.FileRepositorySelectAndUpload.deleteFileAriaLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
   "app.components.FileRepositorySelectAndUpload.done": {
     "state": "verified",
     "verified_at": "2026-11-19T22:21:56.234528Z",
@@ -1498,6 +1503,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
+  },
+  "app.components.FileRepositorySelectAndUpload.viewFile": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
   },
   "app.components.FileUploader.a11y_file": {
     "state": "verified",
@@ -2848,6 +2858,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
+  },
+  "app.components.PostShowComponents.OfficialFeedback.panelPostHead": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
   },
   "app.components.ProjectArchivedIndicator.archivedProject": {
     "state": "verified",
@@ -8169,6 +8184,11 @@
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
   },
+  "app.containers.Comments.commentsTab": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
   "app.containers.Comments.completeProfileLinkText": {
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
@@ -8214,6 +8234,11 @@
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
   },
+  "app.containers.Comments.discardComment": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
   "app.containers.Comments.editComment": {
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
@@ -8254,6 +8279,11 @@
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
   },
+  "app.containers.Comments.noCommentsYet": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
   "app.containers.Comments.notVisibleToUsersPlaceholder": {
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
@@ -8284,6 +8314,11 @@
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
   },
+  "app.containers.Comments.replyAsProjectTeam": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
   "app.containers.Comments.reportAsSpamModalTitle": {
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
@@ -8308,6 +8343,16 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Comments.unpostedCommentDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.containers.Comments.unpostedCommentTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
   },
   "app.containers.Comments.verifyIdentityLinkText": {
     "state": "verified",
@@ -13979,9 +14024,24 @@
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
   },
+  "app.designSystem.ActionStatus.dismiss": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
   "app.designSystem.AlertDialog.cancel": {
     "state": "verified",
     "verified_at": "2026-12-04T12:37:48.334151Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.AlertDialog.typeToConfirm": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.Banner.dismiss": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
     "verified_by": "Luuc"
   },
   "app.designSystem.DateField.hourPlaceholder": {
@@ -13992,6 +14052,36 @@
   "app.designSystem.DateField.minutePlaceholder": {
     "state": "verified",
     "verified_at": "2026-12-04T12:37:48.334151Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.DateRangePicker.addEndDate": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.DateRangePicker.endDate": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.DateRangePicker.openCalendar": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.DateRangePicker.removeEndDate": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.DateRangePicker.startDate": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.DateRangePicker.unavailableDay": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
     "verified_by": "Luuc"
   },
   "app.designSystem.DropZone.browse": {
@@ -14027,6 +14117,166 @@
   "app.designSystem.FilterBar.removeFilter": {
     "state": "verified",
     "verified_at": "2026-12-04T12:37:48.334151Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.LanguageSwitcher.toTranslate": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.agree": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.disagree": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.documentComment": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.documentHighlight": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.documentText": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.documentTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.fiveDaysAgo": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.ideaPotholes": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.ideaShade": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.informationDates": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.informationText": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.informationTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.pollNo": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.pollNotSure": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.pollQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.pollYes": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.proposalDaysLeft": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.proposalStatus": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.proposalTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.statement": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.statementCount": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.surveyPage": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.surveyQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.twoDaysAgo": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.unsure": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.volunteeringCount": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.volunteeringTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.votingCrossing": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.votingCrossingResult": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.votingTrees": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.MethodIllustration.votingTreesResult": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
     "verified_by": "Luuc"
   },
   "app.designSystem.Modal.close": {
@@ -14139,9 +14389,19 @@
     "verified_at": "2026-12-04T12:37:48.334151Z",
     "verified_by": "Luuc"
   },
+  "app.designSystem.TagPicker.searchGroups": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
+    "verified_by": "Luuc"
+  },
   "app.designSystem.TagPicker.selectedCount": {
     "state": "verified",
     "verified_at": "2026-12-04T12:37:48.334151Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.TagPicker.selectedGroupsCount": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
     "verified_by": "Luuc"
   },
   "app.designSystem.Tooltip.moreInformation": {
@@ -14152,6 +14412,11 @@
   "app.designSystem.Tooltip.moreInformationAbout": {
     "state": "verified",
     "verified_at": "2026-12-04T12:37:48.334151Z",
+    "verified_by": "Luuc"
+  },
+  "app.designSystem.TranslatedField.languagesCount": {
+    "state": "verified",
+    "verified_at": "2026-12-08T19:00:27.771915Z",
     "verified_by": "Luuc"
   },
   "app.errors.after_end_at": {
