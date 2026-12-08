@@ -47,13 +47,16 @@ RSpec.describe AdminApi::Schema do
       response = result
       edges = response.dig('data', 'publicPages', 'edges')
       expect(edges&.size).to eq 3
-      expect(edges&.first&.dig('node', 'id')).to eq p1.id
-      expect(edges&.first&.dig('node', 'href')).to eq "#{AppConfiguration.instance.base_frontend_uri}/pages/#{p1.slug}"
+
+      # The query has no order, so look the page up rather than assuming it comes first.
+      node = edges&.map { |edge| edge['node'] }&.find { |n| n['id'] == p1.id }
+      expect(node).to be_present
+      expect(node['href']).to eq "#{AppConfiguration.instance.base_frontend_uri}/pages/#{p1.slug}"
 
       # 'nlBe' because field names are camelized for the GraphQL API.
-      expect(edges&.first&.dig('node', 'titleMultiloc', 'nlBe')).to eq p1.title_multiloc['nl-BE']
-      expect(edges&.first&.dig('node', 'topInfoSectionMultiloc', 'nlBe')).to eq p1.top_info_section_multiloc['nl-BE']
-      expect(edges&.first&.dig('node', 'slug')).to eq p1.slug
+      expect(node.dig('titleMultiloc', 'nlBe')).to eq p1.title_multiloc['nl-BE']
+      expect(node.dig('topInfoSectionMultiloc', 'nlBe')).to eq p1.top_info_section_multiloc['nl-BE']
+      expect(node['slug']).to eq p1.slug
     end
   end
 end
