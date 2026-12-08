@@ -276,4 +276,22 @@ RSpec.describe Analysis::LLM::AzureOpenAI do
       expect(service.usable_context_window).to eq(expected_usable_window)
     end
   end
+
+  describe '.configured?' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:api_key, :uri, :configured) do
+      'key' | 'https://vocal.openai.azure.com' | true
+      nil   | 'https://vocal.openai.azure.com' | false
+      'key' | ''                               | false
+    end
+
+    with_them do
+      it 'checks that the API key and the URI are present' do
+        stub_const('ENV', ENV.to_h.merge('AZURE_OPENAI_API_KEY' => api_key, 'AZURE_OPENAI_URI' => uri))
+
+        expect(described_class.configured?).to eq configured
+      end
+    end
+  end
 end
