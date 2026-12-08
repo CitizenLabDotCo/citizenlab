@@ -349,6 +349,11 @@ export default defineMessages({
     defaultMessage:
       'A user could not be created from the import data: {value}. This issue occurs in the row with ID {row}.',
   },
+  bulk_import_channel_disabled: {
+    id: 'app.errors.bulk_import_channel_disabled',
+    defaultMessage:
+      'This channel is turned off for the phase. Turn it on in the Channels card to import.',
+  },
   uncaught_error: {
     id: 'app.errors.uncaught_error',
     defaultMessage: 'An unknown error occurred.',

@@ -24,7 +24,6 @@ const EmptyState = ({ phase }: Props) => {
     input_term: inputTerm,
     start_at: startAt,
     end_at: endAt,
-    participation_method: participationMethod,
   } = phase.attributes;
 
   if (pastPresentOrFuture([startAt, endAt]) === 'future') {
@@ -50,7 +49,7 @@ const EmptyState = ({ phase }: Props) => {
         </Text>
         <span>
           <OfflineFormsButton
-            participationMethod={participationMethod}
+            phase={phase}
             label={formatMessage(messages.importInputs, { inputTerm })}
           />
         </span>

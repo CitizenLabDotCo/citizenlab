@@ -9,6 +9,8 @@ class WebApi::V1::ManualResponsesController < ApplicationController
 
     survey_response = service.build(channel: params[:channel])
     authorize survey_response, :create_manual_response?
+    raise ApiError.new(:disabled_on_phase, field: :channel, value: survey_response.channel) unless phase.channel_enabled?(survey_response.channel)
+
     service.save!(survey_response, answers_param)
 
     render json: WebApi::V1::IdeaSerializer.new(

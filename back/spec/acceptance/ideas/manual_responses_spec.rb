@@ -105,6 +105,27 @@ resource 'Manual survey responses' do
       end
     end
 
+    context 'with the channel turned off for the phase' do
+      let(:channel) { 'email' }
+
+      before { phase.update!(channels: %w[paper]) }
+
+      example_request '[error] Add a response from a channel that is turned off', document: false do
+        assert_status 422
+        expect(json_response_body.dig(:errors, :channel, 0, :error)).to eq 'disabled_on_phase'
+        expect(Idea.count).to eq 0
+      end
+    end
+
+    context 'with every channel turned off for the phase' do
+      before { phase.update!(channels: []) }
+
+      example_request 'Add a response by phone, which is always on', document: false do
+        assert_status 201
+        expect(created_response.channel).to eq 'phone'
+      end
+    end
+
     context 'with a question that cannot be typed in' do
       let(:answers) { { location: { type: 'Point', coordinates: [4.3, 50.8] } } }
 

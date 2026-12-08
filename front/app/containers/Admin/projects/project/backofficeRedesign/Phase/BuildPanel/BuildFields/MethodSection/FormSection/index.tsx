@@ -3,7 +3,9 @@ import React, { ReactNode } from 'react';
 import Disclosure from 'design-system/Disclosure';
 
 import { InputTerm, ParticipationMethod } from 'api/phases/types';
+import usePhase from 'api/phases/usePhase';
 
+import { hasOfflineImport } from 'containers/Admin/projects/project/backofficeRedesign/InputManager/channels';
 import inputManagerMessages from 'containers/Admin/projects/project/backofficeRedesign/InputManager/messages';
 import OfflineFormsButton from 'containers/Admin/projects/project/backofficeRedesign/InputManager/SideColumn/OfflineFormsButton';
 import InputTagsCard from 'containers/Admin/projects/project/backofficeRedesign/InputTags/InputTagsCard';
@@ -44,6 +46,7 @@ const FormSection = ({
   draftQuestionsAction,
 }: Props) => {
   const { formatMessage } = useIntl();
+  const { data: phase } = usePhase(phaseId);
 
   const formEditor = getMethodConfig(participationMethod).formEditor;
 
@@ -93,14 +96,14 @@ const FormSection = ({
 
       {/* Survey responses aren't managed in Manage, so their offline forms
           stay here. */}
-      {phaseId && survey && (
+      {phase && survey && hasOfflineImport(phase.data) && (
         <PanelField
           label={formatMessage(inputManagerMessages.offlineCollection)}
           labelTooltip={
             <FormattedMessage {...messages.offlineCollectionTooltip} />
           }
         >
-          <OfflineFormsButton participationMethod={participationMethod} />
+          <OfflineFormsButton phase={phase.data} />
         </PanelField>
       )}
     </>

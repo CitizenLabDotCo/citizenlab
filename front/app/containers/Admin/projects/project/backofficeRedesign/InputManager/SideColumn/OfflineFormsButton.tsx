@@ -5,39 +5,35 @@ import Disclosure from 'design-system/Disclosure';
 import { IconName } from 'design-system/Icon';
 import Modal from 'design-system/Modal';
 
-import { ParticipationMethod } from 'api/phases/types';
-
-import { isPDFUploadSupported } from 'containers/Admin/projects/project/inputImporter/ReviewSection/utils';
+import { IPhaseData } from 'api/phases/types';
 
 import { useIntl } from 'utils/cl-intl';
 import { getMethodConfig } from 'utils/configs/participationMethodConfig';
 
+import { hasOfflineImport, offlineImports } from '../channels';
 import messages from '../messages';
 
 import PaperFormImport from './PaperFormImport';
 import 'design-system/tokens.css';
 
 interface Props {
-  participationMethod: ParticipationMethod;
+  phase: IPhaseData;
   label?: string;
   cardIcon?: IconName;
-  // Off when the phase's paper form or spreadsheet channel is off.
-  showScans?: boolean;
-  showSpreadsheet?: boolean;
 }
 
-const OfflineFormsButton = ({
-  participationMethod,
-  label,
-  cardIcon,
-  showScans,
-  showSpreadsheet,
-}: Props) => {
+// Imports scanned paper forms or a spreadsheet, as far as the phase's paper
+// form and spreadsheet channels are on. Hidden when neither can be imported.
+const OfflineFormsButton = ({ phase, label, cardIcon }: Props) => {
   const { formatMessage } = useIntl();
   const [opened, setOpened] = useState(false);
+  const participationMethod = phase.attributes.participation_method;
   const title = label ?? formatMessage(messages.paperAndExcelForms);
   const survey =
     getMethodConfig(participationMethod).formEditor === 'surveyEditor';
+  const imports = offlineImports(phase);
+
+  if (!hasOfflineImport(phase)) return null;
 
   return (
     <>
@@ -56,9 +52,8 @@ const OfflineFormsButton = ({
       <Modal isOpen={opened} onOpenChange={setOpened} title={title}>
         <PaperFormImport
           formType={survey ? 'survey' : 'input_form'}
-          pdfImportSupported={isPDFUploadSupported(participationMethod)}
-          showScans={showScans}
-          showSpreadsheet={showSpreadsheet}
+          showScans={imports.scans}
+          showSpreadsheet={imports.spreadsheet}
         />
       </Modal>
     </>

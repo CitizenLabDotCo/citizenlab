@@ -26,6 +26,9 @@ module BulkImportIdeas
     def bulk_create_async
       send_not_found unless supported_model? && supported_format?
 
+      channel = IdeaImportFile::CHANNELS_BY_IMPORT_TYPE[params[:format]]
+      raise BulkImportIdeas::Error, 'bulk_import_channel_disabled' if channel && !@phase.channel_enabled?(channel)
+
       file = bulk_create_params[:file]
       files = file_parser_service.create_files(file)
 

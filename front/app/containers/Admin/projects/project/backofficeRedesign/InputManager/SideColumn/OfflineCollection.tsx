@@ -36,8 +36,6 @@ const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
   const { mutateAsync: addIdea } = useAddIdea();
   const { data: project } = useProjectById(phase.relationships.project.data.id);
   const addLabel = formatMessage(messages.addInput, { inputTerm });
-  const showScans = isChannelOn(phase, 'paper');
-  const showSpreadsheet = isChannelOn(phase, 'spreadsheet');
 
   return (
     <Card fillHeight={fillHeight}>
@@ -52,15 +50,15 @@ const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
           setAddOpened(true);
         }}
       />
-      {(showScans || showSpreadsheet) && (
-        <OfflineFormsButton
-          participationMethod={phase.attributes.participation_method}
-          label={formatMessage(messages.importPaperForm)}
-          cardIcon="upload-16"
-          showScans={showScans}
-          showSpreadsheet={showSpreadsheet}
-        />
-      )}
+      <OfflineFormsButton
+        phase={phase}
+        label={formatMessage(
+          isChannelOn(phase, 'paper')
+            ? messages.importPaperForm
+            : messages.importSpreadsheet
+        )}
+        cardIcon="upload-16"
+      />
       {children}
       {addOpened && (
         <AddInputModal

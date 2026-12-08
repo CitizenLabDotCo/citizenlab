@@ -75,6 +75,16 @@ resource 'BulkImportIdeasImportIdeas' do
             expect(QueJob.by_args({ job_class: 'BulkImportIdeas::IdeaImportJob' }).count).to eq 1
             expect(Jobs::Tracker.count).to eq 1
           end
+
+          example '[error] Bulk import ideas from .xlsx with the spreadsheet channel turned off', document: false do
+            project.phases.first.update!(channels: %w[paper])
+            do_request
+
+            assert_status 422
+            expect(json_response_body.dig(:errors, :file, 0, :error)).to eq 'bulk_import_channel_disabled'
+            expect(BulkImportIdeas::IdeaImportFile.count).to eq 0
+            expect(QueJob.by_args({ job_class: 'BulkImportIdeas::IdeaImportJob' }).count).to eq 0
+          end
         end
 
         context 'pdf import' do
@@ -101,6 +111,15 @@ resource 'BulkImportIdeasImportIdeas' do
             expect(BulkImportIdeas::IdeaImportFile.all.count).to eq 2
             expect(QueJob.by_args({ job_class: 'BulkImportIdeas::IdeaImportJob' }).count).to eq 1
             expect(Jobs::Tracker.count).to eq 1
+          end
+
+          example '[error] Bulk import ideas from .pdf with the paper channel turned off', document: false do
+            project.phases.first.update!(channels: %w[spreadsheet])
+            do_request
+
+            assert_status 422
+            expect(json_response_body.dig(:errors, :file, 0, :error)).to eq 'bulk_import_channel_disabled'
+            expect(BulkImportIdeas::IdeaImportFile.count).to eq 0
           end
         end
       end

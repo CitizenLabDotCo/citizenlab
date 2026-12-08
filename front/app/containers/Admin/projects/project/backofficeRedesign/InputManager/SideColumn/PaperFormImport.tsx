@@ -22,19 +22,14 @@ import styles from './SideColumn.module.css';
 
 interface Props {
   formType: FormType;
-  pdfImportSupported: boolean;
-  // Off when the phase's paper form or spreadsheet channel is off.
-  showScans?: boolean;
-  showSpreadsheet?: boolean;
+  // Off when the method takes no scans, or the phase's paper form or
+  // spreadsheet channel is off.
+  showScans: boolean;
+  showSpreadsheet: boolean;
 }
 
 // The library's Import paper form body: scans, then a spreadsheet.
-const PaperFormImport = ({
-  formType,
-  pdfImportSupported,
-  showScans = true,
-  showSpreadsheet = true,
-}: Props) => {
+const PaperFormImport = ({ formType, showScans, showSpreadsheet }: Props) => {
   const { formatMessage } = useIntl();
   const { inputTerm } = useInputTermLabels();
   const { projectId, phaseId } = useParams({ strict: false }) as {
@@ -51,11 +46,10 @@ const PaperFormImport = ({
   if (!phaseId) return null;
 
   const importerPath = `/admin/projects/${projectId}/phases/${phaseId}/input-importer`;
-  const scansShown = pdfImportSupported && showScans;
 
   return (
     <div className={styles.paperImport}>
-      {scansShown && (
+      {showScans && (
         <Text variant="ui" tone="secondary">
           <FormattedMessage
             {...managerMessages.noOfflineForm}
@@ -76,7 +70,7 @@ const PaperFormImport = ({
           />
         </Text>
       )}
-      {scansShown && (
+      {showScans && (
         <>
           <div className={styles.importSection}>
             <div>
@@ -133,7 +127,7 @@ const PaperFormImport = ({
           </span>
         </div>
       )}
-      {scansShown && (
+      {showScans && (
         <PDFExportModal
           open={exportOpened}
           formType={formType}

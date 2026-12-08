@@ -8,12 +8,13 @@ import Select from 'design-system/Select';
 import { IFlatCustomField } from 'api/custom_fields/types';
 import { ManualChannel, manualChannels } from 'api/manual_responses/types';
 import useAddManualResponse from 'api/manual_responses/useAddManualResponse';
+import { IPhaseData } from 'api/phases/types';
 
 import useLocalize from 'hooks/useLocalize';
 
 import { useIntl } from 'utils/cl-intl';
 
-import { CHANNEL_LABELS } from '../InputManager/channels';
+import { CHANNEL_LABELS, manualChannelsOn } from '../InputManager/channels';
 import inputManagerMessages from '../InputManager/messages';
 
 import AnswerControl from './AnswerControl';
@@ -27,7 +28,7 @@ import messages from './messages';
 import styles from './SurveyResponseManager.module.css';
 
 interface Props {
-  phaseId: string;
+  phase: IPhaseData;
   questions: IFlatCustomField[];
   onClose: () => void;
   onAdded: (responseId: string) => void;
@@ -37,10 +38,14 @@ const isManualChannel = (value: unknown): value is ManualChannel =>
   manualChannels.some((channel) => channel === value);
 
 /** A manager typing in a survey response received offline. */
-const AddResponseModal = ({ phaseId, questions, onClose, onAdded }: Props) => {
+const AddResponseModal = ({ phase, questions, onClose, onAdded }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const [channel, setChannel] = useState<ManualChannel>('paper');
+  const channels = manualChannelsOn(phase);
+  const [channel, setChannel] = useState<ManualChannel>(
+    // Phone is always on.
+    channels.includes('paper') ? 'paper' : 'phone'
+  );
   const [draft, setDraft] = useState<AnswerDraft>({});
   const { mutate: addResponse, isPending, isError } = useAddManualResponse();
 
@@ -49,7 +54,11 @@ const AddResponseModal = ({ phaseId, questions, onClose, onAdded }: Props) => {
 
   const save = () => {
     addResponse(
-      { phaseId, channel, answers: newResponseAnswers(questions, draft) },
+      {
+        phaseId: phase.id,
+        channel,
+        answers: newResponseAnswers(questions, draft),
+      },
       { onSuccess: (idea) => onAdded(idea.data.id) }
     );
   };
@@ -84,7 +93,7 @@ const AddResponseModal = ({ phaseId, questions, onClose, onAdded }: Props) => {
             if (isManualChannel(value)) setChannel(value);
           }}
         >
-          {manualChannels.map((option) => (
+          {channels.map((option) => (
             <ListBoxOption key={option} id={option}>
               {formatMessage(CHANNEL_LABELS[option])}
             </ListBoxOption>

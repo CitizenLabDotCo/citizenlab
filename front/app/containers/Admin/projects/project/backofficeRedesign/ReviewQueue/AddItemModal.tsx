@@ -16,7 +16,7 @@ import { IPhaseData } from 'api/phases/types';
 
 import { useIntl } from 'utils/cl-intl';
 
-import { CHANNEL_LABELS, isChannelOn } from '../InputManager/channels';
+import { CHANNEL_LABELS, manualChannelsOn } from '../InputManager/channels';
 
 import messages from './messages';
 import styles from './ReviewQueue.module.css';
@@ -35,9 +35,7 @@ interface Props {
  */
 const AddItemModal = ({ phase, onClose }: Props) => {
   const { formatMessage } = useIntl();
-  const channels = manualChannels.filter((option) =>
-    isChannelOn(phase, option)
-  );
+  const channels = manualChannelsOn(phase);
   const [channel, setChannel] = useState<ManualChannel>(
     // Phone is always on.
     channels.includes('whatsapp') ? 'whatsapp' : 'phone'

@@ -1036,6 +1036,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.importPaperForm',
     defaultMessage: 'Import paper form',
   },
+  importSpreadsheet: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.importSpreadsheet',
+    defaultMessage: 'Import spreadsheet',
+  },
   paperAndExcelForms: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.paperAndExcelForms',
     defaultMessage: 'Paper and Excel forms',

@@ -296,7 +296,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   );
   const addResponseModal = addOpened && (
     <AddResponseModal
-      phaseId={phase.id}
+      phase={phase}
       questions={panelQuestions(fields ?? [])}
       onClose={() => setAddOpened(false)}
       onAdded={(responseId) => {
