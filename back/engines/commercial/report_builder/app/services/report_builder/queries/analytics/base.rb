@@ -7,7 +7,9 @@ class ReportBuilder::Queries::Analytics::Base < ReportBuilder::Queries::Base
 
   def run_query(**props)
     json_query = query(**props)
-    results, errors, _paginations = Analytics::MultipleQueries.new.run(json_query)
+    results, errors, _paginations = Analytics::MultipleQueries
+      .new(exclude_admins_and_moderators: props.fetch(:exclude_admins_and_moderators, false))
+      .run(json_query)
     if errors.present?
       raise "Error processing Analytics query: #{errors.to_json}"
     end
