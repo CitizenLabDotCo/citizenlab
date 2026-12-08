@@ -3,7 +3,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import { Answers, Walk } from 'utils/formLogic/types';
 import { walkSurvey } from 'utils/formLogic/walkSurvey';
 
-import { isNillish, Pages } from '../util';
+import { isUnanswered, Pages } from '../util';
 
 // The logic refers to questions by id, the form by key.
 const answersById = (pages: Pages, formData: Record<string, unknown>) =>
@@ -84,7 +84,7 @@ export const getVisibilityChanges = ({
       !visibleIds.includes(question.id)
   );
   const answered = removed.filter(
-    (question) => !isNillish(previousValues[question.key])
+    (question) => !isUnanswered(previousValues[question.key])
   );
 
   return {

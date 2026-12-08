@@ -39,7 +39,7 @@ import PostParticipationBox from '../PostParticipationBox';
 import {
   getFormCompletionPercentage,
   hasUnansweredQuestions,
-  isNillish,
+  isUnanswered,
   Pages,
   trackFormPageView,
 } from '../util';
@@ -319,7 +319,7 @@ const SurveyPage = ({
 
     const formValues = methods.getValues();
     const firstUnanswered = visibleQuestions.find((q) =>
-      isNillish(formValues[q.key])
+      isUnanswered(formValues[q.key])
     );
 
     // Focus the user back to the first unanswered question on the page
