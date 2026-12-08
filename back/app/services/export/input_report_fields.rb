@@ -83,6 +83,13 @@ module Export
       ]
     end
 
+    # Whether a field of `all` answers a form question, as opposed to a
+    # computed column (id, author, meta) or an out-of-form user field.
+    def form_question?(field)
+      @form_question_set ||= form_report_fields.to_set
+      @form_question_set.include?(field)
+    end
+
     private
 
     attr_reader :phase, :participation_method, :include_private_attributes, :multiloc_service, :url_service
@@ -119,7 +126,7 @@ module Export
     # rendered with a fallback locale rather than through the shared answer
     # builder; the location question is preceded by latitude/longitude columns.
     def form_report_fields
-      form_fields.flat_map do |field|
+      @form_report_fields ||= form_fields.flat_map do |field|
         case field.code
         when 'title_multiloc'
           [input_multiloc_report_field(field, column_header_for('title'))]
