@@ -149,24 +149,25 @@ resource 'Graph data units' do
 
       before { header_token_for create(:project_moderator, projects: [project]) }
 
-      {
-        'FirstSessionDateWidget' => %i[project_id phase_id],
-        'ProjectStatusWidget' => %i[phase_id],
-        'EventsWidget' => %i[phase_id],
-        'InvitationsWidget' => %i[project_id phase_id],
-        'InputStatusWidget' => %i[phase_id],
-        'EmailDeliveriesWidget' => %i[phase_id]
-      }.each do |name, refused_ids|
-        refused_ids.each do |refused_id|
-          context "with a #{refused_id} for #{name}" do
-            let(:resolved_name) { name }
-            let(:props) { { refused_id => refused_id == :project_id ? project.id : own_phase.id } }
+      using RSpec::Parameterized::TableSyntax
 
-            example 'returns 401 (Unauthorized)', document: false do
-              do_request
-              assert_status 401
-            end
-          end
+      where(:resolved_name, :refused_id) do
+        'FirstSessionDateWidget' | :project_id
+        'FirstSessionDateWidget' | :phase_id
+        'InvitationsWidget'      | :project_id
+        'InvitationsWidget'      | :phase_id
+        'ProjectStatusWidget'    | :phase_id
+        'EventsWidget'           | :phase_id
+        'InputStatusWidget'      | :phase_id
+        'EmailDeliveriesWidget'  | :phase_id
+      end
+
+      with_them do
+        let(:props) { { refused_id => refused_id == :project_id ? project.id : own_phase.id } }
+
+        example 'returns 401 (Unauthorized)', document: false do
+          do_request
+          assert_status 401
         end
       end
     end
