@@ -21,9 +21,10 @@ import '../tokens.css';
 export { MenuTrigger, SubmenuTrigger } from 'react-aria-components';
 export { default as MenuItem } from './MenuItem';
 export { default as MenuSeparator } from './MenuSeparator';
+export { default as MenuSection } from './MenuSection';
 
 type MenuProps = {
-  // MenuItem, MenuSeparator and SubmenuTrigger.
+  // MenuItem, MenuSection, MenuSeparator and SubmenuTrigger.
   children: ReactNode;
   'aria-label'?: string;
   selectionMode?: 'single' | 'multiple';

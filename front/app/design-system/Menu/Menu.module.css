@@ -136,6 +136,17 @@
   composes: checkboxIcon from '../collection.module.css';
 }
 
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionHeader {
+  composes: smallStrong from '../typography.module.css';
+  padding: var(--gv-space-6) var(--gv-space-8) var(--gv-space-4);
+  color: var(--gv-text-secondary);
+}
+
 .separator {
   flex-shrink: 0;
   height: var(--gv-border-width-1);
