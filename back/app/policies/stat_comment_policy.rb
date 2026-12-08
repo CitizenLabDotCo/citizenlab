@@ -34,10 +34,6 @@ class StatCommentPolicy < ApplicationPolicy
     show_stats?
   end
 
-  def comments_count?
-    show_stats?
-  end
-
   def comments_by_topic?
     show_stats?
   end

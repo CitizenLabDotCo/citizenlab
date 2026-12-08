@@ -18,7 +18,6 @@ describe StatCommentPolicy do
     it { is_expected.not_to permit(:ideas_count) }
     it { is_expected.not_to permit(:ideas_by_topic) }
     it { is_expected.not_to permit(:ideas_by_project) }
-    it { is_expected.not_to permit(:comments_count) }
     it { is_expected.not_to permit(:comments_by_topic) }
     it { is_expected.not_to permit(:comments_by_project) }
     it { is_expected.not_to permit(:comments_by_topic_as_xlsx) }
@@ -29,7 +28,6 @@ describe StatCommentPolicy do
     it { is_expected.to permit(:ideas_count) }
     it { is_expected.to permit(:ideas_by_topic) }
     it { is_expected.to permit(:ideas_by_project) }
-    it { is_expected.to permit(:comments_count) }
     it { is_expected.to permit(:comments_by_topic) }
     it { is_expected.to permit(:comments_by_project) }
     it { is_expected.to permit(:comments_by_topic_as_xlsx) }
