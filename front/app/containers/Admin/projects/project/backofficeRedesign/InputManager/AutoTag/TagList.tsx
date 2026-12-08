@@ -112,7 +112,7 @@ const TagList = ({
   };
 
   return (
-    <div className={styles.tagList}>
+    <div className={styles.tagListCard}>
       <div
         className={styles.tagRows}
         role="group"

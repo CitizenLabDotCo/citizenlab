@@ -29,7 +29,7 @@
   gap: var(--gv-space-6);
 }
 
-.tagList {
+.tagListCard {
   display: flex;
   flex-direction: column;
   gap: var(--gv-space-8);

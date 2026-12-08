@@ -30,7 +30,7 @@ const useDeleteInputTopic = () => {
       // The tag goes off its inputs too.
       queryClient.invalidateQueries({ queryKey: ideasKeys.lists() });
       queryClient.invalidateQueries({ queryKey: ideasKeys.items() });
-      queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.all() });
+      queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.items() });
     },
   });
 };

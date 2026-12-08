@@ -41,6 +41,9 @@ const useAutoTagRun = (phaseId: string, { enabled = true } = {}) => {
         queryClient.invalidateQueries({ queryKey: ideasKeys.lists() });
         queryClient.invalidateQueries({ queryKey: ideasKeys.items() });
         queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.all() });
+        queryClient.invalidateQueries({
+          queryKey: ideaFilterCountsKeys.items(),
+        });
         queryClient.invalidateQueries({ queryKey: inputTopicsKeys.all() });
       }
       return run;
