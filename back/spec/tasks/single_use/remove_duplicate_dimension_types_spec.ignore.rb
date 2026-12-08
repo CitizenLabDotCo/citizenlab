@@ -1,13 +1,16 @@
 # frozen_string_literal: true
 
+# Named `*_spec.ignore.rb` as the task has run, so the default run skips it. The examples that
+# call `store_copies_and_unused_type` pass only on a schema from before
+# 20261207180000_make_dimension_types_unique_with_null_parents, whose index refuses those copies.
+
 require 'rails_helper'
 
 # rubocop:disable RSpec/DescribeClass
 describe 'single_use:remove_duplicate_dimension_types' do
   let(:task) { Rake::Task['single_use:remove_duplicate_dimension_types'] }
 
-  # As on production: copies of a type without a parent, which the unique index lets through, and
-  # a type that is no longer in the list.
+  # Copies of a type without a parent, and a type that is no longer in the list.
   def store_copies_and_unused_type
     3.times { Analytics::DimensionType.create!(name: 'basket', parent: nil) }
     Analytics::DimensionType.create!(name: 'follower', parent: 'topic')

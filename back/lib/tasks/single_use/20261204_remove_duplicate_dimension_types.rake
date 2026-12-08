@@ -3,8 +3,8 @@
 # Keeps one row of each analytics dimension type, and removes the copies and the types that are
 # no longer in `PopulateDimensionsService.types` (TAN-9259).
 #
-# The unique index on (name, parent) treats NULL parents as distinct, so the types without a
-# parent could be stored many times over. The participations view joins the types by name, so each
+# A unique index on (name, parent) that treats NULL parents as distinct let the types without a
+# parent be stored many times over. The participations view joins the types by name, so each
 # copy repeats every matching row: its queries get slow, and counts that are not distinct are too
 # high.
 #
@@ -20,7 +20,8 @@
 #     rake 'single_use:remove_duplicate_dimension_types[execute]'          # write, all tenants
 #     rake 'single_use:remove_duplicate_dimension_types[execute,foo.com]'  # write, one tenant
 #
-# A unique index that refuses the copies can only be added once this has run on every tenant.
+# The migration 20261207180000_make_dimension_types_unique_with_null_parents removes any copies
+# this did not reach, and adds a unique index that refuses them.
 
 namespace :single_use do
   desc "Remove copies of analytics dimension types, and the types no longer used. Dry run unless passed 'execute'."
