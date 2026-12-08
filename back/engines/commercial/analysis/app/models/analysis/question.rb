@@ -19,6 +19,7 @@
 #  matched_count      :integer
 #  follow_ups         :jsonb            not null
 #  feedback           :string
+#  listed_filters     :jsonb
 #
 # Indexes
 #
@@ -40,7 +41,8 @@ module Analysis
     FEEDBACKS = %w[up down].freeze
 
     belongs_to :background_task, class_name: 'Analysis::QAndATask', dependent: :destroy
-    # Set on questions asked from the input manager.
+    # Set on questions asked from the input manager, as is `listed_filters`:
+    # the list filters the question read its inputs with.
     belongs_to :chat, class_name: 'Analysis::Chat', optional: true, inverse_of: :questions
     has_many :activities, as: :item
 

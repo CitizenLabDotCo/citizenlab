@@ -21,6 +21,18 @@ class Analysis::WebApi::V1::PhaseQuestionSerializer < WebApi::V1::BaseSerializer
     question.inputs_ids&.size || 0
   end
 
+  # Inputs that came in since the question was asked, which its filters list
+  # and its answer did not read. Null when unknown, as for questions asked
+  # before the filters were kept.
+  attribute :new_inputs_count do |question, params|
+    params[:new_inputs_counts]&.[](question.id)
+  end
+
+  # The inputs the answer cites that were deleted since.
+  attribute :deleted_input_ids do |question, params|
+    params[:deleted_input_ids]&.[](question.id) || []
+  end
+
   # Only questions asked from the input manager are capped. Questions asked in
   # the AI analysis screens read every input that matched their filters.
   attribute :capped do |question|

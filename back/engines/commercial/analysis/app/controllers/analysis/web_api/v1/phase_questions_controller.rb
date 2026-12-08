@@ -9,6 +9,8 @@ module Analysis
       class PhaseQuestionsController < ApplicationController
         include ListedInputs
 
+        CITED_ID = /\h{8}-\h{4}-\h{4}-\h{4}-\h{12}/
+
         skip_after_action :verify_policy_scoped, only: %i[index show]
         before_action :set_phase
 
@@ -31,12 +33,14 @@ module Analysis
         # Without a `chat_id`, starts a chat. A question in a chat reads the
         # inputs of the chat's last question, unless `filters` are given: then
         # it reads the listed inputs (see ListedInputs). Either way at most the
-        # CitedQuestionService::MAX_INPUTS most recent ones.
+        # CitedQuestionService::MAX_INPUTS most recent ones. The question keeps
+        # the filters, also when it follows the chat's last question.
         def create
           authorize @phase, policy_class: PhaseQuestionPolicy
 
           chat = params[:chat_id] && chats.find(params[:chat_id])
           input_ids = scoped_input_ids(chat)
+          filters = scoped_filters(chat)
           return render_error(:no_inputs) if input_ids.empty?
           return render_error(:too_many_inputs) if !fits?(chat, input_ids)
 
@@ -46,7 +50,7 @@ module Analysis
           question = ActiveRecord::Base.transaction do
             chat ||= Chat.create!(phase: @phase, user: current_user)
             chat.touch
-            create_question(analysis, chat, input_ids.first(CitedQuestionService::MAX_INPUTS))
+            create_question(analysis, chat, input_ids.first(CitedQuestionService::MAX_INPUTS), filters)
           end
           SideFxQuestionService.new.after_create(question, current_user)
           CitedQuestionJob.perform_later(question, @phase, current_user.locale)
@@ -76,12 +80,22 @@ module Analysis
           }
         end
 
-        # Answers the question again from the same inputs, in the manager's own
-        # chat. The new answer starts without feedback.
+        # Answers the question again, in the manager's own chat. It reads the
+        # same inputs, unless `update_inputs` is true: then it reads the inputs
+        # its filters list now, so new inputs count too. The new answer starts
+        # without feedback.
         def regenerate
           authorize @phase, policy_class: PhaseQuestionPolicy
           question = questions_scope.where(chat: chats).find(params[:id])
           return render_error(:previous_task_not_yet_finished) if !question.background_task.finished?
+
+          if params[:update_inputs].to_s == 'true' && question.listed_filters
+            input_ids = listed_input_ids(@phase.project, question.listed_filters)
+            return render_error(:no_inputs) if input_ids.empty?
+            return render_error(:too_many_inputs) if !fits?(question.chat, input_ids, question.question)
+
+            question.insight.update!(inputs_ids: input_ids.first(CitedQuestionService::MAX_INPUTS))
+          end
 
           question.update!(
             background_task: QAndATask.new(analysis: question.analysis),
@@ -125,10 +139,16 @@ module Analysis
           listed_input_ids(@phase.project)
         end
 
-        def fits?(chat, input_ids)
+        def scoped_filters(chat)
+          return chat.questions.last&.listed_filters if chat && params[:filters].blank?
+
+          listed_filters
+        end
+
+        def fits?(chat, input_ids, question_text = params[:question].to_s)
           question = Question.new(
             chat:,
-            question: params[:question].to_s,
+            question: question_text,
             insight: Insight.new(inputs_ids: input_ids.first(CitedQuestionService::MAX_INPUTS))
           )
           CitedQuestionService.new(question, phase: @phase, locale: current_user.locale).fits?
@@ -139,12 +159,13 @@ module Analysis
           Question.joins(:insight).where(insight: { analysis: analysis || Analysis.none })
         end
 
-        def create_question(analysis, chat, input_ids)
+        def create_question(analysis, chat, input_ids, listed_filters)
           Question.create!(
             background_task: QAndATask.new(analysis:),
             chat:,
             question: params.require(:question),
             q_and_a_method: CitedQuestionService::Q_AND_A_METHOD,
+            listed_filters:,
             insight_attributes: {
               analysis:,
               # The list's filters have no counterpart in the analysis filters,
@@ -164,7 +185,37 @@ module Analysis
         end
 
         def serialize(questions, meta: nil)
-          PhaseQuestionSerializer.new(questions, params: jsonapi_serializer_params, meta:).serializable_hash
+          answered = Array.wrap(questions).select(&:answer)
+          PhaseQuestionSerializer.new(
+            questions,
+            params: jsonapi_serializer_params(
+              new_inputs_counts: new_inputs_counts(answered),
+              deleted_input_ids: deleted_input_ids(answered)
+            ),
+            meta:
+          ).serializable_hash
+        end
+
+        # Per question, how many inputs its filters list now that came in after
+        # it was asked and that its answer did not read. Ticked rows are listed
+        # by id, so no input comes in there.
+        def new_inputs_counts(questions)
+          listed_ids = Hash.new { |ids, filters| ids[filters] = listed_input_ids(@phase.project, filters) }
+
+          questions.select(&:listed_filters).to_h do |question|
+            unread_ids = listed_ids[question.listed_filters] - question.inputs_ids
+            [question.id, Idea.where(id: unread_ids).where(created_at: question.created_at..).count]
+          end
+        end
+
+        # Per question, the inputs its answer cites that were deleted since:
+        # in the bin, or gone.
+        def deleted_input_ids(questions)
+          cited_ids = questions.to_h do |question|
+            [question.id, question.answer.scan(CITED_ID).uniq & question.inputs_ids]
+          end
+          existing_ids = Idea.where(id: cited_ids.values.flatten).pluck(:id)
+          cited_ids.transform_values { |ids| ids - existing_ids }
         end
       end
     end

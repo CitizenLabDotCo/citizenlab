@@ -1541,7 +1541,8 @@ CREATE TABLE public.analysis_questions (
     looked_for text,
     matched_count integer,
     follow_ups jsonb DEFAULT '[]'::jsonb NOT NULL,
-    feedback character varying
+    feedback character varying,
+    listed_filters jsonb
 );
 
 
@@ -11415,6 +11416,7 @@ ALTER TABLE ONLY public.analysis_questions
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208100100'),
 ('20261208090100'),
 ('20261203160101'),
 ('20261203160000'),

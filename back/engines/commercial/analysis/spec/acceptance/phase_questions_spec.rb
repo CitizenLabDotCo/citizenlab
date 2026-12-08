@@ -46,6 +46,7 @@ resource 'Phase questions' do
 
       asked = Analysis::Question.find(response_data[:id])
       expect(asked.inputs_ids).to eq [new_idea.id, old_idea.id, other_idea.id]
+      expect(asked.listed_filters).to eq({ 'projects' => [project.id], 'phase' => phase.id })
       expect(asked.analysis).to have_attributes(project:, main_custom_field: nil)
       expect(asked.chat).to have_attributes(phase:, user: moderator)
       expect(response_data.dig(:relationships, :chat, :data, :id)).to eq asked.chat_id
@@ -62,7 +63,8 @@ resource 'Phase questions' do
           :analysis_question,
           chat:,
           background_task: create(:q_and_a_task, analysis:),
-          insight_attributes: { analysis:, filters: {}, inputs_ids: [old_idea.id] }
+          insight_attributes: { analysis:, filters: {}, inputs_ids: [old_idea.id] },
+          listed_filters: { 'ideas' => [old_idea.id] }
         )
       end
 
@@ -71,7 +73,7 @@ resource 'Phase questions' do
 
         assert_status 201
         asked = Analysis::Question.find(response_data[:id])
-        expect(asked).to have_attributes(chat:, inputs_ids: [old_idea.id])
+        expect(asked).to have_attributes(chat:, inputs_ids: [old_idea.id], listed_filters: { 'ideas' => [old_idea.id] })
         expect(json_response_body[:meta]).to eq({ listed_count: 1 })
       end
 
@@ -336,6 +338,20 @@ resource 'Phase questions' do
           feedback: nil
         )
         expect(Time.zone.parse(response_data.last.dig(:attributes, :generated_at))).to eq Time.zone.parse('2026-12-07 14:32')
+        expect(response_data.last[:attributes]).to include(new_inputs_count: nil, deleted_input_ids: [])
+      end
+
+      context 'when the question kept its filters' do
+        before { asked_here.update!(listed_filters: { 'projects' => [project.id], 'phase' => phase.id }) }
+
+        example 'Count the inputs that came in since an answer, and the cited inputs deleted since', document: false do
+          create(:idea, project:)
+          new_idea.update!(deleted_at: Time.current)
+          do_request
+
+          assert_status 200
+          expect(response_data.last[:attributes]).to include(new_inputs_count: 1, deleted_input_ids: [new_idea.id])
+        end
       end
 
       context 'when the user does not manage the project' do
@@ -365,6 +381,8 @@ resource 'Phase questions' do
     end
 
     post 'web_api/v1/phases/:phase_id/questions/:id/regenerate' do
+      parameter :update_inputs, 'True to read the inputs the question\'s filters list now, so inputs that came in since count too. Left out, the question reads the same inputs.', required: false
+
       let(:id) { asked_here.id }
 
       before { asked_here.update!(feedback: 'down') }
@@ -380,6 +398,21 @@ resource 'Phase questions' do
         asked_here.reload
         expect(asked_here).to have_attributes(chat:, inputs_ids: [new_idea.id])
         expect(asked_here.background_task).to have_attributes(state: 'queued')
+      end
+
+      context 'with update_inputs' do
+        let(:update_inputs) { true }
+        let!(:newest_idea) { create(:idea, project:) }
+
+        before { asked_here.update!(listed_filters: { 'projects' => [project.id], 'phase' => phase.id }) }
+
+        example 'Answer a question again from the inputs its filters list now', document: false do
+          do_request
+
+          assert_status 200
+          expect(response_data[:attributes]).to include(status: 'queued', inputs_count: 4)
+          expect(asked_here.reload.inputs_ids).to eq [newest_idea.id, new_idea.id, old_idea.id, other_idea.id]
+        end
       end
 
       context 'while the question is being answered' do
