@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 
 import { Box, useBreakpoint } from '@citizenlab/cl2-component-library';
-import { FormProvider } from 'react-hook-form';
+import { FieldErrors, FormProvider } from 'react-hook-form';
 import styled from 'styled-components';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
@@ -237,9 +237,38 @@ const SurveyPage = ({
     userIsEditing: false,
   });
 
+  // Next scrolls the page to the top, so an error further down (e.g. below a
+  // long image grid) would stay out of sight without this. Scroll to the error
+  // itself, as the question can be taller than the viewport.
+  const handleInvalidSubmit = (errors: FieldErrors<FormValues>) => {
+    // Select questions also validate the text of their 'Other' option.
+    const firstInvalid = pageQuestions.find(
+      (q) => q.key in errors || `${q.key}_other` in errors
+    );
+    if (!firstInvalid) return;
+
+    const questionEl = document.querySelector(
+      `[data-question-id="${firstInvalid.id}"]`
+    );
+    if (!questionEl) return;
+
+    questionEl
+      .querySelector<HTMLElement>(
+        'input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      )
+      ?.focus({ preventScroll: true });
+
+    const errorEl = questionEl.querySelector('[data-testid="error-message"]');
+    if (errorEl) {
+      errorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      questionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const handleNextAndSubmit = () => {
     pageRef.current?.scrollTo(0, 0);
-    methods.handleSubmit((e) => onFormSubmit(e))();
+    methods.handleSubmit((e) => onFormSubmit(e), handleInvalidSubmit)();
   };
 
   const handleEnterKeySubmit = () => {
@@ -254,7 +283,7 @@ const SurveyPage = ({
         return;
       }
       return onFormSubmit(formValues);
-    })();
+    }, handleInvalidSubmit)();
   };
 
   const handleContinueEditing = () => {
