@@ -8,7 +8,7 @@
 # counted as on the project description page (ParticipantsService), which includes admins
 # and moderators whatever the statistics setting says.
 #
-# Answers are cached for a day, so a figure can be up to a day old.
+# Answers are cached for five minutes, so a figure can be up to five minutes old.
 class ImpactStatsService
   SCOPE_TYPES = %w[platform].freeze
 
@@ -48,7 +48,7 @@ class ImpactStatsService
     raise ArgumentError, "Unknown scope_type: #{scope_type.inspect}" unless SCOPE_TYPES.include?(scope_type)
 
     include_unlisted = include_unlisted == true
-    Rails.cache.fetch(cache_key(scope_type, include_unlisted), expires_in: 1.day, race_condition_ttl: 30.seconds) do
+    Rails.cache.fetch(cache_key(scope_type, include_unlisted), expires_in: 5.minutes, race_condition_ttl: 30.seconds) do
       projects = projects(include_unlisted)
       FIGURES.index_with { |figure| send(figure, projects) }
     end

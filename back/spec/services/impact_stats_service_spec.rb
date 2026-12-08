@@ -210,13 +210,13 @@ describe ImpactStatsService, :clear_cache do
       expect { service.figures(scope_type: nil) }.to raise_error(ArgumentError)
     end
 
-    it 'answers from the cache for a day' do
+    it 'answers from the cache for five minutes' do
       create(:idea, project: project)
       figures
       create(:idea, project: project)
 
       expect(figures[:ideas]).to eq 1
-      travel(1.day + 1.minute) { expect(figures[:ideas]).to eq 2 }
+      travel(5.minutes + 1.second) { expect(figures[:ideas]).to eq 2 }
     end
 
     it 'does not query again once cached' do

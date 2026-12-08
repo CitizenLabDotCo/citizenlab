@@ -8,8 +8,8 @@ require 'rspec_api_documentation/dsl'
 resource 'Impact stats', :clear_cache do
   explanation <<~DESC
     Counts for the Impact stats widget, shown to any visitor. They count only projects any
-    visitor can see, and are refreshed once a day. Only available with the themed_widgets
-    feature on.
+    visitor can see, and are refreshed every five minutes. Only available with the
+    themed_widgets feature on.
   DESC
 
   before do
