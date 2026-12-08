@@ -21,7 +21,8 @@ module ReportBuilder
       'InternalAdoptionWidget' => Queries::InternalAdoption,
       'FirstSessionDateWidget' => Queries::Analytics::FirstSessionDate,
       'ProjectStatusWidget' => Queries::Analytics::ProjectStatus,
-      'EventsWidget' => Queries::Analytics::Events
+      'EventsWidget' => Queries::Analytics::Events,
+      'InvitationsWidget' => Queries::Analytics::Invitations
     }.freeze
 
     # Widget props reach the backend in two spellings: snake_case from the live

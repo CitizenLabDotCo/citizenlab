@@ -203,4 +203,79 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
       )
     end
   end
+
+  describe 'InvitationsWidget' do
+    let_it_be(:today) { Time.now.utc.to_date }
+
+    # The front end compares with the last 30, 7 or 1 days, up to today.
+    let(:compared_period) { { compare_start_at: (today - 30.days).to_s, compare_end_at: today.to_s } }
+
+    before_all do
+      noon = ->(date) { date.to_time(:utc) + 12.hours }
+      dates = [Date.new(2022, 8, 1), Date.new(2022, 9, 1), today - 5.days, today - 2.days]
+      dates.each { |date| create(:dimension_date, date: date) }
+
+      create(:invite, created_at: noon[dates[0]])
+      create(:invite, created_at: noon[dates[1]])
+      create(:accepted_invite, created_at: noon[dates[1]], accepted_at: noon[dates[1]])
+
+      create(:invite, created_at: noon[dates[2]])
+      create(:accepted_invite, created_at: noon[dates[2]], accepted_at: noon[dates[3]])
+      create(
+        :accepted_invite,
+        invitee: create(:admin, invite_status: 'accepted'),
+        created_at: noon[dates[2]],
+        accepted_at: noon[dates[3]]
+      )
+    end
+
+    def front_end_query(start_at: nil, end_at: nil)
+      period = [start_at, end_at]
+      compared = compared_period.values_at(:compare_start_at, :compare_end_at)
+
+      total, total_compared, pending, accepted, accepted_compared = [
+        [period, nil],
+        [compared, nil],
+        [period, 'pending'],
+        [period, 'accepted'],
+        [compared, 'accepted']
+      ].map do |(from, to), invite_status|
+        dimension = invite_status == 'accepted' ? 'dimension_date_accepted' : 'dimension_date_invited'
+        filters = {
+          'dimension_user.invite_status': invite_status,
+          "#{dimension}.date": { from: from, to: to }.compact.presence
+        }.compact
+
+        { fact: 'registration', aggregations: { all: 'count' }, filters: filters.presence }.compact
+      end
+
+      if start_at && end_at
+        [total, total_compared, accepted, accepted_compared]
+      else
+        [total, total_compared, pending, accepted, accepted_compared]
+      end
+    end
+
+    [
+      {},
+      { start_at: '2022-08-01', end_at: '2022-09-30' },
+      { start_at: '2022-08-01' },
+      { end_at: '2022-09-30' }
+    ].each do |dates|
+      context "with #{dates.presence || 'no dates'}" do
+        let(:analytics) { analytics_attributes(front_end_query(**dates)) }
+        let(:named) { named_query_attributes('InvitationsWidget', dates.merge(compared_period)) }
+
+        include_examples 'the same result with and without admins and moderators'
+      end
+    end
+
+    it 'returns the counts, with those of the compared period' do
+      props = compared_period.merge(start_at: '2022-08-01')
+
+      expect(named_query_attributes('InvitationsWidget', props)).to eq(
+        [[{ 'count' => 6 }], [{ 'count' => 3 }], [{ 'count' => 3 }], [{ 'count' => 3 }], [{ 'count' => 2 }]]
+      )
+    end
+  end
 end
