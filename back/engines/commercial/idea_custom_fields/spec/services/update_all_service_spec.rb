@@ -238,6 +238,8 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
     let!(:end_page) { create(:custom_field_form_end_page, resource: custom_form) }
     let(:user) { create(:admin) }
 
+    before { SettingsService.new.activate_feature!('advanced_survey_logic') }
+
     def params(field, logic = {})
       { id: field.id, input_type: field.input_type, title_multiloc: field.title_multiloc, key: field.key, logic: logic }
         .tap { |p| p[:page_layout] = 'default' if field.page? }
@@ -287,6 +289,16 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       ])
 
       expect(result.errors).to include('1' => { logic: [{ error: :source_after_target, path: 'display', value: text.id }] })
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+    end
+
+    it 'drops display conditions when advanced survey logic is off' do
+      store_field_logic(text, { display: { field: select.id, op: 'present' } })
+      SettingsService.new.deactivate_feature!('advanced_survey_logic')
+
+      result = save([params(page1), select_params, params(text, { display: { field: select.id, op: 'absent' } }), params(page2), params(end_page)])
+
+      expect(result).to be_success
       expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
     end
 

@@ -13,6 +13,8 @@ import {
   IFlatCustomField,
 } from 'api/custom_fields/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
 import {
   FieldValidationErrors,
   ServerFieldErrors,
@@ -30,6 +32,7 @@ import tracks from '../tracks';
 import ContentSettings from './ContentSettings';
 import { FieldChange, useFieldEditor } from './fieldEditor';
 import LogicSettings from './LogicSettings';
+import { supportsJumps } from './LogicSettings/supportsJumps';
 import PrintSupportTooltip from './PrintSupportTooltip';
 
 interface Props {
@@ -66,6 +69,9 @@ const FormBuilderSettings = ({
   closeSettings,
   builderConfig,
 }: Props) => {
+  const displayConditionsEnabled = useFeatureFlag({
+    name: 'advanced_survey_logic',
+  });
   const editor = useFieldEditor({
     field,
     onChange,
@@ -79,9 +85,12 @@ const FormBuilderSettings = ({
   const tabNotActiveBorder = `1px solid ${colors.grey400}`;
   const tabActiveBorder = `4px solid ${colors.primary}`;
 
-  // Every question and page can have a display condition.
+  // With display conditions, every question and page has logic; otherwise only
+  // the fields that can jump do.
   const getShowTabbedSettings = () =>
-    !(fieldType === 'page' && field.key === 'form_end');
+    displayConditionsEnabled
+      ? !(fieldType === 'page' && field.key === 'form_end')
+      : supportsJumps(field, fields);
 
   const showTabbedSettings = getShowTabbedSettings();
 

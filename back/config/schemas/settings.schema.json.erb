@@ -1642,6 +1642,19 @@
         }
       },
 
+      "advanced_survey_logic": {
+        "type": "object",
+        "title": "Advanced survey logic",
+        "description": "Lets admins show a survey question or page only for some answers to an earlier question. Under development, not ready for customer use.",
+        "development": true,
+        "additionalProperties": false,
+        "required": ["allowed", "enabled"],
+        "properties": {
+          "allowed": { "type": "boolean", "default": false },
+          "enabled": { "type": "boolean", "default": false }
+        }
+      },
+
       "userjot": {
         "type": "object",
         "title": "UserJot feedback board",

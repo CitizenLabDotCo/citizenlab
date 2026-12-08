@@ -4,6 +4,7 @@ import { Box, colors } from '@citizenlab/cl2-component-library';
 
 import { LogicType, IFlatCustomField } from 'api/custom_fields/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 
 import {
@@ -60,6 +61,9 @@ const LogicSettings = ({
   };
 
   const jumps = supportsJumps(field, fields);
+  const displayConditionsEnabled = useFeatureFlag({
+    name: 'advanced_survey_logic',
+  });
 
   // For Select Field
   let answers: Answer[] | undefined =
@@ -98,7 +102,7 @@ const LogicSettings = ({
 
   return (
     <>
-      {builderConfig?.isLogicEnabled && (
+      {displayConditionsEnabled && builderConfig?.isLogicEnabled && (
         <DisplayConditionInput
           field={field}
           fields={fields}

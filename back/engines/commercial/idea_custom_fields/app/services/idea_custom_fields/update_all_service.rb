@@ -340,7 +340,7 @@ module IdeaCustomFields
       end
       logic = FormLogic::Pruner.new(fields).call(logic)
       logic = drop_unsupported_jumps(logic, fields)
-      logic = drop_display(logic) unless @custom_form.participation_context.pmethod.supports_form_logic?
+      logic = drop_display(logic) unless display_conditions_allowed?
 
       logic_errors = logic_errors(fields, logic)
       if logic_errors.any?
@@ -414,6 +414,11 @@ module IdeaCustomFields
       values = leaf['value']
       single_option = !values.is_a?(Array) || values.empty? || (values.one? && values.first.is_a?(String))
       [:unsupported_value, values] if SINGLE_OPTION_OPERATORS.include?(operator) && !single_option
+    end
+
+    def display_conditions_allowed?
+      @custom_form.participation_context.pmethod.supports_form_logic? &&
+        AppConfiguration.instance.feature_activated?('advanced_survey_logic')
     end
 
     def drop_display(logic)
