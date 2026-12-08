@@ -2,12 +2,12 @@
 
 module Analysis
   # Auto-tagging reads the inputs and tags them, so only those who manage the
-  # project can start it, and only where its AI analysis method is on: by label
-  # with AI analysis, the others with advanced auto-tagging too, as in the AI
-  # analysis screen.
+  # project can start it, and only where the plan has AI analysis and advanced
+  # auto-tagging. Unlike the AI analysis screen, the input manager offers no
+  # method on AI analysis alone.
   class AutoTagRunPolicy < ApplicationPolicy
     def create?
-      active? && method_activated? && can_moderate?
+      active? && auto_tagging_activated? && can_moderate?
     end
 
     def show?
@@ -16,11 +16,9 @@ module Analysis
 
     private
 
-    def method_activated?
+    def auto_tagging_activated?
       config = AppConfiguration.instance
-      return false if !config.feature_activated?('analysis')
-
-      record.auto_tagging_method == 'label_classification' || config.feature_activated?('advanced_autotagging')
+      config.feature_activated?('analysis') && config.feature_activated?('advanced_autotagging')
     end
 
     def can_moderate?

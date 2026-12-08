@@ -81,6 +81,12 @@ module Analysis
       @locale = locale
     end
 
+    # Whether the inputs fit the LLM, cut as short as answering would cut
+    # them. Asks nothing of the LLM, so it can be checked before asking.
+    def fits?
+      prompt_fits?(prompt(written_inputs, TRUNCATIONS.last))
+    end
+
     def execute
       task.set_in_progress!
       @question.update!(I18n.with_locale(@locale) { answer_question })
@@ -95,7 +101,7 @@ module Analysis
     def answer_question
       inputs = written_inputs
       input_ids = inputs.map(&:id)
-      prompt = TRUNCATIONS.lazy.map { |truncate| prompt(inputs, truncate) }.find { |text| fits?(text) }
+      prompt = TRUNCATIONS.lazy.map { |truncate| prompt(inputs, truncate) }.find { |text| prompt_fits?(text) }
       raise TooManyInputsError if !prompt
 
       parsed = self.class.parse(llm.chat(prompt).to_s.strip, inputs.size)
@@ -132,17 +138,20 @@ module Analysis
       )
     end
 
-    # The chat's earlier answered questions, their citations renumbered.
+    # The chat's earlier answered questions, their citations renumbered. A
+    # question not asked yet comes after all of them.
     def history(input_ids)
       return [] if !@question.chat
 
-      earlier = @question.chat.questions.where(created_at: ...@question.created_at).where.not(answer: nil).last(HISTORY_TURNS)
+      earlier = @question.chat.questions.where.not(answer: nil)
+      earlier = earlier.where(created_at: ...@question.created_at) if @question.created_at
+      earlier = earlier.last(HISTORY_TURNS)
       earlier.map do |turn|
         { question: turn.question, answer: self.class.uncite(turn.answer, input_ids).truncate(HISTORY_ANSWER_LENGTH) }
       end
     end
 
-    def fits?(prompt)
+    def prompt_fits?(prompt)
       (prompt.size / CHARS_PER_TOKEN) + TOKENS_FOR_RESPONSE <= llm.usable_context_window
     end
 

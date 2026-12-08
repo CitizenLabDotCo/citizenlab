@@ -117,7 +117,7 @@ resource 'Auto-tag runs' do
     context 'when advanced auto-tagging is off' do
       before { SettingsService.new.deactivate_feature!('advanced_autotagging') }
 
-      example_request '[error] Auto-tag with a method that needs it', document: false do
+      example_request '[error] Auto-tag without advanced auto-tagging', document: false do
         assert_status 401
       end
 
@@ -125,8 +125,9 @@ resource 'Auto-tag runs' do
         let(:auto_tagging_method) { 'label_classification' }
         let(:topic_ids) { [parking.id] }
 
-        example_request 'Classify by label, which only needs AI analysis', document: false do
-          assert_status 201
+        example_request '[error] Classify by label without advanced auto-tagging', document: false do
+          assert_status 401
+          expect(Analysis::AutoTagRun.count).to eq 0
         end
       end
     end

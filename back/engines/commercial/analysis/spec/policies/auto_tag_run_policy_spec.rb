@@ -24,11 +24,12 @@ describe Analysis::AutoTagRunPolicy do
       before { SettingsService.new.deactivate_feature!('advanced_autotagging') }
 
       it { is_expected.not_to permit(:create) }
+      it { is_expected.to permit(:show) }
 
       context 'by label' do
         let(:auto_tagging_method) { 'label_classification' }
 
-        it { is_expected.to permit(:create) }
+        it { is_expected.not_to permit(:create) }
       end
     end
 

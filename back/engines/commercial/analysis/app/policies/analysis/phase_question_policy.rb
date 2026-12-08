@@ -22,6 +22,14 @@ module Analysis
       index?
     end
 
+    def regenerate?
+      index?
+    end
+
+    def pre_check?
+      index?
+    end
+
     private
 
     def ai_questions_on?

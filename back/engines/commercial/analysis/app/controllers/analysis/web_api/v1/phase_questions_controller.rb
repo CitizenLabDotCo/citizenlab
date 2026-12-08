@@ -36,8 +36,9 @@ module Analysis
           authorize @phase, policy_class: PhaseQuestionPolicy
 
           chat = params[:chat_id] && chats.find(params[:chat_id])
-          input_ids = chat && params[:filters].blank? ? chat.questions.last&.inputs_ids || [] : listed_input_ids(@phase.project)
+          input_ids = scoped_input_ids(chat)
           return render_error(:no_inputs) if input_ids.empty?
+          return render_error(:too_many_inputs) if !fits?(chat, input_ids)
 
           analysis = MainAnalysisFinder.new(@phase).find_or_create(current_user)
           return render_error(:no_analysis) if !analysis
@@ -51,6 +52,49 @@ module Analysis
           CitedQuestionJob.perform_later(question, @phase, current_user.locale)
 
           render json: serialize(question, meta: { listed_count: input_ids.size }), status: :created
+        end
+
+        # What a question would read, taking the same parameters as `create`,
+        # so the input manager can say why it can't ask before the manager
+        # writes a question: when no inputs are listed, or when they don't fit
+        # the LLM.
+        def pre_check
+          authorize @phase, policy_class: PhaseQuestionPolicy
+
+          chat = params[:chat_id] && chats.find(params[:chat_id])
+          input_ids = scoped_input_ids(chat)
+
+          render json: {
+            data: {
+              type: 'phase_question_pre_check',
+              attributes: {
+                inputs_count: [input_ids.size, CitedQuestionService::MAX_INPUTS].min,
+                listed_count: input_ids.size,
+                fits: input_ids.empty? || fits?(chat, input_ids)
+              }
+            }
+          }
+        end
+
+        # Answers the question again from the same inputs, in the manager's own
+        # chat. The new answer starts without feedback.
+        def regenerate
+          authorize @phase, policy_class: PhaseQuestionPolicy
+          question = questions_scope.where(chat: chats).find(params[:id])
+          return render_error(:previous_task_not_yet_finished) if !question.background_task.finished?
+
+          question.update!(
+            background_task: QAndATask.new(analysis: question.analysis),
+            answer: nil,
+            looked_for: nil,
+            matched_count: nil,
+            follow_ups: [],
+            feedback: nil
+          )
+          SideFxQuestionService.new.after_regenerate(question, current_user)
+          CitedQuestionJob.perform_later(question, @phase, current_user.locale)
+
+          render json: serialize(question)
         end
 
         # Takes a manager's thumbs up or down on the answer, or `null` to undo it.
@@ -73,6 +117,21 @@ module Analysis
 
         def chats
           Chat.where(phase: @phase, user: current_user)
+        end
+
+        def scoped_input_ids(chat)
+          return chat.questions.last&.inputs_ids || [] if chat && params[:filters].blank?
+
+          listed_input_ids(@phase.project)
+        end
+
+        def fits?(chat, input_ids)
+          question = Question.new(
+            chat:,
+            question: params[:question].to_s,
+            insight: Insight.new(inputs_ids: input_ids.first(CitedQuestionService::MAX_INPUTS))
+          )
+          CitedQuestionService.new(question, phase: @phase, locale: current_user.locale).fits?
         end
 
         def questions_scope

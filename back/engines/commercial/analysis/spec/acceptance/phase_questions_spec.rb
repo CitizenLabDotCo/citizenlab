@@ -14,8 +14,11 @@ resource 'Phase questions' do
     header_token_for user
     SettingsService.new.activate_feature!('analysis')
     SettingsService.new.activate_feature!('ask_a_question')
+    allow(Analysis::LLM::GPT54).to receive(:new).and_return(llm)
   end
 
+  # Asking checks that the inputs fit the LLM; nothing is sent to it.
+  let(:llm) { instance_double(Analysis::LLM::GPT54, usable_context_window: 900_000) }
   let(:project) { create(:single_phase_ideation_project) }
   let(:phase) { project.phases.first }
   let(:phase_id) { phase.id }
@@ -144,6 +147,16 @@ resource 'Phase questions' do
       end
     end
 
+    context 'when the inputs do not fit the LLM' do
+      let(:llm) { instance_double(Analysis::LLM::GPT54, usable_context_window: 100) }
+
+      example_request '[error] Ask about more text than the LLM reads at once', document: false do
+        assert_status 422
+        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'too_many_inputs'
+        expect(Analysis::Question.count).to eq 0
+      end
+    end
+
     context 'in a survey phase' do
       let(:project) { create(:single_phase_native_survey_project) }
       let(:form) { create(:custom_form, participation_context: phase) }
@@ -169,7 +182,7 @@ resource 'Phase questions' do
     end
 
     example 'Answer with the inputs it cites, once the job has run', document: false do
-      llm = instance_double(Analysis::LLM::GPT54, usable_context_window: 900_000, chat: <<~RESPONSE)
+      allow(llm).to receive(:chat).and_return(<<~RESPONSE)
         ANSWER:
         Parking [2], and more [9].
 
@@ -177,7 +190,6 @@ resource 'Phase questions' do
         LOOKED FOR: Contributions about parking.
         FOLLOW-UP: Where do people want to park?
       RESPONSE
-      allow(Analysis::LLM::GPT54).to receive(:new).and_return(llm)
       do_request
       asked = Analysis::Question.find(response_data[:id])
       Analysis::CitedQuestionJob.perform_now(asked, phase, 'en')
@@ -205,6 +217,75 @@ resource 'Phase questions' do
       before { SettingsService.new.deactivate_feature!('ask_a_question') }
 
       example_request '[error] Ask a question without AI questions', document: false do
+        assert_status 401
+      end
+    end
+  end
+
+  post 'web_api/v1/phases/:phase_id/questions/pre_check' do
+    parameter :filters, 'The same as when asking: the parameters of the ideas index that list the inputs. Left out in a chat, the chat\'s last question\'s inputs.', required: false
+    parameter :chat_id, 'The chat the next question would follow up on', required: false
+
+    let(:filters) { { projects: [project.id], phase: phase.id } }
+
+    example_request 'Check what a question would read, before asking it' do
+      assert_status 200
+      expect(response_data).to eq(
+        type: 'phase_question_pre_check',
+        attributes: { inputs_count: 3, listed_count: 3, fits: true }
+      )
+    end
+
+    example 'Count only the inputs a question reads when there are too many', document: false do
+      stub_const('Analysis::CitedQuestionService::MAX_INPUTS', 2)
+      do_request
+
+      expect(response_data[:attributes]).to eq(inputs_count: 2, listed_count: 3, fits: true)
+    end
+
+    context 'when nothing is listed' do
+      let(:filters) { { projects: [project.id], phase: phase.id, search: 'nothing matches this' } }
+
+      example_request 'Check an empty list', document: false do
+        assert_status 200
+        expect(response_data[:attributes]).to eq(inputs_count: 0, listed_count: 0, fits: true)
+      end
+    end
+
+    context 'when the inputs do not fit the LLM' do
+      let(:llm) { instance_double(Analysis::LLM::GPT54, usable_context_window: 100) }
+
+      example_request 'Check a list with more text than the LLM reads at once', document: false do
+        assert_status 200
+        expect(response_data[:attributes]).to include(inputs_count: 3, fits: false)
+      end
+    end
+
+    context 'in a chat' do
+      let(:chat) { create(:analysis_chat, phase:, user: moderator) }
+      let(:chat_id) { chat.id }
+      let(:filters) { nil }
+
+      before do
+        analysis = Analysis::MainAnalysisFinder.new(phase).find_or_create(moderator)
+        create(
+          :analysis_question,
+          chat:,
+          background_task: create(:q_and_a_task, analysis:),
+          insight_attributes: { analysis:, filters: {}, inputs_ids: [old_idea.id] }
+        )
+      end
+
+      example_request 'Check a follow-up on the inputs of the chat', document: false do
+        assert_status 200
+        expect(response_data[:attributes]).to eq(inputs_count: 1, listed_count: 1, fits: true)
+      end
+    end
+
+    context 'when AI questions are off' do
+      before { SettingsService.new.deactivate_feature!('ask_a_question') }
+
+      example_request '[error] Check without AI questions', document: false do
         assert_status 401
       end
     end
@@ -277,6 +358,50 @@ resource 'Phase questions' do
 
         example_request '[error] Get a question of another phase', document: false do
           assert_status 404
+        end
+      end
+    end
+
+    post 'web_api/v1/phases/:phase_id/questions/:id/regenerate' do
+      let(:id) { asked_here.id }
+
+      before { asked_here.update!(feedback: 'down') }
+
+      example 'Answer a question again from the same inputs' do
+        expect { do_request }.to have_enqueued_job(Analysis::CitedQuestionJob)
+
+        assert_status 200
+        expect(response_data[:attributes]).to include(
+          question: 'What about parking?', status: 'queued', answer: nil, feedback: nil,
+          looked_for: nil, matched_count: nil, follow_ups: [], inputs_count: 1
+        )
+        asked_here.reload
+        expect(asked_here).to have_attributes(chat:, inputs_ids: [new_idea.id])
+        expect(asked_here.background_task).to have_attributes(state: 'queued')
+      end
+
+      context 'while the question is being answered' do
+        before { asked_here.background_task.update!(state: 'in_progress', ended_at: nil) }
+
+        example_request '[error] Answer a question again before it is answered', document: false do
+          assert_status 422
+          expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'previous_task_not_yet_finished'
+        end
+      end
+
+      context 'for a question in another manager\'s chat' do
+        let(:chat) { create(:analysis_chat, phase:, user: create(:admin)) }
+
+        example_request '[error] Answer the question of someone else again', document: false do
+          assert_status 404
+        end
+      end
+
+      context 'when AI questions are off' do
+        before { SettingsService.new.deactivate_feature!('ask_a_question') }
+
+        example_request '[error] Answer again without AI questions', document: false do
+          assert_status 401
         end
       end
     end

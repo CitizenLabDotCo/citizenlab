@@ -176,6 +176,34 @@ RSpec.describe Analysis::CitedQuestionService do
       expect(question.reload.background_task.state).to eq 'succeeded'
     end
 
+    describe '#fits?' do
+      it 'fits when the inputs, cut short, fit the LLM' do
+        expect(service.fits?).to be true
+        expect(llm).not_to have_received(:chat)
+      end
+
+      it 'does not fit when even the shortest cut is too long for the LLM' do
+        allow(llm).to receive(:usable_context_window).and_return(100)
+
+        expect(service.fits?).to be false
+      end
+
+      it 'checks a question not asked yet with the earlier answers of its chat' do
+        prompt = Analysis::LLM::Prompt.new
+        allow(Analysis::LLM::Prompt).to receive(:new).and_return(prompt)
+        allow(prompt).to receive(:fetch).and_call_original
+        chat = create(:analysis_chat, phase:)
+        question.update!(chat:, answer: "Benches [#{bench_idea.id}].")
+        unasked = Analysis::Question.new(chat:, question: '', insight: Analysis::Insight.new(inputs_ids: [bench_idea.id]))
+
+        expect(described_class.new(unasked, phase:, locale: 'en').fits?).to be true
+        expect(prompt).to have_received(:fetch).with(
+          'cited_q_and_a',
+          hash_including(history: [{ question: 'Where do people want to sit?', answer: 'Benches [1].' }])
+        )
+      end
+    end
+
     it 'fails the question when the LLM fails' do
       allow(llm).to receive(:chat).and_raise(StandardError)
       service.execute
