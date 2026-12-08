@@ -23,8 +23,9 @@ class ReportBuilder::Queries::Analytics::Base < ReportBuilder::Queries::Base
 
   # Plucks each SQL expression under its key, which is the name the front end reads,
   # and returns one hash per row. A key with no expression is plucked as the column
-  # it names (e.g. 'dimension_date_created.month'). A key must not be a column name
-  # of the fact model: pluck casts a value by its name.
+  # it names (e.g. 'dimension_date_created.month'). A key with an expression must not
+  # be a column name of the fact model or of a joined dimension: pluck casts a value
+  # by its name.
   def pluck_rows(relation, columns)
     keys = columns.keys
     selects = columns.map do |key, expression|
@@ -33,8 +34,8 @@ class ReportBuilder::Queries::Analytics::Base < ReportBuilder::Queries::Base
     relation.limit(MAX_ROWS).pluck(*selects).map { |values| keys.zip(Array.wrap(values)).to_h }
   end
 
-  # A row whose dimension has no match is left out. Naming the dimension in a
-  # condition is also what lets SQL expressions refer to it by its association name.
+  # A row whose dimension has no match is left out. The condition also makes Rails
+  # name the joined table after the association, which SQL expressions rely on.
   def with_dimensions(relation, *dimensions)
     dimensions.reduce(relation) do |result, dimension|
       primary_key = relation.reflect_on_association(dimension).join_primary_key
@@ -43,9 +44,9 @@ class ReportBuilder::Queries::Analytics::Base < ReportBuilder::Queries::Base
   end
 
   # Rows of users with an admin or moderator role are left out; rows without a
-  # known user (e.g. anonymous ones) are kept. StatisticsRoleExclusion gives the
-  # same result for valid data, but reads the users table instead of the analytics
-  # user dimension, so it would change the SQL these queries have always run.
+  # known user (e.g. anonymous ones) are kept. Not StatisticsRoleExclusion: that
+  # gives the same result for valid data, but reads the users table, and these
+  # queries read only the analytics views.
   def without_admins_and_moderators(relation, exclude)
     return relation unless exclude
 
