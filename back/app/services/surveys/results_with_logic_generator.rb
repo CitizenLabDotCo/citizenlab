@@ -76,10 +76,12 @@ module Surveys
 
     # Replace logicNextPageId with logicNextPageNumber & add number used by FE in logic tooltip
     # Add hidden flag to results based on logic ids supplied for filtering
+    # Mark the questions and pages that only some respondents were shown
     def add_logic_to_results(results, logic_ids)
       results_to_hide = []
       results = results.deep_dup.map do |result|
         field_id = result[:customFieldId]
+        result[:shownForSomeAnswers] = true if logic_walker.display_condition(field_id)
         if supports_page_logic? result[:inputType]
           # Transform page logic
           logic_next_page_id = result[:logic][:nextPageId]

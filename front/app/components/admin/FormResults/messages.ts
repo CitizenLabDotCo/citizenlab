@@ -238,6 +238,20 @@ export default defineMessages({
     defaultMessage:
       'When a user selects this answer logic skips to the survey end ({ numQuestionsSkipped } questions skipped). Click to hide or show the skipped pages and questions.',
   },
+  shownForSomeAnswers: {
+    id: 'app.containers.Admin.projects.project.survey.shownForSomeAnswers',
+    defaultMessage: 'Shown for some answers',
+  },
+  shownForSomeAnswersQuestionTooltip: {
+    id: 'app.containers.Admin.projects.project.survey.shownForSomeAnswersQuestionTooltip',
+    defaultMessage:
+      'Only respondents whose earlier answers met the condition of this question saw it, so the results only include their responses.',
+  },
+  shownForSomeAnswersPageTooltip: {
+    id: 'app.containers.Admin.projects.project.survey.shownForSomeAnswersPageTooltip',
+    defaultMessage:
+      'Only respondents whose earlier answers met the condition of this page saw it, so the results of its questions only include their responses.',
+  },
   resultsCountQuestionTooltip: {
     id: 'app.containers.Admin.projects.project.survey.resultsCountQuestionTooltip',
     defaultMessage:

@@ -325,6 +325,14 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       result = Surveys::ResultsGenerator.new(new_survey).generate_result_for_field(page3_text.id)
       expect(result[:totalResponseCount]).to eq 1
     end
+
+    it 'marks the questions and pages that are shown for some answers' do
+      store_field_logic(page3_text, { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
+      store_field_logic(page4, { 'display' => { 'field' => page2_linear_scale.id, 'op' => 'present' } })
+
+      marked = generator.generate_results[:results].select { |result| result[:shownForSomeAnswers] }
+      expect(marked.pluck(:customFieldId)).to contain_exactly(page3_text.id, page4.id)
+    end
   end
 
   describe '#add_logic_to_results' do
