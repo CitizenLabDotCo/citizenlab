@@ -1,18 +1,30 @@
 import React, { useState } from 'react';
 
 import useAutoTagRun from 'api/auto_tag_runs/useAutoTagRun';
+import useUpdateIdeaTags from 'api/idea_tags/useUpdateIdeaTags';
+import fetchAllIdeas from 'api/ideas/fetchAllIdeas';
 import { IIdeaQueryParameters } from 'api/ideas/types';
+import { IInputTopicData } from 'api/input_topics/types';
+import useDeleteInputTopic from 'api/input_topics/useDeleteInputTopic';
+import useInputTopics from 'api/input_topics/useInputTopics';
 import { IPhaseData } from 'api/phases/types';
 
 import { Option } from '../OptionList';
+import { ManagerFilters, SetFilters } from '../useManagerParams';
 
 import AutoTagCard from './AutoTagCard';
 import AutoTagModal from './AutoTagModal';
+import RenameTagModal from './RenameTagModal';
+import TagList from './TagList';
+import usePendingTagDelete from './usePendingTagDelete';
 
 type Filters = IIdeaQueryParameters<string | string[]>;
 
 interface Props {
   phase: IPhaseData;
+  projectId: string;
+  // The phase's input term; surveys count responses.
+  inputTerm: string;
   listFilters: Filters;
   allFilters: Filters;
   listedCount: number | undefined;
@@ -20,25 +32,100 @@ interface Props {
   isFiltered: boolean;
   countLabel: (count: number) => string;
   tagOptions: Option[];
+  autoTags: IInputTopicData[];
+  // Inputs of the phase per tag, and without an auto tag.
+  tagCounts: Record<string, number> | undefined;
+  untaggedCount: number | undefined;
+  filters: ManagerFilters;
+  setFilters: SetFilters;
+  selectedIds: string[];
   // Why Auto-tag can't start, and how to make it possible.
   disabledReason?: string;
   isLocked?: boolean;
 }
 
-/** The side column's Auto-tag card and its modal. */
-const AutoTag = ({ phase, disabledReason, isLocked, ...modalProps }: Props) => {
+/** The side column's Auto-tag card, its tag list and its modals. */
+const AutoTag = ({
+  phase,
+  projectId,
+  inputTerm,
+  autoTags,
+  tagCounts,
+  untaggedCount,
+  filters,
+  setFilters,
+  selectedIds,
+  disabledReason,
+  isLocked,
+  ...modalProps
+}: Props) => {
   const [opened, setOpened] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [renaming, setRenaming] = useState<IInputTopicData | null>(null);
   const { data: run } = useAutoTagRun(phase.id, { enabled: !isLocked });
+  const { data: topics } = useInputTopics(projectId);
+  const { mutate: deleteTopic } = useDeleteInputTopic();
+  const { mutate: updateTags } = useUpdateIdeaTags();
+  const pendingDelete = usePendingTagDelete((id) =>
+    deleteTopic({ projectId, id })
+  );
+  const shownTags = autoTags.filter(
+    (tag) => tag.id !== pendingDelete.pending?.id
+  );
+
+  const addInputs = async (tag: IInputTopicData) => {
+    const ideaIds =
+      selectedIds.length > 0
+        ? selectedIds
+        : (await fetchAllIdeas(modalProps.listFilters)).map((idea) => idea.id);
+    updateTags({ ideaIds, addTagIds: [tag.id] });
+  };
 
   return (
     <>
       <AutoTagCard
         run={run?.data}
         countLabel={modalProps.countLabel}
+        inputTerm={inputTerm}
+        tagsCount={shownTags.length}
+        untaggedCount={untaggedCount}
+        isExpanded={isExpanded}
+        onExpandedChange={setIsExpanded}
         onOpen={() => setOpened(true)}
         disabledReason={disabledReason}
         isLocked={isLocked}
-      />
+      >
+        <TagList
+          projectId={projectId}
+          autoTags={autoTags}
+          topics={topics?.data ?? []}
+          counts={tagCounts}
+          total={modalProps.allCount}
+          untaggedCount={untaggedCount}
+          inputTerm={inputTerm}
+          filters={filters}
+          setFilters={setFilters}
+          addCount={
+            selectedIds.length > 0
+              ? selectedIds.length
+              : modalProps.listedCount ?? 0
+          }
+          onAddInputs={addInputs}
+          onRename={setRenaming}
+          onDelete={(tag) => {
+            // The list can't stay filtered by a tag that is gone.
+            if (filters.topics.includes(tag.id)) {
+              setFilters({
+                topics: filters.topics.filter((id) => id !== tag.id),
+              });
+            }
+            pendingDelete.remove(tag);
+          }}
+          pendingDelete={pendingDelete.pending}
+          onUndoDelete={pendingDelete.undo}
+          onAutoTag={() => setOpened(true)}
+        />
+      </AutoTagCard>
       {opened && (
         <AutoTagModal
           phaseId={phase.id}
@@ -51,6 +138,14 @@ const AutoTag = ({ phase, disabledReason, isLocked, ...modalProps }: Props) => {
           countLabel={modalProps.countLabel}
           tagOptions={modalProps.tagOptions}
           onClose={() => setOpened(false)}
+        />
+      )}
+      {renaming && (
+        <RenameTagModal
+          projectId={projectId}
+          tag={renaming}
+          topics={topics?.data ?? []}
+          onClose={() => setRenaming(null)}
         />
       )}
     </>

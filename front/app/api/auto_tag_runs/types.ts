@@ -30,8 +30,11 @@ export interface IAutoTagRunData {
     status: AutoTagRunStatus;
     auto_tagging_method: AutoTaggingMethod;
     inputs_count: number;
-    // The project tags the run applied, once it has succeeded.
+    // The project tags the run applied, once it has ended.
     tags_count: number | null;
+    // The inputs the run got through, once it has ended: fewer than
+    // `inputs_count` when it failed partway.
+    done_count: number | null;
     // From 0 to 1, while the method runs.
     progress: number | null;
     created_at: string;

@@ -1,5 +1,7 @@
 import { IIdeasFilterCounts } from 'api/ideas_filter_counts/types';
+import { IInputTopicData } from 'api/input_topics/types';
 
+import useAutoTagsCategory from '../InputManager/FilterMenu/useAutoTagsCategory';
 import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
 import { FilterCategory } from '../InputManager/FilterMenu/useFilterCategories';
 import useLikelySpamCategory from '../InputManager/FilterMenu/useLikelySpamCategory';
@@ -17,6 +19,11 @@ interface Props {
   counts?: IIdeasFilterCounts['data']['attributes'];
   /** The count of responses in the bin. Left out where the bin isn't offered. */
   deletedCount?: number;
+  /** Where Auto-tag is on: the project's auto tags, and the responses without any. */
+  autoTags?: {
+    tags: IInputTopicData[];
+    untaggedCount: number | undefined;
+  };
 }
 
 // The filters of a survey's responses, in the response list and in Insights.
@@ -26,6 +33,7 @@ const useResponseFilterCategories = ({
   setFilters,
   counts,
   deletedCount,
+  autoTags,
 }: Props): FilterCategory[] => {
   // Each count follows the other filters, but not its own.
   const channelCategory = useChannelCategory({
@@ -33,11 +41,23 @@ const useResponseFilterCategories = ({
     onChange: (channels) => setFilters({ channels }),
     counts: counts?.channel,
   });
+  // Auto tags have their own category.
+  const autoTagIds = (autoTags?.tags ?? []).map((topic) => topic.id);
+  const isAutoTag = (id: string) => autoTagIds.includes(id);
   const tagsCategory = useTagsCategory({
-    options: tagOptions,
-    selected: filters.topics,
-    onChange: (topics) => setFilters({ topics }),
+    options: tagOptions.filter((option) => !isAutoTag(option.value)),
+    selected: filters.topics.filter((id) => !isAutoTag(id)),
+    onChange: (topics) =>
+      setFilters({ topics: [...topics, ...filters.topics.filter(isAutoTag)] }),
     counts: counts?.input_topic_id,
+  });
+  const autoTagsCategory = useAutoTagsCategory({
+    autoTags: autoTags?.tags ?? [],
+    filters,
+    setFilters,
+    inputTerm: 'response',
+    counts: counts?.input_topic_id,
+    untaggedCount: autoTags?.untaggedCount,
   });
   const likelySpamCategory = useLikelySpamCategory({
     isSelected: !!filters.likelySpam,
@@ -55,6 +75,7 @@ const useResponseFilterCategories = ({
     channelCategory,
     tagsCategory,
     ...(likelySpamCategory ? [likelySpamCategory] : []),
+    ...(autoTags ? [autoTagsCategory] : []),
     // Offered where the bin is, while it holds something or is shown.
     ...(deletedCount !== undefined && (deletedCount > 0 || filters.deleted)
       ? [deletedCategory]

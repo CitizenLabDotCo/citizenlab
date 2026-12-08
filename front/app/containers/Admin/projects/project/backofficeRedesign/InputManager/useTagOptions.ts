@@ -9,7 +9,10 @@ import messages from './messages';
 import { Option } from './OptionList';
 
 // A subtag of an internal tag is internal too.
-const isInternal = (topic: IInputTopicData, topics: IInputTopicData[]) => {
+export const isInternal = (
+  topic: IInputTopicData,
+  topics: IInputTopicData[]
+) => {
   const parentId = topic.relationships.parent?.data?.id;
   const parent = topics.find(({ id }) => id === parentId);
   return topic.attributes.internal || !!parent?.attributes.internal;

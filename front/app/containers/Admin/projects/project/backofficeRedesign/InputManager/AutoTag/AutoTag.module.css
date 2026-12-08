@@ -28,3 +28,29 @@
   align-items: center;
   gap: var(--gv-space-6);
 }
+
+.tagList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+}
+
+.tagRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+  /* The rows reach the card's edges, less 4 px. */
+  margin-inline: calc(-1 * var(--gv-space-8));
+}
+
+/* "Tag … deleted" sits where the tag's name was. */
+.deletedRow {
+  padding: var(--gv-space-6) var(--gv-space-8) var(--gv-space-6)
+    calc(var(--gv-space-8) + var(--gv-size-16) + var(--gv-space-8));
+}
+
+.tagListFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

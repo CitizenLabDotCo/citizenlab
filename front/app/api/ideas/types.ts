@@ -305,6 +305,8 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   author?: string;
   search?: string;
   input_topics?: string[];
+  /** Only inputs without internal tags, which hold the auto tags. Ignored for those who can't see them. */
+  without_internal_input_topics?: boolean;
   idea_status?: FilterValue;
   custom_field_answers?: Record<string, string[]>;
   publication_status?: IdeaPublicationStatus;

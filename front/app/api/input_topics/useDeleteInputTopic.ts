@@ -1,5 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import ideasKeys from 'api/ideas/keys';
+import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
+
 import fetcher from 'utils/cl-react-query/fetcher';
 
 import inputTopicsKeys from './keys';
@@ -24,6 +27,10 @@ const useDeleteInputTopic = () => {
       queryClient.invalidateQueries({
         queryKey: inputTopicsKeys.list({ projectId: variables.projectId }),
       });
+      // The tag goes off its inputs too.
+      queryClient.invalidateQueries({ queryKey: ideasKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: ideasKeys.items() });
+      queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.all() });
     },
   });
 };

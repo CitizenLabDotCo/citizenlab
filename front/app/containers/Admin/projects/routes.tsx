@@ -511,6 +511,8 @@ const phasesSearchSchema = yup.object({
   search: yup.string().optional(),
   status: yup.string().optional(),
   topics: yup.string().optional(),
+  // Only inputs without auto tags.
+  untagged: yup.string().oneOf(['true']).optional(),
   channel: yup.string().optional(),
   assignee: yup.string().optional(),
   feedback_needed: yup.string().oneOf(['true', 'false']).optional(),

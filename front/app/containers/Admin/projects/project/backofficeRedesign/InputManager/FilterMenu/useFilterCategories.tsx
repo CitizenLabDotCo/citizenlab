@@ -2,6 +2,7 @@ import React from 'react';
 
 import { IconName } from 'design-system/Icon';
 
+import { IInputTopicData } from 'api/input_topics/types';
 import { IPhaseData } from 'api/phases/types';
 
 import useLocalize from 'hooks/useLocalize';
@@ -21,11 +22,13 @@ import {
   isReplyFilter,
   isSourceFilter,
   ManagerFilters,
+  SetFilters,
 } from '../useManagerParams';
 import { PhaseCounts } from '../usePhaseCounts';
 import usePickerOptions from '../usePickerOptions';
 import { toggled } from '../utils';
 
+import useAutoTagsCategory from './useAutoTagsCategory';
 import useChannelCategory from './useChannelCategory';
 import useLikelySpamCategory from './useLikelySpamCategory';
 import useTagsCategory from './useTagsCategory';
@@ -37,6 +40,7 @@ export type FilterCategoryKey =
   | 'status'
   | 'assignee'
   | 'tags'
+  | 'autoTags'
   | 'reply'
   | 'signedUp'
   | 'cause'
@@ -54,6 +58,8 @@ export interface FilterCategory {
   multiple: boolean;
   /** A filter that is only on or off: its chip shows just its label. */
   isToggle?: boolean;
+  /** Says why there are no options, in grey. */
+  emptyLabel?: string;
   isActive: boolean;
   toggle: (value: string) => void;
   clear: () => void;
@@ -64,8 +70,13 @@ interface Props {
   projectId: string;
   phase: IPhaseData;
   filters: ManagerFilters;
-  setFilters: (changes: Partial<ManagerFilters>) => void;
+  setFilters: SetFilters;
   counts: PhaseCounts | undefined;
+  /** Where Auto-tag is on: the project's auto tags, and the inputs without any. */
+  autoTags?: {
+    tags: IInputTopicData[];
+    untaggedCount: number | undefined;
+  };
 }
 
 const useFilterCategories = ({
@@ -75,6 +86,7 @@ const useFilterCategories = ({
   filters,
   setFilters,
   counts,
+  autoTags,
 }: Props): FilterCategory[] => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
@@ -90,11 +102,23 @@ const useFilterCategories = ({
     onChange: (channels) => setFilters({ channels }),
     counts: counts?.byChannel,
   });
+  // Auto tags have their own category.
+  const autoTagIds = (autoTags?.tags ?? []).map((topic) => topic.id);
+  const isAutoTag = (id: string) => autoTagIds.includes(id);
   const tagsCategory = useTagsCategory({
-    options: tagOptions,
-    selected: filters.topics,
-    onChange: (topics) => setFilters({ topics }),
+    options: tagOptions.filter((option) => !isAutoTag(option.value)),
+    selected: filters.topics.filter((id) => !isAutoTag(id)),
+    onChange: (topics) =>
+      setFilters({ topics: [...topics, ...filters.topics.filter(isAutoTag)] }),
     counts: counts?.byTopic,
+  });
+  const autoTagsCategory = useAutoTagsCategory({
+    autoTags: autoTags?.tags ?? [],
+    filters,
+    setFilters,
+    inputTerm: phase.attributes.input_term,
+    counts: counts?.byTopic,
+    untaggedCount: autoTags?.untaggedCount,
   });
   const likelySpamCategory = useLikelySpamCategory({
     isSelected: !!filters.likelySpam,
@@ -221,6 +245,7 @@ const useFilterCategories = ({
   }
 
   if (likelySpamCategory) categories.push(likelySpamCategory);
+  if (autoTags) categories.push(autoTagsCategory);
 
   // Proposals only ever belong to the phase they were posted in.
   if (isProposals) return categories;

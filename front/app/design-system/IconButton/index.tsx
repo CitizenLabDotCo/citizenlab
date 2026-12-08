@@ -43,6 +43,7 @@ type VariantProps =
 type ActionProps =
   | {
       href?: undefined;
+      target?: undefined;
       onPress?: (e: PressEvent) => void;
       'aria-expanded'?: boolean;
       'aria-controls'?: string;
@@ -50,6 +51,8 @@ type ActionProps =
   | {
       // Renders a link instead of a button; navigation goes through the Provider's router.
       href: string;
+      // An outside page, such as a support article, opens in a new tab.
+      target?: '_blank';
       onPress?: never;
       'aria-expanded'?: never;
       'aria-controls'?: never;
@@ -79,6 +82,7 @@ const IconButton = ({
   disabledReason,
   onPress,
   href,
+  target,
   'aria-expanded': ariaExpanded,
   'aria-controls': ariaControls,
   'aria-describedby': ariaDescribedBy,
@@ -114,6 +118,8 @@ const IconButton = ({
     <AriaLink
       className={className}
       href={href}
+      target={target}
+      rel={target ? 'noreferrer' : undefined}
       isDisabled={isDisabled}
       aria-describedby={ariaDescribedBy}
       aria-label={ariaLabel}

@@ -34,6 +34,7 @@ import FilterChips from '../InputManager/FilterMenu/FilterChips';
 import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
+import useAutoTags from '../InputManager/useAutoTags';
 import useManagerParams from '../InputManager/useManagerParams';
 import usePanelNavigation from '../InputManager/usePanelNavigation';
 import useSelection from '../InputManager/useSelection';
@@ -104,6 +105,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     search: searchTerm,
     channels: filters.channels,
     input_topics: filters.topics,
+    without_internal_input_topics: filters.untagged || undefined,
     likely_spam: filters.likelySpam || undefined,
     ideas: filters.ids.length > 0 ? filters.ids : undefined,
   };
@@ -129,6 +131,14 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const [chosenColumns, setChosenColumns] = useState<string[] | null>(null);
   const [addOpened, setAddOpened] = useState(false);
   const aiPlan = useAiPlan();
+  // Auto tags come with AI analysis: without it, internal tags are just tags.
+  const allAutoTags = useAutoTags(project.id);
+  const autoTags = aiPlan.hasAnalysis ? allAutoTags : [];
+  const { data: untaggedCounts } = useIdeasFilterCounts(
+    { ...scope, without_internal_input_topics: true },
+    autoTags.length > 0
+  );
+  const untaggedCount = untaggedCounts?.data.attributes.total;
   const askAi = useAskAi();
   const reviewQueue = useReviewQueue(phase);
   const reviewView = reviewQueue.isOpen && (
@@ -163,12 +173,16 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     setFilters,
     counts: filteredCounts?.data.attributes,
     deletedCount: deletedTotal,
+    autoTags: aiPlan.hasAnalysis
+      ? { tags: autoTags, untaggedCount }
+      : undefined,
   });
   const isFiltered =
     showDeleted ||
     !!searchTerm ||
     filters.channels.length > 0 ||
     filters.topics.length > 0 ||
+    !!filters.untagged ||
     !!filters.likelySpam ||
     filters.ids.length > 0;
 
@@ -345,6 +359,14 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             )}
             <AutoTag
               phase={phase}
+              projectId={project.id}
+              inputTerm="response"
+              autoTags={autoTags}
+              tagCounts={phaseCounts?.data.attributes.input_topic_id}
+              untaggedCount={untaggedCount}
+              filters={filters}
+              setFilters={setFilters}
+              selectedIds={selectedIds}
               listFilters={filterParameters}
               allFilters={scope}
               listedCount={filteredTotal}

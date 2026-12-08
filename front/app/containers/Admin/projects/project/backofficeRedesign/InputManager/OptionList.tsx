@@ -24,6 +24,8 @@ interface Props {
   selectionMode?: 'single' | 'multiple';
   // The status menu in the idea panel leaves the colours out, as the library does.
   showColors?: boolean;
+  // Says why there are no options, in grey.
+  emptyLabel?: string;
 }
 
 // The menu of a MenuTrigger, SubmenuTrigger or FilterChip.
@@ -34,9 +36,11 @@ const OptionList = ({
   onToggle,
   selectionMode = 'multiple',
   showColors = true,
+  emptyLabel,
 }: Props) => (
   <Menu
     aria-label={ariaLabel}
+    emptyState={emptyLabel}
     selectionMode={selectionMode}
     selectedKeys={new Set(selected)}
     disabledKeys={options

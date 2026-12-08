@@ -2,7 +2,6 @@ import React, { lazy, Suspense, useState } from 'react';
 
 import Spinner from 'design-system/Spinner';
 
-import useAutoTagRun from 'api/auto_tag_runs/useAutoTagRun';
 import useIdeas from 'api/ideas/useIdeas';
 import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
 import { IPhaseData } from 'api/phases/types';
@@ -46,6 +45,7 @@ import messages from './messages';
 import NoMatchingInputs from './NoMatchingInputs';
 import SideColumn from './SideColumn';
 import SidePanel from './SidePanel';
+import useAutoTags from './useAutoTags';
 import useInputTermLabels from './useInputTermLabels';
 import useManagerParams, { DEFAULT_SORT } from './useManagerParams';
 import usePanelNavigation from './usePanelNavigation';
@@ -136,9 +136,15 @@ const InputManager = ({ project, phase }: Props) => {
     tagOptions.map((option) => [option.value, option.label])
   );
   const aiPlan = useAiPlan();
-  const { data: autoTagRun } = useAutoTagRun(phase.id, {
-    enabled: aiPlan.hasAnalysis,
-  });
+  // Auto tags come with AI analysis: without it, internal tags are just tags.
+  const allAutoTags = useAutoTags(project.id);
+  const autoTags = aiPlan.hasAnalysis ? allAutoTags : [];
+  const hasAutoTags = autoTags.length > 0;
+  const { data: untaggedCounts } = useIdeasFilterCounts(
+    { ...scope, without_internal_input_topics: true },
+    hasAutoTags
+  );
+  const untaggedCount = untaggedCounts?.data.attributes.total;
   const askAi = useAskAi();
   const reviewQueue = useReviewQueue(phase);
   const reviewView = reviewQueue.isOpen && (
@@ -159,6 +165,9 @@ const InputManager = ({ project, phase }: Props) => {
     filters,
     setFilters,
     counts,
+    autoTags: aiPlan.hasAnalysis
+      ? { tags: autoTags, untaggedCount }
+      : undefined,
   });
 
   const listedPhase =
@@ -169,11 +178,11 @@ const InputManager = ({ project, phase }: Props) => {
     listedPhase,
     isProposals
   );
-  // Once the phase is auto-tagged, its auto tags show from the start.
-  const initial =
-    autoTagRun?.data.attributes.status === 'succeeded'
-      ? orderColumns([...phaseColumns, 'autoTags'])
-      : phaseColumns;
+  // Once the phase has auto tags, they show from the start. Before, there is
+  // no column for them.
+  const initial = hasAutoTags
+    ? orderColumns([...phaseColumns, 'autoTags'])
+    : phaseColumns;
   const listedVotingMethod = listedPhase?.attributes.voting_method;
   const { data: leaders, isPlaceholderData: isChangingLeader } = useIdeas(
     {
@@ -188,8 +197,11 @@ const InputManager = ({ project, phase }: Props) => {
     ? undefined
     : leaders?.data[0]?.attributes.total_votes;
   const [chosenColumns, setChosenColumns] = useState<ColumnKey[] | null>(null);
+  const shownColumns = hasAutoTags
+    ? available
+    : available.filter((column) => column !== 'autoTags');
   const columns = (chosenColumns ?? initial).filter((column) =>
-    available.includes(column)
+    shownColumns.includes(column)
   );
 
   const [editingIdeaId, setEditingIdeaId] = useState<string>();
@@ -204,7 +216,7 @@ const InputManager = ({ project, phase }: Props) => {
   const filteredOn: Record<BatchAttribute, boolean> = {
     status: filters.statuses.length > 0 || filters.reply === 'awaiting',
     assignee: filters.assignees.length > 0,
-    tags: filters.topics.length > 0,
+    tags: filters.topics.length > 0 || !!filters.untagged,
     phases: false,
   };
 
@@ -262,6 +274,14 @@ const InputManager = ({ project, phase }: Props) => {
           autoTag={
             <AutoTag
               phase={phase}
+              projectId={project.id}
+              inputTerm={inputTerm}
+              autoTags={autoTags}
+              tagCounts={counts?.byTopic}
+              untaggedCount={untaggedCount}
+              filters={filters}
+              setFilters={setFilters}
+              selectedIds={selection.selectedIds}
               listFilters={filterParameters}
               allFilters={scope}
               listedCount={filteredTotal}
@@ -401,7 +421,7 @@ const InputManager = ({ project, phase }: Props) => {
               <IdeaTable
                 ideas={pageIdeas}
                 columns={columns}
-                availableColumns={available}
+                availableColumns={shownColumns}
                 onChangeColumns={setChosenColumns}
                 sort={sort}
                 showVoteThumbnails={!!listedVotingMethod}

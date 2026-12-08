@@ -70,19 +70,16 @@ const FilterChips = ({
                 selected={category.selected}
                 onToggle={category.toggle}
                 selectionMode={category.multiple ? 'multiple' : 'single'}
+                emptyLabel={category.emptyLabel}
               />
             </SubmenuTrigger>
           ))}
         </Menu>
       }
     >
-      {search && (
-        <FilterChip label={search.label} onRemove={search.onRemove} />
-      )}
+      {search && <FilterChip label={search.label} onRemove={search.onRemove} />}
       {cited && <FilterChip label={cited.label} onRemove={cited.onRemove} />}
-      {preset && (
-        <FilterChip label={preset.label} onRemove={preset.onRemove} />
-      )}
+      {preset && <FilterChip label={preset.label} onRemove={preset.onRemove} />}
       {chipCategories.map((category) => {
         if (category.isToggle) {
           return (
@@ -120,6 +117,7 @@ const FilterChips = ({
                 selected={category.selected}
                 onToggle={category.toggle}
                 selectionMode={category.multiple ? 'multiple' : 'single'}
+                emptyLabel={category.emptyLabel}
               />
             }
             onRemove={category.clear}

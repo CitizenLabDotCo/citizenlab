@@ -25,6 +25,8 @@ export interface ManagerFilters {
   statuses: string[];
   assignees: string[];
   topics: string[];
+  /** Only inputs without auto tags (internal tags). */
+  untagged?: boolean;
   channels: IdeaChannel[];
   reply?: ReplyFilter;
   contentWarnings?: boolean;
@@ -51,6 +53,7 @@ const NO_REPLACED_FILTERS = {
   status: undefined,
   assignee: undefined,
   topics: undefined,
+  untagged: undefined,
   channel: undefined,
   feedback_needed: undefined,
   content_warnings: undefined,
@@ -77,6 +80,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       statuses: list(search.status),
       assignees: list(search.assignee),
       topics: list(search.topics),
+      untagged: search.untagged === 'true',
       channels: list(search.channel).filter(isChannel),
       reply:
         search.feedback_needed === 'true'
@@ -106,6 +110,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       idea_status: filters.statuses,
       assignee: filters.assignees,
       input_topics: filters.topics,
+      without_internal_input_topics: filters.untagged || undefined,
       channels: filters.channels,
       feedback_needed: filters.reply === 'awaiting' || undefined,
       official_feedback: filters.reply === 'replied' || undefined,
@@ -133,6 +138,9 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         updates.assignee = joined(changes.assignees ?? []);
       }
       if ('topics' in changes) updates.topics = joined(changes.topics ?? []);
+      if ('untagged' in changes) {
+        updates.untagged = changes.untagged ? 'true' : undefined;
+      }
       if ('channels' in changes) {
         updates.channel = joined(changes.channels ?? []);
       }

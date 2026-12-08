@@ -53,6 +53,7 @@ const FilterMenu = ({ categories, onClearAll }: Props) => {
               selected={category.selected}
               onToggle={category.toggle}
               selectionMode={category.multiple ? 'multiple' : 'single'}
+              emptyLabel={category.emptyLabel}
             />
           </SubmenuTrigger>
         ))}
