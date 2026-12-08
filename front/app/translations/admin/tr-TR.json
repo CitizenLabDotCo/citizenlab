@@ -2219,7 +2219,6 @@
   "app.containers.Admin.projects.project.importFromPreviousPhase": "Önceki aşamadan içe aktar",
   "app.containers.Admin.projects.project.importPhaseLabel": "Aşama",
   "app.containers.Admin.projects.project.importProjectLabel": "Proje",
-  "app.containers.Admin.projects.project.importResponses": "Halihazırda sahip olduğunuz yanıtları içe aktarın",
   "app.containers.Admin.projects.project.importStatements": "İçe aktar",
   "app.containers.Admin.projects.project.importVotingOptions": "Seçenekleri içe aktar",
   "app.containers.Admin.projects.project.importingStatements": "{done}/{total} içe aktarılıyor",

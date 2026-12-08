@@ -2219,7 +2219,6 @@
   "app.containers.Admin.projects.project.importFromPreviousPhase": "Εισαγωγή από προηγούμενη φάση",
   "app.containers.Admin.projects.project.importPhaseLabel": "Φάση",
   "app.containers.Admin.projects.project.importProjectLabel": "Έργο",
-  "app.containers.Admin.projects.project.importResponses": "Εισαγωγή απαντήσεων που έχετε ήδη",
   "app.containers.Admin.projects.project.importStatements": "Εισαγωγή",
   "app.containers.Admin.projects.project.importVotingOptions": "Εισαγωγή επιλογών",
   "app.containers.Admin.projects.project.importingStatements": "Εισαγωγή {done}/{total}",

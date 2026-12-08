@@ -2219,7 +2219,6 @@
   "app.containers.Admin.projects.project.importFromPreviousPhase": "Uvezi iz prethodne faze",
   "app.containers.Admin.projects.project.importPhaseLabel": "Faza",
   "app.containers.Admin.projects.project.importProjectLabel": "Projekt",
-  "app.containers.Admin.projects.project.importResponses": "Uvezite odgovore koje već imate",
   "app.containers.Admin.projects.project.importStatements": "Uvezi",
   "app.containers.Admin.projects.project.importVotingOptions": "Uvezi opcije",
   "app.containers.Admin.projects.project.importingStatements": "Uvoz {done}/{total}",

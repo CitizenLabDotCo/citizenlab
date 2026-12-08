@@ -2219,7 +2219,6 @@
   "app.containers.Admin.projects.project.importFromPreviousPhase": "استيراد من مرحلة سابقة",
   "app.containers.Admin.projects.project.importPhaseLabel": "مرحلة",
   "app.containers.Admin.projects.project.importProjectLabel": "مشروع",
-  "app.containers.Admin.projects.project.importResponses": "استيراد الردود المتوفرة لديك بالفعل",
   "app.containers.Admin.projects.project.importStatements": "استيراد",
   "app.containers.Admin.projects.project.importVotingOptions": "استيراد الخيارات",
   "app.containers.Admin.projects.project.importingStatements": "جاري الاستيراد {done}/{total}",

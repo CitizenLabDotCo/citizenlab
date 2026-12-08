@@ -2219,7 +2219,6 @@
   "app.containers.Admin.projects.project.importFromPreviousPhase": "Importer d'une phase précédente",
   "app.containers.Admin.projects.project.importPhaseLabel": "Phase",
   "app.containers.Admin.projects.project.importProjectLabel": "Projet",
-  "app.containers.Admin.projects.project.importResponses": "Importez des réponses déja collectées",
   "app.containers.Admin.projects.project.importStatements": "Importer",
   "app.containers.Admin.projects.project.importVotingOptions": "Importer des options",
   "app.containers.Admin.projects.project.importingStatements": "{done}/{total} importées",

@@ -2219,7 +2219,6 @@
   "app.containers.Admin.projects.project.importFromPreviousPhase": "Tuo aiemmasta vaiheesta",
   "app.containers.Admin.projects.project.importPhaseLabel": "Vaihe",
   "app.containers.Admin.projects.project.importProjectLabel": "Hanke",
-  "app.containers.Admin.projects.project.importResponses": "Tuo olemassa olevia vastauksia",
   "app.containers.Admin.projects.project.importStatements": "Tuo",
   "app.containers.Admin.projects.project.importVotingOptions": "Tuo vaihtoehtoja",
   "app.containers.Admin.projects.project.importingStatements": "Tuodaan {done}/{total}",

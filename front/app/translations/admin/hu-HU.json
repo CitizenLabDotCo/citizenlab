@@ -2219,7 +2219,6 @@
   "app.containers.Admin.projects.project.importFromPreviousPhase": "Importálás korábbi szakaszból",
   "app.containers.Admin.projects.project.importPhaseLabel": "Szakasz",
   "app.containers.Admin.projects.project.importProjectLabel": "Projekt",
-  "app.containers.Admin.projects.project.importResponses": "Már meglévő válaszok importálása",
   "app.containers.Admin.projects.project.importStatements": "Importálás",
   "app.containers.Admin.projects.project.importVotingOptions": "Opciók importálása",
   "app.containers.Admin.projects.project.importingStatements": "Importálás: {done}/{total}",

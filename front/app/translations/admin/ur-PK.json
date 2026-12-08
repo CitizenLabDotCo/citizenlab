@@ -2219,7 +2219,6 @@
   "app.containers.Admin.projects.project.importFromPreviousPhase": "پچھلے مرحلے سے درآمد کریں",
   "app.containers.Admin.projects.project.importPhaseLabel": "مرحلہ",
   "app.containers.Admin.projects.project.importProjectLabel": "منصوبہ",
-  "app.containers.Admin.projects.project.importResponses": "وہ جوابات درآمد کریں جو آپ کے پاس پہلے سے موجود ہیں",
   "app.containers.Admin.projects.project.importStatements": "درآمد کریں",
   "app.containers.Admin.projects.project.importVotingOptions": "انتخابات درآمد کریں",
   "app.containers.Admin.projects.project.importingStatements": "درآمد ہو رہا ہے {done}/{total}",

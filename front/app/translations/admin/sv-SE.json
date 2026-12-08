@@ -2219,7 +2219,6 @@
   "app.containers.Admin.projects.project.importFromPreviousPhase": "Importera från tidigare fas",
   "app.containers.Admin.projects.project.importPhaseLabel": "Fas",
   "app.containers.Admin.projects.project.importProjectLabel": "Projekt",
-  "app.containers.Admin.projects.project.importResponses": "Importera svar som du redan har",
   "app.containers.Admin.projects.project.importStatements": "Importera",
   "app.containers.Admin.projects.project.importVotingOptions": "Importera alternativ",
   "app.containers.Admin.projects.project.importingStatements": "Importerar {done}/{total}",
