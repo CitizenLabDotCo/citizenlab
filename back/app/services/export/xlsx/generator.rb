@@ -24,22 +24,25 @@ module Export
 
       # Sheet names must be unique (ignoring case) and at most 31 characters
       # after sanitizing, so duplicates are found on the sanitized names and
-      # the suffix is kept within the limit. A numbered name can itself clash
-      # with another title (one already ending in " (1)", or a long title
-      # truncated to the same prefix), so numbering skips taken names.
+      # the suffix is kept within the limit. Names Excel doesn't accept
+      # ("History", or nothing left after sanitizing) are numbered too. A
+      # numbered name can itself clash with another title (one already ending
+      # in " (1)", or a long title truncated to the same prefix), so numbering
+      # skips taken names.
       def unique_sheet_names(collection)
-        names = collection.to_h { |obj| [obj.id, utils.sanitize_sheetname(multiloc_service.t(obj.title_multiloc))] }
+        names = collection.to_h { |obj| [obj.id, utils.normalize_sheetname(multiloc_service.t(obj.title_multiloc))] }
         duplicated = names.values.map(&:downcase).tally.select { |_, count| count > 1 }.keys
-        taken = names.values.to_set(&:downcase) - duplicated
+        numbered = duplicated + names.values.select { |name| utils.reserved_sheetname?(name) }.map(&:downcase)
+        taken = names.values.to_set(&:downcase) - numbered
         counters = Hash.new(0)
 
         names.transform_values do |name|
-          next name unless duplicated.include?(name.downcase)
+          next name unless numbered.include?(name.downcase)
 
           loop do
             suffix = " (#{counters[name.downcase] += 1})"
-            numbered = "#{name[0, 31 - suffix.length]}#{suffix}"
-            break numbered if taken.add?(numbered.downcase)
+            numbered_name = "#{name[0, 31 - suffix.length]}#{suffix}".lstrip
+            break numbered_name if taken.add?(numbered_name.downcase)
           end
         end
       end
