@@ -89,7 +89,7 @@ export const parseStats = ([
   totalEmailsDeliveries,
   customEmailsDeliveries,
   automatedEmailsDeliveries,
-]: NonNullable<EmailDeliveriesResponse['data']['attributes']>): Stats => ({
+]: EmailDeliveriesResponse['data']['attributes']): Stats => ({
   total: totalEmailsDeliveries[0]?.count,
   custom: customEmailsDeliveries[0]?.count,
   customCampaigns: customEmailsDeliveries[0]?.count_campaign_id,

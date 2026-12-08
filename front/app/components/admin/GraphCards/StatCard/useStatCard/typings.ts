@@ -58,9 +58,7 @@ export type SingleCount = {
 export type SingleCountResponse = {
   data: {
     type: 'report_builder_data_units';
-    // null from a back end that does not know the name: the front end is
-    // released a few minutes before the back end.
-    attributes: SingleCount[][] | null;
+    attributes: SingleCount[][];
   };
 };
 
