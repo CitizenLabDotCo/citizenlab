@@ -1,46 +1,8 @@
-import moment, { Moment } from 'moment';
+import moment from 'moment';
 
 import { IResolution } from 'components/admin/ResolutionControl';
 
 import { momentToIsoDate } from 'utils/dateUtils';
-
-type ProjectFilter = { [key: string]: string };
-type EmptyObject = Record<string, unknown>;
-
-export const getProjectFilter = (
-  filter: string,
-  projectId: string | undefined
-): ProjectFilter | EmptyObject => {
-  return projectId ? { [`${filter}.id`]: projectId } : {};
-};
-
-const formatDate = (dateString: string) =>
-  moment(dateString).format('yyyy-MM-DD');
-
-type DateFilter = {
-  [key: string]: {
-    from: string;
-    to: string;
-  };
-};
-
-export const getDateFilter = (
-  filter: string,
-  startAtMoment: Moment | null | undefined,
-  endAtMoment: Moment | null | undefined
-): DateFilter | EmptyObject => {
-  const startAt = startAtMoment?.local().format('YYYY-MM-DD');
-  const endAt = endAtMoment?.local().format('YYYY-MM-DD');
-
-  if (!startAt && !endAt) return {};
-
-  return {
-    [`${filter}.date`]: {
-      ...(startAt ? { from: formatDate(startAt) } : {}),
-      ...(endAt ? { to: formatDate(endAt) } : {}),
-    },
-  };
-};
 
 type Interval = 'month' | 'week' | 'date';
 

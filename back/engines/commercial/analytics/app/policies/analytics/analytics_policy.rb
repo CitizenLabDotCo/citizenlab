@@ -9,9 +9,5 @@ module Analytics
     def create?
       active_admin_or_moderator?
     end
-
-    def schema?
-      active_admin_or_moderator?
-    end
   end
 end

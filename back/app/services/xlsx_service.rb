@@ -104,14 +104,6 @@ class XlsxService
     end
   end
 
-  def generate_time_stats_xlsx(serie, name)
-    columns = [
-      { header: 'date',   f: ->(item) { item[0] } },
-      { header: 'amount', f: ->(item) { item[1] } }
-    ]
-    generate_xlsx name, columns, serie
-  end
-
   def generate_res_stats_xlsx(serie, resource_name, grouped_by)
     grouped_by_id = "#{grouped_by}_id"
     columns = [

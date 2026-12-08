@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CLErrors } from 'typings';
 
 import analyticsKeys from 'api/analytics/keys';
+import graphDataUnitKeys from 'api/graph_data_units/keys';
 import ideaImagesKeys from 'api/idea_images/keys';
 import ideaMarkersKeys from 'api/idea_markers/keys';
 import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
@@ -75,6 +76,21 @@ const useAddIdea = () => {
 
       queryClient.invalidateQueries({
         queryKey: analyticsKeys.all(),
+      });
+      // Refresh the input status and email deliveries cards (adding or changing
+      // an input can send automated emails).
+      // These keys match the queries whatever their props.
+      queryClient.invalidateQueries({
+        queryKey: graphDataUnitKeys.item({
+          resolved_name: 'InputStatusWidget',
+          props: {},
+        }),
+      });
+      queryClient.invalidateQueries({
+        queryKey: graphDataUnitKeys.item({
+          resolved_name: 'EmailDeliveriesWidget',
+          props: {},
+        }),
       });
     },
   });

@@ -1353,7 +1353,8 @@ CREATE TABLE public.ai_assistant_runs (
     cancel_requested_at timestamp(6) without time zone,
     applied_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    checkpoint jsonb
 );
 
 
@@ -7531,7 +7532,7 @@ CREATE UNIQUE INDEX index_analytics_dimension_locales_on_name ON public.analytic
 -- Name: index_analytics_dimension_types_on_name_and_parent; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_analytics_dimension_types_on_name_and_parent ON public.analytics_dimension_types USING btree (name, parent);
+CREATE UNIQUE INDEX index_analytics_dimension_types_on_name_and_parent ON public.analytics_dimension_types USING btree (name, parent) NULLS NOT DISTINCT;
 
 
 --
@@ -11295,6 +11296,8 @@ SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261208120000'),
+('20261207180100'),
+('20261207130000'),
 ('20261203150100'),
 ('20261203120000'),
 ('20261202115900'),

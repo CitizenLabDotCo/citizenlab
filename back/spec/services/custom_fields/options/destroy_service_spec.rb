@@ -28,7 +28,7 @@ describe CustomFields::Options::DestroyService do
       let(:option2) { select.options.second }
 
       before do
-        page1.update!(logic: { 'jumps' => [
+        store_field_logic(page1, { 'jumps' => [
           jump(select, :one_of, [option1.id], goto: page2),
           jump(select, :one_of, [option2.id], goto: page3)
         ] })
@@ -73,7 +73,7 @@ describe CustomFields::Options::DestroyService do
       let!(:page) { create(:custom_field_page, resource: form) }
 
       before do
-        page1.update!(logic: { 'jumps' => [
+        store_field_logic(page1, { 'jumps' => [
           jump(select_field, :one_of, [option.id], goto: page),
           jump(select_field, :none_of, [option.id], goto: page)
         ] })

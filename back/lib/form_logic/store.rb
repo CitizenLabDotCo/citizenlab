@@ -16,15 +16,6 @@ module FormLogic
 
     module_function
 
-    # Replaces the form's rows with the field's logic, and the logic of the other fields as the
-    # rows have it.
-    def write_field!(field)
-      form = field.resource
-      logic = read(form)
-      field.logic.present? ? logic[field.id] = field.logic : logic.delete(field.id)
-      write!(form, CustomField.where(resource: form).includes(:options).order(:ordering).to_a, logic)
-    end
-
     # Replaces the form's rows with `logic`: engine logic keyed by the id of the page or question
     # it belongs to.
     def write!(form, fields, logic)

@@ -195,8 +195,8 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
     it 'deletes a page, a question and an option that rows refer to in one save' do
       option = select.options.first
-      page1.update!(logic: { 'jumps' => [jump(select, :one_of, [option.id], goto: page3)] })
-      page2.update!(logic: { 'next' => page3.id })
+      store_field_logic(page1, { 'jumps' => [jump(select, :one_of, [option.id], goto: page3)] })
+      store_field_logic(page2, { 'next' => page3.id })
 
       result = save([page_params(page1), page_params(page2), page_params(end_page)])
 
@@ -205,7 +205,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
     end
 
     it 'keeps the logic of a field sent without logic' do
-      page1.update!(logic: { 'next' => page3.id })
+      store_field_logic(page1, { 'next' => page3.id })
       params = page_params(page1).except(:logic)
 
       result = save([
@@ -272,7 +272,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
     end
 
     it 'removes a display condition that is no longer sent' do
-      text.update!(logic: { display: { field: select.id, op: 'present' } })
+      store_field_logic(text, { display: { field: select.id, op: 'present' } })
 
       result = save([params(page1), select_params, params(text), params(page2), params(end_page)])
 

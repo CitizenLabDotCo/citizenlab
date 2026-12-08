@@ -22,15 +22,14 @@ module FlagInappropriateContent
     }.freeze
 
     def initialize
-      # Some clusters (e.g. Canada) are not allowed to send data to the US or Europe.
-      return if ENV.fetch('AWS_TOXICITY_DETECTION_REGION', nil).blank?
-
-      @llm = LLMSelector.new.llm_class_for_use_case('toxicity_detection').new
+      @llm_class = LLMSelector.new.llm_class_for_use_case('toxicity_detection')
+      @llm = @llm_class.new if @llm_class.configured?
     end
 
     # @return [InappropriateContentFlag, nil] The flag if one was created, nil otherwise
     def flag_toxicity!(flaggable, attributes: nil)
       return unless AppConfiguration.instance.feature_activated? 'flag_inappropriate_content'
+      return unless llm_available? # Detection is skipped: leave any existing flags
 
       attributes ||= default_attributes(flaggable)
       flag_service = InappropriateContentFlagService.new
@@ -46,6 +45,8 @@ module FlagInappropriateContent
     end
 
     def check_toxicity(flaggable, attributes: nil)
+      return unless llm_available?
+
       attributes ||= default_attributes(flaggable)
       text = flaggable_to_text(flaggable, attributes)
       return if text.blank?
@@ -54,6 +55,18 @@ module FlagInappropriateContent
     end
 
     private
+
+    # Clusters without the provider's settings (e.g. no Bedrock region) skip detection rather
+    # than fail every job, but report it so the setup gets fixed.
+    def llm_available?
+      return true if @llm
+
+      ErrorReporter.report_msg(
+        'Toxicity detection skipped: the selected model is not configured',
+        extra: { family: @llm_class.family }
+      )
+      false
+    end
 
     def default_attributes(flaggable)
       FLAGGABLE_TO_DEFAULT_ATTRIBUTES[flaggable.class.name]
@@ -84,8 +97,6 @@ module FlagInappropriateContent
     end
 
     def classify_toxicity(text, flaggable)
-      return if !@llm # Some clusters (e.g. Canada) are not allowed to send data to the US or Europe.
-
       prompt = Analysis::LLM::Prompt.new.fetch(
         'toxicity_detection',
         text:,
