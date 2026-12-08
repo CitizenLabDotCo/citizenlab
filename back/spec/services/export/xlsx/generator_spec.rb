@@ -22,6 +22,7 @@ describe Export::Xlsx::Generator do
         'skips numbers that clash with another title' | ['Survey', 'survey', 'Survey (1)'] | ['Survey (2)', 'survey (3)', 'Survey (1)']
         'numbers duplicate History titles' | %w[History History] | ['History (1)', 'History (2)']
         'numbers a single History title' | ['History'] | ['History (1)']
+        'skips numbers that clash once a leading apostrophe is stripped' | [": 'Survey", ": 'Survey", 'Survey (1)'] | ['Survey (2)', 'Survey (3)', 'Survey (1)']
         'numbers titles with nothing left after sanitizing' | ['???', ':'] | ['(1)', '(2)']
         'keeps apart titles equal once a trailing apostrophe is stripped' | ["#{'A' * 30}'s plan", 'A' * 30] | ["#{'A' * 27} (1)", "#{'A' * 27} (2)"]
       end

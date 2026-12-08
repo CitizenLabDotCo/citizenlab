@@ -41,7 +41,9 @@ module Export
 
           loop do
             suffix = " (#{counters[name.downcase] += 1})"
-            numbered_name = "#{name[0, 31 - suffix.length]}#{suffix}".lstrip
+            # Normalized again, as cutting the name can expose characters
+            # that sanitizing removes when the sheet is written.
+            numbered_name = utils.normalize_sheetname("#{name[0, 31 - suffix.length]}#{suffix}".lstrip)
             break numbered_name if taken.add?(numbered_name.downcase)
           end
         end

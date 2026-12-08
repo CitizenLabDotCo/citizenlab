@@ -176,5 +176,12 @@ RSpec.describe ParticipationLocationService do
 
       expect(described_class.exported_project_ids([tracked.id, untracked.id])).to eq [tracked.id]
     end
+
+    it 'skips the query when the platform does not export location' do
+      tracked = create(:project, track_participation_location: true)
+
+      expect(Project).not_to receive(:where)
+      expect(described_class.exported_project_ids([tracked.id])).to eq []
+    end
   end
 end
