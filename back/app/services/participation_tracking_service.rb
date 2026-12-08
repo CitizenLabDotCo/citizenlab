@@ -16,12 +16,6 @@ class ParticipationTrackingService
       ParticipationLocationService.exported_for?(project) ? [:participation_location] : []
     end
 
-    # What we record is private data, so exports only include it where the
-    # platform allows private attributes in exports.
-    def private_attributes_in_export?
-      AppConfiguration.instance.settings.dig('core', 'private_attributes_in_export') != false
-    end
-
     private
 
     # The request is only the participant's own when they post themselves: not

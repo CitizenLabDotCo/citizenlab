@@ -9,28 +9,22 @@ describe Export::Xlsx::Generator do
       described_class.new.send(:unique_sheet_names, phases).values
     end
 
-    it 'keeps distinct titles as they are, sanitized' do
-      expect(sheet_names('Ideas: round 1', 'Survey')).to eq ['Ideas round 1', 'Survey']
-    end
+    context 'with titles that give known names' do
+      using RSpec::Parameterized::TableSyntax
 
-    it 'numbers titles that only become the same once sanitized' do
-      expect(sheet_names('Phase 1: Ideation', 'Phase 1 Ideation')).to eq ['Phase 1 Ideation (1)', 'Phase 1 Ideation (2)']
-    end
-
-    it 'numbers titles that only differ in case' do
-      expect(sheet_names('Survey', 'survey')).to eq ['Survey (1)', 'survey (2)']
-    end
-
-    it 'keeps the number within the 31-character limit for long titles' do
       long_title = 'A very long phase title that goes on and on'
-      names = sheet_names(long_title, long_title)
 
-      expect(names).to eq ['A very long phase title tha (1)', 'A very long phase title tha (2)']
-      expect(names.map(&:length)).to all(eq 31)
-    end
+      where(:case_name, :titles, :expected) do
+        'keeps distinct titles, sanitized' | ['Ideas: round 1', 'Survey'] | ['Ideas round 1', 'Survey']
+        'numbers titles equal once sanitized' | ['Phase 1: Ideation', 'Phase 1 Ideation'] | ['Phase 1 Ideation (1)', 'Phase 1 Ideation (2)']
+        'numbers titles that only differ in case' | %w[Survey survey] | ['Survey (1)', 'survey (2)']
+        'keeps the number within 31 characters' | [long_title, long_title] | ['A very long phase title tha (1)', 'A very long phase title tha (2)']
+        'skips numbers that clash with another title' | ['Survey', 'survey', 'Survey (1)'] | ['Survey (2)', 'survey (3)', 'Survey (1)']
+      end
 
-    it 'skips numbers that would clash with another title' do
-      expect(sheet_names('Survey', 'survey', 'Survey (1)')).to eq ['Survey (2)', 'survey (3)', 'Survey (1)']
+      with_them do
+        it { expect(sheet_names(*titles)).to eq expected }
+      end
     end
 
     it 'keeps long titles apart that only differ after the truncation' do
