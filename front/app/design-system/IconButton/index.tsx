@@ -63,13 +63,21 @@ type IconButtonProps = VariantProps & {
   // Names the button and is the text of its tooltip.
   'aria-label': string;
   size?: 28 | 24;
-  tone?: 'default' | 'strong';
+  // Ghost only. Ai: the assistant's star, for an action the assistant takes.
+  tone?: 'default' | 'strong' | 'ai';
   isDisabled?: boolean;
   // Looks disabled but stays focusable; the tooltip shows the reason instead of the aria-label.
   disabledReason?: ReactNode;
   'aria-describedby'?: string;
   'data-cy'?: string;
 } & ActionProps;
+
+const TONE_CLASSES = {
+  default: '',
+  strong: styles.strong,
+  // Not `.ai`: that is the round variant.
+  ai: styles.assistant,
+};
 
 const IconButton = ({
   icon,
@@ -90,7 +98,7 @@ const IconButton = ({
 }: IconButtonProps) => {
   const className = `${styles.iconButton} ${styles[variant]} ${
     styles[`size${size}`]
-  } ${tone === 'strong' ? styles.strong : ''}`;
+  } ${TONE_CLASSES[tone]}`;
 
   const hasReason = !!disabledReason;
 

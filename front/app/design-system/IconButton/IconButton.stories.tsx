@@ -108,3 +108,16 @@ export const AiSend: Story = {
     </Row>
   ),
 };
+
+// The assistant's star on a ghost button: an action the assistant takes.
+export const AiTone: Story = {
+  render: () => (
+    <Row>
+      <IconButton
+        tone="ai"
+        icon="sparkles-16"
+        aria-label="Summarize in the chat"
+      />
+    </Row>
+  ),
+};

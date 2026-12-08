@@ -43,6 +43,15 @@
   color: var(--gv-icon-secondary);
 }
 
+/* The assistant's star keeps its colour on hover: it never lightens. No
+   token yet, see the AI style of the revamp. */
+.ghost.assistant .icon,
+.ghost.assistant[data-hovered]:not([aria-disabled='true']) .icon,
+.ghost.assistant[data-pressed]:not([aria-disabled='true']) .icon {
+  --ai-ink: #7350de;
+  color: var(--ai-ink);
+}
+
 .ghost[data-hovered]:not([aria-disabled='true']),
 .ghost[data-pressed]:not([aria-disabled='true']) {
   background: var(--gv-surface-pressed);
