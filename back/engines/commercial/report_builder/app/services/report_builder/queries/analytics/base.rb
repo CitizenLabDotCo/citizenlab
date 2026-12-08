@@ -37,7 +37,7 @@ class ReportBuilder::Queries::Analytics::Base < ReportBuilder::Queries::Base
   # condition is also what lets SQL expressions refer to it by its association name.
   def with_dimensions(relation, *dimensions)
     dimensions.reduce(relation) do |result, dimension|
-      primary_key = relation.reflect_on_association(dimension).options.fetch(:primary_key, 'id')
+      primary_key = relation.reflect_on_association(dimension).join_primary_key
       result.left_joins(dimension).where.not(dimension => { primary_key => nil })
     end
   end

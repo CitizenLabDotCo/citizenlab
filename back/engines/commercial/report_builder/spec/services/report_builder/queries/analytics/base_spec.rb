@@ -26,6 +26,26 @@ RSpec.describe ReportBuilder::Queries::Analytics::Base do
     end
   end
 
+  describe '#with_dimensions' do
+    it 'leaves out rows whose dimension has no match' do
+      create(:dimension_date, date: Date.new(2022, 9, 1))
+      create(:session, created_at: Date.new(2022, 9, 1).to_time(:utc))
+      create(:session, created_at: Date.new(2022, 9, 2).to_time(:utc))
+
+      sessions = query.send(:with_dimensions, Analytics::FactSession.all, :dimension_date_created)
+
+      expect(sessions.count).to eq(1)
+    end
+
+    it 'reads the key of a dimension whose association does not name it' do
+      create(:project)
+
+      statuses = query.send(:with_dimensions, Analytics::FactProjectStatus.all, :dimension_date)
+
+      expect { statuses.count }.not_to raise_error
+    end
+  end
+
   describe '#date_condition' do
     it 'is empty when both dates are blank, whatever their type' do
       ['', nil, [], {}, false].each do |blank|
