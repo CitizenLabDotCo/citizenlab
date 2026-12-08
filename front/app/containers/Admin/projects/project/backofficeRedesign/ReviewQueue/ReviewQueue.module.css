@@ -1,9 +1,3 @@
-/* The count of messages to review, alone in a side column card. */
-.statCard {
-  composes: panel from '../../../../../../design-system/surfaces.module.css';
-  padding: var(--gv-space-8);
-}
-
 /* The review view fills the cover of the Manage layout. */
 .view {
   display: flex;
