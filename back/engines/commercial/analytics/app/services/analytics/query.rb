@@ -25,8 +25,6 @@ module Analytics
     def initialize(query, exclude_admins_and_moderators: false)
       @json_query =
         case query
-        when ActionController::Parameters
-          query.to_unsafe_h
         when Hash
           query.with_indifferent_access
         else
