@@ -10,6 +10,7 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 import Container from 'components/admin/ContentBuilder/Toolbox/Container';
 import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableElement';
 import Section from 'components/admin/ContentBuilder/Toolbox/Section';
+import ThemedWidgetsSection from 'components/admin/ContentBuilder/Toolbox/ThemedWidgetsSection';
 import AccordionMultiloc from 'components/admin/ContentBuilder/Widgets/AccordionMultiloc';
 import ButtonMultiloc from 'components/admin/ContentBuilder/Widgets/ButtonMultiloc';
 import HtmlBlockMultiloc from 'components/admin/ContentBuilder/Widgets/HtmlBlockMultiloc';
@@ -73,6 +74,7 @@ const FolderDescriptionBuilderToolbox = ({
     intercom-product-tour-project-description-content-builder-building-blocks-sidebar
     "
     >
+      <ThemedWidgetsSection />
       <Section>
         <DraggableElement
           id="e2e-draggable-folder-title"

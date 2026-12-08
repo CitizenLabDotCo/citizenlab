@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import { IOption } from '@citizenlab/cl2-component-library';
 import { CLErrors } from 'typings';
@@ -27,7 +27,9 @@ import configMessages from '../../../messages';
 import CustomFieldPicker from '../../shared/CustomFieldPicker';
 import SimilarityDetectionConfig from '../../shared/SimilarityDetectionConfig';
 import ViewSelector from '../../shared/ViewSelector';
-import ModerationAssignee from '../_shared/ModerationAssignee';
+import ModerationAssignee, {
+  AssigneeDraft,
+} from '../_shared/ModerationAssignee';
 import PrescreeningModeSelector from '../_shared/PrescreeningModeSelector';
 import ReactionLimitSettings from '../_shared/ReactionLimitSettings';
 import SortingPicker from '../_shared/SortingPicker';
@@ -141,7 +143,8 @@ const IdeationInputs = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const { setup_action } = useSearch({ strict: false });
-  const assigneeSummary = useAssigneeSummary(phaseId);
+  const [assigneeDraft, setAssigneeDraft] = useState<AssigneeDraft>();
+  const assigneeSummary = useAssigneeSummary(phaseId, assigneeDraft);
   const actionsSummary = useParticipantActionsSummary({
     submission_enabled,
     commenting_enabled,
@@ -304,7 +307,9 @@ const IdeationInputs = ({
       <>
         <div className={styles.heading}>
           <PanelHeading
-            label={formatMessage(configMessages.howIdeasAreShown)}
+            label={formatMessage(configMessages.howInputsAreShown, {
+              inputTerm: input_term ?? 'idea',
+            })}
           />
         </div>
         <ExpandAllContext.Provider value={NO_EXPAND_ALL}>
@@ -340,7 +345,11 @@ const IdeationInputs = ({
             summary={assigneeSummary}
           >
             <div className={styles.moderation}>
-              <ModerationAssignee phaseId={phaseId} />
+              <ModerationAssignee
+                phaseId={phaseId}
+                assignee={assigneeDraft}
+                onAssigneeChange={setAssigneeDraft}
+              />
               {screening}
               {anonymity}
               {similarity}

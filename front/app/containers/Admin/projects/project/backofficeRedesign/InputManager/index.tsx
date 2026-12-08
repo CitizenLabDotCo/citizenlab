@@ -32,6 +32,7 @@ import useAskAi from './AskAi/useAskAi';
 import AutoTag from './AutoTag';
 import autoTagMessages from './AutoTag/messages';
 import { BatchAttribute } from './BatchBar/useBatchActions';
+import ChannelsCard from './Channels/ChannelsCard';
 import { ColumnKey, getColumns, orderColumns } from './columns';
 import EditInputModal from './EditInputModal';
 import EmptyState from './EmptyState';
@@ -42,8 +43,11 @@ import InputDisplayToggle, { InputDisplay } from './InputDisplayToggle';
 import styles from './InputManager.module.css';
 import ListToolbar from './ListToolbar';
 import messages from './messages';
+import NoMatches from './NoMatches';
 import NoMatchingInputs from './NoMatchingInputs';
 import SideColumn from './SideColumn';
+import OfflineCollection from './SideColumn/OfflineCollection';
+import VotingOptionActions from './SideColumn/VotingOptionActions';
 import SidePanel from './SidePanel';
 import useAutoTags from './useAutoTags';
 import useInputTermLabels from './useInputTermLabels';
@@ -76,6 +80,8 @@ interface Props {
 
 const InputManager = ({ project, phase }: Props) => {
   const { formatMessage } = useIntl();
+  const isLive = project.attributes.publication_status !== 'draft';
+  const isVoting = phase.attributes.participation_method === 'voting';
   const localize = useLocalize();
   const { termCount } = useInputTermLabels();
   const inputTerm = phase.attributes.input_term;
@@ -247,6 +253,27 @@ const InputManager = ({ project, phase }: Props) => {
   // "no results" before switching to its empty view.
   if (!counts && !hasFilters && !isError) {
     return <ManageSkeleton />;
+  }
+
+  // Nothing in the phase yet: the library drops the stats, the export and the
+  // toolbar, but keeps the ways to add the first inputs and the channels they
+  // can come in through.
+  if (counts?.total === 0 && !hasFilters) {
+    return (
+      <ManageLayout
+        side={
+          isVoting ? (
+            <VotingOptionActions phase={phase} />
+          ) : (
+            <OfflineCollection phase={phase}>
+              <ChannelsCard phase={phase} />
+            </OfflineCollection>
+          )
+        }
+      >
+        <EmptyState phase={phase} isLive={isLive} />
+      </ManageLayout>
+    );
   }
 
   // AI reads the inputs, so it waits for the first one.
@@ -421,10 +448,15 @@ const InputManager = ({ project, phase }: Props) => {
           <ListRowsSkeleton />
         ) : (
           <div className={isChangingList ? styles.changing : undefined}>
-            {listBody === 'empty' && <EmptyState phase={phase} />}
-            {listBody === 'noMatches' && (
-              <NoMatchingInputs onClearFilters={clearFilters} />
+            {listBody === 'empty' && (
+              <EmptyState phase={phase} isLive={isLive} />
             )}
+            {listBody === 'noMatches' &&
+              (searchTerm ? (
+                <NoMatches onClearFilters={clearFilters} hasSearch />
+              ) : (
+                <NoMatchingInputs onClearFilters={clearFilters} />
+              ))}
             {listBody === 'table' && (
               <IdeaTable
                 ideas={pageIdeas}

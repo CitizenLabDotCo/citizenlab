@@ -17,6 +17,7 @@ import upsellMessages from 'components/UpsellTooltip/messages';
 import { useIntl } from 'utils/cl-intl';
 
 import 'design-system/tokens.css';
+import { usePublishNotificationDraft } from './NotificationDraftContext';
 import styles from './NotificationRow.module.css';
 import useNotificationDescription from './useNotificationDescription';
 
@@ -57,6 +58,8 @@ const NotificationRow = ({ campaign, projectId, phaseId }: Props) => {
     field: { value: enabled, onChange: setEnabled },
   } = useController({ control, name: 'enabled' });
 
+  usePublishNotificationDraft(campaign.id, enabled);
+
   useRegisterPageSaver(`notification-${campaign.id}`, {
     dirty: isDirty,
     save: async () => {
@@ -66,7 +69,11 @@ const NotificationRow = ({ campaign, projectId, phaseId }: Props) => {
   });
 
   const editLabel = formatMessage(messagingMessages.editButtonLabel);
-  const disabledReason = isOutsidePlan
+  // Only a row that is on but can't be edited explains why. An off row is
+  // simply off: switching it on is always possible.
+  const lockedReason = !enabled
+    ? undefined
+    : isOutsidePlan
     ? formatMessage(upsellMessages.tooltipContent)
     : isComingSoon
     ? formatMessage(messagingMessages.editDisabledTooltip)
@@ -80,7 +87,7 @@ const NotificationRow = ({ campaign, projectId, phaseId }: Props) => {
       className={`${styles.edit} ${enabled ? '' : styles.off}`}
       aria-label={editLabel}
       isDisabled={isEditDisabled}
-      disabledReason={isEditDisabled ? disabledReason : undefined}
+      disabledReason={lockedReason}
       onPress={openEditor}
     >
       <span className={styles.content}>

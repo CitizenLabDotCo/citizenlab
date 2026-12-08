@@ -6,11 +6,11 @@ import { PhasePlacementType } from 'api/phases/types';
 
 import ChoiceRadio from 'containers/Admin/projects/_shared/components/ChoiceRadio';
 import messages from 'containers/Admin/projects/_shared/components/PhasePlacement/messages';
+import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelGroup';
 
 import { useIntl } from 'utils/cl-intl';
 
 import styles from './BuildPanel.module.css';
-import PanelField from './PanelField';
 
 const OPTIONS = [
   {
@@ -44,7 +44,7 @@ const PlacementCard = ({
   const label = formatMessage(messages.surveyPlacement);
 
   return (
-    <PanelField reviewKey="survey_placement" label={label} spacedBody>
+    <PanelGroup reviewKey="survey_placement" label={label} defaultOpen>
       <RadioGroup
         aria-label={label}
         name={name}
@@ -67,7 +67,7 @@ const PlacementCard = ({
         </div>
       </RadioGroup>
       {children}
-    </PanelField>
+    </PanelGroup>
   );
 };
 

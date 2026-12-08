@@ -132,6 +132,8 @@ const ViewContent = ({ phase, view, children }: Props) => {
     return <>{children}</>;
   }
 
+  const isDraft = project?.data.attributes.publication_status === 'draft';
+
   // The library's empty views: the notebook and one sentence on what the view is for.
   if (view === 'manage') {
     return (
@@ -139,13 +141,16 @@ const ViewContent = ({ phase, view, children }: Props) => {
         <EmptyState
           size="large"
           illustrated
-          description={formatMessage(messages.manageEmpty, { inputTerm })}
+          description={formatMessage(
+            isDraft || !project
+              ? messages.manageEmpty
+              : messages.manageEmptyLive,
+            { inputTerm }
+          )}
         />
       </ManageLayout>
     );
   }
-
-  const isDraft = project?.data.attributes.publication_status === 'draft';
 
   const adminsExcluded =
     !!appConfiguration?.data.attributes.settings.core

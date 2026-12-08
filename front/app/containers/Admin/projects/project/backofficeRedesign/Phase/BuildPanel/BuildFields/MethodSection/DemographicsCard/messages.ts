@@ -14,4 +14,8 @@ export default defineMessages({
     defaultMessage:
       'Questions that tell you who takes part, stored with what they send.',
   },
+  notAsked: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.DemographicsCard.notAsked',
+    defaultMessage: 'Not asked',
+  },
 });

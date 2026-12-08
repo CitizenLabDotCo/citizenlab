@@ -6,9 +6,11 @@ import {
   Box,
   Text,
 } from '@citizenlab/cl2-component-library';
+import { useRouter } from '@tanstack/react-router';
 import { CLErrors } from 'typings';
 
 import { FieldError } from 'design-system/Field';
+import Link from 'design-system/Link';
 
 import { InputTerm, PresentationMode } from 'api/phases/types';
 
@@ -75,6 +77,7 @@ const ViewSelector = ({
     phaseId: string;
   };
   const ideaFeedEnabled = useFeatureFlag({ name: 'idea_feed' });
+  const router = useRouter();
 
   const panel = variant === 'panel';
   const term = inputTerm ?? 'idea';
@@ -90,12 +93,22 @@ const ViewSelector = ({
     </a>
   );
 
-  const inputTagsUrl = `/admin/projects/${projectId}/general/input-tags`;
-  const inputTagsLink = (
-    <a href={inputTagsUrl} target="_blank" rel="noreferrer">
-      {panel
-        ? formatMessage(inputTagsMessages.tagsTitle, { inputTerm: term })
-        : formatMessage(messages.inputTagsPageLink)}
+  // In the workspace the tags page opens in place, like the setup card does.
+  const workspaceTagsUrl = router.buildLocation({
+    to: '.',
+    search: (search) => ({ ...search, input_tags: true }),
+  }).href;
+  const inputTagsLink = panel ? (
+    <Link href={workspaceTagsUrl}>
+      {formatMessage(inputTagsMessages.tagsTitle, { inputTerm: term })}
+    </Link>
+  ) : (
+    <a
+      href={`/admin/projects/${projectId}/general/input-tags`}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {formatMessage(messages.inputTagsPageLink)}
     </a>
   );
 

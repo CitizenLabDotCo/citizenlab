@@ -43,7 +43,7 @@ type VariantProps =
 type ActionProps =
   | {
       href?: undefined;
-      target?: undefined;
+      target?: never;
       onPress?: (e: PressEvent) => void;
       'aria-expanded'?: boolean;
       'aria-controls'?: string;
@@ -130,7 +130,7 @@ const IconButton = ({
       className={className}
       href={href}
       target={target}
-      rel={target ? 'noreferrer' : undefined}
+      rel={target === '_blank' ? 'noreferrer' : undefined}
       isDisabled={isDisabled}
       aria-describedby={ariaDescribedBy}
       aria-label={ariaLabel}

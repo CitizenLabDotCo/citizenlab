@@ -13,6 +13,14 @@ export default defineMessages({
     id: 'front.app.components.admin.ActionForm.AccessSections.AccessSection.adminManagersOnly',
     defaultMessage: 'Admin & managers only',
   },
+  administratorsAndManagers: {
+    id: 'front.app.components.admin.ActionForm.AccessSections.AccessSection.administratorsAndManagers',
+    defaultMessage: 'Administrators and managers',
+  },
+  notOpenToParticipants: {
+    id: 'front.app.components.admin.ActionForm.AccessSections.AccessSection.notOpenToParticipants',
+    defaultMessage: 'Not open to participants',
+  },
   restrictedToStaff: {
     id: 'front.app.components.admin.ActionForm.AccessSections.AccessSection.restrictedToStaff2',
     defaultMessage:

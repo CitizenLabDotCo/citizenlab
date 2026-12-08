@@ -460,7 +460,9 @@ const InsightsContent = () => {
                 {panelActions}
               </RecommendedActions>
             </div>
-            <div className={styles.dashboardPanel}>
+            <div
+              className={`${styles.dashboardPanel} intercom-product-tour-insights-dashboard`}
+            >
               {hasAutoInsights && comparison ? (
                 <CompareWhoTookPart
                   phase={phase.data}

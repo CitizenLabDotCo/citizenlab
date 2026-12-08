@@ -43,6 +43,7 @@ const AccessSection = ({
     <Box>
       <SectionHeader
         icon="user-circle"
+        panelIcon="user-16"
         title={formatMessage(messages.whoCanParticipate)}
       />
 

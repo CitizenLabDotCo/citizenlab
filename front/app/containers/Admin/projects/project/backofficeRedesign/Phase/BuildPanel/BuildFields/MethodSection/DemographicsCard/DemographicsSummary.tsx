@@ -12,9 +12,13 @@ import { useIntl } from 'utils/cl-intl';
 
 import PanelField from '../../../PanelField';
 
+import messages from './messages';
+
 interface Props {
   phaseId: string;
   action: IPhasePermissionAction;
+  /** Not asking is a choice, so it isn't shown as still to set. */
+  notAsked?: boolean;
   label: string;
   labelTooltip?: JSX.Element;
   onOpen: () => void;
@@ -23,6 +27,7 @@ interface Props {
 const DemographicsSummary = ({
   phaseId,
   action,
+  notAsked = false,
   label,
   labelTooltip,
   onOpen,
@@ -37,11 +42,15 @@ const DemographicsSummary = ({
 
   return (
     <PanelField
-      reviewKey={nQuestions ? 'demographics' : undefined}
+      reviewKey={nQuestions || notAsked ? 'demographics' : undefined}
       label={label}
       labelTooltip={labelTooltip}
       action={
-        nQuestions === 0 ? (
+        notAsked ? (
+          <Text as="span" variant="small" tone="secondary">
+            {formatMessage(messages.notAsked)}
+          </Text>
+        ) : nQuestions === 0 ? (
           <ReviewStatus status="toSet" />
         ) : nQuestions ? (
           <Text as="span" variant="small" tone="secondary">

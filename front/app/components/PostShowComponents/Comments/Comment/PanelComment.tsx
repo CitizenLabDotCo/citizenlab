@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import Avatar from 'design-system/Avatar';
+import Badge from 'design-system/Badge';
 import CommentRow from 'design-system/CommentRow';
 
 import { ICommentData } from 'api/comments/types';
@@ -14,6 +15,8 @@ import userNameMessages from 'components/UI/UserName/messages';
 
 import { useIntl } from 'utils/cl-intl';
 import { timeAgo } from 'utils/dateUtils';
+
+import messages from '../messages';
 
 import CommentBody from './CommentBody';
 import CommentReplyButton from './CommentReplyButton';
@@ -66,14 +69,20 @@ const PanelComment = ({
         )
       }
       name={
-        <UserName
-          userId={authorId}
-          isLinkToProfile={!!authorId}
-          showModeratorStyles={authorCanModerate}
-          color="var(--gv-text-primary)"
-          fontSize={13}
-          anonymous={attributes.anonymous}
-        />
+        <>
+          {/* A moderator's name reads like any other; red is for danger only,
+              so their role shows as the library's badge. */}
+          <UserName
+            userId={authorId}
+            isLinkToProfile={!!authorId}
+            color="var(--gv-text-primary)"
+            fontSize={13}
+            anonymous={attributes.anonymous}
+          />
+          {authorCanModerate && (
+            <Badge>{formatMessage(messages.official)}</Badge>
+          )}
+        </>
       }
       time={timeAgo(Date.parse(attributes.created_at), locale) ?? ''}
       isReply={commentType === 'child'}

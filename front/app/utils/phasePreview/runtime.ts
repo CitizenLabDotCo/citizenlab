@@ -8,6 +8,7 @@ import ideaFeedKeys from 'api/idea_feed/keys';
 import ideaMarkersKeys from 'api/idea_markers/keys';
 import ideasKeys from 'api/ideas/keys';
 import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
+import phaseFilesKeys from 'api/phase_files/keys';
 import phasesKeys from 'api/phases/keys';
 import pollResponsesKeys from 'api/poll_responses/keys';
 import projectsKeys from 'api/projects/keys';
@@ -78,6 +79,42 @@ const jsonResponse = (body: JsonObject, status = 200) =>
     headers: { 'Content-Type': 'application/json' },
   });
 
+// The phase's files as the phone reads them, built from unsaved attachments.
+// Each file is already uploaded; only attaching it waits for the phase's save.
+const stagedPhaseFiles = async (
+  fileIds: string[],
+  originalFetch: typeof fetch,
+  origin: string,
+  init?: RequestInit
+): Promise<JsonObject> => {
+  const files = await Promise.all(
+    fileIds.map(async (fileId, ordering): Promise<JsonObject | null> => {
+      const response = await originalFetch(
+        new URL(`/web_api/v1/files/${fileId}`, origin),
+        init
+      );
+      if (!response.ok) return null;
+
+      const body: JsonObject = await response.json();
+      const attributes = object(object(body.data).attributes);
+      return {
+        id: fileId,
+        type: 'file',
+        attributes: {
+          file: { url: object(attributes.content).url ?? null },
+          ordering,
+          name: attributes.name,
+          size: attributes.size,
+          created_at: attributes.created_at,
+          updated_at: attributes.updated_at,
+        },
+      };
+    })
+  );
+
+  return { data: files.filter((file): file is JsonObject => file !== null) };
+};
+
 export const createPreviewFetch =
   (
     preview: PreviewSession,
@@ -132,6 +169,13 @@ export const createPreviewFetch =
 
       const local = preview.read(path, url.searchParams);
       if (local) return jsonResponse(local);
+
+      const fileIds = preview.snapshot.attachmentFileIds;
+      if (fileIds && path === `/phases/${preview.phaseId}/files`) {
+        return jsonResponse(
+          await stagedPhaseFiles(fileIds, originalFetch, origin, init)
+        );
+      }
 
       // Draft project inputs are readable to the manager, but public list hooks
       // otherwise filter them out before the preview can display them.
@@ -257,6 +301,21 @@ export const installPhasePreview = () => {
   ].join('; ');
   document.head.appendChild(policy);
 
+  // The frame opens on the phase page.
+  const phasePage = window.location.pathname;
+
+  // The preview shows the phase and nothing else, so it only goes to pages of
+  // the phase's project and to the inputs listed there. Anything else, like the
+  // platform's home page, would turn the phone into the platform.
+  const projectPath =
+    phasePage.match(/^\/[^/]+\/projects\/[^/]+/)?.[0] ?? phasePage;
+  const staysInPhase = (url: URL) =>
+    url.origin === window.location.origin &&
+    !/\/(admin|sign-out|sign-in|sign-up)(\/|$)/.test(url.pathname) &&
+    (url.pathname === projectPath ||
+      url.pathname.startsWith(`${projectPath}/`) ||
+      /^\/[^/]+\/ideas\//.test(url.pathname));
+
   document.addEventListener(
     'click',
     (event) => {
@@ -264,11 +323,7 @@ export const installPhasePreview = () => {
         event.target instanceof Element ? event.target.closest('a') : null;
       if (!target) return;
       const url = new URL(target.href, window.location.href);
-      if (
-        url.origin !== window.location.origin ||
-        /\/(admin|sign-out|sign-in|sign-up)(\/|$)/.test(url.pathname) ||
-        target.hasAttribute('download')
-      ) {
+      if (!staysInPhase(url) || target.hasAttribute('download')) {
         event.preventDefault();
         event.stopImmediatePropagation();
         blocked();
@@ -279,8 +334,33 @@ export const installPhasePreview = () => {
     true
   );
 
-  // The frame opens on the phase page.
-  const phasePage = window.location.pathname;
+  // The app also navigates without links, e.g. a back button that falls back
+  // to the home page.
+  const guardNavigation =
+    (navigate: History['pushState']): History['pushState'] =>
+    (data, unused, url) => {
+      if (url && !staysInPhase(new URL(url, window.location.href))) {
+        blocked();
+        return;
+      }
+      navigate(data, unused, url);
+    };
+  window.history.pushState = guardNavigation(
+    window.history.pushState.bind(window.history)
+  );
+  window.history.replaceState = guardNavigation(
+    window.history.replaceState.bind(window.history)
+  );
+  // The phase page is the frame's first page: going back from it would leave
+  // the preview.
+  const back = window.history.back.bind(window.history);
+  window.history.back = () => {
+    if (window.location.pathname === phasePage) {
+      blocked();
+      return;
+    }
+    back();
+  };
 
   window.addEventListener('message', (event: MessageEvent) => {
     if (
@@ -349,7 +429,7 @@ const syncPreviewPhase = (preview: PreviewSession) => {
 };
 
 // Refresh phase data without remounting forms or clearing local answers.
-const refreshPreviewQueries = (
+export const refreshPreviewQueries = (
   previous: PreviewSnapshot,
   next: PreviewSnapshot,
   phaseId: string
@@ -368,6 +448,12 @@ const refreshPreviewQueries = (
   void queryClient.invalidateQueries({
     queryKey: phasesKeys.list({ projectId: next.project.id }),
   });
+  if (
+    !isEqual(previous.attachmentIds, next.attachmentIds) ||
+    !isEqual(previous.attachmentFileIds, next.attachmentFileIds)
+  ) {
+    void queryClient.invalidateQueries({ queryKey: phaseFilesKeys.all() });
+  }
   if (lifecycleChanged || participationChanged || settingsChanged) {
     // Option cards cache their own action descriptors, independently of the
     // phase. Re-read them when their settings or lifecycle change.

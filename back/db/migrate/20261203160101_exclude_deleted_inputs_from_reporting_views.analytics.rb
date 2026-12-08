@@ -2,13 +2,14 @@
 
 # This migration comes from analytics (originally 20261203160100)
 # Survey responses in the deleted bin leave the reporting views, as deleted ones do.
+# reporting_input_question_answers gets the same filter in
+# ExcludeDeletedInputsFromReportingQuestionAnswers, on top of its multipoint version.
 class ExcludeDeletedInputsFromReportingViews < ActiveRecord::Migration[7.2]
   VIEWS = {
     reporting_inputs: 3,
     reporting_input_phases: 2,
     reporting_input_tags: 2,
     reporting_input_analysis_tags: 2,
-    reporting_input_question_answers: 6,
     reporting_contributions: 4,
     analytics_fact_participations: 9
   }.freeze

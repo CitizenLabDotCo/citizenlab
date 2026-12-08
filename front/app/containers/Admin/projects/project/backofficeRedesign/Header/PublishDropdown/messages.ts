@@ -21,14 +21,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.publishStateArchived',
     defaultMessage: 'Archived',
   },
-  publishWhoCanOpen: {
-    id: 'app.containers.Admin.projects.project.publishWhoCanOpen',
-    defaultMessage: 'Who can open it',
-  },
-  publishOpenEveryoneDescription: {
-    id: 'app.containers.Admin.projects.project.publishOpenEveryoneDescription3',
-    defaultMessage: 'Any resident can open it and take part.',
-  },
   publishSendEmail: {
     id: 'app.containers.Admin.projects.project.publishSendEmail',
     defaultMessage: 'Send a "Project published" email',
@@ -117,5 +109,25 @@ export default defineMessages({
   publishMissingConfirm: {
     id: 'app.containers.Admin.projects.project.publishMissingConfirm',
     defaultMessage: 'Publish',
+  },
+  scheduleWhen: {
+    id: 'app.containers.Admin.projects.project.scheduleWhen',
+    defaultMessage: 'When should this go live?',
+  },
+  scheduleDate: {
+    id: 'app.containers.Admin.projects.project.scheduleDate',
+    defaultMessage: 'Date',
+  },
+  scheduleTime: {
+    id: 'app.containers.Admin.projects.project.scheduleTime',
+    defaultMessage: 'Time',
+  },
+  scheduleInPast: {
+    id: 'app.containers.Admin.projects.project.scheduleInPast',
+    defaultMessage: 'Choose a time in the future',
+  },
+  scheduleCancel: {
+    id: 'app.containers.Admin.projects.project.scheduleCancel',
+    defaultMessage: 'Cancel schedule',
   },
 });

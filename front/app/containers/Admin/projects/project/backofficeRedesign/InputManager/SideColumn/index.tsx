@@ -24,6 +24,7 @@ import ExportRow from './ExportRow';
 import InputStats from './InputStats';
 import OfflineCollection from './OfflineCollection';
 import OfflineVotesModal from './OfflineVotesModal';
+import styles from './SideColumn.module.css';
 import 'design-system/tokens.css';
 
 interface Props {
@@ -89,20 +90,24 @@ const SideColumn = ({
       />
       {isVoting ? (
         <Card fillHeight={false}>
-          <Disclosure
-            header="button"
-            title={addOfflineLabel}
-            actionIcon="plus-16"
-            onPress={() => setOfflineOpened(true)}
-          />
-          <Disclosure
-            header="button"
-            title={formatMessage(messages.importOptions)}
-            actionIcon="upload-16"
-            onPress={() => setImportOpened(true)}
-          />
-          {openInInsights}
-          {exports}
+          <div
+            className={`${styles.actions} intercom-product-tour-manage-actions`}
+          >
+            <Disclosure
+              header="button"
+              title={addOfflineLabel}
+              actionIcon="plus-16"
+              onPress={() => setOfflineOpened(true)}
+            />
+            <Disclosure
+              header="button"
+              title={formatMessage(messages.importOptions)}
+              actionIcon="upload-16"
+              onPress={() => setImportOpened(true)}
+            />
+            {openInInsights}
+            {exports}
+          </div>
         </Card>
       ) : (
         <OfflineCollection phase={phase}>

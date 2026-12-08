@@ -12,6 +12,20 @@
 }
 
 .nestedTitle {
-  composes: ui from '../../../../../../../../../../design-system/typography.module.css';
+  composes: small from '../../../../../../../../../../design-system/typography.module.css';
   color: var(--gv-text-primary);
+}
+
+/* In a card body (Votes per participant): 8 px from the label to the choices,
+   and each choice a 32 px row with its radio centred. */
+.settings:not([data-nested]) [role='radiogroup'] {
+  gap: var(--gv-space-8);
+}
+
+.settings:not([data-nested]) [role='radiogroup'] > div {
+  gap: 0;
+}
+
+.settings:not([data-nested]) [role='radiogroup'] label {
+  min-height: var(--gv-size-32);
 }

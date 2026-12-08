@@ -12,6 +12,8 @@ import {
   stylingConsts,
 } from '@citizenlab/cl2-component-library';
 
+import DsIcon, { IconName } from 'design-system/Icon';
+
 import styles from '../../ActionFormDs.module.css';
 import DesignSystemContext from '../../DesignSystemContext';
 
@@ -41,6 +43,7 @@ export const Hint = ({ children }: { children: ReactNode }) => (
 /** A selectable card for the top-level access-mode choice. */
 export const ModeCard = ({
   icon,
+  panelIcon,
   title,
   description,
   descriptionColor = 'coolGrey600',
@@ -49,6 +52,8 @@ export const ModeCard = ({
   onClick,
 }: {
   icon: IconNames;
+  // The library icon drawn in the redesigned back office.
+  panelIcon: IconName;
   title: string;
   description: string;
   descriptionColor?: Color;
@@ -64,45 +69,45 @@ export const ModeCard = ({
       onClick={onClick}
     >
       <span className={styles.modeIcon}>
-        <Icon name={icon} width="16px" height="16px" fill="currentColor" />
+        <DsIcon name={panelIcon} />
       </span>
       <span className={styles.modeTitle}>{title}</span>
       <span className={styles.modeDescription}>{description}</span>
     </button>
   ) : (
-  <Box
-    as="button"
-    type="button"
-    flex="1 1 200px"
-    p="12px"
-    display="flex"
-    alignItems="flex-start"
-    gap="8px"
-    borderRadius="8px"
-    border={`1px solid ${selected ? colors.teal400 : colors.borderLight}`}
-    bgColor={selected ? colors.teal50 : colors.white}
-    style={{ cursor: 'pointer', textAlign: 'left' }}
-    className={className}
-    onClick={onClick}
-  >
-    {/* The icon is a flex child, so a long description would otherwise squeeze
+    <Box
+      as="button"
+      type="button"
+      flex="1 1 200px"
+      p="12px"
+      display="flex"
+      alignItems="flex-start"
+      gap="8px"
+      borderRadius="8px"
+      border={`1px solid ${selected ? colors.teal400 : colors.borderLight}`}
+      bgColor={selected ? colors.teal50 : colors.white}
+      style={{ cursor: 'pointer', textAlign: 'left' }}
+      className={className}
+      onClick={onClick}
+    >
+      {/* The icon is a flex child, so a long description would otherwise squeeze
         it narrower than its 20px — and by a different amount per card. The
         wrapper keeps every card's icon at the same size. */}
-    <Box display="flex" flexShrink={0}>
-      <Icon
-        name={icon}
-        width="20px"
-        height="20px"
-        fill={selected ? colors.teal500 : colors.coolGrey500}
-      />
+      <Box display="flex" flexShrink={0}>
+        <Icon
+          name={icon}
+          width="20px"
+          height="20px"
+          fill={selected ? colors.teal500 : colors.coolGrey500}
+        />
+      </Box>
+      <Box display="flex" flexDirection="column" gap="4px">
+        <Text as="span" m="0" fontSize="s" fontWeight="bold" color="primary">
+          {title}
+        </Text>
+        <Text as="span" m="0" fontSize="xs" color={descriptionColor}>
+          {description}
+        </Text>
+      </Box>
     </Box>
-    <Box display="flex" flexDirection="column" gap="4px">
-      <Text as="span" m="0" fontSize="s" fontWeight="bold" color="primary">
-        {title}
-      </Text>
-      <Text as="span" m="0" fontSize="xs" color={descriptionColor}>
-        {description}
-      </Text>
-    </Box>
-  </Box>
   );

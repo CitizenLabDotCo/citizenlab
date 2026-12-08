@@ -77,6 +77,67 @@ describe('TranslatedField', () => {
     expect(onLanguageChange).toHaveBeenCalledWith('fr-BE');
   });
 
+  it('shows the language code when the field is wide', () => {
+    render(
+      <TranslatedField
+        {...props}
+        languages={[{ ...languages[0], code: 'en-GB' }, languages[1]]}
+      />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Project title: English' })
+    ).toHaveTextContent(/^en-GB$/);
+  });
+
+  describe('under 400 px wide', () => {
+    const OriginalResizeObserver = window.ResizeObserver;
+
+    beforeEach(() => {
+      window.ResizeObserver = class {
+        constructor(private callback: ResizeObserverCallback) {}
+        observe() {
+          this.callback(
+            [{ contentRect: { width: 300 } } as ResizeObserverEntry],
+            this as unknown as ResizeObserver
+          );
+        }
+        unobserve() {}
+        disconnect() {}
+      };
+    });
+
+    afterEach(() => {
+      window.ResizeObserver = OriginalResizeObserver;
+    });
+
+    it('moves the picker above the field with the language code', async () => {
+      const user = userEvent.setup();
+      render(
+        <TranslatedField
+          {...props}
+          languages={[
+            { ...languages[0], code: 'en-GB' },
+            { ...languages[1], code: 'NL' },
+          ]}
+        />
+      );
+
+      const picker = screen.getByRole('button', {
+        name: 'Project title: English',
+      });
+      expect(picker).toHaveTextContent(/^en-GB$/);
+      expect(screen.getAllByRole('status')).toHaveLength(1);
+
+      await user.click(picker);
+      expect(
+        screen.getByRole('menuitem', {
+          name: 'Nederlands (België), to translate',
+        })
+      ).toHaveTextContent('Nederlands (België)');
+    });
+  });
+
   it('is a plain text field on a one-language platform', () => {
     render(<TranslatedField {...props} languages={[languages[0]]} />);
 

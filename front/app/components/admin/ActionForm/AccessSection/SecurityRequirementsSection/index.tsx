@@ -3,7 +3,7 @@
 // without demanding any of these, and each of these can be demanded whichever
 // way the participant signed in.
 
-import React from 'react';
+import React, { useContext } from 'react';
 
 import { Box, colors } from '@citizenlab/cl2-component-library';
 
@@ -13,6 +13,7 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import { useIntl } from 'utils/cl-intl';
 
+import DesignSystemContext from '../../DesignSystemContext';
 import { useVisibleSecurityRequirements } from '../../logic';
 import actionFormMessages from '../../messages';
 import { Changes } from '../../types';
@@ -35,6 +36,7 @@ const SecurityRequirementsSection = ({ permission, onChange }: Props) => {
   const passwordLoginEnabled = useFeatureFlag({ name: 'password_login' });
   const smsLoginEnabled = useFeatureFlag({ name: 'sms_login' });
   const visibleToggles = useVisibleSecurityRequirements();
+  const designSystem = useContext(DesignSystemContext);
 
   if (!visibleToggles) return null;
 
@@ -69,95 +71,98 @@ const SecurityRequirementsSection = ({ permission, onChange }: Props) => {
     return null;
   }
 
-  return (
-    <Box borderBottom={`1px solid ${colors.divider}`}>
-      <Expander
-        icon="shield-checkered"
-        title={formatMessage(messages.securityChecks)}
-        summary={
-          activeLabels.length
-            ? activeLabels.join(' · ')
-            : formatMessage(messages.none)
-        }
-        defaultOpen={false}
-      >
-        {showPassword && (
-          <PasswordRow
-            enabled={attributes.require_password}
-            onChange={(enabled) => onChange({ require_password: enabled })}
-          />
-        )}
+  const expander = (
+    <Expander
+      icon="shield-checkered"
+      panelIcon="shield-16"
+      title={formatMessage(messages.securityChecks)}
+      summary={
+        activeLabels.length
+          ? activeLabels.join(' · ')
+          : formatMessage(messages.none)
+      }
+      defaultOpen={false}
+    >
+      {showPassword && (
+        <PasswordRow
+          enabled={attributes.require_password}
+          onChange={(enabled) => onChange({ require_password: enabled })}
+        />
+      )}
 
-        {showEmail && (
-          <MethodRow
-            icon="email"
-            label={formatMessage(actionFormMessages.requireConfirmedEmail)}
-            description={formatMessage(
-              passwordLoginEnabled
-                ? messages.emailMethodDescriptionWithPasswordLogin
-                : messages.emailMethodDescription
-            )}
-            enabled={attributes.require_confirmed_email}
-            expiry={attributes.confirmed_email_expiry}
-            verb="Re-confirm"
-            onChange={({ enabled, expiry }) =>
-              onChange({
-                require_confirmed_email: enabled,
-                confirmed_email_expiry: expiry,
-              })
-            }
-          />
-        )}
+      {showEmail && (
+        <MethodRow
+          icon="email"
+          panelIcon="mail-16"
+          label={formatMessage(actionFormMessages.requireConfirmedEmail)}
+          description={formatMessage(
+            passwordLoginEnabled
+              ? messages.emailMethodDescriptionWithPasswordLogin
+              : messages.emailMethodDescription
+          )}
+          enabled={attributes.require_confirmed_email}
+          expiry={attributes.confirmed_email_expiry}
+          verb="Re-confirm"
+          onChange={({ enabled, expiry }) =>
+            onChange({
+              require_confirmed_email: enabled,
+              confirmed_email_expiry: expiry,
+            })
+          }
+        />
+      )}
 
-        {showPhone && (
-          <MethodRow
-            icon="tablet"
-            label={formatMessage(
-              actionFormMessages.requireConfirmedPhoneNumber
-            )}
-            // Without SMS login nobody signs up by phone, so the check is
-            // simply "everyone or nobody" — the conditional wording would only
-            // confuse.
-            description={formatMessage(
-              smsLoginEnabled
-                ? messages.phoneMethodDescriptionWithSmsLogin
-                : messages.phoneMethodDescription
-            )}
-            enabled={attributes.require_confirmed_phone_number}
-            expiry={attributes.confirmed_phone_number_expiry}
-            verb="Re-confirm"
-            onChange={({ enabled, expiry }) =>
-              onChange({
-                require_confirmed_phone_number: enabled,
-                confirmed_phone_number_expiry: expiry,
-              })
-            }
-          />
-        )}
+      {showPhone && (
+        <MethodRow
+          icon="tablet"
+          panelIcon="smartphone-16"
+          label={formatMessage(actionFormMessages.requireConfirmedPhoneNumber)}
+          // Without SMS login nobody signs up by phone, so the check is
+          // simply "everyone or nobody" — the conditional wording would only
+          // confuse.
+          description={formatMessage(
+            smsLoginEnabled
+              ? messages.phoneMethodDescriptionWithSmsLogin
+              : messages.phoneMethodDescription
+          )}
+          enabled={attributes.require_confirmed_phone_number}
+          expiry={attributes.confirmed_phone_number_expiry}
+          verb="Re-confirm"
+          onChange={({ enabled, expiry }) =>
+            onChange({
+              require_confirmed_phone_number: enabled,
+              confirmed_phone_number_expiry: expiry,
+            })
+          }
+        />
+      )}
 
-        {showPhoneUpsell && <PhoneUpsellRow />}
+      {showPhoneUpsell && <PhoneUpsellRow />}
 
-        {showVerification && (
-          <MethodRow
-            icon="shield-checkered"
-            label={formatMessage(
-              actionFormMessages.requireIdentityVerification
-            )}
-            description={formatMessage(messages.verificationMethodDescription)}
-            enabled={attributes.require_verification}
-            expiry={attributes.verification_expiry}
-            verb="Re-verify"
-            onChange={({ enabled, expiry }) =>
-              onChange({
-                require_verification: enabled,
-                verification_expiry: expiry,
-              })
-            }
-          />
-        )}
-      </Expander>
-    </Box>
+      {showVerification && (
+        <MethodRow
+          icon="shield-checkered"
+          panelIcon="shield-16"
+          label={formatMessage(actionFormMessages.requireIdentityVerification)}
+          description={formatMessage(messages.verificationMethodDescription)}
+          enabled={attributes.require_verification}
+          expiry={attributes.verification_expiry}
+          verb="Re-verify"
+          onChange={({ enabled, expiry }) =>
+            onChange({
+              require_verification: enabled,
+              verification_expiry: expiry,
+            })
+          }
+        />
+      )}
+    </Expander>
   );
+
+  // In the redesigned back office the card draws the line between sections.
+  if (designSystem) return expander;
+
+  return <Box borderBottom={`1px solid ${colors.divider}`}>{expander}</Box>;
 };
 
 export default SecurityRequirementsSection;

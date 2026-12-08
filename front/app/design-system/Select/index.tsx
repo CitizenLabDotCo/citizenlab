@@ -38,7 +38,9 @@ type SelectProps<T extends object> = LabelProps & {
   size?: 36 | 32;
   // Inline: the label on the left of a row and a compact grey select on the
   // right, as in the project context of the settings modal.
-  layout?: 'stacked' | 'inline';
+  // Pill: the label right before a grey pill that fits its value (Figma Pill
+  // picker), as in the context of New project.
+  layout?: 'stacked' | 'inline' | 'pill';
   isInvalid?: boolean;
   // Shows a value that can't be changed here, e.g. the only choice there is.
   isDisabled?: boolean;
@@ -72,12 +74,14 @@ const Select = <T extends object>({
     (next) => next !== null && reasonKeys.has(next)
   );
 
-  const inline = layout === 'inline';
+  const inline = layout === 'inline' || layout === 'pill';
 
   return (
     <ReasonKeysContext.Provider value={reasonKeys}>
       <AriaSelect
-        className={`${styles.field} ${inline ? styles.inline : ''}`}
+        className={`${styles.field} ${inline ? styles.inline : ''} ${
+          layout === 'pill' ? styles.pill : ''
+        }`}
         value={currentValue}
         onChange={handleChange}
         placeholder={placeholder}

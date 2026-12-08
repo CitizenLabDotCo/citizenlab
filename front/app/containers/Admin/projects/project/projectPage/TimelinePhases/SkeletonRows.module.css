@@ -1,7 +1,11 @@
+/* With the header's 17 px margin and the divider's 12 px, this leaves 28 px
+   above the ghost rows and 38 px between the last bar and the divider, as the
+   library draws it. Neither value is on the spacing scale. */
 .rows {
   display: flex;
   flex-direction: column;
   gap: var(--gv-space-12);
+  padding: 11px 0 26px;
 }
 
 .row {
@@ -13,13 +17,31 @@
   gap: var(--gv-space-12);
 }
 
+/* The dot sits 4 px below the top bar. */
 .dot {
+  position: relative;
   flex-shrink: 0;
   width: var(--gv-space-8);
   height: var(--gv-space-8);
-  margin-top: var(--gv-space-4);
+  margin-top: var(--gv-space-10);
   border-radius: var(--gv-radius-full);
-  background: var(--gv-surface-muted-strong);
+  background: var(--gv-component-rail-empty-dot);
+}
+
+/* A 1 px dotted line (2 on, 1 off) down to the next dot: one row step (44)
+   less the dot (8). 3 px puts it on the dot's centre pixel. */
+.row:not(:last-child) .dot::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 3px;
+  width: var(--gv-border-width-1);
+  height: 36px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--gv-component-rail-empty-dot) 0 2px,
+    transparent 2px 3px
+  );
 }
 
 .bars {
@@ -32,7 +54,7 @@
 .bar {
   height: 5px;
   border-radius: var(--gv-radius-full);
-  background: var(--gv-surface-muted);
+  background: var(--gv-component-rail-empty-bar);
 }
 
 .long {

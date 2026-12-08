@@ -2,6 +2,7 @@ import React, { ReactNode } from 'react';
 
 import { differenceInCalendarDays } from 'date-fns';
 
+import Icon from 'design-system/Icon';
 import { Cell } from 'design-system/Table';
 import Text from 'design-system/Text';
 import VoteProgress from 'design-system/VoteProgress';
@@ -9,8 +10,11 @@ import VoteProgress from 'design-system/VoteProgress';
 import { IIdeaStatusData } from 'api/idea_statuses/types';
 import { IIdeaData } from 'api/ideas/types';
 
+
 import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
+
+import postManagerMessages from 'components/admin/PostManager/messages';
 
 import { useIntl } from 'utils/cl-intl';
 import FormattedBudget from 'utils/currency/FormattedBudget';
@@ -136,8 +140,15 @@ const IdeaCell = ({
     status: null,
     assignee: null,
     tags: null,
-    replied: null,
-    imported: null,
+    replied: attributes.official_feedbacks_count > 0 && (
+      <Icon name="check-14" aria-label={formatMessage(messages.repliedMark)} />
+    ),
+    imported: !!relationships.idea_import?.data && (
+      <Icon
+        name="check-14"
+        aria-label={formatMessage(postManagerMessages.imported)}
+      />
+    ),
     likes: attributes.likes_count,
     dislikes: attributes.dislikes_count,
     comments: attributes.comments_count,
@@ -152,10 +163,16 @@ const IdeaCell = ({
     budget: <FormattedBudget value={attributes.budget ?? 0} />,
   };
 
-  // The library's vote rows draw the online and offline counts in the secondary grey.
-  const secondary = ['votes', 'offlineVotes', 'picks', 'offlinePicks'].includes(
-    column
-  );
+  // The library's vote rows draw the online and offline counts in the secondary
+  // grey, as the list does the replied and imported checks.
+  const secondary = [
+    'votes',
+    'offlineVotes',
+    'picks',
+    'offlinePicks',
+    'replied',
+    'imported',
+  ].includes(column);
 
   return (
     <Cell tone={secondary ? 'secondary' : undefined}>{values[column]}</Cell>

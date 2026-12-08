@@ -69,19 +69,28 @@ class QueJob < Que::ActiveRecord::Model
 
   # return a formatted error hash - but only for those we have deliberately caught - only bulk_import currently
   def last_error
-    # Link to bulk import error throwing
-    if last_error_message
-      # Que stores "<error class>: <message>", and a message can itself contain ': '.
-      last_error_string = last_error_message.split(': ', 2).last
-      return { error: 'uncaught_error' } unless last_error_string&.start_with?('bulk_import_')
+    # Que stores "<error class>: <message>", and a message can itself contain ': '.
+    parse_error(last_error_message.split(': ', 2).last) if last_error_message
+  end
 
-      # Additional error values are separated by '##' - See BulkImportIdeas::Error
-      split_error_params = last_error_string&.split('##')
-      if split_error_params&.length&.> 1
-        { error: split_error_params[0], value: split_error_params[1], row: split_error_params[2] }
-      else
-        { error: split_error_params[0] }
-      end
+  # Only one error can be the last one, so a job can record more in its data
+  # (see BulkImportIdeas::IdeaPdfImportJob#expire).
+  def errors_to_report
+    [last_error, *data.fetch('extra_errors', []).map { |error| parse_error(error) }].compact
+  end
+
+  private
+
+  def parse_error(error_string)
+    # Link to bulk import error throwing
+    return { error: 'uncaught_error' } unless error_string&.start_with?('bulk_import_')
+
+    # Additional error values are separated by '##' - See BulkImportIdeas::Error
+    split_error_params = error_string.split('##')
+    if split_error_params.length > 1
+      { error: split_error_params[0], value: split_error_params[1], row: split_error_params[2] }
+    else
+      { error: split_error_params[0] }
     end
   end
 end

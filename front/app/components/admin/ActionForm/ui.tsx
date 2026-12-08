@@ -14,6 +14,8 @@ import {
 import { transparentize } from 'polished';
 import styled from 'styled-components';
 
+import DsIcon, { IconName } from 'design-system/Icon';
+
 import styles from './ActionFormDs.module.css';
 import DesignSystemContext from './DesignSystemContext';
 import { SummaryChip } from './logic';
@@ -21,36 +23,43 @@ import { SummaryChip } from './logic';
 /** A muted, all-caps section label with an icon and optional helper tooltip. */
 export const SectionHeader = ({
   icon,
+  panelIcon,
   title,
   tooltip,
 }: {
   icon: IconNames;
+  // The library icon drawn in the redesigned back office.
+  panelIcon?: IconName;
   title: string;
   tooltip?: string;
 }) =>
   useContext(DesignSystemContext) ? (
     <div className={styles.sectionHeader}>
       <span className={styles.sectionIcon}>
-        <Icon name={icon} width="16px" height="16px" fill="currentColor" />
+        {panelIcon ? (
+          <DsIcon name={panelIcon} />
+        ) : (
+          <Icon name={icon} width="16px" height="16px" fill="currentColor" />
+        )}
       </span>
       {title}
       {tooltip && <IconTooltip content={tooltip} iconSize="14px" />}
     </div>
   ) : (
-  <Box display="flex" alignItems="center" gap="8px" mb="12px">
-    <Icon name={icon} width="18px" height="18px" fill={colors.coolGrey600} />
-    <Text
-      as="span"
-      m="0"
-      fontSize="xs"
-      fontWeight="bold"
-      color="coolGrey600"
-      style={{ letterSpacing: '0.04em', textTransform: 'uppercase' }}
-    >
-      {title}
-    </Text>
-    {tooltip && <IconTooltip content={tooltip} iconSize="14px" />}
-  </Box>
+    <Box display="flex" alignItems="center" gap="8px" mb="12px">
+      <Icon name={icon} width="18px" height="18px" fill={colors.coolGrey600} />
+      <Text
+        as="span"
+        m="0"
+        fontSize="xs"
+        fontWeight="bold"
+        color="coolGrey600"
+        style={{ letterSpacing: '0.04em', textTransform: 'uppercase' }}
+      >
+        {title}
+      </Text>
+      {tooltip && <IconTooltip content={tooltip} iconSize="14px" />}
+    </Box>
   );
 
 const CHIP_COLORS = { bg: colors.grey100, fg: colors.grey700 };
@@ -93,6 +102,7 @@ export const Chip = ({ chip }: { chip: SummaryChip }) => {
  */
 export const Expander = ({
   icon,
+  panelIcon,
   title,
   summary,
   children,
@@ -102,6 +112,8 @@ export const Expander = ({
   dataCy,
 }: {
   icon: IconNames;
+  // The library icon drawn in the redesigned back office.
+  panelIcon?: IconName;
   title: string;
   summary: ReactNode;
   children: ReactNode;
@@ -124,15 +136,19 @@ export const Expander = ({
           onClick={() => setOpen((o) => !o)}
         >
           <span className={styles.expanderIcon}>
-            <Icon
-              name={open ? 'chevron-down' : 'chevron-right'}
-              width="16px"
-              height="16px"
-              fill="currentColor"
-            />
+            <DsIcon name={open ? 'chevron-down-16' : 'chevron-right-16'} />
           </span>
           <span className={styles.expanderIcon}>
-            <Icon name={icon} width="16px" height="16px" fill="currentColor" />
+            {panelIcon ? (
+              <DsIcon name={panelIcon} />
+            ) : (
+              <Icon
+                name={icon}
+                width="16px"
+                height="16px"
+                fill="currentColor"
+              />
+            )}
           </span>
           <span className={styles.expanderTitle}>{title}</span>
           {!open && <span className={styles.expanderSummary}>{summary}</span>}

@@ -116,6 +116,7 @@ const ProjectPage = () => {
         onEdit={openContentBuilder}
         dataCy="e2e-project-page-preview"
         editPageContentClassName="intercom-product-tour-project-edit-project"
+        phoneClassName="intercom-product-tour-project-preview"
         editPageContentText={
           redesign ? formatMessage(messages.editProjectPage) : undefined
         }

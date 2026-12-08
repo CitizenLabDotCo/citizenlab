@@ -217,3 +217,8 @@
   line-height: var(--gv-font-line-height-20);
   color: var(--gv-text-primary);
 }
+
+/* Focused from code only (tabIndex -1), to keep Escape inside the panel. */
+.content:focus {
+  outline: none;
+}

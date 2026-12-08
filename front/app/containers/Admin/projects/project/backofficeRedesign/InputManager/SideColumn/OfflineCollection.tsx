@@ -19,6 +19,7 @@ import messages from '../messages';
 
 import Card from './Card';
 import OfflineFormsButton from './OfflineFormsButton';
+import styles from './SideColumn.module.css';
 import 'design-system/tokens.css';
 
 interface Props {
@@ -39,27 +40,30 @@ const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
 
   return (
     <Card fillHeight={fillHeight}>
-      <Disclosure
-        header="button"
-        title={addLabel}
-        actionIcon="plus-16"
-        onPress={() => {
-          trackEventByName(tracks.clickNewIdea.name, {
-            pathnameFrom: pathname,
-          });
-          setAddOpened(true);
-        }}
-      />
-      <OfflineFormsButton
-        phase={phase}
-        label={formatMessage(
-          isChannelOn(phase, 'paper')
-            ? messages.importPaperForm
-            : messages.importSpreadsheet
-        )}
-        cardIcon="upload-16"
-      />
-      {children}
+      {/* Only the actions, so the product tour does not light up the whole column. */}
+      <div className={`${styles.actions} intercom-product-tour-manage-actions`}>
+        <Disclosure
+          header="button"
+          title={addLabel}
+          actionIcon="plus-16"
+          onPress={() => {
+            trackEventByName(tracks.clickNewIdea.name, {
+              pathnameFrom: pathname,
+            });
+            setAddOpened(true);
+          }}
+        />
+        <OfflineFormsButton
+          phase={phase}
+          label={formatMessage(
+            isChannelOn(phase, 'paper')
+              ? messages.importPaperForm
+              : messages.importSpreadsheet
+          )}
+          cardIcon="upload-16"
+        />
+        {children}
+      </div>
       {addOpened && (
         <AddInputModal
           phaseId={phase.id}

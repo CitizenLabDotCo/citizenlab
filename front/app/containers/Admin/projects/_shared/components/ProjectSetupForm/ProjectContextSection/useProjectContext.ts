@@ -35,6 +35,15 @@ interface Params {
   onChange: (spaceAndFolderId: SpaceAndFolderId) => void;
 }
 
+// Folder managers cannot manage spaces, so for them the space is never
+// something to pick: it always follows from the folder they select.
+export const useShowSpaceSelect = () => {
+  const { data: authUser } = useAuthUser();
+  const spacesEnabled = useFeatureFlag({ name: 'spaces' });
+
+  return spacesEnabled && (isAdmin(authUser) || isSpaceModerator(authUser));
+};
+
 const useProjectContext = ({
   spaceId,
   folderId,
@@ -44,13 +53,8 @@ const useProjectContext = ({
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const { data: authUser } = useAuthUser();
-  const spacesEnabled = useFeatureFlag({ name: 'spaces' });
-
   const userIsAdmin = isAdmin(authUser);
-  // Folder managers cannot manage spaces, so for them the space is never
-  // something to pick: it always follows from the folder they select.
-  const showSpaceSelect =
-    spacesEnabled && (userIsAdmin || isSpaceModerator(authUser));
+  const showSpaceSelect = useShowSpaceSelect();
 
   // Both endpoints only return what the current user is allowed to manage.
   const { data: spaces } = useSpaces();

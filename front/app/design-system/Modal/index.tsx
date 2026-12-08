@@ -10,6 +10,12 @@ export type { DialogAction } from './DialogLayout';
 
 type ModalProps = DialogLayoutProps & {
   size?: 440 | 560 | 866 | 920;
+  // Tabs: the body has no padding and does not scroll, so a tab column and a
+  // scrolling panel can run from the head line to the footer line.
+  layout?: 'default' | 'tabs';
+  // The 866 and 920 sizes have a fixed height. Hug takes the content's height
+  // instead, up to the maximum, and only then scrolls.
+  height?: 'fixed' | 'hug';
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   // Also dismiss it on a press on the backdrop.
@@ -28,6 +34,8 @@ const Modal = ({
   showClose = true,
   isCloseDisabled,
   size = 560,
+  layout = 'default',
+  height = 'fixed',
   isOpen,
   onOpenChange,
   isDismissable = false,
@@ -41,7 +49,9 @@ const Modal = ({
     className={styles.overlay}
   >
     <AriaModal
-      className={`${styles.modal} ${styles.lowHead} ${styles[`size${size}`]}`}
+      className={`${styles.modal} ${styles.lowHead} ${styles[`size${size}`]} ${
+        height === 'hug' ? styles.hug : ''
+      }`}
     >
       <DialogLayout
         title={title}
@@ -51,6 +61,7 @@ const Modal = ({
         leadingAction={leadingAction}
         showClose={showClose}
         isCloseDisabled={isCloseDisabled}
+        bodyClassName={layout === 'tabs' ? styles.tabsBody : undefined}
         data-cy={dataCy}
       >
         {children}

@@ -9,13 +9,7 @@ import RadioGroup, { Radio } from 'design-system/RadioGroup';
 import Switch from 'design-system/Switch';
 import Text from 'design-system/Text';
 
-import {
-  CustomFieldsBehavior,
-  IPermissionData,
-} from 'api/permissions/types';
-import { IPermissionsPhaseCustomFieldData } from 'api/permissions_phase_custom_fields/types';
-import useAddPermissionsPhaseCustomField from 'api/permissions_phase_custom_fields/useAddPermissionsPhaseCustomField';
-import useDeletePermissionsPhaseCustomField from 'api/permissions_phase_custom_fields/useDeletePermissionsPhaseCustomField';
+import { CustomFieldsBehavior, IPermissionData } from 'api/permissions/types';
 import usePermissionsPhaseCustomFields from 'api/permissions_phase_custom_fields/usePermissionsPhaseCustomFields';
 import useUserCustomFields from 'api/user_custom_fields/useUserCustomFields';
 
@@ -50,9 +44,10 @@ interface Props {
   // What the admin changed and has not saved yet, on top of the permission.
   staged: Changes;
   onStage: (changes: Changes) => void;
-  // Saves the permission first if it still follows the platform defaults, so
-  // a question can be added to it.
-  ensureOverridden: () => Promise<IPermissionData>;
+  // The custom field ids of the questions to ask, once the admin changed
+  // them. Kept until Save.
+  questionIds?: string[];
+  onStageQuestions: (questionIds: string[]) => void;
 }
 
 // The library's Collect demographic data body for one action: personal info,
@@ -62,7 +57,8 @@ const DemographicsForm = ({
   permission,
   staged,
   onStage,
-  ensureOverridden,
+  questionIds,
+  onStageQuestions,
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
@@ -79,34 +75,38 @@ const DemographicsForm = ({
     action,
   });
   const { data: platformFields } = useUserCustomFields();
-  const { mutateAsync: addField, isPending: adding } =
-    useAddPermissionsPhaseCustomField({ phaseId, action });
-  const { mutate: deleteField } = useDeletePermissionsPhaseCustomField({
-    phaseId,
-    action,
+
+  const saved = permissionFields?.data ?? [];
+  const shownIds =
+    questionIds ??
+    saved.map(({ relationships }) => relationships.custom_field.data.id);
+  const shown = shownIds.map((customFieldId) => {
+    const savedQuestion = saved.find(
+      ({ relationships }) =>
+        relationships.custom_field.data.id === customFieldId
+    );
+    const platformField = platformFields?.data.find(
+      ({ id }) => id === customFieldId
+    );
+    return {
+      customFieldId,
+      title: localize(
+        savedQuestion?.attributes.title_multiloc ??
+          platformField?.attributes.title_multiloc
+      ),
+      isDefault: !!platformField?.attributes.enabled,
+      locked: savedQuestion?.attributes.lock === 'verification',
+    };
   });
 
-  const fields = permissionFields?.data ?? [];
-  const pickedIds = new Set(
-    fields.map(({ relationships }) => relationships.custom_field.data.id)
-  );
-
-  const add = async (customFieldId: string) => {
-    await ensureOverridden();
-    await addField({
-      custom_field_id: customFieldId,
-      required: false,
-      phaseId,
-      action,
-    });
+  const add = (customFieldId: string) => {
+    if (!shownIds.includes(customFieldId)) {
+      onStageQuestions([...shownIds, customFieldId]);
+    }
   };
 
-  const remove = (field: IPermissionsPhaseCustomFieldData) =>
-    deleteField({
-      id: field.id,
-      permission_id: field.relationships.permission.data.id,
-      custom_field_id: field.relationships.custom_field.data.id,
-    });
+  const remove = (customFieldId: string) =>
+    onStageQuestions(shownIds.filter((id) => id !== customFieldId));
 
   const placement = attributes.user_fields_in_form_descriptor;
   const placementValue = staged.user_fields_in_form ?? placement.value;
@@ -121,7 +121,7 @@ const DemographicsForm = ({
               {formatMessage(personalInfoMessages.personalInfo)}
             </Text>
             <Switch
-              size={28}
+              size={26}
               labelAlign="top"
               isSelected={values.require_name}
               onChange={(require_name) => onStage({ require_name })}
@@ -181,20 +181,16 @@ const DemographicsForm = ({
               {formatMessage(demographicMessages.questions)}
             </Text>
             <ul className={styles.questionList}>
-              {fields.map((field) => {
-                const title = localize(field.attributes.title_multiloc);
-                const platformField = platformFields?.data.find(
-                  ({ id }) => id === field.relationships.custom_field.data.id
-                );
+              {shown.map(({ customFieldId, title, isDefault, locked }) => {
                 return (
-                  <li key={field.id} className={styles.questionRow}>
+                  <li key={customFieldId} className={styles.questionRow}>
                     <span className={styles.questionTitle}>{title}</span>
-                    {platformField?.attributes.enabled && (
+                    {isDefault && (
                       <Text as="span" variant="small" tone="tertiary">
                         {formatMessage(messages.defaultQuestion)}
                       </Text>
                     )}
-                    {field.attributes.lock !== 'verification' && (
+                    {!locked && (
                       <span className={styles.questionRemove}>
                         <IconButton
                           size={24}
@@ -203,7 +199,7 @@ const DemographicsForm = ({
                             rowMessages.removeDemographicField,
                             { fieldName: title }
                           )}
-                          onPress={() => remove(field)}
+                          onPress={() => remove(customFieldId)}
                         />
                       </span>
                     )}
@@ -213,18 +209,14 @@ const DemographicsForm = ({
             </ul>
             <div className={styles.addQuestion}>
               <MenuTrigger>
-                <Button
-                  variant="secondary"
-                  icon="plus-14"
-                  isPending={adding}
-                >
+                <Button variant="secondary" icon="plus-14">
                   {formatMessage(demographicMessages.addDemographicQuestion)}
                 </Button>
                 <Menu
                   aria-label={formatMessage(
                     demographicMessages.addDemographicQuestion
                   )}
-                  disabledKeys={[...pickedIds]}
+                  disabledKeys={shownIds}
                   onAction={(key) => {
                     if (key === 'create') {
                       setPickerOpened(true);
@@ -269,10 +261,7 @@ const DemographicsForm = ({
                 onStage({ user_fields_in_form: value === 'true' })
               }
             >
-              <Radio
-                value="false"
-                isDisabled={placement.locked}
-              >
+              <Radio value="false" isDisabled={placement.locked}>
                 {formatMessage(placementMessages.askDemographicQuestionsBefore)}
               </Radio>
               <Radio value="true" isDisabled={placement.locked}>
@@ -292,12 +281,12 @@ const DemographicsForm = ({
       <FieldSelectionModal
         showSelectionModal={pickerOpened}
         setShowSelectionModal={setPickerOpened}
-        selectedFields={fields}
+        selectedFields={saved}
         handleAddField={(field) => {
           add(field.id);
           setPickerOpened(false);
         }}
-        isLoading={adding}
+        isLoading={false}
       />
     </div>
   );

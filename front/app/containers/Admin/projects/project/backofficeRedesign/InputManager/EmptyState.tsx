@@ -1,59 +1,54 @@
 import React from 'react';
 
 import DesignSystemEmptyState from 'design-system/EmptyState';
-import Text from 'design-system/Text';
 
 import { IPhaseData } from 'api/phases/types';
 
 import { useIntl } from 'utils/cl-intl';
 import { pastPresentOrFuture } from 'utils/dateUtils';
 
-import styles from './EmptyState.module.css';
+import phaseMessages from '../Phase/messages';
+
 import messages from './messages';
-import OfflineFormsButton from './SideColumn/OfflineFormsButton';
+import useInputTermLabels from './useInputTermLabels';
 
 interface Props {
   phase: IPhaseData;
+  isLive: boolean;
 }
 
-// A phase without inputs: before it opens, it says when it will; once open,
-// inputs collected elsewhere can be imported.
-const EmptyState = ({ phase }: Props) => {
+// The library's empty Manage view: the notebook and one sentence. A phase that
+// has not started says when it will. A live project waits for residents rather
+// than for going live. Voting options come from admins, not residents.
+const EmptyState = ({ phase, isLive }: Props) => {
   const { formatMessage, formatDate } = useIntl();
+  const { inputTerm } = useInputTermLabels();
   const {
-    input_term: inputTerm,
     start_at: startAt,
     end_at: endAt,
+    participation_method: participationMethod,
   } = phase.attributes;
 
-  if (pastPresentOrFuture([startAt, endAt]) === 'future') {
-    return (
-      <DesignSystemEmptyState>
-        {formatMessage(messages.phaseStartsOn, {
+  const message =
+    pastPresentOrFuture([startAt, endAt]) === 'future'
+      ? formatMessage(messages.phaseStartsOn, {
           inputTerm,
           startDate: formatDate(startAt, {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
           }),
-        })}
-      </DesignSystemEmptyState>
-    );
-  }
+        })
+      : participationMethod === 'voting'
+      ? formatMessage(phaseMessages.manageEmptyVoting)
+      : formatMessage(
+          isLive ? phaseMessages.manageEmptyLive : phaseMessages.manageEmpty,
+          { inputTerm }
+        );
 
   return (
-    <DesignSystemEmptyState>
-      <span className={styles.content}>
-        <Text as="span" variant="ui" tone="secondary">
-          {formatMessage(messages.noInputsYet, { inputTerm })}
-        </Text>
-        <span>
-          <OfflineFormsButton
-            phase={phase}
-            label={formatMessage(messages.importInputs, { inputTerm })}
-          />
-        </span>
-      </span>
+    <DesignSystemEmptyState context="panel" illustration="large">
+      {message}
     </DesignSystemEmptyState>
   );
 };

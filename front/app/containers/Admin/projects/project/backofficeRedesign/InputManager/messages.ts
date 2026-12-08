@@ -1220,50 +1220,6 @@ export default defineMessages({
       other {Available once this phase has inputs}
     }`,
   },
-  noInputsYet: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noInputsYet',
-    defaultMessage: `{inputTerm, select,
-      idea {No ideas in this phase yet.}
-      option {No options in this phase yet.}
-      project {No projects in this phase yet.}
-      question {No questions in this phase yet.}
-      issue {No issues in this phase yet.}
-      contribution {No contributions in this phase yet.}
-      proposal {No proposals in this phase yet.}
-      initiative {No initiatives in this phase yet.}
-      petition {No petitions in this phase yet.}
-      comment {No comments in this phase yet.}
-      response {No responses in this phase yet.}
-      suggestion {No suggestions in this phase yet.}
-      topic {No topics in this phase yet.}
-      post {No posts in this phase yet.}
-      story {No stories in this phase yet.}
-      observation {No observations in this phase yet.}
-      other {No inputs in this phase yet.}
-    }`,
-  },
-  importInputs: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.importInputs',
-    defaultMessage: `{inputTerm, select,
-      idea {Import ideas}
-      option {Import options}
-      project {Import projects}
-      question {Import questions}
-      issue {Import issues}
-      contribution {Import contributions}
-      proposal {Import proposals}
-      initiative {Import initiatives}
-      petition {Import petitions}
-      comment {Import comments}
-      response {Import responses}
-      suggestion {Import suggestions}
-      topic {Import topics}
-      post {Import posts}
-      story {Import stories}
-      observation {Import observations}
-      other {Import inputs}
-    }`,
-  },
   phaseStartsOn: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.phaseStartsOn',
     defaultMessage: `{inputTerm, select,
@@ -1311,5 +1267,22 @@ export default defineMessages({
   clearFilters: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearFilters',
     defaultMessage: 'Clear filters',
+  },
+  noSearchMatches: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatches',
+    defaultMessage: 'Nothing matches your search',
+  },
+  noSearchMatchesDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatchesDescription',
+    defaultMessage:
+      'Try other words, or clear the search and filters to see everything.',
+  },
+  clearSearchAndFilters: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearSearchAndFilters',
+    defaultMessage: 'Clear search and filters',
+  },
+  copyOrRemovePhase: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyOrRemovePhase',
+    defaultMessage: 'Copy to or remove from phase',
   },
 });

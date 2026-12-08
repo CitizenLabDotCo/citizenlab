@@ -263,6 +263,7 @@ resource 'BulkImportIdeasImportIdeas' do
         let(:project) { create(:project_with_active_native_survey_phase) }
         let(:phase) { project.phases.first }
         let(:survey_form) { create(:custom_form, participation_context: phase) }
+        let!(:page) { create(:custom_field_page, resource: survey_form) }
         let!(:select_field) do
           create(:custom_field_select, resource: survey_form, key: 'select_field', required: true).tap do |field|
             create(:custom_field_option, custom_field: field, key: 'option1')
@@ -306,16 +307,18 @@ resource 'BulkImportIdeasImportIdeas' do
 
         before { create(:custom_field_answer, answerable: draft_ideas[0], key: 'select_field', value: 'option1') }
 
-        example 'Approves ideas with unanswered required questions on any page once the form has logic (currently existing bug, N8)', document: false do
-          select_field.update!(logic: { rules: [{ if: select_field.options.first.id, goto_page_id: form_end.id }] })
+        example 'Checks only the required questions on the path the answers of each idea take', document: false do
+          page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')] })
 
           do_request
           assert_status 200
-          expect(response_data).to eq({ type: 'approve_all', attributes: { approved: 2, not_approved: 0 } })
+          expect(response_data).to eq({ type: 'approve_all', attributes: { approved: 1, not_approved: 1 } })
+          expect(draft_ideas.map { |idea| idea.reload.publication_status }).to eq %w[published draft]
         end
 
-        example 'Still checks required questions when every rule was removed', document: false do
-          select_field.update!(logic: { rules: [] })
+        example 'Still checks required questions when every jump was removed', document: false do
+          page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')] })
+          page1.reload.update!(logic: {})
 
           do_request
           assert_status 200

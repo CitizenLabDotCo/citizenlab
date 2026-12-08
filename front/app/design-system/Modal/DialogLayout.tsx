@@ -21,6 +21,8 @@ export type DialogAction = {
   isDisabled?: boolean;
   // AI only on a primary action the assistant runs, such as Launch.
   variant?: 'ai';
+  // Looks disabled but stays focusable, with a tooltip that says why.
+  disabledReason?: ReactNode;
   type?: 'submit';
   form?: string;
   id?: string;
@@ -142,6 +144,7 @@ const DialogLayout = ({
                   onPress={() => primaryAction.onPress?.(close)}
                   isPending={primaryAction.isPending}
                   isDisabled={primaryAction.isDisabled}
+                  disabledReason={primaryAction.disabledReason}
                   type={primaryAction.type}
                   form={primaryAction.form}
                   id={primaryAction.id}

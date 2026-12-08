@@ -186,10 +186,16 @@ const WorkspaceHeader = ({
       <div className={styles.actions}>
         {!editingMap &&
           (inPhase || pageSave?.dirty ? (
-            <SaveChangesButton key={phase?.id} label={saveButtonLabel} />
+            <SaveChangesButton
+              key={phase?.id}
+              label={saveButtonLabel}
+              backHref={projectPath}
+            />
           ) : (
             <>
-              <div className={styles.dropdowns}>
+              <div
+                className={`${styles.dropdowns} intercom-product-tour-project-share-and-publish`}
+              >
                 <ShareDropdown
                   project={project}
                   opened={openDropdown === 'share'}

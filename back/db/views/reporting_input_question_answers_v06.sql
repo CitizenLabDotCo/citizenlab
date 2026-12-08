@@ -5,8 +5,8 @@
 -- selected or ranked option, matrix questions one row per answered statement.
 -- File and shapefile upload answers only record that a file is attached (the
 -- stored file name can hold personal data), and only while that file still
--- exists. Point, line and polygon answers carry their GeoJSON geometry in
--- value_geojson. Pages are not included.
+-- exists. Point, line, polygon and multipoint answers carry their GeoJSON
+-- geometry in value_geojson. Pages are not included.
 --
 -- value_label is the text residents saw for the answer: the option title for
 -- (multi)select and ranking questions, the point label for linear scales and
@@ -34,7 +34,6 @@ WITH form_inputs AS (
         ON phase_form.id IS NOT NULL
         AND form_ph.id = i.creation_phase_id
     WHERE i.publication_status IN ('submitted', 'published')
-      AND i.deleted_at IS NULL -- responses waiting in the deleted bin
 )
 
 -- single-valued questions
@@ -50,7 +49,7 @@ SELECT
     CASE
         WHEN q.input_type IN (
             'number', 'linear_scale', 'rating', 'sentiment_linear_scale', 'file_upload',
-            'shapefile_upload', 'point', 'line', 'polygon'
+            'shapefile_upload', 'point', 'line', 'polygon', 'multipoint'
         ) THEN NULL
         ELSE a.value #>> '{}'
     END AS value_text,
@@ -72,7 +71,7 @@ SELECT
     NULL::text AS statement_key,
     NULL::text AS statement_label,
     CASE
-        WHEN q.input_type IN ('point', 'line', 'polygon') THEN a.value
+        WHEN q.input_type IN ('point', 'line', 'polygon', 'multipoint') THEN a.value
     END AS value_geojson
 FROM form_inputs i
 INNER JOIN custom_fields q
@@ -81,7 +80,7 @@ INNER JOIN custom_fields q
     AND q.input_type IN (
         'text', 'multiline_text', 'select', 'select_image', 'checkbox', 'date',
         'number', 'linear_scale', 'rating', 'sentiment_linear_scale', 'file_upload',
-        'shapefile_upload', 'point', 'line', 'polygon'
+        'shapefile_upload', 'point', 'line', 'polygon', 'multipoint'
     )
 INNER JOIN custom_field_answers a
     ON a.answerable_type = 'Idea'

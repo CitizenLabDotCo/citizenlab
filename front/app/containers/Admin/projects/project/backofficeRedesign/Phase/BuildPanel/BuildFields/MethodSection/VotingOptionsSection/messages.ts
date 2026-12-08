@@ -6,8 +6,8 @@ export default defineMessages({
     defaultMessage: 'Options to vote on',
   },
   addVotingOption: {
-    id: 'app.containers.Admin.projects.project.addVotingOption',
-    defaultMessage: 'Add input',
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.addVotingOption',
+    defaultMessage: 'Add an option',
   },
   importVotingOptions: {
     id: 'app.containers.Admin.projects.project.importVotingOptions',
@@ -38,6 +38,10 @@ export default defineMessages({
   linkInputs: {
     id: 'app.containers.Admin.projects.project.linkInputs',
     defaultMessage: 'Import',
+  },
+  nOptions: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.nOptions',
+    defaultMessage: '{count, plural, one {# option} other {# options}}',
   },
   createForm: {
     id: 'app.containers.Admin.projects.project.createForm',

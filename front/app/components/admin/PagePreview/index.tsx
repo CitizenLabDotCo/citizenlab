@@ -61,6 +61,8 @@ type Props = {
   onEdit: () => void;
   dataCy?: string;
   editPageContentClassName?: string;
+  // On the workspace phone, for the product tour.
+  phoneClassName?: string;
   alignTop?: boolean;
   variant?: 'default' | 'workspace';
 };
@@ -74,6 +76,7 @@ const PagePreview = ({
   onEdit,
   dataCy,
   editPageContentClassName,
+  phoneClassName,
   alignTop,
   variant = 'default',
 }: Props) => {
@@ -89,7 +92,9 @@ const PagePreview = ({
         interactive={false}
         dataCy={dataCy}
         alignTop={alignTop}
-        className={styles.workspacePhone}
+        className={[styles.workspacePhone, phoneClassName]
+          .filter(Boolean)
+          .join(' ')}
         shadow={false}
         skeleton
       >

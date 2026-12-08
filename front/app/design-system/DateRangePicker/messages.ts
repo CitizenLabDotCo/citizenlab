@@ -21,4 +21,9 @@ export default defineMessages({
     id: 'app.designSystem.DateRangePicker.removeEndDate',
     defaultMessage: 'Remove the end date',
   },
+  unavailableDay: {
+    id: 'app.designSystem.DateRangePicker.unavailableDay',
+    defaultMessage:
+      'This day is not available, for example because another phase runs then. Pick a day the calendar offers.',
+  },
 });

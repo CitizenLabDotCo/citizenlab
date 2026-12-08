@@ -32,15 +32,15 @@ describe('OfflineFormsButton', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
 
-    expect(screen.getByText('Import file')).toBeInTheDocument();
-    expect(screen.queryByText('Import scans')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Import file')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Import scans')).not.toBeInTheDocument();
   });
 
   it('offers scans while paper forms are on', async () => {
     render(<OfflineFormsButton phase={phaseWith(['paper'])} label="Import" />);
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
 
-    expect(screen.getByText('Import scans')).toBeInTheDocument();
-    expect(screen.queryByText('Import file')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Import scans')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Import file')).not.toBeInTheDocument();
   });
 });

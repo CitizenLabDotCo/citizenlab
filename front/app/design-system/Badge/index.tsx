@@ -23,9 +23,15 @@ const Badge = ({
   use = 'summary',
   icon,
 }: Props) => (
-  <span className={`${styles.badge} ${styles[tone]} ${styles[use]}`}>
+  <span
+    className={`${styles.badge} ${styles[tone]} ${styles[use]}`}
+    // A narrow setting card cuts its summary; the title then shows all of it.
+    title={
+      use === 'summary' && typeof children === 'string' ? children : undefined
+    }
+  >
     {icon && <Icon name={icon} className={styles.icon} />}
-    <span>{children}</span>
+    <span className={styles.label}>{children}</span>
   </span>
 );
 

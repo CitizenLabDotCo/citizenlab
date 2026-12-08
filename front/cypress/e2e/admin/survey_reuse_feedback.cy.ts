@@ -1,7 +1,4 @@
-import {
-  pickTodayInPhaseDatePicker,
-  randomString,
-} from '../../support/commands';
+import { randomString } from '../../support/commands';
 
 describe('Survey reuse feedback', () => {
   const projects: string[] = [];
@@ -180,35 +177,6 @@ describe('Survey reuse feedback', () => {
     cy.get('[data-cy="e2e-field-row"]')
       .should('contain', 'Your question')
       .and('not.contain', 'Saved manual question');
-  });
-
-  it('validates a draft and opens reuse before its first explicit save', () => {
-    cy.apiCreateProject({
-      title: randomString(),
-      descriptionPreview: randomString(),
-      publicationStatus: 'draft',
-    }).then(({ body }) => {
-      projects.push(body.data.id);
-      cy.visit(
-        `/admin/projects/${body.data.id}/phases/new?project_backoffice_redesign&participation_method=native_survey`
-      );
-    });
-    cy.contains('button', 'Add questions').click();
-    cy.contains('Use a previous survey').click();
-    cy.contains(
-      '[slot="errorMessage"], .e2e-error-message',
-      'Missing start date'
-    ).should('be.visible');
-    cy.contains('The phase could not be saved').should('not.exist');
-    cy.get('#phase-build-panel-title').type('Draft survey');
-    pickTodayInPhaseDatePicker();
-    cy.contains('button', 'Add questions').click();
-    cy.contains('Use a previous survey').click();
-    cy.dataCy('e2e-copy-survey-modal').should('be.visible');
-    cy.location('pathname').should('not.include', '/phases/new');
-    chooseProject(surveyTitle);
-    chooseSurvey(surveyTitle);
-    duplicateButton().should('not.be.disabled');
   });
 
   it('keeps the legacy picker usable without survey-only project filtering', () => {

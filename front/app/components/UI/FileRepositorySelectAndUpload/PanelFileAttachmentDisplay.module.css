@@ -1,16 +1,22 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--gv-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
+/* Figma Attachments: rows split by a line, 10 px above and below the text. */
 .row {
   display: flex;
   align-items: center;
-  gap: var(--gv-space-8);
-  min-height: var(--gv-size-28);
-  margin-right: calc(-1 * var(--gv-space-4));
+  gap: var(--gv-space-12);
+  padding: var(--gv-space-10) 0;
   cursor: grab;
+}
+
+.row + .row {
+  border-top: var(--gv-border-width-1) solid var(--gv-border-row);
 }
 
 .row[data-disabled='true'] {
@@ -21,15 +27,15 @@
   opacity: 0;
 }
 
-.icon {
-  flex-shrink: 0;
-  color: var(--gv-icon-secondary);
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .name {
-  composes: small from '../../../design-system/typography.module.css';
-  flex: 1;
-  min-width: 0;
+  composes: ui from '../../../design-system/typography.module.css';
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -37,11 +43,14 @@
   color: var(--gv-text-primary);
 }
 
-.link {
-  color: inherit;
-  text-decoration: none;
+.meta {
+  composes: small from '../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-secondary);
 }
 
-.link:hover {
-  text-decoration: underline;
+/* Delete changes the list, so it is a button drawn as the View link. */
+.delete {
+  composes: link from '../../../design-system/Link/Link.module.css';
+  margin: 0;
 }

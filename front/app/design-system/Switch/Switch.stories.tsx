@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { InCardContext } from '../Field';
+
 import Switch from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -35,5 +37,19 @@ export const AllVariants: Story = {
         </div>
       ))}
     </div>
+  ),
+};
+
+// Inside a setting card the label is 12/16; a switched-off one keeps its colour.
+export const InCard: Story = {
+  render: () => (
+    <InCardContext.Provider value>
+      <div style={{ display: 'grid', gap: 16 }}>
+        <Switch size={26} isSelected>
+          Submitting contributions
+        </Switch>
+        <Switch size={26}>Disliking</Switch>
+      </div>
+    </InCardContext.Provider>
   ),
 };

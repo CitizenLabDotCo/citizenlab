@@ -456,6 +456,11 @@ module MultiTenancy
             userjot: {
               enabled: true,
               allowed: true
+            },
+            themed_widgets: {
+              enabled: true,
+              allowed: true,
+              widget_theme: 'editorial'
             }
           })
         )

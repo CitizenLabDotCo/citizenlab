@@ -1,16 +1,24 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  draftInsightsEmpty: {
-    id: 'app.containers.Admin.projects.project.draftInsightsEmpty',
-    defaultMessage: 'Insights will appear here',
+  create: {
+    id: 'app.containers.Admin.projects.project.createPhaseButton',
+    defaultMessage: 'Create',
   },
-  newPhaseCrumb: {
-    id: 'app.containers.Admin.projects.project.newPhaseCrumb',
-    defaultMessage: 'New phase',
+  cancel: {
+    id: 'app.containers.Admin.projects.project.createPhaseCancel',
+    defaultMessage: 'Cancel',
   },
-  newSurveyCrumb: {
-    id: 'app.containers.Admin.projects.project.newSurveyCrumb',
-    defaultMessage: 'New survey',
+  addTitleToCreate: {
+    id: 'app.containers.Admin.projects.project.addTitleToCreate',
+    defaultMessage: 'Add a title to create the method',
+  },
+  addDatesToCreate: {
+    id: 'app.containers.Admin.projects.project.addDatesToCreate',
+    defaultMessage: 'Add the dates to create the method',
+  },
+  addDocumentUrlToCreate: {
+    id: 'app.containers.Admin.projects.project.addDocumentUrlToCreate',
+    defaultMessage: 'Add the document URL to create the method',
   },
 });

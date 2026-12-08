@@ -1,4 +1,4 @@
-import React, { KeyboardEvent, useEffect } from 'react';
+import React, { KeyboardEvent, useEffect, useRef } from 'react';
 
 import DesignSystemSidePanel from 'design-system/SidePanel';
 import Spinner from 'design-system/Spinner';
@@ -21,8 +21,10 @@ const isEditable = (target: EventTarget): target is HTMLElement =>
     ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
 // Escape first leaves the field being typed in, so its text isn't lost; a
-// second Escape closes the panel. Runs while bubbling, so widgets that handle
-// Escape themselves (open menus, search fields) still go first.
+// second Escape closes the panel. Focus moves to the panel content rather than
+// the page, so that second Escape still reaches the panel. Runs while bubbling,
+// so widgets that handle Escape themselves (open menus, search fields) still go
+// first.
 const blurFieldOnEscape = (event: KeyboardEvent<HTMLDivElement>) => {
   const { target, currentTarget } = event;
   if (
@@ -36,7 +38,7 @@ const blurFieldOnEscape = (event: KeyboardEvent<HTMLDivElement>) => {
     return;
   }
 
-  target.blur();
+  currentTarget.focus({ preventScroll: true });
   event.stopPropagation();
 };
 
@@ -66,6 +68,22 @@ const SidePanel = ({
 }: Props) => {
   const { data: idea, isPlaceholderData } = useIdeaById(ideaId);
   const isLoaded = !!idea && !isPlaceholderData;
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  // A modal opened from the panel can leave focus on the page when it closes,
+  // where Escape no longer reaches the panel.
+  const wasEditing = useRef(isEditing);
+  useEffect(() => {
+    if (wasEditing.current && !isEditing) {
+      requestAnimationFrame(() => {
+        const content = contentRef.current;
+        if (content && !content.contains(document.activeElement)) {
+          content.focus({ preventScroll: true });
+        }
+      });
+    }
+    wasEditing.current = isEditing;
+  }, [isEditing]);
 
   // The panel stays mounted while closed, so this runs before the first idea opens.
   useEffect(() => {
@@ -84,8 +102,10 @@ const SidePanel = ({
     >
       <div
         id="e2e-side-modal-content"
+        ref={contentRef}
         className={styles.content}
         role="presentation"
+        tabIndex={-1}
         onKeyDown={blurFieldOnEscape}
       >
         {!isLoaded && !!ideaId && (
@@ -96,7 +116,9 @@ const SidePanel = ({
         {idea && isLoaded && (
           <>
             <LikelySpamBanner idea={idea.data} />
+            {/* Keyed, so a draft update or comment stays with its own input. */}
             <IdeaOverview
+              key={idea.data.id}
               idea={idea.data}
               type={type}
               listedPhase={listedPhase}

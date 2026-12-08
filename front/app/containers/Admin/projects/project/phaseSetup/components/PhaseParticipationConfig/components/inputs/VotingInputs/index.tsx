@@ -19,7 +19,6 @@ import PhaseActionAccessRow from 'containers/Admin/projects/_shared/components/P
 import phaseActionMessages from 'containers/Admin/projects/_shared/components/phaseActionMessages';
 import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelGroup';
 import PanelHeading from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelHeading';
-import SetupCard from 'containers/Admin/projects/_shared/components/SetupCard';
 import usePhaseInputTerm from 'containers/Admin/projects/_shared/components/usePhaseInputTerm';
 
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
@@ -242,11 +241,12 @@ const VotingInputs = ({
             expandable
           />
         </div>
-        <SetupCard
+        {/* Open by default: the method is the decision that defines the phase. */}
+        <PanelGroup
+          label={formatMessage(votingMessages.votingMethodSelectorTitle)}
           reviewKey="voting_method"
           reviewNeedsChoice={!voting_method}
-          spacedBody
-          title={formatMessage(votingMessages.votingMethodSelectorTitle)}
+          defaultOpen
         >
           {methodSelector}
           {voting_method && (
@@ -272,7 +272,7 @@ const VotingInputs = ({
               />
             </div>
           )}
-        </SetupCard>
+        </PanelGroup>
         <PanelGroup
           label={formatMessage(configMessages.participantActionsGroup)}
           reviewKey="participant_actions"

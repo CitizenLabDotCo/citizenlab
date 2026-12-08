@@ -46,6 +46,38 @@
   border-radius: calc(var(--gv-radius-10) - var(--gv-border-width-1)) 0 0 0;
 }
 
+/* Bare (Figma Language button · bare): the code alone above a narrow field,
+   with a dotted underline on hover and while open, and no fill. */
+.barePicker {
+  composes: picker;
+  composes: ui from '../typography.module.css';
+  composes: ringOutside from '../focus.module.css';
+  gap: var(--gv-space-4);
+  padding: 0;
+  border-radius: var(--gv-radius-4);
+}
+
+.barePicker[data-hovered],
+.barePicker[data-pressed],
+.barePicker[aria-expanded='true'] {
+  background: none;
+}
+
+.barePicker[data-hovered] .pickerText,
+.barePicker[aria-expanded='true'] .pickerText {
+  text-decoration: underline dotted;
+  text-underline-offset: var(--gv-space-2);
+}
+
+/* Narrow (Figma Translated field · narrow): the picker and the count sit in a
+   row above the field, so the text gets the whole width. */
+.narrowRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gv-space-8);
+}
+
 .chevron {
   flex-shrink: 0;
   color: var(--gv-icon-primary);

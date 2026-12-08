@@ -45,7 +45,8 @@ export type SetupReviewCard =
   | 'views'
   | 'sorting'
   | 'participant_actions'
-  | 'proposal_requirements';
+  | 'proposal_requirements'
+  | 'tags';
 
 // The channels a manager turns on or off per phase. Online and phone are
 // always on.

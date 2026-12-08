@@ -29,6 +29,7 @@
   border-radius: var(--gv-radius-full);
   background: var(--gv-surface-selected-chip);
   color: var(--gv-text-selected-chip);
+  max-width: 100%;
   white-space: nowrap;
   cursor: default;
 }
@@ -36,6 +37,13 @@
 .icon {
   flex-shrink: 0;
   color: var(--gv-icon-selected-chip);
+}
+
+/* A name too long for its row ends in an ellipsis; the full name shows on hover. */
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tag[data-allows-removing] {
@@ -135,4 +143,10 @@
 
 .inlineGroup {
   display: contents;
+}
+
+/* Inline tags shrink to the room their cell or row gives them instead of running past it. */
+.inlineGroup .tag {
+  flex-shrink: 1;
+  min-width: 0;
 }

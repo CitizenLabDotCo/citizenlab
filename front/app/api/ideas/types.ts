@@ -57,6 +57,8 @@ export const ideaSortValues = [
   '-comments_count',
   'budget',
   '-budget',
+  'official_feedbacks_count',
+  '-official_feedbacks_count',
 ] as const;
 
 export type Sort = (typeof ideaSortValues)[number];

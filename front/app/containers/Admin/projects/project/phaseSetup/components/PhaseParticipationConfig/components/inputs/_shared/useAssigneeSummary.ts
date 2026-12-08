@@ -7,13 +7,19 @@ import projectAssigneeMessages from 'components/admin/ProjectAssignee/messages';
 import { useIntl } from 'utils/cl-intl';
 import { getFullName } from 'utils/textUtils';
 
-const useAssigneeSummary = (phaseId?: string) => {
+import { AssigneeDraft } from './ModerationAssignee';
+
+// Shows the pick not saved yet, like the other summaries show their drafts.
+const useAssigneeSummary = (phaseId?: string, draft?: AssigneeDraft) => {
   const { formatMessage } = useIntl();
   const { data: phase } = usePhase(phaseId);
   const { data: project } = useProjectById(
     phase?.data.relationships.project.data.id
   );
-  const assigneeId = project?.data.relationships.default_assignee?.data?.id;
+  const assigneeId =
+    draft === undefined
+      ? project?.data.relationships.default_assignee?.data?.id
+      : draft;
   const { data: assignee } = useUserById(assigneeId);
 
   if (!project) return undefined;

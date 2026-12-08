@@ -91,3 +91,24 @@ export const AriaLabelOnly: Story = {
     </div>
   ),
 };
+
+// Inline: the settings modal row. Pill: the label right before a pill that fits
+// its value, as in New project.
+export const Layouts: Story = {
+  args: { label: 'Sorting', children: options },
+  render: () => (
+    <div style={{ display: 'grid', gap: 24, width: 520 }}>
+      <Select label="Sorting" layout="inline" value="Trending">
+        {options}
+      </Select>
+      <div style={{ display: 'flex', gap: 24 }}>
+        <Select label="Sorting" layout="pill" value="Trending">
+          {options}
+        </Select>
+        <Select label="Order" layout="pill" value="Most discussed">
+          {options}
+        </Select>
+      </div>
+    </div>
+  ),
+};

@@ -22,10 +22,12 @@ interface Props {
 }
 
 // The library's list widths; the others fit their longest values.
+// The library's widths for the list with every column on, so the input's text
+// keeps its room; long statuses wrap and tags stack.
 const COLUMN_WIDTHS: Partial<Record<ColumnKey, number>> = {
-  status: 160,
-  assignee: 88,
-  tags: 168,
+  status: 91,
+  assignee: 96,
+  tags: 130,
   likes: 56,
   published: 112,
   totalVotes: 200,
@@ -35,6 +37,8 @@ const COLUMN_WIDTHS: Partial<Record<ColumnKey, number>> = {
   picks: 80,
   offlinePicks: 80,
   comments: 112,
+  replied: 96,
+  imported: 96,
 };
 const COLUMN_WIDTH = 120;
 
@@ -88,33 +92,31 @@ const HeaderRow = ({
       >
         {capitalizedTerm}
       </ColumnHeader>
-      {columns
-        .filter((column) => !COLUMNS[column].mark)
-        .map((column) => {
-          const { label, sort: columnSort } = COLUMNS[column];
-          const columnLabel = formatMessage(label);
+      {columns.map((column) => {
+        const { label, sort: columnSort } = COLUMNS[column];
+        const columnLabel = formatMessage(label);
 
-          return (
-            <ColumnHeader
-              key={column}
-              id={column}
-              defaultWidth={COLUMN_WIDTHS[column] ?? COLUMN_WIDTH}
-              showChevron={false}
-              sortDirection={columnSort && sortDirectionOf(columnSort)}
-              sortAction={
-                columnSort &&
-                sortAction(
-                  columnSort,
-                  formatMessage(messages.orderByColumn, {
-                    column: columnLabel,
-                  })
-                )
-              }
-            >
-              {columnLabel}
-            </ColumnHeader>
-          );
-        })}
+        return (
+          <ColumnHeader
+            key={column}
+            id={column}
+            defaultWidth={COLUMN_WIDTHS[column] ?? COLUMN_WIDTH}
+            showChevron={false}
+            sortDirection={columnSort && sortDirectionOf(columnSort)}
+            sortAction={
+              columnSort &&
+              sortAction(
+                columnSort,
+                formatMessage(messages.orderByColumn, {
+                  column: columnLabel,
+                })
+              )
+            }
+          >
+            {columnLabel}
+          </ColumnHeader>
+        );
+      })}
     </TableHeader>
   );
 };

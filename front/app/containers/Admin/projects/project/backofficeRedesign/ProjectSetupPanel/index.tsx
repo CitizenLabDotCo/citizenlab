@@ -46,7 +46,9 @@ const ProjectSetupPanel = ({ project }: Props) => {
     // Discarding changes bumps the revision, which resets the draft.
     <SetupDraftProvider key={pageSave?.revision} project={project}>
       <div className={styles.panel}>
-        <div className={styles.header}>
+        <div
+          className={`${styles.header} intercom-product-tour-project-setup-header`}
+        >
           <Text as="h2" variant="uiStrong" tone="primary">
             {formatMessage(messages.projectSetupPanel)}
           </Text>

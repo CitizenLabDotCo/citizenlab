@@ -26,7 +26,9 @@ const Tag = ({ children, id, icon }: TagProps) => {
       {({ allowsRemoving }) => (
         <>
           {icon && <Icon name={icon} className={styles.icon} />}
-          {children}
+          <span className={styles.label} title={children}>
+            {children}
+          </span>
           {allowsRemoving && (
             <Button
               slot="remove"

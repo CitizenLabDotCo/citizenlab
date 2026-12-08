@@ -88,6 +88,7 @@ const TimelinePhases = ({
 
       <Box
         className="intercom-product-tour-project-timeline-phases"
+        data-cy="e2e-timeline-phases"
         display="flex"
         flexDirection="column"
       >

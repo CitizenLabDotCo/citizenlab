@@ -1,8 +1,5 @@
+/* Sized by the switch. A switched-off action keeps its colour: only the switch
+   turns grey, so the row does not look disabled. */
 .label {
-  composes: ui from '../../../../../../../../../../design-system/typography.module.css';
   color: var(--gv-text-primary);
-}
-
-.label[data-off] {
-  color: var(--gv-text-tertiary);
 }

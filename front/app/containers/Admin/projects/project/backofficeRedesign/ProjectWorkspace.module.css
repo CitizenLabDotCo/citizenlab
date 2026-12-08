@@ -141,3 +141,8 @@
   left: var(--gv-space-8);
   z-index: 1;
 }
+
+/* The phase settings wait, out of sight, until the fields above have loaded. */
+.settling {
+  visibility: hidden;
+}

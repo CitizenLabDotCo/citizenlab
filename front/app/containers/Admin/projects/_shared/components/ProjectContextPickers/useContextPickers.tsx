@@ -22,8 +22,8 @@ interface Params {
   folderId?: string | null;
   projectInRoot: boolean;
   onChange: (spaceAndFolderId: SpaceAndFolderId) => void;
-  // Inline puts each label beside a compact select.
-  layout?: 'stacked' | 'inline';
+  // Inline: the settings modal rows. Pill: New project's context row.
+  layout: 'inline' | 'pill';
 }
 
 const useContextPickers = ({
@@ -31,7 +31,7 @@ const useContextPickers = ({
   folderId,
   projectInRoot,
   onChange,
-  layout = 'stacked',
+  layout,
 }: Params) => {
   const { formatMessage } = useIntl();
   const projectContext = useProjectContext({

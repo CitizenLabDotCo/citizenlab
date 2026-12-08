@@ -28,12 +28,15 @@ const IdeationForm = ({
   phaseId,
   participationMethod,
   idea,
+  initialValues,
   goBack,
 }: {
   projectId: string;
   phaseId?: string;
   participationMethod?: ParticipationMethod;
   idea?: IIdeaData;
+  // What a manager typed before opening the full form, for a new input.
+  initialValues?: FormValues;
   // For the admin idea edit page only
   goBack?: () => void;
 }) => {
@@ -142,7 +145,10 @@ const IdeationForm = ({
       setCurrentPageIndex((pageNumber: number) => pageNumber + 1);
     }
   };
-  const initialFormData = getInitialData(idea, authUser, phase);
+  const initialFormData = {
+    ...getInitialData(idea, authUser, phase),
+    ...(idea ? {} : initialValues),
+  };
 
   return (
     <Box w="100%">

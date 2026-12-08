@@ -68,6 +68,11 @@
   height: 640px;
 }
 
+/* After the sizes, so it wins over their fixed height. */
+.hug {
+  height: auto;
+}
+
 /* Shared by Modal, Alert dialog and Side panel. */
 .dialog {
   box-sizing: border-box;
@@ -116,6 +121,12 @@
   min-height: 0;
   padding: var(--gv-space-24);
   overflow: auto;
+}
+
+.tabsBody {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 .footer {

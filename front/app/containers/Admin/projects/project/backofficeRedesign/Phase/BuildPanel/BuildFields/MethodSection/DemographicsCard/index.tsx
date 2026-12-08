@@ -54,6 +54,10 @@ const DemographicsCard = ({
 
   if (actions.length === 0) return null;
 
+  const notAsked =
+    permissions?.data.find(({ attributes }) => attributes.action === actions[0])
+      ?.attributes.custom_fields_behavior === 'disabled';
+
   const label = formatMessage(
     surveyForm ? messages.demographicQuestions : messages.collectDemographicData
   );
@@ -63,6 +67,7 @@ const DemographicsCard = ({
       <DemographicsSummary
         phaseId={phaseId}
         action={actions[0]}
+        notAsked={notAsked}
         label={label}
         labelTooltip={
           surveyForm ? undefined : (

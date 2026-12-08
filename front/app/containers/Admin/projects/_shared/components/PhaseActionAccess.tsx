@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 
+import { Multiloc } from 'typings';
+
 import Banner from 'design-system/Banner';
 import Button from 'design-system/Button';
 import Modal from 'design-system/Modal';
@@ -12,6 +14,9 @@ import usePhase from 'api/phases/usePhase';
 
 import { getPermissionActionSectionSubtitle } from 'containers/Admin/projects/project/permissions/Phase/ActionForms/utils';
 
+import ErrorMessageFields from 'components/admin/ActionForm/AccessSection/GroupsSection/ErrorMessageFields';
+import ErrorMessageStepContext from 'components/admin/ActionForm/AccessSection/GroupsSection/ErrorMessageStepContext';
+import errorMessageMessages from 'components/admin/ActionForm/AccessSection/GroupsSection/messages';
 import { requiresAccount } from 'components/admin/ActionForm/logic';
 import actionFormMessages from 'components/admin/ActionForm/messages';
 import { Changes } from 'components/admin/ActionForm/types';
@@ -20,6 +25,7 @@ import { useIntl } from 'utils/cl-intl';
 import { getMethodConfig } from 'utils/configs/participationMethodConfig';
 
 import messages from './messages';
+import styles from './PhaseActionAccess.module.css';
 import PhaseActionForm from './PhaseActionForm';
 import phaseActionMessages from './phaseActionMessages';
 import usePhaseInputTerm from './usePhaseInputTerm';
@@ -28,6 +34,13 @@ import 'design-system/tokens.css';
 interface Props {
   phaseId: string;
   action: IPhasePermissionAction;
+}
+
+// The error message is edited in this modal's place rather than in a second
+// modal on top of it.
+interface ErrorMessageStep {
+  valueMultiloc: Multiloc;
+  onDone: (valueMultiloc: Multiloc) => void;
 }
 
 // The title names what participants post, as the row that opened it does.
@@ -59,6 +72,8 @@ const PhaseActionAccess = ({ phaseId, action }: Props) => {
   const [staged, setStaged] = useState<Changes>({});
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [errorMessageStep, setErrorMessageStep] =
+    useState<ErrorMessageStep | null>(null);
   const { data: phase } = usePhase(phaseId);
   const { data: permissions } = usePhasePermissions({ phaseId });
   const { mutateAsync: updatePhasePermission } = useUpdatePhasePermission();
@@ -95,7 +110,14 @@ const PhaseActionAccess = ({ phaseId, action }: Props) => {
       : actionFormMessages.anyoneCanParticipate;
   };
 
+  const finishErrorMessageStep = () => {
+    if (!errorMessageStep) return;
+    errorMessageStep.onDone(errorMessageStep.valueMultiloc);
+    setErrorMessageStep(null);
+  };
+
   const close = () => {
+    setErrorMessageStep(null);
     setStaged({});
     setFailed(false);
     setOpened(false);
@@ -135,30 +157,66 @@ const PhaseActionAccess = ({ phaseId, action }: Props) => {
       <Modal
         isOpen={opened}
         onOpenChange={(isOpen) => {
-          if (!isOpen) close();
-        }}
-        title={title}
-        size={866}
-        primaryAction={{
-          label: formatMessage(messages.saveChanges),
-          isPending: saving,
-          isDisabled: Object.keys(staged).length === 0,
-          onPress: save,
-        }}
-      >
-        {failed && (
-          <Banner tone="error">{formatMessage(messages.saveFailed)}</Banner>
-        )}
-        <PhaseActionForm
-          phaseId={phaseId}
-          action={action}
-          variant="plain"
-          showData={!hasDemographicsCard}
-          staged={staged}
-          onStage={(changes) =>
-            setStaged((current) => ({ ...current, ...changes }))
+          if (isOpen) return;
+          // Closing the error message step goes back to the form.
+          if (errorMessageStep) {
+            finishErrorMessageStep();
+          } else {
+            close();
           }
-        />
+        }}
+        title={
+          errorMessageStep
+            ? formatMessage(errorMessageMessages.modalTitle)
+            : title
+        }
+        size={errorMessageStep ? 560 : 866}
+        height="hug"
+        primaryAction={
+          errorMessageStep
+            ? {
+                label: formatMessage(errorMessageMessages.done),
+                onPress: finishErrorMessageStep,
+              }
+            : {
+                label: formatMessage(messages.saveChanges),
+                isPending: saving,
+                isDisabled: Object.keys(staged).length === 0,
+                onPress: save,
+              }
+        }
+      >
+        {/* Hidden, not unmounted, during the error message step, so the
+            form comes back as it was left. */}
+        <div className={styles.form} hidden={!!errorMessageStep}>
+          {failed && (
+            <Banner tone="error">{formatMessage(messages.saveFailed)}</Banner>
+          )}
+          <ErrorMessageStepContext.Provider
+            value={(valueMultiloc, onDone) =>
+              setErrorMessageStep({ valueMultiloc, onDone })
+            }
+          >
+            <PhaseActionForm
+              phaseId={phaseId}
+              action={action}
+              variant="plain"
+              showData={!hasDemographicsCard}
+              staged={staged}
+              onStage={(changes) =>
+                setStaged((current) => ({ ...current, ...changes }))
+              }
+            />
+          </ErrorMessageStepContext.Provider>
+        </div>
+        {errorMessageStep && (
+          <ErrorMessageFields
+            valueMultiloc={errorMessageStep.valueMultiloc}
+            onChange={(valueMultiloc) =>
+              setErrorMessageStep({ ...errorMessageStep, valueMultiloc })
+            }
+          />
+        )}
       </Modal>
     </>
   );

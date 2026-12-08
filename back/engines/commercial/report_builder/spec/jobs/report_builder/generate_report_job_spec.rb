@@ -37,7 +37,7 @@ RSpec.describe ReportBuilder::GenerateReportJob do
   end
 
   describe '#perform_later with tracking', :active_job_que_adapter do
-    it 'creates a tracker on the phase of the report' do
+    it 'creates a tracker on the report, in the project of its phase' do
       job = nil
       expect { job = enqueue_job }
         .to change(QueJob, :count).by(1)
@@ -45,7 +45,7 @@ RSpec.describe ReportBuilder::GenerateReportJob do
 
       expect(job.tracker).to have_attributes(
         root_job_type: 'ReportBuilder::GenerateReportJob',
-        context: phase,
+        context: report,
         project_id: phase.project_id,
         owner_id: owner.id,
         total: 1,
@@ -68,6 +68,16 @@ RSpec.describe ReportBuilder::GenerateReportJob do
       expect(report.reload.layout.craftjs_json).to eq composed_layout
       expect(job.tracker.reload).to have_attributes(progress: 1, total: 1)
       expect(job.tracker).to be_completed
+    end
+
+    # The chat holds what admins said to each other. A later generation in another
+    # language does not rewrite that, so it does not change the language either.
+    it 'leaves the chat in the language it was opened in' do
+      report.chat!(locale: 'nl-NL')
+
+      enqueue_job.perform_now
+
+      expect(report.reload.chat.locale).to eq 'nl-NL'
     end
 
     describe 'the record of the run' do
@@ -149,7 +159,7 @@ RSpec.describe ReportBuilder::GenerateReportJob do
     context 'when the report is about a whole project' do
       let(:report) { create(:report, project: phase.project) }
 
-      it 'tracks against the project and composes without a phase' do
+      it 'tracks against the report, in its project, and composes without a phase' do
         expect(ReportBuilder::Composition::ReportComposer)
           .to receive(:new)
           .with(phase.project, locale: 'en', phase: nil, author: owner, layout_record: report.layout,
@@ -157,7 +167,7 @@ RSpec.describe ReportBuilder::GenerateReportJob do
           .and_call_original
 
         job = enqueue_job
-        expect(job.tracker).to have_attributes(context: phase.project, project_id: phase.project_id)
+        expect(job.tracker).to have_attributes(context: report, project_id: phase.project_id)
 
         job.perform_now
         expect(report.reload.layout.craftjs_json).to eq composed_layout

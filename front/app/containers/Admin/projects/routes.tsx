@@ -7,6 +7,7 @@ import { participationMethods } from 'api/phases/types';
 
 import FullPageSpinner from 'components/UI/FullPageSpinner';
 import PageLoading from 'components/UI/PageLoading';
+import FullScreenFallback from 'components/UI/PageLoading/FullScreenFallback';
 
 import Navigate from 'utils/cl-router/Navigate';
 import { parseModuleRoutes, RouteConfiguration } from 'utils/moduleUtils';
@@ -571,10 +572,7 @@ const phaseSetupRoute = createRoute({
           .mixed<'access' | 'notifications' | 'moderation'>()
           .oneOf(['access', 'notifications', 'moderation'])
           .optional(),
-        survey_action: yup
-          .mixed<'copy' | 'pdf' | 'excel'>()
-          .oneOf(['copy', 'pdf', 'excel'])
-          .optional(),
+        survey_action: yup.mixed<'copy'>().oneOf(['copy']).optional(),
       })
       .validateSync(search, {
         stripUnknown: true,
@@ -746,7 +744,7 @@ const phaseIdeaFormEditRoute = createRoute({
   getParentRoute: () => projectPhasesRoute,
   path: '$phaseId/form/edit',
   component: () => (
-    <PageLoading>
+    <PageLoading fallback={<FullScreenFallback />}>
       <IdeaFormBuilder />
     </PageLoading>
   ),
@@ -760,7 +758,7 @@ const phaseNativeSurveyFormEditRoute = createRoute({
   ): SurveyFormBuilderSearchParams =>
     surveyFormBuilderSearchSchema.validateSync(search, { stripUnknown: true }),
   component: () => (
-    <PageLoading>
+    <PageLoading fallback={<FullScreenFallback />}>
       <SurveyFormBuilder />
     </PageLoading>
   ),
@@ -784,7 +782,7 @@ const phaseInputImporterRoute = createRoute({
   ): InputImporterSearchParams =>
     inputImporterSearchSchema.validateSync(search, { stripUnknown: true }),
   component: () => (
-    <PageLoading>
+    <PageLoading fallback={<FullScreenFallback />}>
       <InputImporter />
     </PageLoading>
   ),

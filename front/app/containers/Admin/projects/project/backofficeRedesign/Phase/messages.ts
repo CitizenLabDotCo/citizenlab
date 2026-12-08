@@ -18,8 +18,8 @@ export default defineMessages({
     defaultMessage: 'Add a report',
   },
   notificationsOnSummary: {
-    id: 'app.containers.Admin.projects.project.notificationsOnSummary',
-    defaultMessage: '{count} on',
+    id: 'app.containers.Admin.projects.project.notificationsOnSummary2',
+    defaultMessage: '{count, plural, =0 {Off} other {# on}}',
   },
   participantCommunicationsDescription: {
     id: 'app.containers.Admin.projects.project.participantCommunicationsDescription',
@@ -47,6 +47,33 @@ export default defineMessages({
       observation {Once the project is live, you can review and manage observations here}
       other {Once the project is live, you can review and manage inputs here}
     }`,
+  },
+  manageEmptyLive: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmptyLive',
+    defaultMessage: `{inputTerm, select,
+      idea {When residents add ideas, you can review and manage them here}
+      option {When residents add options, you can review and manage them here}
+      project {When residents add projects, you can review and manage them here}
+      question {When residents add questions, you can review and manage them here}
+      issue {When residents add issues, you can review and manage them here}
+      contribution {When residents add contributions, you can review and manage them here}
+      proposal {When residents add proposals, you can review and manage them here}
+      initiative {When residents add initiatives, you can review and manage them here}
+      petition {When residents add petitions, you can review and manage them here}
+      comment {When residents add comments, you can review and manage them here}
+      response {When residents add responses, you can review and manage them here}
+      suggestion {When residents add suggestions, you can review and manage them here}
+      topic {When residents add topics, you can review and manage them here}
+      post {When residents add posts, you can review and manage them here}
+      story {When residents add stories, you can review and manage them here}
+      observation {When residents add observations, you can review and manage them here}
+      other {When residents add inputs, you can review and manage them here}
+    }`,
+  },
+  manageEmptyVoting: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmptyVoting',
+    defaultMessage:
+      'Add or import what residents vote on, then follow the votes here',
   },
   insightsEmpty: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsEmpty',
@@ -192,5 +219,39 @@ export default defineMessages({
   retryListLoad: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.retryListLoad',
     defaultMessage: 'Try again',
+  },
+  addReportTitle: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportTitle',
+    defaultMessage: 'Add a report',
+  },
+  addReportDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportDescription',
+    defaultMessage:
+      'A report becomes this phase’s main view for residents. Start blank, or let us build a first draft from an earlier phase’s results.',
+  },
+  startFromScratch: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratch',
+    defaultMessage: 'Start from scratch',
+  },
+  startFromScratchDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratchDescription',
+    defaultMessage: 'An empty report you build block by block.',
+  },
+  buildFromPastPhases: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhases',
+    defaultMessage: 'Build from past phases',
+  },
+  buildFromPastPhasesDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhasesDescription',
+    defaultMessage:
+      'Pulls results, charts and top inputs from an earlier phase automatically.',
+  },
+  reportTemplatePhase: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.reportTemplatePhase',
+    defaultMessage: 'Phase to build from',
+  },
+  addReportButton: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportButton',
+    defaultMessage: 'Add report',
   },
 });

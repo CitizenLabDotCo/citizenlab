@@ -16,6 +16,7 @@ import AlertDialog from 'design-system/AlertDialog';
 import DsBadge from 'design-system/Badge';
 import DsButton from 'design-system/Button';
 import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
+import DsModal from 'design-system/Modal';
 import DsSpinner from 'design-system/Spinner';
 
 import useAddAnalysis from 'api/analyses/useAddAnalysis';
@@ -31,6 +32,8 @@ import useDeleteSurveyResults from 'api/survey_results/useDeleteSurveyResults';
 import useLocale from 'hooks/useLocale';
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
+import { offlineImports } from 'containers/Admin/projects/project/backofficeRedesign/InputManager/channels';
+import PaperFormImport from 'containers/Admin/projects/project/backofficeRedesign/InputManager/SideColumn/PaperFormImport';
 import useListInsightsNavigation from 'containers/Admin/projects/project/backofficeRedesign/ListInsights/useListInsightsNavigation';
 import projectFilesMessages from 'containers/Admin/projects/project/files/components/messages';
 import useInputResponseExport from 'containers/Admin/projects/project/inputResponseExport/useInputResponseExport';
@@ -106,6 +109,8 @@ const SurveyActions = ({ phase }: Props) => {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDropdownOpened, setDropdownOpened] = useState(false);
+  const [importOpened, setImportOpened] = useState(false);
+  const offlineImport = offlineImports(phase);
 
   if (!project || !submissionCount) {
     return null;
@@ -304,17 +309,26 @@ const SurveyActions = ({ phase }: Props) => {
           >
             {formatMessage(messages.newSubmission)}
           </DsButton>
-          <DsButton
-            icon="upload-16"
-            href={
-              router.buildLocation({
-                to: '/$locale/admin/projects/$projectId/phases/$phaseId/input-importer',
-                params: { locale, projectId, phaseId },
-              }).href
-            }
-          >
-            {formatMessage(messages.importPaperForm)}
-          </DsButton>
+          {/* The same Paper forms / Spreadsheet window as Manage's import,
+              as far as the phase's paper form and spreadsheet channels are on. */}
+          {(offlineImport.scans || offlineImport.spreadsheet) && (
+            <>
+              <DsButton icon="upload-16" onPress={() => setImportOpened(true)}>
+                {formatMessage(messages.importPaperForm)}
+              </DsButton>
+              <DsModal
+                isOpen={importOpened}
+                onOpenChange={setImportOpened}
+                title={formatMessage(messages.importPaperForm)}
+              >
+                <PaperFormImport
+                  formType="survey"
+                  showScans={offlineImport.scans}
+                  showSpreadsheet={offlineImport.spreadsheet}
+                />
+              </DsModal>
+            </>
+          )}
           <MenuTrigger>
             <DsButton
               icon="download-16"

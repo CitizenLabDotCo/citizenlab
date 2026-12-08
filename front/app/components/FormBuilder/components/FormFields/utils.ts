@@ -12,19 +12,12 @@ import { MessageDescriptor } from 'utils/cl-intl';
 
 import messages from '../messages';
 
-export const isFieldSelected = (
-  selectedFieldId: string | undefined,
-  fieldId: string
-) => {
-  return selectedFieldId === fieldId;
-};
-
 export const getFieldBackgroundColor = (
-  selectedFieldId: string | undefined,
+  isSelected: boolean,
   field: IFlatCustomField,
   hasErrors: boolean
 ) => {
-  if (isFieldSelected(selectedFieldId, field.id)) {
+  if (isSelected) {
     return rgba(colors.tealLight, 0.7);
   } else if (hasErrors) {
     return colors.errorLight;

@@ -66,9 +66,27 @@ export default defineMessages({
     defaultMessage:
       'Proposals that reach the minimum within the time limit get an official response; the rest expire.',
   },
-  howIdeasAreShown: {
-    id: 'app.components.app.containers.AdminPage.ProjectEdit.howIdeasAreShown',
-    defaultMessage: 'How ideas are shown',
+  howInputsAreShown: {
+    id: 'app.components.app.containers.AdminPage.ProjectEdit.howInputsAreShown',
+    defaultMessage: `{inputTerm, select,
+      idea {How ideas are shown}
+      option {How options are shown}
+      project {How projects are shown}
+      question {How questions are shown}
+      issue {How issues are shown}
+      contribution {How contributions are shown}
+      proposal {How proposals are shown}
+      initiative {How initiatives are shown}
+      petition {How petitions are shown}
+      comment {How comments are shown}
+      response {How responses are shown}
+      suggestion {How suggestions are shown}
+      topic {How topics are shown}
+      post {How posts are shown}
+      story {How stories are shown}
+      observation {How observations are shown}
+      other {How inputs are shown}
+    }`,
   },
   howProposalsAreShown: {
     id: 'app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown',

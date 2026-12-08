@@ -2,9 +2,10 @@
   composes: popover from '../collection.module.css';
 }
 
-/* A card's menu: under the card's right edge, narrower than a dropdown. */
+/* A card's menu (input name, sorting, assignee…): under the card's right edge,
+   at the library's dropdown width. */
 .popover.cardPopover {
-  width: 190px;
+  width: 264px;
 }
 
 /* A list of records: one line per label and description. */

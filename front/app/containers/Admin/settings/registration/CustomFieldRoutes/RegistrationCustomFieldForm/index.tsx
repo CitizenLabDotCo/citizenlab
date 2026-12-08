@@ -10,7 +10,6 @@ import { object, boolean, string } from 'yup';
 import { IUserCustomFieldInputType } from 'api/user_custom_fields/types';
 
 import { Section, SectionField } from 'components/admin/Section';
-import CharacterLimitSettings from 'components/FormBuilder/components/FormBuilderSettings/CharacterLimitSettings';
 import { nullableNumber } from 'components/FormBuilder/edit/utils';
 import Feedback from 'components/HookForm/Feedback';
 import InputMultilocWithLocaleSwitcher from 'components/HookForm/InputMultilocWithLocaleSwitcher';
@@ -23,6 +22,8 @@ import { handleHookFormSubmissionError } from 'utils/errorUtils';
 import validateMultilocForEveryLocale from 'utils/yup/validateMultilocForEveryLocale';
 
 import messages from '../messages';
+
+import CharacterLimitFields from './CharacterLimitFields';
 
 export interface FormValues {
   enabled: boolean;
@@ -151,10 +152,7 @@ const RegistrationCustomFieldForm = ({
           </SectionField>
           {showCharacterLimits && (
             <SectionField>
-              <CharacterLimitSettings
-                minCharactersName="min_characters"
-                maxCharactersName="max_characters"
-              />
+              <CharacterLimitFields />
             </SectionField>
           )}
         </Section>

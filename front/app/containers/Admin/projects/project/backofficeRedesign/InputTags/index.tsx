@@ -25,8 +25,10 @@ import { usePermission } from 'utils/permissions';
 import styles from './InputTags.module.css';
 import messages from './messages';
 import PerspectivesSection from './PerspectivesSection';
+import { usePublishDraftTagCount } from './TagCountContext';
 import TagsEditor from './TagsEditor';
 import useTagsDraft from './TagsEditor/useTagsDraft';
+import { getSiblings } from './TagsEditor/utils';
 import 'design-system/tokens.css';
 
 const TOPICS_SETTINGS_PATH = '/admin/settings/topics/input';
@@ -44,6 +46,9 @@ const InputTags = ({ project, phase, inputTerm: phaseInputTerm }: Props) => {
   const localize = useLocalize();
   // Response tags are for managers only, so new ones start as internal.
   const draft = useTagsDraft(project.id, survey);
+  usePublishDraftTagCount(
+    draft.dirty && draft.tags ? getSiblings(draft.tags).length : undefined
+  );
   const canAccessTopicsSettings = usePermission({
     action: 'access',
     item: { type: 'route', path: TOPICS_SETTINGS_PATH },

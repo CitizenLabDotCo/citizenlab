@@ -14,6 +14,8 @@ interface Props {
   dataCy?: string;
   alignTop?: boolean;
   bottomSpace?: number;
+  // The most of the window's height the phone may take.
+  windowHeightShare?: number;
   // The library's preview frame has no shadow.
   shadow?: boolean;
   children?: ReactNode;
@@ -25,10 +27,14 @@ const PhonePreviewFrame = ({
   dataCy,
   alignTop = false,
   bottomSpace = 0,
+  windowHeightShare,
   shadow = true,
   children,
 }: Props) => {
-  const { scale, containerRef } = useFitPhonePreview(bottomSpace);
+  const { scale, containerRef } = useFitPhonePreview(
+    bottomSpace,
+    windowHeightShare
+  );
 
   return (
     <Box

@@ -69,6 +69,9 @@ const ListBox = <T extends object>({
         selectedKeys={ownsSelection ? currentKeys : undefined}
         onSelectionChange={ownsSelection ? handleSelectionChange : undefined}
         disabledKeys={disabledKeys}
+        // Escape closes the picker around a list with its own selection; it
+        // never clears what was picked.
+        escapeKeyBehavior={ownsSelection ? 'none' : undefined}
         className={styles.listBox}
       >
         {children}

@@ -20,6 +20,8 @@
   align-items: center;
   gap: var(--gv-space-12);
   min-width: 0;
+  /* Clear space before the centred view switch, however long the names are. */
+  margin-right: var(--gv-space-16);
   overflow: hidden;
 }
 

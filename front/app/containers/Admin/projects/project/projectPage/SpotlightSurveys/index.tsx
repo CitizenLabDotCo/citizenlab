@@ -41,15 +41,12 @@ interface Props {
   projectId: string;
   withPhaseOptions?: boolean;
   variant?: 'sidebar' | 'panel';
-  // Panel only: keeps the label without surveys, so the rail shows its groups.
-  showWhenEmpty?: boolean;
 }
 
 const SpotlightSurveys = ({
   projectId,
   withPhaseOptions = false,
   variant = 'sidebar',
-  showWhenEmpty = false,
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
@@ -78,7 +75,8 @@ const SpotlightSurveys = ({
       ? formatDateRange(startAt, endAt, dateLocale)
       : formatMessage(messages.ongoing);
 
-  if (redesign && sortedPhases.length === 0 && !showWhenEmpty) return null;
+  // The panel shows Spotlight only once a spotlight survey exists.
+  if (redesign && sortedPhases.length === 0) return null;
 
   const rows = sortedPhases.map((phase) => {
     const status = phaseStatus(phase);
@@ -179,7 +177,9 @@ const SpotlightSurveys = ({
             label={formatMessage(messages.spotlight)}
           />
         </div>
-        <div className={styles.list}>{rows}</div>
+        <div className={styles.list} data-cy="e2e-spotlight-surveys">
+          {rows}
+        </div>
       </div>
     );
   }

@@ -74,7 +74,12 @@ const PhasesProperty = ({ idea }: Props) => {
             className={styles.linkTrigger}
             isDisabled={otherPhases.length === 0 && current.length < 2}
           >
-            {formatMessage(messages.copyToPhase)}
+            {/* In several phases, unticking one takes it out, so say so. */}
+            {formatMessage(
+              current.length > 1
+                ? messages.copyOrRemovePhase
+                : messages.copyToPhase
+            )}
             <Icon name="chevron-down-12" />
           </UnstyledButton>
           <OptionList

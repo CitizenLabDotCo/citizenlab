@@ -15,8 +15,8 @@ module Surveys
       @phase = phase
       @options_sort_order = options_sort_order
       @exclude_admins_and_moderators = exclude_admins_and_moderators
-      form = phase.custom_form || CustomForm.new(participation_context: phase)
-      @fields = IdeaCustomFieldsService.new(form).survey_results_fields(structure_by_category:)
+      @form = phase.custom_form || CustomForm.new(participation_context: phase)
+      @fields = IdeaCustomFieldsService.new(@form).survey_results_fields(structure_by_category:)
       @locales = AppConfiguration.instance.settings('core', 'locales')
       @all_inputs = phase.ideas.supports_survey.published
       @all_inputs = @all_inputs.excluding_admin_and_moderator_authors if exclude_admins_and_moderators
@@ -155,81 +155,31 @@ module Surveys
     def survey_has_logic?
       return false if @structure_by_category # If structuring by category (community monitor only) then logic will never work
 
-      @survey_has_logic ||= fields.any? { |field| field.logic != {} && field.logic != { 'rules' => [] } }
+      return @survey_has_logic if defined?(@survey_has_logic)
+
+      @survey_has_logic = @form.persisted? && FormLogicRule.exists?(form_id: @form.id)
     end
 
     # Build a hash of field IDs to an array of input IDs that will have actually seen field based on logic
     # This enables us to accurately calculate the totalResponseCount for each field
+    def logic_walker
+      @logic_walker ||= FormLogic.walker(fields)
+    end
+
     def seen_field_responses
       @seen_field_responses ||= begin
-        # First nest the input_fields inside pages to make logic easier to process
-        current_page = nil
-        pages = {}
-        fields.each do |field|
-          current_page = field.id if field.input_type == 'page'
-          pages[current_page] ||= []
-          pages[current_page] << field
-        end
+        questions = fields.reject(&:page?)
 
-        all_page_ids = pages.keys.compact
-
-        # Next build the responses with an array of input IDs that were seen for each field based on logic & values
         @all_inputs.includes(:custom_field_answers).each_with_object({}) do |input, seen|
-          next_page_id = nil
-          pages.each do |page_id, fields_on_page|
-            next unless next_page_id.nil? || page_id == next_page_id
-
-            # Define the default next page if no logic changes it
-            next_page_id = all_page_ids[all_page_ids.index(page_id) + 1]
-
-            fields_on_page.each do |field|
-              seen[field.id] ||= []
-              seen[field.id] << input.id
-
-              # Is there a different next page based on logic?
-              next_logic_page_id = next_page_id_from_logic(field, input, all_page_ids)
-              next_page_id = next_logic_page_id if next_logic_page_id
-            end
+          values = input.answer_values_by_key
+          answers = questions.each_with_object({}) do |question, result|
+            value = values[question.key]
+            result[question.id] = value unless value.nil?
           end
+          walk = logic_walker.walk(answers)
+          (walk.path + walk.visible_ids).each { |field_id| (seen[field_id] ||= []) << input.id }
         end
       end
-    end
-
-    def next_page_id_from_logic(field, input, all_page_ids)
-      return if field.logic.blank?
-
-      # Any page logic that will change the next page?
-      return field.logic['next_page_id'] if field.page?
-
-      # Options / Linear scale logic
-      field_value = input.answer_for_key(field.key)&.value
-
-      if field_value
-        if field_value.is_a? Array
-          # Multiple options selected (multiselect - legacy support)? We find the furthest page
-          option_ids = field.options.select { |o| field_value.include?(o.key) }.map(&:id)
-          furthest_page_id = option_ids.map { |option_id| goto_page_id(field, option_id) }
-            .max_by { |id| all_page_ids.index(id) }
-
-          return furthest_page_id if furthest_page_id
-        else
-          # Individual option selected (single select / linear scale)
-          option_value = field.supports_linear_scale? ? field_value : field.options.find { |o| o.key == field_value }&.id
-          option_next_page_id = goto_page_id(field, option_value)
-          return option_next_page_id if option_next_page_id
-        end
-
-        # Any other answer selected?
-        goto_page_id(field, 'any_other_answer')
-      else
-        # Field empty
-        goto_page_id(field, 'no_answer')
-      end
-    end
-
-    # The page a logic rule of the field jumps to when the answer matches the rule key.
-    def goto_page_id(field, rule_key)
-      field.logic['rules']&.find { |r| r['if'] == rule_key }&.dig('goto_page_id')
     end
 
     def field_seen_count(field)

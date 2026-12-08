@@ -30,6 +30,8 @@ const SidePanel = ({
   <ModalOverlay
     isOpen={isOpen}
     onOpenChange={onOpenChange}
+    // A click on the grey area closes the panel, as in any popup.
+    isDismissable
     className={styles.overlay}
   >
     <AriaModal className={styles.panel}>

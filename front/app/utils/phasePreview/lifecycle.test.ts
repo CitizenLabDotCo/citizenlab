@@ -134,6 +134,8 @@ it('uses the selected lifecycle only within the preview session', () => {
   });
   expect(JSON.stringify(snapshot)).toBe(original);
   expect(isPreviewSnapshot({ ...snapshot, lifecycle: 'invalid' })).toBe(false);
+  expect(isPreviewSnapshot({ ...snapshot, attachmentIds: ['a'] })).toBe(true);
+  expect(isPreviewSnapshot({ ...snapshot, attachmentIds: [1] })).toBe(false);
 });
 
 it.each([

@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
+
 import Button from 'design-system/Button';
 import IconButton from 'design-system/IconButton';
 
@@ -7,16 +10,12 @@ import { useIntl } from 'utils/cl-intl';
 
 import PanelField from '../../../PanelField';
 
+import CauseList from './CauseList';
 import CauseModal from './CauseModal';
-import CauseRow from './CauseRow';
 import styles from './CausesSection.module.css';
 import DeleteCauseModal from './DeleteCauseModal';
 import messages from './messages';
-import useStagedCauses, {
-  StagedCause,
-  causeImageUrl,
-  causeTitle,
-} from './useStagedCauses';
+import useStagedCauses, { StagedCause } from './useStagedCauses';
 
 type ModalState = { cause?: StagedCause } | null;
 
@@ -61,20 +60,14 @@ const CausesSection = ({ phaseId }: Props) => {
           }
         >
           {open && (
-            <ul className={styles.list}>
-              {causeList.map((cause) => (
-                <CauseRow
-                  key={cause.key}
-                  title={causeTitle(cause)}
-                  imageUrl={causeImageUrl(cause)}
-                  volunteersCount={
-                    cause.saved?.attributes.volunteers_count ?? 0
-                  }
-                  onEdit={() => setModal({ cause })}
-                  onDelete={() => setToDelete(cause)}
-                />
-              ))}
-            </ul>
+            <DndProvider backend={HTML5Backend}>
+              <CauseList
+                causes={causeList}
+                onMove={causes.move}
+                onEdit={(cause) => setModal({ cause })}
+                onDelete={setToDelete}
+              />
+            </DndProvider>
           )}
         </PanelField>
       ) : (

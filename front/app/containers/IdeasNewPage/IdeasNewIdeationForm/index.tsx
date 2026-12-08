@@ -26,6 +26,7 @@ import { getMethodConfig } from 'utils/configs/participationMethodConfig';
 import eventEmitter from 'utils/eventEmitter';
 import { useSearch } from 'utils/router';
 
+import { clearFullFormHandOff, readFullFormHandOff } from '../fullFormHandOff';
 import IdeasNewMeta from '../IdeasNewMeta';
 
 const IdeationForm = React.lazy(
@@ -48,6 +49,11 @@ const IdeasNewIdeationForm = ({
   const { data: phase } = phaseQuery;
   const isSmallerThanPhone = useBreakpoint('phone');
   const [usingMapView, setUsingMapView] = useState(false);
+  const [handOff] = useState(() => readFullFormHandOff(phaseId));
+  // Read once: opening the form again later starts empty.
+  useEffect(() => {
+    if (handOff) clearFullFormHandOff();
+  }, [handOff]);
   const searchParams = useSearch({
     from: '/$locale/projects/$slug/ideas/new/$phaseId',
   });
@@ -147,6 +153,7 @@ const IdeasNewIdeationForm = ({
                       projectId={project.data.id}
                       phaseId={phaseId}
                       participationMethod={participationMethod}
+                      initialValues={handOff}
                     />
                   </Suspense>
                 </Box>

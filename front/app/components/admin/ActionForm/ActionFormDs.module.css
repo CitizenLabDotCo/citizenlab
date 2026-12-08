@@ -9,6 +9,7 @@
 }
 
 .sectionIcon {
+  display: flex;
   flex-shrink: 0;
   color: var(--gv-icon-secondary);
 }
@@ -27,6 +28,7 @@
 }
 
 .expanderIcon {
+  display: flex;
   flex-shrink: 0;
   color: var(--gv-icon-secondary);
 }
@@ -77,6 +79,7 @@
 }
 
 .modeIcon {
+  display: flex;
   margin-bottom: var(--gv-space-4);
   color: var(--gv-icon-secondary);
 }

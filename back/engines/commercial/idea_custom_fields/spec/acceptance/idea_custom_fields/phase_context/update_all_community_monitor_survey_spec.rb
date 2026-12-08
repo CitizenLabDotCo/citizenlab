@@ -28,7 +28,7 @@ resource 'Idea Custom Fields' do
 
     let(:first_page) do
       {
-        id: '1234',
+        id: SecureRandom.uuid,
         key: 'page1',
         title_multiloc: { 'en' => 'First page' },
         input_type: 'page',
@@ -39,7 +39,7 @@ resource 'Idea Custom Fields' do
 
     let(:last_page) do
       {
-        id: '1234',
+        id: SecureRandom.uuid,
         key: 'form_end',
         title_multiloc: { 'en' => 'Final page' },
         description_multiloc: { 'en' => 'Thank you for participating!' },

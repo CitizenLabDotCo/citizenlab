@@ -48,7 +48,9 @@ const ManageLayout = ({
         data-covered={!!cover || undefined}
       >
         <div className={styles.side}>{side}</div>
-        <div className={styles.main}>{children}</div>
+        <div className={`${styles.main} intercom-product-tour-manage-list`}>
+          {children}
+        </div>
         {cover && <div className={styles.cover}>{cover}</div>}
         {aside && (
           <div className={styles.aside} style={asideStyle}>

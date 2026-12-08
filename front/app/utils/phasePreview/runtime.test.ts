@@ -1,9 +1,11 @@
+import phaseFilesKeys from 'api/phase_files/keys';
 import { phasesData } from 'api/phases/__mocks__/_mockServer';
 import { project1 } from 'api/projects/__mocks__/_mockServer';
 
+import { queryClient } from 'utils/cl-react-query/queryClient';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
-import { createPreviewFetch } from './runtime';
+import { createPreviewFetch, refreshPreviewQueries } from './runtime';
 import { PreviewSession } from './session';
 import { PreviewSnapshot } from './types';
 
@@ -660,4 +662,104 @@ it('keeps the real common-ground progress when statements fail to load', async (
       attributes: { num_ideas: 3, num_reacted_ideas: 0 },
     },
   });
+});
+
+it('reads the phase attachments again only when the saved attachments change', () => {
+  const invalidate = jest
+    .spyOn(queryClient, 'invalidateQueries')
+    .mockResolvedValue(undefined);
+  const filesRefreshed = () =>
+    invalidate.mock.calls.some(
+      ([filters]) =>
+        JSON.stringify(filters?.queryKey) ===
+        JSON.stringify(phaseFilesKeys.all())
+    );
+
+  refreshPreviewQueries(
+    { ...snapshot, attachmentIds: ['a'] },
+    { ...snapshot, attachmentIds: ['a'] },
+    phaseId
+  );
+  expect(filesRefreshed()).toBe(false);
+
+  refreshPreviewQueries(
+    { ...snapshot, attachmentIds: ['a'] },
+    { ...snapshot, attachmentIds: ['a', 'b'] },
+    phaseId
+  );
+  expect(filesRefreshed()).toBe(true);
+
+  invalidate.mockRestore();
+});
+
+it('lists unsaved attachments as the phase files, and the saved ones otherwise', async () => {
+  const file = (id: string, name: string) => ({
+    data: {
+      id,
+      type: 'file',
+      attributes: {
+        name,
+        size: 26,
+        content: { url: `https://files.example/${name}` },
+        created_at: '2026-12-08T10:00:00Z',
+        updated_at: '2026-12-08T10:00:00Z',
+      },
+    },
+  });
+  const network = jest.fn(async (input: RequestInfo | URL) => {
+    const { pathname } = new URL(String(input));
+    const body =
+      pathname === '/web_api/v1/files/f1'
+        ? file('f1', 'notes.txt')
+        : pathname === '/web_api/v1/files/f2'
+        ? file('f2', 'map.pdf')
+        : { data: [{ id: 'saved', type: 'file' }] };
+    return new Response(JSON.stringify(body), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+  const session = new PreviewSession(snapshot);
+  const fetch = createPreviewFetch(session, network, origin, jest.fn());
+  const phaseFiles = async () =>
+    (await fetch(`${origin}/web_api/v1/phases/${phaseId}/files`)).json();
+
+  expect((await phaseFiles()).data).toEqual([{ id: 'saved', type: 'file' }]);
+
+  session.updateSnapshot({ ...snapshot, attachmentFileIds: ['f2', 'f1'] });
+  const { data } = await phaseFiles();
+  expect(data).toEqual([
+    expect.objectContaining({
+      id: 'f2',
+      attributes: expect.objectContaining({
+        name: 'map.pdf',
+        ordering: 0,
+        file: { url: 'https://files.example/map.pdf' },
+      }),
+    }),
+    expect.objectContaining({
+      id: 'f1',
+      attributes: expect.objectContaining({ name: 'notes.txt', ordering: 1 }),
+    }),
+  ]);
+});
+
+it('reads the phase attachments again when unsaved attachments change', () => {
+  const invalidate = jest
+    .spyOn(queryClient, 'invalidateQueries')
+    .mockResolvedValue(undefined);
+
+  refreshPreviewQueries(
+    { ...snapshot, attachmentIds: ['a'] },
+    { ...snapshot, attachmentIds: ['a'], attachmentFileIds: ['f1'] },
+    phaseId
+  );
+  expect(
+    invalidate.mock.calls.some(
+      ([filters]) =>
+        JSON.stringify(filters?.queryKey) ===
+        JSON.stringify(phaseFilesKeys.all())
+    )
+  ).toBe(true);
+
+  invalidate.mockRestore();
 });

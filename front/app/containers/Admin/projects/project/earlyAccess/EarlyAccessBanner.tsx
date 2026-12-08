@@ -58,7 +58,7 @@ const EarlyAccessBanner = ({ inset = false }: Props) => {
         tone="info"
         action={
           <Switch
-            size={28}
+            size={26}
             isSelected={optedIn}
             isDisabled={isPending}
             onChange={() =>

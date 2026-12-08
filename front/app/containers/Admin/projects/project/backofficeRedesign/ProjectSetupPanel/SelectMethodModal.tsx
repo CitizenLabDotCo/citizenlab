@@ -1,10 +1,6 @@
-import React from 'react';
-
-import { router } from 'routes';
+import React, { useState } from 'react';
 
 import { ParticipationMethod } from 'api/phases/types';
-
-import useLocale from 'hooks/useLocale';
 
 import SettingsModal from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/SettingsModal';
 import ParticipationMethodChoices from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/ParticipationMethodChoices';
@@ -14,7 +10,9 @@ import { usePageSave } from 'components/admin/PageSaveContext';
 import { PROJECT_SETUP_SAVER_KEY } from 'components/admin/PageSaveContext/constants';
 
 import { MessageDescriptor, useIntl } from 'utils/cl-intl';
-import { useSearch } from 'utils/router';
+
+import CreatePhaseModal from '../NewPhase/CreatePhaseModal';
+import useOpenNewPhase from '../NewPhase/useOpenNewPhase';
 
 import messages from './messages';
 import styles from './SelectMethodModal.module.css';
@@ -27,7 +25,7 @@ const METHOD_GROUPS: {
   {
     name: 'gather',
     label: messages.methodGroupGatherInput,
-    methods: ['ideation', 'proposals', 'native_survey', 'document_annotation'],
+    methods: ['ideation', 'native_survey', 'proposals', 'document_annotation'],
   },
   {
     name: 'decide',
@@ -44,65 +42,71 @@ const METHOD_GROUPS: {
 interface Props {
   projectId: string;
   opened: boolean;
-  onClose: () => void;
+  // 'created' once the new phase is saved and opening.
+  onClose: (reason?: 'created') => void;
 }
 
-// Picking a method opens the build view of a phase that isn't saved yet: the
-// phase is created there once it has a title and dates.
+// Picking a method asks for the new phase's title and dates, saves it, then
+// opens it on a saved phase.
 const SelectMethodModal = ({ projectId, opened, onClose }: Props) => {
   const { formatMessage } = useIntl();
-  const locale = useLocale();
+  const [chosenMethod, setChosenMethod] = useState<ParticipationMethod>();
+  const openPhase = useOpenNewPhase();
   const pageSave = usePageSave();
-  const { participation_method } = useSearch({ strict: false });
 
   return (
-    <SettingsModal
-      opened={opened}
-      close={onClose}
-      size={920}
-      tabStyle="rail"
-      header={formatMessage(projectPageMessages.addPhase)}
-      sections={METHOD_GROUPS.map(({ name, label, methods }) => ({
-        name,
-        label,
-        content: (
-          <div className={styles.methods}>
-            <ParticipationMethodChoices
-              variant="panel"
-              methods={methods}
-              onSelect={async (_event, method) => {
-                if (method === participation_method) {
-                  onClose();
-                  return;
-                }
-                if (pageSave?.saving) return;
+    <>
+      <SettingsModal
+        opened={opened && !chosenMethod}
+        close={() => onClose()}
+        size={920}
+        tabStyle="rail"
+        header={formatMessage(projectPageMessages.addPhase)}
+        sections={METHOD_GROUPS.map(({ name, label, methods }) => ({
+          name,
+          label,
+          content: (
+            <div className={styles.methods}>
+              <ParticipationMethodChoices
+                variant="panel"
+                methods={methods}
+                onSelect={async (_event, method) => {
+                  if (pageSave?.saving) return;
 
-                onClose();
-
-                if (pageSave?.dirtyKeys.includes(PROJECT_SETUP_SAVER_KEY)) {
-                  const failed = await pageSave.save(
-                    [PROJECT_SETUP_SAVER_KEY],
-                    'leave'
-                  );
-                  if (failed.length > 0) return;
-                  // Other unsaved changes are left to the guard, which asks.
-                  if (pageSave.dirtyKeys.length === 1) pageSave.leave();
-                }
-
-                router.navigate({
-                  to: '/$locale/admin/projects/$projectId/phases/new',
-                  params: { locale, projectId },
-                  search: ({ project_backoffice_redesign }) => ({
-                    project_backoffice_redesign,
-                    participation_method: method,
-                  }),
-                });
-              }}
-            />
-          </div>
-        ),
-      }))}
-    />
+                  // Unsaved project setup is saved first; a failed save keeps
+                  // its edits and errors on the page.
+                  if (pageSave?.dirtyKeys.includes(PROJECT_SETUP_SAVER_KEY)) {
+                    onClose();
+                    const failed = await pageSave.save(
+                      [PROJECT_SETUP_SAVER_KEY],
+                      'leave'
+                    );
+                    if (failed.length > 0) return;
+                  }
+                  setChosenMethod(method);
+                }}
+              />
+            </div>
+          ),
+        }))}
+      />
+      {chosenMethod && (
+        <CreatePhaseModal
+          projectId={projectId}
+          participationMethod={chosenMethod}
+          standalone={false}
+          onCancel={() => {
+            setChosenMethod(undefined);
+            onClose();
+          }}
+          onCreated={(phaseId) => {
+            setChosenMethod(undefined);
+            onClose('created');
+            openPhase(projectId, phaseId);
+          }}
+        />
+      )}
+    </>
   );
 };
 

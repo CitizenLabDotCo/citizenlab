@@ -7,6 +7,7 @@ import { ICauseData } from 'api/causes/types';
 import useAddCause from 'api/causes/useAddCause';
 import useCauses from 'api/causes/useCauses';
 import useDeleteCause from 'api/causes/useDeleteCause';
+import useReorderCause from 'api/causes/useReorderCause';
 import useUpdateCause from 'api/causes/useUpdateCause';
 
 import {
@@ -28,11 +29,18 @@ export const causeTitle = ({ saved, changes }: StagedCause): Multiloc =>
 export const causeImageUrl = ({ saved, changes }: StagedCause) =>
   changes ? changes.image?.[0]?.base64 : saved?.attributes.image?.medium;
 
+export const moveItem = <T>(items: T[], fromIndex: number, toIndex: number) => {
+  const moved = [...items];
+  moved.splice(toIndex, 0, ...moved.splice(fromIndex, 1));
+  return moved;
+};
+
 const useStagedCauses = (phaseId: string) => {
   const { data: causes } = useCauses({ phaseId });
   const { mutateAsync: addCause } = useAddCause();
   const { mutateAsync: updateCause } = useUpdateCause();
   const { mutateAsync: deleteCause } = useDeleteCause();
+  const { mutateAsync: reorderCause } = useReorderCause();
 
   const [staged, setStaged] = useState<StagedCause[] | null>(null);
   const [removedIds, setRemovedIds] = useState<string[]>([]);
@@ -56,6 +64,9 @@ const useStagedCauses = (phaseId: string) => {
       )
     );
 
+  const move = (fromIndex: number, toIndex: number) =>
+    stage((current) => moveItem(current, fromIndex, toIndex));
+
   const remove = ({ key, saved }: StagedCause) => {
     stage((current) => current.filter((cause) => cause.key !== key));
     if (saved) setRemovedIds((ids) => [...ids, saved.id]);
@@ -72,6 +83,9 @@ const useStagedCauses = (phaseId: string) => {
 
   const save = async () => {
     if (!staged) return;
+
+    const savedIds = new Map<string, string>();
+    staged.forEach(({ key, saved }) => saved && savedIds.set(key, saved.id));
 
     await Promise.all(
       removedIds.map(async (id) => {
@@ -97,7 +111,26 @@ const useStagedCauses = (phaseId: string) => {
           phase_id: phaseId,
           ...toSubmitValues(changes),
         });
+        savedIds.set(key, data.id);
         settle(key, data);
+      }
+    }
+
+    // The server keeps the saved causes in their old order and puts new ones
+    // last. Move each cause that is not in its place yet, from the top down.
+    const order = staged.flatMap(({ key }) => savedIds.get(key) ?? []);
+    let serverOrder = [
+      ...(causes?.data ?? [])
+        .map(({ id }) => id)
+        .filter((id) => !removedIds.includes(id)),
+      ...staged.flatMap(({ key, saved }) =>
+        saved ? [] : savedIds.get(key) ?? []
+      ),
+    ];
+    for (const [ordering, id] of order.entries()) {
+      if (serverOrder[ordering] !== id) {
+        await reorderCause({ id, ordering });
+        serverOrder = moveItem(serverOrder, serverOrder.indexOf(id), ordering);
       }
     }
 
@@ -107,7 +140,7 @@ const useStagedCauses = (phaseId: string) => {
 
   useRegisterPageSaver('causes', { dirty: staged !== null, save });
 
-  return { list, add, update, remove };
+  return { list, add, update, move, remove };
 };
 
 export default useStagedCauses;

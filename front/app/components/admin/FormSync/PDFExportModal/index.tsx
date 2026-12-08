@@ -97,9 +97,7 @@ const PDFExportModal = ({
   const phaseId = phase.id;
 
   const formHasLogic = customFields?.some(
-    (field) =>
-      (field.logic.rules && field.logic.rules.length > 0) ||
-      field.logic.next_page_id
+    (field) => (field.logic.jumps?.length ?? 0) > 0 || !!field.logic.next
   );
 
   const methods = useExportForm();

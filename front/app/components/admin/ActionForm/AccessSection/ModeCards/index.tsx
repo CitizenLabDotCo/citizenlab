@@ -47,6 +47,7 @@ const ModeCards = ({
         {showAnyone && (
           <ModeCard
             icon="user-circle"
+            panelIcon="users-16"
             title={formatMessage(messages.anyone)}
             description={formatMessage(messages.noAccountNeeded)}
             selected={permittedBy === 'everyone'}
@@ -56,6 +57,7 @@ const ModeCards = ({
         )}
         <ModeCard
           icon="shield-checkered"
+          panelIcon="shield-16"
           title={signInTitle}
           description={signInDescription}
           descriptionColor={signInDescriptionColor}
@@ -65,8 +67,17 @@ const ModeCards = ({
         />
         <ModeCard
           icon="lock"
-          title={formatMessage(messages.adminManagersOnly)}
-          description={formatMessage(messages.restrictedToStaff)}
+          panelIcon="lock-16"
+          title={formatMessage(
+            designSystem
+              ? messages.administratorsAndManagers
+              : messages.adminManagersOnly
+          )}
+          description={formatMessage(
+            designSystem
+              ? messages.notOpenToParticipants
+              : messages.restrictedToStaff
+          )}
           selected={permittedBy === 'admins_moderators'}
           className="e2e-permission-admins-managers"
           onClick={() => setMode('admins_moderators')}
