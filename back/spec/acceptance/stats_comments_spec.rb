@@ -436,6 +436,22 @@ resource 'Stats - Comments' do
       end
     end
 
+    context 'as a moderator' do
+      let(:project) { create(:project) }
+
+      before do
+        header_token_for create(:project_moderator)
+        create_list(:comment, 2, idea: create(:idea, project: project))
+        create(:comment, idea: create(:idea, project: create(:private_admins_project)))
+      end
+
+      example 'Comments by project (as a moderator)', document: false do
+        do_request
+        assert_status 200
+        expect(json_response.dig(:data, :attributes, :series, :comments)).to eq({ project.id.to_sym => 2 })
+      end
+    end
+
     include_examples 'unauthorized requests'
   end
 
