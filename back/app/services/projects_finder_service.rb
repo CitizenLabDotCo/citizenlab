@@ -113,7 +113,7 @@ class ProjectsFinderService
 
     if @filter_by.in? %w[finished finished_and_archived]
       published_scope = base_scope.where(admin_publication: AdminPublication.published)
-      finished_scope = joins_last_phases_with_reports(published_scope).where(<<~SQL.squish, Time.zone.now)
+      finished_scope = self.class.joins_last_phases_with_reports(published_scope).where(<<~SQL.squish, Time.zone.now)
         last_phases.last_phase_end_at <= ? OR (reports.id IS NOT NULL AND reports.visible = true)
       SQL
       result = result.or(finished_scope)
@@ -121,11 +121,29 @@ class ProjectsFinderService
 
     if @filter_by.in? %w[archived finished_and_archived]
       archived_scope = base_scope.where(admin_publication: AdminPublication.archived)
-      archived_scope = joins_last_phases_with_reports(archived_scope)
+      archived_scope = self.class.joins_last_phases_with_reports(archived_scope)
       result = result.or(archived_scope)
     end
 
     order_by_created_at_and_id_with_distinct_on(result)
+  end
+
+  # The last phase of each project, and the report on it. A class method, as
+  # ImpactStatsService counts finished projects by the same rule.
+  def self.joins_last_phases_with_reports(projects)
+    projects
+      .joins(
+        'LEFT JOIN LATERAL (' \
+        'SELECT phases.id AS last_phase_id, phases.end_at AS last_phase_end_at ' \
+        'FROM phases ' \
+        'WHERE phases.project_id = projects.id ' \
+        'ORDER BY phases.end_at DESC ' \
+        'LIMIT 1' \
+        ') AS last_phases ON true'
+      )
+      .joins(
+        'LEFT JOIN report_builder_reports AS reports ON reports.phase_id = last_phases.last_phase_id'
+      )
   end
 
   private
@@ -168,22 +186,6 @@ class ProjectsFinderService
     Project.with(ordered_projects: ordered_projects_cte)
       .from('ordered_projects AS projects')
       .order('phaseless ASC, last_phase_end_at DESC, created_at ASC, id ASC')
-  end
-
-  def joins_last_phases_with_reports(projects)
-    projects
-      .joins(
-        'LEFT JOIN LATERAL (' \
-        'SELECT phases.id AS last_phase_id, phases.end_at AS last_phase_end_at ' \
-        'FROM phases ' \
-        'WHERE phases.project_id = projects.id ' \
-        'ORDER BY phases.end_at DESC ' \
-        'LIMIT 1' \
-        ') AS last_phases ON true'
-      )
-      .joins(
-        'LEFT JOIN report_builder_reports AS reports ON reports.phase_id = last_phases.last_phase_id'
-      )
   end
 
   def user_requirements_service

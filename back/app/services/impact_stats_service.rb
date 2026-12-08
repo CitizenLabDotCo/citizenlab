@@ -28,18 +28,6 @@ class ImpactStatsService
     inputs_with_official_response
   ].freeze
 
-  # The last phase of each project, and the report on it, for projects_finished.
-  LAST_PHASE_AND_REPORT = <<~SQL.squish
-    LEFT JOIN LATERAL (
-      SELECT phases.id AS last_phase_id, phases.end_at AS last_phase_end_at
-      FROM phases
-      WHERE phases.project_id = projects.id
-      ORDER BY phases.end_at DESC
-      LIMIT 1
-    ) AS last_phases ON true
-    LEFT JOIN report_builder_reports AS reports ON reports.phase_id = last_phases.last_phase_id
-  SQL
-
   # An unknown scope raises rather than falling back to the platform, so a bad scope is
   # never answered with platform totals. Only a real true counts the link-only projects:
   # the value picks the cache key, and any other value must not store the larger total
@@ -153,7 +141,7 @@ class ImpactStatsService
   # The finder is not called because it always drops projects in draft folders, which
   # the set may hold. A spec keeps the two in step.
   def finished_projects(projects)
-    candidates = Project.where(id: projects).joins(LAST_PHASE_AND_REPORT)
+    candidates = ProjectsFinderService.joins_last_phases_with_reports(Project.where(id: projects))
 
     published = candidates
       .where(admin_publication: AdminPublication.published)
