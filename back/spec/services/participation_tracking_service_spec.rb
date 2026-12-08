@@ -68,6 +68,13 @@ RSpec.describe ParticipationTrackingService do
 
       expect(described_class.track?(create(:basket, phase: voting_project.phases.first, user: user))).to be true
     end
+
+    it 'is true for a reaction by the participant, but not for one made for someone else' do
+      idea = create(:idea, project: project)
+
+      expect(described_class.track?(create(:reaction, reactable: idea, user: user))).to be true
+      expect(described_class.track?(create(:reaction, reactable: idea, user: create(:user)))).to be false
+    end
   end
 
   describe '.export_includes' do
