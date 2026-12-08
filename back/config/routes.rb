@@ -406,7 +406,6 @@ Rails.application.routes.draw do
         end
 
         with_options controller: 'stats_reactions' do
-          get 'reactions_count'
           get 'reactions_by_topic'
           get 'reactions_by_project'
 
