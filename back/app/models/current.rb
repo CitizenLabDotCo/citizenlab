@@ -3,8 +3,9 @@
 class Current < ActiveSupport::CurrentAttributes
   attribute :tenant, :app_configuration
   attribute :location_headers
-  # The signed-in user of the request, read by ParticipationTrackingService.
-  attribute :request_user_id
+  # Whether this runs in a web request, and its signed-in user. Read by
+  # ParticipationTrackingService.
+  attribute :web_request, :request_user_id
 
   # Request origin ('mcp' or 'ai_assistant' during a tool run, else nil). Read by LogActivityJob
   # and ParticipationTrackingService.

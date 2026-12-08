@@ -232,6 +232,7 @@ class ApplicationController < ActionController::API
   end
 
   def set_current_request_user
+    Current.web_request = true
     Current.request_user_id = current_user&.id
   end
 end

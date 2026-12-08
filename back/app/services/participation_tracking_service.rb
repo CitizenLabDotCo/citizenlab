@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
-# When a participation may be tracked (see ParticipationLocationService).
-# Tracking also needs its own feature and project setting to be on.
+# The rules shared by every kind of participant tracking: when a participation
+# may be tracked, and which exports may include what was recorded. Each kind
+# (see ParticipationLocationService) also needs its own feature and project
+# setting to be on.
 class ParticipationTrackingService
   class << self
     def track?(trackable)
@@ -24,9 +26,11 @@ class ParticipationTrackingService
 
     # The request is only the participant's own when they post themselves: not
     # when a moderator posts on someone's behalf (e.g. typing up paper
-    # submissions) or a tool such as the MCP server creates it.
+    # submissions) or a tool such as the MCP server creates it. Outside a web
+    # request (jobs, imports) there is no participant request at all, even
+    # when both the author and the request user are nil.
     def posted_by_participant?(trackable)
-      Current.activity_channel.nil? && participant_id(trackable) == Current.request_user_id
+      !!Current.web_request && Current.activity_channel.nil? && participant_id(trackable) == Current.request_user_id
     end
 
     def participant_id(trackable)

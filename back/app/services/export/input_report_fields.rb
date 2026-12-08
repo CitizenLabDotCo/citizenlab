@@ -12,7 +12,8 @@ module Export
   #   AnswerFieldsForReport — how one field expands into answer columns
   #                           (matrix statements, "other"/follow-up answers);
   #   InputReportFields     — this class: the full column list in sheet order,
-  #                           plus computed columns (author, meta) and redaction;
+  #                           plus computed columns (author, meta, participant
+  #                           location) and redaction;
   #   CustomFieldForExport / ComputedFieldForReport — the uniform column objects
   #                           everything above returns.
   # The xlsx/pdf generators iterate `all`; the review endpoint lists
