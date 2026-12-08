@@ -279,6 +279,7 @@ describe('SurveyForm with logic', () => {
     expect(mockAddIdea).toHaveBeenCalledWith({
       phaseId: 'phase-1',
       requestBody: { choice: 'yes', publication_status: 'published' },
+      source: expect.any(Object),
     });
     expect(await screen.findByText('Thank you')).toBeInTheDocument();
   });
@@ -373,6 +374,7 @@ describe('SurveyForm with logic', () => {
         q_three: 'kept',
         publication_status: 'published',
       },
+      source: expect.any(Object),
     });
   });
 
@@ -402,10 +404,12 @@ describe('SurveyForm with logic', () => {
         q_three: 'kept',
         publication_status: 'published',
       }),
+      source: expect.any(Object),
     });
     expect(mockAddIdea).toHaveBeenCalledWith({
       phaseId: 'phase-1',
       requestBody: expect.not.objectContaining({ q_two: expect.anything() }),
+      source: expect.any(Object),
     });
   });
 
@@ -446,6 +450,7 @@ describe('SurveyForm with logic', () => {
     expect(mockAddIdea).toHaveBeenCalledWith({
       phaseId: 'phase-1',
       requestBody: { choice: 'no', publication_status: 'published' },
+      source: expect.any(Object),
     });
     expect(await screen.findByText('Thank you')).toBeInTheDocument();
     expect(screen.queryByText('Question Two')).not.toBeInTheDocument();

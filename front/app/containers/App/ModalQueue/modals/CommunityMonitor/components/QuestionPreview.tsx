@@ -8,6 +8,7 @@ import useCustomFields from 'api/custom_fields/useCustomFields';
 import { trackEventByName } from 'utils/analytics';
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
+import { notePopupClicked } from 'utils/ideaSource';
 
 import messages from '../messages';
 import tracks from '../tracks';
@@ -59,11 +60,12 @@ const QuestionPreview = ({
       // Track the popup interaction
       trackEventByName(tracks.communityMonitorPopupAnsweredAndRedirected);
 
+      const surveyPath = `/projects/${projectSlug}/surveys/new/${phaseId}`;
+      notePopupClicked(surveyPath);
+
       // Redirect to full survey page. Pass go_back so leaving the survey
       // returns the user here rather than to the (non-public) project page.
-      clHistory.push(
-        `/projects/${projectSlug}/surveys/new/${phaseId}?go_back=true`
-      );
+      clHistory.push(`${surveyPath}?go_back=true`);
     };
     if (fieldValue && !hasRedirected.current) {
       redirectToFullSurvey();
