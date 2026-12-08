@@ -70,6 +70,16 @@ RSpec.describe ReportBuilder::Queries::Analytics::InputStatus do
       expect(status_counts(result)).to eq({ proposed.id => 1, accepted.id => 1 })
     end
 
+    it 'does not count survey responses as inputs' do
+      survey_phase = create(:native_survey_phase)
+      create(:native_survey_response, created_at: times[0], project: survey_phase.project, phases: [survey_phase], creation_phase: survey_phase)
+
+      result = query.run_query
+
+      expect(status_counts(result)).to eq({ proposed.id => 2, accepted.id => 1 })
+      expect(result.first.first).to include('sum_feedback_none' => 2)
+    end
+
     it 'refuses a phase id, since it does not filter on it' do
       expect { query.run_query(phase_id: 'some-id') }.to raise_error(Pundit::NotAuthorizedError)
     end
