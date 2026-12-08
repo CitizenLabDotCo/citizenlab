@@ -68,9 +68,18 @@
   width: auto;
 }
 
+.frame[data-strip] {
+  gap: 5px;
+}
+
+/* The bottom strip is 38 high: 5 above its 28 high pieces and 5 below. The
+   workspace pads its bottom by 8, so the strip takes 3 of them. No spacing
+   token holds 5 or 3. */
 .footer {
   display: flex;
   justify-content: flex-end;
+  min-width: 0;
+  margin-bottom: -3px;
 }
 
 .emptySide {

@@ -5,7 +5,8 @@ const baseKey = { type: 'phase_chat' };
 const phaseChatsKeys = {
   all: () => [baseKey],
   lists: () => [{ ...baseKey, operation: 'list' }],
-  list: ({ phaseId }: { phaseId: string }) => [
+  // Without a phase: the user's chats in every phase they manage.
+  list: ({ phaseId }: { phaseId?: string }) => [
     { ...baseKey, operation: 'list', parameters: { phaseId } },
   ],
 } satisfies QueryKeys;

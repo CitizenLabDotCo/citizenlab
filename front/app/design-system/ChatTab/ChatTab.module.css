@@ -1,0 +1,107 @@
+/* The assistant's colours have no tokens yet; see the AI style of the revamp. */
+.tab {
+  --ai-new: #b9a5ff;
+}
+
+/* 28 high, radius 8, 64 to 240 wide; tabs share the strip and shrink evenly. */
+.tab {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 64px;
+  max-width: 240px;
+  height: var(--gv-size-28);
+  border-radius: var(--gv-radius-8);
+  color: var(--gv-text-secondary);
+  transition: background-color var(--gv-motion-duration-fast)
+      var(--gv-motion-easing-standard),
+    color var(--gv-motion-duration-fast) var(--gv-motion-easing-standard);
+}
+
+/* Hovered and current: surface/tab-selected, title text/primary, × shown. */
+.tab:hover,
+.tab[data-current],
+.tab:focus-within {
+  background: var(--gv-surface-selected-tab);
+  color: var(--gv-text-primary);
+}
+
+/* The × keeps its 28 px at the end, so the title never runs under it. */
+.open {
+  composes: ui from '../typography.module.css';
+  composes: ringInside from '../focus.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-6);
+  width: 100%;
+  min-width: 0;
+  height: var(--gv-size-28);
+  padding: 0 var(--gv-space-20) 0 var(--gv-space-8);
+  border-radius: var(--gv-radius-8);
+  color: inherit;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.status {
+  display: inline-flex;
+  flex: none;
+}
+
+/* The title fades over its last 8 px only when it overflows: a title that fits
+   ends before the faded padding. */
+.title {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline-end: var(--gv-space-8);
+  overflow: hidden;
+  /* Only the alpha of a mask counts: currentColor is opaque. */
+  mask-image: linear-gradient(
+    to right,
+    currentColor calc(100% - var(--gv-space-8)),
+    transparent
+  );
+}
+
+/* Unread: 6 px dot after the title. */
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: calc(-1 * var(--gv-space-2));
+  border-radius: 50%;
+  background: var(--ai-new);
+}
+
+.close {
+  composes: ringOutside from '../focus.module.css';
+  position: absolute;
+  top: var(--gv-space-6);
+  right: var(--gv-space-6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--gv-size-16);
+  height: var(--gv-size-16);
+  border-radius: var(--gv-radius-4);
+  color: var(--gv-icon-secondary);
+  visibility: hidden;
+  cursor: pointer;
+}
+
+.tab:hover .close,
+.tab[data-current] .close,
+.tab:focus-within .close {
+  visibility: visible;
+}
+
+.close[data-hovered] {
+  color: var(--gv-icon-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}

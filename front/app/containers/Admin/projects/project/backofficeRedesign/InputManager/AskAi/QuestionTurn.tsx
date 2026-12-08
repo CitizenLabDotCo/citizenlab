@@ -28,7 +28,11 @@ interface Props {
   inputTerm: string;
   // The cited input open beside the chat.
   openInputId: string | undefined;
-  onOpenCitation: (inputIds: string[], inputId: string) => void;
+  onOpenCitation: (
+    inputIds: string[],
+    inputId: string,
+    quotes: Record<string, string>
+  ) => void;
   onShowInputs: (inputIds: string[]) => void;
   onAsk: (question: string) => void;
   // Answers the question again, from the same inputs.
@@ -65,11 +69,13 @@ const QuestionTurn = ({
     follow_ups,
     new_inputs_count,
     deleted_input_ids,
+    quotes,
   } = question.attributes;
   const cited = answer ? citedIds(answer) : [];
   // A deleted input does not open, so moving between sources skips it.
   const openable = cited.filter((id) => !deleted_input_ids.includes(id));
-  const openCitation = (inputId: string) => onOpenCitation(openable, inputId);
+  const openCitation = (inputId: string) =>
+    onOpenCitation(openable, inputId, quotes);
   const deletedReason = formatMessage(messages.inputDeleted, { inputTerm });
 
   return (
@@ -99,6 +105,7 @@ const QuestionTurn = ({
         <div className={styles.answerBlock}>
           <AnswerText
             parts={parseAnswer(answer)}
+            quotes={quotes}
             citedIds={cited}
             deletedIds={deleted_input_ids}
             deletedReason={deletedReason}

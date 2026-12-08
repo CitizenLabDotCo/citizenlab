@@ -26,6 +26,17 @@
   flex-grow: 1;
 }
 
+/* The chat's name; a new chat is named "New chat". */
+.chatName {
+  composes: uiStrong from '../../../../../../../design-system/typography.module.css';
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--gv-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* The assistant star: this panel belongs to the assistant. */
 .star {
   flex-shrink: 0;
@@ -311,74 +322,34 @@
   background: var(--gv-surface-hovered);
 }
 
-/* A cited input opened from the chat */
-.pane,
-.paneBeside {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.pane {
-  flex-grow: 1;
-}
-
-.paneBeside {
-  flex: 0 0 40%;
-  border-inline-start: var(--gv-border-width-1) solid var(--gv-border-row);
-}
-
-.paneHeader {
-  display: flex;
-  align-items: center;
-  gap: var(--gv-space-4);
-  padding: var(--gv-space-8) var(--gv-space-12);
-  border-bottom: var(--gv-border-width-1) solid var(--gv-border-row);
-}
-
-.panePosition {
-  composes: ui from '../../../../../../../design-system/typography.module.css';
-  flex-grow: 1;
-  color: var(--gv-text-tertiary);
-}
-
-.paneBody {
-  flex-grow: 1;
-  min-height: 0;
-  padding: var(--gv-space-16);
-  overflow-y: auto;
-}
-
-.paneCard {
-  padding: var(--gv-space-20);
-  border: var(--gv-border-width-1) solid var(--gv-border-default);
-  border-radius: var(--gv-radius-10);
-}
-
-.paneFooter {
-  display: flex;
-  justify-content: flex-end;
-  padding: var(--gv-space-8) var(--gv-space-12);
-  border-top: var(--gv-border-width-1) solid var(--gv-border-row);
-}
-
-/* The bottom right of Manage */
-.bar {
+/* The bottom strip of Manage: the open chats, then Ask AI. */
+.strip {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--gv-space-8);
+  gap: var(--gv-space-2);
+  min-width: 0;
+}
+
+/* The tabs share what is left of the strip and shrink evenly. */
+.tabs {
+  display: flex;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  gap: var(--gv-space-2);
+  min-width: 0;
+  overflow: hidden;
 }
 
 /* A cited idea, as opened from the chat */
-.citedInput {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gv-space-12);
-}
-
 .citedInputTitle {
   composes: bodyStrong from '../../../../../../../design-system/typography.module.css';
   margin: 0;
   color: var(--gv-text-primary);
+}
+
+.citedInputMeta {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-tertiary);
 }

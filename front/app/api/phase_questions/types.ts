@@ -30,6 +30,8 @@ export interface IPhaseQuestionData {
     matched_count: number | null;
     // Questions AI suggests asking next.
     follow_ups: string[];
+    // Per cited input id, the words of the input the answer quotes.
+    quotes: Record<string, string>;
     feedback: PhaseQuestionFeedback | null;
     created_at: string;
     // When the answer was made; null until it is.

@@ -166,26 +166,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.backToAnswer',
     defaultMessage: 'Back to answer',
   },
-  citedPosition: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.citedPosition',
-    defaultMessage: '{position} of {count}',
-  },
-  previousInput: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.previousInput',
-    defaultMessage: 'Previous cited input',
-  },
-  nextInput: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.nextInput',
-    defaultMessage: 'Next cited input',
-  },
-  closeInput: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.closeInput',
-    defaultMessage: 'Close the input',
-  },
-  manageInput: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.manageInput',
-    defaultMessage: 'Manage this input',
-  },
   untitledInput: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.untitledInput',
     defaultMessage: 'Cited input {number}',
@@ -333,5 +313,113 @@ export default defineMessages({
       observation {This observation was deleted}
       other {This input was deleted}
     }`,
+  },
+  chatOptions: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.chatOptions',
+    defaultMessage: 'Chat options',
+  },
+  renameChat: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.renameChat',
+    defaultMessage: 'Rename',
+  },
+  deleteChat: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.deleteChat',
+    defaultMessage: 'Delete chat',
+  },
+  chatName: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.chatName',
+    defaultMessage: 'Chat name',
+  },
+  chatDeleted: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.chatDeleted',
+    defaultMessage: '"{name}" deleted',
+  },
+  undo: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.undo',
+    defaultMessage: 'Undo',
+  },
+  tabAnswering: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.tabAnswering',
+    defaultMessage: 'Answering',
+  },
+  tabNewAnswer: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.tabNewAnswer',
+    defaultMessage: 'New answer',
+  },
+  chatPlace: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.chatPlace',
+    defaultMessage: '{project} · {phase}',
+  },
+  sourcePosition: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.sourcePosition',
+    defaultMessage: `{inputTerm, select,
+      idea {Idea {position} of {count}}
+      option {Option {position} of {count}}
+      project {Project {position} of {count}}
+      question {Question {position} of {count}}
+      issue {Issue {position} of {count}}
+      contribution {Contribution {position} of {count}}
+      proposal {Proposal {position} of {count}}
+      initiative {Initiative {position} of {count}}
+      petition {Petition {position} of {count}}
+      comment {Comment {position} of {count}}
+      response {Response {position} of {count}}
+      suggestion {Suggestion {position} of {count}}
+      topic {Topic {position} of {count}}
+      post {Post {position} of {count}}
+      story {Story {position} of {count}}
+      observation {Observation {position} of {count}}
+      other {Input {position} of {count}}
+    }`,
+  },
+  previousSource: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.previousSource',
+    defaultMessage: 'Previous source',
+  },
+  nextSource: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.nextSource',
+    defaultMessage: 'Next source',
+  },
+  closeSource: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.closeSource',
+    defaultMessage: 'Close',
+  },
+  manageSource: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.manageSource',
+    defaultMessage: `{inputTerm, select,
+      idea {Manage this idea}
+      option {Manage this option}
+      project {Manage this project}
+      question {Manage this question}
+      issue {Manage this issue}
+      contribution {Manage this contribution}
+      proposal {Manage this proposal}
+      initiative {Manage this initiative}
+      petition {Manage this petition}
+      comment {Manage this comment}
+      response {Manage this response}
+      suggestion {Manage this suggestion}
+      topic {Manage this topic}
+      post {Manage this post}
+      story {Manage this story}
+      observation {Manage this observation}
+      other {Manage this input}
+    }`,
+  },
+  quotedPassage: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.quotedPassage',
+    defaultMessage: '“{quote}”',
+  },
+  anonymousAuthor: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.anonymousAuthor',
+    defaultMessage: 'Anonymous',
+  },
+  likesCount: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.likesCount',
+    defaultMessage: '{count, plural, one {# like} other {# likes}}',
+  },
+  commentsCount: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.commentsCount',
+    defaultMessage: '{count, plural, one {# comment} other {# comments}}',
   },
 });

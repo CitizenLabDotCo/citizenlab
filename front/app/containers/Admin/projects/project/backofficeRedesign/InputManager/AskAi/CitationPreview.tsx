@@ -9,18 +9,25 @@ import useCitedInputTitle from './useCitedInputTitle';
 interface Props {
   inputId: string;
   number: number;
+  // The words the answer quotes from the input.
+  quote: string | undefined;
 }
 
-// What a citation's tooltip says: the cited input, and what a press does.
+// What a citation's tooltip says: the cited input and the passage the answer
+// quotes, or else what a press does.
 // The tooltip only renders while open, so the input loads on hover.
-const CitationPreview = ({ inputId, number }: Props) => {
+const CitationPreview = ({ inputId, number, quote }: Props) => {
   const { formatMessage } = useIntl();
   const title = useCitedInputTitle(inputId, number);
 
   return (
     <span className={styles.citationPreview}>
       {title && <span className={styles.citationTitle}>{title}</span>}
-      <span>{formatMessage(messages.openThisInput)}</span>
+      <span>
+        {quote
+          ? formatMessage(messages.quotedPassage, { quote })
+          : formatMessage(messages.openThisInput)}
+      </span>
     </span>
   );
 };

@@ -23,8 +23,8 @@ import useReviewQueue from '../ReviewQueue/useReviewQueue';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
 import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
-import AskAiBar from './AskAi/AskAiBar';
 import AskAiPanel from './AskAi/AskAiPanel';
+import AskAiStrip from './AskAi/AskAiStrip';
 import CitedIdea from './AskAi/CitedIdea';
 import askAiMessages from './AskAi/messages';
 import useAiPlan from './AskAi/useAiPlan';
@@ -145,7 +145,7 @@ const InputManager = ({ project, phase }: Props) => {
     hasAutoTags
   );
   const untaggedCount = untaggedCounts?.data.attributes.total;
-  const askAi = useAskAi();
+  const askAi = useAskAi(phase.id);
   const reviewQueue = useReviewQueue(phase);
   const reviewView = reviewQueue.isOpen && (
     <ReviewView
@@ -318,7 +318,14 @@ const InputManager = ({ project, phase }: Props) => {
             countLabel={termCount}
             inputTerm={inputTerm}
             canAsk={aiPlan.hasQuestions}
-            renderInput={(ideaId) => <CitedIdea ideaId={ideaId} />}
+            renderInput={(ideaId, quote) => (
+              <CitedIdea
+                ideaId={ideaId}
+                projectId={project.id}
+                type={type}
+                quote={quote}
+              />
+            )}
             onManageInput={openPanel}
             onShowInputs={showOnly}
           />
@@ -327,7 +334,8 @@ const InputManager = ({ project, phase }: Props) => {
       asideWidth={askAi.width}
       isAsideExpanded={askAi.state.isExpanded}
       footer={
-        <AskAiBar
+        <AskAiStrip
+          projectId={project.id}
           phaseId={phase.id}
           askAi={askAi}
           canAsk={aiPlan.hasQuestions}

@@ -20,8 +20,8 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
-import AskAiBar from '../InputManager/AskAi/AskAiBar';
 import AskAiPanel from '../InputManager/AskAi/AskAiPanel';
+import AskAiStrip from '../InputManager/AskAi/AskAiStrip';
 import askAiMessages from '../InputManager/AskAi/messages';
 import useAiPlan from '../InputManager/AskAi/useAiPlan';
 import useAskAi from '../InputManager/AskAi/useAskAi';
@@ -139,7 +139,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     autoTags.length > 0
   );
   const untaggedCount = untaggedCounts?.data.attributes.total;
-  const askAi = useAskAi();
+  const askAi = useAskAi(phase.id);
   const reviewQueue = useReviewQueue(phase);
   const reviewView = reviewQueue.isOpen && (
     <ReviewView
@@ -422,7 +422,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
       asideWidth={askAi.width}
       isAsideExpanded={askAi.state.isExpanded}
       footer={
-        <AskAiBar
+        <AskAiStrip
+          projectId={project.id}
           phaseId={phase.id}
           askAi={askAi}
           canAsk={aiPlan.hasQuestions}

@@ -217,8 +217,7 @@
 
 /* The assistant's colours have no tokens yet; see the AI style of the revamp.
    Its buttons get darker on hover, never lighter. */
-.ai,
-.aiQuiet {
+.ai {
   --ai-ink: #7350de;
   --ai-btn: #9174eb;
   --ai-btn-off: #dfd8f4;
@@ -245,26 +244,6 @@
 .ai[aria-disabled='true'] {
   background: var(--ai-btn-off);
   opacity: 1;
-}
-
-/* AI quiet: the button that opens the assistant */
-.aiQuiet {
-  color: var(--gv-text-primary);
-}
-
-.aiQuiet .icon {
-  color: var(--ai-ink);
-}
-
-.aiQuiet[data-hovered]:not([aria-disabled='true']),
-.aiQuiet[data-pressed] {
-  background: var(--gv-surface-selected-tab);
-}
-
-/* Off, it is not the assistant acting: the star loses its colour. */
-.aiQuiet[data-disabled] .icon,
-.aiQuiet[aria-disabled='true'] .icon {
-  color: var(--gv-icon-tertiary);
 }
 
 /* Shrinks to share a row with a button beside it. */

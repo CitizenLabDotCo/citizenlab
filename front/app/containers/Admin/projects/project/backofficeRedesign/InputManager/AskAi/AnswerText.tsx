@@ -13,6 +13,8 @@ interface Props {
   parts: AnswerPart[];
   // The cited inputs in the order they are first cited: a citation's number.
   citedIds: string[];
+  // Per cited input, the words the answer quotes from it.
+  quotes: Record<string, string>;
   // Cited inputs deleted since: their chips stay, greyed, and do not open.
   deletedIds: string[];
   deletedReason: string;
@@ -25,6 +27,7 @@ interface Props {
 const AnswerText = ({
   parts,
   citedIds,
+  quotes,
   deletedIds,
   deletedReason,
   openInputId,
@@ -44,7 +47,11 @@ const AnswerText = ({
                   key={`${partIndex}-${inputId}`}
                   aria-label={formatMessage(messages.openCitation, { number })}
                   tooltip={
-                    <CitationPreview inputId={inputId} number={number} />
+                    <CitationPreview
+                      inputId={inputId}
+                      number={number}
+                      quote={quotes[inputId]}
+                    />
                   }
                   isCurrent={inputId === openInputId}
                   deletedReason={

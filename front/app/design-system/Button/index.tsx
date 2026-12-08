@@ -25,9 +25,7 @@ export type ButtonVariant =
   | 'quietDanger'
   | 'live'
   // The assistant's primary button, such as the Launch of Auto-tag.
-  | 'ai'
-  // Quiet, with the assistant's star: the button that opens the assistant.
-  | 'aiQuiet';
+  | 'ai';
 
 type LabelProps =
   | { children: ReactNode; 'aria-label'?: string }

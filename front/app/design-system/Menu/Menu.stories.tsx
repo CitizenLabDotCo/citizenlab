@@ -202,3 +202,27 @@ export const Empty: Story = {
     </MenuTrigger>
   ),
 };
+
+export const Records: Story = {
+  args: { children: null },
+  render: () => (
+    <MenuTrigger defaultOpen>
+      <Button hasMenu>Your chats</Button>
+      <Menu aria-label="Your chats" width={360}>
+        <MenuItem description="Collect ideas" count="29 minutes ago">
+          What do people ask for most about the parks along the canal?
+        </MenuItem>
+        <MenuItem description="Collect ideas" count="2 days ago">
+          Who took part?
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem
+          description="Budget participatif 2026 · Voting"
+          count="1 month ago"
+        >
+          Top priorities from the vote
+        </MenuItem>
+      </Menu>
+    </MenuTrigger>
+  ),
+};

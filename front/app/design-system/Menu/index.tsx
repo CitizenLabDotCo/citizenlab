@@ -36,6 +36,9 @@ type MenuProps = {
   placement?: 'bottom end';
   // One grey line instead of the items when there are none, e.g. "No auto tags yet".
   emptyState?: string;
+  // A list of records, such as earlier chats: wider, each label and
+  // description on one line, cut with "…".
+  width?: 360;
 };
 
 // Pair it with a design-system Button (hasMenu) inside MenuTrigger, or with a
@@ -50,6 +53,7 @@ const Menu = ({
   onAction,
   placement,
   emptyState,
+  width,
 }: MenuProps) => {
   // A MenuItem with a disabled reason takes focus but its action and selection are dropped.
   const reasonKeys = useReasonKeys();
@@ -74,6 +78,7 @@ const Menu = ({
         surfaces.dropdown,
         styles.popover,
         inCard && styles.cardPopover,
+        width === 360 && styles.width360,
       ]
         .filter(Boolean)
         .join(' ')}

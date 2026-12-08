@@ -2,11 +2,12 @@ import React, { ReactNode, useEffect, useRef, useState } from 'react';
 
 import ChatComposer from 'design-system/ChatComposer';
 import Icon from 'design-system/Icon';
-import IconButton from 'design-system/IconButton';
 import InlineStatus from 'design-system/InlineStatus';
 import ResizeHandle from 'design-system/ResizeHandle';
 import UnstyledButton from 'design-system/UnstyledButton';
 
+import usePhaseChats from 'api/phase_chats/usePhaseChats';
+import useRestoreChat from 'api/phase_chats/useRestoreChat';
 import usePhaseQuestionPreCheck from 'api/phase_question_pre_check/usePhaseQuestionPreCheck';
 import { isPending } from 'api/phase_questions/types';
 import useAskPhaseQuestion from 'api/phase_questions/useAskPhaseQuestion';
@@ -17,7 +18,7 @@ import { InputTerm } from 'api/phases/types';
 import { useIntl } from 'utils/cl-intl';
 
 import styles from './AskAi.module.css';
-import ChatMenu from './ChatMenu';
+import ChatHeader from './ChatHeader';
 import CitedInputPane from './CitedInputPane';
 import errorCode from './errorCode';
 import isConnectionError from './isConnectionError';
@@ -47,8 +48,9 @@ interface Props {
   inputTerm: InputTerm;
   // False when the plan has AI analysis but not questions.
   canAsk: boolean;
-  // Draws a cited input, opened from the chat.
-  renderInput: (inputId: string) => ReactNode;
+  // Draws a cited input, opened from the chat, with the words the answer
+  // quotes from it.
+  renderInput: (inputId: string, quote: string | undefined) => ReactNode;
   // Opens an input where it is managed: the manager's side panel.
   onManageInput: (inputId: string) => void;
   onShowInputs: (inputIds: string[]) => void;
@@ -73,21 +75,29 @@ const AskAiPanel = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const { state, dispatch, width, setWidth } = askAi;
-  const { data: questions } = usePhaseQuestions(phaseId, state.chatId);
+  const { data: questions, isError: isChatGone } = usePhaseQuestions(
+    phaseId,
+    state.chatId
+  );
+  const { data: chats } = usePhaseChats(phaseId, { enabled: canAsk });
+  const restoreChat = useRestoreChat();
   const ask = useAskPhaseQuestion();
   const regenerate = useRegeneratePhaseQuestion();
   const [draft, setDraft] = useState('');
   const bodyRef = useRef<HTMLDivElement>(null);
 
-  const turns = state.chatId ? questions?.data ?? [] : [];
+  // A chat deleted elsewhere shows as a new chat.
+  const chatId = isChatGone ? undefined : state.chatId;
+  const currentChat = chats?.data.find((item) => item.id === chatId);
+  const turns = chatId ? questions?.data ?? [] : [];
   const lastTurn = turns.at(-1);
   const scope = nextScope(state.pickedScope, turns.length > 0);
   const filters = scopeFilters(scope, scopeSources);
-  const { citation, isExpanded } = state;
+  const { citation, isExpanded, deletedChat } = state;
   const showsPaneOnly = !!citation && !isExpanded;
 
   const { data: preCheck } = usePhaseQuestionPreCheck(
-    { phaseId, chatId: state.chatId, filters },
+    { phaseId, chatId, filters },
     { enabled: canAsk }
   );
   const scopeCounts = {
@@ -132,14 +142,14 @@ const AskAiPanel = ({
     ask.mutate(variables, {
       onSuccess: (asked) => {
         setDraft('');
-        const chatId = asked.data.relationships.chat.data?.id;
-        if (chatId) dispatch({ type: 'asked', chatId });
+        const askedChatId = asked.data.relationships.chat.data?.id;
+        if (askedChatId) dispatch({ type: 'asked', chatId: askedChatId });
       },
     });
 
   const send = (question: string) => {
     if (askDisabledReason) return;
-    askWith({ phaseId, question, chatId: state.chatId, filters });
+    askWith({ phaseId, question, chatId, filters });
   };
 
   // A request that failed before AI could answer, said in the thread. The
@@ -161,6 +171,7 @@ const AskAiPanel = ({
   const pane = citation && (
     <CitedInputPane
       citation={citation}
+      inputTerm={inputTerm}
       isBesideChat={isExpanded}
       renderInput={renderInput}
       onMove={(step) => dispatch({ type: 'moveCitation', step })}
@@ -173,6 +184,21 @@ const AskAiPanel = ({
     <div className={styles.chat}>
       <div className={styles.body} ref={bodyRef}>
         <div className={styles.thread}>
+          {deletedChat && (
+            <InlineStatus
+              message={formatMessage(messages.chatDeleted, {
+                name: deletedChat.name,
+              })}
+              action={{
+                label: formatMessage(messages.undo),
+                onPress: () =>
+                  restoreChat.mutate(deletedChat.id, {
+                    onSuccess: () =>
+                      dispatch({ type: 'restored', chatId: deletedChat.id }),
+                  }),
+              }}
+            />
+          )}
           {turns.length === 0 ? (
             <div className={styles.empty}>
               <h3 className={styles.emptyTitle}>
@@ -210,8 +236,13 @@ const AskAiPanel = ({
                 openInputId={
                   citation ? citation.inputIds[citation.index] : undefined
                 }
-                onOpenCitation={(inputIds, inputId) =>
-                  dispatch({ type: 'openCitation', inputIds, inputId })
+                onOpenCitation={(inputIds, inputId, quotes) =>
+                  dispatch({
+                    type: 'openCitation',
+                    inputIds,
+                    inputId,
+                    quotes,
+                  })
                 }
                 onShowInputs={onShowInputs}
                 onAsk={send}
@@ -292,33 +323,7 @@ const AskAiPanel = ({
           onChange={setWidth}
         />
       )}
-      <div className={styles.header}>
-        <Icon name="sparkles-16" className={styles.star} />
-        <ChatMenu
-          phaseId={phaseId}
-          canAsk={canAsk}
-          chatId={state.chatId}
-          onOpenChat={(chatId) => dispatch({ type: 'openChat', chatId })}
-        />
-        <span className={styles.spacer} />
-        <IconButton
-          icon="minus-16"
-          aria-label={formatMessage(messages.minimise)}
-          onPress={() => dispatch({ type: 'minimise' })}
-        />
-        <IconButton
-          icon={isExpanded ? 'minimize-2-16' : 'maximize-2-16'}
-          aria-label={formatMessage(
-            isExpanded ? messages.exitExpand : messages.expand
-          )}
-          onPress={() => dispatch({ type: 'toggleExpanded' })}
-        />
-        <IconButton
-          icon="x-16"
-          aria-label={formatMessage(messages.closeChat)}
-          onPress={() => dispatch({ type: 'close' })}
-        />
-      </div>
+      <ChatHeader askAi={askAi} chat={currentChat} />
       {showsPaneOnly ? (
         pane
       ) : (

@@ -1,14 +1,28 @@
-import { useReducer } from 'react';
+import { useEffect, useReducer } from 'react';
+
+import useAuthUser from 'api/me/useAuthUser';
 
 import { askAiReducer, initialAskAiState } from './askAiState';
+import { readOpenChats, writeOpenChats } from './openChatsStorage';
 import usePanelWidth from './usePanelWidth';
 
-// The Ask AI panel of a Manage view: what it shows, and how wide it is.
-const useAskAi = () => {
-  const [state, dispatch] = useReducer(askAiReducer, initialAskAiState);
+// The Ask AI panel of a Manage view: what it shows, how wide it is, and the
+// chats open in the strip, as the manager left them in this phase.
+const useAskAi = (phaseId: string) => {
+  const { data: authUser } = useAuthUser();
+  const userId = authUser?.data.id;
+  const [state, dispatch] = useReducer(askAiReducer, undefined, () => ({
+    ...initialAskAiState,
+    ...readOpenChats(userId, phaseId),
+  }));
   const [width, setWidth] = usePanelWidth();
+  const { visibility, chatId, tabs, seenAt } = state;
 
-  return { state, dispatch, width, setWidth };
+  useEffect(() => {
+    writeOpenChats(userId, phaseId, { visibility, chatId, tabs, seenAt });
+  }, [userId, phaseId, visibility, chatId, tabs, seenAt]);
+
+  return { state, dispatch, width, setWidth, userId };
 };
 
 export type AskAi = ReturnType<typeof useAskAi>;

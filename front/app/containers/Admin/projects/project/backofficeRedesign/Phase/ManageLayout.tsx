@@ -13,7 +13,8 @@ interface Props {
   // The aside takes the place of the side column and the list, which stay
   // mounted so they keep their state.
   isAsideExpanded?: boolean;
-  // A row under the columns, its content at the end, e.g. the Ask AI button.
+  // The bottom strip under the columns, its content at the end: Ask AI and
+  // the open chats.
   footer?: ReactNode;
   // A view that takes the place of the side column and the list, e.g. the
   // review queue. They stay mounted, so they keep their state.
@@ -40,7 +41,7 @@ const ManageLayout = ({
       : { flexBasis: asideWidth, width: asideWidth };
 
   return (
-    <div className={styles.frame}>
+    <div className={styles.frame} data-strip={!!footer || undefined}>
       <div
         className={styles.layout}
         data-aside-expanded={isExpanded || undefined}

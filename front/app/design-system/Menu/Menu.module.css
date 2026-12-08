@@ -7,6 +7,18 @@
   width: 190px;
 }
 
+/* A list of records: one line per label and description. */
+.popover.width360 {
+  width: 360px;
+}
+
+.width360 .label,
+.width360 .description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* A submenu is navigation inside the menu: it fades in at once and leaves in the same frame. */
 .popover[data-trigger='SubmenuTrigger'][data-entering] {
   animation: submenu-fade var(--gv-motion-duration-instant)

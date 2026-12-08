@@ -1,0 +1,94 @@
+/* The assistant's colours have no tokens yet; see the AI style of the revamp. */
+.group {
+  --ai-ink: #7350de;
+}
+
+/* 28 high, radius 8. Hover and open: surface/tab-selected. */
+.group {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--gv-size-28);
+  border-radius: var(--gv-radius-8);
+  transition: background-color var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.group:not([data-disabled]):hover,
+.group[data-open],
+.group:has(:focus-visible) {
+  background: var(--gv-surface-selected-tab);
+}
+
+/* Ask AI: assistant star 16 + UI strong 13/20. */
+.ask {
+  composes: uiStrong from '../typography.module.css';
+  composes: ringInside from '../focus.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gv-space-6);
+  height: var(--gv-size-28);
+  padding: 0 var(--gv-space-8);
+  border-radius: var(--gv-radius-8);
+  color: var(--gv-text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.star {
+  color: var(--ai-ink);
+}
+
+/* Locked or disabled: text/tertiary, no hover, the star loses its colour. */
+.group[data-disabled] .ask {
+  color: var(--gv-text-tertiary);
+  cursor: default;
+}
+
+.group[data-disabled] .star {
+  color: var(--gv-icon-tertiary);
+}
+
+/* New chat and Your chats: hidden at rest, 0 to 56 wide in 280 ms. */
+.more {
+  display: inline-flex;
+  align-items: center;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 280ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.group:hover .more,
+.group[data-open] .more,
+.group:has(:focus-visible) .more {
+  max-width: var(--gv-space-56);
+  opacity: 1;
+}
+
+/* Ghost 28. Inside the filled group an icon only darkens: nothing lightens. */
+.icon {
+  composes: ringInside from '../focus.module.css';
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--gv-size-28);
+  height: var(--gv-size-28);
+  border-radius: var(--gv-radius-8);
+  color: var(--gv-icon-secondary);
+  cursor: pointer;
+}
+
+.icon[data-hovered],
+.icon[aria-expanded='true'] {
+  color: var(--gv-icon-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group,
+  .more {
+    transition: none;
+  }
+}
