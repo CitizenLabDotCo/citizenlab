@@ -65,7 +65,7 @@ class ImpactStatsService
   end
 
   def participants(projects)
-    ParticipantsService.new.projects_participants_count(projects)
+    ParticipantsService.new.distinct_participants_count(projects)
   end
 
   def ideas(projects)

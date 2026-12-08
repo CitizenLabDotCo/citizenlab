@@ -238,7 +238,7 @@ describe ParticipantsService do
     end
   end
 
-  describe 'projects_participants_count' do
+  describe 'distinct_participants_count' do
     before_all do
       Analytics::PopulateDimensionsService.populate_types
     end
@@ -251,7 +251,7 @@ describe ParticipantsService do
       create(:idea, project: projects.last, author: participant)
       create(:idea, project: projects.last)
 
-      expect(service.projects_participants_count(Project.where(id: projects))).to eq 2
+      expect(service.distinct_participants_count(Project.where(id: projects))).to eq 2
     end
 
     it 'counts an anonymous author once per project' do
@@ -259,14 +259,14 @@ describe ParticipantsService do
       create(:idea, project: projects.first, author: author, anonymous: true)
       create(:idea, project: projects.last, author: author, anonymous: true)
 
-      expect(service.projects_participants_count(Project.where(id: projects))).to eq 2
+      expect(service.distinct_participants_count(Project.where(id: projects))).to eq 2
     end
 
     it 'ignores projects outside the set' do
       create(:idea, project: projects.first)
       create(:idea)
 
-      expect(service.projects_participants_count(Project.where(id: projects))).to eq 1
+      expect(service.distinct_participants_count(Project.where(id: projects))).to eq 1
     end
   end
 

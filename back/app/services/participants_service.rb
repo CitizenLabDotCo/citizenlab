@@ -111,14 +111,14 @@ class ParticipantsService
   # Returns the total count of all folder participants including anonymous posts - cached
   def folder_participants_count(folder)
     Rails.cache.fetch("#{folder.cache_key}/participant_count", expires_in: 1.day) do
-      projects_participants_count(folder.projects)
+      distinct_participants_count(folder.projects)
     end
   end
 
   # Distinct participants across the given projects, including anonymous posts. Someone
   # active in two projects counts once, except for anonymous posts: their author hash is
   # made per project, so the same anonymous author counts once per project.
-  def projects_participants_count(projects)
+  def distinct_participants_count(projects)
     Analytics::FactParticipation
       .where(dimension_project_id: projects)
       .distinct
