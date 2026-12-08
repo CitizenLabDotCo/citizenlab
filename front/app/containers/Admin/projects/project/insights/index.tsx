@@ -6,14 +6,18 @@ import {
   Button,
   Text,
   Dropdown,
-  DropdownListItem,
   Badge,
   colors,
 } from '@citizenlab/cl2-component-library';
 
 import DsBadge from 'design-system/Badge';
 import Disclosure from 'design-system/Disclosure';
-import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
+import Menu, {
+  MenuItem,
+  MenuSection,
+  MenuSeparator,
+  MenuTrigger,
+} from 'design-system/Menu';
 
 import useAddAnalysis from 'api/analyses/useAddAnalysis';
 import useAnalyses from 'api/analyses/useAnalyses';
@@ -35,6 +39,8 @@ import { useParams } from 'utils/router';
 
 import { getAnalysisScope } from '../../_shared/components/AnalysisBanner/utils';
 
+import ExportDropdownItem from './components/ExportDropdownItem';
+import ExportDropdownSection from './components/ExportDropdownSection';
 import DemographicsSection from './demographics/DemographicsSection';
 import getExportFilename from './getExportFilename';
 import styles from './Insights.module.css';
@@ -91,7 +97,6 @@ const InsightsContent = () => {
   const redesigned = useProjectBackofficeRedesign();
   const { formatMessage } = useIntl();
   const [dropdownOpened, setDropdownOpened] = useState(false);
-  const inputResponseExport = useInputResponseExport({ projectId, phaseId });
 
   const {
     downloadPdf,
@@ -113,6 +118,16 @@ const InsightsContent = () => {
   } = useWordExportContext();
 
   const isDownloading = isDownloadingPdf || isDownloadingWord;
+  const inputResponseExport = useInputResponseExport({
+    projectId,
+    phaseId,
+    // Same rules as the Export button: the charts must be ready, and one
+    // summary download at a time.
+    onDownloadResultsSummary:
+      allComponentsReady && !isDownloading
+        ? () => handleDownloadPdf()
+        : undefined,
+  });
   const exportError = pdfError || wordError;
 
   const getExportStatusText = () => {
@@ -210,44 +225,57 @@ const InsightsContent = () => {
     INPUT_RESPONSE_EXPORT_METHODS.includes(participationMethod);
 
   const exportOptions = (
-    <Box
-      p="8px"
-      display="flex"
-      flexDirection="column"
-      gap="4px"
-      style={{ whiteSpace: 'nowrap' }}
-    >
+    <Box p="8px" style={{ whiteSpace: 'nowrap' }}>
+      <ExportDropdownSection
+        title={formatMessage(messages.exportSectionResultsSummary)}
+      >
+        <ExportDropdownItem
+          label={formatMessage(messages.exportResultsSummaryPdf)}
+          description={formatMessage(
+            messages.exportResultsSummaryPdfDescription
+          )}
+          onClick={handleDownloadPdf}
+        />
+        <ExportDropdownItem
+          label={formatMessage(messages.exportResultsSummaryWord)}
+          description={formatMessage(
+            messages.exportResultsSummaryWordDescription
+          )}
+          onClick={handleDownloadWord}
+          badge={
+            <Badge color={colors.coolGrey600} className="inverse">
+              {formatMessage(projectFilesMessages.beta)}
+            </Badge>
+          }
+        />
+      </ExportDropdownSection>
       {showInputResponseExport && (
-        <>
-          <DropdownListItem
-            onClick={() => {
-              setDropdownOpened(false);
-              inputResponseExport.openPdfExportModal();
-            }}
-          >
-            <FormattedMessage {...messages.exportResponsesToPdf} />
-          </DropdownListItem>
-          <DropdownListItem
+        <ExportDropdownSection
+          title={formatMessage(messages.exportSectionIndividualResponses)}
+          withDivider
+        >
+          <ExportDropdownItem
+            label={formatMessage(messages.exportAllResponsesXlsx)}
+            description={formatMessage(
+              messages.exportAllResponsesXlsxDescription
+            )}
             onClick={() => {
               setDropdownOpened(false);
               inputResponseExport.openXlsxExportModal();
             }}
-          >
-            <FormattedMessage {...messages.exportResponsesToXlsx} />
-          </DropdownListItem>
-        </>
+          />
+          <ExportDropdownItem
+            label={formatMessage(messages.exportAllResponsesPdf)}
+            description={formatMessage(
+              messages.exportAllResponsesPdfDescription
+            )}
+            onClick={() => {
+              setDropdownOpened(false);
+              inputResponseExport.openPdfExportModal();
+            }}
+          />
+        </ExportDropdownSection>
       )}
-      <DropdownListItem onClick={handleDownloadPdf}>
-        <FormattedMessage {...messages.downloadPdf} />
-      </DropdownListItem>
-      <DropdownListItem onClick={handleDownloadWord}>
-        <Box display="inline-flex" alignItems="center" gap="6px">
-          <FormattedMessage {...messages.downloadWord} />
-          <Badge color={colors.coolGrey600} className="inverse">
-            {formatMessage(projectFilesMessages.beta)}
-          </Badge>
-        </Box>
-      </DropdownListItem>
     </Box>
   );
 
@@ -349,25 +377,66 @@ const InsightsContent = () => {
       <MenuTrigger>
         <Disclosure
           header="button"
-          title={formatMessage(messages.downloadInsights)}
+          title={formatMessage(messages.exportButton)}
           actionIcon="download-16"
           isPending={isDownloading}
           isDisabled={!allComponentsReady && !isDownloading}
         />
-        <Menu aria-label={formatMessage(messages.downloadInsights)}>
-          <MenuItem onAction={handleDownloadPdf}>
-            {formatMessage(messages.downloadPdf)}
-          </MenuItem>
-          <MenuItem
-            onAction={handleDownloadWord}
-            count={
-              <DsBadge use="note">
-                {formatMessage(projectFilesMessages.beta)}
-              </DsBadge>
-            }
+        <Menu aria-label={formatMessage(messages.exportButton)}>
+          <MenuSection
+            title={formatMessage(messages.exportSectionResultsSummary)}
           >
-            {formatMessage(messages.downloadWord)}
-          </MenuItem>
+            <MenuItem
+              icon="download-16"
+              onAction={handleDownloadPdf}
+              description={formatMessage(
+                messages.exportResultsSummaryPdfDescription
+              )}
+            >
+              {formatMessage(messages.exportResultsSummaryPdf)}
+            </MenuItem>
+            <MenuItem
+              icon="download-16"
+              onAction={handleDownloadWord}
+              description={formatMessage(
+                messages.exportResultsSummaryWordDescription
+              )}
+              count={
+                <DsBadge use="note">
+                  {formatMessage(projectFilesMessages.beta)}
+                </DsBadge>
+              }
+            >
+              {formatMessage(messages.exportResultsSummaryWord)}
+            </MenuItem>
+          </MenuSection>
+          {showInputResponseExport && (
+            <>
+              <MenuSeparator />
+              <MenuSection
+                title={formatMessage(messages.exportSectionIndividualResponses)}
+              >
+                <MenuItem
+                  icon="download-16"
+                  onAction={inputResponseExport.openXlsxExportModal}
+                  description={formatMessage(
+                    messages.exportAllResponsesXlsxDescription
+                  )}
+                >
+                  {formatMessage(messages.exportAllResponsesXlsx)}
+                </MenuItem>
+                <MenuItem
+                  icon="download-16"
+                  onAction={inputResponseExport.openPdfExportModal}
+                  description={formatMessage(
+                    messages.exportAllResponsesPdfDescription
+                  )}
+                >
+                  {formatMessage(messages.exportAllResponsesPdf)}
+                </MenuItem>
+              </MenuSection>
+            </>
+          )}
         </Menu>
       </MenuTrigger>
       {panelStatusText && <p className={styles.status}>{panelStatusText}</p>}
