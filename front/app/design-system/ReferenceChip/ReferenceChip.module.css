@@ -16,7 +16,7 @@
   padding: 0 var(--gv-space-4);
   border: var(--gv-border-width-1) solid transparent;
   border-radius: var(--gv-radius-4);
-  background: var(--gv-surface-muted);
+  background: var(--gv-surface-muted-hovered);
   color: var(--gv-text-secondary);
   vertical-align: baseline;
 }

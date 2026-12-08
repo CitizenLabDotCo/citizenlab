@@ -64,12 +64,13 @@
   );
 }
 
-/* Unread: 6 px dot after the title. */
+/* Unread: a 6 px dot, 6 px after the title. The title's faded padding
+   would push it 8 px further, so the dot steps back over it. */
 .dot {
   flex: none;
   width: 6px;
   height: 6px;
-  margin-inline-start: calc(-1 * var(--gv-space-2));
+  margin-inline-start: calc(-1 * var(--gv-space-8));
   border-radius: 50%;
   background: var(--ai-new);
 }
