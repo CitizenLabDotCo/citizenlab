@@ -71,6 +71,17 @@ RSpec.shared_examples 'device_trackable_participation' do |factory_name: nil|
 
         expect(ParticipationDevice.where(trackable: trackable)).to be_empty
       end
+
+      it 'leaves the device out of exports for a deleted participation that still has one' do
+        SettingsService.new.activate_feature!('participation_device_tracking')
+        use_browser
+        trackable.save!
+        # Skips the callbacks, like a participation deleted before they existed.
+        trackable.update_column(:publication_status, 'deleted')
+
+        expect(trackable.reload.participation_device).to be_present
+        expect(trackable.participation_device_for_export(:browser_name)).to be_nil
+      end
     end
 
     it 'does not prevent creation when tracking fails' do

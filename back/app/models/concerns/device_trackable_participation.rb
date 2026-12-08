@@ -13,10 +13,10 @@ module DeviceTrackableParticipation
   end
 
   # The value of one ParticipationDevice::EXPORT_COLUMNS attribute for
-  # exports. Blank when the participant chose to post anonymously, like the
-  # location.
+  # exports. Blank when the participant chose to post anonymously, and for
+  # deleted comments, like the location.
   def participation_device_for_export(attribute)
-    return if try(:anonymous?)
+    return if try(:anonymous?) || try(:deleted?)
 
     participation_device&.public_send(attribute)
   end
