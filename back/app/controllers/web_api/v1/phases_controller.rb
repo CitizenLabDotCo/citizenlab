@@ -5,11 +5,12 @@ class WebApi::V1::PhasesController < ApplicationController
   around_action :detect_invalid_timeline_changes, only: %i[create update destroy]
   before_action :set_phase, only: %i[
     show show_mini update destroy survey_results input_responses_pdf input_responses_pdf_result
-    input_responses_xlsx input_response_fields sentiment_by_quarter submission_count index_xlsx
-    delete_inputs show_progress common_ground_results review_setup_card
+    input_responses_pdf_estimate input_responses_xlsx input_response_fields sentiment_by_quarter
+    submission_count index_xlsx delete_inputs show_progress common_ground_results review_setup_card
   ]
   before_action :ensure_input_export_review, only: %i[
-    input_responses_pdf input_responses_pdf_result input_responses_xlsx input_response_fields
+    input_responses_pdf input_responses_pdf_result input_responses_pdf_estimate input_responses_xlsx
+    input_response_fields
   ]
 
   def index
@@ -172,8 +173,9 @@ class WebApi::V1::PhasesController < ApplicationController
   # Starts a background job (see Export::Pdf::InputResponsesJob) that renders
   # the input responses PDF (cover page + one card per response) and returns
   # its Jobs::Tracker for the frontend to poll. Field-level PII redaction is
-  # driven by `redacted_field_keys`. `cover_only` renders just the cover page
-  # synchronously (used by the live preview — it skips loading responses).
+  # driven by `redacted_field_keys`; `hide_unanswered` (default true) drops
+  # skipped questions. `cover_only` renders just the cover page synchronously
+  # (used by the live preview — it skips loading responses).
   #
   # Refuses with 409 while an export is already running: reusing that job
   # would silently apply someone else's redaction choices.
@@ -199,8 +201,9 @@ class WebApi::V1::PhasesController < ApplicationController
     end
   end
 
-  # Streams the PDF of export job `tracker_id`, only to the user who started
-  # it (the file reflects their reviewed redaction choices); 404 otherwise.
+  # Streams the PDF (or, for a large export, the ZIP of PDF parts) of export
+  # job `tracker_id`, only to the user who started it (the file reflects their
+  # reviewed redaction choices); 404 otherwise.
   def input_responses_pdf_result
     tracker = Jobs::Tracker.find_by(
       id: params[:tracker_id],
@@ -215,7 +218,29 @@ class WebApi::V1::PhasesController < ApplicationController
       .first
     return head :not_found unless result
 
-    send_data result.content.read, type: 'application/pdf', filename: result.name
+    type = File.extname(result.name) == '.zip' ? 'application/zip' : 'application/pdf'
+    send_data result.content.read, type: type, filename: result.name
+  end
+
+  # Estimates the size of the responses PDF for the chosen fields, so the
+  # admin sees it before starting the export. Renders a small sample
+  # synchronously (see Export::Pdf::InputResponsesEstimator).
+  def input_responses_pdf_estimate
+    estimate = I18n.with_locale(current_user.locale) do
+      estimator = Export::Pdf::InputResponsesEstimator.new(
+        @phase,
+        redacted_field_keys: params[:redacted_field_keys] || [],
+        hide_unanswered: hide_unanswered_from_params
+      )
+      { responses: estimator.responses, pages: estimator.pages, split: estimator.split? }
+    end
+
+    render json: { data: { type: 'input_responses_pdf_estimate', attributes: estimate } }
+  rescue GotenbergClient::Error, Faraday::Error, PDF::Reader::MalformedPDFError, PDF::Reader::UnsupportedFeatureError
+    # The estimate is only a hint: the modal hides it and the export still
+    # works, so a busy or unreachable Gotenberg, or a sample PDF that can't
+    # be read, is not a server error.
+    render json: { errors: { base: [{ error: 'estimate_unavailable' }] } }, status: :service_unavailable
   end
 
   # Generates an xlsx of input responses: the regular full data dump, minus the
@@ -361,8 +386,16 @@ class WebApi::V1::PhasesController < ApplicationController
         @phase,
         cover: cover_from_params,
         redacted_field_keys: params[:redacted_field_keys] || [],
-        locale: current_user.locale.to_s
+        locale: current_user.locale.to_s,
+        hide_unanswered: hide_unanswered_from_params
       )
+  end
+
+  # Unanswered questions are hidden unless the admin turns it off.
+  def hide_unanswered_from_params
+    return true if params[:hide_unanswered].nil?
+
+    ActiveModel::Type::Boolean.new.cast(params[:hide_unanswered])
   end
 
   def cover_from_params
