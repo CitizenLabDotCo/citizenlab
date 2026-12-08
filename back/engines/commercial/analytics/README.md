@@ -28,7 +28,10 @@ such as posts, participations, sessions
 
 The engine has no HTTP endpoint. The report builder's named queries
 (`ReportBuilder::Queries::Analytics::*`) build queries and run them through
-`Analytics::MultipleQueries`. To try a query, run it in the Rails console:
+`Analytics::MultipleQueries`. To try a query, run it in the Rails console.
+The dev console starts on the `localhost` tenant; use `switch('<host>')` for
+another tenant, and `Tenant.find_by(host: '<host>').switch!` outside the dev
+console.
 
 ```ruby
 results, errors, _paginations = Analytics::MultipleQueries.new.run(
