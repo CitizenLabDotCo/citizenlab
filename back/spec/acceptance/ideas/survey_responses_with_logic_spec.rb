@@ -34,7 +34,7 @@ resource 'Ideas' do
 
   before do
     skip_option = select_field.options.find_by(key: 'skip')
-    select_field.update!(logic: { rules: [{ if: skip_option.id, goto_page_id: page3.id }] })
+    store_logic(custom_form, page1.id => { jumps: [jump(select_field, :one_of, [skip_option.id], goto: page3)] })
   end
 
   def answer_rows(idea)

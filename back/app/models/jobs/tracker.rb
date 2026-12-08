@@ -131,7 +131,7 @@ module Jobs
     def job_errors
       jobs
         .where.not(expired_at: nil) # Only include jobs that have exhausted their retries.
-        .filter_map(&:last_error)
+        .flat_map(&:errors_to_report)
     end
 
     # True while que may still run a job of this tree, including one that was killed

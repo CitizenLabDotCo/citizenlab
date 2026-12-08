@@ -7532,7 +7532,7 @@ CREATE UNIQUE INDEX index_analytics_dimension_locales_on_name ON public.analytic
 -- Name: index_analytics_dimension_types_on_name_and_parent; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_analytics_dimension_types_on_name_and_parent ON public.analytics_dimension_types USING btree (name, parent);
+CREATE UNIQUE INDEX index_analytics_dimension_types_on_name_and_parent ON public.analytics_dimension_types USING btree (name, parent) NULLS NOT DISTINCT;
 
 
 --
@@ -11295,6 +11295,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261207180100'),
 ('20261207130000'),
 ('20261203150100'),
 ('20261203120000'),

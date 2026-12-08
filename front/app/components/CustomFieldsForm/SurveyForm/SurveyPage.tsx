@@ -21,7 +21,6 @@ import Feedback from 'components/HookForm/Feedback';
 
 import clHistory from 'utils/cl-router/history';
 import { handleHookFormSubmissionError } from 'utils/errorUtils';
-import { Program } from 'utils/formLogic/types';
 import { isPage } from 'utils/helperUtils';
 import { useLocation, useSearch } from 'utils/router';
 
@@ -56,7 +55,6 @@ const StyledForm = styled.form`
 type SurveyPage = {
   page: IFlatCustomField;
   pages: Pages;
-  logicProgram?: Program;
   pageQuestions: IFlatCustomField[];
   currentPageIndex: number;
   setCurrentPageIndex: React.Dispatch<React.SetStateAction<number>>;
@@ -91,7 +89,6 @@ type SurveyPage = {
 const SurveyPage = ({
   page,
   pages,
-  logicProgram,
   pageQuestions,
   lastPageIndex,
   participationMethod,
@@ -144,7 +141,6 @@ const SurveyPage = ({
 
   const nextPageNumber = determineNextPageNumber({
     pages,
-    program: logicProgram,
     currentPageIndex,
     formData: methods.watch(),
   });
@@ -173,7 +169,6 @@ const SurveyPage = ({
     const subscription = methods.watch((formData) => {
       getHiddenQuestionKeys({
         pages,
-        program: logicProgram,
         formData,
       }).forEach((key) => {
         const currentValue = methods.getValues(key);
@@ -188,7 +183,7 @@ const SurveyPage = ({
     });
 
     return () => subscription.unsubscribe();
-  }, [methods, pages, logicProgram]);
+  }, [methods, pages]);
 
   const onFormSubmit = async (formValues: FormValues) => {
     // Go to the project page if this is the last page.

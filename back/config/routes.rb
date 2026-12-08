@@ -398,7 +398,6 @@ Rails.application.routes.draw do
         end
 
         with_options controller: 'stats_comments' do
-          get 'comments_count'
           get 'comments_by_topic'
           get 'comments_by_project'
 
@@ -407,7 +406,6 @@ Rails.application.routes.draw do
         end
 
         with_options controller: 'stats_reactions' do
-          get 'reactions_count'
           get 'reactions_by_topic'
           get 'reactions_by_project'
 

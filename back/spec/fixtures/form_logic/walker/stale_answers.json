@@ -1,32 +1,38 @@
 {
   "description": "Answers that are left behind after the respondent changes an earlier answer.",
-  "programs": {
+  "forms": {
     "reroute": {
-      "pages": [
+      "fields": [
         {
           "id": "p1",
-          "fields": ["q1"],
-          "jumps": [
-            {"when": {"field": "q1", "op": "one_of", "value": ["a"]}, "goto": "p3"},
-            {"when": {"field": "q1", "op": "one_of", "value": ["b"]}, "goto": "p4"}
-          ]
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {"when": {"field": "q1", "op": "one_of", "value": ["a"]}, "goto": "p3"},
+              {"when": {"field": "q1", "op": "one_of", "value": ["b"]}, "goto": "p4"}
+            ]
+          }
         },
-        {"id": "p2", "fields": ["q2"]},
+        {"id": "q1", "input_type": "text"},
+        {"id": "p2", "input_type": "page"},
+        {"id": "q2", "input_type": "text"},
         {
           "id": "p3",
-          "fields": ["q3"],
-          "jumps": [{"when": {"field": "q3", "op": "one_of", "value": ["skip"]}, "goto": "p5"}]
+          "input_type": "page",
+          "logic": {"jumps": [{"when": {"field": "q3", "op": "one_of", "value": ["skip"]}, "goto": "p5"}]}
         },
-        {"id": "p4", "fields": ["q4"]},
-        {"id": "p5", "fields": ["q5"]}
-      ],
-      "fields": {"q3": {"required": true}, "q4": {"required": true}}
+        {"id": "q3", "input_type": "text", "required": true},
+        {"id": "p4", "input_type": "page"},
+        {"id": "q4", "input_type": "text", "required": true},
+        {"id": "p5", "input_type": "page"},
+        {"id": "q5", "input_type": "text"}
+      ]
     }
   },
   "cases": [
     {
       "description": "q1 = a goes to page 3, whose answer applies its own jump",
-      "program": "reroute",
+      "form": "reroute",
       "answers": {"q1": "a", "q3": "skip"},
       "expected": {
         "path": ["p1", "p3", "p5"],
@@ -37,7 +43,7 @@
     },
     {
       "description": "changing q1 to b drops the page 3 answer and skips its jump",
-      "program": "reroute",
+      "form": "reroute",
       "answers": {"q1": "b", "q3": "skip"},
       "expected": {
         "path": ["p1", "p4", "p5"],
@@ -48,7 +54,7 @@
     },
     {
       "description": "changing q1 to b keeps answers on pages that are still on the path",
-      "program": "reroute",
+      "form": "reroute",
       "answers": {"q1": "b", "q3": "skip", "q4": "x", "q5": "y"},
       "expected": {
         "path": ["p1", "p4", "p5"],
@@ -59,7 +65,7 @@
     },
     {
       "description": "clearing q1 walks every page from page 2, and page 3's own jump still applies",
-      "program": "reroute",
+      "form": "reroute",
       "answers": {"q3": "skip", "q4": "x", "q2": "z"},
       "expected": {
         "path": ["p1", "p2", "p3", "p5"],
@@ -70,30 +76,41 @@
     },
     {
       "description": "an answer on a skipped page does not trigger a jump later",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["a"], "next": "p3"},
-          {"id": "p2", "fields": ["b"]},
-          {"id": "p3", "fields": ["c"], "jumps": [{"when": {"field": "b", "op": "present"}, "goto": "end"}]},
-          {"id": "p4", "fields": ["d"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"next": "p3"}},
+          {"id": "a", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "b", "input_type": "text"},
+          {
+            "id": "p3",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "b", "op": "present"}, "goto": "end"}]}
+          },
+          {"id": "c", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "d", "input_type": "text"}
         ]
       },
       "answers": {"b": "stale"},
-      "expected": {
-        "path": ["p1", "p3", "p4"],
-        "visible_ids": ["a", "c", "d"],
-        "required_ids": [],
-        "answers": {}
-      }
+      "expected": {"path": ["p1", "p3", "p4"], "visible_ids": ["a", "c", "d"], "required_ids": [], "answers": {}}
     },
     {
       "description": "an answer on a skipped page counts as no answer later",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["a"], "next": "p3"},
-          {"id": "p2", "fields": ["b"]},
-          {"id": "p3", "fields": ["c"], "jumps": [{"when": {"field": "b", "op": "absent"}, "goto": "end"}]},
-          {"id": "p4", "fields": ["d"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"next": "p3"}},
+          {"id": "a", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "b", "input_type": "text"},
+          {
+            "id": "p3",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "b", "op": "absent"}, "goto": "end"}]}
+          },
+          {"id": "c", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "d", "input_type": "text"}
         ]
       },
       "answers": {"b": "stale"},
@@ -101,12 +118,13 @@
     },
     {
       "description": "a stale answer on a hidden question does not show its dependants",
-      "program": {
-        "pages": [{"id": "p1", "fields": ["a", "b", "c"]}],
-        "fields": {
-          "b": {"display": {"field": "a", "op": "eq", "value": 1}},
-          "c": {"display": {"field": "b", "op": "eq", "value": "x"}}
-        }
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text", "logic": {"display": {"field": "a", "op": "eq", "value": 1}}},
+          {"id": "c", "input_type": "text", "logic": {"display": {"field": "b", "op": "eq", "value": "x"}}}
+        ]
       },
       "answers": {"a": 2, "b": "x", "c": "y"},
       "expected": {"path": ["p1"], "visible_ids": ["a"], "required_ids": [], "answers": {"a": 2}}

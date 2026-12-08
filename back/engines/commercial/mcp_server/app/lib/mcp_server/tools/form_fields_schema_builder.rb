@@ -88,14 +88,9 @@ class McpServer::Tools::FormFieldsSchemaBuilder
     {
       id: {
         type: 'string',
-        description: 'UUID. Identifies the record to update; omit for new records.'
-      },
-      temp_id: {
-        type: 'string',
-        writeOnly: true,
         description: <<~DESC.squish
-          Handle to reference a new option from logic rules before it has an id.
-          Remapped to the real ID on save.
+          UUID. Identifies the record to update. A new record is created with the id it's
+          given: generate a new lowercase UUID to reference it from logic, or omit it.
         DESC
       }
     }
@@ -187,19 +182,27 @@ class McpServer::Tools::FormFieldsSchemaBuilder
       logic: {
         type: 'object',
         description: <<~DESC.squish
-          Branching logic. Native survey only. 
-          
-          Shape on selection fields:
-          { "rules": [{ "if": "<option_id|option temp_id|'any_other_answer'|'no_answer'>", "goto_page_id": "<page_id>" }] }. 
+          Branching logic. Native survey only. Only pages carry it; send `{}` on questions.
 
-          Shape on linear_scale and rating fields: the same, with "if" an integer from 1 to `maximum`
-          instead of an option id. Rules on any other value are dropped on save.
-          
-          Shape on pages: 
-          { "next_page_id": "<page_id>" }. 
-       
-          Option temp IDs are remapped to real IDs on save. A new page is referenced by the
-          id it's created with.
+          Shape on pages:
+          { "jumps": [{ "when": <condition>, "goto": "<page_id>|end" }], "next": "<page_id>|end" }.
+          The jumps run in order and the first one whose condition matches decides the next page;
+          if none matches, `next` does; without `next`, the following page comes next. A jump
+          starts from a question on the page or before it, to a later page.
+
+          A condition is one { "field": "<question_id>", "op": "<operator>", "value": ... }, in
+          one of the forms the form builder shows. Select: `one_of` with a list of exactly one
+          option id (that answer), or `none_of` with a list of option ids (any other answer).
+          Linear_scale and rating: `eq` with a number from 1 to `maximum` (that answer), or
+          `none_of` with a list of such numbers (any other answer). Any of them: `present` (any
+          answer) or `absent` (no answer), without a value. Older multiselect questions that
+          already have jumps keep supporting them, with `contains_any` (one option) and
+          `contains_other_than` in place of `one_of` and `none_of`; other multiselects can't
+          have jumps. Groups (`all`, `any`, `not`) and other operators are refused.
+
+          A new page or option is referenced by the id it's created with. Options that no
+          longer exist, values off the scale and `absent` on a required question are dropped on
+          save.
         DESC
       },
 

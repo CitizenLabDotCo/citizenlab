@@ -1,0 +1,527 @@
+{
+  "description": "The form as the walker sees it: disabled fields, the end and user fields pages, unknown targets and questions, and option keys looked up to option ids.",
+  "cases": [
+    {
+      "description": "leaves out disabled questions",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "size", "input_type": "number", "enabled": false, "required": true}
+        ]
+      },
+      "answers": {"colour": "red", "size": 3},
+      "expected": {"path": ["p1"], "visible_ids": ["colour"], "required_ids": ["colour"], "answers": {"colour": "red"}}
+    },
+    {
+      "description": "leaves out disabled pages, so their questions join the page before, like the form does",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "colour", "op": "present"}, "goto": "p3"}]}
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p2", "input_type": "page", "enabled": false},
+          {"id": "size", "input_type": "number"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "age", "input_type": "number"}
+        ]
+      },
+      "answers": {"colour": "red", "size": 1},
+      "expected": {
+        "path": ["p1", "p3"],
+        "visible_ids": ["colour", "size", "age"],
+        "required_ids": ["colour"],
+        "answers": {"colour": "red", "size": 1}
+      }
+    },
+    {
+      "description": "leaves out questions before the first page",
+      "form": {
+        "fields": [
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p1", "input_type": "page"}
+        ]
+      },
+      "answers": {"colour": "red"},
+      "expected": {"path": ["p1"], "visible_ids": [], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "looks an answer's option key up to its option id",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "colour", "op": "one_of", "value": ["blue-id"]}, "goto": "p3"}]}
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"colour": "blue"},
+      "expected": {
+        "path": ["p1", "p3"],
+        "visible_ids": ["colour"],
+        "required_ids": ["colour"],
+        "answers": {"colour": "blue"}
+      }
+    },
+    {
+      "description": "does not match an option key against an option key",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "colour", "op": "one_of", "value": ["blue"]}, "goto": "p3"}]}
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"colour": "blue"},
+      "expected": {
+        "path": ["p1", "p2", "p3"],
+        "visible_ids": ["colour"],
+        "required_ids": ["colour"],
+        "answers": {"colour": "blue"}
+      }
+    },
+    {
+      "description": "looks up every key of a multiple choice answer",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [{"when": {"field": "tags", "op": "contains_all", "value": ["a-id", "b-id"]}, "goto": "p3"}]
+            }
+          },
+          {
+            "id": "tags",
+            "input_type": "multiselect",
+            "options": [{"id": "a-id", "key": "a"}, {"id": "b-id", "key": "b"}]
+          },
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"tags": ["b", "a"]},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["tags"], "required_ids": [], "answers": {"tags": ["b", "a"]}}
+    },
+    {
+      "description": "keeps numbers as they are",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "score", "op": "one_of", "value": [1, 2]}, "goto": "p3"}]}
+          },
+          {"id": "score", "input_type": "linear_scale"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"score": 2},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["score"], "required_ids": [], "answers": {"score": 2}}
+    },
+    {
+      "description": "an answer whose option was deleted matches an excluding list, not an including one",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {"when": {"field": "colour", "op": "one_of", "value": ["red-id"]}, "goto": "p2"},
+                {"when": {"field": "colour", "op": "none_of", "value": ["red-id"]}, "goto": "p3"}
+              ]
+            }
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"colour": "gone"},
+      "expected": {
+        "path": ["p1", "p3"],
+        "visible_ids": ["colour"],
+        "required_ids": ["colour"],
+        "answers": {"colour": "gone"}
+      }
+    },
+    {
+      "description": "a list of deleted options never matches an including operator",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "colour", "op": "one_of", "value": ["gone-id"]}, "goto": "p3"}]}
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"colour": "red"},
+      "expected": {
+        "path": ["p1", "p2", "p3"],
+        "visible_ids": ["colour"],
+        "required_ids": ["colour"],
+        "answers": {"colour": "red"}
+      }
+    },
+    {
+      "description": "an excluding list of deleted options matches any answer",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "colour", "op": "none_of", "value": ["gone-id"]}, "goto": "p3"}]}
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"colour": "red"},
+      "expected": {
+        "path": ["p1", "p3"],
+        "visible_ids": ["colour"],
+        "required_ids": ["colour"],
+        "answers": {"colour": "red"}
+      }
+    },
+    {
+      "description": "never matches a jump on a disabled, unknown or page field, also inside groups",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {"when": {"field": "old", "op": "absent"}, "goto": "p3"},
+                {"when": {"field": "nope", "op": "absent"}, "goto": "p3"},
+                {"when": {"field": "p1", "op": "absent"}, "goto": "p3"},
+                {
+                  "when": {"any": [{"field": "colour", "op": "present"}, {"field": "old", "op": "present"}]},
+                  "goto": "p3"
+                },
+                {"when": {"not": {"field": "colour", "op": "present"}}, "goto": "p2"}
+              ]
+            }
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "old", "input_type": "number", "enabled": false},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["colour"], "required_ids": ["colour"], "answers": {}}
+    },
+    {
+      "description": "sends end to the end page",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "colour", "op": "present"}, "goto": "end"}]}
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p2", "input_type": "page"},
+          {"id": "the-end", "input_type": "page", "key": "form_end"}
+        ]
+      },
+      "answers": {"colour": "red"},
+      "expected": {
+        "path": ["p1", "the-end"],
+        "visible_ids": ["colour"],
+        "required_ids": ["colour"],
+        "answers": {"colour": "red"}
+      }
+    },
+    {
+      "description": "ends the walk on end when the form has no end page",
+      "form": {
+        "fields": [{"id": "p1", "input_type": "page", "logic": {"next": "end"}}, {"id": "p2", "input_type": "page"}]
+      },
+      "answers": {},
+      "expected": {"path": ["p1"], "visible_ids": [], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "sends end to the user fields page when it is in the form",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [{"when": {"field": "colour", "op": "one_of", "value": ["red-id"]}, "goto": "end"}],
+              "next": "the-end"
+            }
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p2", "input_type": "page"},
+          {"id": "user", "input_type": "page", "key": "user_page"},
+          {"id": "u_gender", "input_type": "select"},
+          {"id": "the-end", "input_type": "page", "key": "form_end"}
+        ]
+      },
+      "answers": {"colour": "red"},
+      "expected": {
+        "path": ["p1", "user", "the-end"],
+        "visible_ids": ["colour", "u_gender"],
+        "required_ids": ["colour"],
+        "answers": {"colour": "red"}
+      }
+    },
+    {
+      "description": "sends the end page to the user fields page when it is in the form",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [{"when": {"field": "colour", "op": "one_of", "value": ["red-id"]}, "goto": "end"}],
+              "next": "the-end"
+            }
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p2", "input_type": "page"},
+          {"id": "user", "input_type": "page", "key": "user_page"},
+          {"id": "u_gender", "input_type": "select"},
+          {"id": "the-end", "input_type": "page", "key": "form_end"}
+        ]
+      },
+      "answers": {"colour": "blue"},
+      "expected": {
+        "path": ["p1", "user", "the-end"],
+        "visible_ids": ["colour", "u_gender"],
+        "required_ids": ["colour"],
+        "answers": {"colour": "blue"}
+      }
+    },
+    {
+      "description": "sends an unknown target to the user fields page, so it is not skipped",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {
+            "id": "p2",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "colour", "op": "present"}, "goto": "nope"}], "next": "p1"}
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "user", "input_type": "page", "key": "user_page"},
+          {"id": "u_gender", "input_type": "select"},
+          {"id": "the-end", "input_type": "page", "key": "form_end"}
+        ]
+      },
+      "answers": {"colour": "red"},
+      "expected": {
+        "path": ["p1", "p2", "user", "the-end"],
+        "visible_ids": ["colour", "u_gender"],
+        "required_ids": ["colour"],
+        "answers": {"colour": "red"}
+      }
+    },
+    {
+      "description": "sends a backward target to the user fields page, so it is not skipped",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {
+            "id": "p2",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "colour", "op": "present"}, "goto": "nope"}], "next": "p1"}
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "user", "input_type": "page", "key": "user_page"},
+          {"id": "u_gender", "input_type": "select"},
+          {"id": "the-end", "input_type": "page", "key": "form_end"}
+        ]
+      },
+      "answers": {},
+      "expected": {
+        "path": ["p1", "p2", "user", "the-end"],
+        "visible_ids": ["colour", "u_gender"],
+        "required_ids": ["colour"],
+        "answers": {}
+      }
+    },
+    {
+      "description": "ends the walk on an unknown target when there is no user fields page",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "colour", "op": "present"}, "goto": "nope"}]}
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p2", "input_type": "page"}
+        ]
+      },
+      "answers": {"colour": "red"},
+      "expected": {"path": ["p1"], "visible_ids": ["colour"], "required_ids": ["colour"], "answers": {"colour": "red"}}
+    },
+    {
+      "description": "a jump without a target goes to the following page, also with a user fields page",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "colour", "op": "present"}, "goto": null}], "next": "the-end"}
+          },
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {"id": "p2", "input_type": "page"},
+          {"id": "user", "input_type": "page", "key": "user_page"},
+          {"id": "the-end", "input_type": "page", "key": "form_end"}
+        ]
+      },
+      "answers": {"colour": "red"},
+      "expected": {
+        "path": ["p1", "p2", "user", "the-end"],
+        "visible_ids": ["colour"],
+        "required_ids": ["colour"],
+        "answers": {"colour": "red"}
+      }
+    },
+    {
+      "description": "looks option keys up for display and required_if",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {
+            "id": "colour",
+            "input_type": "select",
+            "required": true,
+            "options": [{"id": "red-id", "key": "red"}, {"id": "blue-id", "key": "blue"}]
+          },
+          {
+            "id": "why",
+            "input_type": "text",
+            "logic": {
+              "display": {"field": "colour", "op": "one_of", "value": ["red-id"]},
+              "required_if": {"field": "colour", "op": "none_of", "value": ["blue-id"]}
+            }
+          }
+        ]
+      },
+      "answers": {"colour": "red"},
+      "expected": {
+        "path": ["p1"],
+        "visible_ids": ["colour", "why"],
+        "required_ids": ["colour", "why"],
+        "answers": {"colour": "red"}
+      }
+    },
+    {
+      "description": "shows a question whose display condition uses a question that is not in the form",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "why", "input_type": "text", "logic": {"display": {"field": "nope", "op": "present"}}}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1"], "visible_ids": ["why"], "required_ids": [], "answers": {}}
+    }
+  ]
+}

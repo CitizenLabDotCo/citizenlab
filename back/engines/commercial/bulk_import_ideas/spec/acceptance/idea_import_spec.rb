@@ -289,7 +289,7 @@ resource 'BulkImportIdeasImportIdeas' do
         before { create(:custom_field_answer, answerable: draft_ideas[0], key: 'select_field', value: 'option1') }
 
         example 'Checks only the required questions on the path the answers of each idea take', document: false do
-          select_field.update!(logic: { rules: [{ if: select_field.options.first.id, goto_page_id: form_end.id }] })
+          page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')] })
 
           do_request
           assert_status 200
@@ -297,8 +297,9 @@ resource 'BulkImportIdeasImportIdeas' do
           expect(draft_ideas.map { |idea| idea.reload.publication_status }).to eq %w[published draft]
         end
 
-        example 'Still checks required questions when every rule was removed', document: false do
-          select_field.update!(logic: { rules: [] })
+        example 'Still checks required questions when every jump was removed', document: false do
+          page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')] })
+          page1.reload.update!(logic: {})
 
           do_request
           assert_status 200
