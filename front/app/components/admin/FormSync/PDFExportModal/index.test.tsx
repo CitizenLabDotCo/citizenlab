@@ -118,7 +118,7 @@ describe('PDFExportModal form logic option', () => {
   });
 
   it('offers the logic option in the new back office version too', async () => {
-    setFieldLogic([{ next_page_id: 'p' }, {}]);
+    setFieldLogic([{ next: 'p' }, {}]);
     renderModal('panel');
 
     const checkbox = await screen.findByRole('checkbox', {
