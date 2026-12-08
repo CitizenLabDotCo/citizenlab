@@ -140,6 +140,8 @@ it('sends without text when a file is ready, and opens the file picker with +', 
 
   const input = container.querySelector('input[type="file"]');
   expect(input).toHaveAttribute('accept', '.pdf');
+  // Not taken over by the text field around it.
+  expect(input).not.toHaveAttribute('aria-label');
   if (!(input instanceof HTMLInputElement)) throw new Error('no file input');
   const file = new File(['text'], 'plan.pdf', { type: 'application/pdf' });
   await user.upload(input, file);

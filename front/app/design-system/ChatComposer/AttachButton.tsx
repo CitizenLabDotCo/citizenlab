@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { FileTrigger } from 'react-aria-components';
+import { FileTrigger, InputContext } from 'react-aria-components';
 
 import IconButton from '../IconButton';
 
@@ -28,14 +28,18 @@ const AttachButton = ({ attach }: { attach: Attach }) => {
   // A disabled + opens nothing: it only shows its reason.
   if (attach.disabledReason) return button;
 
+  // The composer's text field hands its props to every input inside it, so
+  // the file input would take the text's value and change handler without this.
   return (
-    <FileTrigger
-      acceptedFileTypes={attach.acceptedFileTypes}
-      allowsMultiple
-      onSelect={(list) => list && attach.onSelect(Array.from(list))}
-    >
-      {button}
-    </FileTrigger>
+    <InputContext.Provider value={null}>
+      <FileTrigger
+        acceptedFileTypes={attach.acceptedFileTypes}
+        allowsMultiple
+        onSelect={(list) => list && attach.onSelect(Array.from(list))}
+      >
+        {button}
+      </FileTrigger>
+    </InputContext.Provider>
   );
 };
 
