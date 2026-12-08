@@ -65,7 +65,14 @@ const BuildPanel = ({ projectId, phase, savedAttachments }: Props) => {
     projectId,
     phaseId: phase.id,
     savedAttachments,
-    onStage: () => setFilesChanged(true),
+    onStage: (attachments) => {
+      setFilesChanged(true);
+      preview.publish({
+        attachmentFileIds: attachments.map(
+          ({ relationships }) => relationships.file.data.id
+        ),
+      });
+    },
   });
 
   // Detached phases skip the timeline rules: their dates may overlap and stay

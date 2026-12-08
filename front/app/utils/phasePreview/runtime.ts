@@ -79,6 +79,42 @@ const jsonResponse = (body: JsonObject, status = 200) =>
     headers: { 'Content-Type': 'application/json' },
   });
 
+// The phase's files as the phone reads them, built from unsaved attachments.
+// Each file is already uploaded; only attaching it waits for the phase's save.
+const stagedPhaseFiles = async (
+  fileIds: string[],
+  originalFetch: typeof fetch,
+  origin: string,
+  init?: RequestInit
+): Promise<JsonObject> => {
+  const files = await Promise.all(
+    fileIds.map(async (fileId, ordering): Promise<JsonObject | null> => {
+      const response = await originalFetch(
+        new URL(`/web_api/v1/files/${fileId}`, origin),
+        init
+      );
+      if (!response.ok) return null;
+
+      const body: JsonObject = await response.json();
+      const attributes = object(object(body.data).attributes);
+      return {
+        id: fileId,
+        type: 'file',
+        attributes: {
+          file: { url: object(attributes.content).url ?? null },
+          ordering,
+          name: attributes.name,
+          size: attributes.size,
+          created_at: attributes.created_at,
+          updated_at: attributes.updated_at,
+        },
+      };
+    })
+  );
+
+  return { data: files.filter((file): file is JsonObject => file !== null) };
+};
+
 export const createPreviewFetch =
   (
     preview: PreviewSession,
@@ -133,6 +169,13 @@ export const createPreviewFetch =
 
       const local = preview.read(path, url.searchParams);
       if (local) return jsonResponse(local);
+
+      const fileIds = preview.snapshot.attachmentFileIds;
+      if (fileIds && path === `/phases/${preview.phaseId}/files`) {
+        return jsonResponse(
+          await stagedPhaseFiles(fileIds, originalFetch, origin, init)
+        );
+      }
 
       // Draft project inputs are readable to the manager, but public list hooks
       // otherwise filter them out before the preview can display them.
@@ -405,7 +448,10 @@ export const refreshPreviewQueries = (
   void queryClient.invalidateQueries({
     queryKey: phasesKeys.list({ projectId: next.project.id }),
   });
-  if (!isEqual(previous.attachmentIds, next.attachmentIds)) {
+  if (
+    !isEqual(previous.attachmentIds, next.attachmentIds) ||
+    !isEqual(previous.attachmentFileIds, next.attachmentFileIds)
+  ) {
     void queryClient.invalidateQueries({ queryKey: phaseFilesKeys.all() });
   }
   if (lifecycleChanged || participationChanged || settingsChanged) {

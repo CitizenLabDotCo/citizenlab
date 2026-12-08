@@ -14,6 +14,9 @@ export interface PreviewSnapshot {
   // The saved attachments, in order. The phone reads them itself; a change
   // here tells it to read them again.
   attachmentIds?: string[];
+  // Unsaved attachments, as the ids of their files in order. The phone shows
+  // these instead of the saved ones until the phase is saved.
+  attachmentFileIds?: string[];
 }
 
 export type Json = null | boolean | number | string | Json[] | JsonObject;
@@ -43,6 +46,9 @@ export const isPreviewSnapshot = (value: unknown): value is PreviewSnapshot =>
   (value.attachmentIds === undefined ||
     (Array.isArray(value.attachmentIds) &&
       value.attachmentIds.every((id) => typeof id === 'string'))) &&
+  (value.attachmentFileIds === undefined ||
+    (Array.isArray(value.attachmentFileIds) &&
+      value.attachmentFileIds.every((id) => typeof id === 'string'))) &&
   (value.lifecycle === undefined ||
     value.lifecycle === 'before' ||
     value.lifecycle === 'open' ||

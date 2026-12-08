@@ -37,7 +37,7 @@ const PhasePreview = ({ projectId, phase: givenPhase }: Props) => {
   // added since the page opened.
   const { data: cachedPhase } = usePhase(givenPhase?.id);
   const phase = givenPhase && (cachedPhase?.data ?? givenPhase);
-  const edits = usePhasePreviewDraft(phase?.id);
+  const { attachmentFileIds, ...edits } = usePhasePreviewDraft(phase?.id);
   const { data: attachments } = useFileAttachments({
     attachable_id: phase?.id,
     attachable_type: 'Phase',
@@ -69,6 +69,7 @@ const PhasePreview = ({ projectId, phase: givenPhase }: Props) => {
           phase,
           draft: edits,
           attachmentIds: attachments?.data.map(({ id }) => id),
+          attachmentFileIds,
         }}
         skeleton
       />

@@ -10,7 +10,10 @@ import React, {
 
 import { IUpdatedPhaseProperties } from 'api/phases/types';
 
-type PhasePreviewDraft = IUpdatedPhaseProperties;
+type PhasePreviewDraft = IUpdatedPhaseProperties & {
+  // The files of the phase's unsaved attachments, in their order.
+  attachmentFileIds?: string[];
+};
 
 interface DraftEntry {
   phaseId: string;

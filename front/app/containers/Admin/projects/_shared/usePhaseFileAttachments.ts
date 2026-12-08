@@ -40,7 +40,8 @@ interface Options {
   projectId: string;
   phaseId: string | undefined;
   savedAttachments: IFileAttachmentData[] | undefined;
-  onStage: () => void;
+  /** Gets the attachments as they now stand, before they're saved. */
+  onStage: (attachments: IFileAttachmentData[]) => void;
 }
 
 const usePhaseFileAttachments = ({
@@ -67,8 +68,9 @@ const usePhaseFileAttachments = ({
   const stage = (
     update: (current: IFileAttachmentData[]) => IFileAttachmentData[]
   ) => {
-    setStaged((staged) => update(staged ?? savedAttachments ?? []));
-    onStage();
+    const next = update(attachments);
+    setStaged(next);
+    onStage(next);
   };
 
   const attachFile = (file: IFileData) => {
