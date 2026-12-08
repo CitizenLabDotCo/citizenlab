@@ -124,6 +124,14 @@ module ReportBuilder
           ).serializable_hash
         end
 
+        # The report's version history: who changed it and when, newest first.
+        def edits
+          render json: EditSerializer.new(
+            report.edits.history.includes(:user),
+            params: jsonapi_serializer_params
+          ).serializable_hash
+        end
+
         # Composes the whole report layout with an LLM in the background and returns
         # the Jobs::Tracker for the frontend to poll. Overwrites whatever the layout
         # holds, which is why the frontend confirms first.
