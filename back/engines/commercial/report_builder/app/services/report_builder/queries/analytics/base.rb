@@ -31,7 +31,8 @@ class ReportBuilder::Queries::Analytics::Base < ReportBuilder::Queries::Base
     selects = columns.map do |key, expression|
       expression ? Arel.sql("#{expression} AS #{relation.connection.quote_column_name(key)}") : key
     end
-    relation.limit(MAX_ROWS).pluck(*selects).map { |values| keys.zip(Array.wrap(values)).to_h }
+    # pluck returns a bare value, not a list, when there is one column.
+    relation.limit(MAX_ROWS).pluck(*selects).map { |values| keys.zip(keys.one? ? [values] : values).to_h }
   end
 
   # A row whose dimension has no match is left out. The condition also makes Rails

@@ -109,6 +109,12 @@ RSpec.describe ReportBuilder::Queries::Analytics::Base do
       expect(query.send(:pluck_rows, sessions, 'count' => 'COUNT(*)')).to eq([{ 'count' => 3 }])
     end
 
+    it 'keeps a single column whose value is an array whole' do
+      rows = query.send(:pluck_rows, sessions, 'session_ids' => 'array_agg(id)')
+
+      expect(rows.sole['session_ids']).to match_array(Analytics::FactSession.pluck(:id))
+    end
+
     it 'returns at most MAX_ROWS rows' do
       stub_const("#{described_class}::MAX_ROWS", 2)
 
