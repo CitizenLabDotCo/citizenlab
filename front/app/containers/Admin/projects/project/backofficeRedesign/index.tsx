@@ -29,6 +29,7 @@ import PanelToggleButton from './PanelToggleButton';
 import { useParticipationPanel } from './ParticipationPanelContext';
 import GoesLiveNote from './Phase/GoesLiveNote';
 import MethodSettings from './Phase/MethodSettings';
+import useFieldsSettled from './Phase/useFieldsSettled';
 import { viewFromPathname, PhaseViewKey } from './Phase/usePhaseViews';
 import ViewContent from './Phase/ViewContent';
 import ProjectSetupPanel from './ProjectSetupPanel';
@@ -98,6 +99,8 @@ const ProjectWorkspace = ({
 
   const inPhase = !!(phase || draft || phasePending);
   const workspaceRef = useRef<HTMLDivElement>(null);
+  const fieldsRef = useRef<HTMLDivElement>(null);
+  const fieldsSettled = useFieldsSettled(fieldsRef, phase?.id);
   const wasSaving = useRef(false);
   const saving = pageSave?.saving ?? false;
 
@@ -183,9 +186,11 @@ const ProjectWorkspace = ({
         <PhasePanelSkeleton />
       ) : (
         <div className={editingTags ? styles.hidden : undefined}>
-          {sidePanel}
-          {settingsPanel}
-          <GoesLiveNote project={project} />
+          <div ref={fieldsRef}>{sidePanel}</div>
+          <div className={fieldsSettled ? undefined : styles.settling}>
+            {settingsPanel}
+            <GoesLiveNote project={project} />
+          </div>
         </div>
       )}
       {tagsOpened && (

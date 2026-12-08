@@ -101,20 +101,30 @@ const ImageFileRow = ({
           <img src={thumbnail} alt="" className={styles.thumbnailImage} />
         </div>
         <div className={styles.details}>
-          <p className={styles.name} title={image.name}>
-            {image.name}
-          </p>
-          <Text variant="small" tone="secondary">
-            <span className={styles.nowrap}>{returnFileSize(image.size)}</span>
-            {dimensions && (
-              <>
-                {' · '}
+          {/* A saved image is the server's resized copy: its file name, size
+              and dimensions aren't the ones the admin uploaded. */}
+          {image.remote ? (
+            <p className={styles.name}>{formatMessage(messages.savedImage)}</p>
+          ) : (
+            <>
+              <p className={styles.name} title={image.name}>
+                {image.name}
+              </p>
+              <Text variant="small" tone="secondary">
                 <span className={styles.nowrap}>
-                  {`${dimensions.width} × ${dimensions.height}`}
+                  {returnFileSize(image.size)}
                 </span>
-              </>
-            )}
-          </Text>
+                {dimensions && (
+                  <>
+                    {' · '}
+                    <span className={styles.nowrap}>
+                      {`${dimensions.width} × ${dimensions.height}`}
+                    </span>
+                  </>
+                )}
+              </Text>
+            </>
+          )}
           {stackActions && actions}
         </div>
         {!stackActions && actions}

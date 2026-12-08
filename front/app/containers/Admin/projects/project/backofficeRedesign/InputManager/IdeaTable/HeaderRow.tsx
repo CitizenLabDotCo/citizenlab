@@ -22,10 +22,12 @@ interface Props {
 }
 
 // The library's list widths; the others fit their longest values.
+// The library's widths for the list with every column on, so the input's text
+// keeps its room; long statuses wrap and tags stack.
 const COLUMN_WIDTHS: Partial<Record<ColumnKey, number>> = {
-  status: 160,
-  assignee: 88,
-  tags: 168,
+  status: 91,
+  assignee: 96,
+  tags: 130,
   likes: 56,
   published: 112,
   totalVotes: 200,

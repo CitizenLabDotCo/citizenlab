@@ -39,6 +39,8 @@ import { commentAdded } from '../../events';
 import messages from '../../messages';
 import tracks from '../../tracks';
 
+import UnpostedCommentGuard from './UnpostedCommentGuard';
+
 const StyledAvatar = styled(Avatar)`
   margin-left: -4px;
   margin-right: 5px;
@@ -244,14 +246,14 @@ const ParentCommentForm = ({
       <ScreenReaderOnly aria-live="polite" role="status">
         {commentCancelledMessage}
       </ScreenReaderOnly>
+      {isPanel && <UnpostedCommentGuard hasText={!hasEmptyError} />}
       {isPanel ? (
         <span className={panelStyles.formAvatar}>
           <DesignSystemAvatar
             size={24}
             tone="muted"
             initials={
-              authUser.data.attributes.first_name?.charAt(0).toUpperCase() ??
-              ''
+              authUser.data.attributes.first_name?.charAt(0).toUpperCase() ?? ''
             }
           />
         </span>

@@ -17,10 +17,15 @@
   min-width: 0;
 }
 
-/* The current level keeps its full name first; the links truncate before it. */
+/* The current level keeps its full name first; the links truncate before it.
+   A very long current name still leaves the levels above it some room. */
 .breadcrumb[data-current] {
   flex-shrink: 0;
   max-width: 100%;
+}
+
+.breadcrumb[data-current]:not(:first-child) {
+  max-width: 60%;
 }
 
 .text,

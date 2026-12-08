@@ -179,6 +179,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.event.delete',
     defaultMessage: 'Delete',
   },
+  savedImage: {
+    id: 'app.containers.Admin.projects.project.event.savedImage',
+    defaultMessage: 'Saved image',
+  },
   deleteImage: {
     id: 'app.containers.Admin.projects.project.event.deleteImage',
     defaultMessage: 'Delete image',

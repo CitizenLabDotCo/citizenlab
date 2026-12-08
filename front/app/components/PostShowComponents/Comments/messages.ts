@@ -266,4 +266,17 @@ export default defineMessages({
     id: 'app.containers.Comments.replyAsProjectTeam',
     defaultMessage: 'Reply as the project team',
   },
+  unpostedCommentTitle: {
+    id: 'app.containers.Comments.unpostedCommentTitle',
+    defaultMessage: 'Discard your comment?',
+  },
+  unpostedCommentDescription: {
+    id: 'app.containers.Comments.unpostedCommentDescription',
+    defaultMessage:
+      "Your comment hasn't been posted yet. If you leave now, it is lost.",
+  },
+  discardComment: {
+    id: 'app.containers.Comments.discardComment',
+    defaultMessage: 'Discard comment',
+  },
 });
