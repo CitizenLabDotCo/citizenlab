@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Naaffissaa peeruk",
   "app.containers.Admin.projects.project.event.replace": "Taarseruk",
   "app.containers.Admin.projects.project.event.replaceImage": "Assi taarseruk",
+  "app.containers.Admin.projects.project.event.savedImage": "Assiliaq toqqortaq",
   "app.containers.Admin.projects.project.event.untitledEvent": "Pisussaq ateqanngitsoq",
   "app.containers.Admin.projects.project.eventsSection": "Pisussat",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Isumassarsianik katersineq",

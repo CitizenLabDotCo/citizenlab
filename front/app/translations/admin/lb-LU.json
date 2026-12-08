@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Enddatum ewechhuelen",
   "app.containers.Admin.projects.project.event.replace": "Ersetzen",
   "app.containers.Admin.projects.project.event.replaceImage": "Bild ersetzen",
+  "app.containers.Admin.projects.project.event.savedImage": "Gespäichert Bild",
   "app.containers.Admin.projects.project.event.untitledEvent": "Event ouni Titel",
   "app.containers.Admin.projects.project.eventsSection": "Eventer",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Iddie sammelen",

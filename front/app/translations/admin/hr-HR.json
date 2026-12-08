@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Ukloni datum završetka",
   "app.containers.Admin.projects.project.event.replace": "Zamijeni",
   "app.containers.Admin.projects.project.event.replaceImage": "Zamijeni sliku",
+  "app.containers.Admin.projects.project.event.savedImage": "Spremljena slika",
   "app.containers.Admin.projects.project.event.untitledEvent": "Neimenovani događaj",
   "app.containers.Admin.projects.project.eventsSection": "Događanja",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Prikupite ideje",

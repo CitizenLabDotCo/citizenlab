@@ -2164,6 +2164,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Dileu'r dyddiad gorffen",
   "app.containers.Admin.projects.project.event.replace": "Amnewid",
   "app.containers.Admin.projects.project.event.replaceImage": "Amnewid delwedd",
+  "app.containers.Admin.projects.project.event.savedImage": "Delwedd wedi'i chadw",
   "app.containers.Admin.projects.project.event.untitledEvent": "Digwyddiad heb deitl",
   "app.containers.Admin.projects.project.eventsSection": "Digwyddiadau",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Casglu syniadau",

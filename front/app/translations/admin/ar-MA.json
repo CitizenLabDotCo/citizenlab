@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "إزالة تاريخ الانتهاء",
   "app.containers.Admin.projects.project.event.replace": "استبدال",
   "app.containers.Admin.projects.project.event.replaceImage": "استبدال الصورة",
+  "app.containers.Admin.projects.project.event.savedImage": "صورة محفوظة",
   "app.containers.Admin.projects.project.event.untitledEvent": "حدث بدون عنوان",
   "app.containers.Admin.projects.project.eventsSection": "فعاليات",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "جمع الأفكار",

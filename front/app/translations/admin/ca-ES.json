@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Elimina la data de finalització",
   "app.containers.Admin.projects.project.event.replace": "Substitueix",
   "app.containers.Admin.projects.project.event.replaceImage": "Substitueix la imatge",
+  "app.containers.Admin.projects.project.event.savedImage": "Imatge desada",
   "app.containers.Admin.projects.project.event.untitledEvent": "Esdeveniment sense títol",
   "app.containers.Admin.projects.project.eventsSection": "Esdeveniments",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Recollir idees",

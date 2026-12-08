@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Befejezési dátum eltávolítása",
   "app.containers.Admin.projects.project.event.replace": "Csere",
   "app.containers.Admin.projects.project.event.replaceImage": "Kép cseréje",
+  "app.containers.Admin.projects.project.event.savedImage": "Mentett kép",
   "app.containers.Admin.projects.project.event.untitledEvent": "Névtelen esemény",
   "app.containers.Admin.projects.project.eventsSection": "Események",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Ötletgyűjtés",

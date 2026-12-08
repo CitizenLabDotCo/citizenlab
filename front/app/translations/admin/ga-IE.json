@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Bain an dáta deiridh",
   "app.containers.Admin.projects.project.event.replace": "Athsholáthair",
   "app.containers.Admin.projects.project.event.replaceImage": "Athsholáthair an íomhá",
+  "app.containers.Admin.projects.project.event.savedImage": "Íomhá shábháilte",
   "app.containers.Admin.projects.project.event.untitledEvent": "Imeacht gan teideal",
   "app.containers.Admin.projects.project.eventsSection": "Imeachtaí",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Bailigh smaointe",

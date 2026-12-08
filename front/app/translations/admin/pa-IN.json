@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "ਸਮਾਪਤੀ ਮਿਤੀ ਹਟਾਓ",
   "app.containers.Admin.projects.project.event.replace": "ਬਦਲੋ",
   "app.containers.Admin.projects.project.event.replaceImage": "ਚਿੱਤਰ ਬਦਲੋ",
+  "app.containers.Admin.projects.project.event.savedImage": "ਸੇਵ ਕੀਤੀ ਤਸਵੀਰ",
   "app.containers.Admin.projects.project.event.untitledEvent": "ਬਿਨਾਂ ਸਿਰਲੇਖ ਵਾਲਾ ਈਵੈਂਟ",
   "app.containers.Admin.projects.project.eventsSection": "ਸਮਾਗਮ",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "ਵਿਚਾਰ ਇਕੱਠੇ ਕਰੋ",

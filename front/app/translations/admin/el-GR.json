@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Αφαίρεση ημερομηνίας λήξης",
   "app.containers.Admin.projects.project.event.replace": "Αντικατάσταση",
   "app.containers.Admin.projects.project.event.replaceImage": "Αντικατάσταση εικόνας",
+  "app.containers.Admin.projects.project.event.savedImage": "Αποθηκευμένη εικόνα",
   "app.containers.Admin.projects.project.event.untitledEvent": "Εκδήλωση χωρίς τίτλο",
   "app.containers.Admin.projects.project.eventsSection": "Εκδηλώσεις",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Συλλογή ιδεών",

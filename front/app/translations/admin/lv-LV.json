@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Noņemt beigu datumu",
   "app.containers.Admin.projects.project.event.replace": "Nomainīt",
   "app.containers.Admin.projects.project.event.replaceImage": "Nomainīt attēlu",
+  "app.containers.Admin.projects.project.event.savedImage": "Saglabāts attēls",
   "app.containers.Admin.projects.project.event.untitledEvent": "Pasākums bez nosaukuma",
   "app.containers.Admin.projects.project.eventsSection": "Pasākumi",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Apkopot idejas",

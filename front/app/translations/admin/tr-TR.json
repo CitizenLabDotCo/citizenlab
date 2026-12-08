@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Bitiş tarihini kaldır",
   "app.containers.Admin.projects.project.event.replace": "Değiştir",
   "app.containers.Admin.projects.project.event.replaceImage": "Görseli değiştir",
+  "app.containers.Admin.projects.project.event.savedImage": "Kaydedilen görsel",
   "app.containers.Admin.projects.project.event.untitledEvent": "Adsız etkinlik",
   "app.containers.Admin.projects.project.eventsSection": "Etkinlikler",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Fikir toplayın",

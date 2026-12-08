@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Einddatum verwijderen",
   "app.containers.Admin.projects.project.event.replace": "Vervangen",
   "app.containers.Admin.projects.project.event.replaceImage": "Afbeelding vervangen",
+  "app.containers.Admin.projects.project.event.savedImage": "Opgeslagen afbeelding",
   "app.containers.Admin.projects.project.event.untitledEvent": "Naamloze activiteit",
   "app.containers.Admin.projects.project.eventsSection": "Activiteiten",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Ideeën verzamelen",

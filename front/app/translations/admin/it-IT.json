@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Rimuovi data di fine",
   "app.containers.Admin.projects.project.event.replace": "Sostituisci",
   "app.containers.Admin.projects.project.event.replaceImage": "Sostituisci immagine",
+  "app.containers.Admin.projects.project.event.savedImage": "Immagine salvata",
   "app.containers.Admin.projects.project.event.untitledEvent": "Evento senza titolo",
   "app.containers.Admin.projects.project.eventsSection": "Eventi",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Raccogli idee",

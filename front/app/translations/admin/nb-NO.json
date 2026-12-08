@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Fjern sluttdato",
   "app.containers.Admin.projects.project.event.replace": "Erstatt",
   "app.containers.Admin.projects.project.event.replaceImage": "Erstatt bilde",
+  "app.containers.Admin.projects.project.event.savedImage": "Lagret bilde",
   "app.containers.Admin.projects.project.event.untitledEvent": "Navnløst arrangement",
   "app.containers.Admin.projects.project.eventsSection": "Arrangementer",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Samle inn idéer",

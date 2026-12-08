@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Poista päättymispäivä",
   "app.containers.Admin.projects.project.event.replace": "Korvaa",
   "app.containers.Admin.projects.project.event.replaceImage": "Korvaa kuva",
+  "app.containers.Admin.projects.project.event.savedImage": "Tallennettu kuva",
   "app.containers.Admin.projects.project.event.untitledEvent": "Nimetön tapahtuma",
   "app.containers.Admin.projects.project.eventsSection": "Tapahtumat",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Kerää ideoita",

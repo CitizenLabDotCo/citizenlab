@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "Pašalinti pabaigos datą",
   "app.containers.Admin.projects.project.event.replace": "Pakeisti",
   "app.containers.Admin.projects.project.event.replaceImage": "Pakeisti paveikslėlį",
+  "app.containers.Admin.projects.project.event.savedImage": "Išsaugotas vaizdas",
   "app.containers.Admin.projects.project.event.untitledEvent": "Bevardis renginys",
   "app.containers.Admin.projects.project.eventsSection": "Renginiai",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "Rinkite idėjas",

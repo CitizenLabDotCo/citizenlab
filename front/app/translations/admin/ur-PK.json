@@ -2163,6 +2163,7 @@
   "app.containers.Admin.projects.project.event.removeEndDate": "اختتامی تاریخ ہٹائیں",
   "app.containers.Admin.projects.project.event.replace": "تبدیل کریں",
   "app.containers.Admin.projects.project.event.replaceImage": "تصویر تبدیل کریں",
+  "app.containers.Admin.projects.project.event.savedImage": "محفوظ کردہ تصویر",
   "app.containers.Admin.projects.project.event.untitledEvent": "بغیر عنوان والا ایونٹ",
   "app.containers.Admin.projects.project.eventsSection": "تقریبات",
   "app.containers.Admin.projects.project.examplePhaseCollectIdeas": "خیالات جمع کریں",
