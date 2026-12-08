@@ -16,13 +16,13 @@ import IdeaOfficialFeedbackModal from 'components/admin/PostManager/components/I
 import CommentsSection from 'components/PostShowComponents/Comments/CommentsSection';
 import { CommentsVariantContext } from 'components/PostShowComponents/Comments/commentsVariant';
 import OfficialFeedback from 'components/PostShowComponents/OfficialFeedback';
-import UserName from 'components/UI/UserName';
 
 import { FormattedMessage } from 'utils/cl-intl';
 
 import messages from '../messages';
 
 import AssigneeProperty from './AssigneeProperty';
+import AuthorName from './AuthorName';
 import AutoTagsProperty from './AutoTagsProperty';
 import CommonGroundReactions from './CommonGroundReactions';
 import IdeaContent from './IdeaContent';
@@ -59,7 +59,7 @@ const IdeaOverview = ({
 }: Props) => {
   const localize = useLocalize();
   const locale = useLocale();
-  const { attributes, relationships } = idea;
+  const { attributes } = idea;
   const isProposals = type === 'ProjectProposals';
   // Statements can't move into other phases, which only list idea phases.
   const showPhases =
@@ -77,17 +77,7 @@ const IdeaOverview = ({
           <span>
             <FormattedMessage
               {...messages.postedBy}
-              values={{
-                // UserName draws its own text, so it gets the size and colour of the line.
-                author: (
-                  <UserName
-                    userId={relationships.author?.data?.id ?? null}
-                    anonymous={attributes.anonymous}
-                    fontSize={12}
-                    color="var(--gv-text-primary)"
-                  />
-                ),
-              }}
+              values={{ author: <AuthorName idea={idea} /> }}
             />
           </span>
           {attributes.published_at && (
