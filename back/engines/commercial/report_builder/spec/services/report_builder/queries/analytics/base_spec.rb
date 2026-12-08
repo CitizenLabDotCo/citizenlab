@@ -5,29 +5,24 @@ require 'rails_helper'
 RSpec.describe ReportBuilder::Queries::Analytics::Base do
   subject(:query) { query_class.new(build(:user)) }
 
-  let(:query_class) do
-    Class.new(described_class) do
-      protected
+  let(:query_class) { Class.new(described_class) }
 
-      def query(**_props)
-        { fact: 'session', aggregations: { all: 'count' } }
-      end
-    end
-  end
+  describe '#without_admins_and_moderators' do
+    let(:sessions) { Analytics::FactSession.all }
 
-  describe '#run_query' do
     before do
       create(:session)
       create(:session, user_id: create(:user).id)
       create(:session, user_id: create(:admin).id)
+      create(:session, user_id: create(:project_moderator).id)
     end
 
-    it 'includes admins and moderators by default' do
-      expect(query.run_query).to eq([{ 'count' => 3 }])
+    it 'keeps every row when not asked to leave them out' do
+      expect(query.send(:without_admins_and_moderators, sessions, false).count).to eq(4)
     end
 
-    it 'leaves out admins and moderators when asked, without a role filter in the query' do
-      expect(query.run_query(exclude_admins_and_moderators: true)).to eq([{ 'count' => 2 }])
+    it 'leaves out admins and moderators, and keeps rows without a user' do
+      expect(query.send(:without_admins_and_moderators, sessions, true).count).to eq(2)
     end
   end
 
