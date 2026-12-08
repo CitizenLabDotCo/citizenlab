@@ -44,6 +44,9 @@ Analysis::Engine.routes.draw do
           post :regenerate, on: :member
         end
         resources :chats, only: %i[index], controller: 'phase_chats'
+        resource :auto_insights, only: %i[show], controller: 'phase_auto_insights' do
+          get :heatmap
+        end
       end
 
       resources :chats, only: %i[index update destroy] do

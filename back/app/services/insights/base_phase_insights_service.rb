@@ -21,6 +21,19 @@ module Insights
       insights_data(participations).merge(excluded_admin_and_moderator_participations: excluded_count)
     end
 
+    # The demographic questions of the phase: the user fields its permissions
+    # ask for, with their options.
+    def demographic_custom_fields
+      permissions_custom_fields_service = Permissions::PermissionsCustomFieldsService.new
+
+      custom_fields = phase_permissions.flat_map do |permission|
+        permissions_custom_fields_service.fields_for_permission(permission)
+      end.map(&:custom_field).uniq
+
+      # Eager load options to avoid N+1 queries
+      CustomField.where(id: custom_fields.map(&:id)).includes(:options).to_a
+    end
+
     private
 
     def exclude_admins_and_moderators?
@@ -167,16 +180,7 @@ module Insights
 
     def demographics_data(participations, participant_ids)
       participant_custom_field_values = participants_custom_field_values(participations, participant_ids)
-      permissions_custom_fields_service = Permissions::PermissionsCustomFieldsService.new
-
-      custom_fields = phase_permissions.flat_map do |permission|
-        permissions_custom_fields_service.fields_for_permission(permission)
-      end.map(&:custom_field).uniq
-
-      # Eager load options to avoid N+1 queries
-      custom_fields = CustomField.where(id: custom_fields.map(&:id)).includes(:options).to_a
-
-      custom_fields.filter_map do |custom_field|
+      demographic_custom_fields.filter_map do |custom_field|
         reference_distribution = nil
 
         result = {
