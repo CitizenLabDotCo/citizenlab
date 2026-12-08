@@ -14,7 +14,7 @@ module Analysis
         before_action :set_phase
 
         def create
-          file = Files::File.new(uploader: current_user)
+          file = Files::File.new(uploader: current_user, category: :ai_question)
           file.content_by_content = params.require(:file).permit(:content, :name).tap do |file_params|
             file_params.require(%i[content name])
           end
@@ -35,7 +35,7 @@ module Analysis
 
         # Removes a file the manager uploaded and has not sent yet.
         def destroy
-          Files::File.where(uploader: current_user).where.missing(:files_projects, :attachments)
+          Files::File.ai_question.where(uploader: current_user).where.missing(:files_projects, :attachments)
             .find(params[:id]).destroy!
 
           head :no_content

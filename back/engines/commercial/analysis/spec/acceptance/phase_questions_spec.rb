@@ -216,8 +216,8 @@ resource 'Phase questions' do
     end
 
     context 'with files' do
-      let(:plan) { create(:global_file, name: 'notes.txt', uploader: moderator) }
-      let(:report) { create(:global_file, name: 'minimal_pdf.pdf', uploader: moderator) }
+      let(:plan) { create(:global_file, category: 'ai_question', name: 'notes.txt', uploader: moderator) }
+      let(:report) { create(:global_file, category: 'ai_question', name: 'minimal_pdf.pdf', uploader: moderator) }
       let(:file_ids) { [plan.id, report.id] }
 
       example 'Ask a question with files' do
@@ -259,6 +259,14 @@ resource 'Phase questions' do
         expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'file_not_found'
       end
 
+      example '[error] Send a file that was not uploaded for a question', document: false do
+        plan.update!(category: 'report')
+        do_request
+
+        assert_status 422
+        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'file_not_found'
+      end
+
       example '[error] Send a file of the project\'s files', document: false do
         create(:files_project, file: plan, project:)
         do_request
@@ -268,7 +276,7 @@ resource 'Phase questions' do
       end
 
       example '[error] Send more than 5 files', document: false do
-        do_request(file_ids: Array.new(6) { create(:global_file, uploader: moderator).id })
+        do_request(file_ids: Array.new(6) { create(:global_file, category: 'ai_question', uploader: moderator).id })
 
         assert_status 422
         expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'too_many_files'
@@ -276,7 +284,7 @@ resource 'Phase questions' do
 
       example '[error] Send files that do not fit the LLM with the inputs', document: false do
         stub_const('Analysis::CitedQuestionService::TOKENS_PER_IMAGE', 1_000_000)
-        do_request(file_ids: [create(:global_file, name: 'logo.png', uploader: moderator).id])
+        do_request(file_ids: [create(:global_file, category: 'ai_question', name: 'logo.png', uploader: moderator).id])
 
         assert_status 422
         expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'files_too_large'
@@ -365,7 +373,7 @@ resource 'Phase questions' do
     end
 
     context 'with files' do
-      let(:file_ids) { [create(:global_file, name: 'logo.png', uploader: moderator).id] }
+      let(:file_ids) { [create(:global_file, category: 'ai_question', name: 'logo.png', uploader: moderator).id] }
 
       example_request 'Check whether the files fit the LLM with the inputs', document: false do
         assert_status 200
@@ -533,7 +541,7 @@ resource 'Phase questions' do
       end
 
       context 'with files' do
-        let(:plan) { create(:global_file, name: 'notes.txt', uploader: moderator) }
+        let(:plan) { create(:global_file, category: 'ai_question', name: 'notes.txt', uploader: moderator) }
 
         before { asked_here.update!(attached_files: [plan]) }
 

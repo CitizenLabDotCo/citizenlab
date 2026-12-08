@@ -177,7 +177,8 @@ module Analysis
             return false
           end
 
-          @files = Files::File.where(id: file_ids, uploader: current_user).where.missing(:files_projects, :attachments).to_a
+          @files = Files::File.ai_question.where(id: file_ids, uploader: current_user)
+            .where.missing(:files_projects, :attachments).to_a
           return true if @files.size == file_ids.size
 
           render_error(:file_not_found)

@@ -39,7 +39,7 @@ resource 'Phase question files' do
       expect(response_data[:attributes]).to eq(name: 'plan.pdf', size: 130, mime_type: 'application/pdf')
 
       file = Files::File.find(response_data[:id])
-      expect(file).to have_attributes(uploader: moderator, projects: [], ai_processing_allowed: false)
+      expect(file).to have_attributes(uploader: moderator, projects: [], ai_processing_allowed: false, category: 'ai_question')
     end
 
     example 'Take the type from the bytes, not from the browser', document: false do
@@ -80,7 +80,7 @@ resource 'Phase question files' do
   end
 
   delete 'web_api/v1/phases/:phase_id/question_files/:id' do
-    let(:file) { create(:global_file, uploader: moderator) }
+    let(:file) { create(:global_file, category: 'ai_question', uploader: moderator) }
     let(:id) { file.id }
 
     example_request 'Remove a file before sending it' do
@@ -89,7 +89,7 @@ resource 'Phase question files' do
     end
 
     context 'when someone else uploaded the file' do
-      let(:file) { create(:global_file, uploader: create(:admin)) }
+      let(:file) { create(:global_file, category: 'ai_question', uploader: create(:admin)) }
 
       example_request '[error] Remove a file of someone else', document: false do
         assert_status 404
@@ -103,6 +103,14 @@ resource 'Phase question files' do
       end
 
       example_request '[error] Remove a file sent with a question', document: false do
+        assert_status 404
+      end
+    end
+
+    context 'when the file was not uploaded for a question' do
+      let(:file) { create(:global_file, uploader: moderator) }
+
+      example_request '[error] Remove another file of the user', document: false do
         assert_status 404
       end
     end
