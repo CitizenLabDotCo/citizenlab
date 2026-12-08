@@ -78,9 +78,9 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.scopeChipList',
     defaultMessage: 'All {countLabel}',
   },
-  scopeChipFiltered: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.scopeChipFiltered',
-    defaultMessage: '{countLabel}, filtered',
+  scopeChipFiltered2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.scopeChipFiltered2',
+    defaultMessage: '{count} of {countLabel}',
   },
   scopeChipSelected: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.scopeChipSelected',

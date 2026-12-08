@@ -39,10 +39,14 @@ const ScopeMenu = ({
     count === undefined ? '…' : countLabel(count);
 
   const chipLabels: Record<NextScope, string> = {
-    list: formatMessage(
-      isFiltered ? messages.scopeChipFiltered : messages.scopeChipList,
-      { countLabel: label(counts.listed) }
-    ),
+    list: isFiltered
+      ? formatMessage(messages.scopeChipFiltered2, {
+          count: counts.listed ?? '…',
+          countLabel: label(counts.all),
+        })
+      : formatMessage(messages.scopeChipList, {
+          countLabel: label(counts.listed),
+        }),
     all: formatMessage(messages.scopeChipList, {
       countLabel: label(counts.all),
     }),
