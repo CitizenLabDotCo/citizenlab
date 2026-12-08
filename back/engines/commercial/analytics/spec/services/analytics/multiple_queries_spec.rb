@@ -49,16 +49,5 @@ describe Analytics::MultipleQueries do
         expect(described_class.new.run(query).first).to eq([[{ 'count' => 6 }], [{ 'count' => 6 }]])
       end
     end
-
-    context 'when original_url is present' do
-      subject(:service) { described_class.new(original_url: 'http://example.com') }
-
-      it 'returns paginations with urls' do
-        query = { fact: 'post', fields: 'id' }
-
-        _results, _errors, paginations = service.run(query)
-        expect(paginations[:first].to_s).to start_with('http://example.com')
-      end
-    end
   end
 end

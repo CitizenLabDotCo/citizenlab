@@ -2,8 +2,7 @@
 
 module Analytics
   class MultipleQueries
-    def initialize(original_url: nil, exclude_admins_and_moderators: false)
-      @original_url = original_url
+    def initialize(exclude_admins_and_moderators: false)
       @exclude_admins_and_moderators = exclude_admins_and_moderators
     end
 
@@ -35,7 +34,6 @@ module Analytics
           end
         end
       end
-      paginations = add_pagination_url(paginations)
 
       unless json_query_input.instance_of?(Array)
         results = results.first unless results.empty?
@@ -44,22 +42,6 @@ module Analytics
       end
 
       [results, errors, paginations]
-    end
-
-    private
-
-    def add_pagination_url(paginations)
-      return paginations if @original_url.nil?
-
-      paginations.map do |pagination|
-        pagination.transform_values do |params|
-          next unless params
-
-          parsed_url = URI.parse(@original_url)
-          parsed_url.query = params
-          parsed_url
-        end
-      end
     end
   end
 end
