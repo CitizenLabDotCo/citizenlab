@@ -121,3 +121,23 @@ export const AiTone: Story = {
     </Row>
   ),
 };
+
+export const Round: Story = {
+  render: () => (
+    <Row>
+      <IconButton
+        variant="bordered"
+        isRound
+        icon="plus-16"
+        aria-label="Add files"
+      />
+      <IconButton
+        variant="bordered"
+        isRound
+        icon="plus-16"
+        aria-label="Add files"
+        disabledReason="Up to 5 files. Remove one to add another"
+      />
+    </Row>
+  ),
+};

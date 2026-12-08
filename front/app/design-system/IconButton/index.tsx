@@ -65,6 +65,8 @@ type IconButtonProps = VariantProps & {
   size?: 28 | 24;
   // Ghost only. Ai: the assistant's star, for an action the assistant takes.
   tone?: 'default' | 'strong' | 'ai';
+  // A circle instead of radius 8, such as Add files in a chat composer.
+  isRound?: boolean;
   isDisabled?: boolean;
   // Looks disabled but stays focusable; the tooltip shows the reason instead of the aria-label.
   disabledReason?: ReactNode;
@@ -85,6 +87,7 @@ const IconButton = ({
   variant = 'ghost',
   size = 28,
   tone = 'default',
+  isRound = false,
   isSelected,
   isDisabled,
   disabledReason,
@@ -98,7 +101,7 @@ const IconButton = ({
 }: IconButtonProps) => {
   const className = `${styles.iconButton} ${styles[variant]} ${
     styles[`size${size}`]
-  } ${TONE_CLASSES[tone]}`;
+  } ${TONE_CLASSES[tone]}${isRound ? ` ${styles.round}` : ''}`;
 
   const hasReason = !!disabledReason;
 

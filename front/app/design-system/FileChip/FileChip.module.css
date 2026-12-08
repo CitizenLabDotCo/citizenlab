@@ -1,0 +1,57 @@
+/* 20 high, radius full, padding 0 8, gap 4, Small strong 12/16. The fill
+   #F4F6F8 has no token: --gv-surface-hovered (#F5F7F8) is the nearest. */
+.chip {
+  composes: smallStrong from '../typography.module.css';
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gv-space-4);
+  min-width: 0;
+  max-width: 100%;
+  height: var(--gv-size-20);
+  padding: 0 var(--gv-space-8);
+  border-radius: var(--gv-radius-full);
+  background: var(--gv-surface-hovered);
+  color: var(--gv-text-secondary);
+}
+
+.icon {
+  width: var(--gv-size-icon-14);
+  height: var(--gv-size-icon-14);
+  color: var(--gv-icon-secondary);
+}
+
+.name {
+  min-width: 0;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  flex-shrink: 0;
+  color: var(--gv-text-tertiary);
+}
+
+.chip[data-state='error'] .detail {
+  color: var(--gv-text-danger);
+}
+
+.remove {
+  composes: ringOutside from '../focus.module.css';
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--gv-size-icon-14);
+  height: var(--gv-size-icon-14);
+  border-radius: var(--gv-radius-full);
+  color: var(--gv-icon-secondary);
+  cursor: pointer;
+}
+
+.remove[data-hovered] {
+  background: var(--gv-surface-muted);
+  color: var(--gv-icon-primary);
+}

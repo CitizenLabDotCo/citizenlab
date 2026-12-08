@@ -24,6 +24,10 @@
   height: var(--gv-size-24);
 }
 
+.round {
+  border-radius: var(--gv-radius-full);
+}
+
 .iconButton[data-disabled],
 .iconButton[aria-disabled='true'] {
   opacity: var(--gv-opacity-disabled);

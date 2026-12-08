@@ -42,7 +42,19 @@
   opacity: 1;
 }
 
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gv-space-6);
+}
+
+/* Add files at the start, Send at the end. */
 .footer {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer > :last-child {
+  margin-inline-start: auto;
 }
