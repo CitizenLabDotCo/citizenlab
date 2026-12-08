@@ -54,12 +54,18 @@ class IdeaCustomFieldsService
     enabled_fields_with_other_options.select(&:supports_xlsx_import?)
   end
 
-  def fields_to_validate_on_import
-    # Currently we do not handle forms with logic, since we cannot validate required
-    # fields as the logic may hide required fields based on previous answers.
-    return [] if form_has_logic?
-
-    enabled_fields.select { |f| f.required? && !f.built_in? && f.supports_submission? }
+  # The required questions on the idea's path through the form's logic that it leaves
+  # unanswered. Built-in fields are left to the idea's own validations.
+  def unanswered_required_fields_on_import(idea)
+    fields = @import_fields ||= enabled_fields
+    @import_guard ||= FormLogic::SubmissionGuard.new(fields)
+    answer_values = idea.answer_values_by_key
+    values = fields.reject(&:page?).each_with_object({}) do |field, result|
+      value = answer_values[field.key]
+      result[field.key] = value unless value.nil?
+    end
+    missing_keys = @import_guard.call(values, publishing: true).missing_required_keys
+    fields.select { |f| missing_keys.include?(f.key) && !f.built_in? && f.supports_submission? }
   end
 
   def enabled_fields
@@ -111,19 +117,17 @@ class IdeaCustomFieldsService
   def duplicate_all_fields
     fields = all_fields
     logic_id_map = {}
-    logic_catch_all_values = %w[any_other_answer no_answer]
     copied_fields = fields.map do |field|
       # Duplicate fields to return with a new id
       copied_field = field.dup
       copied_field.id = SecureRandom.uuid
       logic_id_map[field.id] = copied_field.id
 
-      # Duplicate options to return them with a new id and a temp_id to enable logic copying
+      # Duplicate options with a new id, which the copied logic points to
       copied_options = field.options.map do |option|
         copied_option = option.dup
         copied_option.id = SecureRandom.uuid
-        copied_option.temp_id = "TEMP-ID-#{SecureRandom.uuid}"
-        logic_id_map[option.id] = copied_option.temp_id
+        logic_id_map[option.id] = copied_option.id
         copied_option
       end
       copied_field.options = copied_options
@@ -153,26 +157,14 @@ class IdeaCustomFieldsService
       copied_field
     end
 
-    # Update the logic
-    copied_fields.map do |field|
-      if field.logic['rules']
-        field.logic['rules'].map! do |rule|
-          rule['if'] = logic_id_map[rule['if']] unless logic_catch_all_values.include?(rule['if'])
-          rule['goto_page_id'] = logic_id_map[rule['goto_page_id']]
-          rule
-        end
-      elsif field.logic['next_page_id']
-        field.logic['next_page_id'] = logic_id_map[field.logic['next_page_id']]
-      end
-      field
+    # The logic points to the copies. Its targets are pages of the form or the end, as the rows
+    # can't point anywhere else.
+    copied_fields.each do |field|
+      field.logic = FormLogic::ReferenceWalker.remap(field.logic, logic_id_map)
     end
   end
 
   private
-
-  def form_has_logic?
-    all_fields.any? { |field| field.logic.present? && field.logic != { 'rules' => [] } }
-  end
 
   # @param fields [Enumerable<CustomField>]
   # @return [Array<CustomField>]

@@ -48,7 +48,7 @@ resource 'Idea Custom Fields' do
 
     let(:final_page) do
       {
-        id: '1234',
+        id: SecureRandom.uuid,
         key: 'form_end',
         title_multiloc: { 'en' => 'Final page' },
         description_multiloc: { 'en' => 'Thank you for participating!' },
@@ -837,21 +837,14 @@ resource 'Idea Custom Fields' do
           custom_fields: [
             {
               input_type: 'page',
-              page_layout: 'default'
+              page_layout: 'default',
+              logic: { jumps: [{ when: { field: field_to_update.id, op: 'present' }, goto: 'end' }] }
             },
             {
               id: field_to_update.id,
               title_multiloc: { 'en' => 'Select a value' },
               description_multiloc: { 'en' => 'Description of question' },
               required: true,
-              logic: {
-                rules: [
-                  {
-                    if: 'any_other_answer',
-                    goto_page_id: form_end_page.id
-                  }
-                ]
-              },
               enabled: true
             },
             final_page
@@ -861,6 +854,7 @@ resource 'Idea Custom Fields' do
         assert_status 200
         json_response = json_parse(response_body)
         expect(json_response[:data].size).to eq 3
+        expect(json_response[:data][0][:attributes][:logic]).to eq({ jumps: [{ when: { field: field_to_update.id, op: 'present' }, goto: 'end' }] })
         expect(json_response[:data][1][:attributes]).to match(default_attributes.merge({
           title_multiloc: { en: 'Select a value' },
           description_multiloc: { en: 'Description of question' },
@@ -868,11 +862,7 @@ resource 'Idea Custom Fields' do
           input_type: 'select',
           key: an_instance_of(String),
           ordering: 1,
-          required: true,
-          logic: { rules: [{
-            if: 'any_other_answer',
-            goto_page_id: form_end_page.id
-          }] }
+          required: true
         }))
       end
 
@@ -962,6 +952,60 @@ resource 'Idea Custom Fields' do
           expect(json_response_body[:included].pluck(:type)).to match_array(
             %w[image custom_field_option custom_field_option custom_form]
           )
+        end
+
+        example 'Add an option without an image', document: false do
+          request = {
+            custom_fields: [
+              { id: page.id, input_type: 'page', page_layout: 'default' },
+              {
+                id: field.id,
+                input_type: 'multiselect_image',
+                title_multiloc: { en: 'Inserted field' },
+                required: false,
+                enabled: true,
+                options: [
+                  { id: option1.id, title_multiloc: { en: 'Option 1' } },
+                  { id: option2.id, title_multiloc: { en: 'Option 2' } },
+                  { title_multiloc: { en: 'Option 3' }, image_id: '' }
+                ]
+              },
+              final_page
+            ]
+          }
+          do_request request
+
+          assert_status 200
+          option3 = field.options.reload.find_by(title_multiloc: { en: 'Option 3' })
+          expect(option3.image).to be_nil
+          expect(CustomFieldOptionImage.count).to eq 2
+        end
+
+        example 'Remove the image of an option that has none', document: false do
+          option3 = create(:custom_field_option, key: 'option3', custom_field: field)
+          request = {
+            custom_fields: [
+              { id: page.id, input_type: 'page', page_layout: 'default' },
+              {
+                id: field.id,
+                input_type: 'multiselect_image',
+                title_multiloc: { en: 'Inserted field' },
+                required: false,
+                enabled: true,
+                options: [
+                  { id: option1.id, title_multiloc: { en: 'Option 1' } },
+                  { id: option2.id, title_multiloc: { en: 'Option 2' } },
+                  { id: option3.id, title_multiloc: { en: 'Option 3' }, image_id: '' }
+                ]
+              },
+              final_page
+            ]
+          }
+          do_request request
+
+          assert_status 200
+          expect(option3.reload.image).to be_nil
+          expect(CustomFieldOptionImage.count).to eq 2
         end
 
         example 'Update an image on a custom field option' do
@@ -1100,7 +1144,7 @@ resource 'Idea Custom Fields' do
               enabled: true,
               options: [
                 {
-                  temp_id: SecureRandom.uuid,
+                  id: SecureRandom.uuid,
                   title_multiloc: { en: 'New option' },
                   image_id: option_image.id
                 }
@@ -1247,7 +1291,8 @@ resource 'Idea Custom Fields' do
           custom_fields: [
             {
               input_type: 'page',
-              page_layout: 'default'
+              page_layout: 'default',
+              logic: { jumps: [{ when: { field: field_to_update.id, op: 'unknown' }, goto: 'end' }] }
             },
             {
               # input_type is not given
@@ -1271,20 +1316,7 @@ resource 'Idea Custom Fields' do
                   title_multiloc: { 'en' => '' },
                   key: 'cat'
                 }
-              ],
-              logic: {
-                rules: [
-                  {
-                    if: 'cat',
-                    then: [
-                      {
-                        effect: 'show'
-                        # Missing goto_page_id
-                      }
-                    ]
-                  }
-                ]
-              }
+              ]
             },
             final_page
           ]
@@ -1308,8 +1340,8 @@ resource 'Idea Custom Fields' do
                 title_multiloc: [{ error: 'blank' }]
               }
             }
-            # Logic errors are not included
           }
+          # Logic errors are not included
         })
       end
 
@@ -1319,26 +1351,14 @@ resource 'Idea Custom Fields' do
           custom_fields: [
             {
               input_type: 'page',
-              page_layout: 'default'
+              page_layout: 'default',
+              logic: { jumps: [{ when: { field: field_to_update.id, op: 'unknown' }, goto: 'end' }] }
             },
             {
               id: field_to_update.id,
               title_multiloc: { 'en' => 'New title' },
               required: true,
-              enabled: true,
-              logic: {
-                rules: [
-                  {
-                    if: field_to_update.options.first.id,
-                    then: [
-                      {
-                        effect: 'show'
-                        # Missing goto_page_id
-                      }
-                    ]
-                  }
-                ]
-              }
+              enabled: true
             },
             final_page
           ]
@@ -1348,17 +1368,13 @@ resource 'Idea Custom Fields' do
         assert_status 422
         json_response = json_parse(response_body)
         expect(json_response[:errors]).to eq({
-          '0': {},
-          '1': {
-            logic: [
-              { error: 'invalid_structure' }
-            ]
-          },
+          '0': { logic: [{ error: 'unknown_operator', path: 'jumps.0.when', value: 'unknown' }] },
+          '1': {},
           '2': {}
         })
       end
 
-      example 'Replace logic of a field' do
+      example 'Replace the jumps of a page' do
         page1 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         field_to_update = create(
           :custom_field_linear_scale,
@@ -1367,7 +1383,7 @@ resource 'Idea Custom Fields' do
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        field_to_update.update!(logic: { rules: [{ if: 1, goto_page_id: page2.id }] })
+        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
         request = {
           custom_fields: [
             {
@@ -1377,7 +1393,8 @@ resource 'Idea Custom Fields' do
               title_multiloc: page1.title_multiloc,
               description_multiloc: page1.description_multiloc,
               required: false,
-              enabled: true
+              enabled: true,
+              logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 2 }, goto: page3.id }] }
             },
             {
               id: field_to_update.id,
@@ -1396,10 +1413,7 @@ resource 'Idea Custom Fields' do
               linear_scale_label_8_multiloc: {},
               linear_scale_label_9_multiloc: {},
               linear_scale_label_10_multiloc: {},
-              linear_scale_label_11_multiloc: {},
-              logic: {
-                rules: [{ if: 2, goto_page_id: page3.id }]
-              }
+              linear_scale_label_11_multiloc: {}
             },
             {
               id: page2.id,
@@ -1434,7 +1448,8 @@ resource 'Idea Custom Fields' do
             input_type: 'page',
             key: page1.key,
             ordering: 0,
-            page_layout: 'default'
+            page_layout: 'default',
+            logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 2 }, goto: page3.id }] }
           }),
           id: page1.id,
           type: 'custom_field',
@@ -1459,10 +1474,7 @@ resource 'Idea Custom Fields' do
             linear_scale_label_8_multiloc: field_to_update.linear_scale_label_8_multiloc.symbolize_keys,
             linear_scale_label_9_multiloc: field_to_update.linear_scale_label_9_multiloc.symbolize_keys,
             linear_scale_label_10_multiloc: field_to_update.linear_scale_label_10_multiloc.symbolize_keys,
-            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys,
-            logic: {
-              rules: [{ if: 2, goto_page_id: page3.id }]
-            }
+            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys
           }),
           id: field_to_update.id,
           type: 'custom_field',
@@ -1502,7 +1514,7 @@ resource 'Idea Custom Fields' do
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
         page4 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 4' }, description_multiloc: { 'en' => 'Page 4 description' })
-        page_to_update.update!(logic: { next_page_id: page3.id })
+        page_to_update.update!(logic: { 'next' => page3.id })
         request = {
           custom_fields: [
             {
@@ -1513,7 +1525,7 @@ resource 'Idea Custom Fields' do
               description_multiloc: page_to_update.description_multiloc,
               required: false,
               enabled: true,
-              logic: { next_page_id: page4.id }
+              logic: { next: page4.id }
             },
             {
               id: page2.id,
@@ -1558,7 +1570,7 @@ resource 'Idea Custom Fields' do
             page_layout: 'default',
             key: page_to_update.key,
             ordering: 0,
-            logic: { next_page_id: page4.id }
+            logic: { next: page4.id }
           }),
           id: page_to_update.id,
           type: 'custom_field',
@@ -1609,7 +1621,7 @@ resource 'Idea Custom Fields' do
         page_to_update = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        page_to_update.update!(logic: { next_page_id: page3.id })
+        page_to_update.update!(logic: { 'next' => page3.id })
         request = {
           custom_fields: [
             {
@@ -1620,7 +1632,7 @@ resource 'Idea Custom Fields' do
               description_multiloc: page_to_update.description_multiloc,
               required: false,
               enabled: true,
-              logic: { next_page_id: 'TEMP-ID-1' },
+              logic: { next: '00000000-0000-4000-8000-000000000a99' },
               constraints: {},
               random_option_ordering: false,
               include_in_printed_form: true,
@@ -1646,7 +1658,7 @@ resource 'Idea Custom Fields' do
               enabled: true
             },
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 4' },
@@ -1670,7 +1682,7 @@ resource 'Idea Custom Fields' do
             key: page_to_update.key,
             ordering: 0,
             page_layout: 'default',
-            logic: { next_page_id: json_response[:data][3][:id] }
+            logic: { next: json_response[:data][3][:id] }
           }),
           id: page_to_update.id,
           type: 'custom_field',
@@ -1722,14 +1734,14 @@ resource 'Idea Custom Fields' do
         request = {
           custom_fields: [
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'New page with logic' },
               description_multiloc: { 'en' => 'New page with logic description' },
               required: false,
               enabled: true,
-              logic: { next_page_id: 'TEMP-ID-2' }
+              logic: { next: '00000000-0000-4000-8000-000000000aa2' }
             },
             {
               id: existing_page.id,
@@ -1741,7 +1753,7 @@ resource 'Idea Custom Fields' do
               enabled: true
             },
             {
-              temp_id: 'TEMP-ID-2',
+              id: '00000000-0000-4000-8000-000000000aa2',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Target page' },
@@ -1765,7 +1777,7 @@ resource 'Idea Custom Fields' do
             key: nil,
             ordering: 0,
             page_layout: 'default',
-            logic: { next_page_id: json_response[:data][2][:id] }
+            logic: { next: json_response[:data][2][:id] }
           }),
           id: an_instance_of(String),
           type: 'custom_field',
@@ -1803,7 +1815,7 @@ resource 'Idea Custom Fields' do
         page_to_update = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        page_to_update.update!(logic: { next_page_id: page3.id })
+        page_to_update.update!(logic: { 'next' => page3.id })
         request = {
           custom_fields: [
             {
@@ -1888,7 +1900,7 @@ resource 'Idea Custom Fields' do
         page_to_update = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        page_to_update.update!(logic: { next_page_id: page3.id })
+        page_to_update.update!(logic: { 'next' => page3.id })
         request = {
           custom_fields: [
             {
@@ -1955,11 +1967,7 @@ resource 'Idea Custom Fields' do
           title_multiloc: { 'en' => 'Question 1 on page 1' }
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
-        field_to_update.update!(
-          logic: {
-            rules: [{ if: 1, goto_page_id: page2.id }]
-          }
-        )
+        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
         request = {
           custom_fields: [
             {
@@ -1969,7 +1977,8 @@ resource 'Idea Custom Fields' do
               title_multiloc: page1.title_multiloc,
               description_multiloc: page1.description_multiloc,
               required: false,
-              enabled: true
+              enabled: true,
+              logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 2 }, goto: '00000000-0000-4000-8000-000000000a99' }] }
             },
             {
               id: field_to_update.id,
@@ -1988,10 +1997,7 @@ resource 'Idea Custom Fields' do
               linear_scale_label_8_multiloc: {},
               linear_scale_label_9_multiloc: {},
               linear_scale_label_10_multiloc: {},
-              linear_scale_label_11_multiloc: {},
-              logic: {
-                rules: [{ if: 2, goto_page_id: 'TEMP-ID-1' }]
-              }
+              linear_scale_label_11_multiloc: {}
             },
             {
               id: page2.id,
@@ -2003,7 +2009,7 @@ resource 'Idea Custom Fields' do
               enabled: true
             },
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 3' },
@@ -2026,7 +2032,8 @@ resource 'Idea Custom Fields' do
             input_type: 'page',
             key: page1.key,
             ordering: 0,
-            page_layout: 'default'
+            page_layout: 'default',
+            logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 2 }, goto: json_response[:data][3][:id] }] }
           }),
           id: page1.id,
           type: 'custom_field',
@@ -2052,10 +2059,7 @@ resource 'Idea Custom Fields' do
             linear_scale_label_8_multiloc: field_to_update.linear_scale_label_8_multiloc.symbolize_keys,
             linear_scale_label_9_multiloc: field_to_update.linear_scale_label_9_multiloc.symbolize_keys,
             linear_scale_label_10_multiloc: field_to_update.linear_scale_label_10_multiloc.symbolize_keys,
-            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys,
-            logic: {
-              rules: [{ if: 2, goto_page_id: json_response[:data][3][:id] }]
-            }
+            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys
           }),
           id: field_to_update.id,
           type: 'custom_field',
@@ -2098,11 +2102,7 @@ resource 'Idea Custom Fields' do
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        field_to_update.update!(
-          logic: {
-            rules: [{ if: 1, goto_page_id: page2.id }]
-          }
-        )
+        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
 
         request = {
           custom_fields: [
@@ -2113,7 +2113,8 @@ resource 'Idea Custom Fields' do
               title_multiloc: page1.title_multiloc,
               description_multiloc: page1.description_multiloc,
               required: false,
-              enabled: true
+              enabled: true,
+              logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 1 }, goto: page2.id }] }
             },
             {
               id: field_to_update.id,
@@ -2132,10 +2133,7 @@ resource 'Idea Custom Fields' do
               linear_scale_label_8_multiloc: {},
               linear_scale_label_9_multiloc: {},
               linear_scale_label_10_multiloc: {},
-              linear_scale_label_11_multiloc: {},
-              logic: {
-                rules: [{ if: 1, goto_page_id: page2.id }]
-              }
+              linear_scale_label_11_multiloc: {}
             },
             {
               id: page3.id,
@@ -2169,7 +2167,8 @@ resource 'Idea Custom Fields' do
             input_type: 'page',
             key: page1.key,
             ordering: 0,
-            page_layout: 'default'
+            page_layout: 'default',
+            logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 1 }, goto: page2.id }] }
           }),
           id: page1.id,
           type: 'custom_field',
@@ -2194,10 +2193,7 @@ resource 'Idea Custom Fields' do
             linear_scale_label_8_multiloc: field_to_update.linear_scale_label_8_multiloc.symbolize_keys,
             linear_scale_label_9_multiloc: field_to_update.linear_scale_label_9_multiloc.symbolize_keys,
             linear_scale_label_10_multiloc: field_to_update.linear_scale_label_10_multiloc.symbolize_keys,
-            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys,
-            logic: {
-              rules: [{ if: 1, goto_page_id: page2.id }]
-            }
+            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys
           }),
           id: field_to_update.id,
           type: 'custom_field',
@@ -2231,7 +2227,7 @@ resource 'Idea Custom Fields' do
         })
       end
 
-      example 'Remove logic from a field' do
+      example 'Remove the jumps from a page' do
         page1 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         field_to_update = create(
           :custom_field_linear_scale,
@@ -2239,11 +2235,7 @@ resource 'Idea Custom Fields' do
           title_multiloc: { 'en' => 'Question 1 on page 1' }
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
-        field_to_update.update!(
-          logic: {
-            rules: [{ if: 1, goto_page_id: page2.id }]
-          }
-        )
+        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
         request = {
           custom_fields: [
             {
@@ -2253,7 +2245,8 @@ resource 'Idea Custom Fields' do
               title_multiloc: page1.title_multiloc,
               description_multiloc: page1.description_multiloc,
               required: false,
-              enabled: true
+              enabled: true,
+              logic: {}
             },
             {
               id: field_to_update.id,
@@ -2272,8 +2265,7 @@ resource 'Idea Custom Fields' do
               linear_scale_label_8_multiloc: {},
               linear_scale_label_9_multiloc: {},
               linear_scale_label_10_multiloc: {},
-              linear_scale_label_11_multiloc: {},
-              logic: {}
+              linear_scale_label_11_multiloc: {}
             },
             {
               id: page2.id,
@@ -2344,7 +2336,7 @@ resource 'Idea Custom Fields' do
         })
       end
 
-      example 'Delete logic referring to a deleted page' do
+      example 'Delete the jumps to a deleted page' do
         page1 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         field_to_update = create(
           :custom_field_linear_scale,
@@ -2352,11 +2344,7 @@ resource 'Idea Custom Fields' do
           title_multiloc: { 'en' => 'Question 1 on page 1' }
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
-        field_to_update.update!(
-          logic: {
-            rules: [{ if: 1, goto_page_id: page2.id }]
-          }
-        )
+        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
 
         request = {
           custom_fields: [
@@ -2367,7 +2355,8 @@ resource 'Idea Custom Fields' do
               title_multiloc: page1.title_multiloc,
               description_multiloc: page1.description_multiloc,
               required: false,
-              enabled: true
+              enabled: true,
+              logic: {}
             },
             {
               id: field_to_update.id,
@@ -2386,8 +2375,7 @@ resource 'Idea Custom Fields' do
               linear_scale_label_8_multiloc: {},
               linear_scale_label_9_multiloc: {},
               linear_scale_label_10_multiloc: {},
-              linear_scale_label_11_multiloc: {},
-              logic: {}
+              linear_scale_label_11_multiloc: {}
             },
             final_page
           ]
@@ -2436,7 +2424,7 @@ resource 'Idea Custom Fields' do
         })
       end
 
-      example 'Delete field with logic referring to a deleted page' do
+      example 'Delete a question that the jumps of its page refer to' do
         page1 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         field_to_delete = create(
           :custom_field_linear_scale,
@@ -2444,11 +2432,7 @@ resource 'Idea Custom Fields' do
           title_multiloc: { 'en' => 'Question 1 on page 1' }
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
-        field_to_delete.update!(
-          logic: {
-            rules: [{ if: 1, goto_page_id: page2.id }]
-          }
-        )
+        page1.update!(logic: { 'jumps' => [jump(field_to_delete, :eq, 1, goto: page2)] })
 
         request = {
           custom_fields: [
@@ -2484,7 +2468,7 @@ resource 'Idea Custom Fields' do
         })
       end
 
-      example 'Delete one rule of field logic with multiple rules' do
+      example 'Delete one of the jumps of a page' do
         page1 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         field_to_update = create(
           :custom_field_linear_scale,
@@ -2493,15 +2477,8 @@ resource 'Idea Custom Fields' do
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        field_to_update.update!(
-          logic: {
-            rules: [
-              [{ if: 1, goto_page_id: page2.id }],
-              [{ if: 2, goto_page_id: page3.id }]
-            ]
-          },
-          required: true
-        )
+        field_to_update.update!(required: true)
+        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 2, goto: page3), jump(field_to_update, :eq, 1, goto: page2)] })
 
         request = {
           custom_fields: [
@@ -2512,7 +2489,8 @@ resource 'Idea Custom Fields' do
               title_multiloc: page1.title_multiloc,
               description_multiloc: page1.description_multiloc,
               required: false,
-              enabled: true
+              enabled: true,
+              logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 2 }, goto: page3.id }] }
             },
             {
               id: field_to_update.id,
@@ -2531,10 +2509,7 @@ resource 'Idea Custom Fields' do
               linear_scale_label_8_multiloc: {},
               linear_scale_label_9_multiloc: {},
               linear_scale_label_10_multiloc: {},
-              linear_scale_label_11_multiloc: {},
-              logic: {
-                rules: [{ if: 2, goto_page_id: page3.id }]
-              }
+              linear_scale_label_11_multiloc: {}
             },
             {
               id: page2.id,
@@ -2569,7 +2544,8 @@ resource 'Idea Custom Fields' do
             input_type: 'page',
             key: page1.key,
             ordering: 0,
-            page_layout: 'default'
+            page_layout: 'default',
+            logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 2 }, goto: page3.id }] }
           }),
           id: page1.id,
           type: 'custom_field',
@@ -2594,10 +2570,7 @@ resource 'Idea Custom Fields' do
             linear_scale_label_8_multiloc: field_to_update.linear_scale_label_8_multiloc.symbolize_keys,
             linear_scale_label_9_multiloc: field_to_update.linear_scale_label_9_multiloc.symbolize_keys,
             linear_scale_label_10_multiloc: field_to_update.linear_scale_label_10_multiloc.symbolize_keys,
-            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys,
-            logic: {
-              rules: [{ if: 2, goto_page_id: page3.id }]
-            }
+            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys
           }),
           id: field_to_update.id,
           type: 'custom_field',
@@ -2649,7 +2622,8 @@ resource 'Idea Custom Fields' do
               title_multiloc: page1.title_multiloc,
               description_multiloc: page1.description_multiloc,
               required: false,
-              enabled: true
+              enabled: true,
+              logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 2 }, goto: '00000000-0000-4000-8000-000000000a99' }] }
             },
             {
               id: field_to_update.id,
@@ -2668,13 +2642,10 @@ resource 'Idea Custom Fields' do
               linear_scale_label_8_multiloc: {},
               linear_scale_label_9_multiloc: {},
               linear_scale_label_10_multiloc: {},
-              linear_scale_label_11_multiloc: {},
-              logic: {
-                rules: [{ if: 2, goto_page_id: 'TEMP-ID-1' }]
-              }
+              linear_scale_label_11_multiloc: {}
             },
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 2' },
@@ -2697,7 +2668,8 @@ resource 'Idea Custom Fields' do
             input_type: 'page',
             key: page1.key,
             ordering: 0,
-            page_layout: 'default'
+            page_layout: 'default',
+            logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 2 }, goto: json_response[:data][2][:id] }] }
           }),
           id: page1.id,
           type: 'custom_field',
@@ -2722,10 +2694,7 @@ resource 'Idea Custom Fields' do
             linear_scale_label_8_multiloc: field_to_update.linear_scale_label_8_multiloc.symbolize_keys,
             linear_scale_label_9_multiloc: field_to_update.linear_scale_label_9_multiloc.symbolize_keys,
             linear_scale_label_10_multiloc: field_to_update.linear_scale_label_10_multiloc.symbolize_keys,
-            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys,
-            logic: {
-              rules: [{ if: 2, goto_page_id: json_response[:data][2][:id] }]
-            }
+            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys
           }),
           id: field_to_update.id,
           type: 'custom_field',
@@ -2746,7 +2715,7 @@ resource 'Idea Custom Fields' do
         })
       end
 
-      example 'Add logic referring to a new option and a new page' do
+      example 'Add jumps referring to new options and new pages, dropping the ones on unknown options' do
         page1 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         field1_to_update = create(
           :custom_field_select,
@@ -2770,7 +2739,14 @@ resource 'Idea Custom Fields' do
               title_multiloc: page1.title_multiloc,
               description_multiloc: page1.description_multiloc,
               required: false,
-              enabled: true
+              enabled: true,
+              logic: {
+                jumps: [
+                  { when: { field: field1_to_update.id, op: 'one_of', value: ['00000000-0000-4000-8000-000000000bff'] }, goto: '00000000-0000-4000-8000-000000000aab' },
+                  { when: { field: field2_to_update.id, op: 'one_of', value: ['00000000-0000-4000-8000-000000000b04'] }, goto: '00000000-0000-4000-8000-000000000aab' },
+                  { when: { field: field1_to_update.id, op: 'one_of', value: ['00000000-0000-4000-8000-000000000b02'] }, goto: '00000000-0000-4000-8000-000000000a99' }
+                ]
+              }
             },
             {
               id: field1_to_update.id,
@@ -2780,16 +2756,10 @@ resource 'Idea Custom Fields' do
               enabled: true,
               options: [
                 {
-                  title_multiloc: { 'en' => 'New option' },
-                  temp_id: 'TEMP-ID-2'
+                  id: '00000000-0000-4000-8000-000000000b02',
+                  title_multiloc: { 'en' => 'New option' }
                 }
-              ],
-              logic: {
-                rules: [
-                  { if: 'TEMP-ID-2', goto_page_id: 'TEMP-ID-1' },
-                  { if: 'TEMP-ID-NON-EXISTENT', goto_page_id: 'TEMP-ID-3' }
-                ]
-              }
+              ]
             },
             {
               id: field2_to_update.id,
@@ -2799,16 +2769,13 @@ resource 'Idea Custom Fields' do
               enabled: true,
               options: [
                 {
-                  title_multiloc: { 'en' => 'New option' },
-                  temp_id: 'TEMP-ID-4'
+                  id: '00000000-0000-4000-8000-000000000b04',
+                  title_multiloc: { 'en' => 'New option' }
                 }
-              ],
-              logic: {
-                rules: [{ if: 'TEMP-ID-4', goto_page_id: 'TEMP-ID-3' }]
-              }
+              ]
             },
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 2' },
@@ -2817,7 +2784,7 @@ resource 'Idea Custom Fields' do
               enabled: true
             },
             {
-              temp_id: 'TEMP-ID-3',
+              id: '00000000-0000-4000-8000-000000000aab',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 3' },
@@ -2844,7 +2811,13 @@ resource 'Idea Custom Fields' do
             key: page1.key,
             ordering: 0,
             page_layout: 'default',
-            required: false
+            required: false,
+            logic: {
+              jumps: [
+                { when: { field: field2_to_update.id, op: 'one_of', value: [added_option2.id] }, goto: json_response[:data][4][:id] },
+                { when: { field: field1_to_update.id, op: 'one_of', value: [added_option1.id] }, goto: json_response[:data][3][:id] }
+              ]
+            }
           }),
           id: page1.id,
           type: 'custom_field',
@@ -2858,10 +2831,7 @@ resource 'Idea Custom Fields' do
             input_type: 'select',
             key: field1_to_update.key,
             ordering: 1,
-            required: true,
-            logic: {
-              rules: [{ if: added_option1.id, goto_page_id: json_response[:data][3][:id] }]
-            }
+            required: true
           }),
           id: field1_to_update.id,
           type: 'custom_field',
@@ -2883,10 +2853,7 @@ resource 'Idea Custom Fields' do
             input_type: 'select',
             key: field2_to_update.key,
             ordering: 2,
-            required: true,
-            logic: {
-              rules: [{ if: added_option2.id, goto_page_id: json_response[:data][4][:id] }]
-            }
+            required: true
           }),
           id: field2_to_update.id,
           type: 'custom_field',
@@ -2928,7 +2895,7 @@ resource 'Idea Custom Fields' do
         })
       end
 
-      example 'Add a field with logic referring to a new page' do
+      example 'Add a question and a jump on it to a new page' do
         page1 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
 
         request = {
@@ -2940,9 +2907,11 @@ resource 'Idea Custom Fields' do
               title_multiloc: page1.title_multiloc,
               description_multiloc: page1.description_multiloc,
               required: false,
-              enabled: true
+              enabled: true,
+              logic: { jumps: [{ when: { field: '00000000-0000-4000-8000-000000000a98', op: 'eq', value: 2 }, goto: '00000000-0000-4000-8000-000000000a99' }] }
             },
             {
+              id: '00000000-0000-4000-8000-000000000a98',
               input_type: 'linear_scale',
               title_multiloc: { 'en' => 'Question 1 on page 1' },
               description_multiloc: { 'en' => 'Description of question 1 on page 1' },
@@ -2959,13 +2928,10 @@ resource 'Idea Custom Fields' do
               linear_scale_label_8_multiloc: {},
               linear_scale_label_9_multiloc: {},
               linear_scale_label_10_multiloc: {},
-              linear_scale_label_11_multiloc: {},
-              logic: {
-                rules: [{ if: 2, goto_page_id: 'TEMP-ID-1' }]
-              }
+              linear_scale_label_11_multiloc: {}
             },
             {
-              temp_id: 'TEMP-ID-1',
+              id: '00000000-0000-4000-8000-000000000a99',
               input_type: 'page',
               page_layout: 'default',
               title_multiloc: { 'en' => 'Page 2' },
@@ -2989,7 +2955,8 @@ resource 'Idea Custom Fields' do
             input_type: 'page',
             key: page1.key,
             ordering: 0,
-            page_layout: 'default'
+            page_layout: 'default',
+            logic: { jumps: [{ when: { field: json_response[:data][1][:id], op: 'eq', value: 2 }, goto: json_response[:data][2][:id] }] }
           }),
           id: page1.id,
           type: 'custom_field',
@@ -3014,10 +2981,7 @@ resource 'Idea Custom Fields' do
             linear_scale_label_8_multiloc: {},
             linear_scale_label_9_multiloc: {},
             linear_scale_label_10_multiloc: {},
-            linear_scale_label_11_multiloc: {},
-            logic: {
-              rules: [{ if: 2, goto_page_id: json_response[:data][2][:id] }]
-            }
+            linear_scale_label_11_multiloc: {}
           }),
           id: an_instance_of(String),
           type: 'custom_field',
@@ -3038,7 +3002,7 @@ resource 'Idea Custom Fields' do
         })
       end
 
-      example 'Add extra rule to field logic' do
+      example 'Add a jump to a page' do
         page1 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         field_to_update = create(
           :custom_field_linear_scale,
@@ -3047,12 +3011,8 @@ resource 'Idea Custom Fields' do
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        field_to_update.update!(
-          logic: {
-            rules: [{ if: 1, goto_page_id: page2.id }]
-          },
-          required: true
-        )
+        field_to_update.update!(required: true)
+        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
 
         request = {
           custom_fields: [
@@ -3063,7 +3023,8 @@ resource 'Idea Custom Fields' do
               title_multiloc: page1.title_multiloc,
               description_multiloc: page1.description_multiloc,
               required: false,
-              enabled: true
+              enabled: true,
+              logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 1 }, goto: page2.id }, { when: { field: field_to_update.id, op: 'eq', value: 2 }, goto: page3.id }] }
             },
             {
               id: field_to_update.id,
@@ -3082,13 +3043,7 @@ resource 'Idea Custom Fields' do
               linear_scale_label_8_multiloc: {},
               linear_scale_label_9_multiloc: {},
               linear_scale_label_10_multiloc: {},
-              linear_scale_label_11_multiloc: {},
-              logic: {
-                rules: [
-                  { if: 1, goto_page_id: page2.id },
-                  { if: 2, goto_page_id: page3.id }
-                ]
-              }
+              linear_scale_label_11_multiloc: {}
             },
             {
               id: page2.id,
@@ -3123,7 +3078,8 @@ resource 'Idea Custom Fields' do
             input_type: 'page',
             key: page1.key,
             ordering: 0,
-            page_layout: 'default'
+            page_layout: 'default',
+            logic: { jumps: [{ when: { field: field_to_update.id, op: 'eq', value: 1 }, goto: page2.id }, { when: { field: field_to_update.id, op: 'eq', value: 2 }, goto: page3.id }] }
           }),
           id: page1.id,
           type: 'custom_field',
@@ -3148,13 +3104,7 @@ resource 'Idea Custom Fields' do
             linear_scale_label_8_multiloc: field_to_update.linear_scale_label_8_multiloc.symbolize_keys,
             linear_scale_label_9_multiloc: field_to_update.linear_scale_label_9_multiloc.symbolize_keys,
             linear_scale_label_10_multiloc: field_to_update.linear_scale_label_10_multiloc.symbolize_keys,
-            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys,
-            logic: {
-              rules: [
-                { if: 1, goto_page_id: page2.id },
-                { if: 2, goto_page_id: page3.id }
-              ]
-            }
+            linear_scale_label_11_multiloc: field_to_update.linear_scale_label_11_multiloc.symbolize_keys
           }),
           id: field_to_update.id,
           type: 'custom_field',

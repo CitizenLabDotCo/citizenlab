@@ -2,7 +2,9 @@ module Analysis
   module LLM
     class RubyLLM < Base
       def chat(prompt, **params)
-        text, file_paths = extract_text_and_files(prompt)
+        # A Tempfile is deleted once its object is garbage collected, and the gem
+        # only reads the paths inside `ask`. So hold on to the objects until then.
+        text, tempfiles = extract_text_and_files(prompt)
 
         chat = chat_context.chat(model:, **chat_options)
 
@@ -11,7 +13,7 @@ module Analysis
         end
 
         ask_kwargs = {}
-        ask_kwargs[:with] = file_paths if file_paths.present?
+        ask_kwargs[:with] = tempfiles.map(&:path) if tempfiles.present?
 
         response = chat.ask(text, **ask_kwargs)
         response.content
@@ -58,24 +60,28 @@ module Analysis
 
         message = Message.wrap(prompt)
         texts = []
-        file_paths = []
+        tempfiles = []
 
         message.inputs.each do |input|
           case input
           when String
             texts << input
           when Files::File
-            file_paths << file_to_tempfile(input)
+            tempfiles << file_to_tempfile(input)
           else
             raise ArgumentError, "Unsupported content type: #{input.class}. Must be String or Files::File."
           end
         end
 
-        [texts.join("\n"), file_paths]
+        [texts.join("\n"), tempfiles]
+      rescue StandardError
+        # The caller never gets these tempfiles, so nothing else can delete them.
+        tempfiles&.each(&:close!)
+        raise
       end
 
       # RubyLLM's `with:` param expects local file paths, not Files::File objects.
-      # Writes the file content to a tempfile and returns its path.
+      # Writes the file content to a tempfile and returns the closed Tempfile.
       def file_to_tempfile(file)
         file_content = if file.text?
           # RubyLLM inlines text files in a <file> block, which is JSON-encoded as
@@ -96,7 +102,7 @@ module Analysis
         tempfile.binmode
         tempfile.write(file_content)
         tempfile.close
-        tempfile.path
+        tempfile
       end
 
       # Text files are regularly not UTF-8: Windows editors still write CP1252,

@@ -56,6 +56,23 @@ describe McpServer::Tools::ReplaceFormFields do
       expect(response.structured_content[:fields_last_updated_at]).to be > fetched[:fields_last_updated_at]
     end
 
+    it 'rejects a disabled page and changes nothing' do
+      response = run(
+        container_type: 'phase',
+        container_id: phase.id,
+        fields: [
+          { id: page.id, input_type: 'page', page_layout: 'default', enabled: false, title_multiloc: page.title_multiloc },
+          { id: question.id, input_type: 'text', title_multiloc: { 'en' => 'New question' }, required: false, enabled: true },
+          { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+        ]
+      )
+
+      expect(response).to be_error
+      expect(page.reload.enabled).to be(true)
+      expect(question.reload.title_multiloc).to eq('en' => 'Old question')
+      expect(CustomField.exists?(dropped_question.id)).to be(true)
+    end
+
     it 'ignores read-only keys instead of assigning them' do
       other_form = create(:custom_form)
       fetched = run_mcp_tool(
@@ -71,6 +88,48 @@ describe McpServer::Tools::ReplaceFormFields do
 
       expect(response).not_to be_error
       expect(question.reload.resource_id).to eq(custom_form.id)
+    end
+
+    it 'creates a new page with the id it is given, which logic can go to' do
+      new_page_id = SecureRandom.uuid
+
+      response = run(
+        container_type: 'phase',
+        container_id: phase.id,
+        fields: [
+          { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, logic: { next: new_page_id } },
+          { id: new_page_id, input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
+          { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+        ]
+      )
+
+      expect(response).not_to be_error
+      expect(page.reload.logic).to eq('next' => new_page_id)
+    end
+
+    it 'creates a new option with the id it is given, which logic can point to' do
+      select_id = SecureRandom.uuid
+      option_id = SecureRandom.uuid
+
+      response = run(
+        container_type: 'phase',
+        container_id: phase.id,
+        fields: [
+          {
+            id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc,
+            logic: { jumps: [{ when: { field: select_id, op: 'one_of', value: [option_id] }, goto: 'end' }] }
+          },
+          {
+            id: select_id, input_type: 'select', title_multiloc: { 'en' => 'Select' },
+            options: [{ id: option_id, title_multiloc: { 'en' => 'Yes' } }]
+          },
+          { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+        ]
+      )
+
+      expect(response).not_to be_error
+      expect(CustomField.find(select_id).options.sole.id).to eq option_id
+      expect(page.reload.logic).to eq('jumps' => [{ 'when' => { 'field' => select_id, 'op' => 'one_of', 'value' => [option_id] }, 'goto' => 'end' }])
     end
 
     it 'refuses when responses have already been submitted' do
@@ -179,7 +238,8 @@ describe McpServer::Tools::ReplaceFormFields do
 
       it 'allows editing after responses exist and preserves their answers (continuous monitor)' do
         idea = create(:idea, project: cm_phase.project, phases: [cm_phase], creation_phase: cm_phase)
-        answer = create(:custom_field_answer, answerable: idea, key: 'place_to_live', custom_field: nil, value: 3)
+        place_to_live = cm_phase.pmethod.create_default_form!.custom_fields.find_by!(key: 'place_to_live')
+        answer = create(:custom_field_answer, answerable: idea, custom_field: place_to_live, value: 3)
 
         response = replace_cm(fetch_cm_fields)
 
@@ -312,6 +372,64 @@ describe McpServer::Tools::ReplaceFormFields do
     end
   end
 
+  context 'with an ideation project' do
+    let(:ideation_project) do
+      create(:project_with_active_ideation_phase, admin_publication_attributes: { publication_status: 'draft' })
+    end
+
+    def fetch_ideation_fields
+      run_mcp_tool(
+        McpServer::Tools::GetFormFields,
+        params: { container_type: 'project', container_id: ideation_project.id },
+        current_user:
+      ).structured_content[:fields]
+    end
+
+    def replace_ideation(fields)
+      run(container_type: 'project', container_id: ideation_project.id, fields:)
+    end
+
+    it 'adds a question to a form that was never saved' do
+      fields = fetch_ideation_fields
+      fields.insert(-2, { input_type: 'text', title_multiloc: { 'en' => 'Added question' }, required: false, enabled: true })
+
+      response = replace_ideation(fields)
+
+      expect(response).not_to be_error
+      stored = CustomForm.find_by(participation_context: ideation_project).custom_fields
+      expect(stored.pluck(:title_multiloc)).to include('en' => 'Added question')
+      built_in_titles = stored.where(code: %w[title_multiloc body_page]).pluck(:title_multiloc)
+      expect(built_in_titles.map(&:keys)).to all(match_array(CL2_SUPPORTED_LOCALES.map(&:to_s)))
+    end
+
+    it 'edits a question of a saved form, keeping its title in a locale that is not active' do
+      form = ideation_project.pmethod.create_default_form!
+      question = create(:custom_field, resource: form, title_multiloc: { 'en' => 'Old question', 'es-ES' => 'Pregunta' })
+      ids_before = form.custom_fields.pluck(:id)
+      fields = fetch_ideation_fields
+      # The question was added after the end page: move it in front.
+      edited = fields.delete(fields.find { |field| field[:id] == question.id })
+      edited[:title_multiloc] = { 'en' => 'New question' }
+      fields.insert(-2, edited)
+
+      response = replace_ideation(fields)
+
+      expect(response).not_to be_error
+      expect(question.reload.title_multiloc).to eq('en' => 'New question', 'es-ES' => 'Pregunta')
+      expect(form.custom_fields.reload.pluck(:id)).to match_array(ids_before)
+    end
+
+    it 'refuses to change the title of a built-in field' do
+      fields = fetch_ideation_fields
+      fields.find { |field| field[:code] == 'title_multiloc' }[:title_multiloc] = { 'en' => 'Renamed' }
+
+      response = replace_ideation(fields)
+
+      expect(response).to be_error
+      expect(response.structured_content[:errors]).to eq(form: [{ error: 'locked_attribute' }])
+    end
+  end
+
   it 'creates fields from scratch on an empty form' do
     response = run(
       container_type: 'phase',
@@ -326,7 +444,9 @@ describe McpServer::Tools::ReplaceFormFields do
 
     expect(response).not_to be_error
     titles = custom_form.reload.custom_fields.order(:ordering).pluck(:title_multiloc)
-    expect(titles).to eq([{}, { 'en' => 'First question' }, { 'en' => 'Second question' }, {}])
+    default_end_title = MultilocService.new.i18n_to_multiloc('form_builder.form_end_page.title_text_3')
+    # The end page in the payload is the default one, which keeps its title.
+    expect(titles).to eq([{}, { 'en' => 'First question' }, { 'en' => 'Second question' }, default_end_title])
   end
 
   it 'refuses to drop a locked built-in field on an ideation form' do

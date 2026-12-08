@@ -187,6 +187,8 @@ ar-SA:
       logic_go_to_section: انتقل إلى <strong>%{section}</strong> بعد ذلك.
       logic_if_answered_end: إذا كانت إجابتك <strong>%{option}</strong> للسؤال %{question}، <strong>فلست بحاجة</strong> للإجابة على أي أسئلة أخرى.
       logic_if_answered_go_to: إذا كانت إجابتك <strong>%{option}</strong> للسؤال %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
+      logic_if_not_answered_end: إذا لم تجب على السؤال %{question}، فـ <strong>لا يلزمك</strong> الإجابة على أي أسئلة أخرى.
+      logic_if_not_answered_go_to: إذا لم تجب على السؤال %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
       logic_no_further_questions: بناءً على إجاباتك، <strong>فلست بحاجة</strong> للإجابة على أي أسئلة أخرى.
       logic_section: القسم %{letter}
       matrix_print_description: بالنسبة لكل صف، قم بوضع علامة على دائرة بعلامة X للإشارة إلى تفضيلاتك.

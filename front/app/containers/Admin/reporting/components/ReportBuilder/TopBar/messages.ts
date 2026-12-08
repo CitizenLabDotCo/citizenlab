@@ -42,38 +42,20 @@ export default defineMessages({
     id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.titleTaken',
     defaultMessage: 'Title is already taken',
   },
-  generateReport: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.generateReport',
-    defaultMessage: 'Generate report',
+  refreshData: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshData',
+    defaultMessage: 'Refresh data',
   },
-  generatingReport: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.generatingReport',
-    defaultMessage: 'Writing your report. You can close this page.',
+  refreshDataNeverRefreshed: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataNeverRefreshed',
+    defaultMessage: 'Not refreshed yet',
   },
-  generateReportFailed: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.generateReportFailed',
-    defaultMessage: 'Generating the report failed. Please try again.',
+  refreshDataLastRefreshed2: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataLastRefreshed2',
+    defaultMessage: 'Last refreshed {dateTime}',
   },
-  generateReportConfirmationQuestion: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.generateReportConfirmationQuestion',
-    defaultMessage: 'Generate this report?',
-  },
-  generateReportInfo: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.generateReportInfo',
-    defaultMessage:
-      'It takes a few minutes. You can close this page and come back later. You can edit everything afterwards.',
-  },
-  generateReportOverwriteInfo: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.generateReportOverwriteInfo',
-    defaultMessage:
-      'This replaces everything the report contains now. It takes a few minutes, and you can close this page while it runs.',
-  },
-  cancelGenerateButtonText: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.cancelGenerateButtonText',
-    defaultMessage: 'Cancel',
-  },
-  confirmGenerateButtonText: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.confirmGenerateButtonText',
-    defaultMessage: 'Generate report',
+  refreshDataError: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataError',
+    defaultMessage: 'The data could not be refreshed. Nothing was changed.',
   },
 });

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import {
   Box,
@@ -7,13 +7,17 @@ import {
   stylingConsts,
   colors,
 } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 
 import {
   ICustomFieldSettingsTab,
-  IFlatCustomFieldWithIndex,
+  IFlatCustomField,
 } from 'api/custom_fields/types';
 
+import { questionRules } from 'components/FormBuilder/edit/logic';
+import {
+  FieldValidationErrors,
+  ServerFieldErrors,
+} from 'components/FormBuilder/edit/validation';
 import { getTranslatedStringKey } from 'components/FormBuilder/fieldLabels';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 import CloseIconButton from 'components/UI/CloseIconButton';
@@ -25,32 +29,56 @@ import messages from '../messages';
 import tracks from '../tracks';
 
 import ContentSettings from './ContentSettings';
+import { FieldChange, useFieldEditor } from './fieldEditor';
 import LogicSettings from './LogicSettings';
 import PrintSupportTooltip from './PrintSupportTooltip';
 
 interface Props {
-  field: IFlatCustomFieldWithIndex;
+  field: IFlatCustomField;
+  // All of the builder's fields: logic targets depend on the other fields.
+  fields: IFlatCustomField[];
+  onChange: (id: string, change: FieldChange) => void;
+  // A question's logic is stored on its page.
+  onFieldsChange: (
+    update: (fields: IFlatCustomField[]) => IFlatCustomField[]
+  ) => void;
+  currentTab: ICustomFieldSettingsTab;
+  setCurrentTab: (tab: ICustomFieldSettingsTab) => void;
+  validationErrors?: FieldValidationErrors;
+  // Errors the server returned for this field on the last save.
+  serverErrors?: ServerFieldErrors;
+  // After a failed save, every validation error shows, not only those of
+  // inputs that were left.
+  showAllErrors: boolean;
   closeSettings: (triggerAutosave?: boolean) => void;
   builderConfig: ResolvedFormBuilderConfig;
 }
 
 const FormBuilderSettings = ({
   field,
+  fields,
+  onChange,
+  onFieldsChange,
+  currentTab,
+  setCurrentTab,
+  validationErrors,
+  serverErrors,
+  showAllErrors,
   closeSettings,
   builderConfig,
 }: Props) => {
-  const [currentTab, setCurrentTab] = useState<ICustomFieldSettingsTab>(
-    field.defaultTab || 'content'
-  );
-  const { watch } = useFormContext();
+  const editor = useFieldEditor({
+    field,
+    onChange,
+    validationErrors,
+    serverErrors,
+    showAllErrors,
+  });
 
-  const translatedStringKey = getTranslatedStringKey(
-    watch(`customFields.${field.index}.input_type`),
-    field.key
-  );
+  const fieldType = field.input_type;
+  const translatedStringKey = getTranslatedStringKey(fieldType, field.key);
   const tabNotActiveBorder = `1px solid ${colors.grey400}`;
   const tabActiveBorder = `4px solid ${colors.primary}`;
-  const fieldType = watch(`customFields.${field.index}.input_type`);
 
   const getShowTabbedSettings = () => {
     const isFieldWithLogicTab = [
@@ -61,7 +89,7 @@ const FormBuilderSettings = ({
     ].includes(fieldType);
 
     // For backwards compatibility (pre-2026), we only show the logic tab for multiselect/multiselect_image if they already have logic.
-    const fieldHasLogic = field.logic.rules && field.logic.rules.length > 0;
+    const fieldHasLogic = questionRules(fields, field.id).length > 0;
     const isMultiselectWithLogic =
       ['multiselect', 'multiselect_image'].includes(fieldType) &&
       fieldHasLogic &&
@@ -149,15 +177,15 @@ const FormBuilderSettings = ({
         </Box>
       )}
       {(!showTabbedSettings ||
-        !builderConfig.isLogicEnabled || // TODO: Fix this the next time the file is edited.
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        (showTabbedSettings && currentTab === 'content')) && (
-        <ContentSettings field={field} builderConfig={builderConfig} />
+        !builderConfig.isLogicEnabled ||
+        currentTab === 'content') && (
+        <ContentSettings editor={editor} builderConfig={builderConfig} />
       )}
       {showTabbedSettings && currentTab === 'logic' && (
         <LogicSettings
-          field={field}
-          key={field.index}
+          editor={editor}
+          fields={fields}
+          onFieldsChange={onFieldsChange}
           builderConfig={builderConfig}
         />
       )}

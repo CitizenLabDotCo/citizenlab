@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { Box } from '@citizenlab/cl2-component-library';
 import { useQueryClient } from '@tanstack/react-query';
 
+import useProjectById from 'api/projects/useProjectById';
 import useCancelReportGeneration from 'api/report_generation/useCancelReportGeneration';
 import useGenerateReport from 'api/report_generation/useGenerateReport';
 import useReportGenerationJob from 'api/report_generation/useReportGenerationJob';
@@ -21,26 +22,49 @@ import ButtonWithLink from 'components/UI/ButtonWithLink';
 import { useIntl } from 'utils/cl-intl';
 
 import messages from './messages';
+import ReportsDropdown from './ReportsDropdown';
 
 interface Props {
   projectId: string;
   reportId?: string;
 }
 
-// One button for the whole life of a project's report: it writes the report the
-// first time, shows the run while it lasts, and afterwards opens what it wrote.
-const GenerateReportButton = ({ projectId, reportId }: Props) => {
+const GenerateReportButton = ({
+  projectId,
+  reportId: projectReportId,
+}: Props) => {
   const llmReportingEnabled = useFeatureFlag({ name: 'llm_reporting' });
   const { formatMessage } = useIntl();
   const queryClient = useQueryClient();
-  const { mutate: addReport, isPending: creating } = useAddReport();
+  const {
+    mutate: addReport,
+    isPending: creating,
+    data: addedReport,
+  } = useAddReport();
+  const {
+    data: project,
+    refetch: refetchProject,
+    isFetching: fetchingProject,
+  } = useProjectById(projectId);
+
+  // A report this button has just made comes first: the project names it only once
+  // fetched again, and may name an older one, while the run to follow is this one.
+  // It gives way once the project has been read and does not list it — a report
+  // deleted elsewhere would otherwise be followed until this button leaves the page.
+  const createdId = addedReport?.data.id;
+  const projectReports = project?.data.relationships.reports?.data;
+  const createdStillExists =
+    createdId !== undefined &&
+    (projectReports === undefined ||
+      projectReports.some(({ id }) => id === createdId));
+  const reportId =
+    (createdStillExists ? createdId : undefined) ?? projectReportId;
   const { mutate: generateReport, isPending: starting } = useGenerateReport();
   const { mutate: cancelGeneration, isPending: stopping } =
     useCancelReportGeneration();
-  const { data: jobs } = useReportGenerationJob(
-    { type: 'Project', id: projectId },
-    { enabled: llmReportingEnabled }
-  );
+  const { data: jobs } = useReportGenerationJob(reportId, {
+    enabled: llmReportingEnabled,
+  });
   const { data: layout, isLoading: loadingLayout } = useReportLayout(
     llmReportingEnabled ? reportId : undefined
   );
@@ -70,35 +94,37 @@ const GenerateReportButton = ({ projectId, reportId }: Props) => {
   const hasContent =
     Object.keys(layout?.data.attributes.craftjs_json ?? {}).length > 0;
 
-  const generate = (id: string) =>
-    generateReport({
-      reportId: id,
-      context: { type: 'Project', id: projectId },
-    });
+  const generate = (id: string) => generateReport({ reportId: id });
+
+  const addAndGenerate = () =>
+    addReport(
+      { project_id: projectId },
+      { onSuccess: (report) => generate(report.data.id) }
+    );
+
+  // The cached project may predate a report someone else made, and a second report
+  // would be accepted along with a second paid run.
+  const createAndGenerate = async () => {
+    const { data: project, isError } = await refetchProject();
+    if (isError || !project || project.data.relationships.report?.data) return;
+
+    addAndGenerate();
+  };
 
   // Wait for the layout before deciding: until it is read there is no telling
   // whether this report has content, and guessing wrong offers to overwrite a
   // finished one.
   const settled = !running && !loadingLayout;
+  const writtenReportId =
+    settled && hasContent && !failed ? reportId : undefined;
 
-  if (settled && reportId && hasContent && !failed) {
-    return (
-      <ButtonWithLink
-        to="/admin/reporting/report-builder/$reportId/editor"
-        params={{ reportId }}
-        buttonStyle="secondary-outlined"
-        icon="stars"
-        size="s"
-        padding="4px 8px"
-      >
-        {formatMessage(messages.openReport)}
-      </ButtonWithLink>
-    );
-  }
+  const openableReportIds = (projectReports ?? [])
+    .map(({ id }) => id)
+    .filter((id) => id !== reportId || id === writtenReportId);
+  const [firstOpenable] = openableReportIds;
 
-  // One button throughout: starting a run, waiting for it and reading the layout all
-  // keep its shape and label, and only the spinner inside it changes.
-  const busy = running || creating || starting || loadingLayout;
+  const busy =
+    running || creating || starting || loadingLayout || fetchingProject;
 
   return (
     <Box display="flex" alignItems="center" gap="4px">
@@ -110,19 +136,35 @@ const GenerateReportButton = ({ projectId, reportId }: Props) => {
         processing={busy}
         disabled={busy}
         onClick={() => {
+          if (writtenReportId) {
+            addAndGenerate();
+            return;
+          }
+
           if (reportId) {
             generate(reportId);
             return;
           }
 
-          addReport(
-            { project_id: projectId },
-            { onSuccess: (report) => generate(report.data.id) }
-          );
+          createAndGenerate();
         }}
       >
-        {formatMessage(label({ busy: running, failed, reportId, hasContent }))}
+        {formatMessage(messages.generateReport)}
       </ButtonWithLink>
+      {firstOpenable &&
+        (openableReportIds.length > 1 ? (
+          <ReportsDropdown reportIds={openableReportIds} />
+        ) : (
+          <ButtonWithLink
+            to="/admin/reporting/report-builder/$reportId/editor"
+            params={{ reportId: firstOpenable }}
+            buttonStyle="secondary-outlined"
+            size="s"
+            padding="4px 8px"
+          >
+            {formatMessage(messages.openReport)}
+          </ButtonWithLink>
+        ))}
       {/* The run keeps going until the loop reads the flag between rounds, so the
           button stays while the tracker still says running. */}
       {running && reportId && (
@@ -139,24 +181,6 @@ const GenerateReportButton = ({ projectId, reportId }: Props) => {
       )}
     </Box>
   );
-};
-
-const label = ({
-  busy,
-  failed,
-  reportId,
-  hasContent,
-}: {
-  busy: boolean;
-  failed: boolean;
-  reportId?: string;
-  hasContent: boolean;
-}) => {
-  if (busy) return messages.generatingReport;
-  // Retrying is only on offer when there is something to retry: a run that failed,
-  // or a report left empty by one that did.
-  if (failed || (reportId && !hasContent)) return messages.retryReport;
-  return messages.generateReport;
 };
 
 export default GenerateReportButton;
