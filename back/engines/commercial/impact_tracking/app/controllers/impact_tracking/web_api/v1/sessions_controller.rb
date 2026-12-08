@@ -82,7 +82,10 @@ module ImpactTracking
         side_fx_session_service.before_set_current_session(current_user)
 
         visitor_hash = SessionHashService.new.generate_for_visitor(request.remote_ip, request.user_agent)
-        @session = Session.where(monthly_user_hash: visitor_hash).order(created_at: :desc).first!
+        @session = Session.where(monthly_user_hash: visitor_hash).order(created_at: :desc).first
+        # Expected when the session request never arrived or the visitor's IP changed.
+        # A plain 404, like the page view endpoint's, so the front end can ignore it.
+        head :not_found unless @session
       end
 
       def side_fx_session_service
