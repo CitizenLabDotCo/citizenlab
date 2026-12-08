@@ -6,7 +6,7 @@ const baseKey = {
 
 const reportGenerationKeys = {
   all: () => [baseKey],
-  list: (parameters: { type: string; id: string }) => [
+  list: (parameters: { reportId?: string }) => [
     { ...baseKey, operation: 'list', parameters },
   ],
 } satisfies QueryKeys;

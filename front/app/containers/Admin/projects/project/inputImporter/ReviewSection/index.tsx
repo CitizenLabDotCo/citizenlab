@@ -264,6 +264,7 @@ const ReviewSection = ({
               <>
                 {(importing || importHasErrors) && (
                   <ImportStatus
+                    importing={importing}
                     hasErrors={importHasErrors}
                     progress={importProgress}
                     total={importTotal}

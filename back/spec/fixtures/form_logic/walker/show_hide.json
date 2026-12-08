@@ -1,0 +1,221 @@
+{
+  "description": "Questions with a display condition (`display`).",
+  "forms": {
+    "car": {
+      "fields": [
+        {"id": "p1", "input_type": "page"},
+        {"id": "owns_car", "input_type": "text", "required": true},
+        {
+          "id": "brand",
+          "input_type": "text",
+          "required": true,
+          "logic": {"display": {"field": "owns_car", "op": "one_of", "value": ["yes"]}}
+        },
+        {"id": "km", "input_type": "text", "logic": {"display": {"field": "brand", "op": "present"}}},
+        {"id": "p2", "input_type": "page"},
+        {
+          "id": "why",
+          "input_type": "text",
+          "required": true,
+          "logic": {"display": {"field": "owns_car", "op": "one_of", "value": ["no"]}}
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "description": "hidden: not visible, not required, answer dropped",
+      "form": "car",
+      "answers": {"owns_car": "no", "brand": "volvo", "km": 9, "why": "bus"},
+      "expected": {
+        "path": ["p1", "p2"],
+        "visible_ids": ["owns_car", "why"],
+        "required_ids": ["owns_car", "why"],
+        "answers": {"owns_car": "no", "why": "bus"}
+      }
+    },
+    {
+      "description": "shown: visible and required",
+      "form": "car",
+      "answers": {"owns_car": "yes", "brand": "volvo", "km": 9},
+      "expected": {
+        "path": ["p1", "p2"],
+        "visible_ids": ["owns_car", "brand", "km"],
+        "required_ids": ["owns_car", "brand"],
+        "answers": {"owns_car": "yes", "brand": "volvo", "km": 9}
+      }
+    },
+    {
+      "description": "shown but unanswered: still required",
+      "form": "car",
+      "answers": {"owns_car": "yes"},
+      "expected": {
+        "path": ["p1", "p2"],
+        "visible_ids": ["owns_car", "brand"],
+        "required_ids": ["owns_car", "brand"],
+        "answers": {"owns_car": "yes"}
+      }
+    },
+    {
+      "description": "nothing answered: every question that depends on an answer is hidden",
+      "form": "car",
+      "answers": {},
+      "expected": {"path": ["p1", "p2"], "visible_ids": ["owns_car"], "required_ids": ["owns_car"], "answers": {}}
+    },
+    {
+      "description": "a chain: hiding a question hides the questions that depend on it",
+      "form": "car",
+      "answers": {"owns_car": "maybe", "brand": "volvo", "km": 1},
+      "expected": {
+        "path": ["p1", "p2"],
+        "visible_ids": ["owns_car"],
+        "required_ids": ["owns_car"],
+        "answers": {"owns_car": "maybe"}
+      }
+    },
+    {
+      "description": "a display condition on a later question on the same page sees no answer yet",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "a", "input_type": "text", "logic": {"display": {"field": "b", "op": "present"}}},
+          {"id": "b", "input_type": "text"}
+        ]
+      },
+      "answers": {"a": 1, "b": 2},
+      "expected": {"path": ["p1"], "visible_ids": ["b"], "required_ids": [], "answers": {"b": 2}}
+    },
+    {
+      "description": "a display condition can use a question from an earlier page",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "a", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "b", "input_type": "text", "logic": {"display": {"field": "a", "op": "eq", "value": 1}}}
+        ]
+      },
+      "answers": {"a": 1, "b": "x"},
+      "expected": {"path": ["p1", "p2"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"a": 1, "b": "x"}}
+    },
+    {
+      "description": "a display condition on its own answer never shows the question",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "a", "input_type": "text", "logic": {"display": {"field": "a", "op": "present"}}}
+        ]
+      },
+      "answers": {"a": 1},
+      "expected": {"path": ["p1"], "visible_ids": [], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "a display condition with not shows the question when the answer is missing",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text", "logic": {"display": {"not": {"field": "a", "op": "present"}}}}
+        ]
+      },
+      "answers": {"b": 2},
+      "expected": {"path": ["p1"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"b": 2}}
+    },
+    {
+      "description": "a display condition on a question from a skipped page hides the question",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"next": "p3"}},
+          {"id": "a", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "c", "input_type": "text", "logic": {"display": {"field": "b", "op": "eq", "value": "x"}}}
+        ]
+      },
+      "answers": {"b": "x", "c": 1},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["a"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "a hidden question cannot trigger a jump",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "b", "op": "eq", "value": "x"}, "goto": "p3"}]}
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text", "logic": {"display": {"field": "a", "op": "eq", "value": 1}}},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": 2, "b": "x"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["a"], "required_ids": [], "answers": {"a": 2}}
+    },
+    {
+      "description": "a hidden question is absent for later jumps",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "b", "op": "absent"}, "goto": "p3"}]}
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text", "logic": {"display": {"field": "a", "op": "eq", "value": 1}}},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": 2, "b": "x"},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["a"], "required_ids": [], "answers": {"a": 2}}
+    },
+    {
+      "description": "an empty all as display always shows",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "a", "input_type": "text", "logic": {"display": {"all": []}}}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1"], "visible_ids": ["a"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "an empty any as display always hides",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "a", "input_type": "text", "required": true, "logic": {"display": {"any": []}}}
+        ]
+      },
+      "answers": {"a": 1},
+      "expected": {"path": ["p1"], "visible_ids": [], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "a null display always shows",
+      "form": {
+        "fields": [{"id": "p1", "input_type": "page"}, {"id": "a", "input_type": "text", "logic": {"display": null}}]
+      },
+      "answers": {},
+      "expected": {"path": ["p1"], "visible_ids": ["a"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "a question listed on two pages can be hidden on one and shown on the other",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "x", "input_type": "text"},
+          {"id": "q", "input_type": "text", "logic": {"display": {"field": "y", "op": "present"}}},
+          {"id": "p2", "input_type": "page"},
+          {"id": "y", "input_type": "text"},
+          {"id": "q", "input_type": "text", "logic": {"display": {"field": "y", "op": "present"}}}
+        ]
+      },
+      "answers": {"y": 1, "q": 2},
+      "expected": {"path": ["p1", "p2"], "visible_ids": ["x", "y", "q"], "required_ids": [], "answers": {"y": 1, "q": 2}}
+    }
+  ]
+}

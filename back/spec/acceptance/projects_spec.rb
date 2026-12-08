@@ -191,6 +191,43 @@ resource 'Projects' do
     get 'web_api/v1/projects/:id' do
       let(:id) { @projects.first.id }
 
+      example 'Get the reports of a project while LLM reporting is on', document: false do
+        first_report = create(:report, project: @projects.first, created_at: 2.days.ago)
+        later_report = create(:report, project: @projects.first, created_at: 1.day.ago)
+        SettingsService.new.activate_feature!('llm_reporting')
+
+        do_request
+        expect(json_response.dig(:data, :relationships, :report, :data, :id)).to eq first_report.id
+        expect(json_response.dig(:data, :relationships, :reports, :data).pluck(:id))
+          .to eq [first_report.id, later_report.id]
+      end
+
+      example 'Get the reports of a project as its moderator', document: false do
+        report = create(:report, project: @projects.first)
+        SettingsService.new.activate_feature!('llm_reporting')
+        header_token_for create(:project_moderator, projects: [@projects.first])
+
+        do_request
+        expect(json_response.dig(:data, :relationships, :reports, :data).pluck(:id)).to eq [report.id]
+      end
+
+      example 'Leave the list of reports of a project out for a resident', document: false do
+        create(:report, project: @projects.first)
+        SettingsService.new.activate_feature!('llm_reporting')
+        header_token_for create(:user)
+
+        do_request
+        assert_status 200
+        expect(json_response.dig(:data, :relationships).keys).not_to include :reports
+      end
+
+      example 'Leave the reports of a project out while LLM reporting is off', document: false do
+        create(:report, project: @projects.first)
+
+        do_request
+        expect(json_response.dig(:data, :relationships).keys).not_to include(:report, :reports)
+      end
+
       example 'Get one project by id' do
         Permissions::PermissionsUpdateService.new.update_all_permissions
         do_request
@@ -999,6 +1036,14 @@ resource 'Projects' do
         expect(copied_project.default_assignee_id).to eq @user.id
       end
 
+      example 'Copy a project while another copy with the same slug is running', document: false do
+        allow_any_instance_of(LocalProjectCopyService).to receive(:copy).and_raise(ActiveRecord::LockWaitTimeout)
+
+        do_request
+        assert_status 409
+        expect(json_response.dig(:errors, :base, 0, :error)).to eq 'copy_in_progress'
+      end
+
       context 'as a project moderator' do
         before do
           header 'Content-Type', 'application/json'
@@ -1079,7 +1124,7 @@ resource 'Projects' do
 
         @ideation_response = create(
           :idea,
-          custom_field_answers: [build(:custom_field_answer, key: @extra_idea_field.key, value: 'Answer')],
+          custom_field_answers: [build(:custom_field_answer, custom_field: @extra_idea_field, value: 'Answer')],
           phases: [ideation_phase, single_voting_phase],
           manual_votes_amount: 24
         )
@@ -1088,7 +1133,7 @@ resource 'Projects' do
           :idea,
           creation_phase: native_survey_phase,
           phases: [native_survey_phase],
-          custom_field_answers: [build(:custom_field_answer, key: @linear_scale_field.key, value: 2)]
+          custom_field_answers: [build(:custom_field_answer, custom_field: @linear_scale_field, value: 2)]
         )
       end
 

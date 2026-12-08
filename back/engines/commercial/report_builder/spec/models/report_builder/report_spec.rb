@@ -5,18 +5,10 @@ require 'rails_helper'
 RSpec.describe ReportBuilder::Report do
   subject(:report) { build(:report) }
 
-  it 'cannot be associated to the same phase as another report' do
-    other_report = create(:report, :with_phase)
-    report.phase = other_report.phase
-    expect(report).not_to be_valid
-    expect(report.errors[:phase_id]).to include('has already been taken')
-  end
+  it 'can be associated to the same phase as another report' do
+    report.phase = create(:report, :with_phase).phase
 
-  it 'can be associated to the same phase as another report for a community monitor phase' do
-    phase = create(:community_monitor_survey_phase)
-    other_report = create(:report, phase: phase)
-    report.phase = other_report.phase
-    expect(report).to be_valid
+    expect { report.save! }.to change { described_class.where(phase: report.phase).count }.to(2)
   end
 
   it 'can be visible only if associated to a phase' do
@@ -30,12 +22,41 @@ RSpec.describe ReportBuilder::Report do
   it { is_expected.to belong_to(:owner).class_name('User').optional }
   it { is_expected.to have_one(:layout).class_name('ContentBuilder::Layout').dependent(:destroy) }
 
+  describe 'the trackers of its jobs' do
+    def tracker(report)
+      create(:jobs_tracker, root_job_type: ReportBuilder::GenerateReportJob.name, context: report, project: report.reported_project)
+    end
+
+    it 'go when the report is deleted, and those of its siblings stay' do
+      report = create(:report, :with_project)
+      tracker(report)
+      sibling_tracker = tracker(create(:report, project: report.project))
+
+      report.destroy!
+
+      expect(Jobs::Tracker.all).to eq [sibling_tracker]
+    end
+
+    it 'go when the phase of the report is deleted' do
+      report = create(:report, :with_phase)
+      tracker(report)
+
+      expect { report.phase.destroy! }.to change(Jobs::Tracker, :count).by(-1)
+    end
+
+    it 'go when the project of the report is deleted' do
+      report = create(:report, :with_project)
+      tracker(report)
+
+      expect { report.project.destroy! }.to change(Jobs::Tracker, :count).by(-1)
+    end
+  end
+
   describe 'the project link' do
-    it 'cannot be about the same project as another report' do
-      other_report = create(:report, :with_project)
-      report.project = other_report.project
-      expect(report).not_to be_valid
-      expect(report.errors[:project_id]).to include('has already been taken')
+    it 'can be about the same project as another report' do
+      report.project = create(:report, :with_project).project
+
+      expect { report.save! }.to change { described_class.where(project: report.project).count }.to(2)
     end
 
     it 'cannot be about a phase and a project at once' do
@@ -136,7 +157,7 @@ RSpec.describe ReportBuilder::Report do
       create(
         :jobs_tracker,
         root_job_type: ReportBuilder::GenerateReportJob.name,
-        context: report.project,
+        context: report,
         project: report.project,
         completed_at: completed ? Time.current : nil,
         created_at: created_at
@@ -149,6 +170,14 @@ RSpec.describe ReportBuilder::Report do
       generation_tracker(report)
 
       expect(described_class.listable).not_to include(report)
+    end
+
+    it 'lists an empty project report while another report of the project is being generated' do
+      report = create(:report, :with_project)
+      report.layout.update!(craftjs_json: {})
+      generation_tracker(create(:report, project: report.project))
+
+      expect(described_class.listable).to include(report)
     end
 
     it 'lists an empty project report once the run is over, so it can be opened or deleted' do
@@ -190,7 +219,7 @@ RSpec.describe ReportBuilder::Report do
       create(
         :jobs_tracker,
         root_job_type: ReportBuilder::GenerateReportJob.name,
-        context: report.project,
+        context: report,
         project: report.project,
         completed_at: completed ? Time.current : nil,
         created_at: created_at
@@ -209,6 +238,12 @@ RSpec.describe ReportBuilder::Report do
       expect(report.running_generation_tracker).to be_nil
     end
 
+    it 'is nothing for a run on another report of the same project' do
+      generation_tracker(create(:report, project: report.project))
+
+      expect(report.running_generation_tracker).to be_nil
+    end
+
     it 'is nothing for a tracker left open long enough to be presumed dead' do
       generation_tracker(report, created_at: ReportBuilder::Report::GENERATION_ASSUMED_STALE_AFTER.ago - 1.minute)
 
@@ -218,8 +253,8 @@ RSpec.describe ReportBuilder::Report do
 
   describe '#last_generation' do
     def generation(stopped:, saved:, at:)
-      create(:generation_transcript, report: report, kind: 'generation',
-        stopped_because: stopped, report_saved_at: saved ? at : nil, created_at: at)
+      create(:report_run, report: report, kind: 'generation',
+        stopped_because: stopped, applied_at: saved ? at : nil, created_at: at)
     end
 
     let(:report) { create(:report) }
@@ -247,7 +282,108 @@ RSpec.describe ReportBuilder::Report do
     end
   end
 
+  describe '#fail_chat_turn!' do
+    let(:report) { create(:report) }
+    let(:chat) { report.chat!(locale: 'en') }
+
+    it 'tells the admin the turn failed and lets them ask again' do
+      chat.update!(status: 'running', turn_started_at: Time.current)
+
+      report.fail_chat_turn!('turn_failed')
+
+      expect(chat.reload).to have_attributes(status: 'failed', last_error_code: 'turn_failed')
+      expect(chat.messages.last).to have_attributes(
+        role: 'assistant', content: described_class::FAILED_TURN_REPLY, replayed: false, run_id: nil
+      )
+    end
+
+    it 'leaves a chat alone that is not waiting for an answer' do
+      expect { report.fail_chat_turn!('turn_failed') }.not_to change { chat.reload.messages.count }
+      expect(chat).to be_idle
+    end
+  end
+
+  describe '#recover_lost_runs!' do
+    let(:report) { create(:report) }
+    let(:chat) { report.chat!(locale: 'en') }
+    let(:lost) { described_class::RUN_ASSUMED_LOST_AFTER.ago - 1.minute }
+
+    it 'fails a chat turn whose job never came back, and the run it left going' do
+      chat.update!(status: 'running', turn_started_at: lost)
+      run = create(:report_run, report: report, kind: 'revision', stopped_because: nil, created_at: lost)
+
+      report.recover_lost_runs!
+
+      expect(chat.reload).to have_attributes(status: 'failed', last_error_code: 'turn_timed_out')
+      expect(run.reload.stopped_because).to eq 'failed'
+    end
+
+    # A generation is not a chat turn, but a lost one is offered to stop forever all the same.
+    it 'fails a lost generation too' do
+      run = create(:report_run, report: report, stopped_because: nil, created_at: lost)
+
+      report.recover_lost_runs!
+
+      expect(run.reload.stopped_because).to eq 'failed'
+    end
+
+    it 'leaves a turn alone that may still be going' do
+      chat.update!(status: 'running', turn_started_at: 10.minutes.ago)
+      run = create(:report_run, report: report, kind: 'revision', stopped_because: nil, created_at: 10.minutes.ago)
+
+      report.recover_lost_runs!
+
+      expect(chat.reload).to be_running
+      expect(run.reload).to be_running
+    end
+
+    it 'does nothing for a report nobody has chatted about' do
+      expect { report.recover_lost_runs! }.not_to raise_error
+    end
+  end
+
+  describe '#current_chat_turn?' do
+    let(:report) { create(:report) }
+    let(:chat) { report.chat!(locale: 'en') }
+    let(:turn) { chat.messages.create!(role: 'user', content: 'shorter please', replayed: false) }
+
+    it 'is true for the turn the chat is waiting on' do
+      chat.update!(status: 'running', turn_started_at: Time.current)
+
+      expect(report.current_chat_turn?(turn.id)).to be true
+    end
+
+    # What a job that waited out the queue comes back to: its turn was given up on and
+    # the admin asked again.
+    it 'is false once a newer turn has taken its place' do
+      turn
+      chat.messages.create!(role: 'user', content: 'and add a chart', replayed: false)
+      chat.update!(status: 'running', turn_started_at: Time.current)
+
+      expect(report.current_chat_turn?(turn.id)).to be false
+    end
+
+    it 'is false while nothing is waiting for an answer' do
+      expect(report.current_chat_turn?(turn.id)).to be false
+    end
+
+    it 'is false for a report nobody has chatted about' do
+      expect(report.current_chat_turn?(SecureRandom.uuid)).to be false
+    end
+  end
+
   describe 'deletion' do
+    it 'takes the runs and the conversation they wrote with it' do
+      report = create(:report)
+      run = create(:report_run, report: report)
+      run.append_message!(role: 'user', content: 'Generate the report.', displayed: false)
+
+      expect { report.destroy! }
+        .to change(AIAssistant::Run, :count).by(-1)
+        .and change(AIAssistant::Conversation, :count).by(-1)
+        .and change(AIAssistant::Message, :count).by(-1)
+    end
+
     it 'takes its ready notifications with it, rather than being refused by the foreign key' do
       report = create(:report, :with_phase)
       notification = Notifications::ReportGenerated.create!(

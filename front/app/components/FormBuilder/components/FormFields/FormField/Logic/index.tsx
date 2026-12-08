@@ -9,6 +9,13 @@ import {
 
 import useLocale from 'hooks/useLocale';
 
+import {
+  ANY_OTHER_ANSWER,
+  NO_ANSWER,
+  RuleAnswer,
+  pageNext,
+  questionRules,
+} from 'components/FormBuilder/edit/logic';
 import { findNextPageAfterCurrentPage } from 'components/FormBuilder/utils';
 
 import { MessageDescriptor, useIntl } from 'utils/cl-intl';
@@ -19,8 +26,6 @@ import messages from '../../../messages';
 import { PageRuleDisplay } from './PageRuleDisplay';
 import { QuestionRuleDisplay } from './QuestionRuleDisplay';
 import {
-  getOptionRule,
-  getLinearScaleRule,
   getLinearOrRatingOptions,
   getTitleFromAnswerId,
   getTitleFromPageId,
@@ -42,20 +47,32 @@ const Logic = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const locale = useLocale();
-  const pageMessage = formatMessage(messages.page);
-  const lastPageMessage = formatMessage(messages.lastPage);
+  const pageTitle = (pageId: string | undefined) =>
+    getTitleFromPageId({
+      pageId,
+      fieldNumbers,
+      formCustomFields,
+      pageMessage: formatMessage(messages.page),
+      lastPageMessage: formatMessage(messages.lastPage),
+      pageNotInFormMessage: formatMessage(messages.pageNotInForm),
+    });
 
-  // Add the additional catch all logic options
-  const catchAllTypes = field.required
-    ? ['any_other_answer']
-    : ['any_other_answer', 'no_answer'];
-  const catchAllLogicRules = (field.logic.rules || [])
-    .filter((rule) => catchAllTypes.includes(rule.if.toString()))
-    .sort((a, b) => a.if.toString().localeCompare(b.if.toString())); // sort to ensure consistent order
+  const rules = questionRules(formCustomFields, field.id);
+  const ruleFor = (answer: RuleAnswer) =>
+    rules.find((rule) => rule.if === answer);
+
+  const catchAllTypes: RuleAnswer[] = field.required
+    ? [ANY_OTHER_ANSWER]
+    : [ANY_OTHER_ANSWER, NO_ANSWER];
+  const catchAllLogicRules = catchAllTypes.flatMap((answer) => {
+    const rule = ruleFor(answer);
+    return rule ? [rule] : [];
+  });
   const catchAllLogicMessages = {
-    any_other_answer: formatMessage(messages.logicAnyOtherAnswer),
-    no_answer: formatMessage(messages.logicNoAnswer),
+    [ANY_OTHER_ANSWER]: formatMessage(messages.logicAnyOtherAnswer),
+    [NO_ANSWER]: formatMessage(messages.logicNoAnswer),
   };
+  const nextPage = pageNext(formCustomFields, field);
 
   return (
     <Box
@@ -70,27 +87,15 @@ const Logic = ({
       ) &&
         field.options &&
         field.options.map((option) => {
-          const optionRule = getOptionRule(option, field);
-          const key = `${field.temp_id || field.id}_${
-            option.id || option.temp_id
-          }`;
+          const optionRule = option.id ? ruleFor(option.id) : undefined;
+          const key = `${field.id}_${option.id}`;
 
           return (
             <QuestionRuleDisplay
               key={key}
-              isRuleValid={isRuleValid(
-                optionRule,
-                field.temp_id || field.id,
-                formCustomFields
-              )}
+              isRuleValid={isRuleValid(optionRule, field.id, formCustomFields)}
               answerTitle={getTitleFromAnswerId(field, optionRule?.if, locale)}
-              targetPage={getTitleFromPageId(
-                optionRule?.goto_page_id,
-                pageMessage,
-                fieldNumbers,
-                formCustomFields,
-                lastPageMessage
-              )}
+              targetPage={pageTitle(optionRule?.goto)}
               handleOpenSettings={handleOpenSettings}
             />
           );
@@ -99,15 +104,15 @@ const Logic = ({
       {['linear_scale', 'rating'].includes(field.input_type) &&
         field.maximum &&
         getLinearOrRatingOptions(field.maximum).map((option) => {
-          const linearScaleRule = getLinearScaleRule(option, field);
-          const key = `${field.temp_id || field.id}_${option.key}`;
+          const linearScaleRule = ruleFor(option.key);
+          const key = `${field.id}_${option.key}`;
 
           return (
             <QuestionRuleDisplay
               key={key}
               isRuleValid={isRuleValid(
                 linearScaleRule,
-                field.temp_id || field.id,
+                field.id,
                 formCustomFields
               )}
               answerTitle={getTitleFromAnswerId(
@@ -115,54 +120,29 @@ const Logic = ({
                 linearScaleRule?.if,
                 locale
               )}
-              targetPage={getTitleFromPageId(
-                linearScaleRule?.goto_page_id,
-                pageMessage,
-                fieldNumbers,
-                formCustomFields,
-                lastPageMessage
-              )}
+              targetPage={pageTitle(linearScaleRule?.goto)}
               handleOpenSettings={handleOpenSettings}
             />
           );
         })}
       {field.input_type === 'page' && field.key !== 'form_end' && (
         <PageRuleDisplay
-          isRuleValid={isPageRuleValid(
-            formCustomFields,
-            field.temp_id || field.id,
-            field.logic.next_page_id
+          isRuleValid={isPageRuleValid(formCustomFields, field.id, nextPage)}
+          targetPage={pageTitle(
+            nextPage || findNextPageAfterCurrentPage(formCustomFields, field.id)
           )}
-          targetPage={getTitleFromPageId(
-            field.logic.next_page_id ||
-              findNextPageAfterCurrentPage(formCustomFields, field.id),
-            pageMessage,
-            fieldNumbers,
-            formCustomFields,
-            lastPageMessage
-          )}
-          isDefaultPage={!field.logic.next_page_id}
+          isDefaultPage={!nextPage}
           handleOpenSettings={handleOpenSettings}
         />
       )}
       {catchAllLogicRules.map((rule) => {
-        const key = `${field.temp_id || field.id}_${rule.if}`;
+        const key = `${field.id}_${rule.if}`;
         return (
           <QuestionRuleDisplay
             key={key}
-            isRuleValid={isRuleValid(
-              rule,
-              field.temp_id || field.id,
-              formCustomFields
-            )}
+            isRuleValid={isRuleValid(rule, field.id, formCustomFields)}
             answerTitle={catchAllLogicMessages[rule.if.toString()]}
-            targetPage={getTitleFromPageId(
-              rule.goto_page_id,
-              pageMessage,
-              fieldNumbers,
-              formCustomFields,
-              lastPageMessage
-            )}
+            targetPage={pageTitle(rule.goto)}
             handleOpenSettings={handleOpenSettings}
           />
         );

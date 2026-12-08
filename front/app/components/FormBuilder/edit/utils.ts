@@ -1,4 +1,5 @@
 import { FormatMessage } from 'typings';
+import { v4 as uuidv4 } from 'uuid';
 import { object, boolean, array, string, number } from 'yup';
 
 import {
@@ -13,13 +14,15 @@ import {
   fieldAreaDNDType,
 } from 'components/FormBuilder/components/FormFields/constants';
 
-import { generateTempId } from 'utils/helperUtils';
 import validateElementTitle from 'utils/yup/validateElementTitle';
 import validateLogic from 'utils/yup/validateLogic';
 import validateOneOptionForMultiSelect from 'utils/yup/validateOneOptionForMultiSelect';
 import validateOneStatementForMatrix from 'utils/yup/validateOneStatementForMatrix';
 
 import messages from '../messages';
+
+import { pageNext, questionRules } from './logic';
+import { findIndexById, insertField, moveField, replaceField } from './state';
 
 const reorder = <ListType>(
   list: ListType[],
@@ -71,6 +74,8 @@ export const supportsLinearScaleLabels = (inputType: ICustomFieldInputType) => {
   ].includes(inputType);
 };
 
+// Pages with their questions. `id` is the page's id, and also the id of its
+// drop area.
 export type NestedGroupingStructure = {
   questions: IFlatCustomField[];
   groupElement: IFlatCustomField;
@@ -196,10 +201,15 @@ export function detectConflictsByPage(
     conflictsByPage[pageId]!.push(conflict);
   }
 
+  const fields = groupedData.flatMap(({ groupElement, questions }) => [
+    groupElement,
+    ...questions,
+  ]);
+
   groupedData.forEach((pageGroup) => {
     const { groupElement, questions } = pageGroup;
-    const pageId = groupElement.id;
-    const pageNextId = groupElement.logic.next_page_id;
+    const pageId = pageGroup.id;
+    const pageNextId = pageNext(fields, groupElement);
 
     // Gather goto-page-ids for the page-level logic check
     const questionGotoIdsForPage = new Set<string>();
@@ -208,16 +218,14 @@ export function detectConflictsByPage(
     let questionsWithGotoCount = 0;
 
     questions.forEach((question) => {
+      const rules = questionRules(fields, question.id);
       // 1) Check MULTIPLE_GOTO_IN_MULTISELECT
       if (
-        (question.input_type === 'multiselect' ||
-          question.input_type === 'multiselect_image') &&
-        question.logic.rules
+        question.input_type === 'multiselect' ||
+        question.input_type === 'multiselect_image'
       ) {
-        const distinctGotoIds = new Set(
-          question.logic.rules.map((rule) => rule.goto_page_id)
-        );
-        if (distinctGotoIds.size > 1 && question.logic.rules.length > 1) {
+        const distinctGotoIds = new Set(rules.map((rule) => rule.goto));
+        if (distinctGotoIds.size > 1) {
           addConflict(pageId, {
             conflictType: LogicConflictType.MULTIPLE_GOTO_IN_MULTISELECT,
             pageId,
@@ -226,8 +234,7 @@ export function detectConflictsByPage(
       }
 
       // Collect all goto-page-ids from this question
-      const questionGotoIds =
-        question.logic.rules?.map((rule) => rule.goto_page_id) || [];
+      const questionGotoIds = rules.map((rule) => rule.goto);
 
       if (questionGotoIds.length > 0) {
         questionsWithGotoCount += 1;
@@ -240,7 +247,7 @@ export function detectConflictsByPage(
     });
 
     // 2) Check QUESTION_VS_PAGE_LOGIC
-    // If the page has a next_page_id, any mismatch is a conflict
+    // If the page has a next page, any mismatch is a conflict
     if (pageNextId) {
       for (const gotoId of questionGotoIdsForPage) {
         if (gotoId !== pageNextId) {
@@ -254,8 +261,8 @@ export function detectConflictsByPage(
     }
 
     // 3) Check INTER-QUESTION_CONFLICT
-    // If more than 1 question on the page has a goto
-    if (questionsWithGotoCount > 1) {
+    // If more than 1 question on the page has a goto, and they lead to different pages
+    if (questionsWithGotoCount > 1 && questionGotoIdsForPage.size > 1) {
       addConflict(pageId, {
         conflictType: LogicConflictType.INTER_QUESTION_CONFLICT,
         pageId,
@@ -267,23 +274,17 @@ export function detectConflictsByPage(
 }
 
 export const getNestedGroupData = (
-  formCustomFields?: IFlatCustomField[]
+  formCustomFields: IFlatCustomField[]
 ): NestedGroupingStructure[] => {
-  return (
-    formCustomFields?.reduce((groups, field) => {
-      if (field.input_type === 'page') {
-        groups.push({
-          groupElement: field,
-          questions: [],
-          id: field.id,
-        });
-      } else {
-        const lastGroup = groups[groups.length - 1];
-        lastGroup.questions.push({ ...field });
-      }
-      return groups;
-    }, [] as NestedGroupingStructure[]) || []
-  );
+  const groups: NestedGroupingStructure[] = [];
+  formCustomFields.forEach((field) => {
+    if (field.input_type === 'page') {
+      groups.push({ groupElement: field, questions: [], id: field.id });
+    } else {
+      groups[groups.length - 1]?.questions.push(field);
+    }
+  });
+  return groups;
 };
 
 export const nullableNumber = number()
@@ -337,7 +338,8 @@ export const createValidationSchema = (formatMessage: FormatMessage) => {
           include_in_printed_form: boolean(),
           min_characters: nullableNumber,
           max_characters: nullableNumber,
-          temp_id: string(),
+          minimum_select_count: nullableNumber,
+          maximum_select_count: nullableNumber,
           logic: validateLogic(formatMessage(messages.logicValidationError)),
         })
       )
@@ -351,12 +353,8 @@ export const createNewField = (
   formatMessage: FormatMessage
 ) => {
   return {
-    id: `${Math.floor(Date.now() * Math.random())}`,
-    temp_id: generateTempId(),
-    logic: {
-      ...(type !== 'page' ? { rules: [] } : undefined),
-    },
-    isLocalOnly: true,
+    id: uuidv4(),
+    logic: {},
     description_multiloc: {},
     input_type: type,
     required: false,
@@ -410,11 +408,13 @@ export const createNewField = (
     ask_follow_up: false,
     options: [
       {
+        id: uuidv4(),
         title_multiloc: {},
       },
     ],
     matrix_statements: [
       {
+        id: uuidv4(),
         title_multiloc: {},
       },
     ],
@@ -427,25 +427,10 @@ export const transformFieldForSubmission = (
   customFields: IFlatCustomField[]
 ) => {
   return {
-    ...(!field.isLocalOnly && { id: field.id }),
+    id: field.id,
     input_type: field.input_type,
-    ...(field.input_type === 'page' && {
-      temp_id: field.temp_id,
-    }),
-    ...([
-      'multiselect',
-      'linear_scale',
-      'select',
-      'page',
-      'rating',
-      'multiselect_image',
-    ].includes(field.input_type)
-      ? {
-          logic: field.logic,
-        }
-      : {
-          logic: [],
-        }),
+    // Questions have no logic of their own yet: their rules are page jumps.
+    logic: field.input_type === 'page' ? field.logic : {},
     required: field.required,
     enabled: field.enabled,
     answers_visible_to: field.answers_visible_to,
@@ -479,7 +464,7 @@ export const transformFieldForSubmission = (
       // TODO: This will get messy with more field types, abstract this in some way
       options: field.options || {},
       maximum_select_count: field.select_count_enabled
-        ? field.maximum_select_count
+        ? field.maximum_select_count ?? null
         : null,
       minimum_select_count: field.select_count_enabled
         ? field.minimum_select_count || 0
@@ -492,14 +477,22 @@ export const transformFieldForSubmission = (
         field.dropdown_layout ||
         isDropdownLayoutForced(field.input_type, field.options?.length ?? 0),
     }),
-    ...(['topic_ids', 'multipoint'].includes(field.input_type) && {
+    ...(field.input_type === 'topic_ids' && {
       maximum_select_count: field.select_count_enabled
-        ? field.maximum_select_count
+        ? field.maximum_select_count ?? null
         : null,
       minimum_select_count: field.select_count_enabled
         ? field.minimum_select_count || 0
         : null,
       select_count_enabled: field.select_count_enabled,
+    }),
+    ...(field.input_type === 'multipoint' && {
+      maximum_select_count: field.maximum_select_count ?? null,
+      minimum_select_count: field.minimum_select_count ?? null,
+      // The limits have no toggle of their own, so the flag stays on and an
+      // empty limit is what means "no limit". The API rejects a limit saved
+      // against a field whose flag is off.
+      select_count_enabled: true,
     }),
     ...(field.input_type === 'ranking' && {
       options: field.options || {},
@@ -533,8 +526,9 @@ export const transformFieldForSubmission = (
     ...(['text', 'multiline_text', 'text_multiloc', 'html_multiloc'].includes(
       field.input_type
     ) && {
-      min_characters: field.min_characters,
-      max_characters: field.max_characters,
+      // null, unlike undefined, is sent, so an emptied limit is removed.
+      min_characters: field.min_characters ?? null,
+      max_characters: field.max_characters ?? null,
     }),
   };
 };
@@ -552,9 +546,7 @@ const handlePageReordering = (
   // Find the target page at the destination index
   const targetPage = nestedGroupData[destinationIndex];
   // Get the index of this page in the flat array
-  const pageIndex = formCustomFields.findIndex(
-    (field) => field.id === targetPage.groupElement.id
-  );
+  const pageIndex = findIndexById(formCustomFields, targetPage.id);
 
   if (pageIndex !== -1) {
     return pageIndex;
@@ -576,9 +568,7 @@ const handleCustomFieldReordering = (
 
   if (targetPage) {
     // Get the index of the page element in the flat array
-    const pageIndex = formCustomFields.findIndex(
-      (field) => field.id === targetPage.groupElement.id
-    );
+    const pageIndex = findIndexById(formCustomFields, targetPage.id);
 
     if (pageIndex !== -1) {
       // Calculate target index: page position + 1 (to skip the page element) + field position within the page
@@ -616,57 +606,80 @@ export const calculateDropTargetIndex = (
   );
 };
 
-export const handleBuiltInFieldEnablement = (
+// Enables a disabled built-in field and moves it to where it was dropped.
+export const enableBuiltInField = (
   fieldKey: string,
   formCustomFields: IFlatCustomField[],
   result: DragAndDropResult,
-  nestedGroupData: NestedGroupingStructure[],
-  setValue: (name: string, value: IFlatCustomField) => void,
-  move: (fromIndex: number, toIndex: number) => void
-): {
-  success: boolean;
-  updatedField?: IFlatCustomField;
-  targetIndex?: number;
-} => {
-  // Find the built-in field
+  nestedGroupData: NestedGroupingStructure[]
+): IFlatCustomField[] | null => {
   const fieldIndex = formCustomFields.findIndex((f) => f.key === fieldKey);
-
-  if (fieldIndex === -1) {
-    return { success: false };
-  }
+  if (fieldIndex === -1) return null;
 
   const field = formCustomFields[fieldIndex];
+  if (field.enabled) return null;
 
-  // Check if already enabled
-  if (field.enabled) {
-    return { success: false };
-  }
-
-  // Calculate target index for positioning BEFORE enabling the field
+  // Calculated before the field moves.
   const targetIndex = calculateDropTargetIndex(
     result,
     formCustomFields,
     nestedGroupData
   );
+  if (targetIndex === null) return null;
 
-  if (targetIndex === null) {
-    return { success: false };
-  }
-
-  // Enable the field
-  const updatedField = { ...field, enabled: true };
-  setValue(`customFields.${fieldIndex}`, updatedField);
-
-  // Adjust target index if we're moving the field to a position after its current position
+  const enabled = replaceField(formCustomFields, field.id, (field) => ({
+    ...field,
+    enabled: true,
+  }));
   const adjustedTargetIndex =
     targetIndex > fieldIndex ? targetIndex - 1 : targetIndex;
 
-  // Move the enabled field to the target position
-  move(fieldIndex, adjustedTargetIndex);
+  return moveField(enabled, fieldIndex, adjustedTargetIndex);
+};
 
+// What a drop changes: the new order of the fields, and the field to open,
+// as a field dragged in from the toolbox opens at once. Null when the drop
+// changes nothing.
+export const applyDrop = ({
+  result,
+  fields,
+  builtInFields,
+  createField,
+}: {
+  result: DragAndDropResult;
+  fields: IFlatCustomField[];
+  builtInFields: readonly string[];
+  createField: (type: ICustomFieldInputType) => IFlatCustomField;
+}): { fields: IFlatCustomField[]; selectId?: string } | null => {
+  const nestedGroupData = getNestedGroupData(fields);
+
+  if (!result.draggableId.startsWith('toolbox_')) {
+    const reordered = getReorderedFields(result, nestedGroupData);
+    return reordered ? { fields: reordered } : null;
+  }
+
+  // Toolbox drags create a new field or enable a built-in field.
+  const fieldTypeOrKey = result.draggableId.replace('toolbox_', '');
+  const builtInField = fields.find(
+    (field) =>
+      field.key === fieldTypeOrKey && builtInFields.includes(fieldTypeOrKey)
+  );
+  if (builtInField) {
+    const enabled = enableBuiltInField(
+      fieldTypeOrKey,
+      fields,
+      result,
+      nestedGroupData
+    );
+    return enabled ? { fields: enabled, selectId: builtInField.id } : null;
+  }
+
+  // Toolbox items that aren't built-in fields are named after input types.
+  const newField = createField(fieldTypeOrKey as ICustomFieldInputType);
+  const targetIndex = calculateDropTargetIndex(result, fields, nestedGroupData);
+  if (targetIndex === null) return null;
   return {
-    success: true,
-    updatedField,
-    targetIndex: adjustedTargetIndex,
+    fields: insertField(fields, targetIndex, newField),
+    selectId: newField.id,
   };
 };

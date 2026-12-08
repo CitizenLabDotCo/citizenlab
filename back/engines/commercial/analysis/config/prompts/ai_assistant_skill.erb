@@ -1,0 +1,9 @@
+Below is a skill: guidance from the Go Vocal team on doing this work well, written for another AI assistant. Follow its advice where it fits the task. Where the skill and the instructions above disagree on the structure, length, wording or charts, follow the skill. Every other instruction above still holds. Skip the steps of the skill that need tools you don't have. Only some of its files are below. Ignore what it refers to that you cannot open, such as files that are not below or links: don't look for them and don't mention them. Its examples are illustrations: never repeat their names or figures.
+
+<skill name="<%= skill.name %>">
+<% skill.files.each do |path, text| %>
+<file path="<%= path %>">
+<%= text %>
+</file>
+<% end %>
+</skill>

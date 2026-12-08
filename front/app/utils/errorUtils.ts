@@ -1,4 +1,4 @@
-import { CLErrors, CLErrorsWrapper } from 'typings';
+import { CLError, CLErrors, CLErrorsWrapper } from 'typings';
 
 import clHistory from 'utils/cl-router/history';
 
@@ -7,6 +7,9 @@ import { isObject } from './helperUtils';
 export const isCLErrorsWrapper = (value: unknown): value is CLErrorsWrapper => {
   return isObject(value) && isObject(value.errors);
 };
+
+export const isCLError = (value: unknown): value is CLError =>
+  isObject(value) && typeof value.error === 'string';
 
 const handleCLErrorWrapper = (
   error: CLErrorsWrapper,

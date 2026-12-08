@@ -10,6 +10,7 @@ import {
 } from '@citizenlab/cl2-component-library';
 
 import { IPhaseData } from 'api/phases/types';
+import usePhase from 'api/phases/usePhase';
 import usePhases from 'api/phases/usePhases';
 import useAddReport from 'api/reports/useAddReport';
 
@@ -58,6 +59,7 @@ const CreateReportModal = ({
   onClose,
 }: InnerProps) => {
   const { mutate: createReport, isPending } = useAddReport();
+  const { refetch: refetchPhase, isFetching } = usePhase(phaseId);
   const [template, setTemplate] = useState<Template>('phase');
 
   // phaseId refers to the phase that the report will be in (information phase)
@@ -79,6 +81,18 @@ const CreateReportModal = ({
   const onCreateReport = async () => {
     if (blockSubmit) return;
     setErrorMessage(undefined);
+
+    // The cached phase may predate a report someone else made. A second one would be
+    // accepted, and no screen could reach it: they show one report per phase.
+    const { data: phase, isError } = await refetchPhase();
+    if (isError || !phase) {
+      setErrorMessage(formatMessage(otherModalMessages.anErrorOccurred));
+      return;
+    }
+    if (phase.data.relationships.report?.data) {
+      onClose();
+      return;
+    }
 
     createReport(
       { phase_id: phaseId },
@@ -170,8 +184,8 @@ const CreateReportModal = ({
           width="auto"
           mt="40px"
           mb="40px"
-          disabled={blockSubmit || isPending}
-          processing={isPending}
+          disabled={blockSubmit || isFetching || isPending}
+          processing={isFetching || isPending}
           data-testid="create-report-button"
           onClick={onCreateReport}
         >

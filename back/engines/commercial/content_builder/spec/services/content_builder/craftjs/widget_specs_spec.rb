@@ -81,6 +81,7 @@ describe ContentBuilder::Craftjs::WidgetSpecs do
         ProjectBanner
         ProjectTitle
         ProjectPageBody
+        ThemedDivider
       ])
     end
   end

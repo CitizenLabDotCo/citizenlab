@@ -28,6 +28,19 @@ install-front-dependencies: &install-front-dependencies
         cd ~/citizenlab/front
         npm ci
 
+# Every production cluster, as "<cl2_cluster_name> <AWS region>". The
+# cl2_cluster_name is the one in cl2-deployment's Scalr workspaces. Used by the
+# matrix jobs that deploy to each cluster.
+
+production-clusters: &production-clusters
+  - production-benelux eu-central-1
+  - prd-paris eu-west-3
+  - prd-stockholm eu-north-1
+  - prd-can ca-central-1
+  - prd-sam sa-east-1
+  - prd-usw us-west-2
+  - prd-uk eu-west-2
+  - prd-aus ap-southeast-2
 parameters:
   # This parameter is used to trigger the main workflow
   trigger:
@@ -79,6 +92,23 @@ parameters:
   chromatic:
     type: boolean
     default: false
+
+  # Set by .github/workflows/ai-code-review.yml when a review is requested
+  # from the review bot on a pull request. Runs the ai-code-review workflow
+  # instead of the usual CI (the trigger parameter is passed as false).
+  code_review:
+    type: boolean
+    default: false
+
+  # Number of the pull request to review. Required when code_review is true.
+  code_review_pr:
+    type: string
+    default: ""
+
+  # Model used by the ai-code-review workflow.
+  code_review_model:
+    type: string
+    default: "claude-sonnet-5-5"
 
   # Set by .circleci/monorepo.sh for every package that did not change. This
   # causes the builds to still happen, necessary for the epic platform
@@ -164,6 +194,17 @@ commands:
           rm -rf ~/$(echo $CIRCLE_REPOSITORY_URL | cut -d '/' -f 2 | cut -d '.' -f 1)
           git clone -b "$CIRCLE_BRANCH" "$CIRCLE_REPOSITORY_URL" --depth 1
 
+  # Copies the AI assistant's skills into back/vendor/llm_skills, for the back image build.
+  copy-llm-skills:
+    steps:
+      # TODO(TAN-9082): the fingerprint of the skills repo's read-only deploy key, once it is in the project.
+      - add_ssh_keys:
+          fingerprints:
+            - "SHA256:bQoj9LmIppzl8el9PGqCbeTwkub4zwFgl0AGoYcfKyo"
+      - run:
+          name: Copy the AI assistant's skills into the back image
+          command: ~/citizenlab/bin/setup-llm-skills
+
 jobs:
   trigger-workflows:
     docker:
@@ -197,6 +238,184 @@ jobs:
             bin/check-claude-privacy.test.sh
             .githooks/pre-commit.test.sh
             bin/check-claude-privacy
+      - run:
+          name: Test copying the AI assistant's skills
+          command: bin/setup-llm-skills.test.sh
+
+  # Runs Claude Code's built-in code review on one pull request and posts the
+  # findings as inline comments from the review bot. Started only through the
+  # pipeline API (see the code_review parameter), never by a push.
+  #
+  # The private Claude overlay is set up before the review so it applies the
+  # team's conventions. This project's build logs are public, so no step may
+  # print overlay content: set-up output is discarded and only the review's
+  # final findings are printed, never the session transcript.
+  #
+  # IF THIS REPO OR ITS CIRCLECI PROJECT EVER BECOMES PRIVATE, remove the three
+  # things marked "public logs" below. They only make the job harder to debug:
+  #   1. the discarded output of the overlay set-up step
+  #   2. the plain (final findings only) output of the review step
+  #   3. the instruction telling the review not to quote private configuration
+  ai-code-review:
+    resource_class: medium
+    docker:
+      - image: cimg/node:22.20
+    working_directory: ~/citizenlab
+    environment:
+      PR_NUMBER: << pipeline.parameters.code_review_pr >>
+      REVIEW_MODEL: << pipeline.parameters.code_review_model >>
+    steps:
+      - checkout
+      - run:
+          name: Install the GitHub CLI
+          command: |
+            sudo mkdir -p -m 755 /etc/apt/keyrings
+            curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+              | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null
+            sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+            echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+              | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+            sudo apt-get update
+            sudo apt-get install -y gh
+      - run:
+          name: Check the pull request should be reviewed
+          command: |
+            if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+              echo "code_review_pr must be a pull request number, got '$PR_NUMBER'."
+              exit 1
+            fi
+
+            pr=$(gh pr view "$PR_NUMBER" --repo "$CIRCLE_PROJECT_USERNAME/$CIRCLE_PROJECT_REPONAME" \
+              --json isCrossRepository,state,headRefOid,headRefName)
+            echo "$pr"
+
+            skip() { echo "Skipping the review: $1"; circleci-agent step halt; exit 0; }
+            # Halting ends the job before its last step, so this skip tells the
+            # pull request itself. That also clears the pending review request.
+            skip_and_say() {
+              gh pr review "$PR_NUMBER" --repo "$CIRCLE_PROJECT_USERNAME/$CIRCLE_PROJECT_REPONAME" --comment \
+                --body "AI code review skipped: $1 Request a review from me again to run it." || true
+              skip "$1"
+            }
+
+            [[ $(echo "$pr" | jq -r .state) == "OPEN" ]] || skip "the pull request is not open."
+            [[ $(echo "$pr" | jq -r .isCrossRepository) == "false" ]] || skip "the pull request comes from a fork."
+            [[ $(echo "$pr" | jq -r .headRefName) == "$CIRCLE_BRANCH" ]] || skip "this pipeline is not on the pull request's branch."
+            [[ $(echo "$pr" | jq -r .headRefOid) == "$CIRCLE_SHA1" ]] || skip_and_say "the branch changed after the review was requested."
+
+            # Read by the last step. It stays "started" if a later step fails.
+            echo "started" > /tmp/review-outcome
+      - run:
+          name: Install Claude Code
+          command: |
+            curl -fsSL https://claude.ai/install.sh | bash
+            echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$BASH_ENV"
+      - run:
+          name: Fetch master to compare against
+          command: git fetch origin master
+      - run:
+          name: Set up the private Claude overlay
+          command: |
+            # The checkout step makes git use SSH and the project's checkout key
+            # for every github.com URL, and that key can't read the overlay
+            # repo. Undo that, then let git use GH_TOKEN over HTTPS, which keeps
+            # the token out of the remote URL.
+            git config --global --unset-all url."ssh://git@github.com".insteadOf || true
+            gh auth setup-git
+            export CITIZENLAB_CLAUDE_GIT_REMOTE="https://github.com/${CIRCLE_PROJECT_USERNAME}/citizenlab-claude.git"
+            # Public logs (1): output is discarded. If the repo goes private, run
+            # `bin/setup-claude` directly so failures can be read.
+            if ! bin/setup-claude > /dev/null 2>&1; then
+              echo "Setting up the Claude overlay failed. Output is hidden because build logs are public."
+              exit 1
+            fi
+      - run:
+          name: Review the pull request
+          command: |
+            claude --version
+            started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            # Public logs (2): plain output prints only the final findings. A
+            # streamed or verbose format would put overlay content in a public
+            # build log. If the repo goes private, add
+            # `--output-format stream-json --verbose` and store the transcript
+            # as an artifact.
+            # Public logs (3): the --append-system-prompt line can go too.
+
+            # The review prints nothing until it ends, so this keeps CircleCI
+            # from stopping the step for being silent. It also means CircleCI
+            # never stops a review that hangs: `timeout` below does that.
+            ( while sleep 300; do echo "Review still running..."; done ) &
+            heartbeat=$!
+            trap 'kill "$heartbeat" 2>/dev/null || true' EXIT
+
+            # The pull request's text is untrusted input to the review, so the
+            # session gets only what it needs: read-only git, reading the pull
+            # request, and posting inline comments on it. --strict-mcp-config
+            # stops the overlay's MCP servers from starting. The denied reads
+            # keep it away from the job's environment variables and credentials,
+            # which hold the tokens this job runs with.
+            repo="$CIRCLE_PROJECT_USERNAME/$CIRCLE_PROJECT_REPONAME"
+            comments="repos/$repo/pulls/$PR_NUMBER/comments"
+            timeout 30m claude -p "/code-review high $PR_NUMBER --comment" \
+              --model "$REVIEW_MODEL" \
+              --strict-mcp-config \
+              --allowedTools "Read" "Grep" "Glob" \
+                "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)" "Bash(git blame:*)" \
+                "Bash(git status:*)" "Bash(git merge-base:*)" "Bash(git rev-parse:*)" \
+                "Bash(git cat-file:*)" "Bash(git ls-files:*)" \
+                "Bash(gh pr view:*)" "Bash(gh pr diff:*)" "Bash(gh repo view:*)" \
+                "Bash(gh api $comments:*)" \
+              --disallowedTools "Read(//proc/**)" "Read(//sys/**)" "Read(~/.ssh/**)" \
+                "Read(~/.config/**)" "Read(~/.gitconfig)" "Read(~/.git-credentials)" \
+                "Bash(git diff --no-index:*)" \
+              --append-system-prompt "Your findings are posted as comments on a public pull request and printed to a public build log. The project's Claude configuration (everything under .claude/ and every CLAUDE.md) is private. Cite rule IDs where they apply, but never quote or closely paraphrase that configuration and never print its contents. Post each inline comment with a command that starts exactly with: gh api $comments (put any flags after that path). No other way of commenting is permitted. End your final message with a line of the form 'Findings: N', where N is the number of findings you reported (0 if there are none)." \
+              | tee /tmp/review-output.txt
+
+            # A denied command doesn't fail the review, so check that findings
+            # reached the pull request: count the inline comments the bot posted
+            # during this step and compare with what the review says it found.
+            bot=$(gh api user --jq .login)
+            posted=$(gh api --paginate "$comments" \
+              --jq "[.[] | select(.user.login == \"$bot\" and .created_at >= \"$started\")] | length" \
+              | awk '{total += $1} END {print total + 0}')
+            found=$(grep -oE '^Findings: [0-9]+' /tmp/review-output.txt | tail -1 | grep -oE '[0-9]+' || true)
+            echo "Findings reported: ${found:-unknown}. Inline comments posted: $posted."
+
+            if [[ -n "$found" && "$found" -gt 0 && "$posted" -eq 0 ]]; then
+              echo "unposted" > /tmp/review-outcome
+              echo "The review reported findings but posted no inline comments."
+              exit 1
+            fi
+            echo "posted $posted" > /tmp/review-outcome
+      - run:
+          name: Tell the pull request how the review went
+          when: always
+          command: |
+            # Runs after a failed step too. Submitting a review clears the bot's
+            # pending review request, so GitHub offers to request it again.
+            # Without the file, the job stopped before it knew the pull request
+            # was one to review, so it says nothing.
+            [[ -f /tmp/review-outcome ]] || exit 0
+            read -r outcome posted < /tmp/review-outcome
+
+            case "$outcome" in
+              posted)
+                if [[ "$posted" -gt 0 ]]; then
+                  body="AI code review finished: $posted inline comment(s) on this pull request. Fix each one, or reply to say why not."
+                else
+                  body="AI code review finished and posted no inline comments."
+                fi
+                ;;
+              unposted)
+                body="AI code review found problems but could not post them as inline comments. They are in the build log: $CIRCLE_BUILD_URL"
+                ;;
+              *)
+                body="AI code review did not finish. See the build log: $CIRCLE_BUILD_URL"
+                ;;
+            esac
+
+            gh pr review "$PR_NUMBER" --repo "$CIRCLE_PROJECT_USERNAME/$CIRCLE_PROJECT_REPONAME" --comment \
+              --body "$body Request a review from me again to run it after changes."
 
   changelogger:
     resource_class: small
@@ -252,6 +471,7 @@ jobs:
     steps:
       - echo_pipeline_parameters
       - shallow-clone
+      - copy-llm-skills
       - setup_remote_docker:
           docker_layer_caching: << parameters.docker_layer_caching >>
       - run: |
@@ -269,6 +489,7 @@ jobs:
     steps:
       - echo_pipeline_parameters
       - shallow-clone
+      - copy-llm-skills
       - setup_remote_docker:
           docker_layer_caching: false
       - run: |
@@ -610,6 +831,127 @@ jobs:
           docker login -u $DOCKER_USER -p $DOCKER_PASS
           docker push citizenlabdotco/custom-block-renderer:amd64-$CIRCLE_SHA1
 
+  # Points the branch tag (master, production) at this build: it is the tag the
+  # ECS task definitions run (cl2-deployment, aws/custom_block_renderer.tf).
+  # amd64 only, which is what those task definitions ask Fargate for.
+  custom-block-renderer-push-deployment-docker-image:
+    resource_class: small
+    docker:
+      - image: cimg/base:2025.01
+    steps:
+      - setup_remote_docker
+      - run: docker login -u $DOCKER_USER -p $DOCKER_PASS
+      - run: |
+          docker manifest create citizenlabdotco/custom-block-renderer:$CIRCLE_BRANCH \
+            citizenlabdotco/custom-block-renderer:amd64-$CIRCLE_SHA1
+          docker manifest push citizenlabdotco/custom-block-renderer:$CIRCLE_BRANCH
+
+  # Rolls one cluster's renderer onto the image the branch tag now points at, by
+  # forcing a new deployment of its ECS service: the task definition names the
+  # tag, so new tasks pull it again. The renderer is outside the swarm, so this is
+  # the only way it is ever deployed; a back-end deploy does not touch it.
+  #
+  # Signs in through CircleCI's OIDC token, so no AWS keys are stored here. The
+  # role it assumes may only redeploy this one service.
+  custom-block-renderer-deploy-to-ecs:
+    resource_class: small
+    docker:
+      - image: cimg/aws:2024.03
+    parameters:
+      # "<cl2_cluster_name> <AWS region>", as in the production-clusters list at
+      # the top of this file, e.g. "prd-paris eu-west-3".
+      cluster:
+        type: string
+    environment:
+      ECS_SERVICE: custom-block-renderer
+    steps:
+      - run:
+          name: Assume the cluster's deploy role
+          # CUSTOM_BLOCK_RENDERER_AWS_ACCOUNT_ID comes from the
+          # custom-block-renderer-deploy context. CircleCI only issues the OIDC
+          # token to jobs that use a context, so the context is needed either way.
+          command: |
+            set -- << parameters.cluster >>
+            cluster_name=$1
+            region=$2
+            if [ -z "$cluster_name" ] || [ -z "$region" ]; then
+              echo "Expected \"<cl2_cluster_name> <AWS region>\", got \"<< parameters.cluster >>\""
+              exit 1
+            fi
+            ecs_cluster="cl2-${cluster_name}-custom-block-renderer"
+
+            read -r key secret token \<<< "$(aws sts assume-role-with-web-identity \
+              --region "$region" \
+              --role-arn "arn:aws:iam::${CUSTOM_BLOCK_RENDERER_AWS_ACCOUNT_ID}:role/${ecs_cluster}-deploy" \
+              --role-session-name "circleci-${CIRCLE_BUILD_NUM}" \
+              --web-identity-token "${CIRCLE_OIDC_TOKEN_V2}" \
+              --duration-seconds 1800 \
+              --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \
+              --output text)"
+
+            {
+              echo "export ECS_CLUSTER=$ecs_cluster"
+              echo "export AWS_DEFAULT_REGION=$region"
+              # AWS_REGION wins over AWS_DEFAULT_REGION, and the project sets it.
+              echo "export AWS_REGION=$region"
+              echo "export AWS_ACCESS_KEY_ID=$key"
+              echo "export AWS_SECRET_ACCESS_KEY=$secret"
+              echo "export AWS_SESSION_TOKEN=$token"
+            } >> "$BASH_ENV"
+      - run:
+          name: Redeploy the renderer and wait for it
+          # Waiting for the service to be stable is not enough: a deployment that
+          # fails is rolled back (circuit breaker), and the rolled-back service is
+          # stable too. And ECS marks a deployment COMPLETED a while after the
+          # service is stable, which is immediate at 0 tasks. So this polls the
+          # deployment started here until it completes or fails.
+          command: |
+            # At 0 tasks there is nothing to roll out: the next task that starts
+            # pulls the branch tag anyway.
+            desired=$(aws ecs describe-services \
+              --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+              --query 'services[0].desiredCount' --output text)
+            if [ "$desired" = "0" ]; then
+              echo "$ECS_SERVICE runs 0 tasks in $ECS_CLUSTER; nothing to redeploy"
+              exit 0
+            fi
+
+            deployment=$(aws ecs update-service \
+              --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" \
+              --force-new-deployment \
+              --query 'service.deployments[?status==`PRIMARY`].id | [0]' --output text)
+            echo "Started deployment $deployment"
+
+            explain() {
+              aws ecs describe-services \
+                --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+                --query 'services[0].{deployments: deployments[].[id, status, rolloutState, desiredCount, runningCount, taskDefinition], events: events[:10].[createdAt, message]}' \
+                --output table
+            }
+
+            for _ in $(seq 1 120); do
+              state=$(aws ecs describe-services \
+                --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+                --query "services[0].deployments[?id=='$deployment'].rolloutState | [0]" --output text)
+              echo "Deployment $deployment: $state"
+              case "$state" in
+                COMPLETED) exit 0 ;;
+                FAILED) explain; exit 1 ;;
+                IN_PROGRESS) ;;
+                *)
+                  # The service no longer lists the deployment: something replaced
+                  # it, such as a Terraform apply, another deploy or a rollback.
+                  echo "Deployment $deployment is gone from the service."
+                  explain
+                  exit 1
+                  ;;
+              esac
+              sleep 10
+            done
+            echo "Deployment $deployment did not finish in 20 minutes"
+            explain
+            exit 1
+
   front-detect-deadcode:
     docker:
       - image: citizenlabdotco/cl2-devops-front-buildenv
@@ -660,6 +1002,23 @@ jobs:
             - /root/.npm
           key: v2-npm-cache-{{ checksum "package-lock.json" }}
       - run: npm run lint
+
+  front-typecheck:
+    docker:
+      - image: citizenlabdotco/cl2-devops-front-buildenv
+    resource_class: medium+
+    working_directory: ~/citizenlab/front
+    steps:
+      - shallow-clone
+      - restore_cache:
+          keys:
+            - v2-npm-cache-{{ checksum "package-lock.json" }}
+      - <<: *install-front-dependencies
+      - save_cache:
+          paths:
+            - /root/.npm
+          key: v2-npm-cache-{{ checksum "package-lock.json" }}
+      - run: npm run typecheck
 
   front-license-check:
     docker:
@@ -992,8 +1351,8 @@ jobs:
       - run:
           name: Start pulling in the large cypress image in parallel to continuing with the rest of the setup
           command: |
-              cd e2e
-              docker compose -f docker-compose.yml -f docker-compose.test.yml pull cypress
+            cd e2e
+            docker compose -f docker-compose.yml -f docker-compose.test.yml pull cypress
           background: true
       - run:
           name: Pull all images and create the containers, but don't start them yet
@@ -1018,8 +1377,8 @@ jobs:
       - run:
           name: Output the container logs
           command: |
-              cd e2e
-              docker compose -f docker-compose.yml -f docker-compose.test.yml logs -f
+            cd e2e
+            docker compose -f docker-compose.yml -f docker-compose.test.yml logs -f
           background: true
       - run:
           name: Run cypress
@@ -1445,18 +1804,51 @@ workflows:
   # CUSTOM BLOCK RENDERER
   # Named after the package in monorepo.json, like the back and front workflows:
   # monorepo.sh finds a package's last successful build by workflow name.
+  #
+  # Unlike the back end, building and deploying are one workflow, on master
+  # (staging) and production alike: there are no migrations or post-deploy tasks
+  # to order around, and a failed deploy fails the workflow, so monorepo.sh sees
+  # the package as changed again on the next push.
   custom_block_renderer:
     when:
       and:
         - << pipeline.parameters.custom_block_renderer >>
         - not: <<pipeline.parameters.run_deploy>>
-        - not:
-            equal: ["production", << pipeline.git.branch >>]
     jobs:
       - custom-block-renderer-test
       - custom-block-renderer-build-docker-image-amd64:
           context:
             - docker-hub-access
+      - custom-block-renderer-push-deployment-docker-image:
+          context: docker-hub-access
+          requires:
+            - custom-block-renderer-test
+            - custom-block-renderer-build-docker-image-amd64
+          filters:
+            branches:
+              only:
+                - master
+                - production
+      - custom-block-renderer-deploy-to-ecs:
+          name: Deploy the renderer to staging
+          context: custom-block-renderer-deploy
+          requires:
+            - custom-block-renderer-push-deployment-docker-image
+          filters:
+            branches:
+              only: master
+          cluster: staging eu-central-1
+      - custom-block-renderer-deploy-to-ecs:
+          name: Deploy the renderer to << matrix.cluster >>
+          context: custom-block-renderer-deploy
+          requires:
+            - custom-block-renderer-push-deployment-docker-image
+          filters:
+            branches:
+              only: production
+          matrix:
+            parameters:
+              cluster: *production-clusters
 
   # FRONT-END
   front:
@@ -1469,6 +1861,13 @@ workflows:
     jobs:
       - front-test
       - front-lint:
+          context: citizenlab-ee-environment
+          filters:
+            branches:
+              ignore:
+                - crowdin_master
+                - /l10n_.*/
+      - front-typecheck:
           context: citizenlab-ee-environment
           filters:
             branches:
@@ -1518,6 +1917,7 @@ workflows:
             - front-test
             - front-build
             - front-license-check
+            - front-typecheck
           filters:
             branches:
               only:
@@ -1960,6 +2360,13 @@ workflows:
           context:
             - docker-hub-access
             - chromatic
+
+  ai-code-review:
+    when: << pipeline.parameters.code_review >>
+    jobs:
+      - ai-code-review:
+          context:
+            - ai-code-review
 
   weekly-chromatic:
     triggers:

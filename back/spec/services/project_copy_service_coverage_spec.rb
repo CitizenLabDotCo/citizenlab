@@ -49,10 +49,6 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
         updated_at
       ], # join-table timestamps, not content
 
-      'CustomField' => %w[
-        logic
-      ], # Logic cannot be easily serialized
-
       'CustomForm' => %w[
         fields_last_updated_at
       ], # bookkeeping timestamp; the form's print settings are serialized
@@ -112,11 +108,12 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
         Analytics::DimensionType
       ],
 
-      # The AI assistant's chats with individual admins — per-user runtime data, never
-      # templated or copied.
+      # Chats with the model: the AI assistant's with individual admins, and each
+      # report's. Runtime data, never templated or copied.
       ai_assistant: %w[
         AIAssistant::Conversation
         AIAssistant::Message
+        AIAssistant::Run
         AIAssistant::ToolCall
       ],
 
@@ -269,14 +266,11 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
       ],
 
       # AI-authored page builder blocks are tenant-wide CMS content, not scoped to
-      # a project. A query snapshot is a cached answer, rebuilt on demand. A chat and
-      # a generation transcript record how a report was written, not the report.
+      # a project. A query snapshot is a cached answer, rebuilt on demand.
       llm_reporting: %w[
         ContentBuilder::CustomBlock
         ContentBuilder::CustomBlockVersion
         ContentBuilder::QuerySnapshot
-        ReportBuilder::GenerationTranscript
-        ReportBuilder::ReportChat
       ],
 
       # Per-tenant admin moderation runtime (internal comments on ideas — not

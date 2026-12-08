@@ -15,7 +15,7 @@ resource 'Phases' do
     let(:id) { phase.id }
 
     example 'Get a phase by id' do
-      phase.update!(report: build(:report))
+      report = create(:report, phase: phase)
       do_request
       assert_status 200
 
@@ -32,8 +32,9 @@ resource 'Phases' do
       })
 
       expect(json_response.dig(:data, :relationships, :report)).to match({
-        data: { id: phase.report.id, type: 'report' }
+        data: { id: report.id, type: 'report' }
       })
+      expect(json_response.dig(:data, :relationships).keys).not_to include :reports
     end
   end
 
@@ -68,7 +69,8 @@ resource 'Phases' do
       # that still inherits the global 'visiting' permission has no record, so
       # there is nothing for the relationship to link to.
       override_permissions!(phase)
-      phase.update!(report: build(:report))
+      first_report = create(:report, phase: phase, created_at: 2.days.ago)
+      create(:report, :visible, phase: phase, created_at: 1.day.ago)
       do_request
       assert_status 200
 
@@ -83,14 +85,42 @@ resource 'Phases' do
         data: { id: phase.project_id, type: 'project' }
       })
 
+      # `report_public` is about the report named here, not about the visible one.
       expect(json_response.dig(:data, :relationships, :report)).to match({
-        data: { id: phase.report.id, type: 'report' }
+        data: { id: first_report.id, type: 'report' }
       })
+      expect(json_response.dig(:data, :relationships).keys).not_to include :reports
+      expect(json_response.dig(:data, :attributes, :report_public)).to be false
 
       expect(json_response.dig(:data, :relationships, :permissions, :data).size)
         .to eq(Permission.available_actions(phase).length)
 
       expect(json_response[:included].pluck(:type)).to include 'permission'
+    end
+
+    context 'when the phase has several reports' do
+      let!(:reports) { create_list(:report, 2, phase: phase) }
+
+      example 'Get the list of reports as a moderator of the project', document: false do
+        header_token_for create(:project_moderator, projects: [phase.project])
+
+        do_request
+        expect(json_response.dig(:data, :relationships, :reports, :data).pluck(:id)).to eq reports.map(&:id)
+      end
+
+      example 'Leave the list of reports out for a moderator of another project', document: false do
+        header_token_for create(:project_moderator, projects: [create(:project)])
+
+        do_request
+        expect(json_response.dig(:data, :relationships).keys).not_to include :reports
+      end
+
+      example 'Leave the list of reports out for a resident', document: false do
+        header_token_for create(:user)
+
+        do_request
+        expect(json_response.dig(:data, :relationships).keys).not_to include :reports
+      end
     end
   end
 
@@ -546,7 +576,7 @@ resource 'Phases' do
           project: project,
           creation_phase: active_phase,
           phases: [active_phase],
-          custom_field_answers: [build(:custom_field_answer, key: multiselect_field.key, value: %w[cat dog])]
+          custom_field_answers: [build(:custom_field_answer, custom_field: multiselect_field, value: %w[cat dog])]
         )
       end
       let!(:survey_response2) do
@@ -555,7 +585,7 @@ resource 'Phases' do
           project: project,
           creation_phase: active_phase,
           phases: [active_phase],
-          custom_field_answers: [build(:custom_field_answer, key: multiselect_field.key, value: %w[cat])]
+          custom_field_answers: [build(:custom_field_answer, custom_field: multiselect_field, value: %w[cat])]
         )
       end
 
@@ -717,8 +747,8 @@ resource 'Phases' do
           project: project,
           creation_phase: active_phase,
           custom_field_answers: [
-            build(:custom_field_answer, key: sentiment_question1.key, value: 2),
-            build(:custom_field_answer, key: sentiment_question2.key, value: 4)
+            build(:custom_field_answer, custom_field: sentiment_question1, value: 2),
+            build(:custom_field_answer, custom_field: sentiment_question2, value: 4)
           ],
           created_at: Time.new(2025, 1, 1)
         )
@@ -729,8 +759,8 @@ resource 'Phases' do
           project: project,
           creation_phase: active_phase,
           custom_field_answers: [
-            build(:custom_field_answer, key: sentiment_question1.key, value: 3),
-            build(:custom_field_answer, key: sentiment_question2.key, value: 1)
+            build(:custom_field_answer, custom_field: sentiment_question1, value: 3),
+            build(:custom_field_answer, custom_field: sentiment_question2, value: 1)
           ],
           created_at: Time.new(2025, 4, 1)
         )
@@ -776,8 +806,8 @@ resource 'Phases' do
               creation_phase: active_phase,
               author: author,
               custom_field_answers: [
-                build(:custom_field_answer, key: sentiment_question1.key, value: 5),
-                build(:custom_field_answer, key: sentiment_question2.key, value: 5)
+                build(:custom_field_answer, custom_field: sentiment_question1, value: 5),
+                build(:custom_field_answer, custom_field: sentiment_question2, value: 5)
               ],
               created_at: Time.new(2025, 1, 1)
             )
@@ -815,7 +845,7 @@ resource 'Phases' do
             project: project,
             creation_phase: active_phase,
             author: author,
-            custom_field_answers: [build(:custom_field_answer, key: sentiment_question.key, value: 3)]
+            custom_field_answers: [build(:custom_field_answer, custom_field: sentiment_question, value: 3)]
           )
         end
       end
@@ -859,7 +889,7 @@ resource 'Phases' do
           project: project,
           creation_phase: active_phase,
           phases: [active_phase],
-          custom_field_answers: [build(:custom_field_answer, key: multiselect_field.key, value: %w[cat dog])]
+          custom_field_answers: [build(:custom_field_answer, custom_field: multiselect_field, value: %w[cat dog])]
         )
       end
       let!(:survey_response2) do
@@ -868,7 +898,7 @@ resource 'Phases' do
           project: project,
           creation_phase: active_phase,
           phases: [active_phase],
-          custom_field_answers: [build(:custom_field_answer, key: multiselect_field.key, value: %w[cat])]
+          custom_field_answers: [build(:custom_field_answer, custom_field: multiselect_field, value: %w[cat])]
         )
       end
       let!(:survey_response3) do
@@ -877,7 +907,7 @@ resource 'Phases' do
           project: project,
           creation_phase: active_phase,
           phases: [active_phase],
-          custom_field_answers: [build(:custom_field_answer, key: multiselect_field.key, value: %w[dog])]
+          custom_field_answers: [build(:custom_field_answer, custom_field: multiselect_field, value: %w[dog])]
         )
       end
 
@@ -926,7 +956,7 @@ resource 'Phases' do
               project: project,
               creation_phase: active_phase,
               phases: [active_phase],
-              custom_field_answers: [build(:custom_field_answer, key: multiselect_field.key, value: %w[cat dog])]
+              custom_field_answers: [build(:custom_field_answer, custom_field: multiselect_field, value: %w[cat dog])]
             )
           end
           let!(:survey_response2) do
@@ -935,7 +965,7 @@ resource 'Phases' do
               project: project,
               creation_phase: active_phase,
               phases: [active_phase],
-              custom_field_answers: [build(:custom_field_answer, key: multiselect_field.key, value: %w[cat])]
+              custom_field_answers: [build(:custom_field_answer, custom_field: multiselect_field, value: %w[cat])]
             )
           end
 
@@ -1072,7 +1102,7 @@ resource 'Phases' do
           project: project,
           creation_phase: active_phase,
           phases: [active_phase],
-          custom_field_answers: [build(:custom_field_answer, key: multiselect_field.key, value: %w[cat dog])]
+          custom_field_answers: [build(:custom_field_answer, custom_field: multiselect_field, value: %w[cat dog])]
         )
       end
 
