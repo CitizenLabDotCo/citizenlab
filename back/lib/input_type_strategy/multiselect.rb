@@ -6,6 +6,10 @@ module InputTypeStrategy
       true
     end
 
+    def supports_logic?
+      legacy_multiselect_logic?
+    end
+
     def supports_other_option?
       true
     end
@@ -28,6 +32,10 @@ module InputTypeStrategy
 
     def supports_reference_distribution?
       true
+    end
+
+    def logic_operators
+      %w[contains_any contains_all contains_other_than present absent]
     end
 
     def json_schema

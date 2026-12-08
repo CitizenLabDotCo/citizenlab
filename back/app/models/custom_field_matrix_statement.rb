@@ -24,9 +24,6 @@ class CustomFieldMatrixStatement < ApplicationRecord
   include PlainTextMultiloc
   include BulkReorderable
 
-  # non-persisted attribute to enable form copying
-  attribute :temp_id, :string, default: nil
-
   acts_as_list column: :ordering, top_of_list: 0, scope: :custom_field
   bulk_reorderable constraint_name: :custom_field_matrix_statements_field_id_ordering_unique
 

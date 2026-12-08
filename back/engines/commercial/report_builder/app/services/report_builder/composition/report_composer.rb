@@ -50,8 +50,9 @@ module ReportBuilder
       # @param locale [String] the locale the report text is written in.
       # @param phase [Phase, nil] the one phase to report on, for a phase report.
       # @param author [User, nil] who the authored blocks are attributed to.
-      # @param run_record [GenerationTranscript, nil] this run's row. The versions it
-      #   writes point back at it, and it carries the cancel flag the loop reads.
+      # @param run_record [AIAssistant::Run, nil] this run's row. Its messages are
+      #   written to the report's conversation as they happen, the versions it writes
+      #   point back at it, and it carries the cancel flag the loop reads.
       def initialize(project, locale:, phase: nil, author: nil, client: nil, layout_record: nil, run_record: nil)
         @project = project
         @locale = locale
@@ -62,26 +63,33 @@ module ReportBuilder
         # to scope its data token to.
         @layout_record = layout_record
         @run_record = run_record
+        @recorder = Recorder.new(run_record, author: author)
         @authored_blocks = []
         # What the report held when this run started, and the graph as it stands now.
         @current_layout = nil
         @layout = {}
-        # What the model was told and what it said, for whoever has to work out why a
-        # run went the way it did. A chat turn starts from the stored conversation;
-        # +turn_messages+ is the part this run added.
+        # What the model was told and what it said, kept in memory for a caller that has
+        # no run record to read it from (the evals). For a chat turn it starts with the
+        # history the turn continued from.
         @transcript = []
-        @history_size = 0
         @usage = Hash.new(0)
         @stopped_because = 'failed'
         @turn_started_at = nil
+        # The nodes this run patched. A turn translates only these: every other text
+        # in the report already has its languages, and some were corrected by hand.
+        @patched_node_ids = Set.new
       end
 
-      # The run's record: every message in order, what it cost, and why it stopped.
-      attr_reader :transcript, :usage, :stopped_because
+      # The run's record: every message in order, and why it stopped.
+      attr_reader :transcript, :stopped_because
 
-      # The messages this run added to the conversation, which is what gets stored
-      # for a chat turn: the history before them is already on record.
-      def turn_messages = @transcript.drop(@history_size)
+      # What the run cost: its own rounds, the translation of the layout, and the
+      # translation a chart writer paid for on its behalf.
+      def usage
+        total = @usage.dup
+        (@block_writer&.usage || {}).each { |field, count| total[field] += count }
+        total
+      end
 
       # Which model wrote this run, for the record.
       def model_name = model_id
@@ -96,15 +104,24 @@ module ReportBuilder
 
         # A run that was stopped — out of rounds, out of time, cancelled — did not
         # finish, and a review pass would only spend more of what ran out.
-        return result[:layout] unless result[:stopped] == 'done'
+        return localize(result[:layout]) unless result[:stopped] == 'done'
 
-        review(result[:layout])
+        localize(review(result[:layout]))
       rescue StandardError
         # The charts were authored for a report that never got written — whether the
         # model gave up or the provider threw. Nothing lists a block or can reach one
         # without a report placing it, so they would only sit in the database.
         discard_authored_blocks
         raise
+      end
+
+      # The run writes one locale and the platform may publish in several. This is the
+      # last step, so it also covers whatever the review pass changed.
+      def localize(layout, node_ids: nil)
+        translator = LayoutTranslator.new(locale: @locale, recorder: @recorder)
+        translated = translator.call(layout, node_ids: node_ids)
+        add_usage(translator.usage)
+        translated
       end
 
       # What has been checked so far proves the report is well-formed, not that it shows
@@ -162,21 +179,27 @@ module ReportBuilder
         # Charts already in the report stay placeable; the model keeps what it keeps.
         # So do charts an earlier run wrote but never placed — this turn continues it.
         @authored_blocks |= block_ids_in(current_layout) | blocks_from_earlier_runs
-        @history_size = history.size
 
         messages = history + [{ role: 'user', content: [{ text: revision_turn(instruction, history.empty?) }] }]
         result = run_loop(messages, allow_answer_only: true)
         @stopped_because = result[:stopped]
+        # Only what this turn rewrote. A patch replaces a node whole, so a text it
+        # touched comes back in one language and needs the others; a text it left
+        # alone already has them.
+        result[:layout] &&= localize(result[:layout], node_ids: @patched_node_ids)
         result.slice(:layout, :reply)
       end
 
       private
 
+      # @param messages [Array<Hash>] the conversation so far, ending on the prompt
+      #   this loop answers. Only that prompt is new: anything before it is on record.
       # @return [Hash] { layout:, reply:, stopped: } — stopped is one of
-      #   GenerationTranscript::STOP_REASONS; the caller decides what it means.
+      #   AIAssistant::Run::STOP_REASONS; the caller decides what it means.
       def run_loop(messages, allow_answer_only: false, max_rounds: MAX_ROUNDS)
         reply = nil
         patched = false
+        @recorder.record(messages.last)
 
         max_rounds.times do
           return finish(patched, reply, 'cancelled') if cancel_requested?
@@ -185,7 +208,7 @@ module ReportBuilder
           response = converse(messages)
           record_usage(response)
           assistant = Messages.serialize(response.output.message)
-          messages << assistant
+          add(messages, assistant, usage: response.usage)
           reply = Messages.assistant_text(assistant) || reply
 
           calls = Messages.tool_calls(assistant)
@@ -196,7 +219,7 @@ module ReportBuilder
           # most of the report deleted, and the model would then be told its own
           # good work was invalid. Answer the truncation instead.
           if response.stop_reason.to_s == 'max_tokens'
-            messages << truncation_response(calls)
+            add(messages, truncation_response(calls))
             next
           end
 
@@ -207,14 +230,14 @@ module ReportBuilder
             done = response.stop_reason.to_s == 'end_turn' && (patched || allow_answer_only)
             return finish(patched, reply, 'done') if done
 
-            messages << nudge(response.stop_reason)
+            add(messages, nudge(response.stop_reason))
             next
           end
 
           outcomes = calls.map { |call| [call, execute(call)] }
           patched ||= outcomes.any? { |_call, outcome| outcome[:patched] }
 
-          messages << Messages.results_message(outcomes)
+          add(messages, Messages.results_message(outcomes))
         end
 
         # Out of rounds. Every patch was validated before it landed, so what is here
@@ -225,6 +248,11 @@ module ReportBuilder
         # Appended, not assigned: the review pass is a second conversation in the same
         # run, and the record has to hold both.
         @transcript.concat(messages)
+      end
+
+      def add(messages, message, usage: nil)
+        messages << message
+        @recorder.record(message, usage: usage)
       end
 
       def start_turn
@@ -254,12 +282,18 @@ module ReportBuilder
         end
       end
 
+      # Work the run paid for that the loop did not do itself, so the figure the run
+      # records is the whole bill.
+      def add_usage(counts)
+        counts.each { |field, count| @usage[field] += count }
+      end
+
       def finish(patched, reply, stopped)
         return { layout: nil, reply: reply, stopped: stopped } unless patched
 
         # A run cut short had not finished choosing what to place, and the next turn
         # continues from its charts. Only a run that ended of its own accord tidies up.
-        discard_unplaced_blocks(@layout) unless GenerationTranscript::STOPPED_EARLY.include?(stopped)
+        discard_unplaced_blocks(@layout) unless ::AIAssistant::Run::STOPPED_EARLY.include?(stopped)
         { layout: @layout, reply: reply, stopped: stopped }
       end
 
@@ -270,15 +304,15 @@ module ReportBuilder
       end
 
       # Every chart an earlier run wrote for this report, placed or not: a version
-      # records the run that wrote it, and the run records the report. This run's own
-      # charts are left out, or the cleanup below could never reach them.
+      # records the run that wrote it, and the runs of a report share its conversation.
+      # This run's own charts are left out, or the cleanup below could never reach them.
       def blocks_from_earlier_runs
-        report_id = @run_record&.report_id
-        return [] if report_id.blank?
+        return [] if @run_record.nil?
 
-        earlier_runs = GenerationTranscript.where(report_id: report_id).where.not(id: @run_record.id)
+        earlier_runs = ::AIAssistant::Run.where(conversation_id: @run_record.conversation_id)
+          .where.not(id: @run_record.id)
         ContentBuilder::CustomBlockVersion
-          .where(generation_transcript_id: earlier_runs.select(:id))
+          .where(run_id: earlier_runs.select(:id))
           .distinct
           .pluck(:custom_block_id)
       end
@@ -335,7 +369,7 @@ module ReportBuilder
       end
 
       def run_query(query)
-        result = McpServer::ReportingQueryRunner.run(query.to_s, scope: McpServer::QueryScope.all)
+        result = McpServer::ReportingQueryRunner.run(query.to_s, scope: query_scope)
         sample = result.rows.first(SAMPLE_ROWS)
         note = result.rows.size > SAMPLE_ROWS ? " (showing the first #{SAMPLE_ROWS})" : ''
 
@@ -346,12 +380,20 @@ module ReportBuilder
         { error: true, text: "The query failed to run: #{e.message}" }
       end
 
+      # The reported project's rows, for an admin as for a moderator, so a report holds
+      # the same data whoever asked for it; and none at all for an author who may not
+      # read that project. Resolved once, so a run does not change scope part-way.
+      def query_scope
+        @query_scope ||= McpServer::QueryScope.for(@author, within: [@project.id])
+      end
+
       def author_block(input)
         result = block_writer.create(
           title: input['title'],
           source: input['source'],
           config_schema: input['config_schema'],
-          messages: input['messages']
+          messages: input['messages'],
+          explanation: input['explanation']
         )
         @authored_blocks << result.block_id
 
@@ -368,7 +410,10 @@ module ReportBuilder
           return { error: true, text: "No block #{block_id} was authored in this run." }
         end
 
-        result = block_writer.edit(block_id: block_id, find: input['find'].to_s, replace: input['replace'].to_s)
+        result = block_writer.edit(
+          block_id: block_id, find: input['find'].to_s, replace: input['replace'].to_s,
+          explanation: input['explanation']
+        )
 
         { text: "Edited. The chart is now #{placement(result)} — patch the node that places it." }
       rescue ChartBlockWriter::Rejected => e
@@ -380,7 +425,10 @@ module ReportBuilder
       end
 
       def block_writer
-        @block_writer ||= ChartBlockWriter.new(@author, locale: @locale, run_id: @run_record&.id)
+        @block_writer ||= ChartBlockWriter.new(
+          @author, locale: @locale, run_id: @run_record&.id, recorder: @recorder,
+          query_scope: query_scope
+        )
       end
 
       # Rendering the report, one part of it, or one chart, and reporting what the
@@ -453,6 +501,7 @@ module ReportBuilder
         return { error: true, text: missing } if missing
 
         @layout = graph
+        @patched_node_ids.merge(nodes.keys)
         { patched: true, text: "Patched. The report now reads:\n#{Craftjs::LayoutSummary.text(@layout)}" }
       rescue Craftjs::LayoutPatcher::PatchError => e
         { error: true, text: e.message }
@@ -500,7 +549,7 @@ module ReportBuilder
       def converse(messages)
         client.converse(
           model_id: model_id,
-          # System prompt and tool list are the same ~38KB on every round, so they are
+          # System prompt and tool list are the same on every round, so they are
           # marked once and read from the provider's cache after the first call.
           system: [{ text: system_prompt }, CACHE_POINT],
           messages: Messages.to_provider(cached(messages)),

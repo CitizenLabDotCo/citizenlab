@@ -212,6 +212,8 @@ kl-GL:
       logic_go_to_section: Tulliullugu <strong>%{section}</strong>-mut ingerlagit.
       logic_if_answered_end: Apeqqummi %{question}-mi <strong>%{option}</strong> akigukku, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
       logic_if_answered_go_to: Apeqqummi %{question}-mi <strong>%{option}</strong> akigukku, tulliullugu <strong>%{section}</strong>-mut ingerlagit.
+      logic_if_not_answered_end: Apeqqut %{question} akisimanngikkukku, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_not_answered_go_to: Apeqqut %{question} akisimanngikkukku, tullianik <strong>%{section}</strong>-imut ingerlagit.
       logic_no_further_questions: Akissutitit tunngavigalugit, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
       logic_section: Immikkoortoq %{letter}
       matrix_print_description: Sanileriiaani tamani ammalortoq ataaseq sanningasuleruk tulluunnerpaatut isigisat nalunaarlugu.

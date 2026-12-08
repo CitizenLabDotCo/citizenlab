@@ -144,10 +144,10 @@ RSpec.describe CustomField do
 
   describe '#logic?' do
     it 'returns true when there is logic' do
-      field.logic = { 'rules' => [{ if: 2, goto_page_id: 'some_page_id' }] }
+      field.logic = { 'jumps' => [{ 'when' => { 'field' => 'some_field_id', 'op' => 'present' }, 'goto' => 'end' }] }
       expect(field.logic?).to be true
 
-      field.logic = { 'next_page_id' => 'some_page_id' }
+      field.logic = { 'next' => 'some_page_id' }
       expect(field.logic?).to be true
     end
 
@@ -156,9 +156,6 @@ RSpec.describe CustomField do
       expect(field.logic?).to be false
 
       field.logic = {}
-      expect(field.logic?).to be false
-
-      field.logic = { 'rules' => [] }
       expect(field.logic?).to be false
     end
   end
@@ -175,19 +172,81 @@ RSpec.describe CustomField do
     end
   end
 
-  describe '#clear_logic_unless_supported' do
-    it 'saves logic when the field supports logic' do
-      field = create(:custom_field, resource: create(:custom_form), input_type: 'select')
-      field.logic = { 'rules' => [{ 'if' => 2, 'goto_page_id' => 'some_page_id' }] }
-      field.save!
-      expect(field.logic).to eq({ 'rules' => [{ 'if' => 2, 'goto_page_id' => 'some_page_id' }] })
+  describe '#logic' do
+    let(:form) { create(:custom_form) }
+    let!(:page1) { create(:custom_field_page, resource: form) }
+    let!(:select) { create(:custom_field_select, :with_options, resource: form) }
+    let!(:page2) { create(:custom_field_page, resource: form) }
+
+    it 'is saved as the rows of the form, keeping the logic of the other fields' do
+      page1.update!(logic: { 'next' => page2.id })
+
+      page1.reload.update!(logic: { 'jumps' => [jump(select, :one_of, [select.options.first.id], goto: page2)], 'next' => page2.id })
+
+      expect(FormLogicRule.where(form_id: form.id).count).to eq(2)
+      expect(described_class.find(page1.id).logic).to eq({ 'jumps' => [jump(select, :one_of, [select.options.first.id], goto: page2)], 'next' => page2.id })
     end
 
-    it 'does not save logic when the field does not support logic' do
-      field = create(:custom_field, resource: create(:custom_form), input_type: 'multiselect')
-      field.logic = { 'rules' => [{ 'if' => 2, 'goto_page_id' => 'some_page_id' }] }
-      field.save!
-      expect(field.logic).to eq({})
+    it 'stores a jump to the end page as the end' do
+      end_page = create(:custom_field_form_end_page, resource: form)
+
+      page1.update!(logic: { 'next' => end_page.id })
+
+      expect(page1.reload.logic).to eq({ 'next' => 'end' })
+    end
+
+    it 'is not written when the field is saved without assigning it' do
+      page1.update!(logic: { 'next' => page2.id })
+      expect(FormLogic::Store).not_to receive(:write_field!)
+
+      page1.reload.update!(title_multiloc: { 'en' => 'Changed' })
+    end
+
+    it 'is copied with the field' do
+      page1.update!(logic: { 'next' => page2.id })
+
+      expect(page1.reload.dup.logic).to eq({ 'next' => page2.id })
+    end
+
+    %w[multiselect multiselect_image].each do |input_type|
+      it "keeps the jumps on a legacy #{input_type} field when the field is saved" do
+        field = create(:custom_field, input_type: input_type, resource: form, created_at: Time.utc(2025, 6, 1))
+        field.insert_at(2)
+        option = create(:custom_field_option, custom_field: field)
+        store_logic(form, page1.id => { 'jumps' => [jump(field, :contains_any, [option.id], goto: page2)] })
+
+        field.reload.update!(title_multiloc: { 'en' => 'Changed' })
+
+        expect(page1.reload.logic).to eq({ 'jumps' => [jump(field, :contains_any, [option.id], goto: page2)] })
+      end
+    end
+  end
+
+  describe 'enabled validation' do
+    it 'is invalid for a disabled page' do
+      page = build(:custom_field_page, enabled: false)
+      expect(page).not_to be_valid
+      expect(page.errors.details[:enabled]).to eq [{ error: :inclusion, value: false }]
+    end
+
+    it 'is invalid for a disabled end page' do
+      expect(build(:custom_field_form_end_page, enabled: false)).not_to be_valid
+    end
+
+    it 'enables a page that does not say whether it is enabled' do
+      page = build(:custom_field_page, enabled: nil)
+      expect(page).to be_valid
+      expect(page.enabled).to be true
+    end
+
+    it 'is valid for a disabled question' do
+      expect(build(:custom_field_text, resource: create(:custom_form), enabled: false)).to be_valid
+    end
+
+    it 'does not let an existing page be disabled' do
+      page = create(:custom_field_page)
+      expect { page.update!(enabled: false) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(page.reload.enabled).to be true
     end
   end
 
@@ -378,6 +437,14 @@ RSpec.describe CustomField do
 
       custom_field = create(:custom_field, description_multiloc: description_multiloc)
       expect(custom_field.description_multiloc).to eq(description_multiloc)
+    end
+
+    # Admins put the editor's button in some stored descriptions.
+    it 'keeps a button' do
+      description = '<p><a class="custom-button" href="https://www.example.com" rel="nofollow">Go</a></p>'
+      custom_field = create(:custom_field, description_multiloc: { 'en' => description })
+
+      expect(custom_field.description_multiloc['en']).to eq description
     end
   end
 

@@ -6,6 +6,10 @@ module InputTypeStrategy
       true
     end
 
+    def supports_logic?
+      legacy_multiselect_logic?
+    end
+
     def supports_other_option?
       true
     end
@@ -28,6 +32,10 @@ module InputTypeStrategy
 
     def answers_one_of(answers, values)
       answers.where('value ?| array[:values]', values: values)
+    end
+
+    def logic_operators
+      %w[contains_any contains_all contains_other_than present absent]
     end
   end
 end

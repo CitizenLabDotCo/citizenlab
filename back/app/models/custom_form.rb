@@ -20,6 +20,8 @@
 #
 class CustomForm < ApplicationRecord
   belongs_to :participation_context, polymorphic: true
+  # Before custom_fields: the rules point to fields and options that are about to be deleted.
+  has_many :form_logic_rules, foreign_key: :form_id, dependent: :delete_all, inverse_of: :form
   has_many :custom_fields, -> { order(:ordering) }, as: :resource, dependent: :destroy, inverse_of: :resource
   has_many :text_images, as: :imageable, dependent: :destroy
 
@@ -34,6 +36,21 @@ class CustomForm < ApplicationRecord
   # Timestamp when the fields (not the form) were last updated.
   def fields_updated!
     update!(fields_last_updated_at: Time.now)
+  end
+
+  # The logic of the form's fields, keyed by field id (FormLogic::Store.read). Read once for
+  # all fields loaded through `custom_fields`.
+  def logic_by_field
+    @logic_by_field ||= FormLogic::Store.read(self)
+  end
+
+  def forget_logic!
+    @logic_by_field = nil
+  end
+
+  def reload(...)
+    forget_logic!
+    super
   end
 
   private

@@ -623,12 +623,10 @@ RSpec.describe Surveys::ResultsWithGroupGenerator do
 
       context 'when logic is in the form' do
         it 'groups select by gender user field and returns the correct counts' do
-          linear_scale_field.update!(logic: {
-            rules: [
-              { if: 2, goto_page_id: mid_page_field2.id },
-              { if: 'no_answer', goto_page_id: last_page_field.id }
-            ]
-          })
+          page_field.update!(logic: { 'jumps' => [
+            jump(linear_scale_field, :eq, 2, goto: mid_page_field2),
+            jump(linear_scale_field, :absent, goto: last_page_field)
+          ] })
 
           generator = described_class.new(survey_phase,
             group_mode: 'user_field',
@@ -711,8 +709,8 @@ RSpec.describe Surveys::ResultsWithGroupGenerator do
     end
 
     let_it_be(:anon_responses) do
-      male_user = create(:user, custom_field_answers: [build(:custom_field_answer, key: 'gender', value: 'male')])
-      female_user = create(:user, custom_field_answers: [build(:custom_field_answer, key: 'gender', value: 'female')])
+      male_user = create(:user, custom_field_answers: [build(:custom_field_answer, custom_field: gender_user_custom_field, value: 'male')])
+      female_user = create(:user, custom_field_answers: [build(:custom_field_answer, custom_field: gender_user_custom_field, value: 'female')])
 
       # Anonymous responses - author_id becomes NULL, but demographic
       # data is merged into idea answers with u_-prefixed keys
@@ -722,7 +720,7 @@ RSpec.describe Surveys::ResultsWithGroupGenerator do
         project: anon_project,
         phases: [anon_phase],
         custom_field_answers: [
-          build(:custom_field_answer, key: favourite_animal_field.key, value: 'godzilla'),
+          build(:custom_field_answer, custom_field: favourite_animal_field, value: 'godzilla'),
           build(:custom_field_answer, key: 'u_gender', value: 'male', custom_field: gender_user_custom_field)
         ],
         author: male_user,
@@ -733,7 +731,7 @@ RSpec.describe Surveys::ResultsWithGroupGenerator do
         project: anon_project,
         phases: [anon_phase],
         custom_field_answers: [
-          build(:custom_field_answer, key: favourite_animal_field.key, value: 'godzilla'),
+          build(:custom_field_answer, custom_field: favourite_animal_field, value: 'godzilla'),
           build(:custom_field_answer, key: 'u_gender', value: 'female', custom_field: gender_user_custom_field)
         ],
         author: female_user,
@@ -744,7 +742,7 @@ RSpec.describe Surveys::ResultsWithGroupGenerator do
         project: anon_project,
         phases: [anon_phase],
         custom_field_answers: [
-          build(:custom_field_answer, key: favourite_animal_field.key, value: 'gremlin'),
+          build(:custom_field_answer, custom_field: favourite_animal_field, value: 'gremlin'),
           build(:custom_field_answer, key: 'u_gender', value: 'female', custom_field: gender_user_custom_field)
         ],
         author: female_user,

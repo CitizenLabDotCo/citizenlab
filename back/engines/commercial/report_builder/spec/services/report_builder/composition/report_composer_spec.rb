@@ -17,9 +17,17 @@ describe ReportBuilder::Composition::ReportComposer do
     allow(ENV).to receive(:fetch).and_call_original
     allow(ENV).to receive(:fetch).with('CUSTOM_BLOCK_RENDERER_SECRET', nil).and_return('test-secret')
     stub_renderer
+    allow(ReportBuilder::Composition::Translator).to receive(:new).and_return(translator)
   end
 
   let(:project) { create(:project) }
+  # The composition is what these specs are about; what fills in the other locales
+  # afterwards has its own.
+  let(:translator) do
+    instance_double(ReportBuilder::Composition::Translator, usage: {}).tap do |double|
+      allow(double).to receive(:call) { |texts| texts.transform_values { |text| { 'en' => text } } }
+    end
+  end
   let(:sent_messages) { [] }
   # Minimal stand-ins for the AWS SDK response structs.
   let(:content_block_class) { Struct.new(:text, :tool_use) }
@@ -34,7 +42,11 @@ describe ReportBuilder::Composition::ReportComposer do
       'title' => 'Contributions',
       'source' => block_source,
       'messages' => { 'en' => { 'total' => 'Contributions' } },
-      'config_schema' => { 'type' => 'object', 'properties' => {} }
+      'config_schema' => { 'type' => 'object', 'properties' => {} },
+      'explanation' => {
+        'included' => 'Every contribution in this project.',
+        'calculation' => 'Each contribution counts once, not each person.'
+      }
     }
   end
   let(:block_source) do
@@ -177,6 +189,19 @@ describe ReportBuilder::Composition::ReportComposer do
       expect(composer.compose).to eq text_layout
     end
 
+    # The run writes one language; the rest of the platform's are filled in after it.
+    # The stand-in above answers in one locale, so this example uses its own.
+    it 'hands back a layout whose text carries every platform language' do
+      allow(translator).to receive(:call) do |texts|
+        texts.transform_values { |text| { 'en' => text, 'nl-NL' => "NL #{text}" } }
+      end
+      stub_converse(write_layout(text_layout), done)
+
+      text = composer.compose.dig('textnode01', 'props', 'text')
+
+      expect(text).to eq('en' => '<h2>The project</h2>', 'nl-NL' => 'NL <h2>The project</h2>')
+    end
+
     it 'gives the model the reporting schema, the widget reference, the SDK and the platform' do
       stub_converse(write_layout(text_layout), done)
 
@@ -260,6 +285,54 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(tool_results.first[:content].first[:text]).to include 'contributions'
       end
 
+      describe 'the rows it reads' do
+        let(:other_project) { create(:project) }
+
+        before do
+          create(:idea, project: project)
+          create_list(:idea, 2, project: other_project)
+          stub_converse(
+            tool_call('run_reporting_sql_query', { 'query' => 'SELECT count(*) AS inputs FROM reporting_inputs' }),
+            write_layout(text_layout),
+            done
+          )
+        end
+
+        def inputs_read_for(author)
+          described_class.new(project, locale: 'en', client: client, author: author).compose
+          tool_results.first[:content].first[:text]
+        end
+
+        it 'reads the reported project only for an admin' do
+          expect(inputs_read_for(create(:admin))).to include '"inputs":1'
+        end
+
+        it 'reads the reported project only for a moderator of it and of another project' do
+          moderator = create(:project_moderator, projects: [project, other_project])
+
+          expect(inputs_read_for(moderator)).to include '"inputs":1'
+        end
+
+        it 'reads the reported project for a moderator of the space it is in' do
+          space = create(:space)
+          project.update!(space: space)
+          other_project.update!(space: create(:space))
+          moderator = create(:space_moderator, spaces: [space])
+
+          expect(inputs_read_for(moderator)).to include '"inputs":1'
+        end
+
+        it 'reads nothing for a moderator of another project' do
+          moderator = create(:project_moderator, projects: [other_project])
+
+          expect(inputs_read_for(moderator)).to include '"inputs":0'
+        end
+
+        it 'reads nothing without an author' do
+          expect(inputs_read_for(nil)).to include '"inputs":0'
+        end
+      end
+
       it 'hands back the SQL sandbox rejection rather than running it' do
         stub_converse(
           tool_call('run_reporting_sql_query', { 'query' => 'SELECT * FROM users' }),
@@ -319,6 +392,19 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(tool_results.first[:status]).to eq 'error'
         expect(tool_results.first[:content].first[:text]).to include 'no-network'
         expect(tool_results.first[:content].first[:text]).to include 'line 2'
+      end
+
+      context 'when the chart reads an admin-only view' do
+        let(:sql) { 'SELECT count(*) AS count FROM reporting_staff_activities' }
+
+        it 'refuses it for an admin too, because the report reads its project only' do
+          stub_converse(tool_call('author_chart_block', authored), write_layout(text_layout), done)
+
+          expect { described_class.new(project, locale: 'en', client: client, author: create(:admin)).compose }
+            .not_to change(ContentBuilder::CustomBlock, :count)
+          expect(tool_results.first[:status]).to eq 'error'
+          expect(tool_results.first[:content].first[:text]).to include 'reporting_staff_activities'
+        end
       end
 
       it 'says so plainly when the block cannot be checked at all' do
@@ -764,7 +850,7 @@ describe ReportBuilder::Composition::ReportComposer do
       end
 
       it 'stops when the admin pressed stop, and keeps what was written' do
-        run = create(:generation_transcript, report: create(:report, project: project), stopped_because: nil)
+        run = create(:report_run, report: create(:report, project: project), stopped_because: nil)
         composer = described_class.new(project, locale: 'en', client: client, run_record: run)
         allow(client).to receive(:converse) do |args|
           sent_messages << args[:messages].deep_dup
@@ -777,8 +863,24 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(client).to have_received(:converse).once
       end
 
+      # A run that dies leaves what it did, instead of a record written only at the end.
+      it 'writes each round to the report conversation as it happens' do
+        run = create(:report_run, report: create(:report, project: project), stopped_because: nil)
+        composer = described_class.new(project, locale: 'en', client: client, run_record: run)
+        stub_converse(write_layout(text_layout), done)
+
+        composer.compose
+
+        brief, patch, reply = run.messages.to_a
+        expect([brief, patch, reply].map(&:role)).to eq %w[user assistant assistant]
+        expect(brief.content).to include 'Generate the report.'
+        expect(patch).to have_attributes(input_tokens: 100, output_tokens: 20)
+        expect(patch.tool_calls.sole).to have_attributes(name: 'patch_layout', status: 'auto_executed')
+        expect(reply.content).to eq 'Wrote the report.'
+      end
+
       it 'fails a cancelled run that had written nothing, and says why' do
-        run = create(:generation_transcript, report: create(:report, project: project), stopped_because: nil)
+        run = create(:report_run, report: create(:report, project: project), stopped_because: nil)
         composer = described_class.new(project, locale: 'en', client: client, run_record: run)
         allow(client).to receive(:converse) do
           run.update!(cancel_requested_at: Time.current)
@@ -843,6 +945,26 @@ describe ReportBuilder::Composition::ReportComposer do
         ]
       end
 
+      # A patch replaces a node whole, so a text the turn rewrote comes back in one
+      # language. Every other text already has its languages, and an admin may have
+      # corrected one of them, so the turn must not touch them.
+      it 'translates the nodes it patched and leaves the rest of the report alone' do
+        allow(translator).to receive(:call) do |texts|
+          texts.transform_values { |text| { 'en' => text, 'nl-NL' => "NL #{text}" } }
+        end
+        standing = layout_with(
+          'textnode01' => node('TextMultiloc', { 'text' => { 'en' => 'Old.', 'nl-NL' => 'By hand.' } }),
+          'textnode02' => node('TextMultiloc', { 'text' => { 'en' => 'Old too.', 'nl-NL' => 'Also by hand.' } })
+        )
+        patch = { 'textnode01' => node('TextMultiloc', { 'text' => { 'en' => 'New.' } }) }
+        stub_converse(tool_call('patch_layout', { 'nodes' => patch }), done('Done.'))
+
+        layout = composer.revise(current_layout: standing, instruction: 'shorter', history: history)[:layout]
+
+        expect(layout.dig('textnode01', 'props', 'text')).to eq('en' => 'New.', 'nl-NL' => 'NL New.')
+        expect(layout.dig('textnode02', 'props', 'text')).to eq('en' => 'Old too.', 'nl-NL' => 'Also by hand.')
+      end
+
       it 'continues the conversation it was given, with the report and the request in the new turn' do
         stub_converse(done('It shows weekly participants.'))
 
@@ -865,14 +987,16 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(sent_messages.first.last[:content].first[:text]).to include project.title_multiloc['en']
       end
 
-      it 'records only what this turn added' do
+      it 'writes only what this turn added to the conversation: the history is already there' do
         stub_converse(done('Sure.'))
+        run = create(:report_run, report: create(:report, project: project), kind: 'revision', stopped_because: nil)
+        composer = described_class.new(project, locale: 'en', client: client, run_record: run)
 
         composer.revise(current_layout: text_layout, instruction: 'hello', history: history)
 
         expect(composer.transcript.size).to eq 4
-        expect(composer.turn_messages.size).to eq 2
-        expect(composer.turn_messages.first[:role]).to eq 'user'
+        expect(run.messages.map(&:role)).to eq %w[user assistant]
+        expect(run.messages.first.content).to include 'hello'
       end
 
       it 'says the turn finished' do
@@ -888,10 +1012,12 @@ describe ReportBuilder::Composition::ReportComposer do
       # shows, and destroying it would leave that copy with a hole nothing can fill.
       it 'leaves a chart an earlier run wrote alone, even once the report stops placing it' do
         report = create(:report, project: project)
-        earlier_run = create(:generation_transcript, report: report)
+        # Both runs of this report share its conversation, which is how a run finds the
+        # charts the ones before it wrote.
+        earlier_run = create(:report_run, report: report)
         shared = create(:custom_block)
-        create(:custom_block_version, custom_block: shared, generation_transcript_id: earlier_run.id)
-        run = create(:generation_transcript, report: report, stopped_because: nil)
+        create(:custom_block_version, custom_block: shared, run_id: earlier_run.id)
+        run = create(:report_run, report: report, stopped_because: nil)
         composer = described_class.new(project, locale: 'en', client: client, run_record: run)
         # The turn patches the report into a layout that does not place the chart.
         stub_converse(write_layout(text_layout), done('Removed it.'))
