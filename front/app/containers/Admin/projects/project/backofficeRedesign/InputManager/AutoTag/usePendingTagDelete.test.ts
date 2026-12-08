@@ -17,7 +17,7 @@ describe('usePendingTagDelete', () => {
     expect(deleteTag).not.toHaveBeenCalled();
 
     act(() => jest.advanceTimersByTime(UNDO_FOR));
-    expect(deleteTag).toHaveBeenCalledWith('culture');
+    expect(deleteTag).toHaveBeenCalledWith('culture', false);
     expect(result.current.pending).toBeNull();
   });
 
@@ -41,9 +41,25 @@ describe('usePendingTagDelete', () => {
 
     act(() => result.current.remove(tag));
     act(() => result.current.remove({ id: 'parks', name: 'Parks' }));
-    expect(deleteTag).toHaveBeenCalledWith('culture');
+    expect(deleteTag).toHaveBeenCalledWith('culture', false);
 
     unmount();
-    expect(deleteTag).toHaveBeenCalledWith('parks');
+    expect(deleteTag).toHaveBeenCalledWith('parks', false);
+  });
+
+  it('sends the delete so it outlives the page when the page closes', () => {
+    const deleteTag = jest.fn();
+    const { result } = renderHook(() => usePendingTagDelete(deleteTag));
+
+    act(() => result.current.remove(tag));
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+    expect(deleteTag).toHaveBeenCalledTimes(1);
+    expect(deleteTag).toHaveBeenCalledWith('culture', true);
+    expect(result.current.pending).toBeNull();
+
+    act(() => jest.advanceTimersByTime(UNDO_FOR));
+    expect(deleteTag).toHaveBeenCalledTimes(1);
   });
 });

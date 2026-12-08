@@ -66,8 +66,8 @@ const AutoTag = ({
   const { data: topics } = useInputTopics(projectId);
   const { mutate: deleteTopic } = useDeleteInputTopic();
   const { mutate: updateTags } = useUpdateIdeaTags();
-  const pendingDelete = usePendingTagDelete((id) =>
-    deleteTopic({ projectId, id })
+  const pendingDelete = usePendingTagDelete((id, keepalive) =>
+    deleteTopic({ projectId, id, keepalive })
   );
   const shownTags = autoTags.filter(
     (tag) => tag.id !== pendingDelete.pending?.id

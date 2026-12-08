@@ -10,12 +10,15 @@ import inputTopicsKeys from './keys';
 type DeleteInputTopicParams = {
   projectId: string;
   id: string;
+  // Sent as the page closes: the request must outlive it.
+  keepalive?: boolean;
 };
 
-const deleteInputTopic = ({ id }: DeleteInputTopicParams) =>
+const deleteInputTopic = ({ id, keepalive }: DeleteInputTopicParams) =>
   fetcher({
     path: `/input_topics/${id}`,
     action: 'delete',
+    keepalive,
   });
 
 const useDeleteInputTopic = () => {
