@@ -2043,6 +2043,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.importInputs": "{inputTerm, select, idea {Import ideas} option {Import options} project {Import projects} question {Import questions} issue {Import issues} contribution {Import contributions} proposal {Import proposals} initiative {Import initiatives} petition {Import petitions} comment {Import comments} response {Import responses} suggestion {Import suggestions} topic {Import topics} post {Import posts} story {Import stories} observation {Import observations} other {Import inputs}}",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.importOptions": "Import options",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.importPaperForm": "Import paper form",
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.importSpreadsheet": "Import spreadsheet",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.inputDisplay": "Input view",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.internalTagLabel": "{tagName} (internal)",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.is": "is",
