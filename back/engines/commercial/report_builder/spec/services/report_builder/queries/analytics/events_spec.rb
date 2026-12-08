@@ -57,6 +57,36 @@ RSpec.describe ReportBuilder::Queries::Analytics::Events do
       expect(counts(result)).to eq([1, 0, 1])
     end
 
+    it 'filters by several projects' do
+      project_ids = past_events.first(2).map(&:project_id)
+
+      expect(counts(query.run_query(**own_ranges, project_id: project_ids))).to eq([2, 0, 2])
+    end
+
+    it 'leaves an event whose start date is not in the dates table out of the upcoming count' do
+      create(:event, start_at: future_time + 1.year, end_at: future_time + 1.year)
+
+      expect(counts(query.run_query(**own_ranges))).to eq([5, 1, 3])
+    end
+
+    describe 'date props' do
+      it 'accepts dates as Date objects' do
+        expect(counts(query.run_query(**own_ranges, end_at: today - 1.day))).to eq([0, 1, 3])
+      end
+
+      it 'ignores a blank date' do
+        expect(counts(query.run_query(**own_ranges, end_at: ''))).to eq([4, 1, 3])
+      end
+
+      it 'raises for a date that cannot be parsed' do
+        expect { query.run_query(**own_ranges, end_at: 'garbage') }.to raise_error(RuntimeError)
+      end
+
+      it 'matches nothing for a parseable word that is not a date' do
+        expect(counts(query.run_query(**own_ranges, start_at: 'Monday'))).to eq([0, 1, 3])
+      end
+    end
+
     it 'refuses a phase id, since it does not filter on it' do
       expect { query.run_query(phase_id: 'some-id') }.to raise_error(Pundit::NotAuthorizedError)
     end
