@@ -1933,6 +1933,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nlpTopicTitle": "Tags: Fully automated",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noActiveFilters": "No active filters",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noAnalysis": "The form has no question the computer can read.",
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noAutoTags": "No auto tags",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noAutoTagsYet": "No auto tags yet",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noExamples": "Tag a few inputs yourself with each picked tag first, as examples.",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noInputs": "There are no inputs to tag.",
