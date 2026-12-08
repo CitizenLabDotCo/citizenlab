@@ -27,18 +27,14 @@ such as posts, participations, sessions
 ### Testing queries in your dev env
 
 The engine has no HTTP endpoint. The report builder's named queries
-(`ReportBuilder::Queries::Analytics::*`) build queries and run them through
-`Analytics::MultipleQueries`. To try a query, run it in the Rails console.
+(`ReportBuilder::Queries::Analytics::*`) read these views with plain
+ActiveRecord queries. To try one, run it in the Rails console.
 The dev console starts on the `localhost` tenant. For another tenant, or
 outside the dev console, switch first with
 `Tenant.find_by(host: '<host>').switch!`.
 
 ```ruby
-results, errors, _paginations = Analytics::MultipleQueries.new.run(
-  {
-    fact: 'participation',
-    groups: 'dimension_date_created.month',
-    aggregations: { all: 'count' }
-  }
-)
+ReportBuilder::Queries::Analytics::Participation
+  .new(User.admin.first)
+  .run_query(resolution: 'week')
 ```
