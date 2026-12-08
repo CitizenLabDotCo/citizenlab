@@ -1,13 +1,11 @@
-import React, { useId } from 'react';
-
-import { Box, Toggle } from '@citizenlab/cl2-component-library';
+import React from 'react';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import projectSetupMessages from 'containers/Admin/projects/_shared/components/ProjectSetupForm/messages';
-import SettingsSection from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/SettingsModal/SettingsSection';
 
-import { ScreenReaderOnly } from 'utils/a11y';
+import SettingToggleRow from 'components/admin/SettingToggleRow';
+
 import { useIntl } from 'utils/cl-intl';
 
 interface Props {
@@ -17,32 +15,18 @@ interface Props {
 
 const ParticipationDeviceSection = ({ enabled, onChange }: Props) => {
   const { formatMessage } = useIntl();
-  const toggleId = useId();
   const isFeatureActive = useFeatureFlag({
     name: 'participation_device_tracking',
   });
 
   if (!isFeatureActive) return null;
 
-  const title = formatMessage(projectSetupMessages.participationDeviceTitle);
-
   return (
-    <SettingsSection
-      title={title}
+    <SettingToggleRow
+      title={formatMessage(projectSetupMessages.participationDeviceTitle)}
       description={formatMessage(projectSetupMessages.participationDeviceLabel)}
-      action={
-        <Box>
-          <label htmlFor={toggleId}>
-            <ScreenReaderOnly>{title}</ScreenReaderOnly>
-          </label>
-          <Toggle
-            id={toggleId}
-            size="small"
-            checked={enabled}
-            onChange={() => onChange(!enabled)}
-          />
-        </Box>
-      }
+      checked={enabled}
+      onChange={() => onChange(!enabled)}
     />
   );
 };
