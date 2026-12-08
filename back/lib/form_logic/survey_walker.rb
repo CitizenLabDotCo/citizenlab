@@ -80,6 +80,13 @@ module FormLogic
       jumps.find { |jump| Conditions.match?(jump['when'], seen) }
     end
 
+    # The display condition of a page or question, nil when it has none or when it is left out
+    # because it uses a question that is disabled or not in the form.
+    def display_condition(field_id)
+      condition = (@logic[field_id] || {})['display']
+      condition if applies?(condition)
+    end
+
     private
 
     def build_pages
