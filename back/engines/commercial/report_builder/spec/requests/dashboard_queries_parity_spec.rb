@@ -22,7 +22,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
     response.parsed_body.dig('data', 'attributes')
   end
 
-  shared_examples 'the same result with and without admins and moderators' do
+  shared_examples 'matches the analytics endpoint, with and without the role exclusion' do
     it 'matches the analytics endpoint' do
       expect(named).to eq(analytics)
     end
@@ -47,7 +47,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
       create(:session, created_at: dates.first.to_time(:utc), user_id: create(:admin).id)
     end
 
-    include_examples 'the same result with and without admins and moderators'
+    include_examples 'matches the analytics endpoint, with and without the role exclusion'
 
     it 'returns the first session date' do
       expect(named).to eq([{ 'count' => 2, 'min_dimension_date_created_date' => '2022-09-01' }])
@@ -100,14 +100,14 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
         let(:analytics) { analytics_attributes(front_end_query(**dates)) }
         let(:named) { named_query_attributes('ProjectStatusWidget', dates) }
 
-        include_examples 'the same result with and without admins and moderators'
+        include_examples 'matches the analytics endpoint, with and without the role exclusion'
       end
 
       context "with a project and #{dates.presence || 'no dates'}" do
         let(:analytics) { analytics_attributes(front_end_query(**dates, project_id: finished_project.id)) }
         let(:named) { named_query_attributes('ProjectStatusWidget', dates.merge(project_id: finished_project.id)) }
 
-        include_examples 'the same result with and without admins and moderators'
+        include_examples 'matches the analytics endpoint, with and without the role exclusion'
       end
     end
 
@@ -179,7 +179,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
         let(:analytics) { analytics_attributes(front_end_query(**dates)) }
         let(:named) { named_query_attributes('EventsStatsWidget', dates.merge(date_ranges(**dates))) }
 
-        include_examples 'the same result with and without admins and moderators'
+        include_examples 'matches the analytics endpoint, with and without the role exclusion'
       end
 
       context "with a project and #{dates.presence || 'no dates'}" do
@@ -189,7 +189,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
           named_query_attributes('EventsStatsWidget', dates.merge(date_ranges(**dates), project_id: project_id))
         end
 
-        include_examples 'the same result with and without admins and moderators'
+        include_examples 'matches the analytics endpoint, with and without the role exclusion'
       end
     end
 
@@ -270,7 +270,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
         let(:analytics) { analytics_attributes(front_end_query(**dates)) }
         let(:named) { named_query_attributes('InvitationsWidget', dates.merge(compared_period)) }
 
-        include_examples 'the same result with and without admins and moderators'
+        include_examples 'matches the analytics endpoint, with and without the role exclusion'
       end
     end
 
@@ -348,14 +348,14 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
         let(:analytics) { sorted(analytics_attributes(front_end_query(**dates))) }
         let(:named) { sorted(named_query_attributes('InputStatusWidget', dates)) }
 
-        include_examples 'the same result with and without admins and moderators'
+        include_examples 'matches the analytics endpoint, with and without the role exclusion'
       end
 
       context "with a project and #{dates.presence || 'no dates'}" do
         let(:analytics) { sorted(analytics_attributes(front_end_query(**dates, project_id: project.id))) }
         let(:named) { sorted(named_query_attributes('InputStatusWidget', dates.merge(project_id: project.id))) }
 
-        include_examples 'the same result with and without admins and moderators'
+        include_examples 'matches the analytics endpoint, with and without the role exclusion'
       end
     end
 
@@ -428,7 +428,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
         let(:analytics) { sorted(analytics_attributes(front_end_query(**props))) }
         let(:named) { sorted(named_query_attributes('EmailDeliveriesWidget', props)) }
 
-        include_examples 'the same result with and without admins and moderators'
+        include_examples 'matches the analytics endpoint, with and without the role exclusion'
       end
 
       context "with a project and #{props}" do
@@ -436,7 +436,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
         let(:analytics) { sorted(analytics_attributes(front_end_query(**props, project_id: project_id))) }
         let(:named) { sorted(named_query_attributes('EmailDeliveriesWidget', props.merge(project_id: project_id))) }
 
-        include_examples 'the same result with and without admins and moderators'
+        include_examples 'matches the analytics endpoint, with and without the role exclusion'
       end
     end
 
