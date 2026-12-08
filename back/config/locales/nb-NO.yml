@@ -440,6 +440,11 @@ nb-NO:
       manual_votes: Analoge stemmer
       neutral_reactions_count: Usikker
       participants: Deltakere
+      participation_location_city: Deltakerens by
+      participation_location_country: Deltakerens land
+      participation_location_latitude: Deltakerens breddegrad
+      participation_location_longitude: Deltakerens lengdegrad
+      participation_location_region: Deltakerens region
       picks: Valg
       project: Prosjekt
       published_at: Publisert på
@@ -450,3 +455,4 @@ nb-NO:
       title: Tittel
       user_data: Brukerdata
       votes_count: Stemmer
+    no_phase_sheet: Ingen fase

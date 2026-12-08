@@ -442,6 +442,11 @@ lt-LT:
       manual_votes: Neprisijungusieji balsai
       neutral_reactions_count: Nežinoma
       participants: Dalyviai
+      participation_location_city: Dalyvio miestas
+      participation_location_country: Dalyvio šalis
+      participation_location_latitude: Dalyvio platuma
+      participation_location_longitude: Dalyvio ilguma
+      participation_location_region: Dalyvio regionas
       picks: Parinkimai
       project: Projektas
       published_at: Paskelbta adresu
@@ -452,3 +457,4 @@ lt-LT:
       title: Pavadinimas
       user_data: Naudotojo duomenys
       votes_count: Balsai
+    no_phase_sheet: Be etapo

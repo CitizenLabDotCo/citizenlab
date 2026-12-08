@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Käyttäjät iän mukaan",
   "app.containers.Admin.projects.project.participation.usersByGender": "Käyttäjät sukupuolen mukaan",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Saat yleiskatsauksen projektin osallistujista, joilla on tili. Anonyymiä osallistumista ei lasketa.",
+  "app.containers.Admin.projects.project.participationLocationDescription": "Tallenna osallistujien likimääräinen sijainti (kaupunki, alue ja maa), kun he osallistuvat tähän hankkeeseen. IP-osoitteita ei tallenneta.",
+  "app.containers.Admin.projects.project.participationLocationTitle": "Osallistujan sijainti",
   "app.containers.Admin.projects.project.petitionFormTitle": "Vetoomuslomake",
   "app.containers.Admin.projects.project.phaseAddReport": "Lisää raportti",
   "app.containers.Admin.projects.project.phaseDateRange": "{startDate} – {endDate}",

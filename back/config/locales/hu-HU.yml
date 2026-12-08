@@ -440,6 +440,11 @@ hu-HU:
       manual_votes: Offline szavazatok
       neutral_reactions_count: Bizonytalan
       participants: Résztvevők
+      participation_location_city: Résztvevő városa
+      participation_location_country: Résztvevő országa
+      participation_location_latitude: Résztvevő földrajzi szélessége
+      participation_location_longitude: Résztvevő földrajzi hosszúsága
+      participation_location_region: Résztvevő régiója
       picks: Pick
       project: Projekt
       published_at: Megjelent
@@ -450,3 +455,4 @@ hu-HU:
       title: Cím
       user_data: Felhasználói adatok
       votes_count: Szavazatok
+    no_phase_sheet: Nincs fázis

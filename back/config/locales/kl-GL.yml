@@ -462,6 +462,11 @@ kl-GL:
       manual_votes: Offline-mik taasinerit
       neutral_reactions_count: Nalornivunga
       participants: Peqataasut
+      participation_location_city: Peqataasup illoqarfia
+      participation_location_country: Peqataasup nunaa
+      participation_location_latitude: Peqataasup latitude-a
+      participation_location_longitude: Peqataasup longitude-a
+      participation_location_region: Peqataasup nunap immikkoortua
       picks: Toqqakkat
       project: Project
       published_at: Published at
@@ -473,3 +478,4 @@ kl-GL:
       upvotes_count: Upvotes
       user_data: Atuisup paasissutissartai
       votes_count: Taasinerit
+    no_phase_sheet: Immikkoortoqanngitsoq
