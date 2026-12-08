@@ -10944,6 +10944,11 @@
     "verified_at": "2026-12-01T09:58:15.650457Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.MethodSection.optionImageLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-08T08:58:00.060001Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCountsPhaseDates": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
@@ -11122,6 +11127,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.addVotingOption": {
     "state": "verified",
     "verified_at": "2026-12-07T09:45:04.630675Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.nOptions": {
+    "state": "verified",
+    "verified_at": "2026-12-08T08:58:00.060001Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.beforeYouPublish": {
@@ -11887,6 +11897,11 @@
   "app.containers.Admin.projects.project.event.replaceImage": {
     "state": "verified",
     "verified_at": "2026-10-20T15:53:01.405647Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.event.savedImage": {
+    "state": "verified",
+    "verified_at": "2026-12-08T08:58:00.060001Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.event.untitledEvent": {

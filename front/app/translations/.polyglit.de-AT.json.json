@@ -8189,6 +8189,11 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
+  "app.containers.Comments.discardComment": {
+    "state": "verified",
+    "verified_at": "2026-12-08T08:58:00.633417Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Comments.editComment": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
@@ -8293,6 +8298,16 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.containers.Comments.unpostedCommentDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-08T08:58:00.633417Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Comments.unpostedCommentTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-08T08:58:00.633417Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Comments.verifyIdentityLinkText": {
     "state": "verified",
