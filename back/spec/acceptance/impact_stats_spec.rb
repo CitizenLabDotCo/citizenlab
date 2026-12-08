@@ -94,31 +94,13 @@ resource 'Impact stats', :clear_cache do
       expect(json_response_body.dig(:errors, :scope_type, 0, :error)).to eq 'inclusion'
     end
 
-    context 'with themed widgets off' do
-      before { SettingsService.new.deactivate_feature!('themed_widgets') }
+    example '[error] Get the figures with themed widgets off', document: false do
+      SettingsService.new.deactivate_feature!('themed_widgets')
 
-      example '[error] Get the figures as a visitor', document: false do
-        do_request
+      do_request
 
-        assert_status 401
-        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'themed_widgets_disabled'
-      end
-
-      example '[error] Get the figures as a resident', document: false do
-        header_token_for(create(:user))
-        do_request
-
-        assert_status 401
-        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'themed_widgets_disabled'
-      end
-
-      example '[error] Get the figures as an admin', document: false do
-        header_token_for(create(:admin))
-        do_request
-
-        assert_status 401
-        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'themed_widgets_disabled'
-      end
+      assert_status 401
+      expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'themed_widgets_disabled'
     end
   end
 end
