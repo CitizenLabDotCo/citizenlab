@@ -1,14 +1,14 @@
-/* One centred button in place of the findings. */
+/* One centred button in place of the findings: 24 above, 8 below. */
 .centred {
   display: flex;
   justify-content: center;
-  padding-block: var(--gv-space-12);
+  padding-block: var(--gv-space-24) var(--gv-space-8);
 }
 
-/* Four tiles in a row on a wide dashboard. 220 has no size token. */
+/* Tiles at least 240 wide; 240 has no size token. */
 .findings {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: var(--gv-space-8);
   margin: 0;
   padding: 0;

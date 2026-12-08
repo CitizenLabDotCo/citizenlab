@@ -37,7 +37,7 @@
 
 .basis {
   composes: small from '../typography.module.css';
-  color: var(--gv-text-tertiary);
+  color: var(--gv-text-secondary);
 }
 
 /* 8 from the top and the end, inside the hairline. */
