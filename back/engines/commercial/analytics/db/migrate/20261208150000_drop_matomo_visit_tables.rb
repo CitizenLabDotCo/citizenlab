@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Nothing has filled or read these tables since the Matomo import was removed.
+# No code reads or writes these tables.
 # A rollback recreates them empty; the data is not restored.
 class DropMatomoVisitTables < ActiveRecord::Migration[7.2]
   def change
