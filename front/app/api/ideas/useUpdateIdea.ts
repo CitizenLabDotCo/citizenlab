@@ -5,7 +5,6 @@ import {
 } from '@tanstack/react-query';
 import { CLErrors } from 'typings';
 
-import analyticsKeys from 'api/analytics/keys';
 import graphDataUnitKeys from 'api/graph_data_units/keys';
 import ideaImagesKeys from 'api/idea_images/keys';
 import ideaMarkersKeys from 'api/idea_markers/keys';
@@ -86,9 +85,6 @@ export const invalidateAfterIdeaUpdate = (
     queryClient.invalidateQueries({
       queryKey: importedIdeasKeys.list({ projectId }),
     });
-  });
-  queryClient.invalidateQueries({
-    queryKey: analyticsKeys.all(),
   });
   // Refresh the input status and email deliveries cards (adding or changing
   // an input can send automated emails).

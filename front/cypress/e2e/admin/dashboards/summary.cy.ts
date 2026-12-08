@@ -16,7 +16,6 @@ describe('/admin route', () => {
         query: { resolved_name: name },
       }).as(name);
     });
-    cy.intercept('/web_api/v1/analytics*', cy.spy().as('analyticsRequest'));
     cy.visit('/admin/dashboard/overview');
   });
 
@@ -42,6 +41,5 @@ describe('/admin route', () => {
         expect(response?.body.data.attributes).to.be.an('array');
       });
     });
-    cy.get('@analyticsRequest').should('not.have.been.called');
   });
 });
