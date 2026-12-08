@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Usuarios por edad",
   "app.containers.Admin.projects.project.participation.usersByGender": "Usuarios por género",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Obtén una visión general de los participantes en este proyecto que tienen una cuenta. No se contabiliza la participación anónima.",
+  "app.containers.Admin.projects.project.participationLocationDescription": "Registra la ubicación aproximada (ciudad, región y país) de los participantes cuando participen en este proyecto. No se almacenan las direcciones IP.",
+  "app.containers.Admin.projects.project.participationLocationTitle": "Ubicación del participante",
   "app.containers.Admin.projects.project.petitionFormTitle": "Formulario de petición",
   "app.containers.Admin.projects.project.phaseAddReport": "Añadir un informe",
   "app.containers.Admin.projects.project.phaseDateRange": "Del {startDate} al {endDate}",

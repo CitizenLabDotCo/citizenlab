@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Brukere etter alder",
   "app.containers.Admin.projects.project.participation.usersByGender": "Brukere etter kjønn",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Få en oversikt over deltakerne på dette prosjektet som har en konto. Anonym deltakelse regnes ikke med.",
+  "app.containers.Admin.projects.project.participationLocationDescription": "Registrer den omtrentlige posisjonen (by, region og land) til deltakere når de deltar i dette prosjektet. IP-adresser lagres ikke.",
+  "app.containers.Admin.projects.project.participationLocationTitle": "Deltakerens posisjon",
   "app.containers.Admin.projects.project.petitionFormTitle": "Underskriftskjema",
   "app.containers.Admin.projects.project.phaseAddReport": "Legg til en rapport",
   "app.containers.Admin.projects.project.phaseDateRange": "{startDate} til {endDate}",

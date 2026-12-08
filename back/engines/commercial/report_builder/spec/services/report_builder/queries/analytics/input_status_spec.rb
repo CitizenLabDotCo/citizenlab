@@ -70,6 +70,35 @@ RSpec.describe ReportBuilder::Queries::Analytics::InputStatus do
       expect(status_counts(result)).to eq({ proposed.id => 1, accepted.id => 1 })
     end
 
+    it 'does not count proposals' do
+      create(:proposals_status)
+      create(:proposal, created_at: times[0])
+
+      expect(status_counts(query.run_query)).to eq({ proposed.id => 2, accepted.id => 1 })
+    end
+
+    it 'keeps anonymous inputs when leaving out admins and moderators' do
+      create(:idea, created_at: times[0], idea_status: proposed, author: nil)
+
+      result = query.run_query(exclude_admins_and_moderators: true)
+
+      expect(status_counts(result)).to eq({ proposed.id => 2, accepted.id => 1 })
+    end
+
+    it 'returns empty totals and no statuses when no input matches' do
+      feedback_rows, status_rows = query.run_query(start_at: '2021-01-01', end_at: '2021-01-31')
+
+      expect(feedback_rows).to eq([
+        {
+          'sum_feedback_none' => nil,
+          'sum_feedback_official' => nil,
+          'sum_feedback_status_change' => nil,
+          'avg_feedback_time_taken' => nil
+        }
+      ])
+      expect(status_rows).to eq([])
+    end
+
     it 'refuses a phase id, since it does not filter on it' do
       expect { query.run_query(phase_id: 'some-id') }.to raise_error(Pundit::NotAuthorizedError)
     end

@@ -287,8 +287,8 @@
             "admin_writable": true
           },
           "private_attributes_in_export":  {
-            "title": "Allow private attributes (user name & email) in native survey exports & analysis?",
-            "description": "When disabled exports and analyses on native survey phases will not return any private attributes.",
+            "title": "Allow private attributes (user name & email in native survey exports & analysis, participant location in all exports)?",
+            "description": "When disabled exports and analyses on native survey phases will not return any private attributes, and no export includes participant location.",
             "type": "boolean",
             "default": true
           },
@@ -947,7 +947,7 @@
       "participation_location_tracking": {
         "type": "object",
         "title": "Participation location tracking",
-        "description": "Tracks the geographic location of participants when they submit ideas, comments, reactions, or votes. Only the city, country, and coordinates are stored. IP addresses are not collected.",
+        "description": "US Only: Privacy is a slightly grey area for now. Lets admins turn on participant location tracking per project. When on, we record the approximate location (country, region, city and coordinates) of participants when they post ideas, comments, survey responses, reactions or votes themselves, and add it to exports (reactions are not exported yet). Nothing is recorded for anonymous posts. Exports leave it out when private attributes in exports are disabled. IP addresses are not stored.",
         "additionalProperties": false,
         "required": ["allowed", "enabled"],
         "properties": {

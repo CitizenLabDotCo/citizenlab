@@ -1,0 +1,18 @@
+# frozen_string_literal: true
+
+# The figures of the Impact stats widget, which any visitor's browser asks for. See
+# ImpactStatsService for what is counted and how long an answer is kept.
+class WebApi::V1::ImpactStatsController < ApplicationController
+  skip_before_action :authenticate_user
+  before_action { require_feature!('themed_widgets') }
+
+  def show
+    authorize :impact_stats, :show?
+
+    scope_type = params[:scope_type]
+    raise ApiError.new(:inclusion, field: :scope_type) unless ImpactStatsService::SCOPE_TYPES.include?(scope_type)
+
+    figures = ImpactStatsService.new.figures(scope_type: scope_type, include_unlisted: params[:include_unlisted] == 'true')
+    render json: raw_json(figures, type: 'impact_stats')
+  end
+end

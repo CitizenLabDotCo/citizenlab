@@ -41,8 +41,11 @@ class McpServer::Tools::CreateProject < McpServer::BaseTool
   end
 
   class Runner < McpServer::BaseTool::Runner
+    include McpServer::ProjectFeatureGuard
+
     def run
-      project = Project.new(**params, admin_publication_attributes: { publication_status: 'draft' })
+      project_params = without_inactive_tracking_settings(params)
+      project = Project.new(**project_params, admin_publication_attributes: { publication_status: 'draft' })
       authorize(project, :create?)
 
       SideFxProjectService.new.before_create(project, current_user)

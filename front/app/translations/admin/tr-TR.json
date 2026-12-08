@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Yaşa göre kullanıcılar",
   "app.containers.Admin.projects.project.participation.usersByGender": "Cinsiyete göre kullanıcılar",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Bu projede hesabı olan katılımcılara genel bir bakış elde edin. Anonim katılım hesaba katılmaz.",
+  "app.containers.Admin.projects.project.participationLocationDescription": "Katılımcıların bu projeye katıldıkları andaki yaklaşık konumlarını (şehir, bölge ve ülke) kaydedin. IP adresleri saklanmaz.",
+  "app.containers.Admin.projects.project.participationLocationTitle": "Katılımcı konumu",
   "app.containers.Admin.projects.project.petitionFormTitle": "İmza kampanyası formu",
   "app.containers.Admin.projects.project.phaseAddReport": "Rapor ekle",
   "app.containers.Admin.projects.project.phaseDateRange": "{startDate} - {endDate}",
