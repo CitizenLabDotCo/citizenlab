@@ -18,7 +18,7 @@ module Analysis
         def index
           authorize @phase, policy_class: PhaseQuestionPolicy
           chat = chats.find(params.require(:chat_id))
-          questions = questions_scope.where(chat:).includes(:background_task, :insight).order(:created_at)
+          questions = questions_scope.where(chat:).includes(:background_task, :insight, :attached_files).order(:created_at)
 
           render json: serialize(questions)
         end
@@ -35,22 +35,31 @@ module Analysis
         # it reads the listed inputs (see ListedInputs). Either way at most the
         # CitedQuestionService::MAX_INPUTS most recent ones. The question keeps
         # the filters, also when it follows the chat's last question.
+        #
+        # `file_ids` sends files the manager uploaded (see
+        # PhaseQuestionFilesController) with the question, which can then be
+        # left empty.
         def create
           authorize @phase, policy_class: PhaseQuestionPolicy
+          return if !files_found?
+
+          text = params[:question].to_s.strip
+          return render_error(:no_question) if text.empty? && @files.empty?
 
           chat = params[:chat_id] && chats.find(params[:chat_id])
           input_ids = scoped_input_ids(chat)
           filters = scoped_filters(chat)
           return render_error(:no_inputs) if input_ids.empty?
           return render_error(:too_many_inputs) if !fits?(chat, input_ids)
+          return render_error(:files_too_large) if !fits?(chat, input_ids, files: @files)
 
           analysis = MainAnalysisFinder.new(@phase).find_or_create(current_user)
           return render_error(:no_analysis) if !analysis
 
           question = ActiveRecord::Base.transaction do
-            chat ||= Chat.create!(phase: @phase, user: current_user, name: Chat.name_for(params.require(:question)))
+            chat ||= Chat.create!(phase: @phase, user: current_user, name: Chat.name_for(text.presence || @files.map(&:name).join(', ')))
             chat.touch
-            create_question(analysis, chat, input_ids.first(CitedQuestionService::MAX_INPUTS), filters)
+            create_question(analysis, chat, input_ids.first(CitedQuestionService::MAX_INPUTS), filters, text, @files)
           end
           SideFxQuestionService.new.after_create(question, current_user)
           CitedQuestionJob.perform_later(question, @phase, current_user.locale)
@@ -61,12 +70,14 @@ module Analysis
         # What a question would read, taking the same parameters as `create`,
         # so the input manager can say why it can't ask before the manager
         # writes a question: when no inputs are listed, or when they don't fit
-        # the LLM.
+        # the LLM, alone (`fits`) or with the files (`files_fit`).
         def pre_check
           authorize @phase, policy_class: PhaseQuestionPolicy
+          return if !files_found?
 
           chat = params[:chat_id] && chats.find(params[:chat_id])
           input_ids = scoped_input_ids(chat)
+          fits = input_ids.empty? || fits?(chat, input_ids)
 
           render json: {
             data: {
@@ -74,16 +85,17 @@ module Analysis
               attributes: {
                 inputs_count: [input_ids.size, CitedQuestionService::MAX_INPUTS].min,
                 listed_count: input_ids.size,
-                fits: input_ids.empty? || fits?(chat, input_ids)
+                fits:,
+                files_fit: !fits || @files.empty? || fits?(chat, input_ids, files: @files)
               }
             }
           }
         end
 
         # Answers the question again, in the manager's own chat. It reads the
-        # same inputs, unless `update_inputs` is true: then it reads the inputs
-        # its filters list now, so new inputs count too. The new answer starts
-        # without feedback.
+        # same inputs and files, unless `update_inputs` is true: then it reads
+        # the inputs its filters list now, so new inputs count too. The new
+        # answer starts without feedback.
         def regenerate
           authorize @phase, policy_class: PhaseQuestionPolicy
           question = questions_scope.where(chat: chats).find(params[:id])
@@ -93,6 +105,7 @@ module Analysis
             input_ids = listed_input_ids(@phase.project, question.listed_filters)
             return render_error(:no_inputs) if input_ids.empty?
             return render_error(:too_many_inputs) if !fits?(question.chat, input_ids, question.question)
+            return render_error(:files_too_large) if !fits?(question.chat, input_ids, question.question, files: question.attached_files)
 
             question.insight.update!(inputs_ids: input_ids.first(CitedQuestionService::MAX_INPUTS))
           end
@@ -146,13 +159,29 @@ module Analysis
           listed_filters
         end
 
-        def fits?(chat, input_ids, question_text = params[:question].to_s)
+        def fits?(chat, input_ids, question_text = params[:question].to_s, files: [])
           question = Question.new(
             chat:,
             question: question_text,
             insight: Insight.new(inputs_ids: input_ids.first(CitedQuestionService::MAX_INPUTS))
           )
-          CitedQuestionService.new(question, phase: @phase, locale: current_user.locale).fits?
+          CitedQuestionService.new(question, phase: @phase, locale: current_user.locale, files:).fits?
+        end
+
+        # Sets the files in `file_ids`, which the manager uploaded and has not
+        # sent yet. Renders the error when there are too many or one is not found.
+        def files_found?
+          file_ids = Array(params[:file_ids]).uniq
+          if file_ids.size > QuestionFileCheck::MAX_FILES
+            render_error(:too_many_files)
+            return false
+          end
+
+          @files = Files::File.where(id: file_ids, uploader: current_user).where.missing(:files_projects, :attachments).to_a
+          return true if @files.size == file_ids.size
+
+          render_error(:file_not_found)
+          false
         end
 
         def questions_scope
@@ -160,11 +189,12 @@ module Analysis
           Question.joins(:insight).where(insight: { analysis: analysis || Analysis.none })
         end
 
-        def create_question(analysis, chat, input_ids, listed_filters)
+        def create_question(analysis, chat, input_ids, listed_filters, text, files)
           Question.create!(
             background_task: QAndATask.new(analysis:),
             chat:,
-            question: params.require(:question),
+            question: text,
+            attached_files: files,
             q_and_a_method: CitedQuestionService::Q_AND_A_METHOD,
             listed_filters:,
             insight_attributes: {

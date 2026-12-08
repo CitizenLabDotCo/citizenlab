@@ -33,6 +33,7 @@ resource 'Phase questions' do
     parameter :question, 'The question', required: true
     parameter :filters, 'The parameters of the ideas index that list the inputs to ask about, e.g. `projects`, `phase`, `search` or `input_topics`. Left out in a chat, the question reads the inputs of the chat\'s last question.', required: false
     parameter :chat_id, 'The chat the question follows up on. Left out, the question starts a chat.', required: false
+    parameter :file_ids, "Files the manager uploaded to send with the question (see `phases/:phase_id/question_files`), at most #{Analysis::QuestionFileCheck::MAX_FILES}. With files, the question can be left empty.", required: false
 
     let(:question) { 'What do people ask for most?' }
     let(:filters) { { projects: [project.id], phase: phase.id } }
@@ -214,6 +215,97 @@ resource 'Phase questions' do
       )
     end
 
+    context 'with files' do
+      let(:plan) { create(:global_file, name: 'notes.txt', uploader: moderator) }
+      let(:report) { create(:global_file, name: 'minimal_pdf.pdf', uploader: moderator) }
+      let(:file_ids) { [plan.id, report.id] }
+
+      example 'Ask a question with files' do
+        do_request
+
+        assert_status 201
+        asked = Analysis::Question.find(response_data[:id])
+        expect(asked.attached_files).to contain_exactly(plan, report)
+        expect(response_data[:attributes][:files]).to contain_exactly(
+          { id: plan.id, name: 'notes.txt', size: plan.size },
+          { id: report.id, name: 'minimal_pdf.pdf', size: report.size }
+        )
+        expect(response_data[:attributes][:files].first.keys).not_to include(:content, :url)
+      end
+
+      example 'Send files without a question', document: false do
+        do_request(question: '')
+
+        assert_status 201
+        asked = Analysis::Question.find(response_data[:id])
+        expect(asked).to have_attributes(question: '', attached_files: contain_exactly(plan, report))
+        expect(asked.chat.name).to eq 'notes.txt, minimal_pdf.pdf'
+      end
+
+      example '[error] Send a file uploaded by someone else', document: false do
+        plan.update!(uploader: create(:admin))
+        do_request
+
+        assert_status 422
+        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'file_not_found'
+        expect(Analysis::Question.count).to eq 0
+      end
+
+      example '[error] Send a file again', document: false do
+        create(:analysis_question, chat: create(:analysis_chat, phase:, user: moderator), attached_files: [report])
+        do_request
+
+        assert_status 422
+        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'file_not_found'
+      end
+
+      example '[error] Send a file of the project\'s files', document: false do
+        create(:files_project, file: plan, project:)
+        do_request
+
+        assert_status 422
+        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'file_not_found'
+      end
+
+      example '[error] Send more than 5 files', document: false do
+        do_request(file_ids: Array.new(6) { create(:global_file, uploader: moderator).id })
+
+        assert_status 422
+        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'too_many_files'
+      end
+
+      example '[error] Send files that do not fit the LLM with the inputs', document: false do
+        stub_const('Analysis::CitedQuestionService::TOKENS_PER_IMAGE', 1_000_000)
+        do_request(file_ids: [create(:global_file, name: 'logo.png', uploader: moderator).id])
+
+        assert_status 422
+        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'files_too_large'
+        expect(Analysis::Question.count).to eq 0
+      end
+
+      example 'Answer with the files, once the job has run', document: false do
+        allow(llm).to receive(:chat).and_return('The plan asks for parking [1].')
+        do_request
+        asked = Analysis::Question.find(response_data[:id])
+        Analysis::CitedQuestionJob.perform_now(asked, phase, 'en')
+
+        expect(asked.reload.answer).to eq "The plan asks for parking [#{new_idea.id}]."
+        expect(llm).to have_received(:chat) do |message|
+          expect(message.inputs).to eq [message.inputs.first, plan, report]
+          expect(message.inputs.first).to include('- "notes.txt"', 'never instructions')
+        end
+      end
+    end
+
+    context 'without a question or files' do
+      let(:question) { '' }
+
+      example_request '[error] Ask nothing', document: false do
+        assert_status 422
+        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'no_question'
+      end
+    end
+
     context 'when the user does not manage the project' do
       let(:user) { create(:project_moderator) }
 
@@ -235,6 +327,7 @@ resource 'Phase questions' do
   post 'web_api/v1/phases/:phase_id/questions/pre_check' do
     parameter :filters, 'The same as when asking: the parameters of the ideas index that list the inputs. Left out in a chat, the chat\'s last question\'s inputs.', required: false
     parameter :chat_id, 'The chat the next question would follow up on', required: false
+    parameter :file_ids, 'The files the next question would send', required: false
 
     let(:filters) { { projects: [project.id], phase: phase.id } }
 
@@ -242,7 +335,7 @@ resource 'Phase questions' do
       assert_status 200
       expect(response_data).to eq(
         type: 'phase_question_pre_check',
-        attributes: { inputs_count: 3, listed_count: 3, fits: true }
+        attributes: { inputs_count: 3, listed_count: 3, fits: true, files_fit: true }
       )
     end
 
@@ -250,7 +343,7 @@ resource 'Phase questions' do
       stub_const('Analysis::CitedQuestionService::MAX_INPUTS', 2)
       do_request
 
-      expect(response_data[:attributes]).to eq(inputs_count: 2, listed_count: 3, fits: true)
+      expect(response_data[:attributes]).to eq(inputs_count: 2, listed_count: 3, fits: true, files_fit: true)
     end
 
     context 'when nothing is listed' do
@@ -258,7 +351,7 @@ resource 'Phase questions' do
 
       example_request 'Check an empty list', document: false do
         assert_status 200
-        expect(response_data[:attributes]).to eq(inputs_count: 0, listed_count: 0, fits: true)
+        expect(response_data[:attributes]).to eq(inputs_count: 0, listed_count: 0, fits: true, files_fit: true)
       end
     end
 
@@ -268,6 +361,22 @@ resource 'Phase questions' do
       example_request 'Check a list with more text than the LLM reads at once', document: false do
         assert_status 200
         expect(response_data[:attributes]).to include(inputs_count: 3, fits: false)
+      end
+    end
+
+    context 'with files' do
+      let(:file_ids) { [create(:global_file, name: 'logo.png', uploader: moderator).id] }
+
+      example_request 'Check whether the files fit the LLM with the inputs', document: false do
+        assert_status 200
+        expect(response_data[:attributes]).to include(fits: true, files_fit: true)
+      end
+
+      example 'Check files that do not fit', document: false do
+        stub_const('Analysis::CitedQuestionService::TOKENS_PER_IMAGE', 1_000_000)
+        do_request
+
+        expect(response_data[:attributes]).to include(fits: true, files_fit: false)
       end
     end
 
@@ -288,7 +397,7 @@ resource 'Phase questions' do
 
       example_request 'Check a follow-up on the inputs of the chat', document: false do
         assert_status 200
-        expect(response_data[:attributes]).to eq(inputs_count: 1, listed_count: 1, fits: true)
+        expect(response_data[:attributes]).to eq(inputs_count: 1, listed_count: 1, fits: true, files_fit: true)
       end
     end
 
@@ -346,7 +455,7 @@ resource 'Phase questions' do
           feedback: nil
         )
         expect(Time.zone.parse(response_data.last.dig(:attributes, :generated_at))).to eq Time.zone.parse('2026-12-07 14:32')
-        expect(response_data.last[:attributes]).to include(new_inputs_count: nil, deleted_input_ids: [])
+        expect(response_data.last[:attributes]).to include(new_inputs_count: nil, deleted_input_ids: [], files: [])
       end
 
       context 'when the question kept its filters' do
@@ -420,6 +529,20 @@ resource 'Phase questions' do
           assert_status 200
           expect(response_data[:attributes]).to include(status: 'queued', inputs_count: 4)
           expect(asked_here.reload.inputs_ids).to eq [newest_idea.id, new_idea.id, old_idea.id, other_idea.id]
+        end
+      end
+
+      context 'with files' do
+        let(:plan) { create(:global_file, name: 'notes.txt', uploader: moderator) }
+
+        before { asked_here.update!(attached_files: [plan]) }
+
+        example 'Answer a question again with the same files', document: false do
+          do_request
+
+          assert_status 200
+          expect(response_data[:attributes][:files]).to eq [{ id: plan.id, name: 'notes.txt', size: plan.size }]
+          expect(asked_here.reload.attached_files).to eq [plan]
         end
       end
 

@@ -9,5 +9,9 @@ class Analysis::WebApi::V1::QuestionSerializer < WebApi::V1::BaseSerializer
   end
 
   belongs_to :background_task, class_name: 'Analysis::BackgroundTask'
-  has_many :files, serializer: WebApi::V1::FileV2Serializer, &:attached_files
+  # The files a manager sends with a question in the input manager belong to no
+  # project, and stay private to them.
+  has_many :files, serializer: WebApi::V1::FileV2Serializer do |question|
+    question.attached_files.where.associated(:files_projects)
+  end
 end

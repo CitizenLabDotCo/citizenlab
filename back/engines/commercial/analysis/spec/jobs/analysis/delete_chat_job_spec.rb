@@ -6,12 +6,15 @@ RSpec.describe Analysis::DeleteChatJob do
   let(:deleted_at) { 1.hour.ago.change(usec: 0) }
   let!(:chat) { create(:analysis_chat, deleted_at:) }
 
-  before { create(:analysis_question, chat:) }
+  let(:file) { create(:global_file, uploader: chat.user) }
 
-  it 'destroys the deleted chat and its questions' do
+  before { create(:analysis_question, chat:, attached_files: [file]) }
+
+  it 'destroys the deleted chat, its questions and the files sent with them' do
     expect { described_class.perform_now(chat.id, deleted_at.to_i) }
       .to change(Analysis::Chat.with_deleted, :count).by(-1)
       .and change(Analysis::Question, :count).by(-1)
+    expect(Files::File.exists?(file.id)).to be false
   end
 
   it 'keeps a chat that was restored' do

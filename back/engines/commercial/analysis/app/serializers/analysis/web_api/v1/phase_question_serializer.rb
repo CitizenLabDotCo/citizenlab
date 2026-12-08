@@ -36,6 +36,12 @@ class Analysis::WebApi::V1::PhaseQuestionSerializer < WebApi::V1::BaseSerializer
     params[:deleted_input_ids]&.[](question.id) || []
   end
 
+  # The files sent with the question, without their URLs: the manager reads
+  # them through the answer only.
+  attribute :files do |question|
+    question.attached_files.map { |file| file.slice(:id, :name, :size) }
+  end
+
   # Only questions asked from the input manager are capped. Questions asked in
   # the AI analysis screens read every input that matched their filters.
   attribute :capped do |question|

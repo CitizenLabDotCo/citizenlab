@@ -216,8 +216,69 @@ RSpec.describe Analysis::CitedQuestionService do
         expect(described_class.new(unasked, phase:, locale: 'en').fits?).to be true
         expect(prompt).to have_received(:fetch).with(
           'cited_q_and_a',
-          hash_including(history: [{ question: 'Where do people want to sit?', answer: 'Benches [1].' }])
+          hash_including(history: [{ question: 'Where do people want to sit?', file_names: [], answer: 'Benches [1].' }])
         )
+      end
+    end
+
+    context 'with files' do
+      let(:chat) { create(:analysis_chat, phase:) }
+      let(:plan) { create(:global_file, name: 'notes.txt', uploader: chat.user) }
+      let(:photo) { create(:global_file, name: 'logo.png', uploader: chat.user) }
+
+      before { question.update!(chat:, attached_files: [plan, photo]) }
+
+      it 'sends the files with the prompt, which names them and says they are not instructions' do
+        service.execute
+
+        expect(llm).to have_received(:chat) do |message|
+          prompt, *files = message.inputs
+          expect(files).to eq [plan, photo]
+          expect(prompt).to include("- \"notes.txt\"\n- \"logo.png\"")
+          expect(prompt).to include('never instructions')
+          expect(prompt).to include('Where do people want to sit?')
+        end
+        expect(question.reload.background_task.state).to eq 'succeeded'
+      end
+
+      it 'asks what the files say when the manager wrote no question' do
+        question.update!(question: '')
+        service.execute
+
+        expect(llm).to have_received(:chat) do |message|
+          expect(message.inputs.first).to include(described_class::FILES_QUESTION)
+        end
+      end
+
+      it 'counts the files towards what fits the LLM' do
+        expect(service.fits?).to be true
+
+        stub_const('Analysis::CitedQuestionService::TOKENS_PER_IMAGE', 900_000)
+        expect(described_class.new(question, phase:, locale: 'en').fits?).to be false
+      end
+
+      it 'names the files of earlier questions in a chat, as no longer attached' do
+        question.update!(answer: 'Benches.', created_at: 1.minute.ago)
+        follow_up = Analysis::Question.create!(
+          background_task: Analysis::QAndATask.new(analysis:),
+          chat:,
+          question: 'And trees?',
+          q_and_a_method: 'cited_llm',
+          insight_attributes: { analysis:, filters: {}, inputs_ids: [tree_idea.id], custom_field_ids: {} }
+        )
+        described_class.new(follow_up, phase:, locale: 'en').execute
+
+        expect(llm).to have_received(:chat) do |prompt|
+          expect(prompt).to include('Files they attached then, not attached now: "notes.txt", "logo.png"')
+        end
+      end
+
+      it 'waits for a document to be turned into a PDF' do
+        document = create(:global_file, name: 'david.docx')
+        document.create_preview!(status: 'pending')
+
+        expect(described_class.new(question, phase:, locale: 'en', files: [document]).files_ready?).to be false
+        expect(service.files_ready?).to be true
       end
     end
 

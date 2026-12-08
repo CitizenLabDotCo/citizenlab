@@ -43,6 +43,7 @@ Analysis::Engine.routes.draw do
           post :pre_check, on: :collection
           post :regenerate, on: :member
         end
+        resources :question_files, only: %i[create destroy], controller: 'phase_question_files'
         resources :chats, only: %i[index], controller: 'phase_chats'
         resource :auto_insights, only: %i[show], controller: 'phase_auto_insights' do
           get :heatmap
