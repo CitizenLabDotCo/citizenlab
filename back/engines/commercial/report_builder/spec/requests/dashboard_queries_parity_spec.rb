@@ -135,14 +135,14 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
       create(:event, start_at: future_time, end_at: future_time)
     end
 
-    # The dates the front end computes: upcoming runs from today to this day in
-    # 2030, completed from the start date (or this day in 2010) to the end date
-    # (or today).
+    # The shape of the dates the front end computes: upcoming runs from today to
+    # a far future day, completed from the start date (or a far past day) to the
+    # end date (or today). Relative dates keep the spec working on any day.
     def date_ranges(start_at: nil, end_at: nil)
       {
         upcoming_start_at: today.to_s,
-        upcoming_end_at: today.change(year: 2030).to_s,
-        completed_start_at: start_at || today.change(year: 2010).to_s,
+        upcoming_end_at: (today + 4.years).to_s,
+        completed_start_at: start_at || (today - 16.years).to_s,
         completed_end_at: end_at || today.to_s
       }
     end
@@ -166,11 +166,14 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
       start_at && end_at ? [total, completed] : [total, upcoming, completed]
     end
 
+    # Later than the future event, which is in the coming year.
+    far_future = (Time.now.utc.to_date + 2.years).to_s
+
     [
       {},
-      { start_at: '2022-09-10', end_at: '2030-01-01' },
+      { start_at: '2022-09-10', end_at: far_future },
       { start_at: '2022-09-10' },
-      { end_at: '2030-01-01' }
+      { end_at: far_future }
     ].each do |dates|
       context "with #{dates.presence || 'no dates'}" do
         let(:analytics) { analytics_attributes(front_end_query(**dates)) }
@@ -197,7 +200,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
     end
 
     it 'counts the events completed within a date range' do
-      dates = { start_at: '2022-09-10', end_at: '2030-01-01' }
+      dates = { start_at: '2022-09-10', end_at: (today + 2.years).to_s }
 
       expect(named_query_attributes('EventsWidget', dates.merge(date_ranges(**dates)))).to eq(
         [[{ 'count' => 4 }], [{ 'count' => 3 }]]
