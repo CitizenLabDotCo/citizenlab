@@ -4,10 +4,9 @@ module FormLogic
   # The engine's logic as rows (FormLogicRule, FormLogicCondition, FormLogicConditionOption), so
   # that every page, question and option it refers to is a foreign key.
   #
-  # Rows are flat: a rule has a list of conditions combined with `match` (all or any). Several
-  # display or required_if rules on one question combine with OR; a page's display rules belong to
-  # the page through `field_id`, like a question's. A page's jumps are ordered by
-  # `position` and the first one that matches wins; a jump without conditions is the page default.
+  # Rows are flat: a rule has a list of conditions combined with `match` (all or any). Which
+  # column owns a rule (`jump_from_page_id` for jumps, `field_id` for display and required_if,
+  # also a page's display) is explained with examples in FormLogicRule.
   #
   # The form builder, the API and `CustomField#logic` use the engine's logic of one page or
   # question: `read` gives it for every field of a form, `write!` stores it.
