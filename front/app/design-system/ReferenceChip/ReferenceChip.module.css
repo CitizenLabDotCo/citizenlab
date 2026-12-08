@@ -1,0 +1,38 @@
+.wrapper {
+  display: inline;
+}
+
+/* 16 high, at least 16 wide, Small 12/16. */
+.chip {
+  composes: small from '../typography.module.css';
+  composes: ringOutside from '../focus.module.css';
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--gv-size-16);
+  height: var(--gv-size-16);
+  margin: 0 var(--gv-space-2);
+  padding: 0 var(--gv-space-4);
+  border: var(--gv-border-width-1) solid transparent;
+  border-radius: var(--gv-radius-4);
+  background: var(--gv-surface-muted);
+  color: var(--gv-text-secondary);
+  vertical-align: baseline;
+}
+
+/* Current: the source on screen, and the look of a hovered chip. */
+.wrapper[data-current] .chip,
+.wrapper:not([data-deleted]) .chip[data-hovered] {
+  background: var(--gv-surface-inverse);
+  color: var(--gv-text-inverse);
+}
+
+/* Deleted: dashed border/default, text/tertiary. It never reacts. */
+.wrapper[data-deleted] .chip {
+  border-style: dashed;
+  border-color: var(--gv-border-default);
+  background: none;
+  color: var(--gv-text-tertiary);
+  cursor: default;
+}

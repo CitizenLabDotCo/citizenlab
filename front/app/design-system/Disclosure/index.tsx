@@ -26,25 +26,33 @@ type SharedProps = {
   summary?: ReactNode;
 };
 
-type DisclosureHeaderProps = SharedProps & {
-  header?: 'disclosure';
-  tooltip?: ReactNode;
-  isExpanded?: boolean;
-  onExpandedChange?: (isExpanded: boolean) => void;
-  isDisabled?: boolean;
-  children?: ReactNode;
+// One line under the header that stays when the card is closed: an
+// InlineStatus about the card, such as a run that stopped.
+type NoticeProps = {
+  notice?: ReactNode;
 };
 
-type ButtonHeaderProps = SharedProps & {
-  header: 'button';
-  tooltip?: ReactNode;
-  actionIcon: IconName;
-  onPress?: (e: PressEvent) => void;
-  isDisabled?: boolean;
-  // Looks disabled but stays focusable; the tooltip says how to enable it.
-  disabledReason?: ReactNode;
-  isPending?: boolean;
-};
+type DisclosureHeaderProps = SharedProps &
+  NoticeProps & {
+    header?: 'disclosure';
+    tooltip?: ReactNode;
+    isExpanded?: boolean;
+    onExpandedChange?: (isExpanded: boolean) => void;
+    isDisabled?: boolean;
+    children?: ReactNode;
+  };
+
+type ButtonHeaderProps = SharedProps &
+  NoticeProps & {
+    header: 'button';
+    tooltip?: ReactNode;
+    actionIcon: IconName;
+    onPress?: (e: PressEvent) => void;
+    isDisabled?: boolean;
+    // Looks disabled but stays focusable; the tooltip says how to enable it.
+    disabledReason?: ReactNode;
+    isPending?: boolean;
+  };
 
 type MenuHeaderProps = SharedProps & {
   header: 'menu';
@@ -87,6 +95,7 @@ const DisclosureCard = ({
   children,
   isDisabled = false,
   tooltip,
+  notice,
   ...content
 }: DisclosureHeaderProps) => {
   const trigger = (
@@ -107,6 +116,7 @@ const DisclosureCard = ({
       <Heading level={4} className={styles.heading}>
         {tooltip ? <Tooltip content={tooltip}>{trigger}</Tooltip> : trigger}
       </Heading>
+      {notice && <div className={styles.notice}>{notice}</div>}
       <DisclosurePanel className={styles.panel}>
         <div className={styles.panelContent}>
           <InCardContext.Provider value>{children}</InCardContext.Provider>
@@ -123,6 +133,7 @@ const ButtonCard = ({
   disabledReason,
   isPending = false,
   tooltip,
+  notice,
   ...content
 }: ButtonHeaderProps) => {
   const hasReason = !!disabledReason;
@@ -147,6 +158,7 @@ const ButtonCard = ({
       data-disabled={isDisabled || hasReason || undefined}
     >
       {tip ? <Tooltip content={tip}>{trigger}</Tooltip> : trigger}
+      {notice && <div className={styles.notice}>{notice}</div>}
     </div>
   );
 };

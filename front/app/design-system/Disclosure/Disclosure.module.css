@@ -177,6 +177,15 @@
   transition-timing-function: var(--gv-motion-easing-silk);
 }
 
+.notice {
+  padding: var(--gv-space-0) var(--gv-space-12) var(--gv-space-12);
+}
+
+/* An open card's rows follow its notice. */
+.notice + .panel .panelContent {
+  padding-top: var(--gv-space-4);
+}
+
 .body {
   display: flex;
   flex-direction: column;

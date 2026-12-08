@@ -15,6 +15,8 @@ type Props = {
   'aria-label'?: string;
   'aria-expanded'?: boolean;
   'aria-controls'?: string;
+  // A toggle, such as a row that filters a list while pressed.
+  'aria-pressed'?: boolean;
   disabledReason?: ReactNode;
   'data-cy'?: string;
 };
@@ -29,6 +31,7 @@ const UnstyledButton = ({
   'aria-label': ariaLabel,
   'aria-expanded': ariaExpanded,
   'aria-controls': ariaControls,
+  'aria-pressed': ariaPressed,
   disabledReason,
   'data-cy': dataCy,
 }: Props) => {
@@ -42,6 +45,7 @@ const UnstyledButton = ({
       aria-label={ariaLabel}
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
+      aria-pressed={ariaPressed}
       aria-disabled={hasReason || undefined}
       data-cy={dataCy}
     >

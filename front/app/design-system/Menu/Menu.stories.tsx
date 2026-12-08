@@ -190,3 +190,15 @@ export const LinkItems: Story = {
     </MenuTrigger>
   ),
 };
+
+export const Empty: Story = {
+  args: { children: null },
+  render: () => (
+    <MenuTrigger defaultOpen>
+      <Button hasMenu>Auto tags</Button>
+      <Menu aria-label="Auto tags" emptyState="No auto tags yet">
+        {[]}
+      </Menu>
+    </MenuTrigger>
+  ),
+};

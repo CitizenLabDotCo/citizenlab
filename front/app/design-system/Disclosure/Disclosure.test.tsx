@@ -88,3 +88,17 @@ it('says how to enable a button card disabled with a reason, and does not press'
   await user.click(trigger);
   expect(onPress).not.toHaveBeenCalled();
 });
+
+it('keeps its notice under the header while closed', () => {
+  render(
+    <Disclosure title="Auto-tag" notice={<p>14 ideas without tags</p>}>
+      <p>Tag rows</p>
+    </Disclosure>
+  );
+
+  expect(screen.getByText('14 ideas without tags')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Auto-tag' })).toHaveAttribute(
+    'aria-expanded',
+    'false'
+  );
+});

@@ -31,3 +31,20 @@ describe('MenuItem with a disabled reason', () => {
     expect(screen.getByRole('menu')).toBeInTheDocument();
   });
 });
+
+describe('Menu without items', () => {
+  it('says why it is empty', async () => {
+    const user = userEvent.setup();
+    render(
+      <MenuTrigger>
+        <Button hasMenu>Auto tags</Button>
+        <Menu aria-label="Auto tags" emptyState="No auto tags yet">
+          {[]}
+        </Menu>
+      </MenuTrigger>
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Auto tags' }));
+    expect(screen.getByText('No auto tags yet')).toBeInTheDocument();
+  });
+});
