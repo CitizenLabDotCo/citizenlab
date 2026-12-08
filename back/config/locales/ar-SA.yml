@@ -493,6 +493,11 @@ ar-SA:
       manual_votes: الأصوات غير المتصلة بالإنترنت
       neutral_reactions_count: غير متأكد
       participants: مشاركون
+      participation_location_city: مدينة المشارك
+      participation_location_country: بلد المشارك
+      participation_location_latitude: خط عرض المشارك
+      participation_location_longitude: خط طول المشارك
+      participation_location_region: منطقة المشارك
       picks: مختارات
       project: المشروع
       published_at: تم النشر في
@@ -503,3 +508,4 @@ ar-SA:
       title: عنوان
       user_data: بيانات المستخدم
       votes_count: الأصوات
+    no_phase_sheet: بدون مرحلة

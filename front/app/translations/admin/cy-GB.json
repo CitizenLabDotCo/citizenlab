@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Defnyddwyr yn ôl oedran",
   "app.containers.Admin.projects.project.participation.usersByGender": "Defnyddwyr yn ôl rhyw",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Cael trosolwg o'r cyfranogwyr ar y prosiect hwn sydd â chyfrif. Ni chyfrifir cyfranogiad dienw.",
+  "app.containers.Admin.projects.project.participationLocationDescription": "Cofnodi lleoliad bras (dinas, rhanbarth a gwlad) cyfranogwyr pan fyddant yn cymryd rhan yn y prosiect hwn. Ni chaiff cyfeiriadau IP eu storio.",
+  "app.containers.Admin.projects.project.participationLocationTitle": "Lleoliad y cyfranogwr",
   "app.containers.Admin.projects.project.petitionFormTitle": "Ffurflen ddeiseb",
   "app.containers.Admin.projects.project.phaseAddReport": "Ychwanegu adroddiad",
   "app.containers.Admin.projects.project.phaseDateRange": "{startDate} i {endDate}",

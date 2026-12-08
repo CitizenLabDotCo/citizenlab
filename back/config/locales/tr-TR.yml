@@ -440,6 +440,11 @@ tr-TR:
       manual_votes: Çevrimdışı oylar
       neutral_reactions_count: Emin değilim
       participants: Katılımcılar
+      participation_location_city: Katılımcı şehri
+      participation_location_country: Katılımcı ülkesi
+      participation_location_latitude: Katılımcı enlemi
+      participation_location_longitude: Katılımcı boylamı
+      participation_location_region: Katılımcı bölgesi
       picks: Seçimler
       project: Proje
       published_at: Şu adreste yayınlandı
@@ -450,3 +455,4 @@ tr-TR:
       title: Başlık
       user_data: Kullanıcı verileri
       votes_count: Oylar
+    no_phase_sheet: Aşama yok

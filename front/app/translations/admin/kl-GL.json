@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Atuisut ukiuinut agguataarlugit",
   "app.containers.Admin.projects.project.participation.usersByGender": "Atuisut suiaassusaat malillugit",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Suliniummi peqataasut kontomik peqartut takukkit. Kinaassuseq isertuullugu peqataasut ilanngunneqanngillat.",
+  "app.containers.Admin.projects.project.participationLocationDescription": "Peqataasut suliniummi matumani peqataaneranni sumiiffiat missingerlugu (illoqarfik, nunap immikkoortua nunalu) nalunaarsukkit. IP-adressit toqqortarineqarneq ajorput.",
+  "app.containers.Admin.projects.project.participationLocationTitle": "Peqataasup sumiiffia",
   "app.containers.Admin.projects.project.petitionFormTitle": "Atsiornernik katersinermi immersugassaq",
   "app.containers.Admin.projects.project.phaseAddReport": "Nalunaarusiamik ilanngussigit",
   "app.containers.Admin.projects.project.phaseDateRange": "{startDate}-miit {endDate}-mut",
