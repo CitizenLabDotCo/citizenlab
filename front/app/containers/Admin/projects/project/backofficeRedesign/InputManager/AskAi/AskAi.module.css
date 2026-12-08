@@ -142,8 +142,12 @@
 }
 
 .suggestion[aria-disabled='true'] {
-  color: var(--gv-text-tertiary);
+  color: var(--gv-text-disabled);
   cursor: default;
+}
+
+.suggestion[aria-disabled='true'] svg {
+  color: var(--gv-icon-disabled);
 }
 
 .suggestion[data-hovered]:not([aria-disabled='true']) {
@@ -318,12 +322,12 @@
 }
 
 .followUp[aria-disabled='true'] {
-  color: var(--gv-text-tertiary);
+  color: var(--gv-text-disabled);
   cursor: default;
 }
 
 .followUp[aria-disabled='true'] svg {
-  color: var(--gv-icon-tertiary);
+  color: var(--gv-icon-disabled);
 }
 
 .followUp[data-hovered]:not([aria-disabled='true']) {

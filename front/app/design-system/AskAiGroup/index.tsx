@@ -45,10 +45,14 @@ const AskAiGroup = ({
 
   if (disabledReason) {
     return (
-      <div className={styles.group} data-disabled>
+      <div
+        className={styles.group}
+        data-disabled
+        data-locked={isLocked || undefined}
+      >
         <UnstyledButton className={styles.ask} disabledReason={disabledReason}>
           <Icon
-            name={isLocked ? 'lock-16' : 'sparkles-16'}
+            name={isLocked ? 'lock-16' : 'sparkle-16'}
             className={styles.star}
           />
           {label}
@@ -64,7 +68,7 @@ const AskAiGroup = ({
         onPress={onPress}
         aria-expanded={isOpen}
       >
-        <Icon name="sparkles-16" className={styles.star} />
+        <Icon name="sparkle-16" className={styles.star} />
         {label}
       </UnstyledButton>
       <span className={styles.more}>
