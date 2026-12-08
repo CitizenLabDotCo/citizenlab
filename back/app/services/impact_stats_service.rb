@@ -99,8 +99,14 @@ class ImpactStatsService
 
   # Only phases that have ended: visitors see a phase's vote total once it is over, so
   # this must not show a running total.
+  #
+  # A budgeting phase counts picks (ideas in submitted baskets), as its idea results do:
+  # its own votes_count is the money allocated.
   def online_votes(projects)
-    Phase.where(project: projects, end_at: ..Time.zone.now).sum(:votes_count)
+    ended = Phase.where(project: projects, end_at: ..Time.zone.now)
+    budgeting = ended.where(voting_method: 'budgeting')
+
+    ended.where.not(id: budgeting).sum(:votes_count) + IdeasPhase.where(phase: budgeting).sum(:baskets_count)
   end
 
   # All phases: votes entered by hand are already public while a phase runs.

@@ -100,20 +100,54 @@ describe ImpactStatsService, :clear_cache do
   end
 
   describe 'votes' do
-    let!(:ended) { create(:budgeting_phase, project: project, start_at: 10.days.ago, end_at: 1.day.ago) }
-    let!(:running) { create(:budgeting_phase, project: project, start_at: Time.zone.today, end_at: 10.days.from_now) }
-
-    before do
-      ended.update_columns(votes_count: 5, manual_votes_count: 2)
-      running.update_columns(votes_count: 7, manual_votes_count: 3)
-      create(:budgeting_phase, project: outside).update_columns(votes_count: 11, manual_votes_count: 13)
+    # Votes go through baskets, so the counters are the ones the platform keeps.
+    def vote(phase, idea, votes: 1, submitted: true)
+      basket = create(:basket, phase: phase, submitted_at: nil)
+      create(:baskets_idea, basket: basket, idea: idea, votes: votes)
+      basket.update!(submitted_at: Time.current) if submitted
+      basket.update_counts!
     end
 
-    it 'counts online votes from ended phases only, so no running total shows' do
-      expect(figures[:online_votes]).to eq 5
+    def voting_phase(factory, project, ended: true, **attributes)
+      dates = ended ? { start_at: 20.days.ago, end_at: 1.day.ago } : { start_at: 1.day.ago, end_at: 10.days.from_now }
+      create(factory, project: project, **dates, **attributes)
+    end
+
+    it 'counts the votes of ended phases only, so no running total shows' do
+      ended = voting_phase(:single_voting_phase, project)
+      running = voting_phase(:single_voting_phase, project, ended: false)
+      vote(ended, create(:idea, project: project, phases: [ended]))
+      vote(running, create(:idea, project: project, phases: [running]))
+      outside_phase = voting_phase(:single_voting_phase, outside)
+      vote(outside_phase, create(:idea, project: outside, phases: [outside_phase]))
+
+      expect(figures[:online_votes]).to eq 1
+    end
+
+    it 'counts the points given in multiple voting' do
+      phase = voting_phase(:multiple_voting_phase, project)
+      vote(phase, create(:idea, project: project, phases: [phase]), votes: 3)
+
+      expect(figures[:online_votes]).to eq 3
+    end
+
+    it 'counts picks for budgeting, not the money allocated, and only submitted baskets' do
+      phase = voting_phase(:budgeting_phase, project, voting_max_total: 100_000)
+      idea = create(:idea, project: project, phases: [phase], budget: 50_000)
+      2.times { vote(phase, idea, votes: 50_000) }
+      vote(phase, idea, votes: 50_000, submitted: false)
+
+      expect(phase.reload.votes_count).to eq 100_000
+      expect(figures[:online_votes]).to eq 2
     end
 
     it 'counts offline votes from all phases' do
+      ended = voting_phase(:budgeting_phase, project)
+      running = voting_phase(:single_voting_phase, project, ended: false)
+      ended.update_columns(manual_votes_count: 2)
+      running.update_columns(manual_votes_count: 3)
+      voting_phase(:single_voting_phase, outside).update_columns(manual_votes_count: 13)
+
       expect(figures[:offline_votes]).to eq 5
     end
   end
