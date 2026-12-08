@@ -25,11 +25,16 @@ interface Props {
   askDisabledReason: string | undefined;
   allCount: number | undefined;
   countLabel: (count: number) => string;
+  inputTerm: string;
+  // The cited input open beside the chat.
+  openInputId: string | undefined;
   onOpenCitation: (inputIds: string[], inputId: string) => void;
   onShowInputs: (inputIds: string[]) => void;
   onAsk: (question: string) => void;
   // Answers the question again, from the same inputs.
   onRetry: () => void;
+  // Answers it again from the inputs its scope lists now.
+  onUpdate: () => void;
   isRetrying: boolean;
 }
 
@@ -41,10 +46,13 @@ const QuestionTurn = ({
   askDisabledReason,
   allCount,
   countLabel,
+  inputTerm,
+  openInputId,
   onOpenCitation,
   onShowInputs,
   onAsk,
   onRetry,
+  onUpdate,
   isRetrying,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -55,9 +63,14 @@ const QuestionTurn = ({
     looked_for,
     matched_count,
     follow_ups,
+    new_inputs_count,
+    deleted_input_ids,
   } = question.attributes;
   const cited = answer ? citedIds(answer) : [];
-  const openCitation = (inputId: string) => onOpenCitation(cited, inputId);
+  // A deleted input does not open, so moving between sources skips it.
+  const openable = cited.filter((id) => !deleted_input_ids.includes(id));
+  const openCitation = (inputId: string) => onOpenCitation(openable, inputId);
+  const deletedReason = formatMessage(messages.inputDeleted, { inputTerm });
 
   return (
     <div className={styles.turn}>
@@ -87,11 +100,28 @@ const QuestionTurn = ({
           <AnswerText
             parts={parseAnswer(answer)}
             citedIds={cited}
+            deletedIds={deleted_input_ids}
+            deletedReason={deletedReason}
+            openInputId={openInputId}
             onOpenCitation={openCitation}
           />
+          {!!new_inputs_count && (
+            <InlineStatus
+              message={formatMessage(messages.newSinceAnswer, {
+                inputTerm,
+                count: new_inputs_count,
+              })}
+              action={{
+                label: formatMessage(messages.updateAnswer),
+                onPress: onUpdate,
+              }}
+            />
+          )}
           <div className={styles.answerFooter}>
             <Sources
               citedIds={cited}
+              deletedIds={deleted_input_ids}
+              deletedReason={deletedReason}
               onOpenCitation={openCitation}
               onShowInputs={onShowInputs}
             />

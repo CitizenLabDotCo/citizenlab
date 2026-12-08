@@ -183,26 +183,6 @@
   white-space: pre-wrap;
 }
 
-.citation {
-  composes: small from '../../../../../../../design-system/typography.module.css';
-  composes: ringOutside from '../../../../../../../design-system/focus.module.css';
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--gv-size-16);
-  margin: 0 var(--gv-space-2);
-  padding: 0 var(--gv-space-4);
-  border-radius: var(--gv-radius-4);
-  background: var(--gv-surface-muted);
-  color: var(--gv-text-secondary);
-  vertical-align: baseline;
-}
-
-.citation[data-hovered] {
-  background: var(--gv-surface-inverse);
-  color: var(--gv-text-inverse);
-}
-
 .citationPreview {
   display: flex;
   flex-direction: column;
@@ -272,8 +252,14 @@
   text-align: start;
 }
 
-.sourceRow[data-hovered] {
+.sourceRow[data-hovered]:not([aria-disabled='true']) {
   background: var(--gv-surface-hovered);
+}
+
+/* A deleted source: greyed, and it never reacts. */
+.sourceRow[aria-disabled='true'] {
+  color: var(--gv-text-tertiary);
+  cursor: default;
 }
 
 .sourceNumber {

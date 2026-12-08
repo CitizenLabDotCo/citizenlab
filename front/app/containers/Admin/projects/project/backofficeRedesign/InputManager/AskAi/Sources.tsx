@@ -12,12 +12,21 @@ import SourceRow from './SourceRow';
 
 interface Props {
   citedIds: string[];
+  // Cited inputs deleted since: they stay in the list but do not open.
+  deletedIds: string[];
+  deletedReason: string;
   onOpenCitation: (inputId: string) => void;
   onShowInputs: (inputIds: string[]) => void;
 }
 
 // The inputs an answer cites, folded away under their count.
-const Sources = ({ citedIds, onOpenCitation, onShowInputs }: Props) => {
+const Sources = ({
+  citedIds,
+  deletedIds,
+  deletedReason,
+  onOpenCitation,
+  onShowInputs,
+}: Props) => {
   const { formatMessage } = useIntl();
   const [isOpen, setIsOpen] = useState(false);
   const listId = useId();
@@ -47,6 +56,9 @@ const Sources = ({ citedIds, onOpenCitation, onShowInputs }: Props) => {
                 key={inputId}
                 inputId={inputId}
                 number={index + 1}
+                deletedReason={
+                  deletedIds.includes(inputId) ? deletedReason : undefined
+                }
                 onOpen={() => onOpenCitation(inputId)}
               />
             ))}

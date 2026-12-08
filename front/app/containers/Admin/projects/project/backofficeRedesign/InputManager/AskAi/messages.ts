@@ -286,4 +286,52 @@ export default defineMessages({
     defaultMessage:
       'AI analysis is not in your plan. Ask your Government Success Manager to add it.',
   },
+  updateAnswer: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.updateAnswer',
+    defaultMessage: 'Update answer',
+  },
+  newSinceAnswer: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.newSinceAnswer',
+    defaultMessage: `{inputTerm, select,
+      idea {{count, plural, one {# new idea since this answer} other {# new ideas since this answer}}}
+      option {{count, plural, one {# new option since this answer} other {# new options since this answer}}}
+      project {{count, plural, one {# new project since this answer} other {# new projects since this answer}}}
+      question {{count, plural, one {# new question since this answer} other {# new questions since this answer}}}
+      issue {{count, plural, one {# new issue since this answer} other {# new issues since this answer}}}
+      contribution {{count, plural, one {# new contribution since this answer} other {# new contributions since this answer}}}
+      proposal {{count, plural, one {# new proposal since this answer} other {# new proposals since this answer}}}
+      initiative {{count, plural, one {# new initiative since this answer} other {# new initiatives since this answer}}}
+      petition {{count, plural, one {# new petition since this answer} other {# new petitions since this answer}}}
+      comment {{count, plural, one {# new comment since this answer} other {# new comments since this answer}}}
+      response {{count, plural, one {# new response since this answer} other {# new responses since this answer}}}
+      suggestion {{count, plural, one {# new suggestion since this answer} other {# new suggestions since this answer}}}
+      topic {{count, plural, one {# new topic since this answer} other {# new topics since this answer}}}
+      post {{count, plural, one {# new post since this answer} other {# new posts since this answer}}}
+      story {{count, plural, one {# new story since this answer} other {# new stories since this answer}}}
+      observation {{count, plural, one {# new observation since this answer} other {# new observations since this answer}}}
+      other {{count, plural, one {# new input since this answer} other {# new inputs since this answer}}}
+    }`,
+  },
+  inputDeleted: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.inputDeleted',
+    defaultMessage: `{inputTerm, select,
+      idea {This idea was deleted}
+      option {This option was deleted}
+      project {This project was deleted}
+      question {This question was deleted}
+      issue {This issue was deleted}
+      contribution {This contribution was deleted}
+      proposal {This proposal was deleted}
+      initiative {This initiative was deleted}
+      petition {This petition was deleted}
+      comment {This comment was deleted}
+      response {This response was deleted}
+      suggestion {This suggestion was deleted}
+      topic {This topic was deleted}
+      post {This post was deleted}
+      story {This story was deleted}
+      observation {This observation was deleted}
+      other {This input was deleted}
+    }`,
+  },
 });

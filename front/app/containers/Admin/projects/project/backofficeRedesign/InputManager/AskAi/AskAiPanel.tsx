@@ -206,12 +206,23 @@ const AskAiPanel = ({
                 askDisabledReason={askDisabledReason}
                 allCount={allCount}
                 countLabel={countLabel}
+                inputTerm={inputTerm}
+                openInputId={
+                  citation ? citation.inputIds[citation.index] : undefined
+                }
                 onOpenCitation={(inputIds, inputId) =>
                   dispatch({ type: 'openCitation', inputIds, inputId })
                 }
                 onShowInputs={onShowInputs}
                 onAsk={send}
                 onRetry={() => regenerate.mutate({ phaseId, id: question.id })}
+                onUpdate={() =>
+                  regenerate.mutate({
+                    phaseId,
+                    id: question.id,
+                    updateInputs: true,
+                  })
+                }
                 isRetrying={
                   regenerate.isPending && regeneratedWith?.id === question.id
                 }

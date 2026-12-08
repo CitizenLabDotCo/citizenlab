@@ -1,7 +1,6 @@
 import React from 'react';
 
-import Tooltip from 'design-system/Tooltip';
-import UnstyledButton from 'design-system/UnstyledButton';
+import ReferenceChip from 'design-system/ReferenceChip';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -14,11 +13,23 @@ interface Props {
   parts: AnswerPart[];
   // The cited inputs in the order they are first cited: a citation's number.
   citedIds: string[];
+  // Cited inputs deleted since: their chips stay, greyed, and do not open.
+  deletedIds: string[];
+  deletedReason: string;
+  // The cited input open beside the chat.
+  openInputId: string | undefined;
   onOpenCitation: (inputId: string) => void;
 }
 
 // An answer with each cited input as a numbered chip that opens the input.
-const AnswerText = ({ parts, citedIds, onOpenCitation }: Props) => {
+const AnswerText = ({
+  parts,
+  citedIds,
+  deletedIds,
+  deletedReason,
+  openInputId,
+  onOpenCitation,
+}: Props) => {
   const { formatMessage } = useIntl();
 
   return (
@@ -29,22 +40,20 @@ const AnswerText = ({ parts, citedIds, onOpenCitation }: Props) => {
           : part.ids.map((inputId) => {
               const number = citedIds.indexOf(inputId) + 1;
               return (
-                <Tooltip
+                <ReferenceChip
                   key={`${partIndex}-${inputId}`}
-                  content={
+                  aria-label={formatMessage(messages.openCitation, { number })}
+                  tooltip={
                     <CitationPreview inputId={inputId} number={number} />
                   }
+                  isCurrent={inputId === openInputId}
+                  deletedReason={
+                    deletedIds.includes(inputId) ? deletedReason : undefined
+                  }
+                  onPress={() => onOpenCitation(inputId)}
                 >
-                  <UnstyledButton
-                    className={styles.citation}
-                    aria-label={formatMessage(messages.openCitation, {
-                      number,
-                    })}
-                    onPress={() => onOpenCitation(inputId)}
-                  >
-                    {number}
-                  </UnstyledButton>
-                </Tooltip>
+                  {number}
+                </ReferenceChip>
               );
             })
       )}

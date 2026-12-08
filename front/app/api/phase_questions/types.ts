@@ -34,6 +34,11 @@ export interface IPhaseQuestionData {
     created_at: string;
     // When the answer was made; null until it is.
     generated_at: string | null;
+    // Inputs that came in since the question was asked, which its scope lists
+    // and its answer did not read. Null when unknown, as for older questions.
+    new_inputs_count: number | null;
+    // The cited inputs that were deleted since the answer was made.
+    deleted_input_ids: string[];
   };
   relationships: {
     chat: { data: { id: string; type: 'phase_chat' } | null };

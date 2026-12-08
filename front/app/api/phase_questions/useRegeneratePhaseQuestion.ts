@@ -9,16 +9,25 @@ import { IPhaseQuestion } from './types';
 interface RegeneratePhaseQuestion {
   phaseId: string;
   id: string;
+  // Reads the inputs the question's scope lists now, so new ones count too.
+  updateInputs?: boolean;
 }
 
-const regeneratePhaseQuestion = ({ phaseId, id }: RegeneratePhaseQuestion) =>
+const regeneratePhaseQuestion = ({
+  phaseId,
+  id,
+  updateInputs,
+}: RegeneratePhaseQuestion) =>
   fetcher<IPhaseQuestion>({
     path: `/phases/${phaseId}/questions/${id}/regenerate`,
     action: 'post',
-    body: {},
+    body: updateInputs ? { update_inputs: true } : {},
   });
 
-/** Answers a question again from the same inputs. The feedback starts over. */
+/**
+ * Answers a question again, from the same inputs or from the ones its scope
+ * lists now. The feedback starts over.
+ */
 const useRegeneratePhaseQuestion = () => {
   const queryClient = useQueryClient();
 
