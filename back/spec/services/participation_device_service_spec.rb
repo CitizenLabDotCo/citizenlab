@@ -52,26 +52,31 @@ RSpec.describe ParticipationDeviceService do
     end
   end
 
-  describe '.exported_for?' do
-    let(:project) { create(:project, track_participation_device: true) }
+  describe '.enabled_for? and .exported_for?' do
+    using RSpec::Parameterized::TableSyntax
 
-    before { SettingsService.new.activate_feature!('participation_device_tracking') }
-
-    it 'is true when the project tracks devices' do
-      expect(described_class.exported_for?(project)).to be true
+    where(:feature, :project_tracks, :private_attributes, :enabled, :exported) do
+      true  | true  | true  | true  | true
+      true  | true  | false | true  | false
+      false | true  | true  | false | false
+      true  | false | true  | false | false
     end
 
-    it 'is false when private attributes are left out of exports' do
-      config = AppConfiguration.instance
-      config.settings['core']['private_attributes_in_export'] = false
-      config.save!
+    with_them do
+      it 'depend on the feature, the project setting and, for exports, private attributes' do
+        if feature
+          SettingsService.new.activate_feature!('participation_device_tracking')
+        else
+          SettingsService.new.deactivate_feature!('participation_device_tracking')
+        end
+        config = AppConfiguration.instance
+        config.settings['core']['private_attributes_in_export'] = private_attributes
+        config.save!
+        project = create(:project, track_participation_device: project_tracks)
 
-      expect(described_class.exported_for?(project)).to be false
-    end
-
-    it 'is false when the project does not track devices' do
-      project.update!(track_participation_device: false)
-      expect(described_class.exported_for?(project)).to be false
+        expect(described_class.enabled_for?(project)).to be enabled
+        expect(described_class.exported_for?(project)).to be exported
+      end
     end
   end
 

@@ -21,8 +21,10 @@ class ParticipationDeviceService
         !!project&.track_participation_device
     end
 
+    # The device is private data, so exports only include it where the
+    # platform allows private attributes in exports.
     def exported_for?(project)
-      enabled_for?(project) && ParticipationTrackingService.private_attributes_in_export?
+      enabled_for?(project) && AppConfiguration.instance.private_attributes_in_export?
     end
 
     # For exports spanning several projects.
