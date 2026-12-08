@@ -115,7 +115,7 @@ class Phase < ApplicationRecord
 
   SETUP_REVIEW_CARDS = %w[
     input_term demographics form survey_method survey_placement voting_method views sorting
-    participant_actions proposal_requirements
+    participant_actions proposal_requirements tags
   ].freeze
 
   validate :validate_reviewed_setup_cards

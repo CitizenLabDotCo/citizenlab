@@ -28,7 +28,9 @@ interface Props {
 // The library's Import paper form body: scans, then a spreadsheet.
 const PaperFormImport = ({ formType, pdfImportSupported }: Props) => {
   const { formatMessage } = useIntl();
-  const { inputTerm } = useInputTermLabels();
+  const { inputTerm: phaseInputTerm } = useInputTermLabels();
+  // A survey collects responses, whatever its phase's input term says.
+  const inputTerm = formType === 'survey' ? 'response' : phaseInputTerm;
   const { projectId, phaseId } = useParams({ strict: false }) as {
     projectId: string;
     phaseId?: string;

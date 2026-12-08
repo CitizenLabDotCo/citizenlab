@@ -16,6 +16,7 @@ import AlertDialog from 'design-system/AlertDialog';
 import DsBadge from 'design-system/Badge';
 import DsButton from 'design-system/Button';
 import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
+import DsModal from 'design-system/Modal';
 import DsSpinner from 'design-system/Spinner';
 
 import useAddAnalysis from 'api/analyses/useAddAnalysis';
@@ -31,7 +32,9 @@ import useDeleteSurveyResults from 'api/survey_results/useDeleteSurveyResults';
 import useLocale from 'hooks/useLocale';
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
+import PaperFormImport from 'containers/Admin/projects/project/backofficeRedesign/InputManager/SideColumn/PaperFormImport';
 import projectFilesMessages from 'containers/Admin/projects/project/files/components/messages';
+import { isPDFUploadSupported } from 'containers/Admin/projects/project/inputImporter/ReviewSection/utils';
 import useInputResponseExport from 'containers/Admin/projects/project/inputResponseExport/useInputResponseExport';
 
 import DeleteModal from 'components/admin/SurveyDeleteModal/SurveyDeleteModal';
@@ -104,6 +107,7 @@ const SurveyActions = ({ phase }: Props) => {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDropdownOpened, setDropdownOpened] = useState(false);
+  const [importOpened, setImportOpened] = useState(false);
 
   if (!project || !submissionCount) {
     return null;
@@ -302,17 +306,20 @@ const SurveyActions = ({ phase }: Props) => {
           >
             {formatMessage(messages.newSubmission)}
           </DsButton>
-          <DsButton
-            icon="upload-16"
-            href={
-              router.buildLocation({
-                to: '/$locale/admin/projects/$projectId/phases/$phaseId/input-importer',
-                params: { locale, projectId, phaseId },
-              }).href
-            }
-          >
+          {/* The same Paper forms / Spreadsheet window as Manage's import. */}
+          <DsButton icon="upload-16" onPress={() => setImportOpened(true)}>
             {formatMessage(messages.importPaperForm)}
           </DsButton>
+          <DsModal
+            isOpen={importOpened}
+            onOpenChange={setImportOpened}
+            title={formatMessage(messages.importPaperForm)}
+          >
+            <PaperFormImport
+              formType="survey"
+              pdfImportSupported={isPDFUploadSupported('native_survey')}
+            />
+          </DsModal>
           <MenuTrigger>
             <DsButton
               icon="download-16"

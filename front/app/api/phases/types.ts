@@ -44,7 +44,8 @@ export type SetupReviewCard =
   | 'views'
   | 'sorting'
   | 'participant_actions'
-  | 'proposal_requirements';
+  | 'proposal_requirements'
+  | 'tags';
 
 export interface IPhaseAttributes {
   reviewed_setup_cards?: SetupReviewCard[];

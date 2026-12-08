@@ -27,6 +27,7 @@ const InputTagsCard = ({ projectId, inputTerm = 'idea' }: Props) => {
   const count = draftCount ?? (tags && getSiblings(tags.data).length);
   return (
     <PanelField
+      reviewKey="tags"
       label={formatMessage(messages.tagsTitle, { inputTerm })}
       action={
         count !== undefined && (
