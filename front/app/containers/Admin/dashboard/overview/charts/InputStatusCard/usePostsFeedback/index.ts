@@ -1,12 +1,6 @@
-import { Query, QuerySchema } from 'api/analytics/types';
-import useAnalytics from 'api/analytics/useAnalytics';
+import { useInputStatusLive } from 'api/graph_data_units';
 
 import useLocalize from 'hooks/useLocalize';
-
-import {
-  getProjectFilter,
-  getDateFilter,
-} from 'components/admin/GraphCards/_utils/query';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -22,69 +16,28 @@ import {
   parseExcelData,
 } from './parse';
 import { getTranslations } from './translations';
-import { QueryParameters, Response } from './typings';
+import { QueryParameters } from './typings';
 import { isEmptyResponse } from './utils';
-
-const query = ({
-  projectId,
-  startAtMoment,
-  endAtMoment,
-}: QueryParameters): Query => {
-  const queryFeedback: QuerySchema = {
-    fact: 'post',
-    aggregations: {
-      feedback_none: 'sum',
-      feedback_official: 'sum',
-      feedback_status_change: 'sum',
-      feedback_time_taken: 'avg',
-    },
-    filters: {
-      'dimension_type.name': 'idea',
-      publication_status: 'published',
-      ...getProjectFilter('dimension_project', projectId),
-      ...getDateFilter('dimension_date_created', startAtMoment, endAtMoment),
-    },
-  };
-
-  const queryStatus: QuerySchema = {
-    fact: 'post',
-    groups: 'dimension_status.id',
-    aggregations: {
-      all: 'count',
-      'dimension_status.title_multiloc': 'first',
-      'dimension_status.color': 'first',
-    },
-    filters: {
-      'dimension_type.name': 'idea',
-      publication_status: 'published',
-      ...getProjectFilter('dimension_project', projectId),
-      ...getDateFilter('dimension_date_created', startAtMoment, endAtMoment),
-    },
-  };
-
-  return { query: [queryFeedback, queryStatus] };
-};
 
 export default function usePostsFeedback({
   projectId,
   startAtMoment,
   endAtMoment,
 }: QueryParameters) {
-  const { data: analytics } = useAnalytics<Response>(
-    query({
-      projectId,
-      startAtMoment,
-      endAtMoment,
-    })
-  );
+  const { data } = useInputStatusLive({
+    project_id: projectId,
+    start_at: startAtMoment?.local().format('YYYY-MM-DD'),
+    end_at: endAtMoment?.local().format('YYYY-MM-DD'),
+  });
+  const attributes = data?.data.attributes;
 
   const localize = useLocalize();
   const { formatMessage } = useIntl();
 
-  if (!analytics || isEmptyResponse(analytics)) {
+  if (!attributes || isEmptyResponse(attributes)) {
     return null;
   }
-  const [feedbackRows, statusRows] = analytics.data.attributes;
+  const [feedbackRows, statusRows] = attributes;
 
   const feedbackRow = feedbackRows[0];
 
