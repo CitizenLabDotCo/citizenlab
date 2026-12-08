@@ -3283,7 +3283,6 @@ CREATE TABLE public.idea_sources (
     idea_id uuid NOT NULL,
     entry_point character varying NOT NULL,
     referrer_domain character varying,
-    utm_campaign character varying,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL
 );

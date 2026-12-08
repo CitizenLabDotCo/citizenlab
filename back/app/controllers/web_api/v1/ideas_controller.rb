@@ -772,7 +772,7 @@ class WebApi::V1::IdeasController < ApplicationController
     source = params[:source]
     return if !source.is_a?(ActionController::Parameters) || !phase.pmethod.supports_survey_form?
 
-    IdeaSource.record(input, source.permit(:entry_point, :referrer_domain, :utm_campaign))
+    IdeaSource.record(input, source.permit(:entry_point, :referrer_domain))
   end
 end
 

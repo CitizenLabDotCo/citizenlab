@@ -10,7 +10,6 @@ class CreateIdeaSources < ActiveRecord::Migration[7.2]
         foreign_key: { on_delete: :cascade }
       t.string :entry_point, null: false
       t.string :referrer_domain
-      t.string :utm_campaign
 
       t.timestamps
     end

@@ -21,7 +21,6 @@ resource 'Ideas' do
     with_options scope: :source do
       parameter :entry_point, "How the survey was opened. One of #{IdeaSource::ENTRY_POINTS.join(', ')}"
       parameter :referrer_domain, 'Host name of the site the visit came from'
-      parameter :utm_campaign, 'Campaign tag of the link the visit started on'
     end
 
     let(:phase_id) { phase.id }
@@ -40,13 +39,10 @@ resource 'Ideas' do
       context 'when a source is sent' do
         let(:entry_point) { 'popup_on_visit' }
         let(:referrer_domain) { 'www.op-online.de' }
-        let(:utm_campaign) { 'newsletter-dec' }
 
         example_request 'Create a survey response with its source' do
           assert_status 201
-          expect(created_idea.idea_source).to have_attributes(
-            entry_point: 'popup_on_visit', referrer_domain: 'www.op-online.de', utm_campaign: 'newsletter-dec'
-          )
+          expect(created_idea.idea_source).to have_attributes(entry_point: 'popup_on_visit', referrer_domain: 'www.op-online.de')
           expect(response_body).not_to include('op-online')
           # The duplicate check marks the response as before.
           expect(created_idea.author_hash).to be_present
