@@ -56,26 +56,28 @@ class ReportBuilder::Queries::Analytics::Base < ReportBuilder::Queries::Base
   # raises. The condition gets the value as given, not as parsed, so a word that
   # Date.parse accepts, such as 'Monday', matches nothing.
   def date_condition(dimension, start_at, end_at)
+    return {} if start_at.blank? && end_at.blank?
+
     from = start_at&.to_s.presence
     to = end_at&.to_s.presence
-    return {} unless from || to
 
     [from, to].compact.each { |date| check_date!(date) }
     { dimension => { date: from..to } }
   end
 
   # A condition on a project id column, for one project id or a list of them.
-  # A blank id in a list matches rows without a project.
+  # An empty string in a list matches rows without a project.
   def project_condition(column, project_id)
     return {} if project_id.blank?
+    raise "Invalid project id: #{project_id}" if Array.wrap(project_id).any? { |id| id.is_a?(Hash) || id.is_a?(Array) }
 
-    ids = project_id.is_a?(Array) ? project_id.map(&:presence) : project_id
+    ids = project_id.is_a?(Array) ? project_id.map { |id| id unless id == '' } : project_id
     { column => ids }
   end
 
   def check_date!(date)
     Date.parse(date)
-  rescue Date::Error
+  rescue ArgumentError
     raise "Invalid date: #{date}"
   end
 end

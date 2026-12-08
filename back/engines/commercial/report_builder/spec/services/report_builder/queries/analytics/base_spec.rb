@@ -26,6 +26,46 @@ RSpec.describe ReportBuilder::Queries::Analytics::Base do
     end
   end
 
+  describe '#date_condition' do
+    it 'is empty when both dates are blank, whatever their type' do
+      ['', nil, [], {}, false].each do |blank|
+        expect(query.send(:date_condition, :dimension_date_created, blank, blank)).to eq({})
+      end
+    end
+
+    it 'raises for a date that cannot be parsed, including one too long to parse' do
+      ['garbage', 'x' * 200].each do |date|
+        expect { query.send(:date_condition, :dimension_date_created, date, nil) }
+          .to raise_error(RuntimeError, /Invalid date/)
+      end
+    end
+  end
+
+  describe '#project_condition' do
+    before do
+      create(:delivery)
+      create(:delivery, campaign: create(:manual_project_participants_campaign, context: create(:project)))
+    end
+
+    def count_for(project_id)
+      Analytics::FactEmailDelivery.where(query.send(:project_condition, :dimension_project_id, project_id)).count
+    end
+
+    it 'matches rows without a project for an empty string in a list' do
+      expect(count_for([''])).to eq(1)
+    end
+
+    it 'does not treat a whitespace id in a list as blank' do
+      expect(count_for([' '])).to eq(0)
+    end
+
+    it 'raises for a hash or a nested list' do
+      [{ 'id' => 'x' }, [{ 'id' => 'x' }], [['x']]].each do |project_id|
+        expect { count_for(project_id) }.to raise_error(RuntimeError, /Invalid project id/)
+      end
+    end
+  end
+
   describe '#pluck_rows' do
     let(:sessions) { Analytics::FactSession.all }
 
