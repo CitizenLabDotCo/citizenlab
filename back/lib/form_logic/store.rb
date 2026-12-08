@@ -39,7 +39,7 @@ module FormLogic
         .includes(conditions: { condition_options: :option }).to_a
       logic = {}
       end_page_id = (CustomField.where(resource_type: 'CustomForm', resource_id: form_id(form), input_type: 'page', key: 'form_end').pick(:id) if rules.any?(&:target_page_id))
-      rules.select(&:page_id).group_by(&:page_id).each { |page_id, jumps| logic[page_id] = read_page(jumps, end_page_id) }
+      rules.select(&:jump_from_page_id).group_by(&:jump_from_page_id).each { |page_id, jumps| logic[page_id] = read_page(jumps, end_page_id) }
       # A page's display rules are owned by the page as a field, next to its jumps.
       rules.select(&:field_id).group_by(&:field_id).each { |field_id, rules_of_field| (logic[field_id] ||= {}).merge!(read_question(rules_of_field)) }
       logic
@@ -156,7 +156,7 @@ module FormLogic
           next if condition && !conditions
 
           rule = FormLogicRule.create!(
-            form_id: @form.id, page_id: page.id, action: 'jump', position: position,
+            form_id: @form.id, jump_from_page_id: page.id, action: 'jump', position: position,
             match: conditions&.first || 'all', **target(page, goto)
           )
           write_conditions(rule, conditions&.last || [])
