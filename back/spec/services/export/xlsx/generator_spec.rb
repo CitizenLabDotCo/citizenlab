@@ -28,5 +28,18 @@ describe Export::Xlsx::Generator do
       expect(names).to eq ['A very long phase title tha (1)', 'A very long phase title tha (2)']
       expect(names.map(&:length)).to all(eq 31)
     end
+
+    it 'skips numbers that would clash with another title' do
+      expect(sheet_names('Survey', 'survey', 'Survey (1)')).to eq ['Survey (2)', 'survey (3)', 'Survey (1)']
+    end
+
+    it 'keeps long titles apart that only differ after the truncation' do
+      first = 'A very long phase title that goes on and on'
+      second = 'A very long phase title that ends differently'
+      names = sheet_names(first, first, second, second)
+
+      expect(names.map(&:downcase).uniq.size).to eq 4
+      expect(names.map(&:length)).to all(be <= 31)
+    end
   end
 end
