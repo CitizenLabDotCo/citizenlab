@@ -81,10 +81,18 @@ RSpec.describe FormLogic::ReferenceWalker do
     end
 
     it 'drops a rule whose list becomes empty' do
+      logic = { 'jumps' => [{ 'when' => leaf('colour', 'one_of', %w[red]), 'goto' => 'p3' }, { 'when' => leaf('colour', 'eq', 'x'), 'goto' => 'p4' }] }
+
+      expect(described_class.drop_option(logic, 'red')['jumps'].pluck('goto')).to eq(%w[p4])
+    end
+
+    it 'turns an excluding list that becomes empty into any answer' do
       result = described_class.drop_option(page_logic, 'red')
 
-      expect(result['jumps'].pluck('goto')).to eq(%w[p3 end])
+      expect(result['jumps'].pluck('goto')).to eq(%w[p3 end p4])
       expect(result['jumps'].first['when']).to eq(leaf('colour', 'one_of', %w[blue]))
+      expect(result['jumps'].last['when']).to eq(leaf('colour', 'present'))
+      expect(described_class.drop_option({ 'display' => leaf('tags', 'contains_other_than', %w[a]) }, 'a')).to eq('display' => leaf('tags', 'present'))
     end
 
     it 'drops a contains_all rule entirely, because it can no longer hold' do

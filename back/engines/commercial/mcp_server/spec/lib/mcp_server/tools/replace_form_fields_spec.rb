@@ -90,6 +90,48 @@ describe McpServer::Tools::ReplaceFormFields do
       expect(question.reload.resource_id).to eq(custom_form.id)
     end
 
+    it 'creates a new page with the id it is given, which logic can go to' do
+      new_page_id = SecureRandom.uuid
+
+      response = run(
+        container_type: 'phase',
+        container_id: phase.id,
+        fields: [
+          { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, logic: { next: new_page_id } },
+          { id: new_page_id, input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
+          { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+        ]
+      )
+
+      expect(response).not_to be_error
+      expect(page.reload.logic).to eq('next' => new_page_id)
+    end
+
+    it 'creates a new option with the id it is given, which logic can point to' do
+      select_id = SecureRandom.uuid
+      option_id = SecureRandom.uuid
+
+      response = run(
+        container_type: 'phase',
+        container_id: phase.id,
+        fields: [
+          {
+            id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc,
+            logic: { jumps: [{ when: { field: select_id, op: 'one_of', value: [option_id] }, goto: 'end' }] }
+          },
+          {
+            id: select_id, input_type: 'select', title_multiloc: { 'en' => 'Select' },
+            options: [{ id: option_id, title_multiloc: { 'en' => 'Yes' } }]
+          },
+          { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+        ]
+      )
+
+      expect(response).not_to be_error
+      expect(CustomField.find(select_id).options.sole.id).to eq option_id
+      expect(page.reload.logic).to eq('jumps' => [{ 'when' => { 'field' => select_id, 'op' => 'one_of', 'value' => [option_id] }, 'goto' => 'end' }])
+    end
+
     it 'refuses when responses have already been submitted' do
       create(:idea, project:, phases: [phase], creation_phase: phase)
 

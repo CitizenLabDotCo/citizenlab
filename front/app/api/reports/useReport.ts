@@ -7,7 +7,7 @@ import { NO_PLACEHOLDER_DATA } from 'utils/cl-react-query/queryClient';
 import reportsKeys from './keys';
 import { ReportResponse, ReportsKeys } from './types';
 
-const fetchReport = (id?: string) =>
+export const fetchReport = (id?: string) =>
   fetcher<ReportResponse>({ path: `/reports/${id}`, action: 'get' });
 
 const useReport = (id?: string) => {

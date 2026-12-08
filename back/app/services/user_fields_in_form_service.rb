@@ -129,8 +129,9 @@ class UserFieldsInFormService
         field.resource = custom_form # User field pretend to be part of the form
       end
 
+      # The logic engine sends jumps to the end of the form to this page.
       user_page = CustomField.new(
-        id: SecureRandom.uuid,
+        id: Digest::UUID.uuid_v5(Digest::UUID::OID_NAMESPACE, "user_page/#{phase.id}"),
         key: 'user_page',
         title_multiloc: MultilocService.new.i18n_to_multiloc('form_builder.form_user_page.title_text'),
         resource: custom_form,
@@ -138,19 +139,7 @@ class UserFieldsInFormService
         page_layout: 'default'
       )
 
-      # Change any logic end pages to reference the user page instead
-      fields.each do |field|
-        if field.logic['rules']
-          field.logic['rules'].map! do |rule|
-            rule['goto_page_id'] = user_page.id if rule['goto_page_id'] == last_page.id
-            rule
-          end
-        elsif field.logic['next_page_id'] == last_page.id
-          field.logic['next_page_id'] = user_page.id
-        end
-      end
-
-      fields + [user_page] + user_fields + [last_page]
+      fields + [user_page] + user_fields + [last_page].compact
     end
 
     def user_fields_in_form_descriptor(permission, participation_method)

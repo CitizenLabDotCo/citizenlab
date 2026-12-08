@@ -20,13 +20,13 @@ module FormLogic
       raise ArgumentError, "Unknown mode #{mode.inspect}" unless MODES.include?(mode)
 
       @fields = fields.map { |field| Field.wrap(field) }
-      @program = FormLogic.compile(@fields, logic)
+      @walker = FormLogic.walker(@fields, logic)
       @mode = mode
       @questions_by_key = @fields.select { |field| field.question? && field.enabled }.index_by(&:key)
     end
 
     def call(values, publishing:)
-      walk = SurveyWalker.new(@program).walk(answers_by_id(values))
+      walk = @walker.walk(answers_by_id(values))
       visible = walk.visible_ids.to_set
       dropped = values.keys.select { |key| (id = question_id(key)) && visible.exclude?(id) }
       missing = publishing ? missing_required_keys(walk, values) : []
@@ -69,6 +69,7 @@ module FormLogic
     end
 
     def answered?(value)
+      return false if value == false # A required checkbox has to be ticked
       return value.values.any? { |v| answered?(v) } if value.is_a?(Hash)
       return value.strip.present? if value.is_a?(String)
 

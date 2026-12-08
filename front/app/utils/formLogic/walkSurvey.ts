@@ -1,4 +1,12 @@
-import { Answers, Condition, Program, ProgramPage, Walk } from './types';
+import {
+  Answers,
+  Condition,
+  FieldLogic,
+  FormField,
+  Jump,
+  PageTarget,
+  Walk,
+} from './types';
 
 const END = 'end';
 
@@ -75,6 +83,12 @@ const leafMatches = (op: string, value: unknown, expected: unknown) => {
         Array.isArray(value) &&
         expected.every((e) => value.includes(e))
       );
+    case 'contains_other_than':
+      return (
+        isScalarList(expected) &&
+        Array.isArray(value) &&
+        value.some((v) => isScalar(v) && !expected.includes(v))
+      );
     case 'gt':
     case 'gte':
     case 'lt':
@@ -102,68 +116,226 @@ export const matches = (condition: Condition, answers: Answers): boolean => {
   );
 };
 
-const nextIndex = (
-  pageCount: number,
-  pageIndex: Map<string, number>,
-  page: ProgramPage,
-  index: number,
-  seenAnswers: Answers
-): number | null => {
-  const jump = (page.jumps ?? []).find((j) => matches(j.when, seenAnswers));
-  const target = jump ? jump.goto : page.next;
-  if (target === END) return null;
+// A page as walked: its enabled questions, the jumps that can match, and resolved targets.
+interface WalkPage {
+  id: string;
+  questionIds: string[];
+  jumps: Jump[];
+  next: PageTarget | null;
+}
 
-  const targetIndex =
-    target === undefined || target === null ? index + 1 : pageIndex.get(target);
-  if (
-    targetIndex === undefined ||
-    targetIndex <= index ||
-    targetIndex >= pageCount
-  ) {
-    return null;
+type Target = PageTarget | null | undefined;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const logicOf = (field: FormField | undefined): FieldLogic =>
+  field && isRecord(field.logic) ? field.logic : {};
+
+// Walks the form for one respondent's answers, with the semantics of
+// back/lib/form_logic/survey_walker.rb, which runs the same fixtures.
+class SurveyWalker {
+  private questions: Map<string, FormField>;
+  private userPage?: FormField;
+  private endPage?: FormField;
+  private formPageIndex: Map<string, number>;
+  private pages: WalkPage[];
+  private pageIndex: Map<string, number>;
+
+  constructor(fields: FormField[]) {
+    const enabled = fields.filter((field) => field.enabled !== false);
+    const isPage = (field: FormField) => field.input_type === 'page';
+    const formPages = enabled.filter(isPage);
+
+    this.questions = new Map(
+      enabled.filter((field) => !isPage(field)).map((f) => [f.id, f])
+    );
+    this.userPage = formPages.find((page) => page.key === 'user_page');
+    this.endPage = formPages.find((page) => page.key === 'form_end');
+    this.formPageIndex = new Map(formPages.map((page, i) => [page.id, i]));
+    this.pages = this.buildPages(enabled);
+    this.pageIndex = new Map(this.pages.map((page, i) => [page.id, i]));
   }
-  return targetIndex;
-};
 
-export const walkSurvey = (program: Program, answers: Answers): Walk => {
-  const fields = program.fields ?? {};
-  const pageIndex = new Map(program.pages.map((p, i) => [p.id, i]));
-  const walk: Walk = {
-    path: [],
-    visibleIds: [],
-    requiredIds: [],
-    answers: {},
-  };
+  walk(answers: Answers): Walk {
+    const walk: Walk = {
+      path: [],
+      visibleIds: [],
+      requiredIds: [],
+      answers: {},
+    };
+    const seen: Answers = {};
+    let index: number | null = this.pages.length > 0 ? 0 : null;
 
-  let index: number | null = program.pages.length > 0 ? 0 : null;
-  while (index !== null) {
-    const page = program.pages[index];
-    walk.path.push(page.id);
+    while (index !== null) {
+      const page = this.pages[index];
+      walk.path.push(page.id);
+      page.questionIds.forEach((id) =>
+        this.visitQuestion(id, answers, walk, seen)
+      );
+      index = this.nextIndex(page, index, seen);
+    }
 
-    (page.fields ?? []).forEach((id) => {
-      const field = own(fields, id) ?? {};
-      if (field.display && !matches(field.display, walk.answers)) return;
+    return walk;
+  }
 
-      walk.visibleIds.push(id);
-      if (Object.prototype.hasOwnProperty.call(answers, id)) {
-        walk.answers[id] = own(answers, id);
-      }
-      if (
-        field.required === true ||
-        (field.required_if && matches(field.required_if, walk.answers))
-      ) {
-        walk.requiredIds.push(id);
+  private buildPages(fields: FormField[]) {
+    const pages: WalkPage[] = [];
+    fields.forEach((field) => {
+      if (field.input_type === 'page') {
+        pages.push({
+          id: field.id,
+          questionIds: [],
+          jumps: this.pageJumps(field),
+          next: this.pageNext(field),
+        });
+      } else if (pages.length > 0) {
+        pages[pages.length - 1].questionIds.push(field.id);
       }
     });
+    return pages;
+  }
 
-    index = nextIndex(
-      program.pages.length,
-      pageIndex,
-      page,
-      index,
-      walk.answers
+  private pageJumps(page: FormField): Jump[] {
+    const jumps: unknown = logicOf(page).jumps;
+    if (!Array.isArray(jumps)) return [];
+
+    return jumps.flatMap((jump: unknown) =>
+      isRecord(jump) && this.knownQuestions(jump.when)
+        ? [
+            {
+              when: jump.when as Condition,
+              goto: this.jumpTarget(page, jump.goto as Target) as PageTarget,
+            },
+          ]
+        : []
     );
   }
 
-  return walk;
-};
+  private pageNext(page: FormField): PageTarget | null {
+    return this.jumpTarget(page, logicOf(page).next);
+  }
+
+  // No target means the next page.
+  private jumpTarget(page: FormField, target: Target): PageTarget | null {
+    return target === undefined || target === null
+      ? null
+      : this.resolveTarget(page, target) ?? null;
+  }
+
+  // A condition on a question that is disabled or not in the form is left out.
+  private applies(condition: unknown) {
+    return (
+      condition !== undefined &&
+      condition !== null &&
+      this.knownQuestions(condition)
+    );
+  }
+
+  private knownQuestions(condition: unknown): boolean {
+    if (!isRecord(condition)) return false;
+
+    for (const group of ['all', 'any']) {
+      if (group in condition) {
+        const parts = condition[group];
+        return (
+          Array.isArray(parts) &&
+          parts.every((part) => this.knownQuestions(part))
+        );
+      }
+    }
+    if ('not' in condition) return this.knownQuestions(condition.not);
+
+    return (
+      typeof condition.field === 'string' && this.questions.has(condition.field)
+    );
+  }
+
+  private resolveTarget(page: FormField, target: Target): Target {
+    if (target === END) {
+      return (this.userPage ?? this.endPage)?.id ?? target;
+    }
+    if (
+      this.userPage &&
+      ((target ?? null) === (this.endPage?.id ?? null) ||
+        this.endsWalk(page, target))
+    ) {
+      return this.userPage.id;
+    }
+    return target;
+  }
+
+  // A jump without a target goes to the next page, so only a target that is not a later
+  // page of the form ends the walk.
+  private endsWalk(page: FormField, target: Target) {
+    if (target === undefined || target === null) return false;
+
+    const index = this.formPageIndex.get(target);
+    const pageIndex = this.formPageIndex.get(page.id);
+    return index === undefined || pageIndex === undefined || index <= pageIndex;
+  }
+
+  private visitQuestion(
+    id: string,
+    answers: Answers,
+    walk: Walk,
+    seen: Answers
+  ) {
+    const question = this.questions.get(id);
+    const logic = logicOf(question);
+    if (
+      this.applies(logic.display) &&
+      !matches(logic.display as Condition, seen)
+    ) {
+      return;
+    }
+
+    walk.visibleIds.push(id);
+    if (Object.prototype.hasOwnProperty.call(answers, id)) {
+      walk.answers[id] = answers[id];
+      seen[id] = this.conditionAnswer(question, answers[id]);
+    }
+    if (
+      question?.required === true ||
+      (this.applies(logic.required_if) &&
+        matches(logic.required_if as Condition, seen))
+    ) {
+      walk.requiredIds.push(id);
+    }
+  }
+
+  // An answer as the conditions see it: option keys become option ids.
+  private conditionAnswer(question: FormField | undefined, answer: unknown) {
+    const options = question?.options ?? [];
+    if (options.length === 0) return answer;
+
+    const ids = new Map<unknown, unknown>(
+      options.map((option) => [option.key, option.id])
+    );
+    const toId = (value: unknown) => (ids.has(value) ? ids.get(value) : value);
+    if (Array.isArray(answer)) return answer.map(toId);
+    if (typeof answer === 'string') return toId(answer);
+    return answer;
+  }
+
+  private nextIndex(page: WalkPage, index: number, seen: Answers) {
+    const jump = page.jumps.find((j) => matches(j.when, seen));
+    const target: Target = jump ? jump.goto : page.next;
+    if (target === END) return null;
+
+    const targetIndex =
+      target === null ? index + 1 : this.pageIndex.get(target);
+    if (
+      targetIndex === undefined ||
+      targetIndex <= index ||
+      targetIndex >= this.pages.length
+    ) {
+      return null;
+    }
+    return targetIndex;
+  }
+}
+
+// fields: the form's fields in form order, each with its own logic.
+export const walkSurvey = (fields: FormField[], answers: Answers): Walk =>
+  new SurveyWalker(fields).walk(answers);

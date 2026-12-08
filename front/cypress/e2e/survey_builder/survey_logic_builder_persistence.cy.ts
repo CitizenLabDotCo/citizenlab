@@ -6,6 +6,7 @@ import {
   firstPage,
   page,
   ratingQuestion,
+  SavedLogic,
   textQuestion,
   visitSurveyBuilder,
 } from './logicUtils';
@@ -31,11 +32,11 @@ describe('Survey logic in the builder', () => {
 
     createSurveyWithFields(
       [
-        firstPage('p1'),
+        firstPage(),
         ratingQuestion({ title: ratingTitle }),
-        page('p2', 'Page two'),
+        page('Page two'),
         textQuestion('Question on page two'),
-        endPage('end'),
+        endPage(),
       ],
       (id) => {
         projectId = id;
@@ -62,18 +63,25 @@ describe('Survey logic in the builder', () => {
 
       cy.wait('@updateAll').then((interception) => {
         const sentFields: {
+          id: string;
           title_multiloc: Record<string, string>;
-          logic: { rules?: unknown[] };
+          logic: SavedLogic;
         }[] = interception.request.body.custom_fields;
         const sentRating = sentFields.find(
           (field) => field.title_multiloc.en === ratingTitle
         );
-        expect(sentRating?.logic.rules).to.have.length(1);
+        const sentPage = sentFields.find(
+          (field) => field.title_multiloc.en === 'Page one'
+        );
+        expect(sentRating?.logic).to.deep.equal({});
+        expect(
+          sentPage?.logic.jumps?.map((jump) => jump.when.field)
+        ).to.deep.equal([sentRating?.id]);
 
         const savedFields: CustomFieldsResponse = interception.response?.body;
         expect(
-          fieldByTitle(savedFields, ratingTitle).attributes.logic
-        ).to.deep.equal(sentRating?.logic);
+          fieldByTitle(savedFields, 'Page one').attributes.logic
+        ).to.deep.equal(sentPage?.logic);
       });
       cy.get('[data-testid="feedbackSuccessMessage"]').should('exist');
 
@@ -89,7 +97,7 @@ describe('Survey logic in the builder', () => {
 
       cy.apiGetSurveyFields(survey.phaseId).then((response) => {
         expect(
-          fieldByTitle(response.body, ratingTitle).attributes.logic.rules
+          fieldByTitle(response.body, 'Page one').attributes.logic.jumps
         ).to.have.length(1);
       });
     });

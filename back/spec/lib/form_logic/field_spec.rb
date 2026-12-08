@@ -29,7 +29,7 @@ RSpec.describe FormLogic::Field do
 
   describe '.from_custom_field' do
     it 'reads a select with its options in order, using the answer keys' do
-      field = create(:custom_field_select, key: 'colour', required: true, logic: { 'rules' => [] })
+      field = create(:custom_field_select, key: 'colour', required: true)
       blue = create(:custom_field_option, custom_field: field, key: 'blue', ordering: 1)
       red = create(:custom_field_option, custom_field: field, key: 'red', ordering: 0)
 
@@ -46,6 +46,13 @@ RSpec.describe FormLogic::Field do
 
       expect(described_class.from_custom_field(field.reload).options.map(&:key)).to include(area.id)
       expect(option.answer_key).to eq(area.id)
+    end
+
+    it 'reads the form of a form field, and no form for a user field' do
+      form = create(:custom_form)
+
+      expect(described_class.from_custom_field(create(:custom_field_page, resource: form)).form_id).to eq(form.id)
+      expect(described_class.from_custom_field(create(:custom_field_select)).form_id).to be_nil
     end
 
     it 'reads the maximum of a linear scale' do

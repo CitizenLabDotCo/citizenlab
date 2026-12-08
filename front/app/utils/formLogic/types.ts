@@ -1,6 +1,5 @@
-// The compiled program the backend serializes with the form's custom fields.
-// Built by FormLogic::Compiler (back/lib/form_logic/compiler.rb); see survey_walker.rb for
-// the semantics. Pages and questions are referenced by custom field id.
+// Logic in the format the backend stores and serves (back/lib/form_logic): each field carries
+// its own logic, keyed by custom field id. See survey_walker.rb for the semantics.
 
 export type Operator =
   | 'present'
@@ -10,6 +9,7 @@ export type Operator =
   | 'none_of'
   | 'contains_any'
   | 'contains_all'
+  | 'contains_other_than'
   | 'gt'
   | 'gte'
   | 'lt'
@@ -26,22 +26,25 @@ export type Condition =
 // A page id, or 'end'.
 export type PageTarget = string;
 
-export interface ProgramPage {
-  id: string;
-  fields?: string[];
-  jumps?: { when: Condition; goto: PageTarget }[];
-  next?: PageTarget | null;
-}
+export type Jump = { when: Condition; goto: PageTarget };
 
-export interface ProgramField {
-  required?: boolean;
+// A page has jumps and a next page; a question can have display and required_if.
+export interface FieldLogic {
+  jumps?: Jump[];
+  next?: PageTarget | null;
   display?: Condition;
   required_if?: Condition;
 }
 
-export interface Program {
-  pages: ProgramPage[];
-  fields?: Record<string, ProgramField> | null;
+// The attributes of a custom field the walker needs.
+export interface FormField {
+  id: string;
+  input_type: string;
+  key?: string | null;
+  required?: unknown;
+  enabled?: unknown;
+  options?: { id?: string; key?: string }[];
+  logic?: FieldLogic | null;
 }
 
 // Answers keyed by question id.

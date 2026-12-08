@@ -8,7 +8,9 @@ module FormLogic
   #
   # A rule (a jump, `display` or `required_if`) that loses part of its condition is dropped as a
   # whole, rather than reinterpreted: removing a part of an `all` would make it broader, and
-  # removing a part of an `any` or `not` would change what it means.
+  # removing a part of an `any` or `not` would change what it means. The exception is an
+  # excluding list (`none_of`, `contains_other_than`): an answer for a deleted option counts as
+  # any other answer, so the option just leaves the list, and an emptied list means any answer.
   module ReferenceWalker
     RULE_KEYS = %w[display required_if].freeze
 
@@ -39,8 +41,17 @@ module FormLogic
           next nil if leaf['op'] == 'contains_all'
 
           values = leaf['value'] - [option_id]
-          values.empty? ? nil : leaf.merge('value' => values)
+          next leaf.merge('value' => values) if values.any?
+
+          Conditions::EXCLUDING_OPERATORS.include?(leaf['op']) ? Conditions.any_answer(leaf) : nil
         end
+      end
+    end
+
+    # Only the rules on the given questions, for those who see only those questions.
+    def keep_questions(logic, question_ids)
+      rewrite(logic) do |condition|
+        map_leaves(condition) { |leaf| question_ids.include?(leaf['field']) ? leaf : nil }
       end
     end
 

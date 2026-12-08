@@ -47,6 +47,187 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
     end
   end
 
+  describe 'new fields' do
+    let(:phase) { create(:native_survey_phase) }
+    let!(:custom_form) { create(:custom_form, participation_context: phase) }
+    let!(:page) { create(:custom_field_page, resource: custom_form) }
+    let!(:end_page) { create(:custom_field_form_end_page, resource: custom_form) }
+    let(:user) { create(:admin) }
+
+    def save(new_page_id)
+      described_class.new(custom_form, user, custom_fields: [
+        { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, logic: { next: new_page_id } },
+        { id: new_page_id, input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
+        { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+      ].map(&:with_indifferent_access)).update_all
+    end
+
+    it 'creates a new field with the id it was sent, which logic can point to' do
+      new_page_id = SecureRandom.uuid
+
+      result = save(new_page_id)
+
+      expect(result).to be_success
+      expect(CustomField.find(new_page_id)).to have_attributes(resource: custom_form, title_multiloc: { 'en' => 'New page' })
+      expect(page.reload.logic).to eq({ 'next' => new_page_id })
+    end
+
+    it 'rejects the id of a field in another form' do
+      other_field = create(:custom_field_page)
+
+      result = save(other_field.id)
+
+      expect(result.errors).to eq({ '1' => { id: [{ error: 'taken' }] } })
+      expect(other_field.reload.resource).not_to eq(custom_form)
+    end
+
+    it 'rejects an id that is not a uuid' do
+      result = save('page-2')
+
+      expect(result.errors).to eq({ '1' => { id: [{ error: 'invalid' }] } })
+    end
+
+    it 'rejects an uppercase uuid' do
+      result = save(SecureRandom.uuid.upcase)
+
+      expect(result.errors).to eq({ '1' => { id: [{ error: 'invalid' }] } })
+    end
+  end
+
+  describe 'new options and matrix statements' do
+    let(:phase) { create(:native_survey_phase) }
+    let!(:custom_form) { create(:custom_form, participation_context: phase) }
+    let!(:page) { create(:custom_field_page, resource: custom_form) }
+    let!(:select) { create(:custom_field_select, resource: custom_form) }
+    let!(:matrix) { create(:custom_field_matrix_linear_scale, resource: custom_form) }
+    let!(:end_page) { create(:custom_field_form_end_page, resource: custom_form) }
+    let(:user) { create(:admin) }
+
+    def save(option: {}, statement: {})
+      described_class.new(custom_form, user, custom_fields: [
+        { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc },
+        { id: select.id, input_type: 'select', title_multiloc: select.title_multiloc, options: [{ title_multiloc: { 'en' => 'New' }, **option }] },
+        {
+          id: matrix.id, input_type: 'matrix_linear_scale', title_multiloc: matrix.title_multiloc,
+          matrix_statements: [{ title_multiloc: { 'en' => 'New' }, **statement }]
+        },
+        { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
+      ].map(&:with_indifferent_access)).update_all
+    end
+
+    it 'creates them with the ids they were sent' do
+      option_id = SecureRandom.uuid
+      statement_id = SecureRandom.uuid
+
+      result = save(option: { id: option_id }, statement: { id: statement_id })
+
+      expect(result).to be_success
+      expect(select.reload.options.sole.id).to eq option_id
+      expect(matrix.reload.matrix_statements.sole.id).to eq statement_id
+    end
+
+    it 'creates them with a new id when they are sent without one' do
+      expect(save).to be_success
+      expect(select.reload.options.sole.title_multiloc).to eq('en' => 'New')
+      expect(matrix.reload.matrix_statements.sole.title_multiloc).to eq('en' => 'New')
+    end
+
+    it 'rejects ids that are taken or not a uuid' do
+      result = save(option: { id: create(:custom_field_option).id }, statement: { id: 'statement-1' })
+
+      expect(result.errors).to eq({
+        '1' => { options: { '0' => { id: [{ error: 'taken' }] } } },
+        '2' => { statements: { '0' => { id: [{ error: 'invalid' }] } } }
+      })
+    end
+  end
+
+  describe 'logic rows' do
+    let(:phase) { create(:native_survey_phase) }
+    let!(:custom_form) { create(:custom_form, participation_context: phase) }
+    let!(:page1) { create(:custom_field_page, resource: custom_form) }
+    let!(:select) { create(:custom_field_select, :with_options, resource: custom_form) }
+    let!(:page2) { create(:custom_field_page, resource: custom_form) }
+    let!(:page3) { create(:custom_field_page, resource: custom_form) }
+    let!(:end_page) { create(:custom_field_form_end_page, resource: custom_form) }
+    let(:user) { create(:admin) }
+
+    def page_params(page, logic = {})
+      { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, key: page.key, logic: logic }
+    end
+
+    def select_params(options)
+      { id: select.id, input_type: 'select', title_multiloc: select.title_multiloc, options: options }
+    end
+
+    def current_options
+      select.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } }
+    end
+
+    def save(fields)
+      described_class.new(custom_form, user, custom_fields: fields.map(&:with_indifferent_access)).update_all
+    end
+
+    it 'writes the saved logic as rows, with new options' do
+      option = select.options.first
+      new_option_id = SecureRandom.uuid
+      result = save([
+        page_params(page1, {
+          jumps: [
+            { when: { field: select.id, op: 'one_of', value: [new_option_id] }, goto: 'end' },
+            { when: { field: select.id, op: 'one_of', value: [option.id] }, goto: page3.id }
+          ],
+          next: page2.id
+        }),
+        select_params([{ id: option.id, title_multiloc: option.title_multiloc }, { id: new_option_id, title_multiloc: { 'en' => 'New' } }]),
+        page_params(page2), page_params(page3), page_params(end_page)
+      ])
+
+      expect(result).to be_success
+      expect(FormLogic::Store.read(custom_form)).to eq(page1.id => {
+        'jumps' => [
+          { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] }, 'goto' => 'end' },
+          { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => page3.id }
+        ],
+        'next' => page2.id
+      })
+    end
+
+    it 'deletes a page, a question and an option that rows refer to in one save' do
+      option = select.options.first
+      page1.update!(logic: { 'jumps' => [jump(select, :one_of, [option.id], goto: page3)] })
+      page2.update!(logic: { 'next' => page3.id })
+
+      result = save([page_params(page1), page_params(page2), page_params(end_page)])
+
+      expect(result).to be_success
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+    end
+
+    it 'keeps the logic of a field sent without logic' do
+      page1.update!(logic: { 'next' => page3.id })
+      params = page_params(page1).except(:logic)
+
+      result = save([
+        params, select_params(current_options),
+        page_params(page2), page_params(page3), page_params(end_page)
+      ])
+
+      expect(result).to be_success
+      expect(page1.reload.logic).to eq({ 'next' => page3.id })
+    end
+
+    it 'writes no rows when the logic is invalid' do
+      result = save([
+        page_params(page1), select_params(current_options),
+        page_params(page2, { next: page1.id }), page_params(page3), page_params(end_page)
+      ])
+
+      expect(result).not_to be_success
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+    end
+  end
+
   describe 'performance' do
     let(:phase) { create(:native_survey_phase) }
     let!(:custom_form) { create(:custom_form, participation_context: phase) }

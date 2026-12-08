@@ -177,7 +177,9 @@ const SpotlightSurveys = ({
             label={formatMessage(messages.spotlight)}
           />
         </div>
-        <div className={styles.list}>{rows}</div>
+        <div className={styles.list} data-cy="e2e-spotlight-surveys">
+          {rows}
+        </div>
       </div>
     );
   }

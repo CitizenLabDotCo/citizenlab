@@ -2,120 +2,9 @@ import { array, object, string } from 'yup';
 
 import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
+import { Jump } from 'utils/formLogic/types';
+
 import validateLogic, { isPageRuleValid, isRuleValid } from './validateLogic';
-
-const validSchema = {
-  data: [
-    {
-      id: '51356b06-f62b-4e65-a138-d0618e55e712',
-      type: 'custom_field',
-      key: '__4',
-    },
-    {
-      id: 'fb6d56ff-d59d-4a89-8dff-0c904caece29',
-      type: 'custom_field',
-      key: 'title',
-      input_type: 'select',
-      logic: {
-        rules: [
-          {
-            if: '34f0d355-34b9-4653-a43e-49b86a752b63',
-            goto_page_id: '6b4cde0a-0715-40dc-904d-74cb7f65d7ba',
-          },
-        ],
-      },
-      options: [
-        {
-          id: '34f0d355-34b9-4653-a43e-49b86a752b63',
-          title_multiloc: {
-            en: 'Option 1',
-          },
-        },
-        {
-          id: 'd4083fa0-807f-4c4a-85b0-20aeb3ca741d',
-          title_multiloc: {
-            en: 'Option 2',
-          },
-        },
-      ],
-    },
-    {
-      id: '6b4cde0a-0715-40dc-904d-74cb7f65d7ba',
-      type: 'custom_field',
-      key: 'page_1',
-      input_type: 'page',
-    },
-  ],
-};
-
-const invalidSchema = {
-  customFields: [
-    {
-      id: '51356b06-f62b-4e65-a138-d0618e55e712',
-      type: 'custom_field',
-      key: '__4',
-      input_type: 'page',
-    },
-    {
-      id: 'fb6d56ff-d59d-4a89-8dff-0c904caece29',
-      type: 'custom_field',
-      key: 'title',
-      input_type: 'select',
-      logic: {
-        rules: [
-          {
-            if: '34f0d355-34b9-4653-a43e-49b86a752b63',
-            goto_page_id: '51356b06-f62b-4e65-a138-d0618e55e712',
-          },
-        ],
-      },
-      options: [
-        {
-          id: '34f0d355-34b9-4653-a43e-49b86a752b63',
-          title_multiloc: {
-            en: 'Option 1',
-          },
-        },
-        {
-          id: 'd4083fa0-807f-4c4a-85b0-20aeb3ca741d',
-          title_multiloc: {
-            en: 'Option 2',
-          },
-        },
-      ],
-    },
-    {
-      id: '6b4cde0a-0715-40dc-904d-74cb7f65d7ba',
-      type: 'custom_field',
-      key: 'page_1',
-      input_type: 'page',
-    },
-  ],
-};
-
-describe('validateLogic', () => {
-  const schema = object().shape({
-    customFields: array().of(
-      object().shape({
-        input_type: string(),
-        logic: validateLogic('Logic is invalid'),
-      })
-    ),
-  });
-
-  it('should be valid if logic only references future pages', async () => {
-    const result = await schema.isValid(validSchema);
-    expect(result).toBe(true);
-  });
-
-  it('should be invalid if logic references a past page', async () => {
-    const result = await schema.isValid(invalidSchema);
-    expect(result).toBe(false);
-
-    const error = await schema.validate(invalidSchema).catch((err) => err);
-    expect(error.message).toBe('Logic is invalid');
-  });
-});
 
 describe('validateLogic rules', () => {
   const schema = object().shape({
@@ -129,7 +18,6 @@ describe('validateLogic rules', () => {
 
   type TestField = {
     id: string;
-    temp_id?: string;
     input_type: string;
     logic: LogicType;
   };
@@ -140,14 +28,20 @@ describe('validateLogic rules', () => {
     logic,
   });
 
-  // A question on the second page, between page-2 and page-3.
-  const formWithQuestion = (question: TestField): TestField[] => [
+  // A question on the second page, between page-2 and page-3, with jumps on
+  // page-2.
+  const formWithQuestion = (inputType: string, jumps: Jump[]): TestField[] => [
     page('page-1'),
-    page('page-2'),
-    question,
+    page('page-2', { jumps }),
+    { id: 'q', input_type: inputType, logic: {} },
     page('page-3'),
     page('page-end'),
   ];
+
+  const optionJump = (goto: string): Jump => ({
+    when: { field: 'q', op: 'one_of', value: ['option-id'] },
+    goto,
+  });
 
   const isValid = (customFields: TestField[]) =>
     schema.isValid({ customFields });
@@ -155,121 +49,78 @@ describe('validateLogic rules', () => {
   it.each(['select', 'multiselect', 'multiselect_image', 'rating'])(
     'rejects a %s rule that targets an earlier page',
     async (inputType) => {
-      const question = {
-        id: 'q',
-        input_type: inputType,
-        logic: { rules: [{ if: 'option-id', goto_page_id: 'page-1' }] },
-      };
-
-      expect(await isValid(formWithQuestion(question))).toBe(false);
+      expect(
+        await isValid(formWithQuestion(inputType, [optionJump('page-1')]))
+      ).toBe(false);
     }
   );
 
   it('rejects a linear scale rule that targets an earlier page', async () => {
-    const question = {
-      id: 'q',
-      input_type: 'linear_scale',
-      logic: { rules: [{ if: 3, goto_page_id: 'page-1' }] },
+    const jump: Jump = {
+      when: { field: 'q', op: 'eq', value: 3 },
+      goto: 'page-1',
     };
 
-    expect(await isValid(formWithQuestion(question))).toBe(false);
+    expect(await isValid(formWithQuestion('linear_scale', [jump]))).toBe(false);
   });
 
   it('rejects a rule that targets the page the question is on', async () => {
-    const question = {
-      id: 'q',
-      input_type: 'select',
-      logic: { rules: [{ if: 'option-id', goto_page_id: 'page-2' }] },
-    };
-
-    expect(await isValid(formWithQuestion(question))).toBe(false);
+    expect(
+      await isValid(formWithQuestion('select', [optionJump('page-2')]))
+    ).toBe(false);
   });
 
   it('rejects a rule that targets a page that is not in the form', async () => {
-    const question = {
-      id: 'q',
-      input_type: 'select',
-      logic: { rules: [{ if: 'option-id', goto_page_id: 'deleted-page' }] },
-    };
-
-    expect(await isValid(formWithQuestion(question))).toBe(false);
+    expect(
+      await isValid(formWithQuestion('select', [optionJump('deleted-page')]))
+    ).toBe(false);
   });
 
-  it.each(['page-3', 'page-end'])(
+  it.each(['page-3', 'page-end', 'end'])(
     'accepts a rule that targets the later page %s',
     async (target) => {
-      const question = {
-        id: 'q',
-        input_type: 'select',
-        logic: {
-          rules: [
-            { if: 'option-id', goto_page_id: target },
-            { if: 'any_other_answer', goto_page_id: target },
-            { if: 'no_answer', goto_page_id: target },
-          ],
+      const jumps: Jump[] = [
+        optionJump(target),
+        {
+          when: { field: 'q', op: 'none_of', value: ['option-id'] },
+          goto: target,
         },
-      };
+        { when: { field: 'q', op: 'absent' }, goto: target },
+      ];
 
-      expect(await isValid(formWithQuestion(question))).toBe(true);
+      expect(await isValid(formWithQuestion('select', jumps))).toBe(true);
     }
   );
 
   it('rejects the form when only one of several rules targets an earlier page', async () => {
-    const question = {
-      id: 'q',
-      input_type: 'select',
-      logic: {
-        rules: [
-          { if: 'option-id', goto_page_id: 'page-3' },
-          { if: 'no_answer', goto_page_id: 'page-1' },
-        ],
-      },
-    };
+    const jumps: Jump[] = [
+      optionJump('page-3'),
+      { when: { field: 'q', op: 'absent' }, goto: 'page-1' },
+    ];
 
-    expect(await isValid(formWithQuestion(question))).toBe(false);
+    expect(await isValid(formWithQuestion('select', jumps))).toBe(false);
   });
 
   it.each(['ranking', 'text', 'number', 'sentiment_linear_scale'])(
     'does not check the rules of a %s question',
     async (inputType) => {
-      const question = {
-        id: 'q',
-        input_type: inputType,
-        logic: { rules: [{ if: 'option-id', goto_page_id: 'page-1' }] },
-      };
-
-      expect(await isValid(formWithQuestion(question))).toBe(true);
+      expect(
+        await isValid(formWithQuestion(inputType, [optionJump('page-1')]))
+      ).toBe(true);
     }
   );
 
-  it('matches the source question and target page by temporary id', async () => {
-    const fields = (target: string): TestField[] => [
-      page('page-1'),
-      { id: '1', temp_id: 'TEMP-page-2', input_type: 'page', logic: {} },
-      {
-        id: '2',
-        temp_id: 'TEMP-q',
-        input_type: 'select',
-        logic: { rules: [{ if: 'TEMP-option', goto_page_id: target }] },
-      },
-      { id: '3', temp_id: 'TEMP-page-3', input_type: 'page', logic: {} },
-      page('page-end'),
-    ];
-
-    expect(await isValid(fields('TEMP-page-3'))).toBe(true);
-    expect(await isValid(fields('TEMP-page-2'))).toBe(false);
-  });
-
   it('validates the default next page of a page', async () => {
-    const fields = (nextPageId: string): TestField[] => [
+    const fields = (next: string): TestField[] => [
       page('page-1'),
-      page('page-2', { next_page_id: nextPageId }),
+      page('page-2', { next }),
       page('page-3'),
       page('page-end'),
     ];
 
     expect(await isValid(fields('page-3'))).toBe(true);
     expect(await isValid(fields('page-end'))).toBe(true);
+    expect(await isValid(fields('end'))).toBe(true);
     expect(await isValid(fields('page-1'))).toBe(false);
     expect(await isValid(fields('page-2'))).toBe(false);
     expect(await isValid(fields('deleted-page'))).toBe(false);
@@ -283,11 +134,9 @@ describe('validateLogic rules', () => {
 describe('isRuleValid and isPageRuleValid', () => {
   const field = (
     id: string,
-    input_type: IFlatCustomField['input_type'],
-    temp_id?: string
+    input_type: IFlatCustomField['input_type']
   ): IFlatCustomField => ({
     id,
-    temp_id,
     type: 'custom_field',
     key: id,
     input_type,
@@ -306,7 +155,7 @@ describe('isRuleValid and isPageRuleValid', () => {
   const fields = [
     field('page-1', 'page'),
     field('q', 'select'),
-    field('page-2', 'page', 'TEMP-page-2'),
+    field('page-2', 'page'),
   ];
 
   it('accepts a missing rule', () => {
@@ -314,21 +163,14 @@ describe('isRuleValid and isPageRuleValid', () => {
   });
 
   it('accepts only targets after the source question', () => {
-    expect(isRuleValid({ if: 'x', goto_page_id: 'page-2' }, 'q', fields)).toBe(
-      true
-    );
-    expect(
-      isRuleValid({ if: 'x', goto_page_id: 'TEMP-page-2' }, 'q', fields)
-    ).toBe(true);
-    expect(isRuleValid({ if: 'x', goto_page_id: 'page-1' }, 'q', fields)).toBe(
-      false
-    );
+    expect(isRuleValid({ if: 'x', goto: 'page-2' }, 'q', fields)).toBe(true);
+    expect(isRuleValid({ if: 'x', goto: 'page-1' }, 'q', fields)).toBe(false);
   });
 
   it('accepts any target when the source question is not in the fields', () => {
-    expect(
-      isRuleValid({ if: 'x', goto_page_id: 'page-1' }, 'unknown', fields)
-    ).toBe(true);
+    expect(isRuleValid({ if: 'x', goto: 'page-1' }, 'unknown', fields)).toBe(
+      true
+    );
   });
 
   it('accepts a page without a next page and checks the order otherwise', () => {

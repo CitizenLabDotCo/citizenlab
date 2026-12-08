@@ -43,7 +43,7 @@ class WebApi::V1::ProjectsController < ApplicationController
       :areas,
       :global_topics,
       :content_builder_layouts, # Defined in ContentBuilder engine
-      phases: [:report, { permissions: [:groups] }],
+      phases: [:reports, { permissions: [:groups] }],
       admin_publication: [:children]
     )
 
@@ -86,7 +86,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user, params).finished_or_archived
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_finished_or_archived?
 
@@ -104,7 +104,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user).followed_by_user
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_for_followed_item?
 
@@ -121,7 +121,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user, params).participation_possible
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_with_active_participatory_phase?
 
@@ -138,7 +138,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user, params).projects_for_areas
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_for_areas?
 
@@ -157,7 +157,7 @@ class WebApi::V1::ProjectsController < ApplicationController
       .order(created_at: :desc)
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_for_topics?
 
@@ -173,7 +173,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderAdminService.execute(projects, params, current_user: current_user)
 
     projects = paginate projects
-    projects = projects.includes(:space, phases: [:report, :custom_form, { permissions: [:groups], project: :admin_publication }], admin_publication: [:parent], project_images: [], groups: [])
+    projects = projects.includes(:space, phases: [:reports, :custom_form, { permissions: [:groups], project: :admin_publication }], admin_publication: [:parent], project_images: [], groups: [])
 
     moderators_per_project = UserRoleService.new.moderators_per_project(
       projects.pluck(:id)
