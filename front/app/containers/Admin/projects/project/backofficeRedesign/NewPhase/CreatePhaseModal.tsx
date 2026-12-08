@@ -6,6 +6,7 @@ import Banner from 'design-system/Banner';
 import { fieldStyles } from 'design-system/Field';
 import Modal from 'design-system/Modal';
 import TextField from 'design-system/TextField';
+import Tooltip, { TooltipTarget } from 'design-system/Tooltip';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import { ParticipationMethod } from 'api/phases/types';
@@ -29,6 +30,7 @@ import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
 
 import { useIntl } from 'utils/cl-intl';
 
+import KonveioUrlHelp from '../Phase/BuildPanel/BuildFields/KonveioUrlHelp';
 import buildFieldsMessages from '../Phase/BuildPanel/BuildFields/messages';
 import datesMessages from '../Phase/BuildPanel/BuildFields/PhaseDates/messages';
 import setupTitle from '../Phase/BuildPanel/BuildFields/setupTitle';
@@ -227,7 +229,10 @@ const CreatePhaseForm = ({
               htmlFor={DOCUMENT_URL_ID}
               className={fieldStyles.labelInCard}
             >
-              {documentUrlLabel}
+              {/* The same help as the URL card in Build: what to paste here. */}
+              <Tooltip content={<KonveioUrlHelp />}>
+                <TooltipTarget>{documentUrlLabel}</TooltipTarget>
+              </Tooltip>
             </label>
             <TextField
               id={DOCUMENT_URL_ID}

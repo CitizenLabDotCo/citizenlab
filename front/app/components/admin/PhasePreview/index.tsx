@@ -5,6 +5,7 @@ import { Box, Text } from '@citizenlab/cl2-component-library';
 import PreviewStateSelector from 'design-system/PreviewStateSelector';
 
 import PhonePreview from 'components/admin/PhonePreview';
+import { LIBRARY_PHONE_HEIGHT_SHARE } from 'components/admin/PhonePreview/useFitPhonePreview';
 
 import { useIntl } from 'utils/cl-intl';
 import { getPreviewLifecycle } from 'utils/phasePreview/lifecycle';
@@ -137,6 +138,7 @@ const PhasePreview = ({ src, title, snapshot, skeleton = false }: Props) => {
           frameRef={frameRef}
           dataCy="e2e-phase-preview"
           bottomSpace={(isInformation ? 0 : 56) + (blocked ? 32 : 0)}
+          windowHeightShare={LIBRARY_PHONE_HEIGHT_SHARE}
           skeleton={skeleton}
         />
       </Box>

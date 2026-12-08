@@ -564,10 +564,7 @@ const phaseSetupRoute = createRoute({
           .mixed<'access' | 'notifications' | 'moderation'>()
           .oneOf(['access', 'notifications', 'moderation'])
           .optional(),
-        survey_action: yup
-          .mixed<'copy' | 'pdf' | 'excel'>()
-          .oneOf(['copy', 'pdf', 'excel'])
-          .optional(),
+        survey_action: yup.mixed<'copy'>().oneOf(['copy']).optional(),
       })
       .validateSync(search, {
         stripUnknown: true,

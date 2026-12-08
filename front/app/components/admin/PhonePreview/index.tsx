@@ -21,6 +21,7 @@ interface Props {
   // takes its height from the phone, so nothing is clipped and a hover ring can show at the top.
   alignTop?: boolean;
   bottomSpace?: number;
+  windowHeightShare?: number;
   // Shows a skeleton screen until the page in the phone shows its content.
   skeleton?: boolean;
   shadow?: boolean;
@@ -37,6 +38,7 @@ const PhonePreview = ({
   dataCy,
   alignTop = false,
   bottomSpace = 0,
+  windowHeightShare,
   skeleton = false,
   shadow = true,
   children,
@@ -74,6 +76,7 @@ const PhonePreview = ({
       dataCy={dataCy}
       alignTop={alignTop}
       bottomSpace={bottomSpace}
+      windowHeightShare={windowHeightShare}
       shadow={shadow}
       screen={
         <Box ref={screenRef} w="100%" h="100%">

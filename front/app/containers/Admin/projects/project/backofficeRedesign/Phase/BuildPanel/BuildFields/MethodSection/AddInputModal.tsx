@@ -180,6 +180,7 @@ const AddInputModal = ({
               aria-label={formatMessage(messages.inputDescriptionLabel)}
               noImages
               noVideos
+              compactToolbar
             />
           )}
           {showImage && (

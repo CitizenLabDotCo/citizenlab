@@ -92,8 +92,4 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.usePreviousSurveyTooltip',
     defaultMessage: 'Reuse the questions from a survey you ran before',
   },
-  importResponses: {
-    id: 'app.containers.Admin.projects.project.importResponses',
-    defaultMessage: 'Import responses you already have',
-  },
 });

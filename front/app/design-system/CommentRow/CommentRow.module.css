@@ -27,6 +27,9 @@
 }
 
 .name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gv-space-6);
   color: var(--gv-text-primary);
 }
 

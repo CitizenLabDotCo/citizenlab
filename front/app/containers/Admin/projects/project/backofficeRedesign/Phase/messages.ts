@@ -220,4 +220,38 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.retryListLoad',
     defaultMessage: 'Try again',
   },
+  addReportTitle: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportTitle',
+    defaultMessage: 'Add a report',
+  },
+  addReportDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportDescription',
+    defaultMessage:
+      'A report becomes this phase’s main view for residents. Start blank, or let us build a first draft from an earlier phase’s results.',
+  },
+  startFromScratch: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratch',
+    defaultMessage: 'Start from scratch',
+  },
+  startFromScratchDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratchDescription',
+    defaultMessage: 'An empty report you build block by block.',
+  },
+  buildFromPastPhases: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhases',
+    defaultMessage: 'Build from past phases',
+  },
+  buildFromPastPhasesDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhasesDescription',
+    defaultMessage:
+      'Pulls results, charts and top inputs from an earlier phase automatically.',
+  },
+  reportTemplatePhase: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.reportTemplatePhase',
+    defaultMessage: 'Phase to build from',
+  },
+  addReportButton: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportButton',
+    defaultMessage: 'Add report',
+  },
 });

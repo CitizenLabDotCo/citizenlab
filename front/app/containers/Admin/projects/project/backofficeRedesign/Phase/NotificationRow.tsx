@@ -69,7 +69,11 @@ const NotificationRow = ({ campaign, projectId, phaseId }: Props) => {
   });
 
   const editLabel = formatMessage(messagingMessages.editButtonLabel);
-  const disabledReason = isOutsidePlan
+  // Only a row that is on but can't be edited explains why. An off row is
+  // simply off: switching it on is always possible.
+  const lockedReason = !enabled
+    ? undefined
+    : isOutsidePlan
     ? formatMessage(upsellMessages.tooltipContent)
     : isComingSoon
     ? formatMessage(messagingMessages.editDisabledTooltip)
@@ -83,7 +87,7 @@ const NotificationRow = ({ campaign, projectId, phaseId }: Props) => {
       className={`${styles.edit} ${enabled ? '' : styles.off}`}
       aria-label={editLabel}
       isDisabled={isEditDisabled}
-      disabledReason={isEditDisabled ? disabledReason : undefined}
+      disabledReason={lockedReason}
       onPress={openEditor}
     >
       <span className={styles.content}>

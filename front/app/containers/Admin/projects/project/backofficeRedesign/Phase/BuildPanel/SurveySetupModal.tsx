@@ -14,14 +14,10 @@ import useUpdateCustomFields from 'api/custom_fields/useUpdateCustomFields';
 import usePhase from 'api/phases/usePhase';
 import useSubmissionCount from 'api/submission_count/useSubmissionCount';
 
-import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelGroup';
 import SummaryPill from 'containers/Admin/projects/_shared/components/SummaryPill';
-import { isPDFUploadSupported } from 'containers/Admin/projects/project/inputImporter/ReviewSection/utils';
 import CopySurveyModal from 'containers/Admin/projects/project/surveyFormAssets/CopySurveyModal';
 
 import actionFormMessages from 'components/admin/ActionForm/messages';
-import ImportExcelModal from 'components/admin/InputImporterModals/ImportExcelModal';
-import ImportPdfModal from 'components/admin/InputImporterModals/ImportPdfModal';
 import { transformFieldForSubmission } from 'components/FormBuilder/edit/utils';
 
 import { useIntl } from 'utils/cl-intl';
@@ -29,11 +25,11 @@ import clHistory from 'utils/cl-router/history';
 
 import methodSectionMessages from './BuildFields/MethodSection/messages';
 import styles from './BuildPanel.module.css';
-import ImportResponsesSection from './ImportResponsesSection';
 import messages from './messages';
 import NavCard from './NavCard';
 
-type FollowUpAction = 'copy' | 'pdf' | 'excel';
+// Survey responses are imported from Insights, not from this modal.
+type FollowUpAction = 'copy';
 export type SurveySetupAction = 'edit' | FollowUpAction;
 
 interface Props {
@@ -145,12 +141,6 @@ const SurveySetupModal = ({
     onCloseAction?.();
   };
 
-  // Imported responses wait for review on the importer page.
-  const goToReview = () =>
-    clHistory.push(
-      `/admin/projects/${projectId}/phases/${phaseId}/input-importer`
-    );
-
   return (
     <>
       <Modal
@@ -244,14 +234,6 @@ const SurveySetupModal = ({
               {formatMessage(messages.questionsUpdateFailed)}
             </Banner>
           )}
-          <PanelGroup label={formatMessage(messages.importResponses)}>
-            <ImportResponsesSection
-              phaseId={phaseId}
-              pdfImportSupported={isPDFUploadSupported('native_survey')}
-              onImportScans={() => choose('pdf')}
-              onImportFile={() => choose('excel')}
-            />
-          </PanelGroup>
         </div>
       </Modal>
       {phaseId && (
@@ -264,22 +246,6 @@ const SurveySetupModal = ({
             }}
             surveyFormPersisted={hasSavedQuestions}
             surveyFormLoading={!phase || phaseFetching || phasePlaceholder}
-            variant="panel"
-          />
-          <ImportPdfModal
-            projectId={projectId}
-            phaseId={phaseId}
-            open={action === 'pdf'}
-            onClose={closeAction}
-            onUploaded={goToReview}
-            variant="panel"
-          />
-          <ImportExcelModal
-            projectId={projectId}
-            phaseId={phaseId}
-            open={action === 'excel'}
-            onClose={closeAction}
-            onUploaded={goToReview}
             variant="panel"
           />
         </>

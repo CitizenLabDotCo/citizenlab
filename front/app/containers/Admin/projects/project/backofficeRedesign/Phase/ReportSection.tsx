@@ -10,13 +10,13 @@ import useReportBuilderEnabled from 'api/reports/useReportBuilderEnabled';
 
 import useLocale from 'hooks/useLocale';
 
-import CreateReportModal from 'containers/Admin/projects/project/information/ReportTab/CreateReportModal';
 import messages from 'containers/Admin/projects/project/information/ReportTab/messages';
 import topBarMessages from 'containers/Admin/reporting/components/ReportBuilder/TopBar/messages';
 import reportRowMessages from 'containers/Admin/reporting/components/ReportBuilderPage/ReportRow/messages';
 
 import { useIntl } from 'utils/cl-intl';
 
+import AddReportModal from './AddReportModal';
 import PanelField from './BuildPanel/PanelField';
 import phaseMessages from './messages';
 import styles from './ReportSection.module.css';
@@ -59,10 +59,10 @@ const ReportSection = ({ projectId, phase }: Props) => {
             </div>
           }
         />
-        <CreateReportModal
+        <AddReportModal
           projectId={projectId}
           phaseId={phase.id}
-          open={createOpened}
+          opened={createOpened}
           onClose={() => setCreateOpened(false)}
         />
       </>
