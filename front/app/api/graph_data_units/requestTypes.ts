@@ -24,7 +24,7 @@ export type ResolvedName =
   | 'InternalAdoptionWidget'
   | 'FirstSessionDateWidget'
   | 'ProjectStatusWidget'
-  | 'EventsWidget'
+  | 'EventsStatsWidget'
   | 'InvitationsWidget'
   | 'InputStatusWidget'
   | 'EmailDeliveriesWidget';
@@ -254,7 +254,7 @@ export interface EventsProps extends DateProps, ProjectId {
 }
 
 export interface EventsParams extends BaseParams {
-  resolved_name: 'EventsWidget';
+  resolved_name: 'EventsStatsWidget';
   props: EventsProps;
 }
 

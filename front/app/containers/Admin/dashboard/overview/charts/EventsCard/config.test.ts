@@ -87,7 +87,7 @@ describe('Events card data parsing', () => {
     });
 
     expect(params).toEqual({
-      resolved_name: 'EventsWidget',
+      resolved_name: 'EventsStatsWidget',
       props: {
         project_id: 'PROJECT_ID',
         start_at: '2020-10-31',
@@ -109,7 +109,7 @@ describe('Events card data parsing', () => {
     });
 
     expect(params).toEqual({
-      resolved_name: 'EventsWidget',
+      resolved_name: 'EventsStatsWidget',
       props: {
         upcoming_start_at: '2022-10-31',
         upcoming_end_at: '2030-10-31',

@@ -157,7 +157,7 @@ resource 'Graph data units' do
         'InvitationsWidget'      | :project_id
         'InvitationsWidget'      | :phase_id
         'ProjectStatusWidget'    | :phase_id
-        'EventsWidget'           | :phase_id
+        'EventsStatsWidget'      | :phase_id
         'InputStatusWidget'      | :phase_id
         'EmailDeliveriesWidget'  | :phase_id
       end

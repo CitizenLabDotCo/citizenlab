@@ -78,7 +78,7 @@ export const eventsConfig: StatCardConfig = {
     const wayForward = moment().set('year', 2030).format('YYYY-MM-DD');
 
     return {
-      resolved_name: 'EventsWidget',
+      resolved_name: 'EventsStatsWidget',
       props: {
         project_id: projectId,
         start_at: startAt,

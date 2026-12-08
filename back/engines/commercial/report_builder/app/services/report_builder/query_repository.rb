@@ -21,7 +21,7 @@ module ReportBuilder
       'InternalAdoptionWidget' => Queries::InternalAdoption,
       'FirstSessionDateWidget' => Queries::Analytics::FirstSessionDate,
       'ProjectStatusWidget' => Queries::Analytics::ProjectStatus,
-      'EventsWidget' => Queries::Analytics::Events,
+      'EventsStatsWidget' => Queries::Analytics::Events,
       'InvitationsWidget' => Queries::Analytics::Invitations,
       'InputStatusWidget' => Queries::Analytics::InputStatus,
       'EmailDeliveriesWidget' => Queries::Analytics::EmailDeliveries

@@ -124,7 +124,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
     end
   end
 
-  describe 'EventsWidget' do
+  describe 'EventsStatsWidget' do
     let_it_be(:today) { Time.now.utc.to_date }
     let_it_be(:past_times) { [Time.utc(2022, 9, 1), Time.utc(2022, 9, 15), Time.utc(2022, 10, 1)] }
     let_it_be(:future_time) { Time.utc(today.year + 1, 6, 1) }
@@ -177,7 +177,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
     ].each do |dates|
       context "with #{dates.presence || 'no dates'}" do
         let(:analytics) { analytics_attributes(front_end_query(**dates)) }
-        let(:named) { named_query_attributes('EventsWidget', dates.merge(date_ranges(**dates))) }
+        let(:named) { named_query_attributes('EventsStatsWidget', dates.merge(date_ranges(**dates))) }
 
         include_examples 'the same result with and without admins and moderators'
       end
@@ -186,7 +186,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
         let(:project_id) { past_events.last.project_id }
         let(:analytics) { analytics_attributes(front_end_query(**dates, project_id: project_id)) }
         let(:named) do
-          named_query_attributes('EventsWidget', dates.merge(date_ranges(**dates), project_id: project_id))
+          named_query_attributes('EventsStatsWidget', dates.merge(date_ranges(**dates), project_id: project_id))
         end
 
         include_examples 'the same result with and without admins and moderators'
@@ -194,7 +194,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
     end
 
     it 'returns the total, upcoming and completed counts' do
-      expect(named_query_attributes('EventsWidget', date_ranges)).to eq(
+      expect(named_query_attributes('EventsStatsWidget', date_ranges)).to eq(
         [[{ 'count' => 4 }], [{ 'count' => 1 }], [{ 'count' => 3 }]]
       )
     end
@@ -202,7 +202,7 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
     it 'counts the events completed within a date range' do
       dates = { start_at: '2022-09-10', end_at: (today + 2.years).to_s }
 
-      expect(named_query_attributes('EventsWidget', dates.merge(date_ranges(**dates)))).to eq(
+      expect(named_query_attributes('EventsStatsWidget', dates.merge(date_ranges(**dates)))).to eq(
         [[{ 'count' => 4 }], [{ 'count' => 3 }]]
       )
     end

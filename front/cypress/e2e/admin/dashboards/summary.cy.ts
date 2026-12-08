@@ -1,7 +1,7 @@
 const NAMED_QUERIES = [
   'ProjectStatusWidget',
   'InputStatusWidget',
-  'EventsWidget',
+  'EventsStatsWidget',
   'EmailDeliveriesWidget',
   'InvitationsWidget',
 ];
