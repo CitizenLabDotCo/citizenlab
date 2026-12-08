@@ -22,7 +22,12 @@ import validateOneStatementForMatrix from 'utils/yup/validateOneStatementForMatr
 import messages from '../messages';
 
 import { pageNext, questionRules } from './logic';
-import { findIndexById, insertField, moveField, replaceField } from './state';
+import {
+  findIndexById,
+  insertField,
+  moveField,
+  replaceField,
+} from './state';
 
 const reorder = <ListType>(
   list: ListType[],
