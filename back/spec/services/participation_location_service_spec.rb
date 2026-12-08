@@ -68,7 +68,10 @@ RSpec.describe ParticipationLocationService do
       }
     end
 
-    before { Current.request_user_id = idea.author_id }
+    before do
+      Current.web_request = true
+      Current.request_user_id = idea.author_id
+    end
 
     context 'when tracking is enabled' do
       before { SettingsService.new.activate_feature!('participation_location_tracking') }

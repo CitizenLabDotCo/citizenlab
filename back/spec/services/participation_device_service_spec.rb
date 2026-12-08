@@ -13,6 +13,7 @@ RSpec.describe ParticipationDeviceService do
 
     before do
       SettingsService.new.activate_feature!('participation_device_tracking')
+      Current.web_request = true
       Current.request_user_id = idea.author_id
     end
 

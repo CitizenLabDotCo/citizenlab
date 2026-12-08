@@ -2,11 +2,11 @@ import React from 'react';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
-import projectSetupMessages from 'containers/Admin/projects/_shared/components/ProjectSetupForm/messages';
-
 import SettingToggleRow from 'components/admin/SettingToggleRow';
 
 import { useIntl } from 'utils/cl-intl';
+
+import messages from './messages';
 
 interface Props {
   enabled: boolean;
@@ -23,10 +23,8 @@ const ParticipationLocationSection = ({ enabled, onChange }: Props) => {
 
   return (
     <SettingToggleRow
-      title={formatMessage(projectSetupMessages.participationLocationTitle)}
-      description={formatMessage(
-        projectSetupMessages.participationLocationLabel
-      )}
+      title={formatMessage(messages.participationLocationTitle)}
+      description={formatMessage(messages.participationLocationDescription)}
       checked={enabled}
       onChange={() => onChange(!enabled)}
     />

@@ -8,7 +8,10 @@ RSpec.describe ParticipationTrackingService do
     let(:phase) { project.phases.first }
     let(:user) { create(:user) }
 
-    before { Current.request_user_id = user.id }
+    before do
+      Current.web_request = true
+      Current.request_user_id = user.id
+    end
 
     it 'is true for an idea posted by the signed-in participant' do
       expect(described_class.track?(create(:idea, project: project, author: user))).to be true
@@ -18,6 +21,13 @@ RSpec.describe ParticipationTrackingService do
       Current.request_user_id = nil
 
       expect(described_class.track?(create(:idea, project: project, author: nil))).to be true
+    end
+
+    it 'is false outside a web request, such as a job creating an idea without author' do
+      Current.web_request = nil
+      Current.request_user_id = nil
+
+      expect(described_class.track?(create(:idea, project: project, author: nil))).to be false
     end
 
     it 'is false for an idea a moderator posts on behalf of someone else' do

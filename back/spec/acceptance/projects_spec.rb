@@ -1302,6 +1302,33 @@ resource 'Projects' do
         end
       end
 
+      describe 'with an input in none of the exported phases' do
+        let!(:unphased_input) { create(:idea, project: project, phases: []) }
+
+        example 'Puts it on a sheet of its own', document: false do
+          do_request
+          assert_status 200
+          sheets = xlsx_contents(response_body).index_by { |sheet| sheet[:sheet_name] }
+
+          expect(sheets.keys.last).to eq 'No phase'
+          expect(sheets['No phase'][:rows].map(&:first)).to eq [unphased_input.id]
+          expect(sheets['Phase 1 Ideation'][:rows].map(&:first)).not_to include(unphased_input.id)
+        end
+
+        example 'Keeps it in a selection', document: false do
+          do_request(ideas: [unphased_input.id])
+          assert_status 200
+          sheets = xlsx_contents(response_body).index_by { |sheet| sheet[:sheet_name] }
+
+          expect(sheets['No phase'][:rows].map(&:first)).to eq [unphased_input.id]
+        end
+      end
+
+      example 'Adds no sheet for inputs without a phase when there are none', document: false do
+        do_request
+        expect(xlsx_contents(response_body).pluck(:sheet_name)).not_to include('No phase')
+      end
+
       describe 'with selected inputs' do
         parameter :ideas, 'Only export these inputs, in the same sheets and columns', required: false
 

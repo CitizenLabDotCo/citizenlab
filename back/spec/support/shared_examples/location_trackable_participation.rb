@@ -10,6 +10,7 @@ RSpec.shared_examples 'location_trackable_participation' do |factory_name: nil|
     # Only the participant's own request is tracked.
     participant = instance.try(:author) || instance.try(:user)
     participant&.save!
+    Current.web_request = true
     Current.request_user_id = participant&.id
     instance
   end
@@ -54,6 +55,18 @@ RSpec.shared_examples 'location_trackable_participation' do |factory_name: nil|
         trackable.update!(anonymous: true)
 
         expect(trackable.reload.participation_location).to be_nil
+        expect(ParticipationLocation.where(trackable: trackable)).to be_empty
+      end
+    end
+
+    if described_class.column_names.include?('publication_status') && described_class::PUBLICATION_STATUSES.include?('deleted')
+      it 'deletes the ParticipationLocation when the participation is marked as deleted' do
+        SettingsService.new.activate_feature!('participation_location_tracking')
+        Current.location_headers = { country_code: 'BE', city: 'Brussels' }
+        trackable.save!
+
+        trackable.update!(publication_status: 'deleted')
+
         expect(ParticipationLocation.where(trackable: trackable)).to be_empty
       end
     end
