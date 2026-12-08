@@ -3,8 +3,6 @@ This is a separate analytics engine, which separates out the data for dashboard 
 using database views on the existing data tables.
 The data is modelled following the conventions of a **star schema**.
 
-[STATS_MAP.md](STATS_MAP.md) lists the other systems that compute stats, and which numbers each one owns.
-
 These views and tables sit in the same tenant schema. However, in the future it is intended
 that these analytics tables and views may be moved to schemas in an entirely separate database.
 
