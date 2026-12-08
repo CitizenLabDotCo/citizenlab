@@ -90,10 +90,18 @@ export const invalidateAfterIdeaUpdate = (
   queryClient.invalidateQueries({
     queryKey: analyticsKeys.all(),
   });
-  // Matches the dashboard's input status query whatever its props.
+  // The dashboard cards an input change can alter: input status, and email
+  // deliveries (adding or changing an input can send automated emails).
+  // These keys match the queries whatever their props.
   queryClient.invalidateQueries({
     queryKey: graphDataUnitKeys.item({
       resolved_name: 'InputStatusWidget',
+      props: {},
+    }),
+  });
+  queryClient.invalidateQueries({
+    queryKey: graphDataUnitKeys.item({
+      resolved_name: 'EmailDeliveriesWidget',
       props: {},
     }),
   });
