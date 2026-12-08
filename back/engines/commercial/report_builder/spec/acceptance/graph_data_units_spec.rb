@@ -154,7 +154,8 @@ resource 'Graph data units' do
         'ProjectStatusWidget' => %i[phase_id],
         'EventsWidget' => %i[phase_id],
         'InvitationsWidget' => %i[project_id phase_id],
-        'InputStatusWidget' => %i[phase_id]
+        'InputStatusWidget' => %i[phase_id],
+        'EmailDeliveriesWidget' => %i[phase_id]
       }.each do |name, refused_ids|
         refused_ids.each do |refused_id|
           context "with a #{refused_id} for #{name}" do

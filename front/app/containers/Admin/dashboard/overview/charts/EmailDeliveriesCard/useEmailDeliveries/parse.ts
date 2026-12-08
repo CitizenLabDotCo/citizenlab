@@ -1,6 +1,11 @@
 import { groupBy } from 'lodash-es';
 import moment, { Moment } from 'moment';
 
+import {
+  EmailDeliveriesResponse,
+  TimeSeriesResponseRow,
+} from 'api/graph_data_units/responseTypes/EmailDeliveriesWidget';
+
 import { getInterval } from 'components/admin/GraphCards/_utils/query';
 import { timeSeriesParser } from 'components/admin/GraphCards/_utils/timeSeries';
 import { IResolution } from 'components/admin/ResolutionControl';
@@ -9,10 +14,8 @@ import { keys } from 'utils/helperUtils';
 
 import { Translations } from './translations';
 import {
-  Response,
   Stats,
   TimeSeries,
-  TimeSeriesResponseRow,
   TimeSeriesRow,
   PreparedTimeSeriesResponse,
   PreparedTimeSeriesResponseRow,
@@ -86,7 +89,7 @@ export const parseStats = ([
   totalEmailsDeliveries,
   customEmailsDeliveries,
   automatedEmailsDeliveries,
-]: Response['data']['attributes']): Stats => ({
+]: NonNullable<EmailDeliveriesResponse['data']['attributes']>): Stats => ({
   total: totalEmailsDeliveries[0]?.count,
   custom: customEmailsDeliveries[0]?.count,
   customCampaigns: customEmailsDeliveries[0]?.count_campaign_id,

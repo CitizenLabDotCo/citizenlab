@@ -23,7 +23,8 @@ module ReportBuilder
       'ProjectStatusWidget' => Queries::Analytics::ProjectStatus,
       'EventsWidget' => Queries::Analytics::Events,
       'InvitationsWidget' => Queries::Analytics::Invitations,
-      'InputStatusWidget' => Queries::Analytics::InputStatus
+      'InputStatusWidget' => Queries::Analytics::InputStatus,
+      'EmailDeliveriesWidget' => Queries::Analytics::EmailDeliveries
     }.freeze
 
     # Widget props reach the backend in two spellings: snake_case from the live

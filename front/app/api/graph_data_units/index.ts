@@ -21,6 +21,7 @@ import {
 // Response types
 import { DemographicsResponse } from './responseTypes/DemographicsWidget';
 import { DeviceTypesResponse } from './responseTypes/DeviceTypesWidget';
+import { EmailDeliveriesResponse } from './responseTypes/EmailDeliveriesWidget';
 import { FirstSessionDateResponse } from './responseTypes/FirstSessionDateWidget';
 import { InputStatusResponse } from './responseTypes/InputStatusWidget';
 import { InternalAdoptionResponse } from './responseTypes/InternalAdoptionWidget';
@@ -311,4 +312,17 @@ export const useInputStatusLive = (props: InputStatusProps) => {
     resolved_name: 'InputStatusWidget',
     props,
   });
+};
+
+export const useEmailDeliveriesLive = (
+  props: AnalyticsProps,
+  { onSuccess }: { onSuccess?: () => void }
+) => {
+  return useGraphDataUnitsLive<EmailDeliveriesResponse>(
+    {
+      resolved_name: 'EmailDeliveriesWidget',
+      props,
+    },
+    { onSuccess }
+  );
 };

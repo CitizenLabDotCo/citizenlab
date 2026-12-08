@@ -363,4 +363,84 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
         .to eq({ proposed.id => 2, accepted.id => 1 })
     end
   end
+
+  describe 'EmailDeliveriesWidget' do
+    let_it_be(:september) { Time.utc(2022, 9, 1, 12) }
+    let_it_be(:october) { Time.utc(2022, 10, 1, 12) }
+    let_it_be(:project_campaign) { create(:manual_project_participants_campaign) }
+
+    before_all do
+      [september, october].each { |time| create(:dimension_date, date: time.to_date) }
+
+      create(:delivery, sent_at: september)
+      create(:delivery, sent_at: september, campaign: project_campaign)
+      create(:delivery, sent_at: october, campaign: project_campaign, user: create(:admin))
+      create(:delivery, sent_at: october, campaign: create(:comment_on_idea_you_follow_campaign))
+    end
+
+    def front_end_query(resolution:, start_at: nil, end_at: nil, project_id: nil)
+      shared_filters = {
+        'dimension_date_sent.date': { from: start_at, to: end_at }.compact.presence,
+        'dimension_project.id': project_id
+      }.compact
+      date_group = "dimension_date_sent.#{{ 'month' => 'month', 'week' => 'week', 'day' => 'date' }.fetch(resolution)}"
+
+      [
+        { fact: 'email_delivery', filters: shared_filters.presence, aggregations: { all: 'count' } },
+        {
+          fact: 'email_delivery',
+          filters: { automated: false, **shared_filters },
+          aggregations: { all: 'count', campaign_id: 'count' }
+        },
+        {
+          fact: 'email_delivery',
+          filters: { automated: true, **shared_filters },
+          aggregations: { all: 'count', campaign_id: 'count' }
+        },
+        {
+          fact: 'email_delivery',
+          filters: shared_filters.presence,
+          groups: [date_group, 'automated'],
+          aggregations: { all: 'count', date_group => 'first' }
+        }
+      ].map(&:compact)
+    end
+
+    # The time series rows come back in no set order.
+    def sorted(attributes)
+      *stats, time_series = attributes
+      [*stats, time_series.sort_by { |row| row.values.map(&:to_s) }]
+    end
+
+    [
+      { resolution: 'month' },
+      { resolution: 'week' },
+      { resolution: 'day' },
+      { resolution: 'month', start_at: '2022-09-15', end_at: '2022-10-31' },
+      { resolution: 'month', start_at: '2022-09-15' },
+      { resolution: 'month', end_at: '2022-09-15' }
+    ].each do |props|
+      context "with #{props}" do
+        let(:analytics) { sorted(analytics_attributes(front_end_query(**props))) }
+        let(:named) { sorted(named_query_attributes('EmailDeliveriesWidget', props)) }
+
+        include_examples 'the same result with and without admins and moderators'
+      end
+
+      context "with a project and #{props}" do
+        let(:project_id) { project_campaign.context_id }
+        let(:analytics) { sorted(analytics_attributes(front_end_query(**props, project_id: project_id))) }
+        let(:named) { sorted(named_query_attributes('EmailDeliveriesWidget', props.merge(project_id: project_id))) }
+
+        include_examples 'the same result with and without admins and moderators'
+      end
+    end
+
+    it 'returns the total, custom and automated counts' do
+      total, custom, automated, time_series = named_query_attributes('EmailDeliveriesWidget', { resolution: 'month' })
+
+      expect([total, custom, automated].map { |rows| rows.first['count'] }).to eq([4, 3, 1])
+      expect(time_series.size).to eq(3)
+    end
+  end
 end

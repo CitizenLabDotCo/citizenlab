@@ -26,7 +26,8 @@ export type ResolvedName =
   | 'ProjectStatusWidget'
   | 'EventsWidget'
   | 'InvitationsWidget'
-  | 'InputStatusWidget';
+  | 'InputStatusWidget'
+  | 'EmailDeliveriesWidget';
 
 export interface BaseParams {
   resolved_name: ResolvedName;
@@ -54,7 +55,8 @@ export type ParametersLive =
   | ProjectStatusParams
   | EventsParams
   | InvitationsParams
-  | InputStatusParams;
+  | InputStatusParams
+  | EmailDeliveriesParams;
 
 export type GroupMode = 'user_field' | 'survey_question';
 export type OptionsSortOrder = 'count' | 'original';
@@ -268,6 +270,11 @@ export interface InputStatusProps extends DateProps, ProjectId {}
 export interface InputStatusParams extends BaseParams {
   resolved_name: 'InputStatusWidget';
   props: InputStatusProps;
+}
+
+export interface EmailDeliveriesParams extends BaseParams {
+  resolved_name: 'EmailDeliveriesWidget';
+  props: AnalyticsProps;
 }
 
 // published
