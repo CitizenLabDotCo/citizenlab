@@ -10,6 +10,7 @@ import {
   determineNextPageNumber,
   determinePreviousPageNumber,
   getHiddenQuestionKeys,
+  getVisibilityChanges,
 } from './logic';
 
 type Logic = Partial<Record<string, FieldLogic>>;
@@ -244,5 +245,31 @@ describe('determinePreviousPageNumber', () => {
 
     // Should return page 2 (the most recent previous page in history)
     expect(previousPageIndex).toBe(2);
+  });
+});
+
+describe('getVisibilityChanges', () => {
+  const questions = [question('a', {}), question('b', {}), question('c', {})];
+
+  it('counts the questions that appeared', () => {
+    expect(
+      getVisibilityChanges({
+        questions,
+        previousVisibleIds: ['a-id'],
+        visibleIds: ['a-id', 'b-id', 'c-id'],
+        previousValues: {},
+      })
+    ).toEqual({ added: 2, removedAnswered: 0, removedUnanswered: 0 });
+  });
+
+  it('counts the questions that disappeared, apart from those that had an answer', () => {
+    expect(
+      getVisibilityChanges({
+        questions,
+        previousVisibleIds: ['a-id', 'b-id', 'c-id'],
+        visibleIds: ['a-id'],
+        previousValues: { b: 'an answer', c: [] },
+      })
+    ).toEqual({ added: 0, removedAnswered: 1, removedUnanswered: 1 });
   });
 });

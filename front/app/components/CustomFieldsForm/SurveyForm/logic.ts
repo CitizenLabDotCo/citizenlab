@@ -1,7 +1,9 @@
+import { IFlatCustomField } from 'api/custom_fields/types';
+
 import { Answers, Walk } from 'utils/formLogic/types';
 import { walkSurvey } from 'utils/formLogic/walkSurvey';
 
-import { Pages } from '../util';
+import { isNillish, Pages } from '../util';
 
 // The logic refers to questions by id, the form by key.
 const answersById = (pages: Pages, formData: Record<string, unknown>) =>
@@ -61,6 +63,35 @@ export const getHiddenQuestionKeys = ({
       .filter((question) => !visibleIds.has(question.id))
       .map((question) => question.key)
   );
+};
+
+// How the questions of a page changed after an answer changed: the questions
+// that appeared, and those that disappeared with and without an answer.
+export const getVisibilityChanges = ({
+  questions,
+  previousVisibleIds,
+  visibleIds,
+  previousValues,
+}: {
+  questions: IFlatCustomField[];
+  previousVisibleIds: string[];
+  visibleIds: string[];
+  previousValues: Record<string, unknown>;
+}) => {
+  const removed = questions.filter(
+    (question) =>
+      previousVisibleIds.includes(question.id) &&
+      !visibleIds.includes(question.id)
+  );
+  const answered = removed.filter(
+    (question) => !isNillish(previousValues[question.key])
+  );
+
+  return {
+    added: visibleIds.filter((id) => !previousVisibleIds.includes(id)).length,
+    removedAnswered: answered.length,
+    removedUnanswered: removed.length - answered.length,
+  };
 };
 
 export const determinePreviousPageNumber = ({

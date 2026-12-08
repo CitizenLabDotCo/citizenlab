@@ -502,6 +502,38 @@ describe('SurveyForm with display conditions', () => {
     );
   });
 
+  it('tells screen readers when a question appears or disappears', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      '1 question was added below.'
+    );
+
+    await choose(user, 'Yes');
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        '1 question was removed.'
+      )
+    );
+  });
+
+  it('tells screen readers when a question that had an answer disappears', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    await user.type(await screen.findByLabelText(/Why not\?/), 'too far');
+    await choose(user, 'Yes');
+
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        '1 question you answered was removed, and your answer to it was cleared.'
+      )
+    );
+  });
+
   it('does not require a hidden question', async () => {
     const user = userEvent.setup();
     renderSurvey();

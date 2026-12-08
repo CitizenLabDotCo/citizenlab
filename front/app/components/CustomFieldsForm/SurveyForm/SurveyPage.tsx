@@ -19,12 +19,15 @@ import CustomFieldsSignupHelperText from 'components/CustomFieldsForm/CustomFiel
 import SubmissionReference from 'components/CustomFieldsForm/SubmissionReference';
 import Feedback from 'components/HookForm/Feedback';
 
+import { ScreenReaderOnly } from 'utils/a11y';
+import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
 import { handleHookFormSubmissionError } from 'utils/errorUtils';
 import { isPage } from 'utils/helperUtils';
 import { useLocation, useSearch } from 'utils/router';
 
 import CustomFields from '../CustomFields';
+import messages from '../messages';
 import PageEsriDivider from '../Map/PageEsriDivider';
 import PageEsriMap from '../Map/PageEsriMap';
 import useEsriMapPage from '../Map/useEsriMapPage';
@@ -45,6 +48,7 @@ import {
   determineNextPageNumber,
   determinePreviousPageNumber,
   getHiddenQuestionKeys,
+  getVisibilityChanges,
 } from './logic';
 import SubmitConfirmation from './SubmitConfirmation';
 
@@ -142,6 +146,45 @@ const SurveyPage = ({
       ),
     [pageQuestions, visibleQuestionIds]
   );
+
+  // Screen readers hear when questions of the page appear or disappear.
+  const { formatMessage } = useIntl();
+  const [visibilityAnnouncement, setVisibilityAnnouncement] = useState('');
+  const previousVisibility = useRef<{
+    pageId: string;
+    visibleIds: string[];
+    values: Record<string, unknown>;
+  } | null>(null);
+  useEffect(() => {
+    const previous = previousVisibility.current;
+    if (!previous || previous.pageId !== page.id) return;
+
+    const { added, removedAnswered, removedUnanswered } = getVisibilityChanges({
+      questions: pageQuestions,
+      previousVisibleIds: previous.visibleIds,
+      visibleIds: visibleQuestions.map((question) => question.id),
+      previousValues: previous.values,
+    });
+    const sentences = [
+      removedAnswered > 0 &&
+        formatMessage(messages.answeredQuestionsRemoved, {
+          count: removedAnswered,
+        }),
+      removedUnanswered > 0 &&
+        formatMessage(messages.questionsRemoved, { count: removedUnanswered }),
+      added > 0 && formatMessage(messages.questionsAdded, { count: added }),
+    ].filter(Boolean);
+    if (sentences.length > 0) setVisibilityAnnouncement(sentences.join(' '));
+  }, [visibleQuestions, pageQuestions, page.id, formatMessage]);
+  // Runs after the effect above, so it compares with the answers given before
+  // the hidden ones were cleared.
+  useEffect(() => {
+    previousVisibility.current = {
+      pageId: page.id,
+      visibleIds: visibleQuestions.map((question) => question.id),
+      values: { ...methods.getValues() },
+    };
+  });
 
   // Map logic
   const shouldShowMap = !isAdminPage && isMapPage;
@@ -392,6 +435,9 @@ const SurveyPage = ({
                         phase={phase}
                         participationMethod={participationMethod}
                       />
+                      <ScreenReaderOnly role="status" aria-live="polite">
+                        {visibilityAnnouncement}
+                      </ScreenReaderOnly>
                       {showPostParticipationSignup && project && (
                         <Box mb="24px">
                           <PostParticipationBox
