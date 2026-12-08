@@ -334,8 +334,10 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
             // Made once the summary is written.
             summary && (
               <SummaryReadLine
+                projectId={projectId}
+                phaseId={phaseId}
+                participationMethod={participationMethod}
                 readCount={summaryData.data.attributes.inputs_count}
-                total={inputCount}
                 generatedAt={summaryData.data.attributes.generated_at}
               />
             )
