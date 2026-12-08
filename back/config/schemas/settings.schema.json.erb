@@ -288,7 +288,7 @@
           },
           "private_attributes_in_export":  {
             "title": "Allow private attributes (user name & email) in native survey exports & analysis?",
-            "description": "When disabled exports and analyses on native survey phases will not return any private attributes.",
+            "description": "When disabled exports and analyses on native survey phases will not return any private attributes, and no export includes participant location or device.",
             "type": "boolean",
             "default": true
           },
@@ -947,7 +947,7 @@
       "participation_location_tracking": {
         "type": "object",
         "title": "Participation location tracking",
-        "description": "Tracks the geographic location of participants when they post ideas, comments or votes. Only the city, country, and coordinates are stored. IP addresses are not collected.",
+        "description": "US Only: Privacy is a slightly grey area for now. Lets admins turn on participant location tracking per project. When on, we record the approximate location (country, region, city and coordinates) of participants when they post ideas, comments, survey responses or votes themselves, and add it to exports. Nothing is recorded for anonymous posts. Exports leave it out when private attributes in exports are disabled. IP addresses are not stored.",
         "additionalProperties": false,
         "required": ["allowed", "enabled"],
         "properties": {
@@ -959,7 +959,7 @@
       "participation_device_tracking": {
         "type": "object",
         "title": "Participation device tracking",
-        "description": "Also records the device of participants when they post ideas, comments or votes: a device ID, the browser, the operating system and the device type. The device ID is a one-way hash of the IP address and browser, which is the same for one device within a project. IP addresses are not stored.",
+        "description": "US Only: Privacy is a slightly grey area for now. Lets admins turn on participant device tracking per project. When on, we record the device of participants when they post ideas, comments, survey responses or votes themselves (a device ID, the device type, the browser and the operating system), and add it to exports. The device ID is a one-way hash of the IP address and browser, the same for one device within a project, which helps spot one person taking part several times. Nothing is recorded for anonymous posts. Exports leave it out when private attributes in exports are disabled. IP addresses are not stored.",
         "additionalProperties": false,
         "required": ["allowed", "enabled"],
         "properties": {

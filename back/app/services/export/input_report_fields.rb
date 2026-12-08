@@ -181,7 +181,7 @@ module Export
     # it follows the same rules as the author columns.
     def participation_location_report_fields
       return [] unless include_private_attributes && participation_method.identifies_author?
-      return [] unless ParticipationLocationService.enabled_for?(phase.project)
+      return [] unless ParticipationLocationService.exported_for?(phase.project)
 
       ParticipationLocation::EXPORT_COLUMNS.map do |key, attribute|
         ComputedFieldForReport.new(
@@ -197,7 +197,7 @@ module Export
     # location.
     def participation_device_report_fields
       return [] unless include_private_attributes && participation_method.identifies_author?
-      return [] unless ParticipationDeviceService.enabled_for?(phase.project)
+      return [] unless ParticipationDeviceService.exported_for?(phase.project)
 
       ParticipationDevice::EXPORT_COLUMNS.map do |key, attribute|
         ComputedFieldForReport.new(

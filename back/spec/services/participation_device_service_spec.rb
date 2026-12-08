@@ -50,4 +50,37 @@ RSpec.describe ParticipationDeviceService do
       expect { described_class.track(idea, '1.2.3.4', iphone) }.not_to change(ParticipationDevice, :count)
     end
   end
+
+  describe '.exported_for?' do
+    let(:project) { create(:project, track_participation_device: true) }
+
+    before { SettingsService.new.activate_feature!('participation_device_tracking') }
+
+    it 'is true when the project tracks devices' do
+      expect(described_class.exported_for?(project)).to be true
+    end
+
+    it 'is false when private attributes are left out of exports' do
+      config = AppConfiguration.instance
+      config.settings['core']['private_attributes_in_export'] = false
+      config.save!
+
+      expect(described_class.exported_for?(project)).to be false
+    end
+
+    it 'is false when the project does not track devices' do
+      project.update!(track_participation_device: false)
+      expect(described_class.exported_for?(project)).to be false
+    end
+  end
+
+  describe '.exported_project_ids' do
+    it 'keeps only the projects whose exports include the device' do
+      SettingsService.new.activate_feature!('participation_device_tracking')
+      tracked = create(:project, track_participation_device: true)
+      untracked = create(:project)
+
+      expect(described_class.exported_project_ids([tracked.id, untracked.id])).to eq [tracked.id]
+    end
+  end
 end

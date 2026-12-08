@@ -13,9 +13,15 @@ class ParticipationTrackingService
     # project: only those whose columns the export can include.
     def export_includes(project)
       [
-        (:participation_location if ParticipationLocationService.enabled_for?(project)),
-        (:participation_device if ParticipationDeviceService.enabled_for?(project))
+        (:participation_location if ParticipationLocationService.exported_for?(project)),
+        (:participation_device if ParticipationDeviceService.exported_for?(project))
       ].compact
+    end
+
+    # What we record is private data, so exports only include it where the
+    # platform allows private attributes in exports.
+    def private_attributes_in_export?
+      AppConfiguration.instance.settings.dig('core', 'private_attributes_in_export') != false
     end
 
     private

@@ -193,12 +193,12 @@ describe Export::InputReportFields do
         expect(keys).not_to include(*device_keys)
       end
 
-      it 'are excluded when private attributes are left out of exports' do
+      it 'are excluded when private attributes are left out of exports, device included' do
         config = AppConfiguration.instance
         config.settings['core']['private_attributes_in_export'] = false
         config.save!
 
-        expect(keys_of(described_class.new(phase).all)).not_to include(*location_keys)
+        expect(keys_of(described_class.new(phase).all)).not_to include(*location_keys, *device_keys)
       end
 
       it 'flag the city, coordinates and device ID as personal data for review' do

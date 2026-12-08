@@ -37,8 +37,8 @@ module Export
           f: ->(b) { b.submitted_at }, skip_sanitization: true
         }
 
-        columns += xlsx_service.participation_location_columns if ParticipationLocationService.enabled_for?(phase.project)
-        columns += xlsx_service.participation_device_columns if ParticipationDeviceService.enabled_for?(phase.project)
+        columns += xlsx_service.participation_location_columns if ParticipationLocationService.exported_for?(phase.project)
+        columns += xlsx_service.participation_device_columns if ParticipationDeviceService.exported_for?(phase.project)
 
         xlsx_service.generate_sheet workbook, sheet_name, columns, baskets
       end
