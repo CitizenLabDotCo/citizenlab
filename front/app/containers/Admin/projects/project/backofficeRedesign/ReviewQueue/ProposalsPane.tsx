@@ -107,7 +107,7 @@ const ProposalsPane = ({
           <Button
             variant="quiet"
             size={28}
-            icon="sparkles-16"
+            icon="sparkle-16"
             isPending={rerun.isPending}
             onPress={() => rerun.mutate(item.id)}
           >

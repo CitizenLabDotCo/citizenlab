@@ -117,7 +117,7 @@ const AutoTagCard = ({
     <Disclosure
       header="button"
       title={title}
-      actionIcon={isLocked ? 'lock-16' : 'sparkles-16'}
+      actionIcon={isLocked ? 'lock-16' : 'sparkle-16'}
       disabledReason={disabledReason}
       onPress={onOpen}
       notice={notice}

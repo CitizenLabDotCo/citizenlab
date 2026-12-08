@@ -44,7 +44,7 @@ const AutoTagList = ({ idea, label }: Props) => {
       onRemove={remove}
     >
       {tags.map((topic) => (
-        <Tag key={topic.id} id={topic.id} icon="sparkles-16">
+        <Tag key={topic.id} id={topic.id} icon="sparkle-16">
           {localize(topic.attributes.full_title_multiloc)}
         </Tag>
       ))}

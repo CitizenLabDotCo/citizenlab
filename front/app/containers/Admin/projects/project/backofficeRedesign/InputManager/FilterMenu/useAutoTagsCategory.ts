@@ -48,7 +48,7 @@ const useAutoTagsCategory = ({
   return {
     key: 'autoTags',
     label: formatMessage(autoTagMessages.autoTags),
-    icon: 'sparkles-16',
+    icon: 'sparkle-16',
     options:
       tagOptions.length > 0
         ? [

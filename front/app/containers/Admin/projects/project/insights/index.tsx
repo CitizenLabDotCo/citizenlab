@@ -352,7 +352,7 @@ const InsightsContent = () => {
         <Disclosure
           header="button"
           title={formatMessage(messages.aiInManage)}
-          actionIcon="sparkles-16"
+          actionIcon="sparkle-16"
           onPress={backToList}
         />
       )}

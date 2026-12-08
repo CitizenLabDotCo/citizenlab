@@ -115,7 +115,7 @@ export const AiTone: Story = {
     <Row>
       <IconButton
         tone="ai"
-        icon="sparkles-16"
+        icon="sparkle-16"
         aria-label="Summarize in the chat"
       />
     </Row>

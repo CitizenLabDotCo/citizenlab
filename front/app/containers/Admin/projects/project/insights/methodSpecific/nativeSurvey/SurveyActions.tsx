@@ -341,7 +341,7 @@ const SurveyActions = ({ phase }: Props) => {
             </Menu>
           </MenuTrigger>
           {backToList && (
-            <DsButton icon="sparkles-16" onPress={backToList}>
+            <DsButton icon="sparkle-16" onPress={backToList}>
               {formatMessage(messages.aiInManage)}
             </DsButton>
           )}

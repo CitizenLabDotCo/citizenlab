@@ -45,7 +45,7 @@ const ChatHeader = ({ askAi, chat }: Props) => {
 
   return (
     <div className={styles.header}>
-      <Icon name="sparkles-16" className={styles.star} />
+      <Icon name="sparkle-16" className={styles.star} />
       {chat && isRenaming ? (
         <RenameField
           aria-label={formatMessage(messages.chatName)}

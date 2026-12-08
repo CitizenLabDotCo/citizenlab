@@ -41,7 +41,7 @@ const FindingTile = ({
     <div className={styles.summarize}>
       <IconButton
         tone="ai"
-        icon="sparkles-16"
+        icon="sparkle-16"
         aria-label={summarizeLabel}
         onPress={onSummarize}
         isDisabled={isSummarizing}

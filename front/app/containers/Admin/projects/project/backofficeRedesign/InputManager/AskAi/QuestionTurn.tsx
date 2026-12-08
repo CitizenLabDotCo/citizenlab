@@ -168,7 +168,7 @@ const QuestionTurn = ({
                 disabledReason={askDisabledReason}
                 onPress={() => onAsk(followUp)}
               >
-                <Icon name="sparkles-16" />
+                <Icon name="sparkle-16" />
                 {followUp}
               </UnstyledButton>
             ))}

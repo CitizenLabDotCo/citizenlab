@@ -197,7 +197,7 @@ const TagList = ({
         <Button
           variant="secondary"
           size={32}
-          icon="sparkles-16"
+          icon="sparkle-16"
           onPress={onAutoTag}
         >
           {formatMessage(messages.autoTag)}

@@ -180,7 +180,7 @@ export const WithNotice: Story = {
       <Disclosure
         header="button"
         title="Auto-tag"
-        actionIcon="sparkles-16"
+        actionIcon="sparkle-16"
         notice={
           <InlineStatus
             message="Auto-tag stopped after 40 of 124 ideas. The tags made so far are kept."

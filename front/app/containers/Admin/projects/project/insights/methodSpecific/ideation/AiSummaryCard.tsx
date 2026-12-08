@@ -23,7 +23,7 @@ const AiSummaryCard = ({ children, readLine, onExplore }: Props) => {
   return (
     <DashboardCard
       title={formatMessage(messages.whatArePeopleSaying)}
-      icon="sparkles-16"
+      icon="sparkle-16"
       className={styles.card}
     >
       <div className={styles.body}>{children}</div>

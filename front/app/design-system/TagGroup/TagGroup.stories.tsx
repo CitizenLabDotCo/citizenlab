@@ -61,7 +61,7 @@ export const Tags: Story = {
       </AriaTagGroup>
       <AriaTagGroup aria-label="With an icon" onRemove={() => {}}>
         <TagList style={{ display: 'flex', gap: 16 }}>
-          <Tag id="icon" icon="sparkles-16">
+          <Tag id="icon" icon="sparkle-16">
             Harbour
           </Tag>
         </TagList>
