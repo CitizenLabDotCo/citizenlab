@@ -128,7 +128,10 @@ class ProjectsFinderService
     order_by_created_at_and_id_with_distinct_on(result)
   end
 
-  # The last phase of each project, and the report on it. A class method, as
+  # Joins each project's last phase (the one ending latest; an open-ended phase counts
+  # as last) and that phase's report-builder report, if any. Projects with no phases
+  # are kept. A published project counts as finished when its last phase has ended,
+  # or when the report on that phase is visible. A class method, as
   # ImpactStatsService counts finished projects by the same rule.
   def self.joins_last_phases_with_reports(projects)
     projects
