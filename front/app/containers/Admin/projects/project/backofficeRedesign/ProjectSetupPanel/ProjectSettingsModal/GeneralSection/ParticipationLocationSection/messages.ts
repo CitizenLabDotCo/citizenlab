@@ -8,6 +8,6 @@ export default defineMessages({
   participationLocationDescription: {
     id: 'app.containers.Admin.projects.project.participationLocationDescription',
     defaultMessage:
-      'Record the approximate location (city, region and country) of participants when they take part in this project. IP addresses are not stored.',
+      'Record the approximate location (country, region, city and coordinates) of participants when they take part in this project. IP addresses are not stored.',
   },
 });
