@@ -5,12 +5,13 @@ module Facets
     # topics and taggings: the tags and the taggings that count, such as the
     # ones the user may see. An idea counts under each of these tags it has,
     # and under their parents.
-    def initialize(topics: InputTopic.all, taggings: IdeasInputTopic.all)
+    def initialize(topics: InputTopic.all, taggings: IdeasInputTopic.all, key: 'input_topic_id')
       @topics = topics
       @taggings = taggings
+      @key = key
     end
 
-    def key = 'input_topic_id'
+    attr_reader :key
 
     def counts(ideas)
       IdeasInputTopic

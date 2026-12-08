@@ -3,13 +3,16 @@ import { useMemo } from 'react';
 import useAnalyses from 'api/analyses/useAnalyses';
 import useAnalysisTags from 'api/analysis_tags/useAnalysisTags';
 import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
+import { IInputTopicData } from 'api/input_topics/types';
 import useInputTopics from 'api/input_topics/useInputTopics';
 import { ParticipationMethod } from 'api/phases/types';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
-import useLocalize from 'hooks/useLocalize';
+import useLocalize, { Localize } from 'hooks/useLocalize';
+import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
 import { getAnalysisScope } from 'containers/Admin/projects/_shared/components/AnalysisBanner/utils';
+import { isInternal } from 'containers/Admin/projects/project/backofficeRedesign/InputManager/useTagOptions';
 
 import { useParams } from 'utils/router';
 
@@ -19,6 +22,26 @@ export interface TopicData {
   count: number;
   percentage: number;
 }
+
+// Counted on the same ideas as Manage, so the numbers match its filters.
+const toTopicData = (
+  topics: IInputTopicData[],
+  countsByTopicId: Record<string, number>,
+  totalIdeas: number,
+  localize: Localize
+): TopicData[] =>
+  topics
+    .filter((topic) => (countsByTopicId[topic.id] || 0) > 0)
+    .map((topic) => {
+      const count = countsByTopicId[topic.id] || 0;
+      return {
+        id: topic.id,
+        name: localize(topic.attributes.title_multiloc),
+        count,
+        percentage: totalIdeas > 0 ? Math.round((count / totalIdeas) * 100) : 0,
+      };
+    })
+    .sort((a, b) => b.count - a.count);
 
 interface UseTopicBreakdownDataProps {
   phaseId: string;
@@ -30,6 +53,7 @@ const useTopicBreakdownData = ({
   participationMethod,
 }: UseTopicBreakdownDataProps) => {
   const localize = useLocalize();
+  const redesigned = useProjectBackofficeRedesign();
   const { projectId } = useParams({ strict: false }) as { projectId: string };
 
   const isAiTopicsAllowed = useFeatureFlag({
@@ -73,7 +97,7 @@ const useTopicBreakdownData = ({
     error: errorTopics,
   } = useInputTopics(projectId);
 
-  const aiTopics = useMemo((): TopicData[] => {
+  const analysisTopics = useMemo((): TopicData[] => {
     if (!tags?.data || !isAiTopicsAllowed) return [];
 
     const nlpTopics = tags.data.filter(
@@ -104,26 +128,35 @@ const useTopicBreakdownData = ({
       }));
   }, [tags, isAiTopicsAllowed]);
 
+  // The tags participants chose: the public tags, without the auto tags
+  // Auto-tag may have left on them. Internal tags have no count here.
   const manualTopics = useMemo((): TopicData[] => {
     if (!filterCounts?.data || !topics?.data) return [];
 
-    const countsByTopicId = filterCounts.data.attributes.input_topic_id;
-    const totalIdeas = filterCounts.data.attributes.total || 0;
-
-    return topics.data
-      .filter((topic) => (countsByTopicId[topic.id] || 0) > 0)
-      .map((topic) => {
-        const count = countsByTopicId[topic.id] || 0;
-        return {
-          id: topic.id,
-          name: localize(topic.attributes.title_multiloc),
-          count,
-          percentage:
-            totalIdeas > 0 ? Math.round((count / totalIdeas) * 100) : 0,
-        };
-      })
-      .sort((a, b) => b.count - a.count);
+    return toTopicData(
+      topics.data,
+      filterCounts.data.attributes.public_input_topic_id,
+      filterCounts.data.attributes.total,
+      localize
+    );
   }, [filterCounts, topics, localize]);
+
+  // In the redesign, Auto-tag puts its tags on the project's internal tags,
+  // which take over from the AI analysis topics. Elsewhere the analysis
+  // topics are still the AI topics.
+  const autoTopics = useMemo((): TopicData[] => {
+    if (!filterCounts?.data || !topics?.data || !isAiTopicsAllowed) return [];
+
+    const all = topics.data;
+    return toTopicData(
+      all.filter((topic) => isInternal(topic, all)),
+      filterCounts.data.attributes.input_topic_id,
+      filterCounts.data.attributes.total,
+      localize
+    );
+  }, [filterCounts, topics, isAiTopicsAllowed, localize]);
+
+  const aiTopics = redesigned ? autoTopics : analysisTopics;
 
   const totalInputs = filterCounts?.data.attributes.total || 0;
 

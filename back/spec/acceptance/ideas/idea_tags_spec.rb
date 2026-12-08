@@ -197,6 +197,13 @@ resource 'Input tags' do
         assert_status 200
         expect(response_data.dig(:attributes, :input_topic_id)).to eq({ parking.id.to_sym => 1, internal_tag.id.to_sym => 1 })
       end
+
+      example 'The public tag counts leave out the internal tags', document: false do
+        do_request(projects: [project.id])
+
+        assert_status 200
+        expect(response_data.dig(:attributes, :public_input_topic_id)).to eq({ parking.id.to_sym => 1 })
+      end
     end
 
     get 'web_api/v1/ideas/:id' do
@@ -256,6 +263,13 @@ resource 'Input tags' do
 
         assert_status 200
         expect(response_data.dig(:attributes, :input_topic_id)).to eq({ safety.id.to_sym => 2, parking.id.to_sym => 1 })
+      end
+
+      example 'The public tag counts leave out the auto tags, for a manager too', document: false do
+        do_request(projects: [project.id])
+
+        assert_status 200
+        expect(response_data.dig(:attributes, :public_input_topic_id)).to eq({ safety.id.to_sym => 2 })
       end
     end
 

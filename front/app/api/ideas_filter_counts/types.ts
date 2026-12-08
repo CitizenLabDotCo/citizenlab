@@ -19,6 +19,10 @@ export interface IIdeasFilterCounts {
       input_topic_id: {
         [key: string]: number;
       };
+      /** The public tags, without their auto tags: the tags as residents see them. */
+      public_input_topic_id: {
+        [key: string]: number;
+      };
       assignee_id?: {
         [key: string]: number;
       };

@@ -41,6 +41,20 @@ describe Facets::IdeaInputTopic do
       expect(counts).to eq({ parent_topic.id => 1, child_topic.id => 1 })
     end
 
+    it 'only counts the given taggings' do
+      auto_tagged = create(:idea, project:)
+      IdeasInputTopic.create!(idea: auto_tagged, input_topic: other_topic, auto_tagging_method: 'nlp_topic')
+      create(:idea, project:, input_topics: [other_topic])
+
+      counts = described_class.new(taggings: IdeasInputTopic.where(auto_tagging_method: nil)).counts(Idea.all)
+
+      expect(counts).to eq({ other_topic.id => 1 })
+    end
+
+    it 'counts under the given key' do
+      expect(described_class.new(key: 'public_input_topic_id').key).to eq 'public_input_topic_id'
+    end
+
     it 'only counts the ideas in the scope' do
       create(:idea, project:, input_topics: [other_topic])
       create(:idea, input_topics: [other_topic])
