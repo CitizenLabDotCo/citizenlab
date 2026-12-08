@@ -41,6 +41,8 @@ export interface IPhaseQuestionData {
     new_inputs_count: number | null;
     // The cited inputs that were deleted since the answer was made.
     deleted_input_ids: string[];
+    // The files sent with the question. The question can be empty with files.
+    files: { id: string; name: string; size: number }[];
   };
   relationships: {
     chat: { data: { id: string; type: 'phase_chat' } | null };

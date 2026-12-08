@@ -17,6 +17,8 @@ interface AskPhaseQuestion {
   // The parameters the inputs are listed with, so AI reads the same inputs.
   // Left out in a chat, AI reads the inputs of the chat's last question.
   filters?: IIdeaQueryParameters<string | string[]>;
+  // Uploaded files to send with the question (see useAddPhaseQuestionFile).
+  fileIds?: string[];
 }
 
 const askPhaseQuestion = ({
@@ -24,11 +26,12 @@ const askPhaseQuestion = ({
   question,
   chatId,
   filters,
+  fileIds,
 }: AskPhaseQuestion) =>
   fetcher<IPhaseQuestion>({
     path: `/phases/${phaseId}/questions`,
     action: 'post',
-    body: { question, chat_id: chatId, filters },
+    body: { question, chat_id: chatId, filters, file_ids: fileIds },
   });
 
 /** Asks AI a question about the listed inputs, in a chat. */

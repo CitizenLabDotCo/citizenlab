@@ -11,6 +11,7 @@ export interface PreCheckParameters {
   // The same as when asking: in a chat without filters, the chat's inputs.
   chatId?: string;
   filters?: IIdeaQueryParameters<string | string[]>;
+  fileIds?: string[];
 }
 
 export interface IPhaseQuestionPreCheck {
@@ -22,6 +23,8 @@ export interface IPhaseQuestionPreCheck {
       listed_count: number;
       // False when the inputs hold more text than AI reads at once.
       fits: boolean;
+      // False when the inputs fit, but not with the files.
+      files_fit: boolean;
     };
   };
 }

@@ -43,7 +43,7 @@ const AnswerActions = ({
   const updateFeedback = useUpdatePhaseQuestionFeedback();
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<number>();
-  const { inputs_count, feedback, created_at, generated_at } =
+  const { inputs_count, feedback, created_at, generated_at, files } =
     question.attributes;
   const { time, fullTime } = useAnswerTime(generated_at ?? created_at);
 
@@ -64,16 +64,22 @@ const AnswerActions = ({
       feedback: feedback === value ? null : value,
     });
 
+  const fileCount = files.length;
   // Inputs that came in later count too: the answer did not read them.
   const read =
     allCount === undefined || inputs_count >= allCount
-      ? formatMessage(messages.readAll, {
-          countLabel: countLabel(inputs_count),
-        })
-      : formatMessage(messages.readSome, {
-          count: inputs_count,
-          countLabel: countLabel(allCount),
-        });
+      ? formatMessage(
+          fileCount ? messages.readAllWithFiles : messages.readAll,
+          { countLabel: countLabel(inputs_count), files: fileCount }
+        )
+      : formatMessage(
+          fileCount ? messages.readSomeWithFiles : messages.readSome,
+          {
+            count: inputs_count,
+            countLabel: countLabel(allCount),
+            files: fileCount,
+          }
+        );
 
   return (
     <AnswerMeta

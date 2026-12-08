@@ -422,4 +422,55 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.commentsCount',
     defaultMessage: '{count, plural, one {# comment} other {# comments}}',
   },
+  addFiles: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.addFiles',
+    defaultMessage: 'Add files',
+  },
+  filesFull: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.filesFull',
+    defaultMessage: 'Up to 5 files. Remove one to add another',
+  },
+  fileUploading: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.fileUploading',
+    defaultMessage: 'Uploading…',
+  },
+  fileWrongType: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.fileWrongType',
+    defaultMessage: 'Use a PDF, Word or text file',
+  },
+  fileTooLarge: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.fileTooLarge',
+    defaultMessage: 'Over 20 MB',
+  },
+  fileUploadFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.fileUploadFailed',
+    defaultMessage: 'Could not upload',
+  },
+  removeFile: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.removeFile',
+    defaultMessage: 'Remove {name}',
+  },
+  cancelUpload: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.cancelUpload',
+    defaultMessage: 'Cancel the upload of {name}',
+  },
+  waitForFiles: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.waitForFiles',
+    defaultMessage: 'Wait for the files to upload',
+  },
+  filesTooLong: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.filesTooLong',
+    defaultMessage:
+      'Too much to read at once with these files. Remove a file or narrow the list.',
+  },
+  readAllWithFiles: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.readAllWithFiles',
+    defaultMessage:
+      'Read all {countLabel} and {files, plural, one {# file} other {# files}}',
+  },
+  readSomeWithFiles: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.readSomeWithFiles',
+    defaultMessage:
+      'Read {count} of {countLabel} and {files, plural, one {# file} other {# files}}',
+  },
 });

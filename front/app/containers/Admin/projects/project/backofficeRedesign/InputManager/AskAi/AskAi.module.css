@@ -175,6 +175,14 @@
   white-space: pre-wrap;
 }
 
+/* A file sent with the question: a line above its text, Small 12/16. */
+.sentFile {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--gv-text-secondary);
+}
+
 .contextNote {
   composes: small from '../../../../../../../design-system/typography.module.css';
   margin: 0;

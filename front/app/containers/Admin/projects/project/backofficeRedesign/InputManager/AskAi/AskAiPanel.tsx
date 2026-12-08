@@ -20,14 +20,17 @@ import { useIntl } from 'utils/cl-intl';
 import styles from './AskAi.module.css';
 import ChatHeader from './ChatHeader';
 import CitedInputPane from './CitedInputPane';
+import ComposerFiles from './ComposerFiles';
 import errorCode from './errorCode';
 import isConnectionError from './isConnectionError';
 import messages from './messages';
+import { ACCEPTED_EXTENSIONS } from './questionFiles';
 import QuestionTurn from './QuestionTurn';
 import { nextScope, scopeFilters, ScopeSources } from './scope';
 import ScopeMenu from './ScopeMenu';
 import { AskAi } from './useAskAi';
 import { MAX_WIDTH, MIN_WIDTH } from './usePanelWidth';
+import useQuestionFiles from './useQuestionFiles';
 
 const SUGGESTIONS = [
   messages.suggestionCommon,
@@ -84,6 +87,10 @@ const AskAiPanel = ({
   const ask = useAskPhaseQuestion();
   const regenerate = useRegeneratePhaseQuestion();
   const [draft, setDraft] = useState('');
+  const questionFiles = useQuestionFiles(phaseId);
+  const fileIds = questionFiles.readyIds.length
+    ? questionFiles.readyIds
+    : undefined;
   const bodyRef = useRef<HTMLDivElement>(null);
 
   // A chat deleted elsewhere shows as a new chat.
@@ -97,7 +104,7 @@ const AskAiPanel = ({
   const showsPaneOnly = !!citation && !isExpanded;
 
   const { data: preCheck } = usePhaseQuestionPreCheck(
-    { phaseId, chatId, filters },
+    { phaseId, chatId, filters, fileIds },
     { enabled: canAsk }
   );
   const scopeCounts = {
@@ -114,6 +121,9 @@ const AskAiPanel = ({
     : (scope === 'list' ? scopeCounts.listed : scopeCounts[scope]) === 0 ||
       askCode === 'no_inputs';
   const isTooMany = checked ? !checked.fits : askCode === 'too_many_inputs';
+  const isFilesTooLong = checked
+    ? checked.fits && !checked.files_fit
+    : askCode === 'files_too_large';
   const isAnswering =
     ask.isPending ||
     regenerate.isPending ||
@@ -124,13 +134,19 @@ const AskAiPanel = ({
     ? formatMessage(messages.nothingToRead, { inputTerm })
     : isTooMany
     ? formatMessage(messages.tooMany, { inputTerm })
+    : isFilesTooLong
+    ? formatMessage(messages.filesTooLong)
     : undefined;
   const lockedMessage = canAsk
     ? undefined
     : formatMessage(messages.questionsLocked);
-  const askDisabledReason =
-    lockedMessage ??
-    (isAnswering ? formatMessage(messages.waitForAnswer) : note);
+  // Sending waits for the answer, then for the files to upload.
+  const pendingReason = isAnswering
+    ? formatMessage(messages.waitForAnswer)
+    : questionFiles.isUploading
+    ? formatMessage(messages.waitForFiles)
+    : undefined;
+  const askDisabledReason = lockedMessage ?? (pendingReason || note);
 
   // Keeps the latest question in view as questions are added.
   useEffect(() => {
@@ -142,6 +158,7 @@ const AskAiPanel = ({
     ask.mutate(variables, {
       onSuccess: (asked) => {
         setDraft('');
+        questionFiles.clear();
         const askedChatId = asked.data.relationships.chat.data?.id;
         if (askedChatId) dispatch({ type: 'asked', chatId: askedChatId });
       },
@@ -149,7 +166,7 @@ const AskAiPanel = ({
 
   const send = (question: string) => {
     if (askDisabledReason) return;
-    askWith({ phaseId, question, chatId, filters });
+    askWith({ phaseId, question, chatId, filters, fileIds });
   };
 
   // A request that failed before AI could answer, said in the thread. The
@@ -157,7 +174,10 @@ const AskAiPanel = ({
   const askedWith = ask.variables;
   const regeneratedWith = regenerate.variables;
   const askFailed =
-    ask.isError && askCode !== 'no_inputs' && askCode !== 'too_many_inputs';
+    ask.isError &&
+    askCode !== 'no_inputs' &&
+    askCode !== 'too_many_inputs' &&
+    askCode !== 'files_too_large';
   const failure =
     askFailed && askedWith
       ? { error: ask.error, retry: () => askWith(askedWith) }
@@ -284,10 +304,27 @@ const AskAiPanel = ({
             onSend={send}
             sendLabel={formatMessage(messages.send)}
             placeholder={formatMessage(messages.questionPlaceholder)}
-            isPending={isAnswering}
-            pendingReason={formatMessage(messages.waitForAnswer)}
+            isPending={!!pendingReason}
+            pendingReason={pendingReason}
             note={note}
             lockedMessage={lockedMessage}
+            canSendWithoutText={!!fileIds}
+            attachments={
+              questionFiles.files.length > 0 && (
+                <ComposerFiles
+                  files={questionFiles.files}
+                  onRemove={questionFiles.remove}
+                />
+              )
+            }
+            attach={{
+              label: formatMessage(messages.addFiles),
+              acceptedFileTypes: ACCEPTED_EXTENSIONS,
+              onSelect: questionFiles.add,
+              disabledReason: questionFiles.isFull
+                ? formatMessage(messages.filesFull)
+                : undefined,
+            }}
             header={
               <ScopeMenu
                 scope={scope}

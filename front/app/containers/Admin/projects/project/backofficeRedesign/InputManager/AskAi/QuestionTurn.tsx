@@ -70,6 +70,7 @@ const QuestionTurn = ({
     new_inputs_count,
     deleted_input_ids,
     quotes,
+    files,
   } = question.attributes;
   const cited = answer ? citedIds(answer) : [];
   // A deleted input does not open, so moving between sources skips it.
@@ -81,7 +82,16 @@ const QuestionTurn = ({
   return (
     <div className={styles.turn}>
       <div className={styles.asked}>
-        <p className={styles.question}>{question.attributes.question}</p>
+        {(question.attributes.question || files.length > 0) && (
+          <div className={styles.question}>
+            {files.map((file) => (
+              <span key={file.id} className={styles.sentFile}>
+                {file.name}
+              </span>
+            ))}
+            {question.attributes.question}
+          </div>
+        )}
         <p className={styles.contextNote}>
           {formatMessage(messages.addedToContext, {
             countLabel: countLabel(inputs_count),

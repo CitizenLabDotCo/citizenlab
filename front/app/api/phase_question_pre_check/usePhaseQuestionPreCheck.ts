@@ -10,11 +10,16 @@ import {
   PreCheckParameters,
 } from './types';
 
-const fetchPreCheck = ({ phaseId, chatId, filters }: PreCheckParameters) =>
+const fetchPreCheck = ({
+  phaseId,
+  chatId,
+  filters,
+  fileIds,
+}: PreCheckParameters) =>
   fetcher<IPhaseQuestionPreCheck>({
     path: `/phases/${phaseId}/questions/pre_check`,
     action: 'post',
-    body: { chat_id: chatId, filters },
+    body: { chat_id: chatId, filters, file_ids: fileIds },
   });
 
 /** Whether a question can be asked about these inputs, before it is written. */
