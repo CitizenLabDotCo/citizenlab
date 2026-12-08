@@ -10964,6 +10964,31 @@
     "verified_at": "2026-12-08T08:58:00.060001Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportButton": {
+    "state": "verified",
+    "verified_at": "2026-12-08T14:12:37.511634Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-08T14:12:37.511634Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-08T14:12:37.511634Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhases": {
+    "state": "verified",
+    "verified_at": "2026-12-08T14:12:37.511634Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhasesDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-08T14:12:37.511634Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCountsPhaseDates": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:15.650457Z",
@@ -11059,9 +11084,24 @@
     "verified_at": "2026-12-01T09:58:15.650457Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.reportTemplatePhase": {
+    "state": "verified",
+    "verified_at": "2026-12-08T14:12:37.511634Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.retryListLoad": {
     "state": "verified",
     "verified_at": "2026-11-16T10:26:08.256365Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratch": {
+    "state": "verified",
+    "verified_at": "2026-12-08T14:12:37.511634Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratchDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-08T14:12:37.511634Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.cause": {
