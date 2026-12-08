@@ -69,6 +69,17 @@ RSpec.shared_examples 'location_trackable_participation' do |factory_name: nil|
 
         expect(ParticipationLocation.where(trackable: trackable)).to be_empty
       end
+
+      it 'leaves the location out of exports for a deleted participation that still has one' do
+        SettingsService.new.activate_feature!('participation_location_tracking')
+        Current.location_headers = { country_code: 'BE', city: 'Brussels' }
+        trackable.save!
+        # Skips the callbacks, like a participation deleted before they existed.
+        trackable.update_column(:publication_status, 'deleted')
+
+        expect(trackable.reload.participation_location).to be_present
+        expect(trackable.participation_location_for_export(:city)).to be_nil
+      end
     end
 
     it 'does not prevent creation when tracking fails' do

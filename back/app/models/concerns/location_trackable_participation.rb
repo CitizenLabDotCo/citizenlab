@@ -14,9 +14,10 @@ module LocationTrackableParticipation
 
   # The value of one ParticipationLocation::EXPORT_COLUMNS attribute for
   # exports. Blank when the participant chose to post anonymously, since the
-  # location could identify them.
+  # location could identify them, and for deleted comments, which may still
+  # have one from before deleting removed it.
   def participation_location_for_export(attribute)
-    return if try(:anonymous?)
+    return if try(:anonymous?) || try(:deleted?)
 
     participation_location&.export_value(attribute)
   end
