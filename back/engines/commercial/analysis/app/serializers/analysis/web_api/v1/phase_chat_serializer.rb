@@ -3,10 +3,19 @@
 class Analysis::WebApi::V1::PhaseChatSerializer < WebApi::V1::BaseSerializer
   set_type :phase_chat
 
-  attributes :updated_at
+  attributes :name, :updated_at
 
-  # A chat is named after its first question.
-  attribute :title do |chat|
-    chat.questions.min_by(&:created_at)&.question
+  # Where the chat is: its phase and project, to list chats of other places.
+  attribute :phase_title_multiloc do |chat|
+    chat.phase.title_multiloc
+  end
+
+  attribute :project_title_multiloc do |chat|
+    chat.phase.project.title_multiloc
+  end
+
+  belongs_to :phase, serializer: WebApi::V1::PhaseSerializer
+  has_one :project, serializer: WebApi::V1::ProjectSerializer do |chat|
+    chat.phase.project
   end
 end

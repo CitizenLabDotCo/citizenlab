@@ -45,6 +45,10 @@ Analysis::Engine.routes.draw do
         end
         resources :chats, only: %i[index], controller: 'phase_chats'
       end
+
+      resources :chats, only: %i[index update destroy] do
+        post :restore, on: :member
+      end
     end
   end
 end

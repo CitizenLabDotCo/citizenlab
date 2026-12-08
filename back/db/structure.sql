@@ -1463,7 +1463,9 @@ CREATE TABLE public.analysis_chats (
     phase_id uuid NOT NULL,
     user_id uuid,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    name character varying,
+    deleted_at timestamp(6) without time zone
 );
 
 
@@ -11416,6 +11418,7 @@ ALTER TABLE ONLY public.analysis_questions
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208120100'),
 ('20261208100100'),
 ('20261208090100'),
 ('20261203160101'),

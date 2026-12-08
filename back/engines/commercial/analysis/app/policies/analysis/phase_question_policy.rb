@@ -6,8 +6,13 @@ module Analysis
   # The record is the phase. Answers quote the inputs, so only those who
   # manage the project read them, and only where AI questions are on.
   class PhaseQuestionPolicy < ApplicationPolicy
+    def self.ai_questions_on?
+      configuration = AppConfiguration.instance
+      configuration.feature_activated?('analysis') && configuration.feature_activated?('ask_a_question')
+    end
+
     def index?
-      active? && ai_questions_on? && can_moderate?
+      active? && self.class.ai_questions_on? && can_moderate?
     end
 
     def show?
@@ -31,11 +36,6 @@ module Analysis
     end
 
     private
-
-    def ai_questions_on?
-      configuration = AppConfiguration.instance
-      configuration.feature_activated?('analysis') && configuration.feature_activated?('ask_a_question')
-    end
 
     def can_moderate?
       project = record&.project

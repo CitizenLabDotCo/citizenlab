@@ -48,7 +48,7 @@ module Analysis
           return render_error(:no_analysis) if !analysis
 
           question = ActiveRecord::Base.transaction do
-            chat ||= Chat.create!(phase: @phase, user: current_user)
+            chat ||= Chat.create!(phase: @phase, user: current_user, name: Chat.name_for(params.require(:question)))
             chat.touch
             create_question(analysis, chat, input_ids.first(CitedQuestionService::MAX_INPUTS), filters)
           end

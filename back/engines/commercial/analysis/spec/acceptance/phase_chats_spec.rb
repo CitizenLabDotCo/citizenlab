@@ -4,7 +4,7 @@ require 'rails_helper'
 require 'rspec_api_documentation/dsl'
 
 resource 'Phase chats' do
-  explanation 'A manager\'s chats with AI about the inputs of a phase, named after their first question.'
+  explanation 'A manager\'s chats with AI about the inputs of a phase, named after their first question until renamed.'
 
   before do
     header 'Content-Type', 'application/json'
@@ -33,7 +33,7 @@ resource 'Phase chats' do
 
   get 'web_api/v1/phases/:phase_id/chats' do
     let!(:older_chat) { create(:analysis_chat, phase:, user: moderator, updated_at: 2.days.ago) }
-    let!(:latest_chat) { create(:analysis_chat, phase:, user: moderator, updated_at: 1.hour.ago) }
+    let!(:latest_chat) { create(:analysis_chat, phase:, user: moderator, name: 'Trees', updated_at: 1.hour.ago) }
 
     before do
       ask(older_chat, 'Who took part?', created_at: 2.days.ago)
@@ -42,12 +42,18 @@ resource 'Phase chats' do
       ask(create(:analysis_chat, phase:, user: create(:admin)), 'Not mine', created_at: 1.hour.ago)
       ask(create(:analysis_chat, user: moderator), 'Another phase', created_at: 1.hour.ago)
       create(:analysis_chat, phase:, user: moderator)
+      ask(create(:analysis_chat, phase:, user: moderator, deleted_at: 1.minute.ago), 'Deleted', created_at: 1.hour.ago)
     end
 
     example_request 'List the user\'s chats, the latest first' do
       assert_status 200
       expect(response_data.pluck(:id)).to eq [latest_chat.id, older_chat.id]
-      expect(response_data.first[:attributes][:title]).to eq 'What about trees?'
+      expect(response_data.first[:attributes]).to include(
+        name: 'Trees',
+        phase_title_multiloc: phase.title_multiloc.symbolize_keys,
+        project_title_multiloc: project.title_multiloc.symbolize_keys
+      )
+      expect(response_data.first.dig(:relationships, :phase, :data, :id)).to eq phase.id
     end
 
     context 'when the user does not manage the project' do

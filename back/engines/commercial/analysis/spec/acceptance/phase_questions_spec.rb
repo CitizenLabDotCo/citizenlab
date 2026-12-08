@@ -48,7 +48,7 @@ resource 'Phase questions' do
       expect(asked.inputs_ids).to eq [new_idea.id, old_idea.id, other_idea.id]
       expect(asked.listed_filters).to eq({ 'projects' => [project.id], 'phase' => phase.id })
       expect(asked.analysis).to have_attributes(project:, main_custom_field: nil)
-      expect(asked.chat).to have_attributes(phase:, user: moderator)
+      expect(asked.chat).to have_attributes(phase:, user: moderator, name: 'What do people ask for most?')
       expect(response_data.dig(:relationships, :chat, :data, :id)).to eq asked.chat_id
     end
 
@@ -94,6 +94,14 @@ resource 'Phase questions' do
         let(:chat) { create(:analysis_chat, phase:, user: create(:admin)) }
 
         example_request '[error] Follow up in a chat of someone else', document: false do
+          assert_status 404
+        end
+      end
+
+      context 'when the chat was deleted' do
+        before { chat.update!(deleted_at: Time.current) }
+
+        example_request '[error] Follow up in a deleted chat', document: false do
           assert_status 404
         end
       end
