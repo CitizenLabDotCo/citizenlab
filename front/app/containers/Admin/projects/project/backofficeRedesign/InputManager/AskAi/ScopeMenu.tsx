@@ -1,7 +1,7 @@
 import React from 'react';
 
-import Button from 'design-system/Button';
 import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
+import ScopeChip from 'design-system/ScopeChip';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -60,9 +60,7 @@ const ScopeMenu = ({
 
   return (
     <MenuTrigger>
-      <Button variant="quietSubtle" size={28} icon="list-14" hasMenu>
-        {`${chipLabels[scope]} · ${phaseTitle}`}
-      </Button>
+      <ScopeChip value={chipLabels[scope]} phase={phaseTitle} />
       <Menu
         aria-label={formatMessage(messages.changeScope)}
         selectionMode="single"
