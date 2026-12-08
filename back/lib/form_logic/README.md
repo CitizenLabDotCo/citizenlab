@@ -45,7 +45,7 @@ foreign key (`FormLogic::Store`):
 
 | Table | Holds |
 |---|---|
-| `form_logic_rules` | One rule: its owner (`page_id` for a jump, `field_id` for display/required_if), `action`, `position`, `match` (all/any), and for a jump `target_page_id` or `target_end` |
+| `form_logic_rules` | One rule: its owner (`jump_from_page_id` for a jump, `field_id` for display/required_if; see `FormLogicRule`), `action`, `position`, `match` (all/any), and for a jump `target_page_id` or `target_end` |
 | `form_logic_conditions` | The rule's conditions: `operator`, `source_field_id`, `value` (literals only) |
 | `form_logic_condition_options` | The options in a condition's list |
 

@@ -311,7 +311,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     FormLogicRule.where(form_id: copied_custom_form_ids).map do |rule|
       yml_rule = {
         'form_ref' => lookup_ref(rule.form_id, :custom_form),
-        'page_ref' => lookup_ref(rule.page_id, :custom_field),
+        'jump_from_page_ref' => lookup_ref(rule.jump_from_page_id, :custom_field),
         'field_ref' => lookup_ref(rule.field_id, :custom_field),
         'action' => rule.action,
         'position' => rule.position,
