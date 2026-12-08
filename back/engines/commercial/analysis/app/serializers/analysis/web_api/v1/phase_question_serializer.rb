@@ -3,8 +3,9 @@
 class Analysis::WebApi::V1::PhaseQuestionSerializer < WebApi::V1::BaseSerializer
   set_type :phase_question
 
-  # The answer cites inputs as `[<input id>]`.
-  attributes :question, :answer, :created_at, :feedback
+  # The answer cites inputs as `[<input id>]`. It was made at `generated_at`,
+  # later than `created_at` when it was made again.
+  attributes :question, :answer, :created_at, :generated_at, :feedback
 
   # Set on cited answers: what the LLM looked for, how many of the inputs it
   # read were relevant, and questions to ask next.

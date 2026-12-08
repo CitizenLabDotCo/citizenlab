@@ -304,6 +304,7 @@ resource 'Phase questions' do
         looked_for: 'Contributions about parking.',
         matched_count: 1,
         follow_ups: ['Where?'],
+        generated_at: Time.zone.parse('2026-12-07 14:32'),
         insight_attributes: { analysis:, filters: {}, inputs_ids: [new_idea.id], custom_field_ids: {} }
       )
     end
@@ -334,6 +335,7 @@ resource 'Phase questions' do
           follow_ups: ['Where?'],
           feedback: nil
         )
+        expect(Time.zone.parse(response_data.last.dig(:attributes, :generated_at))).to eq Time.zone.parse('2026-12-07 14:32')
       end
 
       context 'when the user does not manage the project' do
