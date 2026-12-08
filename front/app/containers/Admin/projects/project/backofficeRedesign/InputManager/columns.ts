@@ -31,7 +31,6 @@ export type ColumnKey =
 interface Column {
   label: MessageDescriptor;
   sort?: Sort;
-  mark?: boolean;
 }
 
 export const COLUMNS: Record<ColumnKey, Column> = {
@@ -61,8 +60,9 @@ export const COLUMNS: Record<ColumnKey, Column> = {
     sort: 'baskets_count',
   },
   budget: { label: postManagerMessages.cost, sort: 'budget' },
-  replied: { label: messages.repliedMark, mark: true },
-  imported: { label: postManagerMessages.imported, mark: true },
+  replied: { label: messages.repliedMark, sort: 'official_feedbacks_count' },
+  // Imports live in an add-on's own table, so the list can't be sorted by it.
+  imported: { label: postManagerMessages.imported },
 };
 
 const COLUMN_ORDER: ColumnKey[] = [
@@ -139,6 +139,6 @@ export const getColumns = (
       ? votingColumns.filter(
           (column) => column !== 'budget' && column !== 'participants'
         )
-      : ['status', 'imported'],
+      : ['status'],
   };
 };

@@ -66,6 +66,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.optionLabel',
     defaultMessage: 'Title',
   },
+  optionImageLabel: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.MethodSection.optionImageLabel',
+    defaultMessage: 'Image (optional)',
+  },
   optionPlaceholder: {
     id: 'app.containers.Admin.projects.project.optionPlaceholder',
     defaultMessage: 'e.g. A new playground in the park',

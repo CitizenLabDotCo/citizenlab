@@ -35,6 +35,8 @@ const COLUMN_WIDTHS: Partial<Record<ColumnKey, number>> = {
   picks: 80,
   offlinePicks: 80,
   comments: 112,
+  replied: 96,
+  imported: 96,
 };
 const COLUMN_WIDTH = 120;
 
@@ -88,33 +90,31 @@ const HeaderRow = ({
       >
         {capitalizedTerm}
       </ColumnHeader>
-      {columns
-        .filter((column) => !COLUMNS[column].mark)
-        .map((column) => {
-          const { label, sort: columnSort } = COLUMNS[column];
-          const columnLabel = formatMessage(label);
+      {columns.map((column) => {
+        const { label, sort: columnSort } = COLUMNS[column];
+        const columnLabel = formatMessage(label);
 
-          return (
-            <ColumnHeader
-              key={column}
-              id={column}
-              defaultWidth={COLUMN_WIDTHS[column] ?? COLUMN_WIDTH}
-              showChevron={false}
-              sortDirection={columnSort && sortDirectionOf(columnSort)}
-              sortAction={
-                columnSort &&
-                sortAction(
-                  columnSort,
-                  formatMessage(messages.orderByColumn, {
-                    column: columnLabel,
-                  })
-                )
-              }
-            >
-              {columnLabel}
-            </ColumnHeader>
-          );
-        })}
+        return (
+          <ColumnHeader
+            key={column}
+            id={column}
+            defaultWidth={COLUMN_WIDTHS[column] ?? COLUMN_WIDTH}
+            showChevron={false}
+            sortDirection={columnSort && sortDirectionOf(columnSort)}
+            sortAction={
+              columnSort &&
+              sortAction(
+                columnSort,
+                formatMessage(messages.orderByColumn, {
+                  column: columnLabel,
+                })
+              )
+            }
+          >
+            {columnLabel}
+          </ColumnHeader>
+        );
+      })}
     </TableHeader>
   );
 };

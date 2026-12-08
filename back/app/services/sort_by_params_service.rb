@@ -48,6 +48,8 @@ class SortByParamsService
     when '-comments_count' then scope.order(comments_count: :asc)
     when 'budget' then scope.order(budget: :desc)
     when '-budget' then scope.order(budget: :asc)
+    when 'official_feedbacks_count' then scope.order(official_feedbacks_count: :desc)
+    when '-official_feedbacks_count' then scope.order(official_feedbacks_count: :asc)
     else
       raise ApiError.new(:unsupported_sort_parameter, status: 400)
     end

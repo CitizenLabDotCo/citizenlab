@@ -39,6 +39,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.linkInputs',
     defaultMessage: 'Import',
   },
+  nOptions: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.nOptions',
+    defaultMessage: '{count, plural, one {# option} other {# options}}',
+  },
   createForm: {
     id: 'app.containers.Admin.projects.project.createForm',
     defaultMessage: 'Create form',

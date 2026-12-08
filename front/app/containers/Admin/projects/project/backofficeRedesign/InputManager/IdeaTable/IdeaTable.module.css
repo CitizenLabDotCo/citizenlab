@@ -4,10 +4,6 @@
   padding: var(--gv-space-16) 0;
 }
 
-.markIcon {
-  color: var(--gv-icon-tertiary);
-}
-
 .tags {
   display: flex;
   align-items: center;
