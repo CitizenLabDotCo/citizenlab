@@ -109,4 +109,17 @@ describe('SourceProperties', () => {
     expect(screen.getByText('Status')).toBeInTheDocument();
     expect(screen.queryByText('Assignee')).not.toBeInTheDocument();
   });
+
+  it('shows the empty label of a property that has one', () => {
+    render(
+      <SourceProperties
+        items={[
+          { label: 'Auto tags', value: null, emptyLabel: 'No auto tags' },
+        ]}
+      />
+    );
+
+    expect(screen.getByText('Auto tags')).toBeInTheDocument();
+    expect(screen.getByText('No auto tags')).toBeInTheDocument();
+  });
 });

@@ -16,6 +16,13 @@
   transition-timing-function: var(--gv-motion-easing-standard);
 }
 
+.size24 {
+  height: var(--gv-size-24);
+  padding: 0 var(--gv-space-8);
+  gap: var(--gv-space-4);
+  border-radius: var(--gv-radius-6);
+}
+
 .size28 {
   height: var(--gv-size-28);
   padding: 0 var(--gv-space-12);
@@ -32,6 +39,10 @@
 /* Without a label: a square. */
 .unlabelled {
   padding: 0;
+}
+
+.unlabelled.size24 {
+  width: var(--gv-size-24);
 }
 
 .unlabelled.size28 {
@@ -127,6 +138,25 @@
 .quiet[data-pressed] {
   background: var(--gv-surface-pressed);
   color: var(--gv-text-primary);
+}
+
+/* Quiet link */
+.quietLink {
+  color: var(--gv-text-link);
+}
+
+.quietLink .icon,
+.quietLink .chevron {
+  color: var(--gv-icon-tertiary);
+}
+
+.quietLink[data-hovered]:not([aria-disabled='true']) {
+  background: var(--gv-surface-hovered);
+}
+
+.quietLink[data-pressed] {
+  background: var(--gv-surface-pressed);
+  color: var(--gv-text-link-pressed);
 }
 
 /* Quiet subtle: tertiary text, for a secondary control at the end of a row. */

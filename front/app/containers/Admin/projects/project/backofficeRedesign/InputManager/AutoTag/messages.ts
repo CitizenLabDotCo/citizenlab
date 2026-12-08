@@ -215,6 +215,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noAutoTagsYet',
     defaultMessage: 'No auto tags yet',
   },
+  noAutoTags: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noAutoTags',
+    defaultMessage: 'No auto tags',
+  },
   tagChangeFailed: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagChangeFailed',
     defaultMessage: 'The tag could not be changed. Try again.',

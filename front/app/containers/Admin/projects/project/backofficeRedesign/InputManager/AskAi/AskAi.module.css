@@ -359,5 +359,5 @@
 .citedInputMeta {
   composes: small from '../../../../../../../design-system/typography.module.css';
   margin: 0;
-  color: var(--gv-text-tertiary);
+  color: var(--gv-text-secondary);
 }

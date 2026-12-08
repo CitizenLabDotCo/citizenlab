@@ -18,6 +18,9 @@ export type ButtonVariant =
   | 'primary'
   | 'secondary'
   | 'quiet'
+  // Link-coloured text with no fill: a way out of a view, such as Back to
+  // answer or Manage this idea.
+  | 'quietLink'
   // Tertiary text with no fill: a secondary control at the end of a row.
   | 'quietSubtle'
   | 'danger'
@@ -34,7 +37,7 @@ type LabelProps =
 
 export type ButtonProps = LabelProps & {
   variant?: ButtonVariant;
-  size?: 28 | 32;
+  size?: 24 | 28 | 32;
   fullWidth?: boolean;
   icon?: IconName;
   trailingIcon?: IconName;

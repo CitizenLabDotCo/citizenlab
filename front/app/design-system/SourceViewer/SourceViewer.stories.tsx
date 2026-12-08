@@ -16,7 +16,7 @@ const idea = (
         { label: 'Status', value: 'Proposed' },
         { label: 'Assignee', value: 'Wiet' },
         { label: 'Source', value: 'Online' },
-        { label: 'Auto tags', value: 'Cycling' },
+        { label: 'Auto tags', value: null, emptyLabel: 'No auto tags' },
       ]}
     />
   </>

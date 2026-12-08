@@ -95,6 +95,10 @@ const CitedIdea = ({ ideaId, projectId, type, quote }: Props) => {
           {
             label: formatMessage(autoTagMessages.autoTags),
             value: autoTags.length > 0 ? autoTags.join(', ') : null,
+            emptyLabel:
+              autoTagIds.length === 0
+                ? formatMessage(autoTagMessages.noAutoTags)
+                : undefined,
           },
         ]}
       />

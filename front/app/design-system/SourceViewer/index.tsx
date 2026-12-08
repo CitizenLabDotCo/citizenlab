@@ -59,8 +59,8 @@ const SourceViewer = (props: Props) => {
       <div className={styles.header}>
         {props.placement === 'panel' && (
           <Button
-            variant="quiet"
-            size={28}
+            variant="quietLink"
+            size={24}
             icon="chevron-left-16"
             onPress={props.onBack}
           >
@@ -92,7 +92,7 @@ const SourceViewer = (props: Props) => {
         <div className={styles.sheet}>{children}</div>
       </div>
       <div className={styles.footer}>
-        <Button variant="quiet" size={28} onPress={action.onPress}>
+        <Button variant="quietLink" size={24} onPress={action.onPress}>
           {action.label}
         </Button>
       </div>
