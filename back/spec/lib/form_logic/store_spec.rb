@@ -103,32 +103,6 @@ RSpec.describe FormLogic::Store do
     end
   end
 
-  describe '.write_field!' do
-    it "replaces the field's logic and keeps the logic of the other fields" do
-      page2.update!(logic: { 'next' => page4.id })
-
-      page1.update!(logic: { 'jumps' => [jump(often, :one_of, [never.id], goto: page3)] })
-      page1.update!(logic: { 'next' => page3.id })
-
-      expect(described_class.read(form)).to eq(page1.id => { 'next' => page3.id }, page2.id => { 'next' => page4.id })
-    end
-
-    it "removes the field's logic when it is assigned none" do
-      page1.update!(logic: { 'next' => page3.id })
-
-      page1.update!(logic: {})
-
-      expect(described_class.read(form)).to eq({})
-    end
-
-    it "reads the form's logic once, not once per field" do
-      page1.logic = { 'next' => page3.id }
-
-      expect(described_class).to receive(:read).once.and_call_original
-      described_class.write_field!(page1)
-    end
-  end
-
   describe '.write! and .read' do
     let(:fields) { form.custom_fields.order(:ordering).to_a }
 

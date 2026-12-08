@@ -23,14 +23,14 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
     describe 'page fields' do
       it 'returns correct logic values for a page field in full results' do
-        page_field.update!(logic: { 'next' => last_page_field.id })
+        store_field_logic(page_field, { 'next' => last_page_field.id })
         page_result = generator.generate_results[:results][result_index(page_field)]
         expect(page_result[:inputType]).to eq 'page'
         expect(page_result[:logic]).to eq({ nextPageNumber: 4, numQuestionsSkipped: 14 })
       end
 
       it 'uses the logic IDs correctly to flag hidden fields' do
-        page_field.update!(logic: { 'next' => mid_page_field2.id })
+        store_field_logic(page_field, { 'next' => mid_page_field2.id })
 
         logic_ids = [page_field.id]
         results_with_logic_ids = generator.generate_results(logic_ids: logic_ids)
@@ -51,8 +51,8 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
     describe 'linear scale fields' do
       it 'returns correct response numbers based on linear scale and page logic - example 1' do
-        mid_page_field1.update!(logic: { 'next' => last_page_field.id })
-        page_field.update!(logic: { 'jumps' => [
+        store_field_logic(mid_page_field1, { 'next' => last_page_field.id })
+        store_field_logic(page_field, { 'jumps' => [
           jump(linear_scale_field, :eq, 2, goto: mid_page_field2),
           jump(linear_scale_field, :absent, goto: last_page_field)
         ] })
@@ -77,7 +77,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       end
 
       it 'returns correct response numbers based on linear scale logic - example 2' do
-        page_field.update!(logic: { 'jumps' => [
+        store_field_logic(page_field, { 'jumps' => [
           jump(linear_scale_field, :eq, 3, goto: mid_page_field2),
           jump(linear_scale_field, :eq, 4, goto: last_page_field)
         ] })
@@ -99,7 +99,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       end
 
       it 'uses the logic IDs correctly to flag hidden fields' do
-        page_field.update!(logic: { 'jumps' => [
+        store_field_logic(page_field, { 'jumps' => [
           jump(linear_scale_field, :eq, 3, goto: mid_page_field2)
         ] })
 
@@ -122,7 +122,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
     describe 'select fields' do
       it 'returns correct response numbers based on select field logic' do
-        mid_page_field1.update!(logic: { 'jumps' => [
+        store_field_logic(mid_page_field1, { 'jumps' => [
           jump(select_field, :one_of, [select_field.options.first.id], goto: last_page_field),
           jump(select_field, :one_of, [select_field.options.second.id], goto: mid_page_field1)
         ] })
@@ -145,7 +145,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       end
 
       it 'uses the logic IDs correctly to flag hidden fields' do
-        mid_page_field1.update!(logic: { 'jumps' => [
+        store_field_logic(mid_page_field1, { 'jumps' => [
           jump(select_field, :one_of, [select_field.options.first.id], goto: last_page_field)
         ] })
 
@@ -240,7 +240,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'identifies which fields were seen per response when there is select logic' do
-      page1.update!(logic: { 'jumps' => [
+      store_field_logic(page1, { 'jumps' => [
         jump(page1_select, :one_of, [page1_select.options.first.id], goto: page5)
       ] })
 
@@ -260,7 +260,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'identifies which fields were seen per response when there is linear scale logic' do
-      page2.update!(logic: { 'jumps' => [
+      store_field_logic(page2, { 'jumps' => [
         jump(page2_linear_scale, :eq, 1, goto: page4)
       ] })
 
@@ -280,10 +280,10 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'identifies which fields were seen per response when there are multiple logic rules' do
-      page1.update!(logic: { 'jumps' => [
+      store_field_logic(page1, { 'jumps' => [
         jump(page1_select, :one_of, [page1_select.options.last.id], goto: page4)
       ] })
-      page2.update!(logic: { 'jumps' => [
+      store_field_logic(page2, { 'jumps' => [
         jump(page2_linear_scale, :present, goto: page5)
       ] })
 
