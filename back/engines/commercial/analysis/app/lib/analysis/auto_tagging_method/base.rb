@@ -86,6 +86,12 @@ module Analysis
       end
     end
 
+    # The inputs the method got through, also when it failed partway: their
+    # taggings are made.
+    def done_input_ids
+      @done_input_ids ||= Set.new
+    end
+
     def classify_input_text(input_text, topics)
       prompt = LLM::Prompt.new.fetch('fully_automated_classifier', inputs_text: input_text, topics: topics)
       chosen_topic = begin
@@ -131,8 +137,13 @@ module Analysis
           raise task.reason
         end
         assign_topic!(input_id, topic, tag_type)
+        done!(input_id)
         yield(input_id)
       end
+    end
+
+    def done!(input_ids)
+      done_input_ids.merge(Array(input_ids))
     end
 
     def filtered_inputs

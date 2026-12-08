@@ -93,8 +93,29 @@ RSpec.describe Analysis::AutoTagService do
     it 'fails the run when the method fails, applying nothing' do
       allow_any_instance_of(Analysis::AutoTaggingMethod::Sentiment).to receive(:sentiment_for_text).and_raise('LLM down')
 
-      expect(run!('sentiment').status).to eq 'failed'
+      expect(run!('sentiment')).to have_attributes(status: 'failed', done_count: 0, tags_count: 0)
       expect(IdeasInputTopic.auto).to be_empty
+    end
+
+    it 'counts the inputs it got through' do
+      allow_any_instance_of(Analysis::AutoTaggingMethod::Sentiment).to receive(:sentiment_for_text).and_return('POSITIVE')
+
+      expect(run!('sentiment')).to have_attributes(status: 'succeeded', done_count: 2)
+    end
+
+    it 'keeps the auto tags of the inputs it got through when the method fails partway' do
+      allow_any_instance_of(Analysis::AutoTaggingMethod::Sentiment).to receive(:sentiment_for_text).and_return('POSITIVE')
+      run!('sentiment')
+      answers = [-> { 'NEGATIVE' }, -> { raise 'LLM down' }]
+      allow_any_instance_of(Analysis::AutoTaggingMethod::Sentiment).to receive(:sentiment_for_text) { answers.shift.call }
+
+      run = run!('sentiment')
+
+      expect(run).to have_attributes(status: 'failed', done_count: 1, tags_count: 1)
+      expect(ideas.map { |idea| auto_tags(idea) }).to contain_exactly(
+        [['sentiment -', 'sentiment']],
+        [['sentiment +', 'sentiment']]
+      )
     end
   end
 

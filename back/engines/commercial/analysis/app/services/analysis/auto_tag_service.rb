@@ -9,7 +9,9 @@ module Analysis
   #
   # Running a method again on the same inputs replaces the auto tags it gave
   # them before, on the project tags and on the analysis. Manual tags, and the
-  # auto tags of other methods, stay.
+  # auto tags of other methods, stay. When the method fails partway, the inputs
+  # it got through get their new auto tags, and the others keep their old ones
+  # on the project tags.
   class AutoTagService
     # Methods that classify the inputs into tags the manager picked.
     LABEL_METHODS = %w[label_classification few_shot_classification].freeze
@@ -53,14 +55,17 @@ module Analysis
 
     def execute
       @run.update!(status: 'in_progress')
-      remove_previous_auto_tags!
-      @task.execute
+      remove_previous_taggings!
+      method = AutoTaggingMethod::Base.for_auto_tagging_method(auto_tagging_method, @task)
+      method.execute
 
-      if @task.reload.state == 'failed'
-        @run.update!(status: 'failed')
-      else
-        @run.update!(status: 'succeeded', tags_count: copy_taggings!)
-      end
+      failed = @task.reload.state == 'failed'
+      done_ids = failed ? method.done_input_ids.to_a : @run.input_ids
+      @run.update!(
+        status: failed ? 'failed' : 'succeeded',
+        tags_count: copy_taggings!(done_ids),
+        done_count: done_ids.size
+      )
     rescue StandardError => e
       ErrorReporter.report(e)
       @run.update!(status: 'failed')
@@ -72,26 +77,29 @@ module Analysis
       @task.auto_tagging_method
     end
 
-    def remove_previous_auto_tags!
+    # The method finds the taggings it made before and would keep them, so
+    # they go first. Its project tags go when its new taggings are copied.
+    def remove_previous_taggings!
       previous_tasks = AutoTaggingTask.where(analysis: @task.analysis, auto_tagging_method:).where.not(id: @task.id)
       Tagging.where(input_id: @run.input_ids, background_task_id: previous_tasks.select(:id)).delete_all
-      IdeasInputTopic.where(idea_id: @run.input_ids, auto_tagging_method:).delete_all
     end
 
-    # Returns the number of project tags applied.
-    def copy_taggings!
+    # Replaces the method's project tags on the given inputs with its new
+    # taggings. Returns the number of project tags applied.
+    def copy_taggings!(input_ids)
       finder = InternalTagFinder.new(@run.project)
 
       ActiveRecord::Base.transaction do
-        @task.taggings.includes(:tag).group_by(&:tag).count do |tag, taggings|
+        IdeasInputTopic.where(idea_id: input_ids, auto_tagging_method:).delete_all
+        @task.taggings.where(input_id: input_ids).includes(:tag).group_by(&:tag).count do |tag, taggings|
           topic, = finder.find_or_create(tag.name)
           SideFxInputTopicService.new.after_create(topic, @run.user) if topic.previously_new_record?
-          input_ids = @run.project.ideas.where(id: taggings.map(&:input_id)).pluck(:id)
-          tagged_ids = IdeasInputTopic.where(input_topic: topic, idea_id: input_ids).pluck(:idea_id)
-          (input_ids - tagged_ids).each do |idea_id|
+          idea_ids = @run.project.ideas.where(id: taggings.map(&:input_id)).pluck(:id)
+          tagged_ids = IdeasInputTopic.where(input_topic: topic, idea_id: idea_ids).pluck(:idea_id)
+          (idea_ids - tagged_ids).each do |idea_id|
             IdeasInputTopic.create!(idea_id:, input_topic: topic, auto_tagging_method:)
           end
-          input_ids.any?
+          idea_ids.any?
         end
       end
     end

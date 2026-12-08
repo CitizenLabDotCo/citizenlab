@@ -1428,7 +1428,8 @@ CREATE TABLE public.analysis_auto_tag_runs (
     status character varying DEFAULT 'queued'::character varying NOT NULL,
     tags_count integer,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    done_count integer
 );
 
 
@@ -11414,6 +11415,7 @@ ALTER TABLE ONLY public.analysis_questions
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208090100'),
 ('20261203160101'),
 ('20261203160000'),
 ('20261203141100'),

@@ -12,21 +12,25 @@ module Analysis
 
       filtered_inputs.includes(:author).each_with_index do |input, i|
         update_progress(i / total_inputs.to_f) if i % 5 == 0
-
-        text = input_to_text.execute(input).values.join("\n")
-        next if text.strip.empty?
-
-        language = language_for_text(text)
-        next if !language
-
-        tag = find_or_create_tag(language)
-        find_or_create_tagging!(input_id: input.id, tag_id: tag.id)
+        tag_language!(input)
+        done!(input.id)
       end
     rescue StandardError => e
       raise AutoTaggingFailedError, e
     end
 
     private
+
+    def tag_language!(input)
+      text = input_to_text.execute(input).values.join("\n")
+      return if text.strip.empty?
+
+      language = language_for_text(text)
+      return if !language
+
+      tag = find_or_create_tag(language)
+      find_or_create_tagging!(input_id: input.id, tag_id: tag.id)
+    end
 
     def language_for_text(input_text)
       prompt = LLM::Prompt.new.fetch('language_detection', input_text:)

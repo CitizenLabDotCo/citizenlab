@@ -160,6 +160,16 @@ resource 'Auto-tag runs' do
       expect(response_data[:attributes]).to include(status: 'in_progress', progress: 0.5, auto_tagging_method: 'sentiment', inputs_count: 1)
     end
 
+    example 'Get a run that failed partway, with how far it got', document: false do
+      analysis = Analysis::MainAnalysisFinder.new(phase).find_or_create(user)
+      run = Analysis::AutoTagService.start!(phase:, user:, auto_tagging_method: 'sentiment', input_ids: [idea.id], analysis:)
+      run.update!(status: 'failed', done_count: 0)
+      do_request
+
+      assert_status 200
+      expect(response_data[:attributes]).to include(status: 'failed', done_count: 0, inputs_count: 1, progress: nil)
+    end
+
     example_request 'Get nothing when the phase has no run', document: false do
       assert_status 204
     end
