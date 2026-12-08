@@ -2,6 +2,8 @@ import { BehaviorSubject, Subject } from 'rxjs';
 
 import { IUser } from 'api/users/types';
 
+import { ignoreNetworkErrors } from '.';
+
 // These tests describe when the session gets upgraded, only through what the module
 // can observe from the outside: whether the visitor is signed in (the API's answer to
 // /users/me, and the auth cookie), and the current-user stream. They don't depend on
@@ -12,12 +14,12 @@ import { IUser } from 'api/users/types';
 let signedInOnServer = false;
 const user = { data: { id: 'user-id', type: 'user' } } as unknown as IUser;
 
-// What tracking a page view fails with, if anything.
-let pageViewError: unknown = null;
+// What a request to a path fails with, if anything.
+let requestErrors: Record<string, unknown> = {};
 
 const mockFetcher = jest.fn(({ path }: { path: string }) => {
-  if (path.endsWith('/track_pageview') && pageViewError) {
-    return Promise.reject(pageViewError);
+  if (path in requestErrors) {
+    return Promise.reject(requestErrors[path]);
   }
   return Promise.resolve(
     path === '/users/me' && signedInOnServer ? user : null
@@ -180,25 +182,38 @@ describe('impact tracking: session upgrade', () => {
 
 // Jest fails a test on any unhandled rejection, which is what Sentry reports.
 describe('impact tracking: failed requests', () => {
-  // Starts a session and returns the subject the app sends page changes to.
-  const startSession = async () => {
+  const originalFetch = global.fetch;
+  const networkError = new TypeError('Load failed');
+  const pageViewPath = '/sessions/session-id/track_pageview';
+
+  const pageViewsSent = () =>
+    mockFetcher.mock.calls
+      .filter(([{ path }]) => path === pageViewPath)
+      .map(([args]) => args.body.pageview.client_path);
+
+  // Starts a session and returns the subjects the app sends page changes to.
+  const startSession = async ({
+    sessionError,
+  }: { sessionError?: Error } = {}) => {
     signedInOnServer = false;
     mockAuthUserStream = new BehaviorSubject<IUser | null | undefined>(null);
-    global.fetch = jest.fn().mockResolvedValue({
-      status: 201,
-      json: () => Promise.resolve({ data: { id: 'session-id' } }),
-    });
+    global.fetch = sessionError
+      ? jest.fn().mockRejectedValue(sessionError)
+      : jest.fn().mockResolvedValue({
+          status: 201,
+          json: () => Promise.resolve({ data: { id: 'session-id' } }),
+        });
 
-    let pageChanges$: Subject<{ path: string }> | undefined;
+    let analytics: typeof import('utils/analytics') | undefined;
     jest.isolateModules(() => {
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       require('.').default.beforeMountApplication();
       // eslint-disable-next-line @typescript-eslint/no-var-requires
-      pageChanges$ = require('utils/analytics').pageChanges$;
+      analytics = require('utils/analytics');
     });
-    pageChanges$?.next({ path: '/en' });
+    analytics?.pageChanges$.next({ path: '/en' });
     await flushPromises();
-    return pageChanges$;
+    return analytics;
   };
 
   beforeEach(() => {
@@ -206,7 +221,8 @@ describe('impact tracking: failed requests', () => {
   });
 
   afterEach(() => {
-    pageViewError = null;
+    requestErrors = {};
+    global.fetch = originalFetch;
   });
 
   it('sends tracking requests with keepalive, so they survive a redirect', async () => {
@@ -217,27 +233,37 @@ describe('impact tracking: failed requests', () => {
       expect.objectContaining({ keepalive: true })
     );
     expect(mockFetcher).toHaveBeenCalledWith(
-      expect.objectContaining({
-        path: '/sessions/session-id/track_pageview',
-        keepalive: true,
-      })
+      expect.objectContaining({ path: pageViewPath, keepalive: true })
     );
+  });
+
+  it('ignores a session that fails to start because of the network', async () => {
+    await startSession({ sessionError: networkError });
+
+    expect(pageViewsSent()).toEqual([]);
   });
 
   it('ignores page views that fail because of the network', async () => {
-    pageViewError = new TypeError('Load failed');
-    const pageChanges$ = await startSession();
-    pageChanges$?.next({ path: '/en/projects' });
+    requestErrors = { [pageViewPath]: networkError };
+    const analytics = await startSession();
+    analytics?.pageChanges$.next({ path: '/en/projects' });
+    analytics?.virtualPageViews$.next('/en/projects/survey');
     await flushPromises();
 
-    expect(mockFetcher).toHaveBeenCalledWith(
-      expect.objectContaining({ path: '/sessions/session-id/track_pageview' })
+    expect(pageViewsSent()).toEqual(
+      expect.arrayContaining(['/en/projects', '/en/projects/survey'])
     );
   });
 
+  it('ignores a session upgrade that fails because of the network', async () => {
+    requestErrors = { '/sessions/current/upgrade': networkError };
+    await startSession();
+    await signIn();
+
+    expect(upgradeCount()).toBe(1);
+  });
+
   it('ignores the network error of every browser engine', () => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { ignoreNetworkErrors } = require('.');
     [
       'Failed to fetch',
       'Load failed',
@@ -250,8 +276,6 @@ describe('impact tracking: failed requests', () => {
   });
 
   it('still surfaces a TypeError from a bug in our code', () => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { ignoreNetworkErrors } = require('.');
     const bug = new TypeError(
       "Cannot read properties of undefined (reading 'id')"
     );
