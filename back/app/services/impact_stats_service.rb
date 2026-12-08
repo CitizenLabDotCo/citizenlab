@@ -8,7 +8,8 @@
 # counted as on the project description page (ParticipantsService), which includes admins
 # and moderators whatever the statistics setting says.
 #
-# Answers are cached for five minutes, so a figure can be up to five minutes old.
+# Answers are cached for five minutes, and an expired answer can be served for 30 more
+# seconds while it is refreshed.
 class ImpactStatsService
   SCOPE_TYPES = %w[platform].freeze
 
