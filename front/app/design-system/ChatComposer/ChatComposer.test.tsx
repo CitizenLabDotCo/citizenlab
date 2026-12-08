@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, render, screen } from 'utils/testUtils/rtl';
+import { fireEvent, render, screen, userEvent } from 'utils/testUtils/rtl';
 
 import ChatComposer from '.';
 
@@ -42,4 +42,73 @@ it('starts a new line with Shift+Enter, and sends nothing empty', () => {
 
   expect(onSend).not.toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+});
+
+it('says why it cannot send while the last message is answered', async () => {
+  const user = userEvent.setup();
+  const onSend = jest.fn();
+  render(
+    <ChatComposer
+      aria-label="Your question"
+      value="Who took part?"
+      onChange={() => {}}
+      onSend={onSend}
+      sendLabel="Send"
+      isPending
+      pendingReason="Wait for this answer"
+    />
+  );
+
+  const send = screen.getByRole('button', { name: 'Send' });
+  expect(send).toHaveAttribute('aria-disabled', 'true');
+  await user.tab();
+  await user.tab();
+  expect(send).toHaveFocus();
+  expect(await screen.findByRole('tooltip')).toHaveTextContent(
+    'Wait for this answer'
+  );
+  fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
+  expect(onSend).not.toHaveBeenCalled();
+});
+
+it('shows a note under the box and sends nothing while it shows', () => {
+  const onSend = jest.fn();
+  render(
+    <ChatComposer
+      aria-label="Your question"
+      value="Who took part?"
+      onChange={() => {}}
+      onSend={onSend}
+      sendLabel="Send"
+      note="No ideas to read."
+    />
+  );
+
+  fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
+
+  expect(onSend).not.toHaveBeenCalled();
+  expect(
+    screen.getByRole('textbox', { description: 'No ideas to read.' })
+  ).toBeInTheDocument();
+});
+
+it('replaces the text and send button with a locked line', () => {
+  render(
+    <ChatComposer
+      aria-label="Your question"
+      value=""
+      onChange={() => {}}
+      onSend={() => {}}
+      sendLabel="Send"
+      lockedMessage="Asking questions is not in your plan."
+    />
+  );
+
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Send' })
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByText('Asking questions is not in your plan.')
+  ).toBeInTheDocument();
 });

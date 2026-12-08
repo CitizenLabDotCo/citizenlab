@@ -82,15 +82,17 @@
   transition-timing-function: var(--gv-motion-easing-standard);
 }
 
-.trigger[data-disabled] {
+.trigger[data-disabled],
+.trigger[aria-disabled='true'] {
   cursor: default;
 }
 
-.trigger[data-hovered] {
+/* A card disabled with a reason keeps focus for its tooltip, but never reacts. */
+.trigger[data-hovered]:not([aria-disabled='true']) {
   background: var(--gv-surface-hovered);
 }
 
-.trigger[data-pressed] {
+.trigger[data-pressed]:not([aria-disabled='true']) {
   background: var(--gv-surface-pressed);
 }
 
@@ -137,8 +139,8 @@
   transition-timing-function: var(--gv-motion-easing-standard);
 }
 
-.trigger[data-hovered] .iconBox,
-.trigger[data-pressed] .iconBox,
+.trigger[data-hovered]:not([aria-disabled='true']) .iconBox,
+.trigger[data-pressed]:not([aria-disabled='true']) .iconBox,
 .trigger[data-focus-visible] .iconBox {
   color: var(--gv-icon-primary);
 }

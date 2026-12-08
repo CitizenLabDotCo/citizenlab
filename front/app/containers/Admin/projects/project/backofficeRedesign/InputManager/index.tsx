@@ -9,7 +9,6 @@ import { IPhaseData } from 'api/phases/types';
 import usePhases from 'api/phases/usePhases';
 import { IProjectData } from 'api/projects/types';
 
-import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocalize from 'hooks/useLocalize';
 
 import { ManagerType } from 'components/admin/PostManager';
@@ -17,11 +16,9 @@ import { ManagerType } from 'components/admin/PostManager';
 import { useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
-import EmptySideColumn from '../Phase/EmptySideColumn';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
 import ReviewStat from '../ReviewQueue/ReviewStat';
-import ReviewStatCard from '../ReviewQueue/ReviewStatCard';
 import ReviewView from '../ReviewQueue/ReviewView';
 import useReviewQueue from '../ReviewQueue/useReviewQueue';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
@@ -31,11 +28,11 @@ import AskAiBar from './AskAi/AskAiBar';
 import AskAiPanel from './AskAi/AskAiPanel';
 import CitedIdea from './AskAi/CitedIdea';
 import askAiMessages from './AskAi/messages';
+import useAiPlan from './AskAi/useAiPlan';
 import useAskAi from './AskAi/useAskAi';
-import useAskAiAvailable from './AskAi/useAskAiAvailable';
 import AutoTag from './AutoTag';
+import autoTagMessages from './AutoTag/messages';
 import { BatchAttribute } from './BatchBar/useBatchActions';
-import ChannelsCard from './Channels/ChannelsCard';
 import { ColumnKey, getColumns, orderColumns } from './columns';
 import EditInputModal from './EditInputModal';
 import EmptyState from './EmptyState';
@@ -45,9 +42,9 @@ import IdeaTable from './IdeaTable';
 import InputDisplayToggle, { InputDisplay } from './InputDisplayToggle';
 import styles from './InputManager.module.css';
 import ListToolbar from './ListToolbar';
-import NoMatches from './NoMatches';
+import messages from './messages';
+import NoMatchingInputs from './NoMatchingInputs';
 import SideColumn from './SideColumn';
-import OfflineCollection from './SideColumn/OfflineCollection';
 import SidePanel from './SidePanel';
 import useInputTermLabels from './useInputTermLabels';
 import useManagerParams, { DEFAULT_SORT } from './useManagerParams';
@@ -81,6 +78,7 @@ const InputManager = ({ project, phase }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const { termCount } = useInputTermLabels();
+  const inputTerm = phase.attributes.input_term;
   const type: ManagerType =
     phase.attributes.participation_method === 'proposals'
       ? 'ProjectProposals'
@@ -137,11 +135,10 @@ const InputManager = ({ project, phase }: Props) => {
   const tagLabels = new Map(
     tagOptions.map((option) => [option.value, option.label])
   );
-  const analysisEnabled = useFeatureFlag({ name: 'analysis' });
+  const aiPlan = useAiPlan();
   const { data: autoTagRun } = useAutoTagRun(phase.id, {
-    enabled: analysisEnabled,
+    enabled: aiPlan.hasAnalysis,
   });
-  const askAiAvailable = useAskAiAvailable();
   const askAi = useAskAi();
   const reviewQueue = useReviewQueue(phase);
   const reviewView = reviewQueue.isOpen && (
@@ -240,29 +237,15 @@ const InputManager = ({ project, phase }: Props) => {
     return <ManageSkeleton />;
   }
 
-  // Nothing in the phase yet: the library drops the stats, the export and the
-  // toolbar. Ideation keeps its ways to add ideas; the others show the notebook.
-  if (counts?.total === 0 && !hasFilters) {
-    return (
-      <ManageLayout
-        side={
-          <>
-            <ReviewStatCard queue={reviewQueue} />
-            {phase.attributes.participation_method === 'ideation' ? (
-              <OfflineCollection phase={phase}>
-                <ChannelsCard phase={phase} />
-              </OfflineCollection>
-            ) : (
-              <EmptySideColumn />
-            )}
-          </>
-        }
-        cover={reviewView}
-      >
-        <EmptyState />
-      </ManageLayout>
-    );
-  }
+  // AI reads the inputs, so it waits for the first one.
+  const noInputsReason =
+    counts?.total === 0
+      ? formatMessage(messages.availableOnceInputs, { inputTerm })
+      : undefined;
+  const askAiDisabledReason = aiPlan.hasAnalysis
+    ? noInputsReason
+    : formatMessage(askAiMessages.analysisLocked);
+  const showsAskAi = !askAiDisabledReason && askAi.state.visibility === 'open';
 
   return (
     <ManageLayout
@@ -277,26 +260,29 @@ const InputManager = ({ project, phase }: Props) => {
           filters={filters}
           setFilters={setFilters}
           autoTag={
-            analysisEnabled && (
-              <AutoTag
-                phase={phase}
-                listFilters={filterParameters}
-                allFilters={scope}
-                listedCount={filteredTotal}
-                allCount={counts?.total}
-                isFiltered={hasFilters}
-                countLabel={termCount}
-                tagOptions={tagOptions}
-              />
-            )
+            <AutoTag
+              phase={phase}
+              listFilters={filterParameters}
+              allFilters={scope}
+              listedCount={filteredTotal}
+              allCount={counts?.total}
+              isFiltered={hasFilters}
+              countLabel={termCount}
+              tagOptions={tagOptions}
+              disabledReason={
+                aiPlan.hasAutoTag
+                  ? noInputsReason
+                  : formatMessage(autoTagMessages.autoTagLocked)
+              }
+              isLocked={!aiPlan.hasAutoTag}
+            />
           }
           reviewStat={<ReviewStat queue={reviewQueue} />}
         />
       }
       cover={reviewView}
       aside={
-        askAiAvailable &&
-        askAi.state.visibility === 'open' && (
+        showsAskAi && (
           <AskAiPanel
             phaseId={phase.id}
             phaseTitle={localize(phase.attributes.title_multiloc)}
@@ -310,6 +296,8 @@ const InputManager = ({ project, phase }: Props) => {
             allCount={counts?.total}
             isFiltered={hasFilters}
             countLabel={termCount}
+            inputTerm={inputTerm}
+            canAsk={aiPlan.hasQuestions}
             renderInput={(ideaId) => <CitedIdea ideaId={ideaId} />}
             onManageInput={openPanel}
             onShowInputs={showOnly}
@@ -318,7 +306,15 @@ const InputManager = ({ project, phase }: Props) => {
       }
       asideWidth={askAi.width}
       isAsideExpanded={askAi.state.isExpanded}
-      footer={askAiAvailable && <AskAiBar phaseId={phase.id} askAi={askAi} />}
+      footer={
+        <AskAiBar
+          phaseId={phase.id}
+          askAi={askAi}
+          canAsk={aiPlan.hasQuestions}
+          disabledReason={askAiDisabledReason}
+          isLocked={!aiPlan.hasAnalysis}
+        />
+      }
     >
       <ListToolbar
         type={type}
@@ -397,9 +393,9 @@ const InputManager = ({ project, phase }: Props) => {
           <ListRowsSkeleton />
         ) : (
           <div className={isChangingList ? styles.changing : undefined}>
-            {listBody === 'empty' && <EmptyState />}
+            {listBody === 'empty' && <EmptyState phase={phase} />}
             {listBody === 'noMatches' && (
-              <NoMatches onClearFilters={clearFilters} />
+              <NoMatchingInputs onClearFilters={clearFilters} />
             )}
             {listBody === 'table' && (
               <IdeaTable

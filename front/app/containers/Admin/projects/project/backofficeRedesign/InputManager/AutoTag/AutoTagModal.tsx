@@ -16,8 +16,6 @@ import useStartAutoTagRun from 'api/auto_tag_runs/useStartAutoTagRun';
 import { IIdeaQueryParameters } from 'api/ideas/types';
 import { ParticipationMethod } from 'api/phases/types';
 
-import useFeatureFlag from 'hooks/useFeatureFlag';
-
 import { useIntl } from 'utils/cl-intl';
 
 import { Option } from '../OptionList';
@@ -61,18 +59,12 @@ const AutoTagModal = ({
   onClose,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const analysisEnabled = useFeatureFlag({ name: 'analysis' });
-  const advancedEnabled = useFeatureFlag({ name: 'advanced_autotagging' });
   const [scope, setScope] = useState<'all' | 'filtered'>('all');
-  const [method, setMethod] = useState<AutoTaggingMethod>(
-    advancedEnabled ? 'nlp_topic' : 'label_classification'
-  );
+  const [method, setMethod] = useState<AutoTaggingMethod>('nlp_topic');
   const [topicIds, setTopicIds] = useState<string[]>([]);
   const { mutate: start, isPending, error } = useStartAutoTagRun();
 
   const methods = availableMethods(participationMethod);
-  const isMethodEnabled = (option: AutoTaggingMethod) =>
-    analysisEnabled && (option === 'label_classification' || advancedEnabled);
   const pickedTags = tagOptions.filter((option) =>
     topicIds.includes(option.value)
   );
@@ -102,9 +94,8 @@ const AutoTagModal = ({
         label: formatMessage(messages.launch),
         onPress: launch,
         isPending,
-        isDisabled:
-          !isMethodEnabled(method) ||
-          (needsTags(method) && topicIds.length === 0),
+        isDisabled: needsTags(method) && topicIds.length === 0,
+        variant: 'ai',
       }}
       secondaryAction={{ label: formatMessage(messages.cancel) }}
       isCloseDisabled={isPending}
@@ -144,15 +135,7 @@ const AutoTagModal = ({
           }}
         >
           {methods.map((option) => (
-            <Radio
-              key={option}
-              value={option}
-              disabledReason={
-                isMethodEnabled(option)
-                  ? undefined
-                  : formatMessage(messages.upsell)
-              }
-            >
+            <Radio key={option} value={option}>
               <span className={styles.option}>
                 <span className={styles.optionTitle}>
                   <Text as="span" variant="ui" tone="primary">

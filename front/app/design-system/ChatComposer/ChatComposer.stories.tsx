@@ -46,3 +46,24 @@ const Composer = () => {
 export const Default: Story = {
   render: () => <Composer />,
 };
+
+export const Answering: Story = {
+  args: {
+    value: 'And who asks for it?',
+    isPending: true,
+    pendingReason: 'Wait for this answer',
+  },
+};
+
+export const NothingToRead: Story = {
+  args: {
+    note: 'No ideas to read. Clear the filters to ask about the whole phase.',
+  },
+};
+
+export const Locked: Story = {
+  args: {
+    lockedMessage:
+      'Asking questions is not in your plan. Ask your Government Success Manager to add it.',
+  },
+};

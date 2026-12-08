@@ -1,12 +1,13 @@
-import React, { FormEvent, KeyboardEvent, ReactNode } from 'react';
+import React, { FormEvent, KeyboardEvent, ReactNode, useId } from 'react';
 
 import {
   TextArea as AriaTextArea,
   TextField as AriaTextField,
 } from 'react-aria-components';
 
-import { FieldHelp } from '../Field';
+import ComposerNote from '../ComposerNote';
 import IconButton from '../IconButton';
+import LockedLine from '../LockedLine';
 import useFitToContent from '../TextArea/useFitToContent';
 
 import styles from './ChatComposer.module.css';
@@ -23,9 +24,13 @@ type Props = {
   placeholder?: string;
   // Above the text, such as a chip that says what the message is about.
   header?: ReactNode;
+  // While the last message is answered. The reason says when sending works again.
   isPending?: boolean;
-  isInvalid?: boolean;
-  errorMessage?: ReactNode;
+  pendingReason?: string;
+  // Under the box while nothing can be sent: how to make sending possible.
+  note?: string;
+  // The plan does not include sending: this line replaces the text and buttons.
+  lockedMessage?: string;
 };
 
 // The box a message to AI is written in. Enter sends; Shift+Enter starts a new line.
@@ -38,14 +43,18 @@ const ChatComposer = ({
   placeholder,
   header,
   isPending = false,
-  isInvalid,
-  errorMessage,
+  pendingReason,
+  note,
+  lockedMessage,
 }: Props) => {
   const { fit, setRef } = useFitToContent(value);
+  const noteId = useId();
   const text = value.trim();
+  const blockedReason = (isPending && pendingReason) || note;
+  const canSend = !!text && !isPending && !note;
 
   const send = () => {
-    if (text && !isPending) onSend(text);
+    if (canSend) onSend(text);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -65,17 +74,25 @@ const ChatComposer = ({
     send();
   };
 
+  if (lockedMessage) {
+    return (
+      <div className={styles.box}>
+        <LockedLine>{lockedMessage}</LockedLine>
+      </div>
+    );
+  }
+
   return (
     <form className={styles.composer} onSubmit={handleSubmit}>
       <AriaTextField
         aria-label={ariaLabel}
+        aria-describedby={note ? noteId : undefined}
         className={styles.box}
         value={value}
         onChange={(next) => {
           fit();
           onChange(next);
         }}
-        isInvalid={isInvalid}
       >
         {header && <div className={styles.header}>{header}</div>}
         <AriaTextArea
@@ -87,15 +104,16 @@ const ChatComposer = ({
         />
         <div className={styles.footer}>
           <IconButton
-            variant="bordered"
+            variant="ai"
             icon="arrow-up-16"
             aria-label={sendLabel}
-            isDisabled={!text || isPending}
+            isDisabled={!canSend}
+            disabledReason={blockedReason || undefined}
             onPress={send}
           />
         </div>
-        <FieldHelp errorMessage={errorMessage} />
       </AriaTextField>
+      {note && <ComposerNote id={noteId}>{note}</ComposerNote>}
     </form>
   );
 };

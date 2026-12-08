@@ -65,26 +65,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.send',
     defaultMessage: 'Send',
   },
-  askFailed: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.askFailed',
-    defaultMessage: 'The question could not be sent. Try again.',
-  },
-  noInputs: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.noInputs',
-    defaultMessage: 'There is nothing in the list to ask about.',
-  },
   disclaimer2: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.disclaimer2',
     defaultMessage:
       'AI can make mistakes. Please verify important information.',
-  },
-  thinking: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.thinking',
-    defaultMessage: 'Reading the inputs…',
-  },
-  failed: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.failed',
-    defaultMessage: 'AI could not answer this question. Try asking it again.',
   },
   changeScope: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.changeScope',
@@ -162,15 +146,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.readAll',
     defaultMessage: 'Read all {countLabel}',
   },
-  readRecent: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.readRecent',
-    defaultMessage: 'Read the {countLabel} that came in last',
-  },
-  readCappedTooltip: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.readCappedTooltip',
-    defaultMessage:
-      'AI reads up to {max} inputs per answer, the most recent ones.',
-  },
   copy: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.copy',
     defaultMessage: 'Copy to clipboard',
@@ -178,15 +153,6 @@ export default defineMessages({
   copied: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.copied',
     defaultMessage: 'Copied',
-  },
-  addToReport: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.addToReport',
-    defaultMessage: 'Add to report',
-  },
-  addToReportDisabled: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.addToReportDisabled',
-    defaultMessage:
-      'Coming soon. Every answer is already listed with the AI insights of the report builder, from where you can drag it into a report.',
   },
   goodAnswer: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.goodAnswer',
@@ -227,5 +193,97 @@ export default defineMessages({
   citedFilter: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.citedFilter',
     defaultMessage: 'Cited in an AI answer ({count})',
+  },
+  answering: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.answering',
+    defaultMessage: 'Answering from {countLabel}…',
+  },
+  readSome: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.readSome',
+    defaultMessage: 'Read {count} of {countLabel}',
+  },
+  readLimit: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.readLimit',
+    defaultMessage:
+      'AI reads up to {countLabel} per answer, the most recent ones.',
+  },
+  justNow: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.justNow',
+    defaultMessage: 'Just now',
+  },
+  retry: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.retry',
+    defaultMessage: 'Retry',
+  },
+  answerFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.answerFailed',
+    defaultMessage: 'The answer could not be made. Nothing was changed.',
+  },
+  connectionLost: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.connectionLost',
+    defaultMessage:
+      'Could not reach Go Vocal. Check your connection and try again.',
+  },
+  tryAgain: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.tryAgain',
+    defaultMessage: 'Try again',
+  },
+  waitForAnswer: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.waitForAnswer',
+    defaultMessage: 'Wait for this answer',
+  },
+  nothingToRead: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.nothingToRead',
+    defaultMessage: `{inputTerm, select,
+      idea {No ideas to read. Clear the filters to ask about the whole phase.}
+      option {No options to read. Clear the filters to ask about the whole phase.}
+      project {No projects to read. Clear the filters to ask about the whole phase.}
+      question {No questions to read. Clear the filters to ask about the whole phase.}
+      issue {No issues to read. Clear the filters to ask about the whole phase.}
+      contribution {No contributions to read. Clear the filters to ask about the whole phase.}
+      proposal {No proposals to read. Clear the filters to ask about the whole phase.}
+      initiative {No initiatives to read. Clear the filters to ask about the whole phase.}
+      petition {No petitions to read. Clear the filters to ask about the whole phase.}
+      comment {No comments to read. Clear the filters to ask about the whole phase.}
+      response {No responses to read. Clear the filters to ask about the whole phase.}
+      suggestion {No suggestions to read. Clear the filters to ask about the whole phase.}
+      topic {No topics to read. Clear the filters to ask about the whole phase.}
+      post {No posts to read. Clear the filters to ask about the whole phase.}
+      story {No stories to read. Clear the filters to ask about the whole phase.}
+      observation {No observations to read. Clear the filters to ask about the whole phase.}
+      other {No inputs to read. Clear the filters to ask about the whole phase.}
+    }`,
+  },
+  tooMany: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.tooMany',
+    defaultMessage: `{inputTerm, select,
+      idea {Too many ideas to read at once. Filter the list or tick fewer ideas.}
+      option {Too many options to read at once. Filter the list or tick fewer options.}
+      project {Too many projects to read at once. Filter the list or tick fewer projects.}
+      question {Too many questions to read at once. Filter the list or tick fewer questions.}
+      issue {Too many issues to read at once. Filter the list or tick fewer issues.}
+      contribution {Too many contributions to read at once. Filter the list or tick fewer contributions.}
+      proposal {Too many proposals to read at once. Filter the list or tick fewer proposals.}
+      initiative {Too many initiatives to read at once. Filter the list or tick fewer initiatives.}
+      petition {Too many petitions to read at once. Filter the list or tick fewer petitions.}
+      comment {Too many comments to read at once. Filter the list or tick fewer comments.}
+      response {Too many responses to read at once. Filter the list or tick fewer responses.}
+      suggestion {Too many suggestions to read at once. Filter the list or tick fewer suggestions.}
+      topic {Too many topics to read at once. Filter the list or tick fewer topics.}
+      post {Too many posts to read at once. Filter the list or tick fewer posts.}
+      story {Too many stories to read at once. Filter the list or tick fewer stories.}
+      observation {Too many observations to read at once. Filter the list or tick fewer observations.}
+      other {Too many inputs to read at once. Filter the list or tick fewer inputs.}
+    }`,
+  },
+  questionsLocked: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.questionsLocked',
+    defaultMessage:
+      'Asking questions is not in your plan. Ask your Government Success Manager to add it.',
+  },
+  analysisLocked: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.analysisLocked',
+    defaultMessage:
+      'AI analysis is not in your plan. Ask your Government Success Manager to add it.',
   },
 });

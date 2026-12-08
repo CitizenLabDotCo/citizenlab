@@ -23,15 +23,17 @@ const shortTitle = (title: string) =>
 
 interface Props {
   phaseId: string;
+  // Without questions in the plan there are no chats to list.
+  canAsk: boolean;
   chatId: string | undefined;
   onOpenChat: (chatId: string | undefined) => void;
 }
 
 // The chat's title, which opens the user's other chats about the phase.
-const ChatMenu = ({ phaseId, chatId, onOpenChat }: Props) => {
+const ChatMenu = ({ phaseId, canAsk, chatId, onOpenChat }: Props) => {
   const { formatMessage } = useIntl();
   const locale = useLocale();
-  const { data: chats } = usePhaseChats(phaseId);
+  const { data: chats } = usePhaseChats(phaseId, { enabled: canAsk });
   const chat = chats?.data.find((item) => item.id === chatId);
   const title = chat?.attributes.title;
 

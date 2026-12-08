@@ -23,7 +23,11 @@ export type ButtonVariant =
   | 'danger'
   // Red text with no fill: a destructive action that is not the main one.
   | 'quietDanger'
-  | 'live';
+  | 'live'
+  // The assistant's primary button, such as the Launch of Auto-tag.
+  | 'ai'
+  // Quiet, with the assistant's star: the button that opens the assistant.
+  | 'aiQuiet';
 
 type LabelProps =
   | { children: ReactNode; 'aria-label'?: string }
@@ -76,7 +80,8 @@ const Button = ({
   'aria-describedby': ariaDescribedBy,
   'data-cy': dataCy,
 }: ButtonProps) => {
-  const isFilled = variant === 'primary' || variant === 'danger';
+  const isFilled =
+    variant === 'primary' || variant === 'danger' || variant === 'ai';
   const hasReason = !!disabledReason;
 
   const className = [

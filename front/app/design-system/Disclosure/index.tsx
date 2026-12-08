@@ -41,6 +41,8 @@ type ButtonHeaderProps = SharedProps & {
   actionIcon: IconName;
   onPress?: (e: PressEvent) => void;
   isDisabled?: boolean;
+  // Looks disabled but stays focusable; the tooltip says how to enable it.
+  disabledReason?: ReactNode;
   isPending?: boolean;
 };
 
@@ -118,16 +120,19 @@ const ButtonCard = ({
   actionIcon,
   onPress,
   isDisabled = false,
+  disabledReason,
   isPending = false,
   tooltip,
   ...content
 }: ButtonHeaderProps) => {
+  const hasReason = !!disabledReason;
   const trigger = (
     <AriaButton
       className={styles.trigger}
-      isDisabled={isDisabled}
+      isDisabled={isDisabled && !hasReason}
+      aria-disabled={hasReason ? true : undefined}
       isPending={isPending}
-      onPress={onPress}
+      onPress={hasReason ? undefined : onPress}
     >
       <HeaderContent {...content} />
       <span className={styles.iconBox}>
@@ -135,9 +140,13 @@ const ButtonCard = ({
       </span>
     </AriaButton>
   );
+  const tip = disabledReason ?? tooltip;
   return (
-    <div className={styles.card} data-disabled={isDisabled || undefined}>
-      {tooltip ? <Tooltip content={tooltip}>{trigger}</Tooltip> : trigger}
+    <div
+      className={styles.card}
+      data-disabled={isDisabled || hasReason || undefined}
+    >
+      {tip ? <Tooltip content={tip}>{trigger}</Tooltip> : trigger}
     </div>
   );
 };

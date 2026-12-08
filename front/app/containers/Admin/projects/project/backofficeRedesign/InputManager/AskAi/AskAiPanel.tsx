@@ -3,11 +3,16 @@ import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import ChatComposer from 'design-system/ChatComposer';
 import Icon from 'design-system/Icon';
 import IconButton from 'design-system/IconButton';
+import InlineStatus from 'design-system/InlineStatus';
 import ResizeHandle from 'design-system/ResizeHandle';
 import UnstyledButton from 'design-system/UnstyledButton';
 
+import usePhaseQuestionPreCheck from 'api/phase_question_pre_check/usePhaseQuestionPreCheck';
+import { isPending } from 'api/phase_questions/types';
 import useAskPhaseQuestion from 'api/phase_questions/useAskPhaseQuestion';
 import usePhaseQuestions from 'api/phase_questions/usePhaseQuestions';
+import useRegeneratePhaseQuestion from 'api/phase_questions/useRegeneratePhaseQuestion';
+import { InputTerm } from 'api/phases/types';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -15,6 +20,7 @@ import styles from './AskAi.module.css';
 import ChatMenu from './ChatMenu';
 import CitedInputPane from './CitedInputPane';
 import errorCode from './errorCode';
+import isConnectionError from './isConnectionError';
 import messages from './messages';
 import QuestionTurn from './QuestionTurn';
 import { nextScope, scopeFilters, ScopeSources } from './scope';
@@ -37,6 +43,10 @@ interface Props {
   allCount: number | undefined;
   isFiltered: boolean;
   countLabel: (count: number) => string;
+  // The noun of the inputs, for sentences without a count.
+  inputTerm: InputTerm;
+  // False when the plan has AI analysis but not questions.
+  canAsk: boolean;
   // Draws a cited input, opened from the chat.
   renderInput: (inputId: string) => ReactNode;
   // Opens an input where it is managed: the manager's side panel.
@@ -55,6 +65,8 @@ const AskAiPanel = ({
   allCount,
   isFiltered,
   countLabel,
+  inputTerm,
+  canAsk,
   renderInput,
   onManageInput,
   onShowInputs,
@@ -63,15 +75,52 @@ const AskAiPanel = ({
   const { state, dispatch, width, setWidth } = askAi;
   const { data: questions } = usePhaseQuestions(phaseId, state.chatId);
   const ask = useAskPhaseQuestion();
+  const regenerate = useRegeneratePhaseQuestion();
   const [draft, setDraft] = useState('');
   const bodyRef = useRef<HTMLDivElement>(null);
 
   const turns = state.chatId ? questions?.data ?? [] : [];
   const lastTurn = turns.at(-1);
   const scope = nextScope(state.pickedScope, turns.length > 0);
-  const askError = ask.error ? errorCode(ask.error) ?? 'unknown' : undefined;
+  const filters = scopeFilters(scope, scopeSources);
   const { citation, isExpanded } = state;
   const showsPaneOnly = !!citation && !isExpanded;
+
+  const { data: preCheck } = usePhaseQuestionPreCheck(
+    { phaseId, chatId: state.chatId, filters },
+    { enabled: canAsk }
+  );
+  const scopeCounts = {
+    listed: listedCount,
+    all: allCount,
+    selected: scopeSources.selectedIds.length,
+    chat: lastTurn?.attributes.inputs_count,
+  };
+  const askCode = ask.error ? errorCode(ask.error) : undefined;
+  // The check of the current scope wins over a refusal of an earlier one.
+  const checked = preCheck?.data.attributes;
+  const isZero = checked
+    ? checked.inputs_count === 0
+    : (scope === 'list' ? scopeCounts.listed : scopeCounts[scope]) === 0 ||
+      askCode === 'no_inputs';
+  const isTooMany = checked ? !checked.fits : askCode === 'too_many_inputs';
+  const isAnswering =
+    ask.isPending ||
+    regenerate.isPending ||
+    turns.some((turn) => isPending(turn.attributes.status));
+
+  // Said under the composer while nothing in scope can be read.
+  const note = isZero
+    ? formatMessage(messages.nothingToRead, { inputTerm })
+    : isTooMany
+    ? formatMessage(messages.tooMany, { inputTerm })
+    : undefined;
+  const lockedMessage = canAsk
+    ? undefined
+    : formatMessage(messages.questionsLocked);
+  const askDisabledReason =
+    lockedMessage ??
+    (isAnswering ? formatMessage(messages.waitForAnswer) : note);
 
   // Keeps the latest question in view as questions are added.
   useEffect(() => {
@@ -79,25 +128,35 @@ const AskAiPanel = ({
     if (body) body.scrollTop = body.scrollHeight;
   }, [turns.length, showsPaneOnly]);
 
-  const send = (question: string) => {
-    if (ask.isPending) return;
-
-    ask.mutate(
-      {
-        phaseId,
-        question,
-        chatId: state.chatId,
-        filters: scopeFilters(scope, scopeSources),
+  const askWith = (variables: Parameters<typeof ask.mutate>[0]) =>
+    ask.mutate(variables, {
+      onSuccess: (asked) => {
+        setDraft('');
+        const chatId = asked.data.relationships.chat.data?.id;
+        if (chatId) dispatch({ type: 'asked', chatId });
       },
-      {
-        onSuccess: (asked) => {
-          setDraft('');
-          const chatId = asked.data.relationships.chat.data?.id;
-          if (chatId) dispatch({ type: 'asked', chatId });
-        },
-      }
-    );
+    });
+
+  const send = (question: string) => {
+    if (askDisabledReason) return;
+    askWith({ phaseId, question, chatId: state.chatId, filters });
   };
+
+  // A request that failed before AI could answer, said in the thread. The
+  // question stays in the composer.
+  const askedWith = ask.variables;
+  const regeneratedWith = regenerate.variables;
+  const askFailed =
+    ask.isError && askCode !== 'no_inputs' && askCode !== 'too_many_inputs';
+  const failure =
+    askFailed && askedWith
+      ? { error: ask.error, retry: () => askWith(askedWith) }
+      : regenerate.isError && regeneratedWith
+      ? {
+          error: regenerate.error,
+          retry: () => regenerate.mutate(regeneratedWith),
+        }
+      : undefined;
 
   const pane = citation && (
     <CitedInputPane
@@ -128,7 +187,7 @@ const AskAiPanel = ({
                     <UnstyledButton
                       className={styles.suggestion}
                       onPress={() => send(formatMessage(suggestion))}
-                      isDisabled={ask.isPending}
+                      disabledReason={askDisabledReason}
                     >
                       <Icon name="arrow-right-16" />
                       {formatMessage(suggestion)}
@@ -144,15 +203,33 @@ const AskAiPanel = ({
                 phaseId={phaseId}
                 question={question}
                 isLast={question.id === lastTurn?.id}
-                isAsking={ask.isPending}
+                askDisabledReason={askDisabledReason}
+                allCount={allCount}
                 countLabel={countLabel}
                 onOpenCitation={(inputIds, inputId) =>
                   dispatch({ type: 'openCitation', inputIds, inputId })
                 }
                 onShowInputs={onShowInputs}
                 onAsk={send}
+                onRetry={() => regenerate.mutate({ phaseId, id: question.id })}
+                isRetrying={
+                  regenerate.isPending && regeneratedWith?.id === question.id
+                }
               />
             ))
+          )}
+          {failure && (
+            <InlineStatus
+              message={formatMessage(
+                isConnectionError(failure.error)
+                  ? messages.connectionLost
+                  : messages.answerFailed
+              )}
+              action={{
+                label: formatMessage(messages.tryAgain),
+                onPress: failure.retry,
+              }}
+            />
           )}
         </div>
       </div>
@@ -165,25 +242,14 @@ const AskAiPanel = ({
             onSend={send}
             sendLabel={formatMessage(messages.send)}
             placeholder={formatMessage(messages.questionPlaceholder)}
-            isPending={ask.isPending}
-            isInvalid={!!askError}
-            errorMessage={
-              askError &&
-              formatMessage(
-                askError === 'no_inputs'
-                  ? messages.noInputs
-                  : messages.askFailed
-              )
-            }
+            isPending={isAnswering}
+            pendingReason={formatMessage(messages.waitForAnswer)}
+            note={note}
+            lockedMessage={lockedMessage}
             header={
               <ScopeMenu
                 scope={scope}
-                counts={{
-                  listed: listedCount,
-                  all: allCount,
-                  selected: scopeSources.selectedIds.length,
-                  chat: lastTurn?.attributes.inputs_count,
-                }}
+                counts={scopeCounts}
                 isFiltered={isFiltered}
                 phaseTitle={phaseTitle}
                 countLabel={countLabel}
@@ -216,8 +282,10 @@ const AskAiPanel = ({
         />
       )}
       <div className={styles.header}>
+        <Icon name="sparkles-16" className={styles.star} />
         <ChatMenu
           phaseId={phaseId}
+          canAsk={canAsk}
           chatId={state.chatId}
           onOpenChat={(chatId) => dispatch({ type: 'openChat', chatId })}
         />

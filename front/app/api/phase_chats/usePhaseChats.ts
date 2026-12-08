@@ -13,10 +13,11 @@ const fetchPhaseChats = (phaseId: string) =>
   });
 
 /** The user's own chats with AI about the inputs of a phase, the latest first. */
-const usePhaseChats = (phaseId: string) =>
+const usePhaseChats = (phaseId: string, { enabled = true } = {}) =>
   useQuery<IPhaseChats, CLErrors, IPhaseChats, PhaseChatsKeys>({
     queryKey: phaseChatsKeys.list({ phaseId }),
     queryFn: () => fetchPhaseChats(phaseId),
+    enabled,
   });
 
 export default usePhaseChats;

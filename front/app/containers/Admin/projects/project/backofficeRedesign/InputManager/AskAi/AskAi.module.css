@@ -1,3 +1,10 @@
+/* The assistant's colours have no tokens yet; see the AI style of the revamp.
+   Purple only where the assistant acts or wrote something. */
+.panel {
+  --ai-ink: #7350de;
+  --ai-tint: #faf8ff;
+}
+
 /* The panel beside the list; over the list too when expanded. */
 .panel {
   position: relative;
@@ -17,6 +24,13 @@
 
 .spacer {
   flex-grow: 1;
+}
+
+/* The assistant star: this panel belongs to the assistant. */
+.star {
+  flex-shrink: 0;
+  margin-inline-start: var(--gv-space-4);
+  color: var(--ai-ink);
 }
 
 .content {
@@ -116,7 +130,12 @@
   color: var(--gv-icon-tertiary);
 }
 
-.suggestion[data-hovered] {
+.suggestion[aria-disabled='true'] {
+  color: var(--gv-text-tertiary);
+  cursor: default;
+}
+
+.suggestion[data-hovered]:not([aria-disabled='true']) {
   background: var(--gv-surface-hovered);
 }
 
@@ -140,7 +159,7 @@
   margin: 0;
   padding: var(--gv-space-8) var(--gv-space-12);
   border-radius: var(--gv-radius-12);
-  background: var(--gv-surface-muted);
+  background: var(--ai-tint);
   color: var(--gv-text-primary);
   white-space: pre-wrap;
 }
@@ -149,21 +168,6 @@
   composes: small from '../../../../../../../design-system/typography.module.css';
   margin: 0;
   color: var(--gv-text-tertiary);
-}
-
-.status {
-  composes: ui from '../../../../../../../design-system/typography.module.css';
-  display: flex;
-  align-items: center;
-  gap: var(--gv-space-8);
-  margin: 0;
-  color: var(--gv-text-secondary);
-}
-
-.error {
-  composes: ui from '../../../../../../../design-system/typography.module.css';
-  margin: 0;
-  color: var(--gv-text-danger);
 }
 
 .answerBlock {
@@ -290,18 +294,6 @@
   color: var(--gv-text-tertiary);
 }
 
-.actions {
-  display: flex;
-  align-items: center;
-  gap: var(--gv-space-4);
-}
-
-.readCount {
-  composes: small from '../../../../../../../design-system/typography.module.css';
-  flex-grow: 1;
-  color: var(--gv-text-tertiary);
-}
-
 .followUp {
   composes: ui from '../../../../../../../design-system/typography.module.css';
   composes: ringOutside from '../../../../../../../design-system/focus.module.css';
@@ -317,10 +309,19 @@
 
 .followUp svg {
   flex-shrink: 0;
-  color: var(--gv-icon-accent);
+  color: var(--ai-ink);
 }
 
-.followUp[data-hovered] {
+.followUp[aria-disabled='true'] {
+  color: var(--gv-text-tertiary);
+  cursor: default;
+}
+
+.followUp[aria-disabled='true'] svg {
+  color: var(--gv-icon-tertiary);
+}
+
+.followUp[data-hovered]:not([aria-disabled='true']) {
   background: var(--gv-surface-hovered);
 }
 

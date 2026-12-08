@@ -1,5 +1,6 @@
 import React from 'react';
 
+import AiLoader from 'design-system/AiLoader';
 import Badge from 'design-system/Badge';
 import Disclosure from 'design-system/Disclosure';
 import ProgressBar from 'design-system/ProgressBar';
@@ -15,16 +16,27 @@ interface Props {
   run: IAutoTagRunData | null | undefined;
   countLabel: (count: number) => string;
   onOpen: () => void;
+  // Why Auto-tag can't start, and how to make it possible.
+  disabledReason?: string;
+  // The plan lacks auto-tagging: a lock instead of the star.
+  isLocked?: boolean;
 }
 
 /** Opens the Auto-tag modal, and shows how the latest run is going. */
-const AutoTagCard = ({ run, countLabel, onOpen }: Props) => {
+const AutoTagCard = ({
+  run,
+  countLabel,
+  onOpen,
+  disabledReason,
+  isLocked = false,
+}: Props) => {
   const { formatMessage } = useIntl();
   const title = formatMessage(messages.autoTag);
 
+  // No second run while one runs: the server has no lock.
   if (run && isRunning(run)) {
     return (
-      <Disclosure header="static" title={title}>
+      <Disclosure header="static" title={title} actions={<AiLoader />}>
         <ProgressBar
           label={formatMessage(messages.progress, {
             method: formatMessage(
@@ -54,7 +66,8 @@ const AutoTagCard = ({ run, countLabel, onOpen }: Props) => {
       header="button"
       title={title}
       summary={summary}
-      actionIcon="sparkles-16"
+      actionIcon={isLocked ? 'lock-16' : 'sparkles-16'}
+      disabledReason={disabledReason}
       onPress={onOpen}
     />
   );

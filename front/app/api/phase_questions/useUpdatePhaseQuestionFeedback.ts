@@ -26,15 +26,10 @@ const useUpdatePhaseQuestionFeedback = () => {
 
   return useMutation<IPhaseQuestion, CLErrors, UpdateFeedback>({
     mutationFn: updateFeedback,
-    onSuccess: (question) => {
-      queryClient.setQueryData(
-        phaseQuestionsKeys.item({ id: question.data.id }),
-        question
-      );
-      return queryClient.invalidateQueries({
+    onSuccess: () =>
+      queryClient.invalidateQueries({
         queryKey: phaseQuestionsKeys.lists(),
-      });
-    },
+      }),
   });
 };
 

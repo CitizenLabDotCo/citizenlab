@@ -33,6 +33,11 @@ type VariantProps =
       // Setting isSelected makes it a ToggleButton, which can't be a link.
       isSelected: boolean;
       href?: never;
+    }
+  | {
+      // The assistant's round, filled button: Send in a chat.
+      variant: 'ai';
+      isSelected?: undefined;
     };
 
 type ActionProps =

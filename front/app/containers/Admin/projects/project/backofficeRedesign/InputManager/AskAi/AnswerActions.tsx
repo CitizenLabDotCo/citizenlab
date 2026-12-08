@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+import AnswerMeta from 'design-system/AnswerMeta';
 import IconButton from 'design-system/IconButton';
-import Tooltip, { TooltipTarget } from 'design-system/Tooltip';
 
 import {
   IPhaseQuestionData,
@@ -11,9 +11,9 @@ import useUpdatePhaseQuestionFeedback from 'api/phase_questions/useUpdatePhaseQu
 
 import { useIntl } from 'utils/cl-intl';
 
-import styles from './AskAi.module.css';
 import { plainAnswer } from './citations';
 import messages from './messages';
+import useAnswerTime from './useAnswerTime';
 
 // How long the copy button says it copied.
 const COPIED_FOR = 2000;
@@ -24,16 +24,28 @@ interface Props {
   phaseId: string;
   question: IPhaseQuestionData;
   answer: string;
+  // The inputs of the phase now, to say which part of them the answer read.
+  allCount: number | undefined;
   countLabel: (count: number) => string;
+  onRetry: () => void;
 }
 
-// What AI read, and what a manager can do with an answer.
-const AnswerActions = ({ phaseId, question, answer, countLabel }: Props) => {
+// What AI read and when, and what a manager can do with an answer.
+const AnswerActions = ({
+  phaseId,
+  question,
+  answer,
+  allCount,
+  countLabel,
+  onRetry,
+}: Props) => {
   const { formatMessage } = useIntl();
   const updateFeedback = useUpdatePhaseQuestionFeedback();
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<number>();
-  const { inputs_count, capped, feedback } = question.attributes;
+  const { inputs_count, feedback, created_at, generated_at } =
+    question.attributes;
+  const { time, fullTime } = useAnswerTime(generated_at ?? created_at);
 
   useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
 
@@ -52,32 +64,35 @@ const AnswerActions = ({ phaseId, question, answer, countLabel }: Props) => {
       feedback: feedback === value ? null : value,
     });
 
-  const read = formatMessage(capped ? messages.readRecent : messages.readAll, {
-    countLabel: countLabel(inputs_count),
-  });
+  // Inputs that came in later count too: the answer did not read them.
+  const read =
+    allCount === undefined || inputs_count >= allCount
+      ? formatMessage(messages.readAll, {
+          countLabel: countLabel(inputs_count),
+        })
+      : formatMessage(messages.readSome, {
+          count: inputs_count,
+          countLabel: countLabel(allCount),
+        });
 
   return (
-    <div className={styles.actions}>
-      {capped ? (
-        <Tooltip
-          content={formatMessage(messages.readCappedTooltip, {
-            max: MAX_INPUTS,
-          })}
-        >
-          <TooltipTarget className={styles.readCount}>{read}</TooltipTarget>
-        </Tooltip>
-      ) : (
-        <span className={styles.readCount}>{read}</span>
-      )}
+    <AnswerMeta
+      read={read}
+      readTooltip={formatMessage(messages.readLimit, {
+        countLabel: countLabel(MAX_INPUTS),
+      })}
+      time={time}
+      timeTooltip={fullTime}
+    >
       <IconButton
         icon={copied ? 'check-14' : 'copy-16'}
         aria-label={formatMessage(copied ? messages.copied : messages.copy)}
         onPress={copy}
       />
       <IconButton
-        icon="file-chart-column-16"
-        aria-label={formatMessage(messages.addToReport)}
-        disabledReason={formatMessage(messages.addToReportDisabled)}
+        icon="rotate-ccw-16"
+        aria-label={formatMessage(messages.retry)}
+        onPress={onRetry}
       />
       <IconButton
         icon="thumbs-up-16"
@@ -91,7 +106,7 @@ const AnswerActions = ({ phaseId, question, answer, countLabel }: Props) => {
         isSelected={feedback === 'down'}
         onPress={() => rate('down')}
       />
-    </div>
+    </AnswerMeta>
   );
 };
 

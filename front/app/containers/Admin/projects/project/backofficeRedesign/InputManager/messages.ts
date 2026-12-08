@@ -1194,4 +1194,118 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notSpamFailed',
     defaultMessage: 'Could not mark as not spam. Please try again.',
   },
+  availableOnceInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.availableOnceInputs',
+    defaultMessage: `{inputTerm, select,
+      idea {Available once this phase has ideas}
+      option {Available once this phase has options}
+      project {Available once this phase has projects}
+      question {Available once this phase has questions}
+      issue {Available once this phase has issues}
+      contribution {Available once this phase has contributions}
+      proposal {Available once this phase has proposals}
+      initiative {Available once this phase has initiatives}
+      petition {Available once this phase has petitions}
+      comment {Available once this phase has comments}
+      response {Available once this phase has responses}
+      suggestion {Available once this phase has suggestions}
+      topic {Available once this phase has topics}
+      post {Available once this phase has posts}
+      story {Available once this phase has stories}
+      observation {Available once this phase has observations}
+      other {Available once this phase has inputs}
+    }`,
+  },
+  noInputsYet: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noInputsYet',
+    defaultMessage: `{inputTerm, select,
+      idea {No ideas in this phase yet.}
+      option {No options in this phase yet.}
+      project {No projects in this phase yet.}
+      question {No questions in this phase yet.}
+      issue {No issues in this phase yet.}
+      contribution {No contributions in this phase yet.}
+      proposal {No proposals in this phase yet.}
+      initiative {No initiatives in this phase yet.}
+      petition {No petitions in this phase yet.}
+      comment {No comments in this phase yet.}
+      response {No responses in this phase yet.}
+      suggestion {No suggestions in this phase yet.}
+      topic {No topics in this phase yet.}
+      post {No posts in this phase yet.}
+      story {No stories in this phase yet.}
+      observation {No observations in this phase yet.}
+      other {No inputs in this phase yet.}
+    }`,
+  },
+  importInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.importInputs',
+    defaultMessage: `{inputTerm, select,
+      idea {Import ideas}
+      option {Import options}
+      project {Import projects}
+      question {Import questions}
+      issue {Import issues}
+      contribution {Import contributions}
+      proposal {Import proposals}
+      initiative {Import initiatives}
+      petition {Import petitions}
+      comment {Import comments}
+      response {Import responses}
+      suggestion {Import suggestions}
+      topic {Import topics}
+      post {Import posts}
+      story {Import stories}
+      observation {Import observations}
+      other {Import inputs}
+    }`,
+  },
+  phaseStartsOn: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.phaseStartsOn',
+    defaultMessage: `{inputTerm, select,
+      idea {This phase starts on {startDate}. Ideas show here once it opens.}
+      option {This phase starts on {startDate}. Options show here once it opens.}
+      project {This phase starts on {startDate}. Projects show here once it opens.}
+      question {This phase starts on {startDate}. Questions show here once it opens.}
+      issue {This phase starts on {startDate}. Issues show here once it opens.}
+      contribution {This phase starts on {startDate}. Contributions show here once it opens.}
+      proposal {This phase starts on {startDate}. Proposals show here once it opens.}
+      initiative {This phase starts on {startDate}. Initiatives show here once it opens.}
+      petition {This phase starts on {startDate}. Petitions show here once it opens.}
+      comment {This phase starts on {startDate}. Comments show here once it opens.}
+      response {This phase starts on {startDate}. Responses show here once it opens.}
+      suggestion {This phase starts on {startDate}. Suggestions show here once it opens.}
+      topic {This phase starts on {startDate}. Topics show here once it opens.}
+      post {This phase starts on {startDate}. Posts show here once it opens.}
+      story {This phase starts on {startDate}. Stories show here once it opens.}
+      observation {This phase starts on {startDate}. Observations show here once it opens.}
+      other {This phase starts on {startDate}. Inputs show here once it opens.}
+    }`,
+  },
+  noMatchingInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noMatchingInputs',
+    defaultMessage: `{inputTerm, select,
+      idea {No ideas match these filters.}
+      option {No options match these filters.}
+      project {No projects match these filters.}
+      question {No questions match these filters.}
+      issue {No issues match these filters.}
+      contribution {No contributions match these filters.}
+      proposal {No proposals match these filters.}
+      initiative {No initiatives match these filters.}
+      petition {No petitions match these filters.}
+      comment {No comments match these filters.}
+      response {No responses match these filters.}
+      suggestion {No suggestions match these filters.}
+      topic {No topics match these filters.}
+      post {No posts match these filters.}
+      story {No stories match these filters.}
+      observation {No observations match these filters.}
+      other {No inputs match these filters.}
+    }`,
+  },
+  clearFilters: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearFilters',
+    defaultMessage: 'Clear filters',
+  },
 });

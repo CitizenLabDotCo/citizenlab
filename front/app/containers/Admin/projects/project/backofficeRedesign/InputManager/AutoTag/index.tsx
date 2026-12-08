@@ -20,12 +20,15 @@ interface Props {
   isFiltered: boolean;
   countLabel: (count: number) => string;
   tagOptions: Option[];
+  // Why Auto-tag can't start, and how to make it possible.
+  disabledReason?: string;
+  isLocked?: boolean;
 }
 
 /** The side column's Auto-tag card and its modal. */
-const AutoTag = ({ phase, ...modalProps }: Props) => {
+const AutoTag = ({ phase, disabledReason, isLocked, ...modalProps }: Props) => {
   const [opened, setOpened] = useState(false);
-  const { data: run } = useAutoTagRun(phase.id);
+  const { data: run } = useAutoTagRun(phase.id, { enabled: !isLocked });
 
   return (
     <>
@@ -33,6 +36,8 @@ const AutoTag = ({ phase, ...modalProps }: Props) => {
         run={run?.data}
         countLabel={modalProps.countLabel}
         onOpen={() => setOpened(true)}
+        disabledReason={disabledReason}
+        isLocked={isLocked}
       />
       {opened && (
         <AutoTagModal

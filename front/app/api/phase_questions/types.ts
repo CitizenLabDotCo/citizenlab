@@ -32,6 +32,8 @@ export interface IPhaseQuestionData {
     follow_ups: string[];
     feedback: PhaseQuestionFeedback | null;
     created_at: string;
+    // When the answer was made; null until it is.
+    generated_at: string | null;
   };
   relationships: {
     chat: { data: { id: string; type: 'phase_chat' } | null };

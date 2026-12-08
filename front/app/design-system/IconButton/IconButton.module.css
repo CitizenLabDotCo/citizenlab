@@ -93,6 +93,31 @@
   color: var(--gv-border-selected);
 }
 
+/* AI: the assistant's colours have no tokens yet; see the AI style of the
+   revamp. It gets darker on hover, never lighter. */
+.ai {
+  --ai-btn: #9174eb;
+  --ai-send: #b39bff;
+  border-radius: var(--gv-radius-full);
+  background: var(--ai-send);
+}
+
+.ai .icon {
+  color: var(--gv-icon-inverse);
+}
+
+.ai[data-hovered]:not([aria-disabled='true']),
+.ai[data-pressed]:not([aria-disabled='true']) {
+  background: var(--ai-btn);
+}
+
+/* Off, it is solid grey with a white arrow instead of fading. */
+.ai[data-disabled],
+.ai[aria-disabled='true'] {
+  background: var(--gv-surface-muted-strong);
+  opacity: 1;
+}
+
 /*
  * 7 px with a 1.5 px edge, 3 px past the corner: off the scale, kept as drawn.
  * Offsets count from the padding box, so they add the border.

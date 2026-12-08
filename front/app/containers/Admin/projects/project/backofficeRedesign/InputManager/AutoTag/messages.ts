@@ -158,12 +158,13 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.launchFailed',
     defaultMessage: 'Auto-tagging could not start. Try again.',
   },
-  upsell: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.upsell',
-    defaultMessage: 'This method is not part of your plan.',
-  },
   autoTags: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTags',
     defaultMessage: 'Auto tags',
+  },
+  autoTagLocked: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTagLocked',
+    defaultMessage:
+      'Auto-tag is not in your plan. Ask your Government Success Manager to add it.',
   },
 });

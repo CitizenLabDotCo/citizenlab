@@ -1,11 +1,11 @@
 import React from 'react';
 
+import AiLoader from 'design-system/AiLoader';
 import Icon from 'design-system/Icon';
-import { SpinnerGraphic } from 'design-system/Spinner';
+import InlineStatus from 'design-system/InlineStatus';
 import UnstyledButton from 'design-system/UnstyledButton';
 
 import { IPhaseQuestionData, isPending } from 'api/phase_questions/types';
-import usePhaseQuestion from 'api/phase_questions/usePhaseQuestion';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -21,30 +21,33 @@ interface Props {
   question: IPhaseQuestionData;
   // The last turn offers the questions AI suggests asking next.
   isLast: boolean;
-  isAsking: boolean;
+  // Why nothing can be asked now; the suggested questions say it too.
+  askDisabledReason: string | undefined;
+  allCount: number | undefined;
   countLabel: (count: number) => string;
   onOpenCitation: (inputIds: string[], inputId: string) => void;
   onShowInputs: (inputIds: string[]) => void;
   onAsk: (question: string) => void;
+  // Answers the question again, from the same inputs.
+  onRetry: () => void;
+  isRetrying: boolean;
 }
 
-// A question and its answer. A question still waiting is polled here.
+// A question and its answer, or the assistant at work on it.
 const QuestionTurn = ({
   phaseId,
   question,
   isLast,
-  isAsking,
+  askDisabledReason,
+  allCount,
   countLabel,
   onOpenCitation,
   onShowInputs,
   onAsk,
+  onRetry,
+  isRetrying,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const { data: polled } = usePhaseQuestion(
-    { phaseId, id: question.id },
-    { enabled: isPending(question.attributes.status) }
-  );
-  const current = polled?.data ?? question;
   const {
     status,
     answer,
@@ -52,7 +55,7 @@ const QuestionTurn = ({
     looked_for,
     matched_count,
     follow_ups,
-  } = current.attributes;
+  } = question.attributes;
   const cited = answer ? citedIds(answer) : [];
   const openCitation = (inputId: string) => onOpenCitation(cited, inputId);
 
@@ -66,18 +69,20 @@ const QuestionTurn = ({
           })}
         </p>
       </div>
-      {isPending(status) && (
-        <p className={styles.status} role="status">
-          <SpinnerGraphic />
-          {formatMessage(messages.thinking)}
-        </p>
+      {(isPending(status) || isRetrying) && (
+        <AiLoader
+          label={formatMessage(messages.answering, {
+            countLabel: countLabel(inputs_count),
+          })}
+        />
       )}
-      {status === 'failed' && (
-        <p className={styles.error} role="alert">
-          {formatMessage(messages.failed)}
-        </p>
+      {status === 'failed' && !isRetrying && (
+        <InlineStatus
+          message={formatMessage(messages.answerFailed)}
+          action={{ label: formatMessage(messages.tryAgain), onPress: onRetry }}
+        />
       )}
-      {status === 'succeeded' && answer && (
+      {status === 'succeeded' && answer && !isRetrying && (
         <div className={styles.answerBlock}>
           <AnswerText
             parts={parseAnswer(answer)}
@@ -101,9 +106,11 @@ const QuestionTurn = ({
             )}
             <AnswerActions
               phaseId={phaseId}
-              question={current}
+              question={question}
               answer={answer}
+              allCount={allCount}
               countLabel={countLabel}
+              onRetry={onRetry}
             />
           </div>
           {isLast &&
@@ -111,7 +118,7 @@ const QuestionTurn = ({
               <UnstyledButton
                 key={followUp}
                 className={styles.followUp}
-                isDisabled={isAsking}
+                disabledReason={askDisabledReason}
                 onPress={() => onAsk(followUp)}
               >
                 <Icon name="sparkles-16" />

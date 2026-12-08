@@ -71,6 +71,12 @@ export const HeaderButton: Story = {
       />
       <Disclosure
         header="button"
+        title="Auto-tag"
+        actionIcon="lock-16"
+        disabledReason="Auto-tag is not in your plan. Ask your Government Success Manager to add it."
+      />
+      <Disclosure
+        header="button"
         title="Idea tags"
         actionIcon="chevron-right-16"
         status={<ReviewStatus status="reviewed" />}

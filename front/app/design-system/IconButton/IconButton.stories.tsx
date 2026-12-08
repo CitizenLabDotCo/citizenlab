@@ -94,3 +94,17 @@ export const DisabledWithReason: Story = {
     </Row>
   ),
 };
+
+export const AiSend: Story = {
+  render: () => (
+    <Row>
+      <IconButton variant="ai" icon="arrow-up-16" aria-label="Send" />
+      <IconButton
+        variant="ai"
+        icon="arrow-up-16"
+        aria-label="Send"
+        disabledReason="Wait for this answer"
+      />
+    </Row>
+  ),
+};

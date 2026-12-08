@@ -21,6 +21,7 @@ const variants: ButtonVariant[] = [
   'quiet',
   'danger',
   'quietDanger',
+  'ai',
 ];
 
 export const AllVariants: Story = {
@@ -59,4 +60,18 @@ export const AllVariants: Story = {
       )}
     </div>
   ),
+};
+
+export const AskAi: Story = {
+  args: { variant: 'aiQuiet', icon: 'sparkles-16', children: 'Ask AI' },
+};
+
+export const AskAiLocked: Story = {
+  args: {
+    variant: 'aiQuiet',
+    icon: 'lock-16',
+    children: 'Ask AI',
+    disabledReason:
+      'AI analysis is not in your plan. Ask your Government Success Manager to add it.',
+  },
 };

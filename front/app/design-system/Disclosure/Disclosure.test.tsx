@@ -62,3 +62,29 @@ it('opens its menu from the header', async () => {
 
   expect(onAction).toHaveBeenCalledWith('new');
 });
+
+it('says how to enable a button card disabled with a reason, and does not press', async () => {
+  const user = userEvent.setup();
+  const onPress = jest.fn();
+
+  render(
+    <Disclosure
+      header="button"
+      title="Auto-tag"
+      actionIcon="lock-16"
+      onPress={onPress}
+      disabledReason="Auto-tag is not in your plan."
+    />
+  );
+
+  await user.tab();
+  const trigger = screen.getByRole('button', { name: 'Auto-tag' });
+  expect(trigger).toHaveFocus();
+  expect(trigger).toHaveAttribute('aria-disabled', 'true');
+  expect(await screen.findByRole('tooltip')).toHaveTextContent(
+    'Auto-tag is not in your plan.'
+  );
+
+  await user.click(trigger);
+  expect(onPress).not.toHaveBeenCalled();
+});

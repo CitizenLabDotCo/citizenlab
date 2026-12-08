@@ -19,6 +19,8 @@ export type DialogAction = {
   onPress?: (close: () => void) => void;
   isPending?: boolean;
   isDisabled?: boolean;
+  // AI only on a primary action the assistant runs, such as Launch.
+  variant?: 'ai';
   type?: 'submit';
   form?: string;
   id?: string;
@@ -135,7 +137,7 @@ const DialogLayout = ({
               )}
               {primaryAction && (
                 <Button
-                  variant={primaryVariant}
+                  variant={primaryAction.variant ?? primaryVariant}
                   size={32}
                   onPress={() => primaryAction.onPress?.(close)}
                   isPending={primaryAction.isPending}

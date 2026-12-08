@@ -14,7 +14,6 @@ import { IPhaseData } from 'api/phases/types';
 import { IProjectData } from 'api/projects/types';
 import { downloadSurveyResults } from 'api/survey_results/utils';
 
-import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
 
@@ -24,9 +23,10 @@ import { getPageNumberFromUrl } from 'utils/paginationUtils';
 import AskAiBar from '../InputManager/AskAi/AskAiBar';
 import AskAiPanel from '../InputManager/AskAi/AskAiPanel';
 import askAiMessages from '../InputManager/AskAi/messages';
+import useAiPlan from '../InputManager/AskAi/useAiPlan';
 import useAskAi from '../InputManager/AskAi/useAskAi';
-import useAskAiAvailable from '../InputManager/AskAi/useAskAiAvailable';
 import AutoTag from '../InputManager/AutoTag';
+import autoTagMessages from '../InputManager/AutoTag/messages';
 import useBatchFeedback from '../InputManager/BatchBar/useBatchFeedback';
 import ChannelsCard from '../InputManager/Channels/ChannelsCard';
 import FilterMenu from '../InputManager/FilterMenu';
@@ -128,8 +128,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
 
   const [chosenColumns, setChosenColumns] = useState<string[] | null>(null);
   const [addOpened, setAddOpened] = useState(false);
-  const analysisEnabled = useFeatureFlag({ name: 'analysis' });
-  const askAiAvailable = useAskAiAvailable();
+  const aiPlan = useAiPlan();
   const askAi = useAskAi();
   const reviewQueue = useReviewQueue(phase);
   const reviewView = reviewQueue.isOpen && (
@@ -344,27 +343,31 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
                 }}
               />
             )}
-            {analysisEnabled && (
-              <AutoTag
-                phase={phase}
-                listFilters={filterParameters}
-                allFilters={scope}
-                listedCount={filteredTotal}
-                allCount={phaseTotal}
-                isFiltered={isFiltered}
-                countLabel={(count) =>
-                  formatMessage(messages.responseCount, { count })
-                }
-                tagOptions={tagOptions}
-              />
-            )}
+            <AutoTag
+              phase={phase}
+              listFilters={filterParameters}
+              allFilters={scope}
+              listedCount={filteredTotal}
+              allCount={phaseTotal}
+              isFiltered={isFiltered}
+              countLabel={(count) =>
+                formatMessage(messages.responseCount, { count })
+              }
+              tagOptions={tagOptions}
+              disabledReason={
+                aiPlan.hasAutoTag
+                  ? undefined
+                  : formatMessage(autoTagMessages.autoTagLocked)
+              }
+              isLocked={!aiPlan.hasAutoTag}
+            />
             <ChannelsCard phase={phase} />
           </Card>
         </>
       }
       cover={reviewView}
       aside={
-        askAiAvailable &&
+        aiPlan.hasAnalysis &&
         askAi.state.visibility === 'open' && (
           <AskAiPanel
             phaseId={phase.id}
@@ -381,6 +384,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             countLabel={(count) =>
               formatMessage(messages.responseCount, { count })
             }
+            inputTerm="response"
+            canAsk={aiPlan.hasQuestions}
             renderInput={(responseId) => (
               <CitedResponse
                 responseId={responseId}
@@ -394,7 +399,19 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
       }
       asideWidth={askAi.width}
       isAsideExpanded={askAi.state.isExpanded}
-      footer={askAiAvailable && <AskAiBar phaseId={phase.id} askAi={askAi} />}
+      footer={
+        <AskAiBar
+          phaseId={phase.id}
+          askAi={askAi}
+          canAsk={aiPlan.hasQuestions}
+          disabledReason={
+            aiPlan.hasAnalysis
+              ? undefined
+              : formatMessage(askAiMessages.analysisLocked)
+          }
+          isLocked={!aiPlan.hasAnalysis}
+        />
+      }
     >
       <div className={styles.toolbar}>
         {feedback ? (

@@ -1,0 +1,5 @@
+.note {
+  composes: small from '../typography.module.css';
+  margin: var(--gv-space-8) 0 0;
+  color: var(--gv-text-secondary);
+}

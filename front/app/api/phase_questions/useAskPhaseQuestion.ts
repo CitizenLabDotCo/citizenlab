@@ -38,10 +38,6 @@ const useAskPhaseQuestion = () => {
   return useMutation<IPhaseQuestion, CLErrorsWrapper, AskPhaseQuestion>({
     mutationFn: askPhaseQuestion,
     onSuccess: (question, { phaseId }) => {
-      queryClient.setQueryData(
-        phaseQuestionsKeys.item({ id: question.data.id }),
-        question
-      );
       const chatId = question.data.relationships.chat.data?.id;
       return Promise.all([
         chatId &&
