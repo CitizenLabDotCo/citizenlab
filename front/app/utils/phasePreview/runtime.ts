@@ -258,6 +258,21 @@ export const installPhasePreview = () => {
   ].join('; ');
   document.head.appendChild(policy);
 
+  // The frame opens on the phase page.
+  const phasePage = window.location.pathname;
+
+  // The preview shows the phase and nothing else, so it only goes to pages of
+  // the phase's project and to the inputs listed there. Anything else, like the
+  // platform's home page, would turn the phone into the platform.
+  const projectPath =
+    phasePage.match(/^\/[^/]+\/projects\/[^/]+/)?.[0] ?? phasePage;
+  const staysInPhase = (url: URL) =>
+    url.origin === window.location.origin &&
+    !/\/(admin|sign-out|sign-in|sign-up)(\/|$)/.test(url.pathname) &&
+    (url.pathname === projectPath ||
+      url.pathname.startsWith(`${projectPath}/`) ||
+      /^\/[^/]+\/ideas\//.test(url.pathname));
+
   document.addEventListener(
     'click',
     (event) => {
@@ -265,11 +280,7 @@ export const installPhasePreview = () => {
         event.target instanceof Element ? event.target.closest('a') : null;
       if (!target) return;
       const url = new URL(target.href, window.location.href);
-      if (
-        url.origin !== window.location.origin ||
-        /\/(admin|sign-out|sign-in|sign-up)(\/|$)/.test(url.pathname) ||
-        target.hasAttribute('download')
-      ) {
+      if (!staysInPhase(url) || target.hasAttribute('download')) {
         event.preventDefault();
         event.stopImmediatePropagation();
         blocked();
@@ -280,8 +291,33 @@ export const installPhasePreview = () => {
     true
   );
 
-  // The frame opens on the phase page.
-  const phasePage = window.location.pathname;
+  // The app also navigates without links, e.g. a back button that falls back
+  // to the home page.
+  const guardNavigation =
+    (navigate: History['pushState']): History['pushState'] =>
+    (data, unused, url) => {
+      if (url && !staysInPhase(new URL(url, window.location.href))) {
+        blocked();
+        return;
+      }
+      navigate(data, unused, url);
+    };
+  window.history.pushState = guardNavigation(
+    window.history.pushState.bind(window.history)
+  );
+  window.history.replaceState = guardNavigation(
+    window.history.replaceState.bind(window.history)
+  );
+  // The phase page is the frame's first page: going back from it would leave
+  // the preview.
+  const back = window.history.back.bind(window.history);
+  window.history.back = () => {
+    if (window.location.pathname === phasePage) {
+      blocked();
+      return;
+    }
+    back();
+  };
 
   window.addEventListener('message', (event: MessageEvent) => {
     if (

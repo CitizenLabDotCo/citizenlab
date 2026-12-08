@@ -48,6 +48,12 @@
   gap: var(--gv-space-8);
 }
 
+/* Inside the language frame the text area lets the frame's background and
+   rounded border show, instead of painting square white corners over them. */
+.form .framedText {
+  background: transparent;
+}
+
 .editForm {
   margin-bottom: var(--gv-space-8);
   padding: var(--gv-space-12);

@@ -52,7 +52,10 @@ import { removeSearchParams } from 'utils/cl-router/removeSearchParams';
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { projectPointToWebMercator } from 'utils/mapUtils/map';
 import { isAdmin } from 'utils/permissions/roles';
-import { usePhasePreview } from 'utils/phasePreview/runtime';
+import {
+  isPhasePreviewFrame,
+  usePhasePreview,
+} from 'utils/phasePreview/runtime';
 import { useLocation, useSearch } from 'utils/router';
 
 import IdeaMapOverlay from './desktop/IdeaMapOverlay';
@@ -549,8 +552,10 @@ const IdeasMap = memo<Props>(
               onHover={onMapHover}
               onClick={onMapClick}
               id="e2e-ideas-map"
-              // Only show user location on mobile screens
-              showUserLocation={isTabletOrSmaller}
+              // Only show user location on mobile screens. The admin's phone
+              // preview is narrow too, but asking an admin for their location
+              // there makes no sense.
+              showUserLocation={isTabletOrSmaller && !isPhasePreviewFrame()}
             />
             <LayerHoverLabel
               layer={mapConfig?.data.attributes.layers.find(

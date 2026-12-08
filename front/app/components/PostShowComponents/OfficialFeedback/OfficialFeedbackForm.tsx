@@ -338,6 +338,7 @@ const OfficialFeedbackForm = ({
     const framed = tenantLocales.length > 1;
     const bodyTextArea = (
       <MentionsTextArea
+        className={framed ? panelStyles.framedText : undefined}
         name="official-feedback-form-mentions-textarea"
         locale={selectedLocale}
         ariaLabel={formatMessage(messages.officialUpdateBody)}
