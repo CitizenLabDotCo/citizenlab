@@ -427,6 +427,11 @@ es-CL:
       manual_votes: Votos offline
       neutral_reactions_count: Pasar
       participants: Participantes
+      participation_location_city: Ciudad del participante
+      participation_location_country: País del participante
+      participation_location_latitude: Latitud del participante
+      participation_location_longitude: Longitud del participante
+      participation_location_region: Región del participante
       picks: Recoge
       project: Proyecto
       published_at: Publicado en
@@ -437,3 +442,4 @@ es-CL:
       title: Nombre
       user_data: Datos del usuario
       votes_count: Votos
+    no_phase_sheet: Sin fase

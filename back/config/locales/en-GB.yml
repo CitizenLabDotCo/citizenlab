@@ -440,6 +440,11 @@ en-GB:
       manual_votes: Offline votes
       neutral_reactions_count: Unsure
       participants: Participants
+      participation_location_city: Participant city
+      participation_location_country: Participant country
+      participation_location_latitude: Participant latitude
+      participation_location_longitude: Participant longitude
+      participation_location_region: Participant region
       picks: Picks
       project: Project
       published_at: Published at
@@ -450,3 +455,4 @@ en-GB:
       title: Title
       user_data: User data
       votes_count: Votes
+    no_phase_sheet: No phase

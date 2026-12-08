@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Użytkownicy według wieku",
   "app.containers.Admin.projects.project.participation.usersByGender": "Użytkownicy według płci",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Uzyskaj przegląd uczestników tego projektu, którzy mają konto. Anonimowe uczestnictwo nie jest uwzględniane.",
+  "app.containers.Admin.projects.project.participationLocationDescription": "Rejestruj przybliżoną lokalizację (miasto, region i kraj) uczestników biorących udział w tym projekcie. Adresy IP nie są przechowywane.",
+  "app.containers.Admin.projects.project.participationLocationTitle": "Lokalizacja uczestnika",
   "app.containers.Admin.projects.project.petitionFormTitle": "Formularz petycji",
   "app.containers.Admin.projects.project.phaseAddReport": "Dodaj raport",
   "app.containers.Admin.projects.project.phaseDateRange": "{startDate} do {endDate}",

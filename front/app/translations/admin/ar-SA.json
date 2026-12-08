@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "المستخدمون حسب العمر",
   "app.containers.Admin.projects.project.participation.usersByGender": "المستخدمون حسب الجنس",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "احصل على لمحة عامة عن المشاركين في هذا المشروع ممن لديهم حسابات. المشاركة المجهولة غير محسوبة.",
+  "app.containers.Admin.projects.project.participationLocationDescription": "تسجيل الموقع التقريبي (المدينة والمنطقة والبلد) للمشاركين عند مشاركتهم في هذا المشروع. لا يتم تخزين عناوين IP.",
+  "app.containers.Admin.projects.project.participationLocationTitle": "موقع المشارك",
   "app.containers.Admin.projects.project.petitionFormTitle": "نموذج العريضة",
   "app.containers.Admin.projects.project.phaseAddReport": "إضافة تقرير",
   "app.containers.Admin.projects.project.phaseDateRange": "{startDate} إلى {endDate}",

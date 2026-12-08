@@ -440,6 +440,11 @@ fi-FI:
       manual_votes: Offline-äänet
       neutral_reactions_count: Epävarma
       participants: Osallistujat
+      participation_location_city: Osallistujan kaupunki
+      participation_location_country: Osallistujan maa
+      participation_location_latitude: Osallistujan leveysaste
+      participation_location_longitude: Osallistujan pituusaste
+      participation_location_region: Osallistujan alue
       picks: Poimintoja
       project: Projekti
       published_at: Julkaistu klo
@@ -450,3 +455,4 @@ fi-FI:
       title: Otsikko
       user_data: Käyttäjätiedot
       votes_count: Äänet
+    no_phase_sheet: Ei vaihetta

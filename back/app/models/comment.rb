@@ -92,6 +92,14 @@ class Comment < ApplicationRecord
     publication_status == 'published'
   end
 
+  def deleted?
+    publication_status == 'deleted'
+  end
+
+  def marked_as_deleted?
+    saved_change_to_publication_status?(to: 'deleted')
+  end
+
   def author_name
     @author_name ||= author&.full_name
   end

@@ -408,12 +408,12 @@ describe ProjectsFinderService do
         expect(result).to eq [archived_project]
       end
 
-      it 'excludes projects with no phase' do
+      it 'includes archived projects with no phase' do
         phaseless_project = create(:project, admin_publication_attributes: { publication_status: 'archived' })
 
         expect(phaseless_project.phases).to be_empty
         expect(Project.count).to eq 6
-        expect(result).to eq [archived_project]
+        expect(result).to contain_exactly(archived_project, phaseless_project)
       end
 
       it 'excludes projects in draft folder' do
@@ -445,6 +445,17 @@ describe ProjectsFinderService do
         expect(archived_project4.phases[1].end_at).to be_after(archived_project3.phases[0].end_at)
         expect(result).to eq [archived_project, archived_project4, archived_project3, archived_project2]
       end
+
+      it 'lists archived projects with no phase after projects with an endless or past last phase' do
+        phaseless_project = create(:project, admin_publication_attributes: { publication_status: 'archived' })
+        endless_project = create(
+          :project_with_past_information_phase,
+          admin_publication_attributes: { publication_status: 'archived' }
+        )
+        endless_project.phases[0].update!(end_at: nil)
+
+        expect(result).to eq [endless_project, archived_project, phaseless_project]
+      end
     end
 
     describe "when passed filter_by: 'finished_and_archived'" do
@@ -473,6 +484,13 @@ describe ProjectsFinderService do
         expect(result).to contain_exactly(finished_project1, archived_project, unfinished_project1)
       end
 
+      it 'includes archived projects with no phase, but excludes published projects with no phase' do
+        archived_phaseless_project = create(:project, admin_publication_attributes: { publication_status: 'archived' })
+        _published_phaseless_project = create(:project)
+
+        expect(result).to contain_exactly(finished_project1, archived_project, unfinished_project1, archived_phaseless_project)
+      end
+
       it 'lists projects ordered by last phase end_at DESC (Nulls first)' do
         endless_project = create(:project)
         create(:phase, project: endless_project, start_at: 2.days.ago, end_at: nil)
@@ -484,6 +502,13 @@ describe ProjectsFinderService do
         expect(unfinished_project1.phases[0].end_at).to be_after(finished_project1.phases[1].end_at)
 
         expect(result).to eq [endless_project, unfinished_project1, finished_project1, archived_project]
+      end
+
+      it 'lists archived projects with no phase last' do
+        phaseless_project = create(:project, admin_publication_attributes: { publication_status: 'archived' })
+
+        expect(result.last).to eq phaseless_project
+        expect(result.size).to eq 4
       end
 
       it 'excludes projects in draft folder' do
