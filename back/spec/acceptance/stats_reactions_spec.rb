@@ -451,8 +451,8 @@ resource 'Stats - Reactions' do
 
       create(:reaction, reactable: idea, user: create(:user))
       create(:reaction, reactable: idea, user: nil)
-      create_admins_and_moderators(project: @project).each_with_index do |user, i|
-        create(:reaction, reactable: idea, user: user, mode: i.even? ? 'down' : 'up')
+      create_admins_and_moderators(project: @project).each do |user|
+        create(:reaction, reactable: idea, user: user)
       end
     end
 
