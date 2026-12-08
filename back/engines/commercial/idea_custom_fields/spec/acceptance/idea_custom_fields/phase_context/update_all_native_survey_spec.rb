@@ -1383,7 +1383,7 @@ resource 'Idea Custom Fields' do
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
+        store_field_logic(page1, { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
         request = {
           custom_fields: [
             {
@@ -1514,7 +1514,7 @@ resource 'Idea Custom Fields' do
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
         page4 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 4' }, description_multiloc: { 'en' => 'Page 4 description' })
-        page_to_update.update!(logic: { 'next' => page3.id })
+        store_field_logic(page_to_update, { 'next' => page3.id })
         request = {
           custom_fields: [
             {
@@ -1621,7 +1621,7 @@ resource 'Idea Custom Fields' do
         page_to_update = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        page_to_update.update!(logic: { 'next' => page3.id })
+        store_field_logic(page_to_update, { 'next' => page3.id })
         request = {
           custom_fields: [
             {
@@ -1815,7 +1815,7 @@ resource 'Idea Custom Fields' do
         page_to_update = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        page_to_update.update!(logic: { 'next' => page3.id })
+        store_field_logic(page_to_update, { 'next' => page3.id })
         request = {
           custom_fields: [
             {
@@ -1900,7 +1900,7 @@ resource 'Idea Custom Fields' do
         page_to_update = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 1' }, description_multiloc: { 'en' => 'Page 1 description' })
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        page_to_update.update!(logic: { 'next' => page3.id })
+        store_field_logic(page_to_update, { 'next' => page3.id })
         request = {
           custom_fields: [
             {
@@ -1967,7 +1967,7 @@ resource 'Idea Custom Fields' do
           title_multiloc: { 'en' => 'Question 1 on page 1' }
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
-        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
+        store_field_logic(page1, { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
         request = {
           custom_fields: [
             {
@@ -2102,7 +2102,7 @@ resource 'Idea Custom Fields' do
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
-        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
+        store_field_logic(page1, { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
 
         request = {
           custom_fields: [
@@ -2235,7 +2235,7 @@ resource 'Idea Custom Fields' do
           title_multiloc: { 'en' => 'Question 1 on page 1' }
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
-        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
+        store_field_logic(page1, { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
         request = {
           custom_fields: [
             {
@@ -2344,7 +2344,7 @@ resource 'Idea Custom Fields' do
           title_multiloc: { 'en' => 'Question 1 on page 1' }
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
-        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
+        store_field_logic(page1, { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
 
         request = {
           custom_fields: [
@@ -2432,7 +2432,7 @@ resource 'Idea Custom Fields' do
           title_multiloc: { 'en' => 'Question 1 on page 1' }
         )
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
-        page1.update!(logic: { 'jumps' => [jump(field_to_delete, :eq, 1, goto: page2)] })
+        store_field_logic(page1, { 'jumps' => [jump(field_to_delete, :eq, 1, goto: page2)] })
 
         request = {
           custom_fields: [
@@ -2478,7 +2478,7 @@ resource 'Idea Custom Fields' do
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
         field_to_update.update!(required: true)
-        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 2, goto: page3), jump(field_to_update, :eq, 1, goto: page2)] })
+        store_field_logic(page1, { 'jumps' => [jump(field_to_update, :eq, 2, goto: page3), jump(field_to_update, :eq, 1, goto: page2)] })
 
         request = {
           custom_fields: [
@@ -3012,7 +3012,7 @@ resource 'Idea Custom Fields' do
         page2 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 2' }, description_multiloc: { 'en' => 'Page 2 description' })
         page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Page 3' }, description_multiloc: { 'en' => 'Page 3 description' })
         field_to_update.update!(required: true)
-        page1.update!(logic: { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
+        store_field_logic(page1, { 'jumps' => [jump(field_to_update, :eq, 1, goto: page2)] })
 
         request = {
           custom_fields: [

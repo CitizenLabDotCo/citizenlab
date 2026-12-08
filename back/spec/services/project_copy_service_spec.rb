@@ -149,7 +149,7 @@ describe ProjectCopyService do
       select_field = create(:custom_field_select, :with_options, resource: form)
       page2 = create(:custom_field_page, resource: form)
       create(:custom_field_form_end_page, resource: form)
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')], 'next' => page2.id })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')], 'next' => page2.id })
 
       template = service.export project, local_copy: true
       copied_project = service.import(template, local_copy: true)

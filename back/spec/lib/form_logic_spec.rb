@@ -15,7 +15,7 @@ RSpec.describe FormLogic do
   let(:fields) { form.custom_fields.order(:ordering).to_a }
 
   before do
-    page1.update!(logic: { 'jumps' => [jump(colour, :absent, goto: end_page), jump(colour, :one_of, [red.id], goto: page3)] })
+    store_field_logic(page1, { 'jumps' => [jump(colour, :absent, goto: end_page), jump(colour, :one_of, [red.id], goto: page3)] })
   end
 
   describe '.walker' do

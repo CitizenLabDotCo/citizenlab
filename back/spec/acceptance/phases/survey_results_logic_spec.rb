@@ -58,7 +58,7 @@ resource 'Phases' do
     end
 
     example 'Counts a question as seen only by the responses whose path reaches it' do
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [dog.id], goto: 'end'), jump(select_field, :one_of, [cat.id], goto: page3)] })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [dog.id], goto: 'end'), jump(select_field, :one_of, [cat.id], goto: page3)] })
       respond(select_field: 'cat', page3_question: 'a')
       respond(select_field: 'dog')
       respond(select_field: 'bird', page2_question: 'b', page3_question: 'c')
@@ -73,7 +73,7 @@ resource 'Phases' do
     example 'Counts a question after a rating question as seen only by the responses whose rating does not skip it' do
       rating_field = create(:custom_field_rating, resource: custom_form, key: 'rating_field', maximum: 5, required: false)
       rating_field.insert_at(1)
-      page1.update!(logic: { 'jumps' => [jump(rating_field, :eq, 5, goto: 'end'), jump(rating_field, :eq, 1, goto: page3)] })
+      store_field_logic(page1, { 'jumps' => [jump(rating_field, :eq, 5, goto: 'end'), jump(rating_field, :eq, 1, goto: page3)] })
       respond(rating_field: 1, page3_question: 'a')
       respond(rating_field: 5)
       respond(rating_field: 3, page2_question: 'b', page3_question: 'c')
@@ -85,7 +85,7 @@ resource 'Phases' do
     end
 
     example 'Applies the page default when no jump of the page matches', document: false do
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')], 'next' => page3.id })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')], 'next' => page3.id })
       respond(select_field: 'dog', page3_question: 'c')
 
       do_request
@@ -96,7 +96,7 @@ resource 'Phases' do
     end
 
     example 'Applies the page default when the page has no jumps', document: false do
-      page1.update!(logic: { 'next' => page3.id })
+      store_field_logic(page1, { 'next' => page3.id })
       respond(select_field: 'dog', page2_question: 'stored anyway', page3_question: 'c')
 
       do_request
@@ -131,7 +131,7 @@ resource 'Phases' do
     end
 
     example 'Lets a matching jump override the page default', document: false do
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: page2)], 'next' => page3.id })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: page2)], 'next' => page3.id })
       respond(select_field: 'cat')
 
       do_request
@@ -141,7 +141,7 @@ resource 'Phases' do
     end
 
     example 'Follows the first matching jump of the page', document: false do
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end'), jump(scale_field, :eq, 1, goto: page3)] })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end'), jump(scale_field, :eq, 1, goto: page3)] })
       respond(select_field: 'cat', scale_field: 2)
       respond(select_field: 'cat', scale_field: 1)
       respond(select_field: 'dog', scale_field: 1)
@@ -153,7 +153,7 @@ resource 'Phases' do
     end
 
     example 'Applies the jumps on any other answer and on no answer of a select', document: false do
-      page1.update!(logic: { 'jumps' => [
+      store_field_logic(page1, { 'jumps' => [
         jump(select_field, :none_of, [cat.id], goto: 'end'),
         jump(select_field, :absent, goto: page3),
         jump(select_field, :one_of, [cat.id], goto: page2)
@@ -169,7 +169,7 @@ resource 'Phases' do
     end
 
     example 'Applies the jump on any other answer to an answer whose option was deleted', document: false do
-      page1.update!(logic: { 'jumps' => [jump(select_field, :none_of, [cat.id], goto: 'end'), jump(select_field, :one_of, [cat.id], goto: page3)] })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :none_of, [cat.id], goto: 'end'), jump(select_field, :one_of, [cat.id], goto: page3)] })
       respond(select_field: 'deleted_option')
 
       do_request
@@ -179,7 +179,7 @@ resource 'Phases' do
     end
 
     example 'Applies the jump on any other answer of a linear scale also to a value above the maximum', document: false do
-      page1.update!(logic: { 'jumps' => [jump(scale_field, :none_of, [1], goto: 'end'), jump(scale_field, :eq, 1, goto: page2)] })
+      store_field_logic(page1, { 'jumps' => [jump(scale_field, :none_of, [1], goto: 'end'), jump(scale_field, :eq, 1, goto: page2)] })
       respond(scale_field: 3)
       respond(scale_field: 7)
 
@@ -190,7 +190,7 @@ resource 'Phases' do
     end
 
     example 'Applies the jump on no answer to an empty answer, like the respondent form', document: false do
-      page1.update!(logic: { 'jumps' => [jump(select_field, :absent, goto: 'end'), jump(select_field, :present, goto: page3)] })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :absent, goto: 'end'), jump(select_field, :present, goto: page3)] })
       respond(select_field: '')
 
       do_request
@@ -201,7 +201,7 @@ resource 'Phases' do
 
     example 'Ignores the jumps on a disabled question', document: false do
       select_field.update!(enabled: false)
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')] })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')] })
       respond(select_field: 'cat')
 
       do_request
@@ -212,7 +212,7 @@ resource 'Phases' do
     end
 
     example 'Leaves draft responses out of the counts', document: false do
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')] })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')] })
       respond(select_field: 'dog')
       respond(select_field: 'dog', publication_status: 'draft')
 
@@ -224,7 +224,7 @@ resource 'Phases' do
     end
 
     example 'Leaves out the stored answers of questions the logic skipped', document: false do
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')] })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')] })
       respond(select_field: 'cat', page2_question: 'stored anyway')
 
       do_request
@@ -244,8 +244,8 @@ resource 'Phases' do
     end
 
     example 'Describes the logic of each option and of each page', document: false do
-      page2.update!(logic: { 'next' => 'end' })
-      page1.update!(logic: { 'jumps' => [
+      store_field_logic(page2, { 'next' => 'end' })
+      store_field_logic(page1, { 'jumps' => [
         jump(select_field, :none_of, [cat.id], goto: 'end'),
         jump(select_field, :one_of, [cat.id], goto: page3),
         jump(scale_field, :eq, 5, goto: page3),
@@ -270,8 +270,8 @@ resource 'Phases' do
     end
 
     example 'Flags the questions skipped by the given option and page ids as hidden', document: false do
-      page2.update!(logic: { 'next' => 'end' })
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: page3)] })
+      store_field_logic(page2, { 'next' => 'end' })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: page3)] })
       respond(select_field: 'cat')
 
       do_request(filter_logic_ids: [cat.id])
@@ -287,7 +287,7 @@ resource 'Phases' do
     end
 
     example 'Flags the questions skipped by a linear scale value as hidden', document: false do
-      page1.update!(logic: { 'jumps' => [jump(scale_field, :eq, 2, goto: 'end')] })
+      store_field_logic(page1, { 'jumps' => [jump(scale_field, :eq, 2, goto: 'end')] })
       respond(scale_field: 2)
 
       do_request(filter_logic_ids: ["#{scale_field.id}_2"])
@@ -307,7 +307,7 @@ resource 'Phases' do
       end
 
       example 'Counts the user fields as seen by responses that jump to the end', document: false do
-        page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')] })
+        store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')] })
         respond(select_field: 'cat')
         respond(select_field: 'dog')
 

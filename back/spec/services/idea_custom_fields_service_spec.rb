@@ -206,11 +206,11 @@ describe IdeaCustomFieldsService do
         _multi_select_option = create(:custom_field_option, custom_field: multi_select_field)
         map_field = create(:custom_field_point, resource: custom_form, map_config: create(:map_config))
         map_field_no_config = create(:custom_field_point, resource: custom_form)
-        page1.update!(logic: { 'jumps' => [
+        store_field_logic(page1, { 'jumps' => [
           jump(select_field, :one_of, [select_option.id], goto: page3),
           jump(select_field, :absent, goto: page3)
         ] })
-        page2.update!(logic: { 'next' => page3.id })
+        store_field_logic(page2, { 'next' => page3.id })
 
         expect(CustomField.count).to eq 9
         expect(CustomMaps::MapConfig.count).to eq 1
@@ -326,8 +326,8 @@ describe IdeaCustomFieldsService do
       _multi_select_option = create(:custom_field_option, custom_field: multi_select_field)
       map_field = create(:custom_field_point, resource: custom_form, map_config: create(:map_config))
       map_field_no_config = create(:custom_field_point, resource: custom_form)
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_option.id], goto: page3)] })
-      page2.update!(logic: { 'next' => page3.id })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_option.id], goto: page3)] })
+      store_field_logic(page2, { 'next' => page3.id })
 
       expect(CustomField.count).to eq 9
       expect(CustomMaps::MapConfig.count).to eq 1
@@ -378,7 +378,7 @@ describe IdeaCustomFieldsService do
       page1 = create(:custom_field_page, resource: custom_form)
       scale_field = create(:custom_field_linear_scale, resource: custom_form, maximum: 5)
       page2 = create(:custom_field_page, resource: custom_form)
-      page1.update!(logic: { 'jumps' => [
+      store_field_logic(page1, { 'jumps' => [
         jump(scale_field, :eq, 2, goto: page2),
         jump(scale_field, :present, goto: page2),
         jump(scale_field, :absent, goto: page2)
@@ -398,7 +398,7 @@ describe IdeaCustomFieldsService do
       page1 = create(:custom_field_page, resource: custom_form)
       select_field = create(:custom_field_select, :with_options, resource: custom_form)
       create(:custom_field_form_end_page, resource: custom_form)
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')], 'next' => 'end' })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')], 'next' => 'end' })
 
       fields = service.duplicate_all_fields
 
@@ -445,14 +445,14 @@ describe IdeaCustomFieldsService do
     end
 
     it 'leaves out the required questions on a page that the answers skip' do
-      page.update!(logic: { 'jumps' => [jump(required_field, :one_of, [required_field.options.first.id], goto: 'end')] })
+      store_field_logic(page, { 'jumps' => [jump(required_field, :one_of, [required_field.options.first.id], goto: 'end')] })
       answer('required_select', required_field.options.first.key)
 
       expect(service.unanswered_required_fields_on_import(idea)).to eq []
     end
 
     it 'still checks the required questions on the path when the form has logic' do
-      page.update!(logic: { 'jumps' => [jump(required_field, :one_of, [required_field.options.first.id], goto: 'end')] })
+      store_field_logic(page, { 'jumps' => [jump(required_field, :one_of, [required_field.options.first.id], goto: 'end')] })
       answer('required_select', required_field.options.second.key)
 
       expect(service.unanswered_required_fields_on_import(idea)).to eq [required_text]
@@ -461,7 +461,7 @@ describe IdeaCustomFieldsService do
     it 'still checks the required questions when only a disabled field has logic' do
       disabled_select = create(:custom_field_select, :with_options, resource: custom_form, enabled: false)
       disabled_select.insert_at(1)
-      page.update!(logic: { 'jumps' => [jump(disabled_select, :one_of, [disabled_select.options.first.id], goto: 'end')] })
+      store_field_logic(page, { 'jumps' => [jump(disabled_select, :one_of, [disabled_select.options.first.id], goto: 'end')] })
 
       expect(service.unanswered_required_fields_on_import(idea)).to eq [required_field, required_text]
     end

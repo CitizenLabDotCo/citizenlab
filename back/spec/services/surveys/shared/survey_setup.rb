@@ -477,8 +477,6 @@ RSpec.shared_context 'survey_setup' do
   end
 
   def reset_survey_logic!
-    form.custom_fields.each do |field|
-      field.update!(logic: {})
-    end
+    FormLogic::Store.write!(form, form.custom_fields.to_a, {})
   end
 end

@@ -42,8 +42,8 @@ resource 'Idea Custom Fields' do
     let(:page2_logic) { { 'jumps' => [jump(disabled_field, :one_of, [disabled_field.options.first.id], goto: 'end')], 'next' => 'end' } }
 
     before do
-      page1.update!(logic: { 'jumps' => page1_jumps })
-      page2.update!(logic: page2_logic)
+      store_field_logic(page1, { 'jumps' => page1_jumps })
+      store_field_logic(page2, page2_logic)
     end
 
     def data_for(field)
@@ -104,7 +104,7 @@ resource 'Idea Custom Fields' do
         rating_field = create(:custom_field_rating, resource: custom_form, key: 'rating_field', maximum: 5)
         rating_field.insert_at(2)
         rating_jumps = [jump(rating_field, :none_of, [4], goto: 'end'), jump(rating_field, :eq, 4, goto: page3)]
-        page1.update!(logic: { 'jumps' => rating_jumps })
+        store_field_logic(page1, { 'jumps' => rating_jumps })
         do_request(public_fields: true)
 
         assert_status 200
