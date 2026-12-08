@@ -122,4 +122,85 @@ describe ReportBuilder::WebApi::V1::GraphDataUnitsController do
       )
     end
   end
+
+  describe 'EventsWidget' do
+    let_it_be(:today) { Time.now.utc.to_date }
+    let_it_be(:past_times) { [Time.utc(2022, 9, 1), Time.utc(2022, 9, 15), Time.utc(2022, 10, 1)] }
+    let_it_be(:future_time) { Time.utc(today.year + 1, 6, 1) }
+    let_it_be(:past_events) { past_times.map { |time| create(:event, start_at: time, end_at: time) } }
+
+    before_all do
+      [*past_times, future_time, today].each { |time| create(:dimension_date, date: time.to_date) }
+      create(:event, start_at: future_time, end_at: future_time)
+    end
+
+    # The dates the front end computes: upcoming runs from today to this day in
+    # 2030, completed from the start date (or this day in 2010) to the end date
+    # (or today).
+    def date_ranges(start_at: nil, end_at: nil)
+      {
+        upcoming_start_at: today.to_s,
+        upcoming_end_at: today.change(year: 2030).to_s,
+        completed_start_at: start_at || today.change(year: 2010).to_s,
+        completed_end_at: end_at || today.to_s
+      }
+    end
+
+    def front_end_query(start_at: nil, end_at: nil, project_id: nil)
+      ranges = date_ranges(start_at: start_at, end_at: end_at)
+
+      total, upcoming, completed = [
+        ['dimension_date_created', start_at, end_at],
+        ['dimension_date_start', ranges[:upcoming_start_at], ranges[:upcoming_end_at]],
+        ['dimension_date_end', ranges[:completed_start_at], ranges[:completed_end_at]]
+      ].map do |dimension, from, to|
+        filters = {
+          "#{dimension}.date": { from: from, to: to }.compact.presence,
+          'dimension_project.id': project_id
+        }.compact
+
+        { fact: 'event', aggregations: { all: 'count' }, filters: filters.presence }.compact
+      end
+
+      start_at && end_at ? [total, completed] : [total, upcoming, completed]
+    end
+
+    [
+      {},
+      { start_at: '2022-09-10', end_at: '2030-01-01' },
+      { start_at: '2022-09-10' },
+      { end_at: '2030-01-01' }
+    ].each do |dates|
+      context "with #{dates.presence || 'no dates'}" do
+        let(:analytics) { analytics_attributes(front_end_query(**dates)) }
+        let(:named) { named_query_attributes('EventsWidget', dates.merge(date_ranges(**dates))) }
+
+        include_examples 'the same result with and without admins and moderators'
+      end
+
+      context "with a project and #{dates.presence || 'no dates'}" do
+        let(:project_id) { past_events.last.project_id }
+        let(:analytics) { analytics_attributes(front_end_query(**dates, project_id: project_id)) }
+        let(:named) do
+          named_query_attributes('EventsWidget', dates.merge(date_ranges(**dates), project_id: project_id))
+        end
+
+        include_examples 'the same result with and without admins and moderators'
+      end
+    end
+
+    it 'returns the total, upcoming and completed counts' do
+      expect(named_query_attributes('EventsWidget', date_ranges)).to eq(
+        [[{ 'count' => 4 }], [{ 'count' => 1 }], [{ 'count' => 3 }]]
+      )
+    end
+
+    it 'counts the events completed within a date range' do
+      dates = { start_at: '2022-09-10', end_at: '2030-01-01' }
+
+      expect(named_query_attributes('EventsWidget', dates.merge(date_ranges(**dates)))).to eq(
+        [[{ 'count' => 4 }], [{ 'count' => 3 }]]
+      )
+    end
+  end
 end
