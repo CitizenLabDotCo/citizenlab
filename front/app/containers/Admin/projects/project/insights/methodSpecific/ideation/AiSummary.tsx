@@ -29,6 +29,7 @@ import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 import { getAnalysisScope } from 'containers/Admin/projects/_shared/components/AnalysisBanner/utils';
 import InsightBody from 'containers/Admin/projects/project/analysis/Insights/InsightBody';
 import SummaryHeader from 'containers/Admin/projects/project/analysis/Insights/SummaryHeader';
+import useInputTermLabels from 'containers/Admin/projects/project/backofficeRedesign/InputManager/useInputTermLabels';
 import useListInsightsNavigation from 'containers/Admin/projects/project/backofficeRedesign/ListInsights/useListInsightsNavigation';
 
 import { useIntl } from 'utils/cl-intl';
@@ -42,6 +43,7 @@ import WordExportableInsight from '../../word/WordExportableInsight';
 import AiSummaryCard from './AiSummaryCard';
 import styles from './AiSummaryCard.module.css';
 import messages from './messages';
+import SummaryReadLine from './SummaryReadLine';
 
 const MIN_INPUTS_FOR_SUMMARY = 10;
 
@@ -57,6 +59,7 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
   const { projectId } = useParams({ strict: false }) as { projectId: string };
   const { data: phase } = usePhase(phaseId);
   const { backToList } = useListInsightsNavigation(phase?.data);
+  const { termCount } = useInputTermLabels();
   const [automaticSummaryCreated, setAutomaticSummaryCreated] = useState(false);
   const [analysisCreationAttempted, setAnalysisCreationAttempted] =
     useState(false);
@@ -223,8 +226,8 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
       <WordExportableInsight exportId="ai-summary" skipExport>
         <AiSummaryCard>
           <EmptyState context="card">
-            {formatMessage(messages.notEnoughInputs, {
-              minInputs: MIN_INPUTS_FOR_SUMMARY,
+            {formatMessage(messages.notEnoughIdeas, {
+              minLabel: termCount(MIN_INPUTS_FOR_SUMMARY),
               count: inputCount,
             })}
           </EmptyState>
@@ -327,7 +330,16 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
     return (
       <WordExportableInsight exportId="ai-summary" skipExport>
         <AiSummaryCard
-          coverage={`${missingInputsCount} / ${inputCount}`}
+          readLine={
+            // Made once the summary is written.
+            summary && (
+              <SummaryReadLine
+                readCount={summaryData.data.attributes.inputs_count}
+                total={inputCount}
+                generatedAt={summaryData.data.attributes.generated_at}
+              />
+            )
+          }
           onExplore={backToList}
         >
           <InsightBody

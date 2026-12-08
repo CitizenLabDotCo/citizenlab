@@ -11,12 +11,13 @@ import messages from './messages';
 
 type Props = {
   children: ReactNode;
-  // How many inputs the summary leaves out, of how many, for example "1 / 34".
-  coverage?: string;
+  // What the summary read and when, for example "Read 118 of 124 ideas ·
+  // Updated 2 hours ago".
+  readLine?: ReactNode;
   onExplore?: () => void;
 };
 
-const AiSummaryCard = ({ children, coverage, onExplore }: Props) => {
+const AiSummaryCard = ({ children, readLine, onExplore }: Props) => {
   const { formatMessage } = useIntl();
 
   return (
@@ -29,7 +30,7 @@ const AiSummaryCard = ({ children, coverage, onExplore }: Props) => {
       {onExplore && (
         <div className={styles.footer}>
           <Text variant="small" tone="tertiary">
-            {coverage}
+            {readLine}
           </Text>
           <Button onPress={onExplore}>{formatMessage(messages.explore)}</Button>
         </div>

@@ -146,6 +146,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.noDemographicData',
     defaultMessage: 'No demographic data available for this phase.',
   },
+  noDemographicQuestions: {
+    id: 'app.containers.Admin.projects.project.insights.noDemographicQuestions',
+    defaultMessage: 'No demographic questions were asked in this project.',
+  },
   loadingDemographics: {
     id: 'app.containers.Admin.projects.project.insights.loadingDemographics',
     defaultMessage: 'Loading demographics...',

@@ -1,0 +1,25 @@
+/* One centred button in place of the findings. */
+.centred {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--gv-space-12);
+}
+
+/* Four tiles in a row on a wide dashboard. 220 has no size token. */
+.findings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--gv-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding {
+  min-width: 0;
+}
+
+.seeAll {
+  display: flex;
+  justify-content: flex-end;
+}

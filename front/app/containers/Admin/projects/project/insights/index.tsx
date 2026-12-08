@@ -38,6 +38,9 @@ import ListFilters from '../backofficeRedesign/ListInsights/ListFilters';
 import useListInsightsNavigation from '../backofficeRedesign/ListInsights/useListInsightsNavigation';
 import InsightsSkeleton from '../backofficeRedesign/WorkspaceSkeleton/InsightsSkeleton';
 
+import AutoInsightsCard from './autoInsights/AutoInsightsCard';
+import CompareWhoTookPart from './autoInsights/CompareWhoTookPart';
+import useCompareParams from './autoInsights/useCompareParams';
 import DemographicsSection from './demographics/DemographicsSection';
 import getExportFilename from './getExportFilename';
 import styles from './Insights.module.css';
@@ -98,6 +101,7 @@ const InsightsContent = () => {
   const { formatMessage } = useIntl();
   const [dropdownOpened, setDropdownOpened] = useState(false);
   const inputResponseExport = useInputResponseExport({ projectId, phaseId });
+  const { comparison } = useCompareParams();
   useRefreshParticipationData(phaseId, redesigned);
 
   const {
@@ -390,6 +394,10 @@ const InsightsContent = () => {
     </div>
   );
 
+  // Auto-insights compare who took part in the auto tags, which only the
+  // redesigned ideation Manage has.
+  const hasAutoInsights = redesigned && participationMethod === 'ideation';
+
   const dashboard = (
     <Box
       display="flex"
@@ -413,6 +421,8 @@ const InsightsContent = () => {
           participationMethod={phase.data.attributes.participation_method}
         />
       </PageBreakBox>
+
+      {hasAutoInsights && <AutoInsightsCard phase={phase.data} />}
 
       {redesigned && <DemographicsSection phase={phase.data} />}
     </Box>
@@ -451,8 +461,17 @@ const InsightsContent = () => {
               </RecommendedActions>
             </div>
             <div className={styles.dashboardPanel}>
-              <ListFilters phase={phase.data} />
-              {dashboard}
+              {hasAutoInsights && comparison ? (
+                <CompareWhoTookPart
+                  phase={phase.data}
+                  comparison={comparison}
+                />
+              ) : (
+                <>
+                  <ListFilters phase={phase.data} />
+                  {dashboard}
+                </>
+              )}
             </div>
           </div>
         </div>

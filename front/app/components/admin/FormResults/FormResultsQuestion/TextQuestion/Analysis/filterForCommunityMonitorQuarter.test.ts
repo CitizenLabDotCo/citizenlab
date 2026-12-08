@@ -56,6 +56,7 @@ describe('filterForCommunityMonitorQuarter', () => {
           updated_at: '',
           generated_at: '',
           missing_inputs_count: 0,
+          inputs_count: 0,
           custom_field_ids: { main_custom_field_id: 'cf1' },
         },
         relationships: {
@@ -131,6 +132,7 @@ describe('filterForCommunityMonitorQuarter', () => {
               updated_at: '',
               generated_at: '',
               missing_inputs_count: 0,
+              inputs_count: 0,
               filters: undefined, // No filters
               custom_field_ids: { main_custom_field_id: 'cf1' },
             },

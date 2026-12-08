@@ -802,6 +802,14 @@ const phaseReportRoute = createRoute({
 
 const phaseInsightsSearchSchema = yup.object({
   votingClusterBy: yup.string().optional(),
+  // Compare who took part, in place of the dashboard: what is counted, the
+  // demographic question and the cell a finding opened.
+  compare: yup
+    .mixed<'inputs' | 'likes' | 'dislikes' | 'participants'>()
+    .oneOf(['inputs', 'likes', 'dislikes', 'participants'])
+    .optional(),
+  compare_by: yup.string().optional(),
+  compare_cell: yup.string().optional(),
 });
 
 const phaseInsightsRoute = createRoute({
