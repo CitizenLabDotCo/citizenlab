@@ -1,6 +1,8 @@
 module Analysis
   module LLM
     class RubyLLM < Base
+      FALLBACK_CONTEXT_WINDOW = 200_000
+
       def chat(prompt, **params)
         text, file_paths = extract_text_and_files(prompt)
 
@@ -25,8 +27,11 @@ module Analysis
         end
       end
 
+      # Models that RubyLLM doesn't know (e.g. Claude on Bedrock, used with
+      # `assume_model_exists`) report no context window: they get the smallest
+      # window of the models we use that way, so token checks keep working.
       def context_window
-        chat_context.chat(model:, **chat_options).model.context_window
+        chat_context.chat(model:, **chat_options).model.context_window || FALLBACK_CONTEXT_WINDOW
       end
 
       # The model ID as returned by RubyLLM.models.chat_models
