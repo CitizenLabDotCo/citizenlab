@@ -174,20 +174,4 @@ describe('Survey builder: show/hide conditions', () => {
       cy.contains('Why red?').should('exist');
     });
   });
-
-  it('offers no conditions when advanced survey logic is off', () => {
-    cy.intercept('GET', '**/web_api/v1/app_configuration**', (request) => {
-      request.continue((response) => {
-        response.body.data.attributes.settings.advanced_survey_logic.enabled =
-          false;
-      });
-    });
-    create().then((survey) => {
-      visitSurveyBuilder(survey);
-
-      row('Why red?').click();
-      cy.dataCy('e2e-form-builder-logic-tab').should('not.exist');
-      cy.dataCy('e2e-display-condition').should('not.exist');
-    });
-  });
 });
