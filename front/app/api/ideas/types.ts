@@ -77,6 +77,11 @@ export const ideaChannels = [
 
 export type IdeaChannel = (typeof ideaChannels)[number];
 
+// Who set a tag on an input: the resident posting it, a manager, or AI.
+export const taggingSources = ['resident', 'manager', 'ai'] as const;
+
+export type TaggingSource = (typeof taggingSources)[number];
+
 // What Auto-tag's sentiment method found out about an input.
 export const ideaSentiments = ['positive', 'negative', 'neutral'] as const;
 
@@ -149,6 +154,8 @@ export interface IIdeaData {
     /** The tags of `input_topics` that AI put on the input. Only sent to
      * moderators of the input's project. */
     auto_topic_ids?: string[];
+    /** Who set each tag, by tag id. Only sent to moderators. */
+    topic_sources?: Record<string, TaggingSource>;
     /** The reasons it is likely spam that no manager dismissed. Only sent to
      * moderators of the input's project. */
     spam_reasons?: SpamReason[];
@@ -315,7 +322,10 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   search?: string;
   input_topics?: string[];
   /** Only inputs without internal tags, which hold the auto tags. Ignored for those who can't see them. */
-  without_internal_input_topics?: boolean;
+  /** Only inputs without any tag. */
+  without_input_topics?: boolean;
+  /** Only inputs with a tag set by one of these; with `input_topics`, those tags set by one of these. Moderators only. */
+  tag_sources?: TaggingSource[];
   idea_status?: FilterValue;
   custom_field_answers?: Record<string, string[]>;
   publication_status?: IdeaPublicationStatus;

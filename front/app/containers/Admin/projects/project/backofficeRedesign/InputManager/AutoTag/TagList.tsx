@@ -17,6 +17,7 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 
 import { ManagerFilters, SetFilters } from '../useManagerParams';
+import { isInternal } from '../useTagOptions';
 import { toggled } from '../utils';
 
 import styles from './AutoTag.module.css';
@@ -25,13 +26,18 @@ import { isTagNameTaken } from './tagNames';
 import TagRowMenu from './TagRowMenu';
 import { PendingDelete } from './usePendingTagDelete';
 
+export interface TagSourceCounts {
+  people: Record<string, number>;
+  ai: Record<string, number>;
+}
+
 interface Props {
   projectId: string;
-  autoTags: IInputTopicData[];
-  // All the project's tags, whose names a new tag can't take.
+  // The project's tags, listed here, whose names a new tag can't take.
   topics: IInputTopicData[];
-  // Inputs of the phase per tag.
+  // Inputs of the phase per tag, and per tag those a person or AI tagged.
   counts: Record<string, number> | undefined;
+  sourceCounts: TagSourceCounts | undefined;
   total: number | undefined;
   untaggedCount: number | undefined;
   inputTerm: string;
@@ -41,6 +47,8 @@ interface Props {
   addCount: number;
   onAddInputs: (tag: IInputTopicData) => void;
   onRename: (tag: IInputTopicData) => void;
+  onToggleVisibility: (tag: IInputTopicData) => void;
+  onMerge: (tag: IInputTopicData, intoId: string) => void;
   onDelete: (tag: PendingDelete) => void;
   pendingDelete: PendingDelete | null;
   onUndoDelete: () => void;
@@ -48,14 +56,15 @@ interface Props {
 }
 
 /**
- * The open Auto-tag card: the phase's inputs by auto tag, most used first. A
- * row filters the list by it, in step with the Auto tags filter.
+ * The open Auto-tag card: the phase's inputs by tag, most used first. Each tag
+ * says whether residents see it and how many inputs people and AI tagged. A
+ * row filters the list by it, in step with the Tags filter.
  */
 const TagList = ({
   projectId,
-  autoTags,
   topics,
   counts,
+  sourceCounts,
   total,
   untaggedCount,
   inputTerm,
@@ -64,6 +73,8 @@ const TagList = ({
   addCount,
   onAddInputs,
   onRename,
+  onToggleVisibility,
+  onMerge,
   onDelete,
   pendingDelete,
   onUndoDelete,
@@ -76,18 +87,23 @@ const TagList = ({
   const [newNameError, setNewNameError] = useState<string>();
   const { mutate: addTag, isPending: isAdding } = useAddInputTopic();
 
-  const autoTagIds = autoTags.map((tag) => tag.id);
-  const selected = filters.topics.filter((id) => autoTagIds.includes(id));
-  const otherTopics = filters.topics.filter((id) => !autoTagIds.includes(id));
+  const selected = filters.topics;
   const countOf = (tag: IInputTopicData) => counts?.[tag.id] ?? 0;
-  const sorted = [...autoTags].sort((a, b) => countOf(b) - countOf(a));
+  const sorted = [...topics].sort((a, b) => countOf(b) - countOf(a));
   const largest = Math.max(1, ...sorted.map(countOf));
+  const nameOf = (tag: IInputTopicData) =>
+    localize(tag.attributes.full_title_multiloc);
 
   const showTag = (id: string, isCurrent: boolean) =>
-    setFilters({
-      untagged: false,
-      topics: isCurrent ? otherTopics : [...otherTopics, id],
-    });
+    setFilters({ untagged: false, topics: isCurrent ? [] : [id] });
+
+  // A tag with subtags can't be merged: they would lose their place.
+  const mergeTargets = (tag: IInputTopicData) =>
+    tag.attributes.children_count > 0
+      ? undefined
+      : sorted
+          .filter((other) => other.id !== tag.id)
+          .map((other) => ({ id: other.id, name: nameOf(other) }));
 
   const add = () => {
     const name = newName.trim();
@@ -96,7 +112,8 @@ const TagList = ({
       return;
     }
 
-    // An auto tag has a name, not a translation, as Auto-tag makes them.
+    // A tag added here has a name, not a translation, as Auto-tag makes
+    // them, and starts internal: a manager shows it to residents.
     addTag(
       {
         projectId,
@@ -116,24 +133,25 @@ const TagList = ({
       <div
         className={styles.tagRows}
         role="group"
-        aria-label={formatMessage(messages.tagList)}
+        aria-label={formatMessage(messages.tagsList)}
       >
         <TagFilterRow
           label={formatMessage(messages.allInputsRow, { inputTerm })}
           count={total ?? 0}
           isCurrent={!filters.untagged && selected.length === 0}
-          onPress={() => setFilters({ untagged: false, topics: otherTopics })}
+          onPress={() => setFilters({ untagged: false, topics: [] })}
         />
         <TagFilterRow
           label={formatMessage(messages.untaggedRow, { inputTerm })}
           count={untaggedCount ?? 0}
           isCurrent={!!filters.untagged}
           onPress={() =>
-            setFilters({ untagged: !filters.untagged, topics: otherTopics })
+            setFilters({ untagged: !filters.untagged, topics: [] })
           }
         />
         {sorted.map((tag) => {
-          const name = localize(tag.attributes.full_title_multiloc);
+          const name = nameOf(tag);
+          const internal = isInternal(tag, topics);
 
           if (pendingDelete?.id === tag.id) {
             return (
@@ -158,7 +176,24 @@ const TagList = ({
               count={countOf(tag)}
               share={countOf(tag) / largest}
               isCurrent={isCurrent}
-              labelTooltip={formatMessage(messages.madeByAutoTag)}
+              icon={
+                internal
+                  ? {
+                      name: 'lock-16',
+                      label: formatMessage(messages.internalTag),
+                    }
+                  : {
+                      name: 'eye-16',
+                      label: formatMessage(messages.shownToResidents),
+                    }
+              }
+              detail={
+                sourceCounts &&
+                formatMessage(messages.tagSourceCounts, {
+                  people: sourceCounts.people[tag.id] ?? 0,
+                  ai: sourceCounts.ai[tag.id] ?? 0,
+                })
+              }
               onPress={() => showTag(tag.id, isCurrent)}
               filterCheck={{
                 isSelected,
@@ -166,15 +201,19 @@ const TagList = ({
                 onChange: () =>
                   setFilters({
                     untagged: false,
-                    topics: [...otherTopics, ...toggled(selected, tag.id)],
+                    topics: toggled(selected, tag.id),
                   }),
               }}
               actions={
                 <TagRowMenu
                   addCount={addCount}
                   inputTerm={inputTerm}
+                  isInternal={internal}
+                  mergeTargets={mergeTargets(tag)}
                   onAddInputs={() => onAddInputs(tag)}
                   onRename={() => onRename(tag)}
+                  onToggleVisibility={() => onToggleVisibility(tag)}
+                  onMerge={(intoId) => onMerge(tag, intoId)}
                   onDelete={() => onDelete({ id: tag.id, name })}
                 />
               }

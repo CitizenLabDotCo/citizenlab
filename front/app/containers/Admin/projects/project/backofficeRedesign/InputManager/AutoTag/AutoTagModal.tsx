@@ -153,19 +153,6 @@ const AutoTagModal = ({
               </span>
             </Radio>
           ))}
-          <Radio
-            value="platform_topic"
-            disabledReason={formatMessage(messages.platformTagsAlreadyApplied)}
-          >
-            <span className={styles.option}>
-              <Text as="span" variant="ui" tone="primary">
-                {formatMessage(messages.platformTitle)}
-              </Text>
-              <Text as="span" variant="small" tone="secondary">
-                {formatMessage(messages.platformDescription)}
-              </Text>
-            </span>
-          </Radio>
         </RadioGroup>
         {needsTags(method) && (
           <div className={styles.tags}>
@@ -212,9 +199,9 @@ const AutoTagModal = ({
             <Text variant="small" tone="secondary">
               {method === 'few_shot_classification'
                 ? `${formatMessage(messages.examplesHint)} ${formatMessage(
-                    messages.publicTagsHint
+                    messages.aiTagsHiddenHint
                   )}`
-                : formatMessage(messages.publicTagsHint)}
+                : formatMessage(messages.aiTagsHiddenHint)}
             </Text>
           </div>
         )}

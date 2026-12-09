@@ -6,7 +6,6 @@ import postManagerMessages from 'components/admin/PostManager/messages';
 import { MessageDescriptor } from 'utils/cl-intl';
 
 import { AI_ATTRIBUTE_LABELS, AiAttributeColumn } from './aiAttributes';
-import autoTagMessages from './AutoTag/messages';
 import messages from './messages';
 
 export type ColumnKey =
@@ -15,7 +14,6 @@ export type ColumnKey =
   | 'status'
   | 'assignee'
   | 'tags'
-  | 'autoTags'
   | 'channel'
   | AiAttributeColumn
   | 'likes'
@@ -44,7 +42,6 @@ export const COLUMNS: Record<ColumnKey, Column> = {
   status: { label: messages.statusColumn, sort: 'status' },
   assignee: { label: postManagerMessages.assignee, sort: 'assignee' },
   tags: { label: messages.tagsColumn },
-  autoTags: { label: autoTagMessages.autoTags },
   channel: { label: messages.channelColumn },
   sentiment: { label: AI_ATTRIBUTE_LABELS.sentiment },
   language: { label: AI_ATTRIBUTE_LABELS.language },
@@ -81,7 +78,6 @@ const COLUMN_ORDER: ColumnKey[] = [
   'assignee',
   'tags',
   'channel',
-  'autoTags',
   'sentiment',
   'language',
   'controversial',
@@ -107,7 +103,6 @@ const GENERAL_COLUMNS: ColumnKey[] = [
   'assignee',
   'tags',
   'channel',
-  'autoTags',
   'sentiment',
   'language',
   'controversial',

@@ -250,6 +250,13 @@ resource 'Input tags' do
         expect(response_data.dig(0, :attributes, :topic_sources)).to eq({ parking.id.to_sym => 'ai' })
       end
 
+      example 'A manager lists the inputs without tags', document: false do
+        untagged = create(:idea, project:, phases: project.phases)
+
+        do_request(projects: [project.id], without_input_topics: true)
+        expect(response_data.pluck(:id)).to eq [untagged.id]
+      end
+
       example 'A manager filters on who set the tags', document: false do
         do_request(projects: [project.id], tag_sources: %w[ai])
         expect(response_data.pluck(:id)).to eq [auto_tagged.id]

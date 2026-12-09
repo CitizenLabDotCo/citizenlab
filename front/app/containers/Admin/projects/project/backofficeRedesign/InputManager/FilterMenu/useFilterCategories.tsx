@@ -2,7 +2,6 @@ import React from 'react';
 
 import { IconName } from 'design-system/Icon';
 
-import { IInputTopicData } from 'api/input_topics/types';
 import { IPhaseData } from 'api/phases/types';
 
 import useLocalize from 'hooks/useLocalize';
@@ -29,10 +28,10 @@ import usePickerOptions from '../usePickerOptions';
 import { toggled } from '../utils';
 
 import useAiAttributeCategories from './useAiAttributeCategories';
-import useAutoTagsCategory from './useAutoTagsCategory';
 import useChannelCategory from './useChannelCategory';
 import useLikelySpamCategory from './useLikelySpamCategory';
 import useTagsCategory from './useTagsCategory';
+import useTagSourceCategory from './useTagSourceCategory';
 
 export type FilterCategoryKey =
   | 'phase'
@@ -44,7 +43,7 @@ export type FilterCategoryKey =
   | 'status'
   | 'assignee'
   | 'tags'
-  | 'autoTags'
+  | 'taggedBy'
   | 'reply'
   | 'signedUp'
   | 'cause'
@@ -76,11 +75,10 @@ interface Props {
   filters: ManagerFilters;
   setFilters: SetFilters;
   counts: PhaseCounts | undefined;
-  /** Where Auto-tag is on: the project's auto tags, and the inputs without any. */
-  autoTags?: {
-    tags: IInputTopicData[];
-    untaggedCount: number | undefined;
-  };
+  /** The inputs without tags. Left out where that option isn't offered. */
+  untaggedCount?: number;
+  /** What Auto-tag finds out comes with AI analysis. */
+  hasAiAnalysis: boolean;
 }
 
 const useFilterCategories = ({
@@ -90,7 +88,8 @@ const useFilterCategories = ({
   filters,
   setFilters,
   counts,
-  autoTags,
+  untaggedCount,
+  hasAiAnalysis,
 }: Props): FilterCategory[] => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
@@ -106,23 +105,18 @@ const useFilterCategories = ({
     onChange: (channels) => setFilters({ channels }),
     counts: counts?.byChannel,
   });
-  // Auto tags have their own category.
-  const autoTagIds = (autoTags?.tags ?? []).map((topic) => topic.id);
-  const isAutoTag = (id: string) => autoTagIds.includes(id);
   const tagsCategory = useTagsCategory({
-    options: tagOptions.filter((option) => !isAutoTag(option.value)),
-    selected: filters.topics.filter((id) => !isAutoTag(id)),
-    onChange: (topics) =>
-      setFilters({ topics: [...topics, ...filters.topics.filter(isAutoTag)] }),
-    counts: counts?.byTopic,
-  });
-  const autoTagsCategory = useAutoTagsCategory({
-    autoTags: autoTags?.tags ?? [],
+    options: tagOptions,
     filters,
     setFilters,
     inputTerm: phase.attributes.input_term,
     counts: counts?.byTopic,
-    untaggedCount: autoTags?.untaggedCount,
+    untaggedCount,
+  });
+  const tagSourceCategory = useTagSourceCategory({
+    filters,
+    setFilters,
+    counts: counts?.byTagSource,
   });
   const aiAttributeCategories = useAiAttributeCategories({
     filters,
@@ -210,6 +204,7 @@ const useFilterCategories = ({
       clear: () => setFilters({ assignees: [] }),
     },
     tagsCategory,
+    ...(tagSourceCategory ? [tagSourceCategory] : []),
     {
       key: 'reply',
       label: formatMessage(messages.filterReply),
@@ -254,8 +249,7 @@ const useFilterCategories = ({
   }
 
   if (likelySpamCategory) categories.push(likelySpamCategory);
-  // What Auto-tag found out comes with AI analysis too.
-  if (autoTags) categories.push(autoTagsCategory, ...aiAttributeCategories);
+  if (hasAiAnalysis) categories.push(...aiAttributeCategories);
 
   // Proposals only ever belong to the phase they were posted in.
   if (isProposals) return categories;

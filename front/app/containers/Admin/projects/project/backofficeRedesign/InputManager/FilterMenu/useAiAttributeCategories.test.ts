@@ -8,6 +8,7 @@ const NO_FILTERS: ManagerFilters = {
   statuses: [],
   assignees: [],
   topics: [],
+  tagSources: [],
   channels: [],
   sentiments: [],
   languages: [],

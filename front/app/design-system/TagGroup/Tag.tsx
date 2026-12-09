@@ -15,20 +15,36 @@ type TagProps = {
   id?: Key;
   // Before the text, e.g. a sparkle on a tag AI added.
   icon?: IconName;
+  // `ai`: the icon in the assistant's ink, for something AI did.
+  iconTone?: 'ai';
+  // After the text, with what it means, e.g. a lock on an internal tag.
+  endIcon?: { name: IconName; label: string };
 };
 
 // Removable when the TagGroup has onRemove.
-const Tag = ({ children, id, icon }: TagProps) => {
+const Tag = ({ children, id, icon, iconTone, endIcon }: TagProps) => {
   const { formatMessage } = useIntl();
 
   return (
     <AriaTag id={id} textValue={children} className={styles.tag}>
       {({ allowsRemoving }) => (
         <>
-          {icon && <Icon name={icon} className={styles.icon} />}
+          {icon && (
+            <Icon
+              name={icon}
+              className={iconTone === 'ai' ? styles.aiIcon : styles.icon}
+            />
+          )}
           <span className={styles.label} title={children}>
             {children}
           </span>
+          {endIcon && (
+            <Icon
+              name={endIcon.name}
+              className={styles.icon}
+              aria-label={endIcon.label}
+            />
+          )}
           {allowsRemoving && (
             <Button
               slot="remove"

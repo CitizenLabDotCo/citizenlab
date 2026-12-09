@@ -68,20 +68,6 @@ export default defineMessages({
     defaultMessage:
       'You pick the tags and tag a few inputs yourself as examples, the computer assigns the rest',
   },
-  platformTitle: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.platformTitle',
-    defaultMessage: 'Tags: Platform tags',
-  },
-  platformDescription: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.platformDescription',
-    defaultMessage:
-      'Assign the existing platform tags that the author picked when posting',
-  },
-  platformTagsAlreadyApplied: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.platformTagsAlreadyApplied',
-    defaultMessage:
-      'The tags authors pick when posting already show on their inputs.',
-  },
   sentimentTitle: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.sentimentTitle',
     defaultMessage: 'Sentiment',
@@ -120,10 +106,10 @@ export default defineMessages({
     defaultMessage:
       'Each tag needs inputs you tagged yourself, which the computer learns from.',
   },
-  publicTagsHint: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.publicTagsHint',
+  aiTagsHiddenHint: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.aiTagsHiddenHint',
     defaultMessage:
-      'A tag residents can see gets an internal copy, which holds its auto tags.',
+      'Residents never see the tags AI adds, also on tags they can see.',
   },
   launch: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.launch',
@@ -167,10 +153,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tryAgain',
     defaultMessage: 'Try again',
   },
-  tagList: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagList',
-    defaultMessage: 'Auto tags',
-  },
   tagActions: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagActions',
     defaultMessage: 'Tag actions',
@@ -206,14 +188,6 @@ export default defineMessages({
   addTagToFilter: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.addTagToFilter',
     defaultMessage: 'Add {tag} to the filter',
-  },
-  madeByAutoTag: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.madeByAutoTag',
-    defaultMessage: 'Made by Auto-tag. Only for analysis',
-  },
-  noAutoTagsYet: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noAutoTagsYet',
-    defaultMessage: 'No auto tags yet',
   },
   noAutoTags: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noAutoTags',
@@ -363,5 +337,54 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.aiSupportArticleLink',
     defaultMessage:
       'https://support.govocal.com/en/articles/527580-ai-analysis',
+  },
+  tagsList: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagsList',
+    defaultMessage: 'Tags',
+  },
+  shownToResidents: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.shownToResidents',
+    defaultMessage: 'Shown to residents',
+  },
+  internalTag: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.internalTag',
+    defaultMessage: 'Internal: residents never see it',
+  },
+  showToResidents: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.showToResidents',
+    defaultMessage: 'Show to residents',
+  },
+  hideFromResidents: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.hideFromResidents',
+    defaultMessage: 'Hide from residents',
+  },
+  tagSourceCounts: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagSourceCounts',
+    defaultMessage: '{people} by people · {ai} by AI',
+  },
+  mergeTag: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeTag',
+    defaultMessage: 'Merge into',
+  },
+  mergeTagTitle: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeTagTitle',
+    defaultMessage: 'Merge "{tag}" into "{into}"?',
+  },
+  mergeTagHint: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeTagHint',
+    defaultMessage:
+      'The inputs tagged "{tag}" get "{into}" instead, keeping who tagged them. Then "{tag}" is deleted. This can\'t be undone.',
+  },
+  merge: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.merge',
+    defaultMessage: 'Merge',
+  },
+  mergeHasSubtags: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeHasSubtags',
+    defaultMessage: 'Move or delete its subtags first',
+  },
+  mergeFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeFailed',
+    defaultMessage: 'The tags could not be merged. Try again.',
   },
 });

@@ -12,6 +12,7 @@ const NO_FILTERS: ManagerFilters = {
   statuses: [],
   assignees: [],
   topics: [],
+  tagSources: [],
   channels: [],
   sentiments: [],
   languages: [],
@@ -99,6 +100,7 @@ describe('responseResultsFilters', () => {
       languages: ['nl'],
       controversial: true,
       input_topics: ['safety'],
+      tag_sources: undefined,
       likely_spam: true,
       ideas: ['response-1'],
     });
@@ -114,6 +116,7 @@ describe('responseResultsFilters', () => {
       languages: undefined,
       controversial: undefined,
       input_topics: undefined,
+      tag_sources: undefined,
       likely_spam: undefined,
       ideas: undefined,
     });

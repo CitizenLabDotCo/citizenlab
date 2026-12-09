@@ -10,6 +10,7 @@ import useDeleteIdeasPermanently from 'api/ideas/useDeleteIdeasPermanently';
 import useIdeas from 'api/ideas/useIdeas';
 import useRestoreIdeas from 'api/ideas/useRestoreIdeas';
 import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
+import useInputTopics from 'api/input_topics/useInputTopics';
 import { IPhaseData } from 'api/phases/types';
 import { IProjectData } from 'api/projects/types';
 import { downloadSurveyResults } from 'api/survey_results/utils';
@@ -38,7 +39,6 @@ import FilterChips from '../InputManager/FilterMenu/FilterChips';
 import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
-import useAutoTags from '../InputManager/useAutoTags';
 import useManagerParams from '../InputManager/useManagerParams';
 import usePanelNavigation from '../InputManager/usePanelNavigation';
 import useSelection from '../InputManager/useSelection';
@@ -108,8 +108,12 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     deleted: showDeleted || undefined,
     search: searchTerm,
     channels: filters.channels,
+    sentiments: filters.sentiments,
+    languages: filters.languages,
+    controversial: filters.controversial || undefined,
     input_topics: filters.topics,
-    without_internal_input_topics: filters.untagged || undefined,
+    tag_sources: filters.tagSources,
+    without_input_topics: filters.untagged || undefined,
     likely_spam: filters.likelySpam || undefined,
     ideas: filters.ids.length > 0 ? filters.ids : undefined,
   };
@@ -135,12 +139,11 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const [chosenColumns, setChosenColumns] = useState<string[] | null>(null);
   const [addOpened, setAddOpened] = useState(false);
   const aiPlan = useAiPlan();
-  // Auto tags come with AI analysis: without it, internal tags are just tags.
-  const allAutoTags = useAutoTags(project.id);
-  const autoTags = aiPlan.hasAnalysis ? allAutoTags : [];
+  const { data: topics } = useInputTopics(project.id);
+  const projectTags = topics?.data ?? [];
   const { data: untaggedCounts } = useIdeasFilterCounts(
-    { ...scope, without_internal_input_topics: true },
-    autoTags.length > 0
+    { ...scope, without_input_topics: true },
+    projectTags.length > 0
   );
   const untaggedCount = untaggedCounts?.data.attributes.total;
   const askAi = useAskAi(phase.id);
@@ -168,18 +171,14 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const deletedTotal = deletedCounts?.data.attributes.total;
   const filteredTotal = filteredCounts?.data.attributes.total;
   const tagOptions = useTagOptions(project.id);
-  const tagLabels = new Map(
-    tagOptions.map((option) => [option.value, option.label])
-  );
   const categories = useResponseFilterCategories({
     tagOptions,
     filters,
     setFilters,
     counts: filteredCounts?.data.attributes,
     deletedCount: deletedTotal,
-    autoTags: aiPlan.hasAnalysis
-      ? { tags: autoTags, untaggedCount }
-      : undefined,
+    untaggedCount: projectTags.length > 0 ? untaggedCount : undefined,
+    hasAiAnalysis: aiPlan.hasAnalysis,
   });
   const isFiltered =
     showDeleted ||
@@ -187,6 +186,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     filters.channels.length > 0 ||
     hasAiAttributeFilters(filters) ||
     filters.topics.length > 0 ||
+    filters.tagSources.length > 0 ||
     !!filters.untagged ||
     !!filters.likelySpam ||
     filters.ids.length > 0;
@@ -366,8 +366,14 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
               phase={phase}
               projectId={project.id}
               inputTerm="response"
-              autoTags={autoTags}
+              tags={projectTags}
               tagCounts={phaseCounts?.data.attributes.input_topic_id}
+              tagSourceCounts={
+                phaseCounts?.data.attributes.input_topic_id_by_people && {
+                  people: phaseCounts.data.attributes.input_topic_id_by_people,
+                  ai: phaseCounts.data.attributes.input_topic_id_by_ai ?? {},
+                }
+              }
               untaggedCount={untaggedCount}
               filters={filters}
               setFilters={setFilters}
@@ -529,7 +535,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             questions={questions}
             columns={columns}
             attributeColumns={aiPlan.hasAnalysis ? [...aiAttributeColumns] : []}
-            tagLabels={tagLabels}
             onChangeColumns={setChosenColumns}
             sort={sort}
             onSort={setSort}

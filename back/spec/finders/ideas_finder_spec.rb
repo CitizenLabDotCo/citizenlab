@@ -201,34 +201,34 @@ describe IdeasFinder do
     end
   end
 
-  describe '#without_internal_input_topics_condition' do
+  describe '#without_input_topics_condition' do
     let(:project) { create(:project) }
     let(:public_topic) { create(:input_topic, project:) }
     let(:internal_topic) { create(:input_topic, project:, internal: true) }
-    let(:internal_child) { create(:input_topic, project:, parent: public_topic, internal: true) }
     let!(:untagged) { create(:idea, project:) }
     let!(:publicly_tagged) { create(:idea, project:, input_topics: [public_topic]) }
-    let!(:internally_tagged) { create(:idea, project:, input_topics: [public_topic, internal_topic]) }
-    let!(:child_tagged) { create(:idea, project:, input_topics: [internal_child]) }
+    let!(:internally_tagged) { create(:idea, project:, input_topics: [internal_topic]) }
+    let!(:auto_tagged) { create(:idea, project:) }
 
     before do
+      IdeasInputTopic.create!(idea: auto_tagged, input_topic: public_topic, auto_tagging_method: 'nlp_topic')
       params[:projects] = [project.id]
-      params[:without_internal_input_topics] = 'true'
+      params[:without_input_topics] = 'true'
     end
 
-    it 'lists the inputs without internal tags for a moderator of the project' do
+    it 'lists the inputs without any tag for a moderator of the project' do
       options[:current_user] = create(:project_moderator, projects: [project])
-      expect(result_record_ids).to contain_exactly(untagged.id, publicly_tagged.id)
+      expect(result_record_ids).to contain_exactly(untagged.id)
     end
 
-    it 'gives away nothing to a resident' do
+    it 'counts only the tags a resident sees' do
       options[:current_user] = create(:user)
-      expect(result_record_ids).to contain_exactly(untagged.id, publicly_tagged.id, internally_tagged.id, child_tagged.id)
+      expect(result_record_ids).to contain_exactly(untagged.id, internally_tagged.id, auto_tagged.id)
     end
 
     it 'does not filter when false' do
       options[:current_user] = create(:project_moderator, projects: [project])
-      params[:without_internal_input_topics] = 'false'
+      params[:without_input_topics] = 'false'
       expect(result_record_ids.size).to eq 4
     end
   end

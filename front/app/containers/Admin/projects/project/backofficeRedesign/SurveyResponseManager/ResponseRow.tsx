@@ -13,14 +13,11 @@ import { timeAgo } from 'utils/dateUtils';
 
 import { AiAttributeColumn } from '../InputManager/aiAttributes';
 import AiAttributeValue from '../InputManager/AiAttributeValue';
-import AutoTagList from '../InputManager/AutoTag/AutoTagList';
-import autoTagMessages from '../InputManager/AutoTag/messages';
 import ChannelLabel from '../InputManager/ChannelLabel';
 import RowTitleButton from '../InputManager/IdeaTable/RowTitleButton';
 import TagChips from '../InputManager/IdeaTable/TagChips';
 import LikelySpamMark from '../InputManager/LikelySpamMark';
 import inputManagerMessages from '../InputManager/messages';
-import { manualTopicIds } from '../InputManager/utils';
 
 import { answerText } from './answers';
 import { daysLeft } from './bin';
@@ -33,8 +30,6 @@ interface Props {
   response: IIdeaData;
   columns: IFlatCustomField[];
   attributeColumns: AiAttributeColumn[];
-  /** The project's tag names, by id. */
-  tagLabels: Map<string, string>;
   active: boolean;
   onOpen: () => void;
 }
@@ -43,7 +38,6 @@ const ResponseRow = ({
   response,
   columns,
   attributeColumns,
-  tagLabels,
   active,
   onOpen,
 }: Props) => {
@@ -89,15 +83,7 @@ const ResponseRow = ({
       <Cell>
         <TagChips
           label={formatMessage(inputManagerMessages.tagsColumn)}
-          labels={manualTopicIds(response).flatMap(
-            (id) => tagLabels.get(id) ?? []
-          )}
-        />
-      </Cell>
-      <Cell>
-        <AutoTagList
           idea={response}
-          label={formatMessage(autoTagMessages.autoTags)}
         />
       </Cell>
       {attributeColumns.map((column) => (

@@ -43,9 +43,34 @@
   text-align: start;
 }
 
+.icon {
+  flex-shrink: 0;
+  color: var(--gv-icon-tertiary);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* A row with a second line grows to fit it. */
+.row[data-detail] .label {
+  height: auto;
+  padding-block: var(--gv-space-4);
+}
+
+.detail {
+  composes: small from '../typography.module.css';
+  color: var(--gv-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .name {
   composes: ui from '../typography.module.css';
-  flex: 1;
   min-width: 0;
   color: var(--gv-text-secondary);
   white-space: nowrap;

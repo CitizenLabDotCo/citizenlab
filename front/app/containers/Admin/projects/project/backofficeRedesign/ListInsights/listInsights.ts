@@ -26,6 +26,8 @@ export const hasListFilters = (
   filters.statuses.length > 0 ||
   filters.assignees.length > 0 ||
   filters.topics.length > 0 ||
+  filters.tagSources.length > 0 ||
+  !!filters.untagged ||
   filters.channels.length > 0 ||
   hasAiAttributeFilters(filters) ||
   !!filters.reply ||
@@ -49,6 +51,7 @@ export const responseResultsFilters = (
     filters.channels.length > 0 ||
     hasAiAttributeFilters(filters) ||
     filters.topics.length > 0 ||
+    filters.tagSources.length > 0 ||
     !!filters.likelySpam ||
     filters.ids.length > 0;
 
@@ -61,6 +64,7 @@ export const responseResultsFilters = (
     languages: filters.languages.length > 0 ? filters.languages : undefined,
     controversial: filters.controversial || undefined,
     input_topics: filters.topics.length > 0 ? filters.topics : undefined,
+    tag_sources: filters.tagSources.length > 0 ? filters.tagSources : undefined,
     likely_spam: filters.likelySpam || undefined,
     ideas: filters.ids.length > 0 ? filters.ids : undefined,
   };

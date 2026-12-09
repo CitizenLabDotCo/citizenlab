@@ -4,6 +4,7 @@ import Spinner from 'design-system/Spinner';
 
 import useIdeas from 'api/ideas/useIdeas';
 import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
+import useInputTopics from 'api/input_topics/useInputTopics';
 import { IPhaseData } from 'api/phases/types';
 import usePhases from 'api/phases/usePhases';
 import { IProjectData } from 'api/projects/types';
@@ -52,7 +53,6 @@ import SideColumn from './SideColumn';
 import OfflineCollection from './SideColumn/OfflineCollection';
 import VotingOptionActions from './SideColumn/VotingOptionActions';
 import SidePanel from './SidePanel';
-import useAutoTags from './useAutoTags';
 import useBin from './useBin';
 import useInputTermLabels from './useInputTermLabels';
 import useManagerParams, { DEFAULT_SORT } from './useManagerParams';
@@ -154,17 +154,13 @@ const InputManager = ({ project, phase }: Props) => {
   const { data: phases } = usePhases(project.id);
   const counts = usePhaseCounts(scope);
   const { statuses, tagOptions } = usePickerOptions(type, project.id);
-  const tagLabels = new Map(
-    tagOptions.map((option) => [option.value, option.label])
-  );
   const aiPlan = useAiPlan();
-  // Auto tags come with AI analysis: without it, internal tags are just tags.
-  const allAutoTags = useAutoTags(project.id);
-  const autoTags = aiPlan.hasAnalysis ? allAutoTags : [];
-  const hasAutoTags = autoTags.length > 0;
+  const { data: topics } = useInputTopics(project.id);
+  const projectTags = topics?.data ?? [];
+  const hasTags = projectTags.length > 0;
   const { data: untaggedCounts } = useIdeasFilterCounts(
-    { ...scope, without_internal_input_topics: true },
-    hasAutoTags
+    { ...scope, without_input_topics: true },
+    hasTags
   );
   const untaggedCount = untaggedCounts?.data.attributes.total;
   const askAi = useAskAi(phase.id);
@@ -193,9 +189,8 @@ const InputManager = ({ project, phase }: Props) => {
     filters,
     setFilters,
     counts,
-    autoTags: aiPlan.hasAnalysis
-      ? { tags: autoTags, untaggedCount }
-      : undefined,
+    untaggedCount: hasTags ? untaggedCount : undefined,
+    hasAiAnalysis: aiPlan.hasAnalysis,
   });
 
   // Offered while the bin holds something or is shown.
@@ -212,10 +207,9 @@ const InputManager = ({ project, phase }: Props) => {
     listedPhase,
     isProposals
   );
-  // Once the phase has auto tags, they show from the start. Before, there is
-  // no column for them.
-  const initial = hasAutoTags
-    ? orderColumns([...phaseColumns, 'autoTags'])
+  // Once the project has tags, they show from the start.
+  const initial = hasTags
+    ? orderColumns([...phaseColumns, 'tags'])
     : phaseColumns;
   const listedVotingMethod = listedPhase?.attributes.voting_method;
   const { data: leaders, isPlaceholderData: isChangingLeader } = useIdeas(
@@ -233,9 +227,7 @@ const InputManager = ({ project, phase }: Props) => {
   const [chosenColumns, setChosenColumns] = useState<ColumnKey[] | null>(null);
   // What Auto-tag finds out comes with AI analysis.
   const shownColumns = available.filter(
-    (column) =>
-      (column !== 'autoTags' || hasAutoTags) &&
-      (!isAiAttributeColumn(column) || aiPlan.hasAnalysis)
+    (column) => !isAiAttributeColumn(column) || aiPlan.hasAnalysis
   );
   const columns = (chosenColumns ?? initial).filter((column) =>
     shownColumns.includes(column)
@@ -334,8 +326,9 @@ const InputManager = ({ project, phase }: Props) => {
               phase={phase}
               projectId={project.id}
               inputTerm={inputTerm}
-              autoTags={autoTags}
+              tags={projectTags}
               tagCounts={counts?.byTopic}
+              tagSourceCounts={counts?.byTopicSource}
               untaggedCount={untaggedCount}
               filters={filters}
               setFilters={setFilters}
@@ -511,7 +504,6 @@ const InputManager = ({ project, phase }: Props) => {
                 leadingVoteCount={leadingVoteCount}
                 onSort={setSort}
                 statuses={statuses}
-                tagLabels={tagLabels}
                 selectedIds={new Set(selection.selectedIds)}
                 onSelectOnPage={selection.selectOnPage}
                 total={filteredTotal}

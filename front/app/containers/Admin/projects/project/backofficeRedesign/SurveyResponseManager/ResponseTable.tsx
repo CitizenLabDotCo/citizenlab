@@ -19,7 +19,6 @@ import {
   AI_ATTRIBUTE_LABELS,
   AiAttributeColumn,
 } from '../InputManager/aiAttributes';
-import autoTagMessages from '../InputManager/AutoTag/messages';
 import headerSelectionHandler from '../InputManager/headerSelection';
 import inputManagerMessages from '../InputManager/messages';
 
@@ -39,8 +38,6 @@ interface Props {
   /** What Auto-tag found out, offered as columns. */
   attributeColumns: AiAttributeColumn[];
   columns: string[];
-  /** The project's tag names, by id. */
-  tagLabels: Map<string, string>;
   onChangeColumns: (columns: string[]) => void;
   sort: Sort;
   onSort: (sort: Sort) => void;
@@ -61,7 +58,6 @@ const ResponseTable = ({
   questions,
   attributeColumns,
   columns,
-  tagLabels,
   onChangeColumns,
   sort,
   onSort,
@@ -148,11 +144,8 @@ const ResponseTable = ({
           <ColumnHeader id="channel" defaultWidth={128} showChevron={false}>
             {formatMessage(inputManagerMessages.channelColumn)}
           </ColumnHeader>
-          <ColumnHeader id="tags" defaultWidth={160} showChevron={false}>
+          <ColumnHeader id="tags" defaultWidth={240} showChevron={false}>
             {formatMessage(inputManagerMessages.tagsColumn)}
-          </ColumnHeader>
-          <ColumnHeader id="autoTags" defaultWidth={160} showChevron={false}>
-            {formatMessage(autoTagMessages.autoTags)}
           </ColumnHeader>
           {shownAttributes.map((column) => (
             <ColumnHeader
@@ -182,7 +175,6 @@ const ResponseTable = ({
               response={response}
               columns={shownQuestions}
               attributeColumns={shownAttributes}
-              tagLabels={tagLabels}
               active={response.id === openResponseId}
               onOpen={() => onOpen(response.id)}
             />

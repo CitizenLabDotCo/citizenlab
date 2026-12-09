@@ -1,14 +1,13 @@
 import { IIdeasFilterCounts } from 'api/ideas_filter_counts/types';
-import { IInputTopicData } from 'api/input_topics/types';
 
 import { useIntl } from 'utils/cl-intl';
 
 import useAiAttributeCategories from '../InputManager/FilterMenu/useAiAttributeCategories';
-import useAutoTagsCategory from '../InputManager/FilterMenu/useAutoTagsCategory';
 import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
 import { FilterCategory } from '../InputManager/FilterMenu/useFilterCategories';
 import useLikelySpamCategory from '../InputManager/FilterMenu/useLikelySpamCategory';
 import useTagsCategory from '../InputManager/FilterMenu/useTagsCategory';
+import useTagSourceCategory from '../InputManager/FilterMenu/useTagSourceCategory';
 import { Option } from '../InputManager/OptionList';
 import { ManagerFilters, SetFilters } from '../InputManager/useManagerParams';
 
@@ -23,11 +22,10 @@ interface Props {
   counts?: IIdeasFilterCounts['data']['attributes'];
   /** The count of responses in the bin. Left out where the bin isn't offered. */
   deletedCount?: number;
-  /** Where Auto-tag is on: the project's auto tags, and the responses without any. */
-  autoTags?: {
-    tags: IInputTopicData[];
-    untaggedCount: number | undefined;
-  };
+  /** The responses without tags. Left out where that option isn't offered. */
+  untaggedCount?: number;
+  /** What Auto-tag finds out comes with AI analysis. */
+  hasAiAnalysis?: boolean;
 }
 
 // The filters of a survey's responses, in the response list and in Insights.
@@ -37,7 +35,8 @@ const useResponseFilterCategories = ({
   setFilters,
   counts,
   deletedCount,
-  autoTags,
+  untaggedCount,
+  hasAiAnalysis = false,
 }: Props): FilterCategory[] => {
   const { formatMessage } = useIntl();
   // Each count follows the other filters, but not its own.
@@ -46,23 +45,18 @@ const useResponseFilterCategories = ({
     onChange: (channels) => setFilters({ channels }),
     counts: counts?.channel,
   });
-  // Auto tags have their own category.
-  const autoTagIds = (autoTags?.tags ?? []).map((topic) => topic.id);
-  const isAutoTag = (id: string) => autoTagIds.includes(id);
   const tagsCategory = useTagsCategory({
-    options: tagOptions.filter((option) => !isAutoTag(option.value)),
-    selected: filters.topics.filter((id) => !isAutoTag(id)),
-    onChange: (topics) =>
-      setFilters({ topics: [...topics, ...filters.topics.filter(isAutoTag)] }),
-    counts: counts?.input_topic_id,
-  });
-  const autoTagsCategory = useAutoTagsCategory({
-    autoTags: autoTags?.tags ?? [],
+    options: tagOptions,
     filters,
     setFilters,
     inputTerm: 'response',
     counts: counts?.input_topic_id,
-    untaggedCount: autoTags?.untaggedCount,
+    untaggedCount,
+  });
+  const tagSourceCategory = useTagSourceCategory({
+    filters,
+    setFilters,
+    counts: counts?.tag_source,
   });
   const aiAttributeCategories = useAiAttributeCategories({
     filters,
@@ -85,9 +79,9 @@ const useResponseFilterCategories = ({
   return [
     channelCategory,
     tagsCategory,
+    ...(tagSourceCategory ? [tagSourceCategory] : []),
     ...(likelySpamCategory ? [likelySpamCategory] : []),
-    // What Auto-tag found out comes with AI analysis too.
-    ...(autoTags ? [autoTagsCategory, ...aiAttributeCategories] : []),
+    ...(hasAiAnalysis ? aiAttributeCategories : []),
     // Offered where the bin is, while it holds something or is shown.
     ...(deletedCount !== undefined && (deletedCount > 0 || filters.deleted)
       ? [deletedCategory]

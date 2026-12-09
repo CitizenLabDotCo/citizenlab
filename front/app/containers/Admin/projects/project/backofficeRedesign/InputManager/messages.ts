@@ -1352,4 +1352,24 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noLanguageYet',
     defaultMessage: 'Run Auto-tag with Language to fill this',
   },
+  filterTaggedBy: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterTaggedBy',
+    defaultMessage: 'Tagged by',
+  },
+  taggedByResidents: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.taggedByResidents',
+    defaultMessage: 'Residents',
+  },
+  taggedByManagers: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.taggedByManagers',
+    defaultMessage: 'Managers',
+  },
+  taggedByAi: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.taggedByAi',
+    defaultMessage: 'AI',
+  },
+  internalTagMark: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.internalTagMark',
+    defaultMessage: 'Internal',
+  },
 });

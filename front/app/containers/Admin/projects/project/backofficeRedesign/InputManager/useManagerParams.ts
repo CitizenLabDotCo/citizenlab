@@ -4,6 +4,7 @@ import {
   IdeaChannel,
   IdeaSentiment,
   ideaSortValues,
+  TaggingSource,
   IIdeaQueryParameters,
   Sort,
 } from 'api/ideas/types';
@@ -13,6 +14,7 @@ import { useSearch } from 'utils/router';
 
 import { isSentiment } from './aiAttributes';
 import { isChannel } from './channels';
+import { isTaggingSource } from './utils';
 
 export type ReplyFilter = 'awaiting' | 'replied';
 export type SourceFilter = 'online' | 'imported';
@@ -27,7 +29,9 @@ export interface ManagerFilters {
   statuses: string[];
   assignees: string[];
   topics: string[];
-  /** Only inputs without auto tags (internal tags). */
+  /** Only inputs with tags set by these; with `topics`, those tags. */
+  tagSources: TaggingSource[];
+  /** Only inputs without tags. */
   untagged?: boolean;
   channels: IdeaChannel[];
   /** What Auto-tag found out about the inputs. */
@@ -60,6 +64,7 @@ const NO_REPLACED_FILTERS = {
   assignee: undefined,
   topics: undefined,
   untagged: undefined,
+  tagged_by: undefined,
   channel: undefined,
   sentiment: undefined,
   language: undefined,
@@ -89,6 +94,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       statuses: list(search.status),
       assignees: list(search.assignee),
       topics: list(search.topics),
+      tagSources: list(search.tagged_by).filter(isTaggingSource),
       untagged: search.untagged === true,
       channels: list(search.channel).filter(isChannel),
       sentiments: list(search.sentiment).filter(isSentiment),
@@ -122,7 +128,8 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       idea_status: filters.statuses,
       assignee: filters.assignees,
       input_topics: filters.topics,
-      without_internal_input_topics: filters.untagged || undefined,
+      tag_sources: filters.tagSources,
+      without_input_topics: filters.untagged || undefined,
       channels: filters.channels,
       sentiments: filters.sentiments,
       languages: filters.languages,
@@ -153,6 +160,9 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         updates.assignee = joined(changes.assignees ?? []);
       }
       if ('topics' in changes) updates.topics = joined(changes.topics ?? []);
+      if ('tagSources' in changes) {
+        updates.tagged_by = joined(changes.tagSources ?? []);
+      }
       if ('untagged' in changes) {
         updates.untagged = changes.untagged ? 'true' : undefined;
       }

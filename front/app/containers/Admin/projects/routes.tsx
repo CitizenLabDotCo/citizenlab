@@ -528,8 +528,10 @@ const phasesSearchSchema = yup.object({
   search: yup.string().optional(),
   status: yup.string().optional(),
   topics: yup.string().optional(),
-  // Only inputs without auto tags.
+  // Only inputs without tags.
   untagged: yup.boolean().optional(),
+  // Comma-separated: who set the tags (resident, manager, ai).
+  tagged_by: yup.string().optional(),
   channel: yup.string().optional(),
   // What Auto-tag found out: comma-separated values, and an on/off filter.
   sentiment: yup.string().optional(),

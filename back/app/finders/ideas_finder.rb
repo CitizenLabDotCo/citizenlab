@@ -73,13 +73,11 @@ class IdeasFinder < ApplicationFinder
     scope(:with_some_input_topics, visible_input_topics.where(id: input_topics), visible_taggings)
   end
 
-  # The inputs with none of the internal tags, which hold the auto tags. Those
-  # who can't see a tag or tagging get every input.
-  def without_internal_input_topics_condition(value)
+  # The inputs without any tag the user may see.
+  def without_input_topics_condition(value)
     return if !Utils.to_bool(value)
 
-    internal_topics = visible_input_topics.where.not(id: InputTopic.publicly_visible.select(:id))
-    where.not(id: visible_taggings.where(input_topic: internal_topics).select(:idea_id))
+    where.not(id: visible_taggings.where(input_topic: visible_input_topics).select(:idea_id))
   end
 
   # Filtering on an internal tag would give away which ideas have it.

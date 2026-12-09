@@ -37,4 +37,22 @@ describe('TagFilterRow', () => {
     );
     expect(onChange).toHaveBeenCalledWith(true);
   });
+
+  it('names its icon and shows its detail with the label', () => {
+    render(
+      <TagFilterRow
+        label="Culture"
+        count={20}
+        onPress={() => {}}
+        icon={{ name: 'lock-16', label: 'Internal' }}
+        detail="12 by people · 30 by AI"
+      />
+    );
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Internal Culture 12 by people · 30 by AI 20',
+      })
+    ).toBeInTheDocument();
+  });
 });

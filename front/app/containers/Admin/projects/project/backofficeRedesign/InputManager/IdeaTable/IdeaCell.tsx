@@ -21,11 +21,9 @@ import { timeAgo } from 'utils/dateUtils';
 
 import { AiAttributeColumn, isAiAttributeColumn } from '../aiAttributes';
 import AiAttributeValue from '../AiAttributeValue';
-import AutoTagList from '../AutoTag/AutoTagList';
 import ChannelLabel from '../ChannelLabel';
 import { ColumnKey, COLUMNS } from '../columns';
 import messages from '../messages';
-import { manualTopicIds } from '../utils';
 
 import AssigneeMark from './AssigneeMark';
 import TagChips from './TagChips';
@@ -34,17 +32,10 @@ interface Props {
   column: ColumnKey;
   idea: IIdeaData;
   status: IIdeaStatusData | undefined;
-  tagLabels: Map<string, string>;
   leadingVoteCount?: number;
 }
 
-const IdeaCell = ({
-  column,
-  idea,
-  status,
-  tagLabels,
-  leadingVoteCount,
-}: Props) => {
+const IdeaCell = ({ column, idea, status, leadingVoteCount }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const locale = useLocale();
@@ -93,24 +84,10 @@ const IdeaCell = ({
     );
   }
 
-  if (column === 'autoTags') {
-    return (
-      <Cell>
-        <AutoTagList
-          idea={idea}
-          label={formatMessage(COLUMNS.autoTags.label)}
-        />
-      </Cell>
-    );
-  }
-
   if (column === 'tags') {
     return (
       <Cell>
-        <TagChips
-          label={formatMessage(COLUMNS.tags.label)}
-          labels={manualTopicIds(idea).flatMap((id) => tagLabels.get(id) ?? [])}
-        />
+        <TagChips label={formatMessage(COLUMNS.tags.label)} idea={idea} />
       </Cell>
     );
   }
@@ -131,7 +108,7 @@ const IdeaCell = ({
   const values: Record<
     Exclude<
       ColumnKey,
-      'totalVotes' | 'totalPicks' | 'channel' | 'autoTags' | AiAttributeColumn
+      'totalVotes' | 'totalPicks' | 'channel' | AiAttributeColumn
     >,
     ReactNode
   > = {

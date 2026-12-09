@@ -12,13 +12,14 @@
   max-width: 100%;
 }
 
+/* One line: the tags share the width, long names end in "…", and the rest
+   show as "+N". */
 .tagList {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--gv-space-4);
   min-width: 0;
-  margin-block: var(--gv-space-8);
+  overflow: hidden;
 }
 
 .more {
