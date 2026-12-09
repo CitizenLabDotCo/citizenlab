@@ -357,7 +357,7 @@ namespace :cl2_back do
         themed_widgets: {
           enabled: true,
           allowed: true,
-          widget_theme: 'editorial'
+          widget_theme: 'friendly'
         }
       }
     )

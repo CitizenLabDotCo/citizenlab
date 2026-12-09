@@ -213,10 +213,19 @@ resource 'AppConfigurations' do
 
     example 'An admin changes the widget theme', document: false do
       SettingsService.new.activate_feature!('themed_widgets')
-      do_request(app_configuration: { settings: { themed_widgets: { widget_theme: 'magazine' } } })
+      do_request(app_configuration: { settings: { themed_widgets: { widget_theme: 'calm' } } })
 
       assert_status 200
-      expect(AppConfiguration.instance.reload.settings('themed_widgets', 'widget_theme')).to eq 'magazine'
+      expect(AppConfiguration.instance.reload.settings('themed_widgets', 'widget_theme')).to eq 'calm'
+    end
+
+    example 'An admin cannot choose a widget theme that is not offered', document: false do
+      SettingsService.new.activate_feature!('themed_widgets')
+
+      expect do
+        do_request(app_configuration: { settings: { themed_widgets: { widget_theme: 'magazine' } } })
+      end.not_to(change { AppConfiguration.instance.reload.settings('themed_widgets', 'widget_theme') })
+      assert_status 422
     end
 
     example 'An admin saves a helper text with unsafe HTML', document: false do
