@@ -289,6 +289,12 @@ describe ImpactStatsService, :clear_cache do
       end
     end
 
+    it 'raises when the calculation fails and there is no old answer to give' do
+      allow(ProjectPolicy::Scope).to receive(:new).and_raise('calculation failed')
+
+      expect { figures }.to raise_error('calculation failed')
+    end
+
     it 'dates the figures from the start of the calculation' do
       allow(ProjectPolicy::Scope).to receive(:new).and_wrap_original do |original, *args|
         travel(10.seconds)
@@ -343,7 +349,8 @@ describe ImpactStatsService, :clear_cache do
         end
       end
 
-      it 'lets another request retry 30 seconds after a refresh fails' do
+      it 'gives the old answer when the refresh fails, and retries 30 seconds later' do
+        allow(ErrorReporter).to receive(:report)
         calculations = 0
         allow(ProjectPolicy::Scope).to receive(:new).and_wrap_original do |original, *args|
           calculations += 1
@@ -352,7 +359,12 @@ describe ImpactStatsService, :clear_cache do
           original.call(*args)
         end
 
-        travel_to(start + 6.minutes) { expect { figures }.to raise_error('calculation failed') }
+        travel_to(start + 6.minutes) do
+          answer = service.answer(scope_type: 'platform')
+          expect(answer[:figures][:ideas]).to eq 1
+          expect(answer[:refreshing]).to be false
+        end
+        expect(ErrorReporter).to have_received(:report).with(an_object_having_attributes(message: 'calculation failed'))
         travel_to(start + 6.minutes + 29.seconds) { expect(figures[:ideas]).to eq 1 }
         expect(calculations).to eq 1
         travel_to(start + 6.minutes + 31.seconds) { expect(figures[:ideas]).to eq 2 }

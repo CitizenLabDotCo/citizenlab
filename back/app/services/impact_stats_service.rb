@@ -10,8 +10,9 @@
 #
 # An answer is fresh for five minutes and kept for a day. When it is older than five
 # minutes, one request recalculates it, and any request arriving meanwhile gets the old
-# answer at once, marked as refreshing. Only a request that finds no answer at all waits
-# for the calculation with nothing to serve.
+# answer at once, marked as refreshing. If the refresh fails, the request that ran it
+# gets the old answer too. Only a request that finds no answer at all waits for the
+# calculation with nothing to serve.
 class ImpactStatsService
   SCOPE_TYPES = %w[platform].freeze
 
@@ -54,7 +55,17 @@ class ImpactStatsService
 
     # Taken before calculating, as the queries read the data from that moment on.
     calculated_at = Time.current
-    answer = { figures: calculate(include_unlisted), calculated_at: calculated_at }
+    begin
+      figures = calculate(include_unlisted)
+    rescue StandardError => e
+      raise unless saved
+
+      # The old answer is still worth showing. The claim holds back other requests until
+      # it runs out, then one of them tries again.
+      ErrorReporter.report(e)
+      return saved.merge(refreshing: false)
+    end
+    answer = { figures: figures, calculated_at: calculated_at }
     Rails.cache.write(cache_key('saved', scope_type, include_unlisted), answer, expires_in: KEPT_FOR)
     answer.merge(refreshing: false)
   end
