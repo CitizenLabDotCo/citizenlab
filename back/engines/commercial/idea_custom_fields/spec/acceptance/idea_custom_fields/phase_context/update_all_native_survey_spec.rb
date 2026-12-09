@@ -671,6 +671,29 @@ resource 'Idea Custom Fields' do
         expect(json_response).to eq({ errors: { '1': { input_type: [{ error: 'inclusion', value: 'topic_ids' }] } } })
       end
 
+      example '[error] Add a point field' do
+        request = {
+          custom_fields: [
+            {
+              input_type: 'page',
+              page_layout: 'default'
+            },
+            {
+              input_type: 'point',
+              title_multiloc: { 'en' => 'Point field title' },
+              required: false,
+              enabled: true
+            },
+            final_page
+          ]
+        }
+        do_request request
+
+        assert_status 422
+        json_response = json_parse response_body
+        expect(json_response).to eq({ errors: { '1': { input_type: [{ error: 'inclusion', value: 'point' }] } } })
+      end
+
       example '[error] fields_last_updated_at provided is before the date the fields were last updated (ie this has been updated by another user/tab)' do
         custom_form.fields_updated!
         request = {
@@ -3361,7 +3384,7 @@ resource 'Idea Custom Fields' do
         let!(:map_config1) { create(:map_config, mappable: nil) }
         let!(:map_config2) { create(:map_config, mappable: nil) }
 
-        example "Relating map_config(s) with 'point' custom field(s)" do
+        example "Relating map_config(s) with 'point' and 'multipoint' custom field(s)" do
           field_to_update = create(:custom_field_point, resource: custom_form, title_multiloc: { 'en' => 'Point field' })
           request = {
             custom_fields: [
@@ -3370,9 +3393,9 @@ resource 'Idea Custom Fields' do
                 page_layout: 'default'
               },
               {
-                title_multiloc: { 'en' => 'Inserted point custom field' },
-                description_multiloc: { 'en' => 'Inserted point custom field description' },
-                input_type: 'point',
+                title_multiloc: { 'en' => 'Inserted multipoint custom field' },
+                description_multiloc: { 'en' => 'Inserted multipoint custom field description' },
+                input_type: 'multipoint',
                 required: false,
                 enabled: false,
                 map_config_id: map_config1.id
@@ -3393,13 +3416,13 @@ resource 'Idea Custom Fields' do
           assert_status 200
 
           new_custom_field = map_config1.reload.mappable
-          expect(new_custom_field.title_multiloc).to eq({ 'en' => 'Inserted point custom field' })
-          expect(new_custom_field.input_type).to eq('point')
+          expect(new_custom_field.title_multiloc).to eq({ 'en' => 'Inserted multipoint custom field' })
+          expect(new_custom_field.input_type).to eq('multipoint')
 
           updated_custom_field = CustomField.find(field_to_update.id)
           expect(updated_custom_field.map_config).to eq(map_config2)
           expect(updated_custom_field.title_multiloc).to eq({ 'en' => 'Updated point custom field' })
-          expect(new_custom_field.input_type).to eq('point')
+          expect(updated_custom_field.input_type).to eq('point')
         end
 
         example "Relating map_config(s) with 'page' custom field(s)" do
@@ -3469,9 +3492,9 @@ resource 'Idea Custom Fields' do
                 map_config_id: map_config1.id
               },
               {
-                title_multiloc: { 'en' => 'Inserted point custom field' },
-                description_multiloc: { 'en' => 'Inserted point custom field description' },
-                input_type: 'point',
+                title_multiloc: { 'en' => 'Inserted multipoint custom field' },
+                description_multiloc: { 'en' => 'Inserted multipoint custom field description' },
+                input_type: 'multipoint',
                 required: false,
                 enabled: false,
                 map_config_id: SecureRandom.uuid

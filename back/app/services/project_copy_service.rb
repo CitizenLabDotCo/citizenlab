@@ -245,6 +245,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
           }
         end
       }
+      yml_custom_field.merge!(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES) if field.point? && !@include_ideas
       store_ref yml_custom_field, field.id, :custom_field
       yml_custom_field
     end
