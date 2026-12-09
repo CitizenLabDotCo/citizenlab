@@ -159,6 +159,8 @@ const SurveyPage = ({
     visibleIds: visibleQuestions.map((question) => question.id),
     values: { ...methods.getValues() },
   });
+  // Runs after every render; only a render whose visible questions differ from
+  // the previous one announces anything.
   useEffect(() => {
     if (!previousVisibility || previousVisibility.pageId !== page.id) return;
 
@@ -178,10 +180,13 @@ const SurveyPage = ({
       added > 0 && formatMessage(messages.questionsAdded, { count: added }),
     ].filter(Boolean);
     if (sentences.length > 0) setVisibilityAnnouncement(sentences.join(' '));
-    // Only a change of the visible questions is announced; the previous
-    // visibility is read at that moment.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibleQuestions, pageQuestions, page.id, formatMessage]);
+  }, [
+    previousVisibility,
+    visibleQuestions,
+    pageQuestions,
+    page.id,
+    formatMessage,
+  ]);
 
   // Map logic
   const shouldShowMap = !isAdminPage && isMapPage;
