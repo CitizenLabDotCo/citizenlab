@@ -45,6 +45,21 @@ export const AllVariants: Story = {
           isSelected={false}
         />
       </Row>
+      <Row>
+        <IconButton
+          icon="search-16"
+          aria-label="Search"
+          variant="bordered"
+          size={32}
+        />
+        <IconButton
+          icon="list-filter-16"
+          aria-label="Filter"
+          variant="bordered"
+          size={32}
+          isSelected
+        />
+      </Row>
       {sizes.map((size) => (
         <Row key={`bordered-${size}`}>
           <IconButton

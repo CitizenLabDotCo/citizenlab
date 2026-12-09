@@ -1,4 +1,4 @@
-import { IIdeaData, TaggingSource, taggingSources } from 'api/ideas/types';
+import { IIdeaData, TaggingSource } from 'api/ideas/types';
 
 export const topicIds = (idea: IIdeaData) =>
   idea.relationships.input_topics?.data.map((topic) => topic.id) ?? [];
@@ -12,9 +12,6 @@ export const autoTopicIds = (idea: IIdeaData) =>
 export const topicSource = (idea: IIdeaData, topicId: string): TaggingSource =>
   idea.attributes.topic_sources?.[topicId] ??
   (autoTopicIds(idea).includes(topicId) ? 'ai' : 'manager');
-
-export const isTaggingSource = (value: unknown): value is TaggingSource =>
-  taggingSources.some((source) => source === value);
 
 export const phaseIds = (idea: IIdeaData) =>
   idea.relationships.phases.data.map((phase) => phase.id);

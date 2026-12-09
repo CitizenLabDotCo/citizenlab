@@ -1,10 +1,14 @@
 import React, { ReactNode, useContext } from 'react';
 
 import {
+  Autocomplete,
   Key,
   Menu as AriaMenu,
+  Input,
   Popover,
+  SearchField,
   Selection,
+  useFilter,
 } from 'react-aria-components';
 
 import {
@@ -36,9 +40,12 @@ type MenuProps = {
   placement?: 'bottom end';
   // One grey line instead of the items when there are none, e.g. "No auto tags yet".
   emptyState?: string;
-  // A list of records, such as earlier chats: wider, each label and
-  // description on one line, cut with "…".
-  width?: 360;
+  // 220: a toolbar's menu of filters. 360: a list of records, such as
+  // earlier chats, each label and description on one line, cut with "…".
+  width?: 220 | 360;
+  // A field above the items that narrows them as you type; the items then
+  // scroll after eight rows.
+  search?: { label: string; placeholder: string };
 };
 
 // Pair it with a design-system Button (hasMenu) inside MenuTrigger, or with a
@@ -54,6 +61,7 @@ const Menu = ({
   placement,
   emptyState,
   width,
+  search,
 }: MenuProps) => {
   // A MenuItem with a disabled reason takes focus but its action and selection are dropped.
   const reasonKeys = useReasonKeys();
@@ -65,11 +73,31 @@ const Menu = ({
   );
   const hasSelection = selectionMode !== undefined;
   const inCard = useContext(CardMenuContext);
+  const { contains } = useFilter({ sensitivity: 'base' });
 
   const handleAction = (key: Key) => {
     if (reasonKeys.has(key)) return;
     onAction?.(key);
   };
+
+  const menu = (
+    <AriaMenu
+      aria-label={ariaLabel}
+      selectionMode={selectionMode}
+      selectedKeys={hasSelection ? currentKeys : undefined}
+      onSelectionChange={hasSelection ? handleSelectionChange : undefined}
+      disabledKeys={disabledKeys}
+      onAction={handleAction}
+      renderEmptyState={
+        emptyState
+          ? () => <p className={styles.empty}>{emptyState}</p>
+          : undefined
+      }
+      className={search ? styles.searchedMenu : styles.menu}
+    >
+      {children}
+    </AriaMenu>
+  );
 
   return (
     <Popover
@@ -78,28 +106,30 @@ const Menu = ({
         surfaces.dropdown,
         styles.popover,
         inCard && styles.cardPopover,
+        width === 220 && styles.width220,
         width === 360 && styles.width360,
       ]
         .filter(Boolean)
         .join(' ')}
     >
       <ReasonKeysContext.Provider value={reasonKeys}>
-        <AriaMenu
-          aria-label={ariaLabel}
-          selectionMode={selectionMode}
-          selectedKeys={hasSelection ? currentKeys : undefined}
-          onSelectionChange={hasSelection ? handleSelectionChange : undefined}
-          disabledKeys={disabledKeys}
-          onAction={handleAction}
-          renderEmptyState={
-            emptyState
-              ? () => <p className={styles.empty}>{emptyState}</p>
-              : undefined
-          }
-          className={styles.menu}
-        >
-          {children}
-        </AriaMenu>
+        {search ? (
+          <Autocomplete filter={contains}>
+            <SearchField
+              aria-label={search.label}
+              className={styles.search}
+              autoFocus
+            >
+              <Input
+                className={styles.searchInput}
+                placeholder={search.placeholder}
+              />
+            </SearchField>
+            {menu}
+          </Autocomplete>
+        ) : (
+          menu
+        )}
       </ReasonKeysContext.Provider>
     </Popover>
   );

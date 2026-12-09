@@ -12,7 +12,8 @@ resource 'Ideas' do
       parameter :size, 'Number of ideas per page'
     end
     parameter :input_topics, 'Filter by topics (OR)', required: false
-    parameter :tag_sources, 'Filter to inputs with a tag set by one of these: resident, manager, ai. With input_topics, those tags set by one of these.', required: false
+    parameter :input_topics_by_people, 'Filter by topics a resident or manager set (OR), with their subtopics', required: false
+    parameter :input_topics_by_ai, 'Filter by topics AI set (OR), with their subtopics', required: false
     parameter :without_input_topics, 'Filter to inputs without any tag the user may see', required: false
     parameter :projects, 'Filter by projects (OR)', required: false
     parameter :phase, 'Filter by project phase', required: false

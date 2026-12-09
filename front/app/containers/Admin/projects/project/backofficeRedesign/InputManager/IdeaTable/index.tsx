@@ -84,6 +84,7 @@ const IdeaTable = ({
     <Table
       aria-label={capitalizedTerms}
       keyboardNavigationBehavior="tab"
+      rowLayout="wrap"
       scrollArea={scrollArea}
       footer={<LoadingMore isLoading={isLoadingMore} />}
       selection={{

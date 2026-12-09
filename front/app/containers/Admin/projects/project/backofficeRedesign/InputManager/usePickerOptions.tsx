@@ -10,6 +10,7 @@ import { ManagerType } from 'components/admin/PostManager';
 import postManagerMessages from 'components/admin/PostManager/messages';
 
 import { FormattedMessage } from 'utils/cl-intl';
+import { capitalize } from 'utils/textUtils';
 
 import { Option } from './OptionList';
 import useTagOptions from './useTagOptions';
@@ -27,7 +28,7 @@ const usePickerOptions = (type: ManagerType, projectId: string) => {
 
   const statusOptions: Option[] = (statuses?.data ?? []).map((status) => ({
     value: status.id,
-    label: localize(status.attributes.title_multiloc),
+    label: capitalize(localize(status.attributes.title_multiloc)),
     color: status.attributes.color,
     disabled: !status.attributes.can_manually_transition_to,
     disabledReason: (

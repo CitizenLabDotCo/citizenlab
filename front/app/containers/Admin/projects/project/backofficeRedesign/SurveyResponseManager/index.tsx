@@ -107,7 +107,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     languages: filters.languages,
     controversial: filters.controversial || undefined,
     input_topics: filters.topics,
-    tag_sources: filters.tagSources,
+    input_topics_by_people: filters.tags,
+    input_topics_by_ai: filters.autoTags,
     without_input_topics: filters.untagged || undefined,
     likely_spam: filters.likelySpam || undefined,
     ideas: filters.ids.length > 0 ? filters.ids : undefined,
@@ -171,7 +172,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     setFilters,
     counts: filteredCounts?.data.attributes,
     deletedCount: deletedTotal,
-    untaggedCount: projectTags.length > 0 ? untaggedCount : undefined,
     hasAiAnalysis: aiPlan.hasAnalysis,
   });
   const isFiltered =
@@ -180,7 +180,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     filters.channels.length > 0 ||
     hasAiAttributeFilters(filters) ||
     filters.topics.length > 0 ||
-    filters.tagSources.length > 0 ||
+    filters.tags.length > 0 ||
+    filters.autoTags.length > 0 ||
     !!filters.untagged ||
     !!filters.likelySpam ||
     filters.ids.length > 0;
@@ -481,14 +482,11 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             onChange={setSearchTerm}
             resultCount={filteredTotal ?? 0}
           />
-          <FilterMenu categories={categories} onClearAll={clearFilters} />
+          <FilterMenu categories={categories} />
         </div>
       </div>
       <FilterChips
         categories={categories}
-        count={
-          filteredTotal !== undefined ? countLabel(filteredTotal) : undefined
-        }
         cited={
           filters.ids.length > 0
             ? {

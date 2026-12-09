@@ -22,13 +22,14 @@ interface Props {
 }
 
 // Each column fits its usual values on one line; the input's text takes the
-// rest of the width. Tags show "+N" for those that don't fit: they hold who
-// set each tag and a lock, so they get more room. Columns that don't fit
-// scroll sideways.
+// rest of the width. Tags show "+N" for those that don't fit. Columns that
+// don't fit scroll sideways.
 const COLUMN_WIDTHS: Partial<Record<ColumnKey, number>> = {
-  status: 160,
+  status: 136,
   assignee: 96,
-  tags: 240,
+  channel: 112,
+  autoTags: 160,
+  tags: 160,
   likes: 56,
   published: 112,
   totalVotes: 200,

@@ -4,7 +4,6 @@ import {
   IdeaChannel,
   IdeaSentiment,
   ideaSortValues,
-  TaggingSource,
   IIdeaQueryParameters,
   Sort,
 } from 'api/ideas/types';
@@ -14,23 +13,21 @@ import { useSearch } from 'utils/router';
 
 import { isSentiment } from './aiAttributes';
 import { isChannel } from './channels';
-import { isTaggingSource } from './utils';
 
 export type ReplyFilter = 'awaiting' | 'replied';
-export type SourceFilter = 'online' | 'imported';
 
 export const isReplyFilter = (value: unknown): value is ReplyFilter =>
   value === 'awaiting' || value === 'replied';
 
-export const isSourceFilter = (value: unknown): value is SourceFilter =>
-  value === 'online' || value === 'imported';
-
 export interface ManagerFilters {
   statuses: string[];
   assignees: string[];
+  /** Tags set by anyone, as the Tags card filters. */
   topics: string[];
-  /** Only inputs with tags set by these; with `topics`, those tags. */
-  tagSources: TaggingSource[];
+  /** Tags set by a resident or a manager. */
+  tags: string[];
+  /** Tags set by AI. */
+  autoTags: string[];
   /** Only inputs without tags. */
   untagged?: boolean;
   channels: IdeaChannel[];
@@ -43,7 +40,6 @@ export interface ManagerFilters {
   likelySpam?: boolean;
   /** A survey's responses in the bin, instead of the others. */
   deleted?: boolean;
-  source?: SourceFilter;
   phase?: string;
   // The inputs an AI answer cites.
   ids: string[];
@@ -63,7 +59,8 @@ const NO_REPLACED_FILTERS = {
   assignee: undefined,
   topics: undefined,
   untagged: undefined,
-  tagged_by: undefined,
+  tags: undefined,
+  auto_tags: undefined,
   channel: undefined,
   sentiment: undefined,
   language: undefined,
@@ -72,7 +69,6 @@ const NO_REPLACED_FILTERS = {
   content_warnings: undefined,
   likely_spam: undefined,
   deleted: undefined,
-  source: undefined,
   phase: undefined,
   ids: undefined,
 };
@@ -93,7 +89,8 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       statuses: list(search.status),
       assignees: list(search.assignee),
       topics: list(search.topics),
-      tagSources: list(search.tagged_by).filter(isTaggingSource),
+      tags: list(search.tags),
+      autoTags: list(search.auto_tags),
       untagged: search.untagged === true,
       channels: list(search.channel).filter(isChannel),
       sentiments: list(search.sentiment).filter(isSentiment),
@@ -108,7 +105,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       contentWarnings: search.content_warnings === true,
       likelySpam: search.likely_spam === true,
       deleted: search.deleted === true,
-      source: isSourceFilter(search.source) ? search.source : undefined,
       phase: search.phase === ALL_PHASES ? undefined : search.phase || phaseId,
       ids: list(search.ids),
     }),
@@ -126,7 +122,8 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       idea_status: filters.statuses,
       assignee: filters.assignees,
       input_topics: filters.topics,
-      tag_sources: filters.tagSources,
+      input_topics_by_people: filters.tags,
+      input_topics_by_ai: filters.autoTags,
       without_input_topics: filters.untagged || undefined,
       channels: filters.channels,
       sentiments: filters.sentiments,
@@ -136,7 +133,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       official_feedback: filters.reply === 'replied' || undefined,
       content_warnings: filters.contentWarnings || undefined,
       likely_spam: filters.likelySpam || undefined,
-      imported: filters.source ? filters.source === 'imported' : undefined,
       phase: filters.phase,
       ideas: filters.ids.length > 0 ? filters.ids : undefined,
       search: searchTerm,
@@ -158,8 +154,9 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         updates.assignee = joined(changes.assignees ?? []);
       }
       if ('topics' in changes) updates.topics = joined(changes.topics ?? []);
-      if ('tagSources' in changes) {
-        updates.tagged_by = joined(changes.tagSources ?? []);
+      if ('tags' in changes) updates.tags = joined(changes.tags ?? []);
+      if ('autoTags' in changes) {
+        updates.auto_tags = joined(changes.autoTags ?? []);
       }
       if ('untagged' in changes) {
         updates.untagged = changes.untagged ? 'true' : undefined;
@@ -190,7 +187,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       if ('deleted' in changes) {
         updates.deleted = changes.deleted ? 'true' : undefined;
       }
-      if ('source' in changes) updates.source = changes.source;
       if ('ids' in changes) updates.ids = joined(changes.ids ?? []);
       if ('phase' in changes) {
         updates.phase =

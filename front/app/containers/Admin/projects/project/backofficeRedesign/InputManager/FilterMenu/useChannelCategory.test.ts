@@ -26,7 +26,7 @@ describe('useChannelCategory', () => {
     expect(options[0]).toMatchObject({ label: 'Online', count: 12 });
     expect(options[1]).toMatchObject({
       label: 'Paper',
-      icon: 'file-16',
+      icon: 'file-text-14',
       count: 3,
     });
     expect(options[3]).toMatchObject({ label: 'Email', count: 0 });

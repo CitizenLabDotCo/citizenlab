@@ -44,6 +44,7 @@ import useFilterCategories from './FilterMenu/useFilterCategories';
 import IdeaTable from './IdeaTable';
 import InputDisplayToggle, { InputDisplay } from './InputDisplayToggle';
 import styles from './InputManager.module.css';
+import ListActions from './ListActions';
 import ListToolbar from './ListToolbar';
 import messages from './messages';
 import NoMatches from './NoMatches';
@@ -183,14 +184,13 @@ const InputManager = ({ project, phase }: Props) => {
     filters,
     setFilters,
     counts,
-    untaggedCount: hasTags ? untaggedCount : undefined,
     hasAiAnalysis: aiPlan.hasAnalysis,
   });
 
   // Offered while the bin holds something or is shown.
   const categories =
     deletedTotal !== undefined && (deletedTotal > 0 || showDeleted)
-      ? [...baseCategories, deletedCategory]
+      ? [...baseCategories, { ...deletedCategory, isSecondary: true }]
       : baseCategories;
 
   const listedPhase =
@@ -201,9 +201,12 @@ const InputManager = ({ project, phase }: Props) => {
     listedPhase,
     isProposals
   );
-  // Once the project has tags, they show from the start.
-  const initial = hasTags
-    ? orderColumns([...phaseColumns, 'tags'])
+  // Once AI tagged inputs of the phase, their auto tags show from the start.
+  const hasAutoTags = Object.values(counts?.byTopicSource?.ai ?? {}).some(
+    (count) => count > 0
+  );
+  const initial = hasAutoTags
+    ? orderColumns([...phaseColumns, 'autoTags'])
     : phaseColumns;
   const listedVotingMethod = listedPhase?.attributes.voting_method;
   const { data: leaders, isPlaceholderData: isChangingLeader } = useIdeas(
@@ -401,6 +404,15 @@ const InputManager = ({ project, phase }: Props) => {
         type={type}
         projectId={project.id}
         count={filteredTotal}
+        actions={
+          !isVoting && (
+            <ListActions
+              type={type}
+              phase={phase}
+              selectedIds={selection.selectedIds}
+            />
+          )
+        }
         displayToggle={
           mapAvailable && (
             <InputDisplayToggle
@@ -422,13 +434,9 @@ const InputManager = ({ project, phase }: Props) => {
         searchTerm={searchTerm}
         onSearch={setSearchTerm}
         categories={categories}
-        onClearFilters={clearFilters}
       />
       <FilterChips
         categories={categories}
-        count={
-          filteredTotal !== undefined ? termCount(filteredTotal) : undefined
-        }
         preset={
           activePreset && {
             label: activePreset.label,

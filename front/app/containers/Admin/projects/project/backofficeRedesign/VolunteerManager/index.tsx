@@ -188,7 +188,7 @@ const VolunteerManager = ({ phase }: Props) => {
             onChange={changeSearch}
             resultCount={total ?? 0}
           />
-          <FilterMenu categories={categories} onClearAll={clearFilters} />
+          <FilterMenu categories={categories} />
         </div>
       </div>
       <FilterChips categories={categories} onClearAll={clearFilters} />

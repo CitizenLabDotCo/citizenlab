@@ -46,6 +46,9 @@ type TableProps = {
   scrollArea?: VirtualRows['scrollArea'];
   // Under the last row, inside the scroll area: e.g. while more rows load.
   footer?: ReactNode;
+  // `wrap`: cells sit at the top of their row and text runs over lines of
+  // 18, so a row grows with its longest cell; a one-line row stays 37 high.
+  rowLayout?: 'line' | 'wrap';
 };
 
 const hasSameKeys = (selection: Selection, keys: Set<Key>) =>
@@ -61,6 +64,7 @@ const Table = ({
   selection,
   scrollArea,
   footer,
+  rowLayout = 'line',
 }: TableProps) => {
   const [reported, setReported] = useState<Selection | null>(null);
   const keys = new Set(selection?.selectedKeys);
@@ -82,7 +86,9 @@ const Table = ({
       }
     >
       <AriaTable
-        className={styles.table}
+        className={
+          rowLayout === 'wrap' ? `${styles.table} ${styles.wrap}` : styles.table
+        }
         aria-label={ariaLabel}
         keyboardNavigationBehavior={keyboardNavigationBehavior}
         selectionMode={selection ? 'multiple' : undefined}

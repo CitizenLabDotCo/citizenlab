@@ -22,6 +22,7 @@ const InputDisplayToggle = ({ display, onChange }: Props) => {
       aria-label={formatMessage(messages.inputDisplay)}
       selectedKeys={[display]}
       onSelectionChange={(keys) => onChange(keys.has('map') ? 'map' : 'list')}
+      shape="square"
     >
       <ToggleButton id="list">
         {formatMessage(messages.listDisplay)}

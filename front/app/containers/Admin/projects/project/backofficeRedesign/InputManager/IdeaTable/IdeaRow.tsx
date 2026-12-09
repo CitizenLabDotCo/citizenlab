@@ -65,8 +65,10 @@ const IdeaRow = ({
             {thumbnail && <img src={thumbnail} alt="" loading="lazy" />}
           </span>
         )}
-        <RowTitleButton title={title} onOpen={onOpen} />
-        <LikelySpamMark idea={idea} />
+        <span className={styles.titleLine}>
+          <RowTitleButton title={title} onOpen={onOpen} wraps />
+          <LikelySpamMark idea={idea} />
+        </span>
       </Cell>
       {columns.map((column) => (
         <IdeaCell

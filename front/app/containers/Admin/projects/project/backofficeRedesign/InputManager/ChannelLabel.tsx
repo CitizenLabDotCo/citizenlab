@@ -19,12 +19,12 @@ const ChannelLabel = ({ channel }: Props) => {
 
   if (!channel) return null;
 
-  const icon = CHANNEL_ICONS[channel];
-
   return (
     <span className={styles.channel}>
-      {icon && <Icon name={icon} className={styles.icon} />}
-      {formatMessage(CHANNEL_LABELS[channel])}
+      <Icon name={CHANNEL_ICONS[channel]} className={styles.icon} />
+      <span className={styles.label}>
+        {formatMessage(CHANNEL_LABELS[channel])}
+      </span>
     </span>
   );
 };

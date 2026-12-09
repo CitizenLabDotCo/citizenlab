@@ -1,67 +1,55 @@
 import { renderHook } from 'utils/testUtils/rtl';
 
-import { ManagerFilters } from '../useManagerParams';
-
-import useTagsCategory, { UNTAGGED } from './useTagsCategory';
+import useTagsCategory from './useTagsCategory';
 
 const options = [
   { value: 'parking', label: 'Parking' },
   { value: 'safety', label: 'Safety' },
+  { value: 'trees', label: 'Trees' },
 ];
 
-const NO_FILTERS: ManagerFilters = {
-  statuses: [],
-  assignees: [],
-  topics: [],
-  tagSources: [],
-  channels: [],
-  sentiments: [],
-  languages: [],
-  ids: [],
-};
-
 describe('useTagsCategory', () => {
-  it('lists the inputs without tags, then every tag with its count', () => {
+  it('lists only the tags its source used, with their counts', () => {
     const { result } = renderHook(() =>
       useTagsCategory({
+        source: 'ai',
         options,
-        filters: NO_FILTERS,
-        setFilters: jest.fn(),
-        inputTerm: 'idea',
-        counts: { parking: 4 },
-        untaggedCount: 2,
+        selected: [],
+        onChange: jest.fn(),
+        counts: { parking: 4, safety: 0 },
       })
     );
 
+    expect(result.current.key).toBe('autoTags');
+    expect(result.current.label).toBe('Auto tags');
     expect(result.current.options).toEqual([
-      { value: UNTAGGED, label: 'Ideas without tags', count: 2 },
-      { value: 'parking', label: 'Parking', count: 4 },
-      { value: 'safety', label: 'Safety', count: 0 },
+      { value: 'parking', label: 'Parking', count: 4, icon: 'tag-16' },
     ]);
     expect(result.current.isActive).toBe(false);
   });
 
-  it('adds and removes a tag, and swaps tags for the inputs without any', () => {
-    const setFilters = jest.fn();
+  it('keeps a picked tag listed and adds or removes tags', () => {
+    const onChange = jest.fn();
     const { result } = renderHook(() =>
       useTagsCategory({
+        source: 'people',
         options,
-        filters: { ...NO_FILTERS, topics: ['parking'] },
-        setFilters,
-        inputTerm: 'idea',
-        counts: undefined,
+        selected: ['trees'],
+        onChange,
+        counts: { parking: 2 },
       })
     );
 
-    result.current.toggle('safety');
-    result.current.toggle('parking');
-    result.current.toggle(UNTAGGED);
-
-    expect(setFilters.mock.calls).toEqual([
-      [{ untagged: false, topics: ['parking', 'safety'] }],
-      [{ untagged: false, topics: [] }],
-      [{ untagged: true, topics: [] }],
+    expect(result.current.key).toBe('tags');
+    expect(result.current.options.map((option) => option.value)).toEqual([
+      'parking',
+      'trees',
     ]);
+
+    result.current.toggle('parking');
+    result.current.toggle('trees');
+
+    expect(onChange.mock.calls).toEqual([[['trees', 'parking']], [[]]]);
     expect(result.current.isActive).toBe(true);
   });
 });

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import Button from 'design-system/Button';
 import Disclosure from 'design-system/Disclosure';
-import { IconName } from 'design-system/Icon';
+import IconButton from 'design-system/IconButton';
 import Modal from 'design-system/Modal';
 
 import { IPhaseData } from 'api/phases/types';
@@ -19,12 +19,13 @@ import 'design-system/tokens.css';
 interface Props {
   phase: IPhaseData;
   label?: string;
-  cardIcon?: IconName;
+  // A button, a card in the side column, or a list toolbar's icon button.
+  trigger?: 'button' | 'card' | 'toolbar';
 }
 
 // Imports scanned paper forms or a spreadsheet, as far as the phase's paper
 // form and spreadsheet channels are on. Hidden when neither can be imported.
-const OfflineFormsButton = ({ phase, label, cardIcon }: Props) => {
+const OfflineFormsButton = ({ phase, label, trigger = 'button' }: Props) => {
   const { formatMessage } = useIntl();
   const [opened, setOpened] = useState(false);
   const participationMethod = phase.attributes.participation_method;
@@ -37,14 +38,24 @@ const OfflineFormsButton = ({ phase, label, cardIcon }: Props) => {
 
   return (
     <>
-      {cardIcon ? (
+      {trigger === 'card' && (
         <Disclosure
           header="button"
           title={title}
-          actionIcon={cardIcon}
+          actionIcon="upload-16"
           onPress={() => setOpened(true)}
         />
-      ) : (
+      )}
+      {trigger === 'toolbar' && (
+        <IconButton
+          variant="bordered"
+          size={32}
+          icon="upload-16"
+          aria-label={title}
+          onPress={() => setOpened(true)}
+        />
+      )}
+      {trigger === 'button' && (
         <Button size={28} icon="download-16" onPress={() => setOpened(true)}>
           {title}
         </Button>

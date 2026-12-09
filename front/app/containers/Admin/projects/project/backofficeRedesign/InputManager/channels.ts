@@ -50,12 +50,13 @@ export const CHANNEL_LABELS: Record<IdeaChannel, MessageDescriptor> = {
   phone: messages.channelPhone,
 };
 
-// The design system has no globe, phone or microphone icon yet, so those
-// channels show their label alone.
-export const CHANNEL_ICONS: Partial<Record<IdeaChannel, IconName>> = {
-  paper: 'file-16',
-  spreadsheet: 'file-chart-column-16',
-  email: 'nav-messaging-16',
-  whatsapp: 'message-square-16',
-  sms: 'message-square-16',
+export const CHANNEL_ICONS: Record<IdeaChannel, IconName> = {
+  online: 'monitor-14',
+  paper: 'file-text-14',
+  spreadsheet: 'sheet-14',
+  email: 'mail-14',
+  whatsapp: 'message-circle-14',
+  sms: 'message-circle-14',
+  audio: 'mic-14',
+  phone: 'phone-14',
 };

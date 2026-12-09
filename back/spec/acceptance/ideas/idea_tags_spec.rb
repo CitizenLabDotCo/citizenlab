@@ -257,17 +257,24 @@ resource 'Input tags' do
         expect(response_data.pluck(:id)).to eq [untagged.id]
       end
 
-      example 'A manager filters on who set the tags', document: false do
-        do_request(projects: [project.id], tag_sources: %w[ai])
+      example 'A manager filters on the tags people set and on the auto tags', document: false do
+        do_request(projects: [project.id], input_topics_by_ai: [parking.id])
         expect(response_data.pluck(:id)).to eq [auto_tagged.id]
 
-        do_request(projects: [project.id], input_topics: [parking.id], tag_sources: %w[resident manager])
+        do_request(projects: [project.id], input_topics_by_people: [parking.id])
         expect(response_data.pluck(:id)).to be_empty
+
+        do_request(projects: [project.id], input_topics_by_people: [safety.id], input_topics_by_ai: [parking.id])
+        expect(response_data.pluck(:id)).to be_empty
+
+        IdeasInputTopic.create!(idea: tagged, input_topic: parking, auto_tagging_method: 'nlp_topic')
+        do_request(projects: [project.id], input_topics_by_people: [safety.id], input_topics_by_ai: [parking.id])
+        expect(response_data.pluck(:id)).to eq [tagged.id]
       end
 
       example 'A resident filtering on AI tags finds nothing', document: false do
         header_token_for respondent
-        do_request(projects: [project.id], tag_sources: %w[ai])
+        do_request(projects: [project.id], input_topics_by_ai: [parking.id])
 
         assert_status 200
         expect(response_data).to be_empty
@@ -291,20 +298,23 @@ resource 'Input tags' do
         expect(response_data.dig(:attributes, :input_topic_id)).to eq({ safety.id.to_sym => 2, parking.id.to_sym => 1 })
       end
 
-      example 'A manager counts per tag the inputs people and AI tagged, and the inputs per source', document: false do
+      example 'A manager counts per tag the inputs people and AI tagged', document: false do
         do_request(projects: [project.id])
 
         assert_status 200
         expect(response_data.dig(:attributes, :input_topic_id_by_people)).to eq({ safety.id.to_sym => 2 })
         expect(response_data.dig(:attributes, :input_topic_id_by_ai)).to eq({ parking.id.to_sym => 1 })
-        expect(response_data.dig(:attributes, :tag_source)).to eq({ manager: 2, ai: 1 })
+
+        do_request(projects: [project.id], input_topics_by_ai: [parking.id])
+        expect(response_data.dig(:attributes, :input_topic_id_by_ai)).to eq({ parking.id.to_sym => 1 })
+        expect(response_data.dig(:attributes, :input_topic_id_by_people)).to eq({})
       end
 
       example 'A resident gets no counts per source', document: false do
         header_token_for respondent
         do_request(projects: [project.id])
 
-        expect(response_data[:attributes].keys).not_to include(:input_topic_id_by_ai, :tag_source)
+        expect(response_data[:attributes].keys).not_to include(:input_topic_id_by_people, :input_topic_id_by_ai)
       end
 
       example 'The public tag counts leave out the auto tags, for a manager too', document: false do

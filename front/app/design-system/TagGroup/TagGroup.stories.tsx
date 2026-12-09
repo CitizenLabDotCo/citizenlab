@@ -81,6 +81,13 @@ export const Tags: Story = {
           </Tag>
         </TagList>
       </AriaTagGroup>
+      <AriaTagGroup aria-label="Neutral">
+        <TagList style={{ display: 'flex', gap: 16 }}>
+          <Tag id="culture" variant="neutral">
+            Culture
+          </Tag>
+        </TagList>
+      </AriaTagGroup>
       <TagAdd>Add tag</TagAdd>
     </div>
   ),

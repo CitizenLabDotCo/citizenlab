@@ -48,3 +48,34 @@ describe('Menu without items', () => {
     expect(screen.getByText('No auto tags yet')).toBeInTheDocument();
   });
 });
+
+describe('Menu with a search field', () => {
+  it('narrows the items to the typed text', async () => {
+    const user = userEvent.setup();
+    render(
+      <MenuTrigger>
+        <Button hasMenu>Tags</Button>
+        <Menu
+          aria-label="Tags"
+          search={{ label: 'Filter options', placeholder: 'Filter…' }}
+        >
+          <MenuItem id="cycling">Cycling</MenuItem>
+          <MenuItem id="housing">Housing</MenuItem>
+        </Menu>
+      </MenuTrigger>
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Tags' }));
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Filter options' }),
+      'hous'
+    );
+
+    expect(
+      screen.getByRole('menuitem', { name: 'Housing' })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Cycling' })
+    ).not.toBeInTheDocument();
+  });
+});

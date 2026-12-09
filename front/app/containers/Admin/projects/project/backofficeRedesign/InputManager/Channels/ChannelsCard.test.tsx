@@ -20,7 +20,7 @@ const phaseWith = (channels: IPhaseData['attributes']['channels']) => ({
 });
 
 const openCard = () =>
-  userEvent.click(screen.getByRole('button', { name: /Channels/ }));
+  userEvent.click(screen.getByRole('button', { name: /Sources/ }));
 
 describe('ChannelsCard', () => {
   beforeEach(() => mockUpdatePhase.mockClear());

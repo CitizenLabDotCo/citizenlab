@@ -19,9 +19,8 @@ const usePhaseCounts = (scope: Scope) => {
     ...scope,
     content_warnings: true,
   });
-  const { data: imported } = useIdeasFilterCounts({ ...scope, imported: true });
 
-  if (!counts || !awaiting || !replied || !imported) return undefined;
+  if (!counts || !awaiting || !replied) return undefined;
 
   const {
     total,
@@ -29,7 +28,6 @@ const usePhaseCounts = (scope: Scope) => {
     input_topic_id,
     input_topic_id_by_people,
     input_topic_id_by_ai,
-    tag_source,
     assignee_id,
     channel,
     likely_spam,
@@ -50,7 +48,6 @@ const usePhaseCounts = (scope: Scope) => {
       people: input_topic_id_by_people,
       ai: input_topic_id_by_ai ?? {},
     },
-    byTagSource: tag_source,
     byAssignee,
     byChannel: channel,
     aiAttributes: sentiment && { sentiment, language, controversial },
@@ -58,8 +55,6 @@ const usePhaseCounts = (scope: Scope) => {
     contentWarnings: warnings?.data.attributes.total,
     likelySpam: likely_spam,
     replied: replied.data.attributes.total,
-    imported: imported.data.attributes.total,
-    online: total - imported.data.attributes.total,
   };
 };
 

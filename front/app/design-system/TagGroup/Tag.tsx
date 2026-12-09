@@ -19,14 +19,29 @@ type TagProps = {
   iconTone?: 'ai';
   // After the text, with what it means, e.g. a lock on an internal tag.
   endIcon?: { name: IconName; label: string };
+  // `neutral`: a small grey chip, as in a list's tag column.
+  variant?: 'selected' | 'neutral';
 };
 
 // Removable when the TagGroup has onRemove.
-const Tag = ({ children, id, icon, iconTone, endIcon }: TagProps) => {
+const Tag = ({
+  children,
+  id,
+  icon,
+  iconTone,
+  endIcon,
+  variant = 'selected',
+}: TagProps) => {
   const { formatMessage } = useIntl();
 
   return (
-    <AriaTag id={id} textValue={children} className={styles.tag}>
+    <AriaTag
+      id={id}
+      textValue={children}
+      className={
+        variant === 'neutral' ? `${styles.tag} ${styles.neutral}` : styles.tag
+      }
+    >
       {({ allowsRemoving }) => (
         <>
           {icon && (

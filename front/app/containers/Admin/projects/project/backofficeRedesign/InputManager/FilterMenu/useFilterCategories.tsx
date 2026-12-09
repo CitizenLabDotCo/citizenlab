@@ -12,14 +12,13 @@ import postManagerMessages from 'components/admin/PostManager/messages';
 import useAssigneeOptions from 'components/admin/PostManager/useAssigneeOptions';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
-import { getFullName } from 'utils/textUtils';
+import { capitalize, getFullName } from 'utils/textUtils';
 
 import messages from '../messages';
 import { Option } from '../OptionList';
 import {
   ALL_PHASES,
   isReplyFilter,
-  isSourceFilter,
   ManagerFilters,
   SetFilters,
 } from '../useManagerParams';
@@ -29,13 +28,12 @@ import { toggled } from '../utils';
 
 import useAiAttributeCategories from './useAiAttributeCategories';
 import useChannelCategory from './useChannelCategory';
-import useLikelySpamCategory from './useLikelySpamCategory';
+import useFlagsCategory from './useFlagsCategory';
+import useTagListCategory from './useTagListCategory';
 import useTagsCategory from './useTagsCategory';
-import useTagSourceCategory from './useTagSourceCategory';
 
 export type FilterCategoryKey =
   | 'phase'
-  | 'source'
   | 'channel'
   | 'sentiment'
   | 'language'
@@ -43,13 +41,13 @@ export type FilterCategoryKey =
   | 'status'
   | 'assignee'
   | 'tags'
-  | 'taggedBy'
+  | 'autoTags'
+  | 'tagList'
   | 'reply'
   | 'signedUp'
   | 'cause'
   | 'agreement'
-  | 'contentWarnings'
-  | 'likelySpam'
+  | 'flags'
   | 'deleted';
 
 export interface FilterCategory {
@@ -63,6 +61,12 @@ export interface FilterCategory {
   isToggle?: boolean;
   /** Says why there are no options, in grey. */
   emptyLabel?: string;
+  /** A field above the options that narrows them. */
+  search?: { label: string; placeholder: string };
+  /** After the line in the Filter menu, with the less used filters. */
+  isSecondary?: boolean;
+  /** Set elsewhere, such as from the Tags card: only its chip shows. */
+  inMenu?: false;
   isActive: boolean;
   toggle: (value: string) => void;
   clear: () => void;
@@ -75,8 +79,6 @@ interface Props {
   filters: ManagerFilters;
   setFilters: SetFilters;
   counts: PhaseCounts | undefined;
-  /** The inputs without tags. Left out where that option isn't offered. */
-  untaggedCount?: number;
   /** What Auto-tag finds out comes with AI analysis. */
   hasAiAnalysis: boolean;
 }
@@ -88,7 +90,6 @@ const useFilterCategories = ({
   filters,
   setFilters,
   counts,
-  untaggedCount,
   hasAiAnalysis,
 }: Props): FilterCategory[] => {
   const { formatMessage } = useIntl();
@@ -106,27 +107,35 @@ const useFilterCategories = ({
     counts: counts?.byChannel,
   });
   const tagsCategory = useTagsCategory({
+    source: 'people',
+    options: tagOptions,
+    selected: filters.tags,
+    onChange: (tags) => setFilters({ tags }),
+    counts: counts?.byTopicSource?.people,
+  });
+  const autoTagsCategory = useTagsCategory({
+    source: 'ai',
+    options: tagOptions,
+    selected: filters.autoTags,
+    onChange: (autoTags) => setFilters({ autoTags }),
+    counts: counts?.byTopicSource?.ai,
+  });
+  const tagListCategory = useTagListCategory({
     options: tagOptions,
     filters,
     setFilters,
     inputTerm: phase.attributes.input_term,
-    counts: counts?.byTopic,
-    untaggedCount,
-  });
-  const tagSourceCategory = useTagSourceCategory({
-    filters,
-    setFilters,
-    counts: counts?.byTagSource,
   });
   const aiAttributeCategories = useAiAttributeCategories({
     filters,
     setFilters,
     counts: counts?.aiAttributes,
   });
-  const likelySpamCategory = useLikelySpamCategory({
-    isSelected: !!filters.likelySpam,
-    onChange: (likelySpam) => setFilters({ likelySpam }),
-    count: counts?.likelySpam,
+  const flagsCategory = useFlagsCategory({
+    filters,
+    setFilters,
+    contentWarningsCount: counts?.contentWarnings,
+    likelySpamCount: counts?.likelySpam,
   });
 
   const statusOptions: Option[] = statuses.map((status) => {
@@ -135,7 +144,7 @@ const useFilterCategories = ({
 
     return {
       value: status.id,
-      label: localize(status.attributes.title_multiloc),
+      label: capitalize(localize(status.attributes.title_multiloc)),
       color: status.attributes.color,
       count: counts?.byStatus[status.id] ?? 0,
       disabled,
@@ -150,31 +159,6 @@ const useFilterCategories = ({
   });
 
   const categories: FilterCategory[] = [
-    {
-      key: 'source',
-      label: formatMessage(messages.filterSource),
-      icon: 'download-16',
-      options: [
-        {
-          value: 'online',
-          label: formatMessage(messages.sourceOnline),
-          count: counts?.online,
-        },
-        {
-          value: 'imported',
-          label: formatMessage(messages.sourceImported),
-          count: counts?.imported,
-        },
-      ],
-      selected: filters.source ? [filters.source] : [],
-      multiple: false,
-      isActive: !!filters.source,
-      toggle: (value) => {
-        if (!isSourceFilter(value)) return;
-        setFilters({ source: value === filters.source ? undefined : value });
-      },
-      clear: () => setFilters({ source: undefined }),
-    },
     channelCategory,
     {
       key: 'status',
@@ -204,7 +188,6 @@ const useFilterCategories = ({
       clear: () => setFilters({ assignees: [] }),
     },
     tagsCategory,
-    ...(tagSourceCategory ? [tagSourceCategory] : []),
     {
       key: 'reply',
       label: formatMessage(messages.filterReply),
@@ -230,26 +213,16 @@ const useFilterCategories = ({
       },
       clear: () => setFilters({ reply: undefined }),
     },
+    ...(flagsCategory ? [{ ...flagsCategory, isSecondary: true }] : []),
+    { ...autoTagsCategory, isSecondary: true },
+    ...(hasAiAnalysis
+      ? aiAttributeCategories.map((category) => ({
+          ...category,
+          isSecondary: true,
+        }))
+      : []),
+    tagListCategory,
   ];
-
-  if (counts?.contentWarnings !== undefined || filters.contentWarnings) {
-    const label = formatMessage(messages.contentWarnings);
-
-    categories.push({
-      key: 'contentWarnings',
-      label,
-      icon: 'info-16',
-      options: [{ value: 'flagged', label, count: counts?.contentWarnings }],
-      selected: filters.contentWarnings ? ['flagged'] : [],
-      multiple: false,
-      isActive: !!filters.contentWarnings,
-      toggle: () => setFilters({ contentWarnings: !filters.contentWarnings }),
-      clear: () => setFilters({ contentWarnings: false }),
-    });
-  }
-
-  if (likelySpamCategory) categories.push(likelySpamCategory);
-  if (hasAiAnalysis) categories.push(...aiAttributeCategories);
 
   // Proposals only ever belong to the phase they were posted in.
   if (isProposals) return categories;
@@ -268,12 +241,13 @@ const useFilterCategories = ({
     selected: [filters.phase ?? ALL_PHASES],
     multiple: false,
     isActive: filters.phase !== phase.id,
+    isSecondary: true,
     toggle: (value) =>
       setFilters({ phase: value === ALL_PHASES ? undefined : value }),
     clear: () => setFilters({ phase: phase.id }),
   };
 
-  return [phaseCategory, ...categories];
+  return [...categories, phaseCategory];
 };
 
 export default useFilterCategories;

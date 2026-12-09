@@ -1,10 +1,22 @@
+/* Source cell: a quiet icon, then the source's name, cut with "…". */
 .channel {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
+  min-width: 0;
   gap: var(--gv-space-6);
+  color: var(--gv-text-tertiary);
 }
 
+/* Centred on the first 18 px line. */
 .icon {
   flex-shrink: 0;
-  color: var(--gv-icon-secondary);
+  margin-top: var(--gv-space-2);
+  color: var(--gv-icon-quiet);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

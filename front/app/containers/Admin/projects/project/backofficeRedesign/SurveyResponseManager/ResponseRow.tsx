@@ -88,6 +88,7 @@ const ResponseRow = ({
         <TagChips
           label={formatMessage(inputManagerMessages.tagsColumn)}
           idea={response}
+          source="people"
         />
       </Cell>
       {attributeColumns.map((column) => (

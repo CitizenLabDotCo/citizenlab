@@ -12,7 +12,8 @@ const NO_FILTERS: ManagerFilters = {
   statuses: [],
   assignees: [],
   topics: [],
-  tagSources: [],
+  tags: [],
+  autoTags: [],
   channels: [],
   sentiments: [],
   languages: [],
@@ -61,7 +62,7 @@ describe('hasListFilters', () => {
   it.each<[string, Partial<ManagerFilters>, string | undefined]>([
     ['a status', { statuses: ['proposed'] }, undefined],
     ['a reply filter', { reply: 'awaiting' }, undefined],
-    ['the source', { source: 'imported' }, undefined],
+    ['an auto tag', { autoTags: ['cycling'] }, undefined],
     ['a sentiment', { sentiments: ['positive'] }, undefined],
     ['controversial', { controversial: true }, undefined],
     ['all phases', { phase: undefined }, undefined],
@@ -88,6 +89,7 @@ describe('responseResultsFilters', () => {
           languages: ['nl'],
           controversial: true,
           topics: ['safety'],
+          autoTags: ['parks'],
           likelySpam: true,
           ids: ['response-1'],
         },
@@ -100,7 +102,8 @@ describe('responseResultsFilters', () => {
       languages: ['nl'],
       controversial: true,
       input_topics: ['safety'],
-      tag_sources: undefined,
+      input_topics_by_people: undefined,
+      input_topics_by_ai: ['parks'],
       likely_spam: true,
       ideas: ['response-1'],
     });
@@ -116,7 +119,8 @@ describe('responseResultsFilters', () => {
       languages: undefined,
       controversial: undefined,
       input_topics: undefined,
-      tag_sources: undefined,
+      input_topics_by_people: undefined,
+      input_topics_by_ai: undefined,
       likely_spam: undefined,
       ideas: undefined,
     });
@@ -137,7 +141,7 @@ describe('activeFilterLabels', () => {
     expect(
       activeFilterLabels([
         category({
-          key: 'likelySpam',
+          key: 'deleted',
           label: 'Likely spam',
           options: [{ value: 'flagged', label: 'Likely spam' }],
           selected: ['flagged'],
@@ -145,7 +149,7 @@ describe('activeFilterLabels', () => {
           isActive: true,
         }),
         category({
-          key: 'contentWarnings',
+          key: 'flags',
           label: 'Content warnings',
           options: [{ value: 'flagged', label: 'Content warnings' }],
           selected: ['flagged'],

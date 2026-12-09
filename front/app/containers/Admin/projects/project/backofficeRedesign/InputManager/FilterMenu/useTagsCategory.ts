@@ -3,67 +3,53 @@ import { useIntl } from 'utils/cl-intl';
 import autoTagMessages from '../AutoTag/messages';
 import messages from '../messages';
 import { Option } from '../OptionList';
-import { ManagerFilters, SetFilters } from '../useManagerParams';
 import { toggled } from '../utils';
 
 import { FilterCategory } from './useFilterCategories';
 
-export const UNTAGGED = 'untagged';
-
 interface Props {
+  source: 'people' | 'ai';
   /** The project's tags. */
   options: Option[];
-  filters: ManagerFilters;
-  setFilters: SetFilters;
-  inputTerm: string;
-  /** Inputs per tag, a parent tag counting the inputs of its subtags. */
+  selected: string[];
+  onChange: (selected: string[]) => void;
+  /** Inputs per tag set by this source, a parent counting its subtags. */
   counts: Record<string, number> | undefined;
-  /** The inputs without tags. The option shows with a count, or while it is on. */
-  untaggedCount?: number;
 }
 
-// Both managers filter on the project's tags, or on the inputs without any.
-// "Without tags" and a tag exclude each other.
+// The Tags filter (tags a resident or manager set) and the Auto tags filter
+// (tags AI set). Each lists only the tags its source used, unless picked.
 const useTagsCategory = ({
+  source,
   options,
-  filters,
-  setFilters,
-  inputTerm,
+  selected,
+  onChange,
   counts,
-  untaggedCount,
 }: Props): FilterCategory => {
   const { formatMessage } = useIntl();
-  const tagOptions = options.map((option) => ({
-    ...option,
-    count: counts?.[option.value] ?? 0,
-  }));
+  const used = options
+    .map((option) => ({ ...option, count: counts?.[option.value] ?? 0 }))
+    .filter((option) => option.count > 0 || selected.includes(option.value));
+  const label = formatMessage(
+    source === 'ai' ? autoTagMessages.autoTags : messages.filterTags
+  );
 
   return {
-    key: 'tags',
-    label: formatMessage(messages.filterTags),
+    key: source === 'ai' ? 'autoTags' : 'tags',
+    label,
     icon: 'tag-16',
-    options:
-      untaggedCount === undefined && !filters.untagged
-        ? tagOptions
-        : [
-            {
-              value: UNTAGGED,
-              label: formatMessage(autoTagMessages.untaggedRow, { inputTerm }),
-              count: untaggedCount,
-            },
-            ...tagOptions,
-          ],
-    selected: filters.untagged ? [UNTAGGED] : filters.topics,
+    options: used.map((option) => ({ ...option, icon: 'tag-16' })),
+    search: {
+      label: formatMessage(messages.filterOptions),
+      placeholder: formatMessage(messages.filterOptionsPlaceholder),
+    },
+    emptyLabel:
+      source === 'ai' ? formatMessage(messages.noAutoTagsYet) : undefined,
+    selected,
     multiple: true,
-    isActive: !!filters.untagged || filters.topics.length > 0,
-    toggle: (value) =>
-      value === UNTAGGED
-        ? setFilters({ untagged: !filters.untagged, topics: [] })
-        : setFilters({
-            untagged: false,
-            topics: toggled(filters.topics, value),
-          }),
-    clear: () => setFilters({ untagged: false, topics: [] }),
+    isActive: selected.length > 0,
+    toggle: (value) => onChange(toggled(selected, value)),
+    clear: () => onChange([]),
   };
 };
 

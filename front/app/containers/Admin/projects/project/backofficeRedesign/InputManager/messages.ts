@@ -1,10 +1,6 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  internalTagLabel: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.internalTagLabel',
-    defaultMessage: '{tagName} (internal)',
-  },
   contentWarnings: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.contentWarnings',
     defaultMessage: 'Content warnings',
@@ -239,14 +235,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterPhase',
     defaultMessage: 'Phase',
   },
-  sourceOnline: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.sourceOnline',
-    defaultMessage: 'Online',
-  },
-  sourceImported: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.sourceImported',
-    defaultMessage: 'Imported',
-  },
   replyAwaiting: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.replyAwaiting',
     defaultMessage: 'Awaiting reply',
@@ -258,10 +246,6 @@ export default defineMessages({
   clearAllFilters: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearAllFilters',
     defaultMessage: 'Clear all filters',
-  },
-  isAnyOf: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.isAnyOf',
-    defaultMessage: 'is any of',
   },
   is: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.is',
@@ -1122,14 +1106,6 @@ export default defineMessages({
       other {Import inputs collected in another tool or on paper}
     }`,
   },
-  filterChannel: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterChannel',
-    defaultMessage: 'Channel',
-  },
-  channelColumn: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelColumn',
-    defaultMessage: 'Channel',
-  },
   channelOnline: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelOnline',
     defaultMessage: 'Online',
@@ -1352,22 +1328,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noLanguageYet',
     defaultMessage: 'Run Auto-tag with Language to fill this',
   },
-  filterTaggedBy: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterTaggedBy',
-    defaultMessage: 'Tagged by',
-  },
-  taggedByResidents: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.taggedByResidents',
-    defaultMessage: 'Residents',
-  },
-  taggedByManagers: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.taggedByManagers',
-    defaultMessage: 'Managers',
-  },
-  taggedByAi: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.taggedByAi',
-    defaultMessage: 'AI',
-  },
   internalTagMark: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.internalTagMark',
     defaultMessage: 'Internal',
@@ -1375,5 +1335,25 @@ export default defineMessages({
   loadingMore: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.loadingMore',
     defaultMessage: 'Loading more',
+  },
+  filterTag: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterTag',
+    defaultMessage: 'Tag',
+  },
+  filterOptions: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterOptions',
+    defaultMessage: 'Filter options',
+  },
+  filterOptionsPlaceholder: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterOptionsPlaceholder',
+    defaultMessage: 'Filter…',
+  },
+  noAutoTagsYet: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noAutoTagsYet',
+    defaultMessage: 'No auto tags yet',
+  },
+  filterFlags: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterFlags',
+    defaultMessage: 'Flags',
   },
 });

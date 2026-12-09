@@ -158,7 +158,7 @@ const ResponseTable = ({
           {formatMessage(messages.submittedColumn)}
         </ColumnHeader>
         <ColumnHeader id="channel" defaultWidth={128} showChevron={false}>
-          {formatMessage(inputManagerMessages.channelColumn)}
+          {formatMessage(inputManagerMessages.filterSource)}
         </ColumnHeader>
         <ColumnHeader id="tags" defaultWidth={240} showChevron={false}>
           {formatMessage(inputManagerMessages.tagsColumn)}

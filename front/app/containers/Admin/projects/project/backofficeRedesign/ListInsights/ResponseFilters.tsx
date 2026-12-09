@@ -11,7 +11,6 @@ import askAiMessages from '../InputManager/AskAi/messages';
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
 import useManagerParams from '../InputManager/useManagerParams';
 import useTagOptions from '../InputManager/useTagOptions';
-import surveyMessages from '../SurveyResponseManager/messages';
 import useResponseFilterCategories from '../SurveyResponseManager/useResponseFilterCategories';
 
 import BackToListButton from './BackToListButton';
@@ -61,11 +60,6 @@ const ResponseFilters = ({ phase }: Props) => {
       )}
       <FilterChips
         categories={categories}
-        count={
-          total !== undefined
-            ? formatMessage(surveyMessages.responseCount, { count: total })
-            : undefined
-        }
         search={
           searchTerm
             ? {

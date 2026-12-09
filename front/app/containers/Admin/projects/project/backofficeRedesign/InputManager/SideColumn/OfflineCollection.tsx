@@ -2,18 +2,15 @@ import React, { ReactNode, useState } from 'react';
 
 import Disclosure from 'design-system/Disclosure';
 
-import useAddIdea from 'api/ideas/useAddIdea';
 import { IPhaseData } from 'api/phases/types';
-import useProjectById from 'api/projects/useProjectById';
 
 import tracks from 'containers/Admin/projects/_shared/components/NewIdeaButton/tracks';
-import AddInputModal from 'containers/Admin/projects/project/backofficeRedesign/Phase/BuildPanel/BuildFields/MethodSection/AddInputModal';
-import FullFormLink from 'containers/Admin/projects/project/backofficeRedesign/Phase/BuildPanel/BuildFields/MethodSection/FullFormLink';
 
 import { trackEventByName } from 'utils/analytics';
 import { useIntl } from 'utils/cl-intl';
 import { useLocation } from 'utils/router';
 
+import AddInputDialog from '../AddInputDialog';
 import { isChannelOn } from '../channels';
 import messages from '../messages';
 
@@ -34,8 +31,6 @@ const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
   const { pathname } = useLocation();
   const { input_term: inputTerm } = phase.attributes;
   const [addOpened, setAddOpened] = useState(false);
-  const { mutateAsync: addIdea } = useAddIdea();
-  const { data: project } = useProjectById(phase.relationships.project.data.id);
   const addLabel = formatMessage(messages.addInput, { inputTerm });
 
   return (
@@ -60,34 +55,12 @@ const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
               ? messages.importPaperForm
               : messages.importSpreadsheet
           )}
-          cardIcon="upload-16"
+          trigger="card"
         />
         {children}
       </div>
       {addOpened && (
-        <AddInputModal
-          phaseId={phase.id}
-          kind="input"
-          header={addLabel}
-          fullFormLink={
-            project && (
-              <FullFormLink
-                to="/projects/$slug/ideas/new/$phaseId"
-                params={{
-                  slug: project.data.attributes.slug,
-                  phaseId: phase.id,
-                }}
-              />
-            )
-          }
-          onSubmit={(values) =>
-            addIdea({
-              phaseId: phase.id,
-              requestBody: { ...values, publication_status: 'published' },
-            })
-          }
-          onClose={() => setAddOpened(false)}
-        />
+        <AddInputDialog phase={phase} onClose={() => setAddOpened(false)} />
       )}
     </Card>
   );

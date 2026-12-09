@@ -34,6 +34,18 @@
   cursor: default;
 }
 
+/* Neutral: 24 high, grey, Small strong. Radius 5 has no token; kept as drawn. */
+.neutral {
+  composes: smallStrong from '../typography.module.css';
+  gap: var(--gv-space-4);
+  height: var(--gv-size-24);
+  padding: 0 var(--gv-space-8);
+  border-color: var(--gv-border-divider);
+  border-radius: 5px;
+  background: var(--gv-surface-control-subtle);
+  color: var(--gv-text-body-subtle);
+}
+
 .icon {
   flex-shrink: 0;
   color: var(--gv-icon-selected-chip);

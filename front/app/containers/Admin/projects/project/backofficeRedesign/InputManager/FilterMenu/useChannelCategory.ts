@@ -25,8 +25,8 @@ const useChannelCategory = ({
 
   return {
     key: 'channel',
-    label: formatMessage(messages.filterChannel),
-    icon: 'upload-16',
+    label: formatMessage(messages.filterSource),
+    icon: 'inbox-16',
     options: ideaChannels.map((channel) => ({
       value: channel,
       label: formatMessage(CHANNEL_LABELS[channel]),

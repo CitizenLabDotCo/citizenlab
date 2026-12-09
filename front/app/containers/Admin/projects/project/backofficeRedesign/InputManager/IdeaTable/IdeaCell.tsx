@@ -18,6 +18,7 @@ import postManagerMessages from 'components/admin/PostManager/messages';
 import { useIntl } from 'utils/cl-intl';
 import FormattedBudget from 'utils/currency/FormattedBudget';
 import { timeAgo } from 'utils/dateUtils';
+import { capitalize } from 'utils/textUtils';
 
 import { AiAttributeColumn, isAiAttributeColumn } from '../aiAttributes';
 import AiAttributeValue from '../AiAttributeValue';
@@ -55,7 +56,7 @@ const IdeaCell = ({ column, idea, status, leadingVoteCount }: Props) => {
   if (column === 'status') {
     return (
       <Cell tone="secondary">
-        {status && localize(status.attributes.title_multiloc)}
+        {status && capitalize(localize(status.attributes.title_multiloc))}
       </Cell>
     );
   }
@@ -84,10 +85,14 @@ const IdeaCell = ({ column, idea, status, leadingVoteCount }: Props) => {
     );
   }
 
-  if (column === 'tags') {
+  if (column === 'tags' || column === 'autoTags') {
     return (
       <Cell>
-        <TagChips label={formatMessage(COLUMNS.tags.label)} idea={idea} />
+        <TagChips
+          label={formatMessage(COLUMNS[column].label)}
+          idea={idea}
+          source={column === 'autoTags' ? 'ai' : 'people'}
+        />
       </Cell>
     );
   }
@@ -108,7 +113,12 @@ const IdeaCell = ({ column, idea, status, leadingVoteCount }: Props) => {
   const values: Record<
     Exclude<
       ColumnKey,
-      'totalVotes' | 'totalPicks' | 'channel' | AiAttributeColumn
+      | 'totalVotes'
+      | 'totalPicks'
+      | 'channel'
+      | 'tags'
+      | 'autoTags'
+      | AiAttributeColumn
     >,
     ReactNode
   > = {
@@ -128,7 +138,6 @@ const IdeaCell = ({ column, idea, status, leadingVoteCount }: Props) => {
       : formatMessage(messages.daysLeft, { days: daysLeft }),
     status: null,
     assignee: null,
-    tags: null,
     replied: attributes.official_feedbacks_count > 0 && (
       <Icon name="check-14" aria-label={formatMessage(messages.repliedMark)} />
     ),

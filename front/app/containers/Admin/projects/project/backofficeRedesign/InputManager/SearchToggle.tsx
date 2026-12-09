@@ -58,6 +58,7 @@ const SearchToggle = ({ label, searchTerm, onChange, resultCount }: Props) => {
     return (
       <IconButton
         variant="bordered"
+        size={32}
         icon="search-16"
         aria-label={label}
         onPress={() => setIsOpen(true)}

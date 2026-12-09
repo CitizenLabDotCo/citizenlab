@@ -302,7 +302,6 @@ const CommonGroundManager = ({ project, phase }: Props) => {
         search={search}
         onSearch={changeSearch}
         agreementCategory={agreementCategory}
-        onClearFilters={clearFilters}
       />
       <FilterChips categories={[agreementCategory]} onClearAll={clearFilters} />
 

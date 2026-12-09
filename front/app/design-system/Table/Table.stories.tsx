@@ -239,3 +239,38 @@ const ScrollingTable = () => {
 export const ScrollArea: Story = {
   render: () => <ScrollingTable />,
 };
+
+// Row layout wrap: a long text runs over lines and its row grows; the other
+// cells stay at the top.
+export const RowLayoutWrap: Story = {
+  render: () => (
+    <div style={{ width: 720 }}>
+      <Table aria-label="Inputs that wrap" rowLayout="wrap">
+        <TableHeader>
+          <ColumnHeader id="title" isRowHeader defaultWidth="1fr">
+            Idea
+          </ColumnHeader>
+          <ColumnHeader id="status" defaultWidth={136} showChevron={false}>
+            Status
+          </ColumnHeader>
+        </TableHeader>
+        <TableBody>
+          <Row id="short">
+            <Cell>A new playground</Cell>
+            <Cell tone="secondary">Proposed</Cell>
+          </Row>
+          <Row id="long">
+            <Cell>
+              <span style={{ whiteSpace: 'normal' }}>
+                Separate the bike lane from car traffic along the main road:
+                right now cyclists share the road with buses and it feels
+                unsafe, especially near the school at drop-off time.
+              </span>
+            </Cell>
+            <Cell tone="secondary">Under consideration</Cell>
+          </Row>
+        </TableBody>
+      </Table>
+    </div>
+  ),
+};

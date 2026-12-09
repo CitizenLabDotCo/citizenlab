@@ -21,7 +21,7 @@ const LikelySpamMark = ({ idea }: Props) => {
 
   return (
     <TooltipMark label={reasons}>
-      <Icon name="triangle-alert-16" className={styles.icon} />
+      <Icon name="flag-16" className={styles.icon} />
     </TooltipMark>
   );
 };

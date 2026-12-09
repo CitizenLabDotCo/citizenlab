@@ -85,19 +85,24 @@ class IdeasFinder < ApplicationFinder
     InputTopicPolicy::Scope.new(current_user, InputTopic).resolve
   end
 
-  # The inputs with a tag set by one of these: resident, manager or ai. With
-  # a tag filter, that tag must be set by one of them (see #visible_taggings).
-  def tag_sources_condition(sources)
-    return if sources.blank?
+  # The inputs with one of these tags, or one of their subtags, set by a
+  # resident or a manager.
+  def input_topics_by_people_condition(input_topics)
+    return if input_topics.blank?
 
-    where(id: visible_taggings.select(:idea_id))
+    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings.by_people)
   end
 
-  # Nor on an auto tag, which only moderators see. Narrowed to the taggings
-  # set by the requested sources.
+  # The inputs with one of these tags, or one of their subtags, set by AI.
+  def input_topics_by_ai_condition(input_topics)
+    return if input_topics.blank?
+
+    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings.auto)
+  end
+
+  # Nor on an auto tag, which only moderators see.
   def visible_taggings
-    taggings = IdeasInputTopicPolicy::Scope.new(current_user, IdeasInputTopic).resolve
-    params[:tag_sources].present? ? taggings.where(source: params[:tag_sources]) : taggings
+    IdeasInputTopicPolicy::Scope.new(current_user, IdeasInputTopic).resolve
   end
 
   def phase_condition(phase)

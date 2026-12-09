@@ -530,8 +530,9 @@ const phasesSearchSchema = yup.object({
   topics: yup.string().optional(),
   // Only inputs without tags.
   untagged: yup.boolean().optional(),
-  // Comma-separated: who set the tags (resident, manager, ai).
-  tagged_by: yup.string().optional(),
+  // Comma-separated tag ids, set by a person (tags) or by AI (auto_tags).
+  tags: yup.string().optional(),
+  auto_tags: yup.string().optional(),
   channel: yup.string().optional(),
   // What Auto-tag found out: comma-separated values, and an on/off filter.
   sentiment: yup.string().optional(),
@@ -543,7 +544,6 @@ const phasesSearchSchema = yup.object({
   likely_spam: yup.boolean().optional(),
   // The deleted inputs, in the bin.
   deleted: yup.boolean().optional(),
-  source: yup.string().oneOf(['online', 'imported']).optional(),
   phase: yup.string().optional(),
   // Comma-separated input ids: the inputs an AI answer cites.
   ids: yup.string().optional(),

@@ -22,7 +22,6 @@ import AutoShareResults from './AutoShareResults';
 import Card from './Card';
 import ExportRow from './ExportRow';
 import InputStats from './InputStats';
-import OfflineCollection from './OfflineCollection';
 import OfflineVotesModal from './OfflineVotesModal';
 import styles from './SideColumn.module.css';
 import 'design-system/tokens.css';
@@ -111,12 +110,10 @@ const SideColumn = ({
           </div>
         </Card>
       ) : (
-        <OfflineCollection phase={phase}>
+        <Card fillHeight>
           {autoTag}
           <ChannelsCard phase={phase} />
-          {openInInsights}
-          {exports}
-        </OfflineCollection>
+        </Card>
       )}
       {offlineOpened && (
         <OfflineVotesModal

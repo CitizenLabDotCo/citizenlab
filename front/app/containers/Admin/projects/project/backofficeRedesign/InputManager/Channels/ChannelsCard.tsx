@@ -48,7 +48,7 @@ const ChannelsCard = ({ phase }: Props) => {
 
   return (
     <Disclosure
-      title={formatMessage(messages.title)}
+      title={formatMessage(messages.title2)}
       summary={
         <Badge>
           {formatMessage(messages.summary, {

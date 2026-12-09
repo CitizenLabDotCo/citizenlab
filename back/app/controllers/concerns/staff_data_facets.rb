@@ -12,17 +12,14 @@ module StaffDataFacets
   end
 
   # Per tag, the inputs a person tagged and the ones AI tagged, for the tag
-  # list; and the inputs per source of their tags, for its filter.
+  # list and the Tags and Auto tags filters.
   def tag_source_facets
-    return [] if !moderates_ideas_without_filter?(:input_topics)
-
     taggings = policy_scope(IdeasInputTopic)
     topics = policy_scope(InputTopic)
     [
-      [Facets::IdeaInputTopic.new(key: 'input_topic_id_by_people', topics:, taggings: taggings.by_people), :input_topics],
-      [Facets::IdeaInputTopic.new(key: 'input_topic_id_by_ai', topics:, taggings: taggings.auto), :input_topics],
-      [Facets::TaggingSource.new(taggings), :tag_sources]
-    ]
+      [Facets::IdeaInputTopic.new(key: 'input_topic_id_by_people', topics:, taggings: taggings.by_people), :input_topics_by_people],
+      [Facets::IdeaInputTopic.new(key: 'input_topic_id_by_ai', topics:, taggings: taggings.auto), :input_topics_by_ai]
+    ].select { |_facet, filter| moderates_ideas_without_filter?(filter) }
   end
 
   def ai_attribute_facets

@@ -5,9 +5,9 @@ import { useIntl } from 'utils/cl-intl';
 import useAiAttributeCategories from '../InputManager/FilterMenu/useAiAttributeCategories';
 import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
 import { FilterCategory } from '../InputManager/FilterMenu/useFilterCategories';
-import useLikelySpamCategory from '../InputManager/FilterMenu/useLikelySpamCategory';
+import useFlagsCategory from '../InputManager/FilterMenu/useFlagsCategory';
+import useTagListCategory from '../InputManager/FilterMenu/useTagListCategory';
 import useTagsCategory from '../InputManager/FilterMenu/useTagsCategory';
-import useTagSourceCategory from '../InputManager/FilterMenu/useTagSourceCategory';
 import { Option } from '../InputManager/OptionList';
 import { ManagerFilters, SetFilters } from '../InputManager/useManagerParams';
 
@@ -22,8 +22,6 @@ interface Props {
   counts?: IIdeasFilterCounts['data']['attributes'];
   /** The count of responses in the bin. Left out where the bin isn't offered. */
   deletedCount?: number;
-  /** The responses without tags. Left out where that option isn't offered. */
-  untaggedCount?: number;
   /** What Auto-tag finds out comes with AI analysis. */
   hasAiAnalysis?: boolean;
 }
@@ -35,7 +33,6 @@ const useResponseFilterCategories = ({
   setFilters,
   counts,
   deletedCount,
-  untaggedCount,
   hasAiAnalysis = false,
 }: Props): FilterCategory[] => {
   const { formatMessage } = useIntl();
@@ -46,27 +43,34 @@ const useResponseFilterCategories = ({
     counts: counts?.channel,
   });
   const tagsCategory = useTagsCategory({
+    source: 'people',
+    options: tagOptions,
+    selected: filters.tags,
+    onChange: (tags) => setFilters({ tags }),
+    counts: counts?.input_topic_id_by_people,
+  });
+  const autoTagsCategory = useTagsCategory({
+    source: 'ai',
+    options: tagOptions,
+    selected: filters.autoTags,
+    onChange: (autoTags) => setFilters({ autoTags }),
+    counts: counts?.input_topic_id_by_ai,
+  });
+  const tagListCategory = useTagListCategory({
     options: tagOptions,
     filters,
     setFilters,
     inputTerm: 'response',
-    counts: counts?.input_topic_id,
-    untaggedCount,
-  });
-  const tagSourceCategory = useTagSourceCategory({
-    filters,
-    setFilters,
-    counts: counts?.tag_source,
   });
   const aiAttributeCategories = useAiAttributeCategories({
     filters,
     setFilters,
     counts,
   });
-  const likelySpamCategory = useLikelySpamCategory({
-    isSelected: !!filters.likelySpam,
-    onChange: (likelySpam) => setFilters({ likelySpam }),
-    count: counts?.likely_spam,
+  const flagsCategory = useFlagsCategory({
+    filters,
+    setFilters,
+    likelySpamCount: counts?.likely_spam,
   });
 
   const deletedCategory = useDeletedCategory({
@@ -79,12 +83,18 @@ const useResponseFilterCategories = ({
   return [
     channelCategory,
     tagsCategory,
-    ...(tagSourceCategory ? [tagSourceCategory] : []),
-    ...(likelySpamCategory ? [likelySpamCategory] : []),
-    ...(hasAiAnalysis ? aiAttributeCategories : []),
+    ...(flagsCategory ? [{ ...flagsCategory, isSecondary: true }] : []),
+    { ...autoTagsCategory, isSecondary: true },
+    ...(hasAiAnalysis
+      ? aiAttributeCategories.map((category) => ({
+          ...category,
+          isSecondary: true,
+        }))
+      : []),
+    tagListCategory,
     // Offered where the bin is, while it holds something or is shown.
     ...(deletedCount !== undefined && (deletedCount > 0 || filters.deleted)
-      ? [deletedCategory]
+      ? [{ ...deletedCategory, isSecondary: true }]
       : []),
   ];
 };

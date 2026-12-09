@@ -15,25 +15,22 @@ const VISIBLE_TAGS = 2;
 interface Props {
   label: string;
   idea: IIdeaData;
+  // The Tags column holds the tags people set, Auto tags those AI set.
+  source: 'people' | 'ai';
 }
 
-// One line of tags: a person or the assistant's star says who set each, and a
-// lock marks the internal ones. The rest show as "+N".
-const TagChips = ({ label, idea }: Props) => {
-  const chips = useTagChips(idea);
+// One line of grey tags; the rest show as "+N".
+const TagChips = ({ label, idea, source }: Props) => {
+  const chips = useTagChips(idea).filter(
+    (chip) => (chip.source === 'ai') === (source === 'ai')
+  );
   const hidden = chips.slice(VISIBLE_TAGS);
 
   return (
     <span className={styles.tags}>
       <InlineTagGroup aria-label={label} className={styles.tagList}>
         {chips.slice(0, VISIBLE_TAGS).map((chip) => (
-          <Tag
-            key={chip.id}
-            id={chip.id}
-            icon={chip.icon}
-            iconTone={chip.iconTone}
-            endIcon={chip.endIcon}
-          >
+          <Tag key={chip.id} id={chip.id} variant="neutral">
             {chip.label}
           </Tag>
         ))}
@@ -43,7 +40,7 @@ const TagChips = ({ label, idea }: Props) => {
           <TooltipMark label={hidden.map((chip) => chip.label).join(', ')}>
             <Text
               as="span"
-              variant="ui"
+              variant="small"
               tone="secondary"
             >{`+${hidden.length}`}</Text>
           </TooltipMark>

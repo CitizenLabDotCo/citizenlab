@@ -20,7 +20,7 @@
   flex-shrink: 0;
 }
 
-/* One line, so every row has the same height; the side panel shows the rest. */
+/* One line, cut with "…"; the side panel shows the rest. */
 .titleButton {
   composes: ui from '../../../../../../../design-system/typography.module.css';
   composes: ringInside from '../../../../../../../design-system/focus.module.css';
@@ -37,6 +37,31 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
+}
+
+/* The title takes the cell's width, its marks at the end; 16 from the
+   cell's edge, as drawn. */
+.titleLine {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  min-width: 0;
+  gap: var(--gv-space-8);
+  margin-right: var(--gv-space-8);
+}
+
+.titleLine > :first-child {
+  flex: 1;
+}
+
+/* In a list whose rows wrap: up to three lines, then "…". */
+.titleButton.wrapped {
+  display: -webkit-box;
+  margin: 0;
+  line-height: inherit;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .thumbnail {

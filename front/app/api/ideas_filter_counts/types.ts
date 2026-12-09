@@ -30,10 +30,6 @@ export interface IIdeasFilterCounts {
       input_topic_id_by_ai?: {
         [key: string]: number;
       };
-      /** Inputs per source of their tags. */
-      tag_source?: {
-        [source: string]: number;
-      };
       assignee_id?: {
         [key: string]: number;
       };

@@ -63,7 +63,9 @@ const Row = ({
     >
       {selectionLabels && (
         <AriaCell className={styles.selectionCell}>
-          <Checkbox slot="selection" aria-label={selectionLabels.selectRow} />
+          <span className={styles.selectionBox}>
+            <Checkbox slot="selection" aria-label={selectionLabels.selectRow} />
+          </span>
         </AriaCell>
       )}
       {children}

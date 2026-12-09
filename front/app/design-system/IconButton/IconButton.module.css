@@ -14,6 +14,12 @@
   transition-timing-function: var(--gv-motion-easing-standard);
 }
 
+.size32 {
+  width: var(--gv-size-32);
+  height: var(--gv-size-32);
+  border-radius: var(--gv-radius-6);
+}
+
 .size28 {
   width: var(--gv-size-28);
   height: var(--gv-size-28);
@@ -104,6 +110,16 @@
 .bordered[data-selected] .icon,
 .bordered[data-selected][data-hovered]:not([aria-disabled='true']) .icon {
   color: var(--gv-border-selected);
+}
+
+/* A list toolbar's button: a quieter border and icon. */
+.bordered.size32:not([data-selected]):not([data-hovered]):not([data-pressed]) {
+  border-color: var(--gv-border-divider);
+}
+
+.bordered.size32:not([data-selected]):not([data-hovered]):not([data-pressed])
+  .icon {
+  color: var(--gv-icon-tertiary);
 }
 
 /* AI: the assistant's colours have no tokens yet; see the AI style of the

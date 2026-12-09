@@ -324,8 +324,10 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   /** Only inputs without internal tags, which hold the auto tags. Ignored for those who can't see them. */
   /** Only inputs without any tag. */
   without_input_topics?: boolean;
-  /** Only inputs with a tag set by one of these; with `input_topics`, those tags set by one of these. Moderators only. */
-  tag_sources?: TaggingSource[];
+  /** Only inputs with one of these tags (or a subtag) set by a resident or a manager. */
+  input_topics_by_people?: string[];
+  /** Only inputs with one of these tags (or a subtag) set by AI. Moderators only. */
+  input_topics_by_ai?: string[];
   idea_status?: FilterValue;
   custom_field_answers?: Record<string, string[]>;
   publication_status?: IdeaPublicationStatus;

@@ -87,7 +87,7 @@ const AddResponseModal = ({ phase, questions, onClose, onAdded }: Props) => {
           </Banner>
         )}
         <Select
-          label={formatMessage(inputManagerMessages.channelColumn)}
+          label={formatMessage(inputManagerMessages.filterSource)}
           value={channel}
           onChange={(value) => {
             if (isManualChannel(value)) setChannel(value);

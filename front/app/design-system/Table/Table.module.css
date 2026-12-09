@@ -9,6 +9,19 @@
   outline: none;
 }
 
+/* Row layout wrap: top-aligned cells, lines of 18, 9 above and below a line
+   so a one-line row is still Size 36 and its hairline. */
+.wrap > tbody > tr > td {
+  vertical-align: top;
+}
+
+.wrap > tbody > tr > td > div {
+  align-items: flex-start;
+  min-height: 0;
+  padding-block: calc((var(--gv-size-36) - var(--gv-font-line-height-18)) / 2);
+  line-height: var(--gv-font-line-height-18);
+}
+
 /* Fills the parent's height and scrolls both ways. */
 .scrollArea {
   flex: 1 1 auto;

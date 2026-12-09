@@ -26,6 +26,10 @@ interface Props {
   showColors?: boolean;
   // Says why there are no options, in grey.
   emptyLabel?: string;
+  // A field above the options that narrows them.
+  search?: { label: string; placeholder: string };
+  // Counts read as text, e.g. "14 ideas"; a count of 0 is left out.
+  formatCount?: (count: number) => string;
 }
 
 // The menu of a MenuTrigger, SubmenuTrigger or FilterChip.
@@ -37,10 +41,13 @@ const OptionList = ({
   selectionMode = 'multiple',
   showColors = true,
   emptyLabel,
+  search,
+  formatCount,
 }: Props) => (
   <Menu
     aria-label={ariaLabel}
     emptyState={emptyLabel}
+    search={search}
     selectionMode={selectionMode}
     selectedKeys={new Set(selected)}
     disabledKeys={options
@@ -54,7 +61,13 @@ const OptionList = ({
         id={option.value}
         textValue={option.label}
         icon={option.icon}
-        count={option.count}
+        count={
+          formatCount
+            ? option.count
+              ? formatCount(option.count)
+              : undefined
+            : option.count
+        }
         disabledReason={option.disabled ? option.disabledReason : undefined}
       >
         <span className={styles.label}>
