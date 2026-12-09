@@ -26,6 +26,8 @@ export type ButtonVariant =
   // Small strong secondary text with only a 6 px padding, whatever the size:
   // the low-key choice beside a primary button, such as Discard.
   | 'text'
+  // The same in red: a destructive choice beside it, such as Delete duplicate.
+  | 'textDanger'
   | 'danger'
   // Red text with no fill: a destructive action that is not the main one.
   | 'quietDanger'
@@ -92,7 +94,8 @@ const Button = ({
     styles.button,
     fullWidth && styles.fullWidth,
     styles[variant],
-    variant !== 'text' && styles[`size${size}`],
+    variant === 'textDanger' && styles.text,
+    variant !== 'text' && variant !== 'textDanger' && styles[`size${size}`],
     children === undefined ? styles.unlabelled : undefined,
   ]
     .filter(Boolean)

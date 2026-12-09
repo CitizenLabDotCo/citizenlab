@@ -24,7 +24,9 @@ import messages from '../messages';
 
 import AssigneeProperty from './AssigneeProperty';
 import AuthorName from './AuthorName';
+import CommentsSummary from './CommentsSummary';
 import CommonGroundReactions from './CommonGroundReactions';
+import FlagProperty from './FlagProperty';
 import IdeaContent from './IdeaContent';
 import PhasesProperty from './PhasesProperty';
 import PropertyRow from './PropertyRow';
@@ -66,6 +68,17 @@ const IdeaOverview = ({
   // An input in the bin can only be read or restored. Its comments and
   // updates are gone with it until then.
   const isDeleted = !!attributes.restorable_until;
+  // Where the input is, while the phase shows its inputs on a map.
+  const mapIsOn = (
+    listedPhase?.attributes.available_views ?? [
+      listedPhase?.attributes.presentation_mode,
+    ]
+  ).includes('map');
+  const showsLocation = mapIsOn && !!attributes.location_description;
+  // The AI summary of the comments belongs to the analysis of a phase: the
+  // listed one, or else the input's first.
+  const summaryPhaseId =
+    listedPhase?.id ?? idea.relationships.phases.data.at(0)?.id;
   // Statements can't move into other phases, which only list idea phases.
   const showPhases =
     !isProposals &&
@@ -125,7 +138,15 @@ const IdeaOverview = ({
                 </span>
               </PropertyRow>
             )}
+            <FlagProperty idea={idea} onDeleted={onDeleted} />
             <TagsProperty idea={idea} source="ai" />
+            {showsLocation && (
+              <PropertyRow label={formatMessage(messages.locationRow)}>
+                <span className={styles.location}>
+                  {attributes.location_description}
+                </span>
+              </PropertyRow>
+            )}
             {showPhases && <PhasesProperty idea={idea} />}
             <VotingDetails idea={idea} phase={listedPhase} />
           </div>
@@ -141,6 +162,15 @@ const IdeaOverview = ({
                 listedPhase?.attributes.allow_anonymous_participation
               }
               showInternalComments
+              panelHeader={
+                summaryPhaseId && (
+                  <CommentsSummary
+                    phaseId={summaryPhaseId}
+                    ideaId={idea.id}
+                    commentsCount={attributes.comments_count}
+                  />
+                )
+              }
             />
           </CommentsVariantContext.Provider>
           <IdeaOfficialFeedbackModal ideaId={idea.id} variant="panel" />

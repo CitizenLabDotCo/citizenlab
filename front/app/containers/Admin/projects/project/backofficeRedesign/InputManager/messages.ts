@@ -1422,4 +1422,57 @@ export default defineMessages({
       other {Delete {count, plural, one {# input} other {# inputs}}}
     }`,
   },
+  flagRow: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.flagRow',
+    defaultMessage: 'Flag',
+  },
+  flagDuplicate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.flagDuplicate',
+    defaultMessage: 'Likely duplicate',
+  },
+  flagBurst: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.flagBurst',
+    defaultMessage: 'Posted in a burst',
+  },
+  keepBoth: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.keepBoth',
+    defaultMessage: 'Keep both',
+  },
+  deleteDuplicate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteDuplicate',
+    defaultMessage: 'Delete duplicate',
+  },
+  notAProblem: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notAProblem',
+    defaultMessage: 'Not a problem',
+  },
+  locationRow: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.locationRow',
+    defaultMessage: 'Location',
+  },
+  summarizeComments: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.summarizeComments',
+    defaultMessage: 'Summarize comments',
+  },
+  aiSummary: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.aiSummary',
+    defaultMessage: 'AI summary',
+  },
+  refreshSummary: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.refreshSummary',
+    defaultMessage: 'Refresh',
+  },
+  summarizingComments: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.summarizingComments',
+    defaultMessage:
+      'Summarizing {count, plural, one {# comment} other {# comments}}…',
+  },
+  commentsRead: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.commentsRead',
+    defaultMessage: '{count, plural, one {# comment} other {# comments}} read',
+  },
+  summaryFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.summaryFailed',
+    defaultMessage: 'The summary could not be made. Nothing was changed.',
+  },
 });

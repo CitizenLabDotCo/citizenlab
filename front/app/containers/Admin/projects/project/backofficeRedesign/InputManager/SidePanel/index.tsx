@@ -13,7 +13,6 @@ import { preloadOfficialFeedbackModeratorParts } from 'components/PostShowCompon
 import RestoreBanner from '../../SurveyResponseManager/RestoreBanner';
 
 import IdeaOverview from './IdeaOverview';
-import LikelySpamBanner from './LikelySpamBanner';
 import PanelHeader, { PanelNavigation } from './PanelHeader';
 import styles from './SidePanel.module.css';
 import 'design-system/tokens.css';
@@ -121,15 +120,13 @@ const SidePanel = ({
         )}
         {idea && isLoaded && (
           <>
-            {restorableUntil ? (
+            {restorableUntil && (
               <RestoreBanner
                 restorableUntil={restorableUntil}
                 onRestore={() =>
                   restoreIdeas([idea.data.id], { onSuccess: onClose })
                 }
               />
-            ) : (
-              <LikelySpamBanner idea={idea.data} />
             )}
             {/* Keyed, so a draft update or comment stays with its own input. */}
             <IdeaOverview

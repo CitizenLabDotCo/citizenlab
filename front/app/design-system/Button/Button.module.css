@@ -202,6 +202,13 @@
   color: var(--gv-text-primary);
 }
 
+/* Text danger: the text variant in red; it keeps its colour on hover. */
+.textDanger.textDanger,
+.textDanger.textDanger[data-hovered]:not([aria-disabled='true']),
+.textDanger.textDanger[data-pressed] {
+  color: var(--gv-text-danger);
+}
+
 /* Danger */
 .danger {
   background: var(--gv-surface-danger-strong);
