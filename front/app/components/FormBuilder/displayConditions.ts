@@ -4,6 +4,8 @@ import {
   IOptionsType,
 } from 'api/custom_fields/types';
 
+import { getLinearScaleLabel } from 'components/CustomFieldsForm/Fields/LinearScale/utils';
+
 import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 
 // A display condition shows a question or page only for some answers to an
@@ -100,6 +102,13 @@ const isScale = (field: IFlatCustomField) =>
   field.input_type === 'sentiment_linear_scale';
 
 export const optionValue = (option: IOptionsType) => option.id;
+
+// Sentiment points are known by their labels (Very bad … Very good), so logic
+// shows those; other scales show the number.
+export const scalePointLabel = (field: IFlatCustomField, value: number) =>
+  field.input_type === 'sentiment_linear_scale'
+    ? getLinearScaleLabel(field, value)
+    : undefined;
 
 export type DisplayValue = { value: string | number; option?: IOptionsType };
 

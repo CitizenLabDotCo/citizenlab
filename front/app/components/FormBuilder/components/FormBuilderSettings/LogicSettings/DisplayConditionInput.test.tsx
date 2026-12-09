@@ -105,6 +105,25 @@ describe('DisplayConditionInput', () => {
     expect(labels).not.toContain('includes any of');
   });
 
+  it('lists the points of a sentiment question by their labels', () => {
+    const mood = makeCustomField({
+      id: 'mood',
+      input_type: 'sentiment_linear_scale',
+      title_multiloc: { en: 'How do you feel?' },
+      maximum: 3,
+      linear_scale_label_1_multiloc: { en: 'Bad' },
+      linear_scale_label_2_multiloc: { en: 'OK' },
+      linear_scale_label_3_multiloc: {},
+    });
+    renderInput(withDisplay(why, { field: 'mood', op: 'one_of', value: [1] }), [
+      page1,
+      mood,
+      why,
+    ]);
+
+    expect(screen.getByText('Bad')).toBeInTheDocument();
+  });
+
   it('words the operators of a multiple choice question as ticking', () => {
     const topics = makeCustomField({
       id: 'topics',

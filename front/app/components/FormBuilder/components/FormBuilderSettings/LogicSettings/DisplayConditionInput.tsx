@@ -16,10 +16,12 @@ import useLocalize from 'hooks/useLocalize';
 import {
   displayConditionError,
   DisplayOperator,
+  DisplayValue,
   displayOperators,
   displaySources,
   isLeaf,
   isMultipleChoice,
+  scalePointLabel,
   sourceValues,
   takesValues,
 } from 'components/FormBuilder/displayConditions';
@@ -60,10 +62,19 @@ const DisplayConditionInput = ({
     onLogicChange(leaf ? { ...otherLogic, display: leaf } : otherLogic);
   };
 
+  const valueLabel = (
+    source: IFlatCustomField,
+    { value, option }: DisplayValue
+  ) => {
+    if (option) return localize(option.title_multiloc);
+    if (typeof value === 'string') return value;
+    return localize(scalePointLabel(source, value)) || value.toString();
+  };
+
   const valueOptions = (source: IFlatCustomField): IOption[] =>
-    sourceValues(source).map(({ value, option }) => ({
-      value,
-      label: option ? localize(option.title_multiloc) : value.toString(),
+    sourceValues(source).map((displayValue) => ({
+      value: displayValue.value,
+      label: valueLabel(source, displayValue),
     }));
 
   // A new condition, or a new question for it: the first operator that

@@ -2,6 +2,8 @@ import { SupportedLocale } from 'typings';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
+import { scalePointLabel } from 'components/FormBuilder/displayConditions';
+
 import { isNilOrError } from 'utils/helperUtils';
 
 export const getLinearOrRatingOptions = (maximum: number) => {
@@ -22,9 +24,9 @@ export const getTitleFromAnswerId = (
   locale: SupportedLocale | undefined | null | Error
 ) => {
   if (answerId && !isNilOrError(locale)) {
-    // If number, this is a linear scale option. Return the value as a string.
+    // A number is a scale value: its label for sentiment, else the number.
     if (typeof answerId === 'number') {
-      return answerId.toString();
+      return scalePointLabel(field, answerId)?.[locale] || answerId.toString();
     }
     // Otherwise this is an option ID, return the related option title
     // TODO: Fix this the next time the file is edited.
