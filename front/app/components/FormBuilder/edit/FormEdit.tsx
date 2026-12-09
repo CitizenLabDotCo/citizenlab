@@ -51,6 +51,7 @@ import FormStatus from '../components/FormStatus';
 import messages from '../messages';
 import { ResolvedFormBuilderConfig } from '../utils';
 
+import { followNewQuestionId, removeLogicTargeting, tidyLogic } from './logic';
 import {
   PanelState,
   closeIfSelected,
@@ -64,7 +65,6 @@ import {
   deleteField,
   findIndexById,
   insertField,
-  removeLogicTargeting,
   replaceField,
 } from './state';
 import {
@@ -245,7 +245,7 @@ const FormEdit = ({
       const response = await updateFormCustomFields({
         projectId,
         phaseId,
-        customFields: sent.map((field) =>
+        customFields: tidyLogic(sent).map((field) =>
           transformFieldForSubmission(field, sent)
         ),
         customForm: {
@@ -294,15 +294,19 @@ const FormEdit = ({
   };
 
   const onFieldChange = useCallback((id: string, change: FieldChange) => {
-    setFields((fields) =>
-      replaceField(fields, id, (field) => ({
-        ...field,
-        ...(typeof change === 'function' ? change(field) : change),
-      }))
-    );
     // Only a type switch gives a field a new id, and it doesn't use a function.
     const newId = typeof change === 'function' ? undefined : change.id;
-    if (newId !== undefined && newId !== id) {
+    const idChanged = newId !== undefined && newId !== id;
+    setFields((fields) => {
+      const updated = replaceField(fields, id, (field) => ({
+        ...field,
+        ...(typeof change === 'function' ? change(field) : change),
+      }));
+      return idChanged
+        ? followNewQuestionId(fields, updated, id, newId)
+        : updated;
+    });
+    if (idChanged) {
       setPanel((current) => followNewId(current, id, newId));
     }
   }, []);
@@ -441,6 +445,7 @@ const FormEdit = ({
                         field={selectedField}
                         fields={fields}
                         onChange={onFieldChange}
+                        onFieldsChange={setFields}
                         currentTab={selection.tab}
                         setCurrentTab={(tab) => select(selectedField.id, tab)}
                         validationErrors={validationErrors[selectedField.id]}

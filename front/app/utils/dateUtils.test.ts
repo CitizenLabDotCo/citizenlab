@@ -8,6 +8,9 @@ import {
   getIsoDate,
   getIsoDateForToday,
   timeAgo,
+  convertToTimeZoneISO,
+  getGmtOffset,
+  getDateInTimezone,
 } from './dateUtils';
 
 // test date is 1AM June 15 2020 UTC time (Z)
@@ -224,6 +227,7 @@ describe('in America/Santiago time zone', () => {
 
   afterAll(() => {
     jest.useRealTimers();
+    moment.tz.setDefault();
   });
 
   describe('general time safety checks', () => {
@@ -332,6 +336,7 @@ describe('in Asia/Tokyo time zone', () => {
 
   afterAll(() => {
     jest.useRealTimers();
+    moment.tz.setDefault();
   });
 
   describe('general time safety checks', () => {
@@ -396,5 +401,38 @@ describe('in Asia/Tokyo time zone', () => {
         ).toEqual('future');
       });
     });
+  });
+});
+
+// British Columbia stays on UTC-7 all year from November 2026. The cases after
+// that date fail when the bundled tz data predates the change (IANA 2026b).
+describe('America/Vancouver, UTC-7 all year from November 2026', () => {
+  const timeZone = 'America/Vancouver';
+
+  it('converts a winter wall-clock time to UTC with the -07:00 offset', () => {
+    expect(
+      convertToTimeZoneISO(new Date(2026, 11, 8, 12, 0), timeZone)
+    ).toEqual('2026-12-08T19:00:00.000Z');
+  });
+
+  it('reports a -07:00 offset in winter', () => {
+    const date = new Date(2026, 11, 8);
+    expect(getGmtOffset(timeZone, date, date)).toEqual('-07:00');
+  });
+
+  it('keeps -07:00 right after the date clocks used to go back', () => {
+    const date = new Date(2026, 10, 2);
+    expect(getGmtOffset(timeZone, date, date)).toEqual('-07:00');
+  });
+
+  it('keeps -08:00 for winters before the change', () => {
+    const date = new Date(2025, 11, 8);
+    expect(getGmtOffset(timeZone, date, date)).toEqual('-08:00');
+  });
+
+  it('reads a winter UTC time back as the same wall-clock time', () => {
+    expect(getDateInTimezone('2026-12-08T19:00:00Z', timeZone)).toEqual(
+      new Date(2026, 11, 8, 12, 0)
+    );
   });
 });

@@ -104,14 +104,6 @@ class XlsxService
     end
   end
 
-  def generate_time_stats_xlsx(serie, name)
-    columns = [
-      { header: 'date',   f: ->(item) { item[0] } },
-      { header: 'amount', f: ->(item) { item[1] } }
-    ]
-    generate_xlsx name, columns, serie
-  end
-
   def generate_res_stats_xlsx(serie, resource_name, grouped_by)
     grouped_by_id = "#{grouped_by}_id"
     columns = [
@@ -185,6 +177,7 @@ class XlsxService
 
   def generate_ideas_xlsx(ideas, view_private_attributes: false, with_tags: false, with_cosponsors: false)
     columns = generate_idea_xlsx_columns(ideas, view_private_attributes: view_private_attributes, with_tags:, with_cosponsors:)
+    columns.concat participation_location_columns_for(ideas, &:project_id) if view_private_attributes
 
     generate_xlsx 'Ideas', columns, ideas
   end
@@ -205,6 +198,7 @@ class XlsxService
     ]
     columns.concat user_custom_field_columns(:author)
     columns.reject! { |c| %w[author_name author_email author_id].include?(c[:header]) } unless view_private_attributes
+    columns.concat participation_location_columns_for(comments) { |comment| comment.idea.project_id } if view_private_attributes
     generate_xlsx 'Comments', columns, comments
   end
 
@@ -236,6 +230,26 @@ class XlsxService
     end
   end
 
+  # Where the participant was when they created each record (a comment,
+  # basket, ...).
+  def participation_location_columns
+    ParticipationLocation::EXPORT_COLUMNS.map do |key, attribute|
+      {
+        header: I18n.t(key, scope: 'xlsx_export.column_headers'),
+        f: ->(record) { record.participation_location_for_export(attribute) },
+        # Formula escaping would turn negative coordinates into text.
+        skip_sanitization: ParticipationLocation::NUMERIC_EXPORT_ATTRIBUTES.include?(attribute)
+      }
+    end
+  end
+
+  # For exports spanning several projects: filled in only for the records of
+  # projects whose exports include participant location.
+  def participation_location_columns_for(records, &project_id_of)
+    project_ids = ParticipationLocationService.exported_project_ids(records.map(&project_id_of).uniq)
+    scope_columns_to_projects(participation_location_columns, :participation_location, records, project_ids, project_id_of)
+  end
+
   def format_author_name(input)
     return input.author_name unless input.anonymous?
 
@@ -243,6 +257,14 @@ class XlsxService
   end
 
   private
+
+  def scope_columns_to_projects(columns, association, records, project_ids, project_id_of)
+    return [] if project_ids.empty?
+
+    in_projects = ->(record) { project_ids.include?(project_id_of.call(record)) }
+    ActiveRecord::Associations::Preloader.new(records: records.select(&in_projects), associations: association).call
+    columns.map { |column| column.merge(f: ->(record) { column[:f].call(record) if in_projects.call(record) }) }
+  end
 
   # Only platforms that configured SSO or verification methods have anything to report here.
   def id_method_columns

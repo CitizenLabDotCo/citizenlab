@@ -440,6 +440,11 @@ el-GR:
       manual_votes: Ψηφοφορία εκτός σύνδεσης
       neutral_reactions_count: Αβέβαιο
       participants: Συμμετέχοντες
+      participation_location_city: Πόλη συμμετέχοντα
+      participation_location_country: Χώρα συμμετέχοντα
+      participation_location_latitude: Γεωγραφικό πλάτος συμμετέχοντα
+      participation_location_longitude: Γεωγραφικό μήκος συμμετέχοντα
+      participation_location_region: Περιφέρεια συμμετέχοντα
       picks: Επιλογές
       project: Έργο
       published_at: Δημοσιεύθηκε στις
@@ -450,3 +455,4 @@ el-GR:
       title: Τίτλος
       user_data: Δεδομένα χρήστη
       votes_count: Ψήφοι
+    no_phase_sheet: Χωρίς φάση

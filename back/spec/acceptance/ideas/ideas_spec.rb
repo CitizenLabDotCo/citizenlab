@@ -422,6 +422,16 @@ resource 'Ideas' do
         expect(question_answer).to eq extra_field_answer
       end
 
+      example 'Export one idea by id leaves out the participant location', document: false do
+        SettingsService.new.activate_feature!('participation_location_tracking')
+        project.update!(track_participation_location: true)
+        create(:participation_location, trackable: idea, city: 'Brussels')
+
+        do_request
+        headers = RubyXL::Parser.parse_buffer(response_body).worksheets[0][0].cells.map(&:value)
+        expect(headers).not_to include('Participant city')
+      end
+
       describe 'Errors' do
         let(:other_idea) { create(:native_survey_response, project: project) }
         let(:id) { other_idea.id }

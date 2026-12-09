@@ -1,0 +1,106 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+require 'rspec_api_documentation/dsl'
+
+# The platform cache key is the same in every example, so each one starts from an empty
+# cache.
+resource 'Impact stats', :clear_cache do
+  explanation <<~DESC
+    Counts for the Impact stats widget, shown to any visitor. They count only projects any
+    visitor can see, and are refreshed every five minutes. Only available with the
+    themed_widgets feature on.
+  DESC
+
+  before do
+    set_api_content_type
+    SettingsService.new.activate_feature!('themed_widgets')
+  end
+
+  get 'web_api/v1/impact_stats' do
+    parameter :scope_type, 'What to count. Only "platform" for now.', required: true
+    parameter :include_unlisted, 'With "true", also count projects that open by link but are in no public list.'
+
+    let(:scope_type) { 'platform' }
+    let!(:project) { create(:project) }
+
+    before do
+      create(:idea, project: project)
+      create(:idea, project: create(:project, listed: false))
+    end
+
+    example_request 'Get the Impact stats figures of the platform' do
+      assert_status 200
+      expect(response_data[:type]).to eq 'impact_stats'
+      expect(response_data[:attributes].keys).to match_array(ImpactStatsService::FIGURES)
+      expect(response_data[:attributes][:ideas]).to eq 1
+    end
+
+    example 'Get the figures including link-only projects' do
+      do_request(include_unlisted: 'true')
+
+      assert_status 200
+      expect(response_data[:attributes][:ideas]).to eq 2
+    end
+
+    example 'Count the listed projects when include_unlisted is "false"', document: false do
+      do_request(include_unlisted: 'false')
+
+      expect(response_data[:attributes][:ideas]).to eq 1
+    end
+
+    example 'Keep the two totals apart in the cache', document: false do
+      do_request
+      do_request(include_unlisted: 'true')
+
+      expect(response_data[:attributes][:ideas]).to eq 2
+    end
+
+    example 'Ignore a preview link, as every visitor gets the same answer', document: false do
+      settings = AppConfiguration.instance.settings
+      settings['project_preview_link'] = { 'enabled' => true, 'allowed' => true }
+      AppConfiguration.instance.update!(settings: settings)
+      draft = create(:project, :draft)
+      create(:idea, project: draft)
+      header('Cookie', "preview_token=#{draft.preview_token}")
+
+      do_request
+
+      assert_status 200
+      expect(response_data[:attributes][:ideas]).to eq 1
+    end
+
+    example 'Give an admin the figures a visitor gets', document: false do
+      create(:idea, project: create(:project, :draft))
+      header_token_for(create(:admin))
+
+      do_request
+
+      assert_status 200
+      expect(response_data[:attributes][:ideas]).to eq 1
+    end
+
+    example '[error] Get the figures of an unknown scope', document: false do
+      do_request(scope_type: 'galaxy')
+
+      assert_status 422
+      expect(json_response_body.dig(:errors, :scope_type, 0, :error)).to eq 'inclusion'
+    end
+
+    example '[error] Get the figures with no scope', document: false do
+      do_request(scope_type: nil)
+
+      assert_status 422
+      expect(json_response_body.dig(:errors, :scope_type, 0, :error)).to eq 'inclusion'
+    end
+
+    example '[error] Get the figures with themed widgets off', document: false do
+      SettingsService.new.deactivate_feature!('themed_widgets')
+
+      do_request
+
+      assert_status 401
+      expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'themed_widgets_disabled'
+    end
+  end
+end

@@ -16,7 +16,6 @@ describe StatReactionPolicy do
   let!(:comment_reaction) { create(:comment_reaction) }
 
   shared_examples 'is denied stats access' do
-    it { is_expected.not_to permit(:reactions_count) }
     it { is_expected.not_to permit(:reactions_by_topic) }
     it { is_expected.not_to permit(:reactions_by_project) }
     it { is_expected.not_to permit(:reactions_by_topic_as_xlsx) }
@@ -24,7 +23,6 @@ describe StatReactionPolicy do
   end
 
   shared_examples 'is granted stats access' do
-    it { is_expected.to permit(:reactions_count) }
     it { is_expected.to permit(:reactions_by_topic) }
     it { is_expected.to permit(:reactions_by_project) }
     it { is_expected.to permit(:reactions_by_topic_as_xlsx) }

@@ -444,6 +444,11 @@ cy-GB:
       manual_votes: Pleidleisiau all-lein
       neutral_reactions_count: Ansicr
       participants: Cyfranogwyr
+      participation_location_city: Dinas y cyfranogwr
+      participation_location_country: Gwlad y cyfranogwr
+      participation_location_latitude: Lledred y cyfranogwr
+      participation_location_longitude: Hydred y cyfranogwr
+      participation_location_region: Rhanbarth y cyfranogwr
       picks: Picks
       project: Prosiect
       published_at: Cyhoeddwyd yn
@@ -454,3 +459,4 @@ cy-GB:
       title: Teitl
       user_data: Data defnyddwyr
       votes_count: Pleidleisiau
+    no_phase_sheet: Dim cyfnod

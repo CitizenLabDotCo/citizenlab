@@ -32,16 +32,12 @@ module CustomFields
         end
       end
 
+      # The rows drop the option themselves (FormLogic::Store.forget_option!).
       def update_form_logic(option)
         cf = option.custom_field
+        return unless cf.resource_type == 'CustomForm' && cf.resource
 
-        return unless cf.resource_type == 'CustomForm' && cf.supports_options? && cf.logic?
-
-        logic = FormLogic::ReferenceWalker.drop_option(cf.logic, option.id)
-        return if logic == cf.logic
-
-        cf.update!(logic: logic)
-        FormLogic::Store.shadow_sync!(cf.resource)
+        cf.resource.forget_logic!
       end
 
       def delete_ranking_option_from_ideas(option)

@@ -55,8 +55,8 @@ module BulkImportIdeas::Exporters
       end
 
       @questions = @printable_fields.reject(&:page?).index_by(&:id)
-      program = FormLogic.compile(@printable_fields.select(&:id))
-      @logic_pages = program['pages'].index_by { |page| page['id'] }
+      @walker = FormLogic.walker(@printable_fields.select(&:id))
+      @logic_pages = @walker.pages.index_by(&:id)
     end
 
     # A to Z, then AA, AB and so on, like spreadsheet columns
@@ -69,8 +69,8 @@ module BulkImportIdeas::Exporters
       return if page.nil?
 
       # The page default goes last: respondents follow it only when no question rule applies.
-      lines = page['fields'].flat_map { |question_id| question_logic_instructions(page, question_id, field_hashes) }
-      lines << page_logic_instruction(page['next']) if page['next']
+      lines = page.question_ids.flat_map { |question_id| question_logic_instructions(page, question_id, field_hashes) }
+      lines << page_logic_instruction(page.next_target) if page.next_target
       lines.compact.join('<br>').presence
     end
 
@@ -96,13 +96,13 @@ module BulkImportIdeas::Exporters
 
       (printed_answers(question) + [:no_answer]).filter_map do |answer|
         answers = answer == :no_answer ? {} : { question_id => answer_value(question, answer) }
-        jump = jumps.find { |j| FormLogic::Conditions.match?(j['when'], answers) }
+        jump = @walker.matching_jump(jumps, answers)
         jump && answer_logic_instruction(question, answer, question_num, jump['goto'])
       end
     end
 
     def jumps_using_only(page, question_id)
-      Array(page['jumps']).select do |jump|
+      page.jumps.select do |jump|
         FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields] == [question_id]
       end
     end

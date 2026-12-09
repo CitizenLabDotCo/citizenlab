@@ -59,11 +59,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     @template['models']['project']                       = yml_projects new_slug: new_slug, new_publication_status: new_publication_status, new_title_multiloc: new_title_multiloc, shift_timestamps: shift_timestamps
     @template['models']['project_image']                 = yml_project_images shift_timestamps: shift_timestamps
     @template['models']['phase']                         = yml_phases timeline_start_at: timeline_start_at, shift_timestamps: shift_timestamps
-    @template['models']['custom_form']                   = yml_custom_forms shift_timestamps: shift_timestamps
-    @template['models']['custom_field']                  = yml_custom_fields shift_timestamps: shift_timestamps
-    @template['models']['custom_field_option']           = yml_custom_field_options shift_timestamps: shift_timestamps
-    @template['models']['custom_field_option_image']     = yml_custom_field_option_images shift_timestamps: shift_timestamps
-    @template['models']['custom_field_matrix_statement'] = yml_custom_field_statements shift_timestamps: shift_timestamps
+    export_custom_forms(shift_timestamps)
     @template['models']['permission']                    = yml_permissions shift_timestamps: shift_timestamps
     @template['models']['polls/question']                = yml_poll_questions shift_timestamps: shift_timestamps
     @template['models']['polls/option']                  = yml_poll_options shift_timestamps: shift_timestamps
@@ -297,6 +293,68 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'updated_at' => shift_timestamp(statement.updated_at, shift_timestamps)&.iso8601
       }
     end
+  end
+
+  # The project's forms, with their fields and logic.
+  def export_custom_forms(shift_timestamps)
+    @template['models']['custom_form']                   = yml_custom_forms shift_timestamps: shift_timestamps
+    @template['models']['custom_field']                  = yml_custom_fields shift_timestamps: shift_timestamps
+    @template['models']['custom_field_option']           = yml_custom_field_options shift_timestamps: shift_timestamps
+    @template['models']['custom_field_option_image']     = yml_custom_field_option_images shift_timestamps: shift_timestamps
+    @template['models']['custom_field_matrix_statement'] = yml_custom_field_statements shift_timestamps: shift_timestamps
+    @template['models']['form_logic_rule']               = yml_form_logic_rules shift_timestamps: shift_timestamps
+    @template['models']['form_logic_condition']          = yml_form_logic_conditions shift_timestamps: shift_timestamps
+    @template['models']['form_logic_condition_option']   = yml_form_logic_condition_options shift_timestamps: shift_timestamps
+  end
+
+  def yml_form_logic_rules(shift_timestamps: 0)
+    FormLogicRule.where(form_id: copied_custom_form_ids).map do |rule|
+      yml_rule = {
+        'form_ref' => lookup_ref(rule.form_id, :custom_form),
+        'jump_from_page_ref' => lookup_ref(rule.jump_from_page_id, :custom_field),
+        'field_ref' => lookup_ref(rule.field_id, :custom_field),
+        'action' => rule.action,
+        'position' => rule.position,
+        'match' => rule.match,
+        'target_page_ref' => lookup_ref(rule.target_page_id, :custom_field),
+        'target_end' => rule.target_end,
+        'created_at' => shift_timestamp(rule.created_at, shift_timestamps)&.iso8601,
+        'updated_at' => shift_timestamp(rule.updated_at, shift_timestamps)&.iso8601
+      }
+      store_ref yml_rule, rule.id, :form_logic_rule
+      yml_rule
+    end
+  end
+
+  def yml_form_logic_conditions(shift_timestamps: 0)
+    FormLogicCondition.joins(:rule).where(rule: { form_id: copied_custom_form_ids }).map do |condition|
+      yml_condition = {
+        'rule_ref' => lookup_ref(condition.rule_id, :form_logic_rule),
+        'position' => condition.position,
+        'operator' => condition.operator,
+        'source_field_ref' => lookup_ref(condition.source_field_id, :custom_field),
+        'value' => condition.value,
+        'created_at' => shift_timestamp(condition.created_at, shift_timestamps)&.iso8601,
+        'updated_at' => shift_timestamp(condition.updated_at, shift_timestamps)&.iso8601
+      }
+      store_ref yml_condition, condition.id, :form_logic_condition
+      yml_condition
+    end
+  end
+
+  def yml_form_logic_condition_options(shift_timestamps: 0)
+    FormLogicConditionOption.joins(condition: :rule).where(rule: { form_id: copied_custom_form_ids }).map do |link|
+      {
+        'condition_ref' => lookup_ref(link.condition_id, :form_logic_condition),
+        'option_ref' => lookup_ref(link.option_id, :custom_field_option),
+        'created_at' => shift_timestamp(link.created_at, shift_timestamps)&.iso8601,
+        'updated_at' => shift_timestamp(link.updated_at, shift_timestamps)&.iso8601
+      }
+    end
+  end
+
+  def copied_custom_form_ids
+    ([@project.custom_form_id] + @project.phases.map(&:custom_form_id)).compact
   end
 
   def yml_projects(shift_timestamps: 0, new_slug: nil, new_title_multiloc: nil, new_publication_status: nil)

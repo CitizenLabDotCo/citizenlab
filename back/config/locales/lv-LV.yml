@@ -441,6 +441,11 @@ lv-LV:
       manual_votes: Bezsaistes balsojumi
       neutral_reactions_count: Nav zināms
       participants: Dalībnieki
+      participation_location_city: Dalībnieka pilsēta
+      participation_location_country: Dalībnieka valsts
+      participation_location_latitude: Dalībnieka ģeogrāfiskais platums
+      participation_location_longitude: Dalībnieka ģeogrāfiskais garums
+      participation_location_region: Dalībnieka reģions
       picks: Picks
       project: Projekts
       published_at: Publicēts
@@ -451,3 +456,4 @@ lv-LV:
       title: Nosaukums
       user_data: Lietotāja dati
       votes_count: Balsis
+    no_phase_sheet: Bez fāzes

@@ -72,6 +72,15 @@ RSpec.describe ReportBuilder::Queries::Analytics::Participation do
       end
     end
 
+    it 'does not count proposals as inputs' do
+      create(:proposals_status)
+      create(:proposal, created_at: @created_at)
+
+      result = query.run_query(start_at: @date - 1.day, end_at: @date + 1.day)
+
+      expect(result.first.first['count']).to eq(1)
+    end
+
     it 'returns correct compared period' do
       params = {
         start_at: @date - 1.day,
