@@ -46,6 +46,19 @@ describe InputTopicMergeService do
     expect(ideas.first.reload.input_topics).to eq [into]
   end
 
+  it 'points smart group rules on the merged tag at the kept tag' do
+    rules = [
+      { 'ruleType' => 'participated_in_topic', 'predicate' => 'in', 'value' => [topic.id, into.id] },
+      { 'ruleType' => 'participated_in_topic', 'predicate' => 'not_in', 'value' => topic.id }
+    ]
+    group = create(:smart_group, rules:)
+
+    merge
+
+    expect(group.reload.rules.pluck('value')).to eq [[into.id], into.id]
+    expect(group).to be_valid
+  end
+
   it 'logs the deletion' do
     expect { merge }.to have_enqueued_job(LogActivityJob).with(anything, 'deleted', nil, anything, anything)
   end

@@ -22,6 +22,7 @@ class InputTopicMergeService
 
     moved = ActiveRecord::Base.transaction do
       count = topic.ideas_input_topics.to_a.count { |tagging| move!(tagging, into) }
+      repoint_group_rules!(topic, into)
       SideFxInputTopicService.new.before_destroy(topic.reload, @user)
       topic.destroy!
       count
@@ -40,6 +41,20 @@ class InputTopicMergeService
     raise MergeError, :same_tag if topic.id == into.id
     raise MergeError, :other_project if topic.project_id != into.project_id
     raise MergeError, :has_children if topic.children.exists?
+  end
+
+  # Smart group rules on the tags people took part in name tags by id. The
+  # merged tag's id would make the rule invalid.
+  def repoint_group_rules!(topic, into)
+    Group.where(membership_type: 'rules').where('rules::text LIKE ?', "%#{topic.id}%").find_each do |group|
+      rules = group.rules.map do |rule|
+        next rule if rule['ruleType'] != 'participated_in_topic'
+
+        ids = Array(rule['value']).map { |id| id == topic.id ? into.id : id }.uniq
+        rule.merge('value' => rule['value'].is_a?(Array) ? ids : ids.first)
+      end
+      group.update_column(:rules, rules)
+    end
   end
 
   # When the input has the kept tag already, a tagging set by a person wins

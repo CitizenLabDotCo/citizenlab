@@ -57,6 +57,16 @@ RSpec.describe Analysis::ProjectTagMover do
     expect(Analysis::MovedTagging.find_by(tag: parks).ideas_input_topic).to have_attributes(idea_id: ideas.first.id)
   end
 
+  # Saved summaries and questions filter on the analysis's own tags, which the
+  # move keeps, so their filters need no change.
+  it 'keeps the filters of saved summaries working' do
+    summary = create(:summary, insight_attributes: { analysis:, filters: { tag_ids: [bikes.id] } })
+    filtered = -> { Analysis::InputsFinder.new(analysis, summary.insight.filters.symbolize_keys).execute.pluck(:id) }
+
+    expect { move }.not_to change(&filtered)
+    expect(filtered.call).to match_array ideas.map(&:id)
+  end
+
   it 'skips analysis tags without taggings' do
     create(:tag, analysis: analysis, name: 'Empty')
 
