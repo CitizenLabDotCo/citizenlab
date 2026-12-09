@@ -10,10 +10,11 @@ resource 'Impact stats', :clear_cache do
     Counts for the Impact stats widget, shown to any visitor. They count only projects any
     visitor can see. Only available with the themed_widgets feature on.
 
-    The figures are at most five minutes old, except while another request is
-    recalculating them: then the previous figures come back with refreshing set to true,
-    and asking again a few seconds later gets the new ones. calculated_at is when the
-    figures were calculated.
+    The figures are usually at most five minutes old. While another request is
+    recalculating them, the previous figures come back with refreshing set to true, and
+    asking again a few seconds later usually gets the new ones. A recalculation that fails
+    or runs long keeps the previous figures for longer, so a client should stop asking
+    after a few tries. calculated_at is when the figures were calculated.
   DESC
 
   before do
