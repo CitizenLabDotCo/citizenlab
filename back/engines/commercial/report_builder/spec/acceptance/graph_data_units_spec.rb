@@ -144,6 +144,34 @@ resource 'Graph data units' do
       end
     end
 
+    describe 'when a moderator sends their own id to a query that does not filter on it' do
+      let(:own_phase) { create(:phase, project: project, start_at: 10.days.from_now, end_at: 20.days.from_now) }
+
+      before { header_token_for create(:project_moderator, projects: [project]) }
+
+      using RSpec::Parameterized::TableSyntax
+
+      where(:resolved_name, :refused_id) do
+        'FirstSessionDateWidget' | :project_id
+        'FirstSessionDateWidget' | :phase_id
+        'InvitationsWidget'      | :project_id
+        'InvitationsWidget'      | :phase_id
+        'ProjectStatusWidget'    | :phase_id
+        'EventsStatsWidget'      | :phase_id
+        'InputStatusWidget'      | :phase_id
+        'EmailDeliveriesWidget'  | :phase_id
+      end
+
+      with_them do
+        let(:props) { { refused_id => refused_id == :project_id ? project.id : own_phase.id } }
+
+        example 'returns 401 (Unauthorized)', document: false do
+          do_request
+          assert_status 401
+        end
+      end
+    end
+
     include_examples 'not authorized to visitors'
     include_examples 'not authorized to normal users'
   end

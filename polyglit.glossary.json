@@ -198,7 +198,8 @@
     "nl-NL": "ontvangers"
   },
   "insights": {
-    "de-DE": "Einblicke"
+    "de-DE": "Einblicke",
+    "nl-NL": "Inzichten"
   },
   "widget": {
     "nl-NL": "widget"

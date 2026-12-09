@@ -30,7 +30,7 @@ module Export
       attr_reader :phase, :cover
 
       # The full export column set (id, form questions, author, meta and user
-      # fields), assembled by the builder shared with the xlsx export. Redaction
+      # fields, participant location), assembled by the builder shared with the xlsx export. Redaction
       # is applied per field, so redacting a question also drops its matrix
       # statements and free-text answers.
       def fields
@@ -42,7 +42,7 @@ module Export
       def inputs
         @inputs ||= phase.inputs_for_export
           .order(created_at: :asc)
-          .includes(*Export::InputReportFields::EAGER_LOADS)
+          .includes(*Export::InputReportFields::EAGER_LOADS, *ParticipationTrackingService.export_includes(phase.project))
           .to_a
       end
 

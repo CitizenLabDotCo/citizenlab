@@ -62,9 +62,10 @@ dropped.
 
 `Store.read` gives the rows as engine logic per page and question (`CustomForm#logic_by_field`
 keeps it per form), which `CustomField#logic` and the API serve. A jump to the end page reads as
-`"end"`. Assigning `CustomField#logic` and saving the field writes the form's rows
-(`Store.write_field!`). The builder save writes all fields' logic at once (`Store.write!`), once
-every field and option it points to exists; questions don't have logic of their own there yet.
+`"end"`. Logic is only saved by the builder save (`UpdateAllService`), which writes all fields'
+logic at once (`Store.write!`), once every field and option it points to exists; questions don't
+have logic of their own there yet. Assigning `CustomField#logic` only changes that object in
+memory (used for unsaved copies); saving the field doesn't store it.
 
 Project copies and tenant templates copy the rows.
 

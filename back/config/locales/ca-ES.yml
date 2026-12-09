@@ -440,6 +440,11 @@ ca-ES:
       manual_votes: Vots fora de línia
       neutral_reactions_count: Insegur
       participants: Participants
+      participation_location_city: Ciutat del participant
+      participation_location_country: País del participant
+      participation_location_latitude: Latitud del participant
+      participation_location_longitude: Longitud del participant
+      participation_location_region: Regió del participant
       picks: Seleccions
       project: Projecte
       published_at: Publicat a
@@ -450,3 +455,4 @@ ca-ES:
       title: Títol
       user_data: Dades d'usuari
       votes_count: Vots
+    no_phase_sheet: Sense fase

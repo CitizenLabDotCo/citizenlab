@@ -440,6 +440,11 @@ sv-SE:
       manual_votes: Offline röster
       neutral_reactions_count: Osäker
       participants: Deltagare
+      participation_location_city: Deltagarens stad
+      participation_location_country: Deltagarens land
+      participation_location_latitude: Deltagarens latitud
+      participation_location_longitude: Deltagarens longitud
+      participation_location_region: Deltagarens region
       picks: Val
       project: Projekt
       published_at: Publicerades
@@ -450,3 +455,4 @@ sv-SE:
       title: Titel
       user_data: Användardata
       votes_count: Röster
+    no_phase_sheet: Ingen fas

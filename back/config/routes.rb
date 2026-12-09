@@ -424,6 +424,7 @@ Rails.application.routes.draw do
       put 'baskets/ideas/:idea_id', to: 'baskets_ideas#upsert'
 
       resources :avatars, only: %i[index show]
+      get 'impact_stats', to: 'impact_stats#show'
 
       resources :ideas_phases, only: %i[show]
 

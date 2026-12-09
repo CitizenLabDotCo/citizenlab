@@ -443,6 +443,11 @@ ga-IE:
       manual_votes: Vótaí as líne
       neutral_reactions_count: Níl mé cinnte
       participants: Rannpháirtithe
+      participation_location_city: Cathair an rannpháirtí
+      participation_location_country: Tír an rannpháirtí
+      participation_location_latitude: Domhanleithead an rannpháirtí
+      participation_location_longitude: Domhanfhad an rannpháirtí
+      participation_location_region: Réigiún an rannpháirtí
       picks: Roghanna
       project: Tionscadal
       published_at: Foilsithe ag
@@ -453,3 +458,4 @@ ga-IE:
       title: Teideal
       user_data: Sonraí úsáideora
       votes_count: Vótaí
+    no_phase_sheet: Gan chéim
