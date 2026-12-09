@@ -182,15 +182,32 @@ class McpServer::Tools::FormFieldsSchemaBuilder
       logic: {
         type: 'object',
         description: <<~DESC.squish
-          Branching logic. Native survey only. Only pages carry it; send `{}` on questions.
+          Branching logic and display conditions. Native survey only. To keep a field's logic,
+          leave `logic` out or send back what `get_form_fields` returned: a field sent with
+          other logic, or `{}`, loses its own.
 
           Shape on pages:
-          { "jumps": [{ "when": <condition>, "goto": "<page_id>|end" }], "next": "<page_id>|end" }.
+          { "display": <condition>, "jumps": [{ "when": <condition>, "goto": "<page_id>|end" }],
+          "next": "<page_id>|end" }. Shape on questions: { "display": <condition> }. Every key
+          is optional.
+
           The jumps run in order and the first one whose condition matches decides the next page;
           if none matches, `next` does; without `next`, the following page comes next. A jump
           starts from a question on the page or before it, to a later page.
 
-          A condition is one { "field": "<question_id>", "op": "<operator>", "value": ... }, in
+          `display` shows the question or page only to respondents whose answers match it.
+          A hidden question is never required and its answer isn't saved; a hidden page is
+          skipped with its questions, and its jumps and `next` don't count. The condition uses
+          a question before the field (for a page, a question on an earlier page); the end page
+          can't have one. It is only saved when the platform has the advanced survey logic
+          feature; otherwise it is dropped on save. One condition, in one of the forms the form
+          builder shows: select `one_of` or `none_of` with a list of option ids; multiselect
+          and multiselect_image `contains_any` or `contains_all` with a list of option ids;
+          linear_scale and rating `one_of` or `none_of` with a list of numbers from 1 to
+          `maximum`; any question but a checkbox `present` (answered) or `absent` (not
+          answered), without a value.
+
+          A jump's condition is one { "field": "<question_id>", "op": "<operator>", "value": ... }, in
           one of the forms the form builder shows. Select: `one_of` with a list of exactly one
           option id (that answer), or `none_of` with a list of option ids (any other answer).
           Linear_scale and rating: `eq` with a number from 1 to `maximum` (that answer), or
@@ -201,8 +218,8 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           have jumps. Groups (`all`, `any`, `not`) and other operators are refused.
 
           A new page or option is referenced by the id it's created with. Options that no
-          longer exist, values off the scale and `absent` on a required question are dropped on
-          save.
+          longer exist, values off the scale and a jump on `absent` for a required question are
+          dropped on save.
         DESC
       },
 
