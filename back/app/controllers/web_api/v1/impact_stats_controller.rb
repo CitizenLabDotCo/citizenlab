@@ -13,6 +13,6 @@ class WebApi::V1::ImpactStatsController < ApplicationController
     raise ApiError.new(:inclusion, field: :scope_type) unless ImpactStatsService::SCOPE_TYPES.include?(scope_type)
 
     answer = ImpactStatsService.new.answer(scope_type: scope_type, include_unlisted: params[:include_unlisted] == 'true')
-    render json: raw_json(answer[:figures], type: 'impact_stats')
+    render json: raw_json(answer[:figures].merge(answer.slice(:calculated_at, :refreshing)), type: 'impact_stats')
   end
 end
