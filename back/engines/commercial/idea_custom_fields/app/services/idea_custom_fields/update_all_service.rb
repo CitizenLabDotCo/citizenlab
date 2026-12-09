@@ -382,7 +382,8 @@ module IdeaCustomFields
         next unless field && field_logic.is_a?(Hash)
 
         field_errors = field.page? ? jump_errors(field_logic) : (field_logic.keys - ['display']).map { |key| { error: :unknown_key, path: key } }
-        (errors[field_id] ||= []).concat(field_errors) if field_errors.any?
+        # The Validator and the builder both refuse a negated condition.
+        (errors[field_id] ||= []).concat(field_errors).uniq! if field_errors.any?
       end
       errors
     end

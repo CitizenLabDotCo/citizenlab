@@ -82,7 +82,10 @@ module FormLogic
     end
 
     # latest: the last form position a source may have.
-    def validate_condition(condition, path, latest)
+    # A rule is stored as one list of conditions joined by `all` or `any`, so only a single
+    # condition or one such list is accepted. The engine can walk `not` and nested groups, but
+    # they must never be saved.
+    def validate_condition(condition, path, latest, in_group: false)
       return @errors << error(:invalid_condition, path) unless condition.is_a?(Hash)
 
       groups = condition.keys & GROUP_KEYS
@@ -90,13 +93,13 @@ module FormLogic
       return @errors << error(:invalid_condition, path) if condition.size > 1
 
       group = groups.first
-      return validate_condition(condition['not'], "#{path}.not", latest) if group == 'not'
+      return @errors << error(:unsupported_condition, path) if in_group || group == 'not'
 
       parts = condition[group]
       return @errors << error(:invalid_condition, "#{path}.#{group}") unless parts.is_a?(Array)
       return @errors << error(:empty_group, "#{path}.#{group}") if parts.empty?
 
-      parts.each_with_index { |part, index| validate_condition(part, "#{path}.#{group}.#{index}", latest) }
+      parts.each_with_index { |part, index| validate_condition(part, "#{path}.#{group}.#{index}", latest, in_group: true) }
     end
 
     def validate_leaf(leaf, path, latest)
