@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-# The widget themes became friendly, calm and civic. Every platform stores a theme, the
-# default one even with the feature off, and the settings are checked against the schema on
-# every save, so a theme no longer allowed would make the next save fail. `friendly` is
-# allowed before and after this change, so the old code still accepts it after a rollback.
+# Every platform stores a widget theme, the default one even with the feature off, and the
+# settings are checked against the schema on every save, so a theme the schema no longer
+# allows would make the next save fail. `friendly` is allowed by the schema before and after
+# this migration, so the code it replaces still accepts it after a rollback.
 class ReplaceRetiredWidgetThemes < ActiveRecord::Migration[7.2]
   THEMES = %w[friendly calm civic].freeze
 
@@ -11,8 +11,6 @@ class ReplaceRetiredWidgetThemes < ActiveRecord::Migration[7.2]
     return if Apartment::Tenant.current == 'public'
 
     app_config = AppConfiguration.instance
-    return unless app_config
-
     settings = app_config.settings
     themed_widgets = settings['themed_widgets']
     return if themed_widgets.nil? || THEMES.include?(themed_widgets['widget_theme'])
