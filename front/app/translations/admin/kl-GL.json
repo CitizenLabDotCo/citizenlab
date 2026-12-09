@@ -1444,7 +1444,7 @@
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.embedCode": "Ikkussinermi kode",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.videoEmbed": "Video ikkussaq",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.warningEmbedCode": "MIANERSOQQUSSUT: KODIT TATIGINANNGITSUNIT PISUT IKKUSSUNNGIKKIT. Taamaallaat video-platforminit tatigineqartunit soorlu YouTube-mit imaluunniit Vimeo-mit embed-kodit atukkit.",
-  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays": "Ullut {days} qaangiuppata aallartissaaq",
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": "{days, plural, =0 {Ullormit ataatsimit sivikinnerusumi aallartissaaq} one {Ulloq # qaangiuppat aallartissaaq} other {Ullut # qaangiuppata aallartissaaq}}",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": "Sapaatit akunneri {weeks} qaangiuppata aallartissaaq",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xDaysAgo": "Ullut {days} matuma siorna",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xWeeksAgo": "sapaatit akunneri {weeks} matuma siorna",

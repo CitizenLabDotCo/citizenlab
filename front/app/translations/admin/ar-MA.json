@@ -1444,7 +1444,7 @@
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.embedCode": "رمز التضمين",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.videoEmbed": "تضمين فيديو",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.warningEmbedCode": "تحذير: لا تقم بلصق رموز من مصادر غير موثوقة. استخدم فقط رموز التضمين من منصات الفيديو الموثوقة مثل YouTube أو Vimeo.",
-  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays": "سيبدأ خلال {days} أيام",
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": "{days, plural, =0 {يبدأ خلال أقل من يوم} one {يبدأ خلال يوم واحد} two {يبدأ خلال يومين} few {يبدأ خلال # أيام} many {يبدأ خلال # يوماً} other {يبدأ خلال # يوم}}",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": "غادي يبدا فـ ظرف {weeks} سيمانات",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xDaysAgo": "منذ {days} يوم",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xWeeksAgo": "منذ {weeks} أسابيع",

@@ -1444,7 +1444,7 @@
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.embedCode": "Mewnosod cod",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.videoEmbed": "Mewnosod Fideo",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.warningEmbedCode": "RHYBUDD: PEIDIWCH Â GLUDO COD O FFYNONELLAU ANHYGOEL. Defnyddiwch godau mewnosod o lwyfannau fideo dibynadwy fel YouTube neu Vimeo yn unig.",
-  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays": "Gan ddechrau mewn {days} diwrnod",
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": "{days, plural, =0 {Yn dechrau ymhen llai na diwrnod} one {Yn dechrau ymhen # diwrnod} two {Yn dechrau ymhen # ddiwrnod} few {Yn dechrau ymhen # diwrnod} many {Yn dechrau ymhen # diwrnod} other {Yn dechrau ymhen # diwrnod}}",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": "Gan ddechrau mewn {weeks} wythnosau",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xDaysAgo": "{days} diwrnod yn ôl",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xWeeksAgo": "{weeks} wythnosau yn ôl",

@@ -1444,7 +1444,7 @@
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.embedCode": "Cód leabaithe",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.videoEmbed": "Leabaigh Físeán",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets.VideoEmbed.warningEmbedCode": "RABHADH: NÁ GREAMAIGH CÓD Ó FHOINSÍ NEAMH-IONTAOINE. Ná húsáid ach cóid leabaithe ó ardáin físe iontaofa ar nós YouTube nó Vimeo.",
-  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays": "Ag tosú i gceann {days} lá",
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": "{days, plural, =0 {Ag tosú i níos lú ná lá amháin} one {Ag tosú i gceann # lá} two {Ag tosú i gceann # lá} few {Ag tosú i gceann # lá} many {Ag tosú i gceann # lá} other {Ag tosú i gceann # lá}}",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": "Ag tosú i gceann {weeks} seachtain",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xDaysAgo": "{days} lá ó shin",
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xWeeksAgo": "{weeks} seachtain ó shin",
