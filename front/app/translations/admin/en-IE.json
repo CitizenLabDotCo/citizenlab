@@ -2420,6 +2420,7 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Users by age",
   "app.containers.Admin.projects.project.participation.usersByGender": "Users by gender",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Get an overview of the participants on this project that have an account. Anonymous participation is not accounted.",
+  "app.containers.Admin.projects.project.participationDeviceDescription2": "Record the device, browser and operating system participants use when they take part in this project, with a device ID that can help spot one person taking part several times. IP addresses are not stored.",
   "app.containers.Admin.projects.project.participationDeviceTitle": "Participant device",
   "app.containers.Admin.projects.project.participationLocationDescription": "Record the approximate location (city, region and country) of participants when they take part in this project. IP addresses are not stored.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Participant location",

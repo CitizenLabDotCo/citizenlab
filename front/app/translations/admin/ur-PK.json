@@ -2420,6 +2420,7 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "عمر کے لحاظ سے صارفین",
   "app.containers.Admin.projects.project.participation.usersByGender": "جنس کے لحاظ سے صارفین",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "اس پروجیکٹ کے شرکاء کا ایک جائزہ حاصل کریں جن کا اکاؤنٹ ہے۔ گمنام شرکت کا حساب نہیں ہے۔",
+  "app.containers.Admin.projects.project.participationDeviceDescription2": "اس پراجیکٹ میں حصہ لیتے وقت شرکاء کی جانب سے استعمال کردہ ڈیوائس، براؤزر اور آپریٹنگ سسٹم کو ریکارڈ کریں، ایک ڈیوائس آئی ڈی کے ساتھ جو ایک ہی شخص کی کئی بار شرکت کی نشاندہی کرنے میں مدد کر سکتی ہے۔ آئی پی ایڈریسز محفوظ نہیں کیے جاتے۔",
   "app.containers.Admin.projects.project.participationDeviceTitle": "شریک کا آلہ",
   "app.containers.Admin.projects.project.participationLocationDescription": "جب شرکاء اس پروجیکٹ میں حصہ لیں تو ان کا تقریبی مقام (شہر، علاقہ اور ملک) ریکارڈ کریں۔ IP ایڈریسز محفوظ نہیں کیے جاتے ہیں۔",
   "app.containers.Admin.projects.project.participationLocationTitle": "شریک کا مقام",
