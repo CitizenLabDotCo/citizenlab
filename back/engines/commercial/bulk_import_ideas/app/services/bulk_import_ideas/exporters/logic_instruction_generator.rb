@@ -164,12 +164,16 @@ module BulkImportIdeas::Exporters
       labels = Array(condition['value']).map { |value| value_label(source, value) }
       return if labels.empty? || labels.any?(&:nil?)
 
-      key = "logic_show_#{subject}_if_#{display_variant(condition['op'], labels.size)}"
+      key = "logic_show_#{subject}_if_#{display_variant(condition['op'], labels.size, source)}"
       "<em>#{logic_t(key, question: question_num, option: labels.first, options: labels.join(', '))}</em>"
     end
 
     # One message per operator, and a shorter one when the condition lists a single answer.
-    def display_variant(operator, count)
+    # `none_of` on a multiple choice question is about ticking, so it has its own messages.
+    def display_variant(operator, count, source)
+      if operator == 'none_of' && source.supports_multiple_selection?
+        return count == 1 ? 'ticked_other_than_option' : 'ticked_none_of'
+      end
       return { 'one_of' => 'answered_option', 'none_of' => 'answered_other_than_option' }.fetch(operator, 'ticked_option') if count == 1
 
       operator

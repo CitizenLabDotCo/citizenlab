@@ -16,7 +16,9 @@ module FormLogic
   #
   #   present / absent      answered / not answered
   #   eq                    the answer is this value
-  #   one_of / none_of      a single answer that is / is not in the list
+  #   one_of                a single answer in the list
+  #   none_of               an answer without any value of the list: a single answer not in it,
+  #                         or a non-empty list answer (multi-select) with none of it
   #   contains_any          a list answer with at least one of the list
   #   contains_all          a list answer with every one of the list
   #   contains_other_than   a list answer with at least one value not in the list
@@ -84,7 +86,9 @@ module FormLogic
     end
 
     def choice?(operator, value, expected)
-      return false unless scalar_list?(expected) && present_scalar?(value)
+      return false unless scalar_list?(expected)
+      return operator == 'none_of' && present?(value) && value.none? { |v| expected.include?(v) } if value.is_a?(Array)
+      return false unless present_scalar?(value)
 
       operator == 'one_of' ? expected.include?(value) : expected.exclude?(value)
     end

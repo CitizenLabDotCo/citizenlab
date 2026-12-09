@@ -207,7 +207,8 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           feature; otherwise it is dropped on save. One condition, in one of the forms the form
           builder shows: select `one_of` or `none_of` (answered, but not with any of these; never
           matches an unanswered question) with a list of option ids; multiselect
-          and multiselect_image `contains_any` or `contains_all` with a list of option ids;
+          and multiselect_image `contains_any`, `contains_all` or `none_of` (answered, but
+          none of these ticked) with a list of option ids;
           linear_scale and rating `one_of` or `none_of` with a list of numbers from 1 to
           `maximum`; any question but a checkbox `present` (answered) or `absent` (not
           answered), without a value.
