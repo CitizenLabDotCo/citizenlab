@@ -1,5 +1,5 @@
 import { captureMessage, withScope } from '@sentry/react';
-import { isArray, isNil, omitBy } from 'lodash-es';
+import { isArray, isEmpty, isNil, omitBy } from 'lodash-es';
 import { stringify } from 'qs';
 import { CLErrors } from 'typings';
 
@@ -193,9 +193,12 @@ async function fetcher({
     const error = body as CLErrors;
     handleBlockedUserError(response.status, error);
 
-    // A missing record's 404 body is a bare string (the exception message).
-    // Unknown routes return an object, so wrong API paths are still reported.
-    const isMissingRecord = response.status === 404 && typeof body === 'string';
+    // A missing record's 404 body is a bare string (the exception message) or
+    // empty (the users controller returns `null`).
+    // Unknown routes return a non-empty object, so wrong API paths are still
+    // reported.
+    const isMissingRecord =
+      response.status === 404 && (typeof body === 'string' || isEmpty(body));
     const hasErrors =
       typeof body === 'object' && body !== null && 'errors' in body;
     if (!hasErrors && !isMissingRecord) {

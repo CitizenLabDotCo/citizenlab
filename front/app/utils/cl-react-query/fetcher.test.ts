@@ -148,6 +148,48 @@ describe('fetcher', () => {
       expect(mockReportError).not.toHaveBeenCalled();
     });
 
+    it('does not report a 404 for a missing record with a null body', async () => {
+      jest.mocked(global.fetch).mockResolvedValueOnce({
+        status: 404,
+        ok: false,
+        json: () => Promise.resolve(null),
+      } as Response);
+
+      await expect(
+        fetcher({ path: '/users/missing-slug', action: 'get' })
+      ).rejects.toBeDefined();
+      expect(mockReportError).not.toHaveBeenCalled();
+    });
+
+    it.each([[''], [{}]])(
+      'does not report a 404 for a missing record with an empty body (%j)',
+      async (emptyBody) => {
+        jest.mocked(global.fetch).mockResolvedValueOnce({
+          status: 404,
+          ok: false,
+          json: () => Promise.resolve(emptyBody),
+        } as Response);
+
+        await expect(
+          fetcher({ path: '/users/missing-slug', action: 'get' })
+        ).rejects.toEqual(emptyBody);
+        expect(mockReportError).not.toHaveBeenCalled();
+      }
+    );
+
+    it('still reports a null body for a status other than 404', async () => {
+      jest.mocked(global.fetch).mockResolvedValueOnce({
+        status: 500,
+        ok: false,
+        json: () => Promise.resolve(null),
+      } as Response);
+
+      await expect(
+        fetcher({ path: '/path', action: 'get' })
+      ).rejects.toBeNull();
+      expect(mockReportError).toHaveBeenCalledWith(null);
+    });
+
     it('reports a 404 for an unknown route', async () => {
       const body = { status: 404, error: 'Not Found' };
       jest.mocked(global.fetch).mockResolvedValueOnce({
