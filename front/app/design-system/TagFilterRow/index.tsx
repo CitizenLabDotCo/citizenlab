@@ -1,7 +1,6 @@
 import React, { ReactNode } from 'react';
 
 import Checkbox from '../Checkbox';
-import Icon, { IconName } from '../Icon';
 import Tooltip from '../Tooltip';
 import UnstyledButton from '../UnstyledButton';
 
@@ -17,10 +16,6 @@ type Props = {
   isCurrent?: boolean;
   // Explains the label on hover, e.g. where the tag comes from.
   labelTooltip?: string;
-  // Before the label, with what it means, e.g. an eye on a tag residents see.
-  icon?: { name: IconName; label: string };
-  // A second line under the label, e.g. who set the tag.
-  detail?: string;
   // A tag adds itself to the filter with a box, shown on hover and focus.
   filterCheck?: {
     isSelected: boolean;
@@ -42,8 +37,6 @@ const TagFilterRow = ({
   onPress,
   isCurrent = false,
   labelTooltip,
-  icon,
-  detail,
   filterCheck,
   share,
   actions,
@@ -54,27 +47,13 @@ const TagFilterRow = ({
       aria-pressed={isCurrent}
       onPress={onPress}
     >
-      {icon && (
-        <Icon
-          name={icon.name}
-          className={styles.icon}
-          aria-label={icon.label}
-        />
-      )}
-      <span className={styles.text}>
-        <span className={styles.name}>{label}</span>
-        {detail && <span className={styles.detail}>{detail}</span>}
-      </span>
+      <span className={styles.name}>{label}</span>
       <span className={styles.count}>{count}</span>
     </UnstyledButton>
   );
 
   return (
-    <div
-      className={styles.row}
-      data-current={isCurrent || undefined}
-      data-detail={detail ? true : undefined}
-    >
+    <div className={styles.row} data-current={isCurrent || undefined}>
       <span className={styles.check}>
         {filterCheck && (
           <Checkbox

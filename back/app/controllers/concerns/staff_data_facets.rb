@@ -8,7 +8,14 @@ module StaffDataFacets
   private
 
   def staff_data_facets
-    [*channel_facets, *likely_spam_facets, *ai_attribute_facets, *tag_source_facets]
+    [*channel_facets, *likely_spam_facets, *ai_attribute_facets, *tag_source_facets, *new_comments_facets]
+  end
+
+  # Manage's "New comments": the comments posted since a time. Comments are
+  # public, so anyone may count them.
+  def new_comments_facets
+    since = params[:commented_after]
+    since.present? ? [[Facets::NewComments.new(since), :commented_after]] : []
   end
 
   # Per tag, the inputs a person tagged and the ones AI tagged, for the tag

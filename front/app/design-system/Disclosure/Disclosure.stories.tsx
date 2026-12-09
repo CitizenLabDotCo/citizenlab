@@ -56,6 +56,14 @@ export const HeaderDisclosure: Story = {
       <Disclosure title="Attachments" isDisabled>
         <Body />
       </Disclosure>
+      <Disclosure
+        title="Tags"
+        summary={<Badge icon="check-14">7 tags</Badge>}
+        keepSummary
+        isExpanded
+      >
+        <Body />
+      </Disclosure>
     </Column>
   ),
 };
@@ -69,6 +77,12 @@ export const HeaderButton: Story = {
         title="Attachments"
         actionIcon="plus-16"
         isDisabled
+      />
+      <Disclosure
+        header="button"
+        title="Tags"
+        actionIcon="sparkle-16"
+        actionTone="ai"
       />
       <Disclosure
         header="button"

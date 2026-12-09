@@ -3,6 +3,8 @@ import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
 
 import { UNASSIGNED } from 'components/admin/PostManager/useAssigneeOptions';
 
+import { recentSince } from './recent';
+
 type Scope = Pick<IIdeaQueryParameters, 'projects' | 'phase' | 'transitive'>;
 
 const usePhaseCounts = (scope: Scope) => {
@@ -18,6 +20,14 @@ const usePhaseCounts = (scope: Scope) => {
   const { data: warnings } = useIdeasFilterCounts({
     ...scope,
     content_warnings: true,
+  });
+  const { data: newInputs } = useIdeasFilterCounts({
+    ...scope,
+    published_after: recentSince(),
+  });
+  const { data: commented } = useIdeasFilterCounts({
+    ...scope,
+    commented_after: recentSince(),
   });
 
   if (!counts || !awaiting || !replied) return undefined;
@@ -55,6 +65,8 @@ const usePhaseCounts = (scope: Scope) => {
     contentWarnings: warnings?.data.attributes.total,
     likelySpam: likely_spam,
     replied: replied.data.attributes.total,
+    newInputs: newInputs?.data.attributes.total,
+    newComments: commented?.data.attributes.new_comments,
   };
 };
 

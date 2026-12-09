@@ -57,6 +57,7 @@ const ChannelsCard = ({ phase }: Props) => {
           })}
         </Badge>
       }
+      keepSummary
     >
       <PopoverSwitchRow
         isSelected

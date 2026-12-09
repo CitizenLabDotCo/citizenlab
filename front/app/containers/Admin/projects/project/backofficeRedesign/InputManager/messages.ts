@@ -950,10 +950,6 @@ export default defineMessages({
     defaultMessage: 'Add tag',
   },
 
-  waitingForReply: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.waitingForReply',
-    defaultMessage: 'Waiting for a reply',
-  },
   waitingForResponse: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.waitingForResponse',
     defaultMessage: 'Waiting for a response',
@@ -1355,5 +1351,31 @@ export default defineMessages({
   filterFlags: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterFlags',
     defaultMessage: 'Flags',
+  },
+  newInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.newInputs',
+    defaultMessage: `{inputTerm, select,
+      idea {New ideas}
+      option {New options}
+      project {New projects}
+      question {New questions}
+      issue {New issues}
+      contribution {New contributions}
+      proposal {New proposals}
+      initiative {New initiatives}
+      petition {New petitions}
+      comment {New comments}
+      response {New responses}
+      suggestion {New suggestions}
+      topic {New topics}
+      post {New posts}
+      story {New stories}
+      observation {New observations}
+      other {New inputs}
+    }`,
+  },
+  newComments: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.newComments',
+    defaultMessage: 'New comments',
   },
 });

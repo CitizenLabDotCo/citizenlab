@@ -94,16 +94,31 @@ const AutoTagCard = ({
     />
   ) : undefined;
 
+  // No tags yet: the card is the way to Auto-tag.
+  if (tagsCount === 0) {
+    return (
+      <Disclosure
+        header="button"
+        title={title}
+        actionIcon={isLocked ? 'lock-16' : 'sparkle-16'}
+        actionTone={isLocked ? undefined : 'ai'}
+        onPress={onOpen}
+        disabledReason={disabledReason}
+      />
+    );
+  }
+
   return (
     <Disclosure
       title={title}
       summary={
-        tagsCount > 0 && (
-          <Badge>
-            {formatMessage(messages.tagsCount, { count: tagsCount })}
-          </Badge>
-        )
+        <Badge
+          icon={run?.attributes.status === 'succeeded' ? 'check-14' : undefined}
+        >
+          {formatMessage(messages.tagsCount, { count: tagsCount })}
+        </Badge>
       }
+      keepSummary
       notice={notice}
       isExpanded={isExpanded}
       onExpandedChange={onExpandedChange}

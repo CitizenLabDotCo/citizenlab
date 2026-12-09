@@ -58,9 +58,9 @@ interface Props {
 }
 
 /**
- * The open Auto-tag card: the phase's inputs by tag, most used first. Each tag
- * says whether residents see it and how many inputs people and AI tagged. A
- * row filters the list by it, in step with the Tags filter.
+ * The open Tags card: the phase's inputs by tag, most used first. On hover a
+ * tag says whether residents see it and how many inputs people and AI tagged.
+ * A row filters the list by it, in step with its filter chip.
  */
 const TagList = ({
   projectId,
@@ -179,24 +179,15 @@ const TagList = ({
               count={countOf(tag)}
               share={countOf(tag) / largest}
               isCurrent={isCurrent}
-              icon={
+              labelTooltip={formatMessage(
                 internal
-                  ? {
-                      name: 'lock-16',
-                      label: formatMessage(messages.internalTag),
-                    }
-                  : {
-                      name: 'eye-16',
-                      label: formatMessage(messages.shownToResidents),
-                    }
-              }
-              detail={
-                sourceCounts &&
-                formatMessage(messages.tagSourceCounts, {
-                  people: sourceCounts.people[tag.id] ?? 0,
-                  ai: sourceCounts.ai[tag.id] ?? 0,
-                })
-              }
+                  ? messages.internalTagSourceCounts
+                  : messages.shownTagSourceCounts,
+                {
+                  people: sourceCounts?.people[tag.id] ?? 0,
+                  ai: sourceCounts?.ai[tag.id] ?? 0,
+                }
+              )}
               onPress={() => showTag(tag.id, isCurrent)}
               filterCheck={{
                 isSelected,

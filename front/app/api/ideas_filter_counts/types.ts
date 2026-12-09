@@ -39,6 +39,8 @@ export interface IIdeasFilterCounts {
       };
       /** Only sent to moderators of every counted input. */
       likely_spam?: number;
+      /** The comments posted since `commented_after`, when it is set. */
+      new_comments?: number;
       /** What Auto-tag found out. Only sent to moderators of every counted input. */
       sentiment?: {
         [sentiment: string]: number;

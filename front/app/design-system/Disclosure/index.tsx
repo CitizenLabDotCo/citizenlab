@@ -41,6 +41,9 @@ type DisclosureHeaderProps = SharedProps &
     isExpanded?: boolean;
     onExpandedChange?: (isExpanded: boolean) => void;
     isDisabled?: boolean;
+    // The summary stays while the card is expanded, e.g. a count of the
+    // items the card lists.
+    keepSummary?: boolean;
     children?: ReactNode;
   };
 
@@ -49,6 +52,8 @@ type ButtonHeaderProps = SharedProps &
     header: 'button';
     tooltip?: ReactNode;
     actionIcon: IconName;
+    // `ai`: the icon in the assistant's ink, for an action AI takes.
+    actionTone?: 'ai';
     onPress?: (e: PressEvent) => void;
     isDisabled?: boolean;
     // Looks disabled but stays focusable; the tooltip says how to enable it.
@@ -108,6 +113,7 @@ const DisclosureCard = ({
   onExpandedChange,
   children,
   isDisabled = false,
+  keepSummary = false,
   tooltip,
   notice,
   ...content
@@ -126,6 +132,7 @@ const DisclosureCard = ({
       isExpanded={isExpanded}
       onExpandedChange={onExpandedChange}
       isDisabled={isDisabled}
+      data-keep-summary={keepSummary || undefined}
     >
       <Heading level={4} className={styles.heading}>
         {tooltip ? <Tooltip content={tooltip}>{trigger}</Tooltip> : trigger}
@@ -142,6 +149,7 @@ const DisclosureCard = ({
 
 const ButtonCard = ({
   actionIcon,
+  actionTone,
   onPress,
   isDisabled = false,
   disabledReason,
@@ -162,7 +170,14 @@ const ButtonCard = ({
     >
       <HeaderContent {...content} />
       <span className={styles.iconBox}>
-        {isPending ? <SpinnerGraphic /> : <Icon name={actionIcon} />}
+        {isPending ? (
+          <SpinnerGraphic />
+        ) : (
+          <Icon
+            name={actionIcon}
+            className={actionTone === 'ai' ? styles.aiIcon : undefined}
+          />
+        )}
       </span>
     </AriaButton>
   );

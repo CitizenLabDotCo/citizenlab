@@ -44,6 +44,7 @@ export type FilterCategoryKey =
   | 'autoTags'
   | 'tagList'
   | 'reply'
+  | 'recent'
   | 'signedUp'
   | 'cause'
   | 'agreement'
@@ -223,6 +224,30 @@ const useFilterCategories = ({
       : []),
     tagListCategory,
   ];
+
+  // Set by the New stats; only its chip shows.
+  if (filters.recent) {
+    const label =
+      filters.recent === 'ideas'
+        ? formatMessage(messages.newInputs, {
+            inputTerm: phase.attributes.input_term,
+          })
+        : formatMessage(messages.newComments);
+
+    categories.push({
+      key: 'recent',
+      label,
+      icon: 'calendar-16',
+      inMenu: false,
+      options: [{ value: filters.recent, label }],
+      selected: [filters.recent],
+      multiple: false,
+      isToggle: true,
+      isActive: true,
+      toggle: () => setFilters({ recent: undefined }),
+      clear: () => setFilters({ recent: undefined }),
+    });
+  }
 
   // Proposals only ever belong to the phase they were posted in.
   if (isProposals) return categories;

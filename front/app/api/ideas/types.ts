@@ -336,6 +336,10 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   assignee?: FilterValue;
   feedback_needed?: boolean;
   official_feedback?: boolean;
+  /** Only inputs published since this time (ISO 8601). */
+  published_after?: string;
+  /** Only inputs with a published comment posted since this time (ISO 8601). */
+  commented_after?: string;
   imported?: boolean;
   channels?: IdeaChannel[];
   sentiments?: IdeaSentiment[];

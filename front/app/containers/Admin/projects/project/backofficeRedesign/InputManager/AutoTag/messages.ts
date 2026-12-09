@@ -346,14 +346,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagsList',
     defaultMessage: 'Tags',
   },
-  shownToResidents: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.shownToResidents',
-    defaultMessage: 'Shown to residents',
-  },
-  internalTag: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.internalTag',
-    defaultMessage: 'Internal: residents never see it',
-  },
   showToResidents: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.showToResidents',
     defaultMessage: 'Show to residents',
@@ -361,10 +353,6 @@ export default defineMessages({
   hideFromResidents: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.hideFromResidents',
     defaultMessage: 'Hide from residents',
-  },
-  tagSourceCounts: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagSourceCounts',
-    defaultMessage: '{people} by people · {ai} by AI',
   },
   mergeTag: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeTag',
@@ -390,5 +378,14 @@ export default defineMessages({
   mergeFailed: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeFailed',
     defaultMessage: 'The tags could not be merged. Try again.',
+  },
+  internalTagSourceCounts: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.internalTagSourceCounts',
+    defaultMessage:
+      'Internal: residents never see it · {people} by people · {ai} by AI',
+  },
+  shownTagSourceCounts: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.shownTagSourceCounts',
+    defaultMessage: 'Shown to residents · {people} by people · {ai} by AI',
   },
 });

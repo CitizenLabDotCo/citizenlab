@@ -13,11 +13,16 @@ import { useSearch } from 'utils/router';
 
 import { isSentiment } from './aiAttributes';
 import { isChannel } from './channels';
+import { recentSince } from './recent';
 
 export type ReplyFilter = 'awaiting' | 'replied';
+export type RecentFilter = 'ideas' | 'comments';
 
 export const isReplyFilter = (value: unknown): value is ReplyFilter =>
   value === 'awaiting' || value === 'replied';
+
+const isRecentFilter = (value: unknown): value is RecentFilter =>
+  value === 'ideas' || value === 'comments';
 
 export interface ManagerFilters {
   statuses: string[];
@@ -36,6 +41,8 @@ export interface ManagerFilters {
   languages: string[];
   controversial?: boolean;
   reply?: ReplyFilter;
+  /** Only the inputs posted or commented on this week, as the New stats. */
+  recent?: RecentFilter;
   contentWarnings?: boolean;
   likelySpam?: boolean;
   /** A survey's responses in the bin, instead of the others. */
@@ -66,6 +73,7 @@ const NO_REPLACED_FILTERS = {
   language: undefined,
   controversial: undefined,
   feedback_needed: undefined,
+  recent: undefined,
   content_warnings: undefined,
   likely_spam: undefined,
   deleted: undefined,
@@ -102,6 +110,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
           : search.feedback_needed === false
           ? 'replied'
           : undefined,
+      recent: isRecentFilter(search.recent) ? search.recent : undefined,
       contentWarnings: search.content_warnings === true,
       likelySpam: search.likely_spam === true,
       deleted: search.deleted === true,
@@ -131,6 +140,9 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       controversial: filters.controversial || undefined,
       feedback_needed: filters.reply === 'awaiting' || undefined,
       official_feedback: filters.reply === 'replied' || undefined,
+      published_after: filters.recent === 'ideas' ? recentSince() : undefined,
+      commented_after:
+        filters.recent === 'comments' ? recentSince() : undefined,
       content_warnings: filters.contentWarnings || undefined,
       likely_spam: filters.likelySpam || undefined,
       phase: filters.phase,
@@ -178,6 +190,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
           ? String(changes.reply === 'awaiting')
           : undefined;
       }
+      if ('recent' in changes) updates.recent = changes.recent;
       if ('contentWarnings' in changes) {
         updates.content_warnings = changes.contentWarnings ? 'true' : undefined;
       }

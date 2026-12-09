@@ -32,6 +32,7 @@ export const hasListFilters = (
   filters.channels.length > 0 ||
   hasAiAttributeFilters(filters) ||
   !!filters.reply ||
+  !!filters.recent ||
   !!filters.contentWarnings ||
   !!filters.likelySpam ||
   filters.ids.length > 0 ||

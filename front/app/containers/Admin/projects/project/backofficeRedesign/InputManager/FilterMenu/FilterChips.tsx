@@ -25,6 +25,7 @@ const PRESET_KEYS: FilterCategoryKey[] = [
   'status',
   'assignee',
   'reply',
+  'recent',
   'flags',
 ];
 

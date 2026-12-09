@@ -2,7 +2,6 @@ import { IIdeaStatusData } from 'api/idea_statuses/types';
 import { IPhaseData } from 'api/phases/types';
 
 import { ManagerType } from 'components/admin/PostManager';
-import { UNASSIGNED } from 'components/admin/PostManager/useAssigneeOptions';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -13,7 +12,12 @@ import { PhaseCounts } from './usePhaseCounts';
 
 export type PresetFilter = Pick<
   Partial<ManagerFilters>,
-  'statuses' | 'assignees' | 'reply' | 'contentWarnings' | 'likelySpam'
+  | 'statuses'
+  | 'assignees'
+  | 'reply'
+  | 'recent'
+  | 'contentWarnings'
+  | 'likelySpam'
 >;
 
 export interface StatPreset {
@@ -31,6 +35,7 @@ const sameValues = (values: string[], target: string[]) =>
 /** Whether the list is filtered by exactly this preset and nothing else. */
 export const isOnlyFilter = (filters: ManagerFilters, filter: PresetFilter) =>
   (!!filter.reply ||
+    !!filter.recent ||
     !!filter.statuses?.length ||
     !!filter.assignees?.length ||
     !!filter.contentWarnings ||
@@ -38,6 +43,7 @@ export const isOnlyFilter = (filters: ManagerFilters, filter: PresetFilter) =>
   !!filters.contentWarnings === !!filter.contentWarnings &&
   !!filters.likelySpam === !!filter.likelySpam &&
   filters.reply === filter.reply &&
+  filters.recent === filter.recent &&
   sameValues(filters.statuses, filter.statuses ?? []) &&
   sameValues(filters.assignees, filter.assignees ?? []) &&
   filters.topics.length === 0 &&
@@ -100,18 +106,22 @@ const useStatPresets = ({
       )
     );
   } else if (!isVoting) {
-    presets.push({
-      key: 'awaiting',
-      label: formatMessage(messages.waitingForReply),
-      value: counts.awaiting,
-      filter: { reply: 'awaiting' },
-    });
-    if (counts.byAssignee) {
+    if (counts.newInputs !== undefined) {
       presets.push({
-        key: 'unassigned',
-        label: formatMessage(messages.unassigned),
-        value: counts.byAssignee[UNASSIGNED],
-        filter: { assignees: [UNASSIGNED] },
+        key: 'newInputs',
+        label: formatMessage(messages.newInputs, {
+          inputTerm: phase.attributes.input_term,
+        }),
+        value: counts.newInputs,
+        filter: { recent: 'ideas' },
+      });
+    }
+    if (counts.newComments !== undefined) {
+      presets.push({
+        key: 'newComments',
+        label: formatMessage(messages.newComments),
+        value: counts.newComments,
+        filter: { recent: 'comments' },
       });
     }
   }

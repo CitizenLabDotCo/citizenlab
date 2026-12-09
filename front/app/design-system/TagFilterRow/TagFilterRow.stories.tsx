@@ -42,12 +42,3 @@ export const Tag: Story = {
     actions: <IconButton icon="more-horizontal-16" aria-label="Tag actions" />,
   },
 };
-
-export const TagWithVisibilityAndSources: Story = {
-  args: {
-    share: 0.6,
-    icon: { name: 'eye-16', label: 'Shown to residents' },
-    detail: '12 by people · 30 by AI',
-    actions: <IconButton icon="more-horizontal-16" aria-label="Tag actions" />,
-  },
-};

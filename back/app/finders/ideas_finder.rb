@@ -185,6 +185,20 @@ class IdeasFinder < ApplicationFinder
     where(id: Idea.feedback_needed) if feedback_needed
   end
 
+  # The inputs published since this time, such as the new ones of the week.
+  def published_after_condition(time)
+    return if time.blank?
+
+    where(ideas: { published_at: Time.zone.parse(time.to_s).. })
+  end
+
+  # The inputs with a published comment posted since this time.
+  def commented_after_condition(time)
+    return if time.blank?
+
+    where(id: Comment.published.where(created_at: Time.zone.parse(time.to_s)..).select(:idea_id))
+  end
+
   def official_feedback_condition(official_feedback)
     where('ideas.official_feedbacks_count > 0') if Utils.to_bool(official_feedback)
   end

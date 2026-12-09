@@ -540,6 +540,8 @@ const phasesSearchSchema = yup.object({
   controversial: yup.boolean().optional(),
   assignee: yup.string().optional(),
   feedback_needed: yup.boolean().optional(),
+  // The inputs posted (ideas) or commented on (comments) this week.
+  recent: yup.string().oneOf(['ideas', 'comments']).optional(),
   content_warnings: yup.boolean().optional(),
   likely_spam: yup.boolean().optional(),
   // The deleted inputs, in the bin.
