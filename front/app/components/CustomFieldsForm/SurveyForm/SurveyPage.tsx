@@ -12,6 +12,7 @@ import usePhases from 'api/phases/usePhases';
 import useProjectById from 'api/projects/useProjectById';
 
 import useLocalize from 'hooks/useLocalize';
+import usePrevious from 'hooks/usePrevious';
 
 import { triggerPostParticipationFlow } from 'containers/Authentication/events';
 
@@ -27,10 +28,10 @@ import { isPage } from 'utils/helperUtils';
 import { useLocation, useSearch } from 'utils/router';
 
 import CustomFields from '../CustomFields';
-import messages from '../messages';
 import PageEsriDivider from '../Map/PageEsriDivider';
 import PageEsriMap from '../Map/PageEsriMap';
 import useEsriMapPage from '../Map/useEsriMapPage';
+import messages from '../messages';
 import PageFooter from '../Page/PageFooter';
 import PageTitle from '../Page/PageTitle';
 import { FormValues } from '../Page/types';
@@ -150,20 +151,22 @@ const SurveyPage = ({
   // Screen readers hear when questions of the page appear or disappear.
   const { formatMessage } = useIntl();
   const [visibilityAnnouncement, setVisibilityAnnouncement] = useState('');
-  const previousVisibility = useRef<{
-    pageId: string;
-    visibleIds: string[];
-    values: Record<string, unknown>;
-  } | null>(null);
+  // Read while rendering, before the answers of newly hidden questions are
+  // cleared, so the next render knows which removed questions were answered.
+  // A copy, because react-hook-form changes its values object in place.
+  const previousVisibility = usePrevious({
+    pageId: page.id,
+    visibleIds: visibleQuestions.map((question) => question.id),
+    values: { ...methods.getValues() },
+  });
   useEffect(() => {
-    const previous = previousVisibility.current;
-    if (!previous || previous.pageId !== page.id) return;
+    if (!previousVisibility || previousVisibility.pageId !== page.id) return;
 
     const { added, removedAnswered, removedUnanswered } = getVisibilityChanges({
       questions: pageQuestions,
-      previousVisibleIds: previous.visibleIds,
+      previousVisibleIds: previousVisibility.visibleIds,
       visibleIds: visibleQuestions.map((question) => question.id),
-      previousValues: previous.values,
+      previousValues: previousVisibility.values,
     });
     const sentences = [
       removedAnswered > 0 &&
@@ -175,16 +178,10 @@ const SurveyPage = ({
       added > 0 && formatMessage(messages.questionsAdded, { count: added }),
     ].filter(Boolean);
     if (sentences.length > 0) setVisibilityAnnouncement(sentences.join(' '));
+    // Only a change of the visible questions is announced; the previous
+    // visibility is read at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleQuestions, pageQuestions, page.id, formatMessage]);
-  // Runs after the effect above, so it compares with the answers given before
-  // the hidden ones were cleared.
-  useEffect(() => {
-    previousVisibility.current = {
-      pageId: page.id,
-      visibleIds: visibleQuestions.map((question) => question.id),
-      values: { ...methods.getValues() },
-    };
-  });
 
   // Map logic
   const shouldShowMap = !isAdminPage && isMapPage;
