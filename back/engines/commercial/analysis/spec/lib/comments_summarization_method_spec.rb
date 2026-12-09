@@ -49,4 +49,22 @@ RSpec.describe Analysis::CommentsSummarizationMethod do
       })
     end
   end
+
+  describe 'model selection' do
+    let(:comments_summary) { create(:comments_summary) }
+
+    it 'uses the default summarization model when no provider is configured' do
+      expect(Analysis::CommentsSummarizationMethod::OnePassLLM.new(comments_summary).llm)
+        .to be_a(Analysis::LLM::GPT54)
+    end
+
+    it 'uses the provider configured for summarization' do
+      config = AppConfiguration.instance
+      config.settings['core']['ai_providers'] = { 'sensemaking_summarization' => 'aws_anthropic' }
+      config.save!
+
+      expect(Analysis::CommentsSummarizationMethod::OnePassLLM.new(comments_summary).llm)
+        .to be_a(Analysis::LLM::ClaudeOpus46)
+    end
+  end
 end

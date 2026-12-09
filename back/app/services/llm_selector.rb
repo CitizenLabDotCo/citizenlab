@@ -46,14 +46,8 @@ class LLMSelector
     ),
     LLMUseCase.new(
       key: 'sensemaking_summarization',
-      description: 'Summarization of content in sensemaking',
+      description: 'Summarization of content in sensemaking, including the comments on one input',
       supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::ClaudeOpus46],
-      default_model: ::Analysis::LLM::GPT54
-    ),
-    LLMUseCase.new(
-      key: 'sensemaking_comments_summarization',
-      description: 'Summarization of the comments on one input in sensemaking',
-      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeOpus46, ::Analysis::LLM::Gemini3Pro],
       default_model: ::Analysis::LLM::GPT54
     ),
     LLMUseCase.new(
