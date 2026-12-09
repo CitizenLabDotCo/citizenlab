@@ -59,8 +59,8 @@ export const logicOperators = (inputType: ICustomFieldInputType) =>
 // supports `eq`, `gt`, `gte`, `lt`, `lte` and `contains_other_than`, but the
 // builder doesn't offer them yet, so saving refuses them too: the builder and
 // what saving accepts must always match. To offer one, add it here and to
-// DISPLAY_OPERATORS in IdeaCustomFields::UpdateAllService in the same change
-// (the shared parity fixture fails until both match).
+// FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS on the backend in the same
+// change (the shared parity fixture fails until both match).
 export type DisplayOperator =
   | 'one_of'
   | 'none_of'

@@ -20,7 +20,7 @@ RSpec.describe FormLogic do
     end
 
     it 'lets saving accept exactly the display operators the builder offers' do
-      expect(IdeaCustomFields::UpdateAllService::DISPLAY_OPERATORS).to match_array(fixture.call('operators')['builder_display_operators'])
+      expect(FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS).to match_array(fixture.call('operators')['builder_display_operators'])
     end
 
     operators.each do |input_type, expected|

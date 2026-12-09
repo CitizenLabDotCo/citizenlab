@@ -12,8 +12,6 @@ module IdeaCustomFields
     # always match.
     BUILDER_OPERATORS = %w[one_of contains_any eq none_of contains_other_than present absent].freeze
     SINGLE_OPTION_OPERATORS = %w[one_of contains_any].freeze
-    # The operators of the builder's "Show this question/page when" control.
-    DISPLAY_OPERATORS = %w[one_of none_of contains_any contains_all present absent].freeze
 
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
 
@@ -412,14 +410,14 @@ module IdeaCustomFields
     end
 
     # A display condition must be one the builder can show: a single condition with an operator
-    # of its "Show this question/page when" control.
+    # of its "Show this question/page when" control (FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS).
     def display_errors(field_logic)
       condition = field_logic['display']
       return [] unless condition.is_a?(Hash)
       return [{ error: :unsupported_condition, path: 'display' }] if condition.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
 
       operator = condition['op']
-      return [] unless FormLogic::Conditions::OPERATORS.include?(operator) && DISPLAY_OPERATORS.exclude?(operator)
+      return [] unless FormLogic::Conditions::OPERATORS.include?(operator) && FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS.exclude?(operator)
 
       [{ error: :unsupported_operator, path: 'display', value: operator }]
     end

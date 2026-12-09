@@ -150,12 +150,9 @@ module BulkImportIdeas::Exporters
       index_to_letter(index) if index
     end
 
-    DISPLAY_OPERATORS = %w[one_of none_of contains_any contains_all present absent].freeze
-    private_constant :DISPLAY_OPERATORS
-
     def display_instruction(field, field_hashes)
       condition = @walker.display_condition(field[:id])
-      return unless condition.is_a?(Hash) && DISPLAY_OPERATORS.include?(condition['op'])
+      return unless condition.is_a?(Hash) && FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS.include?(condition['op'])
 
       source = @questions[condition['field']]
       question_num = field_hashes.find { |f| f[:id] == condition['field'] }&.dig(:question_number_int)
