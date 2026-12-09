@@ -49,6 +49,20 @@ RSpec.describe Analysis::ProjectTagMover do
     expect(analysis.taggings.count).to eq 3
   end
 
+  it 'records where each tagging it added came from' do
+    move
+
+    expect(Analysis::MovedTagging.all.map { |moved| [moved.tag, moved.analysis, moved.custom_field_id, moved.input_topic_created] })
+      .to contain_exactly(*[[bikes, analysis, analysis.main_custom_field_id, true]] * 2, [parks, analysis, analysis.main_custom_field_id, true])
+    expect(Analysis::MovedTagging.find_by(tag: parks).ideas_input_topic).to have_attributes(idea_id: ideas.first.id)
+  end
+
+  it 'skips analysis tags without taggings' do
+    create(:tag, analysis: analysis, name: 'Empty')
+
+    expect(move).to include(tags_created: %w[Bikes Parks], skipped_tags: { 'empty' => 1 })
+  end
+
   it 'adds nothing when run a second time' do
     move
 
@@ -134,6 +148,8 @@ RSpec.describe Analysis::ProjectTagMover do
       expect(project.input_topics.count).to eq 2
       expect(bikes_topic.ideas).to match_array(ideas + [response])
       expect(report).to include(tags_created: %w[Bikes Parks], tags_reused: [], taggings_added: 4)
+      expect(Analysis::MovedTagging.where(tag: other_bikes).sole)
+        .to have_attributes(analysis: other_analysis, custom_field_id: other_analysis.main_custom_field_id, input_topic_created: false)
     end
   end
 

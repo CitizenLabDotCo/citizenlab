@@ -131,6 +131,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
         Analysis::CommentsSummary
         Analysis::HeatmapCell
         Analysis::Insight
+        Analysis::MovedTagging
         Analysis::Question
         Analysis::Summary
         Analysis::Tag
