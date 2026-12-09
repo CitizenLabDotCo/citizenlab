@@ -51,18 +51,17 @@ module FormLogic
       answers = answers.to_h.transform_keys(&:to_s)
       walk = Walk.new(path: [], visible_ids: [], required_ids: [], answers: {})
       seen = {}
-      index = @pages.empty? ? nil : 0
+      # Jumps only go forward, so the walk visits the pages in order, once.
+      next_page = 0
 
-      while index
-        page = @pages[index]
-        unless displayed?(page.display, seen)
-          index = index + 1 < @pages.size ? index + 1 : nil
-          next
-        end
+      @pages.each_with_index do |page, index|
+        next if index < next_page # jumped over
+        next unless displayed?(page.display, seen)
 
         walk.path << page.id
         page.question_ids.each { |id| visit_question(id, answers, walk, seen) }
-        index = next_index(page, index, seen)
+        next_page = next_index(page, index, seen)
+        break unless next_page
       end
 
       walk

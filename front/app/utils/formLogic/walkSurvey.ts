@@ -167,20 +167,22 @@ class SurveyWalker {
       answers: {},
     };
     const seen: Answers = {};
-    let index: number | null = this.pages.length > 0 ? 0 : null;
+    // Jumps only go forward, so the walk visits the pages in order, once.
+    let nextPage = 0;
 
-    while (index !== null) {
+    for (let index = 0; index < this.pages.length; index++) {
       const page = this.pages[index];
+      if (index < nextPage) continue; // jumped over
       // A hidden page is skipped with its questions, and its jumps don't count.
-      if (!this.displayed(page.display, seen)) {
-        index = index + 1 < this.pages.length ? index + 1 : null;
-        continue;
-      }
+      if (!this.displayed(page.display, seen)) continue;
+
       walk.path.push(page.id);
       page.questionIds.forEach((id) =>
         this.visitQuestion(id, answers, walk, seen)
       );
-      index = this.nextIndex(page, index, seen);
+      const next = this.nextIndex(page, index, seen);
+      if (next === null) break;
+      nextPage = next;
     }
 
     return walk;
