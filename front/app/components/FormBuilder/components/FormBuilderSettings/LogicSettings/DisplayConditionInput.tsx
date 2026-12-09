@@ -84,6 +84,8 @@ const DisplayConditionInput = ({
 
   const removeButton = (
     <IconButton
+      // The builder is a form: without a type, the button would save it.
+      buttonType="button"
       iconName="delete"
       a11y_buttonActionMessage={formatMessage(messages.removeCondition)}
       onClick={() => setDisplay(undefined)}

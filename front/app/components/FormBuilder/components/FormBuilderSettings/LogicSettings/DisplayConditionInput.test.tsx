@@ -121,6 +121,33 @@ describe('DisplayConditionInput', () => {
     expect(onLogicChange).toHaveBeenCalledWith({ next: 'page-end' });
   });
 
+  it('does not submit the builder form when adding or removing a condition', () => {
+    const onSubmit = jest.fn((event: React.FormEvent) =>
+      event.preventDefault()
+    );
+    const renderInForm = (field: IFlatCustomField) =>
+      render(
+        <form onSubmit={onSubmit}>
+          <DisplayConditionInput
+            field={field}
+            fields={[page1, colour, field]}
+            onLogicChange={jest.fn()}
+            validationError={undefined}
+          />
+        </form>
+      );
+
+    const { unmount } = renderInForm(why);
+    fireEvent.click(screen.getByText('Add a condition'));
+    unmount();
+    renderInForm(withDisplay(why, { field: 'colour', op: 'present' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remove the condition' })
+    );
+
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it('shows the validation error only when the condition is wrong', () => {
     renderInput(withDisplay(why, { field: 'colour', op: 'present' }));
     expect(screen.queryByText('Something is wrong')).not.toBeInTheDocument();
