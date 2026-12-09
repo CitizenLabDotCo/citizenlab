@@ -15,6 +15,7 @@ import Table, {
   Row,
   TableBody,
   TableHeader,
+  useVirtualRows,
 } from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -168,4 +169,73 @@ const InputTable = () => {
 
 export const FlatList: Story = {
   render: () => <InputTable />,
+};
+
+const longList = Array.from({ length: 900 }, (_, index) => ({
+  id: `input-${index}`,
+  title: `Input ${index + 1}`,
+}));
+
+const ScrollingTable = () => {
+  const [selectedKeys, setSelectedKeys] = useState<Set<Key>>(new Set());
+  const { indexes, scrollArea } = useVirtualRows({
+    ids: longList.map(({ id }) => id),
+  });
+
+  return (
+    <div style={{ height: 400, width: 600, display: 'flex' }}>
+      <Table
+        aria-label="Inputs"
+        scrollArea={scrollArea}
+        selection={{
+          selectedKeys,
+          onSelectionChange: (keys) =>
+            setSelectedKeys(new Set(keys === 'all' ? [] : keys)),
+          selectAll: 'Select all inputs',
+          selectRow: 'Select input',
+        }}
+      >
+        <TableHeader>
+          <ColumnHeader
+            id="title"
+            isRowHeader
+            defaultWidth={240}
+            showChevron={false}
+          >
+            Input
+          </ColumnHeader>
+          {['Status', 'Assignee', 'Tags', 'Channel'].map((label) => (
+            <ColumnHeader
+              key={label}
+              id={label}
+              defaultWidth={160}
+              showChevron={false}
+            >
+              {label}
+            </ColumnHeader>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {indexes.map((index) => {
+            const { id, title } = longList[index];
+            return (
+              <Row key={id} id={id} index={index} textValue={title}>
+                <Cell>{title}</Cell>
+                <Cell tone="secondary">Proposed</Cell>
+                <Cell tone="secondary">Unassigned</Cell>
+                <Cell tone="secondary">Parks</Cell>
+                <Cell tone="secondary">Online</Cell>
+              </Row>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  );
+};
+
+// 900 rows in a box: only those in view render, and the header and first
+// column stay put while the rest scrolls both ways.
+export const ScrollArea: Story = {
+  render: () => <ScrollingTable />,
 };

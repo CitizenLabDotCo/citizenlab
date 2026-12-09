@@ -8,3 +8,45 @@
   border-spacing: 0;
   outline: none;
 }
+
+/* Fills the parent's height and scrolls both ways. */
+.scrollArea {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* The header stays on top while the rows scroll under it. */
+.scrollArea thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* The first column (with the checkboxes, when rows can be picked) stays in
+   place while the other columns scroll sideways. */
+.scrollArea tr > :first-child,
+.scrollArea[data-selectable] tr > :nth-child(2) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.scrollArea[data-selectable] tr > :nth-child(2) {
+  left: var(--gv-size-28);
+}
+
+.scrollArea thead tr > :first-child,
+.scrollArea[data-selectable] thead tr > :nth-child(2) {
+  z-index: 3;
+}
+
+/* Pinned cells cover what scrolls under them. Kept weak, so a row's hover
+   and selected colours still win. */
+:where(.scrollArea thead th),
+:where(.scrollArea tr > :first-child),
+:where(.scrollArea[data-selectable] tr > :nth-child(2)) {
+  background: var(--gv-surface-panel);
+}
