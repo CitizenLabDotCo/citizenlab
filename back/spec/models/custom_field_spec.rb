@@ -140,6 +140,23 @@ RSpec.describe CustomField do
           "Missing InputTypeStrategy class for '#{input_type}'. Expected #{strategy_class_name} to exist."
       end
     end
+
+    it 'follows a change of input type' do
+      field = create(:custom_field_point)
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Point
+
+      field.assign_attributes(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES)
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Multipoint
+      expect(field).to be_valid
+    end
+
+    it 'follows the input type back on reload' do
+      field = create(:custom_field_point)
+      field.assign_attributes(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES)
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Multipoint
+
+      expect(field.reload.input_type_strategy).to be_a InputTypeStrategy::Point
+    end
   end
 
   describe '#logic?' do
