@@ -22,6 +22,8 @@ interface Props {
   isFiltered: boolean;
   phaseTitle: string;
   countLabel: (count: number) => string;
+  // The input term, plural and in lower case.
+  nouns: string;
   onPick: (scope: Scope) => void;
 }
 
@@ -32,6 +34,7 @@ const ScopeMenu = ({
   isFiltered,
   phaseTitle,
   countLabel,
+  nouns,
   onPick,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -50,12 +53,21 @@ const ScopeMenu = ({
     all: formatMessage(messages.scopeChipList, {
       countLabel: label(counts.all),
     }),
-    selected: formatMessage(messages.scopeChipSelected, {
-      countLabel: label(counts.selected),
+    selected: formatMessage(messages.scopeChipSelected2, {
+      count: counts.selected,
+      nouns,
     }),
-    chat: formatMessage(messages.scopeChipChat, {
-      countLabel: label(counts.chat),
-    }),
+    // A chat that reads the whole phase says so, as the first question did.
+    chat:
+      counts.chat !== undefined &&
+      counts.all !== undefined &&
+      counts.chat >= counts.all
+        ? formatMessage(messages.scopeChipList, {
+            countLabel: label(counts.all),
+          })
+        : formatMessage(messages.scopeChipChat, {
+            countLabel: label(counts.chat),
+          }),
   };
 
   return (

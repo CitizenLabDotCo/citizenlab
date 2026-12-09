@@ -48,6 +48,11 @@ export const Default: Story = {
   render: () => <Composer />,
 };
 
+// Under the title of an empty chat: the text gets three lines.
+export const FirstView: Story = {
+  args: { place: 'firstView', placeholder: 'Ask about these ideas…' },
+};
+
 export const Answering: Story = {
   args: {
     value: 'And who asks for it?',

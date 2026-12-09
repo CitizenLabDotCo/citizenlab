@@ -43,8 +43,15 @@ const SidePanel = ({
     <ModalOverlay
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      // A click on the grey area closes the panel, as in any popup.
+      // A click on the grey area closes the panel, as in any popup. A floating
+      // panel stays open while the page's bottom strip (data-page-strip) is
+      // used, as the strip stays in view beside it.
       isDismissable
+      shouldCloseOnInteractOutside={
+        isFloating
+          ? (element) => !element.closest('[data-page-strip]')
+          : undefined
+      }
       className={`${styles.overlay} ${isFloating ? styles.blurred : ''}`}
     >
       <AriaModal

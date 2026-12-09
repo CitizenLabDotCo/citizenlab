@@ -12,13 +12,13 @@
   justify-content: center;
   min-width: var(--gv-size-16);
   height: var(--gv-size-16);
-  margin: 0 var(--gv-space-2);
+  margin: 0;
   padding: 0 var(--gv-space-4);
   border: var(--gv-border-width-1) solid transparent;
   border-radius: var(--gv-radius-4);
   background: var(--gv-surface-muted-hovered);
-  color: var(--gv-text-secondary);
-  vertical-align: baseline;
+  color: var(--gv-text-on-muted);
+  vertical-align: 1px;
 }
 
 /* Current: the source on screen, and the look of a hovered chip. */

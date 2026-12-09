@@ -4,13 +4,13 @@
   composes: ringOutside from '../focus.module.css';
   display: inline-flex;
   align-items: center;
-  gap: var(--gv-space-4);
+  gap: var(--gv-space-6);
   max-width: 100%;
   min-width: 0;
   height: var(--gv-size-24);
   padding: 0 var(--gv-space-4);
   border-radius: var(--gv-radius-6);
-  color: var(--gv-text-secondary);
+  color: var(--gv-text-tertiary);
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--gv-motion-duration-fast)
@@ -26,7 +26,6 @@
 
 .icon {
   flex: none;
-  margin-inline-end: var(--gv-space-2);
   color: var(--gv-icon-secondary);
 }
 

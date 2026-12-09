@@ -3,6 +3,7 @@
 .panel {
   --ai-ink: #7350de;
   --ai-tint: #faf8ff;
+  --ai-soft: #f0edfc;
 }
 
 /* The panel beside the list; over the list too when expanded. */
@@ -15,11 +16,17 @@
 }
 
 .header {
+  box-sizing: border-box;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--gv-space-4);
-  padding: var(--gv-space-12) var(--gv-space-12) var(--gv-space-12)
-    var(--gv-space-8);
+  height: var(--gv-space-56);
+  padding: 0 var(--gv-space-12) 0 var(--gv-space-16);
+}
+
+.panel[data-expanded] .header {
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-divider);
 }
 
 .spacer {
@@ -28,7 +35,7 @@
 
 /* The chat's name; a new chat is named "New chat". */
 .chatName {
-  composes: uiStrong from '../../../../../../../design-system/typography.module.css';
+  composes: body from '../../../../../../../design-system/typography.module.css';
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -40,7 +47,6 @@
 /* The assistant star: this panel belongs to the assistant. */
 .star {
   flex-shrink: 0;
-  margin-inline-start: var(--gv-space-4);
   color: var(--ai-ink);
 }
 
@@ -59,58 +65,157 @@
 }
 
 .body {
+  display: flex;
   flex-grow: 1;
+  flex-direction: column;
   min-height: 0;
-  padding: var(--gv-space-8) var(--gv-space-16);
+  padding: 0 var(--gv-space-16) var(--gv-space-16);
   overflow-y: auto;
 }
 
-/* Expanded, the chat keeps a readable line length in the middle. */
+/* The thread sits at the bottom, next to the composer. Expanded, the chat
+   keeps a readable line length in the middle. */
 .thread {
   display: flex;
   flex-direction: column;
-  gap: var(--gv-space-24);
+  gap: var(--gv-space-16);
   width: 100%;
   max-width: 720px;
-  min-height: 100%;
-  margin: 0 auto;
+  margin: auto auto 0;
+}
+
+.panel[data-expanded] .body {
+  padding: var(--gv-space-24) var(--gv-space-24) var(--gv-space-16);
 }
 
 .composer {
-  padding: var(--gv-space-8) var(--gv-space-16) var(--gv-space-12);
+  flex-shrink: 0;
+  padding: 0 var(--gv-space-16) var(--gv-space-16);
 }
 
-.composer .thread {
-  gap: var(--gv-space-8);
-  min-height: 0;
+.panel[data-expanded] .composer {
+  padding: 0 var(--gv-space-24) var(--gv-space-24);
 }
 
+.composerWidth {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Above each answer: AI can make mistakes, folded. */
 .disclaimer {
-  composes: small from '../../../../../../../design-system/typography.module.css';
-  margin: 0;
-  color: var(--gv-text-tertiary);
-  text-align: center;
-}
-
-/* A new chat */
-.empty {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  gap: var(--gv-space-4);
+}
+
+.disclaimerToggle {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  composes: ringOutside from '../../../../../../../design-system/focus.module.css';
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12px;
+  align-items: start;
+  gap: var(--gv-space-4) var(--gv-space-8);
+  width: 100%;
+  border-radius: var(--gv-radius-4);
+  color: var(--gv-text-secondary);
+  text-align: start;
+}
+
+.disclaimerToggle svg {
+  margin-top: var(--gv-space-2);
+  transition: transform var(--gv-motion-duration-medium)
+    var(--gv-motion-easing-standard);
+}
+
+.disclaimerDetails {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-secondary);
+}
+
+.disclaimerDetails a {
+  color: inherit;
+}
+
+/* A new chat: title, composer and suggestions in the middle of the panel,
+   over the assistant's soft glow (AI-STYLE --ai-soft, no token). */
+.firstView {
+  position: relative;
+  isolation: isolate;
+  display: flex;
   flex-grow: 1;
-  gap: var(--gv-space-8);
+  flex-direction: column;
+  justify-content: safe center;
+  min-height: 0;
+  padding: var(--gv-space-24) var(--gv-space-16);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.firstView::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 318px;
+  height: 255px;
+  margin: -246px 0 0 -149px;
+  border-radius: 50%;
+  background: var(--ai-soft);
+  opacity: 0.5;
+  filter: blur(24px);
+  pointer-events: none;
+  animation: glow 9s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+.panel[data-expanded] .firstView > * {
+  width: 100%;
+  max-width: 560px;
+  align-self: center;
+}
+
+@keyframes glow {
+  from {
+    transform: translate(-40px, -8px) scale(1);
+  }
+
+  to {
+    transform: translate(40px, 12px) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .firstView::before {
+    animation: none;
+  }
 }
 
 .emptyTitle {
-  composes: bodyStrong from '../../../../../../../design-system/typography.module.css';
-  margin: 0 0 var(--gv-space-16);
+  flex: none;
+  margin: 0;
   color: var(--gv-text-primary);
+  font-size: var(--gv-font-size-20);
+  font-weight: var(--gv-font-weight-regular);
+  line-height: var(--gv-font-line-height-32);
   text-align: center;
+}
+
+.firstComposer {
+  flex: none;
+  margin-top: var(--gv-space-24);
+}
+
+/* No spacing token holds the 44.5 and 4.5 of the drawing. */
+.suggestionsBlock {
+  flex: none;
+  margin-top: 44.5px;
 }
 
 .suggestionsLabel {
   composes: ui from '../../../../../../../design-system/typography.module.css';
-  margin: 0;
+  margin: 0 0 4.5px;
   color: var(--gv-text-tertiary);
 }
 
@@ -121,7 +226,7 @@
 }
 
 .suggestions li + li {
-  border-top: var(--gv-border-width-1) solid var(--gv-border-row);
+  border-top: var(--gv-border-width-1) solid var(--gv-border-divider);
 }
 
 .suggestion {
@@ -129,29 +234,25 @@
   composes: ringInside from '../../../../../../../design-system/focus.module.css';
   display: flex;
   align-items: center;
-  gap: var(--gv-space-10);
+  gap: var(--gv-space-8);
   width: 100%;
   padding: var(--gv-space-10) var(--gv-space-4);
-  border-radius: var(--gv-radius-6);
   color: var(--gv-text-body);
   text-align: start;
 }
 
 .suggestion svg {
-  color: var(--gv-icon-tertiary);
+  flex-shrink: 0;
+  color: var(--gv-icon-quiet);
 }
 
 .suggestion[aria-disabled='true'] {
-  color: var(--gv-text-disabled);
   cursor: default;
-}
-
-.suggestion[aria-disabled='true'] svg {
-  color: var(--gv-icon-disabled);
 }
 
 .suggestion[data-hovered]:not([aria-disabled='true']) {
   background: var(--gv-surface-hovered);
+  color: var(--gv-text-primary);
 }
 
 /* A question and its answer */
@@ -170,12 +271,13 @@
 
 .question {
   composes: ui from '../../../../../../../design-system/typography.module.css';
-  max-width: 85%;
+  max-width: 88%;
   margin: 0;
   padding: var(--gv-space-8) var(--gv-space-12);
   border-radius: var(--gv-radius-12);
   background: var(--ai-tint);
-  color: var(--gv-text-primary);
+  color: var(--gv-text-body);
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
@@ -196,11 +298,11 @@
 .answerBlock {
   display: flex;
   flex-direction: column;
-  gap: var(--gv-space-12);
+  gap: var(--gv-space-8);
 }
 
 .answer {
-  composes: body from '../../../../../../../design-system/typography.module.css';
+  composes: ui from '../../../../../../../design-system/typography.module.css';
   margin: 0;
   color: var(--gv-text-body);
   white-space: pre-wrap;
@@ -216,18 +318,12 @@
   composes: uiStrong from '../../../../../../../design-system/typography.module.css';
 }
 
-.answerFooter {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gv-space-12);
-  padding-top: var(--gv-space-12);
-  border-top: var(--gv-border-width-1) solid var(--gv-border-row);
-}
-
 .sources {
   display: flex;
   flex-direction: column;
-  gap: var(--gv-space-8);
+  margin-top: var(--gv-space-12);
+  padding-top: var(--gv-space-12);
+  border-top: var(--gv-border-width-1) solid var(--gv-border-divider);
 }
 
 .sourcesToggle {
@@ -237,6 +333,8 @@
   align-items: center;
   align-self: flex-start;
   gap: var(--gv-space-6);
+  margin-bottom: var(--gv-space-4);
+  padding: var(--gv-space-4) 0;
   border-radius: var(--gv-radius-4);
   color: var(--gv-text-primary);
 }
@@ -299,25 +397,39 @@
 
 .found {
   composes: ui from '../../../../../../../design-system/typography.module.css';
-  margin: 0;
+  margin: 0 0 var(--gv-space-8);
   color: var(--gv-text-tertiary);
+}
+
+/* What it read and when, and the answer's actions: 8 more above. */
+.meta {
+  margin-top: var(--gv-space-8);
 }
 
 .followUp {
   composes: ui from '../../../../../../../design-system/typography.module.css';
   composes: ringOutside from '../../../../../../../design-system/focus.module.css';
   display: flex;
-  align-items: center;
-  gap: var(--gv-space-10);
-  padding: var(--gv-space-10) var(--gv-space-12);
-  border: var(--gv-border-width-1) solid var(--gv-border-control);
+  align-items: flex-start;
+  gap: var(--gv-space-8);
+  min-height: 36px;
+  margin-top: var(--gv-space-4);
+  padding: var(--gv-space-8) var(--gv-space-12);
+  border: var(--gv-border-width-1) solid var(--gv-border-divider);
   border-radius: var(--gv-radius-8);
+  background: var(--gv-surface-panel);
   color: var(--gv-text-primary);
   text-align: start;
+  transition-property: background-color, border-color;
+  transition-duration: var(--gv-motion-duration-fast);
+  transition-timing-function: var(--gv-motion-easing-standard);
 }
 
 .followUp svg {
   flex-shrink: 0;
+  width: var(--gv-size-icon-14);
+  height: var(--gv-size-icon-14);
+  margin-top: 3px;
   color: var(--ai-ink);
 }
 
@@ -331,7 +443,37 @@
 }
 
 .followUp[data-hovered]:not([aria-disabled='true']) {
-  background: var(--gv-surface-hovered);
+  border-color: var(--gv-border-control);
+  background: var(--gv-surface-control-subtle);
+}
+
+/* A line under an answer: what happened, and a text action. 8 more above. */
+.statusLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-8);
+  min-height: var(--gv-size-24);
+  margin-top: var(--gv-space-8);
+}
+
+.statusMessage {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-secondary);
+}
+
+.statusAction {
+  composes: smallStrong from '../../../../../../../design-system/typography.module.css';
+  composes: ringOutside from '../../../../../../../design-system/focus.module.css';
+  padding: var(--gv-space-4) 0;
+  border-radius: var(--gv-radius-4);
+  color: var(--gv-text-secondary);
+  white-space: nowrap;
+}
+
+.statusAction[data-hovered] {
+  color: var(--gv-text-primary);
 }
 
 /* The bottom strip of Manage: the open chats, then Ask AI. */

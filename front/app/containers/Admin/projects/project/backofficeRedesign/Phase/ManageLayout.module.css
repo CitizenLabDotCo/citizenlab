@@ -49,6 +49,8 @@
 .aside {
   composes: panel from '../../../../../../design-system/surfaces.module.css';
   position: relative;
+  box-sizing: border-box;
+  border: var(--gv-border-width-1) solid var(--gv-border-control);
   flex: 0 0 380px;
   width: 380px;
   min-height: 0;
@@ -73,9 +75,16 @@
   overflow: hidden;
 }
 
+/* Over the panel surface's radius: the chat beside the list is rounder. */
+.layout .aside {
+  border-radius: var(--gv-radius-16);
+}
+
 .layout[data-aside-expanded] .aside {
   flex: 1 1 auto;
   width: auto;
+  border-color: var(--gv-border-divider);
+  border-radius: var(--gv-radius-12);
 }
 
 .frame[data-strip] {
@@ -90,13 +99,6 @@
   justify-content: flex-end;
   min-width: 0;
   margin-bottom: -3px;
-}
-
-/* Above the veil of a floating side panel (49998), below the dialogs opened
-   from it (50000). */
-.footer[data-raised] {
-  position: relative;
-  z-index: 49999;
 }
 
 .aside[hidden] {

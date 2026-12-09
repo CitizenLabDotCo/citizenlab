@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
 const STORAGE_KEY = 'gv-ask-ai-width';
-export const MIN_WIDTH = 320;
-export const MAX_WIDTH = 720;
-const DEFAULT_WIDTH = 440;
+export const MIN_WIDTH = 384;
+export const MAX_WIDTH = 640;
+const DEFAULT_WIDTH = 448;
 
 const storedWidth = () => {
   try {

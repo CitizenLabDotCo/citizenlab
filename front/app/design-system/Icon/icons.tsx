@@ -158,6 +158,31 @@ export const icons = defineIcons({
       </>
     ),
   },
+  'card-text-14': {
+    size: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <rect
+          x="3"
+          y="4"
+          width="18"
+          height="16"
+          rx="2"
+          strokeWidth="1.75"
+          stroke="currentColor"
+        />
+        <path
+          d="M7 9h10M7 13h6"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
   'check-14': {
     size: 14,
     height: 14,

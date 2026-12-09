@@ -45,9 +45,10 @@
 }
 
 /* Floating: a wider card over the blurred page, with its own edge and shadow.
-   It stops above the page's bottom strip (38 px, no token), so Ask AI stays in
-   view. Width 560 and radius 18 are as drawn. */
+   The veil stops above the page's bottom strip (38 px, no token), so Ask AI
+   stays in view and usable. Width 560 and radius 18 are as drawn. */
 .overlay.blurred {
+  bottom: 38px;
   /* Just under dialogs (50000), so one opened from the panel covers the page
      strip kept above this veil (49999). */
   z-index: 49998;
@@ -59,7 +60,7 @@
 .panel.floating {
   top: var(--gv-space-16);
   right: var(--gv-space-16);
-  bottom: 38px;
+  bottom: 0;
   width: 560px;
   border: var(--gv-border-width-1) solid var(--gv-border-divider);
   border-radius: var(--gv-radius-18);

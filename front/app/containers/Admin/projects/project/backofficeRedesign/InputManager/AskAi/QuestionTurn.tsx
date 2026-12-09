@@ -2,7 +2,6 @@ import React from 'react';
 
 import AiLoader from 'design-system/AiLoader';
 import Icon from 'design-system/Icon';
-import InlineStatus from 'design-system/InlineStatus';
 import UnstyledButton from 'design-system/UnstyledButton';
 
 import { IPhaseQuestionData, isPending } from 'api/phase_questions/types';
@@ -13,8 +12,11 @@ import AnswerActions from './AnswerActions';
 import AnswerText from './AnswerText';
 import styles from './AskAi.module.css';
 import { citedIds, parseAnswer } from './citations';
+import Disclaimer from './Disclaimer';
 import messages from './messages';
 import Sources from './Sources';
+import StatusLine from './StatusLine';
+import useNouns from './useNouns';
 
 interface Props {
   phaseId: string;
@@ -78,6 +80,9 @@ const QuestionTurn = ({
   const openCitation = (inputId: string) =>
     onOpenCitation(openable, inputId, quotes);
   const deletedReason = formatMessage(messages.inputDeleted, { inputTerm });
+  const { noun, nouns } = useNouns(inputTerm);
+  // The first suggested follow-up, as the prototype offers one.
+  const followUp = isLast ? follow_ups.at(0) : undefined;
 
   return (
     <div className={styles.turn}>
@@ -93,11 +98,15 @@ const QuestionTurn = ({
           </div>
         )}
         <p className={styles.contextNote}>
-          {formatMessage(messages.addedToContext, {
-            countLabel: countLabel(inputs_count),
-          })}
+          {formatMessage(
+            allCount !== undefined && inputs_count >= allCount
+              ? messages.addedAllToContext
+              : messages.addedToContext,
+            { countLabel: countLabel(inputs_count) }
+          )}
         </p>
       </div>
+      <Disclaimer nouns={nouns} />
       {(isPending(status) || isRetrying) && (
         <AiLoader
           label={formatMessage(messages.answering, {
@@ -106,10 +115,17 @@ const QuestionTurn = ({
         />
       )}
       {status === 'failed' && !isRetrying && (
-        <InlineStatus
-          message={formatMessage(messages.answerFailed)}
-          action={{ label: formatMessage(messages.tryAgain), onPress: onRetry }}
-        />
+        <div className={styles.answerBlock}>
+          <p className={styles.answer}>
+            {formatMessage(messages.answerFailed)}
+          </p>
+          <StatusLine
+            action={{
+              label: formatMessage(messages.tryAgain),
+              onPress: onRetry,
+            }}
+          />
+        </div>
       )}
       {status === 'succeeded' && answer && !isRetrying && (
         <div className={styles.answerBlock}>
@@ -119,11 +135,49 @@ const QuestionTurn = ({
             citedIds={cited}
             deletedIds={deleted_input_ids}
             deletedReason={deletedReason}
+            noun={noun}
             openInputId={openInputId}
             onOpenCitation={openCitation}
           />
+          <Sources
+            citedIds={cited}
+            deletedIds={deleted_input_ids}
+            deletedReason={deletedReason}
+            onOpenCitation={openCitation}
+            onShowInputs={onShowInputs}
+          />
+          {looked_for && matched_count !== null && (
+            <p className={styles.found}>
+              {formatMessage(messages.lookedFor, {
+                lookedFor: looked_for,
+                matched: matched_count,
+                countLabel: countLabel(inputs_count),
+              })}
+            </p>
+          )}
+          <div className={styles.meta}>
+            <AnswerActions
+              phaseId={phaseId}
+              question={question}
+              answer={answer}
+              allCount={allCount}
+              countLabel={countLabel}
+              nouns={nouns}
+              onRetry={onRetry}
+            />
+          </div>
+          {followUp && (
+            <UnstyledButton
+              className={styles.followUp}
+              disabledReason={askDisabledReason}
+              onPress={() => onAsk(followUp)}
+            >
+              <Icon name="sparkle-16" />
+              {followUp}
+            </UnstyledButton>
+          )}
           {!!new_inputs_count && (
-            <InlineStatus
+            <StatusLine
               message={formatMessage(messages.newSinceAnswer, {
                 inputTerm,
                 count: new_inputs_count,
@@ -134,44 +188,6 @@ const QuestionTurn = ({
               }}
             />
           )}
-          <div className={styles.answerFooter}>
-            <Sources
-              citedIds={cited}
-              deletedIds={deleted_input_ids}
-              deletedReason={deletedReason}
-              onOpenCitation={openCitation}
-              onShowInputs={onShowInputs}
-            />
-            {looked_for && matched_count !== null && (
-              <p className={styles.found}>
-                {formatMessage(messages.lookedFor, {
-                  lookedFor: looked_for,
-                  matched: matched_count,
-                  countLabel: countLabel(inputs_count),
-                })}
-              </p>
-            )}
-            <AnswerActions
-              phaseId={phaseId}
-              question={question}
-              answer={answer}
-              allCount={allCount}
-              countLabel={countLabel}
-              onRetry={onRetry}
-            />
-          </div>
-          {isLast &&
-            follow_ups.map((followUp) => (
-              <UnstyledButton
-                key={followUp}
-                className={styles.followUp}
-                disabledReason={askDisabledReason}
-                onPress={() => onAsk(followUp)}
-              >
-                <Icon name="sparkle-16" />
-                {followUp}
-              </UnstyledButton>
-            ))}
         </div>
       )}
     </div>

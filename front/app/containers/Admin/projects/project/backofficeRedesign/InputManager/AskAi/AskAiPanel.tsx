@@ -28,15 +28,32 @@ import { ACCEPTED_EXTENSIONS } from './questionFiles';
 import QuestionTurn from './QuestionTurn';
 import { nextScope, scopeFilters, ScopeSources } from './scope';
 import ScopeMenu from './ScopeMenu';
+import StatusLine from './StatusLine';
 import { AskAi } from './useAskAi';
+import useNouns from './useNouns';
 import { MAX_WIDTH, MIN_WIDTH } from './usePanelWidth';
 import useQuestionFiles from './useQuestionFiles';
 
-const SUGGESTIONS = [
-  messages.suggestionCommon,
-  messages.suggestionDisagree,
-  messages.suggestionSummary,
-];
+// What a new chat suggests asking: about the rows ticked in the list, about a
+// survey's responses, or about the inputs of the phase.
+const suggestionsFor = (inputTerm: string, selectedCount: number) =>
+  selectedCount > 0
+    ? [
+        messages.suggestionSelectedSummary,
+        messages.suggestionSelectedAsk,
+        messages.suggestionSelectedWho,
+      ]
+    : inputTerm === 'response'
+    ? [
+        messages.suggestionSurveySummary,
+        messages.suggestionSurveySafety,
+        messages.suggestionSurveyWho,
+      ]
+    : [
+        messages.suggestionNature,
+        messages.suggestionWho,
+        messages.suggestionSummary2,
+      ];
 
 interface Props {
   phaseId: string;
@@ -92,6 +109,7 @@ const AskAiPanel = ({
     ? questionFiles.readyIds
     : undefined;
   const bodyRef = useRef<HTMLDivElement>(null);
+  const { nouns } = useNouns(inputTerm);
 
   // A chat deleted elsewhere shows as a new chat.
   const chatId = isChatGone ? undefined : state.chatId;
@@ -204,50 +222,124 @@ const AskAiPanel = ({
     />
   );
 
-  const chat = (
-    <div className={styles.chat}>
-      <div className={styles.body} ref={bodyRef}>
-        <div className={styles.thread}>
-          {deletedChat && (
-            <InlineStatus
-              message={formatMessage(messages.chatDeleted, {
-                name: deletedChat.name,
-              })}
-              action={{
-                label: formatMessage(messages.undo),
-                onPress: () =>
-                  restoreChat.mutate(deletedChat.id, {
-                    onSuccess: () =>
-                      dispatch({ type: 'restored', chatId: deletedChat.id }),
-                  }),
-              }}
-            />
-          )}
-          {turns.length === 0 ? (
-            <div className={styles.empty}>
-              <h3 className={styles.emptyTitle}>
-                {formatMessage(messages.emptyTitle)}
-              </h3>
-              <p className={styles.suggestionsLabel}>
-                {formatMessage(messages.suggestions)}
-              </p>
-              <ul className={styles.suggestions}>
-                {SUGGESTIONS.map((suggestion) => (
-                  <li key={suggestion.id}>
-                    <UnstyledButton
-                      className={styles.suggestion}
-                      onPress={() => send(formatMessage(suggestion))}
-                      disabledReason={askDisabledReason}
-                    >
-                      <Icon name="arrow-right-16" />
-                      {formatMessage(suggestion)}
-                    </UnstyledButton>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            turns.map((question) => (
+  const suggestions = suggestionsFor(
+    inputTerm,
+    scopeSources.selectedIds.length
+  ).map((suggestion) =>
+    formatMessage(suggestion, {
+      nouns,
+      count: scopeSources.selectedIds.length,
+    })
+  );
+
+  const deletedLine = deletedChat && (
+    <InlineStatus
+      message={formatMessage(messages.chatDeleted, {
+        name: deletedChat.name,
+      })}
+      action={{
+        label: formatMessage(messages.undo),
+        onPress: () =>
+          restoreChat.mutate(deletedChat.id, {
+            onSuccess: () =>
+              dispatch({ type: 'restored', chatId: deletedChat.id }),
+          }),
+      }}
+    />
+  );
+
+  const composer = (place: 'conversation' | 'firstView') => (
+    <ChatComposer
+      aria-label={formatMessage(messages.questionLabel)}
+      value={draft}
+      onChange={setDraft}
+      onSend={send}
+      sendLabel={formatMessage(messages.send)}
+      placeholder={formatMessage(messages.questionPlaceholder2, { nouns })}
+      place={place}
+      isPending={!!pendingReason}
+      pendingReason={pendingReason}
+      note={note}
+      lockedMessage={lockedMessage}
+      canSendWithoutText={!!fileIds}
+      attachments={
+        questionFiles.files.length > 0 && (
+          <ComposerFiles
+            files={questionFiles.files}
+            onRemove={questionFiles.remove}
+          />
+        )
+      }
+      attach={{
+        label: formatMessage(messages.addFiles),
+        acceptedFileTypes: ACCEPTED_EXTENSIONS,
+        onSelect: questionFiles.add,
+        disabledReason: questionFiles.isFull
+          ? formatMessage(messages.filesFull)
+          : undefined,
+      }}
+      header={
+        <ScopeMenu
+          scope={scope}
+          counts={scopeCounts}
+          isFiltered={isFiltered}
+          phaseTitle={phaseTitle}
+          countLabel={countLabel}
+          nouns={nouns}
+          onPick={(picked) =>
+            dispatch({
+              type: 'pickScope',
+              scope: {
+                scope: picked,
+                selectedIds: scopeSources.selectedIds,
+              },
+            })
+          }
+        />
+      }
+    />
+  );
+
+  // A new chat: the title, the composer and the suggestions in the middle of
+  // the panel, over the assistant's soft glow.
+  const firstView = (
+    <div className={styles.firstView}>
+      {deletedLine}
+      <h3 className={styles.emptyTitle}>
+        {formatMessage(messages.emptyTitle)}
+      </h3>
+      <div className={styles.firstComposer}>{composer('firstView')}</div>
+      <div className={styles.suggestionsBlock}>
+        <p className={styles.suggestionsLabel}>
+          {formatMessage(messages.suggestions)}
+        </p>
+        <ul className={styles.suggestions}>
+          {suggestions.map((suggestion) => (
+            <li key={suggestion}>
+              <UnstyledButton
+                className={styles.suggestion}
+                onPress={() => send(suggestion)}
+                disabledReason={askDisabledReason}
+              >
+                <Icon name="corner-down-right-16" />
+                {suggestion}
+              </UnstyledButton>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+
+  const chat =
+    turns.length === 0 && !failure ? (
+      <div className={styles.chat}>{firstView}</div>
+    ) : (
+      <div className={styles.chat}>
+        <div className={styles.body} ref={bodyRef}>
+          <div className={styles.thread}>
+            {deletedLine}
+            {turns.map((question) => (
               <QuestionTurn
                 key={question.id}
                 phaseId={phaseId}
@@ -282,84 +374,37 @@ const AskAiPanel = ({
                   regenerate.isPending && regeneratedWith?.id === question.id
                 }
               />
-            ))
-          )}
-          {failure && (
-            <InlineStatus
-              message={formatMessage(
-                isConnectionError(failure.error)
-                  ? messages.connectionLost
-                  : messages.answerFailed
-              )}
-              action={{
-                label: formatMessage(messages.tryAgain),
-                onPress: failure.retry,
-              }}
-            />
-          )}
-        </div>
-      </div>
-      <div className={styles.composer}>
-        <div className={styles.thread}>
-          <ChatComposer
-            aria-label={formatMessage(messages.questionLabel)}
-            value={draft}
-            onChange={setDraft}
-            onSend={send}
-            sendLabel={formatMessage(messages.send)}
-            placeholder={formatMessage(messages.questionPlaceholder)}
-            isPending={!!pendingReason}
-            pendingReason={pendingReason}
-            note={note}
-            lockedMessage={lockedMessage}
-            canSendWithoutText={!!fileIds}
-            attachments={
-              questionFiles.files.length > 0 && (
-                <ComposerFiles
-                  files={questionFiles.files}
-                  onRemove={questionFiles.remove}
+            ))}
+            {failure && (
+              <div className={styles.answerBlock}>
+                <p className={styles.answer}>
+                  {formatMessage(
+                    isConnectionError(failure.error)
+                      ? messages.connectionLost
+                      : messages.answerFailed
+                  )}
+                </p>
+                <StatusLine
+                  action={{
+                    label: formatMessage(messages.tryAgain),
+                    onPress: failure.retry,
+                  }}
                 />
-              )
-            }
-            attach={{
-              label: formatMessage(messages.addFiles),
-              acceptedFileTypes: ACCEPTED_EXTENSIONS,
-              onSelect: questionFiles.add,
-              disabledReason: questionFiles.isFull
-                ? formatMessage(messages.filesFull)
-                : undefined,
-            }}
-            header={
-              <ScopeMenu
-                scope={scope}
-                counts={scopeCounts}
-                isFiltered={isFiltered}
-                phaseTitle={phaseTitle}
-                countLabel={countLabel}
-                onPick={(picked) =>
-                  dispatch({
-                    type: 'pickScope',
-                    scope: {
-                      scope: picked,
-                      selectedIds: scopeSources.selectedIds,
-                    },
-                  })
-                }
-              />
-            }
-          />
-          <p className={styles.disclaimer}>
-            {formatMessage(messages.disclaimer2)}
-          </p>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className={styles.composer}>
+          <div className={styles.composerWidth}>{composer('conversation')}</div>
         </div>
       </div>
-    </div>
-  );
+    );
 
   return (
     <section
       className={styles.panel}
       aria-label={formatMessage(messages.askAi)}
+      data-expanded={isExpanded || undefined}
     >
       {!isExpanded && (
         <ResizeHandle

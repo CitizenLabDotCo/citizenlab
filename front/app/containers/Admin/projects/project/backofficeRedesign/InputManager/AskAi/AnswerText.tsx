@@ -18,6 +18,8 @@ interface Props {
   // Cited inputs deleted since: their chips stay, greyed, and do not open.
   deletedIds: string[];
   deletedReason: string;
+  // The input term, in lower case.
+  noun: string;
   // The cited input open beside the chat.
   openInputId: string | undefined;
   onOpenCitation: (inputId: string) => void;
@@ -30,6 +32,7 @@ const AnswerText = ({
   quotes,
   deletedIds,
   deletedReason,
+  noun,
   openInputId,
   onOpenCitation,
 }: Props) => {
@@ -40,27 +43,34 @@ const AnswerText = ({
       {parts.map((part, partIndex) =>
         part.kind === 'text'
           ? part.text
-          : part.ids.map((inputId) => {
+          : part.ids.map((inputId, idIndex) => {
               const number = citedIds.indexOf(inputId) + 1;
               return (
-                <ReferenceChip
-                  key={`${partIndex}-${inputId}`}
-                  aria-label={formatMessage(messages.openCitation, { number })}
-                  tooltip={
-                    <CitationPreview
-                      inputId={inputId}
-                      number={number}
-                      quote={quotes[inputId]}
-                    />
-                  }
-                  isCurrent={inputId === openInputId}
-                  deletedReason={
-                    deletedIds.includes(inputId) ? deletedReason : undefined
-                  }
-                  onPress={() => onOpenCitation(inputId)}
-                >
-                  {number}
-                </ReferenceChip>
+                <React.Fragment key={`${partIndex}-${inputId}`}>
+                  {/* Chips side by side read as "1 2", a space apart. */}
+                  {idIndex > 0 && ' '}
+                  <ReferenceChip
+                    aria-label={formatMessage(messages.openCitation2, {
+                      noun,
+                      number,
+                    })}
+                    tooltip={
+                      <CitationPreview
+                        inputId={inputId}
+                        number={number}
+                        quote={quotes[inputId]}
+                        noun={noun}
+                      />
+                    }
+                    isCurrent={inputId === openInputId}
+                    deletedReason={
+                      deletedIds.includes(inputId) ? deletedReason : undefined
+                    }
+                    onPress={() => onOpenCitation(inputId)}
+                  >
+                    {number}
+                  </ReferenceChip>
+                </React.Fragment>
               );
             })
       )}

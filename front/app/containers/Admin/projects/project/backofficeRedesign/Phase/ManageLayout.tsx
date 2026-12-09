@@ -82,7 +82,10 @@ const ManageLayout = ({
       {footer && (
         <div
           className={styles.footer}
-          data-raised={hasFloatingPanel || undefined}
+          data-page-strip
+          // A floating side panel leaves the strip usable: React Aria keeps
+          // a top-layer element out of what a modal makes inert.
+          data-react-aria-top-layer={hasFloatingPanel || undefined}
         >
           {footer}
         </div>

@@ -17,7 +17,7 @@ type Props = {
 // MenuTrigger: the menu changes the scope.
 const ScopeChip = ({ value, phase }: Props) => (
   <UnstyledButton className={styles.chip}>
-    <Icon name="list-14" className={styles.icon} />
+    <Icon name="card-text-14" className={styles.icon} />
     <span className={styles.value}>{value}</span>
     <span className={styles.phase}>· {phase}</span>
     <Icon name="chevron-down-12" className={styles.chevron} />

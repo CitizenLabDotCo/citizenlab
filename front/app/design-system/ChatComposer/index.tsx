@@ -38,6 +38,8 @@ type Props = {
   note?: string;
   // The plan does not include sending: this line replaces the text and buttons.
   lockedMessage?: string;
+  // First view: the box under the title of an empty chat, three lines high.
+  place?: 'conversation' | 'firstView';
 };
 
 // The box a message to AI is written in. Enter sends; Shift+Enter starts a new line.
@@ -56,6 +58,7 @@ const ChatComposer = ({
   pendingReason,
   note,
   lockedMessage,
+  place = 'conversation',
 }: Props) => {
   const { fit, setRef } = useFitToContent(value);
   const noteId = useId();
@@ -93,7 +96,12 @@ const ChatComposer = ({
   }
 
   return (
-    <form className={styles.composer} onSubmit={handleSubmit}>
+    <form
+      className={`${styles.composer} ${
+        place === 'firstView' ? styles.firstView : ''
+      }`}
+      onSubmit={handleSubmit}
+    >
       <AriaTextField
         aria-label={ariaLabel}
         aria-describedby={note ? noteId : undefined}

@@ -41,25 +41,9 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestions',
     defaultMessage: 'Suggestions',
   },
-  suggestionCommon: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionCommon',
-    defaultMessage: 'What comes up most often?',
-  },
-  suggestionDisagree: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionDisagree',
-    defaultMessage: 'What do people disagree about?',
-  },
-  suggestionSummary: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionSummary',
-    defaultMessage: 'Summarise the main requests in plain language',
-  },
   questionLabel: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.questionLabel',
     defaultMessage: 'Your question',
-  },
-  questionPlaceholder: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.questionPlaceholder',
-    defaultMessage: 'Ask a question…',
   },
   send: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.send',
@@ -82,9 +66,9 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.scopeChipFiltered2',
     defaultMessage: '{count} of {countLabel}',
   },
-  scopeChipSelected: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.scopeChipSelected',
-    defaultMessage: '{countLabel}, selected',
+  scopeChipSelected2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.scopeChipSelected2',
+    defaultMessage: '{count} selected {nouns}',
   },
   scopeChipChat: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.scopeChipChat',
@@ -121,14 +105,6 @@ export default defineMessages({
   addedToContext: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.addedToContext',
     defaultMessage: '{countLabel} added to context',
-  },
-  openCitation: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.openCitation',
-    defaultMessage: 'Open cited input {number}',
-  },
-  openThisInput: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.openThisInput',
-    defaultMessage: 'Open this input',
   },
   sources: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.sources',
@@ -190,10 +166,6 @@ export default defineMessages({
   justNow: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.justNow',
     defaultMessage: 'Just now',
-  },
-  retry: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.retry',
-    defaultMessage: 'Retry',
   },
   answerFailed: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.answerFailed',
@@ -472,5 +444,70 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.readSomeWithFiles',
     defaultMessage:
       'Read {count} of {countLabel} and {files, plural, one {# file} other {# files}}',
+  },
+  suggestionNature: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionNature',
+    defaultMessage: 'What do people say about nature and green space?',
+  },
+  suggestionWho: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionWho',
+    defaultMessage: 'Who took part?',
+  },
+  suggestionSummary2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionSummary2',
+    defaultMessage: 'Summarize these {nouns}',
+  },
+  suggestionSelectedSummary: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionSelectedSummary',
+    defaultMessage: 'Summarize these {count} {nouns}',
+  },
+  suggestionSelectedAsk: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionSelectedAsk',
+    defaultMessage: 'What do they ask the city to do?',
+  },
+  suggestionSelectedWho: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionSelectedWho',
+    defaultMessage: 'Who posted them?',
+  },
+  suggestionSurveySummary: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionSurveySummary',
+    defaultMessage: 'Summarize the open answers',
+  },
+  suggestionSurveySafety: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionSurveySafety',
+    defaultMessage: 'What do people say about safety at night?',
+  },
+  suggestionSurveyWho: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionSurveyWho',
+    defaultMessage: 'Who answered the survey?',
+  },
+  questionPlaceholder2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.questionPlaceholder2',
+    defaultMessage: 'Ask about these {nouns}…',
+  },
+  addedAllToContext: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.addedAllToContext',
+    defaultMessage: 'All {countLabel} added to context',
+  },
+  openCitation2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.openCitation2',
+    defaultMessage: 'Open the {noun} behind this ({number})',
+  },
+  openThisInput2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.openThisInput2',
+    defaultMessage: 'Open this {noun}',
+  },
+  disclaimerDetails: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.disclaimerDetails',
+    defaultMessage:
+      'The content in this section is AI-generated and may not be completely accurate. Please review and verify it against your {nouns}. Selecting fewer {nouns} can help improve accuracy.',
+  },
+  howToWorkWithAi: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.howToWorkWithAi',
+    defaultMessage: 'How to work with AI',
+  },
+  retry2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.retry2',
+    defaultMessage: 'Retry. Writes this answer again from the same {nouns}',
   },
 });

@@ -27,6 +27,8 @@ interface Props {
   // The inputs of the phase now, to say which part of them the answer read.
   allCount: number | undefined;
   countLabel: (count: number) => string;
+  // The input term, plural and in lower case.
+  nouns: string;
   onRetry: () => void;
 }
 
@@ -37,6 +39,7 @@ const AnswerActions = ({
   answer,
   allCount,
   countLabel,
+  nouns,
   onRetry,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -97,7 +100,7 @@ const AnswerActions = ({
       />
       <IconButton
         icon="rotate-ccw-16"
-        aria-label={formatMessage(messages.retry)}
+        aria-label={formatMessage(messages.retry2, { nouns })}
         onPress={onRetry}
       />
       <IconButton

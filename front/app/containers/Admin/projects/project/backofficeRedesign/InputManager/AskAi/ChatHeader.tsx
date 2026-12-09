@@ -66,6 +66,7 @@ const ChatHeader = ({ askAi, chat }: Props) => {
         <MenuTrigger>
           <IconButton
             icon="more-horizontal-16"
+            tone="strong"
             aria-label={formatMessage(messages.chatOptions)}
           />
           <Menu aria-label={formatMessage(messages.chatOptions)}>
@@ -85,11 +86,13 @@ const ChatHeader = ({ askAi, chat }: Props) => {
       <span className={styles.spacer} />
       <IconButton
         icon="minus-16"
+        tone="strong"
         aria-label={formatMessage(messages.minimise)}
         onPress={() => dispatch({ type: 'minimise' })}
       />
       <IconButton
         icon={isExpanded ? 'minimize-2-16' : 'maximize-2-16'}
+        tone="strong"
         aria-label={formatMessage(
           isExpanded ? messages.exitExpand : messages.expand
         )}
@@ -97,6 +100,7 @@ const ChatHeader = ({ askAi, chat }: Props) => {
       />
       <IconButton
         icon="x-16"
+        tone="strong"
         aria-label={formatMessage(messages.closeChat)}
         onPress={() => dispatch({ type: 'close' })}
       />

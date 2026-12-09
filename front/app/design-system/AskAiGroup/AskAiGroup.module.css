@@ -86,7 +86,7 @@
   width: var(--gv-size-28);
   height: var(--gv-size-28);
   border-radius: var(--gv-radius-8);
-  color: var(--gv-icon-tertiary);
+  color: var(--gv-icon-secondary);
   cursor: pointer;
 }
 
