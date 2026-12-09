@@ -427,6 +427,10 @@ da-DK:
       manual_votes: Offline-stemmer
       neutral_reactions_count: Usikker
       participants: Deltagere
+      participation_device_browser: Deltagerens browser
+      participation_device_hash: Deltagerens enheds-id
+      participation_device_os: Deltagerens operativsystem
+      participation_device_type: Deltagerens enhedstype
       participation_location_city: Deltagerens by
       participation_location_country: Deltagerens land
       participation_location_latitude: Deltagerens breddegrad

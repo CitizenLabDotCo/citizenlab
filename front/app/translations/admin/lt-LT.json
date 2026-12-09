@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Naudotojai pagal amžių",
   "app.containers.Admin.projects.project.participation.usersByGender": "Naudotojai pagal lytį",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Gaukite šio projekto dalyvių, turinčių paskyrą, apžvalgą. Anoniminis dalyvavimas nėra apskaitomas.",
+  "app.containers.Admin.projects.project.participationDeviceDescription": "Įrašyti įrenginį, naršyklę ir operacinę sistemą, kurią dalyviai naudoja dalyvaudami šiame projekte, kartu su įrenginio ID, kuris tam pačiam įrenginiui šiame projekte yra vienodas. Tai padeda pastebėti, kai tas pats asmuo dalyvauja kelis kartus. IP adresai nėra saugomi.",
+  "app.containers.Admin.projects.project.participationDeviceTitle": "Dalyvio įrenginys",
   "app.containers.Admin.projects.project.participationLocationDescription": "Fiksuoti apytikslę dalyvių buvimo vietą (miestą, regioną ir šalį), kai jie dalyvauja šiame projekte. IP adresai nėra saugomi.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Dalyvių buvimo vieta",
   "app.containers.Admin.projects.project.petitionFormTitle": "Peticijos forma",

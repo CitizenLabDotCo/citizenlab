@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Nutzer*innen nach Alter",
   "app.containers.Admin.projects.project.participation.usersByGender": "Nutzer*innen nach Geschlecht",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Verschaffen Sie sich einen Überblick über die Teilnehmenden an diesem Projekt, die ein Konto haben. Die anonyme Teilnahme wird nicht berücksichtigt.",
+  "app.containers.Admin.projects.project.participationDeviceDescription": "Erfassen Sie das Gerät, den Browser und das Betriebssystem, das Teilnehmende bei der Teilnahme an diesem Projekt verwenden, zusammen mit einer Geräte-ID, die für ein Gerät innerhalb des Projekts identisch ist. Dies hilft dabei, Mehrfachteilnahmen einer Person zu erkennen. IP-Adressen werden nicht gespeichert.",
+  "app.containers.Admin.projects.project.participationDeviceTitle": "Gerät der Teilnehmenden",
   "app.containers.Admin.projects.project.participationLocationDescription": "Erfassen Sie den ungefähren Standort (Stadt, Region und Land) von Teilnehmenden, wenn diese an diesem Projekt teilnehmen. IP-Adressen werden nicht gespeichert.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Standort der Teilnehmenden",
   "app.containers.Admin.projects.project.petitionFormTitle": "Petitionsformular",

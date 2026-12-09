@@ -493,6 +493,10 @@ ar-MA:
       manual_votes: الأصوات غير المتصلة بالإنترنت
       neutral_reactions_count: غير متأكد
       participants: مشاركون
+      participation_device_browser: متصفح المشارك
+      participation_device_hash: معرف جهاز المشارك
+      participation_device_os: نظام تشغيل المشارك
+      participation_device_type: نوع جهاز المشارك
       participation_location_city: مدينة المشارك
       participation_location_country: بلد المشارك
       participation_location_latitude: خط عرض المشارك

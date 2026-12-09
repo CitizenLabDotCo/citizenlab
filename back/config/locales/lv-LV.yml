@@ -441,6 +441,10 @@ lv-LV:
       manual_votes: Bezsaistes balsojumi
       neutral_reactions_count: Nav zināms
       participants: Dalībnieki
+      participation_device_browser: Dalībnieka pārlūkprogramma
+      participation_device_hash: Dalībnieka ierīces ID
+      participation_device_os: Dalībnieka operētājsistēma
+      participation_device_type: Dalībnieka ierīces veids
       participation_location_city: Dalībnieka pilsēta
       participation_location_country: Dalībnieka valsts
       participation_location_latitude: Dalībnieka ģeogrāfiskais platums

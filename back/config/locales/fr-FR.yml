@@ -441,6 +441,10 @@ fr-FR:
       manual_votes: Votes hors ligne
       neutral_reactions_count: Incertain(e)
       participants: Participants
+      participation_device_browser: Navigateur du participant
+      participation_device_hash: Identifiant d'appareil du participant
+      participation_device_os: Système d'exploitation du participant
+      participation_device_type: Type d'appareil du participant
       participation_location_city: Ville du participant
       participation_location_country: Pays du participant
       participation_location_latitude: Latitude du participant

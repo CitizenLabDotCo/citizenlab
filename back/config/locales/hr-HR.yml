@@ -441,6 +441,10 @@ hr-HR:
       manual_votes: Izvanmrežni glasovi
       neutral_reactions_count: Nisam siguran/sigurna
       participants: Sudionici
+      participation_device_browser: Preglednik sudionika
+      participation_device_hash: ID uređaja sudionika
+      participation_device_os: Operacijski sustav sudionika
+      participation_device_type: Vrsta uređaja sudionika
       participation_location_city: Grad sudionika
       participation_location_country: Država sudionika
       participation_location_latitude: Zemljopisna širina sudionika

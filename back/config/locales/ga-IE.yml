@@ -443,6 +443,10 @@ ga-IE:
       manual_votes: Vótaí as líne
       neutral_reactions_count: Níl mé cinnte
       participants: Rannpháirtithe
+      participation_device_browser: Brabhsálaí an rannpháirtí
+      participation_device_hash: Aitheantas gléis an rannpháirtí
+      participation_device_os: Córas oibriúcháin an rannpháirtí
+      participation_device_type: Cineál gléis an rannpháirtí
       participation_location_city: Cathair an rannpháirtí
       participation_location_country: Tír an rannpháirtí
       participation_location_latitude: Domhanleithead an rannpháirtí

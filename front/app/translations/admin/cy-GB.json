@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Defnyddwyr yn ôl oedran",
   "app.containers.Admin.projects.project.participation.usersByGender": "Defnyddwyr yn ôl rhyw",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Cael trosolwg o'r cyfranogwyr ar y prosiect hwn sydd â chyfrif. Ni chyfrifir cyfranogiad dienw.",
+  "app.containers.Admin.projects.project.participationDeviceDescription": "Cofnodwch y ddyfais, y porwr a'r system weithredu y mae cyfranogwyr yn eu defnyddio wrth gymryd rhan yn y prosiect hwn, gydag ID dyfais sydd yr un fath ar gyfer un ddyfais o fewn y prosiect. Mae hyn yn helpu i nodi un person sy'n cymryd rhan sawl gwaith. Ni chaiff cyfeiriadau IP eu storio.",
+  "app.containers.Admin.projects.project.participationDeviceTitle": "Dyfais y cyfranogwr",
   "app.containers.Admin.projects.project.participationLocationDescription": "Cofnodi lleoliad bras (dinas, rhanbarth a gwlad) cyfranogwyr pan fyddant yn cymryd rhan yn y prosiect hwn. Ni chaiff cyfeiriadau IP eu storio.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Lleoliad y cyfranogwr",
   "app.containers.Admin.projects.project.petitionFormTitle": "Ffurflen ddeiseb",

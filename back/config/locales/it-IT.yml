@@ -439,6 +439,10 @@ it-IT:
       manual_votes: Voti offline
       neutral_reactions_count: Non saprei
       participants: Partecipanti
+      participation_device_browser: Browser del partecipante
+      participation_device_hash: ID dispositivo del partecipante
+      participation_device_os: Sistema operativo del partecipante
+      participation_device_type: Tipo di dispositivo del partecipante
       participation_location_city: Città del partecipante
       participation_location_country: Paese del partecipante
       participation_location_latitude: Latitudine del partecipante

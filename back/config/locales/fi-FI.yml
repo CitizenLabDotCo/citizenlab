@@ -440,6 +440,10 @@ fi-FI:
       manual_votes: Offline-äänet
       neutral_reactions_count: Epävarma
       participants: Osallistujat
+      participation_device_browser: Osallistujan selain
+      participation_device_hash: Osallistujan laitetunnus
+      participation_device_os: Osallistujan käyttöjärjestelmä
+      participation_device_type: Osallistujan laitetyyppi
       participation_location_city: Osallistujan kaupunki
       participation_location_country: Osallistujan maa
       participation_location_latitude: Osallistujan leveysaste

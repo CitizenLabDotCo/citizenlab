@@ -440,6 +440,10 @@ el-GR:
       manual_votes: Ψηφοφορία εκτός σύνδεσης
       neutral_reactions_count: Αβέβαιο
       participants: Συμμετέχοντες
+      participation_device_browser: Πρόγραμμα περιήγησης συμμετέχοντα
+      participation_device_hash: Αναγνωριστικό συσκευής συμμετέχοντα
+      participation_device_os: Λειτουργικό σύστημα συμμετέχοντα
+      participation_device_type: Τύπος συσκευής συμμετέχοντα
       participation_location_city: Πόλη συμμετέχοντα
       participation_location_country: Χώρα συμμετέχοντα
       participation_location_latitude: Γεωγραφικό πλάτος συμμετέχοντα

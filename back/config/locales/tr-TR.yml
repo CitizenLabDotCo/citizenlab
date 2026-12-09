@@ -440,6 +440,10 @@ tr-TR:
       manual_votes: Çevrimdışı oylar
       neutral_reactions_count: Emin değilim
       participants: Katılımcılar
+      participation_device_browser: Katılımcı tarayıcısı
+      participation_device_hash: Katılımcı cihaz kimliği
+      participation_device_os: Katılımcı işletim sistemi
+      participation_device_type: Katılımcı cihaz türü
       participation_location_city: Katılımcı şehri
       participation_location_country: Katılımcı ülkesi
       participation_location_latitude: Katılımcı enlemi
