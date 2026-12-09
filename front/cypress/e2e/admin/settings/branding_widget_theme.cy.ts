@@ -28,7 +28,7 @@ describe('Branding settings: widget theme', () => {
   after(() => {
     cy.apiUpdateAppConfiguration({
       settings: {
-        themed_widgets: { widget_theme: savedWidgetTheme ?? 'editorial' },
+        themed_widgets: { widget_theme: savedWidgetTheme ?? 'friendly' },
       },
     });
   });
@@ -44,31 +44,14 @@ describe('Branding settings: widget theme', () => {
 
     cy.contains('Themed widgets also use this color').should('be.visible');
     cy.contains('choose a theme for themed widgets').should('be.visible');
-    // The preview selects its theme too, not only the radio.
-    cy.get('[data-cy="e2e-widget-theme-preview-friendly"]').click();
+    cy.get('label[for="widget-theme-calm"]').click();
     cy.get('.e2e-submit-wrapper-button').click();
     cy.wait('@saveConfig')
       .its('request.body.settings.themed_widgets.widget_theme')
-      .should('eq', 'friendly');
+      .should('eq', 'calm');
 
     cy.reload();
-    cy.get('#widget-theme-friendly').should('be.checked');
-  });
-
-  it('previews an unsaved accent colour', () => {
-    stubThemedWidgetsFlag(true);
-    cy.visit('/admin/settings/branding');
-
-    cy.get('#color-input-color_secondary').click();
-    cy.get('.chrome-picker input').first().clear().type('0000ff');
-
-    // Magazine's dot, between its two lines, is drawn in the accent colour.
-    cy.get(
-      '[data-cy="e2e-widget-theme-preview-magazine"] [data-cy="e2e-themed-divider-magazine"]'
-    )
-      .children()
-      .eq(1)
-      .should('have.css', 'background-color', 'rgb(0, 0, 255)');
+    cy.get('#widget-theme-calm').should('be.checked');
   });
 
   it('shows nothing new when the feature is off', () => {
@@ -77,7 +60,7 @@ describe('Branding settings: widget theme', () => {
 
     cy.get('#color-input-color_secondary').should('exist');
     cy.get('#tenant-logo-dropzone').should('exist');
-    cy.get('#widget-theme-editorial').should('not.exist');
+    cy.get('#widget-theme-friendly').should('not.exist');
     cy.contains('Themed widgets also use this color').should('not.exist');
     cy.contains('Add your logo and set the platform colors.').should('exist');
   });

@@ -205,7 +205,6 @@ export default ({
 
       <WidgetThemePicker
         value={widgetTheme}
-        colors={colors}
         onChange={handleWidgetThemeChange}
       />
 
