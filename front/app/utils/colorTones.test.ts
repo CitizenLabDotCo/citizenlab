@@ -37,8 +37,8 @@ describe('generateTones', () => {
     }
   );
 
-  it('keeps upper-case input as the exact tone', () => {
-    expect(generateTones('#4008CE')?.exact).toBe('#4008CE');
+  it('gives the exact tone in lower case, like the generated ones', () => {
+    expect(generateTones('#4008CE')?.exact).toBe('#4008ce');
     expect(generateTones('#4008CE')?.deep).toBe('#1e1c55');
   });
 

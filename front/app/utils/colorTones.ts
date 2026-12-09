@@ -97,7 +97,7 @@ export const generateTones = (color: string | null): Tones | null => {
   return {
     pale: fromLch(0.965, Math.min(C * 0.22, 0.035), h),
     soft: fromLch(0.905, Math.min(C * 0.5, 0.075), h),
-    exact: hex,
+    exact: hex.toLowerCase(),
     deep: fromLch(Math.min(L, 0.27), Math.min(C, 0.1), h),
   };
 };
