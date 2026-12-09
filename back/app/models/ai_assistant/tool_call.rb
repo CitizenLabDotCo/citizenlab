@@ -54,7 +54,7 @@ module AIAssistant
 
     delegate :conversation, to: :message
 
-    def expired?
+    def overdue?
       awaiting_user? && created_at < AWAITING_USER_TTL.ago
     end
 

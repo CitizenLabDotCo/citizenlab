@@ -96,10 +96,10 @@ module AIAssistant
 
     # Why the call can't be decided on now, or nil. A call waiting past its TTL expires here.
     def why_not_decidable
-      return :expired if @tool_call.status == 'expired'
+      return :expired if @tool_call.expired?
       return :busy unless @conversation.awaiting_user?
       return :not_awaiting_user unless @tool_call.awaiting_user?
-      return unless @tool_call.expired?
+      return unless @tool_call.overdue?
 
       @conversation.with_lock { @conversation.expire_calls_awaiting_user! }
       :expired
