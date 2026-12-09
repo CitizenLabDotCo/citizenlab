@@ -12,6 +12,7 @@ module Analysis
       @clashes = {}
       @taggings_added = 0
       @skipped = Hash.new(0)
+      @attributes_filled = Hash.new(0)
       @queued_analysis_ids = []
     end
 
@@ -33,6 +34,11 @@ module Analysis
       @skipped[tag_type] += 1
     end
 
+    # Inputs given a sentiment, language or controversial attribute.
+    def add_attributes(counts)
+      counts.each { |column, count| @attributes_filled[column] += count }
+    end
+
     def add_queued(analysis)
       @queued_analysis_ids << analysis.id
     end
@@ -46,6 +52,7 @@ module Analysis
         clashes_with_public_tags: @clashes.values.uniq,
         taggings_added: @taggings_added,
         skipped_tags: @skipped.to_h,
+        attributes_filled: @attributes_filled.to_h,
         queued_analysis_ids: @queued_analysis_ids,
         counts: {
           tags_created: @created.size,

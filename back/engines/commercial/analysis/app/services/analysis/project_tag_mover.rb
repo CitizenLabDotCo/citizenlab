@@ -19,13 +19,13 @@ module Analysis
   # are, so the report builder and Insights keep reading them, and the filters
   # of their saved summaries and questions keep pointing at the analysis tags.
   class ProjectTagMover
+    # Of the other types, platform_topic tags already are project tags, and
+    # sentiment, language and controversial tags become input attributes
+    # (InputAttributeWriter). The rest are skipped.
     MOVED_TYPES = %w[custom nlp_topic].freeze
     # The auto-tagging method of the taggings it adds. Not one of the methods
     # Auto-tag runs, so running Auto-tag again leaves them alone.
     AUTO_TAGGING_METHOD = 'analysis'
-    # platform_topic tags already are project tags, the others are made by AI
-    # for the analysis screen only.
-    SKIPPED_TYPES = (Tag::TAG_TYPES - MOVED_TYPES).freeze
     # Above this, a run moves the analysis in a background job, so one large
     # analysis doesn't hold up the others.
     JOB_TAGGINGS_COUNT = 5_000
@@ -82,7 +82,9 @@ module Analysis
       created_topics = []
 
       ActiveRecord::Base.transaction do
-        analysis.tags.order(:created_at).each do |tag|
+        report.add_attributes(InputAttributeWriter.new.write_tags!(analysis, analysis.source_project))
+
+        analysis.tags.where.not(tag_type: InputAttributeWriter::METHODS).order(:created_at).each do |tag|
           if MOVED_TYPES.exclude?(tag.tag_type)
             report.add_skipped(tag.tag_type)
           elsif !analysis.source_project.ideas.exists?(id: tag.taggings.select(:input_id))

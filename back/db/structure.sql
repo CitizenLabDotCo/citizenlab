@@ -2068,7 +2068,10 @@ CREATE TABLE public.ideas (
     channel character varying DEFAULT 'online'::character varying NOT NULL,
     edited_by_manager_at timestamp(6) without time zone,
     deleted_at timestamp(6) without time zone,
-    deleted_by_id uuid
+    deleted_by_id uuid,
+    sentiment character varying,
+    language character varying,
+    controversial boolean
 );
 
 
@@ -11745,6 +11748,7 @@ ALTER TABLE ONLY public.analysis_questions
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209130000'),
 ('20261209120100'),
 ('20261209100300'),
 ('20261209100100'),

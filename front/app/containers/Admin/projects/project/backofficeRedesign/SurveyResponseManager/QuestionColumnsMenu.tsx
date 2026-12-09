@@ -9,18 +9,29 @@ import useLocalize from 'hooks/useLocalize';
 
 import { useIntl } from 'utils/cl-intl';
 
+import {
+  AI_ATTRIBUTE_LABELS,
+  AiAttributeColumn,
+} from '../InputManager/aiAttributes';
 import inputManagerMessages from '../InputManager/messages';
 import OptionList from '../InputManager/OptionList';
 
 interface Props {
   questions: IFlatCustomField[];
+  /** What Auto-tag found out, offered before the questions. */
+  attributeColumns: AiAttributeColumn[];
   columns: string[];
   onChange: (columns: string[]) => void;
 }
 
 // The input manager's columns menu lists fixed columns; a survey's columns are
 // its questions, so they are picked here and kept in the form's order.
-const QuestionColumnsMenu = ({ questions, columns, onChange }: Props) => {
+const QuestionColumnsMenu = ({
+  questions,
+  attributeColumns,
+  columns,
+  onChange,
+}: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
 
@@ -30,9 +41,10 @@ const QuestionColumnsMenu = ({ questions, columns, onChange }: Props) => {
       : [...columns, key];
 
     onChange(
-      questions
-        .map((question) => question.key)
-        .filter((questionKey) => next.includes(questionKey))
+      [
+        ...attributeColumns,
+        ...questions.map((question) => question.key),
+      ].filter((columnKey) => next.includes(columnKey))
     );
   };
 
@@ -44,10 +56,16 @@ const QuestionColumnsMenu = ({ questions, columns, onChange }: Props) => {
       />
       <OptionList
         aria-label={formatMessage(inputManagerMessages.addColumns)}
-        options={questions.map((question) => ({
-          value: question.key,
-          label: localize(question.title_multiloc),
-        }))}
+        options={[
+          ...attributeColumns.map((column) => ({
+            value: column,
+            label: formatMessage(AI_ATTRIBUTE_LABELS[column]),
+          })),
+          ...questions.map((question) => ({
+            value: question.key,
+            label: localize(question.title_multiloc),
+          })),
+        ]}
         selected={columns}
         onToggle={toggleColumn}
       />

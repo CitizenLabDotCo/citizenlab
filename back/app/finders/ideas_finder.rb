@@ -123,6 +123,25 @@ class IdeasFinder < ApplicationFinder
     moderatable_records.where(channel: channels)
   end
 
+  # What Auto-tag found out about an input is staff data, like its channel.
+  def sentiments_condition(sentiments)
+    return if sentiments.blank?
+
+    moderatable_records.where(sentiment: sentiments)
+  end
+
+  def languages_condition(languages)
+    return if languages.blank?
+
+    moderatable_records.where(language: languages)
+  end
+
+  def controversial_condition(controversial)
+    return if !Utils.to_bool(controversial)
+
+    moderatable_records.where(controversial: true)
+  end
+
   # Spam signals are staff data, so only a moderator's inputs are filtered on them.
   def likely_spam_condition(likely_spam)
     return if !Utils.to_bool(likely_spam)

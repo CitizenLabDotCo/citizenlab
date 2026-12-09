@@ -28,6 +28,7 @@ import { PhaseCounts } from '../usePhaseCounts';
 import usePickerOptions from '../usePickerOptions';
 import { toggled } from '../utils';
 
+import useAiAttributeCategories from './useAiAttributeCategories';
 import useAutoTagsCategory from './useAutoTagsCategory';
 import useChannelCategory from './useChannelCategory';
 import useLikelySpamCategory from './useLikelySpamCategory';
@@ -37,6 +38,9 @@ export type FilterCategoryKey =
   | 'phase'
   | 'source'
   | 'channel'
+  | 'sentiment'
+  | 'language'
+  | 'controversial'
   | 'status'
   | 'assignee'
   | 'tags'
@@ -119,6 +123,11 @@ const useFilterCategories = ({
     inputTerm: phase.attributes.input_term,
     counts: counts?.byTopic,
     untaggedCount: autoTags?.untaggedCount,
+  });
+  const aiAttributeCategories = useAiAttributeCategories({
+    filters,
+    setFilters,
+    counts: counts?.aiAttributes,
   });
   const likelySpamCategory = useLikelySpamCategory({
     isSelected: !!filters.likelySpam,
@@ -245,7 +254,8 @@ const useFilterCategories = ({
   }
 
   if (likelySpamCategory) categories.push(likelySpamCategory);
-  if (autoTags) categories.push(autoTagsCategory);
+  // What Auto-tag found out comes with AI analysis too.
+  if (autoTags) categories.push(autoTagsCategory, ...aiAttributeCategories);
 
   // Proposals only ever belong to the phase they were posted in.
   if (isProposals) return categories;

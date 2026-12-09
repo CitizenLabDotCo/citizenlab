@@ -3,6 +3,7 @@ import { IInputTopicData } from 'api/input_topics/types';
 
 import { useIntl } from 'utils/cl-intl';
 
+import useAiAttributeCategories from '../InputManager/FilterMenu/useAiAttributeCategories';
 import useAutoTagsCategory from '../InputManager/FilterMenu/useAutoTagsCategory';
 import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
 import { FilterCategory } from '../InputManager/FilterMenu/useFilterCategories';
@@ -63,6 +64,11 @@ const useResponseFilterCategories = ({
     counts: counts?.input_topic_id,
     untaggedCount: autoTags?.untaggedCount,
   });
+  const aiAttributeCategories = useAiAttributeCategories({
+    filters,
+    setFilters,
+    counts,
+  });
   const likelySpamCategory = useLikelySpamCategory({
     isSelected: !!filters.likelySpam,
     onChange: (likelySpam) => setFilters({ likelySpam }),
@@ -80,7 +86,8 @@ const useResponseFilterCategories = ({
     channelCategory,
     tagsCategory,
     ...(likelySpamCategory ? [likelySpamCategory] : []),
-    ...(autoTags ? [autoTagsCategory] : []),
+    // What Auto-tag found out comes with AI analysis too.
+    ...(autoTags ? [autoTagsCategory, ...aiAttributeCategories] : []),
     // Offered where the bin is, while it holds something or is shown.
     ...(deletedCount !== undefined && (deletedCount > 0 || filters.deleted)
       ? [deletedCategory]

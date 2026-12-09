@@ -32,6 +32,17 @@ export interface IIdeasFilterCounts {
       };
       /** Only sent to moderators of every counted input. */
       likely_spam?: number;
+      /** What Auto-tag found out. Only sent to moderators of every counted input. */
+      sentiment?: {
+        [sentiment: string]: number;
+      };
+      language?: {
+        [language: string]: number;
+      };
+      controversial?: {
+        true?: number;
+        false?: number;
+      };
       custom_field_answers?: {
         [fieldId: string]: {
           [optionKey: string]: number;

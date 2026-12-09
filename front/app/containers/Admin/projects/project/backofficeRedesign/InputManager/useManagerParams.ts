@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 
 import {
   IdeaChannel,
+  IdeaSentiment,
   ideaSortValues,
   IIdeaQueryParameters,
   Sort,
@@ -10,6 +11,7 @@ import {
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { useSearch } from 'utils/router';
 
+import { isSentiment } from './aiAttributes';
 import { isChannel } from './channels';
 
 export type ReplyFilter = 'awaiting' | 'replied';
@@ -28,6 +30,10 @@ export interface ManagerFilters {
   /** Only inputs without auto tags (internal tags). */
   untagged?: boolean;
   channels: IdeaChannel[];
+  /** What Auto-tag found out about the inputs. */
+  sentiments: IdeaSentiment[];
+  languages: string[];
+  controversial?: boolean;
   reply?: ReplyFilter;
   contentWarnings?: boolean;
   likelySpam?: boolean;
@@ -55,6 +61,9 @@ const NO_REPLACED_FILTERS = {
   topics: undefined,
   untagged: undefined,
   channel: undefined,
+  sentiment: undefined,
+  language: undefined,
+  controversial: undefined,
   feedback_needed: undefined,
   content_warnings: undefined,
   likely_spam: undefined,
@@ -82,6 +91,9 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       topics: list(search.topics),
       untagged: search.untagged === true,
       channels: list(search.channel).filter(isChannel),
+      sentiments: list(search.sentiment).filter(isSentiment),
+      languages: list(search.language),
+      controversial: search.controversial === true,
       reply:
         search.feedback_needed === true
           ? 'awaiting'
@@ -112,6 +124,9 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       input_topics: filters.topics,
       without_internal_input_topics: filters.untagged || undefined,
       channels: filters.channels,
+      sentiments: filters.sentiments,
+      languages: filters.languages,
+      controversial: filters.controversial || undefined,
       feedback_needed: filters.reply === 'awaiting' || undefined,
       official_feedback: filters.reply === 'replied' || undefined,
       content_warnings: filters.contentWarnings || undefined,
@@ -143,6 +158,15 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       }
       if ('channels' in changes) {
         updates.channel = joined(changes.channels ?? []);
+      }
+      if ('sentiments' in changes) {
+        updates.sentiment = joined(changes.sentiments ?? []);
+      }
+      if ('languages' in changes) {
+        updates.language = joined(changes.languages ?? []);
+      }
+      if ('controversial' in changes) {
+        updates.controversial = changes.controversial ? 'true' : undefined;
       }
       if ('reply' in changes) {
         updates.feedback_needed = changes.reply

@@ -8,7 +8,15 @@ module StaffDataFacets
   private
 
   def staff_data_facets
-    [*channel_facets, *likely_spam_facets]
+    [*channel_facets, *likely_spam_facets, *ai_attribute_facets]
+  end
+
+  def ai_attribute_facets
+    [
+      [Facets::Column.new(:sentiment), :sentiments],
+      [Facets::Column.new(:language), :languages],
+      [Facets::Column.new(:controversial), :controversial]
+    ].select { |_facet, filter| moderates_ideas_without_filter?(filter) }
   end
 
   def channel_facets

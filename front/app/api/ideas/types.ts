@@ -77,6 +77,11 @@ export const ideaChannels = [
 
 export type IdeaChannel = (typeof ideaChannels)[number];
 
+// What Auto-tag's sentiment method found out about an input.
+export const ideaSentiments = ['positive', 'negative', 'neutral'] as const;
+
+export type IdeaSentiment = (typeof ideaSentiments)[number];
+
 // Why an input is likely spam: the same text as an earlier input, one of many
 // inputs sent within minutes, random letters, or mostly links.
 export const spamReasons = [
@@ -126,6 +131,12 @@ export interface IIdeaData {
     internal_comments_count: number;
     /** Only sent to moderators of the input's project. */
     channel?: IdeaChannel;
+    /** What Auto-tag found out about the input; null until it ran the
+     * method. Only sent to moderators of the input's project. */
+    sentiment?: IdeaSentiment | null;
+    /** A two-letter language code. */
+    language?: string | null;
+    controversial?: boolean | null;
     /** When a manager last changed a survey response's answers. Only sent to
      * moderators of the input's project. */
     edited_by_manager_at?: string | null;
@@ -315,6 +326,9 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   official_feedback?: boolean;
   imported?: boolean;
   channels?: IdeaChannel[];
+  sentiments?: IdeaSentiment[];
+  languages?: string[];
+  controversial?: boolean;
   likely_spam?: boolean;
   filter_can_moderate?: boolean;
   basket_id?: string;

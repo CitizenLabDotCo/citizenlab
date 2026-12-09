@@ -10,7 +10,6 @@ import VoteProgress from 'design-system/VoteProgress';
 import { IIdeaStatusData } from 'api/idea_statuses/types';
 import { IIdeaData } from 'api/ideas/types';
 
-
 import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
 
@@ -20,6 +19,8 @@ import { useIntl } from 'utils/cl-intl';
 import FormattedBudget from 'utils/currency/FormattedBudget';
 import { timeAgo } from 'utils/dateUtils';
 
+import { AiAttributeColumn, isAiAttributeColumn } from '../aiAttributes';
+import AiAttributeValue from '../AiAttributeValue';
 import AutoTagList from '../AutoTag/AutoTagList';
 import ChannelLabel from '../ChannelLabel';
 import { ColumnKey, COLUMNS } from '../columns';
@@ -84,6 +85,14 @@ const IdeaCell = ({
     );
   }
 
+  if (isAiAttributeColumn(column)) {
+    return (
+      <Cell tone="secondary">
+        <AiAttributeValue column={column} idea={idea} />
+      </Cell>
+    );
+  }
+
   if (column === 'autoTags') {
     return (
       <Cell>
@@ -120,7 +129,10 @@ const IdeaCell = ({
       ));
 
   const values: Record<
-    Exclude<ColumnKey, 'totalVotes' | 'totalPicks' | 'channel' | 'autoTags'>,
+    Exclude<
+      ColumnKey,
+      'totalVotes' | 'totalPicks' | 'channel' | 'autoTags' | AiAttributeColumn
+    >,
     ReactNode
   > = {
     support: (

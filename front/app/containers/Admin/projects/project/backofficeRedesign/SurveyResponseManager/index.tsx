@@ -20,6 +20,10 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
+import {
+  aiAttributeColumns,
+  hasAiAttributeFilters,
+} from '../InputManager/aiAttributes';
 import AskAiPanel from '../InputManager/AskAi/AskAiPanel';
 import AskAiStrip from '../InputManager/AskAi/AskAiStrip';
 import askAiMessages from '../InputManager/AskAi/messages';
@@ -181,6 +185,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     showDeleted ||
     !!searchTerm ||
     filters.channels.length > 0 ||
+    hasAiAttributeFilters(filters) ||
     filters.topics.length > 0 ||
     !!filters.untagged ||
     !!filters.likelySpam ||
@@ -523,6 +528,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             responses={pageResponses}
             questions={questions}
             columns={columns}
+            attributeColumns={aiPlan.hasAnalysis ? [...aiAttributeColumns] : []}
             tagLabels={tagLabels}
             onChangeColumns={setChosenColumns}
             sort={sort}

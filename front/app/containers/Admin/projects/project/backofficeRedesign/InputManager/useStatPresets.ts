@@ -6,6 +6,7 @@ import { UNASSIGNED } from 'components/admin/PostManager/useAssigneeOptions';
 
 import { useIntl } from 'utils/cl-intl';
 
+import { hasAiAttributeFilters } from './aiAttributes';
 import messages from './messages';
 import { ManagerFilters } from './useManagerParams';
 import { PhaseCounts } from './usePhaseCounts';
@@ -41,6 +42,7 @@ export const isOnlyFilter = (filters: ManagerFilters, filter: PresetFilter) =>
   sameValues(filters.assignees, filter.assignees ?? []) &&
   filters.topics.length === 0 &&
   filters.channels.length === 0 &&
+  !hasAiAttributeFilters(filters) &&
   filters.ids.length === 0 &&
   !filters.source;
 

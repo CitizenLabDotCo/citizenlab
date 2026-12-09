@@ -129,13 +129,27 @@ RSpec.describe Analysis::ProjectTagMover do
   end
 
   it 'counts the tags it skips, and keeps platform topic tags as they are' do
-    create(:tag, analysis: analysis, tag_type: 'language', name: 'en')
-    create(:tag, analysis: analysis, tag_type: 'sentiment', name: 'positive')
     create(:tag, analysis: analysis, tag_type: 'platform_topic', name: 'Mobility')
 
     report = move
 
-    expect(report[:skipped_tags]).to eq('language' => 1, 'sentiment' => 1, 'platform_topic' => 1)
+    expect(report[:skipped_tags]).to eq('platform_topic' => 1)
+    expect(project.input_topics.count).to eq 2
+  end
+
+  it 'fills the sentiment, language and controversial attributes instead of making tags for them, keeping ones set before' do
+    create(:tagging, input: ideas.first, tag: create(:tag, analysis: analysis, tag_type: 'language', name: 'nl'))
+    create(:tagging, input: ideas.first, tag: create(:tag, analysis: analysis, tag_type: 'sentiment', name: 'sentiment +'))
+    create(:tagging, input: ideas.second, tag: create(:tag, analysis: analysis, tag_type: 'sentiment', name: 'sentiment -'))
+    create(:tagging, input: ideas.second, tag: create(:tag, analysis: analysis, tag_type: 'controversial', name: 'Controversial'))
+    ideas.second.update_columns(sentiment: 'neutral')
+
+    report = move
+
+    expect(ideas.map { |idea| idea.reload.slice(:sentiment, :language, :controversial).values })
+      .to eq [['positive', 'nl', nil], ['neutral', nil, true]]
+    expect(report[:attributes_filled]).to eq(language: 1, sentiment: 1, controversial: 1)
+    expect(report[:skipped_tags]).to eq({})
     expect(project.input_topics.count).to eq 2
   end
 

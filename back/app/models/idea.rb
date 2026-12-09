@@ -42,6 +42,9 @@
 #  edited_by_manager_at            :datetime
 #  deleted_at                      :datetime
 #  deleted_by_id                   :uuid
+#  sentiment                       :string
+#  language                        :string
+#  controversial                   :boolean
 #
 # Indexes
 #
@@ -84,6 +87,10 @@ class Idea < ApplicationRecord
 
   # How an input reached the platform. `spreadsheet` is an Excel or CSV import.
   CHANNELS = %w[online paper spreadsheet email whatsapp sms audio phone].freeze
+
+  # What Auto-tag finds out about an input, for managers only (see
+  # Analysis::InputAttributeWriter).
+  SENTIMENTS = %w[positive negative neutral].freeze
 
   # `SanitizationService` features allowed in the body, shared with anything that re-sanitizes a
   # stored body (e.g. machine translations). The idea editor offers no button, but many stored ideas
@@ -197,6 +204,8 @@ class Idea < ApplicationRecord
 
   validates :publication_status, presence: true, inclusion: { in: PUBLICATION_STATUSES }
   validates :channel, inclusion: { in: CHANNELS }
+  validates :sentiment, inclusion: { in: SENTIMENTS }, allow_nil: true
+  validates :language, format: { with: /\A[a-z]{2}\z/ }, allow_nil: true
 
   validates :title_multiloc, presence: true, multiloc: { presence: true }, if: :title_multiloc_required?
   validates :body_multiloc, multiloc: { presence: false, html: true }

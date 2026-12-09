@@ -42,6 +42,11 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
     can_moderate?(object, params)
   }
 
+  # What Auto-tag found out about the input.
+  attributes :sentiment, :language, :controversial, if: proc { |object, params|
+    can_moderate?(object, params)
+  }
+
   attribute :edited_by_manager_at, if: proc { |object, params|
     can_moderate?(object, params)
   }

@@ -11,6 +11,8 @@ import useLocale from 'hooks/useLocale';
 import { useIntl } from 'utils/cl-intl';
 import { timeAgo } from 'utils/dateUtils';
 
+import { AiAttributeColumn } from '../InputManager/aiAttributes';
+import AiAttributeValue from '../InputManager/AiAttributeValue';
 import AutoTagList from '../InputManager/AutoTag/AutoTagList';
 import autoTagMessages from '../InputManager/AutoTag/messages';
 import ChannelLabel from '../InputManager/ChannelLabel';
@@ -30,6 +32,7 @@ import useRespondentName from './useRespondentName';
 interface Props {
   response: IIdeaData;
   columns: IFlatCustomField[];
+  attributeColumns: AiAttributeColumn[];
   /** The project's tag names, by id. */
   tagLabels: Map<string, string>;
   active: boolean;
@@ -39,6 +42,7 @@ interface Props {
 const ResponseRow = ({
   response,
   columns,
+  attributeColumns,
   tagLabels,
   active,
   onOpen,
@@ -96,6 +100,11 @@ const ResponseRow = ({
           label={formatMessage(autoTagMessages.autoTags)}
         />
       </Cell>
+      {attributeColumns.map((column) => (
+        <Cell key={column} tone="secondary">
+          <AiAttributeValue column={column} idea={response} />
+        </Cell>
+      ))}
       {columns.map((question) => (
         <Cell key={question.key}>
           <span className={styles.answer}>
