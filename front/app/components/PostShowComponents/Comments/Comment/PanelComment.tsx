@@ -59,10 +59,10 @@ const PanelComment = ({
     <CommentRow
       avatar={
         initial ? (
-          <Avatar size={24} initials={initial} tone="muted" />
+          <Avatar size={28} initials={initial} tone="muted" />
         ) : (
           <Avatar
-            size={24}
+            size={28}
             content="image"
             alt={formatMessage(userNameMessages.anonymous)}
           />
@@ -76,7 +76,8 @@ const PanelComment = ({
             userId={authorId}
             isLinkToProfile={!!authorId}
             color="var(--gv-text-primary)"
-            fontSize={13}
+            fontSize={12}
+            fontWeight={500}
             anonymous={attributes.anonymous}
           />
           {authorCanModerate && (

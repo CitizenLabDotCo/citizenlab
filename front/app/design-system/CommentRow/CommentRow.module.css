@@ -2,12 +2,14 @@
   display: flex;
   align-items: flex-start;
   gap: var(--gv-space-12);
+  padding: var(--gv-space-12);
+  border-radius: var(--gv-radius-8);
 }
 
 /* Lines the reply up with its parent's text: the avatar and the gap. */
 .reply {
-  margin-top: var(--gv-space-16);
-  margin-left: calc(var(--gv-size-24) + var(--gv-space-12));
+  margin-top: var(--gv-space-4);
+  margin-left: calc(var(--gv-size-28) + var(--gv-space-12));
 }
 
 .content {
@@ -19,7 +21,7 @@
 }
 
 .header {
-  composes: ui from '../typography.module.css';
+  composes: small from '../typography.module.css';
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -30,6 +32,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--gv-space-6);
+  font-weight: var(--gv-font-weight-medium);
   color: var(--gv-text-primary);
 }
 
@@ -43,15 +46,17 @@
   overflow-wrap: anywhere;
 }
 
+/* 8 under the text: the content's 4 and 4 more. */
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gv-space-16);
+  margin-top: var(--gv-space-4);
 }
 
 .action {
-  composes: ui from '../typography.module.css';
+  composes: small from '../typography.module.css';
   composes: ringOutside from '../focus.module.css';
   border-radius: var(--gv-radius-4);
   color: var(--gv-text-secondary);
