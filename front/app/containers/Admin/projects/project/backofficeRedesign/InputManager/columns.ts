@@ -141,7 +141,7 @@ export const getColumns = (
     ]);
     return {
       available,
-      initial: ['support', 'status', 'comments', 'timeLeft'],
+      initial: ['support', 'status', 'channel', 'comments', 'timeLeft'],
     };
   }
 

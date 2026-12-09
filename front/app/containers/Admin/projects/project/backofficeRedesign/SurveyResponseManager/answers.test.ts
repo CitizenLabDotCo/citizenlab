@@ -132,14 +132,23 @@ describe('question lists', () => {
     field('age', 'number'),
   ];
 
-  it('offers short answers as columns and shows the first three', () => {
+  it('offers short answers as columns and shows them', () => {
     expect(columnQuestions(fields).map(({ key }) => key)).toEqual([
       'colour',
       'score',
       'wish',
       'age',
     ]);
-    expect(initialColumns(fields)).toEqual(['colour', 'score', 'wish']);
+    expect(initialColumns(fields)).toEqual(['colour', 'score', 'wish', 'age']);
+  });
+
+  it('shows the first ten short answers', () => {
+    const many = Array.from({ length: 12 }, (_, index) =>
+      field(`q${index}`, 'text')
+    );
+    expect(initialColumns(many)).toEqual(
+      many.slice(0, 10).map(({ key }) => key)
+    );
   });
 
   it('shows the text answers in the panel', () => {

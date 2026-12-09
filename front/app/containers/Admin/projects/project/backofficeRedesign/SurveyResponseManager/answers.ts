@@ -28,7 +28,8 @@ const PANEL_TYPES: ICustomFieldInputType[] = [
   'matrix_linear_scale',
 ];
 
-const INITIAL_COLUMN_COUNT = 3;
+// The list scrolls sideways, so most surveys show every question at first.
+const INITIAL_COLUMN_COUNT = 10;
 
 export const columnQuestions = (fields: IFlatCustomField[]) =>
   fields.filter(
