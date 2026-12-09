@@ -146,6 +146,24 @@ export default ({
         />
       </SectionDescription>
 
+      <SectionField key={'logo'}>
+        <SubSectionTitle>
+          <FormattedMessage {...messages.logo} />
+        </SubSectionTitle>
+        <ImagesDropzone
+          id="tenant-logo-dropzone"
+          acceptedFileTypes={{
+            'image/*': ['.jpg', '.jpeg', '.png', '.gif'],
+          }}
+          images={logo}
+          imagePreviewRatio={1}
+          maxImagePreviewWidth="150px"
+          objectFit="contain"
+          onAdd={handleLogoOnAdd}
+          onRemove={handleLogoOnRemove}
+        />
+      </SectionField>
+
       <SubSectionTitle className="intercom-settings-tab-branding-colors">
         <FormattedMessage {...messages.colorsTitle} />
       </SubSectionTitle>
@@ -210,24 +228,6 @@ export default ({
         value={widgetTheme}
         onChange={handleWidgetThemeChange}
       />
-
-      <SectionField key={'logo'}>
-        <SubSectionTitle>
-          <FormattedMessage {...messages.logo} />
-        </SubSectionTitle>
-        <ImagesDropzone
-          id="tenant-logo-dropzone"
-          acceptedFileTypes={{
-            'image/*': ['.jpg', '.jpeg', '.png', '.gif'],
-          }}
-          images={logo}
-          imagePreviewRatio={1}
-          maxImagePreviewWidth="150px"
-          objectFit="contain"
-          onAdd={handleLogoOnAdd}
-          onRemove={handleLogoOnRemove}
-        />
-      </SectionField>
     </Section>
   );
 };
