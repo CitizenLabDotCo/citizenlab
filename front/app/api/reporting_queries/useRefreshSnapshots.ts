@@ -22,7 +22,6 @@ const useRefreshSnapshots = () => {
     mutationFn: refreshSnapshots,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: reportingQueryKeys.items() });
-      // A refresh is an entry in the report's version history.
       queryClient.invalidateQueries({ queryKey: reportEditsKeys.lists() });
     },
   });

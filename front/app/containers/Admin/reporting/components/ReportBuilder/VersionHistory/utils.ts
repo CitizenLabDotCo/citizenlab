@@ -3,12 +3,12 @@ import { differenceInCalendarDays, startOfDay } from 'date-fns';
 import { ReportEdit } from 'api/report_edits/types';
 
 export type DayGroup = {
-  // The start of the local day the entries were last changed on.
+  // Start of the local day.
   day: Date;
   edits: ReportEdit[];
 };
 
-// Keeps the order of the entries, which arrive newest first.
+// Expects entries sorted newest first.
 export const groupByDay = (edits: ReportEdit[]): DayGroup[] =>
   edits.reduce<DayGroup[]>((groups, edit) => {
     const day = startOfDay(new Date(edit.attributes.ended_at));

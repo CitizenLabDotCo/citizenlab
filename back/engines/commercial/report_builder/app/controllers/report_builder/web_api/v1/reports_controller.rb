@@ -124,7 +124,6 @@ module ReportBuilder
           ).serializable_hash
         end
 
-        # The report's version history: who changed it and when, newest first.
         def edits
           render json: linked_json(
             paginate(report.edits.latest_first.includes(:user)),

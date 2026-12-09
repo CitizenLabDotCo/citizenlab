@@ -64,7 +64,6 @@ module ContentBuilder
               snapshot
             end
           end
-          # A refresh that had nothing to replace changed nothing in the report.
           if report && refreshed.any?
             ReportBuilder::SideFxReportService.new.after_refresh_data(report, current_user)
           end

@@ -16,8 +16,7 @@ const fetchReportEdits = (reportId: string, pageNumber: number) =>
     queryParams: { 'page[number]': pageNumber, 'page[size]': PAGE_SIZE },
   });
 
-// A report's version history, newest first, a page at a time. Fetched again on
-// every mount: saves and AI runs add entries, and neither invalidates this list.
+// Refetched on every mount: saves and AI runs don't invalidate it.
 const useReportEdits = (reportId: string) =>
   useInfiniteQuery<
     ReportEdits,

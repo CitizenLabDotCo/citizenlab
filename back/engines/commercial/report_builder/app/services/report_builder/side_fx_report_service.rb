@@ -30,12 +30,10 @@ module ReportBuilder
       Edit.record(report, user: user, source: 'ai', kind: 'generation')
     end
 
-    # The LLM changed the report in a chat turn that this user asked for.
     def after_revise(report, user)
       Edit.record(report, user: user, source: 'ai', kind: 'content')
     end
 
-    # The user replaced the stored answers of the report's queries with today's.
     def after_refresh_data(report, user)
       record_edit(report, user, 'data_refresh')
     end

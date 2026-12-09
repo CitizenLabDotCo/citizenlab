@@ -23,20 +23,13 @@
 #  fk_rails_...  (user_id => users.id)
 #
 module ReportBuilder
-  # One entry of a report's version history. An entry stands for every change of one
-  # kind that one person made, or had the AI make, without a long pause: it starts at
-  # created_at and its last change is at updated_at.
+  # A version history entry: a batch of changes, from created_at to updated_at.
   class Edit < ::ApplicationRecord
-    # Who changed the report. For 'ai', user is the person who asked for the change.
+    # For 'ai', user is the person who asked.
     SOURCES = %w[human ai].freeze
-    # 'content' is the report's layout, 'details' its name and other settings,
-    # 'generation' the AI writing the whole report, and 'data_refresh' the stored
-    # answers of the report's queries being replaced with today's.
+    # content: the layout. details: name and settings.
     KINDS = %w[content details generation data_refresh].freeze
 
-    # A change this soon after the report's latest entry joins it, when it is by the
-    # same person and of the same source and kind. Saving every few minutes would
-    # otherwise fill the history with near-identical entries.
     BATCH_WINDOW = 10.minutes
 
     belongs_to :report
@@ -45,12 +38,10 @@ module ReportBuilder
     validates :source, inclusion: { in: SOURCES }
     validates :kind, inclusion: { in: KINDS }
 
-    # The id settles the order of entries changed at the same moment, so that pages
-    # do not repeat or skip one.
+    # id breaks ties, so pagination is stable.
     scope :latest_first, -> { order(updated_at: :desc, id: :desc) }
 
-    # Never raises: the change itself is already saved, and a missing history entry
-    # is no reason to fail a save or a paid AI run.
+    # Never raises: a missing entry must not fail a save or an AI run.
     def self.record(report, user:, source:, kind:)
       latest = report.edits.latest_first.first
       if latest&.continued_by?(user, source, kind)

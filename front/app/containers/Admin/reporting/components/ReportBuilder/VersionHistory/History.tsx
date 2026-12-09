@@ -80,7 +80,6 @@ const History = ({ reportId }: Props) => {
     if (age === 0) return formatMessage(messages.today);
     if (age === 1) return formatMessage(messages.yesterday);
 
-    // The history goes back as far as the report does, so an older year is named.
     const year =
       day.getFullYear() === now.getFullYear() ? undefined : 'numeric';
     return formatDate(day, { day: 'numeric', month, year });

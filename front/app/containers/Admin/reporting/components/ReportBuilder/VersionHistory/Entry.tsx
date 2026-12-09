@@ -12,7 +12,7 @@ import messages from './messages';
 
 interface Props {
   edit: ReportEdit;
-  // "Today", "Yesterday" or a date: the day of the entry's last change.
+  // "Today", "Yesterday" or a date.
   dayLabel: string;
   byCurrentUser: boolean;
 }
@@ -57,7 +57,7 @@ const Entry = ({ edit, dayLabel, byCurrentUser }: Props) => {
       py="16px"
       borderBottom={`1px solid ${colors.divider}`}
     >
-      {/* The AI's icon takes the space of an avatar, so the text lines up. */}
+      {/* Fixed size, so AI and avatar entries line up. */}
       <Box
         display="flex"
         flexShrink={0}

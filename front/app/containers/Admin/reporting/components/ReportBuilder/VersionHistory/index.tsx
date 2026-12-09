@@ -31,8 +31,6 @@ interface Props {
   onClose: () => void;
 }
 
-// Sits in the right rail, over the chat and the widget settings, and looks like
-// the settings panel.
 const VersionHistory = ({ reportId, opened, onClose }: Props) => {
   if (!opened) return null;
 
