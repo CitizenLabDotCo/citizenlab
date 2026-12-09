@@ -289,6 +289,16 @@ describe ImpactStatsService, :clear_cache do
       end
     end
 
+    it 'dates the figures from the start of the calculation' do
+      allow(ProjectPolicy::Scope).to receive(:new).and_wrap_original do |original, *args|
+        travel(10.seconds)
+        original.call(*args)
+      end
+
+      started = Time.current
+      expect(service.answer(scope_type: 'platform')[:calculated_at]).to be_within(1.second).of(started)
+    end
+
     context 'when the saved answer is older than five minutes' do
       let(:start) { Time.current }
 

@@ -52,7 +52,9 @@ class ImpactStatsService
     return saved.merge(refreshing: false) if saved && saved[:calculated_at] > FRESH_FOR.ago
     return saved.merge(refreshing: true) if saved && !claim_refresh(scope_type, include_unlisted)
 
-    answer = { figures: calculate(include_unlisted), calculated_at: Time.current }
+    # Taken before calculating, as the queries read the data from that moment on.
+    calculated_at = Time.current
+    answer = { figures: calculate(include_unlisted), calculated_at: calculated_at }
     Rails.cache.write(cache_key('saved', scope_type, include_unlisted), answer, expires_in: KEPT_FOR)
     answer.merge(refreshing: false)
   end
