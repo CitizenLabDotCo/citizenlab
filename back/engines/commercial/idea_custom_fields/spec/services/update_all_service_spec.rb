@@ -284,6 +284,18 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(text.reload.logic).to eq('display' => condition)
     end
 
+    it 'saves a display condition and jumps on a sentiment question' do
+      sentiment = create(:custom_field_sentiment_linear_scale, resource: custom_form)
+      condition = { 'field' => sentiment.id, 'op' => 'one_of', 'value' => [1, 2] }
+      jumps = [{ 'when' => { 'field' => sentiment.id, 'op' => 'eq', 'value' => 5 }, 'goto' => 'end' }]
+
+      result = save([params(page1, { jumps: jumps }), select_params, params(sentiment), params(text, { display: condition }), params(page2), params(end_page)])
+
+      expect(result).to be_success
+      expect(page1.reload.logic).to eq('jumps' => jumps)
+      expect(text.reload.logic).to eq('display' => condition)
+    end
+
     it 'refuses display conditions the builder cannot show, and saves nothing' do
       result = save([
         params(page1), select_params,
