@@ -8,7 +8,7 @@ import { IIdeaData, Sort } from 'api/ideas/types';
 import { useIntl } from 'utils/cl-intl';
 
 import { ColumnKey } from '../columns';
-import headerSelectionHandler from '../headerSelection';
+import headerSelectionHandler, { allSelectedState } from '../headerSelection';
 import LoadingMore from '../LoadingMore';
 import messages from '../messages';
 import useInputTermLabels from '../useInputTermLabels';
@@ -74,6 +74,7 @@ const IdeaTable = ({
   const handleSelection = headerSelectionHandler({
     shownIds,
     selectedIds,
+    total,
     onSelectShown,
     onSelectAll,
     onClearSelection,
@@ -88,6 +89,7 @@ const IdeaTable = ({
       selection={{
         selectedKeys: shownIds.filter((id) => selectedIds.has(id)),
         onSelectionChange: handleSelection,
+        allSelected: allSelectedState(selectedIds, total),
         selectAll: formatMessage(messages.selectAllTerms, {
           inputTerm,
           count: total ?? ideas.length,

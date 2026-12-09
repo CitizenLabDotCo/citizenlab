@@ -73,7 +73,11 @@ const Table = ({
     <SelectionLabelsContext.Provider
       value={
         selection
-          ? { selectAll: selection.selectAll, selectRow: selection.selectRow }
+          ? {
+              selectAll: selection.selectAll,
+              selectRow: selection.selectRow,
+              allSelected: selection.allSelected,
+            }
           : null
       }
     >

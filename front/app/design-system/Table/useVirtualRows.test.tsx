@@ -16,9 +16,11 @@ const ids = Array.from({ length: 300 }, (_, index) => `input-${index}`);
 const LongList = ({
   onNearEnd = () => {},
   activeId,
+  allSelected,
 }: {
   onNearEnd?: () => void;
   activeId?: string;
+  allSelected?: 'all' | 'some' | 'none';
 }) => {
   const { indexes, scrollArea } = useVirtualRows({
     ids,
@@ -35,6 +37,7 @@ const LongList = ({
         onSelectionChange: () => {},
         selectAll: 'Select all inputs',
         selectRow: 'Select input',
+        allSelected,
       }}
     >
       <TableHeader>
@@ -109,5 +112,13 @@ describe('Table scroll area', () => {
 
     const tops = scrollTo.mock.calls.map(([options]) => options.top);
     expect(Math.max(...tops)).toBeGreaterThan(0);
+  });
+
+  it('shows the header part-ticked when told only some of the list is', () => {
+    render(<LongList allSelected="some" />);
+
+    expect(
+      screen.getByRole('checkbox', { name: 'Select all inputs' })
+    ).toHaveProperty('indeterminate', true);
   });
 });

@@ -19,7 +19,9 @@ import {
   AI_ATTRIBUTE_LABELS,
   AiAttributeColumn,
 } from '../InputManager/aiAttributes';
-import headerSelectionHandler from '../InputManager/headerSelection';
+import headerSelectionHandler, {
+  allSelectedState,
+} from '../InputManager/headerSelection';
 import LoadingMore from '../InputManager/LoadingMore';
 import inputManagerMessages from '../InputManager/messages';
 
@@ -96,6 +98,7 @@ const ResponseTable = ({
   const handleSelection = headerSelectionHandler({
     shownIds,
     selectedIds,
+    total,
     onSelectShown,
     onSelectAll,
     onClearSelection,
@@ -110,6 +113,7 @@ const ResponseTable = ({
       selection={{
         selectedKeys: shownIds.filter((id) => selectedIds.has(id)),
         onSelectionChange: handleSelection,
+        allSelected: allSelectedState(selectedIds, total),
         selectAll: formatMessage(inputManagerMessages.selectAllTerms, {
           inputTerm: 'response',
           count: total ?? responses.length,
