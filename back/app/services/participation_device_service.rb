@@ -6,7 +6,7 @@ class ParticipationDeviceService
       return if remote_ip.blank?
       return unless enabled_for?(trackable.project) && ParticipationTrackingService.track?(trackable)
 
-      browser = Browser.new(user_agent.to_s)
+      browser = DeviceTypeService.browser(user_agent)
       ParticipationDevice.create!(
         trackable: trackable,
         device_hash: ParticipationDevice.hash_device(trackable.project.id, remote_ip, user_agent),

@@ -10,7 +10,7 @@ module ImpactTracking
       before_action :set_current_session, only: %i[upgrade]
 
       def create
-        browser = Browser.new(request.user_agent)
+        browser = DeviceTypeService.browser(request.user_agent)
         device_type = DeviceTypeService.device_type(browser)
         browser_name = browser.name
         os_name = browser.platform.name

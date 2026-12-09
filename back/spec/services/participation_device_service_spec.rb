@@ -29,6 +29,19 @@ RSpec.describe ParticipationDeviceService do
       )
     end
 
+    it 'still names the browser for a user agent over the parser size limit' do
+      long_user_agent = "#{iphone} #{'x' * Browser.user_agent_size_limit}"
+
+      described_class.track(idea, '1.2.3.4', long_user_agent)
+
+      expect(idea.reload.participation_device).to have_attributes(
+        device_hash: ParticipationDevice.hash_device(project.id, '1.2.3.4', long_user_agent),
+        device_type: 'mobile',
+        browser_name: 'Safari',
+        os_name: 'iOS (iPhone)'
+      )
+    end
+
     it 'does nothing for an anonymous post' do
       comment = create(:comment, idea: idea, anonymous: true)
 
