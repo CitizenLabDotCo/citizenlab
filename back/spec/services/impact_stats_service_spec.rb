@@ -278,5 +278,73 @@ describe ImpactStatsService, :clear_cache do
       expect(figures[:ideas]).to eq 1
       expect(figures(include_unlisted: true)[:ideas]).to eq 2
     end
+
+    it 'says when the figures were calculated, and that they are not being refreshed' do
+      calculated_at = freeze_time { service.answer(scope_type: 'platform')[:calculated_at] }
+
+      travel(1.minute) do
+        answer = service.answer(scope_type: 'platform')
+        expect(answer[:calculated_at]).to eq calculated_at
+        expect(answer[:refreshing]).to be false
+      end
+    end
+
+    context 'when the saved answer is older than five minutes' do
+      let(:start) { Time.current }
+
+      before do
+        create(:idea, project: project)
+        travel_to(start) { figures }
+        create(:idea, project: project)
+      end
+
+      it 'gives the old answer to requests that arrive while one request refreshes it' do
+        allow(service).to receive(:calculate).and_wrap_original do |original, *args|
+          during_refresh = described_class.new.answer(scope_type: 'platform')
+          expect(during_refresh[:figures][:ideas]).to eq 1
+          expect(during_refresh[:refreshing]).to be true
+          original.call(*args)
+        end
+
+        travel_to(start + 5.minutes + 1.second) do
+          answer = service.answer(scope_type: 'platform')
+          expect(answer[:figures][:ideas]).to eq 2
+          expect(answer[:refreshing]).to be false
+        end
+        expect(service).to have_received(:calculate).once
+      end
+
+      it 'gives an answer up to a day old while a refresh is under way' do
+        travel_to(start + 23.hours) do
+          service.send(:claim_refresh, 'platform', false)
+          expect(ProjectPolicy::Scope).not_to receive(:new)
+
+          expect(figures[:ideas]).to eq 1
+        end
+      end
+
+      it 'calculates again once the saved answer is more than a day old' do
+        travel_to(start + 1.day + 1.second) do
+          service.send(:claim_refresh, 'platform', false)
+
+          expect(figures[:ideas]).to eq 2
+        end
+      end
+
+      it 'lets another request retry 30 seconds after a refresh fails' do
+        calls = 0
+        allow(ProjectPolicy::Scope).to receive(:new).and_wrap_original do |original, *args|
+          calls += 1
+          raise 'calculation failed' if calls == 1
+
+          original.call(*args)
+        end
+
+        travel_to(start + 6.minutes) { expect { figures }.to raise_error('calculation failed') }
+        travel_to(start + 6.minutes + 29.seconds) { expect(figures[:ideas]).to eq 1 }
+        expect(calls).to eq 1
+        travel_to(start + 6.minutes + 31.seconds) { expect(figures[:ideas]).to eq 2 }
+      end
+    end
   end
 end
