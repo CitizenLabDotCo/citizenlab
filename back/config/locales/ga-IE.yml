@@ -190,6 +190,24 @@ ga-IE:
       logic_if_not_answered_go_to: Mura bhfreagair tú Ceist %{question}, téigh go dtí <strong>%{section}</strong> ina dhiaidh sin.
       logic_no_further_questions: Bunaithe ar do chuid freagraí, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt.
       logic_section: Rannán %{letter}
+      logic_show_question_if_absent: Ná freagair an cheist seo ach amháin <strong>mura</strong> d'fhreagair tú Ceist %{question}.
+      logic_show_question_if_answered_option: Ná freagair an cheist seo ach amháin má d'fhreagair tú <strong>%{option}</strong> do Cheist %{question}.
+      logic_show_question_if_answered_other_than_option: "Ná freagair an cheist seo ach amháin má d'fhreagair tú Ceist %{question}, ach <strong>nach</strong> le <strong>%{option}</strong> a d'fhreagair tú í."
+      logic_show_question_if_contains_all: 'Ná freagair an cheist seo ach amháin má thicáil tú iad seo go léir do Cheist %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Ná freagair an cheist seo ach amháin má thicáil tú ceann amháin ar a laghad díobh seo do Cheist %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: "Ná freagair an cheist seo ach amháin má d'fhreagair tú Ceist %{question}, ach nár roghnaigh tú aon cheann díobh seo: <strong>%{options}</strong>."
+      logic_show_question_if_one_of: 'Ná freagair an cheist seo ach amháin más ceann díobh seo a leanas an freagra a thug tú ar Cheist %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Ná freagair an cheist seo ach amháin má d'fhreagair tú Ceist %{question}.
+      logic_show_question_if_ticked_option: Ná freagair an cheist seo ach amháin má thicáil tú <strong>%{option}</strong> do Cheist %{question}.
+      logic_show_section_if_absent: Ná líon an chuid seo isteach ach amháin <strong>mura</strong> ndearna tú Ceist %{question} a fhreagairt.
+      logic_show_section_if_answered_option: Ná líon an chuid seo isteach ach amháin má d'fhreagair tú <strong>%{option}</strong> do Cheist %{question}.
+      logic_show_section_if_answered_other_than_option: "Ná líon an chuid seo ach amháin má d'fhreagair tú Ceist %{question}, ach <strong>nach</strong> le <strong>%{option}</strong> a d'fhreagair tú í."
+      logic_show_section_if_contains_all: 'Ná líon an chuid seo ach amháin má thicáil tú iad seo go léir do Cheist %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Ná líon an chuid seo ach amháin má thicáil tú ceann amháin ar a laghad díobh seo do Cheist %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: "Ná líon an chuid seo ach amháin má d'fhreagair tú Ceist %{question}, ach nár roghnaigh tú aon cheann díobh seo: <strong>%{options}</strong>."
+      logic_show_section_if_one_of: 'Ná líon an chuid seo ach amháin más ceann díobh seo a leanas an freagra a thug tú ar Cheist %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Ná líon an chuid seo ach amháin má d'fhreagair tú Ceist %{question}.
+      logic_show_section_if_ticked_option: Ná líon an chuid seo ach amháin má thicáil tú <strong>%{option}</strong> do Cheist %{question}.
       matrix_print_description: I ngach sraith, marcáil ciorcal amháin le cros chun do rogha a léiriú.
       multipoint_print_description: Tarraing X ar an léarscáil thíos do gach suíomh ar mian leat a chur leis, le do thoil.
       optional: roghnach

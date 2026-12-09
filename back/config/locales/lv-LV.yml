@@ -188,6 +188,24 @@ lv-LV:
       logic_if_not_answered_go_to: Ja neatbildējāt uz jautājumu %{question}, tālāk dodieties uz <strong>%{section}</strong>.
       logic_no_further_questions: Pamatojoties uz jūsu atbildēm, jums <strong>nav</strong> jāatbild uz turpmākajiem jautājumiem.
       logic_section: Sadaļa %{letter}
+      logic_show_question_if_absent: Atbildiet uz šo jautājumu tikai tad, ja <strong>neatbildējāt</strong> uz jautājumu %{question}.
+      logic_show_question_if_answered_option: Atbildiet uz šo jautājumu tikai tad, ja uz jautājumu %{question} atbildējāt <strong>%{option}</strong>.
+      logic_show_question_if_answered_other_than_option: Atbildiet uz šo jautājumu tikai tad, ja atbildējāt uz jautājumu %{question}, bet <strong>ne</strong> ar <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Atbildiet uz šo jautājumu tikai tad, ja jautājumā %{question} atzīmējāt visas šīs atbildes: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Atbildiet uz šo jautājumu tikai tad, ja pie jautājuma %{question} atzīmējāt vismaz vienu no šiem: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Atbildiet uz šo jautājumu tikai tad, ja atbildējāt uz jautājumu %{question}, bet ne ar vienu no: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Atbildiet uz šo jautājumu tikai tad, ja jūsu atbilde uz jautājumu %{question} bija viena no: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Atbildiet uz šo jautājumu tikai tad, ja atbildējāt uz jautājumu %{question}.
+      logic_show_question_if_ticked_option: Atbildiet uz šo jautājumu tikai tad, ja jautājumā %{question} atzīmējāt <strong>%{option}</strong>.
+      logic_show_section_if_absent: Aizpildiet šo sadaļu tikai tad, ja <strong>neatbildējāt</strong> uz jautājumu %{question}.
+      logic_show_section_if_answered_option: Aizpildiet šo sadaļu tikai tad, ja uz jautājumu %{question} atbildējāt <strong>%{option}</strong>.
+      logic_show_section_if_answered_other_than_option: Aizpildiet šo sadaļu tikai tad, ja atbildējāt uz jautājumu %{question}, bet <strong>ne</strong> ar <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Aizpildiet šo sadaļu tikai tad, ja jautājumā %{question} atzīmējāt visas šīs atbildes: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Aizpildiet šo sadaļu tikai tad, ja jautājumā %{question} atzīmējāt vismaz vienu no šīm: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Aizpildiet šo sadaļu tikai tad, ja atbildējāt uz jautājumu %{question}, bet ne ar vienu no: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Aizpildiet šo sadaļu tikai tad, ja jūsu atbilde uz jautājumu %{question} bija viena no: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Aizpildiet šo sadaļu tikai tad, ja atbildējāt uz jautājumu %{question}.
+      logic_show_section_if_ticked_option: Aizpildiet šo sadaļu tikai tad, ja jautājumā %{question} atzīmējāt <strong>%{option}</strong>.
       matrix_print_description: Katrā rindā ar krustiņu atzīmējiet vienu apli, lai norādītu savu izvēli.
       multipoint_print_description: Lūdzu, atzīmējiet ar X kartē katru vietu, kuru vēlaties pievienot.
       optional: izvēles

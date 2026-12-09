@@ -187,6 +187,24 @@ pt-BR:
       logic_if_not_answered_go_to: Se você não respondeu à Pergunta %{question}, vá para <strong>%{section}</strong> a seguir.
       logic_no_further_questions: Com base em suas respostas, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
       logic_section: Seção %{letter}
+      logic_show_question_if_absent: Responda a esta pergunta apenas se você <strong>não</strong> respondeu à Pergunta %{question}.
+      logic_show_question_if_answered_option: Responda a esta pergunta apenas se você respondeu <strong>%{option}</strong> para a Pergunta %{question}.
+      logic_show_question_if_answered_other_than_option: Responda a esta pergunta apenas se você respondeu à Pergunta %{question}, mas <strong>não</strong> com <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Responda a esta pergunta apenas se você marcou todas estas opções para a Pergunta %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Responda a esta pergunta apenas se você marcou pelo menos uma destas opções para a Pergunta %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Responda a esta pergunta apenas se você respondeu à Pergunta %{question}, mas com nenhuma destas: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Responda a esta pergunta apenas se a sua resposta para a Pergunta %{question} foi uma destas: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Responda a esta pergunta apenas se você respondeu à Pergunta %{question}.
+      logic_show_question_if_ticked_option: Responda a esta pergunta apenas se você marcou <strong>%{option}</strong> para a Pergunta %{question}.
+      logic_show_section_if_absent: Preencha esta seção apenas se você <strong>não</strong> respondeu à Pergunta %{question}.
+      logic_show_section_if_answered_option: Preencha esta seção apenas se você respondeu <strong>%{option}</strong> para a Pergunta %{question}.
+      logic_show_section_if_answered_other_than_option: Preencha esta seção apenas se você respondeu à Pergunta %{question}, mas <strong>não</strong> com <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Preencha esta seção apenas se você marcou todas estas opções para a Pergunta %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Preencha esta seção apenas se você marcou pelo menos uma destas para a Pergunta %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Preencha esta seção apenas se você respondeu à Pergunta %{question}, mas com nenhuma destas: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Preencha esta seção apenas se a sua resposta para a Pergunta %{question} foi uma destas: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Preencha esta seção apenas se você respondeu à Pergunta %{question}.
+      logic_show_section_if_ticked_option: Preencha esta seção apenas se você marcou <strong>%{option}</strong> para a Pergunta %{question}.
       matrix_print_description: Para cada linha, marque um círculo com uma cruz para indicar sua preferência.
       multipoint_print_description: Por favor, desenhe um X no mapa abaixo para cada localização que deseja adicionar.
       optional: opcional
