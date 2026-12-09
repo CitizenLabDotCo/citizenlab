@@ -24,4 +24,22 @@ RSpec.describe ParticipationDevice do
       expect(device_hash).not_to eq Digest::SHA256.hexdigest([project_id, '1.2.3.4', 'Firefox'].join("\n"))
     end
   end
+
+  describe '.rehash_device' do
+    let(:old_hash) { described_class.hash_device(SecureRandom.uuid, '1.2.3.4', 'Firefox') }
+    let(:new_project_id) { SecureRandom.uuid }
+
+    it 'is the same for the same old hash and project' do
+      rehashed = described_class.rehash_device(new_project_id, old_hash)
+
+      expect(described_class.rehash_device(new_project_id, old_hash)).to eq rehashed
+    end
+
+    it 'differs from the old hash and between projects' do
+      rehashed = described_class.rehash_device(new_project_id, old_hash)
+
+      expect(rehashed).not_to eq old_hash
+      expect(described_class.rehash_device(SecureRandom.uuid, old_hash)).not_to eq rehashed
+    end
+  end
 end

@@ -42,7 +42,20 @@ class ParticipationDevice < ApplicationRecord
   # followed across them. Keyed with a server secret so that the IP can't be
   # recovered by trying every address.
   def self.hash_device(project_id, remote_ip, user_agent)
-    key = Rails.application.key_generator.generate_key('participation_device_hash')
-    OpenSSL::HMAC.hexdigest('SHA256', key, [project_id, remote_ip, user_agent].join("\n"))
+    keyed_hash(project_id, remote_ip, user_agent)
   end
+
+  # For a participation moved to another project. The IP and user agent are not
+  # stored, so the new hash is derived from the old one: participations moved
+  # from one device still share a hash, but it won't match that device's other
+  # participations in the new project.
+  def self.rehash_device(project_id, device_hash)
+    keyed_hash('moved', project_id, device_hash)
+  end
+
+  def self.keyed_hash(*parts)
+    key = Rails.application.key_generator.generate_key('participation_device_hash')
+    OpenSSL::HMAC.hexdigest('SHA256', key, parts.join("\n"))
+  end
+  private_class_method :keyed_hash
 end

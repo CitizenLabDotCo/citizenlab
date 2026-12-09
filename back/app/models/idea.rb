@@ -116,6 +116,7 @@ class Idea < ApplicationRecord
 
   # Must appear before before_destroy
   after_update :fix_comments_count_on_projects
+  after_update :rehash_participation_devices, if: :saved_change_to_project_id?
 
   belongs_to :assignee, class_name: 'User', optional: true
   belongs_to :manual_votes_last_updated_by, class_name: 'User', optional: true
@@ -449,6 +450,10 @@ class Idea < ApplicationRecord
 
   def sanitize_body_multiloc
     self.body_multiloc = SanitizationService.new.sanitize_body_multiloc(body_multiloc, BODY_SANITIZE_FEATURES)
+  end
+
+  def rehash_participation_devices
+    ParticipationDeviceService.rehash_moved_idea(self)
   end
 
   def fix_comments_count_on_projects

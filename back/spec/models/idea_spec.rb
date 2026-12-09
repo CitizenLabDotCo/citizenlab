@@ -12,6 +12,27 @@ RSpec.describe Idea do
   it_behaves_like 'claimable_participation'
   it_behaves_like 'location_trackable_participation'
   it_behaves_like 'device_trackable_participation'
+
+  describe 'moving to another project' do
+    it 'rehashes its device ID for the new project' do
+      idea = create(:idea)
+      old_hash = create(:participation_device, trackable: idea).device_hash
+      new_project = create(:project)
+
+      idea.update!(project: new_project)
+
+      expect(idea.reload.participation_device.device_hash)
+        .to eq ParticipationDevice.rehash_device(new_project.id, old_hash)
+    end
+
+    it 'keeps its device ID when it stays in the project' do
+      idea = create(:idea)
+      device = create(:participation_device, trackable: idea)
+
+      expect { idea.update!(title_multiloc: { 'en' => 'New title' }) }.not_to(change { device.reload.device_hash })
+    end
+  end
+
   it_behaves_like 'a plain text multiloc', factory: :idea
 
   describe 'title validation' do
