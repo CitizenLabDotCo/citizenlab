@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Reclutar participants o voluntaris",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Seleccioneu un mètode de votació i feu que els usuaris prioritzin entre unes quantes opcions diferents.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Realitza un exercici de votació o priorització",
-  "app.containers.AdminPage.projects.all.createProject": "Crea",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Carpeta nova",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Utilitzeu aquesta pàgina per establir l'ordre dels projectes al desplegable \"Tots els projectes\" de la barra de navegació. Si utilitzeu els ginys \"Projectes i carpetes publicats\" o \"Projectes i carpetes (llegat)\" a la vostra pàgina d'inici, l'ordre dels projectes en aquests ginys també vindrà determinat per l'ordre que establiu aquí.",
   "app.containers.AdminPage.projects.all.newSpace": "Nou espai",

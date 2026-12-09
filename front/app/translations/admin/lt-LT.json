@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Įdarbinti dalyvius arba savanorius",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Pasirinkite balsavimo būdą ir paprašykite naudotojų nustatyti prioritetus tarp kelių skirtingų parinkčių.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Atlikti balsavimą arba nustatyti prioritetus",
-  "app.containers.AdminPage.projects.all.createProject": "Sukurti",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Naujas aplankas",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Šiame puslapyje galite nustatyti projektų eiliškumą naršymo juostos išskleidžiamajame lange \"Visi projektai\". Jei savo pagrindiniame puslapyje naudojate valdiklius \"Publikuoti projektai ir aplankai\" arba \"Projektai ir aplankai (senieji)\", projektų eiliškumas šiuose valdikliuose taip pat bus nustatomas pagal čia nustatytą tvarką.",
   "app.containers.AdminPage.projects.all.newSpace": "Nauja erdvė",

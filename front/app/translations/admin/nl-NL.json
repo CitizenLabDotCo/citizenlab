@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Werf deelnemers of vrijwilligers",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Kies een stemmethode en laat gebruikers prioriteiten stellen tussen een paar verschillende opties.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Stemmen of prioriteiten stellen",
-  "app.containers.AdminPage.projects.all.createProject": "Aanmaken",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Nieuwe map",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Gebruik deze pagina om de volgorde van projecten in te stellen in het \"Alle projecten\" menu-item in de navigatiebalk. Als je de widgets \"Gepubliceerde projecten en mappen\" of \"Projecten en mappen (legacy)\" op je startpagina gebruikt, wordt de volgorde van de projecten in deze widgets ook bepaald door de volgorde die je hier instelt.",
   "app.containers.AdminPage.projects.all.newSpace": "Nieuwe ruimte",

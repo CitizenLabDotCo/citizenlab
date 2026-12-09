@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "تجنيد المشاركين أو المتطوعين",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "حدد طريقة التصويت، واطلب من المستخدمين تحديد الأولويات بين بعض الخيارات المختلفة.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "إجراء عملية التصويت أو تحديد الأولويات",
-  "app.containers.AdminPage.projects.all.createProject": "إنشاء",
   "app.containers.AdminPage.projects.all.createProjectFolder": "ملف جديد",
   "app.containers.AdminPage.projects.all.homepageWarning1": "استخدم هذه الصفحة لترتيب المشاريع في قائمة \"جميع المشاريع\" المنسدلة بشريط التنقل. إذا كنت تستخدم أداتي \"المشاريع والمجلدات المنشورة\" أو \"المشاريع والمجلدات (القديمة)\" في صفحتك الرئيسية، فسيتم تحديد ترتيب المشاريع في هذه الأداتين أيضًا بالترتيب الذي تحدده هنا.",
   "app.containers.AdminPage.projects.all.newSpace": "مساحة جديدة",

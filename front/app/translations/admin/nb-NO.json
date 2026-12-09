@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Rekruttere deltakere eller frivillige",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Velg en avstemningsmetode, og la brukerne prioritere mellom noen ulike alternativer.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Gjennomfør en avstemnings- eller prioriteringsøvelse",
-  "app.containers.AdminPage.projects.all.createProject": "Opprett",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Ny mappe",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Bruk denne siden til å angi rekkefølgen på prosjektene i rullegardinmenyen \"Alle prosjekter\" i navigasjonsfeltet. Hvis du bruker widgetene \"Publiserte prosjekter og mapper\" eller \"Prosjekter og mapper (eldre)\" på startsiden din, vil rekkefølgen på prosjektene i disse widgetene også bestemmes av rekkefølgen du angir her.",
   "app.containers.AdminPage.projects.all.newSpace": "Ny plass",

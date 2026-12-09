@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Teilnehmende oder Freiwillige finden",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Wählen Sie eine Abstimmungsmethode und lassen Sie die Nutzer*innen zwischen verschiedenen Optionen wählen.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Abstimmung oder Budgetzuweisung durchführen",
-  "app.containers.AdminPage.projects.all.createProject": "Erstellen",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Neuer Ordner",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Auf dieser Seite können Sie die Reihenfolge der Projekte in der Dropdown-Liste \"Alle Projekte\" in der Navigationsleiste festlegen. Wenn Sie die Widgets \"Veröffentlichte Projekte und Ordner\" oder \"Projekte und Ordner (alte Ansicht)\" auf Ihrer Homepage verwenden, wird die Reihenfolge der Projekte in diesen Widgets ebenfalls durch die Reihenfolge bestimmt, die Sie hier festlegen.",
   "app.containers.AdminPage.projects.all.newSpace": "Neuer Space",

@@ -4376,7 +4376,7 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Recruit participants or volunteers",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Select a voting method, and have users prioritise between a few different options.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Conduct a voting or prioritization exercise",
-  "app.containers.AdminPage.projects.all.createProject": "Create",
+  "app.containers.AdminPage.projects.all.createProject2": "testing",
   "app.containers.AdminPage.projects.all.createProjectFolder": "New folder",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Use this page to set the order of projects in the \"All projects\" dropdown in the navigation bar. If you are using the \"Published projects and folders\" or \"Projects and folders (legacy)\" widgets on your homepage, the order of projects in these widget will also be determined by the order you set here.",
   "app.containers.AdminPage.projects.all.newSpace": "New space",

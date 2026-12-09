@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Recruter des participants ou des bénévoles",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Choisissez une méthode de vote et demandez aux utilisateurs d'établir un ordre de priorité entre différentes options.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Organiser un vote ou un exercice de priorisation",
-  "app.containers.AdminPage.projects.all.createProject": "Créer",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Nouveau dossier",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Cette page permet de définir l’ordre des projets dans le menu déroulant « Tous les projets » de la barre de navigation. Si vous utilisez les widgets « Projets et dossiers publiés » ou « Projets et dossiers (anciens) » sur votre page d’accueil, l’ordre des projets dans ces widgets sera également celui que vous définissez ici.",
   "app.containers.AdminPage.projects.all.newSpace": "Nouvel espace",

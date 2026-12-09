@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Dalībnieku vai brīvprātīgo vervēšana",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Izvēlieties balsošanas metodi un ļaujiet lietotājiem noteikt prioritātes starp vairākām dažādām iespējām.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Veikt balsošanu vai prioritāšu noteikšanu",
-  "app.containers.AdminPage.projects.all.createProject": "Izveidot",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Jauna mape",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Izmantojiet šo lapu, lai iestatītu projektu secību navigācijas joslas izlaižamajā logā \"Visi projekti\". Ja sākumlapā izmantojat logrīkus \"Publicētie projekti un mapes\" vai \"Projekti un mapes (vecie)\", arī šajos logrīkos projektu secība tiks noteikta pēc šeit iestatītās secības.",
   "app.containers.AdminPage.projects.all.newSpace": "Jauna telpa",

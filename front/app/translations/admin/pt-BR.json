@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Recrutar participantes ou voluntários",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Selecione um método de votação e faça com que os usuários priorizem entre algumas opções diferentes.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Conduzir um exercício de votação ou priorização",
-  "app.containers.AdminPage.projects.all.createProject": "Criar",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Nova pasta",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Use esta página para definir a ordem dos projetos no menu suspenso \"Todos os projetos\" na barra de navegação. Se você estiver usando os widgets \"Projetos e pastas publicados\" ou \"Projetos e pastas (legado)\" na sua página inicial, a ordem dos projetos nesses widgets também será determinada pela ordem que você definir aqui.",
   "app.containers.AdminPage.projects.all.newSpace": "Novo espaço",

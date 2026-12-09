@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Προσέλκυση συμμετεχόντων ή εθελοντών",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Επιλέξτε μια μέθοδο ψηφοφορίας και ζητήστε από τους χρήστες να θέσουν προτεραιότητες μεταξύ μερικών διαφορετικών επιλογών.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Διεξαγωγή ψηφοφορίας ή άσκησης ιεράρχησης",
-  "app.containers.AdminPage.projects.all.createProject": "Δημιουργία",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Νέος φάκελος",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Χρησιμοποιήστε αυτή τη σελίδα για να ορίσετε τη σειρά των έργων στο αναπτυσσόμενο μενού \"Όλα τα έργα\" στη γραμμή πλοήγησης. Εάν χρησιμοποιείτε τα γραφικά στοιχεία \"Δημοσιευμένα έργα και φάκελοι\" ή \"Έργα και φάκελοι (παλαιού τύπου)\" στην αρχική σας σελίδα, η σειρά των έργων σε αυτά τα γραφικά στοιχεία θα καθοριστεί επίσης από τη σειρά που ορίζετε εδώ.",
   "app.containers.AdminPage.projects.all.newSpace": "Νέος χώρος",

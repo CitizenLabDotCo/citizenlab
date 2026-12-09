@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Recriwtio cyfranogwyr neu wirfoddolwyr",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Dewiswch ddull pleidleisio, a gofynnwch i ddefnyddwyr flaenoriaethu rhwng ychydig o opsiynau gwahanol.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Cynnal ymarfer pleidleisio neu flaenoriaethu",
-  "app.containers.AdminPage.projects.all.createProject": "Creu",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Ffolder newydd",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Defnyddiwch y dudalen hon i osod trefn y prosiectau yn y gwymplen \"Pob prosiect\" yn y bar llywio. Os ydych chi'n defnyddio'r teclynnau \"Prosiectau a ffolderi cyhoeddedig\" neu \"Prosiectau a ffolderi (etifeddiaeth)\" ar eich tudalen gartref, bydd trefn y prosiectau yn y teclynnau hyn hefyd yn cael ei phennu gan y drefn a osodwch yma.",
   "app.containers.AdminPage.projects.all.newSpace": "Gofod newydd",

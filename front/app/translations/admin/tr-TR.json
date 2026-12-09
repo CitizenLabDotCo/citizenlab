@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Katılımcıları veya gönüllüleri işe alın",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Bir oylama yöntemi seçin ve kullanıcıların birkaç farklı seçenek arasında önceliklendirme yapmasını sağlayın.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Bir oylama veya önceliklendirme çalışması yapın",
-  "app.containers.AdminPage.projects.all.createProject": "Oluştur",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Yeni klasör",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Gezinti çubuğundaki \"Tüm projeler\" açılır menüsündeki projelerin sırasını ayarlamak için bu sayfayı kullanın. Ana sayfanızda \"Yayınlanan projeler ve klasörler\" veya \"Projeler ve klasörler (eski)\" widget'larını kullanıyorsanız, bu widget'lardaki projelerin sırası da burada ayarladığınız sıraya göre belirlenecektir.",
   "app.containers.AdminPage.projects.all.newSpace": "Yeni alan",

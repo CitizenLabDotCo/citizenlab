@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Rekrytering av deltagare eller volontärer",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Välj en omröstningsmetod och låt deltagare prioritera mellan olika alternativ genom karta eller idékort.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Omröstning eller prioritering",
-  "app.containers.AdminPage.projects.all.createProject": "Skapa",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Ny folder",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Använd den här sidan för att ställa in ordningen på projekten i rullgardinsmenyn \"Alla projekt\" i navigeringsfältet. Om du använder widgetarna \"Publicerade projekt och mappar\" eller \"Projekt och mappar (äldre)\" på din startsida kommer ordningen på projekten i dessa widgetar också att bestämmas av den ordning du anger här.",
   "app.containers.AdminPage.projects.all.newSpace": "Nytt utrymme",

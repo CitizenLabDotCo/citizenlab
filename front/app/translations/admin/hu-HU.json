@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Résztvevők vagy önkéntesek toborzása",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Válasszon egy szavazási módszert, és kérje meg a felhasználókat, hogy állítsanak fel prioritást néhány különböző opció között.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Szavazási vagy rangsorolási gyakorlat lebonyolítása",
-  "app.containers.AdminPage.projects.all.createProject": "Létrehozás",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Új mappa",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Ezen az oldalon állíthatja be a projektek sorrendjét a navigációs sáv „Összes projekt” legördülő menüjében. Ha a „Közzétett projektek és mappák” vagy a „Projektek és mappák (régi)” widgetet használja a kezdőlapján, a projektek sorrendjét ezekben a widgetekben is az itt megadott sorrend határozza meg.",
   "app.containers.AdminPage.projects.all.newSpace": "Új tér",

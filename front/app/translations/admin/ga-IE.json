@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Earcaigh rannpháirtithe nó oibrithe deonacha",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Roghnaigh modh vótála, agus tabhair tús áite d’úsáideoirí idir roinnt roghanna éagsúla.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Déan cleachtadh vótála nó tosaíochta",
-  "app.containers.AdminPage.projects.all.createProject": "Cruthaigh",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Fillteán nua",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Úsáid an leathanach seo chun ord na dtionscadal a shocrú sa roghchlár anuas \"Gach tionscadal\" sa bharra nascleanúna. Má tá tú ag úsáid na ngiuirléidí \"Tionscadail agus fillteáin fhoilsithe\" nó \"Tionscadail agus fillteáin (oidhreachta)\" ar do leathanach baile, cinnfidh an t-ord a shocraíonn tú anseo ord na dtionscadal sna giuirléidí seo freisin.",
   "app.containers.AdminPage.projects.all.newSpace": "Spás nua",

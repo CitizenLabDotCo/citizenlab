@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Reclutar participantes o voluntarios",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Selecciona un método de votación, y haz que los usuarios prioricen entre algunas opciones diferentes.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Realizar un ejercicio de votación o priorización",
-  "app.containers.AdminPage.projects.all.createProject": "Crear",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Nueva carpeta",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Utiliza esta página para establecer el orden de los proyectos en el desplegable \"Todos los proyectos\" de la barra de navegación. Si utilizas los widgets \"Proyectos y carpetas publicados\" o \"Proyectos y carpetas (heredados)\" en tu página de inicio, el orden de los proyectos en estos widgets también vendrá determinado por el orden que establezcas aquí.",
   "app.containers.AdminPage.projects.all.newSpace": "Nuevo espacio",

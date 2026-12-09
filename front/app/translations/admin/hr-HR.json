@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Angažirajte sudionike ili volontere",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Odaberite metodu glasovanja i neka korisnici odaberu prioritet između nekoliko različitih opcija.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Provedite glasovanje ili vježbu određivanja prioriteta",
-  "app.containers.AdminPage.projects.all.createProject": "Izradi",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Nova mapa",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Pomoću ove stranice postavite redoslijed projekata u padajućem izborniku \"Svi projekti\" u navigacijskoj traci. Ako na svojoj početnoj stranici koristite widgete \"Objavljeni projekti i mape\" ili \"Projekti i mape (naslijeđeno)\", redoslijed projekata u tim widgetima također će biti određen redoslijedom koji ovdje postavite.",
   "app.containers.AdminPage.projects.all.newSpace": "Novi prostor",

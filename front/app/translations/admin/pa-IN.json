@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "ਭਾਗੀਦਾਰਾਂ ਜਾਂ ਵਲੰਟੀਅਰਾਂ ਦੀ ਭਰਤੀ ਕਰੋ",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "ਇੱਕ ਵੋਟਿੰਗ ਵਿਧੀ ਚੁਣੋ, ਅਤੇ ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ ਕੁਝ ਵੱਖ-ਵੱਖ ਵਿਕਲਪਾਂ ਵਿੱਚ ਤਰਜੀਹ ਦੇਣ ਲਈ ਕਹੋ।",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "ਵੋਟਿੰਗ ਜਾਂ ਤਰਜੀਹੀ ਅਭਿਆਸ ਕਰੋ",
-  "app.containers.AdminPage.projects.all.createProject": "ਬਣਾਓ",
   "app.containers.AdminPage.projects.all.createProjectFolder": "ਨਵਾਂ ਫੋਲਡਰ",
   "app.containers.AdminPage.projects.all.homepageWarning1": "ਨੈਵੀਗੇਸ਼ਨ ਬਾਰ ਵਿੱਚ \"ਸਾਰੇ ਪ੍ਰੋਜੈਕਟ\" ਡ੍ਰੌਪਡਾਉਨ ਵਿੱਚ ਪ੍ਰੋਜੈਕਟਾਂ ਦਾ ਕ੍ਰਮ ਸੈੱਟ ਕਰਨ ਲਈ ਇਸ ਪੰਨੇ ਦੀ ਵਰਤੋਂ ਕਰੋ। ਜੇਕਰ ਤੁਸੀਂ ਆਪਣੇ ਹੋਮਪੇਜ 'ਤੇ \"ਪ੍ਰਕਾਸ਼ਿਤ ਪ੍ਰੋਜੈਕਟ ਅਤੇ ਫੋਲਡਰ\" ਜਾਂ \"ਪ੍ਰੋਜੈਕਟ ਅਤੇ ਫੋਲਡਰ (ਪੁਰਾਤਨ)\" ਵਿਜੇਟਸ ਦੀ ਵਰਤੋਂ ਕਰ ਰਹੇ ਹੋ, ਤਾਂ ਇਹਨਾਂ ਵਿਜੇਟ ਵਿੱਚ ਪ੍ਰੋਜੈਕਟਾਂ ਦਾ ਕ੍ਰਮ ਵੀ ਤੁਹਾਡੇ ਦੁਆਰਾ ਇੱਥੇ ਸੈੱਟ ਕੀਤੇ ਗਏ ਕ੍ਰਮ ਦੁਆਰਾ ਨਿਰਧਾਰਤ ਕੀਤਾ ਜਾਵੇਗਾ।",
   "app.containers.AdminPage.projects.all.newSpace": "ਨਵੀਂ ਜਗ੍ਹਾ",

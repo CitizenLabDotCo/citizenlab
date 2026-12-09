@@ -4376,7 +4376,6 @@
   "app.containers.AdminPage.phase.methodPicker.volunteeringTitle1": "Rekrytoi osallistujia tai vapaaehtoisia",
   "app.containers.AdminPage.phase.methodPicker.votingDescription": "Valitse äänestystapa ja pyydä käyttäjiä priorisoimaan muutaman eri vaihtoehdon välillä.",
   "app.containers.AdminPage.phase.methodPicker.votingTitle1": "Suorita äänestys tai priorisointiharjoitus",
-  "app.containers.AdminPage.projects.all.createProject": "Luo",
   "app.containers.AdminPage.projects.all.createProjectFolder": "Uusi kansio",
   "app.containers.AdminPage.projects.all.homepageWarning1": "Tällä sivulla voit asettaa projektien järjestyksen navigointipalkin \"Kaikki projektit\" -alasvetovalikossa. Jos käytät etusivullasi \"Julkaistut projektit ja kansiot\"- tai \"Projektit ja kansiot (vanhat)\" -widgettejä, projektien järjestys näissä widgeteissä määräytyy myös tässä asettamasi järjestyksen mukaan.",
   "app.containers.AdminPage.projects.all.newSpace": "Uusi tila",
