@@ -16,9 +16,6 @@ export const topicSource = (idea: IIdeaData, topicId: string): TaggingSource =>
 export const isTaggingSource = (value: unknown): value is TaggingSource =>
   taggingSources.some((source) => source === value);
 
-export const manualTopicIds = (idea: IIdeaData) =>
-  topicIds(idea).filter((id) => !autoTopicIds(idea).includes(id));
-
 export const phaseIds = (idea: IIdeaData) =>
   idea.relationships.phases.data.map((phase) => phase.id);
 

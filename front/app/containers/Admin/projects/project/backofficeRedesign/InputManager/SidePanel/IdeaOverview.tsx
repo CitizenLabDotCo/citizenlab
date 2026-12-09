@@ -23,7 +23,6 @@ import messages from '../messages';
 
 import AssigneeProperty from './AssigneeProperty';
 import AuthorName from './AuthorName';
-import AutoTagsProperty from './AutoTagsProperty';
 import CommonGroundReactions from './CommonGroundReactions';
 import IdeaContent from './IdeaContent';
 import PhasesProperty from './PhasesProperty';
@@ -116,7 +115,6 @@ const IdeaOverview = ({
             <StatusProperty idea={idea} type={type} />
             <AssigneeProperty idea={idea} />
             <TagsProperty idea={idea} />
-            <AutoTagsProperty idea={idea} />
             {showPhases && <PhasesProperty idea={idea} />}
             <VotingDetails idea={idea} phase={listedPhase} />
           </div>

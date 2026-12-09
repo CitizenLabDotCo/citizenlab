@@ -9,7 +9,6 @@ import useIdeaById from 'api/ideas/useIdeaById';
 
 import { useIntl } from 'utils/cl-intl';
 
-import AutoTagsProperty from '../InputManager/SidePanel/AutoTagsProperty';
 import LikelySpamBanner from '../InputManager/SidePanel/LikelySpamBanner';
 import PanelHeader, {
   PanelNavigation,
@@ -106,7 +105,6 @@ const ResponsePanel = ({
               <>
                 <LikelySpamBanner idea={response.data} />
                 <TagsProperty idea={response.data} />
-                <AutoTagsProperty idea={response.data} />
               </>
             )}
             <ResponseAnswers response={response.data} questions={questions} />

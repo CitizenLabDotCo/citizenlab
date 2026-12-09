@@ -14,7 +14,6 @@ jest.mock('api/ideas/useIdeaById', () => () => ({
   isPlaceholderData: false,
 }));
 
-jest.mock('../InputManager/SidePanel/AutoTagsProperty', () => () => null);
 jest.mock('../InputManager/SidePanel/LikelySpamBanner', () => () => null);
 jest.mock('../InputManager/SidePanel/TagsProperty', () => () => null);
 jest.mock('./AnswerHistory', () => () => null);

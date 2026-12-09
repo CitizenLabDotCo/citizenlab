@@ -6,9 +6,6 @@ import TooltipMark from 'design-system/Tooltip/TooltipMark';
 
 import { IIdeaData } from 'api/ideas/types';
 
-import { useIntl } from 'utils/cl-intl';
-
-import messages from '../messages';
 import useTagChips from '../useTagChips';
 
 import styles from './IdeaTable.module.css';
@@ -23,7 +20,6 @@ interface Props {
 // One line of tags: a person or the assistant's star says who set each, and a
 // lock marks the internal ones. The rest show as "+N".
 const TagChips = ({ label, idea }: Props) => {
-  const { formatMessage } = useIntl();
   const chips = useTagChips(idea);
   const hidden = chips.slice(VISIBLE_TAGS);
 
@@ -34,16 +30,9 @@ const TagChips = ({ label, idea }: Props) => {
           <Tag
             key={chip.id}
             id={chip.id}
-            icon={chip.source === 'ai' ? 'sparkle-16' : 'user-16'}
-            iconTone={chip.source === 'ai' ? 'ai' : undefined}
-            endIcon={
-              chip.internal
-                ? {
-                    name: 'lock-16',
-                    label: formatMessage(messages.internalTagMark),
-                  }
-                : undefined
-            }
+            icon={chip.icon}
+            iconTone={chip.iconTone}
+            endIcon={chip.endIcon}
           >
             {chip.label}
           </Tag>

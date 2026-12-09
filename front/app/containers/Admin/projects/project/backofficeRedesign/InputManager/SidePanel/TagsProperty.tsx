@@ -13,8 +13,9 @@ import useUpdateIdea from 'api/ideas/useUpdateIdea';
 import { useIntl } from 'utils/cl-intl';
 
 import messages from '../messages';
+import useTagChips from '../useTagChips';
 import useTagOptions from '../useTagOptions';
-import { autoTopicIds, manualTopicIds } from '../utils';
+import { topicIds } from '../utils';
 
 import PropertyRow from './PropertyRow';
 import styles from './SidePanel.module.css';
@@ -24,20 +25,19 @@ interface Props {
   idea: IIdeaData;
 }
 
-// Tags an idea or a survey response.
+// Tags an idea or a survey response. Each tag says who set it and whether
+// residents see it, as in the list; any of them can be removed.
 const TagsProperty = ({ idea }: Props) => {
   const { formatMessage } = useIntl();
-  // An auto tag shows apart, in Auto tags.
-  const tagOptions = useTagOptions(idea.relationships.project.data.id).filter(
-    (option) => !autoTopicIds(idea).includes(option.value)
-  );
+  const tagOptions = useTagOptions(idea.relationships.project.data.id);
   const { mutate: updateIdea } = useUpdateIdea();
   const { mutate: updateTags } = useUpdateIdeaTags();
   // The picked tags show straight away. They give way to the saved ones once
   // the last save is done, or roll back if it fails.
   const [pendingTagIds, setPendingTagIds] = useState<string[] | null>(null);
   const lastSave = useRef(0);
-  const selected = pendingTagIds ?? manualTopicIds(idea);
+  const selected = pendingTagIds ?? topicIds(idea);
+  const chips = useTagChips(idea, selected);
   const label = formatMessage(messages.filterTags);
 
   const saveTags = (tagIds: string[]) => {
@@ -82,13 +82,17 @@ const TagsProperty = ({ idea }: Props) => {
         onRemove={handleRemove}
         className={styles.tagList}
       >
-        {tagOptions
-          .filter((option) => selected.includes(option.value))
-          .map((option) => (
-            <Tag key={option.value} id={option.value}>
-              {option.label}
-            </Tag>
-          ))}
+        {chips.map((chip) => (
+          <Tag
+            key={chip.id}
+            id={chip.id}
+            icon={chip.icon}
+            iconTone={chip.iconTone}
+            endIcon={chip.endIcon}
+          >
+            {chip.label}
+          </Tag>
+        ))}
       </InlineTagGroup>
       <DialogTrigger>
         <TagAdd>{formatMessage(messages.addTag)}</TagAdd>
