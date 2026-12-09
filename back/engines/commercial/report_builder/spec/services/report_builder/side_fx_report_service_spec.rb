@@ -94,4 +94,12 @@ RSpec.describe ReportBuilder::SideFxReportService do
       expect(report.edits.first).to have_attributes(user: user, source: 'ai', kind: 'content')
     end
   end
+
+  describe '#after_refresh_data' do
+    it 'adds an entry to the version history, under the user who refreshed' do
+      service.after_refresh_data(report, user)
+
+      expect(report.edits.first).to have_attributes(user: user, source: 'human', kind: 'data_refresh')
+    end
+  end
 end

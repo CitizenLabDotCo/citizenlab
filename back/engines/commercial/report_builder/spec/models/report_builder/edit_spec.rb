@@ -74,15 +74,14 @@ RSpec.describe ReportBuilder::Edit do
     end
   end
 
-  describe '.history' do
-    it 'lists the entries of the last 30 days, the latest change first' do
-      old = travel_to(31.days.ago) { create(:report_edit, report: report) }
+  describe '.latest_first' do
+    it 'lists the entries by their latest change, however old' do
+      old = travel_to(2.years.ago) { create(:report_edit, report: report) }
       earlier = travel_to(2.days.ago) { create(:report_edit, report: report) }
       later = travel_to(1.day.ago) { create(:report_edit, report: report) }
       earlier.touch
 
-      expect(report.edits.history).to eq [earlier, later]
-      expect(report.edits.history).not_to include(old)
+      expect(report.edits.latest_first).to eq [earlier, later, old]
     end
   end
 

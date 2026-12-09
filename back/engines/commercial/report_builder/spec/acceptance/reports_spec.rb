@@ -188,6 +188,11 @@ resource 'Reports' do
   end
 
   get 'web_api/v1/reports/:id/edits' do
+    with_options scope: :page do
+      parameter :number, 'Page number'
+      parameter :size, 'Number of entries per page'
+    end
+
     let_it_be(:project) { create(:project) }
     let_it_be(:report) { create(:report, project: project) }
     let_it_be(:editor) { create(:admin, first_name: 'Iva', last_name: 'Novak') }
@@ -223,6 +228,32 @@ resource 'Reports' do
           relationships: { user: { data: { id: editor.id, type: 'user' } } }
         )
         expect(response_data.first[:attributes]).to include(source: 'ai', kind: 'generation', user_name: 'Iva Novak')
+      end
+
+      example 'Get the version history page by page', document: false do
+        oldest, middle, newest = [3, 2, 1].map do |days|
+          travel_to(days.days.ago) { create(:report_edit, report: report, user: editor) }
+        end
+
+        do_request(page: { number: 1, size: 2 })
+
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [newest.id, middle.id]
+        expect(json_response_body[:links][:next]).to be_present
+
+        do_request(page: { number: 2, size: 2 })
+
+        expect(response_data.pluck(:id)).to eq [oldest.id]
+        expect(json_response_body[:links][:next]).to be_nil
+      end
+
+      example 'Get an entry that is years old', document: false do
+        travel_to(2.years.ago) { create(:report_edit, report: report, user: editor) }
+
+        do_request
+
+        assert_status 200
+        expect(response_data.size).to eq 1
       end
 
       example 'Get an entry whose user was deleted', document: false do

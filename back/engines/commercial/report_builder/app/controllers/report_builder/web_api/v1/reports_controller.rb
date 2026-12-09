@@ -126,10 +126,11 @@ module ReportBuilder
 
         # The report's version history: who changed it and when, newest first.
         def edits
-          render json: EditSerializer.new(
-            report.edits.history.includes(:user),
+          render json: linked_json(
+            paginate(report.edits.latest_first.includes(:user)),
+            EditSerializer,
             params: jsonapi_serializer_params
-          ).serializable_hash
+          )
         end
 
         # Composes the whole report layout with an LLM in the background and returns

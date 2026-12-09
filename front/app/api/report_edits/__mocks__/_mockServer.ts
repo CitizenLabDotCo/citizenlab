@@ -14,7 +14,17 @@ const endpoints = {
 
 export default endpoints;
 
+const pageUrl =
+  'http://localhost:3000/web_api/v1/reports/id/edits?page%5Bnumber%5D=1&page%5Bsize%5D=20';
+
 export const reportEdits: ReportEdits = {
+  links: {
+    self: pageUrl,
+    first: pageUrl,
+    last: pageUrl,
+    prev: null,
+    next: null,
+  },
   data: [
     {
       id: 'edit-2',

@@ -35,6 +35,11 @@ module ReportBuilder
       Edit.record(report, user: user, source: 'ai', kind: 'content')
     end
 
+    # The user replaced the stored answers of the report's queries with today's.
+    def after_refresh_data(report, user)
+      record_edit(report, user, 'data_refresh')
+    end
+
     def before_destroy(report, user)
       layout_side_fx_service.before_destroy(report.layout, user)
     end

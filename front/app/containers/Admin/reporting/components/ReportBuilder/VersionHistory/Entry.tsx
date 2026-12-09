@@ -33,13 +33,18 @@ const Entry = ({ edit, dayLabel, byCurrentUser }: Props) => {
   const whatMessage = () => {
     if (byAi) {
       return kind === 'generation'
-        ? messages.generatedByAi
+        ? messages.generatedByAi2
         : messages.editedByAi;
     }
     if (kind === 'details') {
       return byCurrentUser
-        ? messages.detailsChangedByYou
-        : messages.detailsChangedByUser;
+        ? messages.detailsEditedByYou
+        : messages.detailsEditedByUser;
+    }
+    if (kind === 'data_refresh') {
+      return byCurrentUser
+        ? messages.dataRefreshedByYou
+        : messages.dataRefreshedByUser;
     }
     return byCurrentUser ? messages.editedByYou : messages.editedByUser;
   };

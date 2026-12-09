@@ -55,6 +55,7 @@ module ContentBuilder
           layout = Layout.find(params[:layout_id])
           authorize_editing(layout)
           scope = query_scope(layout, current_user)
+          report = report_for(layout)
 
           refreshed = QuerySnapshot.transaction do
             layout.query_snapshots.map do |snapshot|
@@ -62,6 +63,10 @@ module ContentBuilder
               snapshot.update!(data: result_data(result), executed_at: Time.current)
               snapshot
             end
+          end
+          # A refresh that had nothing to replace changed nothing in the report.
+          if report && refreshed.any?
+            ReportBuilder::SideFxReportService.new.after_refresh_data(report, current_user)
           end
 
           render json: {

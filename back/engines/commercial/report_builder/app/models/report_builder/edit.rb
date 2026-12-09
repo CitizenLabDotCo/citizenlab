@@ -29,16 +29,15 @@ module ReportBuilder
   class Edit < ::ApplicationRecord
     # Who changed the report. For 'ai', user is the person who asked for the change.
     SOURCES = %w[human ai].freeze
-    # 'content' is the report's layout, 'details' its name and other settings, and
-    # 'generation' the AI writing the whole report.
-    KINDS = %w[content details generation].freeze
+    # 'content' is the report's layout, 'details' its name and other settings,
+    # 'generation' the AI writing the whole report, and 'data_refresh' the stored
+    # answers of the report's queries being replaced with today's.
+    KINDS = %w[content details generation data_refresh].freeze
 
     # A change this soon after the report's latest entry joins it, when it is by the
     # same person and of the same source and kind. Saving every few minutes would
     # otherwise fill the history with near-identical entries.
     BATCH_WINDOW = 10.minutes
-    HISTORY_WINDOW = 30.days
-    HISTORY_LIMIT = 100
 
     belongs_to :report
     belongs_to :user, optional: true
@@ -46,8 +45,9 @@ module ReportBuilder
     validates :source, inclusion: { in: SOURCES }
     validates :kind, inclusion: { in: KINDS }
 
-    scope :latest_first, -> { order(updated_at: :desc) }
-    scope :history, -> { where(updated_at: HISTORY_WINDOW.ago..).latest_first.limit(HISTORY_LIMIT) }
+    # The id settles the order of entries changed at the same moment, so that pages
+    # do not repeat or skip one.
+    scope :latest_first, -> { order(updated_at: :desc, id: :desc) }
 
     # Never raises: the change itself is already saved, and a missing history entry
     # is no reason to fail a save or a paid AI run.

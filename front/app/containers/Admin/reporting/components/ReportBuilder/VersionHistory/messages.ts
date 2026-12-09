@@ -33,21 +33,29 @@ export default defineMessages({
     id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.editedByUser',
     defaultMessage: '<b>{name}</b> edited the report',
   },
-  detailsChangedByYou: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.detailsChangedByYou',
-    defaultMessage: '<b>You</b> changed the report details',
+  detailsEditedByYou: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.detailsEditedByYou',
+    defaultMessage: '<b>You</b> edited the report details',
   },
-  detailsChangedByUser: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.detailsChangedByUser',
-    defaultMessage: '<b>{name}</b> changed the report details',
+  detailsEditedByUser: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.detailsEditedByUser',
+    defaultMessage: '<b>{name}</b> edited the report details',
+  },
+  dataRefreshedByYou: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.dataRefreshedByYou',
+    defaultMessage: '<b>You</b> refreshed the data',
+  },
+  dataRefreshedByUser: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.dataRefreshedByUser',
+    defaultMessage: '<b>{name}</b> refreshed the data',
   },
   editedByAi: {
     id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.editedByAi',
     defaultMessage: '<b>AI</b> edited the report',
   },
-  generatedByAi: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.generatedByAi',
-    defaultMessage: '<b>AI</b> wrote the report',
+  generatedByAi2: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.generatedByAi2',
+    defaultMessage: '<b>AI</b> generated the report',
   },
   requestedByYou: {
     id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.requestedByYou',
@@ -61,13 +69,9 @@ export default defineMessages({
     id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.deletedUser',
     defaultMessage: 'A deleted user',
   },
-  lastThirtyDays: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.lastThirtyDays',
-    defaultMessage: 'Showing the last 30 days.',
-  },
-  noChanges: {
-    id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.noChanges',
-    defaultMessage: 'No changes in the last 30 days.',
+  noChanges2: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.noChanges2',
+    defaultMessage: 'No changes yet.',
   },
   loadingFailed: {
     id: 'app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.loadingFailed',

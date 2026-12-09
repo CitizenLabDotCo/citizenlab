@@ -23,7 +23,8 @@ describe('useReportEdits', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(result.current.isLoading).toBe(false);
-    expect(result.current.data?.data).toEqual(reportEdits.data);
+    expect(result.current.data?.pages[0].data).toEqual(reportEdits.data);
+    expect(result.current.hasNextPage).toBe(false);
   });
 
   it('returns error correctly', async () => {
