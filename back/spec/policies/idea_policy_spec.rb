@@ -1331,6 +1331,8 @@ describe IdeaPolicy do
 
     let(:idea) { create(:idea) }
 
+    before { SettingsService.new.activate_feature!('project_backoffice_redesign') }
+
     context 'for a moderator of the project' do
       let(:user) { create(:project_moderator, projects: [idea.project]) }
 
@@ -1339,6 +1341,14 @@ describe IdeaPolicy do
 
     context 'for its author' do
       let(:user) { idea.author }
+
+      it { is_expected.not_to permit(:move_to_bin) }
+    end
+
+    context 'for an admin without the redesigned Manage view, which shows the bin' do
+      let(:user) { create(:admin) }
+
+      before { SettingsService.new.deactivate_feature!('project_backoffice_redesign') }
 
       it { is_expected.not_to permit(:move_to_bin) }
     end

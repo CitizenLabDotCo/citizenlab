@@ -9,6 +9,7 @@ jest.mock('utils/router', () => ({
   ...jest.requireActual('utils/router'),
   useParams: () => ({ projectId: 'project', phaseId: 'phase' }),
 }));
+jest.mock('hooks/useFeatureFlag', () => () => true);
 jest.mock('api/phases/usePhase', () => () => ({
   data: { data: { attributes: { participation_method: mockMethod } } },
 }));

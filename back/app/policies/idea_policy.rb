@@ -122,9 +122,11 @@ class IdeaPolicy < ApplicationPolicy
   end
 
   # What managers delete waits in the bin, where they can restore it for a
-  # while. Residents deleting their own idea delete it at once.
+  # while. Only the redesigned Manage view shows the bin, so without it inputs
+  # are deleted at once. Residents deleting their own idea delete it at once.
   def move_to_bin?
-    record.binnable? && moderates_project?
+    AppConfiguration.instance.feature_activated?('project_backoffice_redesign') &&
+      record.binnable? && moderates_project?
   end
 
   def restore?

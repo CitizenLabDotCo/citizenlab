@@ -10,6 +10,8 @@ resource 'Ideas' do
     header 'Content-Type', 'application/json'
     header_token_for user
     create(:idea_status_proposed)
+    # The bin comes with the redesigned Manage view.
+    SettingsService.new.activate_feature!('project_backoffice_redesign')
   end
 
   delete 'web_api/v1/ideas/bulk_destroy' do
@@ -64,6 +66,15 @@ resource 'Ideas' do
         expect(Comment.exists?(comment.id)).to be true
         expect(ideation_project.reload.ideas_count).to eq 0
         expect(ideation_project.comments_count).to eq 0
+      end
+    end
+
+    context 'without the redesigned Manage view, which shows the bin' do
+      before { SettingsService.new.deactivate_feature!('project_backoffice_redesign') }
+
+      example_request 'Delete several survey responses at once', document: false do
+        assert_status 200
+        expect(Idea.with_deleted.where(id: ids)).to be_empty
       end
     end
 

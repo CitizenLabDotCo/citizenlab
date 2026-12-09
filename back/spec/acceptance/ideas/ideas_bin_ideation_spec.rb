@@ -16,6 +16,8 @@ resource 'Deleted ideas' do
     header 'Content-Type', 'application/json'
     header_token_for user
     create(:idea_status_proposed)
+    # The bin comes with the redesigned Manage view.
+    SettingsService.new.activate_feature!('project_backoffice_redesign')
   end
 
   let(:project) { create(:single_phase_ideation_project) }
@@ -42,6 +44,16 @@ resource 'Deleted ideas' do
       example_request 'Delete one\'s own idea at once', document: false do
         assert_status 200
         expect(Idea.with_deleted.exists?(id)).to be false
+      end
+    end
+
+    context 'without the redesigned Manage view, which shows the bin' do
+      before { SettingsService.new.deactivate_feature!('project_backoffice_redesign') }
+
+      example_request 'Delete an idea at once', document: false do
+        assert_status 200
+        expect(Idea.with_deleted.exists?(id)).to be false
+        expect(Comment.exists?(comment.id)).to be false
       end
     end
 

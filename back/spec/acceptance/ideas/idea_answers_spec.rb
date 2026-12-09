@@ -10,6 +10,8 @@ resource 'Survey response answers' do
     header 'Content-Type', 'application/json'
     header_token_for user
     create(:idea_status_proposed)
+    # The bin comes with the redesigned Manage view.
+    SettingsService.new.activate_feature!('project_backoffice_redesign')
   end
 
   let(:project) { create(:single_phase_native_survey_project) }
