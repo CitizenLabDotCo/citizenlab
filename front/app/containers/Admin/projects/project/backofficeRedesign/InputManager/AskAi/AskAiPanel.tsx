@@ -31,29 +31,9 @@ import ScopeMenu from './ScopeMenu';
 import StatusLine from './StatusLine';
 import { AskAi } from './useAskAi';
 import useNouns from './useNouns';
+import suggestionsFor from './suggestions';
 import { MAX_WIDTH, MIN_WIDTH } from './usePanelWidth';
 import useQuestionFiles from './useQuestionFiles';
-
-// What a new chat suggests asking: about the rows ticked in the list, about a
-// survey's responses, or about the inputs of the phase.
-const suggestionsFor = (inputTerm: string, selectedCount: number) =>
-  selectedCount > 0
-    ? [
-        messages.suggestionSelectedSummary,
-        messages.suggestionSelectedAsk,
-        messages.suggestionSelectedWho,
-      ]
-    : inputTerm === 'response'
-    ? [
-        messages.suggestionSurveySummary,
-        messages.suggestionSurveySafety,
-        messages.suggestionSurveyWho,
-      ]
-    : [
-        messages.suggestionNature,
-        messages.suggestionWho,
-        messages.suggestionSummary2,
-      ];
 
 interface Props {
   phaseId: string;
@@ -68,6 +48,8 @@ interface Props {
   inputTerm: InputTerm;
   // False when the plan has AI analysis but not questions.
   canAsk: boolean;
+  // The name of the phase's largest tag, which a suggestion asks about.
+  topTag?: string;
   // Draws a cited input, opened from the chat, with the words the answer
   // quotes from it.
   renderInput: (inputId: string, quote: string | undefined) => ReactNode;
@@ -89,6 +71,7 @@ const AskAiPanel = ({
   countLabel,
   inputTerm,
   canAsk,
+  topTag,
   renderInput,
   onManageInput,
   onShowInputs,
@@ -222,13 +205,15 @@ const AskAiPanel = ({
     />
   );
 
-  const suggestions = suggestionsFor(
+  const suggestions = suggestionsFor({
     inputTerm,
-    scopeSources.selectedIds.length
-  ).map((suggestion) =>
+    selectedCount: scopeSources.selectedIds.length,
+    topTag,
+  }).map((suggestion) =>
     formatMessage(suggestion, {
       nouns,
       count: scopeSources.selectedIds.length,
+      tag: topTag,
     })
   );
 

@@ -445,9 +445,13 @@ export default defineMessages({
     defaultMessage:
       'Read {count} of {countLabel} and {files, plural, one {# file} other {# files}}',
   },
-  suggestionNature: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionNature',
-    defaultMessage: 'What do people say about nature and green space?',
+  suggestionAboutTag: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionAboutTag',
+    defaultMessage: 'What do people say about {tag}?',
+  },
+  suggestionWantMost: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionWantMost',
+    defaultMessage: 'What do people want most?',
   },
   suggestionWho: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionWho',
@@ -472,10 +476,6 @@ export default defineMessages({
   suggestionSurveySummary: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionSurveySummary',
     defaultMessage: 'Summarize the open answers',
-  },
-  suggestionSurveySafety: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionSurveySafety',
-    defaultMessage: 'What do people say about safety at night?',
   },
   suggestionSurveyWho: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.suggestionSurveyWho',

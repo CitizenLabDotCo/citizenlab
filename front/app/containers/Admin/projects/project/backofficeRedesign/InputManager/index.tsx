@@ -36,6 +36,7 @@ import CitedIdea from './AskAi/CitedIdea';
 import askAiMessages from './AskAi/messages';
 import useAiPlan from './AskAi/useAiPlan';
 import useAskAi from './AskAi/useAskAi';
+import useTopTag from './AskAi/useTopTag';
 import AutoTag from './AutoTag';
 import autoTagMessages from './AutoTag/messages';
 import { BatchAttribute } from './BatchBar/useBatchActions';
@@ -159,6 +160,7 @@ const InputManager = ({ project, phase }: Props) => {
   );
   const untaggedCount = untaggedCounts?.data.attributes.total;
   const askAi = useAskAi(phase.id);
+  const topTag = useTopTag(project.id, counts?.byTopic);
   const foldTimeline = useFoldTimeline();
   const { collapsed: isTimelineFolded } = useParticipationPanel();
   const reviewQueue = useReviewQueue(phase);
@@ -373,6 +375,7 @@ const InputManager = ({ project, phase }: Props) => {
             countLabel={termCount}
             inputTerm={inputTerm}
             canAsk={aiPlan.hasQuestions}
+            topTag={topTag}
             renderInput={(ideaId, quote) => (
               <CitedIdea
                 ideaId={ideaId}

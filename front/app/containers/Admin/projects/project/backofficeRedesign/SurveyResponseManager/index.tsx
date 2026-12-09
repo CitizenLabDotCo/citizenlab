@@ -29,6 +29,7 @@ import AskAiStrip from '../InputManager/AskAi/AskAiStrip';
 import askAiMessages from '../InputManager/AskAi/messages';
 import useAiPlan from '../InputManager/AskAi/useAiPlan';
 import useAskAi from '../InputManager/AskAi/useAskAi';
+import useTopTag from '../InputManager/AskAi/useTopTag';
 import AutoTag from '../InputManager/AutoTag';
 import autoTagMessages from '../InputManager/AutoTag/messages';
 import useBatchFeedback from '../InputManager/BatchBar/useBatchFeedback';
@@ -146,6 +147,10 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   );
   const untaggedCount = untaggedCounts?.data.attributes.total;
   const askAi = useAskAi(phase.id);
+  const topTag = useTopTag(
+    project.id,
+    phaseCounts?.data.attributes.input_topic_id
+  );
   const foldTimeline = useFoldTimeline();
   const reviewQueue = useReviewQueue(phase);
   const reviewView = reviewQueue.isOpen && (
@@ -388,6 +393,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             }
             inputTerm="response"
             canAsk={aiPlan.hasQuestions}
+            topTag={topTag}
             renderInput={(responseId) => (
               <CitedResponse
                 responseId={responseId}
