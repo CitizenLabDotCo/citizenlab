@@ -9,8 +9,20 @@ import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 // A display condition shows a question or page only for some answers to an
 // earlier question. It's stored in the engine's format (see
 // back/lib/form_logic/README.md), with option ids.
+//
+// The engine's format is a tree: groups (`all`, `any`, `not`) hold other
+// conditions, and the ends of the tree are leaves, each a single condition on
+// one question ({ field, op, value }). The builder only creates a single leaf,
+// and saving only accepts that, so a display condition is always one leaf for
+// now. The tree handling below (`leaves`, `pruneCondition`) follows the engine
+// so it keeps working if groups are supported later; supporting them means
+// changing the builder and what saving accepts in the same change.
 
-// Mirrors InputTypeStrategy#logic_operators on the backend, which checks them.
+// Every operator the engine can evaluate for a question type, which is more
+// than the builder offers (see DISPLAY_OPERATORS).
+
+// Mirrors InputTypeStrategy#logic_operators on the backend, which checks them;
+// the shared parity fixtures keep the two in step.
 const SCALE_OPERATORS: Operator[] = [
   'eq',
   'one_of',
@@ -43,8 +55,12 @@ const OPERATORS_BY_TYPE: Partial<Record<ICustomFieldInputType, Operator[]>> = {
 export const logicOperators = (inputType: ICustomFieldInputType) =>
   OPERATORS_BY_TYPE[inputType] ?? ['present', 'absent'];
 
-// The operators the builder offers. Saving must accept exactly these, so change
-// them together with IdeaCustomFields::UpdateAllService.
+// The operators the builder offers for a display condition. The engine also
+// supports `eq`, `gt`, `gte`, `lt`, `lte` and `contains_other_than`, but the
+// builder doesn't offer them yet, so saving refuses them too: the builder and
+// what saving accepts must always match. To offer one, add it here and to
+// DISPLAY_OPERATORS in IdeaCustomFields::UpdateAllService in the same change
+// (the shared parity fixture fails until both match).
 export type DisplayOperator =
   | 'one_of'
   | 'none_of'
@@ -62,6 +78,7 @@ export const DISPLAY_OPERATORS: DisplayOperator[] = [
   'absent',
 ];
 
+// The operators of the source's type that the builder offers.
 const isDisplayOperator = (op: Operator): op is DisplayOperator =>
   DISPLAY_OPERATORS.some((displayOperator) => displayOperator === op);
 
@@ -108,9 +125,11 @@ export const displaySources = (
     );
 };
 
+// A single condition, not a group.
 export const isLeaf = (condition: Condition | undefined): condition is Leaf =>
   !!condition && 'field' in condition;
 
+// The single conditions in a condition: just itself for a leaf.
 const leaves = (condition: Condition): Leaf[] => {
   if ('all' in condition) return condition.all.flatMap(leaves);
   if ('any' in condition) return condition.any.flatMap(leaves);
@@ -176,6 +195,8 @@ const pruneLeaf = (
     : null;
 };
 
+// Prunes each leaf; a group loses all of itself when one of its leaves can't
+// match anymore, like ReferenceWalker.map_leaves on the backend.
 const pruneCondition = (
   condition: Condition,
   fieldsById: Map<string, IFlatCustomField>
