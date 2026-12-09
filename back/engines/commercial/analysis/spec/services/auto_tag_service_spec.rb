@@ -88,9 +88,11 @@ RSpec.describe Analysis::AutoTagService do
     end
 
     it 'writes sentiment, language and controversial onto the inputs, not as tags' do
-      allow_any_instance_of(Analysis::AutoTaggingMethod::Sentiment).to receive(:sentiment_for_text).and_return('POSITIVE', 'NEUTRAL')
+      ideas.first.update!(title_multiloc: { 'en' => 'A lovely park' }, likes_count: 5, dislikes_count: 5)
+      allow_any_instance_of(Analysis::AutoTaggingMethod::Sentiment).to receive(:sentiment_for_text) do |_method, text|
+        text.include?('A lovely park') ? 'POSITIVE' : 'NEUTRAL'
+      end
       allow_any_instance_of(Analysis::AutoTaggingMethod::Language).to receive(:language_for_text).and_return('nl')
-      ideas.first.update!(likes_count: 5, dislikes_count: 5)
 
       runs = %w[sentiment language controversial].map { |method| run!(method) }
 
