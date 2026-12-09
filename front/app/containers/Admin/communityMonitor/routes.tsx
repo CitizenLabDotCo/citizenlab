@@ -13,6 +13,8 @@ import { quarters } from './components/LiveMonitor/components/HealthScoreWidget/
 
 const LiveMonitor = lazy(() => import('./components/LiveMonitor'));
 const Reports = lazy(() => import('./components/Reports'));
+// PROTOTYPE
+const Share = lazy(() => import('./components/Share'));
 const Settings = lazy(() => import('./components/Settings/index'));
 const Participants = lazy(() => import('./components/Participants'));
 
@@ -162,11 +164,23 @@ const surveyEditRoute = createRoute({
   ),
 });
 
+// PROTOTYPE
+const shareRoute = createRoute({
+  getParentRoute: () => communityMonitorRoute,
+  path: 'share',
+  component: () => (
+    <PageLoading>
+      <Share />
+    </PageLoading>
+  ),
+});
+
 const createAdminCommunityMonitorRoutes = () => {
   return communityMonitorRoute.addChildren([
     communityMonitorIndexRoute,
     liveMonitorRoute,
     reportsRoute,
+    shareRoute,
     settingsRoute.addChildren([
       settingsIndexRoute,
       settingsSurveyRoute,
