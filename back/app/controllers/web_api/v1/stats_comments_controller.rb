@@ -4,7 +4,7 @@ class WebApi::V1::StatsCommentsController < WebApi::V1::StatsController
   @@multiloc_service = MultilocService.new
 
   def comments_count
-    comments = policy_scope(Comment.published, policy_scope_class: StatCommentPolicy::Scope)
+    comments = published_comments
     count = apply_exclude_admins_and_moderators_filter(comments, :author_id)
       .where(created_at: @start_at..@end_at)
       .published
@@ -14,7 +14,7 @@ class WebApi::V1::StatsCommentsController < WebApi::V1::StatsController
   end
 
   def comments_by_topic_serie(limit = nil)
-    comments = policy_scope(Comment.published, policy_scope_class: StatCommentPolicy::Scope)
+    comments = published_comments
     comments = apply_project_filter(comments)
     comments = apply_group_filter(comments)
     comments = apply_exclude_admins_and_moderators_filter(comments, :author_id)
@@ -56,7 +56,7 @@ class WebApi::V1::StatsCommentsController < WebApi::V1::StatsController
   end
 
   def comments_by_project_serie
-    comments = policy_scope(Comment.published, policy_scope_class: StatCommentPolicy::Scope)
+    comments = published_comments
     comments = apply_topic_filter(comments)
     comments = apply_group_filter(comments)
     comments = apply_exclude_admins_and_moderators_filter(comments, :author_id)
@@ -92,6 +92,11 @@ class WebApi::V1::StatsCommentsController < WebApi::V1::StatsController
   end
 
   private
+
+  # Comments on inputs in the bin are left out, as the inputs are.
+  def published_comments
+    policy_scope(Comment.published.where(idea: Idea.all), policy_scope_class: StatCommentPolicy::Scope)
+  end
 
   def apply_project_filter(comments)
     if params[:project]
