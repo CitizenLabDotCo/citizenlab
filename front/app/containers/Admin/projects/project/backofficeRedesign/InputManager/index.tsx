@@ -481,7 +481,6 @@ const InputManager = ({ project, phase }: Props) => {
               availableColumns={shownColumns}
               onChangeColumns={setChosenColumns}
               sort={sort}
-              showVoteThumbnails={!!listedVotingMethod}
               leadingVoteCount={leadingVoteCount}
               onSort={setSort}
               statuses={statuses}

@@ -65,7 +65,9 @@
   opacity: 1;
 }
 
-.searchInput[data-focused] {
+/* Typed into by keyboard: the field says so. Opened by the pointer, it stays
+   as drawn. */
+.searchInput[data-focus-visible] {
   border-color: var(--gv-border-control-active);
 }
 
@@ -77,6 +79,13 @@
 .searchedMenu {
   composes: menu;
   max-height: calc(8 * var(--gv-size-32) + 2 * var(--gv-space-6));
+}
+
+/* One line per option, cut with "…". */
+.searchedMenu .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .empty {

@@ -688,29 +688,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.sendOfficialUpdate',
     defaultMessage: 'Send',
   },
-  deleteTerms: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTerms3',
-    defaultMessage: `{inputTerm, select,
-      idea {Delete {count, plural, one {# idea} other {# ideas}}}
-      option {Delete {count, plural, one {# option} other {# options}}}
-      project {Delete {count, plural, one {# project} other {# projects}}}
-      question {Delete {count, plural, one {# question} other {# questions}}}
-      issue {Delete {count, plural, one {# issue} other {# issues}}}
-      contribution {Delete {count, plural, one {# contribution} other {# contributions}}}
-      proposal {Delete {count, plural, one {# proposal} other {# proposals}}}
-      initiative {Delete {count, plural, one {# initiative} other {# initiatives}}}
-      petition {Delete {count, plural, one {# petition} other {# petitions}}}
-      comment {Delete {count, plural, one {# comment} other {# comments}}}
-      response {Delete {count, plural, one {# response} other {# responses}}}
-      suggestion {Delete {count, plural, one {# suggestion} other {# suggestions}}}
-      topic {Delete {count, plural, one {# topic} other {# topics}}}
-      post {Delete {count, plural, one {# post} other {# posts}}}
-      story {Delete {count, plural, one {# story} other {# stories}}}
-      observation {Delete {count, plural, one {# observation} other {# observations}}}
-      statement {Delete {count, plural, one {# statement} other {# statements}}}
-      other {Delete {count, plural, one {# input} other {# inputs}}}
-    }`,
-  },
   deleteTermTitle: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTermTitle3',
     defaultMessage: `{inputTerm, select,
@@ -1420,6 +1397,33 @@ export default defineMessages({
       story {Import stories}
       observation {Import observations}
       other {Import inputs}
+    }`,
+  },
+  moreActions: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.moreActions',
+    defaultMessage: 'More actions',
+  },
+  deleteTerms: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTerms3',
+    defaultMessage: `{inputTerm, select,
+      idea {Delete {count, plural, one {# idea} other {# ideas}}}
+      option {Delete {count, plural, one {# option} other {# options}}}
+      project {Delete {count, plural, one {# project} other {# projects}}}
+      question {Delete {count, plural, one {# question} other {# questions}}}
+      issue {Delete {count, plural, one {# issue} other {# issues}}}
+      contribution {Delete {count, plural, one {# contribution} other {# contributions}}}
+      proposal {Delete {count, plural, one {# proposal} other {# proposals}}}
+      initiative {Delete {count, plural, one {# initiative} other {# initiatives}}}
+      petition {Delete {count, plural, one {# petition} other {# petitions}}}
+      comment {Delete {count, plural, one {# comment} other {# comments}}}
+      response {Delete {count, plural, one {# response} other {# responses}}}
+      suggestion {Delete {count, plural, one {# suggestion} other {# suggestions}}}
+      topic {Delete {count, plural, one {# topic} other {# topics}}}
+      post {Delete {count, plural, one {# post} other {# posts}}}
+      story {Delete {count, plural, one {# story} other {# stories}}}
+      observation {Delete {count, plural, one {# observation} other {# observations}}}
+      statement {Delete {count, plural, one {# statement} other {# statements}}}
+      other {Delete {count, plural, one {# input} other {# inputs}}}
     }`,
   },
 });

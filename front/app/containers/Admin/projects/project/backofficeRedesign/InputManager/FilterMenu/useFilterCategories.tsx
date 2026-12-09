@@ -164,7 +164,7 @@ const useFilterCategories = ({
     {
       key: 'status',
       label: formatMessage(messages.filterStatus),
-      icon: 'status-16',
+      icon: 'circle-check-16',
       options: statusOptions,
       selected: filters.statuses,
       multiple: true,
@@ -192,7 +192,7 @@ const useFilterCategories = ({
     {
       key: 'reply',
       label: formatMessage(messages.filterReply),
-      icon: 'message-square-16',
+      icon: 'message-square-text-16',
       options: [
         {
           value: 'awaiting',

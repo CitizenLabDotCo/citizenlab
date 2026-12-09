@@ -70,7 +70,7 @@
   place-items: center;
   width: var(--gv-size-32);
   height: var(--gv-size-32);
-  margin-block: var(--gv-space-8);
+  margin-right: var(--gv-space-4);
   overflow: hidden;
   border-radius: var(--gv-radius-6);
   background: var(--gv-surface-muted);

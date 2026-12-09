@@ -4,7 +4,11 @@ import AlertDialog from 'design-system/AlertDialog';
 import Button from 'design-system/Button';
 import IconButton from 'design-system/IconButton';
 import { ListBoxOption } from 'design-system/ListBox';
-import { MenuTrigger } from 'design-system/Menu';
+import Menu, {
+  MenuItem,
+  MenuTrigger,
+  SubmenuTrigger,
+} from 'design-system/Menu';
 import { DialogTrigger } from 'design-system/Popover';
 import SelectionBar from 'design-system/SelectionBar';
 import TagPicker from 'design-system/TagPicker';
@@ -31,7 +35,7 @@ import useInputTermLabels from '../useInputTermLabels';
 import usePickerOptions from '../usePickerOptions';
 import { phaseIds, topicIds } from '../utils';
 
-import OfficialUpdatePopover from './OfficialUpdatePopover';
+import OfficialUpdateModal from './OfficialUpdateModal';
 import StatusPicker from './StatusPicker';
 import useBatchActions, { BatchAttribute } from './useBatchActions';
 import { BatchFeedback } from './useBatchFeedback';
@@ -76,7 +80,7 @@ const BatchBar = ({
   const { inputTerm } = useInputTermLabels();
   const { canBin, binExplanation } = useBin();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [phaseMenuOpen, setPhaseMenuOpen] = useState(false);
+  const [officialUpdateOpen, setOfficialUpdateOpen] = useState(false);
   const { statusOptions, tagOptions, phaseOptions } = usePickerOptions(
     type,
     projectId
@@ -171,37 +175,6 @@ const BatchBar = ({
           </TagPicker>
         </DialogTrigger>
 
-        {type === 'ProjectIdeas' &&
-          (phaseOptions.length > 0 ? (
-            <MenuTrigger isOpen={phaseMenuOpen} onOpenChange={setPhaseMenuOpen}>
-              <Button size={28} icon="arrow-right-16">
-                {formatMessage(messages.copyToPhase)}
-              </Button>
-              <OptionList
-                aria-label={formatMessage(messages.copyToPhase)}
-                options={phaseOptions.map((option) => ({
-                  ...option,
-                  disabled: sharedPhases.includes(option.value),
-                }))}
-                selected={sharedPhases}
-                onToggle={withLabel(phaseOptions, (phaseId, phaseLabel) => {
-                  copyToPhase(phaseId, phaseLabel);
-                  setPhaseMenuOpen(false);
-                })}
-              />
-            </MenuTrigger>
-          ) : (
-            <Button
-              size={28}
-              icon="arrow-right-16"
-              disabledReason={formatMessage(messages.noOtherPhasesForTerms, {
-                inputTerm,
-              })}
-            >
-              {formatMessage(messages.copyToPhase)}
-            </Button>
-          ))}
-
         {ideas.some((idea) => idea.attributes.likely_spam) && (
           <NotSpamButton
             ideaIds={ideas.map((idea) => idea.id)}
@@ -210,26 +183,65 @@ const BatchBar = ({
           />
         )}
 
-        <OfficialUpdatePopover
-          inputTerm={inputTerm}
-          count={ideas.length}
-          onSend={postOfficialUpdate}
-        />
-
-        <IconButton
-          variant="bordered"
-          icon="trash-2-16"
-          aria-label={
-            isSingle
-              ? formatMessage(messages.delete)
-              : formatMessage(messages.deleteTerms, {
-                  inputTerm,
-                  count: ideas.length,
-                })
-          }
-          onPress={() => setDeleteModalOpen(true)}
-        />
+        <MenuTrigger>
+          <IconButton
+            variant="bordered"
+            icon="more-horizontal-16"
+            aria-label={formatMessage(messages.moreActions)}
+          />
+          <Menu aria-label={formatMessage(messages.moreActions)}>
+            {type === 'ProjectIdeas' && (
+              <SubmenuTrigger>
+                <MenuItem
+                  id="copyToPhase"
+                  icon="arrow-right-16"
+                  disabledReason={
+                    phaseOptions.length === 0
+                      ? formatMessage(messages.noOtherPhasesForTerms, {
+                          inputTerm,
+                        })
+                      : undefined
+                  }
+                >
+                  {formatMessage(messages.copyToPhase)}
+                </MenuItem>
+                <OptionList
+                  aria-label={formatMessage(messages.copyToPhase)}
+                  options={phaseOptions.map((option) => ({
+                    ...option,
+                    disabled: sharedPhases.includes(option.value),
+                  }))}
+                  selected={sharedPhases}
+                  onToggle={withLabel(phaseOptions, copyToPhase)}
+                />
+              </SubmenuTrigger>
+            )}
+            <MenuItem
+              id="officialUpdate"
+              icon="message-square-16"
+              onAction={() => setOfficialUpdateOpen(true)}
+            >
+              {formatMessage(messages.officialUpdate)}
+            </MenuItem>
+            <MenuItem
+              id="delete"
+              icon="trash-2-16"
+              variant="danger"
+              onAction={() => setDeleteModalOpen(true)}
+            >
+              {formatMessage(messages.delete)}
+            </MenuItem>
+          </Menu>
+        </MenuTrigger>
       </SelectionBar>
+
+      <OfficialUpdateModal
+        inputTerm={inputTerm}
+        count={ideas.length}
+        isOpen={officialUpdateOpen}
+        onOpenChange={setOfficialUpdateOpen}
+        onSend={postOfficialUpdate}
+      />
 
       <AlertDialog
         isOpen={deleteModalOpen}

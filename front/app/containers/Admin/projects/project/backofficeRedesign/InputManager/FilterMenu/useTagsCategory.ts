@@ -38,7 +38,11 @@ const useTagsCategory = ({
     key: source === 'ai' ? 'autoTags' : 'tags',
     label,
     icon: 'tag-16',
-    options: used.map((option) => ({ ...option, icon: 'tag-16' })),
+    // As drawn: the tags people set show the tag icon, the auto tags none.
+    options:
+      source === 'ai'
+        ? used
+        : used.map((option) => ({ ...option, icon: 'tag-16' })),
     search: {
       label: formatMessage(messages.filterOptions),
       placeholder: formatMessage(messages.filterOptionsPlaceholder),

@@ -22,7 +22,6 @@ interface Props {
   columns: ColumnKey[];
   statuses: IIdeaStatusData[];
   active: boolean;
-  showVoteThumbnail: boolean;
   leadingVoteCount?: number;
   onOpen: () => void;
 }
@@ -33,7 +32,6 @@ const IdeaRow = ({
   columns,
   statuses,
   active,
-  showVoteThumbnail,
   leadingVoteCount,
   onOpen,
 }: Props) => {
@@ -43,9 +41,7 @@ const IdeaRow = ({
     (status) => status.id === relationships.idea_status.data?.id
   );
   const title = localize(attributes.title_multiloc);
-  const imageId = showVoteThumbnail
-    ? relationships.idea_images.data?.[0]?.id
-    : undefined;
+  const imageId = relationships.idea_images.data?.[0]?.id;
   const { data: image } = useIdeaImage(idea.id, imageId);
   const thumbnail = image?.data.attributes.versions.small;
 
@@ -59,7 +55,7 @@ const IdeaRow = ({
       data-cy={`e2e-idea-row-${idea.id}`}
     >
       <Cell>
-        {/* Options without an image are shown as text only. */}
+        {/* Inputs without an image show their text only. */}
         {imageId && (
           <span className={styles.thumbnail} aria-hidden>
             {thumbnail && <img src={thumbnail} alt="" loading="lazy" />}

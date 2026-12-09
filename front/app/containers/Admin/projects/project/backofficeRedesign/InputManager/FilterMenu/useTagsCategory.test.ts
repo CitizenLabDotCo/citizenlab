@@ -23,7 +23,7 @@ describe('useTagsCategory', () => {
     expect(result.current.key).toBe('autoTags');
     expect(result.current.label).toBe('Auto tags');
     expect(result.current.options).toEqual([
-      { value: 'parking', label: 'Parking', count: 4, icon: 'tag-16' },
+      { value: 'parking', label: 'Parking', count: 4 },
     ]);
     expect(result.current.isActive).toBe(false);
   });

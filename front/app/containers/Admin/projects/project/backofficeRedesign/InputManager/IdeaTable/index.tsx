@@ -24,7 +24,6 @@ interface Props {
   availableColumns: ColumnKey[];
   onChangeColumns: (columns: ColumnKey[]) => void;
   sort: Sort;
-  showVoteThumbnails: boolean;
   leadingVoteCount?: number;
   onSort: (sort: Sort) => void;
   statuses: IIdeaStatusData[];
@@ -48,7 +47,6 @@ const IdeaTable = ({
   availableColumns,
   onChangeColumns,
   sort,
-  showVoteThumbnails,
   leadingVoteCount,
   onSort,
   statuses,
@@ -116,7 +114,6 @@ const IdeaTable = ({
             idea={idea}
             columns={columns}
             statuses={statuses}
-            showVoteThumbnail={showVoteThumbnails}
             leadingVoteCount={leadingVoteCount}
             active={idea.id === openIdeaId}
             onOpen={() => onOpen(idea.id)}
