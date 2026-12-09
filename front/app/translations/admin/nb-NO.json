@@ -2420,7 +2420,6 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Brukere etter alder",
   "app.containers.Admin.projects.project.participation.usersByGender": "Brukere etter kjønn",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Få en oversikt over deltakerne på dette prosjektet som har en konto. Anonym deltakelse regnes ikke med.",
-  "app.containers.Admin.projects.project.participationDeviceDescription": "Registrer enheten, nettleseren og operativsystemet deltakerne bruker når de deltar i dette prosjektet, med en enhets-ID som er den samme for én enhet innenfor prosjektet. Dette bidrar til å oppdage om én person deltar flere ganger. IP-adresser lagres ikke.",
   "app.containers.Admin.projects.project.participationDeviceTitle": "Deltakerenhet",
   "app.containers.Admin.projects.project.participationLocationDescription": "Registrer den omtrentlige posisjonen (by, region og land) til deltakere når de deltar i dette prosjektet. IP-adresser lagres ikke.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Deltakerens posisjon",

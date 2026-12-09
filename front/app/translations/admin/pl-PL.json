@@ -2420,7 +2420,6 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Użytkownicy według wieku",
   "app.containers.Admin.projects.project.participation.usersByGender": "Użytkownicy według płci",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Uzyskaj przegląd uczestników tego projektu, którzy mają konto. Anonimowe uczestnictwo nie jest uwzględniane.",
-  "app.containers.Admin.projects.project.participationDeviceDescription": "Rejestruj urządzenie, przeglądarkę i system operacyjny, z których korzystają uczestnicy biorący udział w tym projekcie, wraz z identyfikatorem urządzenia, który jest taki sam dla danego urządzenia w ramach projektu. Pomaga to wykryć sytuacje, w których jedna osoba bierze udział wielokrotnie. Adresy IP nie są przechowywane.",
   "app.containers.Admin.projects.project.participationDeviceTitle": "Urządzenie uczestnika",
   "app.containers.Admin.projects.project.participationLocationDescription": "Rejestruj przybliżoną lokalizację (miasto, region i kraj) uczestników biorących udział w tym projekcie. Adresy IP nie są przechowywane.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Lokalizacja uczestnika",

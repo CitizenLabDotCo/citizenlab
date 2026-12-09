@@ -2420,7 +2420,6 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Úsáideoirí de réir aoise",
   "app.containers.Admin.projects.project.participation.usersByGender": "Úsáideoirí de réir inscne",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Faigh forbhreathnú ar na rannpháirtithe ar an tionscadal seo a bhfuil cuntas acu. Ní chuirtear rannpháirtíocht gan ainm san áireamh.",
-  "app.containers.Admin.projects.project.participationDeviceDescription": "Déan taifead ar an ngléas, ar an mbrabhsálaí agus ar an gcóras oibriúcháin a úsáideann rannpháirtithe nuair a ghlacann siad páirt sa tionscadal seo, le haitheantas gléis atá mar an gcéanna do ghléas amháin laistigh den tionscadal. Cabhraíonn sé seo le duine amháin a ghlacann páirt níos mó ná uair amháin a aithint. Ní stóráiltear seoltaí IP.",
   "app.containers.Admin.projects.project.participationDeviceTitle": "Gléas an rannpháirtí",
   "app.containers.Admin.projects.project.participationLocationDescription": "Taifead suíomh garbh (cathair, réigiún agus tír) na rannpháirtithe nuair a ghlacann siad páirt sa tionscadal seo. Ní stóráiltear seoltaí IP.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Suíomh an rannpháirtí",
