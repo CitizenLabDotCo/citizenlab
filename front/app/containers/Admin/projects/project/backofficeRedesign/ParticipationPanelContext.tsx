@@ -21,10 +21,16 @@ const ParticipationPanelContext = createContext<ParticipationPanel | null>(
 
 interface Props {
   projectId: string;
+  // A phase is open: its own panels need the room.
+  inPhase: boolean;
   children: ReactNode;
 }
 
-export const ParticipationPanelProvider = ({ projectId, children }: Props) => {
+export const ParticipationPanelProvider = ({
+  projectId,
+  inPhase,
+  children,
+}: Props) => {
   const { data: phases, isPlaceholderData } = usePhases(projectId, 'all');
   const { windowWidth } = useWindowSize();
   const [choice, setChoice] = useState<{
@@ -33,15 +39,17 @@ export const ParticipationPanelProvider = ({ projectId, children }: Props) => {
   }>();
   const chosen = choice?.projectId === projectId ? choice : undefined;
 
-  // Until the admin toggles it, the panel stays closed in windows up to
-  // 1440 px wide and while the project has no methods, and opens on its own
-  // once the first one is added. Spotlight surveys count as methods: the
-  // panel lists them too.
+  // Until the admin toggles it, the panel stays closed in a phase, in
+  // windows up to 1440 px wide and while the project has no methods, and
+  // opens on its own once the first one is added. Spotlight surveys count as
+  // methods: the panel lists them too.
   // Placeholder data still belongs to the previous project.
   const pending = !chosen && (isPlaceholderData || !phases);
   const collapsed = chosen
     ? chosen.collapsed
-    : windowWidth <= COLLAPSED_MAX_WIDTH || phases?.data.length === 0;
+    : inPhase ||
+      windowWidth <= COLLAPSED_MAX_WIDTH ||
+      phases?.data.length === 0;
 
   return (
     <ParticipationPanelContext.Provider
@@ -55,6 +63,15 @@ export const ParticipationPanelProvider = ({ projectId, children }: Props) => {
       {children}
     </ParticipationPanelContext.Provider>
   );
+};
+
+// Folds the timeline, so a view opening beside the list never makes a fourth
+// panel: Ask AI, an input's side panel or the review view.
+export const useFoldTimeline = () => {
+  const { collapsed, setCollapsed } = useParticipationPanel();
+  return () => {
+    if (!collapsed) setCollapsed(true);
+  };
 };
 
 export const useParticipationPanel = () => {

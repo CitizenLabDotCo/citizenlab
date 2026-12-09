@@ -2,7 +2,9 @@ import { useEffect, useReducer } from 'react';
 
 import useAuthUser from 'api/me/useAuthUser';
 
-import { askAiReducer, initialAskAiState } from './askAiState';
+import { useFoldTimeline } from '../../ParticipationPanelContext';
+
+import { AskAiAction, askAiReducer, initialAskAiState } from './askAiState';
 import { readOpenChats, writeOpenChats } from './openChatsStorage';
 import usePanelWidth from './usePanelWidth';
 
@@ -11,12 +13,22 @@ import usePanelWidth from './usePanelWidth';
 const useAskAi = (phaseId: string) => {
   const { data: authUser } = useAuthUser();
   const userId = authUser?.data.id;
-  const [state, dispatch] = useReducer(askAiReducer, undefined, () => ({
+  const foldTimeline = useFoldTimeline();
+  const [state, dispatchAction] = useReducer(askAiReducer, undefined, () => ({
     ...initialAskAiState,
     ...readOpenChats(userId, phaseId),
   }));
   const [width, setWidth] = usePanelWidth();
   const { visibility, chatId, tabs, seenAt } = state;
+
+  // The chat opening beside the list folds the timeline.
+  const dispatch = (action: AskAiAction) => {
+    const opens =
+      state.visibility !== 'open' &&
+      askAiReducer(state, action).visibility === 'open';
+    if (opens) foldTimeline();
+    dispatchAction(action);
+  };
 
   useEffect(() => {
     writeOpenChats(userId, phaseId, { visibility, chatId, tabs, seenAt });

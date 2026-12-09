@@ -3,6 +3,8 @@ import { useState } from 'react';
 import useInputReviewItems from 'api/input_review_items/useInputReviewItems';
 import { IPhaseData } from 'api/phases/types';
 
+import { useFoldTimeline } from '../ParticipationPanelContext';
+
 import useReviewQueueAvailable from './useReviewQueueAvailable';
 
 /**
@@ -11,6 +13,7 @@ import useReviewQueueAvailable from './useReviewQueueAvailable';
  */
 const useReviewQueue = (phase: IPhaseData) => {
   const available = useReviewQueueAvailable(phase);
+  const foldTimeline = useFoldTimeline();
   const [isOpen, setIsOpen] = useState(false);
   const { data: items } = useInputReviewItems({
     phaseId: phase.id,
@@ -21,7 +24,10 @@ const useReviewQueue = (phase: IPhaseData) => {
     available,
     items,
     isOpen: available && isOpen,
-    open: () => setIsOpen(true),
+    open: () => {
+      foldTimeline();
+      setIsOpen(true);
+    },
     close: () => setIsOpen(false),
   };
 };

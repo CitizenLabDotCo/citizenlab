@@ -1,37 +1,40 @@
+/* Three columns, the view switch centred on the bar. The bar's padding is
+   20 on both sides; the crumbs keep 28 more on the left for the platform
+   menu button laid over the bar. */
 .header {
   composes: panel from '../../../../../../design-system/surfaces.module.css';
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   flex: 0 0 var(--gv-size-48);
   align-items: center;
   height: var(--gv-size-48);
-  padding: 0 var(--gv-space-20) 0 var(--gv-size-48);
+  padding: 0 var(--gv-space-20);
 }
 
+/* 31 high, as drawn: a Size 32 less its hairline. */
 .separator {
   flex: 0 0 auto;
-  height: var(--gv-size-24);
-  margin-right: var(--gv-space-12);
-  border-left: 1px solid var(--gv-border-divider);
+  height: calc(var(--gv-size-32) - var(--gv-border-width-1));
+  border-left: var(--gv-border-width-1) solid var(--gv-border-divider);
 }
 
 .crumbBar {
   display: flex;
-  flex: 1 1 0;
   align-items: center;
-  gap: var(--gv-space-12);
+  gap: var(--gv-space-8);
   min-width: 0;
   /* Clear space before the centred view switch, however long the names are. */
   margin-right: var(--gv-space-16);
+  padding-left: var(--gv-space-28);
   overflow: hidden;
 }
 
 .viewSwitch {
-  flex: 0 0 auto;
+  display: flex;
 }
 
 .actions {
   display: flex;
-  flex: 1 1 0;
   align-items: center;
   justify-content: flex-end;
   gap: var(--gv-space-8);

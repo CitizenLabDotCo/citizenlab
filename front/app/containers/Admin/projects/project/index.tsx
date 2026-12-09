@@ -63,7 +63,7 @@ const AdminProjectsProjectIndex = ({ project }: { project: IProjectData }) => {
   if (workspaceEnabled) {
     return (
       <LanguageButtonContext.Provider value>
-        <ParticipationPanelProvider projectId={projectId}>
+        <ParticipationPanelProvider projectId={projectId} inPhase={!!phaseId}>
           <PhasePreviewDraftProvider>
             <PageSaveProvider>
               <UnsavedChangesGuard />

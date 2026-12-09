@@ -22,7 +22,7 @@ const NoMatchingInputs = ({ onClearFilters }: Props) => {
 
   return (
     <DesignSystemEmptyState>
-      <span className={styles.content}>
+      <span className={styles.noMatch}>
         <Text as="span" variant="ui" tone="secondary">
           {formatMessage(messages.noMatchingInputs, { inputTerm })}
         </Text>

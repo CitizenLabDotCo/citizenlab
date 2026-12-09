@@ -19,8 +19,9 @@ import 'design-system/tokens.css';
 interface Props {
   phase: IPhaseData;
   label?: string;
-  // A button, a card in the side column, or a list toolbar's icon button.
-  trigger?: 'button' | 'card' | 'toolbar';
+  // A button, a card in the side column, a list toolbar's icon button, or
+  // the button of an empty list.
+  trigger?: 'button' | 'card' | 'toolbar' | 'emptyState';
 }
 
 // Imports scanned paper forms or a spreadsheet, as far as the phase's paper
@@ -54,6 +55,9 @@ const OfflineFormsButton = ({ phase, label, trigger = 'button' }: Props) => {
           aria-label={title}
           onPress={() => setOpened(true)}
         />
+      )}
+      {trigger === 'emptyState' && (
+        <Button onPress={() => setOpened(true)}>{title}</Button>
       )}
       {trigger === 'button' && (
         <Button size={28} icon="download-16" onPress={() => setOpened(true)}>

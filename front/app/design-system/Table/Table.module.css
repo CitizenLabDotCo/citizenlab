@@ -15,7 +15,8 @@
   vertical-align: top;
 }
 
-.wrap > tbody > tr > td > div {
+/* Not the empty state, which lays itself out. */
+.wrap > tbody:not([data-empty]) > tr > td > div {
   align-items: flex-start;
   min-height: 0;
   padding-block: calc((var(--gv-size-36) - var(--gv-font-line-height-18)) / 2);

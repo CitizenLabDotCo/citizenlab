@@ -22,6 +22,9 @@ interface Props {
   // The list scrolls inside the column, below its toolbar, instead of the
   // whole column scrolling.
   listScrolls?: boolean;
+  // The side column steps aside, so the timeline, the list and the aside are
+  // the only three panels.
+  isSideHidden?: boolean;
 }
 
 // The frame every method's Manage view shares. Each column scrolls on its own,
@@ -36,6 +39,7 @@ const ManageLayout = ({
   footer,
   cover,
   listScrolls = false,
+  isSideHidden = false,
 }: Props) => {
   const isExpanded = !!aside && isAsideExpanded;
   // The width changes while dragging, so it can't be a class.
@@ -51,7 +55,9 @@ const ManageLayout = ({
         data-aside-expanded={isExpanded || undefined}
         data-covered={!!cover || undefined}
       >
-        <div className={styles.side}>{side}</div>
+        <div className={styles.side} hidden={isSideHidden}>
+          {side}
+        </div>
         <div
           className={`${styles.main} intercom-product-tour-manage-list`}
           data-list-scrolls={listScrolls || undefined}

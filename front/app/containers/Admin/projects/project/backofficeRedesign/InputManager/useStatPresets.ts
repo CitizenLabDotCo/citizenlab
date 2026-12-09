@@ -126,6 +126,9 @@ const useStatPresets = ({
     }
   }
 
+  // A phase without inputs has nothing to look at closely yet.
+  if (counts.total === 0) return presets;
+
   if (counts.contentWarnings !== undefined) {
     presets.push({
       key: 'contentWarnings',

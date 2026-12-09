@@ -15,6 +15,10 @@ import { ManagerType } from 'components/admin/PostManager';
 
 import { useIntl } from 'utils/cl-intl';
 
+import {
+  useFoldTimeline,
+  useParticipationPanel,
+} from '../ParticipationPanelContext';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
 import ReviewStat from '../ReviewQueue/ReviewStat';
@@ -35,7 +39,6 @@ import useAskAi from './AskAi/useAskAi';
 import AutoTag from './AutoTag';
 import autoTagMessages from './AutoTag/messages';
 import { BatchAttribute } from './BatchBar/useBatchActions';
-import ChannelsCard from './Channels/ChannelsCard';
 import { ColumnKey, getColumns, orderColumns } from './columns';
 import EditInputModal from './EditInputModal';
 import EmptyState from './EmptyState';
@@ -47,10 +50,8 @@ import styles from './InputManager.module.css';
 import ListActions from './ListActions';
 import ListToolbar from './ListToolbar';
 import messages from './messages';
-import NoMatches from './NoMatches';
 import NoMatchingInputs from './NoMatchingInputs';
 import SideColumn from './SideColumn';
-import OfflineCollection from './SideColumn/OfflineCollection';
 import VotingOptionActions from './SideColumn/VotingOptionActions';
 import SidePanel from './SidePanel';
 import useBin from './useBin';
@@ -83,7 +84,6 @@ interface Props {
 
 const InputManager = ({ project, phase }: Props) => {
   const { formatMessage } = useIntl();
-  const isLive = project.attributes.publication_status !== 'draft';
   const isVoting = phase.attributes.participation_method === 'voting';
   const localize = useLocalize();
   const { termCount, capitalizedTerms } = useInputTermLabels();
@@ -159,6 +159,8 @@ const InputManager = ({ project, phase }: Props) => {
   );
   const untaggedCount = untaggedCounts?.data.attributes.total;
   const askAi = useAskAi(phase.id);
+  const foldTimeline = useFoldTimeline();
+  const { collapsed: isTimelineFolded } = useParticipationPanel();
   const reviewQueue = useReviewQueue(phase);
   const reviewView = reviewQueue.isOpen && (
     <ReviewView
@@ -246,6 +248,7 @@ const InputManager = ({ project, phase }: Props) => {
   };
 
   const openPanel = (ideaId: string) => {
+    foldTimeline();
     selection.clear();
     setSelectedIdeaId(ideaId);
   };
@@ -271,27 +274,6 @@ const InputManager = ({ project, phase }: Props) => {
     return <ManageSkeleton />;
   }
 
-  // Nothing in the phase yet: the library drops the stats, the export and the
-  // toolbar, but keeps the ways to add the first inputs and the channels they
-  // can come in through.
-  if (counts?.total === 0 && !hasFilters && !deletedTotal) {
-    return (
-      <ManageLayout
-        side={
-          isVoting ? (
-            <VotingOptionActions phase={phase} />
-          ) : (
-            <OfflineCollection phase={phase}>
-              <ChannelsCard phase={phase} />
-            </OfflineCollection>
-          )
-        }
-      >
-        <EmptyState phase={phase} isLive={isLive} />
-      </ManageLayout>
-    );
-  }
-
   // AI reads the inputs, so it waits for the first one.
   const noInputsReason =
     counts?.total === 0
@@ -305,56 +287,70 @@ const InputManager = ({ project, phase }: Props) => {
   return (
     <ManageLayout
       listScrolls
+      // The timeline opened by hand beside the chat: the cards step aside.
+      isSideHidden={showsAskAi && !isTimelineFolded}
       side={
-        <SideColumn
-          type={type}
-          project={project}
-          phase={phase}
-          counts={counts}
-          statuses={statuses}
-          selectedIds={selection.selectedIds}
-          filters={filters}
-          setFilters={setFilters}
-          autoTag={
-            <AutoTag
-              phase={phase}
-              projectId={project.id}
-              inputTerm={inputTerm}
-              tags={projectTags}
-              tagCounts={counts?.byTopic}
-              tagSourceCounts={counts?.byTopicSource}
-              untaggedCount={untaggedCount}
-              filters={filters}
-              setFilters={setFilters}
-              selectedIds={selection.selectedIds}
-              listFilters={filterParameters}
-              allFilters={scope}
-              listedCount={filteredTotal}
-              allCount={counts?.total}
-              isFiltered={hasFilters}
-              countLabel={termCount}
-              tagOptions={tagOptions}
-              disabledReason={
-                aiPlan.hasAutoTag
-                  ? noInputsReason
-                  : formatMessage(autoTagMessages.autoTagLocked)
-              }
-              isLocked={!aiPlan.hasAutoTag}
-            />
-          }
-          extraStats={
-            <>
-              {canBin && deletedTotal !== undefined && (
-                <DeletedStat
-                  count={deletedTotal}
-                  isShowing={showDeleted}
-                  onToggle={() => setFilters({ deleted: !showDeleted })}
-                />
-              )}
-              <ReviewStat queue={reviewQueue} />
-            </>
-          }
-        />
+        // A voting phase without options: the ways to add the first ones.
+        isVoting && counts?.total === 0 ? (
+          <VotingOptionActions phase={phase} />
+        ) : (
+          <SideColumn
+            type={type}
+            project={project}
+            phase={phase}
+            counts={counts}
+            statuses={statuses}
+            selectedIds={selection.selectedIds}
+            filters={filters}
+            setFilters={setFilters}
+            autoTag={
+              <AutoTag
+                phase={phase}
+                projectId={project.id}
+                inputTerm={inputTerm}
+                tags={projectTags}
+                tagCounts={counts?.byTopic}
+                tagSourceCounts={counts?.byTopicSource}
+                untaggedCount={untaggedCount}
+                filters={filters}
+                setFilters={setFilters}
+                selectedIds={selection.selectedIds}
+                listFilters={filterParameters}
+                allFilters={scope}
+                listedCount={filteredTotal}
+                allCount={counts?.total}
+                isFiltered={hasFilters}
+                countLabel={termCount}
+                tagOptions={tagOptions}
+                disabledReason={
+                  aiPlan.hasAutoTag
+                    ? noInputsReason
+                    : formatMessage(autoTagMessages.autoTagLocked)
+                }
+                isLocked={!aiPlan.hasAutoTag}
+              />
+            }
+            extraStats={
+              // A phase without inputs only counts what is new, unless the bin
+              // or the review queue holds something.
+              <>
+                {canBin &&
+                  deletedTotal !== undefined &&
+                  (counts?.total !== 0 || deletedTotal > 0) && (
+                    <DeletedStat
+                      count={deletedTotal}
+                      isShowing={showDeleted}
+                      onToggle={() => setFilters({ deleted: !showDeleted })}
+                    />
+                  )}
+                {(counts?.total !== 0 ||
+                  !!reviewQueue.items?.meta.counts.pending) && (
+                  <ReviewStat queue={reviewQueue} />
+                )}
+              </>
+            }
+          />
+        )
       }
       cover={reviewView}
       aside={
@@ -479,37 +475,33 @@ const InputManager = ({ project, phase }: Props) => {
           <ListRowsSkeleton />
         ) : (
           <div className={isChangingList ? styles.changing : styles.body}>
-            {listBody === 'empty' && (
-              <EmptyState phase={phase} isLive={isLive} />
-            )}
-            {listBody === 'noMatches' &&
-              (searchTerm ? (
-                <NoMatches onClearFilters={clearFilters} hasSearch />
-              ) : (
-                <NoMatchingInputs onClearFilters={clearFilters} />
-              ))}
-            {listBody === 'table' && (
-              <IdeaTable
-                ideas={listedIdeas}
-                columns={columns}
-                availableColumns={shownColumns}
-                onChangeColumns={setChosenColumns}
-                sort={sort}
-                showVoteThumbnails={!!listedVotingMethod}
-                leadingVoteCount={leadingVoteCount}
-                onSort={setSort}
-                statuses={statuses}
-                selectedIds={new Set(selection.selectedIds)}
-                onSelectShown={selection.selectShown}
-                total={filteredTotal}
-                onSelectAll={selection.selectAll}
-                onClearSelection={selection.clear}
-                openIdeaId={selectedIdeaId}
-                onOpen={openPanel}
-                onLoadMore={loadMore}
-                isLoadingMore={isLoadingMore}
-              />
-            )}
+            <IdeaTable
+              ideas={listedIdeas}
+              columns={columns}
+              availableColumns={shownColumns}
+              onChangeColumns={setChosenColumns}
+              sort={sort}
+              showVoteThumbnails={!!listedVotingMethod}
+              leadingVoteCount={leadingVoteCount}
+              onSort={setSort}
+              statuses={statuses}
+              selectedIds={new Set(selection.selectedIds)}
+              onSelectShown={selection.selectShown}
+              total={filteredTotal}
+              onSelectAll={selection.selectAll}
+              onClearSelection={selection.clear}
+              openIdeaId={selectedIdeaId}
+              onOpen={openPanel}
+              onLoadMore={loadMore}
+              isLoadingMore={isLoadingMore}
+              emptyState={
+                listBody === 'empty' ? (
+                  <EmptyState phase={phase} />
+                ) : listBody === 'noMatches' ? (
+                  <NoMatchingInputs onClearFilters={clearFilters} />
+                ) : undefined
+              }
+            />
           </div>
         )}
         {ideas && isChangingList && (

@@ -15,6 +15,10 @@
   min-height: 0;
 }
 
+.side[hidden] {
+  display: none;
+}
+
 .side {
   position: relative;
   display: flex;
@@ -32,7 +36,7 @@
   flex-grow: 1;
   min-width: 0;
   min-height: 0;
-  padding: var(--gv-space-18);
+  padding: var(--gv-space-16) var(--gv-space-18);
   overflow-y: auto;
 }
 

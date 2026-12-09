@@ -9,46 +9,54 @@ import { pastPresentOrFuture } from 'utils/dateUtils';
 
 import phaseMessages from '../Phase/messages';
 
+import styles from './EmptyState.module.css';
 import messages from './messages';
-import useInputTermLabels from './useInputTermLabels';
+import OfflineFormsButton from './SideColumn/OfflineFormsButton';
 
 interface Props {
   phase: IPhaseData;
-  isLive: boolean;
 }
 
-// The library's empty Manage view: the notebook and one sentence. A phase that
-// has not started says when it will. A live project waits for residents rather
-// than for going live. Voting options come from admins, not residents.
-const EmptyState = ({ phase, isLive }: Props) => {
+// Under the list's column heads while the phase has no inputs. A phase that
+// has not started says when it will; an open one offers to import the inputs
+// collected elsewhere. Voting options come from admins, not residents.
+const EmptyState = ({ phase }: Props) => {
   const { formatMessage, formatDate } = useIntl();
-  const { inputTerm } = useInputTermLabels();
   const {
     start_at: startAt,
     end_at: endAt,
     participation_method: participationMethod,
+    input_term: inputTerm,
   } = phase.attributes;
+  const notStarted = pastPresentOrFuture([startAt, endAt]) === 'future';
 
-  const message =
-    pastPresentOrFuture([startAt, endAt]) === 'future'
-      ? formatMessage(messages.phaseStartsOn, {
-          inputTerm,
-          startDate: formatDate(startAt, {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          }),
-        })
-      : participationMethod === 'voting'
-      ? formatMessage(phaseMessages.manageEmptyVoting)
-      : formatMessage(
-          isLive ? phaseMessages.manageEmptyLive : phaseMessages.manageEmpty,
-          { inputTerm }
-        );
+  const message = notStarted
+    ? formatMessage(messages.phaseStartsOn, {
+        inputTerm,
+        startDate: formatDate(startAt, {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        }),
+      })
+    : participationMethod === 'voting'
+    ? formatMessage(phaseMessages.manageEmptyVoting)
+    : formatMessage(messages.noInputsYet, { inputTerm });
 
   return (
-    <DesignSystemEmptyState context="panel" illustration="large">
-      {message}
+    <DesignSystemEmptyState context="phase">
+      <span className={styles.content}>
+        {message}
+        {!notStarted && participationMethod !== 'voting' && (
+          <span>
+            <OfflineFormsButton
+              phase={phase}
+              label={formatMessage(messages.importInputs, { inputTerm })}
+              trigger="emptyState"
+            />
+          </span>
+        )}
+      </span>
     </DesignSystemEmptyState>
   );
 };

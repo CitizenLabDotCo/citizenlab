@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 
 import Table, { TableBody, useVirtualRows } from 'design-system/Table';
 
@@ -38,6 +38,8 @@ interface Props {
   onOpen: (ideaId: string) => void;
   onLoadMore: () => void;
   isLoadingMore: boolean;
+  // Under the column heads when there are no rows.
+  emptyState?: ReactNode;
 }
 
 const IdeaTable = ({
@@ -59,6 +61,7 @@ const IdeaTable = ({
   onOpen,
   onLoadMore,
   isLoadingMore,
+  emptyState,
 }: Props) => {
   const { formatMessage } = useIntl();
   const { capitalizedTerms, inputTerm } = useInputTermLabels();
@@ -105,7 +108,7 @@ const IdeaTable = ({
         sort={sort}
         onSort={onSort}
       />
-      <TableBody>
+      <TableBody renderEmptyState={emptyState ? () => emptyState : undefined}>
         {shownIdeas.map(({ index, idea }) => (
           <IdeaRow
             key={idea.id}

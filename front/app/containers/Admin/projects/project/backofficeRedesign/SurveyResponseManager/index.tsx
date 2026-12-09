@@ -44,6 +44,7 @@ import useSelection from '../InputManager/useSelection';
 import useTagOptions from '../InputManager/useTagOptions';
 import listInsightsMessages from '../ListInsights/messages';
 import useListInsightsNavigation from '../ListInsights/useListInsightsNavigation';
+import { useFoldTimeline } from '../ParticipationPanelContext';
 import EmptyState from '../Phase/EmptyState';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
@@ -144,6 +145,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   );
   const untaggedCount = untaggedCounts?.data.attributes.total;
   const askAi = useAskAi(phase.id);
+  const foldTimeline = useFoldTimeline();
   const reviewQueue = useReviewQueue(phase);
   const reviewView = reviewQueue.isOpen && (
     <ReviewView
@@ -197,6 +199,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     );
 
   const openPanel = (responseId: string) => {
+    foldTimeline();
     selection.clear();
     setSelectedIdeaId(responseId);
   };
