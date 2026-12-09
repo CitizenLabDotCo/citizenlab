@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The bin of survey responses deleted from the manager: restore them, or delete
+# The bin of inputs deleted by managers: restore them, or delete
 # them for good before their time there is up. The bulk actions are all or
 # nothing: when one input can't be found or changed, none are.
 class WebApi::V1::DeletedIdeasController < ApplicationController

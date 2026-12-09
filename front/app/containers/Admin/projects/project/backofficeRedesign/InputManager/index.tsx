@@ -20,6 +20,8 @@ import ManageLayout from '../Phase/ManageLayout';
 import ReviewStat from '../ReviewQueue/ReviewStat';
 import ReviewView from '../ReviewQueue/ReviewView';
 import useReviewQueue from '../ReviewQueue/useReviewQueue';
+import DeletedStat from '../SurveyResponseManager/DeletedStat';
+import useDeletedCategory from '../SurveyResponseManager/useDeletedCategory';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
 import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
@@ -50,6 +52,7 @@ import OfflineCollection from './SideColumn/OfflineCollection';
 import VotingOptionActions from './SideColumn/VotingOptionActions';
 import SidePanel from './SidePanel';
 import useAutoTags from './useAutoTags';
+import useBin from './useBin';
 import useInputTermLabels from './useInputTermLabels';
 import useManagerParams, { DEFAULT_SORT } from './useManagerParams';
 import usePanelNavigation from './usePanelNavigation';
@@ -83,7 +86,8 @@ const InputManager = ({ project, phase }: Props) => {
   const isLive = project.attributes.publication_status !== 'draft';
   const isVoting = phase.attributes.participation_method === 'voting';
   const localize = useLocalize();
-  const { termCount } = useInputTermLabels();
+  const { termCount, capitalizedTerms } = useInputTermLabels();
+  const { canBin } = useBin();
   const inputTerm = phase.attributes.input_term;
   const type: ManagerType =
     phase.attributes.participation_method === 'proposals'
@@ -122,7 +126,13 @@ const InputManager = ({ project, phase }: Props) => {
   const scope = isProposals
     ? { projects: [project.id], phase: phase.id }
     : { projects: [project.id], phase: listedPhaseId, transitive: true };
-  const filterParameters = { ...queryParameters, ...scope };
+  // The bin lists the deleted inputs instead, with the same filters.
+  const showDeleted = canBin && !!filters.deleted;
+  const filterParameters = {
+    ...queryParameters,
+    ...scope,
+    deleted: showDeleted || undefined,
+  };
   const listParameters = { ...filterParameters, 'page[size]': PAGE_SIZE };
 
   const {
@@ -135,6 +145,11 @@ const InputManager = ({ project, phase }: Props) => {
     'page[number]': page,
   });
   const { data: filteredCounts } = useIdeasFilterCounts(filterParameters);
+  const { data: deletedCounts } = useIdeasFilterCounts(
+    { ...scope, deleted: true },
+    canBin
+  );
+  const deletedTotal = deletedCounts?.data.attributes.total;
   const { data: phases } = usePhases(project.id);
   const counts = usePhaseCounts(scope);
   const { statuses, tagOptions } = usePickerOptions(type, project.id);
@@ -164,7 +179,13 @@ const InputManager = ({ project, phase }: Props) => {
   const activePreset = presets.find((preset) =>
     isOnlyFilter(filters, preset.filter)
   );
-  const categories = useFilterCategories({
+  const deletedCategory = useDeletedCategory({
+    optionLabel: capitalizedTerms,
+    isSelected: showDeleted,
+    onChange: (deleted) => setFilters({ deleted }),
+    count: deletedTotal,
+  });
+  const baseCategories = useFilterCategories({
     type,
     projectId: project.id,
     phase,
@@ -175,6 +196,12 @@ const InputManager = ({ project, phase }: Props) => {
       ? { tags: autoTags, untaggedCount }
       : undefined,
   });
+
+  // Offered while the bin holds something or is shown.
+  const categories =
+    deletedTotal !== undefined && (deletedTotal > 0 || showDeleted)
+      ? [...baseCategories, deletedCategory]
+      : baseCategories;
 
   const listedPhase =
     listedPhaseId === phase.id
@@ -258,7 +285,7 @@ const InputManager = ({ project, phase }: Props) => {
   // Nothing in the phase yet: the library drops the stats, the export and the
   // toolbar, but keeps the ways to add the first inputs and the channels they
   // can come in through.
-  if (counts?.total === 0 && !hasFilters) {
+  if (counts?.total === 0 && !hasFilters && !deletedTotal) {
     return (
       <ManageLayout
         side={
@@ -324,7 +351,18 @@ const InputManager = ({ project, phase }: Props) => {
               isLocked={!aiPlan.hasAutoTag}
             />
           }
-          reviewStat={<ReviewStat queue={reviewQueue} />}
+          extraStats={
+            <>
+              {canBin && deletedTotal !== undefined && (
+                <DeletedStat
+                  count={deletedTotal}
+                  isShowing={showDeleted}
+                  onToggle={() => setFilters({ deleted: !showDeleted })}
+                />
+              )}
+              <ReviewStat queue={reviewQueue} />
+            </>
+          }
         />
       }
       cover={reviewView}
@@ -396,6 +434,7 @@ const InputManager = ({ project, phase }: Props) => {
           setPage(1);
         }}
         selectAllFailed={selection.selectAllFailed}
+        isShowingDeleted={showDeleted}
         searchTerm={searchTerm}
         onSearch={setSearchTerm}
         categories={categories}

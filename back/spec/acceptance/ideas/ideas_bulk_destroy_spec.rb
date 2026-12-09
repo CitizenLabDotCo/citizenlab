@@ -58,11 +58,23 @@ resource 'Ideas' do
       let!(:comment) { create(:comment, idea: ideas.first) }
       let(:ids) { ideas.map(&:id) }
 
-      example_request 'Delete several ideas at once, with their comments' do
+      example_request 'Delete several ideas at once, which go to the bin with their comments' do
+        assert_status 200
+        expect(Idea.deleted.where(id: ids, deleted_by: user).count).to eq 2
+        expect(Comment.exists?(comment.id)).to be true
+        expect(ideation_project.reload.ideas_count).to eq 0
+        expect(ideation_project.comments_count).to eq 0
+      end
+    end
+
+    describe 'with voting options' do
+      let(:voting_project) { create(:single_phase_budgeting_project) }
+      let(:options) { create_list(:idea, 2, project: voting_project, phases: voting_project.phases) }
+      let(:ids) { options.map(&:id) }
+
+      example_request 'Delete several voting options at once, which skip the bin', document: false do
         assert_status 200
         expect(Idea.with_deleted.where(id: ids)).to be_empty
-        expect(Comment.exists?(comment.id)).to be false
-        expect(ideation_project.reload.ideas_count).to eq 0
       end
     end
 

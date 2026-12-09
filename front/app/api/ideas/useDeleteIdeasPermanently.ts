@@ -13,7 +13,7 @@ const deleteIdeasPermanently = (ids: string[]) =>
     body: { ids },
   });
 
-/** Deletes survey responses in the bin for good, before their time there is up. */
+/** Deletes inputs in the bin for good, before their time there is up. */
 const useDeleteIdeasPermanently = () => {
   const queryClient = useQueryClient();
 

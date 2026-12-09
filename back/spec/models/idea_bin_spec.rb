@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-# Survey responses deleted from the manager wait in a bin before they are deleted for good.
+# Inputs deleted by managers wait in a bin before they are deleted for good.
 RSpec.describe Idea do
   before { create(:idea_status_proposed) }
 
@@ -13,9 +13,24 @@ RSpec.describe Idea do
   let!(:kept) { create(:native_survey_response, project: project, creation_phase: phase) }
 
   describe '#binnable?' do
-    it 'is true for native survey responses only' do
+    it 'is true for survey responses, ideas and proposals' do
       expect(response.binnable?).to be true
-      expect(create(:idea).binnable?).to be false
+      expect(create(:idea).binnable?).to be true
+      expect(create(:proposal).binnable?).to be true
+    end
+
+    it 'is false for drafts, voting options and common ground statements' do
+      expect(create(:idea, publication_status: 'draft').binnable?).to be false
+      voting_project = create(:single_phase_budgeting_project)
+      expect(create(:idea, project: voting_project, phases: voting_project.phases).binnable?).to be false
+      expect(create(:common_ground_input).binnable?).to be false
+    end
+
+    it 'is false for an idea that is also in a voting phase' do
+      ideation_project = create(:project_with_past_ideation_and_active_budgeting_phase)
+      idea = create(:idea, project: ideation_project, phases: ideation_project.phases)
+
+      expect(idea.binnable?).to be false
     end
   end
 
@@ -147,6 +162,98 @@ RSpec.describe Idea do
 
     it 'leaves the participant count' do
       expect(ParticipantsService.new.project_participants(project).count).to eq 1
+    end
+  end
+
+  describe 'an idea' do
+    let(:ideation_project) { create(:single_phase_ideation_project) }
+    let(:ideation_phase) { ideation_project.phases.first }
+    let!(:idea) { create(:idea, project: ideation_project) }
+    let!(:other_idea) { create(:idea, project: ideation_project) }
+    let(:follower) { create(:user) }
+
+    before do
+      create_list(:comment, 2, idea: idea)
+      create(:comment, idea: other_idea)
+      create(:reaction, reactable: idea, mode: 'up')
+      create(:follower, followable: idea, user: follower)
+    end
+
+    def counts
+      {
+        phase_ideas: ideation_phase.reload.ideas_count,
+        project_ideas: ideation_project.reload.ideas_count,
+        project_comments: ideation_project.comments_count,
+        status_ideas: idea.idea_status.reload.ideas_count
+      }
+    end
+
+    it 'leaves the phase, project and status counts with its comments, and comes back to them' do
+      before_bin = counts
+
+      idea.move_to_bin!(manager)
+      expect(counts).to eq(
+        phase_ideas: before_bin[:phase_ideas] - 1,
+        project_ideas: before_bin[:project_ideas] - 1,
+        project_comments: before_bin[:project_comments] - 2,
+        status_ideas: before_bin[:status_ideas] - 1
+      )
+
+      described_class.deleted.find(idea.id).restore!
+      expect(counts).to eq before_bin
+    end
+
+    it 'keeps the counts right when they are fixed' do
+      idea.move_to_bin!(manager)
+      expected = counts
+
+      Comment.counter_culture_fix_counts only: [%i[idea project]]
+      IdeasPhase.counter_culture_fix_counts only: %i[phase]
+
+      expect(counts).to eq expected
+      expect(ideation_project.comments_count).to eq 1
+    end
+
+    it 'keeps its comments, reactions and followers, and gives them back when restored' do
+      idea.move_to_bin!(manager)
+
+      expect(CommentPolicy::Scope.new(follower, Comment).resolve.where(idea_id: idea.id)).to be_empty
+      expect(FollowerPolicy::Scope.new(follower, Follower).resolve).to be_empty
+
+      restored = described_class.deleted.find(idea.id)
+      restored.restore!
+      restored.reload
+
+      expect(restored.comments.count).to eq 2
+      expect(restored.comments_count).to eq 2
+      expect(restored.likes_count).to eq 1
+      expect(restored.followers.pluck(:user_id)).to eq [follower.id]
+    end
+
+    it 'does not count its comments out twice when deleted for good' do
+      idea.move_to_bin!(manager)
+      described_class.deleted.find(idea.id).destroy!
+
+      expect(Comment.where(idea_id: idea.id)).to be_empty
+      expect(ideation_project.reload.comments_count).to eq 1
+      expect(ideation_project.ideas_count).to eq 1
+      expect(ideation_phase.reload.ideas_count).to eq 1
+    end
+
+    it 'leaves the participant count and the reporting views' do
+      idea.move_to_bin!(manager)
+
+      expect(Analytics::Reporting::Input.where(id: idea.id)).to be_empty
+      other_comment = Comment.find_by!(idea: other_idea)
+      expect(ParticipantsService.new.project_participants(ideation_project).pluck(:id))
+        .to contain_exactly(other_idea.author_id, other_comment.author_id)
+    end
+
+    it 'is deleted with its project, also from the bin' do
+      idea.move_to_bin!(manager)
+      ideation_project.destroy!
+
+      expect(described_class.with_deleted.exists?(idea.id)).to be false
     end
   end
 end

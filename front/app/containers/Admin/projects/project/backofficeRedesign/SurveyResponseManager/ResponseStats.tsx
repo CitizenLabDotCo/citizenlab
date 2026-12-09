@@ -8,6 +8,7 @@ import ReviewStat from '../ReviewQueue/ReviewStat';
 import { ReviewQueue } from '../ReviewQueue/useReviewQueue';
 import StatsSkeleton from '../WorkspaceSkeleton/StatsSkeleton';
 
+import DeletedStat from './DeletedStat';
 import messages from './messages';
 import styles from './SurveyResponseManager.module.css';
 
@@ -33,21 +34,14 @@ const ResponseStats = ({
     return <StatsSkeleton />;
   }
 
-  const deletedLabel = formatMessage(messages.deleted);
-
   return (
     <div className={styles.stats}>
       <StatRow label={formatMessage(messages.responses)} value={total} />
-      {deletedCount > 0 || isShowingDeleted ? (
-        <StatRow
-          label={deletedLabel}
-          value={deletedCount}
-          onPress={onToggleDeleted}
-          isPressed={isShowingDeleted}
-        />
-      ) : (
-        <StatRow label={deletedLabel} value={deletedCount} />
-      )}
+      <DeletedStat
+        count={deletedCount}
+        isShowing={isShowingDeleted}
+        onToggle={onToggleDeleted}
+      />
       <ReviewStat queue={queue} />
     </div>
   );

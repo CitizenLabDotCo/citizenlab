@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 
-import Banner from 'design-system/Banner';
-import Button from 'design-system/Button';
 import IconButton from 'design-system/IconButton';
 import DesignSystemSidePanel from 'design-system/SidePanel';
 import Spinner from 'design-system/Spinner';
@@ -22,6 +20,7 @@ import AnswerHistory from './AnswerHistory';
 import messages from './messages';
 import ResponseAnswerForm from './ResponseAnswerForm';
 import ResponseAnswers from './ResponseAnswers';
+import RestoreBanner from './RestoreBanner';
 import styles from './SurveyResponseManager.module.css';
 import 'design-system/tokens.css';
 
@@ -44,7 +43,7 @@ const ResponsePanel = ({
   onDelete,
   onRestore,
 }: Props) => {
-  const { formatMessage, formatDate } = useIntl();
+  const { formatMessage } = useIntl();
   // Kept by id, so moving to another response leaves the edit.
   const [editingId, setEditingId] = useState<string>();
   const { data: response, isPlaceholderData } = useIdeaById(responseId);
@@ -80,21 +79,10 @@ const ResponsePanel = ({
         {response && isLoaded && editingId !== response.data.id && (
           <div className={styles.response}>
             {restorableUntil ? (
-              <Banner
-                tone="neutral"
-                action={
-                  <Button size={28} onPress={() => onRestore(response.data.id)}>
-                    {formatMessage(messages.restore)}
-                  </Button>
-                }
-              >
-                {formatMessage(messages.restorableUntil, {
-                  date: formatDate(restorableUntil, {
-                    day: 'numeric',
-                    month: 'long',
-                  }),
-                })}
-              </Banner>
+              <RestoreBanner
+                restorableUntil={restorableUntil}
+                onRestore={() => onRestore(response.data.id)}
+              />
             ) : (
               <div className={styles.panelActions}>
                 <IconButton

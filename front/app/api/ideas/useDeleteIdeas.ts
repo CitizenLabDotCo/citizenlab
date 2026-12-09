@@ -3,7 +3,7 @@ import { CLErrors } from 'typings';
 
 import { deleteIdeas, invalidateAfterIdeaDelete } from './useDeleteIdea';
 
-/** Deletes several inputs in one request. Survey responses go to the bin. */
+/** Deletes several inputs in one request. What managers delete goes to the bin when it can. */
 const useDeleteIdeas = () => {
   const queryClient = useQueryClient();
 

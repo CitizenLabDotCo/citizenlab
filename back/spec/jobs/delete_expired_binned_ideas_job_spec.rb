@@ -30,4 +30,19 @@ RSpec.describe DeleteExpiredBinnedIdeasJob do
     expect(IdeaAnswerEdit.exists?(edit.id)).to be false
     expect(IdeasInputTopic.where(idea_id: expired.id)).to be_empty
   end
+
+  it 'deletes for good the ideas in the bin for more than 30 days, with their comments' do
+    expired = create(:idea)
+    recent = create(:idea, project: expired.project)
+    comment = create(:comment, idea: expired)
+    move_to_bin(expired, 31.days.ago)
+    move_to_bin(recent, 29.days.ago)
+
+    described_class.perform_now
+
+    expect(Idea.with_deleted.exists?(expired.id)).to be false
+    expect(Comment.exists?(comment.id)).to be false
+    expect(Idea.deleted.exists?(recent.id)).to be true
+    expect(expired.project.reload.comments_count).to eq 0
+  end
 end

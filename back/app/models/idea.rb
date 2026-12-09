@@ -94,12 +94,12 @@ class Idea < ApplicationRecord
 
   slug from: proc { |idea| idea&.participation_method_on_creation&.generate_slug(idea) }
 
-  # Days a deleted survey response waits in the bin, where managers can restore
-  # it, before it is deleted for good.
+  # Days an input deleted by a manager waits in the bin, where managers can
+  # restore it, before it is deleted for good.
   BIN_DAYS = 30
 
-  # Survey responses in the bin are gone for everyone and everything, except the
-  # bin itself and the paths that delete them for good: see `with_deleted`.
+  # Inputs in the bin are gone for everyone and everything, except the bin
+  # itself and the paths that delete them for good: see `with_deleted`.
   default_scope { where(deleted_at: nil) }
 
   belongs_to :author, class_name: 'User', optional: true
@@ -125,9 +125,10 @@ class Idea < ApplicationRecord
     touch: true
   )
 
+  # The comments of an input in the bin leave the project count with it.
   counter_culture(
     :project,
-    column_name: 'comments_count',
+    column_name: proc { |idea| idea.deleted_at ? nil : 'comments_count' },
     delta_magnitude: proc { |idea| idea.comments_count }
   )
 
@@ -470,9 +471,15 @@ class Idea < ApplicationRecord
     deleted_at.present?
   end
 
-  # Only native survey responses go to the bin. Other inputs are deleted at once.
+  # Survey responses, ideas and proposals go to the bin. An input in a voting
+  # phase doesn't: the votes and baskets that refer to it would keep counting.
+  # Drafts and the inputs of other methods are deleted at once.
   def binnable?
-    participation_method_on_creation.instance_of?(ParticipationMethod::NativeSurvey)
+    pmethod = participation_method_on_creation
+    return true if pmethod.instance_of?(ParticipationMethod::NativeSurvey)
+    return false if !submitted_or_published? || phases.any? { |phase| phase.participation_method == 'voting' }
+
+    pmethod.instance_of?(ParticipationMethod::Ideation) || pmethod.instance_of?(ParticipationMethod::Proposals)
   end
 
   def restorable_until

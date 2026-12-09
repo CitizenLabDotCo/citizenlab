@@ -40,7 +40,7 @@ class IdeaPolicy < ApplicationPolicy
     end
   end
 
-  # The bin of deleted survey responses, for the moderators of their project.
+  # The bin of deleted inputs, for the moderators of their project.
   class DeletedScope < ApplicationPolicy::Scope
     def resolve
       return scope.none if !user&.active?
@@ -119,6 +119,12 @@ class IdeaPolicy < ApplicationPolicy
 
   def destroy?
     (user && UserRoleService.new.can_moderate_project?(record.project, user)) || update?
+  end
+
+  # What managers delete waits in the bin, where they can restore it for a
+  # while. Residents deleting their own idea delete it at once.
+  def move_to_bin?
+    record.binnable? && moderates_project?
   end
 
   def restore?

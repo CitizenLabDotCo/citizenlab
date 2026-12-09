@@ -22,8 +22,8 @@ export const deleteIdea = (id: string) =>
     action: 'delete',
   });
 
-// All or nothing: when one input can't be deleted, none are. Survey
-// responses go to the bin, where they can be restored for a while.
+// All or nothing: when one input can't be deleted, none are. What managers
+// delete goes to the bin when it can, where it can be restored for a while.
 export const deleteIdeas = (ids: string[]) =>
   fetcher({
     path: '/ideas/bulk_destroy',

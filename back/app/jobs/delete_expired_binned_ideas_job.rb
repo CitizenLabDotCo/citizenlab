@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Deletes for good the survey responses that have been in the bin for longer
+# Deletes for good the inputs that have been in the bin for longer
 # than Idea::BIN_DAYS, through the usual destroy so everything tied to them goes too.
 class DeleteExpiredBinnedIdeasJob < ApplicationJob
   self.priority = 90 # pretty low priority (lowest is 100)

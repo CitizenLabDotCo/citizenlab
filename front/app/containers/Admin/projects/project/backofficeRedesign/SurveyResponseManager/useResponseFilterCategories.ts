@@ -1,6 +1,8 @@
 import { IIdeasFilterCounts } from 'api/ideas_filter_counts/types';
 import { IInputTopicData } from 'api/input_topics/types';
 
+import { useIntl } from 'utils/cl-intl';
+
 import useAutoTagsCategory from '../InputManager/FilterMenu/useAutoTagsCategory';
 import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
 import { FilterCategory } from '../InputManager/FilterMenu/useFilterCategories';
@@ -9,6 +11,7 @@ import useTagsCategory from '../InputManager/FilterMenu/useTagsCategory';
 import { Option } from '../InputManager/OptionList';
 import { ManagerFilters, SetFilters } from '../InputManager/useManagerParams';
 
+import messages from './messages';
 import useDeletedCategory from './useDeletedCategory';
 
 interface Props {
@@ -35,6 +38,7 @@ const useResponseFilterCategories = ({
   deletedCount,
   autoTags,
 }: Props): FilterCategory[] => {
+  const { formatMessage } = useIntl();
   // Each count follows the other filters, but not its own.
   const channelCategory = useChannelCategory({
     selected: filters.channels,
@@ -66,6 +70,7 @@ const useResponseFilterCategories = ({
   });
 
   const deletedCategory = useDeletedCategory({
+    optionLabel: formatMessage(messages.deletedResponses),
     isSelected: !!filters.deleted,
     onChange: (deleted) => setFilters({ deleted }),
     count: deletedCount,

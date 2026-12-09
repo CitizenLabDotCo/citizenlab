@@ -4,10 +4,13 @@ import DesignSystemSidePanel from 'design-system/SidePanel';
 import Spinner from 'design-system/Spinner';
 
 import useIdeaById from 'api/ideas/useIdeaById';
+import useRestoreIdeas from 'api/ideas/useRestoreIdeas';
 import { IPhaseData } from 'api/phases/types';
 
 import { ManagerType } from 'components/admin/PostManager';
 import { preloadOfficialFeedbackModeratorParts } from 'components/PostShowComponents/OfficialFeedback/moderatorParts';
+
+import RestoreBanner from '../../SurveyResponseManager/RestoreBanner';
 
 import IdeaOverview from './IdeaOverview';
 import LikelySpamBanner from './LikelySpamBanner';
@@ -68,6 +71,8 @@ const SidePanel = ({
 }: Props) => {
   const { data: idea, isPlaceholderData } = useIdeaById(ideaId);
   const isLoaded = !!idea && !isPlaceholderData;
+  const restorableUntil = idea?.data.attributes.restorable_until;
+  const { mutate: restoreIdeas } = useRestoreIdeas();
   const contentRef = useRef<HTMLDivElement>(null);
 
   // A modal opened from the panel can leave focus on the page when it closes,
@@ -115,7 +120,16 @@ const SidePanel = ({
         )}
         {idea && isLoaded && (
           <>
-            <LikelySpamBanner idea={idea.data} />
+            {restorableUntil ? (
+              <RestoreBanner
+                restorableUntil={restorableUntil}
+                onRestore={() =>
+                  restoreIdeas([idea.data.id], { onSuccess: onClose })
+                }
+              />
+            ) : (
+              <LikelySpamBanner idea={idea.data} />
+            )}
             {/* Keyed, so a draft update or comment stays with its own input. */}
             <IdeaOverview
               key={idea.data.id}

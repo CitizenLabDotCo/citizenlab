@@ -12,24 +12,29 @@ import DeletePermanentlyDialog from './DeletePermanentlyDialog';
 import messages from './messages';
 
 interface Props {
-  responseIds: string[];
+  ids: string[];
   onClear: () => void;
-  onRestore: (responseIds: string[]) => void;
-  onDeletePermanently: (responseIds: string[]) => void;
+  onRestore: (ids: string[]) => void;
+  onDeletePermanently: (ids: string[]) => void;
   selectAllFailed: boolean;
+  /** The confirmation before deleting for good, in the input's own words. */
+  dialogTitle: string;
+  dialogExplanation: string;
 }
 
-/** The actions on responses selected in the bin. */
+/** The actions on inputs selected in the bin. */
 const DeletedBatchBar = ({
-  responseIds,
+  ids,
   onClear,
   onRestore,
   onDeletePermanently,
   selectAllFailed,
+  dialogTitle,
+  dialogExplanation,
 }: Props) => {
   const { formatMessage } = useIntl();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const count = responseIds.length;
+  const count = ids.length;
 
   return (
     <>
@@ -40,7 +45,7 @@ const DeletedBatchBar = ({
           </Text>
         )}
         {/* The icon set has no restore icon yet. */}
-        <Button size={28} onPress={() => onRestore(responseIds)}>
+        <Button size={28} onPress={() => onRestore(ids)}>
           {formatMessage(messages.restore)}
         </Button>
         <Button size={28} icon="trash-2-16" onPress={() => setDialogOpen(true)}>
@@ -49,10 +54,11 @@ const DeletedBatchBar = ({
       </SelectionBar>
 
       <DeletePermanentlyDialog
-        count={count}
+        title={dialogTitle}
+        explanation={dialogExplanation}
         isOpen={dialogOpen}
         onOpenChange={setDialogOpen}
-        onConfirm={() => onDeletePermanently(responseIds)}
+        onConfirm={() => onDeletePermanently(ids)}
       />
     </>
   );

@@ -7,13 +7,16 @@ import messages from './messages';
 const DELETED = 'deleted';
 
 interface Props {
+  /** What the bin holds, e.g. "Deleted responses". */
+  optionLabel: string;
   isSelected: boolean;
   onChange: (isSelected: boolean) => void;
   count: number | undefined;
 }
 
-/** Shows the responses in the bin instead of the others. */
+/** Shows the inputs in the bin instead of the others. */
 const useDeletedCategory = ({
+  optionLabel,
   isSelected,
   onChange,
   count,
@@ -27,7 +30,7 @@ const useDeletedCategory = ({
     options: [
       {
         value: DELETED,
-        label: formatMessage(messages.deletedResponses),
+        label: optionLabel,
         count,
       },
     ],

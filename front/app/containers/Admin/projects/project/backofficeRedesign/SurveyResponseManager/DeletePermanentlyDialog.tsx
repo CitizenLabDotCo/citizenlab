@@ -7,15 +7,17 @@ import { useIntl } from 'utils/cl-intl';
 import messages from './messages';
 
 interface Props {
-  count: number;
+  title: string;
+  explanation: string;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onConfirm: () => void;
 }
 
-/** Confirms deleting responses from the bin, which can't be undone. */
+/** Confirms deleting inputs from the bin, which can't be undone. */
 const DeletePermanentlyDialog = ({
-  count,
+  title,
+  explanation,
   isOpen,
   onOpenChange,
   onConfirm,
@@ -26,14 +28,14 @@ const DeletePermanentlyDialog = ({
     <AlertDialog
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      title={formatMessage(messages.deletePermanentlyTitle, { count })}
+      title={title}
       confirmLabel={formatMessage(messages.deletePermanently)}
       onConfirm={() => {
         onConfirm();
         onOpenChange(false);
       }}
     >
-      {formatMessage(messages.deletePermanentlyExplanation, { count })}
+      {explanation}
     </AlertDialog>
   );
 };

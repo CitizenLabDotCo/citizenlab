@@ -61,6 +61,9 @@ const IdeaOverview = ({
   const locale = useLocale();
   const { attributes } = idea;
   const isProposals = type === 'ProjectProposals';
+  // An input in the bin can only be read or restored. Its comments and
+  // updates are gone with it until then.
+  const isDeleted = !!attributes.restorable_until;
   // Statements can't move into other phases, which only list idea phases.
   const showPhases =
     !isProposals &&
@@ -97,37 +100,43 @@ const IdeaOverview = ({
               </span>
             )}
           </div>
-          <QuickActions idea={idea} onEdit={onEdit} onDeleted={onDeleted} />
+          {!isDeleted && (
+            <QuickActions idea={idea} onEdit={onEdit} onDeleted={onDeleted} />
+          )}
         </div>
       </div>
 
       <CommonGroundReactions phase={listedPhase} ideaId={idea.id} />
 
-      <Divider />
+      {!isDeleted && (
+        <>
+          <Divider />
 
-      <div className={styles.properties}>
-        <StatusProperty idea={idea} type={type} />
-        <AssigneeProperty idea={idea} />
-        <TagsProperty idea={idea} />
-        <AutoTagsProperty idea={idea} />
-        {showPhases && <PhasesProperty idea={idea} />}
-        <VotingDetails idea={idea} phase={listedPhase} />
-      </div>
+          <div className={styles.properties}>
+            <StatusProperty idea={idea} type={type} />
+            <AssigneeProperty idea={idea} />
+            <TagsProperty idea={idea} />
+            <AutoTagsProperty idea={idea} />
+            {showPhases && <PhasesProperty idea={idea} />}
+            <VotingDetails idea={idea} phase={listedPhase} />
+          </div>
 
-      <Divider />
+          <Divider />
 
-      {/* Shared feedback and comment components; their 'panel' variant is the side-panel look. */}
-      <OfficialFeedback postId={idea.id} permissionToPost variant="panel" />
-      <CommentsVariantContext.Provider value="panel">
-        <CommentsSection
-          postId={idea.id}
-          allowAnonymousParticipation={
-            listedPhase?.attributes.allow_anonymous_participation
-          }
-          showInternalComments
-        />
-      </CommentsVariantContext.Provider>
-      <IdeaOfficialFeedbackModal ideaId={idea.id} variant="panel" />
+          {/* Shared feedback and comment components; their 'panel' variant is the side-panel look. */}
+          <OfficialFeedback postId={idea.id} permissionToPost variant="panel" />
+          <CommentsVariantContext.Provider value="panel">
+            <CommentsSection
+              postId={idea.id}
+              allowAnonymousParticipation={
+                listedPhase?.attributes.allow_anonymous_participation
+              }
+              showInternalComments
+            />
+          </CommentsVariantContext.Provider>
+          <IdeaOfficialFeedbackModal ideaId={idea.id} variant="panel" />
+        </>
+      )}
     </div>
   );
 };

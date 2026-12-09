@@ -10,6 +10,7 @@ import { ManagerType } from 'components/admin/PostManager';
 import { useIntl } from 'utils/cl-intl';
 
 import BatchBar from './BatchBar';
+import DeletedInputsBar from './BatchBar/DeletedInputsBar';
 import { BatchAttribute } from './BatchBar/useBatchActions';
 import useBatchFeedback from './BatchBar/useBatchFeedback';
 import FilterMenu from './FilterMenu';
@@ -27,8 +28,11 @@ interface Props {
   selectedIdeas: IIdeaData[];
   onUpdated: (ideas: IIdeaData[], attribute: BatchAttribute) => void;
   onClearSelection: () => void;
+  /** Runs once inputs left the list: deleted, restored or deleted for good. */
   onDeleted: (ideaIds: string[]) => void;
   selectAllFailed: boolean;
+  /** Whether the list shows the bin, where the selection is restored or deleted for good. */
+  isShowingDeleted: boolean;
   searchTerm: string | undefined;
   onSearch: (term: string | null) => void;
   categories: FilterCategory[];
@@ -45,6 +49,7 @@ const ListToolbar = ({
   onClearSelection,
   onDeleted,
   selectAllFailed,
+  isShowingDeleted,
   searchTerm,
   onSearch,
   categories,
@@ -61,6 +66,14 @@ const ListToolbar = ({
           state={feedback.state}
           message={feedback.message}
           onDismiss={dismiss}
+        />
+      ) : selectedIdeas.length > 0 && isShowingDeleted ? (
+        <DeletedInputsBar
+          ideaIds={selectedIdeas.map((idea) => idea.id)}
+          onFeedback={setFeedback}
+          onClear={onClearSelection}
+          onDone={onDeleted}
+          selectAllFailed={selectAllFailed}
         />
       ) : selectedIdeas.length > 0 ? (
         <BatchBar

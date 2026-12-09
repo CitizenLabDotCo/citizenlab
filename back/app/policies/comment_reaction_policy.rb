@@ -31,7 +31,8 @@ class CommentReactionPolicy < ApplicationPolicy
   private
 
   def reacting_permitted?
-    return false if !active? || !owner? || !policy_for(record.reactable.idea.project).show?
+    # The idea of a comment in the bin doesn't load.
+    return false if !active? || !owner? || !record.reactable&.idea || !policy_for(record.reactable.idea.project).show?
 
     reason = Permissions::IdeaPermissionsService.new(record.reactable.idea, user).denied_reason_for_action 'commenting_idea'
     reason ? raise_not_authorized(reason) : true

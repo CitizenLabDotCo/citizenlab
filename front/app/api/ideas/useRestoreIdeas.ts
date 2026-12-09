@@ -13,7 +13,7 @@ const restoreIdeas = (ids: string[]) =>
     body: { ids },
   });
 
-/** Takes deleted survey responses out of the bin, back as they were. */
+/** Takes deleted inputs out of the bin, back as they were. */
 const useRestoreIdeas = () => {
   const queryClient = useQueryClient();
 

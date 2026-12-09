@@ -301,12 +301,12 @@ class WebApi::V1::IdeasController < ApplicationController
     end
   end
 
-  # Survey responses go to the bin, where they can be restored for a while.
+  # What managers delete goes to the bin when it can: see IdeaPolicy#move_to_bin?
   def destroy
     input = Idea.find params[:id]
     authorize input
 
-    if input.binnable?
+    if policy(input).move_to_bin?
       input.move_to_bin!(current_user)
       sidefx.after_move_to_bin(input, current_user)
       return head :ok
@@ -322,7 +322,7 @@ class WebApi::V1::IdeasController < ApplicationController
   end
 
   # All or nothing: when one input can't be found or deleted, none are deleted.
-  # Survey responses go to the bin, as in #destroy.
+  # Inputs go to the bin as in #destroy.
   def bulk_destroy
     ids = Array(params.require(:ids)).uniq
     inputs = Idea.where(id: ids).to_a
@@ -330,7 +330,7 @@ class WebApi::V1::IdeasController < ApplicationController
 
     inputs.each { |input| authorize input, :destroy? }
 
-    binned, others = inputs.partition(&:binnable?)
+    binned, others = inputs.partition { |input| policy(input).move_to_bin? }
     destroyed = ActiveRecord::Base.transaction do
       binned.each { |input| input.move_to_bin!(current_user) }
       others.map(&:destroy!)

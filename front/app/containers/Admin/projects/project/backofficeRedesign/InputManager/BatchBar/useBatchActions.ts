@@ -21,6 +21,8 @@ import { useIntl } from 'utils/cl-intl';
 import { inGroupsOf } from 'utils/helperUtils';
 
 import messages from '../messages';
+import useBin from '../useBin';
+import useInputTermLabels from '../useInputTermLabels';
 import { phaseIds, topicIds } from '../utils';
 
 import { BatchFeedback } from './useBatchFeedback';
@@ -55,6 +57,8 @@ const useBatchActions = ({
   onDeleted: (ideaIds: string[]) => void;
 }) => {
   const { formatMessage } = useIntl();
+  const { canBin } = useBin();
+  const { termCount } = useInputTermLabels();
   const queryClient = useQueryClient();
   const [isDeleting, setIsDeleting] = useState(false);
   // isDeleting only updates after a render, so a double click needs this.
@@ -308,10 +312,14 @@ const useBatchActions = ({
       deletedIds = ids;
       onFeedback({
         state: 'done',
-        message: formatMessage(messages.batchDeletedDone, {
-          inputTerm,
-          count: ids.length,
-        }),
+        message: canBin
+          ? formatMessage(messages.movedToDeleted, {
+              terms: termCount(ids.length),
+            })
+          : formatMessage(messages.batchDeletedDone, {
+              inputTerm,
+              count: ids.length,
+            }),
       });
     } catch {
       reportFailure(messages.batchDeleteFailed, ids.length, ids.length);

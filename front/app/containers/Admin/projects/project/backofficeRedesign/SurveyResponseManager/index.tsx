@@ -445,11 +445,18 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
           />
         ) : selectedIds.length > 0 && showDeleted ? (
           <DeletedBatchBar
-            responseIds={selectedIds}
+            ids={selectedIds}
             onClear={selection.clear}
             onRestore={restoreResponses}
             onDeletePermanently={deleteResponsesPermanently}
             selectAllFailed={selection.selectAllFailed}
+            dialogTitle={formatMessage(messages.deletePermanentlyTitle, {
+              count: selectedIds.length,
+            })}
+            dialogExplanation={formatMessage(
+              messages.deletePermanentlyExplanation,
+              { count: selectedIds.length }
+            )}
           />
         ) : selectedIds.length > 0 ? (
           <ResponseBatchBar
