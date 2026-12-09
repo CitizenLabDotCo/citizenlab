@@ -11804,6 +11804,11 @@
     "verified_at": "2026-07-20T17:30:12.400078Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.inputResponseExport.contentSectionTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.coverDisabledPreview": {
     "state": "verified",
     "verified_at": "2026-07-20T17:30:12.400078Z",
@@ -11829,6 +11834,21 @@
     "verified_at": "2026-09-07T11:01:59.649684Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.inputResponseExport.downloadError": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.downloadExport": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.estimatingSize": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.excludeStatus": {
     "state": "verified",
     "verified_at": "2026-07-20T17:30:12.400078Z",
@@ -11837,6 +11857,16 @@
   "app.containers.Admin.projects.project.inputResponseExport.exportError": {
     "state": "verified",
     "verified_at": "2026-07-20T17:30:12.400078Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.exportProgress": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.exportReady": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.inputResponseExport.exportStartedBy": {
@@ -11869,6 +11899,16 @@
     "verified_at": "2026-07-20T17:30:12.400078Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.inputResponseExport.hideUnansweredDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.hideUnansweredLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.includeCoverLabel": {
     "state": "verified",
     "verified_at": "2026-07-20T17:30:12.400078Z",
@@ -11879,9 +11919,39 @@
     "verified_at": "2026-07-20T17:30:12.400078Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.inputResponseExport.keepOpenOrComeBack": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.largeExportWarning": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.lookingForResults": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.needRawData": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.notesLabel": {
     "state": "verified",
     "verified_at": "2026-07-20T17:30:12.400078Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.openResultsSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.openXlsxExport": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.inputResponseExport.pdfPageTitle": {
@@ -11922,6 +11992,16 @@
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": {
     "state": "verified",
     "verified_at": "2026-07-20T17:30:12.400078Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": {
@@ -12149,6 +12229,26 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesPdf": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesPdfDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesXlsx": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesXlsxDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.insights.exportButton": {
     "state": "verified",
     "verified_at": "2026-06-30T13:46:50.775933Z",
@@ -12167,6 +12267,36 @@
   "app.containers.Admin.projects.project.insights.exportResponsesToXlsx": {
     "state": "verified",
     "verified_at": "2026-07-20T17:30:12.400078Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.exportResultsSummaryPdf": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.exportResultsSummaryPdfDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.exportResultsSummaryWord": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.exportResultsSummaryWordDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.exportSectionIndividualResponses": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.exportSectionResultsSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:01:17.236722Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.insights.gender": {
