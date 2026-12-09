@@ -243,5 +243,15 @@ describe AIAssistant::ToolCallDecider do
       expect(described_class.new(question, user).answer!(long_answers)).to eq(:too_long)
       expect(question.reload.status).to eq('awaiting_user')
     end
+
+    it 'measures the text of the answers, not their JSON' do
+      # JSON escapes '&' into 6 characters.
+      answers_as_long_as_a_message = [
+        { 'question' => 'When should it start?', 'answer' => '&' * (AIAssistant::Message::MAX_CONTENT_LENGTH - 'Youth'.length) },
+        { 'question' => 'Who is it for?', 'answer' => %w[Youth] }
+      ]
+
+      expect(described_class.new(question, user).answer!(answers_as_long_as_a_message)).to eq(:ok)
+    end
   end
 end

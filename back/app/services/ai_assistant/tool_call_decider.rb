@@ -38,11 +38,9 @@ module AIAssistant
       undecidable = why_not_decidable
       return undecidable if undecidable
       return :invalid_answers unless valid_answers?(answers)
+      return :too_long if answers_length(answers) > Message::MAX_CONTENT_LENGTH
 
-      result = { answers: }.to_json
-      return :too_long if result.size > Message::MAX_CONTENT_LENGTH
-
-      decide(approved: true, action: 'answered') { { status: 'executed', result: } }
+      decide(approved: true, action: 'answered') { { status: 'executed', result: { answers: }.to_json } }
     end
 
     private
@@ -71,6 +69,11 @@ module AIAssistant
 
     def non_blank_string?(value)
       value.is_a?(String) && value.present?
+    end
+
+    # Counts the answers only: the model wrote the questions.
+    def answers_length(answers)
+      answers.sum { |answer| Array(answer['answer']).sum(&:length) }
     end
 
     def decide(approved:, action:, reason: nil)
