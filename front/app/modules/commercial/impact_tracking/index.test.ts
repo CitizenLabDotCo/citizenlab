@@ -2,7 +2,9 @@ import { BehaviorSubject, Subject } from 'rxjs';
 
 import { IUser } from 'api/users/types';
 
-import { ignoreNetworkErrors } from '.';
+import { HttpError } from 'utils/cl-react-query/fetcher';
+
+import { ignoreExpectedErrors } from '.';
 
 // The session upgrade tests describe when the session gets upgraded, only through
 // what the module can observe from the outside: whether the visitor is signed in
@@ -33,6 +35,7 @@ const mockFetcher = jest.fn(({ path }: FetcherArgs) => {
 jest.mock('utils/cl-react-query/fetcher', () => ({
   __esModule: true,
   default: (args: FetcherArgs) => mockFetcher(args),
+  HttpError: jest.requireActual('utils/cl-react-query/fetcher').HttpError,
 }));
 
 jest.mock('utils/auth/signedInCookie', () => ({
@@ -197,17 +200,21 @@ describe('impact tracking: failed requests', () => {
       .map(([{ body }]) => body?.pageview?.client_path);
 
   // Starts a session and returns the subjects the app sends page changes to.
+  const sessionCreated = {
+    ok: true,
+    status: 201,
+    json: () => Promise.resolve({ data: { id: 'session-id' } }),
+  };
+
   const startSession = async ({
     sessionError,
-  }: { sessionError?: Error } = {}) => {
+    sessionResponse = sessionCreated,
+  }: { sessionError?: Error; sessionResponse?: object } = {}) => {
     signedInOnServer = false;
     mockAuthUserStream = new BehaviorSubject<IUser | null | undefined>(null);
     global.fetch = sessionError
       ? jest.fn().mockRejectedValue(sessionError)
-      : jest.fn().mockResolvedValue({
-          status: 201,
-          json: () => Promise.resolve({ data: { id: 'session-id' } }),
-        });
+      : jest.fn().mockResolvedValue(sessionResponse);
 
     let analytics: typeof import('utils/analytics') | undefined;
     jest.isolateModules(() => {
@@ -268,6 +275,38 @@ describe('impact tracking: failed requests', () => {
     expect(upgradeCount()).toBe(1);
   });
 
+  it('ignores a session request the server fails', async () => {
+    await startSession({
+      sessionResponse: {
+        ok: false,
+        status: 502,
+        json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+      },
+    });
+
+    expect(pageViewsSent()).toEqual([]);
+  });
+
+  it('ignores page views and upgrades for a session the API does not find', async () => {
+    const notFound = new HttpError('Unsupported case. No valid JSON.', 404);
+    requestErrors = {
+      [pageViewPath]: notFound,
+      '/sessions/current/upgrade': notFound,
+    };
+    const analytics = await startSession();
+    analytics?.pageChanges$.next({ path: '/en/projects' });
+    await signIn();
+
+    expect(pageViewsSent()).toEqual(expect.arrayContaining(['/en/projects']));
+    expect(upgradeCount()).toBe(1);
+  });
+
+  it('still surfaces other HTTP errors', () => {
+    const serverError = new HttpError('Unsupported case. No valid JSON.', 500);
+
+    expect(() => ignoreExpectedErrors(serverError)).toThrow(serverError);
+  });
+
   it('ignores the network error of every browser engine', () => {
     [
       'Failed to fetch',
@@ -276,7 +315,7 @@ describe('impact tracking: failed requests', () => {
       // As rewritten by Sentry's fetch instrumentation.
       'Load failed (example.org)',
     ].forEach((message) => {
-      expect(() => ignoreNetworkErrors(new TypeError(message))).not.toThrow();
+      expect(() => ignoreExpectedErrors(new TypeError(message))).not.toThrow();
     });
   });
 
@@ -285,6 +324,6 @@ describe('impact tracking: failed requests', () => {
       "Cannot read properties of undefined (reading 'id')"
     );
 
-    expect(() => ignoreNetworkErrors(bug)).toThrow(bug);
+    expect(() => ignoreExpectedErrors(bug)).toThrow(bug);
   });
 });

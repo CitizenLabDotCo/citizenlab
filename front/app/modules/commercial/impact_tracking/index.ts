@@ -4,7 +4,7 @@ import { API_PATH, locales } from 'containers/App/constants';
 
 import { pageChanges$, virtualPageViews$ } from 'utils/analytics';
 import { hasSignedInCookie } from 'utils/auth/signedInCookie';
-import fetcher from 'utils/cl-react-query/fetcher';
+import fetcher, { HttpError } from 'utils/cl-react-query/fetcher';
 import { getRoutePattern } from 'utils/getRoutePattern';
 import { ModuleConfiguration } from 'utils/moduleUtils';
 
@@ -20,14 +20,18 @@ const NETWORK_ERROR_MESSAGES = [
   'NetworkError when attempting to fetch resource.',
 ];
 
-// Losing a tracking call to the network is expected; rethrow anything else.
-export const ignoreNetworkErrors = (error: unknown) => {
-  if (
-    error instanceof TypeError &&
-    NETWORK_ERROR_MESSAGES.some((message) => error.message.startsWith(message))
-  ) {
-    return;
-  }
+const isNetworkError = (error: unknown) =>
+  error instanceof TypeError &&
+  NETWORK_ERROR_MESSAGES.some((message) => error.message.startsWith(message));
+
+// The API finds no session for the visitor, e.g. their IP changed or the
+// session request never arrived.
+const isMissingSession = (error: unknown) =>
+  error instanceof HttpError && error.status === 404;
+
+// Losing a tracking call to either is expected; rethrow anything else.
+export const ignoreExpectedErrors = (error: unknown) => {
+  if (isNetworkError(error) || isMissingSession(error)) return;
   throw error;
 };
 
@@ -55,6 +59,9 @@ const trackSessionStarted = async (path: string) => {
     return;
   }
 
+  // A failed request has no session to track.
+  if (!response.ok) return;
+
   const data = await response.json();
 
   // In some cases, we don't get data back.
@@ -63,7 +70,7 @@ const trackSessionStarted = async (path: string) => {
 
   // Because the first page view depends on the response of the session creation,
   // we handle it here and ignore the first page view event (see below).
-  trackPageView(path).catch(ignoreNetworkErrors);
+  trackPageView(path).catch(ignoreExpectedErrors);
 };
 
 const upgradeSession = () => {
@@ -71,7 +78,7 @@ const upgradeSession = () => {
     path: `/sessions/current/upgrade`,
     action: 'patch',
     body: {},
-  }).catch(ignoreNetworkErrors);
+  }).catch(ignoreExpectedErrors);
 };
 
 const trackPageView = async (path: string) => {
@@ -126,16 +133,16 @@ const configuration: ModuleConfiguration = {
       if (hasLocale(strippedPath)) {
         if (!sessionTracked) {
           // This will also track the first page view
-          trackSessionStarted(strippedPath).catch(ignoreNetworkErrors);
+          trackSessionStarted(strippedPath).catch(ignoreExpectedErrors);
           sessionTracked = true;
         } else {
-          trackPageView(strippedPath).catch(ignoreNetworkErrors);
+          trackPageView(strippedPath).catch(ignoreExpectedErrors);
         }
       }
     });
 
     virtualPageViews$.subscribe((path) => {
-      trackPageView(path).catch(ignoreNetworkErrors);
+      trackPageView(path).catch(ignoreExpectedErrors);
     });
 
     // Upgrade the session when a visitor signs in, not when a user who was already

@@ -147,6 +147,17 @@ resource 'Impact tracking session' do
       expect(user.reload.last_active_at.to_i).to be > last_active_at.to_i
     end
 
+    example 'Returns an empty not found when the visitor has no session', document: false do
+      header 'User-Agent', @user_agent
+      header 'X-Forwarded-For', '59.152.62.115'
+      header_token_for(create(:user))
+
+      do_request
+
+      expect(response_status).to eq 404
+      expect(response_body).to be_empty
+    end
+
     example 'Returns unauthorized when the user is not signed in', document: false do
       header 'User-Agent', @user_agent
       header 'X-Forwarded-For', @ip
