@@ -22,6 +22,9 @@ import useAnalysisInsights from 'api/analysis_insights/useAnalysisInsights';
 import useAnalysisSummaries from 'api/analysis_summaries/useAnalysisSummaries';
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 
+import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
+
+import AskAiInManageLink from 'components/admin/AskAiInManageLink';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 import Warning from 'components/UI/Warning';
 
@@ -64,6 +67,7 @@ const Analysis = ({
   const { data: appConfig } = useAppConfiguration();
   const [dropdownOpened, setDropdownOpened] = useState(false);
   const { formatMessage } = useIntl();
+  const redesigned = useProjectBackofficeRedesign();
   const queryClient = useQueryClient();
   const { mutate: addAnalysis, isPending: isAddAnalysisLoading } =
     useAddAnalysis();
@@ -278,14 +282,18 @@ const Analysis = ({
             <Warning>{formatMessage(messages.autoSummaryInfo)}</Warning>
           )}
           <Box display="flex">
-            <ButtonWithLink
-              processing={isAddAnalysisLoading}
-              onClick={goToAnalysis}
-              buttonStyle="secondary-outlined"
-              icon="stars"
-            >
-              {formatMessage(messages.createAIAnalysis)}
-            </ButtonWithLink>
+            {redesigned ? (
+              <AskAiInManageLink projectId={projectId} phaseId={phaseId} />
+            ) : (
+              <ButtonWithLink
+                processing={isAddAnalysisLoading}
+                onClick={goToAnalysis}
+                buttonStyle="secondary-outlined"
+                icon="stars"
+              >
+                {formatMessage(messages.createAIAnalysis)}
+              </ButtonWithLink>
+            )}
           </Box>
         </Box>
       )}

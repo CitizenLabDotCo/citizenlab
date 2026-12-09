@@ -5,6 +5,8 @@ import * as yup from 'yup';
 import { ideaSortValues } from 'api/ideas/types';
 import { participationMethods } from 'api/phases/types';
 
+import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
+
 import FullPageSpinner from 'components/UI/FullPageSpinner';
 import PageLoading from 'components/UI/PageLoading';
 import FullScreenFallback from 'components/UI/PageLoading/FullScreenFallback';
@@ -85,6 +87,9 @@ const AdminCustomMapConfigComponent = lazy(
 );
 
 const AdminProjectAnalysis = lazy(() => import('./project/analysis'));
+const AdminProjectAnalysisRedirect = lazy(
+  () => import('./project/backofficeRedesign/AnalysisRedirect')
+);
 const ReportTab = lazy(() => import('./project/information/ReportTab'));
 const AdminPhaseInsights = lazy(() => import('./project/insights'));
 
@@ -403,6 +408,15 @@ const projectAnalysisSearchSchema = yup.object({
   from: yup.string().optional(),
 });
 
+// The redesigned back office has no AI analysis screen: its Ask AI, Auto-tag
+// and summaries live in the phase's Manage and Insights views.
+const ProjectAnalysis = () =>
+  useProjectBackofficeRedesign() ? (
+    <AdminProjectAnalysisRedirect />
+  ) : (
+    <AdminProjectAnalysis />
+  );
+
 const projectAnalysisRoute = createRoute({
   getParentRoute: () => projectRoute,
   path: 'analysis/$analysisId',
@@ -415,7 +429,7 @@ const projectAnalysisRoute = createRoute({
     projectAnalysisSearchSchema.validateSync(search),
   component: () => (
     <PageLoading>
-      <AdminProjectAnalysis />
+      <ProjectAnalysis />
     </PageLoading>
   ),
 });
