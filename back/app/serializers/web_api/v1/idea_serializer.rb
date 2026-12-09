@@ -103,6 +103,11 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
   attribute :auto_topic_ids, if: proc { |input, params| can_moderate?(input, params) } do |input|
     input.ideas_input_topics.select(&:auto?).map(&:input_topic_id)
   end
+
+  # Who set each tag of `input_topics`: resident, manager or ai, by tag id.
+  attribute :topic_sources, if: proc { |input, params| can_moderate?(input, params) } do |input|
+    input.ideas_input_topics.to_h { |tagging| [tagging.input_topic_id, tagging.source] }
+  end
   has_many :idea_images, serializer: WebApi::V1::ImageSerializer
   has_many :phases
   has_many :ideas_phases

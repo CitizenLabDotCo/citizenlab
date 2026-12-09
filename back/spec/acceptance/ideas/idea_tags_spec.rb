@@ -247,6 +247,24 @@ resource 'Input tags' do
 
         assert_status 200
         expect(response_data.pluck(:id)).to eq [auto_tagged.id]
+        expect(response_data.dig(0, :attributes, :topic_sources)).to eq({ parking.id.to_sym => 'ai' })
+      end
+
+      example 'A manager filters on who set the tags', document: false do
+        do_request(projects: [project.id], tag_sources: %w[ai])
+        expect(response_data.pluck(:id)).to eq [auto_tagged.id]
+
+        do_request(projects: [project.id], input_topics: [parking.id], tag_sources: %w[resident manager])
+        expect(response_data.pluck(:id)).to be_empty
+      end
+
+      example 'A resident filtering on AI tags finds nothing', document: false do
+        header_token_for respondent
+        do_request(projects: [project.id], tag_sources: %w[ai])
+
+        assert_status 200
+        expect(response_data).to be_empty
+        expect(json_response_body.dig(:data, 0, :attributes)).to be_nil
       end
     end
 
@@ -264,6 +282,22 @@ resource 'Input tags' do
 
         assert_status 200
         expect(response_data.dig(:attributes, :input_topic_id)).to eq({ safety.id.to_sym => 2, parking.id.to_sym => 1 })
+      end
+
+      example 'A manager counts per tag the inputs people and AI tagged, and the inputs per source', document: false do
+        do_request(projects: [project.id])
+
+        assert_status 200
+        expect(response_data.dig(:attributes, :input_topic_id_by_people)).to eq({ safety.id.to_sym => 2 })
+        expect(response_data.dig(:attributes, :input_topic_id_by_ai)).to eq({ parking.id.to_sym => 1 })
+        expect(response_data.dig(:attributes, :tag_source)).to eq({ manager: 2, ai: 1 })
+      end
+
+      example 'A resident gets no counts per source', document: false do
+        header_token_for respondent
+        do_request(projects: [project.id])
+
+        expect(response_data[:attributes].keys).not_to include(:input_topic_id_by_ai, :tag_source)
       end
 
       example 'The public tag counts leave out the auto tags, for a manager too', document: false do

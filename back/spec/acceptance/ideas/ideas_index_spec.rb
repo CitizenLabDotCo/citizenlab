@@ -12,6 +12,7 @@ resource 'Ideas' do
       parameter :size, 'Number of ideas per page'
     end
     parameter :input_topics, 'Filter by topics (OR)', required: false
+    parameter :tag_sources, 'Filter to inputs with a tag set by one of these: resident, manager, ai. With input_topics, those tags set by one of these.', required: false
     parameter :projects, 'Filter by projects (OR)', required: false
     parameter :phase, 'Filter by project phase', required: false
     parameter :basket_id, 'Filter by basket', required: false

@@ -302,6 +302,7 @@ Rails.application.routes.draw do
         resources :events, only: %i[new create]
         resources :input_topics, shallow: true do
           patch 'move', on: :member
+          post 'merge', on: :member
         end
         resources :phases, only: %i[index new create]
         resources :images, defaults: { container_type: 'Project' }

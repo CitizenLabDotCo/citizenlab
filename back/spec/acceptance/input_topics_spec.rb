@@ -281,6 +281,59 @@ resource 'InputTopics' do
     end
   end
 
+  context 'when merging tags' do
+    let(:moderator) { create(:project_moderator, projects: [project]) }
+    let(:input_topic) { create(:input_topic, project: project) }
+    let(:into) { create(:input_topic, project: project) }
+    let(:id) { input_topic.id }
+    let(:into_id) { into.id }
+    let(:idea) { create(:idea, project: project) }
+
+    before do
+      header_token_for moderator
+      IdeasInputTopic.create!(idea:, input_topic:, source: 'resident')
+    end
+
+    post 'web_api/v1/input_topics/:id/merge' do
+      with_options scope: :input_topic do
+        parameter :into_id, 'The tag of the same project to merge this one into. Its taggings move there, keeping who set them, and this tag is deleted.', required: true
+      end
+
+      example_request 'Merge a tag into another' do
+        assert_status 200
+        expect(response_data[:id]).to eq into.id
+        expect(InputTopic.exists?(input_topic.id)).to be false
+        expect(into.ideas_input_topics.map { |tagging| [tagging.idea_id, tagging.source] }).to eq [[idea.id, 'resident']]
+      end
+
+      context 'with a tag of another project' do
+        let(:into) { create(:input_topic) }
+
+        example_request '[error] Merge into a tag of another project', document: false do
+          assert_status 401
+          expect(InputTopic.exists?(input_topic.id)).to be true
+        end
+      end
+
+      context 'with a tag that has child tags' do
+        before { create(:input_topic, project: project, parent: input_topic) }
+
+        example_request '[error] Merge a tag with child tags' do
+          assert_status 422
+          expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'has_children'
+        end
+      end
+
+      context 'for a resident' do
+        before { header_token_for create(:user) }
+
+        example_request '[error] Merge without moderating the project', document: false do
+          assert_status 401
+        end
+      end
+    end
+  end
+
   context 'when project moderator' do
     let(:moderator) { create(:project_moderator, projects: [project]) }
 

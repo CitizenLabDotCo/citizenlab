@@ -8,7 +8,21 @@ module StaffDataFacets
   private
 
   def staff_data_facets
-    [*channel_facets, *likely_spam_facets, *ai_attribute_facets]
+    [*channel_facets, *likely_spam_facets, *ai_attribute_facets, *tag_source_facets]
+  end
+
+  # Per tag, the inputs a person tagged and the ones AI tagged, for the tag
+  # list; and the inputs per source of their tags, for its filter.
+  def tag_source_facets
+    return [] if !moderates_ideas_without_filter?(:input_topics)
+
+    taggings = policy_scope(IdeasInputTopic)
+    topics = policy_scope(InputTopic)
+    [
+      [Facets::IdeaInputTopic.new(key: 'input_topic_id_by_people', topics:, taggings: taggings.by_people), :input_topics],
+      [Facets::IdeaInputTopic.new(key: 'input_topic_id_by_ai', topics:, taggings: taggings.auto), :input_topics],
+      [Facets::TaggingSource.new(taggings), :tag_sources]
+    ]
   end
 
   def ai_attribute_facets

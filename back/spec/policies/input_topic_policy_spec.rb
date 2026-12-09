@@ -19,6 +19,7 @@ describe InputTopicPolicy do
     it { is_expected.to permit(:update)  }
     it { is_expected.to permit(:move)    }
     it { is_expected.to permit(:destroy) }
+    it { is_expected.to permit(:merge) }
 
     it 'indexes the input topic' do
       expect(scope.resolve).to include(input_topic)
@@ -41,6 +42,7 @@ describe InputTopicPolicy do
     it { is_expected.not_to permit(:update)  }
     it { is_expected.not_to permit(:move)    }
     it { is_expected.not_to permit(:destroy) }
+    it { is_expected.not_to permit(:merge) }
 
     it 'indexes the input topic' do
       expect(scope.resolve).to include(input_topic)

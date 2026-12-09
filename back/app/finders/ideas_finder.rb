@@ -87,9 +87,19 @@ class IdeasFinder < ApplicationFinder
     InputTopicPolicy::Scope.new(current_user, InputTopic).resolve
   end
 
-  # Nor on an auto tag, which only moderators see.
+  # The inputs with a tag set by one of these: resident, manager or ai. With
+  # a tag filter, that tag must be set by one of them (see #visible_taggings).
+  def tag_sources_condition(sources)
+    return if sources.blank?
+
+    where(id: visible_taggings.select(:idea_id))
+  end
+
+  # Nor on an auto tag, which only moderators see. Narrowed to the taggings
+  # set by the requested sources.
   def visible_taggings
-    IdeasInputTopicPolicy::Scope.new(current_user, IdeasInputTopic).resolve
+    taggings = IdeasInputTopicPolicy::Scope.new(current_user, IdeasInputTopic).resolve
+    params[:tag_sources].present? ? taggings.where(source: params[:tag_sources]) : taggings
   end
 
   def phase_condition(phase)
