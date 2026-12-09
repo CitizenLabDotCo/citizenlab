@@ -228,9 +228,6 @@ const InputManager = ({ project, phase }: Props) => {
   const shownColumns = available.filter(
     (column) => !isAiAttributeColumn(column) || aiPlan.hasAnalysis
   );
-  const columns = (chosenColumns ?? initial).filter((column) =>
-    shownColumns.includes(column)
-  );
 
   const [editingIdeaId, setEditingIdeaId] = useState<string>();
 
@@ -283,6 +280,12 @@ const InputManager = ({ project, phase }: Props) => {
     ? noInputsReason
     : formatMessage(askAiMessages.analysisLocked);
   const showsAskAi = !askAiDisabledReason && askAi.state.visibility === 'open';
+  // Beside the chat the list narrows: the auto tags step aside, so the
+  // text keeps its room.
+  const columns = (chosenColumns ?? initial).filter(
+    (column) =>
+      shownColumns.includes(column) && !(showsAskAi && column === 'autoTags')
+  );
 
   return (
     <ManageLayout

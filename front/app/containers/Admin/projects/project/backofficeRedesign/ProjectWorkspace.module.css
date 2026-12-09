@@ -130,6 +130,10 @@
 
 .mainSlot[data-bare] {
   background: none;
+  /* Manage and Insights scroll inside their own panels. Clipped, not hidden,
+     so focusing the bottom strip, which sits in the workspace's padding,
+     can't scroll the whole view up. */
+  overflow: clip;
 }
 
 .mapSlot {
