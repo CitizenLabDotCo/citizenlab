@@ -5,9 +5,13 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTag',
     defaultMessage: 'Auto-tag',
   },
-  autoTagsCount: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTagsCount',
-    defaultMessage: '{count, plural, one {# auto tag} other {# auto tags}}',
+  tagsCardTitle: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagsCardTitle',
+    defaultMessage: 'Tags',
+  },
+  tagsCount: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagsCount',
+    defaultMessage: '{count, plural, one {# tag} other {# tags}}',
   },
   progress: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.progress',

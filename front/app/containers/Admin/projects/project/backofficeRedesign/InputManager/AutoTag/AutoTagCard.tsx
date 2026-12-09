@@ -17,9 +17,9 @@ interface Props {
   run: IAutoTagRunData | null | undefined;
   countLabel: (count: number) => string;
   inputTerm: string;
-  // The auto tags there are; with none, the card starts Auto-tag.
+  // The project's tags.
   tagsCount: number;
-  // Inputs of the phase without an auto tag.
+  // Inputs of the phase without a tag.
   untaggedCount: number | undefined;
   isExpanded: boolean;
   onExpandedChange: (isExpanded: boolean) => void;
@@ -27,16 +27,16 @@ interface Props {
   onOpen: () => void;
   // Why Auto-tag can't start, and how to make it possible.
   disabledReason?: string;
-  // The plan lacks auto-tagging: a lock instead of the star.
+  // The plan lacks auto-tagging.
   isLocked?: boolean;
   // The tag list, shown while the card is open.
   children: ReactNode;
 }
 
 /**
- * Starts Auto-tag, shows how a run is going, and once there are auto tags
- * opens their list. A run that stopped, or inputs without tags, say so under
- * the header.
+ * The project's tags: the card opens their list, on every plan. Auto-tag
+ * starts from the list. The card shows how a run is going, and a run that
+ * stopped, or inputs without tags, say so under the header.
  */
 const AutoTagCard = ({
   run,
@@ -52,7 +52,7 @@ const AutoTagCard = ({
   children,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const title = formatMessage(messages.autoTag);
+  const title = formatMessage(messages.tagsCardTitle);
 
   // No second run while one runs: the server has no lock.
   if (run && isRunning(run)) {
@@ -72,7 +72,6 @@ const AutoTagCard = ({
   }
 
   const canRun = !isLocked && !disabledReason;
-  const hasTags = canRun && tagsCount > 0;
   const notice = !canRun ? undefined : run?.attributes.status === 'failed' ? (
     <InlineStatus
       message={formatMessage(messages.runStopped, {
@@ -82,7 +81,7 @@ const AutoTagCard = ({
       })}
       action={{ label: formatMessage(messages.tryAgain), onPress: onOpen }}
     />
-  ) : hasTags && !!untaggedCount ? (
+  ) : tagsCount > 0 && !!untaggedCount ? (
     <InlineStatus
       message={formatMessage(messages.untaggedCount, {
         inputTerm,
@@ -95,33 +94,22 @@ const AutoTagCard = ({
     />
   ) : undefined;
 
-  if (hasTags) {
-    return (
-      <Disclosure
-        title={title}
-        summary={
-          <Badge icon="check-14">
-            {formatMessage(messages.autoTagsCount, { count: tagsCount })}
-          </Badge>
-        }
-        notice={notice}
-        isExpanded={isExpanded}
-        onExpandedChange={onExpandedChange}
-      >
-        {children}
-      </Disclosure>
-    );
-  }
-
   return (
     <Disclosure
-      header="button"
       title={title}
-      actionIcon={isLocked ? 'lock-16' : 'sparkle-16'}
-      disabledReason={disabledReason}
-      onPress={onOpen}
+      summary={
+        tagsCount > 0 && (
+          <Badge>
+            {formatMessage(messages.tagsCount, { count: tagsCount })}
+          </Badge>
+        )
+      }
       notice={notice}
-    />
+      isExpanded={isExpanded}
+      onExpandedChange={onExpandedChange}
+    >
+      {children}
+    </Disclosure>
   );
 };
 

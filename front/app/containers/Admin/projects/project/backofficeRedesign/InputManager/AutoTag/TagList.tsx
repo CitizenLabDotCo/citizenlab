@@ -53,6 +53,8 @@ interface Props {
   pendingDelete: PendingDelete | null;
   onUndoDelete: () => void;
   onAutoTag: () => void;
+  // Why Auto-tag can't start, such as a plan without it.
+  autoTagDisabledReason?: string;
 }
 
 /**
@@ -79,6 +81,7 @@ const TagList = ({
   pendingDelete,
   onUndoDelete,
   onAutoTag,
+  autoTagDisabledReason,
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
@@ -238,6 +241,7 @@ const TagList = ({
           size={32}
           icon="sparkle-16"
           onPress={onAutoTag}
+          disabledReason={autoTagDisabledReason}
         >
           {formatMessage(messages.autoTag)}
         </Button>

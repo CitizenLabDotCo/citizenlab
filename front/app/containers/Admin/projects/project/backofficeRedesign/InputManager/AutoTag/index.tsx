@@ -80,11 +80,8 @@ const AutoTag = ({
   const pendingDelete = usePendingTagDelete((id, keepalive) =>
     deleteTopic({ projectId, id, keepalive })
   );
-  // The card's pill counts the tags AI put on inputs of the phase.
-  const aiTagsCount = tags.filter(
-    (tag) =>
-      tag.id !== pendingDelete.pending?.id &&
-      (tagSourceCounts?.ai[tag.id] ?? 0) > 0
+  const tagsCount = tags.filter(
+    (tag) => tag.id !== pendingDelete.pending?.id
   ).length;
 
   // The list can't stay filtered by a tag that is gone.
@@ -108,7 +105,7 @@ const AutoTag = ({
         run={run?.data}
         countLabel={modalProps.countLabel}
         inputTerm={inputTerm}
-        tagsCount={aiTagsCount}
+        tagsCount={tagsCount}
         untaggedCount={untaggedCount}
         isExpanded={isExpanded}
         onExpandedChange={setIsExpanded}
@@ -151,6 +148,7 @@ const AutoTag = ({
           pendingDelete={pendingDelete.pending}
           onUndoDelete={pendingDelete.undo}
           onAutoTag={() => setOpened(true)}
+          autoTagDisabledReason={disabledReason}
         />
       </AutoTagCard>
       {opened && (
