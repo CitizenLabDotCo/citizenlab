@@ -209,14 +209,15 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           matches an unanswered question) with a list of option ids; multiselect
           and multiselect_image `contains_any`, `contains_all` or `none_of` (answered, but
           none of these ticked) with a list of option ids;
-          linear_scale and rating `one_of` or `none_of` with a list of numbers from 1 to
-          `maximum`; any question but a checkbox `present` (answered) or `absent` (not
+          linear_scale, rating and sentiment_linear_scale `one_of` or `none_of` with a list of
+          numbers from 1 to `maximum`; any question but a checkbox `present` (answered) or `absent` (not
           answered), without a value.
 
           A jump's condition is one { "field": "<question_id>", "op": "<operator>", "value": ... }, in
           one of the forms the form builder shows. Select: `one_of` with a list of exactly one
           option id (that answer), or `none_of` with a list of option ids (any other answer).
-          Linear_scale and rating: `eq` with a number from 1 to `maximum` (that answer), or
+          Linear_scale, rating and sentiment_linear_scale: `eq` with a number from 1 to
+          `maximum` (that answer), or
           `none_of` with a list of such numbers (any other answer). Any of them: `present` (any
           answer) or `absent` (no answer), without a value. Older multiselect questions that
           already have jumps keep supporting them, with `contains_any` (one option) and
