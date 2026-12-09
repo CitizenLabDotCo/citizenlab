@@ -11,7 +11,7 @@ import { IAutoTagRunData, isRunning } from 'api/auto_tag_runs/types';
 import { useIntl } from 'utils/cl-intl';
 
 import messages from './messages';
-import { METHOD_COPY } from './methods';
+import { RUN_NAMES } from './methods';
 
 interface Props {
   run: IAutoTagRunData | null | undefined;
@@ -61,7 +61,7 @@ const AutoTagCard = ({
         <ProgressBar
           label={formatMessage(messages.progress, {
             method: formatMessage(
-              METHOD_COPY[run.attributes.auto_tagging_method].title
+              RUN_NAMES[run.attributes.auto_tagging_method]
             ),
             count: countLabel(run.attributes.inputs_count),
           })}

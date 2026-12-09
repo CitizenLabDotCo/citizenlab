@@ -50,6 +50,17 @@ export const METHOD_COPY: Record<MethodChoice, MethodCopy> = {
   },
 };
 
+// A run's method in the line under its progress: the dialog's title without
+// what it makes ("Tags: Fully automated" runs as "Fully automated").
+export const RUN_NAMES: Record<AutoTaggingMethod, MessageDescriptor> = {
+  nlp_topic: messages.nlpTopicName,
+  label_classification: messages.labelName,
+  few_shot_classification: messages.exampleName,
+  sentiment: messages.sentimentTitle,
+  controversial: messages.controversialTitle,
+  language: messages.languageTitle,
+};
+
 // The methods that classify inputs into tags the manager picks, on a second
 // step of the dialog.
 export const needsTags = (method: MethodChoice) =>

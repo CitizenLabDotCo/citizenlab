@@ -17,6 +17,18 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.progress',
     defaultMessage: '{method} · Tagging {count}…',
   },
+  nlpTopicName: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nlpTopicName',
+    defaultMessage: 'Fully automated',
+  },
+  labelName: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.labelName',
+    defaultMessage: 'By label',
+  },
+  exampleName: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.exampleName',
+    defaultMessage: 'By example',
+  },
   noActiveFilters: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noActiveFilters',
     defaultMessage: 'No active filters',
