@@ -250,6 +250,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
 
       # Reports — tenant-wide reporting state, not project content.
       reports: %w[
+        ReportBuilder::Edit
         ReportBuilder::Report
       ],
 

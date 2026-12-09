@@ -45,7 +45,7 @@ foreign key (`FormLogic::Store`):
 
 | Table | Holds |
 |---|---|
-| `form_logic_rules` | One rule: its owner (`page_id` for a jump, `field_id` for display/required_if), `action`, `position`, `match` (all/any), and for a jump `target_page_id` or `target_end` |
+| `form_logic_rules` | One rule: its owner (`jump_from_page_id` for a jump, `field_id` for display/required_if; see `FormLogicRule`), `action`, `position`, `match` (all/any), and for a jump `target_page_id` or `target_end` |
 | `form_logic_conditions` | The rule's conditions: `operator`, `source_field_id`, `value` (literals only) |
 | `form_logic_condition_options` | The options in a condition's list |
 
@@ -62,9 +62,10 @@ dropped.
 
 `Store.read` gives the rows as engine logic per page and question (`CustomForm#logic_by_field`
 keeps it per form), which `CustomField#logic` and the API serve. A jump to the end page reads as
-`"end"`. Assigning `CustomField#logic` and saving the field writes the form's rows
-(`Store.write_field!`). The builder save writes all fields' logic at once (`Store.write!`), once
-every field and option it points to exists; questions don't have logic of their own there yet.
+`"end"`. Logic is only saved by the builder save (`UpdateAllService`), which writes all fields'
+logic at once (`Store.write!`), once every field and option it points to exists; questions don't
+have logic of their own there yet. Assigning `CustomField#logic` only changes that object in
+memory (used for unsaved copies); saving the field doesn't store it.
 
 Project copies and tenant templates copy the rows.
 

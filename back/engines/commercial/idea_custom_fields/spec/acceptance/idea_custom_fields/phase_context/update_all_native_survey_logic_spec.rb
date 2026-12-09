@@ -147,7 +147,7 @@ resource 'Idea Custom Fields' do
 
     example 'Drops the no-answer jump of a linear scale that is made required', document: false do
       jumps = [jump(scale_field, :eq, 2, goto: 'end'), jump(scale_field, :absent, goto: page3), jump(scale_field, :none_of, [2], goto: page3)]
-      page2.update!(logic: { 'jumps' => jumps })
+      store_field_logic(page2, { 'jumps' => jumps })
       do_request form_params(scale_field => { required: true }, page2 => { logic: { jumps: } })
 
       assert_status 200
@@ -157,7 +157,7 @@ resource 'Idea Custom Fields' do
 
     example 'Drops the linear scale jumps above a lowered maximum', document: false do
       jumps = [3, 4, 5].map { |value| jump(scale_field, :eq, value, goto: 'end') }
-      page2.update!(logic: { 'jumps' => jumps })
+      store_field_logic(page2, { 'jumps' => jumps })
       do_request form_params(scale_field => { maximum: 3 }, page2 => { logic: { jumps: } })
 
       assert_status 200
@@ -184,7 +184,7 @@ resource 'Idea Custom Fields' do
 
     example 'Keeps the logic of a page that the request sends without logic', document: false do
       logic = { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: page3)], 'next' => page3.id }
-      page1.update!(logic:)
+      store_field_logic(page1, logic)
       do_request form_params(page1 => { title_multiloc: { en: 'Changed title' } })
 
       assert_status 200
@@ -193,7 +193,7 @@ resource 'Idea Custom Fields' do
     end
 
     example 'Removes the logic of a page when the request sends empty logic', document: false do
-      page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: page3)] })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: page3)] })
       do_request form_params(page1 => { logic: {} })
 
       assert_status 200
@@ -342,7 +342,7 @@ resource 'Idea Custom Fields' do
 
       example '[error] Keeps an option left out of the request and the jump that uses it', document: false do
         logic = { 'jumps' => [jump(select_field, :one_of, [dog.id], goto: page3)] }
-        page1.update!(logic:)
+        store_field_logic(page1, logic)
         do_request form_params(
           select_field => { options: [{ id: cat.id, title_multiloc: cat.title_multiloc }] },
           page1 => { logic: },
@@ -479,7 +479,7 @@ resource 'Idea Custom Fields' do
       multiselect_field = create(:custom_field_multiselect, :with_options, resource: custom_form).tap { |field| field.insert_at(2) }
       select_jump = jump(select_field, :one_of, [cat.id], goto: page3)
       logic = { 'jumps' => [jump(multiselect_field, :contains_any, [multiselect_field.options.first.id], goto: page3), select_jump] }
-      page1.update!(logic:)
+      store_field_logic(page1, logic)
       request = form_params(page1 => { logic: })
       request[:custom_fields].insert(2, field_params(multiselect_field))
       do_request request
@@ -495,7 +495,7 @@ resource 'Idea Custom Fields' do
       let(:first_option) { multiselect_field.options.first }
       let(:stored_logic) { { 'jumps' => [jump(multiselect_field, :contains_any, [first_option.id], goto: page3)] } }
 
-      before { page1.update!(logic: stored_logic) }
+      before { store_field_logic(page1, stored_logic) }
 
       def multiselect_request(page1_logic: nil, **attributes)
         form_params(page1 => page1_logic ? { logic: page1_logic } : {}).tap do |request|
@@ -552,7 +552,7 @@ resource 'Idea Custom Fields' do
       image_field = create(:custom_field_multiselect_image, :with_options, resource: custom_form, created_at: Time.utc(2025, 6, 1))
       image_field.insert_at(2)
       logic = { 'jumps' => [jump(image_field, :contains_any, [image_field.options.first.id], goto: page3)] }
-      page1.update!(logic:)
+      store_field_logic(page1, logic)
       request = form_params(page1 => { logic: })
       request[:custom_fields].insert(2, field_params(image_field))
       do_request request

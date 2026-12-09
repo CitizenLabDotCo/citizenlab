@@ -10,6 +10,10 @@ module ReportBuilder
   class ReviseReportJob < ApplicationJob
     include Jobs::TrackableJob
 
+    # A turn that adds a chart holds a worker thread for a minute or more. See
+    # GenerateReportJob for what 60 does.
+    self.priority = 60
+
     # A turn that fails on a malformed model reply fails the same way on every
     # attempt, and each attempt is a paid model call.
     MAX_RETRY_COUNT = 1
@@ -87,6 +91,7 @@ module ReportBuilder
       raise ActiveRecord::RecordInvalid, report unless ReportSaver.new(report, tracker.owner).save
 
       run_record.applied!
+      SideFxReportService.new.after_revise(report, tracker.owner)
     end
 
     # The model's own closing sentence when it finished; a plain account of what

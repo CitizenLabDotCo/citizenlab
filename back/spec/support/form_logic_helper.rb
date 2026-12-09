@@ -11,6 +11,12 @@ module FormLogicHelper
     form.reload
   end
 
+  # Writes the logic of one page or question (an empty hash removes it), like store_logic.
+  def store_field_logic(field, logic)
+    store_logic(field.resource, field.id => logic)
+    field.reload
+  end
+
   # A page's jump to `goto` (a page or 'end') when `field` matches `op` and `value`.
   def jump(field, op, value = nil, goto:)
     leaf = { 'field' => field.id, 'op' => op.to_s }

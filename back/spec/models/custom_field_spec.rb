@@ -178,32 +178,32 @@ RSpec.describe CustomField do
     let!(:select) { create(:custom_field_select, :with_options, resource: form) }
     let!(:page2) { create(:custom_field_page, resource: form) }
 
-    it 'is saved as the rows of the form, keeping the logic of the other fields' do
-      page1.update!(logic: { 'next' => page2.id })
+    it 'reads the rows of the form' do
+      store_logic(form, page1.id => { 'jumps' => [jump(select, :one_of, [select.options.first.id], goto: page2)], 'next' => page2.id })
 
-      page1.reload.update!(logic: { 'jumps' => [jump(select, :one_of, [select.options.first.id], goto: page2)], 'next' => page2.id })
-
-      expect(FormLogicRule.where(form_id: form.id).count).to eq(2)
       expect(described_class.find(page1.id).logic).to eq({ 'jumps' => [jump(select, :one_of, [select.options.first.id], goto: page2)], 'next' => page2.id })
     end
 
-    it 'stores a jump to the end page as the end' do
+    it 'reads a jump to the end page as the end' do
       end_page = create(:custom_field_form_end_page, resource: form)
 
-      page1.update!(logic: { 'next' => end_page.id })
+      store_logic(form, page1.id => { 'next' => end_page.id })
 
       expect(page1.reload.logic).to eq({ 'next' => 'end' })
     end
 
-    it 'is not written when the field is saved without assigning it' do
-      page1.update!(logic: { 'next' => page2.id })
-      expect(FormLogic::Store).not_to receive(:write_field!)
+    it 'is not stored when assigned and saved' do
+      store_logic(form, page1.id => { 'next' => page2.id })
 
-      page1.reload.update!(title_multiloc: { 'en' => 'Changed' })
+      page1.logic = {}
+      page1.save!
+
+      expect(page1.logic).to eq({})
+      expect(page1.reload.logic).to eq({ 'next' => page2.id })
     end
 
     it 'is copied with the field' do
-      page1.update!(logic: { 'next' => page2.id })
+      store_logic(form, page1.id => { 'next' => page2.id })
 
       expect(page1.reload.dup.logic).to eq({ 'next' => page2.id })
     end

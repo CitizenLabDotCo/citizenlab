@@ -136,57 +136,54 @@ const UserMenuDropdown = ({
             </DropdownListItem>
           )}
 
-          {menuState === 'complete' && (
-            <>
+          <DropdownListItem
+            id="e2e-my-ideas-page-link"
+            to="/profile/$userId"
+            params={{ userId: authUser.data.id }}
+            onClick={handleCloseDropdown}
+            buttonStyle="text"
+            bgHoverColor={colors.grey300}
+            icon="user-circle"
+            iconPos="right"
+            iconSize="20px"
+            padding="11px 11px"
+            justify="space-between"
+          >
+            <FormattedMessage {...messages.myProfile} />
+          </DropdownListItem>
+
+          <DropdownListItem
+            id="e2e-profile-edit-link"
+            to="/profile/edit"
+            onClick={handleCloseDropdown}
+            buttonStyle="text"
+            bgHoverColor={colors.grey300}
+            icon="sidebar-settings"
+            iconPos="right"
+            iconSize="20px"
+            padding="11px 11px"
+            justify="space-between"
+          >
+            <FormattedMessage {...messages.editProfile} />
+          </DropdownListItem>
+
+          {menuState === 'complete' &&
+            authRequirements &&
+            showOnboarding(authRequirements.requirements) && (
               <DropdownListItem
-                id="e2e-my-ideas-page-link"
-                to="/profile/$userId"
-                params={{ userId: authUser.data.id }}
-                onClick={handleCloseDropdown}
+                onClick={openAuthenticationFlow}
                 buttonStyle="text"
                 bgHoverColor={colors.grey300}
-                icon="user-circle"
+                icon="basket-checkmark"
                 iconPos="right"
                 iconSize="20px"
                 padding="11px 11px"
                 justify="space-between"
+                id="e2e-complete-onboarding-link"
               >
-                <FormattedMessage {...messages.myProfile} />
+                <FormattedMessage {...messages.completeOnboarding} />
               </DropdownListItem>
-
-              <DropdownListItem
-                id="e2e-profile-edit-link"
-                to="/profile/edit"
-                onClick={handleCloseDropdown}
-                buttonStyle="text"
-                bgHoverColor={colors.grey300}
-                icon="sidebar-settings"
-                iconPos="right"
-                iconSize="20px"
-                padding="11px 11px"
-                justify="space-between"
-              >
-                <FormattedMessage {...messages.editProfile} />
-              </DropdownListItem>
-
-              {authRequirements &&
-                showOnboarding(authRequirements.requirements) && (
-                  <DropdownListItem
-                    onClick={openAuthenticationFlow}
-                    buttonStyle="text"
-                    bgHoverColor={colors.grey300}
-                    icon="basket-checkmark"
-                    iconPos="right"
-                    iconSize="20px"
-                    padding="11px 11px"
-                    justify="space-between"
-                    id="e2e-complete-onboarding-link"
-                  >
-                    <FormattedMessage {...messages.completeOnboarding} />
-                  </DropdownListItem>
-                )}
-            </>
-          )}
+            )}
 
           <DropdownListItem
             id="e2e-sign-out-link"

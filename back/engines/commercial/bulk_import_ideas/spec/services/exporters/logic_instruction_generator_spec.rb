@@ -104,7 +104,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
   describe '#attach_logic_instructions' do
     context 'page-level logic pointing to another page' do
       before do
-        page1.update!(logic: { 'next' => page2.id })
+        store_field_logic(page1, { 'next' => page2.id })
       end
 
       it 'generates a "go to section" instruction' do
@@ -119,7 +119,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
     context 'page-level logic pointing to end page' do
       before do
-        page1.update!(logic: { 'next' => 'end' })
+        store_field_logic(page1, { 'next' => 'end' })
       end
 
       it 'generates a "no further questions" instruction' do
@@ -134,7 +134,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
     context 'jumps on a question' do
       before do
-        page1.update!(logic: { 'jumps' => [
+        store_field_logic(page1, { 'jumps' => [
           jump(select_field, :one_of, [select_field.options.second.id], goto: 'end'),
           jump(select_field, :one_of, [select_field.options.first.id], goto: page2)
         ] })
@@ -163,7 +163,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       end
 
       before do
-        page1.update!(logic: { 'jumps' => [
+        store_field_logic(page1, { 'jumps' => [
           jump(second_select_field, :one_of, [second_select_field.options.second.id], goto: 'end'),
           jump(select_field, :one_of, [select_field.options.first.id], goto: page2)
         ] })
@@ -231,8 +231,8 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       let!(:page3) { create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Third page' }).tap { |page| page.insert_at(end_page.ordering) } }
 
       it 'describes a jump on an option and a page default that go to it' do
-        page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: page3)] })
-        page2.update!(logic: { 'next' => page3.id })
+        store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: page3)] })
+        store_field_logic(page2, { 'next' => page3.id })
         fields = build_field_hashes
         generator.attach_logic_instructions(fields)
 
@@ -247,7 +247,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         (3..28).each do |number|
           select_field.options.create!(key: "option_#{number}", title_multiloc: { 'en' => "Option #{number}" })
         end
-        page1.update!(logic: { 'jumps' => [
+        store_field_logic(page1, { 'jumps' => [
           jump(select_field, :one_of, [select_field.options[27].id], goto: 'end'),
           jump(select_field, :one_of, [select_field.options[26].id], goto: page2)
         ] })
@@ -268,7 +268,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       end
 
       it 'prints the instructions in option order, not in the order the jumps are stored' do
-        page1.update!(logic: { 'jumps' => [
+        store_field_logic(page1, { 'jumps' => [
           jump(select_field, :one_of, [select_field.options[25].id], goto: 'end'),
           jump(select_field, :one_of, [select_field.options[26].id], goto: page2),
           jump(select_field, :one_of, [select_field.options[1].id], goto: page2)

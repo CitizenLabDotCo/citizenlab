@@ -1,6 +1,10 @@
 import { MessageDescriptor } from 'react-intl';
 
-import { Query } from 'api/analytics/types';
+import {
+  EventsParams,
+  InvitationsParams,
+  ProjectStatusParams,
+} from 'api/graph_data_units/requestTypes';
 
 import {
   Dates,
@@ -53,7 +57,7 @@ export type SingleCount = {
 
 export type SingleCountResponse = {
   data: {
-    type: 'analytics';
+    type: 'report_builder_data_units';
     attributes: SingleCount[][];
   };
 };
@@ -64,5 +68,8 @@ export interface StatCardDataParser {
 }
 
 export interface StatCardQueryHandler {
-  ({ projectId, startAtMoment, endAtMoment, resolution }: StatCardProps): Query;
+  ({ projectId, startAtMoment, endAtMoment, resolution }: StatCardProps):
+    | ProjectStatusParams
+    | EventsParams
+    | InvitationsParams;
 }

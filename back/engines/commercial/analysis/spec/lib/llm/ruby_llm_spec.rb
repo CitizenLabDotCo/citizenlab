@@ -148,4 +148,74 @@ RSpec.describe Analysis::LLM::RubyLLM do
       end
     end
   end
+
+  describe 'chat_async' do
+    it 'yields the text of the chunks, skipping the reasoning ones' do
+      chunks = ['', nil, nil, 'Les', ' ', 'habitants']
+        .map { |content| instance_double(RubyLLM::Chunk, content:) }
+
+      allow(chat).to receive(:ask) { |_prompt, &on_chunk| chunks.each(&on_chunk) }
+
+      yielded = []
+      service.chat_async('Hello?') { |text| yielded << text }
+
+      expect(yielded).to eq(['', 'Les', ' ', 'habitants'])
+    end
+  end
+
+  describe 'chat_params' do
+    context 'when the model defines chat params' do
+      let(:subclass) do
+        Class.new(described_class) do
+          def model
+            'gpt-vocal'
+          end
+
+          def chat_params
+            { reasoning_effort: 'low' }
+          end
+        end
+      end
+
+      it 'sends them with the chat' do
+        expect(chat).to receive(:with_params).with(reasoning_effort: 'low').and_return(chat)
+
+        service.chat('Hello?')
+      end
+
+      it 'sends them with the streamed chat' do
+        expect(chat).to receive(:with_params).with(reasoning_effort: 'low').and_return(chat)
+
+        service.chat_async('Hello?') { nil }
+      end
+    end
+
+    it 'sends no params when the model defines none' do
+      expect(chat).not_to receive(:with_params)
+
+      service.chat('Hello?')
+    end
+  end
+
+  describe '.configured?' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:api_key, :configured) do
+      'key' | true
+      nil   | false
+      ''    | false
+    end
+
+    with_them do
+      it 'checks that every setting the provider requires is present' do
+        key = api_key
+        model_class = Class.new(described_class) do
+          define_method(:chat_options) { { provider: 'mistral' } }
+          define_method(:chat_context) { RubyLLM.context { |config| config.mistral_api_key = key } }
+        end
+
+        expect(model_class.configured?).to eq configured
+      end
+    end
+  end
 end

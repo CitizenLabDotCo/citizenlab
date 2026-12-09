@@ -532,8 +532,7 @@ GEM
     erb (6.0.1.1)
     erubi (1.13.1)
     event_stream_parser (1.0.0)
-    excon (1.5.0)
-      logger
+    excon (1.13.0)
     factory_bot (6.5.0)
       activesupport (>= 5.0.0)
     factory_bot_rails (6.5.1)
@@ -630,8 +629,6 @@ GEM
       base64
       fiber-storage
       logger
-    groupdate (6.8.0)
-      activesupport (>= 7.2)
     gyoku (1.4.0)
       builder (>= 2.1.2)
       rexml (~> 3.0)
@@ -1332,7 +1329,6 @@ DEPENDENCIES
   fog-aws (~> 3.33)
   frontend!
   google_tag_manager!
-  groupdate (~> 6.8)
   icalendar (~> 2.10)
   ice_cube (~> 0.17)
   idea_assignment!

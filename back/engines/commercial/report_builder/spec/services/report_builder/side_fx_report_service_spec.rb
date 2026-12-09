@@ -43,6 +43,26 @@ RSpec.describe ReportBuilder::SideFxReportService do
     end
 
     include_examples('runs_layout_side_effects', :after_update)
+
+    it 'adds a content entry to the version history' do
+      expect { service.after_update(report, user) }.to change { report.edits.count }.by(1)
+      expect(report.edits.first).to have_attributes(user: user, source: 'human', kind: 'content')
+    end
+  end
+
+  describe 'after_update of the report itself' do
+    it 'adds a details entry to the version history' do
+      report.update!(name: 'Another name')
+
+      expect { service.after_update(report, user) }.to change { report.edits.count }.by(1)
+      expect(report.edits.first).to have_attributes(user: user, source: 'human', kind: 'details')
+    end
+
+    it 'adds nothing when the save changed nothing' do
+      report.save!
+
+      expect { service.after_update(report, user) }.not_to change { report.edits.count }
+    end
   end
 
   describe 'before_destroy' do
@@ -58,6 +78,28 @@ RSpec.describe ReportBuilder::SideFxReportService do
       expect { service.after_generate(report, user) }
         .to have_enqueued_job(LogActivityJob)
         .with(report, 'generated', user, anything)
+    end
+
+    it 'adds an AI entry to the version history, under the user who started it' do
+      service.after_generate(report, user)
+
+      expect(report.edits.first).to have_attributes(user: user, source: 'ai', kind: 'generation')
+    end
+  end
+
+  describe '#after_revise' do
+    it 'adds an AI entry to the version history, under the user who asked' do
+      service.after_revise(report, user)
+
+      expect(report.edits.first).to have_attributes(user: user, source: 'ai', kind: 'content')
+    end
+  end
+
+  describe '#after_refresh_data' do
+    it 'adds an entry to the version history, under the user who refreshed' do
+      service.after_refresh_data(report, user)
+
+      expect(report.edits.first).to have_attributes(user: user, source: 'human', kind: 'data_refresh')
     end
   end
 end

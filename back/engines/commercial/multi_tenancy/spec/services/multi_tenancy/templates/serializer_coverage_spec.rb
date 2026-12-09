@@ -155,6 +155,7 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
         MachineTranslations::MachineTranslation
         ParticipationDevice
         ParticipationLocation
+        ReportBuilder::Edit
         ReportBuilder::PublishedGraphDataUnit
         Webhooks::Delivery
         Webhooks::Subscription

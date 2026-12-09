@@ -15,15 +15,6 @@ module FormLogic
 
     module_function
 
-    # Replaces the form's rows with the field's logic, and the logic of the other fields as the
-    # rows have it.
-    def write_field!(field)
-      form = field.resource
-      logic = read(form)
-      field.logic.present? ? logic[field.id] = field.logic : logic.delete(field.id)
-      write!(form, CustomField.where(resource: form).includes(:options).order(:ordering).to_a, logic)
-    end
-
     # Replaces the form's rows with `logic`: engine logic keyed by the id of the page or question
     # it belongs to.
     def write!(form, fields, logic)
@@ -38,7 +29,7 @@ module FormLogic
         .includes(conditions: { condition_options: :option }).to_a
       logic = {}
       end_page_id = (CustomField.where(resource_type: 'CustomForm', resource_id: form_id(form), input_type: 'page', key: 'form_end').pick(:id) if rules.any?(&:target_page_id))
-      rules.select(&:page_id).group_by(&:page_id).each { |page_id, jumps| logic[page_id] = read_page(jumps, end_page_id) }
+      rules.select(&:jump_from_page_id).group_by(&:jump_from_page_id).each { |page_id, jumps| logic[page_id] = read_page(jumps, end_page_id) }
       rules.select(&:field_id).group_by(&:field_id).each { |field_id, rules_of_field| logic[field_id] = read_question(rules_of_field) }
       logic
     end
@@ -153,7 +144,7 @@ module FormLogic
           next if condition && !conditions
 
           rule = FormLogicRule.create!(
-            form_id: @form.id, page_id: page.id, action: 'jump', position: position,
+            form_id: @form.id, jump_from_page_id: page.id, action: 'jump', position: position,
             match: conditions&.first || 'all', **target(page, goto)
           )
           write_conditions(rule, conditions&.last || [])

@@ -373,6 +373,16 @@ resource 'ReportingQueries' do
       example_request 'Replace every stored answer the report holds' do
         assert_status 200
         expect(snapshot.reload.executed_at).to be > 1.minute.ago
+        expect(report.edits.sole).to have_attributes(source: 'human', kind: 'data_refresh')
+      end
+
+      example 'Refresh a report that holds no stored answers', document: false do
+        snapshot.destroy!
+
+        do_request
+
+        assert_status 200
+        expect(report.edits).to be_empty
       end
     end
 

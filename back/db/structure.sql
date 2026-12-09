@@ -47,7 +47,6 @@ ALTER TABLE IF EXISTS ONLY public.webhooks_subscriptions DROP CONSTRAINT IF EXIS
 ALTER TABLE IF EXISTS ONLY public.email_bans DROP CONSTRAINT IF EXISTS fk_rails_d15949a47c;
 ALTER TABLE IF EXISTS ONLY public.jobs_trackers DROP CONSTRAINT IF EXISTS fk_rails_cfd1ddfa6b;
 ALTER TABLE IF EXISTS ONLY public.ai_assistant_tool_calls DROP CONSTRAINT IF EXISTS fk_rails_ce20ecefd4;
-ALTER TABLE IF EXISTS ONLY public.analytics_dimension_locales_fact_visits DROP CONSTRAINT IF EXISTS fk_rails_cd2a592e7b;
 ALTER TABLE IF EXISTS ONLY public.analysis_taggings DROP CONSTRAINT IF EXISTS fk_rails_cc8b68bfb4;
 ALTER TABLE IF EXISTS ONLY public.analysis_insights DROP CONSTRAINT IF EXISTS fk_rails_cc6c7b26fc;
 ALTER TABLE IF EXISTS ONLY public.idea_relations DROP CONSTRAINT IF EXISTS fk_rails_cc0f7451f3;
@@ -78,12 +77,10 @@ ALTER TABLE IF EXISTS ONLY public.project_reviews DROP CONSTRAINT IF EXISTS fk_r
 ALTER TABLE IF EXISTS ONLY public.maps_layers DROP CONSTRAINT IF EXISTS fk_rails_abbf8658b2;
 ALTER TABLE IF EXISTS ONLY public.files_previews DROP CONSTRAINT IF EXISTS fk_rails_ab74281536;
 ALTER TABLE IF EXISTS ONLY public.memberships DROP CONSTRAINT IF EXISTS fk_rails_aaf389f138;
-ALTER TABLE IF EXISTS ONLY public.analytics_fact_visits DROP CONSTRAINT IF EXISTS fk_rails_a9aa810ecf;
 ALTER TABLE IF EXISTS ONLY public.sms_deliveries DROP CONSTRAINT IF EXISTS fk_rails_a7e0804608;
 ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_a7a91f1df3;
 ALTER TABLE IF EXISTS ONLY public.groups_permissions DROP CONSTRAINT IF EXISTS fk_rails_a5c3527604;
 ALTER TABLE IF EXISTS ONLY public.webhooks_deliveries DROP CONSTRAINT IF EXISTS fk_rails_a3793c8571;
-ALTER TABLE IF EXISTS ONLY public.analytics_fact_visits DROP CONSTRAINT IF EXISTS fk_rails_a34b51c948;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_a2cfad997d;
 ALTER TABLE IF EXISTS ONLY public.projects DROP CONSTRAINT IF EXISTS fk_rails_a2246de8b6;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_a2016447bc;
@@ -91,7 +88,6 @@ ALTER TABLE IF EXISTS ONLY public.nav_bar_items DROP CONSTRAINT IF EXISTS fk_rai
 ALTER TABLE IF EXISTS ONLY public.project_folders_folders DROP CONSTRAINT IF EXISTS fk_rails_9fde33dc89;
 ALTER TABLE IF EXISTS ONLY public.areas_projects DROP CONSTRAINT IF EXISTS fk_rails_9ecfc9d2b9;
 ALTER TABLE IF EXISTS ONLY public.event_images DROP CONSTRAINT IF EXISTS fk_rails_9dd6f2f888;
-ALTER TABLE IF EXISTS ONLY public.analytics_fact_visits DROP CONSTRAINT IF EXISTS fk_rails_9b5a82cb55;
 ALTER TABLE IF EXISTS ONLY public.memberships DROP CONSTRAINT IF EXISTS fk_rails_99326fb65d;
 ALTER TABLE IF EXISTS ONLY public.authoring_assistance_responses DROP CONSTRAINT IF EXISTS fk_rails_98155ccbce;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_97eb4c3a35;
@@ -132,12 +128,14 @@ ALTER TABLE IF EXISTS ONLY public.oauth_access_tokens DROP CONSTRAINT IF EXISTS 
 ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_730408dafc;
 ALTER TABLE IF EXISTS ONLY public.form_logic_rules DROP CONSTRAINT IF EXISTS fk_rails_71dbc553d6;
 ALTER TABLE IF EXISTS ONLY public.email_campaigns_campaigns_groups DROP CONSTRAINT IF EXISTS fk_rails_712f4ad915;
+ALTER TABLE IF EXISTS ONLY public.report_builder_edits DROP CONSTRAINT IF EXISTS fk_rails_70f6824f7e;
 ALTER TABLE IF EXISTS ONLY public.sms_deliveries DROP CONSTRAINT IF EXISTS fk_rails_704e460729;
 ALTER TABLE IF EXISTS ONLY public.groups_permissions DROP CONSTRAINT IF EXISTS fk_rails_6fa6389d80;
 ALTER TABLE IF EXISTS ONLY public.ideas_input_topics DROP CONSTRAINT IF EXISTS fk_rails_6f51315d9b;
 ALTER TABLE IF EXISTS ONLY public.ai_assistant_conversations DROP CONSTRAINT IF EXISTS fk_rails_6df1511140;
 ALTER TABLE IF EXISTS ONLY public.content_builder_custom_block_versions DROP CONSTRAINT IF EXISTS fk_rails_6cbdf54e32;
 ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_6c9ab6d4f8;
+ALTER TABLE IF EXISTS ONLY public.report_builder_edits DROP CONSTRAINT IF EXISTS fk_rails_6c9178fba9;
 ALTER TABLE IF EXISTS ONLY public.report_builder_reports DROP CONSTRAINT IF EXISTS fk_rails_6988c9886e;
 ALTER TABLE IF EXISTS ONLY public.idea_imports DROP CONSTRAINT IF EXISTS fk_rails_67f00886f9;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_67be9591a3;
@@ -156,7 +154,6 @@ ALTER TABLE IF EXISTS ONLY public.idea_exposures DROP CONSTRAINT IF EXISTS fk_ra
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_5471f55cd6;
 ALTER TABLE IF EXISTS ONLY public.identities DROP CONSTRAINT IF EXISTS fk_rails_5373344100;
 ALTER TABLE IF EXISTS ONLY public.permissions_custom_fields DROP CONSTRAINT IF EXISTS fk_rails_50335fc43f;
-ALTER TABLE IF EXISTS ONLY public.analytics_dimension_projects_fact_visits DROP CONSTRAINT IF EXISTS fk_rails_4ecebb6e8a;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_4aea6afa11;
 ALTER TABLE IF EXISTS ONLY public.form_logic_conditions DROP CONSTRAINT IF EXISTS fk_rails_48503e53ed;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_47abdd0847;
@@ -198,7 +195,6 @@ ALTER TABLE IF EXISTS ONLY public.events DROP CONSTRAINT IF EXISTS fk_rails_0434
 ALTER TABLE IF EXISTS ONLY public.form_logic_conditions DROP CONSTRAINT IF EXISTS fk_rails_033474890c;
 ALTER TABLE IF EXISTS ONLY public.claim_tokens DROP CONSTRAINT IF EXISTS fk_rails_0176970569;
 ALTER TABLE IF EXISTS ONLY public.ai_assistant_runs DROP CONSTRAINT IF EXISTS fk_rails_0106f3c346;
-ALTER TABLE IF EXISTS ONLY public.analytics_dimension_locales_fact_visits DROP CONSTRAINT IF EXISTS fk_rails_00698f2e02;
 DROP TRIGGER IF EXISTS que_state_notify ON public.que_jobs;
 DROP TRIGGER IF EXISTS que_job_notify ON public.que_jobs;
 DROP INDEX IF EXISTS public.users_unique_lower_email_idx;
@@ -259,6 +255,8 @@ DROP INDEX IF EXISTS public.index_report_builder_reports_on_phase_id;
 DROP INDEX IF EXISTS public.index_report_builder_reports_on_owner_id;
 DROP INDEX IF EXISTS public.index_report_builder_reports_on_name_tsvector;
 DROP INDEX IF EXISTS public.index_report_builder_reports_on_name;
+DROP INDEX IF EXISTS public.index_report_builder_edits_on_user_id;
+DROP INDEX IF EXISTS public.index_report_builder_edits_on_report_id;
 DROP INDEX IF EXISTS public.index_reactions_on_user_id;
 DROP INDEX IF EXISTS public.index_reactions_on_reactable_type_and_reactable_id_and_user_id;
 DROP INDEX IF EXISTS public.index_reactions_on_reactable_type_and_reactable_id;
@@ -407,7 +405,7 @@ DROP INDEX IF EXISTS public.index_groups_permissions_on_group_id;
 DROP INDEX IF EXISTS public.index_groups_on_slug;
 DROP INDEX IF EXISTS public.index_global_topics_on_include_in_onboarding;
 DROP INDEX IF EXISTS public.index_form_logic_rules_on_target_page_id;
-DROP INDEX IF EXISTS public.index_form_logic_rules_on_page_id_and_position;
+DROP INDEX IF EXISTS public.index_form_logic_rules_on_jump_from_page_id_and_position;
 DROP INDEX IF EXISTS public.index_form_logic_rules_on_form_id;
 DROP INDEX IF EXISTS public.index_form_logic_rules_on_field_id_and_action_and_position;
 DROP INDEX IF EXISTS public.index_form_logic_conditions_on_source_field_id;
@@ -520,7 +518,6 @@ DROP INDEX IF EXISTS public.index_areas_on_ordering_unique;
 DROP INDEX IF EXISTS public.index_areas_on_include_in_onboarding;
 DROP INDEX IF EXISTS public.index_areas_on_custom_field_option_id;
 DROP INDEX IF EXISTS public.index_analytics_dimension_types_on_name_and_parent;
-DROP INDEX IF EXISTS public.index_analytics_dimension_locales_on_name;
 DROP INDEX IF EXISTS public.index_analysis_tags_on_analysis_id_and_name;
 DROP INDEX IF EXISTS public.index_analysis_tags_on_analysis_id;
 DROP INDEX IF EXISTS public.index_analysis_taggings_on_tag_id_and_input_id;
@@ -571,19 +568,6 @@ DROP INDEX IF EXISTS public.inappropriate_content_flags_flaggable;
 DROP INDEX IF EXISTS public.idx_on_webhooks_subscription_id_status_c35145e2df;
 DROP INDEX IF EXISTS public.idx_on_context_type_context_id_root_job_type_d5d424e7c3;
 DROP INDEX IF EXISTS public.idx_on_condition_id_option_id_cebbae9bc8;
-DROP INDEX IF EXISTS public.i_v_user;
-DROP INDEX IF EXISTS public.i_v_timestamp;
-DROP INDEX IF EXISTS public.i_v_referrer_type;
-DROP INDEX IF EXISTS public.i_v_matomo_visit;
-DROP INDEX IF EXISTS public.i_v_last_action;
-DROP INDEX IF EXISTS public.i_v_first_action;
-DROP INDEX IF EXISTS public.i_p_v_visit;
-DROP INDEX IF EXISTS public.i_p_v_project;
-DROP INDEX IF EXISTS public.i_l_v_visit;
-DROP INDEX IF EXISTS public.i_l_v_locale;
-DROP INDEX IF EXISTS public.i_d_referrer_key;
-DROP INDEX IF EXISTS public.i_analytics_dim_projects_fact_visits_on_project_and_visit_ids;
-DROP INDEX IF EXISTS public.i_analytics_dim_locales_fact_visits_on_locale_and_visit_ids;
 ALTER TABLE IF EXISTS ONLY public.wise_voice_flags DROP CONSTRAINT IF EXISTS wise_voice_flags_pkey;
 ALTER TABLE IF EXISTS ONLY public.webhooks_subscriptions DROP CONSTRAINT IF EXISTS webhooks_subscriptions_pkey;
 ALTER TABLE IF EXISTS ONLY public.webhooks_deliveries DROP CONSTRAINT IF EXISTS webhooks_deliveries_pkey;
@@ -606,6 +590,7 @@ ALTER TABLE IF EXISTS ONLY public.schema_migrations DROP CONSTRAINT IF EXISTS sc
 ALTER TABLE IF EXISTS public.admin_publications DROP CONSTRAINT IF EXISTS scheduled_fields_both_or_neither;
 ALTER TABLE IF EXISTS ONLY public.report_builder_reports DROP CONSTRAINT IF EXISTS report_builder_reports_pkey;
 ALTER TABLE IF EXISTS ONLY public.report_builder_published_graph_data_units DROP CONSTRAINT IF EXISTS report_builder_published_graph_data_units_pkey;
+ALTER TABLE IF EXISTS ONLY public.report_builder_edits DROP CONSTRAINT IF EXISTS report_builder_edits_pkey;
 ALTER TABLE IF EXISTS ONLY public.que_values DROP CONSTRAINT IF EXISTS que_values_pkey;
 ALTER TABLE IF EXISTS ONLY public.que_lockers DROP CONSTRAINT IF EXISTS que_lockers_pkey;
 ALTER TABLE IF EXISTS ONLY public.que_jobs DROP CONSTRAINT IF EXISTS que_jobs_pkey;
@@ -723,10 +708,7 @@ ALTER TABLE IF EXISTS ONLY public.areas_projects DROP CONSTRAINT IF EXISTS areas
 ALTER TABLE IF EXISTS ONLY public.areas DROP CONSTRAINT IF EXISTS areas_pkey;
 ALTER TABLE IF EXISTS ONLY public.ar_internal_metadata DROP CONSTRAINT IF EXISTS ar_internal_metadata_pkey;
 ALTER TABLE IF EXISTS ONLY public.app_configurations DROP CONSTRAINT IF EXISTS app_configurations_pkey;
-ALTER TABLE IF EXISTS ONLY public.analytics_fact_visits DROP CONSTRAINT IF EXISTS analytics_fact_visits_pkey;
 ALTER TABLE IF EXISTS ONLY public.analytics_dimension_types DROP CONSTRAINT IF EXISTS analytics_dimension_types_pkey;
-ALTER TABLE IF EXISTS ONLY public.analytics_dimension_referrer_types DROP CONSTRAINT IF EXISTS analytics_dimension_referrer_types_pkey;
-ALTER TABLE IF EXISTS ONLY public.analytics_dimension_locales DROP CONSTRAINT IF EXISTS analytics_dimension_locales_pkey;
 ALTER TABLE IF EXISTS ONLY public.analytics_dimension_dates DROP CONSTRAINT IF EXISTS analytics_dimension_dates_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_tags DROP CONSTRAINT IF EXISTS analysis_tags_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_taggings DROP CONSTRAINT IF EXISTS analysis_taggings_pkey;
@@ -793,6 +775,7 @@ DROP VIEW IF EXISTS public.reporting_analysis_insights;
 DROP VIEW IF EXISTS public.reporting_analysis_heatmap_cells;
 DROP TABLE IF EXISTS public.report_builder_reports;
 DROP TABLE IF EXISTS public.report_builder_published_graph_data_units;
+DROP TABLE IF EXISTS public.report_builder_edits;
 DROP TABLE IF EXISTS public.que_values;
 DROP TABLE IF EXISTS public.que_lockers;
 DROP SEQUENCE IF EXISTS public.que_jobs_id_seq;
@@ -892,7 +875,6 @@ DROP TABLE IF EXISTS public.areas_projects;
 DROP TABLE IF EXISTS public.areas;
 DROP TABLE IF EXISTS public.ar_internal_metadata;
 DROP TABLE IF EXISTS public.app_configurations;
-DROP TABLE IF EXISTS public.analytics_fact_visits;
 DROP VIEW IF EXISTS public.analytics_fact_sessions;
 DROP TABLE IF EXISTS public.impact_tracking_sessions;
 DROP VIEW IF EXISTS public.analytics_fact_registrations;
@@ -919,12 +901,8 @@ DROP TABLE IF EXISTS public.users;
 DROP TABLE IF EXISTS public.analytics_dimension_types;
 DROP VIEW IF EXISTS public.analytics_dimension_statuses;
 DROP TABLE IF EXISTS public.idea_statuses;
-DROP TABLE IF EXISTS public.analytics_dimension_referrer_types;
-DROP TABLE IF EXISTS public.analytics_dimension_projects_fact_visits;
 DROP VIEW IF EXISTS public.analytics_dimension_projects;
 DROP TABLE IF EXISTS public.projects;
-DROP TABLE IF EXISTS public.analytics_dimension_locales_fact_visits;
-DROP TABLE IF EXISTS public.analytics_dimension_locales;
 DROP TABLE IF EXISTS public.analytics_dimension_dates;
 DROP VIEW IF EXISTS public.analytics_build_feedbacks;
 DROP TABLE IF EXISTS public.official_feedbacks;
@@ -1356,7 +1334,8 @@ CREATE TABLE public.ai_assistant_runs (
     cancel_requested_at timestamp(6) without time zone,
     applied_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    checkpoint jsonb
 );
 
 
@@ -1603,26 +1582,6 @@ CREATE TABLE public.analytics_dimension_dates (
 
 
 --
--- Name: analytics_dimension_locales; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.analytics_dimension_locales (
-    id uuid DEFAULT shared_extensions.gen_random_uuid() NOT NULL,
-    name character varying NOT NULL
-);
-
-
---
--- Name: analytics_dimension_locales_fact_visits; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.analytics_dimension_locales_fact_visits (
-    dimension_locale_id uuid,
-    fact_visit_id uuid
-);
-
-
---
 -- Name: projects; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1663,27 +1622,6 @@ CREATE VIEW public.analytics_dimension_projects AS
  SELECT id,
     title_multiloc
    FROM public.projects;
-
-
---
--- Name: analytics_dimension_projects_fact_visits; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.analytics_dimension_projects_fact_visits (
-    dimension_project_id uuid,
-    fact_visit_id uuid
-);
-
-
---
--- Name: analytics_dimension_referrer_types; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.analytics_dimension_referrer_types (
-    id uuid DEFAULT shared_extensions.gen_random_uuid() NOT NULL,
-    key character varying NOT NULL,
-    name character varying NOT NULL
-);
 
 
 --
@@ -2325,27 +2263,6 @@ CREATE VIEW public.analytics_fact_sessions AS
     (updated_at)::date AS dimension_date_updated_id,
     user_id AS dimension_user_id
    FROM public.impact_tracking_sessions;
-
-
---
--- Name: analytics_fact_visits; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.analytics_fact_visits (
-    id uuid DEFAULT shared_extensions.gen_random_uuid() NOT NULL,
-    visitor_id character varying NOT NULL,
-    dimension_user_id uuid,
-    dimension_referrer_type_id uuid NOT NULL,
-    dimension_date_first_action_id date NOT NULL,
-    dimension_date_last_action_id date NOT NULL,
-    duration integer NOT NULL,
-    pages_visited integer NOT NULL,
-    returning_visitor boolean DEFAULT false NOT NULL,
-    referrer_name character varying,
-    referrer_url character varying,
-    matomo_visit_id integer NOT NULL,
-    matomo_last_action_time timestamp without time zone NOT NULL
-);
 
 
 --
@@ -3077,7 +2994,7 @@ CREATE TABLE public.form_logic_conditions (
 CREATE TABLE public.form_logic_rules (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     form_id uuid NOT NULL,
-    page_id uuid,
+    jump_from_page_id uuid,
     field_id uuid,
     action character varying NOT NULL,
     "position" integer NOT NULL,
@@ -3088,7 +3005,7 @@ CREATE TABLE public.form_logic_rules (
     updated_at timestamp(6) without time zone NOT NULL,
     CONSTRAINT form_logic_rules_action CHECK (((action)::text = ANY ((ARRAY['jump'::character varying, 'display'::character varying, 'required_if'::character varying])::text[]))),
     CONSTRAINT form_logic_rules_match CHECK (((match)::text = ANY ((ARRAY['all'::character varying, 'any'::character varying])::text[]))),
-    CONSTRAINT form_logic_rules_owner CHECK (((((action)::text = 'jump'::text) AND (page_id IS NOT NULL) AND (field_id IS NULL)) OR (((action)::text <> 'jump'::text) AND (field_id IS NOT NULL) AND (page_id IS NULL)))),
+    CONSTRAINT form_logic_rules_owner CHECK (((((action)::text = 'jump'::text) AND (jump_from_page_id IS NOT NULL) AND (field_id IS NULL)) OR (((action)::text <> 'jump'::text) AND (field_id IS NOT NULL) AND (jump_from_page_id IS NULL)))),
     CONSTRAINT form_logic_rules_target CHECK (((((action)::text = 'jump'::text) AND ((target_page_id IS NOT NULL) <> target_end)) OR (((action)::text <> 'jump'::text) AND (target_page_id IS NULL) AND (NOT target_end))))
 );
 
@@ -4065,6 +3982,21 @@ CREATE TABLE public.que_values (
     CONSTRAINT valid_value CHECK ((jsonb_typeof(value) = 'object'::text))
 )
 WITH (fillfactor='90');
+
+
+--
+-- Name: report_builder_edits; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.report_builder_edits (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    report_id uuid NOT NULL,
+    user_id uuid,
+    source character varying NOT NULL,
+    kind character varying NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
 
 
 --
@@ -5965,35 +5897,11 @@ ALTER TABLE ONLY public.analytics_dimension_dates
 
 
 --
--- Name: analytics_dimension_locales analytics_dimension_locales_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.analytics_dimension_locales
-    ADD CONSTRAINT analytics_dimension_locales_pkey PRIMARY KEY (id);
-
-
---
--- Name: analytics_dimension_referrer_types analytics_dimension_referrer_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.analytics_dimension_referrer_types
-    ADD CONSTRAINT analytics_dimension_referrer_types_pkey PRIMARY KEY (id);
-
-
---
 -- Name: analytics_dimension_types analytics_dimension_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.analytics_dimension_types
     ADD CONSTRAINT analytics_dimension_types_pkey PRIMARY KEY (id);
-
-
---
--- Name: analytics_fact_visits analytics_fact_visits_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.analytics_fact_visits
-    ADD CONSTRAINT analytics_fact_visits_pkey PRIMARY KEY (id);
 
 
 --
@@ -6933,6 +6841,14 @@ ALTER TABLE ONLY public.que_values
 
 
 --
+-- Name: report_builder_edits report_builder_edits_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.report_builder_edits
+    ADD CONSTRAINT report_builder_edits_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: report_builder_published_graph_data_units report_builder_published_graph_data_units_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7106,97 +7022,6 @@ ALTER TABLE ONLY public.webhooks_subscriptions
 
 ALTER TABLE ONLY public.wise_voice_flags
     ADD CONSTRAINT wise_voice_flags_pkey PRIMARY KEY (id);
-
-
---
--- Name: i_analytics_dim_locales_fact_visits_on_locale_and_visit_ids; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX i_analytics_dim_locales_fact_visits_on_locale_and_visit_ids ON public.analytics_dimension_locales_fact_visits USING btree (dimension_locale_id, fact_visit_id);
-
-
---
--- Name: i_analytics_dim_projects_fact_visits_on_project_and_visit_ids; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX i_analytics_dim_projects_fact_visits_on_project_and_visit_ids ON public.analytics_dimension_projects_fact_visits USING btree (dimension_project_id, fact_visit_id);
-
-
---
--- Name: i_d_referrer_key; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX i_d_referrer_key ON public.analytics_dimension_referrer_types USING btree (key);
-
-
---
--- Name: i_l_v_locale; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX i_l_v_locale ON public.analytics_dimension_locales_fact_visits USING btree (dimension_locale_id);
-
-
---
--- Name: i_l_v_visit; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX i_l_v_visit ON public.analytics_dimension_locales_fact_visits USING btree (fact_visit_id);
-
-
---
--- Name: i_p_v_project; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX i_p_v_project ON public.analytics_dimension_projects_fact_visits USING btree (dimension_project_id);
-
-
---
--- Name: i_p_v_visit; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX i_p_v_visit ON public.analytics_dimension_projects_fact_visits USING btree (fact_visit_id);
-
-
---
--- Name: i_v_first_action; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX i_v_first_action ON public.analytics_fact_visits USING btree (dimension_date_first_action_id);
-
-
---
--- Name: i_v_last_action; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX i_v_last_action ON public.analytics_fact_visits USING btree (dimension_date_last_action_id);
-
-
---
--- Name: i_v_matomo_visit; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX i_v_matomo_visit ON public.analytics_fact_visits USING btree (matomo_visit_id);
-
-
---
--- Name: i_v_referrer_type; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX i_v_referrer_type ON public.analytics_fact_visits USING btree (dimension_referrer_type_id);
-
-
---
--- Name: i_v_timestamp; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX i_v_timestamp ON public.analytics_fact_visits USING btree (matomo_last_action_time);
-
-
---
--- Name: i_v_user; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX i_v_user ON public.analytics_fact_visits USING btree (dimension_user_id);
 
 
 --
@@ -7550,17 +7375,10 @@ CREATE UNIQUE INDEX index_analysis_tags_on_analysis_id_and_name ON public.analys
 
 
 --
--- Name: index_analytics_dimension_locales_on_name; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_analytics_dimension_locales_on_name ON public.analytics_dimension_locales USING btree (name);
-
-
---
 -- Name: index_analytics_dimension_types_on_name_and_parent; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_analytics_dimension_types_on_name_and_parent ON public.analytics_dimension_types USING btree (name, parent);
+CREATE UNIQUE INDEX index_analytics_dimension_types_on_name_and_parent ON public.analytics_dimension_types USING btree (name, parent) NULLS NOT DISTINCT;
 
 
 --
@@ -8341,10 +8159,10 @@ CREATE INDEX index_form_logic_rules_on_form_id ON public.form_logic_rules USING 
 
 
 --
--- Name: index_form_logic_rules_on_page_id_and_position; Type: INDEX; Schema: public; Owner: -
+-- Name: index_form_logic_rules_on_jump_from_page_id_and_position; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_form_logic_rules_on_page_id_and_position ON public.form_logic_rules USING btree (page_id, "position") WHERE (page_id IS NOT NULL);
+CREATE UNIQUE INDEX index_form_logic_rules_on_jump_from_page_id_and_position ON public.form_logic_rules USING btree (jump_from_page_id, "position") WHERE (jump_from_page_id IS NOT NULL);
 
 
 --
@@ -9384,6 +9202,20 @@ CREATE INDEX index_reactions_on_user_id ON public.reactions USING btree (user_id
 
 
 --
+-- Name: index_report_builder_edits_on_report_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_report_builder_edits_on_report_id ON public.report_builder_edits USING btree (report_id);
+
+
+--
+-- Name: index_report_builder_edits_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_report_builder_edits_on_user_id ON public.report_builder_edits USING btree (user_id);
+
+
+--
 -- Name: index_report_builder_reports_on_name; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -9804,14 +9636,6 @@ CREATE TRIGGER que_state_notify AFTER INSERT OR DELETE OR UPDATE ON public.que_j
 
 
 --
--- Name: analytics_dimension_locales_fact_visits fk_rails_00698f2e02; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.analytics_dimension_locales_fact_visits
-    ADD CONSTRAINT fk_rails_00698f2e02 FOREIGN KEY (dimension_locale_id) REFERENCES public.analytics_dimension_locales(id);
-
-
---
 -- Name: ai_assistant_runs fk_rails_0106f3c346; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10140,14 +9964,6 @@ ALTER TABLE ONLY public.notifications
 
 
 --
--- Name: analytics_dimension_projects_fact_visits fk_rails_4ecebb6e8a; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.analytics_dimension_projects_fact_visits
-    ADD CONSTRAINT fk_rails_4ecebb6e8a FOREIGN KEY (fact_visit_id) REFERENCES public.analytics_fact_visits(id);
-
-
---
 -- Name: permissions_custom_fields fk_rails_50335fc43f; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10292,6 +10108,14 @@ ALTER TABLE ONLY public.report_builder_reports
 
 
 --
+-- Name: report_builder_edits fk_rails_6c9178fba9; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.report_builder_edits
+    ADD CONSTRAINT fk_rails_6c9178fba9 FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
 -- Name: ideas fk_rails_6c9ab6d4f8; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10340,6 +10164,14 @@ ALTER TABLE ONLY public.sms_deliveries
 
 
 --
+-- Name: report_builder_edits fk_rails_70f6824f7e; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.report_builder_edits
+    ADD CONSTRAINT fk_rails_70f6824f7e FOREIGN KEY (report_id) REFERENCES public.report_builder_reports(id);
+
+
+--
 -- Name: email_campaigns_campaigns_groups fk_rails_712f4ad915; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10352,7 +10184,7 @@ ALTER TABLE ONLY public.email_campaigns_campaigns_groups
 --
 
 ALTER TABLE ONLY public.form_logic_rules
-    ADD CONSTRAINT fk_rails_71dbc553d6 FOREIGN KEY (page_id) REFERENCES public.custom_fields(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_rails_71dbc553d6 FOREIGN KEY (jump_from_page_id) REFERENCES public.custom_fields(id) ON DELETE CASCADE;
 
 
 --
@@ -10660,14 +10492,6 @@ ALTER TABLE ONLY public.memberships
 
 
 --
--- Name: analytics_fact_visits fk_rails_9b5a82cb55; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.analytics_fact_visits
-    ADD CONSTRAINT fk_rails_9b5a82cb55 FOREIGN KEY (dimension_referrer_type_id) REFERENCES public.analytics_dimension_referrer_types(id);
-
-
---
 -- Name: event_images fk_rails_9dd6f2f888; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10724,14 +10548,6 @@ ALTER TABLE ONLY public.notifications
 
 
 --
--- Name: analytics_fact_visits fk_rails_a34b51c948; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.analytics_fact_visits
-    ADD CONSTRAINT fk_rails_a34b51c948 FOREIGN KEY (dimension_date_last_action_id) REFERENCES public.analytics_dimension_dates(date);
-
-
---
 -- Name: webhooks_deliveries fk_rails_a3793c8571; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10761,14 +10577,6 @@ ALTER TABLE ONLY public.ideas
 
 ALTER TABLE ONLY public.sms_deliveries
     ADD CONSTRAINT fk_rails_a7e0804608 FOREIGN KEY (campaign_id) REFERENCES public.email_campaigns_campaigns(id);
-
-
---
--- Name: analytics_fact_visits fk_rails_a9aa810ecf; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.analytics_fact_visits
-    ADD CONSTRAINT fk_rails_a9aa810ecf FOREIGN KEY (dimension_date_first_action_id) REFERENCES public.analytics_dimension_dates(date);
 
 
 --
@@ -11009,14 +10817,6 @@ ALTER TABLE ONLY public.analysis_insights
 
 ALTER TABLE ONLY public.analysis_taggings
     ADD CONSTRAINT fk_rails_cc8b68bfb4 FOREIGN KEY (tag_id) REFERENCES public.analysis_tags(id);
-
-
---
--- Name: analytics_dimension_locales_fact_visits fk_rails_cd2a592e7b; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.analytics_dimension_locales_fact_visits
-    ADD CONSTRAINT fk_rails_cd2a592e7b FOREIGN KEY (fact_visit_id) REFERENCES public.analytics_fact_visits(id);
 
 
 --
@@ -11330,6 +11130,11 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208150100'),
+('20261208135900'),
+('20261208120000'),
+('20261207180100'),
+('20261207130000'),
 ('20261203150100'),
 ('20261203120000'),
 ('20261202115900'),

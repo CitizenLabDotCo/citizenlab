@@ -1,9 +1,10 @@
 import { AuthenticationRequirements } from 'api/authentication/authentication_requirements/types';
 
 // What the signed-in user's menu should offer them next. The four states are
-// mutually exclusive, and only one of them ('complete') shows the ordinary
-// profile links: until the account is usable, the menu offers the single step
-// that makes it usable instead.
+// mutually exclusive. My profile and Settings are always shown (Settings leads
+// to account deletion). Until the account is usable, the menu also offers the
+// single step that makes it usable, next to those links. Only the onboarding
+// link waits for the 'complete' state.
 //
 // - 'confirm-email'    a pending `new_email` waiting to be confirmed.
 // - 'confirm-phone'    a pending `new_phone` waiting to be confirmed.

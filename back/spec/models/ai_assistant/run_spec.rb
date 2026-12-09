@@ -18,6 +18,14 @@ RSpec.describe AIAssistant::Run do
       expect(run.messages).to eq [first, last]
     end
 
+    # Callers carry on after a refused message and save the run again later.
+    it 'leaves the run saveable when the message is refused' do
+      expect { run.append_message!(role: 'user', content: 'Nobody reads this.', displayed: false, replayed: false) }
+        .to raise_error(ActiveRecord::RecordInvalid)
+
+      expect { run.update!(stopped_because: 'done') }.not_to raise_error
+    end
+
     it 'continues the numbering of the messages that came before it' do
       earlier = create(:ai_assistant_run, conversation: run.conversation)
       write(earlier, 'user', 'Generate the report.')

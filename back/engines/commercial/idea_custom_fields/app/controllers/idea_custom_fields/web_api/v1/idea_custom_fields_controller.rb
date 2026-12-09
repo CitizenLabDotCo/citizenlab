@@ -39,18 +39,14 @@ module IdeaCustomFields
         service.all_fields.select { |field| IdeaCustomFieldPolicy.new(pundit_user, field).show? }
       end
       rendering_params = serializer_params(@custom_form)
-      if params[:public_fields] == 'true'
-        rendering_params[:logic_question_ids] = fields.reject(&:page?).to_set(&:id)
-        meta = { logic_program: FormLogic.compile(fields) }
-      end
+      rendering_params[:logic_question_ids] = fields.reject(&:page?).to_set(&:id) if params[:public_fields] == 'true'
       fields = fields.filter(&:supports_free_text_value?) if params[:support_free_text_value].present?
       fields = fields.filter { |field| params[:input_types].include?(field.input_type) } if params[:input_types].present?
 
       render json: ::WebApi::V1::CustomFieldSerializer.new(
         fields,
         params: rendering_params,
-        include: include_in_index_response,
-        meta: meta
+        include: include_in_index_response
       ).serializable_hash
     end
 

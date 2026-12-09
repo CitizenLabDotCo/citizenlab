@@ -43,6 +43,7 @@ import { isCommunityMonitorProject } from 'utils/projectUtils';
 
 import { PLATFORM_TEMPLATE_MIN_NUMBER_OF_NODES_BEFORE_AUTOSAVE } from '../Templates/PlatformTemplate/constants';
 import { PROJECT_TEMPLATE_MIN_NUMBER_OF_NODES_BEFORE_AUTOSAVE } from '../Templates/ProjectTemplate/constants';
+import VersionHistory from '../VersionHistory';
 import { View } from '../ViewContainer/typings';
 import ViewPicker from '../ViewContainer/ViewPicker';
 
@@ -91,6 +92,7 @@ const ContentBuilderTopBar = ({
   const [initialized, setInitialized] = useState(false);
   const [showQuitModal, setShowQuitModal] = useState(false);
   const [downloadMenuOpened, setDownloadMenuOpened] = useState(false);
+  const [versionHistoryOpened, setVersionHistoryOpened] = useState(false);
   const [refreshedAt, setRefreshedAt] = useState(dataRefreshedAt);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const { query } = useEditor();
@@ -409,6 +411,27 @@ const ContentBuilderTopBar = ({
                 {formatMessage(messages.refreshDataError)}
               </Text>
             )}
+          </Box>
+        )}
+        {llmReportingEnabled && (
+          <Box ml="8px">
+            <Button
+              id="e2e-report-version-history"
+              icon="clock"
+              buttonStyle="secondary-outlined"
+              iconColor={colors.textPrimary}
+              iconSize="16px"
+              px="12px"
+              py="8px"
+              onClick={() => setVersionHistoryOpened(true)}
+            >
+              {formatMessage(messages.versionHistory)}
+            </Button>
+            <VersionHistory
+              reportId={reportId}
+              opened={versionHistoryOpened}
+              onClose={() => setVersionHistoryOpened(false)}
+            />
           </Box>
         )}
         {isDownloading && getExportStatusText() && (

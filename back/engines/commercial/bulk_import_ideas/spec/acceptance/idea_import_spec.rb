@@ -289,7 +289,7 @@ resource 'BulkImportIdeasImportIdeas' do
         before { create(:custom_field_answer, answerable: draft_ideas[0], key: 'select_field', value: 'option1') }
 
         example 'Checks only the required questions on the path the answers of each idea take', document: false do
-          page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')] })
+          store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')] })
 
           do_request
           assert_status 200
@@ -298,8 +298,8 @@ resource 'BulkImportIdeasImportIdeas' do
         end
 
         example 'Still checks required questions when every jump was removed', document: false do
-          page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')] })
-          page1.reload.update!(logic: {})
+          store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')] })
+          store_field_logic(page1, {})
 
           do_request
           assert_status 200

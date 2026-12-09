@@ -94,6 +94,43 @@ describe MultiTenancy::Templates::TenantDeserializer do
       expect(ProjectFolders::Folder.count).to eq 1
     end
 
+    it 'applies renamed attributes still present in templates serialized before their rename' do
+      yml = <<~YAML
+        ---
+        models:
+          project:
+          - &1
+            title_multiloc:
+              en: Survey project
+          admin_publication:
+          - publication_ref: *1
+            publication_status: published
+          custom_form:
+          - &2
+            participation_context_ref: *1
+          custom_field:
+          - &3
+            resource_type: CustomForm
+            resource_ref: *2
+            key: page1
+            input_type: page
+            page_layout: default
+            title_multiloc:
+              en: Page 1
+          form_logic_rule:
+          - form_ref: *2
+            page_ref: *3
+            action: jump
+            position: 0
+            match: all
+            target_end: true
+      YAML
+
+      service.deserialize(YAML.load(yml, aliases: true))
+
+      expect(FormLogicRule.sole.jump_from_page).to eq CustomField.find_by(key: 'page1')
+    end
+
     it 'resolves translation keys in the text props of layout nodes' do
       template = YAML.load(<<~YAML, aliases: true)
         models:
