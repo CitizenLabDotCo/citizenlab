@@ -305,6 +305,16 @@ RSpec.describe FormLogic::Validator do
       ])
     end
 
+    it 'checks sentiment values against the maximum like other scales' do
+      fields[3] = question('score', 'sentiment_linear_scale', maximum: 5)
+      logic = { 'p1' => { 'jumps' => [
+        { 'when' => leaf('score', 'eq', 5), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'one_of', [1, 6]), 'goto' => 'p3' }
+      ] } }
+
+      expect(errors_for(logic)['p1']).to eq([{ error: :invalid_value, path: 'jumps.1.when', value: 6 }])
+    end
+
     it 'accepts any whole number for a scale without a maximum' do
       fields[3] = question('score', 'linear_scale')
 

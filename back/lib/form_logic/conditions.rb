@@ -36,7 +36,7 @@ module FormLogic
     # (the shared fixture spec/fixtures/form_logic/display/operators.json checks both).
     BUILDER_DISPLAY_OPERATORS = %w[one_of none_of contains_any contains_all present absent].freeze
     # Input types whose answer is a number from 1 to the field's maximum.
-    SCALE_TYPES = %w[linear_scale rating].freeze
+    SCALE_TYPES = %w[linear_scale rating sentiment_linear_scale].freeze
 
     module_function
 
