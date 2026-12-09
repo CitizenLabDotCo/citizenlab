@@ -2096,7 +2096,7 @@
   "app.containers.Admin.projects.project.draftAccessTitle": "Hvem kan deltage",
   "app.containers.Admin.projects.project.earlyAccess.feedbackNoticeTitle": "Du bruger det nye projekt-backoffice.",
   "app.containers.Admin.projects.project.earlyAccess.introEnable": "Aktivér",
-  "app.containers.Admin.projects.project.earlyAccess.introFocusedTabs": "Kontekstafhængige faner til at fokusere dine handlinger: opbyg, administrer, forstå",
+  "app.containers.Admin.projects.project.earlyAccess.introFocusedTabs": "Kontekstafhængige faner til at fokusere dine handlinger: byg, administrer, forstå",
   "app.containers.Admin.projects.project.earlyAccess.introNewExperienceTitle": "Din nye projektoplevelse er her, og den er klar til, at du kan prøve den 🎉",
   "app.containers.Admin.projects.project.earlyAccess.introNotNow": "Ikke nu",
   "app.containers.Admin.projects.project.earlyAccess.introPreviewParticipants": "Se en forhåndsvisning af, hvad dine deltagere vil se",
