@@ -58,6 +58,7 @@ const ContrastChecks = ({ palette }: Props) => {
       titleAs="h4"
       titleVariant="h5"
       titlePadding="12px 4px"
+      titleColor={colors.primary}
       maxWidth="540px"
       mt="24px"
     >
@@ -65,7 +66,7 @@ const ContrastChecks = ({ palette }: Props) => {
         <Tbody>
           {checks.map(({ name, ratio }) => (
             <Tr key={name.id}>
-              <Td py="8px">
+              <Td py="8px" color={colors.textSecondary}>
                 <FormattedMessage {...name} />
               </Td>
               <Td py="8px">
