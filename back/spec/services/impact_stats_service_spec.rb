@@ -8,7 +8,7 @@ describe ImpactStatsService, :clear_cache do
   subject(:service) { described_class.new }
 
   def figures(**options)
-    service.figures(scope_type: 'platform', **options)
+    service.answer(scope_type: 'platform', **options)[:figures]
   end
 
   let(:project) { create(:project) }
@@ -245,14 +245,14 @@ describe ImpactStatsService, :clear_cache do
     end
   end
 
-  describe '#figures' do
+  describe '#answer' do
     it 'returns every figure' do
       expect(figures.keys).to match_array(described_class::FIGURES)
     end
 
     it 'raises on an unknown or missing scope_type' do
-      expect { service.figures(scope_type: 'galaxy') }.to raise_error(ArgumentError)
-      expect { service.figures(scope_type: nil) }.to raise_error(ArgumentError)
+      expect { service.answer(scope_type: 'galaxy') }.to raise_error(ArgumentError)
+      expect { service.answer(scope_type: nil) }.to raise_error(ArgumentError)
     end
 
     it 'answers from the cache for five minutes' do
@@ -277,6 +277,98 @@ describe ImpactStatsService, :clear_cache do
 
       expect(figures[:ideas]).to eq 1
       expect(figures(include_unlisted: true)[:ideas]).to eq 2
+    end
+
+    it 'says when the figures were calculated, and that they are not being refreshed' do
+      calculated_at = freeze_time { service.answer(scope_type: 'platform')[:calculated_at] }
+
+      travel(1.minute) do
+        answer = service.answer(scope_type: 'platform')
+        expect(answer[:calculated_at]).to eq calculated_at
+        expect(answer[:refreshing]).to be false
+      end
+    end
+
+    it 'raises when the calculation fails and there is no old answer to give' do
+      allow(ProjectPolicy::Scope).to receive(:new).and_raise('calculation failed')
+
+      expect { figures }.to raise_error('calculation failed')
+    end
+
+    it 'dates the figures from the start of the calculation' do
+      allow(ProjectPolicy::Scope).to receive(:new).and_wrap_original do |original, *args|
+        travel(10.seconds)
+        original.call(*args)
+      end
+
+      started = Time.current
+      expect(service.answer(scope_type: 'platform')[:calculated_at]).to be_within(1.second).of(started)
+    end
+
+    context 'when the saved answer is older than five minutes' do
+      let(:start) { Time.current }
+
+      before do
+        create(:idea, project: project)
+        travel_to(start) { figures }
+        create(:idea, project: project)
+      end
+
+      it 'gives the old answer to requests that arrive while one request refreshes it' do
+        calculations = 0
+        allow(ProjectPolicy::Scope).to receive(:new).and_wrap_original do |original, *args|
+          calculations += 1
+          during_refresh = described_class.new.answer(scope_type: 'platform')
+          expect(during_refresh[:figures][:ideas]).to eq 1
+          expect(during_refresh[:refreshing]).to be true
+          original.call(*args)
+        end
+
+        travel_to(start + 5.minutes + 1.second) do
+          answer = service.answer(scope_type: 'platform')
+          expect(answer[:figures][:ideas]).to eq 2
+          expect(answer[:refreshing]).to be false
+        end
+        expect(calculations).to eq 1
+      end
+
+      it 'gives an answer up to a day old while a refresh is under way' do
+        travel_to(start + 23.hours) do
+          service.send(:claim_refresh, 'platform', false)
+          expect(ProjectPolicy::Scope).not_to receive(:new)
+
+          expect(figures[:ideas]).to eq 1
+        end
+      end
+
+      it 'calculates again once the saved answer is more than a day old' do
+        travel_to(start + 1.day + 1.second) do
+          service.send(:claim_refresh, 'platform', false)
+
+          expect(figures[:ideas]).to eq 2
+        end
+      end
+
+      it 'gives the old answer when the refresh fails, and retries 30 seconds later' do
+        allow(ErrorReporter).to receive(:report)
+        calculations = 0
+        allow(ProjectPolicy::Scope).to receive(:new).and_wrap_original do |original, *args|
+          calculations += 1
+          raise 'calculation failed' if calculations == 1
+
+          original.call(*args)
+        end
+
+        travel_to(start + 6.minutes) do
+          answer = service.answer(scope_type: 'platform')
+          expect(answer[:figures][:ideas]).to eq 1
+          expect(answer[:refreshing]).to be false
+        end
+        expect(ErrorReporter).to have_received(:report).with(an_object_having_attributes(message: 'calculation failed'))
+        travel_to(start + 6.minutes + 29.seconds) { expect(figures[:ideas]).to eq 1 }
+        expect(calculations).to eq 1
+        travel_to(start + 6.minutes + 31.seconds) { expect(figures[:ideas]).to eq 2 }
+      end
     end
   end
 end
