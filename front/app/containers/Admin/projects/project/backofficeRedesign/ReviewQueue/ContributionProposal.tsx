@@ -59,7 +59,9 @@ const ContributionProposal = ({
         <>
           {hasTitle && (
             <TextArea
-              label={formatMessage(messages.titleLabel)}
+              aria-label={formatMessage(messages.titleLabel)}
+              rows={2}
+              isStrong
               value={draft.title}
               onChange={(title) =>
                 setDraft((current) => ({ ...current, title }))
@@ -67,9 +69,10 @@ const ContributionProposal = ({
             />
           )}
           <TextArea
-            label={formatMessage(
+            aria-label={formatMessage(
               hasTitle ? messages.descriptionLabel : messages.answerLabel
             )}
+            rows={3}
             value={draft.text}
             onChange={(text) => setDraft((current) => ({ ...current, text }))}
           />

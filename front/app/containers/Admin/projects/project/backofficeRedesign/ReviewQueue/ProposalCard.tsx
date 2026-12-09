@@ -54,8 +54,7 @@ const ProposalCard = ({
       {state === 'open' ? (
         <div className={styles.proposalActions}>
           <Button
-            variant="quietSubtle"
-            size={28}
+            variant="text"
             isDisabled={isSaving}
             onPress={() => onDecide({ index, decision: 'discard' })}
           >

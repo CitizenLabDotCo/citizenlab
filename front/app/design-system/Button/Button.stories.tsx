@@ -20,6 +20,7 @@ const variants: ButtonVariant[] = [
   'secondary',
   'quiet',
   'quietLink',
+  'text',
   'danger',
   'quietDanger',
   'ai',

@@ -6,16 +6,21 @@
   min-height: 0;
 }
 
+/* 64 high, as the prototype's screen header; no size token. */
 .header {
+  box-sizing: border-box;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--gv-space-8);
-  padding: var(--gv-space-14) var(--gv-space-18);
-  border-bottom: var(--gv-border-width-1) solid var(--gv-border-divider);
+  height: 64px;
+  padding: 0 var(--gv-space-24) 0 var(--gv-space-16);
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-default);
 }
 
+/* Prototype 14/21: Body strong keeps the 20 line. */
 .title {
-  composes: uiStrong from '../../../../../../design-system/typography.module.css';
+  composes: bodyStrong from '../../../../../../design-system/typography.module.css';
   margin: 0;
   color: var(--gv-text-primary);
 }
@@ -33,7 +38,7 @@
 .panes {
   display: grid;
   flex-grow: 1;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.1fr);
   min-height: 0;
 }
 
@@ -41,12 +46,12 @@
 .messagePane,
 .proposalsPane {
   min-height: 0;
-  padding: var(--gv-space-16) var(--gv-space-24);
+  padding: var(--gv-space-24);
   overflow-y: auto;
 }
 
 .itemsPane {
-  padding: var(--gv-space-8) var(--gv-space-8);
+  padding: var(--gv-space-8);
   border-right: var(--gv-border-width-1) solid var(--gv-border-divider);
 }
 
@@ -67,23 +72,44 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gv-space-6);
+  margin: 0;
   color: var(--gv-text-tertiary);
 }
 
+.original {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+}
+
+/* Prototype 14/21: Body strong keeps the 20 line. */
+.subject {
+  composes: bodyStrong from '../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-primary);
+}
+
+/* The message reads on a 22 line (no token), as received. */
 .messageText {
   composes: body from '../../../../../../design-system/typography.module.css';
   margin: 0;
-  color: var(--gv-text-primary);
+  color: var(--gv-text-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* Where a proposal comes from. No highlight token exists: the warning surface
-   is the nearest. */
+.messageText.messageText {
+  line-height: 22px;
+}
+
+/* Where a proposal comes from. No highlight token exists (prototype
+   #fdf0a3): the warning surface is the nearest. Radius 2 and the 1 px
+   padding have no tokens. */
 .highlight {
-  border-radius: var(--gv-radius-4);
+  padding: 1px var(--gv-space-2);
+  border-radius: 2px;
   background: var(--gv-surface-warning);
-  color: inherit;
+  color: var(--gv-text-primary);
 }
 
 .highlight[data-emphasised] {
@@ -107,14 +133,15 @@
   flex-direction: column;
   gap: var(--gv-space-8);
   padding: var(--gv-space-12);
-  border: var(--gv-border-width-1) solid var(--gv-border-default);
+  border: var(--gv-border-width-1) solid var(--gv-border-divider);
   border-radius: var(--gv-radius-8);
 }
 
 .proposalActions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  gap: var(--gv-space-8);
+  gap: var(--gv-space-12);
 }
 
 .proposalStatus {

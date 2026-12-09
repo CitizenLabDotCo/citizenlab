@@ -67,7 +67,7 @@ const ReviewView = ({ phase, items, onClose }: Props) => {
             icon="plus-16"
             onPress={() => setAdding(true)}
           >
-            {formatMessage(messages.addFromChannel)}
+            {formatMessage(messages.addFromSource)}
           </Button>
         </span>
       </div>
@@ -85,7 +85,7 @@ const ReviewView = ({ phase, items, onClose }: Props) => {
         />
       ) : (
         <EmptyState context="panel" illustration="large">
-          {formatMessage(messages.allCaughtUpDescription2)}
+          {formatMessage(messages.allCaughtUpDescription3)}
         </EmptyState>
       )}
       {adding && (

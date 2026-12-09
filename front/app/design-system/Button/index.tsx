@@ -23,6 +23,9 @@ export type ButtonVariant =
   | 'quietLink'
   // Tertiary text with no fill: a secondary control at the end of a row.
   | 'quietSubtle'
+  // Small strong secondary text with only a 6 px padding, whatever the size:
+  // the low-key choice beside a primary button, such as Discard.
+  | 'text'
   | 'danger'
   // Red text with no fill: a destructive action that is not the main one.
   | 'quietDanger'
@@ -89,7 +92,7 @@ const Button = ({
     styles.button,
     fullWidth && styles.fullWidth,
     styles[variant],
-    styles[`size${size}`],
+    variant !== 'text' && styles[`size${size}`],
     children === undefined ? styles.unlabelled : undefined,
   ]
     .filter(Boolean)

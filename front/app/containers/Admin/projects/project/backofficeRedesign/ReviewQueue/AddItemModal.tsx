@@ -68,7 +68,7 @@ const AddItemModal = ({ phase, onClose }: Props) => {
       onOpenChange={(isOpen) => {
         if (!isOpen && !isPending) onClose();
       }}
-      title={formatMessage(messages.addFromChannel)}
+      title={formatMessage(messages.addFromSource)}
       description={formatMessage(messages.addFromChannelDescription)}
       primaryAction={{
         label: formatMessage(messages.addToQueue),
@@ -84,7 +84,7 @@ const AddItemModal = ({ phase, onClose }: Props) => {
           <Banner tone="error">{formatMessage(messages.addFailed)}</Banner>
         )}
         <Select
-          label={formatMessage(messages.channel)}
+          label={formatMessage(messages.source)}
           value={channel}
           onChange={(value) => {
             if (isManualChannel(value)) setChannel(value);

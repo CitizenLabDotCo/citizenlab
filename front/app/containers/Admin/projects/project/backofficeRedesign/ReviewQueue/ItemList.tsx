@@ -4,11 +4,14 @@ import ListBox, { ListBoxOption } from 'design-system/ListBox';
 
 import { IInputReviewItemData } from 'api/input_review_items/types';
 
+import useLocale from 'hooks/useLocale';
+
 import { useIntl } from 'utils/cl-intl';
 
 import { CHANNEL_ICONS, CHANNEL_LABELS } from '../InputManager/channels';
 
 import messages from './messages';
+import receivedAt from './receivedAt';
 import { isReading, proposalSpans, titleOf } from './review';
 
 interface Props {
@@ -20,7 +23,8 @@ interface Props {
 
 /** The messages in the queue: what each is and what AI made of it. */
 const ItemList = ({ items, selectedId, onSelect, isSurvey }: Props) => {
-  const { formatMessage, formatDate } = useIntl();
+  const { formatMessage } = useIntl();
+  const locale = useLocale();
 
   const summaryOf = (item: IInputReviewItemData) => {
     const { status, ai_status, matches_answers } = item.attributes;
@@ -47,6 +51,7 @@ const ItemList = ({ items, selectedId, onSelect, isSurvey }: Props) => {
         if (typeof key === 'string') onSelect(key);
       }}
       items={items}
+      variant="nav"
     >
       {(item) => {
         const { channel, received_at } = item.attributes;
@@ -60,12 +65,7 @@ const ItemList = ({ items, selectedId, onSelect, isSurvey }: Props) => {
             textValue={title}
             description={[
               channelLabel,
-              formatDate(received_at, {
-                day: 'numeric',
-                month: 'short',
-                hour: '2-digit',
-                minute: '2-digit',
-              }),
+              receivedAt(new Date(received_at), locale),
               summaryOf(item),
             ].join(' · ')}
           >

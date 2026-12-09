@@ -1,18 +1,18 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  addFromChannel: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.addFromChannel',
-    defaultMessage: 'Add from another channel',
+  addFromSource: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.addFromSource',
+    defaultMessage: 'Add from another source',
   },
   addFromChannelDescription: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.addFromChannelDescription',
     defaultMessage:
       'Paste a message you received, or load a transcript from a text file. AI reads it before you review it.',
   },
-  channel: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.channel',
-    defaultMessage: 'Channel',
+  source: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.source',
+    defaultMessage: 'Source',
   },
   kind: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.kind',
@@ -116,10 +116,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.messagesToReview',
     defaultMessage: 'Messages to review',
   },
-  allCaughtUpDescription2: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.allCaughtUpDescription2',
+  allCaughtUpDescription3: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.allCaughtUpDescription3',
     defaultMessage:
-      'Messages you add from email, WhatsApp, voicemail and other channels wait here until you add or discard what AI found in them.',
+      'Messages you add from email, WhatsApp, voicemail and other sources wait here until you add or discard what AI found in them.',
   },
   summaryMatched: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.summaryMatched',
@@ -201,15 +201,15 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.fillInTitleAndText',
     defaultMessage: 'Fill in the title and the description first.',
   },
-  footnoteIdeas: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.footnoteIdeas',
+  footnoteIdeas2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.footnoteIdeas2',
     defaultMessage:
-      'Highlighted: where each idea comes from. Posted as Anonymous, the sender is never shown.',
+      'Highlighted: where each idea comes from. Posted as Anonymous, the address is never shown.',
   },
-  footnoteResponses: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.footnoteResponses',
+  footnoteResponses2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.footnoteResponses2',
     defaultMessage:
-      'Highlighted: where each response comes from. Posted as Anonymous, the sender is never shown.',
+      'Highlighted: where each response comes from. Posted as Anonymous, the address is never shown.',
   },
   footnoteAnswers: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.footnoteAnswers',

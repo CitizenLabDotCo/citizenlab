@@ -95,3 +95,33 @@ export const DisabledWithReason: Story = {
     </Surface>
   ),
 };
+
+// A queue beside the message it opens: the selected row is filled, not checked.
+export const Nav: Story = {
+  args: { children: null },
+  render: () => (
+    <div style={{ width: 468 }}>
+      <ListBox
+        aria-label="Messages to review"
+        selectionMode="single"
+        selectedKeys={new Set(['email'])}
+        variant="nav"
+      >
+        <ListBoxOption
+          id="whatsapp"
+          icon="message-circle-14"
+          description="WhatsApp · Today, 09:12 · Matched to the form"
+        >
+          Water fountains in Riverside Park
+        </ListBoxOption>
+        <ListBoxOption
+          id="email"
+          icon="mail-14"
+          description="Email · Yesterday, 18:40 · AI proposes 2 ideas"
+        >
+          Some thoughts on the neighbourhood
+        </ListBoxOption>
+      </ListBox>
+    </div>
+  ),
+};

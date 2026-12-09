@@ -179,6 +179,29 @@
   color: var(--gv-text-primary);
 }
 
+/* Text: Small strong on an 18 line with a 6 padding (30 high), no fill. Set
+   here, over the button's own UI strong. */
+.text {
+  gap: var(--gv-space-4);
+  padding: var(--gv-space-6);
+  color: var(--gv-text-secondary);
+}
+
+.text.text {
+  font-size: var(--gv-font-size-12);
+  line-height: var(--gv-font-line-height-18);
+}
+
+.text .icon,
+.text .chevron {
+  color: var(--gv-icon-secondary);
+}
+
+.text[data-hovered]:not([aria-disabled='true']),
+.text[data-pressed] {
+  color: var(--gv-text-primary);
+}
+
 /* Danger */
 .danger {
   background: var(--gv-surface-danger-strong);

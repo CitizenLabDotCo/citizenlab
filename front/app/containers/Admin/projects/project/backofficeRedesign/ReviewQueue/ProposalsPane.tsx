@@ -175,7 +175,7 @@ const ProposalsPane = ({
             ))}
             <span className={styles.footnote}>
               {formatMessage(
-                isSurvey ? messages.footnoteResponses : messages.footnoteIdeas
+                isSurvey ? messages.footnoteResponses2 : messages.footnoteIdeas2
               )}
             </span>
           </>
