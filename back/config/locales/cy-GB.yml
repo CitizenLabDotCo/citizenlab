@@ -462,6 +462,10 @@ cy-GB:
       manual_votes: Pleidleisiau all-lein
       neutral_reactions_count: Ansicr
       participants: Cyfranogwyr
+      participation_device_browser: Porwr y cyfranogwr
+      participation_device_hash: ID dyfais y cyfranogwr
+      participation_device_os: System weithredu y cyfranogwr
+      participation_device_type: Math o ddyfais y cyfranogwr
       participation_location_city: Dinas y cyfranogwr
       participation_location_country: Gwlad y cyfranogwr
       participation_location_latitude: Lledred y cyfranogwr

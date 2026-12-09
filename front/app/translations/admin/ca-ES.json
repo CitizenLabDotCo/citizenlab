@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Usuaris per edat",
   "app.containers.Admin.projects.project.participation.usersByGender": "Usuaris per gènere",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Obtingueu una visió general dels participants en aquest projecte que tenen un compte. La participació anònima no es té en compte.",
+  "app.containers.Admin.projects.project.participationDeviceDescription2": "Registra el dispositiu, el navegador i el sistema operatiu que fan servir els participants quan participen en aquest projecte, amb un ID de dispositiu que pot ajudar a detectar si una persona hi participa diverses vegades. No s'emmagatzemen les adreces IP.",
+  "app.containers.Admin.projects.project.participationDeviceTitle": "Dispositiu del participant",
   "app.containers.Admin.projects.project.participationLocationDescription": "Registra la ubicació aproximada (ciutat, regió i país) dels participants quan participen en aquest projecte. No s'emmagatzemen les adreces IP.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Ubicació del participant",
   "app.containers.Admin.projects.project.petitionFormTitle": "Formulari de petició",

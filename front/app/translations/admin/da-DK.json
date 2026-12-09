@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Brugere efter alder",
   "app.containers.Admin.projects.project.participation.usersByGender": "Brugere efter køn",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Få et overblik over de deltagere i dette projekt, der har en konto. Der tages ikke højde for anonym deltagelse.",
+  "app.containers.Admin.projects.project.participationDeviceDescription2": "Registrér den enhed, browser og det operativsystem, deltagerne bruger, når de deltager i dette projekt, med et enheds-id, der kan hjælpe med at identificere, hvis en person deltager flere gange. IP-adresser gemmes ikke.",
+  "app.containers.Admin.projects.project.participationDeviceTitle": "Deltagerenhed",
   "app.containers.Admin.projects.project.participationLocationDescription": "Registrer deltagernes omtrentlige lokation (by, region og land), når de deltager i dette projekt. IP-adresser gemmes ikke.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Deltagerlokation",
   "app.containers.Admin.projects.project.petitionFormTitle": "Underskriftsformular",

@@ -458,6 +458,10 @@ nl-NL:
       manual_votes: Offline stemmen
       neutral_reactions_count: Onzeker
       participants: Deelnemers
+      participation_device_browser: Browser van deelnemer
+      participation_device_hash: Apparaat-ID van deelnemer
+      participation_device_os: Besturingssysteem van deelnemer
+      participation_device_type: Apparaattype van deelnemer
       participation_location_city: Stad van deelnemer
       participation_location_country: Land van deelnemer
       participation_location_latitude: Breedtegraad van deelnemer

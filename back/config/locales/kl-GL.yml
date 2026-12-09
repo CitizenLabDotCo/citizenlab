@@ -480,6 +480,10 @@ kl-GL:
       manual_votes: Offline-mik taasinerit
       neutral_reactions_count: Nalornivunga
       participants: Peqataasut
+      participation_device_browser: Peqataasup browseria
+      participation_device_hash: Peqataasup atortuata ID-a
+      participation_device_os: Peqataasup ingerlatsissutaa
+      participation_device_type: Peqataasup atortuata suussusaa
       participation_location_city: Peqataasup illoqarfia
       participation_location_country: Peqataasup nunaa
       participation_location_latitude: Peqataasup latitude-a

@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Korisnici prema dobi",
   "app.containers.Admin.projects.project.participation.usersByGender": "Korisnici prema spolu",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Dobijte pregled sudionika ovog projekta koji imaju račun. Anonimno sudjelovanje se ne uzima u obzir.",
+  "app.containers.Admin.projects.project.participationDeviceDescription2": "Bilježite uređaj, preglednik i operacijski sustav koji sudionici koriste kada sudjeluju u ovom projektu, uz ID uređaja koji može pomoći u uočavanju jedne osobe koja sudjeluje više puta. IP adrese se ne pohranjuju.",
+  "app.containers.Admin.projects.project.participationDeviceTitle": "Uređaj sudionika",
   "app.containers.Admin.projects.project.participationLocationDescription": "Zabilježite približnu lokaciju (grad, regiju i državu) sudionika kada sudjeluju u ovom projektu. IP adrese se ne pohranjuju.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Lokacija sudionika",
   "app.containers.Admin.projects.project.petitionFormTitle": "Obrazac za peticiju",

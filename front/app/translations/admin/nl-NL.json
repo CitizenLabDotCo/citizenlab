@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Gebruikers per leeftijd",
   "app.containers.Admin.projects.project.participation.usersByGender": "Gebruikers per geslacht",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Krijg een overzicht van de deelnemers aan dit project die een account hebben. Anonieme deelname wordt niet meegerekend.",
+  "app.containers.Admin.projects.project.participationDeviceDescription2": "Registreer het apparaat, de browser en het besturingssysteem die deelnemers gebruiken wanneer ze deelnemen aan dit project, met een apparaat-ID dat kan helpen om te zien of één persoon meerdere keren deelneemt. IP-adressen worden niet opgeslagen.",
+  "app.containers.Admin.projects.project.participationDeviceTitle": "Apparaat van deelnemer",
   "app.containers.Admin.projects.project.participationLocationDescription": "Leg de geschatte locatie (stad, regio en land) van deelnemers vast wanneer ze deelnemen aan dit project. IP-adressen worden niet opgeslagen.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Deelnemerslocatie",
   "app.containers.Admin.projects.project.petitionFormTitle": "Petitieformulier",

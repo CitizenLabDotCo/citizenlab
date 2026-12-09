@@ -13209,6 +13209,16 @@
     "verified_at": "2026-03-18T15:41:17.382742Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.participationDeviceDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:48.975792Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.participationDeviceTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:48.975792Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.participationMethods": {
     "state": "verified",
     "verified_at": "2026-10-16T09:16:50.116753Z",

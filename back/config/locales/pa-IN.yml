@@ -458,6 +458,10 @@ pa-IN:
       manual_votes: ਔਫਲਾਈਨ ਵੋਟਾਂ
       neutral_reactions_count: ਅਨਿਸ਼ਚਿਤ
       participants: ਭਾਗ ਲੈਣ ਵਾਲੇ
+      participation_device_browser: ਭਾਗੀਦਾਰ ਦਾ ਬ੍ਰਾਊਜ਼ਰ
+      participation_device_hash: ਭਾਗੀਦਾਰ ਦੀ ਡਿਵਾਈਸ ਆਈਡੀ
+      participation_device_os: ਭਾਗੀਦਾਰ ਦਾ ਓਪਰੇਟਿੰਗ ਸਿਸਟਮ
+      participation_device_type: ਭਾਗੀਦਾਰ ਦੇ ਡਿਵਾਈਸ ਦੀ ਕਿਸਮ
       participation_location_city: ਭਾਗੀਦਾਰ ਦਾ ਸ਼ਹਿਰ
       participation_location_country: ਭਾਗੀਦਾਰ ਦਾ ਦੇਸ਼
       participation_location_latitude: ਭਾਗੀਦਾਰ ਦਾ ਵਿਥਕਾਰ

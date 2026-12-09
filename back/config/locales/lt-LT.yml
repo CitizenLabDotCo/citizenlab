@@ -460,6 +460,10 @@ lt-LT:
       manual_votes: Neprisijungusieji balsai
       neutral_reactions_count: Nežinoma
       participants: Dalyviai
+      participation_device_browser: Dalyvio naršyklė
+      participation_device_hash: Dalyvio įrenginio ID
+      participation_device_os: Dalyvio operacinė sistema
+      participation_device_type: Dalyvio įrenginio tipas
       participation_location_city: Dalyvio miestas
       participation_location_country: Dalyvio šalis
       participation_location_latitude: Dalyvio platuma

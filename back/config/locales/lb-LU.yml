@@ -458,6 +458,10 @@ lb-LU:
       manual_votes: Offline Stëmmen
       neutral_reactions_count: Onsécher
       participants: Participanten
+      participation_device_browser: Browser vum Participant
+      participation_device_hash: ID vum Apparat vum Participant
+      participation_device_os: Betribssystem vum Participant
+      participation_device_type: Gerätetyp vum Participant
       participation_location_city: Stad vum Participant
       participation_location_country: Land vum Participant
       participation_location_latitude: Breedegrad vum Participant

@@ -458,6 +458,10 @@ ur-PK:
       manual_votes: آف لائن ووٹ
       neutral_reactions_count: بے یقینی
       participants: شرکاء
+      participation_device_browser: شریک کا براؤزر
+      participation_device_hash: شریک کے آلے کی آئی ڈی
+      participation_device_os: شریک کا آپریٹنگ سسٹم
+      participation_device_type: شریک کے آلے کی قسم
       participation_location_city: شریک کا شہر
       participation_location_country: شریک کا ملک
       participation_location_latitude: شریک کا عرضِ بلد

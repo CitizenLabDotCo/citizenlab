@@ -62,6 +62,13 @@ resource 'Impact tracking session' do
       expect(user.pulse_checks.sole).to have_attributes(key: 'return_findability', status: 'pending')
     end
 
+    example 'Track the session start of a user agent over the parser size limit', document: false do
+      header 'User-Agent', "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 #{'x' * Browser.user_agent_size_limit}"
+      do_request
+      expect(response_status).to eq 200
+      expect(ImpactTracking::Session.first).to have_attributes(browser_name: 'Chrome', os_name: 'macOS')
+    end
+
     example 'Don\'t track the session start of a crawler', document: false do
       header 'User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
       do_request

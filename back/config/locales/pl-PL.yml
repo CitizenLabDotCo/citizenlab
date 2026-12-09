@@ -460,6 +460,10 @@ pl-PL:
       manual_votes: Głosowania offline
       neutral_reactions_count: Nie jestem pewien
       participants: Uczestnicy
+      participation_device_browser: Przeglądarka uczestnika
+      participation_device_hash: Identyfikator urządzenia uczestnika
+      participation_device_os: System operacyjny uczestnika
+      participation_device_type: Typ urządzenia uczestnika
       participation_location_city: Miasto uczestnika
       participation_location_country: Kraj uczestnika
       participation_location_latitude: Szerokość geograficzna uczestnika

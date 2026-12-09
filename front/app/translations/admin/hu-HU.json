@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Felhasználók életkor szerint",
   "app.containers.Admin.projects.project.participation.usersByGender": "Felhasználók nemek szerint",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Áttekintést kaphat a projekt azon résztvevőiről, akik rendelkeznek fiókkal. A névtelen részvételt a rendszer nem veszi figyelembe.",
+  "app.containers.Admin.projects.project.participationDeviceDescription2": "Rögzíti a résztvevők által a projektben való részvétel során használt eszközt, böngészőt és operációs rendszert egy olyan eszközazonosítóval, amely segít felismerni, ha egy személy többször vesz részt. Az IP-címek nem kerülnek tárolásra.",
+  "app.containers.Admin.projects.project.participationDeviceTitle": "Résztvevő eszköze",
   "app.containers.Admin.projects.project.participationLocationDescription": "A résztvevők hozzávetőleges helyszínének (város, régió és ország) rögzítése, amikor részt vesznek ebben a projektben. Az IP-címeket nem tároljuk.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Résztvevők helyadatai",
   "app.containers.Admin.projects.project.petitionFormTitle": "Petíciós űrlap",

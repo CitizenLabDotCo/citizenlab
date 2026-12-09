@@ -2420,6 +2420,8 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "Benotzer no Alter",
   "app.containers.Admin.projects.project.participation.usersByGender": "Benotzer no Geschlecht",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "Kritt en Iwwerbléck iwwer d'Participanten un dësem Projet, déi e Kont hunn. Anonym Participatioun gëtt net berücksichtegt.",
+  "app.containers.Admin.projects.project.participationDeviceDescription2": "Erfaasst den Apparat, de Browser an de Betribssystem, deen d'Participante benotzen, wa si un dësem Projet deelhuelen, mat enger Apparat-ID, déi hëllefe kann ze erkennen, wann eng Persoun méi dacks deelhëlt. IP-Adresse ginn net gespäichert.",
+  "app.containers.Admin.projects.project.participationDeviceTitle": "Apparat vum Participant",
   "app.containers.Admin.projects.project.participationLocationDescription": "Erfaasst den ongeféiere Standuert (Stad, Regioun a Land) vun de Participanten, wa si un dësem Projet deelhuelen. IP-Adresse ginn net gespäichert.",
   "app.containers.Admin.projects.project.participationLocationTitle": "Standuert vum Participant",
   "app.containers.Admin.projects.project.petitionFormTitle": "Petitiounsformular",

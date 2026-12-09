@@ -445,6 +445,10 @@ es-ES:
       manual_votes: Votos offline
       neutral_reactions_count: Pasar
       participants: Participantes
+      participation_device_browser: Navegador del participante
+      participation_device_hash: ID de dispositivo del participante
+      participation_device_os: Sistema operativo del participante
+      participation_device_type: Tipo de dispositivo del participante
       participation_location_city: Ciudad del participante
       participation_location_country: País del participante
       participation_location_latitude: Latitud del participante

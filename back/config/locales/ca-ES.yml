@@ -458,6 +458,10 @@ ca-ES:
       manual_votes: Vots fora de línia
       neutral_reactions_count: Insegur
       participants: Participants
+      participation_device_browser: Navegador del participant
+      participation_device_hash: ID del dispositiu del participant
+      participation_device_os: Sistema operatiu del participant
+      participation_device_type: Tipus de dispositiu del participant
       participation_location_city: Ciutat del participant
       participation_location_country: País del participant
       participation_location_latitude: Latitud del participant

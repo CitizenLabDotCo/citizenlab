@@ -458,6 +458,10 @@ nb-NO:
       manual_votes: Analoge stemmer
       neutral_reactions_count: Usikker
       participants: Deltakere
+      participation_device_browser: Deltakers nettleser
+      participation_device_hash: Deltakers enhets-ID
+      participation_device_os: Deltakers operativsystem
+      participation_device_type: Deltakers enhetstype
       participation_location_city: Deltakerens by
       participation_location_country: Deltakerens land
       participation_location_latitude: Deltakerens breddegrad

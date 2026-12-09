@@ -3,6 +3,8 @@
 class Current < ActiveSupport::CurrentAttributes
   attribute :tenant, :app_configuration
   attribute :location_headers
+  # The request's IP and user agent, read by DeviceTrackableParticipation.
+  attribute :remote_ip, :user_agent
   # Whether this runs in a web request, and its signed-in user. Read by
   # ParticipationTrackingService.
   attribute :web_request, :request_user_id

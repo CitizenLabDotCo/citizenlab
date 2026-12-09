@@ -458,6 +458,10 @@ hu-HU:
       manual_votes: Offline szavazatok
       neutral_reactions_count: Bizonytalan
       participants: Résztvevők
+      participation_device_browser: Résztvevő böngészője
+      participation_device_hash: Résztvevő eszközazonosítója
+      participation_device_os: Résztvevő operációs rendszere
+      participation_device_type: Résztvevő eszköztípusa
       participation_location_city: Résztvevő városa
       participation_location_country: Résztvevő országa
       participation_location_latitude: Résztvevő földrajzi szélessége

@@ -13644,14 +13644,14 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
-  "app.containers.Admin.projects.project.participationLocationDescription": {
+  "app.containers.Admin.projects.project.participationDeviceDescription2": {
     "state": "verified",
-    "verified_at": "2026-12-09T08:44:05.539190Z",
+    "verified_at": "2026-12-09T13:54:48.647813Z",
     "verified_by": "kielgast@govocal.com"
   },
-  "app.containers.Admin.projects.project.participationLocationTitle": {
+  "app.containers.Admin.projects.project.participationDeviceTitle": {
     "state": "verified",
-    "verified_at": "2026-12-09T08:44:05.539190Z",
+    "verified_at": "2026-12-09T13:54:48.647813Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.participationMethods": {

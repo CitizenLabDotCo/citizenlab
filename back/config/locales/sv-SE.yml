@@ -458,6 +458,10 @@ sv-SE:
       manual_votes: Offline röster
       neutral_reactions_count: Osäker
       participants: Deltagare
+      participation_device_browser: Deltagarens webbläsare
+      participation_device_hash: Deltagarens enhets-ID
+      participation_device_os: Deltagarens operativsystem
+      participation_device_type: Deltagarens enhetstyp
       participation_location_city: Deltagarens stad
       participation_location_country: Deltagarens land
       participation_location_latitude: Deltagarens latitud
