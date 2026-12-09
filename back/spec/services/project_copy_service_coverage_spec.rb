@@ -49,10 +49,6 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
         updated_at
       ], # join-table timestamps, not content
 
-      'CustomField' => %w[
-        logic
-      ], # Logic cannot be easily serialized
-
       'CustomForm' => %w[
         fields_last_updated_at
       ], # bookkeeping timestamp; the form's print settings are serialized
@@ -253,6 +249,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
 
       # Reports — tenant-wide reporting state, not project content.
       reports: %w[
+        ReportBuilder::Edit
         ReportBuilder::Report
       ],
 

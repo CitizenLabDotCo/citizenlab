@@ -43,7 +43,7 @@ class WebApi::V1::ProjectsController < ApplicationController
       :areas,
       :global_topics,
       :content_builder_layouts, # Defined in ContentBuilder engine
-      phases: [:report, { permissions: [:groups] }],
+      phases: [:reports, { permissions: [:groups] }],
       admin_publication: [:children]
     )
 
@@ -78,7 +78,8 @@ class WebApi::V1::ProjectsController < ApplicationController
 
   # For use with 'Finished or archived' homepage widget. Uses ProjectMiniSerializer.
   # Returns projects that are either ( published AND (finished OR have a last phase that contains a report))
-  # OR are archived, ordered by last phase end_at (nulls first), creation date second and ID third.
+  # OR are archived, ordered by last phase end_at (endless phases first, projects without phases last),
+  # creation date second and ID third.
   # => [Project]
   def index_finished_or_archived
     projects = policy_scope(Project)
@@ -86,7 +87,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user, params).finished_or_archived
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_finished_or_archived?
 
@@ -104,7 +105,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user).followed_by_user
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_for_followed_item?
 
@@ -121,7 +122,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user, params).participation_possible
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_with_active_participatory_phase?
 
@@ -138,7 +139,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderService.new(projects, current_user, params).projects_for_areas
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_for_areas?
 
@@ -157,7 +158,7 @@ class WebApi::V1::ProjectsController < ApplicationController
       .order(created_at: :desc)
 
     @projects = paginate projects
-    @projects = @projects.includes(:project_images, phases: [:report, { permissions: [:groups] }])
+    @projects = @projects.includes(:project_images, phases: [:reports, { permissions: [:groups] }])
 
     authorize @projects, :index_for_topics?
 
@@ -173,7 +174,7 @@ class WebApi::V1::ProjectsController < ApplicationController
     projects = ProjectsFinderAdminService.execute(projects, params, current_user: current_user)
 
     projects = paginate projects
-    projects = projects.includes(:space, phases: [:report, :custom_form, { permissions: [:groups], project: :admin_publication }], admin_publication: [:parent], project_images: [], groups: [])
+    projects = projects.includes(:space, phases: [:reports, :custom_form, { permissions: [:groups], project: :admin_publication }], admin_publication: [:parent], project_images: [], groups: [])
 
     moderators_per_project = UserRoleService.new.moderators_per_project(
       projects.pluck(:id)
@@ -332,7 +333,8 @@ class WebApi::V1::ProjectsController < ApplicationController
 
   def index_xlsx
     I18n.with_locale(current_user.locale) do
-      xlsx = Export::Xlsx::InputsGenerator.new.generate_inputs_for_project @project.id
+      idea_ids = Array(params[:ideas]).compact_blank.presence
+      xlsx = Export::Xlsx::InputsGenerator.new.generate_inputs_for_project(@project.id, idea_ids: idea_ids)
       send_data xlsx, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', filename: 'inputs.xlsx'
     end
   end

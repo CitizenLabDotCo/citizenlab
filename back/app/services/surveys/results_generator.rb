@@ -14,8 +14,8 @@ module Surveys
       @phase = phase
       @options_sort_order = options_sort_order
       @exclude_admins_and_moderators = exclude_admins_and_moderators
-      form = phase.custom_form || CustomForm.new(participation_context: phase)
-      @fields = IdeaCustomFieldsService.new(form).survey_results_fields(structure_by_category:)
+      @form = phase.custom_form || CustomForm.new(participation_context: phase)
+      @fields = IdeaCustomFieldsService.new(@form).survey_results_fields(structure_by_category:)
       @locales = AppConfiguration.instance.settings('core', 'locales')
       @all_inputs = phase.ideas.supports_survey.published
       @all_inputs = @all_inputs.excluding_admin_and_moderator_authors if exclude_admins_and_moderators
@@ -153,18 +153,19 @@ module Surveys
     def survey_has_logic?
       return false if @structure_by_category # If structuring by category (community monitor only) then logic will never work
 
-      @survey_has_logic ||= fields.any? { |field| field.logic != {} && field.logic != { 'rules' => [] } }
+      return @survey_has_logic if defined?(@survey_has_logic)
+
+      @survey_has_logic = @form.persisted? && FormLogicRule.exists?(form_id: @form.id)
     end
 
     # Build a hash of field IDs to an array of input IDs that will have actually seen field based on logic
     # This enables us to accurately calculate the totalResponseCount for each field
-    def logic_program
-      @logic_program ||= FormLogic.compile(fields)
+    def logic_walker
+      @logic_walker ||= FormLogic.walker(fields)
     end
 
     def seen_field_responses
       @seen_field_responses ||= begin
-        walker = FormLogic::SurveyWalker.new(logic_program)
         questions = fields.reject(&:page?)
 
         @all_inputs.includes(:custom_field_answers).each_with_object({}) do |input, seen|
@@ -173,7 +174,7 @@ module Surveys
             value = values[question.key]
             result[question.id] = value unless value.nil?
           end
-          walk = walker.walk(answers)
+          walk = logic_walker.walk(answers)
           (walk.path + walk.visible_ids).each { |field_id| (seen[field_id] ||= []) << input.id }
         end
       end

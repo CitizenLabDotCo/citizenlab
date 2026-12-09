@@ -191,6 +191,43 @@ resource 'Projects' do
     get 'web_api/v1/projects/:id' do
       let(:id) { @projects.first.id }
 
+      example 'Get the reports of a project while LLM reporting is on', document: false do
+        first_report = create(:report, project: @projects.first, created_at: 2.days.ago)
+        later_report = create(:report, project: @projects.first, created_at: 1.day.ago)
+        SettingsService.new.activate_feature!('llm_reporting')
+
+        do_request
+        expect(json_response.dig(:data, :relationships, :report, :data, :id)).to eq first_report.id
+        expect(json_response.dig(:data, :relationships, :reports, :data).pluck(:id))
+          .to eq [first_report.id, later_report.id]
+      end
+
+      example 'Get the reports of a project as its moderator', document: false do
+        report = create(:report, project: @projects.first)
+        SettingsService.new.activate_feature!('llm_reporting')
+        header_token_for create(:project_moderator, projects: [@projects.first])
+
+        do_request
+        expect(json_response.dig(:data, :relationships, :reports, :data).pluck(:id)).to eq [report.id]
+      end
+
+      example 'Leave the list of reports of a project out for a resident', document: false do
+        create(:report, project: @projects.first)
+        SettingsService.new.activate_feature!('llm_reporting')
+        header_token_for create(:user)
+
+        do_request
+        assert_status 200
+        expect(json_response.dig(:data, :relationships).keys).not_to include :reports
+      end
+
+      example 'Leave the reports of a project out while LLM reporting is off', document: false do
+        create(:report, project: @projects.first)
+
+        do_request
+        expect(json_response.dig(:data, :relationships).keys).not_to include(:report, :reports)
+      end
+
       example 'Get one project by id' do
         Permissions::PermissionsUpdateService.new.update_all_permissions
         do_request
@@ -1250,6 +1287,94 @@ resource 'Projects' do
             ]
           ]
         })
+      end
+
+      describe 'when two phases share a title' do
+        before do
+          project.phases.find_by(participation_method: 'native_survey')
+            .update!(title_multiloc: { 'en' => 'Phase 1: Ideation' })
+        end
+
+        example 'Gives each phase its own sheet', document: false do
+          do_request
+          assert_status 200
+          expect(xlsx_contents(response_body).pluck(:sheet_name)).to include('Phase 1 Ideation (1)', 'Phase 1 Ideation (2)')
+        end
+      end
+
+      describe 'with an input in none of the exported phases' do
+        let!(:unphased_input) { create(:idea, project: project, phases: []) }
+
+        example 'Puts it on a sheet of its own', document: false do
+          do_request
+          assert_status 200
+          sheets = xlsx_contents(response_body).index_by { |sheet| sheet[:sheet_name] }
+
+          expect(sheets.keys.last).to eq 'No phase'
+          expect(sheets['No phase'][:rows].map(&:first)).to eq [unphased_input.id]
+          expect(sheets['Phase 1 Ideation'][:rows].map(&:first)).not_to include(unphased_input.id)
+        end
+
+        example 'Keeps it in a selection', document: false do
+          do_request(ideas: [unphased_input.id])
+          assert_status 200
+          sheets = xlsx_contents(response_body).index_by { |sheet| sheet[:sheet_name] }
+
+          expect(sheets['No phase'][:rows].map(&:first)).to eq [unphased_input.id]
+        end
+      end
+
+      example 'Adds no sheet for inputs without a phase when there are none', document: false do
+        do_request
+        expect(xlsx_contents(response_body).pluck(:sheet_name)).not_to include('No phase')
+      end
+
+      describe 'with selected inputs' do
+        parameter :ideas, 'Only export these inputs, in the same sheets and columns', required: false
+
+        let(:ideas) { [survey_response.id] }
+
+        example 'Download only the selected inputs, in the same sheets and columns', document: false do
+          do_request
+          assert_status 200
+          sheets = xlsx_contents(response_body).index_by { |sheet| sheet[:sheet_name] }
+
+          expect(sheets.keys).to contain_exactly('Phase 1 Ideation', 'Phase 2 Native survey', 'Phase 4 Voting')
+          expect(sheets['Phase 1 Ideation'][:rows]).to be_empty
+          expect(sheets['Phase 2 Native survey'][:rows].map(&:first)).to eq [survey_response.id]
+          expect(sheets['Phase 2 Native survey'][:column_headers]).to include(linear_scale_field.title_multiloc['en'])
+        end
+
+        describe 'when the selection is empty' do
+          let(:ideas) { [''] }
+
+          example 'Downloads all inputs', document: false do
+            do_request
+            assert_status 200
+            survey_sheet = xlsx_contents(response_body).find { |sheet| sheet[:sheet_name] == 'Phase 2 Native survey' }
+
+            expect(survey_sheet[:rows].map(&:first)).to include(survey_response.id)
+          end
+        end
+      end
+
+      describe 'when the project tracks participant location' do
+        before do
+          SettingsService.new.activate_feature!('participation_location_tracking')
+          project.update!(track_participation_location: true)
+          create(:participation_location, trackable: survey_response, city: 'Brussels')
+        end
+
+        example 'Adds the participant location as the last columns', document: false do
+          do_request
+          assert_status 200
+          survey_sheet = xlsx_contents(response_body).find { |sheet| sheet[:sheet_name] == 'Phase 2 Native survey' }
+
+          expect(survey_sheet[:column_headers].last(5)).to eq [
+            'Participant country', 'Participant region', 'Participant city', 'Participant latitude', 'Participant longitude'
+          ]
+          expect(survey_sheet[:rows].first[survey_sheet[:column_headers].index('Participant city')]).to eq 'Brussels'
+        end
       end
     end
   end

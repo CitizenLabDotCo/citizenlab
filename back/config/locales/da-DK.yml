@@ -427,6 +427,11 @@ da-DK:
       manual_votes: Offline-stemmer
       neutral_reactions_count: Usikker
       participants: Deltagere
+      participation_location_city: Deltagerens by
+      participation_location_country: Deltagerens land
+      participation_location_latitude: Deltagerens breddegrad
+      participation_location_longitude: Deltagerens længdegrad
+      participation_location_region: Deltagerens region
       picks: Udvalgt
       project: '{tenantName, select, DeloitteDK {Verdensmål} other {Projekt}}'
       published_at: Udgivet på
@@ -437,3 +442,4 @@ da-DK:
       title: Titel
       user_data: Brugerdata
       votes_count: Afstemninger
+    no_phase_sheet: Ingen fase

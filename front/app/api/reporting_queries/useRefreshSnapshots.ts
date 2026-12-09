@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CLErrors } from 'typings';
 
+import reportEditsKeys from 'api/report_edits/keys';
+
 import fetcher from 'utils/cl-react-query/fetcher';
 
 import reportingQueryKeys from './keys';
@@ -20,6 +22,7 @@ const useRefreshSnapshots = () => {
     mutationFn: refreshSnapshots,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: reportingQueryKeys.items() });
+      queryClient.invalidateQueries({ queryKey: reportEditsKeys.lists() });
     },
   });
 };

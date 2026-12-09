@@ -296,7 +296,6 @@ Style/ArrayIntersect:
 Style/ClassVars:
   Exclude:
     - 'app/controllers/web_api/v1/stats_comments_controller.rb'
-    - 'app/controllers/web_api/v1/stats_controller.rb'
     - 'app/controllers/web_api/v1/stats_ideas_controller.rb'
     - 'app/controllers/web_api/v1/stats_reactions_controller.rb'
     - 'app/services/side_fx_comment_service.rb'

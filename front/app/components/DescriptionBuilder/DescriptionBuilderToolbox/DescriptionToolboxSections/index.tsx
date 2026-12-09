@@ -4,6 +4,7 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableElement';
 import Section from 'components/admin/ContentBuilder/Toolbox/Section';
+import ThemedWidgetsSection from 'components/admin/ContentBuilder/Toolbox/ThemedWidgetsSection';
 import AboutBox from 'components/admin/ContentBuilder/Widgets/AboutBox';
 import AccordionMultiloc from 'components/admin/ContentBuilder/Widgets/AccordionMultiloc';
 import ButtonMultiloc from 'components/admin/ContentBuilder/Widgets/ButtonMultiloc';
@@ -34,6 +35,7 @@ const DescriptionToolboxSections = () => {
 
   return (
     <>
+      <ThemedWidgetsSection />
       <Section>
         <DraggableElement
           id="e2e-draggable-image-text-cards"

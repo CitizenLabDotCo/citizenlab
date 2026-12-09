@@ -441,6 +441,11 @@ fr-BE:
       manual_votes: Votes hors ligne
       neutral_reactions_count: Incertain(e)
       participants: Participants
+      participation_location_city: Ville du participant
+      participation_location_country: Pays du participant
+      participation_location_latitude: Latitude du participant
+      participation_location_longitude: Longitude du participant
+      participation_location_region: Région du participant
       picks: Choix
       project: Projet
       published_at: Publié le
@@ -451,3 +456,4 @@ fr-BE:
       title: Titre
       user_data: Données utilisateur
       votes_count: Votes
+    no_phase_sheet: Sans phase

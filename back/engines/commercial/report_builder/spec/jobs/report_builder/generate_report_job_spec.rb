@@ -37,7 +37,7 @@ RSpec.describe ReportBuilder::GenerateReportJob do
   end
 
   describe '#perform_later with tracking', :active_job_que_adapter do
-    it 'creates a tracker on the phase of the report' do
+    it 'creates a tracker on the report, in the project of its phase' do
       job = nil
       expect { job = enqueue_job }
         .to change(QueJob, :count).by(1)
@@ -45,7 +45,7 @@ RSpec.describe ReportBuilder::GenerateReportJob do
 
       expect(job.tracker).to have_attributes(
         root_job_type: 'ReportBuilder::GenerateReportJob',
-        context: phase,
+        context: report,
         project_id: phase.project_id,
         owner_id: owner.id,
         total: 1,
@@ -97,20 +97,20 @@ RSpec.describe ReportBuilder::GenerateReportJob do
         expect(ReportBuilder::Composition::ReportComposer)
           .to receive(:new)
           .with(phase.project, locale: 'en', phase: phase, author: owner, layout_record: report.layout,
-            run_record: having_attributes(kind: 'generation', stopped_because: nil))
+            run_record: having_attributes(kind: 'generation', stopped_because: nil), heartbeat: kind_of(Proc))
           .and_call_original
 
         enqueue_job.perform_now
       end
 
       # A run that produced nothing is the one whose reasoning someone needs to read.
-      it 'fills it in even when the run fails' do
+      it 'fills it in even when the attempt fails, and leaves the run going' do
         allow_any_instance_of(ReportBuilder::Composition::ReportComposer)
           .to receive(:compose).and_raise(ReportBuilder::Composition::ReportComposer::ComposeError, 'nope')
 
         expect { suppress(StandardError) { enqueue_job.perform_now } }
           .to change(AIAssistant::Run, :count).by(1)
-        expect(AIAssistant::Run.last.stopped_because).to eq 'failed'
+        expect(AIAssistant::Run.last).to have_attributes(model: be_present, stopped_because: nil)
       end
 
       it 'marks the run as the one the report holds, once it is actually saved' do
@@ -150,7 +150,7 @@ RSpec.describe ReportBuilder::GenerateReportJob do
       expect(ReportBuilder::Composition::ReportComposer)
         .to receive(:new)
         .with(phase.project, locale: 'en', phase: phase, author: owner, layout_record: report.layout,
-          run_record: kind_of(AIAssistant::Run))
+          run_record: kind_of(AIAssistant::Run), heartbeat: kind_of(Proc))
         .and_call_original
 
       enqueue_job.perform_now
@@ -159,15 +159,15 @@ RSpec.describe ReportBuilder::GenerateReportJob do
     context 'when the report is about a whole project' do
       let(:report) { create(:report, project: phase.project) }
 
-      it 'tracks against the project and composes without a phase' do
+      it 'tracks against the report, in its project, and composes without a phase' do
         expect(ReportBuilder::Composition::ReportComposer)
           .to receive(:new)
           .with(phase.project, locale: 'en', phase: nil, author: owner, layout_record: report.layout,
-            run_record: kind_of(AIAssistant::Run))
+            run_record: kind_of(AIAssistant::Run), heartbeat: kind_of(Proc))
           .and_call_original
 
         job = enqueue_job
-        expect(job.tracker).to have_attributes(context: phase.project, project_id: phase.project_id)
+        expect(job.tracker).to have_attributes(context: report, project_id: phase.project_id)
 
         job.perform_now
         expect(report.reload.layout.craftjs_json).to eq composed_layout
@@ -181,6 +181,142 @@ RSpec.describe ReportBuilder::GenerateReportJob do
       job.perform_now
 
       expect(job.tracker.reload).to have_attributes(progress: 1, total: 1)
+    end
+  end
+
+  it 'runs below the default priority, on the worker threads that take any job' do
+    expect(described_class.priority).to eq 60
+  end
+
+  describe 'a run that outlives an attempt', :active_job_que_adapter do
+    let(:client) { instance_double(Aws::BedrockRuntime::Client) }
+    let(:content_block) { Struct.new(:text, :tool_use) }
+    let(:converse_calls) { [] }
+
+    before do
+      SettingsService.new.activate_feature!('llm_reporting')
+      allow(Aws::BedrockRuntime::Client).to receive(:new).and_return(client)
+      allow(ReportBuilder::Composition::SystemPrompt)
+        .to receive(:new).and_return(instance_double(ReportBuilder::Composition::SystemPrompt, text: 'Write reports.'))
+      allow(ReportBuilder::Composition::Translator).to receive(:new).and_return(
+        instance_double(ReportBuilder::Composition::Translator, usage: {}).tap do |translator|
+          allow(translator).to receive(:call) { |texts| texts.transform_values { |text| { 'en' => text } } }
+        end
+      )
+      # The render after composing finds nothing to repair.
+      allow(ReportBuilder::Composition::BlockChecker).to receive(:new).and_return(
+        instance_double(ReportBuilder::Composition::BlockChecker, layout_target: {}, check: { text: 'ok' })
+      )
+    end
+
+    def response(blocks, stop_reason)
+      usage = Struct.new(:input_tokens, :output_tokens, :cache_read_input_tokens, :cache_write_input_tokens)
+      Struct.new(:output, :stop_reason, :usage).new(
+        Struct.new(:message).new(Struct.new(:role, :content).new('assistant', blocks)),
+        stop_reason,
+        usage.new(100, 20, 0, 0)
+      )
+    end
+
+    def patch
+      call = Struct.new(:tool_use_id, :name, :input).new('tu_1', 'patch_layout', { 'nodes' => composed_layout })
+      response([content_block.new(nil, call)], 'tool_use')
+    end
+
+    def done
+      response([content_block.new('Wrote the report.', nil)], 'end_turn')
+    end
+
+    # Round 1 patches the report, round 2 is given by the caller, and from round 3
+    # the model is done.
+    def stub_rounds(second_round)
+      allow(client).to receive(:converse) do |args|
+        converse_calls << args[:messages].deep_dup
+        case converse_calls.size
+        when 1 then patch
+        when 2 then second_round.call
+        else done
+        end
+      end
+    end
+
+    # Interrupt stands in for a killed process: que's error handling never runs.
+    it 'continues the same run from its checkpoint when the job is killed and run again' do
+      stub_rounds(-> { raise Interrupt })
+      job = enqueue_job
+
+      expect { job.perform_now }.to raise_error(Interrupt)
+
+      expect(job.que_job.reload).to have_attributes(finished_at: nil, expired_at: nil, error_count: 0)
+      run = AIAssistant::Run.sole
+      expect(run).to be_running
+      expect(run.checkpoint).to include('layout' => composed_layout, 'rounds' => { 'compose' => 1 })
+      expect(report.reload.layout.craftjs_json).not_to eq composed_layout
+
+      expect { job.perform_now }.not_to change(AIAssistant::Run, :count)
+
+      expect(converse_calls.size).to eq 3
+      expect(report.reload.layout.craftjs_json).to eq composed_layout
+      expect(run.reload).to have_attributes(stopped_because: 'done', applied_at: be_present)
+      expect(run.checkpoint).to include('attempts' => 1, 'rounds' => { 'compose' => 1 })
+      expect(run.usage).to include('input_tokens' => 200)
+      expect(job.tracker).to be_completed
+    end
+
+    it 'continues the same run on a retry after a failure, and adds up what the attempts cost' do
+      stub_rounds(-> { raise StandardError, 'rate exceeded' })
+      job = enqueue_job
+
+      expect { job.perform_now }.to raise_error(StandardError, 'rate exceeded')
+      run = AIAssistant::Run.sole
+      expect(run).to have_attributes(stopped_because: nil, usage: include('input_tokens' => 100))
+
+      expect { job.perform_now }.not_to change(AIAssistant::Run, :count)
+
+      expect(run.reload).to have_attributes(stopped_because: 'done', usage: include('input_tokens' => 200))
+      expect(report.reload.layout.craftjs_json).to eq composed_layout
+    end
+
+    it 'does not reset the tracker when it adopts a run' do
+      stub_rounds(-> { raise StandardError, 'rate exceeded' })
+      job = enqueue_job
+      suppress(StandardError) { job.perform_now }
+
+      expect_any_instance_of(Jobs::Tracker).not_to receive(:update!)
+
+      job.perform_now
+    end
+
+    it 'shows the tracker a sign of life with every checkpoint' do
+      stub_rounds(-> { done })
+      job = enqueue_job
+      job.tracker.update_columns(updated_at: 2.hours.ago)
+
+      job.perform_now
+
+      expect(job.tracker.updated_at).to be > 1.minute.ago
+    end
+
+    # Such a run was left by another job, and its checkpoint holds an older report.
+    it 'does not adopt a run that was going before this job was enqueued' do
+      stale = create(:report_run, report: report, stopped_because: nil, checkpoint: { 'layout' => {} })
+      stub_rounds(-> { done })
+      job = enqueue_job
+
+      expect { job.perform_now }.to change(AIAssistant::Run, :count).by(1)
+      expect(stale.reload.checkpoint).to eq('layout' => {})
+    end
+
+    it 'starts a new run when the earlier one was given up on' do
+      stub_rounds(-> { raise StandardError, 'rate exceeded' })
+      job = enqueue_job
+      suppress(StandardError) { job.perform_now }
+      AIAssistant::Run.sole.update!(stopped_because: 'failed')
+      converse_calls.clear
+      stub_rounds(-> { done })
+
+      expect { job.perform_now }.to change(AIAssistant::Run, :count).by(1)
+      expect(converse_calls.first.sole[:content].first[:text]).to include 'Generate the report.'
     end
   end
 
@@ -205,6 +341,16 @@ RSpec.describe ReportBuilder::GenerateReportJob do
       job = enqueue_job
       job.send(:expire)
       expect(job.tracker).to be_completed
+    end
+
+    it 'fails the run it leaves behind and asks for its work to be cleared up' do
+      job = enqueue_job
+      run = create(:report_run, report: report, stopped_because: nil)
+
+      expect { job.send(:expire) }
+        .to change { QueJob.by_job_class(ReportBuilder::DiscardOrphanedRunWorkJob).count }.by(1)
+
+      expect(run.reload.stopped_because).to eq 'failed'
     end
   end
 end

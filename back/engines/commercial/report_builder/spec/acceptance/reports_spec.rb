@@ -187,6 +187,106 @@ resource 'Reports' do
     end
   end
 
+  get 'web_api/v1/reports/:id/edits' do
+    with_options scope: :page do
+      parameter :number, 'Page number'
+      parameter :size, 'Number of entries per page'
+    end
+
+    let_it_be(:project) { create(:project) }
+    let_it_be(:report) { create(:report, project: project) }
+    let_it_be(:editor) { create(:admin, first_name: 'Iva', last_name: 'Novak') }
+    let(:id) { report.id }
+
+    describe 'when authorized' do
+      before { admin_header_token }
+
+      example 'Get the version history of a report' do
+        by_hand = travel_to(Time.zone.parse('2026-12-07 14:02')) do
+          create(:report_edit, report: report, user: editor)
+        end
+        travel_to(Time.zone.parse('2026-12-07 14:09')) { by_hand.touch }
+        by_ai = travel_to(Time.zone.parse('2026-12-07 16:20')) do
+          create(:report_edit, report: report, user: editor, source: 'ai', kind: 'generation')
+        end
+        create(:report_edit, user: editor)
+
+        travel_to(Time.zone.parse('2026-12-08 10:00')) { do_request }
+
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [by_ai.id, by_hand.id]
+        expect(response_data.last).to match(
+          id: by_hand.id,
+          type: 'report_edit',
+          attributes: {
+            source: 'human',
+            kind: 'content',
+            started_at: by_hand.created_at.iso8601(3),
+            ended_at: (by_hand.created_at + 7.minutes).iso8601(3),
+            user_name: 'Iva Novak'
+          },
+          relationships: { user: { data: { id: editor.id, type: 'user' } } }
+        )
+        expect(response_data.first[:attributes]).to include(source: 'ai', kind: 'generation', user_name: 'Iva Novak')
+      end
+
+      example 'Get the version history page by page', document: false do
+        oldest, middle, newest = [3, 2, 1].map do |days|
+          travel_to(days.days.ago) { create(:report_edit, report: report, user: editor) }
+        end
+
+        do_request(page: { number: 1, size: 2 })
+
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [newest.id, middle.id]
+        expect(json_response_body[:links][:next]).to be_present
+
+        do_request(page: { number: 2, size: 2 })
+
+        expect(response_data.pluck(:id)).to eq [oldest.id]
+        expect(json_response_body[:links][:next]).to be_nil
+      end
+
+      example 'Get an entry that is years old', document: false do
+        travel_to(2.years.ago) { create(:report_edit, report: report, user: editor) }
+
+        do_request
+
+        assert_status 200
+        expect(response_data.size).to eq 1
+      end
+
+      example 'Get an entry whose user was deleted', document: false do
+        create(:report_edit, report: report, user: nil)
+
+        do_request
+
+        assert_status 200
+        expect(response_data.sole[:attributes]).to include(user_name: nil)
+        expect(response_data.sole.dig(:relationships, :user, :data)).to be_nil
+      end
+    end
+
+    include_examples 'not authorized to visitors'
+    include_examples 'not authorized to normal users'
+
+    example 'Get it as a moderator of the project', document: false do
+      header_token_for create(:project_moderator, projects: [project])
+
+      do_request
+
+      assert_status 200
+    end
+
+    example '[error] Get it as a moderator of another project', document: false do
+      header_token_for create(:project_moderator, projects: [create(:project)])
+
+      do_request
+
+      assert_status 401
+    end
+  end
+
   post 'web_api/v1/reports/:id/copy' do
     route_description <<~DESC
       Copy a report by ID. The owner of the new report will be the current user.
@@ -220,11 +320,25 @@ resource 'Reports' do
       context 'when the report is about a whole project' do
         let!(:report) { create(:report, project: create(:project)) }
 
-        example 'Copy the report without the project association', document: false do
+        example 'Copy the report as another report about the project', document: false do
           do_request
           assert_status 201
 
-          expect(ReportBuilder::Report.find(response_data[:id]).project_id).to be_nil
+          copy = ReportBuilder::Report.find(response_data[:id])
+          expect(copy.project_id).to eq report.project_id
+          expect(copy.scope_project_ids).to eq report.scope_project_ids
+          expect(report.project.reports).to eq [report, copy]
+        end
+
+        example 'Copy an admin\'s project report as a moderator of the project', document: false do
+          moderator = create(:project_moderator, projects: [report.project])
+          header_token_for moderator
+
+          do_request
+          assert_status 201
+          expect(ReportBuilder::Report.find(response_data[:id])).to have_attributes(
+            project_id: report.project_id, owner_id: moderator.id
+          )
         end
       end
 
@@ -405,6 +519,17 @@ resource 'Reports' do
           report = ReportBuilder::Report.find(response_data[:id])
           expect(report.phase_id).to eq(@phase.id)
         end
+
+        context 'when the phase already has a report' do
+          let!(:existing) { create(:report, phase: @phase) }
+
+          example_request 'returns the report the phase already has' do
+            assert_status 200
+
+            expect(response_data[:id]).to eq existing.id
+            expect(@phase.reload.reports.count).to eq 1
+          end
+        end
       end
 
       context 'when the report cannot be saved (e.g., if name is duplicated)' do
@@ -466,6 +591,7 @@ resource 'Reports' do
         example_request 'Update the name of a report by id' do
           assert_status 200
           expect(report.reload.name).to eq(name)
+          expect(report.edits.sole).to have_attributes(source: 'human', kind: 'details')
         end
 
         example '[error] Update a report that do not exist' do
@@ -661,7 +787,7 @@ resource 'Reports' do
           relationships: hash_including(
             owner: { data: { id: current_user.id, type: 'user' } },
             project: { data: { id: phase.project_id, type: 'project' } },
-            context: { data: { id: phase.id, type: 'phase' } }
+            context: { data: { id: report.id, type: 'report' } }
           )
         )
       end
@@ -669,7 +795,7 @@ resource 'Reports' do
       example '[error] Generate a report while a run is already in progress', :active_job_que_adapter do
         create(
           :jobs_tracker,
-          context: phase,
+          context: report,
           root_job_type: ReportBuilder::GenerateReportJob.name,
           project: phase.project
         )
@@ -679,6 +805,21 @@ resource 'Reports' do
 
         assert_status 409
         expect(json_response_body.dig(:errors, :base).first[:error]).to eq 'generation_in_progress'
+      end
+
+      example '[error] Generate a report while a killed run waits in the queue', :active_job_que_adapter, document: false do
+        create(
+          :jobs_tracker,
+          context: report,
+          root_job_type: ReportBuilder::GenerateReportJob.name,
+          project: phase.project,
+          updated_at: 2.hours.ago
+        )
+
+        expect { do_request }
+          .not_to change { QueJob.by_job_class(ReportBuilder::GenerateReportJob).count }
+
+        assert_status 409
       end
 
       example '[error] Generate a report while a chat turn is running', :active_job_que_adapter do
@@ -696,7 +837,21 @@ resource 'Reports' do
         do_request(id: project_report.id)
 
         assert_status 202
-        expect(response_data.dig(:relationships, :context, :data, :type)).to eq 'project'
+        expect(response_data[:relationships]).to include(
+          context: { data: { id: project_report.id, type: 'report' } },
+          project: { data: { id: project_report.project_id, type: 'project' } }
+        )
+      end
+
+      example 'Generate a report while another report of the project is being generated', :active_job_que_adapter, document: false do
+        project = create(:project)
+        running, other = create_list(:report, 2, project: project)
+        create(:jobs_tracker, context: running, root_job_type: ReportBuilder::GenerateReportJob.name, project: project)
+
+        expect { do_request(id: other.id) }
+          .to change { QueJob.by_job_class(ReportBuilder::GenerateReportJob).count }.by(1)
+
+        assert_status 202
       end
 
       example '[error] Generate a report about neither a phase nor a project' do
@@ -773,11 +928,21 @@ resource 'Reports' do
       end
 
       example '[error] Nothing is running, once a lost run is given up on', document: false do
-        create(:report_run, report: report, stopped_because: nil, created_at: 2.hours.ago)
+        create(:report_run, report: report, stopped_because: nil, updated_at: 2.hours.ago)
 
         do_request
 
         assert_status 404
+      end
+
+      example 'Stop a run whose killed job waits in the queue', document: false do
+        run = create(:report_run, report: report, stopped_because: nil, updated_at: 2.hours.ago)
+        create(:jobs_tracker, context: report, root_job_type: ReportBuilder::GenerateReportJob.name)
+
+        do_request
+
+        assert_status 202
+        expect(run.reload.cancel_requested_at).to be_present
       end
 
       example '[error] Nothing is running' do
@@ -920,7 +1085,7 @@ resource 'Reports' do
       example '[error] Ask for a change while the report is being generated', :active_job_que_adapter do
         create(
           :jobs_tracker,
-          context: report.phase,
+          context: report,
           root_job_type: ReportBuilder::GenerateReportJob.name,
           project: report.phase.project
         )

@@ -453,10 +453,10 @@ module MultiTenancy
               enabled: true,
               allowed: true
             },
-            block_library: {
+            themed_widgets: {
               enabled: true,
               allowed: true,
-              brand_style: 'editorial'
+              widget_theme: 'editorial'
             }
           })
         )

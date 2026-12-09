@@ -440,6 +440,11 @@ ur-PK:
       manual_votes: آف لائن ووٹ
       neutral_reactions_count: بے یقینی
       participants: شرکاء
+      participation_location_city: شریک کا شہر
+      participation_location_country: شریک کا ملک
+      participation_location_latitude: شریک کا عرضِ بلد
+      participation_location_longitude: شریک کا طولِ بلد
+      participation_location_region: شریک کا علاقہ
       picks: چنتا ہے۔
       project: پروجیکٹ
       published_at: پر شائع ہوا۔
@@ -450,3 +455,4 @@ ur-PK:
       title: عنوان
       user_data: صارف کا ڈیٹا
       votes_count: ووٹ
+    no_phase_sheet: کوئی مرحلہ نہیں

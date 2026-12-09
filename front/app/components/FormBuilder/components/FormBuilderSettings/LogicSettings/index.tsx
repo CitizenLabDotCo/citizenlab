@@ -6,6 +6,13 @@ import { LogicType, IFlatCustomField } from 'api/custom_fields/types';
 
 import useLocale from 'hooks/useLocale';
 
+import {
+  ANY_OTHER_ANSWER,
+  NO_ANSWER,
+  QuestionRule,
+  questionRules,
+  setQuestionRules,
+} from 'components/FormBuilder/edit/logic';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 import Warning from 'components/UI/Warning';
 
@@ -21,12 +28,16 @@ import { Answer, QuestionRuleInput } from './QuestionRuleInput';
 type LogicSettingsProps = {
   editor: FieldEditor;
   fields: IFlatCustomField[];
+  onFieldsChange: (
+    update: (fields: IFlatCustomField[]) => IFlatCustomField[]
+  ) => void;
   builderConfig: ResolvedFormBuilderConfig | undefined;
 };
 
 const LogicSettings = ({
   editor,
   fields,
+  onFieldsChange,
   builderConfig,
 }: LogicSettingsProps) => {
   const { formatMessage } = useIntl();
@@ -40,11 +51,16 @@ const LogicSettings = ({
     editor.update({ logic });
     editor.touch('logic');
   };
+  const rules = questionRules(fields, field.id);
+  const onRulesChange = (rules: QuestionRule[]) => {
+    onFieldsChange((fields) => setQuestionRules(fields, field.id, rules));
+    editor.touch('logic');
+  };
 
   // For Select Field
   let answers: Answer[] | undefined = selectOptions
     ? selectOptions.flatMap((option) => {
-        const key = option.id || option.temp_id;
+        const key = option.id;
         const label = option.title_multiloc[locale]?.toString();
         return key && label ? [{ key, label }] : [];
       })
@@ -64,12 +80,12 @@ const LogicSettings = ({
   // Add options for 'any_other_answer' and 'no_answer'
   if (answers) {
     answers.push({
-      key: 'any_other_answer',
+      key: ANY_OTHER_ANSWER,
       label: formatMessage(messages.logicPanelAnyOtherAnswer),
     });
     if (!fieldRequired) {
       answers.push({
-        key: 'no_answer',
+        key: NO_ANSWER,
         label: formatMessage(messages.logicPanelNoAnswer),
       });
     }
@@ -128,7 +144,8 @@ const LogicSettings = ({
                 <QuestionRuleInput
                   field={field}
                   fields={fields}
-                  onLogicChange={onLogicChange}
+                  rules={rules}
+                  onRulesChange={onRulesChange}
                   validationError={validationError}
                   answer={answer}
                 />

@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { Box, Select, Tooltip } from '@citizenlab/cl2-component-library';
+import { v4 as uuidv4 } from 'uuid';
 
 import {
   supportsAnswerFilter,
@@ -8,7 +9,6 @@ import {
 } from 'api/custom_fields/util';
 import useFormSubmissionsCount from 'api/submission_count/useSubmissionCount';
 
-import { newFieldId } from 'components/FormBuilder/edit/state';
 
 import { useIntl } from 'utils/cl-intl';
 import { useParams } from 'utils/router';
@@ -62,7 +62,7 @@ const FieldTypeSwitcher = ({ editor: { field, update } }: Props) => {
               update({
                 // The server can't change a field's type. With a new id,
                 // saving deletes this field and creates a new one.
-                id: newFieldId(),
+                id: uuidv4(),
                 input_type: inputType,
                 // Only some types can show their answers publicly, and the
                 // visibility toggle is hidden for the others. Reset it so the

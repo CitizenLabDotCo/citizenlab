@@ -901,6 +901,222 @@ describe ReportBuilder::Composition::ReportComposer do
       end
     end
 
+    describe 'checkpoints' do
+      let(:report) { create(:report, project: project) }
+      let(:run) { create(:report_run, report: report, stopped_because: nil) }
+      let(:composer) { described_class.new(project, locale: 'en', client: client, run_record: run) }
+
+      it 'writes the layout to the run after a patch, and leaves the report alone until the end' do
+        stored = report.layout.craftjs_json
+        seen = nil
+        rounds = 0
+        allow(client).to receive(:converse) do
+          next write_layout(text_layout) if (rounds += 1) == 1
+
+          seen = [run.reload.checkpoint, report.layout.reload.craftjs_json]
+          done
+        end
+
+        composer.compose
+
+        expect(seen.first).to include('layout' => text_layout, 'phase' => 'compose', 'rounds' => { 'compose' => 1 })
+        expect(seen.last).to eq stored
+      end
+
+      it 'shows a sign of life with every checkpoint' do
+        beats = 0
+        composer = described_class.new(
+          project, locale: 'en', client: client, run_record: run, heartbeat: -> { beats += 1 }
+        )
+        run.update_columns(updated_at: 2.hours.ago)
+        stub_converse(tool_call('get_layout', {}), write_layout(text_layout), done)
+
+        composer.compose
+
+        # One for each round, and one for the patch.
+        expect(beats).to eq 4
+        expect(run.reload.updated_at).to be > 1.minute.ago
+      end
+
+      it 'has the patch in the checkpoint before its result is on record' do
+        stub_converse(write_layout(text_layout), done)
+        status_at_checkpoint = nil
+        allow(run).to receive(:update!).and_wrap_original do |update, *args, **attributes|
+          if attributes.dig(:checkpoint, 'layout').present?
+            status_at_checkpoint ||= AIAssistant::ToolCall.sole.status
+          end
+          update.call(*args, **attributes)
+        end
+
+        composer.compose
+
+        expect(status_at_checkpoint).to eq 'pending'
+        expect(AIAssistant::ToolCall.sole).to be_auto_executed
+      end
+
+      # Told as a tool error, the model would patch again on a layout a resume lacks.
+      it 'ends the attempt when a checkpoint cannot be written, instead of telling the model' do
+        stub_converse(write_layout(text_layout), done)
+        allow(run).to receive(:update!).and_call_original
+        allow(run).to receive(:update!)
+          .with(hash_including(checkpoint: hash_including('layout' => text_layout)))
+          .and_raise(ActiveRecord::StatementInvalid, 'gone')
+
+        expect { composer.compose }.to raise_error(ActiveRecord::StatementInvalid)
+        expect(client).to have_received(:converse).once
+      end
+
+      it 'never writes one without a run record' do
+        stub_converse(write_layout(text_layout), done)
+        expect_any_instance_of(AIAssistant::Run).not_to receive(:update!)
+
+        described_class.new(project, locale: 'en', client: client).compose
+      end
+
+      it 'keeps the charts of a recorded run when an attempt fails' do
+        allow(client).to receive(:converse) do
+          next tool_call('author_chart_block', authored) if ContentBuilder::CustomBlock.none?
+
+          raise StandardError, 'rate exceeded'
+        end
+
+        expect { composer.compose }.to raise_error(StandardError, 'rate exceeded')
+        expect(ContentBuilder::CustomBlock.count).to eq 1
+      end
+    end
+
+    describe 'resuming a run' do
+      let(:report) { create(:report, project: project) }
+      let(:run) { create(:report_run, report: report, stopped_because: nil) }
+
+      def composer_for(run, **)
+        described_class.new(project, locale: 'en', client: client, run_record: run, **)
+      end
+
+      # Interrupt is not a StandardError, so nothing in the composer rescues it: the
+      # attempt ends as it would for a killed process.
+      def interrupted_attempt(*responses, composer: composer_for(run))
+        allow(client).to receive(:converse) { responses.shift || raise(Interrupt) }
+        expect { composer.compose }.to raise_error(Interrupt)
+      end
+
+      def texts_of(message)
+        message[:content].filter_map { |block| block[:text] }.join("\n")
+      end
+
+      it 'starts the run when there is nothing to continue from' do
+        stub_converse(write_layout(text_layout), done)
+
+        expect(composer_for(run).compose(resume: true)).to eq text_layout
+        expect(texts_of(sent_messages.first.first)).to include 'Generate the report.'
+      end
+
+      it 'continues from the checkpoint and the recorded conversation, without exploring again' do
+        interrupted_attempt(write_layout(text_layout))
+        stub_converse(done)
+
+        expect(composer_for(run.reload).compose(resume: true)).to eq text_layout
+
+        expect(client).to have_received(:converse).exactly(3).times
+        resumed = sent_messages.sole
+        expect(resumed.pluck(:role)).to eq %w[user assistant user]
+        expect(texts_of(resumed.first)).to include 'Generate the report.'
+        expect(resumed.second[:content].sole.dig(:tool_use, :name)).to eq 'patch_layout'
+        expect(resumed.last[:content].first.dig(:tool_result, :status)).to eq 'success'
+        expect(texts_of(resumed.last)).to include('was interrupted', '31 rounds left')
+        expect(run.messages.where(role: 'user').pluck(:content))
+          .to match [include('Generate the report.'), include('was interrupted')]
+      end
+
+      it 'answers a call the kill left unanswered as interrupted' do
+        composer = composer_for(run)
+        allow(composer).to receive(:read_layout).and_raise(Interrupt)
+        interrupted_attempt(tool_call('get_layout', {}), composer: composer)
+        stub_converse(write_layout(text_layout), done)
+
+        composer_for(run.reload).compose(resume: true)
+
+        result = sent_messages.first.last[:content].first[:tool_result]
+        expect(result).to include(status: 'error')
+        expect(result[:content].first[:text]).to include 'interrupted'
+      end
+
+      it 'can place a chart the earlier attempt wrote, and clears up one it left unplaced' do
+        interrupted_attempt(tool_call('author_chart_block', authored))
+        placed = ContentBuilder::CustomBlock.sole
+        # Stored, but the kill came before its result was on record.
+        orphan = create(:custom_block_version, run_id: run.id).custom_block
+        with_chart = layout_with('chartnode1' => node('CustomBlock', { 'blockId' => placed.id, 'version' => 1 }))
+        stub_converse(write_layout(with_chart), done)
+
+        expect(composer_for(run.reload).compose(resume: true).keys).to include 'chartnode1'
+        expect(ContentBuilder::CustomBlock.all).to contain_exactly(placed)
+        expect(ContentBuilder::CustomBlock.exists?(orphan.id)).to be false
+      end
+
+      it 'counts the rounds of earlier attempts against the cap' do
+        interrupted_attempt(write_layout(text_layout))
+        run.update!(checkpoint: run.reload.checkpoint.merge('rounds' => { 'compose' => described_class::MAX_ROUNDS }))
+        stub_converse(done)
+        composer = composer_for(run)
+
+        expect(composer.compose(resume: true)).to eq text_layout
+        expect(composer.stopped_because).to eq 'round_cap'
+        expect(sent_messages).to be_empty
+      end
+
+      it 'counts the seconds of earlier attempts against the clock' do
+        interrupted_attempt(write_layout(text_layout))
+        run.update!(checkpoint: run.reload.checkpoint.merge('seconds' => described_class::MAX_TURN_SECONDS))
+        stub_converse(done)
+        composer = composer_for(run)
+
+        expect(composer.compose(resume: true)).to eq text_layout
+        expect(composer.stopped_because).to eq 'timeout'
+        expect(sent_messages).to be_empty
+      end
+
+      it 'counts what earlier attempts cost, as far as their last checkpoint' do
+        interrupted_attempt(write_layout(text_layout))
+        expect(run.reload.checkpoint['usage']).to include('input_tokens' => 100)
+        stub_converse(done)
+        composer = composer_for(run)
+
+        composer.compose(resume: true)
+
+        expect(composer.usage).to include('input_tokens' => 200, 'output_tokens' => 40)
+      end
+
+      it 'honours a stop that was asked for while the run waited' do
+        interrupted_attempt(write_layout(text_layout))
+        run.update!(cancel_requested_at: Time.current)
+        stub_converse(done)
+        composer = composer_for(run)
+
+        expect(composer.compose(resume: true)).to eq text_layout
+        expect(composer.stopped_because).to eq 'cancelled'
+        expect(sent_messages).to be_empty
+      end
+
+      it 'comes back into the review without rendering again, on the review conversation only' do
+        stub_render(checks: [{ 'id' => 'no_overflow', 'ok' => false, 'message' => 'Too wide.' }])
+        checking = { layout_record: report.layout, author: create(:admin) }
+        interrupted_attempt(write_layout(text_layout), done, composer: composer_for(run, **checking))
+        expect(run.reload.checkpoint).to include('phase' => 'review', 'review_from' => be_present)
+        stub_converse(done('That is as good as it gets.'))
+        composer = composer_for(run, **checking)
+
+        expect(composer.compose(resume: true)).to eq text_layout
+
+        expect(composer.stopped_because).to eq 'done'
+        expect(renderer).to have_received(:render).once
+        resumed = sent_messages.sole
+        expect(resumed.pluck(:role)).to eq %w[user]
+        expect(texts_of(resumed.first)).to include('I rendered the report', 'was interrupted', '5 rounds left')
+        expect(texts_of(resumed.first)).not_to include 'Generate the report.'
+      end
+    end
+
     describe 'a tool that breaks on our side' do
       it 'is reported to the model rather than ending the run' do
         allow(ContentBuilder::Craftjs::Query).to receive(:subtree_ids).and_raise(NoMethodError, 'boom')

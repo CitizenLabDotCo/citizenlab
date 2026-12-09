@@ -248,7 +248,7 @@ describe SettingsService do
     # who are not super admins can change.
     it 'lists exactly the settings admins may change in the app configuration schema' do
       expect(ss.admin_writable_settings(AppConfiguration::Settings.json_schema)).to contain_exactly(
-        %w[block_library brand_style],
+        %w[themed_widgets widget_theme],
         %w[blocking_profanity enabled],
         %w[core anonymous_name_scheme],
         %w[core area_term],

@@ -440,6 +440,11 @@ pt-BR:
       manual_votes: Votações off-line
       neutral_reactions_count: Não tenho certeza
       participants: Participantes
+      participation_location_city: Cidade do participante
+      participation_location_country: País do participante
+      participation_location_latitude: Latitude do participante
+      participation_location_longitude: Longitude do participante
+      participation_location_region: Região do participante
       picks: Escolhas
       project: Projeto
       published_at: Publicado em
@@ -450,3 +455,4 @@ pt-BR:
       title: Título
       user_data: Dados do usuário
       votes_count: Votos
+    no_phase_sheet: Sem fase

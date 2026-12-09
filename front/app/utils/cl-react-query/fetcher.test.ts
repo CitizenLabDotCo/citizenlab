@@ -315,4 +315,17 @@ describe('fetcher', () => {
       expect(thrownError).toEqual(baseErrorObject);
     });
   });
+
+  it('passes keepalive on to fetch', async () => {
+    mockStatus = 201;
+    mockOk = true;
+    mockDataObject = baseDataObject;
+
+    await fetcher({ path: '/path', action: 'post', body: {}, keepalive: true });
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ keepalive: true })
+    );
+  });
 });

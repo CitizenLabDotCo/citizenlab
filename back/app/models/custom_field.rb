@@ -57,6 +57,10 @@ class CustomField < ApplicationRecord
   include BulkReorderable
   include PlainTextMultiloc
 
+  # Backup only, no longer written; the form_logic_* rows are the source of truth (FormLogic::Store)
+  # and `logic` is their v1 view.
+  self.ignored_columns += %w[logic]
+
   delegate :page?, :supports_submission?, :supports_average?, :supports_options?, :supports_other_option?, :supports_option_images?,
     :supports_follow_up?, :supports_text?, :supports_linear_scale?, :supports_linear_scale_labels?, :supports_matrix_statements?,
     :supports_single_selection?, :supports_multiple_selection?, :supports_selection?, :supports_select_count?, :supports_dropdown_layout?,
@@ -148,7 +152,7 @@ class CustomField < ApplicationRecord
     :linear_scale_label_11_multiloc
   before_validation :generate_key, on: :create
   before_validation :sanitize_description_multiloc
-  before_validation :clear_logic_unless_supported
+  before_destroy { FormLogic::Store.forget_field!(self) }
   after_create(if: :domicile?) { Area.recreate_custom_field_options }
 
   scope :registration, -> { where(resource_type: 'User') }
@@ -169,18 +173,33 @@ class CustomField < ApplicationRecord
     end
   end
 
+  # The field's logic in the engine's format (FormLogic::Store.read): `{ "jumps" => [...],
+  # "next" => ... }` for a page, `{ "display" => ..., "required_if" => ... }` for a question.
+  def logic
+    @logic = logic_from_rows if @logic.nil?
+    @logic
+  end
+
+  # Only changes the logic this object gives, e.g. for an unsaved copy; saving the field doesn't
+  # store it. Logic is saved through IdeaCustomFields::UpdateAllService, which prunes and validates
+  # it for the whole form.
+  def logic=(value)
+    value = value.to_unsafe_h if value.respond_to?(:to_unsafe_h)
+    # String keys, as a jsonb column gives them.
+    @logic = value.nil? ? {} : JSON.parse(value.to_json)
+  end
+
   def logic?
-    logic.present? && logic != { 'rules' => [] }
+    logic.present?
+  end
+
+  def reload(...)
+    @logic = nil
+    super
   end
 
   def input_type_strategy
     @input_type_strategy ||= "InputTypeStrategy::#{input_type.camelize}".constantize.new(self)
-  end
-
-  # dup copies the memoized strategy, which belongs to the original field and its input type.
-  def initialize_dup(other)
-    super
-    @input_type_strategy = nil
   end
 
   def includes_other_option?
@@ -469,8 +488,17 @@ class CustomField < ApplicationRecord
     end
   end
 
-  def clear_logic_unless_supported
-    self.logic = {} if !supports_logic?
+  def logic_from_rows
+    return {} unless persisted? && resource_type == 'CustomForm' && resource
+
+    resource.logic_by_field.fetch(id, {}).deep_dup
+  end
+
+  def initialize_dup(other)
+    super
+    @logic = other.logic.deep_dup
+    # dup copies the memoized strategy, which belongs to the original field and its input type.
+    @input_type_strategy = nil
   end
 end
 

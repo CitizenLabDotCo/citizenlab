@@ -96,8 +96,7 @@ module ParticipationMethod
     end
 
     def supports_private_attributes_in_export?
-      setting = AppConfiguration.instance.settings.dig('core', 'private_attributes_in_export')
-      setting.nil? ? true : setting
+      AppConfiguration.instance.private_attributes_in_export?
     end
 
     def allow_posting_again_after

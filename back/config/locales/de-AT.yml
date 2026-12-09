@@ -479,6 +479,11 @@ de-AT:
       manual_votes: Analoge Stimmen
       neutral_reactions_count: Unsicher
       participants: Teilnehmende
+      participation_location_city: Stadt der Teilnehmenden
+      participation_location_country: Land der Teilnehmenden
+      participation_location_latitude: Breitengrad der Teilnehmenden
+      participation_location_longitude: Längengrad der Teilnehmenden
+      participation_location_region: Region der Teilnehmenden
       picks: Auswahl
       project: Projekt
       published_at: Veröffentlicht
@@ -489,3 +494,4 @@ de-AT:
       title: Titel
       user_data: Nutzer*innendaten
       votes_count: Stimmen
+    no_phase_sheet: Keine Phase

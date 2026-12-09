@@ -1,10 +1,7 @@
-import moment, { Moment } from 'moment';
-
-import { Query, QuerySchema } from 'api/analytics/types';
+import { InvitationsParams } from 'api/graph_data_units/requestTypes';
 
 import { formatCountValue } from 'components/admin/GraphCards/_utils/parse';
-import { getDateFilter } from 'components/admin/GraphCards/_utils/query';
-import { getTimePeriodMoment } from 'components/admin/GraphCards/_utils/resolution';
+import { getComparedPeriod } from 'components/admin/GraphCards/_utils/query';
 
 import { underscoreCase } from '../../../../../../components/admin/GraphCards/StatCard/useStatCard/parse';
 import {
@@ -82,82 +79,18 @@ export const invitationsConfig: StatCardConfig = {
     return cardData;
   },
 
-  // Analytics API query
+  // Named query and its props. Invitations have no project, so no project id is
+  // sent. Within a date range the back end leaves out the pending count.
   queryHandler: ({
-    // projectId,
     startAtMoment,
     endAtMoment,
     resolution,
-  }: StatCardProps): Query => {
-    const todayMoment = moment();
-    const lastPeriodMoment = getTimePeriodMoment(resolution);
-
-    const queryBase = (
-      startMoment: Moment | null | undefined,
-      endMoment: Moment | null,
-      inviteStatus: 'pending' | 'accepted' | null = null
-    ): QuerySchema => {
-      const dateDimension =
-        inviteStatus === 'accepted'
-          ? 'dimension_date_accepted'
-          : 'dimension_date_invited';
-      const inviteStatusFilter =
-        inviteStatus === null
-          ? {}
-          : { 'dimension_user.invite_status': inviteStatus };
-
-      return {
-        fact: 'registration',
-        aggregations: {
-          all: 'count',
-        },
-        filters: {
-          ...inviteStatusFilter,
-          ...getDateFilter(dateDimension, startMoment, endMoment),
-        },
-      };
-    };
-
-    const queryTotal: QuerySchema = queryBase(startAtMoment, endAtMoment);
-    const queryTotalLastPeriod: QuerySchema = queryBase(
-      lastPeriodMoment,
-      todayMoment
-    );
-    const queryPending: QuerySchema = queryBase(
-      startAtMoment,
-      endAtMoment,
-      'pending'
-    );
-    const queryAccepted: QuerySchema = queryBase(
-      startAtMoment,
-      endAtMoment,
-      'accepted'
-    );
-    const queryAcceptedLastPeriod: QuerySchema = queryBase(
-      lastPeriodMoment,
-      todayMoment,
-      'accepted'
-    );
-
-    // Don't return the pending query if there are start and end date filters
-    if (startAtMoment && endAtMoment) {
-      return {
-        query: [
-          queryTotal,
-          queryTotalLastPeriod,
-          queryAccepted,
-          queryAcceptedLastPeriod,
-        ],
-      };
-    }
-    return {
-      query: [
-        queryTotal,
-        queryTotalLastPeriod,
-        queryPending,
-        queryAccepted,
-        queryAcceptedLastPeriod,
-      ],
-    };
-  },
+  }: StatCardProps): InvitationsParams => ({
+    resolved_name: 'InvitationsWidget',
+    props: {
+      start_at: startAtMoment?.local().format('YYYY-MM-DD'),
+      end_at: endAtMoment?.local().format('YYYY-MM-DD'),
+      ...getComparedPeriod(resolution),
+    },
+  }),
 };
