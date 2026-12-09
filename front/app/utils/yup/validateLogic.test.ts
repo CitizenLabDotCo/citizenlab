@@ -6,12 +6,17 @@ import { Jump } from 'utils/formLogic/types';
 
 import validateLogic, { isPageRuleValid, isRuleValid } from './validateLogic';
 
+const displayMessages = {
+  source: 'Display condition source is invalid',
+  answers: 'Display condition has no answers',
+};
+
 describe('validateLogic rules', () => {
   const schema = object().shape({
     customFields: array().of(
       object().shape({
         input_type: string(),
-        logic: validateLogic('Logic is invalid'),
+        logic: validateLogic('Logic is invalid', displayMessages),
       })
     ),
   });

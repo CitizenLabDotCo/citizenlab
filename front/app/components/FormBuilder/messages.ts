@@ -31,6 +31,15 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicValidationError',
     defaultMessage: 'Logic may not link to prior pages',
   },
+  displayConditionValidationError: {
+    id: 'app.components.formBuilder.displayConditionValidationError',
+    defaultMessage:
+      'The condition can only use a question that comes before this one',
+  },
+  displayConditionAnswersError: {
+    id: 'app.components.formBuilder.displayConditionAnswersError',
+    defaultMessage: 'Pick at least one answer for the condition',
+  },
   page: {
     id: 'app.components.formBuilder.Page',
     defaultMessage: 'Page',

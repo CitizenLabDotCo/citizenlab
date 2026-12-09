@@ -5,7 +5,7 @@ module FormLogic
   # Returns { field id => [{ error:, path:, value: }] }, empty when valid. `path` points into
   # the field's logic, e.g. "jumps.0.when.all.1". Each condition gets at most one error.
   class Validator
-    PAGE_KEYS = %w[jumps next].freeze
+    PAGE_KEYS = %w[jumps next display].freeze
     QUESTION_KEYS = %w[display required_if].freeze
     JUMP_KEYS = %w[when goto].freeze
     LEAF_KEYS = %w[field op value].freeze
@@ -46,6 +46,7 @@ module FormLogic
     end
 
     def validate_page(page, logic)
+      validate_page_display(page, logic['display']) unless logic['display'].nil?
       validate_target(page, logic['next'], 'next') unless logic['next'].nil?
       return if logic['jumps'].nil?
       return @errors << error(:invalid_logic, 'jumps') unless logic['jumps'].is_a?(Array)
@@ -58,6 +59,13 @@ module FormLogic
         validate_condition(jump['when'], "#{path}.when", last_position_on(page))
         validate_target(page, jump['goto'], "#{path}.goto")
       end
+    end
+
+    # The user fields page is not part of the stored form, and can't be skipped.
+    def validate_page_display(page, condition)
+      return @errors << error(:display_not_allowed, 'display') if page.user_page?
+
+      validate_condition(condition, 'display', @position[page.id] - 1)
     end
 
     def validate_question(question, logic)
@@ -74,7 +82,11 @@ module FormLogic
     end
 
     # latest: the last form position a source may have.
-    def validate_condition(condition, path, latest)
+    # Not supported for now: `not` and a group in a group. Only a single condition or one list of
+    # them joined by `all` or `any` is saved, which is what a stored rule holds. The engine can
+    # walk the rest, but supporting it means changing storage and the form builder together with
+    # this check: what the builder can create and what saving accepts must always match.
+    def validate_condition(condition, path, latest, in_group: false)
       return @errors << error(:invalid_condition, path) unless condition.is_a?(Hash)
 
       groups = condition.keys & GROUP_KEYS
@@ -82,13 +94,13 @@ module FormLogic
       return @errors << error(:invalid_condition, path) if condition.size > 1
 
       group = groups.first
-      return validate_condition(condition['not'], "#{path}.not", latest) if group == 'not'
+      return @errors << error(:unsupported_condition, path) if in_group || group == 'not'
 
       parts = condition[group]
       return @errors << error(:invalid_condition, "#{path}.#{group}") unless parts.is_a?(Array)
       return @errors << error(:empty_group, "#{path}.#{group}") if parts.empty?
 
-      parts.each_with_index { |part, index| validate_condition(part, "#{path}.#{group}.#{index}", latest) }
+      parts.each_with_index { |part, index| validate_condition(part, "#{path}.#{group}.#{index}", latest, in_group: true) }
     end
 
     def validate_leaf(leaf, path, latest)

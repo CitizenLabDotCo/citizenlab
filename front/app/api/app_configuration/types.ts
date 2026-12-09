@@ -211,6 +211,7 @@ export interface IAppConfigurationSettings {
   configurable_dropdown?: AppConfigurationFeature;
   llm_reporting?: AppConfigurationFeature;
   ai_assistant?: AppConfigurationFeature;
+  advanced_survey_logic?: AppConfigurationFeature;
   userjot?: AppConfigurationFeature;
   themed_widgets?: AppConfigurationFeature & {
     widget_theme: 'editorial' | 'friendly' | 'magazine';

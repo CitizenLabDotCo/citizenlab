@@ -300,6 +300,39 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         page5.id => contain_exactly(response1.id, response2.id, response3.id)
       })
     end
+
+    it 'counts a question or page with a display condition only for the responses it was shown to' do
+      store_field_logic(page3_text, { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
+      store_field_logic(page4, { 'display' => { 'field' => page2_linear_scale.id, 'op' => 'one_of', 'value' => [1] } })
+
+      responses = generator.send(:seen_field_responses)
+      expect(responses).to match({
+        page1.id => contain_exactly(response1.id, response2.id, response3.id),
+        page1_select.id => contain_exactly(response1.id, response2.id, response3.id),
+        page2.id => contain_exactly(response1.id, response2.id, response3.id),
+        page2_linear_scale.id => contain_exactly(response1.id, response2.id, response3.id),
+        page3.id => contain_exactly(response1.id, response2.id, response3.id),
+        page3_text.id => contain_exactly(response2.id),
+        page4.id => contain_exactly(response1.id, response2.id),
+        page4_text.id => contain_exactly(response1.id, response2.id),
+        page5.id => contain_exactly(response1.id, response2.id, response3.id)
+      })
+    end
+
+    it 'gives the number of responses that were shown a question as its total' do
+      store_field_logic(page3_text, { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
+
+      result = Surveys::ResultsGenerator.new(new_survey).generate_result_for_field(page3_text.id)
+      expect(result[:totalResponseCount]).to eq 1
+    end
+
+    it 'marks the questions and pages that are shown for some answers' do
+      store_field_logic(page3_text, { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
+      store_field_logic(page4, { 'display' => { 'field' => page2_linear_scale.id, 'op' => 'present' } })
+
+      marked = generator.generate_results[:results].select { |result| result[:shownForSomeAnswers] }
+      expect(marked.pluck(:customFieldId)).to contain_exactly(page3_text.id, page4.id)
+    end
   end
 
   describe '#add_logic_to_results' do

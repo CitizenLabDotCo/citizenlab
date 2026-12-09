@@ -10,6 +10,11 @@ module InputTypeStrategy
       { type: 'boolean' }
     end
 
+    # An unticked checkbox is answered with false, so "answered" would always match.
+    def logic_operators
+      []
+    end
+
     def cast_xlsx_value(value)
       Utils.to_bool(value)
     end
