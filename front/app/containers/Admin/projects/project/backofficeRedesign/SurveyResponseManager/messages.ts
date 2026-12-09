@@ -222,4 +222,8 @@ export default defineMessages({
     defaultMessage:
       'This project has no tags yet. Add them under Response tags in the Build view of this phase.',
   },
+  questionColumn: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.questionColumn',
+    defaultMessage: 'Q{number} · {title}',
+  },
 });

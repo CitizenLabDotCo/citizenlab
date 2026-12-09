@@ -6,7 +6,7 @@ import { IIdeaData } from 'api/ideas/types';
 
 import { Localize } from 'hooks/useLocalize';
 
-// Questions whose answer fits on one short line, so they can be a column.
+// Questions whose answer reads in two lines of a column.
 const COLUMN_TYPES: ICustomFieldInputType[] = [
   'select',
   'multiselect',
@@ -15,6 +15,7 @@ const COLUMN_TYPES: ICustomFieldInputType[] = [
   'linear_scale',
   'sentiment_linear_scale',
   'text',
+  'multiline_text',
   'number',
   'checkbox',
   'date',
@@ -23,7 +24,6 @@ const COLUMN_TYPES: ICustomFieldInputType[] = [
 // Answers the panel can show as text. Maps and files are left to the export.
 const PANEL_TYPES: ICustomFieldInputType[] = [
   ...COLUMN_TYPES,
-  'multiline_text',
   'ranking',
   'matrix_linear_scale',
 ];

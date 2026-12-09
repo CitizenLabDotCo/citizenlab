@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 
 import ActionStatus from 'design-system/ActionStatus';
+import Divider from 'design-system/Divider';
 import DesignSystemEmptyState from 'design-system/EmptyState';
-import Text from 'design-system/Text';
+import IconButton from 'design-system/IconButton';
 
 import useCustomFields from 'api/custom_fields/useCustomFields';
 import useDeleteIdeas from 'api/ideas/useDeleteIdeas';
@@ -31,19 +32,19 @@ import useAskAi from '../InputManager/AskAi/useAskAi';
 import AutoTag from '../InputManager/AutoTag';
 import autoTagMessages from '../InputManager/AutoTag/messages';
 import useBatchFeedback from '../InputManager/BatchBar/useBatchFeedback';
+import { isChannelOn } from '../InputManager/channels';
 import ChannelsCard from '../InputManager/Channels/ChannelsCard';
 import FilterMenu from '../InputManager/FilterMenu';
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
 import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
+import OfflineFormsButton from '../InputManager/SideColumn/OfflineFormsButton';
 import useListedIdeas from '../InputManager/useListedIdeas';
 import useListNavigation from '../InputManager/useListNavigation';
 import useManagerParams from '../InputManager/useManagerParams';
 import useSelection from '../InputManager/useSelection';
 import useTagOptions from '../InputManager/useTagOptions';
-import listInsightsMessages from '../ListInsights/messages';
-import useListInsightsNavigation from '../ListInsights/useListInsightsNavigation';
 import { useFoldTimeline } from '../ParticipationPanelContext';
 import EmptyState from '../Phase/EmptyState';
 import ListLoadError from '../Phase/ListLoadError';
@@ -154,7 +155,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
       onClose={reviewQueue.close}
     />
   );
-  const { openInsights } = useListInsightsNavigation(phase);
   const questions = columnQuestions(fields ?? []);
   const columns = chosenColumns ?? initialColumns(fields ?? []);
 
@@ -331,27 +331,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         <>
           {responseStats}
           <Card fillHeight>
-            {addResponseCard}
-            <SetupCard
-              id="export-responses"
-              title={formatMessage(messages.exportResponses)}
-              behaviour={{
-                kind: 'action',
-                icon: 'download-16',
-                onClick: () => downloadSurveyResults(locale, phase),
-              }}
-            />
-            {openInsights && (
-              <SetupCard
-                id="open-in-insights"
-                title={formatMessage(listInsightsMessages.openInInsights)}
-                behaviour={{
-                  kind: 'action',
-                  icon: 'file-chart-column-16',
-                  onClick: openInsights,
-                }}
-              />
-            )}
             <AutoTag
               phase={phase}
               projectId={project.id}
@@ -474,19 +453,49 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             }}
           />
         ) : (
-          <Text variant="title" tone="primary">
+          <span className={styles.count}>
             {filteredTotal !== undefined && countLabel(filteredTotal)}
-          </Text>
+          </span>
         )}
-        <div className={styles.display}>
-          <SearchToggle
-            label={formatMessage(messages.searchResponses)}
-            searchTerm={searchTerm}
-            onChange={setSearchTerm}
-            resultCount={filteredTotal ?? 0}
-          />
-          <FilterMenu categories={categories} />
-        </div>
+        {/* Ticked rows hide the search, the filters and the actions: the
+            batch actions take their place. */}
+        {(selectedIds.length === 0 || !!feedback) && (
+          <div className={styles.display}>
+            <SearchToggle
+              label={formatMessage(messages.searchResponses)}
+              searchTerm={searchTerm}
+              onChange={setSearchTerm}
+              resultCount={filteredTotal ?? 0}
+            />
+            <FilterMenu categories={categories} />
+            <span className={styles.divider}>
+              <Divider orientation="vertical" />
+            </span>
+            <OfflineFormsButton
+              phase={phase}
+              label={formatMessage(
+                isChannelOn(phase, 'paper')
+                  ? inputManagerMessages.importPaperForm
+                  : inputManagerMessages.importSpreadsheet
+              )}
+              trigger="toolbar"
+            />
+            <IconButton
+              variant="bordered"
+              size={32}
+              icon="download-16"
+              aria-label={formatMessage(messages.exportResponses)}
+              onPress={() => downloadSurveyResults(locale, phase)}
+            />
+            <IconButton
+              variant="bordered"
+              size={32}
+              icon="plus-16"
+              aria-label={formatMessage(messages.addResponse)}
+              onPress={() => setAddOpened(true)}
+            />
+          </div>
+        )}
       </div>
       <FilterChips
         categories={categories}

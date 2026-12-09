@@ -1,9 +1,31 @@
+/* As the input list's toolbar: Size 32, 6 above the column heads. */
 .toolbar {
-  composes: toolbar from '../_shared/listManager.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gv-space-12);
+  min-height: var(--gv-size-32);
+  margin-bottom: var(--gv-space-6);
+}
+
+/* "62 responses": Title size, regular weight. */
+.count {
+  composes: title from '../../../../../../design-system/typography.module.css';
+  font-weight: var(--gv-font-weight-regular);
+  color: var(--gv-text-primary);
 }
 
 .display {
-  composes: display from '../_shared/listManager.module.css';
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gv-space-4);
+}
+
+/* 10 on each side of the line, with the group's gap of 4. */
+.divider {
+  display: flex;
+  padding: 0 var(--gv-space-6);
 }
 
 .loading {
@@ -27,11 +49,31 @@
   white-space: nowrap;
 }
 
-/* An answer cell shows one line; the panel has the rest. */
+/* An answer runs over two lines at most, then "…"; the panel has the rest. */
 .answer {
+  display: -webkit-box;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.blankAnswer {
+  color: var(--gv-text-tertiary);
+}
+
+/* The respondent takes the cell's width, its mark at the end. */
+.titleLine {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  min-width: 0;
+  gap: var(--gv-space-8);
+}
+
+.titleLine > :first-child {
+  flex: 1;
 }
 
 .response {
@@ -179,7 +221,7 @@
   color: var(--gv-text-primary);
 }
 
-/* The badge sits after the date, on the row's one line. */
+/* The badge sits after the date, on the row's first line. */
 .submitted {
   display: flex;
   align-items: center;

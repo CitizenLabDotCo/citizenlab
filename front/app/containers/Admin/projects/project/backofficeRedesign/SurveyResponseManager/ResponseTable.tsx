@@ -19,6 +19,7 @@ import {
   AI_ATTRIBUTE_LABELS,
   AiAttributeColumn,
 } from '../InputManager/aiAttributes';
+import autoTagMessages from '../InputManager/AutoTag/messages';
 import headerSelectionHandler, {
   allSelectedState,
 } from '../InputManager/headerSelection';
@@ -28,6 +29,7 @@ import inputManagerMessages from '../InputManager/messages';
 import messages from './messages';
 import QuestionColumnsMenu from './QuestionColumnsMenu';
 import ResponseRow from './ResponseRow';
+import { TAG_COLUMNS } from './tagColumns';
 import 'design-system/tokens.css';
 
 const SUBMITTED_SORT = 'new';
@@ -35,6 +37,7 @@ const SUBMITTED_SORT = 'new';
 // the list scrolls sideways.
 const ANSWER_COLUMN_MIN_WIDTH = 160;
 const ATTRIBUTE_COLUMN_WIDTH = 128;
+const TAG_COLUMN_WIDTH = 160;
 
 interface Props {
   // The responses loaded so far; more load as the list is scrolled.
@@ -83,6 +86,15 @@ const ResponseTable = ({
   const shownAttributes = attributeColumns.filter((column) =>
     columns.includes(column)
   );
+  const shownTagColumns = TAG_COLUMNS.filter((column) =>
+    columns.includes(column)
+  );
+  // Numbered as in the form: "Q2 · Which park do you visit?".
+  const questionLabel = (question: IFlatCustomField) =>
+    formatMessage(messages.questionColumn, {
+      number: questions.indexOf(question) + 1,
+      title: localize(question.title_multiloc),
+    });
   const sortedBySubmission = sort.replace(/^-/, '') === SUBMITTED_SORT;
   // The response open in the side panel stays in view.
   const { indexes, scrollArea } = useVirtualRows({
@@ -108,6 +120,7 @@ const ResponseTable = ({
     <Table
       aria-label={formatMessage(messages.responses)}
       keyboardNavigationBehavior="tab"
+      rowLayout="wrap"
       scrollArea={scrollArea}
       footer={<LoadingMore isLoading={isLoadingMore} />}
       selection={{
@@ -136,33 +149,29 @@ const ResponseTable = ({
         <ColumnHeader
           id="respondent"
           isRowHeader
-          defaultWidth={200}
+          defaultWidth={160}
           minWidth={160}
           showChevron={false}
         >
           {formatMessage(messages.respondentColumn)}
         </ColumnHeader>
-        <ColumnHeader
-          id="submitted"
-          defaultWidth={176}
-          showChevron={false}
-          sortDirection={
-            sortedBySubmission ? getSortDirection(sort) : undefined
-          }
-          sortAction={{
-            label: formatMessage(messages.orderBySubmitted),
-            onPress: () =>
-              onSort(sort === SUBMITTED_SORT ? '-new' : SUBMITTED_SORT),
-          }}
-        >
-          {formatMessage(messages.submittedColumn)}
-        </ColumnHeader>
-        <ColumnHeader id="channel" defaultWidth={128} showChevron={false}>
+        <ColumnHeader id="channel" defaultWidth={124} showChevron={false}>
           {formatMessage(inputManagerMessages.filterSource)}
         </ColumnHeader>
-        <ColumnHeader id="tags" defaultWidth={240} showChevron={false}>
-          {formatMessage(inputManagerMessages.tagsColumn)}
-        </ColumnHeader>
+        {shownTagColumns.map((column) => (
+          <ColumnHeader
+            key={column}
+            id={column}
+            defaultWidth={TAG_COLUMN_WIDTH}
+            showChevron={false}
+          >
+            {formatMessage(
+              column === 'autoTags'
+                ? autoTagMessages.autoTags
+                : inputManagerMessages.tagsColumn
+            )}
+          </ColumnHeader>
+        ))}
         {shownAttributes.map((column) => (
           <ColumnHeader
             key={column}
@@ -181,9 +190,24 @@ const ResponseTable = ({
             minWidth={ANSWER_COLUMN_MIN_WIDTH}
             showChevron={false}
           >
-            {localize(question.title_multiloc)}
+            {questionLabel(question)}
           </ColumnHeader>
         ))}
+        <ColumnHeader
+          id="submitted"
+          defaultWidth={136}
+          showChevron={false}
+          sortDirection={
+            sortedBySubmission ? getSortDirection(sort) : undefined
+          }
+          sortAction={{
+            label: formatMessage(messages.orderBySubmitted),
+            onPress: () =>
+              onSort(sort === SUBMITTED_SORT ? '-new' : SUBMITTED_SORT),
+          }}
+        >
+          {formatMessage(messages.submittedColumn)}
+        </ColumnHeader>
       </TableHeader>
       <TableBody>
         {shownResponses.map(({ index, response }) => (
@@ -193,6 +217,7 @@ const ResponseTable = ({
             response={response}
             columns={shownQuestions}
             attributeColumns={shownAttributes}
+            tagColumns={shownTagColumns}
             active={response.id === openResponseId}
             onOpen={() => onOpen(response.id)}
           />
