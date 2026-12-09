@@ -1073,7 +1073,6 @@
   "app.components.formBuilder.displayCondition.hiddenQuestionNote": "Respondents who don’t see the question never have to answer it, even when it’s required.",
   "app.components.formBuilder.displayCondition.noSourcesPage": "Everyone sees this page. To show it only for some answers, add a question on an earlier page.",
   "app.components.formBuilder.displayCondition.noSourcesQuestion": "Everyone sees this question. To show it only for some answers, add a question before it.",
-  "app.components.formBuilder.displayCondition.notEditable": "This condition combines several answers and can only be removed here.",
   "app.components.formBuilder.displayCondition.operatorAbsent": "is not answered",
   "app.components.formBuilder.displayCondition.operatorContainsAll": "includes all of",
   "app.components.formBuilder.displayCondition.operatorContainsAny": "includes any of",
