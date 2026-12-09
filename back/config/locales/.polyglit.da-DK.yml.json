@@ -1559,6 +1559,26 @@
     "verified_at": "2026-03-18T12:49:36.745075Z",
     "verified_by": "Admin"
   },
+  "xlsx_export.column_headers.participation_device_browser": {
+    "state": "verified",
+    "verified_at": "2026-12-09T13:54:49.150033Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "xlsx_export.column_headers.participation_device_hash": {
+    "state": "verified",
+    "verified_at": "2026-12-09T13:54:49.150033Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "xlsx_export.column_headers.participation_device_os": {
+    "state": "verified",
+    "verified_at": "2026-12-09T13:54:49.150033Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "xlsx_export.column_headers.participation_device_type": {
+    "state": "verified",
+    "verified_at": "2026-12-09T13:54:49.150033Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "xlsx_export.column_headers.picks": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.745075Z",
