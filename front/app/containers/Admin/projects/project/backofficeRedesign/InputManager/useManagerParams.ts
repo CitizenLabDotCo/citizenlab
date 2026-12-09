@@ -80,17 +80,17 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       statuses: list(search.status),
       assignees: list(search.assignee),
       topics: list(search.topics),
-      untagged: search.untagged === 'true',
+      untagged: search.untagged === true,
       channels: list(search.channel).filter(isChannel),
       reply:
-        search.feedback_needed === 'true'
+        search.feedback_needed === true
           ? 'awaiting'
-          : search.feedback_needed === 'false'
+          : search.feedback_needed === false
           ? 'replied'
           : undefined,
-      contentWarnings: search.content_warnings === 'true',
-      likelySpam: search.likely_spam === 'true',
-      deleted: search.deleted === 'true',
+      contentWarnings: search.content_warnings === true,
+      likelySpam: search.likely_spam === true,
+      deleted: search.deleted === true,
       source: isSourceFilter(search.source) ? search.source : undefined,
       phase: search.phase === ALL_PHASES ? undefined : search.phase || phaseId,
       ids: list(search.ids),

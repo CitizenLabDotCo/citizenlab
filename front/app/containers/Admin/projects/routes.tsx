@@ -506,6 +506,8 @@ const projectEventsEditRoute = createRoute({
 // --- Phases layout ---
 // Input manager search params (used by PostManager on ideas/proposals tabs).
 // These are raw string params; the hook useInputManagerSearchParams parses them.
+// The on/off filters are booleans: the router reads `true` in the URL as a
+// boolean, and writes a string "true" back quoted.
 const phasesSearchSchema = yup.object({
   sort: yup.string().oneOf(ideaSortValues).optional(),
   page: yup.string().optional(),
@@ -513,14 +515,14 @@ const phasesSearchSchema = yup.object({
   status: yup.string().optional(),
   topics: yup.string().optional(),
   // Only inputs without auto tags.
-  untagged: yup.string().oneOf(['true']).optional(),
+  untagged: yup.boolean().optional(),
   channel: yup.string().optional(),
   assignee: yup.string().optional(),
-  feedback_needed: yup.string().oneOf(['true', 'false']).optional(),
-  content_warnings: yup.string().oneOf(['true']).optional(),
-  likely_spam: yup.string().oneOf(['true']).optional(),
-  // A survey's deleted responses, in the bin.
-  deleted: yup.string().oneOf(['true']).optional(),
+  feedback_needed: yup.boolean().optional(),
+  content_warnings: yup.boolean().optional(),
+  likely_spam: yup.boolean().optional(),
+  // The deleted inputs, in the bin.
+  deleted: yup.boolean().optional(),
   source: yup.string().oneOf(['online', 'imported']).optional(),
   phase: yup.string().optional(),
   // Comma-separated input ids: the inputs an AI answer cites.
