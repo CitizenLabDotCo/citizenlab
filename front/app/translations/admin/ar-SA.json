@@ -2420,7 +2420,7 @@
   "app.containers.Admin.projects.project.participation.usersByAge": "المستخدمون حسب العمر",
   "app.containers.Admin.projects.project.participation.usersByGender": "المستخدمون حسب الجنس",
   "app.containers.Admin.projects.project.participation.usersSubtitle": "احصل على لمحة عامة عن المشاركين في هذا المشروع ممن لديهم حسابات. المشاركة المجهولة غير محسوبة.",
-  "app.containers.Admin.projects.project.participationDeviceDescription": "تسجيل الجهاز والمتصفح ونظام التشغيل الذي يستخدمه المشاركون عند مشاركتهم في هذا المشروع، مع معرف جهاز يكون هو نفسه للجهاز الواحد ضمن المشروع. يساعد ذلك في رصد الشخص الواحد الذي يشارك عدة مرات. لا يتم تخزين عناوين IP.",
+  "app.containers.Admin.projects.project.participationDeviceDescription2": "تسجيل نوع الجهاز والمتصفح ونظام التشغيل الذي يستخدمه المشاركون عند مشاركتهم في هذا المشروع، مع معرّف للجهاز يساعد في رصد مشاركة الشخص الواحد لعدة مرات. لا يتم تخزين عناوين IP.",
   "app.containers.Admin.projects.project.participationDeviceTitle": "جهاز المشارك",
   "app.containers.Admin.projects.project.participationLocationDescription": "تسجيل الموقع التقريبي (المدينة والمنطقة والبلد) للمشاركين عند مشاركتهم في هذا المشروع. لا يتم تخزين عناوين IP.",
   "app.containers.Admin.projects.project.participationLocationTitle": "موقع المشارك",
