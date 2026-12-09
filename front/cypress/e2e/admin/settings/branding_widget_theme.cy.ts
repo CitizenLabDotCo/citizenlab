@@ -72,7 +72,7 @@ describe('Branding settings: widget theme', () => {
       .should('contain', ': 1');
   });
 
-  it('opens the contrast checks when one fails and points to the colour to change', () => {
+  it('flags a failing contrast check and points to the colour to change', () => {
     stubThemedWidgetsFlag(true);
     cy.visit('/admin/settings/branding');
 
@@ -83,7 +83,8 @@ describe('Branding settings: widget theme', () => {
 
     cy.get('[data-cy="e2e-color-tones"]')
       .contains('1 check below 4.5 : 1')
-      .should('be.visible');
+      .should('be.visible')
+      .click();
     cy.get('[data-cy="e2e-color-tones"]')
       .contains('button', 'Change the text color')
       .click();

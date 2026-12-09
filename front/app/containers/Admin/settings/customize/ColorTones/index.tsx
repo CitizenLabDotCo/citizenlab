@@ -34,7 +34,7 @@ const ColorTones = ({ colors, widgetTheme }: Props) => {
   const secondary = generateTones(colors.color_secondary);
   const text = generateTones(colors.color_text)?.exact;
 
-  // A colour being typed in is not a full hex code yet.
+  // A colour can be a value the tones cannot be worked out from, such as `transparent`.
   if (!themedWidgetsEnabled || !primary || !secondary || !text) return null;
 
   const palette: Palette = {

@@ -106,11 +106,11 @@ export default defineMessages({
   checksBelowMinimum: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.checksBelowMinimum',
     defaultMessage:
-      '{count, plural, one {# check} other {# checks}} below {minimum} : 1',
+      '{count, plural, one {# check} other {# checks}} below {minimum, number} : 1',
   },
   belowMinimum: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.belowMinimum',
-    defaultMessage: 'Below {minimum} : 1.',
+    defaultMessage: 'Below {minimum, number} : 1.',
   },
   changeTextColor: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.changeTextColor',

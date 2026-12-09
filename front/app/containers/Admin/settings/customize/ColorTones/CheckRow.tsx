@@ -1,6 +1,14 @@
 import React from 'react';
 
-import { Box, Icon, Td, Tr, colors } from '@citizenlab/cl2-component-library';
+import {
+  Box,
+  Button,
+  Icon,
+  Td,
+  Th,
+  Tr,
+  colors,
+} from '@citizenlab/cl2-component-library';
 import styled from 'styled-components';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
@@ -13,14 +21,16 @@ const RatioCell = styled(Td)`
   vertical-align: top;
 `;
 
-const LinkButton = styled.button`
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+// A row header that looks like the other cells. The table draws row lines under td cells
+// only, so this one draws its own.
+const NameCell = styled(Th)`
+  text-align: start;
+  font-weight: normal;
+  border-bottom: 1px solid ${colors.grey200};
+
+  tr:last-child > & {
+    border-bottom: none;
+  }
 `;
 
 interface Props {
@@ -34,7 +44,13 @@ const CheckRow = ({ check }: Props) => {
   // Focusing a colour field opens its picker.
   const goToField = () => {
     const field = document.getElementById(check.fieldId);
-    field?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    field?.scrollIntoView({
+      block: 'center',
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
     field?.focus({ preventScroll: true });
   };
 
@@ -42,7 +58,8 @@ const CheckRow = ({ check }: Props) => {
     <FormattedMessage
       {...messages.ratio}
       values={{
-        ratio: formatNumber(check.ratio, {
+        // Rounded down, so a ratio just under the minimum does not read as the minimum.
+        ratio: formatNumber(Math.floor(check.ratio * 10) / 10, {
           minimumFractionDigits: 1,
           maximumFractionDigits: 1,
         }),
@@ -52,20 +69,34 @@ const CheckRow = ({ check }: Props) => {
 
   return (
     <Tr>
-      <Td py="8px" color={colors.textSecondary}>
+      <NameCell scope="row" py="8px" color={colors.textSecondary}>
         <FormattedMessage {...check.name} />
         {fails && (
-          <Box mt="4px">
+          <Box
+            mt="4px"
+            display="flex"
+            flexWrap="wrap"
+            alignItems="baseline"
+            gap="4px"
+          >
             <FormattedMessage
               {...messages.belowMinimum}
               values={{ minimum: MIN_CONTRAST }}
-            />{' '}
-            <LinkButton type="button" onClick={goToField}>
+            />
+            <Button
+              buttonStyle="text"
+              type="button"
+              padding="0px"
+              fontSize="inherit"
+              textDecoration="underline"
+              textDecorationHover="underline"
+              onClick={goToField}
+            >
               <FormattedMessage {...check.fixLabel} />
-            </LinkButton>
+            </Button>
           </Box>
         )}
-      </Td>
+      </NameCell>
       <RatioCell py="8px">
         <Box
           display="flex"

@@ -10,6 +10,7 @@ import {
   colors,
 } from '@citizenlab/cl2-component-library';
 
+import { ScreenReaderOnly } from 'utils/a11y';
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import { contrastRatio } from 'utils/colorTones';
 
@@ -21,7 +22,8 @@ interface Props {
   palette: Palette;
 }
 
-// The colour pairs the sample blocks use for text and buttons.
+// The colour pairs the sample blocks use for text and buttons, and the text colour on
+// both Soft tones, as a block can sit in either colour family.
 const ContrastChecks = ({ palette }: Props) => {
   const { formatMessage } = useIntl();
   const { primary, secondary, text } = palette;
@@ -68,13 +70,11 @@ const ContrastChecks = ({ palette }: Props) => {
 
   return (
     <CollapsibleContainer
-      // Remounting opens the checks when one starts to fail, and closes them
-      // again once they all pass.
-      key={failing > 0 ? 'failing' : 'passing'}
-      isOpenByDefault={failing > 0}
       title={
         <Box as="span" display="inline-flex" alignItems="center" gap="12px">
           {formatMessage(messages.contrastChecks)}
+          {/* Spoken between the two parts, which only a gap separates on screen. */}
+          {failing > 0 && <ScreenReaderOnly>: </ScreenReaderOnly>}
           {failing > 0 && (
             <Box as="span" display="inline-flex" alignItems="center" gap="8px">
               <Icon name="alert-circle" fill={colors.error} />
