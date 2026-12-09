@@ -20,13 +20,11 @@ const useListedIdeas = (
 
   const ideas = data?.pages.flatMap((page) => page.data);
 
-  // Resolves with the whole list once the next page is in, or right away
-  // when there is none or it is already on its way.
+  // Resolves with the whole list once the next page is in. While that page
+  // is on its way, a call waits for it instead of asking again.
   const loadMore = async (): Promise<IIdeaData[] | undefined> => {
-    if (!hasNextPage || isFetchingNextPage || isPlaceholderData) {
-      return undefined;
-    }
-    const result = await fetchNextPage();
+    if (!hasNextPage || isPlaceholderData) return undefined;
+    const result = await fetchNextPage({ cancelRefetch: false });
     return result.data?.pages.flatMap((page) => page.data);
   };
 
