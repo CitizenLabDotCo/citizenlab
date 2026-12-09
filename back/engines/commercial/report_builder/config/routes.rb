@@ -6,6 +6,7 @@ ReportBuilder::Engine.routes.draw do
       resources :reports, only: %i[index show create destroy update] do
         member do
           get :layout
+          get :edits
           post :copy
           post :generate
           post :cancel_generation

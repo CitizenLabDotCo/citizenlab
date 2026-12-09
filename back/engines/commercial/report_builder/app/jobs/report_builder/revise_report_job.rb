@@ -91,6 +91,7 @@ module ReportBuilder
       raise ActiveRecord::RecordInvalid, report unless ReportSaver.new(report, tracker.owner).save
 
       run_record.applied!
+      SideFxReportService.new.after_revise(report, tracker.owner)
     end
 
     # The model's own closing sentence when it finished; a plain account of what

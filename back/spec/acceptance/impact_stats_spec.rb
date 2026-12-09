@@ -8,8 +8,13 @@ require 'rspec_api_documentation/dsl'
 resource 'Impact stats', :clear_cache do
   explanation <<~DESC
     Counts for the Impact stats widget, shown to any visitor. They count only projects any
-    visitor can see, and are refreshed every five minutes. Only available with the
-    themed_widgets feature on.
+    visitor can see. Only available with the themed_widgets feature on.
+
+    The figures are usually at most five minutes old. While another request is
+    recalculating them, the previous figures come back with refreshing set to true, and
+    asking again a few seconds later usually gets the new ones. A recalculation that fails
+    or runs long keeps the previous figures for longer, so a client should stop asking
+    after a few tries. calculated_at is when the figures were calculated.
   DESC
 
   before do
@@ -32,8 +37,17 @@ resource 'Impact stats', :clear_cache do
     example_request 'Get the Impact stats figures of the platform' do
       assert_status 200
       expect(response_data[:type]).to eq 'impact_stats'
-      expect(response_data[:attributes].keys).to match_array(ImpactStatsService::FIGURES)
+      expect(response_data[:attributes].keys).to match_array(ImpactStatsService::FIGURES + %i[calculated_at refreshing])
       expect(response_data[:attributes][:ideas]).to eq 1
+    end
+
+    example 'Say when the figures were calculated, and that they are not being refreshed', document: false do
+      freeze_time do
+        do_request
+
+        expect(response_data[:attributes][:calculated_at]).to eq Time.current.iso8601(3)
+        expect(response_data[:attributes][:refreshing]).to be false
+      end
     end
 
     example 'Get the figures including link-only projects' do

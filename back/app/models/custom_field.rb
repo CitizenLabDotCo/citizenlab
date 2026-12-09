@@ -497,6 +497,8 @@ class CustomField < ApplicationRecord
   def initialize_dup(other)
     super
     @logic = other.logic.deep_dup
+    # dup copies the memoized strategy, which belongs to the original field and its input type.
+    @input_type_strategy = nil
   end
 end
 
