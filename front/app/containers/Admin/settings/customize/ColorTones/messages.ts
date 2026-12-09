@@ -1,14 +1,14 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  title: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.title',
-    defaultMessage: 'Tones for new blocks',
+  title2: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.title2',
+    defaultMessage: 'Tones for themed widgets',
   },
-  description: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.description',
+  description2: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.description2',
     defaultMessage:
-      'We create these from your Primary and Secondary colors, so every block you add in the page builder matches your brand. To change them, change a color above.',
+      'We create these from your Primary and Secondary colors, so every widget you add in the page builder matches your brand. To change them, change a color above.',
   },
   pale: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.pale',
@@ -34,10 +34,10 @@ export default defineMessages({
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.secondary',
     defaultMessage: 'Secondary',
   },
-  samplesCaption: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.samplesCaption',
+  samplesCaption2: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.samplesCaption2',
     defaultMessage:
-      'Two sample blocks with your colors and theme. Each block stays in one color family, and your Secondary color is the accent.',
+      'Two sample widgets with your colors and theme. Each widget stays in one color family, and your Secondary color is the accent.',
   },
   lightBlockTitle2: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.lightBlockTitle2',

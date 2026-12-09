@@ -50,10 +50,10 @@ const ColorTones = ({ colors, widgetTheme }: Props) => {
   return (
     <SectionField data-cy="e2e-color-tones">
       <SubSectionTitle>
-        <FormattedMessage {...messages.title} />
+        <FormattedMessage {...messages.title2} />
       </SubSectionTitle>
       <Text mt="0px" mb="0px" color="textSecondary">
-        <FormattedMessage {...messages.description} />
+        <FormattedMessage {...messages.description2} />
       </Text>
       <ToneTable primary={primary} secondary={secondary} />
       <SampleBlocks
@@ -62,7 +62,7 @@ const ColorTones = ({ colors, widgetTheme }: Props) => {
         hasCustomFont={hasCustomFont}
       />
       <Text mt="8px" mb="0px" color="textSecondary">
-        <FormattedMessage {...messages.samplesCaption} />
+        <FormattedMessage {...messages.samplesCaption2} />
       </Text>
       <ContrastChecks palette={palette} />
     </SectionField>
