@@ -104,8 +104,11 @@ class ParticipantsService
     end
   end
 
+  # Also clears the cached participants, so an input moved to or out of the bin
+  # changes who shows as a participant at once.
   def clear_project_participants_count_cache(project)
     Rails.cache.delete("#{project.cache_key}/participant_count")
+    Rails.cache.delete("#{project.cache_key}/participant_ids")
   end
 
   # Returns the total count of all folder participants including anonymous posts - cached
