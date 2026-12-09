@@ -261,6 +261,23 @@ resource 'InputTopics' do
         expect { InputTopic.find(id) }.to raise_error(ActiveRecord::RecordNotFound)
         expect(InputTopic.count).to eq(old_count - 1)
       end
+
+      context 'with a subtopic' do
+        let(:parent) { create(:input_topic, project: project) }
+        let(:input_topic) { create(:input_topic, project: project, parent:) }
+
+        example 'Delete a subtopic: its inputs move to the parent, keeping who tagged them', document: false do
+          by_ai = create(:idea, project: project)
+          by_resident = create(:idea, project: project)
+          IdeasInputTopic.create!(idea: by_ai, input_topic:, auto_tagging_method: 'nlp_topic')
+          IdeasInputTopic.create!(idea: by_resident, input_topic:, source: 'resident')
+
+          do_request
+          assert_status(200)
+          expect(parent.ideas_input_topics.to_h { |tagging| [tagging.idea_id, [tagging.source, tagging.auto_tagging_method]] })
+            .to eq(by_ai.id => %w[ai nlp_topic], by_resident.id => ['resident', nil])
+        end
+      end
     end
   end
 

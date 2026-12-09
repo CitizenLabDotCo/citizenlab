@@ -8,7 +8,7 @@ class IdeasInputTopicPolicy < ApplicationPolicy
     def resolve
       return scope.all if active? && admin?
 
-      manual = scope.where(auto_tagging_method: nil)
+      manual = scope.by_people
       return manual if !active?
 
       moderated_inputs = Idea.where(project: UserRoleService.new.moderatable_projects(user))

@@ -63,7 +63,7 @@ class InputTopicMergeService
     existing = IdeasInputTopic.find_by(idea_id: tagging.idea_id, input_topic: into)
 
     if existing
-      existing.update!(auto_tagging_method: nil) if existing.auto? && !tagging.auto?
+      existing.update!(auto_tagging_method: nil, source: tagging.source) if existing.auto? && !tagging.auto?
       tagging.destroy!
       false
     else

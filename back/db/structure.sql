@@ -3444,7 +3444,8 @@ CREATE TABLE public.ideas_input_topics (
     input_topic_id uuid NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    auto_tagging_method character varying
+    auto_tagging_method character varying,
+    source character varying DEFAULT 'manager'::character varying NOT NULL
 );
 
 
@@ -11748,6 +11749,7 @@ ALTER TABLE ONLY public.analysis_questions
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209140000'),
 ('20261209130000'),
 ('20261209120100'),
 ('20261209100300'),

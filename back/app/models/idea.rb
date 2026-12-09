@@ -97,6 +97,10 @@ class Idea < ApplicationRecord
   # written by admins hold one.
   BODY_SANITIZE_FEATURES = %i[title alignment list decoration link button image video].freeze
 
+  # Who sets the tags the form assigns: 'resident' or 'manager' (see
+  # IdeasInputTopic#source). Not stored.
+  attr_accessor :tagging_source
+
   attr_accessor :request # Non persisted attribute to store request to be used by EveryoneTrackingService
 
   slug from: proc { |idea| idea&.participation_method_on_creation&.generate_slug(idea) }

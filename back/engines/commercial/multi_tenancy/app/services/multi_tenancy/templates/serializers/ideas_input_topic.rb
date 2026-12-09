@@ -7,7 +7,7 @@ module MultiTenancy
         include Core
 
         ref_attributes %i[idea input_topic]
-        attributes %i[auto_tagging_method]
+        attributes %i[auto_tagging_method source]
       end
     end
   end

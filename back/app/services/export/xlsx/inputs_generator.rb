@@ -60,7 +60,7 @@ module Export
 
       # The author's own copy, so it leaves out the internal tags and the auto tags.
       def generate_input_sheet(workbook, input)
-        manual_topic_ids = input.ideas_input_topics.where(auto_tagging_method: nil).select(:input_topic_id)
+        manual_topic_ids = input.ideas_input_topics.by_people.select(:input_topic_id)
         ActiveRecord::Associations::Preloader.new(
           records: [input], associations: :input_topics, scope: InputTopic.publicly_visible.where(id: manual_topic_ids)
         ).call
