@@ -175,8 +175,8 @@ describe AIAssistant::ToolCallDecider do
       using RSpec::Parameterized::TableSyntax
 
       where(:case_name, :given_answers) do
-        'one question'   | [{ 'question' => 'Who is it for?', 'answer' => %w[Youth] }]
-        'every question' | []
+        'one question'   | [{ 'question' => 'When should it start?', 'answer' => 'Soon' }, { 'question' => 'Who is it for?', 'answer' => [] }]
+        'every question' | [{ 'question' => 'When should it start?', 'answer' => '' }, { 'question' => 'Who is it for?', 'answer' => [] }]
       end
 
       with_them do
@@ -190,10 +190,12 @@ describe AIAssistant::ToolCallDecider do
       end
     end
 
-    context 'with answers that do not match the questions' do
+    context 'with answers that do not answer each question once' do
       using RSpec::Parameterized::TableSyntax
 
       where(:case_name, :invalid_answers) do
+        'no answers'        | []
+        'a missing answer'  | [{ 'question' => 'When should it start?', 'answer' => 'Soon' }]
         'a repeated answer' | [{ 'question' => 'When should it start?', 'answer' => 'Soon' }, { 'question' => 'When should it start?', 'answer' => 'Later' }]
         'no question'       | [{ 'answer' => 'Soon' }, { 'question' => 'Who is it for?', 'answer' => %w[Youth] }]
         'another question'  | [{ 'question' => 'Where will it run?', 'answer' => 'Online' }, { 'question' => 'Who is it for?', 'answer' => %w[Youth] }]
@@ -212,10 +214,10 @@ describe AIAssistant::ToolCallDecider do
 
       where(:case_name, :start_answer, :audience_answer) do
         'a blank answer'                     | ' '      | %w[Youth]
+        'a null answer'                      | nil      | %w[Youth]
         'a list for a single-choice answer'  | %w[Soon] | %w[Youth]
         'a number'                           | 3        | %w[Youth]
         'a string for a multi-select answer' | 'Soon'   | 'Youth'
-        'an empty list'                      | 'Soon'   | []
         'a blank item in the list'           | 'Soon'   | ['Youth', ' ']
       end
 

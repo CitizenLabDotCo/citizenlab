@@ -50,8 +50,8 @@ module AIAssistant
     def valid_answers?(answers)
       questions = @tool_call.arguments['questions'].index_by { |question| question['question'] }
       answered = answers.pluck('question')
-      # A skipped question is left out. The others get one answer each.
-      return false unless answered.all? { |text| questions.key?(text) } && answered.uniq.size == answered.size
+      # Every question gets exactly one answer, which is empty if the user skipped it.
+      return false unless answered.size == questions.size && answered.to_set == questions.keys.to_set
 
       answers.all? do |answer|
         question = questions[answer['question']]
@@ -60,11 +60,12 @@ module AIAssistant
     end
 
     # A multi-select question takes a list, so a comma in a written answer can't split it.
+    # A skipped question has an empty answer: an empty list or an empty string.
     def valid_answer?(answer, multi_select:)
       if multi_select
-        answer.is_a?(Array) && answer.present? && answer.all? { |text| non_blank_string?(text) }
+        answer.is_a?(Array) && answer.all? { |text| non_blank_string?(text) }
       else
-        non_blank_string?(answer)
+        answer == '' || non_blank_string?(answer)
       end
     end
 

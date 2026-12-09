@@ -114,9 +114,9 @@ resource 'AI assistant tool calls' do
   post 'web_api/v1/ai_assistant_tool_calls/:id/answer' do
     with_options scope: :ai_assistant_tool_call do
       parameter :answers, <<~DESC.squish, required: true
-        One answer to each question the user didn't skip, with the question and the answer. The answer
-        to a multi-select question is a list of strings: the options picked and any text the user wrote.
-        Other answers are one string.
+        One answer to each question, with the question and the answer. The answer to a
+        multi-select question is a list of strings: the options picked and any text the user wrote.
+        Other answers are one string. A skipped question has an empty list or an empty string.
       DESC
     end
 
@@ -152,10 +152,14 @@ resource 'AI assistant tool calls' do
       end
 
       example 'Skip every question', document: false do
-        do_request(ai_assistant_tool_call: { answers: [] })
+        skipped = [
+          { question: 'When should it start?', answer: '' },
+          { question: 'Who is it for?', answer: [] }
+        ]
+        do_request(ai_assistant_tool_call: { answers: skipped })
 
         assert_status 200
-        expect(response_data[:attributes]).to include(status: 'executed', answers: [])
+        expect(response_data[:attributes]).to include(status: 'executed', answers: skipped)
       end
 
       example '[error] Answer questions that were not asked', document: false do
