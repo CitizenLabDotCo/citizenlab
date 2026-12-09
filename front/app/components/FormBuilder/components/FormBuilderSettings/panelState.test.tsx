@@ -103,7 +103,10 @@ const Harness = ({
 }: HarnessProps) => {
   const { formatMessage } = useIntl();
   const schema = useMemo(
-    () => createValidationSchema(formatMessage),
+    () =>
+      createValidationSchema(formatMessage, {
+        displayConditionsEnabled: true,
+      }),
     [formatMessage]
   );
   const [fields, setFields] = useState(initialFields);

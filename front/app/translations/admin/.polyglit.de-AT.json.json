@@ -7539,6 +7539,11 @@
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
   },
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": {
+    "state": "verified",
+    "verified_at": "2026-12-08T14:13:25.735500Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",
@@ -13023,6 +13028,16 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.containers.Admin.projects.project.participationDeviceDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.237558Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.participationDeviceTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.237558Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.participationMethods": {
     "state": "verified",

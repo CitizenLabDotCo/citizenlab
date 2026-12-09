@@ -76,7 +76,7 @@ RSpec.describe FormLogic::Field do
 
     it 'gives the logic operators of its input type' do
       expect(field('input_type' => 'select').logic_operators).to eq(%w[one_of none_of present absent])
-      expect(field('input_type' => 'text').logic_operators).to eq([])
+      expect(field('input_type' => 'text').logic_operators).to eq(%w[present absent])
       expect(field('input_type' => 'unknown_type').logic_operators).to eq([])
     end
   end

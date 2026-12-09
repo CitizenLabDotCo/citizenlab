@@ -187,6 +187,24 @@ fi-FI:
       logic_if_not_answered_go_to: Jos et vastannut kysymykseen %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
       logic_no_further_questions: Vastaustesi perusteella sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_section: Osio %{letter}
+      logic_show_question_if_absent: Vastaa tähän kysymykseen vain, jos <strong>et</strong> vastannut kysymykseen %{question}.
+      logic_show_question_if_answered_option: Vastaa tähän kysymykseen vain, jos vastasit <strong>%{option}</strong> kysymykseen %{question}.
+      logic_show_question_if_answered_other_than_option: Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}, mutta <strong>et</strong> vaihtoehdolla <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Vastaa tähän kysymykseen vain, jos valitsit nämä kaikki kysymykseen %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Vastaa tähän kysymykseen vain, jos valitsit vähintään yhden seuraavista kysymykseen %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Vastaa tähän kysymykseen vain, jos vastauksesi kysymykseen %{question} oli jokin seuraavista: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}.
+      logic_show_question_if_ticked_option: Vastaa tähän kysymykseen vain, jos valitsit vaihtoehdon <strong>%{option}</strong> kysymykseen %{question}.
+      logic_show_section_if_absent: Täytä tämä osio vain, jos <strong>et</strong> vastannut kysymykseen %{question}.
+      logic_show_section_if_answered_option: Täytä tämä osio vain, jos vastasit <strong>%{option}</strong> kysymykseen %{question}.
+      logic_show_section_if_answered_other_than_option: Täytä tämä osio vain, jos vastasit kysymykseen %{question}, mutta <strong>et</strong> vaihtoehdolla <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Täytä tämä osio vain, jos valitsit nämä kaikki kysymykseen %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Täytä tämä osio vain, jos valitsit vähintään yhden seuraavista kysymykseen %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Täytä tämä osio vain, jos vastasit kysymykseen %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Täytä tämä osio vain, jos vastauksesi kysymykseen %{question} oli jokin seuraavista: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Täytä tämä osio vain, jos vastasit kysymykseen %{question}.
+      logic_show_section_if_ticked_option: Täytä tämä osio vain, jos valitsit vaihtoehdon <strong>%{option}</strong> kysymykseen %{question}.
       matrix_print_description: Merkitse jokaiselle riville yksi ympyrä ristillä osoittaaksesi mieltymyksesi.
       multipoint_print_description: Merkitse rasti (X) alla olevaan karttaan jokaisen lisättävän sijainnin kohdalle.
       optional: valinnainen
@@ -440,6 +458,10 @@ fi-FI:
       manual_votes: Offline-äänet
       neutral_reactions_count: Epävarma
       participants: Osallistujat
+      participation_device_browser: Osallistujan selain
+      participation_device_hash: Osallistujan laitetunnus
+      participation_device_os: Osallistujan käyttöjärjestelmä
+      participation_device_type: Osallistujan laitetyyppi
       participation_location_city: Osallistujan kaupunki
       participation_location_country: Osallistujan maa
       participation_location_latitude: Osallistujan leveysaste

@@ -13,14 +13,15 @@ RSpec.describe InputTypeStrategy::Base do
       'multiselect_image' => multiple_choice,
       'linear_scale' => scale,
       'rating' => scale,
-      'ranking' => %w[present absent]
+      'page' => [],
+      'checkbox' => []
     }
 
     Rails.root.glob('lib/input_type_strategy/*.rb').map { |file| File.basename(file, '.rb') }.excluding('base').each do |input_type|
-      it "is #{expected.fetch(input_type, []).inspect} for #{input_type}" do
+      it "is #{expected.fetch(input_type, %w[present absent]).inspect} for #{input_type}" do
         strategy = "InputTypeStrategy::#{input_type.camelize}".constantize.new(nil)
 
-        expect(strategy.logic_operators).to eq(expected.fetch(input_type, []))
+        expect(strategy.logic_operators).to eq(expected.fetch(input_type, %w[present absent]))
       end
     end
 

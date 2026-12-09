@@ -127,6 +127,26 @@ RSpec.describe FormLogic::Store do
       expect(described_class.read(form)).to eq(logic)
     end
 
+    it 'round-trips a page display rule next to the page jumps, owned by the page as a field' do
+      logic = {
+        page2.id => { 'jumps' => [{ 'when' => { 'field' => satisfied.id, 'op' => 'eq', 'value' => 5 }, 'goto' => page4.id }] },
+        page3.id => {
+          'display' => { 'any' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }, { 'field' => satisfied.id, 'op' => 'lte', 'value' => 2 }] },
+          'next' => FormLogic::END_TARGET
+        }
+      }
+
+      described_class.write!(form, fields, logic)
+
+      expect(rows.map { |row| row.slice(:owner, :action, :match) }).to contain_exactly(
+        { owner: page2.id, action: 'jump', match: 'all' },
+        { owner: page3.id, action: 'jump', match: 'all' },
+        { owner: page3.id, action: 'display', match: 'any' }
+      )
+      expect(FormLogicRule.find_by(action: 'display')).to have_attributes(jump_from_page_id: nil, field_id: page3.id)
+      expect(described_class.read(form)).to eq(logic)
+    end
+
     it 'drops a rule on a question that is not in the form, and an option list without known options' do
       logic = { page1.id => { 'jumps' => [
         { 'when' => { 'field' => SecureRandom.uuid, 'op' => 'present' }, 'goto' => page3.id },

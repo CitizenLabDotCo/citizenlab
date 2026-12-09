@@ -6,7 +6,10 @@
 # Included by the create_project and update_project runners.
 module McpServer::ProjectFeatureGuard
   # Tracking settings and the feature each needs.
-  TRACKING_SETTINGS = { track_participation_location: 'participation_location_tracking' }.freeze
+  TRACKING_SETTINGS = {
+    track_participation_location: 'participation_location_tracking',
+    track_participation_device: 'participation_device_tracking'
+  }.freeze
 
   private
 

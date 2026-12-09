@@ -132,6 +132,11 @@
       div.page {
         margin-right: 30px;
       }
+      div.display-instruction {
+        margin: 4px 0 8px;
+        font-style: italic;
+        p { margin: 0; line-height: 1.6; }
+      }
       div.logic-instructions {
         margin-top: 10px;
         margin-left: 30px;
@@ -187,6 +192,9 @@
     <% if field[:input_type] == 'page' %>
       <div class="page" id="<%= field[:id] %>">
         <h2><%= field[:title] %></h2>
+        <% if field[:display_instruction].present? %>
+          <div class="display-instruction"><p><%== field[:display_instruction] %></p></div>
+        <% end %>
         <%= sanitize field[:description] %>
 
         <% if field[:map_url] %>
@@ -209,6 +217,9 @@
               <% end %>
             </span>
           </h3>
+        <% end %>
+        <% if field[:display_instruction].present? %>
+          <div class="display-instruction"><p><%== field[:display_instruction] %></p></div>
         <% end %>
         <div class="content">
           <%== sanitize field[:description] %>

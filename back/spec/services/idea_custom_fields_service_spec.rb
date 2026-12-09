@@ -424,6 +424,30 @@ describe IdeaCustomFieldsService do
       expect(fields[0].logic).to eq({ 'jumps' => [jump(fields[1], :one_of, [fields[1].options.first.id], goto: 'end')], 'next' => 'end' })
     end
 
+    it 'points the display conditions of questions and pages at the copies' do
+      page1 = create(:custom_field_page, resource: custom_form)
+      select_field = create(:custom_field_select, :with_options, resource: custom_form)
+      multiselect_field = create(:custom_field_multiselect, :with_options, resource: custom_form)
+      text_field = create(:custom_field_text, resource: custom_form)
+      page2 = create(:custom_field_page, resource: custom_form)
+      store_logic(custom_form, {
+        text_field.id => { 'display' => { 'any' => [
+          { 'field' => select_field.id, 'op' => 'one_of', 'value' => [select_field.options.last.id] },
+          { 'field' => multiselect_field.id, 'op' => 'contains_any', 'value' => [multiselect_field.options.first.id] }
+        ] } },
+        page2.id => { 'display' => { 'field' => select_field.id, 'op' => 'present' } }
+      })
+
+      fields = service.duplicate_all_fields
+
+      expect(fields.map(&:id)).not_to include(page1.id, select_field.id, multiselect_field.id, text_field.id, page2.id)
+      expect(fields[3].logic).to eq({ 'display' => { 'any' => [
+        { 'field' => fields[1].id, 'op' => 'one_of', 'value' => [fields[1].options.last.id] },
+        { 'field' => fields[2].id, 'op' => 'contains_any', 'value' => [fields[2].options.first.id] }
+      ] } })
+      expect(fields[4].logic).to eq({ 'display' => { 'field' => fields[1].id, 'op' => 'present' } })
+    end
+
     describe 'remove_ignored_update_params' do
       it 'removes code and input_type from params for updating' do
         params = {

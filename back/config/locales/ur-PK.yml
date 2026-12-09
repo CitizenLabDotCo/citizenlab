@@ -187,6 +187,24 @@ ur-PK:
       logic_if_not_answered_go_to: اگر آپ نے سوال %{question} کا جواب نہیں دیا، تو آگے <strong>%{section}</strong> پر جائیں۔
       logic_no_further_questions: آپ کے جوابات کی بنیاد پر، آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
       logic_section: سیکشن %{letter}
+      logic_show_question_if_absent: صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کا جواب <strong>نہیں</strong> دیا ہے۔
+      logic_show_question_if_answered_option: صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> جواب دیا ہے۔
+      logic_show_question_if_answered_other_than_option: صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کا جواب دیا ہے، لیکن <strong>%{option}</strong> کے ساتھ <strong>نہیں</strong>۔
+      logic_show_question_if_contains_all: 'صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کے لیے ان تمام کا انتخاب کیا ہے: <strong>%{options}</strong>۔'
+      logic_show_question_if_contains_any: 'اس سوال کا جواب صرف تب دیں اگر آپ نے سوال %{question} کے لیے ان میں سے کم از کم ایک کو نشان زد کیا ہو: <strong>%{options}</strong>۔'
+      logic_show_question_if_none_of: 'صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کا جواب دیا ہے، لیکن ان میں سے کسی کے ساتھ نہیں: <strong>%{options}</strong>۔'
+      logic_show_question_if_one_of: 'صرف اس صورت میں اس سوال کا جواب دیں اگر سوال %{question} کے لیے آپ کا جواب ان میں سے ایک تھا: <strong>%{options}</strong>۔'
+      logic_show_question_if_present: صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کا جواب دیا ہے۔
+      logic_show_question_if_ticked_option: صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> کا انتخاب کیا ہے۔
+      logic_show_section_if_absent: یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} کا جواب <strong>نہیں</strong> دیا ہو۔
+      logic_show_section_if_answered_option: یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> جواب دیا ہو۔
+      logic_show_section_if_answered_other_than_option: صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کا جواب دیا ہے، لیکن <strong>%{option}</strong> کے ساتھ <strong>نہیں</strong>۔
+      logic_show_section_if_contains_all: 'صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کے لیے ان تمام کا انتخاب کیا ہے: <strong>%{options}</strong>۔'
+      logic_show_section_if_contains_any: 'صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کے لیے ان میں سے کم از کم ایک کا انتخاب کیا ہے: <strong>%{options}</strong>۔'
+      logic_show_section_if_none_of: 'صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کا جواب دیا ہے، لیکن ان میں سے کسی کے ساتھ نہیں: <strong>%{options}</strong>۔'
+      logic_show_section_if_one_of: 'صرف اس صورت میں یہ حصہ پُر کریں اگر سوال %{question} کے لیے آپ کا جواب ان میں سے ایک تھا: <strong>%{options}</strong>۔'
+      logic_show_section_if_present: صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کا جواب دیا ہے۔
+      logic_show_section_if_ticked_option: صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> کا انتخاب کیا ہے۔
       matrix_print_description: ہر قطار کے لیے، اپنی ترجیح کی نشاندہی کرنے کے لیے ایک دائرے کو کراس سے نشان زد کریں۔
       multipoint_print_description: براہ کرم ہر اس مقام کے لیے نیچے نقشے پر X کا نشان لگائیں جسے آپ شامل کرنا چاہتے ہیں۔
       optional: اختیاری
@@ -440,6 +458,10 @@ ur-PK:
       manual_votes: آف لائن ووٹ
       neutral_reactions_count: بے یقینی
       participants: شرکاء
+      participation_device_browser: شریک کا براؤزر
+      participation_device_hash: شریک کے آلے کی آئی ڈی
+      participation_device_os: شریک کا آپریٹنگ سسٹم
+      participation_device_type: شریک کے آلے کی قسم
       participation_location_city: شریک کا شہر
       participation_location_country: شریک کا ملک
       participation_location_latitude: شریک کا عرضِ بلد

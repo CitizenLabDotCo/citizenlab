@@ -187,6 +187,24 @@ ca-ES:
       logic_if_not_answered_go_to: Si no heu respost a la pregunta %{question}, aneu a <strong>%{section}</strong> a continuació.
       logic_no_further_questions: Segons les vostres respostes, <strong>no cal</strong> que respongueu cap més pregunta.
       logic_section: Secció %{letter}
+      logic_show_question_if_absent: Responeu aquesta pregunta només si <strong>no</strong> heu respost la pregunta %{question}.
+      logic_show_question_if_answered_option: Responeu aquesta pregunta només si heu respost <strong>%{option}</strong> a la pregunta %{question}.
+      logic_show_question_if_answered_other_than_option: Responeu aquesta pregunta només si heu respost la pregunta %{question}, però <strong>no</strong> amb <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Responeu aquesta pregunta només si heu marcat totes aquestes opcions a la pregunta %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: "Respon aquesta pregunta només si has marcat almenys una d'aquestes opcions per a la pregunta %{question}: <strong>%{options}</strong>."
+      logic_show_question_if_none_of: 'Responeu aquesta pregunta només si heu respost la pregunta %{question}, però amb cap de les següents: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Responeu aquesta pregunta només si la vostra resposta a la pregunta %{question} ha estat una de les següents: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Responeu aquesta pregunta només si heu respost la pregunta %{question}.
+      logic_show_question_if_ticked_option: Responeu aquesta pregunta només si heu marcat <strong>%{option}</strong> a la pregunta %{question}.
+      logic_show_section_if_absent: Emplena aquesta secció només si <strong>no</strong> has respost a la pregunta %{question}.
+      logic_show_section_if_answered_option: Emplena aquesta secció només si has respost <strong>%{option}</strong> a la pregunta %{question}.
+      logic_show_section_if_answered_other_than_option: Ompliu aquesta secció només si heu respost la pregunta %{question}, però <strong>no</strong> amb <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Ompliu aquesta secció només si heu marcat totes aquestes opcions a la pregunta %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: "Ompliu aquesta secció només si heu marcat almenys una d'aquestes opcions a la pregunta %{question}: <strong>%{options}</strong>."
+      logic_show_section_if_none_of: 'Ompliu aquesta secció només si heu respost la pregunta %{question}, però amb cap de les següents: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Ompliu aquesta secció només si la vostra resposta a la pregunta %{question} ha estat una de les següents: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Ompliu aquesta secció només si heu respost la pregunta %{question}.
+      logic_show_section_if_ticked_option: Ompliu aquesta secció només si heu marcat <strong>%{option}</strong> a la pregunta %{question}.
       matrix_print_description: Per a cada fila, marqueu un cercle amb una creu per indicar la vostra preferència.
       multipoint_print_description: Dibuixa una X al mapa següent per a cada ubicació que vulguis afegir.
       optional: opcional
@@ -440,6 +458,10 @@ ca-ES:
       manual_votes: Vots fora de línia
       neutral_reactions_count: Insegur
       participants: Participants
+      participation_device_browser: Navegador del participant
+      participation_device_hash: ID del dispositiu del participant
+      participation_device_os: Sistema operatiu del participant
+      participation_device_type: Tipus de dispositiu del participant
       participation_location_city: Ciutat del participant
       participation_location_country: País del participant
       participation_location_latitude: Latitud del participant

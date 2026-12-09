@@ -297,6 +297,7 @@ DROP INDEX IF EXISTS public.index_permissions_custom_fields_on_permission_id;
 DROP INDEX IF EXISTS public.index_permissions_custom_fields_on_custom_field_id;
 DROP INDEX IF EXISTS public.index_permission_field;
 DROP INDEX IF EXISTS public.index_participation_locations_on_trackable;
+DROP INDEX IF EXISTS public.index_participation_devices_on_trackable;
 DROP INDEX IF EXISTS public.index_onboarding_campaign_dismissals_on_user_id;
 DROP INDEX IF EXISTS public.index_official_feedbacks_on_user_id;
 DROP INDEX IF EXISTS public.index_official_feedbacks_on_idea_id;
@@ -614,6 +615,7 @@ ALTER TABLE IF EXISTS ONLY public.phase_files DROP CONSTRAINT IF EXISTS phase_fi
 ALTER TABLE IF EXISTS ONLY public.permissions DROP CONSTRAINT IF EXISTS permissions_pkey;
 ALTER TABLE IF EXISTS ONLY public.permissions_custom_fields DROP CONSTRAINT IF EXISTS permissions_custom_fields_pkey;
 ALTER TABLE IF EXISTS ONLY public.participation_locations DROP CONSTRAINT IF EXISTS participation_locations_pkey;
+ALTER TABLE IF EXISTS ONLY public.participation_devices DROP CONSTRAINT IF EXISTS participation_devices_pkey;
 ALTER TABLE IF EXISTS ONLY public.static_pages DROP CONSTRAINT IF EXISTS pages_pkey;
 ALTER TABLE IF EXISTS ONLY public.static_page_files DROP CONSTRAINT IF EXISTS page_files_pkey;
 ALTER TABLE IF EXISTS ONLY public.onboarding_campaign_dismissals DROP CONSTRAINT IF EXISTS onboarding_campaign_dismissals_pkey;
@@ -794,6 +796,7 @@ DROP TABLE IF EXISTS public.phase_files;
 DROP TABLE IF EXISTS public.permissions_custom_fields;
 DROP TABLE IF EXISTS public.permissions;
 DROP TABLE IF EXISTS public.participation_locations;
+DROP TABLE IF EXISTS public.participation_devices;
 DROP TABLE IF EXISTS public.onboarding_campaign_dismissals;
 DROP TABLE IF EXISTS public.oauth_applications;
 DROP TABLE IF EXISTS public.oauth_access_tokens;
@@ -1606,7 +1609,8 @@ CREATE TABLE public.projects (
     track_participation_location boolean DEFAULT false NOT NULL,
     live_auto_input_topics_enabled boolean DEFAULT false NOT NULL,
     space_id uuid,
-    completed_setup_steps jsonb DEFAULT '[]'::jsonb NOT NULL
+    completed_setup_steps jsonb DEFAULT '[]'::jsonb NOT NULL,
+    track_participation_device boolean DEFAULT false NOT NULL
 );
 
 
@@ -3595,6 +3599,23 @@ CREATE TABLE public.onboarding_campaign_dismissals (
     campaign_name character varying NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL
+);
+
+
+--
+-- Name: participation_devices; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.participation_devices (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    trackable_type character varying NOT NULL,
+    trackable_id uuid NOT NULL,
+    device_hash character varying NOT NULL,
+    device_type character varying,
+    browser_name character varying,
+    os_name character varying,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
 );
 
 
@@ -6620,6 +6641,14 @@ ALTER TABLE ONLY public.static_pages
 
 
 --
+-- Name: participation_devices participation_devices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.participation_devices
+    ADD CONSTRAINT participation_devices_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: participation_locations participation_locations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8886,6 +8915,13 @@ CREATE INDEX index_onboarding_campaign_dismissals_on_user_id ON public.onboardin
 
 
 --
+-- Name: index_participation_devices_on_trackable; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_participation_devices_on_trackable ON public.participation_devices USING btree (trackable_type, trackable_id);
+
+
+--
 -- Name: index_participation_locations_on_trackable; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -11105,6 +11141,8 @@ INSERT INTO "schema_migrations" (version) VALUES
 ('20261130092521'),
 ('20261124133741'),
 ('20261113090000'),
+('20261111100100'),
+('20261111100000'),
 ('20261106130200'),
 ('20261106130100'),
 ('20261104124910'),

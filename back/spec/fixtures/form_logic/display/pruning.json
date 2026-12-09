@@ -1,0 +1,676 @@
+{
+  "description": "How display conditions are cleaned up when the form changes: run by FormLogic::Pruner (on save) and pruneDisplayConditions (in the builder). `expected` is each field's display condition afterwards, null when it is dropped.",
+  "cases": [
+    {
+      "description": "keeps a condition whose answers all still exist",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-a",
+                "q-b"
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "field": "q",
+          "op": "one_of",
+          "value": [
+            "q-a",
+            "q-b"
+          ]
+        }
+      }
+    },
+    {
+      "description": "drops a deleted answer from an is-one-of list",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-a",
+                "gone"
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "field": "q",
+          "op": "one_of",
+          "value": [
+            "q-a"
+          ]
+        }
+      }
+    },
+    {
+      "description": "drops an is-one-of condition whose answers are all gone",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "gone"
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": null
+      }
+    },
+    {
+      "description": "turns is-answered-but-not-with into is-answered when its answers are all gone",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "none_of",
+              "value": [
+                "gone"
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "field": "q",
+          "op": "present"
+        }
+      }
+    },
+    {
+      "description": "drops a deleted answer from an includes-any-of list",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "multiselect",
+          "options": [
+            {
+              "id": "m-a",
+              "key": "a"
+            },
+            {
+              "id": "m-b",
+              "key": "b"
+            },
+            {
+              "id": "m-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "op": "contains_any",
+              "value": [
+                "m-a",
+                "gone"
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "field": "m",
+          "op": "contains_any",
+          "value": [
+            "m-a"
+          ]
+        }
+      }
+    },
+    {
+      "description": "drops an includes-all-of condition when one of its answers is gone, because it can no longer hold",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "multiselect",
+          "options": [
+            {
+              "id": "m-a",
+              "key": "a"
+            },
+            {
+              "id": "m-b",
+              "key": "b"
+            },
+            {
+              "id": "m-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "op": "contains_all",
+              "value": [
+                "m-a",
+                "gone"
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": null
+      }
+    },
+    {
+      "description": "turns includes-something-other-than into is-answered when its answers are all gone",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "multiselect",
+          "options": [
+            {
+              "id": "m-a",
+              "key": "a"
+            },
+            {
+              "id": "m-b",
+              "key": "b"
+            },
+            {
+              "id": "m-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "op": "contains_other_than",
+              "value": [
+                "gone"
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "field": "m",
+          "op": "present"
+        }
+      }
+    },
+    {
+      "description": "drops a deleted scale value from a list",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "s",
+          "input_type": "linear_scale",
+          "maximum": 3
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "s",
+              "op": "one_of",
+              "value": [
+                2,
+                4
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "field": "s",
+          "op": "one_of",
+          "value": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "description": "drops a condition on a question that is not in the form",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "gone",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": null
+      }
+    },
+    {
+      "description": "drops a condition on a page",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "p1",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": null
+      }
+    },
+    {
+      "description": "drops a whole group when one of its parts goes",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "any": [
+                {
+                  "field": "q",
+                  "op": "present"
+                },
+                {
+                  "field": "gone",
+                  "op": "present"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": null
+      }
+    },
+    {
+      "description": "keeps a group whose parts all stay, narrowing its lists",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "u",
+          "input_type": "text"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a",
+                    "gone"
+                  ]
+                },
+                {
+                  "field": "u",
+                  "op": "present"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "all": [
+            {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-a"
+              ]
+            },
+            {
+              "field": "u",
+              "op": "present"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "keeps is-not-answered on a required question, which is unanswered when hidden or skipped",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "absent"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "field": "q",
+          "op": "absent"
+        }
+      }
+    },
+    {
+      "description": "keeps the condition of a page",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-b",
+                "gone"
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "p2": {
+          "field": "q",
+          "op": "one_of",
+          "value": [
+            "q-b"
+          ]
+        }
+      }
+    },
+    {
+      "description": "keeps a condition on a disabled question, which validation reports",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ],
+          "enabled": false
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "field": "q",
+          "op": "present"
+        }
+      }
+    }
+  ]
+}

@@ -37,7 +37,7 @@ export const convertCustomFieldsToNestedPages = (
   return nestedPagesData;
 };
 
-export const isNillish = (value: any) => {
+export const isUnanswered = (value: any) => {
   if (!value) return true;
   if (Array.isArray(value) && value.length === 0) return true;
   if (value.constructor === Object) {
@@ -52,7 +52,7 @@ export const hasUnansweredQuestions = (
   pageQuestions: IFlatCustomField[],
   formValues: Record<string, any>
 ): boolean => {
-  return pageQuestions.some((q) => isNillish(formValues[q.key]));
+  return pageQuestions.some((q) => isUnanswered(formValues[q.key]));
 };
 
 type GetFormCompletionPercentageParams = {
@@ -93,7 +93,7 @@ export function getFormCompletionPercentage({
   let indexOfLastFilledOutQuestion = -1;
 
   pageQuestions.forEach((field, index) => {
-    if (!isNillish(formValues[field.key])) {
+    if (!isUnanswered(formValues[field.key])) {
       indexOfLastFilledOutQuestion = index;
     }
   });

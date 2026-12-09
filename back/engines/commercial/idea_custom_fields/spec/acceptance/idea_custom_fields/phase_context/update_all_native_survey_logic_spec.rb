@@ -590,6 +590,20 @@ resource 'Idea Custom Fields' do
         expect(logic_errors).to eq({ '0': [{ error: 'unsupported_condition', path: 'jumps.0.when' }] })
       end
 
+      example '[error] Never stores a negated or nested display condition', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        cat_condition = cat_jump['when']
+        nested = { 'any' => [cat_condition, { 'all' => [cat_condition, { 'field' => scale_field.id, 'op' => 'present' }] }] }
+        do_request form_params(page3 => { logic: { display: nested } }, scale_field => { logic: { display: { 'not' => cat_condition } } })
+
+        assert_status 422
+        expect(logic_errors).to eq({
+          '3': [{ error: 'unsupported_condition', path: 'display' }],
+          '4': [{ error: 'unsupported_condition', path: 'display.any.1' }, { error: 'unsupported_condition', path: 'display' }]
+        })
+        expect(FormLogicRule.where(form: custom_form)).to be_empty
+      end
+
       example '[error] Rejects a comparison on a scale', document: false do
         do_request form_params(page2 => { logic: { jumps: [jump(scale_field, :gte, 3, goto: page3)] } })
 

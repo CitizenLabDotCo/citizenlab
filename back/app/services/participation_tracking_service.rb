@@ -2,8 +2,8 @@
 
 # The rules shared by every kind of participant tracking: when a participation
 # may be tracked, and which exports may include what was recorded. Each kind
-# (see ParticipationLocationService) also needs its own feature and project
-# setting to be on.
+# (see ParticipationLocationService and ParticipationDeviceService) also needs
+# its own feature and project setting to be on.
 class ParticipationTrackingService
   class << self
     def track?(trackable)
@@ -13,7 +13,10 @@ class ParticipationTrackingService
     # The tracking associations worth preloading for an export of the
     # project: only those whose columns the export can include.
     def export_includes(project)
-      ParticipationLocationService.exported_for?(project) ? [:participation_location] : []
+      [
+        (:participation_location if ParticipationLocationService.exported_for?(project)),
+        (:participation_device if ParticipationDeviceService.exported_for?(project))
+      ].compact
     end
 
     private

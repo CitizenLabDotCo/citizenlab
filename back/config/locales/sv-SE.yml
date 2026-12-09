@@ -187,6 +187,24 @@ sv-SE:
       logic_if_not_answered_go_to: Om du inte svarade på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
       logic_no_further_questions: Baserat på dina svar behöver du <strong>inte</strong> besvara fler frågor.
       logic_section: Avsnitt %{letter}
+      logic_show_question_if_absent: Besvara endast den här frågan om du <strong>inte</strong> besvarade fråga %{question}.
+      logic_show_question_if_answered_option: Besvara endast den här frågan om du svarade <strong>%{option}</strong> på fråga %{question}.
+      logic_show_question_if_answered_other_than_option: Besvara endast den här frågan om du besvarade fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Besvara endast den här frågan om du markerade alla dessa för fråga %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Svara endast på denna fråga om du kryssade i minst ett av dessa för fråga %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Besvara endast den här frågan om du besvarade fråga %{question}, men inte med något av: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Besvara endast den här frågan om ditt svar på fråga %{question} var ett av: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Besvara endast den här frågan om du besvarade fråga %{question}.
+      logic_show_question_if_ticked_option: Besvara endast den här frågan om du markerade <strong>%{option}</strong> för fråga %{question}.
+      logic_show_section_if_absent: Fyll endast i detta avsnitt om du <strong>inte</strong> besvarade fråga %{question}.
+      logic_show_section_if_answered_option: Fyll endast i detta avsnitt om du svarade <strong>%{option}</strong> på fråga %{question}.
+      logic_show_section_if_answered_other_than_option: Fyll endast i det här avsnittet om du besvarade fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Fyll endast i det här avsnittet om du markerade alla dessa för fråga %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Fyll endast i det här avsnittet om du markerade minst ett av dessa för fråga %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Fyll endast i det här avsnittet om du besvarade fråga %{question}, men inte med något av: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Fyll endast i det här avsnittet om ditt svar på fråga %{question} var ett av: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Fyll endast i det här avsnittet om du besvarade fråga %{question}.
+      logic_show_section_if_ticked_option: Fyll endast i det här avsnittet om du markerade <strong>%{option}</strong> för fråga %{question}.
       matrix_print_description: För varje rad markerar du en cirkel med ett kryss för att ange din preferens.
       multipoint_print_description: Vänligen rita ett X på kartan nedan för varje plats du vill lägga till.
       optional: valfri
@@ -440,6 +458,10 @@ sv-SE:
       manual_votes: Offline röster
       neutral_reactions_count: Osäker
       participants: Deltagare
+      participation_device_browser: Deltagarens webbläsare
+      participation_device_hash: Deltagarens enhets-ID
+      participation_device_os: Deltagarens operativsystem
+      participation_device_type: Deltagarens enhetstyp
       participation_location_city: Deltagarens stad
       participation_location_country: Deltagarens land
       participation_location_latitude: Deltagarens latitud
