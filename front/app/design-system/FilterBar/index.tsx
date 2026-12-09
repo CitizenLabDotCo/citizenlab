@@ -1,8 +1,8 @@
 import React, { ReactNode } from 'react';
 
-import { FormattedMessage } from 'utils/cl-intl';
+import { Button as AriaButton } from 'react-aria-components';
 
-import Button from '../Button';
+import { FormattedMessage } from 'utils/cl-intl';
 
 import styles from './FilterBar.module.css';
 import messages from './messages';
@@ -21,9 +21,9 @@ const FilterBar = ({ children, onClear }: FilterBarProps) => (
   <div className={styles.filterBar}>
     {children}
     <span className={styles.spacer} />
-    <Button variant="quiet" size={28} onPress={onClear}>
+    <AriaButton className={styles.clear} onPress={onClear}>
       <FormattedMessage {...messages.clear} />
-    </Button>
+    </AriaButton>
   </div>
 );
 
