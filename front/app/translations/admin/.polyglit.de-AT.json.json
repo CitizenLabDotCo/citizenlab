@@ -13024,6 +13024,16 @@
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
   },
+  "app.containers.Admin.projects.project.participationDeviceDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.237558Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.participationDeviceTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.237558Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.participationMethods": {
     "state": "verified",
     "verified_at": "2026-10-16T09:16:50.388595Z",
