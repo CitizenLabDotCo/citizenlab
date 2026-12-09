@@ -6,6 +6,7 @@ import TextField from 'design-system/TextField';
 import { IInputTopicData } from 'api/input_topics/types';
 import useUpdateInputTopic from 'api/input_topics/useUpdateInputTopic';
 
+import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
 
 import { useIntl } from 'utils/cl-intl';
@@ -23,11 +24,23 @@ interface Props {
 
 const FORM_ID = 'rename-auto-tag';
 
-/** Renames an auto tag. A taken name keeps the modal open and says so. */
+/**
+ * Renames a tag in the language it shows in. The other languages keep their
+ * names, so a public tag's translations stay. A taken name keeps the modal
+ * open and says so.
+ */
 const RenameTagModal = ({ projectId, tag, topics, onClose }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const [name, setName] = useState(localize(tag.attributes.title_multiloc));
+  const locale = useLocale();
+  const titles = tag.attributes.title_multiloc;
+  const shownName = localize(titles);
+  const [name, setName] = useState(shownName);
+  // The language whose name shows: the reader's, else the one shown instead.
+  const renamedLocale =
+    locale in titles
+      ? locale
+      : Object.keys(titles).find((key) => titles[key] === shownName) ?? locale;
   const [error, setError] = useState<string>();
   const { mutate: update, isPending } = useUpdateInputTopic();
 
@@ -38,15 +51,11 @@ const RenameTagModal = ({ projectId, tag, topics, onClose }: Props) => {
       return;
     }
 
-    // An auto tag has a name, not a translation: every language gets it.
-    const titles = Object.keys(tag.attributes.title_multiloc);
     update(
       {
         projectId,
         id: tag.id,
-        title_multiloc: Object.fromEntries(
-          titles.map((locale) => [locale, trimmed])
-        ),
+        title_multiloc: { ...titles, [renamedLocale]: trimmed },
       },
       {
         onSuccess: onClose,
