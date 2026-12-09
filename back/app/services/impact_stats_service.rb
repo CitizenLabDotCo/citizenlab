@@ -8,10 +8,18 @@
 # counted as on the project description page (ParticipantsService), which includes admins
 # and moderators whatever the statistics setting says.
 #
-# Answers are cached for five minutes, and an expired answer can be served for 30 more
-# seconds while it is refreshed.
+# An answer is fresh for five minutes and kept for a day. When it is older than five
+# minutes, one request recalculates it, and any request arriving meanwhile gets the old
+# answer at once, marked as refreshing. Only a request that finds no answer at all waits
+# for the calculation with nothing to serve.
 class ImpactStatsService
   SCOPE_TYPES = %w[platform].freeze
+
+  FRESH_FOR = 5.minutes
+  KEPT_FOR = 1.day
+  # How long one request holds the refresh. If its calculation fails, the next request
+  # after this retries.
+  REFRESH_CLAIM_FOR = 30.seconds
 
   FIGURES = %i[
     participants
@@ -33,22 +41,42 @@ class ImpactStatsService
   # never answered with platform totals. Only a real true counts the link-only projects:
   # the value picks the cache key, and any other value must not store the larger total
   # under the default key.
-  def figures(scope_type:, include_unlisted: false)
+  #
+  # Returns the figures, when they were calculated, and whether another request is
+  # refreshing them. Refreshing is not stored: it describes this answer, not the saved one.
+  def answer(scope_type:, include_unlisted: false)
     raise ArgumentError, "Unknown scope_type: #{scope_type.inspect}" unless SCOPE_TYPES.include?(scope_type)
 
     include_unlisted = include_unlisted == true
-    Rails.cache.fetch(cache_key(scope_type, include_unlisted), expires_in: 5.minutes, race_condition_ttl: 30.seconds) do
-      projects = projects(include_unlisted)
-      FIGURES.index_with { |figure| send(figure, projects) }
-    end
+    saved = Rails.cache.read(cache_key('saved', scope_type, include_unlisted))
+    return saved.merge(refreshing: false) if saved && saved[:calculated_at] > FRESH_FOR.ago
+    return saved.merge(refreshing: true) if saved && !claim_refresh(scope_type, include_unlisted)
+
+    answer = { figures: calculate(include_unlisted), calculated_at: Time.current }
+    Rails.cache.write(cache_key('saved', scope_type, include_unlisted), answer, expires_in: KEPT_FOR)
+    answer.merge(refreshing: false)
   end
 
   private
 
   # The tenant id keeps platforms apart where the cache store does not (development).
-  def cache_key(scope_type, include_unlisted)
+  def cache_key(kind, scope_type, include_unlisted)
     projects = include_unlisted ? 'all' : 'listed'
-    "impact_stats/#{AppConfiguration.instance.id}/#{scope_type}/#{projects}"
+    "impact_stats/#{kind}/#{AppConfiguration.instance.id}/#{scope_type}/#{projects}"
+  end
+
+  # Only one request may refresh an old answer: unless_exist makes the write fail while
+  # another request holds the claim (an atomic add on memcached).
+  def claim_refresh(scope_type, include_unlisted)
+    Rails.cache.write(
+      cache_key('refreshing', scope_type, include_unlisted), true,
+      unless_exist: true, expires_in: REFRESH_CLAIM_FOR
+    )
+  end
+
+  def calculate(include_unlisted)
+    projects = projects(include_unlisted)
+    FIGURES.index_with { |figure| send(figure, projects) }
   end
 
   # What a visitor with no account and no preview link may see. Never built from the

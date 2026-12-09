@@ -8,7 +8,7 @@ describe ImpactStatsService, :clear_cache do
   subject(:service) { described_class.new }
 
   def figures(**options)
-    service.figures(scope_type: 'platform', **options)
+    service.answer(scope_type: 'platform', **options)[:figures]
   end
 
   let(:project) { create(:project) }
@@ -245,14 +245,14 @@ describe ImpactStatsService, :clear_cache do
     end
   end
 
-  describe '#figures' do
+  describe '#answer' do
     it 'returns every figure' do
       expect(figures.keys).to match_array(described_class::FIGURES)
     end
 
     it 'raises on an unknown or missing scope_type' do
-      expect { service.figures(scope_type: 'galaxy') }.to raise_error(ArgumentError)
-      expect { service.figures(scope_type: nil) }.to raise_error(ArgumentError)
+      expect { service.answer(scope_type: 'galaxy') }.to raise_error(ArgumentError)
+      expect { service.answer(scope_type: nil) }.to raise_error(ArgumentError)
     end
 
     it 'answers from the cache for five minutes' do
