@@ -257,18 +257,18 @@ describe('getVisibilityChanges', () => {
         questions,
         previousVisibleIds: ['a-id'],
         visibleIds: ['a-id', 'b-id', 'c-id'],
-        previousValues: {},
+        clearedKeys: [],
       })
     ).toEqual({ added: 2, removedAnswered: 0, removedUnanswered: 0 });
   });
 
-  it('counts the questions that disappeared, apart from those that had an answer', () => {
+  it('counts the questions that disappeared, apart from those whose answer was cleared', () => {
     expect(
       getVisibilityChanges({
         questions,
         previousVisibleIds: ['a-id', 'b-id', 'c-id'],
         visibleIds: ['a-id'],
-        previousValues: { b: 'an answer', c: [] },
+        clearedKeys: ['b'],
       })
     ).toEqual({ added: 0, removedAnswered: 1, removedUnanswered: 1 });
   });

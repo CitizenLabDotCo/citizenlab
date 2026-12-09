@@ -3,7 +3,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import { Answers, Walk } from 'utils/formLogic/types';
 import { walkSurvey } from 'utils/formLogic/walkSurvey';
 
-import { isUnanswered, Pages } from '../util';
+import { Pages } from '../util';
 
 // The logic refers to questions by id, the form by key.
 const answersById = (pages: Pages, formData: Record<string, unknown>) =>
@@ -66,25 +66,27 @@ export const getHiddenQuestionKeys = ({
 };
 
 // How the questions of a page changed after an answer changed: the questions
-// that appeared, and those that disappeared with and without an answer.
+// that appeared, and those that disappeared with and without an answer. A
+// hidden question's answer is cleared, so clearedKeys (the keys of the cleared
+// answers) says which were answered.
 export const getVisibilityChanges = ({
   questions,
   previousVisibleIds,
   visibleIds,
-  previousValues,
+  clearedKeys,
 }: {
   questions: IFlatCustomField[];
   previousVisibleIds: string[];
   visibleIds: string[];
-  previousValues: Record<string, unknown>;
+  clearedKeys: string[];
 }) => {
   const removed = questions.filter(
     (question) =>
       previousVisibleIds.includes(question.id) &&
       !visibleIds.includes(question.id)
   );
-  const answered = removed.filter(
-    (question) => !isUnanswered(previousValues[question.key])
+  const answered = removed.filter((question) =>
+    clearedKeys.includes(question.key)
   );
 
   return {

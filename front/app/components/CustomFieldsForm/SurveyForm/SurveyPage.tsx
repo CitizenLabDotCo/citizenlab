@@ -12,7 +12,6 @@ import usePhases from 'api/phases/usePhases';
 import useProjectById from 'api/projects/useProjectById';
 
 import useLocalize from 'hooks/useLocalize';
-import usePrevious from 'hooks/usePrevious';
 
 import { triggerPostParticipationFlow } from 'containers/Authentication/events';
 
@@ -148,45 +147,47 @@ const SurveyPage = ({
     [pageQuestions, visibleQuestionIds]
   );
 
-  // Screen readers hear when questions of the page appear or disappear.
+  // Screen readers hear when questions of the page appear or disappear. The
+  // visibility last announced is kept in state and compared while rendering,
+  // so a change is announced in the render that shows it.
   const { formatMessage } = useIntl();
   const [visibilityAnnouncement, setVisibilityAnnouncement] = useState('');
-  // Read while rendering, before the answers of newly hidden questions are
-  // cleared, so the next render knows which removed questions were answered.
-  // A copy, because react-hook-form changes its values object in place.
-  const previousVisibility = usePrevious({
+  const [announcedVisibility, setAnnouncedVisibility] = useState({
     pageId: page.id,
-    visibleIds: visibleQuestions.map((question) => question.id),
-    values: { ...methods.getValues() },
+    visibleIds: visibleQuestionIds,
   });
-  // Runs after every render; only a render whose visible questions differ from
-  // the previous one announces anything.
-  useEffect(() => {
-    if (!previousVisibility || previousVisibility.pageId !== page.id) return;
+  // Keys of hidden questions whose answers were cleared since the last
+  // announcement: by the time the page renders, those answers are gone.
+  const [clearedKeys, setClearedKeys] = useState<string[]>([]);
 
-    const { added, removedAnswered, removedUnanswered } = getVisibilityChanges({
-      questions: pageQuestions,
-      previousVisibleIds: previousVisibility.visibleIds,
-      visibleIds: visibleQuestions.map((question) => question.id),
-      previousValues: previousVisibility.values,
-    });
-    const sentences = [
-      removedAnswered > 0 &&
-        formatMessage(messages.answeredQuestionsRemoved, {
-          count: removedAnswered,
-        }),
-      removedUnanswered > 0 &&
-        formatMessage(messages.questionsRemoved, { count: removedUnanswered }),
-      added > 0 && formatMessage(messages.questionsAdded, { count: added }),
-    ].filter(Boolean);
-    if (sentences.length > 0) setVisibilityAnnouncement(sentences.join(' '));
-  }, [
-    previousVisibility,
-    visibleQuestions,
-    pageQuestions,
-    page.id,
-    formatMessage,
-  ]);
+  if (
+    announcedVisibility.pageId !== page.id ||
+    announcedVisibility.visibleIds !== visibleQuestionIds
+  ) {
+    setAnnouncedVisibility({ pageId: page.id, visibleIds: visibleQuestionIds });
+    setClearedKeys([]);
+    if (announcedVisibility.pageId === page.id) {
+      const { added, removedAnswered, removedUnanswered } =
+        getVisibilityChanges({
+          questions: pageQuestions,
+          previousVisibleIds: announcedVisibility.visibleIds.split(','),
+          visibleIds: visibleQuestionIds.split(','),
+          clearedKeys,
+        });
+      const sentences = [
+        removedAnswered > 0 &&
+          formatMessage(messages.answeredQuestionsRemoved, {
+            count: removedAnswered,
+          }),
+        removedUnanswered > 0 &&
+          formatMessage(messages.questionsRemoved, {
+            count: removedUnanswered,
+          }),
+        added > 0 && formatMessage(messages.questionsAdded, { count: added }),
+      ].filter(Boolean);
+      if (sentences.length > 0) setVisibilityAnnouncement(sentences.join(' '));
+    }
+  }
 
   // Map logic
   const shouldShowMap = !isAdminPage && isMapPage;
@@ -231,19 +232,22 @@ const SurveyPage = ({
   // any previously filled values from now-skipped pages are removed
   useEffect(() => {
     const subscription = methods.watch((formData) => {
-      getHiddenQuestionKeys({
+      const cleared = getHiddenQuestionKeys({
         pages,
         formData,
-      }).forEach((key) => {
+      }).filter((key) => {
         const currentValue = methods.getValues(key);
         // Only clear if there's actually a value to clear
-        if (currentValue !== undefined && currentValue !== null) {
-          methods.setValue(key, undefined, {
-            shouldValidate: false,
-            shouldDirty: false,
-          });
-        }
+        if (currentValue === undefined || currentValue === null) return false;
+        methods.setValue(key, undefined, {
+          shouldValidate: false,
+          shouldDirty: false,
+        });
+        return !isUnanswered(currentValue);
       });
+      if (cleared.length > 0) {
+        setClearedKeys((keys) => [...keys, ...cleared]);
+      }
     });
 
     return () => subscription.unsubscribe();
