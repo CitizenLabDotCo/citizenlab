@@ -16,6 +16,9 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  /* A row scrolled into view, e.g. by the keyboard, clears the pinned
+     header (Size 32). */
+  scroll-padding-top: var(--gv-size-32);
 }
 
 /* The header stays on top while the rows scroll under it. */
@@ -49,4 +52,10 @@
 :where(.scrollArea tr > :first-child),
 :where(.scrollArea[data-selectable] tr > :nth-child(2)) {
   background: var(--gv-surface-panel);
+}
+
+/* In a list that scrolls sideways, what doesn't fit is cut at the column's
+   edge instead of being drawn over the next column. */
+.scrollArea td > div {
+  overflow: hidden;
 }

@@ -12,8 +12,6 @@
   min-width: 0;
   gap: var(--gv-space-8);
   padding: 0 var(--gv-space-8);
-  /* What doesn't fit is cut at the column's edge, not drawn over the next. */
-  overflow: hidden;
   white-space: nowrap;
 }
 
