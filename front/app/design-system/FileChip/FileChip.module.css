@@ -1,5 +1,5 @@
-/* 20 high, radius full, padding 0 8, gap 4, Small strong 12/16. The fill
-   #F4F6F8 has no token: --gv-surface-hovered (#F5F7F8) is the nearest. */
+/* 20 high, radius full, padding 0 8, gap 4, Small strong 12/16, on
+   surface/control-subtle (#F4F6F8). */
 .chip {
   composes: smallStrong from '../typography.module.css';
   box-sizing: border-box;
@@ -11,7 +11,7 @@
   height: var(--gv-size-20);
   padding: 0 var(--gv-space-8);
   border-radius: var(--gv-radius-full);
-  background: var(--gv-surface-hovered);
+  background: var(--gv-surface-control-subtle);
   color: var(--gv-text-secondary);
 }
 
@@ -31,6 +31,7 @@
 
 .detail {
   flex-shrink: 0;
+  font-weight: var(--gv-font-weight-regular);
   color: var(--gv-text-tertiary);
 }
 
