@@ -149,14 +149,15 @@ export const displayConditionError = (
 const EXCLUDING_OPERATORS: Operator[] = ['none_of', 'contains_other_than'];
 
 // The leaf without answers its question no longer has; null when it can't
-// match anymore. Like the backend: a list that excludes answers and is left
-// empty means any answer.
+// match anymore. Like the backend's FormLogic::Pruner: "includes all of" can't
+// hold once one of its answers is gone, and a list that excludes answers and is
+// left empty means any answer.
 const pruneLeaf = (
   leaf: Leaf,
   fieldsById: Map<string, IFlatCustomField>
 ): Leaf | null => {
   const source = fieldsById.get(leaf.field);
-  if (!source) return null;
+  if (!source || source.input_type === 'page') return null;
   if (!Array.isArray(leaf.value)) return leaf;
 
   const known = new Set(sourceValues(source).map(({ value }) => value));
@@ -167,6 +168,7 @@ const pruneLeaf = (
       known.has(value)
   );
   if (kept.length === leaf.value.length) return leaf;
+  if (leaf.op === 'contains_all') return null;
   if (kept.length > 0) return { ...leaf, value: kept };
   return EXCLUDING_OPERATORS.includes(leaf.op)
     ? { field: leaf.field, op: 'present' }
