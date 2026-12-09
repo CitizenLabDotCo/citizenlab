@@ -28,6 +28,7 @@ import Warning from 'components/UI/Warning';
 
 import { FormattedMessage } from 'utils/cl-intl';
 
+import ColorTones from './ColorTones';
 import messages from './messages';
 import { BrandingColors } from './types';
 import WidgetThemePicker from './WidgetThemePicker';
@@ -202,6 +203,8 @@ export default ({
           </SectionField>
         );
       })}
+
+      <ColorTones colors={colors} widgetTheme={widgetTheme} />
 
       <WidgetThemePicker
         value={widgetTheme}

@@ -54,6 +54,24 @@ describe('Branding settings: widget theme', () => {
     cy.get('#widget-theme-calm').should('be.checked');
   });
 
+  it('shows the tones of an unsaved colour and their contrast checks', () => {
+    stubThemedWidgetsFlag(true);
+    cy.visit('/admin/settings/branding');
+
+    cy.get('#color-input-color_main').click();
+    cy.get('.chrome-picker input').first().clear().type('4008ce');
+
+    // The Deep tone of #4008ce, as the design works it out.
+    cy.get('[data-cy="e2e-color-tones"]').should('contain', '#1e1c55');
+
+    // The open colour picker covers the page; a click on its backdrop closes it.
+    cy.get('body').click('right');
+    cy.get('[data-cy="e2e-color-tones"]').contains('Contrast checks').click();
+    cy.get('[data-cy="e2e-color-tones"]')
+      .contains('tr', 'Button label on Primary')
+      .should('contain', ': 1');
+  });
+
   it('shows nothing new when the feature is off', () => {
     stubThemedWidgetsFlag(false);
     cy.visit('/admin/settings/branding');
@@ -61,6 +79,7 @@ describe('Branding settings: widget theme', () => {
     cy.get('#color-input-color_secondary').should('exist');
     cy.get('#tenant-logo-dropzone').should('exist');
     cy.get('#widget-theme-friendly').should('not.exist');
+    cy.get('[data-cy="e2e-color-tones"]').should('not.exist');
     cy.contains('Themed widgets also use this color').should('not.exist');
     cy.contains('Add your logo and set the platform colors.').should('exist');
   });
