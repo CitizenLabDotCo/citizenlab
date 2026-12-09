@@ -30,14 +30,19 @@ const inputOf = (survey: LogicSurvey, title: string) =>
 
 const interceptSaves = () => {
   cy.intercept('POST', '**/phases/*/inputs').as('addIdea');
-  cy.intercept('PATCH', '**/ideas/*').as('updateIdea');
 };
 
+// Every Next saves the response as a draft with a PATCH as well, so wait for
+// the one that publishes it, not for the first PATCH that wasn't waited for.
 const submit = () => {
+  cy.intercept('PATCH', '**/ideas/*', (request) => {
+    if (request.body.idea?.publication_status === 'published') {
+      request.alias = 'publishIdea';
+    }
+  });
   cy.clickInputFormPageButton('e2e-submit-form');
-  return cy.wait('@updateIdea').then((interception) => {
+  return cy.wait('@publishIdea').then((interception) => {
     const idea: Idea = interception.request.body.idea;
-    expect(idea.publication_status).to.equal('published');
     return idea;
   });
 };
