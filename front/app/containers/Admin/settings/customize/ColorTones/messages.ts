@@ -87,9 +87,9 @@ export default defineMessages({
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.textOnSoft',
     defaultMessage: 'Text color on the Soft tones',
   },
-  textInDeepWidget: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.textInDeepWidget',
-    defaultMessage: 'Text in the Deep-colored widget',
+  textOnDeepWidget: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.textOnDeepWidget',
+    defaultMessage: 'Text on the Deep-colored widget',
   },
   figuresOnCards: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.figuresOnCards',
@@ -99,9 +99,9 @@ export default defineMessages({
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.buttonLabelOnPrimary',
     defaultMessage: 'Button label on Primary',
   },
-  buttonInDeepWidget: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.buttonInDeepWidget',
-    defaultMessage: 'Button in the Deep-colored widget',
+  buttonOnDeepWidget: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.buttonOnDeepWidget',
+    defaultMessage: 'Button on the Deep-colored widget',
   },
   checksBelowMinimum2: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.checksBelowMinimum2',

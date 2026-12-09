@@ -46,7 +46,7 @@ const ContrastChecks = ({ palette }: Props) => {
       ...fixText,
     },
     {
-      name: messages.textInDeepWidget,
+      name: messages.textOnDeepWidget,
       ratio: contrastRatio(palette.deepLabel, primary.deep),
       ...fixPrimary,
     },
@@ -61,7 +61,7 @@ const ContrastChecks = ({ palette }: Props) => {
       ...fixPrimary,
     },
     {
-      name: messages.buttonInDeepWidget,
+      name: messages.buttonOnDeepWidget,
       ratio: contrastRatio(primary.deep, primary.pale),
       ...fixPrimary,
     },
