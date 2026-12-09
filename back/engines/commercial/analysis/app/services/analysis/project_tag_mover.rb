@@ -2,8 +2,9 @@
 
 module Analysis
   # Copies the tags managers made in the AI analysis screen, and their
-  # taggings, onto the project's tags, so they show in the input manager. Run
-  # once per tenant, by hand: see the single_use rake task.
+  # taggings, onto the project's tags, so they show in the input manager. Runs
+  # when a platform gets the redesigned back office, which has no AI analysis
+  # screen (PlatformTagMoveJob), or by hand: see the single_use rake task.
   #
   # Safe to run twice: a tag of the same name is reused and a tagging the input
   # already has is not added again. It only adds project tags and taggings: the
@@ -17,6 +18,12 @@ module Analysis
     # Above this, a run moves the analysis in a background job, so one large
     # analysis doesn't hold up the others.
     JOB_TAGGINGS_COUNT = 5_000
+
+    # Projects with an analysis of their own or of one of their phases.
+    def self.projects
+      Project.where(id: Analysis.select(:project_id))
+        .or(Project.where(id: Phase.where(id: Analysis.select(:phase_id)).select(:project_id)))
+    end
 
     def initialize(dry_run: true)
       @dry_run = dry_run

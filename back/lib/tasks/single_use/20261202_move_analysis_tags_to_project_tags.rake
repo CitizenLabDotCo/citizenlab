@@ -32,10 +32,7 @@ namespace :single_use do
       summary: summary
     ) do |tenant, script|
       mover = Analysis::ProjectTagMover.new(dry_run: script.dry_run?)
-      projects = Project.where(id: Analysis::Analysis.select(:project_id))
-        .or(Project.where(id: Phase.where(id: Analysis::Analysis.select(:phase_id)).select(:project_id)))
-
-      projects.find_each do |project|
+      Analysis::ProjectTagMover.projects.find_each do |project|
         report = mover.move_project!(project)
         context = { tenant: tenant.host, project_id: project.id, project_slug: project.slug }
 
