@@ -325,6 +325,29 @@ export const icons = defineIcons({
       </>
     ),
   },
+  'corner-down-right-16': {
+    size: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M5 4v7a4 4 0 0 0 4 4h11"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="m15 10 5 5-5 5"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
   'copy-16': {
     size: 16,
     height: 16,

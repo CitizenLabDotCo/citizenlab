@@ -211,6 +211,7 @@
   --gv-radius-8: 8px;
   --gv-radius-10: 10px;
   --gv-radius-12: 12px;
+  --gv-radius-16: 16px;
   --gv-radius-18: 18px;
   --gv-radius-full: 999px;
 
@@ -244,6 +245,7 @@
   --gv-font-size-13: 13px;
   --gv-font-size-14: 14px;
   --gv-font-size-16: 16px;
+  --gv-font-size-20: 20px;
   --gv-font-size-28: 28px;
   --gv-font-line-height-16: 16px;
   --gv-font-line-height-18: 18px;
@@ -259,6 +261,8 @@
   --gv-shadow-raised: 0 1px 2px rgba(20, 20, 40, 0.1);
   /* A floating side panel over the blurred page */
   --gv-shadow-floating: 0 30px 70px rgba(20, 25, 40, 0.24);
+  /* A raised dialog over the dark backdrop */
+  --gv-shadow-dialog: 0 24px 70px rgba(15, 20, 35, 0.35);
 
   /* Motion */
   --gv-motion-duration-instant: 80ms;

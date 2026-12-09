@@ -11,6 +11,16 @@ export default defineMessages({
     defaultMessage:
       '{term, select, idea {Ideas} option {Options} project {Projects} question {Questions} issue {Issues} contribution {Contributions} proposal {Proposals} initiative {Initiatives} petition {Petitions} comment {Comments} response {Responses} suggestion {Suggestions} topic {Topics} post {Posts} story {Stories} observation {Observations} other {Inputs}}',
   },
+  singular: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.term.singular',
+    defaultMessage:
+      '{term, select, idea {idea} option {option} project {project} question {question} issue {issue} contribution {contribution} proposal {proposal} initiative {initiative} petition {petition} comment {comment} response {response} suggestion {suggestion} topic {topic} post {post} story {story} observation {observation} other {input}}',
+  },
+  plural: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.term.plural',
+    defaultMessage:
+      '{term, select, idea {ideas} option {options} project {projects} question {questions} issue {issues} contribution {contributions} proposal {proposals} initiative {initiatives} petition {petitions} comment {comments} response {responses} suggestion {suggestions} topic {topics} post {posts} story {stories} observation {observations} other {inputs}}',
+  },
   count: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.term.count2',
     defaultMessage:

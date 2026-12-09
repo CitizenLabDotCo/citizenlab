@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import Button from 'design-system/Button';
 import IconButton from 'design-system/IconButton';
@@ -7,11 +7,7 @@ import NewTagField from 'design-system/NewTagField';
 import TagFilterRow from 'design-system/TagFilterRow';
 
 import { IInputTopicData } from 'api/input_topics/types';
-import useAddInputTopic from 'api/input_topics/useAddInputTopic';
 
-import useAppConfigurationLocales, {
-  createMultiloc,
-} from 'hooks/useAppConfigurationLocales';
 import useLocalize from 'hooks/useLocalize';
 
 import { useIntl } from 'utils/cl-intl';
@@ -22,8 +18,8 @@ import { toggled } from '../utils';
 
 import styles from './AutoTag.module.css';
 import messages from './messages';
-import { isTagNameTaken } from './tagNames';
 import TagRowMenu from './TagRowMenu';
+import useAddTag from './useAddTag';
 import { PendingDelete } from './usePendingTagDelete';
 
 export interface TagSourceCounts {
@@ -85,10 +81,7 @@ const TagList = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const locales = useAppConfigurationLocales();
-  const [newName, setNewName] = useState('');
-  const [newNameError, setNewNameError] = useState<string>();
-  const { mutate: addTag, isPending: isAdding } = useAddInputTopic();
+  const newTag = useAddTag(projectId, topics);
 
   const selected = filters.topics;
   const countOf = (tag: IInputTopicData) => counts?.[tag.id] ?? 0;
@@ -107,29 +100,6 @@ const TagList = ({
       : sorted
           .filter((other) => other.id !== tag.id)
           .map((other) => ({ id: other.id, name: nameOf(other) }));
-
-  const add = () => {
-    const name = newName.trim();
-    if (isTagNameTaken(name, topics)) {
-      setNewNameError(formatMessage(messages.tagNameTaken));
-      return;
-    }
-
-    // A tag added here has a name, not a translation, as Auto-tag makes
-    // them, and starts internal: a manager shows it to residents.
-    addTag(
-      {
-        projectId,
-        title_multiloc: createMultiloc((locales ?? []).slice(0, 1), () => name),
-        description_multiloc: {},
-        internal: true,
-      },
-      {
-        onSuccess: () => setNewName(''),
-        onError: () => setNewNameError(formatMessage(messages.tagChangeFailed)),
-      }
-    );
-  };
 
   return (
     <div className={styles.tagListCard}>
@@ -217,14 +187,11 @@ const TagList = ({
       </div>
       <NewTagField
         label={formatMessage(messages.addTag)}
-        value={newName}
-        onChange={(value) => {
-          setNewName(value);
-          setNewNameError(undefined);
-        }}
-        onAdd={add}
-        errorMessage={newNameError}
-        isPending={isAdding}
+        value={newTag.name}
+        onChange={newTag.setName}
+        onAdd={newTag.add}
+        errorMessage={newTag.error}
+        isPending={newTag.isPending}
       />
       <div className={styles.tagListFooter}>
         <Button

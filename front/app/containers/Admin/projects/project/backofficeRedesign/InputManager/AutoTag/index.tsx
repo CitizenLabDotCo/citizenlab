@@ -10,7 +10,6 @@ import useInputTopics from 'api/input_topics/useInputTopics';
 import useUpdateInputTopic from 'api/input_topics/useUpdateInputTopic';
 import { IPhaseData } from 'api/phases/types';
 
-import { Option } from '../OptionList';
 import { ManagerFilters, SetFilters } from '../useManagerParams';
 
 import AutoTagCard from './AutoTagCard';
@@ -33,7 +32,6 @@ interface Props {
   allCount: number | undefined;
   isFiltered: boolean;
   countLabel: (count: number) => string;
-  tagOptions: Option[];
   // The project's tags.
   tags: IInputTopicData[];
   // Inputs of the phase per tag, per tag those a person or AI tagged, and
@@ -154,14 +152,17 @@ const AutoTag = ({
       {opened && (
         <AutoTagModal
           phaseId={phase.id}
+          projectId={projectId}
           participationMethod={phase.attributes.participation_method}
+          inputTerm={inputTerm}
           listFilters={modalProps.listFilters}
           allFilters={modalProps.allFilters}
           listedCount={modalProps.listedCount}
           allCount={modalProps.allCount}
           isFiltered={modalProps.isFiltered}
-          countLabel={modalProps.countLabel}
-          tagOptions={modalProps.tagOptions}
+          selectedIds={selectedIds}
+          tags={tags}
+          sourceCounts={tagSourceCounts}
           onClose={() => setOpened(false)}
         />
       )}

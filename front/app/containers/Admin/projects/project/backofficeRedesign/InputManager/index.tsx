@@ -148,7 +148,7 @@ const InputManager = ({ project, phase }: Props) => {
   const deletedTotal = deletedCounts?.data.attributes.total;
   const { data: phases } = usePhases(project.id);
   const counts = usePhaseCounts(scope);
-  const { statuses, tagOptions } = usePickerOptions(type, project.id);
+  const { statuses } = usePickerOptions(type, project.id);
   const aiPlan = useAiPlan();
   const { data: topics } = useInputTopics(project.id);
   const projectTags = topics?.data ?? [];
@@ -325,7 +325,6 @@ const InputManager = ({ project, phase }: Props) => {
                 allCount={counts?.total}
                 isFiltered={hasFilters}
                 countLabel={termCount}
-                tagOptions={tagOptions}
                 disabledReason={
                   aiPlan.hasAutoTag
                     ? noInputsReason

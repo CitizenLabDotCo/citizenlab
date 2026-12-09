@@ -20,6 +20,9 @@ type ModalProps = DialogLayoutProps & {
   onOpenChange: (isOpen: boolean) => void;
   // Also dismiss it on a press on the backdrop.
   isDismissable?: boolean;
+  // Raised: lifted off the backdrop with a shadow, as the prototype's form
+  // dialogs: a quiet head and footer, a compact body and a text Cancel.
+  variant?: 'default' | 'raised';
   'data-cy'?: string;
 };
 
@@ -39,35 +42,56 @@ const Modal = ({
   isOpen,
   onOpenChange,
   isDismissable = false,
+  variant = 'default',
   'data-cy': dataCy,
-}: ModalProps) => (
-  <ModalOverlay
-    isOpen={isOpen}
-    onOpenChange={onOpenChange}
-    isDismissable={isDismissable && !isCloseDisabled}
-    isKeyboardDismissDisabled={isCloseDisabled}
-    className={styles.overlay}
-  >
-    <AriaModal
-      className={`${styles.modal} ${styles.lowHead} ${styles[`size${size}`]} ${
-        height === 'hug' ? styles.hug : ''
-      }`}
+}: ModalProps) => {
+  const isRaised = variant === 'raised';
+
+  return (
+    <ModalOverlay
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      isDismissable={isDismissable && !isCloseDisabled}
+      isKeyboardDismissDisabled={isCloseDisabled}
+      className={styles.overlay}
     >
-      <DialogLayout
-        title={title}
-        description={description}
-        primaryAction={primaryAction}
-        secondaryAction={secondaryAction}
-        leadingAction={leadingAction}
-        showClose={showClose}
-        isCloseDisabled={isCloseDisabled}
-        bodyClassName={layout === 'tabs' ? styles.tabsBody : undefined}
-        data-cy={dataCy}
+      <AriaModal
+        className={`${styles.modal} ${styles.lowHead} ${
+          styles[`size${size}`]
+        } ${height === 'hug' ? styles.hug : ''} ${
+          isRaised ? styles.raised : ''
+        }`}
       >
-        {children}
-      </DialogLayout>
-    </AriaModal>
-  </ModalOverlay>
-);
+        <DialogLayout
+          title={title}
+          description={description}
+          primaryAction={primaryAction}
+          secondaryAction={
+            secondaryAction && isRaised
+              ? { ...secondaryAction, variant: 'text' }
+              : secondaryAction
+          }
+          leadingAction={leadingAction}
+          showClose={showClose}
+          isCloseDisabled={isCloseDisabled}
+          closeIcon={isRaised ? 'x-20' : undefined}
+          closeTone={isRaised ? 'strong' : undefined}
+          headClassName={isRaised ? styles.raisedHead : undefined}
+          bodyClassName={
+            layout === 'tabs'
+              ? styles.tabsBody
+              : isRaised
+              ? styles.raisedBody
+              : undefined
+          }
+          footerClassName={isRaised ? styles.raisedFooter : undefined}
+          data-cy={dataCy}
+        >
+          {children}
+        </DialogLayout>
+      </AriaModal>
+    </ModalOverlay>
+  );
+};
 
 export default Modal;

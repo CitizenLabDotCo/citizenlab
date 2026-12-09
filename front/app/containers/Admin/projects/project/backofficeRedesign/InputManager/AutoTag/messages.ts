@@ -17,23 +17,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.progress',
     defaultMessage: '{method} · Tagging {count}…',
   },
-  modalDescription: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.modalDescription',
-    defaultMessage:
-      'Auto-tags are automatically derived by the computer. You can change or remove them at all times. Residents never see them.',
-  },
-  whatToTag: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.whatToTag',
-    defaultMessage: 'What do you want to tag?',
-  },
-  allInputs: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.allInputs',
-    defaultMessage: 'All ({count})',
-  },
-  filteredInputs: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.filteredInputs',
-    defaultMessage: 'Active filters ({count})',
-  },
   noActiveFilters: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noActiveFilters',
     defaultMessage: 'No active filters',
@@ -50,70 +33,29 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nlpTopicTitle',
     defaultMessage: 'Tags: Fully automated',
   },
-  nlpTopicDescription: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nlpTopicDescription',
-    defaultMessage:
-      'The computer automatically detects tags and assigns them to your inputs.',
-  },
   labelTitle: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.labelTitle',
     defaultMessage: 'Tags: By label',
-  },
-  labelDescription: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.labelDescription',
-    defaultMessage: 'You pick the tags, the computer assigns the inputs',
   },
   exampleTitle: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.exampleTitle',
     defaultMessage: 'Tags: By example',
   },
-  exampleDescription: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.exampleDescription',
-    defaultMessage:
-      'You pick the tags and tag a few inputs yourself as examples, the computer assigns the rest',
-  },
   sentimentTitle: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.sentimentTitle',
     defaultMessage: 'Sentiment',
-  },
-  sentimentDescription: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.sentimentDescription',
-    defaultMessage:
-      'Assign a positive or negative sentiment to each input, derived from the text',
   },
   controversialTitle: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.controversialTitle',
     defaultMessage: 'Controversial',
   },
-  controversialDescription: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.controversialDescription',
-    defaultMessage: 'Detect inputs with a significant dislikes/likes ratio',
-  },
   languageTitle: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.languageTitle',
     defaultMessage: 'Language',
   },
-  languageDescription: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.languageDescription',
-    defaultMessage: 'Detect the language of each input',
-  },
-  tagsToAssign: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagsToAssign',
-    defaultMessage: 'Tags to assign',
-  },
   addTag: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.addTag',
     defaultMessage: 'Add tag',
-  },
-  examplesHint: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.examplesHint',
-    defaultMessage:
-      'Each tag needs inputs you tagged yourself, which the computer learns from.',
-  },
-  aiTagsHiddenHint: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.aiTagsHiddenHint',
-    defaultMessage:
-      'Residents never see the tags AI adds, also on tags they can see.',
   },
   launch: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.launch',
@@ -387,5 +329,128 @@ export default defineMessages({
   shownTagSourceCounts: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.shownTagSourceCounts',
     defaultMessage: 'Shown to residents · {people} by people · {ai} by AI',
+  },
+  modalDescription2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.modalDescription2',
+    defaultMessage:
+      'Auto-tags are automatically derived by the computer. You can change or remove them at all times.',
+  },
+  whatToTag2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.whatToTag2',
+    defaultMessage: 'What {nouns} do you want to tag?',
+  },
+  allInputs2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.allInputs2',
+    defaultMessage: 'All {nouns} ({count})',
+  },
+  filteredInputs3: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.filteredInputs3',
+    defaultMessage: 'Use current filters ({count})',
+  },
+  selectedInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.selectedInputs',
+    defaultMessage: 'Selected {nouns} ({count})',
+  },
+  noFiltersReason: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noFiltersReason',
+    defaultMessage: 'Filter the list first to tag only a part of the {nouns}',
+  },
+  nlpTopicDescription2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nlpTopicDescription2',
+    defaultMessage:
+      'The computer automatically detects tags and assigns them to your {nouns}.',
+  },
+  nlpTopicTip: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nlpTopicTip',
+    defaultMessage:
+      'Works well when your projects covers a broad range of tags. Good place to start.',
+  },
+  labelDescription2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.labelDescription2',
+    defaultMessage: 'You create the tags, the computer assigns the {nouns}',
+  },
+  labelTip: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.labelTip',
+    defaultMessage:
+      'This works well when you have a pre-defined set of tags or when your project has a limited scope in terms of tags.',
+  },
+  exampleDescription2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.exampleDescription2',
+    defaultMessage:
+      'You create the tags and manually assign a few {nouns} as an example, the computer assigns the rest',
+  },
+  exampleTip: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.exampleTip',
+    defaultMessage:
+      'Similar to "Tags: by label" but with increased accuracy as you\'re training the system with good examples.',
+  },
+  platformTitle: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.platformTitle',
+    defaultMessage: 'Tags: Platform tags',
+  },
+  platformDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.platformDescription',
+    defaultMessage:
+      'Assign the existing platform tags that the author picked when posting',
+  },
+  platformNoTags: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.platformNoTags',
+    defaultMessage: 'This project has no tags yet',
+  },
+  sentimentDescription2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.sentimentDescription2',
+    defaultMessage:
+      'Assign a positive or negative sentiment to each {noun}, derived from the text',
+  },
+  controversialDescription2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.controversialDescription2',
+    defaultMessage: 'Detect {nouns} with a significant dislikes/likes ratio',
+  },
+  languageDescription2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.languageDescription2',
+    defaultMessage: 'Detect the language of each {noun}',
+  },
+  moreAbout: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.moreAbout',
+    defaultMessage: 'About {method}',
+  },
+  continue: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.continue',
+    defaultMessage: 'Continue',
+  },
+  goBack: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.goBack',
+    defaultMessage: 'Go back',
+  },
+  labelStepNote: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.labelStepNote',
+    defaultMessage:
+      'Pick the tags to fill. The AI sorts {nouns} into them by the tag name.',
+  },
+  exampleStepNote: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.exampleStepNote',
+    defaultMessage:
+      'Pick the tags to fill. The AI follows the {nouns} you already tagged by hand.',
+  },
+  selectAll: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.selectAll',
+    defaultMessage: 'Select all',
+  },
+  tagWithCount: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagWithCount',
+    defaultMessage: '{name} ({count})',
+  },
+  tooFewExamples: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tooFewExamples',
+    defaultMessage: 'Add this tag to at least 3 {nouns} by hand first',
+  },
+  noOwnTags: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noOwnTags',
+    defaultMessage:
+      'You have no tags of your own yet. Go back, add a tag in the Tags card and assign it to 3 {nouns}.',
+  },
+  pickATag: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.pickATag',
+    defaultMessage: 'Pick at least 1 tag to launch',
   },
 });

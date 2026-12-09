@@ -5,51 +5,73 @@ import { MessageDescriptor } from 'utils/cl-intl';
 
 import messages from './messages';
 
+// The choices of the Auto-tag dialog. Platform tags classifies the inputs into
+// the project's own tags: By label, with every tag of the project.
+export type MethodChoice = AutoTaggingMethod | 'platform_tags';
+
 interface MethodCopy {
   title: MessageDescriptor;
+  // Takes the input term: `nouns` (plural) and `noun`.
   description: MessageDescriptor;
+  tip?: MessageDescriptor;
 }
 
-export const METHOD_COPY: Record<AutoTaggingMethod, MethodCopy> = {
+export const METHOD_COPY: Record<MethodChoice, MethodCopy> = {
   nlp_topic: {
     title: messages.nlpTopicTitle,
-    description: messages.nlpTopicDescription,
+    description: messages.nlpTopicDescription2,
+    tip: messages.nlpTopicTip,
   },
   label_classification: {
     title: messages.labelTitle,
-    description: messages.labelDescription,
+    description: messages.labelDescription2,
+    tip: messages.labelTip,
   },
   few_shot_classification: {
     title: messages.exampleTitle,
-    description: messages.exampleDescription,
+    description: messages.exampleDescription2,
+    tip: messages.exampleTip,
+  },
+  platform_tags: {
+    title: messages.platformTitle,
+    description: messages.platformDescription,
   },
   sentiment: {
     title: messages.sentimentTitle,
-    description: messages.sentimentDescription,
+    description: messages.sentimentDescription2,
   },
   controversial: {
     title: messages.controversialTitle,
-    description: messages.controversialDescription,
+    description: messages.controversialDescription2,
   },
   language: {
     title: messages.languageTitle,
-    description: messages.languageDescription,
+    description: messages.languageDescription2,
   },
 };
 
-// The methods that classify inputs into tags the manager picks.
-export const needsTags = (method: AutoTaggingMethod) =>
+// The methods that classify inputs into tags the manager picks, on a second
+// step of the dialog.
+export const needsTags = (method: MethodChoice) =>
   method === 'label_classification' || method === 'few_shot_classification';
+
+// The method a choice runs.
+export const runMethod = (method: MethodChoice): AutoTaggingMethod =>
+  method === 'platform_tags' ? 'label_classification' : method;
+
+// By example learns from inputs a person tagged: a tag needs at least these.
+export const MIN_EXAMPLES = 3;
 
 // Controversial reads likes and dislikes, which only these inputs get.
 export const availableMethods = (
   participationMethod: ParticipationMethod
-): AutoTaggingMethod[] => {
+): MethodChoice[] => {
   const withReactions = ['ideation', 'proposals'].includes(participationMethod);
   return [
     'nlp_topic',
     'label_classification',
     'few_shot_classification',
+    'platform_tags',
     'sentiment',
     ...(withReactions ? (['controversial'] as const) : []),
     'language',

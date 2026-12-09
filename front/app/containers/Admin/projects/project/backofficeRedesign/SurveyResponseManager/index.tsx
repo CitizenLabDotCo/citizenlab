@@ -356,7 +356,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
               countLabel={(count) =>
                 formatMessage(messages.responseCount, { count })
               }
-              tagOptions={tagOptions}
               disabledReason={
                 aiPlan.hasAutoTag
                   ? undefined

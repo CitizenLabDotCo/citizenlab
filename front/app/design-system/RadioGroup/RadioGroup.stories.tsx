@@ -96,3 +96,59 @@ export const InCard: Story = {
     );
   },
 };
+
+// Auto-tag's methods: a bordered list of rows, each with a description.
+export const Rows: Story = {
+  render: function Render() {
+    const [value, setValue] = useState('automated');
+    return (
+      <RadioGroup
+        aria-label="How do you want to tag?"
+        variant="rows"
+        value={value}
+        onChange={setValue}
+      >
+        <Radio
+          value="automated"
+          description="The computer automatically detects tags and assigns them to your ideas."
+        >
+          Tags: Fully automated
+        </Radio>
+        <Radio
+          value="label"
+          description="You create the tags, the computer assigns the ideas"
+        >
+          Tags: By label
+        </Radio>
+        <Radio
+          value="language"
+          description="Detect the language of each idea"
+          disabledReason="Not in your plan"
+        >
+          Language
+        </Radio>
+      </RadioGroup>
+    );
+  },
+};
+
+// Body 14/20 labels side by side, as in a form dialog.
+export const Large: Story = {
+  render: function Render() {
+    const [value, setValue] = useState('all');
+    return (
+      <RadioGroup
+        aria-label="What ideas do you want to tag?"
+        orientation="horizontal"
+        size="large"
+        value={value}
+        onChange={setValue}
+      >
+        <Radio value="all">All ideas (124)</Radio>
+        <Radio value="filtered" isDisabled>
+          No active filters
+        </Radio>
+      </RadioGroup>
+    );
+  },
+};

@@ -19,8 +19,9 @@ export type DialogAction = {
   onPress?: (close: () => void) => void;
   isPending?: boolean;
   isDisabled?: boolean;
-  // AI only on a primary action the assistant runs, such as Launch.
-  variant?: 'ai';
+  // AI only on a primary action the assistant runs, such as Launch. Text only
+  // on a secondary action, as in a raised modal.
+  variant?: 'ai' | 'text';
   // Looks disabled but stays focusable, with a tooltip that says why.
   disabledReason?: ReactNode;
   type?: 'submit';
@@ -41,6 +42,8 @@ export type DialogLayoutProps = {
   // Controls in the head before the close button, like a record stepper.
   headActions?: ReactNode;
   closeIcon?: IconName;
+  // Strong: the close icon in the secondary icon colour (a raised modal).
+  closeTone?: 'default' | 'strong';
   titleClassName?: string;
   headClassName?: string;
 };
@@ -51,6 +54,7 @@ type Props = DialogLayoutProps & {
   primaryVariant?: 'primary' | 'danger';
   autoFocusSecondary?: boolean;
   bodyClassName?: string;
+  footerClassName?: string;
   'data-cy'?: string;
 };
 
@@ -66,12 +70,14 @@ const DialogLayout = ({
   isCloseDisabled,
   headActions,
   closeIcon = 'x-16',
+  closeTone = 'default',
   titleClassName,
   headClassName,
   role = 'dialog',
   primaryVariant = 'primary',
   autoFocusSecondary = false,
   bodyClassName,
+  footerClassName,
   'data-cy': dataCy,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -104,6 +110,7 @@ const DialogLayout = ({
             {showClose && (
               <IconButton
                 icon={closeIcon}
+                tone={closeTone}
                 aria-label={formatMessage(messages.close)}
                 onPress={close}
                 isDisabled={isCloseDisabled}
@@ -115,13 +122,15 @@ const DialogLayout = ({
             {children}
           </div>
           {(leadingAction || primaryAction || secondaryAction) && (
-            <div className={styles.footer}>
+            <div className={`${styles.footer} ${footerClassName ?? ''}`}>
               {leadingAction && (
                 <div className={styles.leadingAction}>{leadingAction}</div>
               )}
               {secondaryAction && (
                 <Button
-                  variant="secondary"
+                  variant={
+                    secondaryAction.variant === 'text' ? 'text' : 'secondary'
+                  }
                   size={32}
                   onPress={() =>
                     secondaryAction.onPress
@@ -141,7 +150,9 @@ const DialogLayout = ({
               )}
               {primaryAction && (
                 <Button
-                  variant={primaryAction.variant ?? primaryVariant}
+                  variant={
+                    primaryAction.variant === 'ai' ? 'ai' : primaryVariant
+                  }
                   size={32}
                   onPress={() => primaryAction.onPress?.(close)}
                   isPending={primaryAction.isPending}

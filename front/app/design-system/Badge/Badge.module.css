@@ -50,3 +50,27 @@
 .selected .icon {
   color: var(--gv-icon-selected-chip);
 }
+
+/* The assistant's advice: square corners, no edge, 20 high; the star in the
+   assistant's ink, which has no token yet (see the AI style of the revamp). */
+.ai {
+  composes: small from '../typography.module.css';
+  --ai-ink: #7350de;
+  height: var(--gv-size-20);
+  padding: 0 var(--gv-space-6);
+  border: 0;
+  border-radius: var(--gv-radius-4);
+}
+
+.badge.ai {
+  line-height: var(--gv-font-line-height-20);
+  background: var(--gv-surface-selected-chip);
+  color: var(--gv-text-selected-chip);
+}
+
+.aiStar {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  color: var(--ai-ink);
+}

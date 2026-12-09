@@ -1,24 +1,25 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 import Badge from 'design-system/Badge';
 import Banner from 'design-system/Banner';
-import { ListBoxOption } from 'design-system/ListBox';
+import Button from 'design-system/Button';
+import Checkbox from 'design-system/Checkbox';
 import Modal from 'design-system/Modal';
-import { DialogTrigger } from 'design-system/Popover';
+import NewTagField from 'design-system/NewTagField';
 import RadioGroup, { Radio } from 'design-system/RadioGroup';
-import { InlineTagGroup, Tag, TagAdd } from 'design-system/TagGroup';
-import TagPicker from 'design-system/TagPicker';
-import Text from 'design-system/Text';
-import { Key } from 'design-system/types';
+import Tooltip, { TooltipTarget } from 'design-system/Tooltip';
+import TooltipMark from 'design-system/Tooltip/TooltipMark';
 
-import { AutoTaggingMethod } from 'api/auto_tag_runs/types';
 import useStartAutoTagRun from 'api/auto_tag_runs/useStartAutoTagRun';
 import { IIdeaQueryParameters } from 'api/ideas/types';
+import { IInputTopicData } from 'api/input_topics/types';
 import { ParticipationMethod } from 'api/phases/types';
 
-import { useIntl } from 'utils/cl-intl';
+import useLocalize from 'hooks/useLocalize';
 
-import { Option } from '../OptionList';
+import inputTermMessages from 'containers/Admin/projects/project/inputTerm/messages';
+
+import { useIntl } from 'utils/cl-intl';
 
 import styles from './AutoTag.module.css';
 import messages from './messages';
@@ -26,186 +27,317 @@ import {
   availableMethods,
   launchErrorMessage,
   METHOD_COPY,
+  MethodChoice,
+  MIN_EXAMPLES,
   needsTags,
+  runMethod,
 } from './methods';
+import { TagSourceCounts } from './TagList';
+import useAddTag from './useAddTag';
 
 type Filters = IIdeaQueryParameters<string | string[]>;
+type Scope = 'selected' | 'all' | 'filtered';
 
 interface Props {
   phaseId: string;
+  projectId: string;
   participationMethod: ParticipationMethod;
+  inputTerm: string;
   // The parameters of the listed inputs, and of all the phase's inputs.
   listFilters: Filters;
   allFilters: Filters;
   listedCount: number | undefined;
   allCount: number | undefined;
   isFiltered: boolean;
-  countLabel: (count: number) => string;
-  tagOptions: Option[];
+  // The rows ticked in the list.
+  selectedIds: string[];
+  // The project's tags, and per tag the inputs a person or AI tagged.
+  tags: IInputTopicData[];
+  sourceCounts: TagSourceCounts | undefined;
   onClose: () => void;
 }
 
-/** Picks which inputs to auto-tag, and how. The tags apply without a review. */
+/** Picks which inputs to auto-tag, and how; By label and By example then pick
+ * the tags to fill. The tags apply without a review. */
 const AutoTagModal = ({
   phaseId,
+  projectId,
   participationMethod,
+  inputTerm,
   listFilters,
   allFilters,
   listedCount,
   allCount,
   isFiltered,
-  countLabel,
-  tagOptions,
+  selectedIds,
+  tags,
+  sourceCounts,
   onClose,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const [scope, setScope] = useState<'all' | 'filtered'>('all');
-  const [method, setMethod] = useState<AutoTaggingMethod>('nlp_topic');
+  const localize = useLocalize();
+  const scopeLabelId = useId();
+  const methodLabelId = useId();
+  const [scope, setScope] = useState<Scope>(
+    selectedIds.length > 0 ? 'selected' : 'all'
+  );
+  const [method, setMethod] = useState<MethodChoice>('nlp_topic');
+  const [step, setStep] = useState<'method' | 'tags'>('method');
   const [topicIds, setTopicIds] = useState<string[]>([]);
   const { mutate: start, isPending, error } = useStartAutoTagRun();
-
-  const methods = availableMethods(participationMethod);
-  const pickedTags = tagOptions.filter((option) =>
-    topicIds.includes(option.value)
+  const newTag = useAddTag(projectId, tags, (tag) =>
+    setTopicIds((ids) => [...ids, tag.id])
   );
-  const tagLabel = formatMessage(messages.tagsToAssign);
+
+  const nouns = formatMessage(inputTermMessages.plural, { term: inputTerm });
+  const noun = formatMessage(inputTermMessages.singular, { term: inputTerm });
+  const methods = availableMethods(participationMethod);
+  const isExample = method === 'few_shot_classification';
+  const examplesOf = (tag: IInputTopicData) =>
+    sourceCounts?.people[tag.id] ?? 0;
+  const canPick = (tag: IInputTopicData) =>
+    !isExample || examplesOf(tag) >= MIN_EXAMPLES;
+  const pickable = tags.filter(canPick);
+  const allPicked =
+    pickable.length > 0 && pickable.every((tag) => topicIds.includes(tag.id));
+
+  const filters =
+    scope === 'selected'
+      ? { ...listFilters, ideas: selectedIds }
+      : scope === 'filtered'
+      ? listFilters
+      : allFilters;
 
   const launch = () =>
     start(
       {
         phaseId,
-        autoTaggingMethod: method,
-        topicIds: needsTags(method) ? topicIds : [],
-        filters: scope === 'filtered' ? listFilters : allFilters,
+        autoTaggingMethod: runMethod(method),
+        topicIds:
+          method === 'platform_tags'
+            ? tags.map((tag) => tag.id)
+            : needsTags(method)
+            ? topicIds
+            : [],
+        filters,
       },
       { onSuccess: onClose }
     );
+
+  const togglePick = (id: string, isPicked: boolean) =>
+    setTopicIds((ids) =>
+      isPicked ? [...ids, id] : ids.filter((other) => other !== id)
+    );
+
+  const errorBanner = error && (
+    <Banner tone="error">{formatMessage(launchErrorMessage(error))}</Banner>
+  );
+
+  const methodStep = (
+    <>
+      {errorBanner}
+      <p className={styles.note}>{formatMessage(messages.modalDescription2)}</p>
+      <p id={scopeLabelId} className={styles.section}>
+        {formatMessage(messages.whatToTag2, { nouns })}
+      </p>
+      <RadioGroup
+        aria-labelledby={scopeLabelId}
+        orientation="horizontal"
+        size="large"
+        value={scope}
+        onChange={(value) =>
+          setScope(value === 'selected' || value === 'filtered' ? value : 'all')
+        }
+      >
+        {selectedIds.length > 0 && (
+          <Radio value="selected">
+            {formatMessage(messages.selectedInputs, {
+              nouns,
+              count: selectedIds.length,
+            })}
+          </Radio>
+        )}
+        <Radio value="all">
+          {formatMessage(messages.allInputs2, { nouns, count: allCount ?? 0 })}
+        </Radio>
+        <Radio
+          value="filtered"
+          disabledReason={
+            isFiltered
+              ? undefined
+              : formatMessage(messages.noFiltersReason, { nouns })
+          }
+        >
+          {isFiltered
+            ? formatMessage(messages.filteredInputs3, {
+                count: listedCount ?? 0,
+              })
+            : formatMessage(messages.noActiveFilters)}
+        </Radio>
+      </RadioGroup>
+      <p id={methodLabelId} className={styles.section}>
+        {formatMessage(messages.howToTag)}
+      </p>
+      <RadioGroup
+        aria-labelledby={methodLabelId}
+        variant="rows"
+        value={method}
+        onChange={(value) => {
+          const picked = methods.find((option) => option === value);
+          if (picked) setMethod(picked);
+        }}
+      >
+        {methods.map((option) => {
+          const { title, description, tip } = METHOD_COPY[option];
+          const name = formatMessage(title);
+          return (
+            <Radio
+              key={option}
+              value={option}
+              description={formatMessage(description, { nouns, noun })}
+              disabledReason={
+                option === 'platform_tags' && tags.length === 0
+                  ? formatMessage(messages.platformNoTags)
+                  : undefined
+              }
+            >
+              {name}
+              {tip && (
+                <TooltipMark
+                  className={styles.methodTip}
+                  label={formatMessage(messages.moreAbout, { method: name })}
+                  content={formatMessage(tip)}
+                />
+              )}
+              {option === 'nlp_topic' && (
+                <span className={styles.recommended}>
+                  <Badge use="ai">{formatMessage(messages.recommended)}</Badge>
+                </span>
+              )}
+            </Radio>
+          );
+        })}
+      </RadioGroup>
+    </>
+  );
+
+  const tagsStep = (
+    <>
+      {errorBanner}
+      <div className={styles.back}>
+        <Button
+          variant="quietLink"
+          size={24}
+          icon="chevron-left-16"
+          onPress={() => setStep('method')}
+        >
+          {formatMessage(messages.goBack)}
+        </Button>
+      </div>
+      <p className={styles.note}>
+        {formatMessage(
+          isExample ? messages.exampleStepNote : messages.labelStepNote,
+          { nouns }
+        )}
+      </p>
+      {tags.length > 0 && (
+        <div className={styles.picks}>
+          <Checkbox
+            isSelected={allPicked}
+            isDisabled={pickable.length === 0}
+            onChange={(isSelected) =>
+              setTopicIds(isSelected ? pickable.map((tag) => tag.id) : [])
+            }
+          >
+            <span className={styles.pickLabel}>
+              {formatMessage(messages.selectAll)}
+            </span>
+          </Checkbox>
+          {tags.map((tag) => {
+            const name = localize(tag.attributes.full_title_multiloc);
+            const box = (
+              <Checkbox
+                isSelected={topicIds.includes(tag.id)}
+                isDisabled={!canPick(tag)}
+                onChange={(isSelected) => togglePick(tag.id, isSelected)}
+              >
+                <span className={styles.pickLabel}>
+                  {isExample
+                    ? formatMessage(messages.tagWithCount, {
+                        name,
+                        count: examplesOf(tag),
+                      })
+                    : name}
+                </span>
+              </Checkbox>
+            );
+            return canPick(tag) ? (
+              <React.Fragment key={tag.id}>{box}</React.Fragment>
+            ) : (
+              <Tooltip
+                key={tag.id}
+                content={formatMessage(messages.tooFewExamples, { nouns })}
+              >
+                <TooltipTarget className={styles.pickReason}>
+                  {box}
+                </TooltipTarget>
+              </Tooltip>
+            );
+          })}
+        </div>
+      )}
+      {isExample ? (
+        tags.length === 0 && (
+          <p className={styles.note}>
+            {formatMessage(messages.noOwnTags, { nouns })}
+          </p>
+        )
+      ) : (
+        <NewTagField
+          label={formatMessage(messages.addTag)}
+          value={newTag.name}
+          onChange={newTag.setName}
+          onAdd={newTag.add}
+          errorMessage={newTag.error}
+          isPending={newTag.isPending}
+        />
+      )}
+    </>
+  );
+
+  const asksForTags = step === 'method' && needsTags(method);
 
   return (
     <Modal
       isOpen
       size={560}
+      variant="raised"
       onOpenChange={(isOpen) => {
         if (!isOpen && !isPending) onClose();
       }}
       title={formatMessage(messages.autoTag)}
-      description={formatMessage(messages.modalDescription)}
-      primaryAction={{
-        label: formatMessage(messages.launch),
-        onPress: launch,
-        isPending,
-        isDisabled: needsTags(method) && topicIds.length === 0,
-        variant: 'ai',
-      }}
+      primaryAction={
+        asksForTags
+          ? {
+              label: formatMessage(messages.continue),
+              onPress: () => setStep('tags'),
+              variant: 'ai',
+            }
+          : {
+              label: formatMessage(messages.launch),
+              onPress: launch,
+              isPending,
+              disabledReason:
+                step === 'tags' && topicIds.length === 0
+                  ? formatMessage(messages.pickATag)
+                  : undefined,
+              variant: 'ai',
+            }
+      }
       secondaryAction={{ label: formatMessage(messages.cancel) }}
       isCloseDisabled={isPending}
     >
-      <div className={styles.form}>
-        {error && (
-          <Banner tone="error">
-            {formatMessage(launchErrorMessage(error))}
-          </Banner>
-        )}
-        <RadioGroup
-          label={formatMessage(messages.whatToTag)}
-          value={scope}
-          onChange={(value) =>
-            setScope(value === 'filtered' ? 'filtered' : 'all')
-          }
-        >
-          <Radio value="all">
-            {formatMessage(messages.allInputs, {
-              count: countLabel(allCount ?? 0),
-            })}
-          </Radio>
-          <Radio value="filtered" isDisabled={!isFiltered}>
-            {isFiltered
-              ? formatMessage(messages.filteredInputs, {
-                  count: countLabel(listedCount ?? 0),
-                })
-              : formatMessage(messages.noActiveFilters)}
-          </Radio>
-        </RadioGroup>
-        <RadioGroup
-          label={formatMessage(messages.howToTag)}
-          value={method}
-          onChange={(value) => {
-            const picked = methods.find((option) => option === value);
-            if (picked) setMethod(picked);
-          }}
-        >
-          {methods.map((option) => (
-            <Radio key={option} value={option}>
-              <span className={styles.option}>
-                <span className={styles.optionTitle}>
-                  <Text as="span" variant="ui" tone="primary">
-                    {formatMessage(METHOD_COPY[option].title)}
-                  </Text>
-                  {option === 'nlp_topic' && (
-                    <Badge use="note">
-                      {formatMessage(messages.recommended)}
-                    </Badge>
-                  )}
-                </span>
-                <Text as="span" variant="small" tone="secondary">
-                  {formatMessage(METHOD_COPY[option].description)}
-                </Text>
-              </span>
-            </Radio>
-          ))}
-        </RadioGroup>
-        {needsTags(method) && (
-          <div className={styles.tags}>
-            <Text variant="uiStrong" tone="primary">
-              {tagLabel}
-            </Text>
-            <div className={styles.tagList}>
-              <InlineTagGroup
-                aria-label={tagLabel}
-                className={styles.tagList}
-                onRemove={(keys: Set<Key>) =>
-                  setTopicIds(topicIds.filter((id) => !keys.has(id)))
-                }
-              >
-                {pickedTags.map((option) => (
-                  <Tag key={option.value} id={option.value}>
-                    {option.label}
-                  </Tag>
-                ))}
-              </InlineTagGroup>
-              <DialogTrigger>
-                <TagAdd>{formatMessage(messages.addTag)}</TagAdd>
-                <TagPicker
-                  aria-label={tagLabel}
-                  items={tagOptions.map((option) => ({
-                    id: option.value,
-                    label: option.label,
-                  }))}
-                  selectedKeys={new Set(topicIds)}
-                  onSelectionChange={(keys) =>
-                    setTopicIds(
-                      tagOptions
-                        .map((option) => option.value)
-                        .filter((id) => keys.has(id))
-                    )
-                  }
-                >
-                  {(tag) => (
-                    <ListBoxOption id={tag.id}>{tag.label}</ListBoxOption>
-                  )}
-                </TagPicker>
-              </DialogTrigger>
-            </div>
-            <Text variant="small" tone="secondary">
-              {method === 'few_shot_classification'
-                ? `${formatMessage(messages.examplesHint)} ${formatMessage(
-                    messages.aiTagsHiddenHint
-                  )}`
-                : formatMessage(messages.aiTagsHiddenHint)}
-            </Text>
-          </div>
-        )}
-      </div>
+      {step === 'method' ? methodStep : tagsStep}
     </Modal>
   );
 };
