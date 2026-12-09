@@ -128,5 +128,10 @@ Not done: `SubmissionGuard` on idea create and update.
   `front/app/utils/formLogic/walkSurvey.test.ts`. A file can name forms once under `forms` and
   refer to them from its cases. `generated.json` is written by
   `spec/fixtures/form_logic/generate_walker_parity.rb`; regenerate it, don't edit it.
+- `spec/fixtures/form_logic/display/*.json`: the operators of each input type, how display
+  conditions are pruned, and which are wrong. The form builder repeats these rules in
+  `front/app/components/FormBuilder/displayConditions.ts`, so both
+  `spec/lib/form_logic/display_parity_spec.rb` and `displayConditions.parity.test.ts` run them.
+  Change a rule on both sides and add a case here.
 - One spec per class in `spec/lib/form_logic/`, plus `spec/lib/form_logic_spec.rb` on real
   records and `spec/lib/input_type_strategy/logic_operators_spec.rb`.
