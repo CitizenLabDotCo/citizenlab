@@ -16,6 +16,13 @@ export type Tones = {
 type Lch = { L: number; C: number; h: number };
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+const SHORT_HEX_COLOR = /^#[0-9a-f]{3}$/i;
+
+// Platforms can store a colour as #rgb, which the rest of this file does not read.
+const toLongHex = (hex: string) =>
+  SHORT_HEX_COLOR.test(hex)
+    ? `#${[...hex.slice(1)].map((digit) => digit + digit).join('')}`
+    : hex;
 
 const toLinear = (value: number) =>
   value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
@@ -81,7 +88,8 @@ const fromLch = (L: number, C: number, h: number) => {
   return channelsToHex(fromOklab(L, 0, 0).map(toGamma));
 };
 
-export const generateTones = (hex: string | null): Tones | null => {
+export const generateTones = (color: string | null): Tones | null => {
+  const hex = color && toLongHex(color);
   if (!hex || !HEX_COLOR.test(hex)) return null;
 
   const { L, C, h } = toLch(hex);

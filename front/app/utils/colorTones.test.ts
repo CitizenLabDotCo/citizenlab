@@ -42,7 +42,11 @@ describe('generateTones', () => {
     expect(generateTones('#4008CE')?.deep).toBe('#1e1c55');
   });
 
-  it.each([null, '', '#abc', 'red', '#4008ce00'])(
+  it('reads a three-digit colour as its six-digit form', () => {
+    expect(generateTones('#333')).toEqual(generateTones('#333333'));
+  });
+
+  it.each([null, '', '#abcd', 'red', '#4008ce00'])(
     'returns null for %p',
     (value) => {
       expect(generateTones(value)).toBeNull();
