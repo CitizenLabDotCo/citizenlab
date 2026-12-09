@@ -448,14 +448,14 @@ resource 'Idea Custom Fields' do
       end
     end
 
-    example 'Drops a jump on a sentiment scale question', document: false do
+    example 'Stores a jump on a sentiment scale question', document: false do
       sentiment_field = create(:custom_field_sentiment_linear_scale, resource: custom_form)
       request = form_params(page2 => { logic: { jumps: [jump(sentiment_field, :eq, 1, goto: 'end')] } })
       request[:custom_fields].insert(4, field_params(sentiment_field))
       do_request request
 
       assert_status 200
-      expect(page2.reload.logic).to eq({})
+      expect(page2.reload.logic).to eq({ 'jumps' => [jump(sentiment_field, :eq, 1, goto: 'end')] })
     end
 
     example 'Drops a jump on a new multiselect question', document: false do
