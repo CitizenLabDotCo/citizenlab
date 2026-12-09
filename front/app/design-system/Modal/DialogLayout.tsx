@@ -42,6 +42,7 @@ export type DialogLayoutProps = {
   headActions?: ReactNode;
   closeIcon?: IconName;
   titleClassName?: string;
+  headClassName?: string;
 };
 
 type Props = DialogLayoutProps & {
@@ -66,6 +67,7 @@ const DialogLayout = ({
   headActions,
   closeIcon = 'x-16',
   titleClassName,
+  headClassName,
   role = 'dialog',
   primaryVariant = 'primary',
   autoFocusSecondary = false,
@@ -84,7 +86,7 @@ const DialogLayout = ({
     >
       {({ close }) => (
         <>
-          <div className={styles.head}>
+          <div className={`${styles.head} ${headClassName ?? ''}`}>
             <div className={styles.heading}>
               <Heading
                 slot="title"

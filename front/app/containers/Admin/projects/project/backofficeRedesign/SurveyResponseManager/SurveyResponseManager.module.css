@@ -82,6 +82,13 @@
   gap: var(--gv-space-24);
 }
 
+/* Tags and Auto tags, spaced as the input panel's property rows. */
+.tagRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-10);
+}
+
 .panelActions {
   display: flex;
   gap: var(--gv-space-6);

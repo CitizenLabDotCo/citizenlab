@@ -46,6 +46,42 @@
   color: var(--gv-text-body-subtle);
 }
 
+/* Outlined: 22 high (no size token), white with a grey edge, Small strong on
+   one 12 px line. */
+.outlined {
+  composes: smallStrong from '../typography.module.css';
+  gap: var(--gv-space-4);
+  height: 22px;
+  padding: 0 var(--gv-space-10);
+  border-color: var(--gv-border-control-active);
+  background: var(--gv-surface-panel);
+  color: var(--gv-text-secondary);
+}
+
+/* Over the composed text style, whatever order the stylesheets load in. */
+.tag.outlined {
+  line-height: 1;
+}
+
+/* Padding stays 10 with the remove cross, which brings its own 2. */
+.tag.outlined[data-allows-removing] {
+  padding: 0 var(--gv-space-10);
+}
+
+.outlined .remove {
+  width: auto;
+  height: var(--gv-size-icon-14);
+  padding: 0 var(--gv-space-2);
+  border-radius: var(--gv-radius-4);
+  color: var(--gv-icon-tertiary);
+  transition-property: color;
+}
+
+.outlined .remove[data-hovered] {
+  background: none;
+  color: var(--gv-icon-primary);
+}
+
 .icon {
   flex-shrink: 0;
   color: var(--gv-icon-selected-chip);
@@ -158,6 +194,31 @@
 
 .addIcon path {
   stroke-width: calc(1.16667 * 16 / 14);
+}
+
+/* Tag add as a link: 24 high, no padding, Small strong in the link colour. */
+.addLink {
+  composes: button from '../reset.module.css';
+  composes: smallStrong from '../typography.module.css';
+  composes: ringOutside from '../focus.module.css';
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gv-space-4);
+  height: var(--gv-size-24);
+  margin: 0;
+  padding: 0;
+  border-radius: var(--gv-radius-4);
+  color: var(--gv-text-link);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.addLink[data-hovered],
+.addLink[data-pressed] {
+  color: var(--gv-text-link-pressed);
 }
 
 .inlineGroup {

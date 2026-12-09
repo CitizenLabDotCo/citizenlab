@@ -97,6 +97,7 @@ const SidePanel = ({
 
   return (
     <DesignSystemSidePanel
+      variant="floating"
       isOpen={!!ideaId}
       onOpenChange={(isOpen) => {
         // The edit modal sits on top of the panel; closing it keeps the panel.

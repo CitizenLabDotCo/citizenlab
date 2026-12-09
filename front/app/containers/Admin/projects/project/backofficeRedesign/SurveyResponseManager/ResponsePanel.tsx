@@ -51,6 +51,7 @@ const ResponsePanel = ({
 
   return (
     <DesignSystemSidePanel
+      variant="floating"
       isOpen={!!responseId}
       onOpenChange={(isOpen) => {
         if (!isOpen) onClose();
@@ -104,7 +105,10 @@ const ResponsePanel = ({
             {!restorableUntil && (
               <>
                 <LikelySpamBanner idea={response.data} />
-                <TagsProperty idea={response.data} />
+                <div className={styles.tagRows}>
+                  <TagsProperty idea={response.data} source="people" />
+                  <TagsProperty idea={response.data} source="ai" />
+                </div>
               </>
             )}
             <ResponseAnswers response={response.data} questions={questions} />

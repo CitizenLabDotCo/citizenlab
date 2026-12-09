@@ -20,7 +20,8 @@ type TagProps = {
   // After the text, with what it means, e.g. a lock on an internal tag.
   endIcon?: { name: IconName; label: string };
   // `neutral`: a small grey chip, as in a list's tag column.
-  variant?: 'selected' | 'neutral';
+  // `outlined`: a white chip with a grey edge, as in a side panel's tag rows.
+  variant?: 'selected' | 'neutral' | 'outlined';
 };
 
 // Removable when the TagGroup has onRemove.
@@ -39,7 +40,7 @@ const Tag = ({
       id={id}
       textValue={children}
       className={
-        variant === 'neutral' ? `${styles.tag} ${styles.neutral}` : styles.tag
+        variant === 'selected' ? styles.tag : `${styles.tag} ${styles[variant]}`
       }
     >
       {({ allowsRemoving }) => (

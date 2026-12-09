@@ -290,6 +290,7 @@ const InputManager = ({ project, phase }: Props) => {
   return (
     <ManageLayout
       listScrolls
+      hasFloatingPanel={!!selectedIdeaId}
       // The timeline opened by hand beside the chat: the cards step aside.
       isSideHidden={showsAskAi && !isTimelineFolded}
       side={

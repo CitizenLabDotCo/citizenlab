@@ -25,6 +25,9 @@ interface Props {
   // The side column steps aside, so the timeline, the list and the aside are
   // the only three panels.
   isSideHidden?: boolean;
+  // A floating side panel is open over the layout: the aside steps away
+  // until it closes, and the bottom strip stays in view above its veil.
+  hasFloatingPanel?: boolean;
 }
 
 // The frame every method's Manage view shares. Each column scrolls on its own,
@@ -40,6 +43,7 @@ const ManageLayout = ({
   cover,
   listScrolls = false,
   isSideHidden = false,
+  hasFloatingPanel = false,
 }: Props) => {
   const isExpanded = !!aside && isAsideExpanded;
   // The width changes while dragging, so it can't be a class.
@@ -66,12 +70,23 @@ const ManageLayout = ({
         </div>
         {cover && <div className={styles.cover}>{cover}</div>}
         {aside && (
-          <div className={styles.aside} style={asideStyle}>
+          <div
+            className={styles.aside}
+            style={asideStyle}
+            hidden={hasFloatingPanel}
+          >
             {aside}
           </div>
         )}
       </div>
-      {footer && <div className={styles.footer}>{footer}</div>}
+      {footer && (
+        <div
+          className={styles.footer}
+          data-raised={hasFloatingPanel || undefined}
+        >
+          {footer}
+        </div>
+      )}
     </div>
   );
 };

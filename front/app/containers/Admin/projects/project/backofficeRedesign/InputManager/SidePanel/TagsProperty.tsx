@@ -12,6 +12,7 @@ import useUpdateIdea from 'api/ideas/useUpdateIdea';
 
 import { useIntl } from 'utils/cl-intl';
 
+import autoTagMessages from '../AutoTag/messages';
 import messages from '../messages';
 import useTagChips from '../useTagChips';
 import useTagOptions from '../useTagOptions';
@@ -23,11 +24,15 @@ import { tagsSave } from './tagsSave';
 
 interface Props {
   idea: IIdeaData;
+  // Tags: the ones a person set, where more can be added. Auto tags: the
+  // ones AI set, which a person can take off. A tag a person adds is theirs,
+  // so it is added in the Tags row only.
+  source: 'people' | 'ai';
 }
 
-// Tags an idea or a survey response. Each tag says who set it and whether
-// residents see it, as in the list; any of them can be removed.
-const TagsProperty = ({ idea }: Props) => {
+// One row of an idea's or a survey response's tags, as in the list's Tags
+// and Auto tags columns.
+const TagsProperty = ({ idea, source }: Props) => {
   const { formatMessage } = useIntl();
   const tagOptions = useTagOptions(idea.relationships.project.data.id);
   const { mutate: updateIdea } = useUpdateIdea();
@@ -37,8 +42,12 @@ const TagsProperty = ({ idea }: Props) => {
   const [pendingTagIds, setPendingTagIds] = useState<string[] | null>(null);
   const lastSave = useRef(0);
   const selected = pendingTagIds ?? topicIds(idea);
-  const chips = useTagChips(idea, selected);
-  const label = formatMessage(messages.filterTags);
+  const chips = useTagChips(idea, selected).filter(
+    (chip) => (chip.source === 'ai') === (source === 'ai')
+  );
+  const label = formatMessage(
+    source === 'ai' ? autoTagMessages.autoTags : messages.filterTags
+  );
 
   const saveTags = (tagIds: string[]) => {
     const save = ++lastSave.current;
@@ -83,31 +92,32 @@ const TagsProperty = ({ idea }: Props) => {
         className={styles.tagList}
       >
         {chips.map((chip) => (
-          <Tag
-            key={chip.id}
-            id={chip.id}
-            icon={chip.icon}
-            iconTone={chip.iconTone}
-            endIcon={chip.endIcon}
-          >
+          <Tag key={chip.id} id={chip.id} variant="outlined">
             {chip.label}
           </Tag>
         ))}
       </InlineTagGroup>
-      <DialogTrigger>
-        <TagAdd>{formatMessage(messages.addTag)}</TagAdd>
-        <TagPicker
-          aria-label={label}
-          items={tagOptions.map((option) => ({
-            id: option.value,
-            label: option.label,
-          }))}
-          selectedKeys={new Set(selected)}
-          onSelectionChange={handleSelectionChange}
+      {source === 'people' && (
+        <span
+          className={styles.addTag}
+          data-after-tags={chips.length > 0 || undefined}
         >
-          {(tag) => <ListBoxOption id={tag.id}>{tag.label}</ListBoxOption>}
-        </TagPicker>
-      </DialogTrigger>
+          <DialogTrigger>
+            <TagAdd variant="link">{formatMessage(messages.addTag)}</TagAdd>
+            <TagPicker
+              aria-label={label}
+              items={tagOptions.map((option) => ({
+                id: option.value,
+                label: option.label,
+              }))}
+              selectedKeys={new Set(selected)}
+              onSelectionChange={handleSelectionChange}
+            >
+              {(tag) => <ListBoxOption id={tag.id}>{tag.label}</ListBoxOption>}
+            </TagPicker>
+          </DialogTrigger>
+        </span>
+      )}
     </PropertyRow>
   );
 };

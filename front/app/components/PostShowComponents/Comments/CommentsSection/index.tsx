@@ -132,7 +132,7 @@ const CommentsSection = ({
           setSelectedTab(key === 'internal' ? 'internal' : 'public')
         }
       >
-        <TabList aria-label={formatMessage(messages.commentsTab)}>
+        <TabList aria-label={formatMessage(messages.commentsTab)} size="small">
           <PanelTab id="public" data-cy="e2e-comments-tab-public">
             {`${formatMessage(messages.commentsTab)} (${publicCommentCount})`}
           </PanelTab>

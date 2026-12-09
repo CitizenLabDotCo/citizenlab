@@ -38,6 +38,15 @@ export const AllVariants: Story = {
         </Row>
       ))}
       <Row>
+        <IconButton
+          icon="chevron-left-16"
+          aria-label="Previous"
+          size={30}
+          tone="strong"
+        />
+        <IconButton icon="x-20" aria-label="Close" size={30} tone="strong" />
+      </Row>
+      <Row>
         <IconButton icon="thumbs-up-16" aria-label="Good answer" isSelected />
         <IconButton
           icon="thumbs-down-16"

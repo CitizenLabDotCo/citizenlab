@@ -25,6 +25,30 @@
   color: var(--gv-text-primary);
 }
 
+/* 22 high (no size token), Small strong on one 12 px line. */
+.size22 {
+  composes: smallStrong from '../typography.module.css';
+  gap: var(--gv-space-6);
+  min-height: 22px;
+  padding: 0 var(--gv-space-10);
+}
+
+.pill.size22 {
+  line-height: 1;
+}
+
+/* The value keeps its colour; only the fill darkens. */
+.pill.size22[data-hovered],
+.pill.size22[data-pressed],
+.pill.size22[aria-expanded='true'] {
+  background: var(--gv-surface-muted-hovered);
+  color: var(--gv-text-secondary);
+}
+
+.size22 .chevron {
+  color: var(--gv-icon-tertiary);
+}
+
 .label {
   overflow: hidden;
   text-overflow: ellipsis;

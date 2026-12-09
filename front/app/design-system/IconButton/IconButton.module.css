@@ -20,6 +20,12 @@
   border-radius: var(--gv-radius-6);
 }
 
+/* No 30 size token: the floating side panel's head buttons, as drawn. */
+.size30 {
+  width: 30px;
+  height: 30px;
+}
+
 .size28 {
   width: var(--gv-size-28);
   height: var(--gv-size-28);

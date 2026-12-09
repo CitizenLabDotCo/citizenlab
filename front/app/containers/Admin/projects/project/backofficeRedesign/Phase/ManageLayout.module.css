@@ -92,6 +92,17 @@
   margin-bottom: -3px;
 }
 
+/* Above the veil of a floating side panel (49998), below the dialogs opened
+   from it (50000). */
+.footer[data-raised] {
+  position: relative;
+  z-index: 49999;
+}
+
+.aside[hidden] {
+  display: none;
+}
+
 .emptySide {
   composes: panel from '../../../../../../design-system/surfaces.module.css';
   display: flex;

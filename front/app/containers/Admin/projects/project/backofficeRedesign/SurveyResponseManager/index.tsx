@@ -327,6 +327,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   return (
     <ManageLayout
       listScrolls
+      hasFloatingPanel={!!selectedIdeaId}
       side={
         <>
           {responseStats}

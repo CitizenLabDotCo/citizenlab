@@ -63,7 +63,8 @@ type IconButtonProps = VariantProps & {
   // Names the button and is the text of its tooltip.
   'aria-label': string;
   // 32: bordered only, a list toolbar's button (radius 6, quiet border and icon).
-  size?: 32 | 28 | 24;
+  // 30: ghost, the stepper and close of a floating side panel's head.
+  size?: 32 | 30 | 28 | 24;
   // Ghost only. Ai: the assistant's star, for an action the assistant takes.
   tone?: 'default' | 'strong' | 'ai';
   // A circle instead of radius 8, such as Add files in a chat composer.

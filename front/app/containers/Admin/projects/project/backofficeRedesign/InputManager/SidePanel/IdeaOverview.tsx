@@ -17,8 +17,9 @@ import CommentsSection from 'components/PostShowComponents/Comments/CommentsSect
 import { CommentsVariantContext } from 'components/PostShowComponents/Comments/commentsVariant';
 import OfficialFeedback from 'components/PostShowComponents/OfficialFeedback';
 
-import { FormattedMessage } from 'utils/cl-intl';
+import { FormattedMessage, useIntl } from 'utils/cl-intl';
 
+import ChannelLabel from '../ChannelLabel';
 import messages from '../messages';
 
 import AssigneeProperty from './AssigneeProperty';
@@ -26,6 +27,7 @@ import AuthorName from './AuthorName';
 import CommonGroundReactions from './CommonGroundReactions';
 import IdeaContent from './IdeaContent';
 import PhasesProperty from './PhasesProperty';
+import PropertyRow from './PropertyRow';
 import QuickActions from './QuickActions';
 import styles from './SidePanel.module.css';
 import StatusProperty from './StatusProperty';
@@ -56,6 +58,7 @@ const IdeaOverview = ({
   onEdit,
   onDeleted,
 }: Props) => {
+  const { formatMessage } = useIntl();
   const localize = useLocalize();
   const locale = useLocale();
   const { attributes } = idea;
@@ -114,7 +117,15 @@ const IdeaOverview = ({
           <div className={styles.properties}>
             <StatusProperty idea={idea} type={type} />
             <AssigneeProperty idea={idea} />
-            <TagsProperty idea={idea} />
+            <TagsProperty idea={idea} source="people" />
+            {attributes.channel && (
+              <PropertyRow label={formatMessage(messages.filterSource)}>
+                <span className={styles.source}>
+                  <ChannelLabel channel={attributes.channel} />
+                </span>
+              </PropertyRow>
+            )}
+            <TagsProperty idea={idea} source="ai" />
             {showPhases && <PhasesProperty idea={idea} />}
             <VotingDetails idea={idea} phase={listedPhase} />
           </div>

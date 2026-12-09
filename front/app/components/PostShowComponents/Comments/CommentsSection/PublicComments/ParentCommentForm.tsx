@@ -239,7 +239,7 @@ const ParentCommentForm = ({
   return (
     <Box
       display="flex"
-      gap={isPanel ? 'var(--gv-space-12)' : undefined}
+      gap={isPanel ? 'var(--gv-space-10)' : undefined}
       className={className || ''}
       my="12px"
     >
@@ -250,7 +250,7 @@ const ParentCommentForm = ({
       {isPanel ? (
         <span className={panelStyles.formAvatar}>
           <DesignSystemAvatar
-            size={24}
+            size={28}
             tone="muted"
             initials={
               authUser.data.attributes.first_name?.charAt(0).toUpperCase() ?? ''

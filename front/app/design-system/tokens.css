@@ -28,6 +28,7 @@
   --gv-amber-600: #b8860b;
   --gv-amber-50: #fef8e1;
   --gv-alpha-backdrop: rgba(15, 20, 35, 0.45);
+  --gv-alpha-backdrop-light: rgba(20, 25, 40, 0.22);
   --gv-alpha-green-12: rgba(8, 131, 58, 0.12);
   --gv-alpha-red-12: rgba(229, 37, 22, 0.12);
   --gv-alpha-red-6: rgba(214, 22, 7, 0.06);
@@ -67,6 +68,8 @@
   --gv-surface-pressed: var(--gv-slate-100);
   --gv-surface-info: var(--gv-teal-50);
   --gv-surface-backdrop: var(--gv-alpha-backdrop);
+  /* Under a floating side panel: lighter, as the page behind is blurred too. */
+  --gv-surface-backdrop-light: var(--gv-alpha-backdrop-light);
   --gv-surface-muted: var(--gv-slate-100);
   --gv-surface-success: var(--gv-alpha-green-12);
   --gv-surface-brand-strong: var(--gv-navy-700);
@@ -208,6 +211,7 @@
   --gv-radius-8: 8px;
   --gv-radius-10: 10px;
   --gv-radius-12: 12px;
+  --gv-radius-18: 18px;
   --gv-radius-full: 999px;
 
   /* Size */
@@ -253,6 +257,8 @@
     0 6px 16px -2px rgba(15, 15, 15, 0.08);
   /* The selected segmented tab's block, lifting off its track */
   --gv-shadow-raised: 0 1px 2px rgba(20, 20, 40, 0.1);
+  /* A floating side panel over the blurred page */
+  --gv-shadow-floating: 0 30px 70px rgba(20, 25, 40, 0.24);
 
   /* Motion */
   --gv-motion-duration-instant: 80ms;

@@ -89,6 +89,14 @@ export const Tags: Story = {
         </TagList>
       </AriaTagGroup>
       <TagAdd>Add tag</TagAdd>
+      <AriaTagGroup aria-label="Outlined" onRemove={() => {}}>
+        <TagList style={{ display: 'flex', gap: 6 }}>
+          <Tag id="environment" variant="outlined">
+            Environment
+          </Tag>
+        </TagList>
+      </AriaTagGroup>
+      <TagAdd variant="link">Add tag</TagAdd>
     </div>
   ),
 };

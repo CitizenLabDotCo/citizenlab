@@ -14,7 +14,14 @@
 .navigation {
   display: flex;
   align-items: center;
-  gap: var(--gv-space-4);
+  gap: var(--gv-space-2);
+}
+
+.position {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  padding: 0 var(--gv-space-4);
+  color: var(--gv-text-secondary);
+  white-space: nowrap;
 }
 
 .overview {
@@ -34,7 +41,14 @@
   display: flex;
   align-items: center;
   gap: var(--gv-space-24);
+  /* 16 under the text above, 12 above the reactions. */
+  margin-top: var(--gv-space-4);
   color: var(--gv-text-secondary);
+}
+
+.author {
+  font-weight: var(--gv-font-weight-medium);
+  color: var(--gv-text-primary);
 }
 
 .reactionsRow {
@@ -46,19 +60,20 @@
 .reactions {
   display: flex;
   align-items: center;
-  gap: var(--gv-space-12);
+  gap: var(--gv-space-14);
 }
 
+/* The icon sits 5 from its count: no token, as drawn. */
 .reaction {
-  composes: ui from '../../../../../../../design-system/typography.module.css';
+  composes: small from '../../../../../../../design-system/typography.module.css';
   display: inline-flex;
   align-items: center;
-  gap: var(--gv-space-4);
-  color: var(--gv-text-secondary);
+  gap: 5px;
+  color: var(--gv-text-body-subtle);
 }
 
 .reactionIcon {
-  color: var(--gv-icon-secondary);
+  color: var(--gv-icon-tertiary);
 }
 
 .quickActions {
@@ -76,15 +91,15 @@
   display: flex;
   align-items: flex-start;
   gap: var(--gv-space-8);
-  min-height: var(--gv-size-28);
+  min-height: var(--gv-size-24);
 }
 
-/* The label column keeps today's 64 px; there is no size token for it.
-   The top padding centres its 16 px line on a 28 px control. */
+/* The label column is 64 px; there is no size token for it. The top padding
+   (3, no token) centres its 18 px line on the 24 px row. */
 .propertyLabel {
   composes: small from '../../../../../../../design-system/typography.module.css';
   flex: 0 0 64px;
-  padding-top: var(--gv-space-6);
+  padding-top: 3px;
   color: var(--gv-text-secondary);
 }
 
@@ -94,7 +109,22 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gv-space-6);
-  min-height: var(--gv-size-28);
+  min-height: var(--gv-size-24);
+}
+
+.addTag {
+  display: inline-flex;
+}
+
+/* Add tag stands 12 from the last tag. */
+.addTag[data-after-tags] {
+  margin-left: var(--gv-space-6);
+}
+
+.source {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  display: flex;
+  min-width: 0;
 }
 
 .menuLabel {
@@ -185,24 +215,37 @@
   text-align: right;
 }
 
-/* The library's Phase row: the phase as text, then "Copy to phase" as a link. */
+/* The Phase row: the phase as text, then "Copy to phase" as a link. */
 .phases {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--gv-space-4);
-  min-height: var(--gv-size-28);
+  gap: var(--gv-space-8);
+  min-height: var(--gv-size-24);
+}
+
+.phaseNames {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-primary);
 }
 
 .linkTrigger {
-  composes: ui from '../../../../../../../design-system/typography.module.css';
+  composes: smallStrong from '../../../../../../../design-system/typography.module.css';
   composes: ringOutside from '../../../../../../../design-system/focus.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--gv-space-4);
+  height: var(--gv-size-24);
   border-radius: var(--gv-radius-4);
   color: var(--gv-text-link);
   cursor: pointer;
+  transition: color var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.linkTrigger[data-hovered],
+.linkTrigger[data-pressed] {
+  color: var(--gv-text-link-pressed);
 }
 
 .linkTrigger[data-disabled] {
@@ -221,4 +264,15 @@
 /* Focused from code only (tabIndex -1), to keep Escape inside the panel. */
 .content:focus {
   outline: none;
+}
+
+/* Small on an 18 px line, over the composed text style whatever order the
+   stylesheets load in. */
+.position.position,
+.byline.byline,
+.reaction.reaction,
+.propertyLabel.propertyLabel,
+.source.source,
+.phaseNames.phaseNames {
+  line-height: var(--gv-font-line-height-18);
 }

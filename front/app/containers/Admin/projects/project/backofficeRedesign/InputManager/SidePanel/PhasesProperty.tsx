@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 
 import Icon from 'design-system/Icon';
 import { MenuTrigger } from 'design-system/Menu';
-import Text from 'design-system/Text';
 import UnstyledButton from 'design-system/UnstyledButton';
 
 import { IIdeaData } from 'api/ideas/types';
@@ -64,9 +63,7 @@ const PhasesProperty = ({ idea }: Props) => {
   return (
     <PropertyRow label={formatMessage(messages.phase)}>
       <div className={styles.phases}>
-        <Text as="span" variant="ui" tone="primary">
-          {names}
-        </Text>
+        <span className={styles.phaseNames}>{names}</span>
         {/* Every phase, ticked where the idea is: tick to copy it there,
             untick to take it out. */}
         <MenuTrigger>
@@ -80,7 +77,7 @@ const PhasesProperty = ({ idea }: Props) => {
                 ? messages.copyOrRemovePhase
                 : messages.copyToPhase
             )}
-            <Icon name="chevron-down-12" />
+            <Icon name="chevron-down-16" />
           </UnstyledButton>
           <OptionList
             aria-label={formatMessage(messages.copyToPhase)}

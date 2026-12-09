@@ -7,6 +7,8 @@ import userNameMessages from 'components/UI/UserName/messages';
 
 import { useIntl } from 'utils/cl-intl';
 
+import styles from './SidePanel.module.css';
+
 interface Props {
   idea: IIdeaData;
 }
@@ -18,7 +20,11 @@ const AuthorName = ({ idea }: Props) => {
   const authorId = idea.relationships.author?.data?.id;
 
   if (!authorId && !idea.attributes.anonymous) {
-    return <>{formatMessage(userNameMessages.anonymous)}</>;
+    return (
+      <span className={styles.author}>
+        {formatMessage(userNameMessages.anonymous)}
+      </span>
+    );
   }
 
   return (
@@ -27,6 +33,7 @@ const AuthorName = ({ idea }: Props) => {
       userId={authorId ?? null}
       anonymous={idea.attributes.anonymous}
       fontSize={12}
+      fontWeight={500}
       color="var(--gv-text-primary)"
     />
   );

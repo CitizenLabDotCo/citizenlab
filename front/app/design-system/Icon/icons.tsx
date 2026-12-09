@@ -357,6 +357,22 @@ export const icons = defineIcons({
       </>
     ),
   },
+  'external-link-16': {
+    size: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
   'eye-16': {
     size: 16,
     height: 16,
@@ -1561,6 +1577,22 @@ export const icons = defineIcons({
         <path
           d="M12 4L8 8M8 8L4 12M8 8L4 4M8 8L12 12"
           strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  'x-20': {
+    size: 20,
+    height: 20,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M18 6 6 18M6 6l12 12"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
           stroke="currentColor"

@@ -1301,10 +1301,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noLanguageYet',
     defaultMessage: 'Run Auto-tag with Language to fill this',
   },
-  internalTagMark: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.internalTagMark',
-    defaultMessage: 'Internal',
-  },
   loadingMore: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.loadingMore',
     defaultMessage: 'Loading more',
