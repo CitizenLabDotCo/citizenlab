@@ -11369,6 +11369,11 @@
     "verified_at": "2026-12-01T09:58:16.291918Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.earlyAccess.introFocusedTabs": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:07:33.872369Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.earlyAccess.introFullControl": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:16.291918Z",
@@ -11379,6 +11384,11 @@
     "verified_at": "2026-12-01T09:58:16.291918Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.earlyAccess.introNewExperienceTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:07:33.872369Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.earlyAccess.introNotNow": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:16.291918Z",
@@ -11387,6 +11397,21 @@
   "app.containers.Admin.projects.project.earlyAccess.introNote": {
     "state": "verified",
     "verified_at": "2026-12-01T09:58:16.291918Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introPreviewParticipants": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:07:33.872369Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introSwitchAnytime": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:07:33.872369Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introTaskByTask": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:07:33.872369Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.earlyAccess.introTitle": {
