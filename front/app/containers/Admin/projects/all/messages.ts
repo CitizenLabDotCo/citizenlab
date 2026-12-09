@@ -79,7 +79,7 @@ export default defineMessages({
     defaultMessage: 'New space',
   },
   createProject: {
-    id: 'app.containers.AdminPage.projects.all.createProject',
-    defaultMessage: 'Create',
+    id: 'app.containers.AdminPage.projects.all.createProject2',
+    defaultMessage: 'testing',
   },
 });
