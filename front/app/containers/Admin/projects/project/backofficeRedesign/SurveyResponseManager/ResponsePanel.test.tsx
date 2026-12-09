@@ -21,10 +21,10 @@ jest.mock('./AnswerHistory', () => () => null);
 jest.mock('./ResponseAnswers', () => () => null);
 jest.mock('./ResponseAnswerForm', () => () => <div>Answer form</div>);
 
-const responseWith = (answersEditable: boolean): IIdeaData => ({
+const onlineResponse: IIdeaData = {
   ...ideaData[0],
-  attributes: { ...ideaData[0].attributes, answers_editable: answersEditable },
-});
+  attributes: { ...ideaData[0].attributes, channel: 'online' },
+};
 
 const renderPanel = () =>
   render(
@@ -40,31 +40,15 @@ const renderPanel = () =>
   );
 
 describe('ResponsePanel', () => {
-  it('opens the answer form of a response from another channel', async () => {
-    mockResponse = responseWith(true);
-    renderPanel();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Edit answers' }));
-
-    expect(screen.getByText('Answer form')).toBeInTheDocument();
-  });
-
-  it('does not let managers edit an online response, and says why', async () => {
-    mockResponse = responseWith(false);
+  it('opens the answer form of a response submitted online', async () => {
+    mockResponse = onlineResponse;
     renderPanel();
 
     const editButton = screen.getByRole('button', { name: 'Edit answers' });
-    expect(editButton).toHaveAttribute('aria-disabled', 'true');
-
-    // The reason shows in the tooltip of the focused button.
-    for (let i = 0; i < 10 && document.activeElement !== editButton; i++) {
-      await userEvent.tab();
-    }
-    expect(
-      await screen.findByText(/Online responses can't be edited/)
-    ).toBeInTheDocument();
+    expect(editButton).not.toHaveAttribute('aria-disabled', 'true');
 
     await userEvent.click(editButton);
-    expect(screen.queryByText('Answer form')).not.toBeInTheDocument();
+
+    expect(screen.getByText('Answer form')).toBeInTheDocument();
   });
 });

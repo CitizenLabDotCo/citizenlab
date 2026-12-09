@@ -2310,7 +2310,6 @@
   "app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.noProjectTags": "This project has no tags yet. Add them under Response tags in the Build view of this phase.",
   "app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.notEditable": "Can't be edited here",
   "app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.notTypeable": "These questions can't be typed in here, so they stay unanswered. To include them, import the scanned form instead of typing it in.",
-  "app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.onlineAnswersNotEditable": "Online responses can't be edited. Only responses from other channels (paper, phone…) can be corrected.",
   "app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.orderBySubmitted": "Order by submission date",
   "app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.otherAnswer": "Other, please specify",
   "app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.reasonForChange": "Reason for change",

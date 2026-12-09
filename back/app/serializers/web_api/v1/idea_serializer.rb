@@ -46,13 +46,6 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
     can_moderate?(object, params)
   }
 
-  # Whether the current manager can correct the answers of this survey response.
-  attribute :answers_editable, if: proc { |object, params|
-    can_moderate?(object, params)
-  } do |object, params|
-    IdeaPolicy.new(current_user(params), object).update_answers?
-  end
-
   # Only the bin lists deleted inputs, and only to their moderators.
   attributes :deleted_at, :restorable_until, if: proc { |object|
     object.deleted?

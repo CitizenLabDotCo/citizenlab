@@ -129,10 +129,6 @@ export interface IIdeaData {
     /** When a manager last changed a survey response's answers. Only sent to
      * moderators of the input's project. */
     edited_by_manager_at?: string | null;
-    /** Whether the current user can correct the answers of this survey
-     * response: only of one that didn't come in online. Only sent to
-     * moderators of the input's project. */
-    answers_editable?: boolean;
     /** Only sent for an input in the bin, which only its moderators see. */
     deleted_at?: string;
     /** When an input in the bin is deleted for good, unless it is restored. */

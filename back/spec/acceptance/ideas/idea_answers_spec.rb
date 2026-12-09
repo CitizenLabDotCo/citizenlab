@@ -19,7 +19,7 @@ resource 'Survey response answers' do
   let!(:comment_field) { create(:custom_field_text, resource: form, key: 'comment') }
   let!(:location_field) { create(:custom_field_point, resource: form, key: 'location') }
   let(:respondent) { create(:user) }
-  let(:channel) { 'paper' }
+  let(:channel) { 'online' }
   let!(:survey_response) do
     create(
       :native_survey_response,
@@ -121,22 +121,13 @@ resource 'Survey response answers' do
       end
     end
 
-    context 'on a response submitted online' do
-      let(:channel) { 'online' }
+    context 'on a response typed in from paper' do
+      let(:channel) { 'paper' }
 
-      example_request '[error] Change the answers of a response submitted online' do
-        assert_status 401
-        expect(stored_answers).to eq('pet' => 'option1', 'comment' => 'Nice park')
-        expect(IdeaAnswerEdit.count).to eq 0
-      end
-    end
-
-    context 'on a response taken by phone' do
-      let(:channel) { 'phone' }
-
-      example_request 'Change the answers of a response taken by phone', document: false do
+      example_request 'Change the answers of a response typed in from paper', document: false do
         assert_status 200
         expect(stored_answers).to eq('pet' => 'option2')
+        expect(IdeaAnswerEdit.where(idea: survey_response).count).to eq 1
       end
     end
 
@@ -185,15 +176,6 @@ resource 'Survey response answers' do
       ]
       expect(response_data.map { it.dig(:attributes, :reason) }).to eq [nil, 'Typo']
       expect(response_data.dig(0, :attributes, :user_name)).to eq 'Ada Lovelace'
-    end
-
-    context 'on a response submitted online' do
-      let(:channel) { 'online' }
-
-      example_request 'List the changes made before to a response submitted online', document: false do
-        assert_status 200
-        expect(response_data.size).to eq 2
-      end
     end
 
     context 'when moderating another project' do

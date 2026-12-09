@@ -101,10 +101,6 @@ const ResponsePanel = ({
                   variant="bordered"
                   icon="square-pen-16"
                   aria-label={formatMessage(messages.editAnswers)}
-                  disabledReason={
-                    !response.data.attributes.answers_editable &&
-                    formatMessage(messages.onlineAnswersNotEditable)
-                  }
                   onPress={() => setEditingId(response.data.id)}
                 />
                 <IconButton

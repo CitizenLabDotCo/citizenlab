@@ -129,24 +129,18 @@ class IdeaPolicy < ApplicationPolicy
     record.deleted? && moderates_project?
   end
 
-  # Managers can correct the answers of a survey response that came in through
-  # another channel than online, e.g. typed in from a paper form. What a
-  # respondent submitted online stays as they gave it. Each change is kept in
-  # the answer history.
+  # Managers can correct the answers of a submitted survey response, which its
+  # respondent can no longer change. Each change is kept in the answer history.
   def update_answers?
-    return false if record.online?
-
-    answer_edits?
-  end
-
-  # The history stays readable on responses edited before only offline ones
-  # could be.
-  def answer_edits?
     return false if !active? || !record.submitted_or_published?
     # Community monitor surveys are left out for now.
     return false if !record.participation_method_on_creation.instance_of?(ParticipationMethod::NativeSurvey)
 
     UserRoleService.new.can_moderate_project?(record.project, user)
+  end
+
+  def answer_edits?
+    update_answers?
   end
 
   # Spam signals are staff data, like the channel an input came in through.
