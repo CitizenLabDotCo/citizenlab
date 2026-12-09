@@ -166,17 +166,34 @@ describe AIAssistant::ToolCallDecider do
     it 'refuses answers to expired questions before checking the answers' do
       question.update!(created_at: 25.hours.ago)
 
-      expect(described_class.new(question, user).answer!([])).to eq(:expired)
+      expect(described_class.new(question, user).answer!([{ 'question' => 'Where will it run?', 'answer' => 'Online' }])).to eq(:expired)
       expect(question.reload.status).to eq('expired')
       expect(described_class.new(question, user).answer!(answers)).to eq(:expired)
     end
 
-    context 'with answers that do not answer each question once' do
+    context 'when the user skips questions' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:case_name, :given_answers) do
+        'one question'   | [{ 'question' => 'Who is it for?', 'answer' => %w[Youth] }]
+        'every question' | []
+      end
+
+      with_them do
+        it 'stores the answers given and continues the conversation' do
+          expect { expect(described_class.new(question, user).answer!(given_answers)).to eq(:ok) }
+            .to have_enqueued_job(AIAssistant::TurnJob).with(conversation)
+
+          expect(question.reload.status).to eq('executed')
+          expect(JSON.parse(question.result)).to eq('answers' => given_answers)
+        end
+      end
+    end
+
+    context 'with answers that do not match the questions' do
       using RSpec::Parameterized::TableSyntax
 
       where(:case_name, :invalid_answers) do
-        'no answers'        | []
-        'a missing answer'  | [{ 'question' => 'When should it start?', 'answer' => 'Soon' }]
         'a repeated answer' | [{ 'question' => 'When should it start?', 'answer' => 'Soon' }, { 'question' => 'When should it start?', 'answer' => 'Later' }]
         'no question'       | [{ 'answer' => 'Soon' }, { 'question' => 'Who is it for?', 'answer' => %w[Youth] }]
         'another question'  | [{ 'question' => 'Where will it run?', 'answer' => 'Online' }, { 'question' => 'Who is it for?', 'answer' => %w[Youth] }]

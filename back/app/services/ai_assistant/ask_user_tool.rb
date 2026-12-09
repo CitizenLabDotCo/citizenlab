@@ -55,7 +55,7 @@ module AIAssistant
       <<~DESC.squish
         Asks the administrator up to 4 questions, each with suggested answers they can click.
         Use it instead of asking in your reply. Stop after calling it: the answers come back
-        as the result of this call.
+        as the result of this call. The administrator can skip questions, which then have no answer.
       DESC
     end
 

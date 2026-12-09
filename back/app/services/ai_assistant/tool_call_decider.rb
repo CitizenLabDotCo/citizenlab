@@ -50,8 +50,8 @@ module AIAssistant
     def valid_answers?(answers)
       questions = @tool_call.arguments['questions'].index_by { |question| question['question'] }
       answered = answers.pluck('question')
-      # Every question gets exactly one answer.
-      return false unless answered.size == questions.size && answered.to_set == questions.keys.to_set
+      # A skipped question is left out. The others get one answer each.
+      return false unless answered.all? { |text| questions.key?(text) } && answered.uniq.size == answered.size
 
       answers.all? do |answer|
         question = questions[answer['question']]
