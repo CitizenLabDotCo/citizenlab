@@ -24,6 +24,7 @@ import useCustomForm from 'api/custom_form/useCustomForm';
 import { IPhaseData } from 'api/phases/types';
 
 import useDebouncedValue from 'hooks/useDebouncedValue';
+import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 
 import useAiAssistantEnabled from 'components/AiAssistant/useAiAssistantEnabled';
@@ -180,9 +181,14 @@ const FormEdit = ({
     }
   };
 
+  // Without the feature, display conditions are not checked: see
+  // createValidationSchema for why.
+  const displayConditionsEnabled = useFeatureFlag({
+    name: 'advanced_survey_logic',
+  });
   const schema = useMemo(
-    () => createValidationSchema(formatMessage),
-    [formatMessage]
+    () => createValidationSchema(formatMessage, { displayConditionsEnabled }),
+    [formatMessage, displayConditionsEnabled]
   );
   // Validating the whole form on every keystroke is slow for large forms.
   // Saving validates the current fields itself.

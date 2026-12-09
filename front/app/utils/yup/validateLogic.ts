@@ -39,12 +39,18 @@ const formFields = (context: TestContext): IFlatCustomField[] | undefined =>
 
 // A display condition must use earlier questions and list answers; rules and
 // the next page must go to a page after the field.
+//
+// displayMessages is null when display conditions are switched off for the
+// platform (see createValidationSchema): display conditions are then not
+// checked at all.
 const validateLogic = (
   message: string,
-  displayMessages: Record<DisplayConditionError, string>
+  displayMessages: Record<DisplayConditionError, string> | null
 ) =>
   mixed()
     .test('display condition', (_value, context) => {
+      if (!displayMessages) return true;
+
       const fields = formFields(context);
       const field: IFlatCustomField | undefined = context.parent;
       const error = fields && field && displayConditionError(field, fields);

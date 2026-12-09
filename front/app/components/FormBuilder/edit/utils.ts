@@ -22,12 +22,7 @@ import validateOneStatementForMatrix from 'utils/yup/validateOneStatementForMatr
 import messages from '../messages';
 
 import { pageNext, questionRules } from './logic';
-import {
-  findIndexById,
-  insertField,
-  moveField,
-  replaceField,
-} from './state';
+import { findIndexById, insertField, moveField, replaceField } from './state';
 
 const reorder = <ListType>(
   list: ListType[],
@@ -307,7 +302,18 @@ export const nullableNumber = number()
   })
   .nullable();
 
-export const createValidationSchema = (formatMessage: FormatMessage) => {
+// displayConditionsEnabled: whether the platform has the
+// advanced_survey_logic feature. When it doesn't, the builder doesn't check
+// display conditions ("Show this question/page when"). A form can still hold
+// them, saved while the feature was on, but the control that shows them and
+// their errors is hidden. Checking them would block saving with an error the
+// admin can't see or fix, for example after moving a condition's question
+// below the question it shows. Saving drops them anyway when the feature is
+// off (IdeaCustomFields::UpdateAllService), so there is nothing to check.
+export const createValidationSchema = (
+  formatMessage: FormatMessage,
+  { displayConditionsEnabled }: { displayConditionsEnabled: boolean }
+) => {
   return object().shape({
     customFields: array()
       .of(
@@ -345,10 +351,17 @@ export const createValidationSchema = (formatMessage: FormatMessage) => {
           max_characters: nullableNumber,
           minimum_select_count: nullableNumber,
           maximum_select_count: nullableNumber,
-          logic: validateLogic(formatMessage(messages.logicValidationError), {
-            source: formatMessage(messages.displayConditionValidationError),
-            answers: formatMessage(messages.displayConditionAnswersError),
-          }),
+          logic: validateLogic(
+            formatMessage(messages.logicValidationError),
+            displayConditionsEnabled
+              ? {
+                  source: formatMessage(
+                    messages.displayConditionValidationError
+                  ),
+                  answers: formatMessage(messages.displayConditionAnswersError),
+                }
+              : null
+          ),
         })
       )
       .required(),

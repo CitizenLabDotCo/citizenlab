@@ -15,7 +15,9 @@ import {
 
 const formatMessage: FormatMessage = ({ defaultMessage }) =>
   typeof defaultMessage === 'string' ? defaultMessage : '';
-const schema = createValidationSchema(formatMessage);
+const schema = createValidationSchema(formatMessage, {
+  displayConditionsEnabled: true,
+});
 
 const titleError = 'Provide a question title';
 const logicError = 'Logic may not link to prior pages';
@@ -118,6 +120,18 @@ describe('validateFields', () => {
     expect(errors[fields[1].id]?.logic).toBe(
       'The condition can only use a question that comes before this one'
     );
+  });
+
+  it('ignores display conditions when the platform has them switched off', () => {
+    const schemaWithoutDisplayConditions = createValidationSchema(
+      formatMessage,
+      { displayConditionsEnabled: false }
+    );
+    const fields = makeForm({
+      selectAttributes: { logic: { display: { field: 'q1', op: 'present' } } },
+    });
+
+    expect(validateFields(fields, schemaWithoutDisplayConditions)).toEqual({});
   });
 
   it('reports the errors of several fields at once', () => {
