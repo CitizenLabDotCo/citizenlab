@@ -249,6 +249,17 @@ RSpec.describe Idea do
         .to contain_exactly(other_idea.author_id, other_comment.author_id)
     end
 
+    it 'keeps its slug, so a new idea with the same title gets another one and it can be restored' do
+      idea.update!(slug: nil, title_multiloc: { 'en' => 'Plant more trees' })
+      idea.move_to_bin!(manager)
+
+      twin = create(:idea, project: ideation_project, slug: nil, title_multiloc: { 'en' => 'Plant more trees' })
+      described_class.deleted.find(idea.id).restore!
+
+      expect(twin.slug).to eq 'plant-more-trees-1'
+      expect(idea.reload.slug).to eq 'plant-more-trees'
+    end
+
     it 'is deleted with its project, also from the bin' do
       idea.move_to_bin!(manager)
       ideation_project.destroy!
