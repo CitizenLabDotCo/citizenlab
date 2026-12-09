@@ -34,11 +34,11 @@ const IntroModal = ({ enablePath }: Props) => {
     <AnnouncementModal
       isOpen={!declined}
       media={<BuilderPreview />}
-      title={formatMessage(messages.introTitle)}
+      title={formatMessage(messages.introNewExperienceTitle)}
       points={[
-        formatMessage(messages.introFasterSetup),
-        formatMessage(messages.introFullControl),
-        formatMessage(messages.introLivePreview),
+        formatMessage(messages.introTaskByTask),
+        formatMessage(messages.introPreviewParticipants),
+        formatMessage(messages.introFocusedTabs),
       ]}
       primaryAction={{
         label: formatMessage(messages.introEnable),
@@ -52,7 +52,7 @@ const IntroModal = ({ enablePath }: Props) => {
           decline(BACK_OFFICE_FEATURE);
         },
       }}
-      note={formatMessage(messages.introNote)}
+      note={formatMessage(messages.introSwitchAnytime)}
       error={isError && formatMessage(messages.switchFailed)}
     />
   );

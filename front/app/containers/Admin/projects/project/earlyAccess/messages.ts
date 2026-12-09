@@ -57,21 +57,23 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.earlyAccess.switchFailed',
     defaultMessage: 'This could not be changed. Please try again.',
   },
-  introTitle: {
-    id: 'app.containers.Admin.projects.project.earlyAccess.introTitle',
-    defaultMessage: 'Introducing the new project back office',
+  introNewExperienceTitle: {
+    id: 'app.containers.Admin.projects.project.earlyAccess.introNewExperienceTitle',
+    defaultMessage:
+      "Your new project experience is here, and it's ready for you to try 🎉",
   },
-  introFasterSetup: {
-    id: 'app.containers.Admin.projects.project.earlyAccess.introFasterSetup',
-    defaultMessage: 'Faster setup, with every setting on one screen',
+  introTaskByTask: {
+    id: 'app.containers.Admin.projects.project.earlyAccess.introTaskByTask',
+    defaultMessage: 'Task-by-task steps to launch your project with confidence',
   },
-  introFullControl: {
-    id: 'app.containers.Admin.projects.project.earlyAccess.introFullControl',
-    defaultMessage: 'Full control over what is set and what is missing',
+  introPreviewParticipants: {
+    id: 'app.containers.Admin.projects.project.earlyAccess.introPreviewParticipants',
+    defaultMessage: 'Preview what your participants will see',
   },
-  introLivePreview: {
-    id: 'app.containers.Admin.projects.project.earlyAccess.introLivePreview',
-    defaultMessage: 'Live preview of what participants will see',
+  introFocusedTabs: {
+    id: 'app.containers.Admin.projects.project.earlyAccess.introFocusedTabs',
+    defaultMessage:
+      'Contextualized tabs to focus your actions: build, manage, understand',
   },
   introEnable: {
     id: 'app.containers.Admin.projects.project.earlyAccess.introEnable',
@@ -81,9 +83,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.earlyAccess.introNotNow',
     defaultMessage: 'Not now',
   },
-  introNote: {
-    id: 'app.containers.Admin.projects.project.earlyAccess.introNote',
-    defaultMessage: 'You can go back to the previous version anytime.',
+  introSwitchAnytime: {
+    id: 'app.containers.Admin.projects.project.earlyAccess.introSwitchAnytime',
+    defaultMessage:
+      "Switch it on whenever you're ready, and switch back anytime.",
   },
   previewLabel: {
     id: 'app.containers.Admin.projects.project.earlyAccess.previewLabel',

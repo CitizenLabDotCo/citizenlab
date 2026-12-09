@@ -43,7 +43,7 @@ describe('IntroModal', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Introducing the new project back office',
+        name: "Your new project experience is here, and it's ready for you to try 🎉",
       })
     ).toBeInTheDocument();
 
