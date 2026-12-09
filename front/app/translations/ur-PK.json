@@ -2732,7 +2732,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "فائل یہاں چھوڑیں یا {browse}",
   "app.designSystem.DropZone.dropToUpload": "اپ لوڈ کرنے کے لیے یہاں چھوڑیں",
   "app.designSystem.Field.required": "ضروری",
-  "app.designSystem.FilterBar.addFilter": "فلٹر شامل کریں",
   "app.designSystem.FilterBar.clear": "صاف کریں",
   "app.designSystem.FilterBar.removeFilter": "فلٹر ختم کریں",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}، ترجمہ کرنے کے لیے",

@@ -2732,7 +2732,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Sleep een bestand hierheen of {browse}",
   "app.designSystem.DropZone.dropToUpload": "Sleep hierheen om te uploaden",
   "app.designSystem.Field.required": "Vereist",
-  "app.designSystem.FilterBar.addFilter": "Filter toevoegen",
   "app.designSystem.FilterBar.clear": "Wissen",
   "app.designSystem.FilterBar.removeFilter": "Filter verwijderen",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, te vertalen",

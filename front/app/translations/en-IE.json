@@ -2732,7 +2732,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Drop a file here or {browse}",
   "app.designSystem.DropZone.dropToUpload": "Drop to upload",
   "app.designSystem.Field.required": "Required",
-  "app.designSystem.FilterBar.addFilter": "Add filter",
   "app.designSystem.FilterBar.clear": "Clear",
   "app.designSystem.FilterBar.removeFilter": "Remove filter",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, to translate",

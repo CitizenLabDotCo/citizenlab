@@ -2732,7 +2732,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Slipp en fil her eller {browse}",
   "app.designSystem.DropZone.dropToUpload": "Slipp for å laste opp",
   "app.designSystem.Field.required": "Obligatorisk",
-  "app.designSystem.FilterBar.addFilter": "Legg til filter",
   "app.designSystem.FilterBar.clear": "Nullstill",
   "app.designSystem.FilterBar.removeFilter": "Fjern filter",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, for oversettelse",
