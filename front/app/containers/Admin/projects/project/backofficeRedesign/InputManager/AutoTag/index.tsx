@@ -175,7 +175,6 @@ const AutoTag = ({
             dropFromFilter(merging.tag.id);
             setMerging(null);
           }}
-          onError={() => setMerging(null)}
         />
       )}
       {renaming && (

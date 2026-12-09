@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import AlertDialog from 'design-system/AlertDialog';
 
@@ -17,24 +17,18 @@ interface Props {
   into: IInputTopicData;
   onClose: () => void;
   onMerged: () => void;
-  onError: () => void;
 }
 
 /**
  * Confirms merging a tag into another: its taggings move there, keeping who
- * set them, and the tag is deleted. It can't be undone.
+ * set them, and the tag is deleted. It can't be undone. A failed merge says
+ * so and the dialog stays open to try again.
  */
-const MergeTagDialog = ({
-  projectId,
-  tag,
-  into,
-  onClose,
-  onMerged,
-  onError,
-}: Props) => {
+const MergeTagDialog = ({ projectId, tag, into, onClose, onMerged }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const { mutate: mergeTag, isPending } = useMergeInputTopic();
+  const [error, setError] = useState<string>();
   const name = localize(tag.attributes.full_title_multiloc);
   const intoName = localize(into.attributes.full_title_multiloc);
 
@@ -48,12 +42,17 @@ const MergeTagDialog = ({
       })}
       confirmLabel={formatMessage(messages.merge)}
       isPending={isPending}
-      onConfirm={() =>
+      errorMessage={error}
+      onConfirm={() => {
+        setError(undefined);
         mergeTag(
           { projectId, id: tag.id, intoId: into.id },
-          { onSuccess: onMerged, onError }
-        )
-      }
+          {
+            onSuccess: onMerged,
+            onError: () => setError(formatMessage(messages.mergeFailed)),
+          }
+        );
+      }}
     >
       {formatMessage(messages.mergeTagHint, { tag: name, into: intoName })}
     </AlertDialog>

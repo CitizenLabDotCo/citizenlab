@@ -26,6 +26,8 @@ type AlertDialogProps = {
   confirmDataCy?: string;
   // For what is hardest to undo: the action stays off until this word is typed.
   confirmationWord?: string;
+  // Why the action failed, under the text; the dialog stays open to try again.
+  errorMessage?: ReactNode;
 };
 
 // Only for a destructive action that cannot be undone. Focus starts on Cancel.
@@ -40,6 +42,7 @@ const AlertDialog = ({
   confirmId,
   confirmDataCy,
   confirmationWord,
+  errorMessage,
 }: AlertDialogProps) => {
   const { formatMessage } = useIntl();
   const [typed, setTyped] = useState('');
@@ -75,6 +78,11 @@ const AlertDialog = ({
           <Text slot="description" elementType="p" className={styles.text}>
             {children}
           </Text>
+          {errorMessage && (
+            <p role="alert" className={styles.error}>
+              {errorMessage}
+            </p>
+          )}
           {confirmationWord && (
             <div className={styles.confirmation}>
               <TextField

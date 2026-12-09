@@ -66,4 +66,23 @@ describe('AlertDialog', () => {
     await user.click(confirm);
     expect(onConfirm).toHaveBeenCalled();
   });
+
+  it('says why the action failed', () => {
+    render(
+      <AlertDialog
+        title="Delete project"
+        confirmLabel="Delete"
+        onConfirm={jest.fn()}
+        isOpen
+        onOpenChange={jest.fn()}
+        errorMessage="The project could not be deleted. Try again."
+      >
+        This cannot be undone.
+      </AlertDialog>
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'The project could not be deleted. Try again.'
+    );
+  });
 });
