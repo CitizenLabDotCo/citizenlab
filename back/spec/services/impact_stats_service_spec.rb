@@ -299,7 +299,9 @@ describe ImpactStatsService, :clear_cache do
       end
 
       it 'gives the old answer to requests that arrive while one request refreshes it' do
-        allow(service).to receive(:calculate).and_wrap_original do |original, *args|
+        calculations = 0
+        allow(ProjectPolicy::Scope).to receive(:new).and_wrap_original do |original, *args|
+          calculations += 1
           during_refresh = described_class.new.answer(scope_type: 'platform')
           expect(during_refresh[:figures][:ideas]).to eq 1
           expect(during_refresh[:refreshing]).to be true
@@ -311,7 +313,7 @@ describe ImpactStatsService, :clear_cache do
           expect(answer[:figures][:ideas]).to eq 2
           expect(answer[:refreshing]).to be false
         end
-        expect(service).to have_received(:calculate).once
+        expect(calculations).to eq 1
       end
 
       it 'gives an answer up to a day old while a refresh is under way' do
@@ -332,17 +334,17 @@ describe ImpactStatsService, :clear_cache do
       end
 
       it 'lets another request retry 30 seconds after a refresh fails' do
-        calls = 0
+        calculations = 0
         allow(ProjectPolicy::Scope).to receive(:new).and_wrap_original do |original, *args|
-          calls += 1
-          raise 'calculation failed' if calls == 1
+          calculations += 1
+          raise 'calculation failed' if calculations == 1
 
           original.call(*args)
         end
 
         travel_to(start + 6.minutes) { expect { figures }.to raise_error('calculation failed') }
         travel_to(start + 6.minutes + 29.seconds) { expect(figures[:ideas]).to eq 1 }
-        expect(calls).to eq 1
+        expect(calculations).to eq 1
         travel_to(start + 6.minutes + 31.seconds) { expect(figures[:ideas]).to eq 2 }
       end
     end
