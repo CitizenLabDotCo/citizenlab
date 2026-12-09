@@ -10,24 +10,28 @@
   composes: loading from '../_shared/listManager.module.css';
 }
 
-.dimmed {
-  composes: dimmed from '../_shared/listManager.module.css';
+/* The list fills the rest of the column and scrolls inside it. */
+.list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.pagination {
-  composes: pagination from '../_shared/listManager.module.css';
+.changing {
+  composes: list;
+  composes: dimmed from '../_shared/listManager.module.css';
 }
 
 .date {
   white-space: nowrap;
 }
 
-/* An answer cell shows two lines at most; the panel has the rest. */
+/* An answer cell shows one line; the panel has the rest. */
 .answer {
-  display: -webkit-box;
+  min-width: 0;
   overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  text-overflow: ellipsis;
 }
 
 .response {
@@ -175,12 +179,11 @@
   color: var(--gv-text-primary);
 }
 
-/* A badge wraps below the date rather than spill into the next column. */
+/* The badge sits after the date, on the row's one line. */
 .submitted {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--gv-space-4) var(--gv-space-8);
+  gap: var(--gv-space-8);
 }
 
 .stats {

@@ -36,6 +36,12 @@
   overflow-y: auto;
 }
 
+.main[data-list-scrolls] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .aside {
   composes: panel from '../../../../../../design-system/surfaces.module.css';
   position: relative;

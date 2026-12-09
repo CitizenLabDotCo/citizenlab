@@ -1372,4 +1372,8 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.internalTagMark',
     defaultMessage: 'Internal',
   },
+  loadingMore: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.loadingMore',
+    defaultMessage: 'Loading more',
+  },
 });

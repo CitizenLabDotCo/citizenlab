@@ -59,7 +59,6 @@ export const ALL_PHASES = 'all';
 
 // Replacing the filters leaves the search alone: it has its own control.
 const NO_REPLACED_FILTERS = {
-  page: undefined,
   status: undefined,
   assignee: undefined,
   topics: undefined,
@@ -117,7 +116,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
   );
 
   const defaultSort = filters.phase === phaseId ? phaseSort : DEFAULT_SORT;
-  const page = Math.max(1, parseInt(search.page ?? '1', 10) || 1);
   const sort: Sort =
     ideaSortValues.find((value) => value === search.sort) ?? defaultSort;
   const searchTerm = search.search;
@@ -151,7 +149,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
     (changes, { replace = false } = {}) => {
       const updates: Record<string, string | undefined> = replace
         ? { ...NO_REPLACED_FILTERS }
-        : { page: undefined };
+        : {};
 
       if ('statuses' in changes) {
         updates.status = joined(changes.statuses ?? []);
@@ -219,20 +217,13 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
 
   const setSort = useCallback(
     (sort: Sort) => {
-      updateSearchParams({
-        page: undefined,
-        sort: sort === defaultSort ? undefined : sort,
-      });
+      updateSearchParams({ sort: sort === defaultSort ? undefined : sort });
     },
     [defaultSort]
   );
 
-  const setPage = useCallback((page: number) => {
-    updateSearchParams({ page: page > 1 ? String(page) : undefined });
-  }, []);
-
   const setSearchTerm = useCallback((term: string | null) => {
-    updateSearchParams({ page: undefined, search: term || undefined });
+    updateSearchParams({ search: term || undefined });
   }, []);
 
   const setSelectedIdeaId = useCallback((ideaId: string | undefined) => {
@@ -242,7 +233,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
   return {
     filters,
     queryParameters,
-    page,
     sort,
     searchTerm,
     selectedIdeaId,
@@ -250,7 +240,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
     clearFilters,
     showOnly,
     setSort,
-    setPage,
     setSearchTerm,
     setSelectedIdeaId,
   };

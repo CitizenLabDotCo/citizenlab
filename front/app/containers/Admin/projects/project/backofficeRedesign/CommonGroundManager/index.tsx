@@ -328,7 +328,7 @@ const CommonGroundManager = ({ project, phase }: Props) => {
           dimmed={isChangingList}
           currentPage={page}
           lastPage={lastPage}
-          onSelectOnPage={selection.selectOnPage}
+          onSelectShown={selection.selectShown}
           total={listedTotal}
           onSelectAll={selection.selectAll}
           onClearSelection={selection.clear}

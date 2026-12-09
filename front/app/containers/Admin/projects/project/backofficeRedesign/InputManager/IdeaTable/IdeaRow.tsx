@@ -16,6 +16,8 @@ import styles from './IdeaTable.module.css';
 import RowTitleButton from './RowTitleButton';
 
 interface Props {
+  // Its place in the whole list.
+  index: number;
   idea: IIdeaData;
   columns: ColumnKey[];
   statuses: IIdeaStatusData[];
@@ -26,6 +28,7 @@ interface Props {
 }
 
 const IdeaRow = ({
+  index,
   idea,
   columns,
   statuses,
@@ -49,6 +52,7 @@ const IdeaRow = ({
   return (
     <Row
       id={idea.id}
+      index={index}
       textValue={title}
       isActive={active}
       onAction={onOpen}

@@ -19,6 +19,9 @@ interface Props {
   // A view that takes the place of the side column and the list, e.g. the
   // review queue. They stay mounted, so they keep their state.
   cover?: ReactNode;
+  // The list scrolls inside the column, below its toolbar, instead of the
+  // whole column scrolling.
+  listScrolls?: boolean;
 }
 
 // The frame every method's Manage view shares. Each column scrolls on its own,
@@ -32,6 +35,7 @@ const ManageLayout = ({
   isAsideExpanded = false,
   footer,
   cover,
+  listScrolls = false,
 }: Props) => {
   const isExpanded = !!aside && isAsideExpanded;
   // The width changes while dragging, so it can't be a class.
@@ -48,7 +52,10 @@ const ManageLayout = ({
         data-covered={!!cover || undefined}
       >
         <div className={styles.side}>{side}</div>
-        <div className={`${styles.main} intercom-product-tour-manage-list`}>
+        <div
+          className={`${styles.main} intercom-product-tour-manage-list`}
+          data-list-scrolls={listScrolls || undefined}
+        >
           {children}
         </div>
         {cover && <div className={styles.cover}>{cover}</div>}

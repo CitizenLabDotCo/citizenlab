@@ -7,7 +7,6 @@ import Text from 'design-system/Text';
 import useCustomFields from 'api/custom_fields/useCustomFields';
 import useDeleteIdeas from 'api/ideas/useDeleteIdeas';
 import useDeleteIdeasPermanently from 'api/ideas/useDeleteIdeasPermanently';
-import useIdeas from 'api/ideas/useIdeas';
 import useRestoreIdeas from 'api/ideas/useRestoreIdeas';
 import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
 import useInputTopics from 'api/input_topics/useInputTopics';
@@ -19,7 +18,6 @@ import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
 
 import { useIntl } from 'utils/cl-intl';
-import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
 import {
   aiAttributeColumns,
@@ -39,8 +37,9 @@ import FilterChips from '../InputManager/FilterMenu/FilterChips';
 import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
+import useListedIdeas from '../InputManager/useListedIdeas';
+import useListNavigation from '../InputManager/useListNavigation';
 import useManagerParams from '../InputManager/useManagerParams';
-import usePanelNavigation from '../InputManager/usePanelNavigation';
 import useSelection from '../InputManager/useSelection';
 import useTagOptions from '../InputManager/useTagOptions';
 import listInsightsMessages from '../ListInsights/messages';
@@ -67,8 +66,6 @@ import styles from './SurveyResponseManager.module.css';
 import useResponseFilterCategories from './useResponseFilterCategories';
 import 'design-system/tokens.css';
 
-const PAGE_SIZE = 20;
-
 interface Props {
   project: IProjectData;
   phase: IPhaseData;
@@ -81,7 +78,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const locale = useLocale();
   const {
     filters,
-    page,
     sort,
     searchTerm,
     selectedIdeaId,
@@ -89,7 +85,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     clearFilters,
     showOnly,
     setSort,
-    setPage,
     setSearchTerm,
     setSelectedIdeaId,
   } = useManagerParams(phase.id);
@@ -117,14 +112,15 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     likely_spam: filters.likelySpam || undefined,
     ideas: filters.ids.length > 0 ? filters.ids : undefined,
   };
-  const listParameters = { ...filterParameters, sort, 'page[size]': PAGE_SIZE };
-
   const {
-    data: responses,
-    isPlaceholderData: isChangingList,
+    ideas: responses,
+    isChanging: isChangingList,
     isError,
     refetch,
-  } = useIdeas({ ...listParameters, 'page[number]': page });
+    hasMore,
+    isLoadingMore,
+    loadMore,
+  } = useListedIdeas({ ...filterParameters, sort });
   const { data: phaseCounts } = useIdeasFilterCounts(scope);
   const { data: deletedCounts } = useIdeasFilterCounts({
     ...scope,
@@ -164,9 +160,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const { mutate: restoreIdeas } = useRestoreIdeas();
   const { mutate: deleteIdeasPermanently } = useDeleteIdeasPermanently();
 
-  const pageResponses = responses?.data ?? [];
-  const lastPage =
-    (responses && getPageNumberFromUrl(responses.links.last)) || 1;
+  const listedResponses = responses ?? [];
   const phaseTotal = phaseCounts?.data.attributes.total;
   const deletedTotal = deletedCounts?.data.attributes.total;
   const filteredTotal = filteredCounts?.data.attributes.total;
@@ -191,12 +185,12 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     !!filters.likelySpam ||
     filters.ids.length > 0;
 
-  const selection = useSelection(pageResponses, filterParameters);
+  const selection = useSelection(listedResponses, filterParameters);
   const selectedIds = selection.selectedIds;
-  // A selection across pages holds ids of responses that are not loaded.
+  // Select all can hold ids of responses that are not loaded yet.
   const canMarkNotSpam =
     !!filters.likelySpam ||
-    pageResponses.some(
+    listedResponses.some(
       (response) =>
         selectedIds.includes(response.id) && response.attributes.likely_spam
     );
@@ -206,7 +200,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     setSelectedIdeaId(responseId);
   };
 
-  // Moving responses in or out of the bin takes them off the listed page.
+  // Moving responses in or out of the bin takes them off the list.
   const changeBin = (
     responseIds: string[],
     mutate: typeof deleteIdeas,
@@ -220,11 +214,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         if (selectedIdeaId && responseIds.includes(selectedIdeaId)) {
           setSelectedIdeaId(undefined);
         }
-        // The page can be left empty.
-        const emptied = pageResponses.every((response) =>
-          responseIds.includes(response.id)
-        );
-        if (emptied && page > 1) setPage(page - 1);
       },
       onError: () => setFeedback({ state: 'failed', message: copy.failed }),
     });
@@ -276,16 +265,13 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
       { count }
     );
 
-  const navigation = usePanelNavigation({
+  const navigation = useListNavigation({
     openIdeaId: selectedIdeaId,
-    pageIdeas: pageResponses,
-    listParameters,
-    page,
-    pageSize: PAGE_SIZE,
-    lastPage,
+    ideas: responses,
     total: filteredTotal,
+    hasMore,
+    loadMore,
     onOpen: openPanel,
-    onChangePage: setPage,
   });
 
   const addResponseCard = (
@@ -306,7 +292,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
       onClose={() => setAddOpened(false)}
       onAdded={(responseId) => {
         setAddOpened(false);
-        setPage(1);
         openPanel(responseId);
       }}
     />
@@ -337,6 +322,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
 
   return (
     <ManageLayout
+      listScrolls
       side={
         <>
           {responseStats}
@@ -519,7 +505,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         <ListLoadError onRetry={() => refetch()} />
       ) : !responses ? (
         <ListRowsSkeleton />
-      ) : pageResponses.length === 0 ? (
+      ) : listedResponses.length === 0 ? (
         <EmptyState
           size="small"
           description={formatMessage(
@@ -529,9 +515,9 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
           )}
         />
       ) : (
-        <div className={isChangingList ? styles.dimmed : undefined}>
+        <div className={isChangingList ? styles.changing : styles.list}>
           <ResponseTable
-            responses={pageResponses}
+            responses={listedResponses}
             questions={questions}
             columns={columns}
             attributeColumns={aiPlan.hasAnalysis ? [...aiAttributeColumns] : []}
@@ -539,15 +525,14 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             sort={sort}
             onSort={setSort}
             selectedIds={new Set(selectedIds)}
-            onSelectOnPage={selection.selectOnPage}
+            onSelectShown={selection.selectShown}
             total={filteredTotal}
             onSelectAll={selection.selectAll}
             onClearSelection={selection.clear}
             openResponseId={selectedIdeaId}
             onOpen={openPanel}
-            currentPage={page}
-            lastPage={lastPage}
-            onChangePage={setPage}
+            onLoadMore={loadMore}
+            isLoadingMore={isLoadingMore}
           />
         </div>
       )}

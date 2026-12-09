@@ -27,6 +27,8 @@ import useAnswerLabels from './useAnswerLabels';
 import useRespondentName from './useRespondentName';
 
 interface Props {
+  // Its place in the whole list.
+  index: number;
   response: IIdeaData;
   columns: IFlatCustomField[];
   attributeColumns: AiAttributeColumn[];
@@ -35,6 +37,7 @@ interface Props {
 }
 
 const ResponseRow = ({
+  index,
   response,
   columns,
   attributeColumns,
@@ -51,6 +54,7 @@ const ResponseRow = ({
   return (
     <Row
       id={response.id}
+      index={index}
       textValue={respondent}
       isActive={active}
       onAction={onOpen}

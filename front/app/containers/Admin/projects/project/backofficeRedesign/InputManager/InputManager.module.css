@@ -1,8 +1,21 @@
 .list {
   position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .changing {
+  composes: body;
   composes: dimmed from '../_shared/listManager.module.css';
 }
 

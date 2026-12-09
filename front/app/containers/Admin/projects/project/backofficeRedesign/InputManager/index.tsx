@@ -14,7 +14,6 @@ import useLocalize from 'hooks/useLocalize';
 import { ManagerType } from 'components/admin/PostManager';
 
 import { useIntl } from 'utils/cl-intl';
-import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
@@ -55,8 +54,9 @@ import VotingOptionActions from './SideColumn/VotingOptionActions';
 import SidePanel from './SidePanel';
 import useBin from './useBin';
 import useInputTermLabels from './useInputTermLabels';
+import useListedIdeas from './useListedIdeas';
+import useListNavigation from './useListNavigation';
 import useManagerParams, { DEFAULT_SORT } from './useManagerParams';
-import usePanelNavigation from './usePanelNavigation';
 import usePhaseCounts from './usePhaseCounts';
 import usePickerOptions from './usePickerOptions';
 import useSelection from './useSelection';
@@ -64,8 +64,6 @@ import useStatPresets, { isOnlyFilter } from './useStatPresets';
 import 'design-system/tokens.css';
 
 const ManagedInputsMap = lazy(() => import('./ManagedInputsMap'));
-
-const PAGE_SIZE = 20;
 
 const getListBody = (
   phaseTotal: number | undefined,
@@ -110,7 +108,6 @@ const InputManager = ({ project, phase }: Props) => {
   const {
     filters,
     queryParameters,
-    page,
     sort,
     searchTerm,
     selectedIdeaId,
@@ -118,7 +115,6 @@ const InputManager = ({ project, phase }: Props) => {
     clearFilters,
     showOnly,
     setSort,
-    setPage,
     setSearchTerm,
     setSelectedIdeaId,
   } = useManagerParams(phase.id, defaultSort);
@@ -134,17 +130,15 @@ const InputManager = ({ project, phase }: Props) => {
     ...scope,
     deleted: showDeleted || undefined,
   };
-  const listParameters = { ...filterParameters, 'page[size]': PAGE_SIZE };
-
   const {
-    data: ideas,
-    isPlaceholderData: isChangingList,
+    ideas,
+    isChanging: isChangingList,
     isError,
     refetch,
-  } = useIdeas({
-    ...listParameters,
-    'page[number]': page,
-  });
+    hasMore,
+    isLoadingMore,
+    loadMore,
+  } = useListedIdeas(filterParameters);
   const { data: filteredCounts } = useIdeasFilterCounts(filterParameters);
   const { data: deletedCounts } = useIdeasFilterCounts(
     { ...scope, deleted: true },
@@ -235,10 +229,9 @@ const InputManager = ({ project, phase }: Props) => {
 
   const [editingIdeaId, setEditingIdeaId] = useState<string>();
 
-  const pageIdeas = ideas?.data ?? [];
-  const lastPage = (ideas && getPageNumberFromUrl(ideas.links.last)) || 1;
+  const listedIdeas = ideas ?? [];
   const filteredTotal = filteredCounts?.data.attributes.total;
-  const selection = useSelection(pageIdeas, filterParameters);
+  const selection = useSelection(listedIdeas, filterParameters);
 
   // Editing an attribute the list is filtered on can take inputs off the
   // list. Left selected, a later batch action would reach unlisted inputs.
@@ -254,23 +247,20 @@ const InputManager = ({ project, phase }: Props) => {
     setSelectedIdeaId(ideaId);
   };
 
-  const navigation = usePanelNavigation({
+  const navigation = useListNavigation({
     openIdeaId: selectedIdeaId,
-    pageIdeas,
-    listParameters,
-    page,
-    pageSize: PAGE_SIZE,
-    lastPage,
+    ideas,
     total: filteredTotal,
+    hasMore,
+    loadMore,
     onOpen: openPanel,
-    onChangePage: setPage,
   });
 
   const hasFilters =
     categories.some((category) => category.isActive) ||
     !!searchTerm ||
     filters.ids.length > 0;
-  const listBody = getListBody(counts?.total, hasFilters, pageIdeas.length);
+  const listBody = getListBody(counts?.total, hasFilters, listedIdeas.length);
 
   // Without the counts, an empty phase would first show the full list with
   // "no results" before switching to its empty view.
@@ -311,6 +301,7 @@ const InputManager = ({ project, phase }: Props) => {
 
   return (
     <ManageLayout
+      listScrolls
       side={
         <SideColumn
           type={type}
@@ -425,11 +416,7 @@ const InputManager = ({ project, phase }: Props) => {
             : selection.refresh(updatedIdeas)
         }
         onClearSelection={selection.clear}
-        onDeleted={(ideaIds) => {
-          selection.deselect(ideaIds);
-          // The current page may be gone after the delete.
-          setPage(1);
-        }}
+        onDeleted={selection.deselect}
         selectAllFailed={selection.selectAllFailed}
         isShowingDeleted={showDeleted}
         searchTerm={searchTerm}
@@ -483,7 +470,7 @@ const InputManager = ({ project, phase }: Props) => {
         ) : !ideas ? (
           <ListRowsSkeleton />
         ) : (
-          <div className={isChangingList ? styles.changing : undefined}>
+          <div className={isChangingList ? styles.changing : styles.body}>
             {listBody === 'empty' && (
               <EmptyState phase={phase} isLive={isLive} />
             )}
@@ -495,7 +482,7 @@ const InputManager = ({ project, phase }: Props) => {
               ))}
             {listBody === 'table' && (
               <IdeaTable
-                ideas={pageIdeas}
+                ideas={listedIdeas}
                 columns={columns}
                 availableColumns={shownColumns}
                 onChangeColumns={setChosenColumns}
@@ -505,15 +492,14 @@ const InputManager = ({ project, phase }: Props) => {
                 onSort={setSort}
                 statuses={statuses}
                 selectedIds={new Set(selection.selectedIds)}
-                onSelectOnPage={selection.selectOnPage}
+                onSelectShown={selection.selectShown}
                 total={filteredTotal}
                 onSelectAll={selection.selectAll}
                 onClearSelection={selection.clear}
                 openIdeaId={selectedIdeaId}
                 onOpen={openPanel}
-                currentPage={page}
-                lastPage={lastPage}
-                onChangePage={setPage}
+                onLoadMore={loadMore}
+                isLoadingMore={isLoadingMore}
               />
             )}
           </div>
