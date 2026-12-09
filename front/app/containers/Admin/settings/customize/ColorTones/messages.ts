@@ -41,11 +41,7 @@ export default defineMessages({
   },
   lightBlockTitle: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.lightBlockTitle',
-    defaultMessage: 'A city that {highlight}',
-  },
-  lightBlockTitleHighlight: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.lightBlockTitleHighlight',
-    defaultMessage: 'answers back',
+    defaultMessage: 'A city that <u>answers back</u>',
   },
   registeredResidents: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.registeredResidents',

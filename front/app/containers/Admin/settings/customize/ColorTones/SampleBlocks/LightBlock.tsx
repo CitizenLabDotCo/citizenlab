@@ -26,7 +26,7 @@ interface Props {
 }
 
 const LightBlock = ({ palette, sampleTheme }: Props) => {
-  const { formatMessage, formatNumber } = useIntl();
+  const { formatNumber } = useIntl();
   const stats = [
     { figure: formatNumber(6838), label: messages.registeredResidents },
     { figure: formatNumber(10), label: messages.projectsOpenNow },
@@ -44,9 +44,9 @@ const LightBlock = ({ palette, sampleTheme }: Props) => {
         <FormattedMessage
           {...messages.lightBlockTitle}
           values={{
-            highlight: (
+            u: (chunks) => (
               <Highlight underlineColor={palette.secondary.exact}>
-                {formatMessage(messages.lightBlockTitleHighlight)}
+                {chunks}
               </Highlight>
             ),
           }}
