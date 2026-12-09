@@ -19,6 +19,10 @@ RSpec.describe FormLogic do
       expect(operators.keys).to match_array(input_types)
     end
 
+    it 'lets saving accept exactly the display operators the builder offers' do
+      expect(IdeaCustomFields::UpdateAllService::DISPLAY_OPERATORS).to match_array(fixture.call('operators')['builder_display_operators'])
+    end
+
     operators.each do |input_type, expected|
       it "#{input_type} supports #{expected.inspect}" do
         strategy = "InputTypeStrategy::#{input_type.camelize}".constantize.new(nil)

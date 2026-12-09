@@ -9,6 +9,7 @@ import { Condition, Operator } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import {
+  DISPLAY_OPERATORS,
   DisplayConditionError,
   displayConditionError,
   logicOperators,
@@ -69,9 +70,16 @@ const toField = (field: FixtureField) =>
 
 describe('display condition parity with the backend', () => {
   describe('operators.json', () => {
-    const { operators } = fixture<{ operators: Record<string, Operator[]> }>(
-      'operators'
-    );
+    const { operators, builder_display_operators } = fixture<{
+      operators: Record<string, Operator[]>;
+      builder_display_operators: Operator[];
+    }>('operators');
+
+    it('offers exactly the display operators saving accepts', () => {
+      expect([...DISPLAY_OPERATORS].sort()).toEqual(
+        [...builder_display_operators].sort()
+      );
+    });
 
     Object.entries(operators).forEach(([inputType, expected]) => {
       it(`${inputType} supports ${JSON.stringify(expected)}`, () => {

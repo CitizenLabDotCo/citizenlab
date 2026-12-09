@@ -93,7 +93,8 @@ const DisplayConditionInput = ({
     />
   );
 
-  if (!display) {
+  // Saving only accepts a single condition, so nothing else reaches the builder.
+  if (!display || !isLeaf(display)) {
     const firstSource = sources.at(0);
     return (
       <Box mb="24px" data-cy="e2e-display-condition">
@@ -124,20 +125,6 @@ const DisplayConditionInput = ({
             )}
           </Text>
         )}
-      </Box>
-    );
-  }
-
-  if (!isLeaf(display)) {
-    return (
-      <Box mb="24px" data-cy="e2e-display-condition">
-        {heading}
-        <Box display="flex" alignItems="center">
-          <Text m="0px" color="coolGrey600" fontSize="s">
-            {formatMessage(messages.notEditable)}
-          </Text>
-          <Box ml="auto">{removeButton}</Box>
-        </Box>
       </Box>
     );
   }

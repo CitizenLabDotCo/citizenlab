@@ -599,7 +599,7 @@ resource 'Idea Custom Fields' do
         assert_status 422
         expect(logic_errors).to eq({
           '3': [{ error: 'unsupported_condition', path: 'display' }],
-          '4': [{ error: 'unsupported_condition', path: 'display.any.1' }]
+          '4': [{ error: 'unsupported_condition', path: 'display.any.1' }, { error: 'unsupported_condition', path: 'display' }]
         })
         expect(FormLogicRule.where(form: custom_form)).to be_empty
       end

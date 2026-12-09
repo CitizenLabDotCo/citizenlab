@@ -1,5 +1,5 @@
 {
-  "description": "The operators a condition may use with a question of each input type as its source. Every input type strategy must be listed.",
+  "description": "The operators a condition may use with a question of each input type as its source (every input type strategy must be listed), and the operators the builder's display condition control offers, which are exactly the ones saving accepts.",
   "operators": {
     "checkbox": [],
     "cosponsor_ids": [
@@ -137,5 +137,13 @@
       "present",
       "absent"
     ]
-  }
+  },
+  "builder_display_operators": [
+    "one_of",
+    "none_of",
+    "contains_any",
+    "contains_all",
+    "present",
+    "absent"
+  ]
 }

@@ -12,6 +12,8 @@ module IdeaCustomFields
     # always match.
     BUILDER_OPERATORS = %w[one_of contains_any eq none_of contains_other_than present absent].freeze
     SINGLE_OPTION_OPERATORS = %w[one_of contains_any].freeze
+    # The operators of the builder's "Show this question/page when" control.
+    DISPLAY_OPERATORS = %w[one_of none_of contains_any contains_all present absent].freeze
 
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
 
@@ -384,7 +386,8 @@ module IdeaCustomFields
         next unless field && field_logic.is_a?(Hash)
 
         field_errors = field.page? ? jump_errors(field_logic) : (field_logic.keys - ['display']).map { |key| { error: :unknown_key, path: key } }
-        # The Validator and the builder both refuse a negated condition.
+        field_errors += display_errors(field_logic)
+        # The Validator and the builder checks both refuse a negated condition.
         (errors[field_id] ||= []).concat(field_errors).uniq! if field_errors.any?
       end
       errors
@@ -406,6 +409,19 @@ module IdeaCustomFields
         error = { error: code, path: "jumps.#{index}.when" }
         value.nil? ? error : error.merge(value: value)
       end
+    end
+
+    # A display condition must be one the builder can show: a single condition with an operator
+    # of its "Show this question/page when" control.
+    def display_errors(field_logic)
+      condition = field_logic['display']
+      return [] unless condition.is_a?(Hash)
+      return [{ error: :unsupported_condition, path: 'display' }] if condition.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
+
+      operator = condition['op']
+      return [] unless FormLogic::Conditions::OPERATORS.include?(operator) && DISPLAY_OPERATORS.exclude?(operator)
+
+      [{ error: :unsupported_operator, path: 'display', value: operator }]
     end
 
     # [code, value] or nil.

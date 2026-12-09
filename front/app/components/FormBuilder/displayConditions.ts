@@ -53,7 +53,7 @@ export type DisplayOperator =
   | 'present'
   | 'absent';
 
-const DISPLAY_OPERATORS: DisplayOperator[] = [
+export const DISPLAY_OPERATORS: DisplayOperator[] = [
   'one_of',
   'none_of',
   'contains_any',

@@ -71,11 +71,6 @@ export default defineMessages({
     id: 'app.components.formBuilder.displayCondition.operatorAbsent',
     defaultMessage: 'is not answered',
   },
-  notEditable: {
-    id: 'app.components.formBuilder.displayCondition.notEditable',
-    defaultMessage:
-      'This condition combines several answers and can only be removed here.',
-  },
   hiddenQuestionNote: {
     id: 'app.components.formBuilder.displayCondition.hiddenQuestionNote',
     defaultMessage:

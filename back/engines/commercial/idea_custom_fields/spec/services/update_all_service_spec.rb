@@ -260,7 +260,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
         params(page1, { jumps: [{ when: { field: select.id, op: 'one_of', value: [option.id] }, goto: 'end' }] }),
         select_params(extra_options: [{ id: new_option_id, title_multiloc: { 'en' => 'New' } }]),
         params(text, { display: { field: select.id, op: 'one_of', value: [new_option_id] } }),
-        params(page2, { display: { any: [{ field: text.id, op: 'present' }, { field: select.id, op: 'absent' }] } }),
+        params(page2, { display: { field: text.id, op: 'present' } }),
         params(end_page)
       ])
 
@@ -268,9 +268,24 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(FormLogic::Store.read(custom_form)).to eq(
         page1.id => { 'jumps' => [{ 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => 'end' }] },
         text.id => { 'display' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] } },
-        page2.id => { 'display' => { 'any' => [{ 'field' => text.id, 'op' => 'present' }, { 'field' => select.id, 'op' => 'absent' }] } }
+        page2.id => { 'display' => { 'field' => text.id, 'op' => 'present' } }
       )
       expect(text.reload.logic).to eq('display' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] })
+    end
+
+    it 'refuses display conditions the builder cannot show, and saves nothing' do
+      result = save([
+        params(page1), select_params,
+        params(text, { display: { any: [{ field: select.id, op: 'present' }, { field: select.id, op: 'absent' }] } }),
+        params(page2, { display: { field: select.id, op: 'contains_other_than', value: [select.options.first.id] } }),
+        params(end_page)
+      ])
+
+      expect(result.errors).to include(
+        '2' => { logic: [{ error: :unsupported_condition, path: 'display' }] },
+        '3' => { logic: include({ error: :unsupported_operator, path: 'display', value: 'contains_other_than' }) }
+      )
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
     end
 
     it 'removes a display condition that is no longer sent' do
