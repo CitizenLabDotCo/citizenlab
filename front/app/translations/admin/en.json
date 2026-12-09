@@ -2135,6 +2135,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.likelySpam": "Likely spam",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.likelySpamReasons": "Likely spam: {reasons}",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.listDisplay": "List",
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.loadingMore": "Loading more",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.mapDisplay": "Map",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.movedToDeleted": "{terms} moved to Deleted",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.nextTerm3": "{inputTerm, select, idea {Next idea} option {Next option} project {Next project} question {Next question} issue {Next issue} contribution {Next contribution} proposal {Next proposal} initiative {Next initiative} petition {Next petition} comment {Next comment} response {Next response} suggestion {Next suggestion} topic {Next topic} post {Next post} story {Next story} observation {Next observation} other {Next input}}",
