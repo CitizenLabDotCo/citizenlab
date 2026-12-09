@@ -4,8 +4,8 @@ module Analysis
   # Auto-tags inputs of a phase from the input manager, with the auto-tagging
   # methods of the AI analysis. The method runs as an auto-tagging task on the
   # phase's main analysis, as in the AI analysis screen. Its taggings are then
-  # copied onto internal project tags (see InternalTagFinder), marked as auto
-  # tags with the method's name. Tags are applied straight away, with no review.
+  # copied onto the project tags of the same name, or new internal ones (see
+  # ProjectTagFinder), marked as auto tags with the method's name. Tags are applied straight away, with no review.
   #
   # Running a method again on the same inputs replaces the auto tags it gave
   # them before, on the project tags and on the analysis. Manual tags, and the
@@ -87,7 +87,7 @@ module Analysis
     # Replaces the method's project tags on the given inputs with its new
     # taggings. Returns the number of project tags applied.
     def copy_taggings!(input_ids)
-      finder = InternalTagFinder.new(@run.project)
+      finder = ProjectTagFinder.new(@run.project)
 
       ActiveRecord::Base.transaction do
         IdeasInputTopic.where(idea_id: input_ids, auto_tagging_method:).delete_all

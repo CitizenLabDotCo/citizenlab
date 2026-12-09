@@ -6,12 +6,19 @@ module Analysis
   # when a platform gets the redesigned back office, which has no AI analysis
   # screen (PlatformTagMoveJob), or by hand: see the single_use rake task.
   #
-  # Safe to run twice: a tag of the same name is reused and a tagging the input
-  # already has is not added again. It only adds project tags and taggings: the
-  # analysis and its tags stay as they are, so the report builder and Insights
-  # keep reading them.
+  # The project's tag of the same name is reused, whether residents see it or
+  # not (see ProjectTagFinder); otherwise an internal tag is made. The taggings
+  # it adds count as made by AI, so residents never see them, even on a tag
+  # they see.
+  #
+  # Safe to run twice: a tagging the input already has is not added again. It
+  # only adds project tags and taggings: the analysis and its tags stay as they
+  # are, so the report builder and Insights keep reading them.
   class ProjectTagMover
     MOVED_TYPES = %w[custom nlp_topic].freeze
+    # The auto-tagging method of the taggings it adds. Not one of the methods
+    # Auto-tag runs, so running Auto-tag again leaves them alone.
+    AUTO_TAGGING_METHOD = 'analysis'
     # platform_topic tags already are project tags, the others are made by AI
     # for the analysis screen only.
     SKIPPED_TYPES = (Tag::TAG_TYPES - MOVED_TYPES).freeze
@@ -85,8 +92,8 @@ module Analysis
 
     # Returns the project tag when this created it.
     def move_tag!(tag, project, report)
-      topic, outcome = InternalTagFinder.new(project).find_or_create(project_tag_name(tag))
-      report.add_tag(topic, outcome: outcome, taggings_copied: copy_taggings!(tag, topic, project))
+      topic, outcome = ProjectTagFinder.new(project).find_or_create(project_tag_name(tag))
+      report.add_tag(topic, outcome: outcome, taggings_added: copy_taggings!(tag, topic, project))
       topic if topic.previously_new_record?
     end
 
@@ -98,13 +105,14 @@ module Analysis
       tag.name
     end
 
-    # Inputs moved to another project since keep their analysis tag only.
+    # Inputs moved to another project since keep their analysis tag only. A
+    # tagging the input already has, set by a person or by AI, stays as it is.
     def copy_taggings!(tag, topic, project)
       input_ids = project.ideas.where(id: tag.taggings.select(:input_id)).pluck(:id)
       new_ids = input_ids - IdeasInputTopic.where(input_topic: topic, idea_id: input_ids).pluck(:idea_id)
 
-      new_ids.each_slice(500) do |ids|
-        IdeaTagsService.new.update!(project.ideas.where(id: ids).to_a, add_topic_ids: [topic.id])
+      new_ids.each do |idea_id|
+        IdeasInputTopic.create!(idea_id:, input_topic: topic, auto_tagging_method: AUTO_TAGGING_METHOD)
       end
 
       new_ids.size

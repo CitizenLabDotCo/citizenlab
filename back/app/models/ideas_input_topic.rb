@@ -34,7 +34,8 @@ class IdeasInputTopic < ApplicationRecord
     auto_tagging_method.present?
   end
 
-  after_create :enfore_clean_topic_hierarchy
+  # Also when a tagging moves to another tag, as when tags are merged.
+  after_save :enfore_clean_topic_hierarchy, if: :saved_change_to_input_topic_id?
 
   private
 

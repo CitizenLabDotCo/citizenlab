@@ -6,25 +6,26 @@ module Analysis
     def initialize(project)
       @project = project
       @created = {}
-      @merged = {}
-      # Internal tags made because a public tag had the name: a person checks
-      # whether to merge them by hand.
-      @kept_separate = {}
-      @taggings_copied = 0
+      @reused = {}
+      # Reused tags that residents see. The taggings added to them stay hidden
+      # from residents; listed so a person can check the match.
+      @clashes = {}
+      @taggings_added = 0
       @skipped = Hash.new(0)
       @queued_analysis_ids = []
     end
 
-    # A tag merged into a project tag created earlier in the same run, as for
-    # survey questions sharing a tag name, counts as created once.
-    def add_tag(topic, outcome:, taggings_copied:)
-      @taggings_copied += taggings_copied
+    # A tag reused after it was created earlier in the same run, as for survey
+    # questions sharing a tag name, counts as created once.
+    def add_tag(topic, outcome:, taggings_added:)
+      @taggings_added += taggings_added
       title = topic.title_multiloc.values.first
 
       case outcome
       when :created then @created[topic.id] = title
-      when :kept_separate then @kept_separate[topic.id] = title
-      when :merged then @merged[topic.id] = title if !@created.key?(topic.id)
+      when :reused
+        @reused[topic.id] = title if !@created.key?(topic.id)
+        @clashes[topic.id] = title if !topic.internal
       end
     end
 
@@ -41,11 +42,17 @@ module Analysis
         project_id: @project.id,
         project_slug: @project.slug,
         tags_created: @created.values.uniq,
-        tags_merged: @merged.values.uniq,
-        tags_kept_separate_from_public: @kept_separate.values.uniq,
-        taggings_copied: @taggings_copied,
+        tags_reused: @reused.values.uniq,
+        clashes_with_public_tags: @clashes.values.uniq,
+        taggings_added: @taggings_added,
         skipped_tags: @skipped.to_h,
-        queued_analysis_ids: @queued_analysis_ids
+        queued_analysis_ids: @queued_analysis_ids,
+        counts: {
+          tags_created: @created.size,
+          tags_reused: @reused.size,
+          clashes_with_public_tags: @clashes.size,
+          taggings_added: @taggings_added
+        }
       }
     end
   end

@@ -28,10 +28,14 @@ RSpec.describe Analysis::ProjectTagMover do
       .to not_change(InputTopic, :count)
       .and(not_change(IdeasInputTopic, :count))
 
-    expect(report).to include(tags_created: %w[Bikes Parks], taggings_copied: 3)
+    expect(report).to include(
+      tags_created: %w[Bikes Parks],
+      taggings_added: 3,
+      counts: { tags_created: 2, tags_reused: 0, clashes_with_public_tags: 0, taggings_added: 3 }
+    )
   end
 
-  it 'creates internal project tags with the taggings, and leaves the analysis as it was' do
+  it 'creates internal project tags with the taggings, as AI taggings, and leaves the analysis as it was' do
     report = move
 
     topics = project.input_topics.order(:created_at)
@@ -39,7 +43,8 @@ RSpec.describe Analysis::ProjectTagMover do
     expect(topics.map(&:internal)).to eq [true, true]
     expect(topics.first.ideas).to match_array ideas
     expect(topics.second.ideas).to eq [ideas.first]
-    expect(report).to include(tags_created: %w[Bikes Parks], tags_merged: [], taggings_copied: 3)
+    expect(IdeasInputTopic.distinct.pluck(:auto_tagging_method)).to eq ['analysis']
+    expect(report).to include(tags_created: %w[Bikes Parks], tags_reused: [], taggings_added: 3)
     expect(analysis.tags.reload.size).to eq 2
     expect(analysis.taggings.count).to eq 3
   end
@@ -51,45 +56,52 @@ RSpec.describe Analysis::ProjectTagMover do
     expect { report = move }
       .to not_change(InputTopic, :count)
       .and(not_change(IdeasInputTopic, :count))
-    expect(report).to include(tags_created: [], tags_merged: %w[Bikes Parks], taggings_copied: 0)
+    expect(report).to include(tags_created: [], tags_reused: %w[Bikes Parks], taggings_added: 0)
   end
 
-  it 'merges into an existing internal project tag of the same name' do
-    internal_tag = create(:input_topic, project: project, title_multiloc: { 'en' => 'bikes' }, internal: true)
+  it 'reuses an internal project tag of the same name, ignoring case and spaces' do
+    internal_tag = create(:input_topic, project: project, title_multiloc: { 'en' => ' bikes ' }, internal: true)
 
     report = move
 
     expect(internal_tag.reload.ideas).to match_array ideas
-    expect(report).to include(tags_created: %w[Parks], tags_merged: %w[bikes], tags_kept_separate_from_public: [])
+    expect(report).to include(tags_created: %w[Parks], tags_reused: [' bikes '], clashes_with_public_tags: [])
+  end
+
+  it 'keeps a tagging the input already has as it was' do
+    internal_tag = create(:input_topic, project: project, title_multiloc: { 'en' => 'Bikes' }, internal: true)
+    manual = IdeasInputTopic.create!(idea: ideas.first, input_topic: internal_tag)
+
+    expect(move).to include(taggings_added: 2)
+    expect(manual.reload.auto_tagging_method).to be_nil
   end
 
   context 'when a public project tag has the name' do
     let!(:public_tag) { create(:input_topic, project: project, title_multiloc: { 'en' => 'bikes' }) }
 
-    it 'copies the taggings onto a separate internal tag, and reports it' do
+    it 'reuses it, with taggings residents do not see, and reports the clash' do
       report = move
 
-      separate = project.input_topics.find { |topic| topic.title_multiloc['en'] == 'Bikes (AI analysis)' }
-      expect(separate).to have_attributes(internal: true, ideas: match_array(ideas))
-      expect(public_tag.reload.ideas).to be_empty
-      expect(report).to include(tags_created: %w[Parks], tags_merged: [], tags_kept_separate_from_public: ['Bikes (AI analysis)'])
+      expect(project.input_topics.count).to eq 2
+      expect(project.input_topics.where("title_multiloc->>'en' LIKE '%(AI analysis)'")).to be_empty
+      expect(public_tag.reload.ideas_input_topics.map(&:auto?)).to eq [true, true]
+      expect(report).to include(tags_created: %w[Parks], tags_reused: %w[bikes], clashes_with_public_tags: %w[bikes])
+      expect(report[:counts]).to include(clashes_with_public_tags: 1)
     end
 
-    it 'reuses the separate tag and adds nothing when run a second time' do
+    it 'adds nothing when run a second time' do
       move
 
-      report = nil
-      expect { report = move }
+      expect { move }
         .to not_change(InputTopic, :count)
         .and(not_change(IdeasInputTopic, :count))
-      expect(report).to include(tags_kept_separate_from_public: ['Bikes (AI analysis)'], taggings_copied: 0)
     end
   end
 
   it 'leaves out inputs that moved to another project' do
     ideas.second.update_columns(project_id: create(:single_phase_ideation_project).id)
 
-    expect(move).to include(taggings_copied: 2)
+    expect(move).to include(taggings_added: 2)
   end
 
   it 'counts the tags it skips, and keeps platform topic tags as they are' do
@@ -121,7 +133,7 @@ RSpec.describe Analysis::ProjectTagMover do
       bikes_topic = project.input_topics.find { |topic| topic.title_multiloc['en'] == 'Bikes' }
       expect(project.input_topics.count).to eq 2
       expect(bikes_topic.ideas).to match_array(ideas + [response])
-      expect(report).to include(tags_created: %w[Bikes Parks], tags_merged: [], taggings_copied: 4)
+      expect(report).to include(tags_created: %w[Bikes Parks], tags_reused: [], taggings_added: 4)
     end
   end
 

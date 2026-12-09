@@ -43,7 +43,7 @@ RSpec.describe Analysis::AutoTagService do
       expect(project.input_topics.find_by(title_multiloc: { 'en' => 'Bikes' })).to have_attributes(internal: true)
     end
 
-    it 'applies the tags picked for "by label", keeping public tags off auto tags' do
+    it 'applies the tags picked for "by label", on public tags too, as auto tags residents do not see' do
       bikes = create(:input_topic, project:, title_multiloc: { 'en' => 'Bikes' }, internal: true)
       parks = create(:input_topic, project:, title_multiloc: { 'en' => 'Parks' }, internal: false)
       ideas.first.update!(title_multiloc: { 'en' => 'A bike lane' })
@@ -55,8 +55,9 @@ RSpec.describe Analysis::AutoTagService do
 
       expect(run.status).to eq 'succeeded'
       expect(auto_tags(ideas.first)).to eq [%w[Bikes label_classification]]
-      expect(auto_tags(ideas.second)).to eq [['Parks (AI analysis)', 'label_classification']]
-      expect(parks.reload.ideas).to be_empty
+      expect(auto_tags(ideas.second)).to eq [%w[Parks label_classification]]
+      expect(project.input_topics.count).to eq 2
+      expect(parks.reload.ideas_input_topics.map(&:auto?)).to eq [true]
     end
 
     it 'learns "by example" from the inputs a manager tagged' do
