@@ -2732,7 +2732,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Σύρετε ένα αρχείο εδώ ή {browse}",
   "app.designSystem.DropZone.dropToUpload": "Σύρετε εδώ για μεταφόρτωση",
   "app.designSystem.Field.required": "Υποχρεωτικό",
-  "app.designSystem.FilterBar.addFilter": "Προσθήκη φίλτρου",
   "app.designSystem.FilterBar.clear": "Εκκαθάριση",
   "app.designSystem.FilterBar.removeFilter": "Αφαίρεση φίλτρου",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, προς μετάφραση",

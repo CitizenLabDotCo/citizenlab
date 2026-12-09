@@ -2732,7 +2732,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Nutempkite failą čia arba {browse}",
   "app.designSystem.DropZone.dropToUpload": "Nutempkite, kad įkeltumėte",
   "app.designSystem.Field.required": "Privaloma",
-  "app.designSystem.FilterBar.addFilter": "Pridėti filtrą",
   "app.designSystem.FilterBar.clear": "Išvalyti",
   "app.designSystem.FilterBar.removeFilter": "Pašalinti filtrą",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, išversti",

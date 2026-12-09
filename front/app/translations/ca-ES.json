@@ -2732,7 +2732,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Deixa anar un fitxer aquí o {browse}",
   "app.designSystem.DropZone.dropToUpload": "Deixa anar per pujar",
   "app.designSystem.Field.required": "Obligatori",
-  "app.designSystem.FilterBar.addFilter": "Afegeix un filtre",
   "app.designSystem.FilterBar.clear": "Neteja",
   "app.designSystem.FilterBar.removeFilter": "Elimina el filtre",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, per traduir",

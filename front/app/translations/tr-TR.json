@@ -2732,7 +2732,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Dosyayı buraya bırakın veya {browse}",
   "app.designSystem.DropZone.dropToUpload": "Yüklemek için sürükleyip bırakın",
   "app.designSystem.Field.required": "Zorunlu",
-  "app.designSystem.FilterBar.addFilter": "Filtre ekle",
   "app.designSystem.FilterBar.clear": "Temizle",
   "app.designSystem.FilterBar.removeFilter": "Filtreyi kaldır",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, çevrilecek",

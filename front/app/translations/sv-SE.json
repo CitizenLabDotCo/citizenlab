@@ -2732,7 +2732,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Släpp en fil här eller {browse}",
   "app.designSystem.DropZone.dropToUpload": "Släpp för att ladda upp",
   "app.designSystem.Field.required": "Obligatorisk",
-  "app.designSystem.FilterBar.addFilter": "Lägg till filter",
   "app.designSystem.FilterBar.clear": "Rensa",
   "app.designSystem.FilterBar.removeFilter": "Ta bort filter",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, att översätta",

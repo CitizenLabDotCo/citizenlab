@@ -2732,7 +2732,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Húzzon ide egy fájlt, vagy {browse}",
   "app.designSystem.DropZone.dropToUpload": "Húzza ide a feltöltéshez",
   "app.designSystem.Field.required": "Kötelező",
-  "app.designSystem.FilterBar.addFilter": "Szűrő hozzáadása",
   "app.designSystem.FilterBar.clear": "Törlés",
   "app.designSystem.FilterBar.removeFilter": "Szűrő eltávolítása",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, fordítandó",

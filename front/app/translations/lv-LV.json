@@ -2732,7 +2732,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Nometiet failu šeit vai {browse}",
   "app.designSystem.DropZone.dropToUpload": "Nometiet šeit, lai augšupielādētu",
   "app.designSystem.Field.required": "Obligāts",
-  "app.designSystem.FilterBar.addFilter": "Pievienot filtru",
   "app.designSystem.FilterBar.clear": "Notīrīt",
   "app.designSystem.FilterBar.removeFilter": "Noņemt filtru",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, tulkošanai",
