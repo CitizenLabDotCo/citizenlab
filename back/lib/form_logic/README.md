@@ -81,9 +81,11 @@ Project copies and tenant templates copy the rows.
 | { "field": "<question id>", "op": "<operator>", "value": [<option ids>] | <number> }
 ```
 
-The engine reads and walks any `Cond`, but the `Validator` only lets a single condition or one
-`all`/`any` list of single conditions through, never `not` or a group in a group: that is all a
-stored rule can hold, and nothing else may be saved, whoever sends it (builder, API, MCP).
+The engine reads and walks any `Cond`, but `not` and a group in a group are not supported for
+now: the `Validator` only lets a single condition or one `all`/`any` list of single conditions
+through, for every caller (builder, API, MCP). Supporting more means changing storage, the form
+builder and that check together, so that what the builder can create and what saving accepts
+always match.
 
 `display` shows a question or a page only when its condition matches; its source must come
 before it. A hidden page is skipped with its questions: its jumps and `next` don't count, and the

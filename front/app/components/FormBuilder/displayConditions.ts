@@ -43,7 +43,8 @@ const OPERATORS_BY_TYPE: Partial<Record<ICustomFieldInputType, Operator[]>> = {
 export const logicOperators = (inputType: ICustomFieldInputType) =>
   OPERATORS_BY_TYPE[inputType] ?? ['present', 'absent'];
 
-// The operators the builder offers.
+// The operators the builder offers. Saving must accept exactly these, so change
+// them together with IdeaCustomFields::UpdateAllService.
 export type DisplayOperator =
   | 'one_of'
   | 'none_of'

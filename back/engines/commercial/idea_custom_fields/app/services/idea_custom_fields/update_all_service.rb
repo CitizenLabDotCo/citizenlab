@@ -5,9 +5,11 @@ module IdeaCustomFields
     # Lowercase only: the database stores ids in lowercase, and logic must point to them as stored.
     UUID_FORMAT = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/
 
-    # The engine can run more than the builder can show (groups, gt/gte/lt/lte, contains_all,
-    # several options in one jump). Until the builder shows it, saving refuses it, so that API
-    # and MCP clients can't create logic that admins can't see or edit.
+    # Saving accepts exactly the logic the form builder can show and edit, also from the API and
+    # MCP, so admins never get logic they can't see or change. The engine can run more (groups,
+    # gt/gte/lt/lte, contains_all, several options in one jump); none of it is supported for now.
+    # To support one, add it to the builder and allow it here in the same change, so the two
+    # always match.
     BUILDER_OPERATORS = %w[one_of contains_any eq none_of contains_other_than present absent].freeze
     SINGLE_OPTION_OPERATORS = %w[one_of contains_any].freeze
 
@@ -388,8 +390,9 @@ module IdeaCustomFields
       errors
     end
 
-    # A jump's condition is one the builder can show: a single condition with an operator and
-    # value the builder offers. Malformed conditions are left to FormLogic::Validator.
+    # A jump's condition must be one the builder can show: a single condition with an operator
+    # and value the builder offers (see BUILDER_OPERATORS). Malformed conditions are left to
+    # FormLogic::Validator.
     def jump_errors(page_logic)
       return [] unless page_logic['jumps'].is_a?(Array)
 

@@ -82,9 +82,10 @@ module FormLogic
     end
 
     # latest: the last form position a source may have.
-    # A rule is stored as one list of conditions joined by `all` or `any`, so only a single
-    # condition or one such list is accepted. The engine can walk `not` and nested groups, but
-    # they must never be saved.
+    # Not supported for now: `not` and a group in a group. Only a single condition or one list of
+    # them joined by `all` or `any` is saved, which is what a stored rule holds. The engine can
+    # walk the rest, but supporting it means changing storage and the form builder together with
+    # this check: what the builder can create and what saving accepts must always match.
     def validate_condition(condition, path, latest, in_group: false)
       return @errors << error(:invalid_condition, path) unless condition.is_a?(Hash)
 
