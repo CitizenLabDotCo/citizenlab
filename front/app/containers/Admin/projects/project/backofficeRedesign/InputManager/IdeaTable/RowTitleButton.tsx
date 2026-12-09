@@ -12,9 +12,10 @@ interface Props {
 
 // The row's title as a button, for rows that don't open on their own.
 // React Aria stops the press here, so a row action doesn't run twice.
+// A title cut short shows in full on hover, like a tag's name.
 const RowTitleButton = ({ title, onOpen }: Props) => (
   <UnstyledButton className={styles.titleButton} onPress={onOpen}>
-    {title}
+    <span title={title}>{title}</span>
   </UnstyledButton>
 );
 

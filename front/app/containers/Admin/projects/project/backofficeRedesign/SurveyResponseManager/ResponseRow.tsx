@@ -95,13 +95,17 @@ const ResponseRow = ({
           <AiAttributeValue column={column} idea={response} />
         </Cell>
       ))}
-      {columns.map((question) => (
-        <Cell key={question.key}>
-          <span className={styles.answer}>
-            {answerText(question, response, labels)}
-          </span>
-        </Cell>
-      ))}
+      {columns.map((question) => {
+        const answer = answerText(question, response, labels);
+        return (
+          <Cell key={question.key}>
+            {/* An answer cut short shows in full on hover. */}
+            <span className={styles.answer} title={answer}>
+              {answer}
+            </span>
+          </Cell>
+        );
+      })}
     </Row>
   );
 };
