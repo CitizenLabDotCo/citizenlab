@@ -24,7 +24,7 @@ const ParticipationDeviceSection = ({ enabled, onChange }: Props) => {
   return (
     <SettingToggleRow
       title={formatMessage(messages.participationDeviceTitle)}
-      description={formatMessage(messages.participationDeviceDescription)}
+      description={formatMessage(messages.participationDeviceDescription2)}
       checked={enabled}
       onChange={() => onChange(!enabled)}
     />

@@ -39,8 +39,9 @@ class ParticipationDevice < ApplicationRecord
   # The same browser on the same network gets the same hash within a project,
   # whoever is signed in, so that admins can spot one person posting from
   # several accounts. It differs between projects so that a device can't be
-  # followed across them. Keyed with a server secret so that the IP can't be
-  # recovered by trying every address.
+  # followed across them (participations moved in from another project get a
+  # hash of their own, see rehash_device). Keyed with a server secret so that
+  # the IP can't be recovered by trying every address.
   def self.hash_device(project_id, remote_ip, user_agent)
     keyed_hash(project_id, remote_ip, user_agent)
   end
@@ -51,6 +52,26 @@ class ParticipationDevice < ApplicationRecord
   # participations in the new project.
   def self.rehash_device(project_id, device_hash)
     keyed_hash('moved', project_id, device_hash)
+  end
+
+  # Rehashes the devices of a moved idea, its comments and their reactions for
+  # its new project. Rows from one device share their old hash, so there is one
+  # update per device rather than per row.
+  def self.rehash_for_moved_idea(idea)
+    comment_ids = idea.comments.pluck(:id)
+    reaction_ids = Reaction.where(reactable: idea)
+      .or(Reaction.where(reactable_type: 'Comment', reactable_id: comment_ids))
+      .pluck(:id)
+    devices = where(trackable: idea)
+      .or(where(trackable_type: 'Comment', trackable_id: comment_ids))
+      .or(where(trackable_type: 'Reaction', trackable_id: reaction_ids))
+
+    devices.pluck(:id, :device_hash).group_by(&:last).each do |device_hash, rows|
+      where(id: rows.map(&:first)).update_all(
+        device_hash: rehash_device(idea.project_id, device_hash),
+        updated_at: Time.current
+      )
+    end
   end
 
   def self.keyed_hash(*parts)

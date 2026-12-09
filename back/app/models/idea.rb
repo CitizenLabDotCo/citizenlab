@@ -453,7 +453,9 @@ class Idea < ApplicationRecord
   end
 
   def rehash_participation_devices
-    ParticipationDeviceService.rehash_moved_idea(self)
+    ParticipationDevice.rehash_for_moved_idea(self)
+    # The rehash writes to the database directly, so a loaded device is stale.
+    association(:participation_device).reset
   end
 
   def fix_comments_count_on_projects

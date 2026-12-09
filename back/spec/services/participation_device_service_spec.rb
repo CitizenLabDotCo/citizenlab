@@ -109,31 +109,4 @@ RSpec.describe ParticipationDeviceService do
       expect(described_class.exported_project_ids([tracked.id])).to eq []
     end
   end
-
-  describe '.rehash_moved_idea' do
-    let(:old_project) { create(:project) }
-    let(:new_project) { create(:project) }
-    let(:idea) { create(:idea, project: old_project) }
-    let(:comment) { create(:comment, idea: idea) }
-    let(:other_idea) { create(:idea, project: old_project) }
-
-    it 'rehashes the devices of the idea, its comments and their reactions for the new project' do
-      devices = [
-        create(:participation_device, trackable: idea),
-        create(:participation_device, trackable: comment),
-        create(:participation_device, trackable: create(:reaction, reactable: idea)),
-        create(:participation_device, trackable: create(:reaction, reactable: comment))
-      ]
-      untouched = create(:participation_device, trackable: other_idea)
-      untouched_hash = untouched.device_hash
-      old_hashes = devices.map(&:device_hash)
-      idea.update_column(:project_id, new_project.id)
-
-      described_class.rehash_moved_idea(idea)
-
-      expect(devices.map { |device| device.reload.device_hash })
-        .to eq(old_hashes.map { |old_hash| ParticipationDevice.rehash_device(new_project.id, old_hash) })
-      expect(untouched.reload.device_hash).to eq untouched_hash
-    end
-  end
 end

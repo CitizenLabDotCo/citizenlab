@@ -19,9 +19,11 @@ RSpec.describe Idea do
       old_hash = create(:participation_device, trackable: idea).device_hash
       new_project = create(:project)
 
+      idea.participation_device # Loads the device before the move.
+
       idea.update!(project: new_project)
 
-      expect(idea.reload.participation_device.device_hash)
+      expect(idea.participation_device.device_hash)
         .to eq ParticipationDevice.rehash_device(new_project.id, old_hash)
     end
 
