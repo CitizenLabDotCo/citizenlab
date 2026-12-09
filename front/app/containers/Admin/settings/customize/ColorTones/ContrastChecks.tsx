@@ -3,19 +3,19 @@ import React from 'react';
 import {
   Box,
   CollapsibleContainer,
+  Icon,
   Table,
   Tbody,
-  Td,
-  Tr,
+  Text,
   colors,
 } from '@citizenlab/cl2-component-library';
-import { MessageDescriptor } from 'react-intl';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import { contrastRatio } from 'utils/colorTones';
 
+import CheckRow from './CheckRow';
 import messages from './messages';
-import { Palette } from './types';
+import { Check, MIN_CONTRAST, Palette } from './types';
 
 interface Props {
   palette: Palette;
@@ -23,38 +23,71 @@ interface Props {
 
 // The colour pairs the sample blocks use for text and buttons.
 const ContrastChecks = ({ palette }: Props) => {
-  const { formatMessage, formatNumber } = useIntl();
+  const { formatMessage } = useIntl();
   const { primary, secondary, text } = palette;
 
-  const checks: { name: MessageDescriptor; ratio: number }[] = [
+  const fixText = {
+    fieldId: 'color-input-color_text',
+    fixLabel: messages.changeTextColor,
+  };
+  const fixPrimary = {
+    fieldId: 'color-input-color_main',
+    fixLabel: messages.changePrimaryColor,
+  };
+  const checks: Check[] = [
     {
       name: messages.textOnSoft,
       ratio: Math.min(
         contrastRatio(text, primary.soft),
         contrastRatio(text, secondary.soft)
       ),
+      ...fixText,
     },
     {
       name: messages.generatedTextOnDeep,
       ratio: contrastRatio(palette.deepLabel, primary.deep),
+      ...fixPrimary,
     },
     {
       name: messages.figuresOnCards,
       ratio: contrastRatio(primary.deep, primary.soft),
+      ...fixPrimary,
     },
     {
       name: messages.buttonLabelOnPrimary,
       ratio: contrastRatio(palette.primaryLabel, primary.exact),
+      ...fixPrimary,
     },
     {
       name: messages.buttonInDeepBlock,
       ratio: contrastRatio(primary.deep, primary.pale),
+      ...fixPrimary,
     },
   ];
+  const failing = checks.filter(({ ratio }) => ratio < MIN_CONTRAST).length;
 
   return (
     <CollapsibleContainer
-      title={formatMessage(messages.contrastChecks)}
+      // Remounting opens the checks when one starts to fail, and closes them
+      // again once they all pass.
+      key={failing > 0 ? 'failing' : 'passing'}
+      isOpenByDefault={failing > 0}
+      title={
+        <Box as="span" display="inline-flex" alignItems="center" gap="12px">
+          {formatMessage(messages.contrastChecks)}
+          {failing > 0 && (
+            <Box as="span" display="inline-flex" alignItems="center" gap="8px">
+              <Icon name="alert-circle" fill={colors.error} />
+              <Text as="span" m="0px" color="error" fontWeight="normal">
+                <FormattedMessage
+                  {...messages.checksBelowMinimum}
+                  values={{ count: failing, minimum: MIN_CONTRAST }}
+                />
+              </Text>
+            </Box>
+          )}
+        </Box>
+      }
       titleAs="h4"
       titleVariant="h5"
       titlePadding="12px 4px"
@@ -64,29 +97,8 @@ const ContrastChecks = ({ palette }: Props) => {
     >
       <Table innerBorders={{ bodyRows: true }}>
         <Tbody>
-          {checks.map(({ name, ratio }) => (
-            <Tr key={name.id}>
-              <Td py="8px" color={colors.textSecondary}>
-                <FormattedMessage {...name} />
-              </Td>
-              <Td py="8px">
-                <Box
-                  display="flex"
-                  justifyContent="flex-end"
-                  color={colors.textSecondary}
-                >
-                  <FormattedMessage
-                    {...messages.ratio}
-                    values={{
-                      ratio: formatNumber(ratio, {
-                        minimumFractionDigits: 1,
-                        maximumFractionDigits: 1,
-                      }),
-                    }}
-                  />
-                </Box>
-              </Td>
-            </Tr>
+          {checks.map((check) => (
+            <CheckRow key={check.name.id} check={check} />
           ))}
         </Tbody>
       </Table>

@@ -95,7 +95,7 @@ type CollapsibleContainerProps = {
   title: ReactNode;
   isOpenByDefault?: boolean;
   useRegionRole?: boolean;
-} & BoxProps &
+} & Omit<BoxProps, 'title'> &
   CollapsibleContainerTitleProps;
 
 const CollapsibleContainer = ({

@@ -107,6 +107,23 @@ export default defineMessages({
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.buttonInDeepBlock',
     defaultMessage: 'Button in the Deep block',
   },
+  checksBelowMinimum: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.checksBelowMinimum',
+    defaultMessage:
+      '{count, plural, one {# check} other {# checks}} below {minimum} : 1',
+  },
+  belowMinimum: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.belowMinimum',
+    defaultMessage: 'Below {minimum} : 1.',
+  },
+  changeTextColor: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.changeTextColor',
+    defaultMessage: 'Change the text color',
+  },
+  changePrimaryColor: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.changePrimaryColor',
+    defaultMessage: 'Change the primary color',
+  },
   ratio: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.ratio',
     defaultMessage: '{ratio} : 1',

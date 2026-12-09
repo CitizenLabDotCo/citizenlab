@@ -72,6 +72,24 @@ describe('Branding settings: widget theme', () => {
       .should('contain', ': 1');
   });
 
+  it('opens the contrast checks when one fails and points to the colour to change', () => {
+    stubThemedWidgetsFlag(true);
+    cy.visit('/admin/settings/branding');
+
+    // A light text colour is hard to read on the Soft tones.
+    cy.get('#color-input-color_text').click();
+    cy.get('.chrome-picker input').first().clear().type('eeeeee');
+    cy.get('body').click('right');
+
+    cy.get('[data-cy="e2e-color-tones"]')
+      .contains('1 check below 4.5 : 1')
+      .should('be.visible');
+    cy.get('[data-cy="e2e-color-tones"]')
+      .contains('button', 'Change the text color')
+      .click();
+    cy.focused().should('have.id', 'color-input-color_text');
+  });
+
   it('shows nothing new when the feature is off', () => {
     stubThemedWidgetsFlag(false);
     cy.visit('/admin/settings/branding');
