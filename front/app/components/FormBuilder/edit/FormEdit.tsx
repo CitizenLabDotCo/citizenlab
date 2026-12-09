@@ -49,7 +49,10 @@ import { useSearch } from 'utils/router';
 import { DragAndDrop, Drop } from '../components/DragAndDrop';
 import { pageDNDType } from '../components/FormFields/constants';
 import FormStatus from '../components/FormStatus';
-import { pruneDisplayConditions } from '../displayConditions';
+import {
+  followNewDisplaySource,
+  pruneDisplayConditions,
+} from '../displayConditions';
 import messages from '../messages';
 import { ResolvedFormBuilderConfig } from '../utils';
 
@@ -310,9 +313,16 @@ const FormEdit = ({
         ...(typeof change === 'function' ? change(field) : change),
       }));
       // A changed type gives a question a new id, and options can be deleted:
-      // display conditions that use them go too.
+      // display conditions that use them go too, except those that still mean
+      // the same for the new type (followNewDisplaySource).
       return pruneDisplayConditions(
-        idChanged ? followNewQuestionId(fields, updated, id, newId) : updated
+        idChanged
+          ? followNewDisplaySource(
+              followNewQuestionId(fields, updated, id, newId),
+              id,
+              newId
+            )
+          : updated
       );
     });
     if (idChanged) {

@@ -7,6 +7,7 @@ import {
   displayOperators,
   displaySources,
   displayConditionError,
+  followNewDisplaySource,
   pruneDisplayConditions,
   sourceValues,
 } from './displayConditions';
@@ -194,5 +195,61 @@ describe('pruneDisplayConditions', () => {
     expect(
       pruneDisplayConditions([page('p1'), scale, field])[2].logic.display
     ).toEqual({ field: 'score', op: 'one_of', value: [1] });
+  });
+});
+
+describe('followNewDisplaySource', () => {
+  // A type switch replaces the question with one with a new id, and the
+  // builder then prunes conditions on questions that are gone.
+  const switchType = (
+    fields: IFlatCustomField[],
+    oldId: string,
+    switched: IFlatCustomField
+  ) =>
+    pruneDisplayConditions(
+      followNewDisplaySource(
+        fields.map((field) => (field.id === oldId ? switched : field)),
+        oldId,
+        switched.id
+      )
+    );
+
+  it('keeps "is answered" when a short answer becomes a long answer', () => {
+    const shown = withDisplay(
+      makeCustomField({ id: 'shown', input_type: 'text', logic: {} }),
+      { field: 'why', op: 'present' }
+    );
+    const longAnswer = makeCustomField({
+      id: 'why-long',
+      input_type: 'multiline_text',
+      logic: {},
+    });
+
+    const fields = switchType([page('p1'), text, shown], 'why', longAnswer);
+
+    expect(fields[2].logic.display).toEqual({
+      field: 'why-long',
+      op: 'present',
+    });
+  });
+
+  it('drops a condition on answers, which the new type may not offer', () => {
+    const shown = withDisplay(
+      makeCustomField({ id: 'shown', input_type: 'text', logic: {} }),
+      { field: 'colour', op: 'one_of', value: ['red'] }
+    );
+    const multiselect = makeCustomField({
+      ...select,
+      id: 'colour-multi',
+      input_type: 'multiselect',
+    });
+
+    const fields = switchType(
+      [page('p1'), select, shown],
+      'colour',
+      multiselect
+    );
+
+    expect(fields[2].logic.display).toBeUndefined();
   });
 });

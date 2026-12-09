@@ -219,6 +219,48 @@ const pruneCondition = (
   return pruneLeaf(condition, fieldsById);
 };
 
+// "Is answered" and "is not answered" mean the same for every type.
+const SAME_FOR_EVERY_TYPE: Operator[] = ['present', 'absent'];
+
+const followSource = (
+  condition: Condition,
+  oldId: string,
+  newId: string
+): Condition => {
+  if ('all' in condition) {
+    return { all: condition.all.map((c) => followSource(c, oldId, newId)) };
+  }
+  if ('any' in condition) {
+    return { any: condition.any.map((c) => followSource(c, oldId, newId)) };
+  }
+  if ('not' in condition) {
+    return { not: followSource(condition.not, oldId, newId) };
+  }
+  return condition.field === oldId && SAME_FOR_EVERY_TYPE.includes(condition.op)
+    ? { ...condition, field: newId }
+    : condition;
+};
+
+// Switching a question's type (short <-> long answer, single <-> multiple
+// choice) gives it a new id, because the server can't change a field's type:
+// saving deletes the field and creates a new one. Display conditions that use
+// it would point to a deleted question, and pruneDisplayConditions would drop
+// them. Those on "is answered" or "is not answered" still mean the same for
+// the new type, so they follow the new id; the others are still dropped.
+export const followNewDisplaySource = (
+  fields: IFlatCustomField[],
+  oldId: string,
+  newId: string
+): IFlatCustomField[] =>
+  fields.map((field) => {
+    const { display } = field.logic;
+    if (!display) return field;
+    return {
+      ...field,
+      logic: { ...field.logic, display: followSource(display, oldId, newId) },
+    };
+  });
+
 // Drops what display conditions use that is no longer in the form: a
 // condition on a deleted question goes, a deleted answer leaves its list.
 // Returns the same array when nothing changed.
