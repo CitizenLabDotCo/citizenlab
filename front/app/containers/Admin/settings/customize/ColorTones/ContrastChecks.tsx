@@ -80,7 +80,7 @@ const ContrastChecks = ({ palette }: Props) => {
               <Icon name="alert-circle" fill={colors.error} />
               <Text as="span" m="0px" color="error" fontWeight="normal">
                 <FormattedMessage
-                  {...messages.checksBelowMinimum}
+                  {...messages.checksBelowMinimum2}
                   values={{ count: failing, minimum: MIN_CONTRAST }}
                 />
               </Text>

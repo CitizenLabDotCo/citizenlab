@@ -80,7 +80,7 @@ const CheckRow = ({ check }: Props) => {
             gap="4px"
           >
             <FormattedMessage
-              {...messages.belowMinimum}
+              {...messages.belowMinimum2}
               values={{ minimum: MIN_CONTRAST }}
             />
             <Button

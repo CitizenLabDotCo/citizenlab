@@ -39,8 +39,8 @@ export default defineMessages({
     defaultMessage:
       'Two sample blocks with your colors and theme. Each block stays in one color family, and your Secondary color is the accent.',
   },
-  lightBlockTitle: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.lightBlockTitle',
+  lightBlockTitle2: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.lightBlockTitle2',
     defaultMessage: 'A city that <u>answers back</u>',
   },
   registeredResidents: {
@@ -103,13 +103,13 @@ export default defineMessages({
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.buttonInDeepBlock',
     defaultMessage: 'Button in the Deep block',
   },
-  checksBelowMinimum: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.checksBelowMinimum',
+  checksBelowMinimum2: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.checksBelowMinimum2',
     defaultMessage:
       '{count, plural, one {# check} other {# checks}} below {minimum, number} : 1',
   },
-  belowMinimum: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.belowMinimum',
+  belowMinimum2: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.belowMinimum2',
     defaultMessage: 'Below {minimum, number} : 1.',
   },
   changeTextColor: {

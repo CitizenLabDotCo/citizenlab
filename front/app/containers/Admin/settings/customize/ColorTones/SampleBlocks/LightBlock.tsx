@@ -42,7 +42,7 @@ const LightBlock = ({ palette, sampleTheme }: Props) => {
     >
       <Heading font={sampleTheme.headingFont}>
         <FormattedMessage
-          {...messages.lightBlockTitle}
+          {...messages.lightBlockTitle2}
           values={{
             u: (chunks) => (
               <Highlight underlineColor={palette.secondary.exact}>
