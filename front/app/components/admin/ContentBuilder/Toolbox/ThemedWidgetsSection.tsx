@@ -36,8 +36,9 @@ const DEFAULT_FIGURES = [
   },
 ] as const;
 
-// Shared by the four public builders' toolboxes. The widgets themselves render whether or not
-// the feature is on; only adding new ones depends on it.
+// Shared by the four public builders' toolboxes. Only adding widgets depends on the feature: a
+// stored one still renders when it is off, but live figures are not counted then, so an Impact
+// stats widget with one shows nothing.
 const ThemedWidgetsSection = () => {
   const { formatMessage } = useIntl();
   const themedWidgetsEnabled = useFeatureFlag({ name: 'themed_widgets' });

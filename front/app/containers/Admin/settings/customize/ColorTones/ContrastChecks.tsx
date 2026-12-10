@@ -29,9 +29,10 @@ interface Props {
   widgetTheme: WidgetTheme;
 }
 
-// The colour pairs the sample blocks use for text and buttons, and the text colour on
-// both Soft tones, as a block can sit in either colour family. The widgets also draw grey
-// text, the text colour mixed into their panel, checked over every Color option.
+// The colour pairs the sample blocks use for text and buttons, plus a label on a Primary
+// button, which no sample shows, and the text colour on both Soft tones, as a block can sit
+// in either colour family. The widgets also draw grey text, the text colour mixed into their
+// panel, checked over every Color option.
 const ContrastChecks = ({ palette, widgetPalette, widgetTheme }: Props) => {
   const { formatMessage } = useIntl();
   const { primary, secondary, text } = palette;

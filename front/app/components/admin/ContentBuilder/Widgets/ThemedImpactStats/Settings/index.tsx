@@ -18,7 +18,8 @@ import TextSetting from './TextSetting';
 const Settings = () => {
   const { formatMessage } = useIntl();
   const pageScope = useWidgetPageScope();
-  // craft stores props as untyped JSON; this widget is their only writer.
+  // craft stores props as untyped JSON. These settings and the MCP server write them, and the
+  // back end checks the scopeType the MCP server writes.
   const { scopeType } = useNode((node) => ({
     scopeType:
       (node.data.props as ThemedImpactStatsProps).scopeType ?? 'platform',

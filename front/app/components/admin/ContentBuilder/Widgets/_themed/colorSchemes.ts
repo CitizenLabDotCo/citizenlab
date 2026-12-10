@@ -43,7 +43,7 @@ type GreyShares = {
 };
 
 export type Surface = {
-  // All hex colours, so the Branding page can check contrast against them.
+  // panel, card and text are hex colours, so the Branding page can check contrast against them.
   panel: string;
   card: string;
   text: string;

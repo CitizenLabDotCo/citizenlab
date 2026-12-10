@@ -20,7 +20,8 @@ interface Props {
 }
 
 const TextSetting = ({ prop, label, hint }: Props) => {
-  // craft stores props as untyped JSON; this widget is their only writer.
+  // craft stores props as untyped JSON. These settings and the MCP server write them, and the
+  // back end checks the texts the MCP server writes.
   const {
     actions: { setProp },
     value,

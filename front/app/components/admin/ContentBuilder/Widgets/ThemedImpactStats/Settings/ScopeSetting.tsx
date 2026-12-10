@@ -30,7 +30,8 @@ const ScopeSetting = () => {
   const pageScope = useWidgetPageScope();
   const spacesEnabled = useFeatureFlag({ name: 'spaces' });
   const { data: spaces } = useSpaces();
-  // craft stores props as untyped JSON; this widget is their only writer.
+  // craft stores props as untyped JSON. These settings and the MCP server write them; the back
+  // end checks the scopeType the MCP server writes, and a wrong scopeId shows as not found.
   const {
     actions: { setProp },
     scopeType,
