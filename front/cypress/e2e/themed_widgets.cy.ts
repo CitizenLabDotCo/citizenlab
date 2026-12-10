@@ -130,17 +130,23 @@ const impactStats = (props: Record<string, unknown>) => ({
 const stubThemedWidgets = ({
   enabled = true,
   widgetTheme = 'friendly',
+  spacesEnabled,
 }: {
   enabled?: boolean;
   widgetTheme?: string;
+  spacesEnabled?: boolean;
 }) => {
   cy.intercept('GET', '**/web_api/v1/app_configuration', (request) => {
     request.continue((response) => {
-      response.body.data.attributes.settings.themed_widgets = {
+      const settings = response.body.data.attributes.settings;
+      settings.themed_widgets = {
         allowed: true,
         enabled,
         widget_theme: widgetTheme,
       };
+      if (spacesEnabled !== undefined) {
+        settings.spaces = { allowed: true, enabled: spacesEnabled };
+      }
     });
   });
 };
@@ -528,6 +534,26 @@ describe('Themed widgets', () => {
       cy.contains('Open and finished projects are not counted').should(
         'be.visible'
       );
+    });
+
+    it('tells the builder when spaces are turned off', () => {
+      if (!page) throw new Error('page not created');
+
+      stubThemedWidgets({ spacesEnabled: false });
+      cy.apiUpdateCustomPageLayout(
+        page.id,
+        customPageLayout(
+          text,
+          impactStats({
+            scopeType: 'space',
+            scopeId: '6d5b7b9e-2f4a-4c51-9a8e-3f1c2d7e8a90',
+            stats: [LIVE_STAT],
+          })
+        )
+      );
+      cy.setAdminLoginCookie();
+      cy.visit(`/admin/custom-page-builder/pages/${page.id}`);
+      cy.contains('Spaces are turned off').should('be.visible');
     });
 
     it('names a status count with no label after its status', () => {

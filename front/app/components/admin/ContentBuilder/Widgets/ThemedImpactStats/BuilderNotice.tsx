@@ -4,6 +4,8 @@ import { ImpactStatsProblem } from 'api/impact_stats/types';
 import useProjectFolderById from 'api/project_folders/useProjectFolderById';
 import useProjectById from 'api/projects/useProjectById';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
 import { FormattedMessage } from 'utils/cl-intl';
 
 import WidgetPlaceholder from '../WidgetPlaceholder';
@@ -19,7 +21,9 @@ interface Props {
 // Why visitors do not see the widget. Shown in the builder only. The figures count only what
 // every visitor can see, so a project or folder in draft, or one only some people can see, is
 // not found, even by an admin. One the admin can load still exists, so it is one of those.
+// A space is not found either while spaces are turned off.
 const BuilderNotice = ({ scope, problem }: Props) => {
+  const spacesEnabled = useFeatureFlag({ name: 'spaces' });
   const target = scope.status === 'ready' ? scope.scope : undefined;
   const notFound = problem === 'not_found';
   const { data: project } = useProjectById(
@@ -38,6 +42,9 @@ const BuilderNotice = ({ scope, problem }: Props) => {
     if (problem === 'failed') return messages.failed;
     if (status === 'draft') return messages.notPublished;
     if (status) return messages.notVisibleToAll;
+    if (target?.scope_type === 'space' && !spacesEnabled) {
+      return messages.spacesOff;
+    }
     return messages.notFound;
   };
 

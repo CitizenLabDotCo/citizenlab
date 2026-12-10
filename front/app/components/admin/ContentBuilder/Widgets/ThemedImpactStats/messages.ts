@@ -118,6 +118,11 @@ export default defineMessages({
     defaultMessage:
       'The project, folder or space these figures count can no longer be found, so visitors do not see this widget.',
   },
+  spacesOff: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.spacesOff',
+    defaultMessage:
+      'Spaces are turned off, so the figures for this space cannot be counted and visitors do not see this widget.',
+  },
   featureOff: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.featureOff',
     defaultMessage:
