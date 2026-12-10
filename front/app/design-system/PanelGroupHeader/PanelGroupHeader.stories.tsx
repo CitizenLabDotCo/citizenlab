@@ -6,9 +6,7 @@ import PanelGroupHeader from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
-// Typed from the component: its props are a union (an action or a toggle),
-// which a shared `args` on the meta can't satisfy.
-const meta: Meta<typeof PanelGroupHeader> = {
+const meta = {
   title: 'Design system/Layout & containers/PanelGroupHeader',
   component: PanelGroupHeader,
   decorators: [
@@ -18,9 +16,11 @@ const meta: Meta<typeof PanelGroupHeader> = {
       </div>
     ),
   ],
-};
+} satisfies Meta<typeof PanelGroupHeader>;
 
 export default meta;
+// Typed from the component: its props are a union (an action or a toggle),
+// which story types inferred from the meta can't express.
 type Story = StoryObj<typeof PanelGroupHeader>;
 
 export const Default: Story = {
