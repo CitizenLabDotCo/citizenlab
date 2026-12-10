@@ -29,8 +29,9 @@ const isColorScheme = (value: unknown): value is ColorScheme =>
 export const toColorScheme = (value: unknown, widgetTheme: WidgetTheme) =>
   isColorScheme(value) ? value : DEFAULT_COLOR_SCHEMES[widgetTheme];
 
-// Calm's light panel is a near-white grey, whatever the Branding colours.
-const CALM_LIGHT_PANEL = '#f7f6f3';
+// Calm's near-white neutral, the design's `--n1`, whatever the Branding colours. Its light
+// panel uses it.
+const CALM_NEUTRAL = '#f7f6f3';
 
 // Greys are the text colour mixed into the panel, as shares of the text colour.
 type GreyShares = {
@@ -76,7 +77,7 @@ export const getSurface = (
       Pick<Surface, 'panel' | 'card' | 'mark' | 'greys'>
     > = {
       light: {
-        panel: CALM_LIGHT_PANEL,
+        panel: CALM_NEUTRAL,
         card: colors.white,
         mark: palette.accentOnLight,
         greys: { eyebrow: 80, small: 70, heading: 52, line: 12 },
