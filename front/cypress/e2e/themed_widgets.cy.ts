@@ -369,7 +369,10 @@ describe('Themed widgets', () => {
       cy.visit(`/admin/custom-page-builder/pages/${page.id}`);
       cy.get('[data-cy="e2e-themed-impact-stats"]').click();
       cy.get('label[for="impact-stats-scope-publication"]').click();
-      cy.get('#project-select').type(`${folderTitle}{enter}`, { force: true });
+      cy.get('#project-select').type(folderTitle);
+      cy.contains('[role="option"]', folderTitle).click();
+      // Choosing the option already chosen keeps the folder.
+      cy.get('label[for="impact-stats-scope-publication"]').click();
       cy.get('#e2e-content-builder-topbar-save').click();
       cy.wait('@saveLayout');
 

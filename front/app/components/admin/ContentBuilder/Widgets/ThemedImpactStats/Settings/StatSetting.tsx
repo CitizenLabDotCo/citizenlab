@@ -106,7 +106,6 @@ const StatSetting = ({
       p="16px"
       border={`1px solid ${colors.divider}`}
       borderRadius="3px"
-      data-cy="e2e-impact-stats-stat-setting"
     >
       <Box display="flex" alignItems="center" justifyContent="space-between">
         <Text m="0" fontWeight="bold">

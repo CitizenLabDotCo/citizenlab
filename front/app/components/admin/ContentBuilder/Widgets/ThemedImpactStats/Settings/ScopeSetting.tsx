@@ -73,11 +73,15 @@ const ScopeSetting = () => {
       : []),
   ];
 
-  const choose = (value: Choice) =>
+  // Radio calls onChange on every click, also on the option already chosen, which must
+  // keep the project, folder or space picked under it.
+  const choose = (value: Choice) => {
+    if (value === choice) return;
     setProp((props: ThemedImpactStatsProps) => {
       props.scopeType = value === 'publication' ? 'project' : value;
       props.scopeId = undefined;
     });
+  };
 
   return (
     <Box display="flex" flexDirection="column" gap="12px">

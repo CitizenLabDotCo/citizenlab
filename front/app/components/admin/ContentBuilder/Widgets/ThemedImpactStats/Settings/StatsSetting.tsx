@@ -99,12 +99,7 @@ const StatsSetting = ({ scopeType }: Props) => {
       ))}
       {stats.length < MAX_STATS && (
         <Box display="flex">
-          <ButtonWithLink
-            id="e2e-impact-stats-add-stat"
-            buttonStyle="text"
-            icon="plus-circle"
-            onClick={add}
-          >
+          <ButtonWithLink buttonStyle="text" icon="plus-circle" onClick={add}>
             {formatMessage(messages.addStat)}
           </ButtonWithLink>
         </Box>
