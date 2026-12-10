@@ -152,6 +152,7 @@ describe('Themed widgets', () => {
   let page: { id: string; slug: string } | undefined;
   let project: { id: string; slug: string } | undefined;
   let restrictedProject: { id: string } | undefined;
+  let projectPage: { id: string; slug: string } | undefined;
   let folder: { id: string; slug: string } | undefined;
 
   // Created once, so a retried test reuses them instead of leaving one behind per attempt.
@@ -170,6 +171,14 @@ describe('Themed widgets', () => {
         id: response.body.data.id,
         slug: response.body.data.attributes.slug,
       };
+      cy.apiCreateCustomPage(randomString(), project.id).then(
+        (pageResponse) => {
+          projectPage = {
+            id: pageResponse.body.data.id,
+            slug: pageResponse.body.data.attributes.slug,
+          };
+        }
+      );
     });
     cy.apiCreateProject({ title: randomString(), visibleTo: 'admins' }).then(
       (response) => {
@@ -190,6 +199,7 @@ describe('Themed widgets', () => {
       cy.apiUpdateHomepageLayout({ craftjs_json: homepageLayout });
     }
     if (page) cy.apiRemoveCustomPage(page.id);
+    if (projectPage) cy.apiRemoveCustomPage(projectPage.id);
     if (project) cy.apiRemoveProject(project.id);
     if (restrictedProject) cy.apiRemoveProject(restrictedProject.id);
     if (folder) cy.apiRemoveFolder(folder.id);
@@ -391,6 +401,25 @@ describe('Themed widgets', () => {
         .should('contain', 'scope_type=folder')
         .and('contain', `scope_id=${folder.id}`);
       cy.get('[data-cy="e2e-themed-impact-stats"]').should('be.visible');
+    });
+
+    it("counts the project of a project's page, whichever address opens it", () => {
+      if (!project || !projectPage) throw new Error('project page not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateCustomPageLayout(
+        projectPage.id,
+        customPageLayout(text, impactStats({ stats: [LIVE_STAT] }))
+      );
+      cy.intercept('GET', '**/web_api/v1/impact_stats*').as('impactStats');
+      cy.visit(`/projects/${project.slug}/pages/${projectPage.slug}`);
+      cy.wait('@impactStats')
+        .its('request.url')
+        .should('contain', `scope_id=${project.id}`);
+      cy.visit(`/pages/${projectPage.slug}`);
+      cy.wait('@impactStats')
+        .its('request.url')
+        .should('contain', `scope_id=${project.id}`);
     });
 
     it('keeps its figures when a refresh fails', () => {

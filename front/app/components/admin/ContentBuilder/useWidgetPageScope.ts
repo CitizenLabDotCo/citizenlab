@@ -1,4 +1,5 @@
 import useCustomPageById from 'api/custom_pages/useCustomPageById';
+import useCustomPageBySlug from 'api/custom_pages/useCustomPageBySlug';
 import useProjectFolderBySlug from 'api/project_folders/useProjectFolderBySlug';
 import useProjectBySlug from 'api/projects/useProjectBySlug';
 
@@ -15,9 +16,10 @@ const LOADING: WidgetPageScope = { type: 'loading' };
 
 // The project or folder a widget's page belongs to. Builder routes carry the id; front-office
 // routes carry a slug, which is a project's or folder's only on their own routes. A project's
-// static page is edited in the custom page builder, whose route names only the page. Until
-// a lookup returns, the answer is `loading`, so a widget never mistakes a project's page
-// for a page of its own.
+// static page is edited in the custom page builder, and also opens at `/pages/:slug`; both
+// routes name only the page, so there the project comes from the page. Until a lookup
+// returns, the answer is `loading`, so a widget never mistakes a project's page for a page
+// of its own.
 const useWidgetPageScope = (): WidgetPageScope => {
   const { projectId, folderId, slug, customPageId } = useParams({
     strict: false,
@@ -25,11 +27,14 @@ const useWidgetPageScope = (): WidgetPageScope => {
   const { pathname } = useLocation();
   const projectSlug = pathname.includes('/projects/') ? slug : undefined;
   const folderSlug = pathname.includes('/folders/') ? slug : undefined;
+  const pageSlug =
+    !projectSlug && pathname.includes('/pages/') ? slug : undefined;
   const { data: project } = useProjectBySlug(projectSlug);
   const { data: folder } = useProjectFolderBySlug(folderSlug);
-  const { data: customPage } = useCustomPageById(
+  const { data: customPageById } = useCustomPageById(
     projectId ? undefined : customPageId
   );
+  const { data: customPageBySlug } = useCustomPageBySlug(pageSlug);
 
   if (projectId) return { type: 'project', id: projectId };
   if (folderId) return { type: 'folder', id: folderId };
@@ -39,7 +44,8 @@ const useWidgetPageScope = (): WidgetPageScope => {
   if (folderSlug) {
     return folder ? { type: 'folder', id: folder.data.id } : LOADING;
   }
-  if (customPageId) {
+  if (customPageId || pageSlug) {
+    const customPage = customPageById ?? customPageBySlug;
     if (!customPage) return LOADING;
     const pageProjectId = customPage.data.attributes.project_id;
     return pageProjectId
