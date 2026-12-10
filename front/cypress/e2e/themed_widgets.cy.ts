@@ -15,7 +15,30 @@ const node = (override: Record<string, unknown>) => ({
   ...override,
 });
 
-const contentNodes = (parent: string, text: string) => ({
+// A typed number needs no figures from the server, so the widget renders wherever it is stored.
+const TYPED_STAT = {
+  id: 'typed',
+  source: 'typed',
+  value: 2400,
+  labelMultiloc: { en: 'Ideas and votes' },
+};
+
+const THEMED_WIDGETS = [
+  { name: 'ThemedDivider', dataCy: 'e2e-themed-divider', props: {} },
+  {
+    name: 'ThemedImpactStats',
+    dataCy: 'e2e-themed-impact-stats',
+    props: { stats: [TYPED_STAT] },
+  },
+] as const;
+
+type ThemedWidget = (typeof THEMED_WIDGETS)[number];
+
+const contentNodes = (
+  parent: string,
+  text: string,
+  widget: Pick<ThemedWidget, 'name' | 'props'> = THEMED_WIDGETS[0]
+) => ({
   TEXT: node({
     type: { resolvedName: 'TextMultiloc' },
     props: { text: { en: `<p>${text}</p>` } },
@@ -23,9 +46,10 @@ const contentNodes = (parent: string, text: string) => ({
     displayName: 'TextMultiloc',
   }),
   THEMED_WIDGET: node({
-    type: { resolvedName: 'ThemedDivider' },
+    type: { resolvedName: widget.name },
+    props: widget.props,
     parent,
-    displayName: 'ThemedDivider',
+    displayName: widget.name,
   }),
 });
 
@@ -48,18 +72,23 @@ const EMPTY_PROJECT_LAYOUT = {
 };
 
 // Homepage and folder description layouts store their root as a plain div.
-const divLayout = (text: string) => ({
+const divLayout = (text: string, widget?: ThemedWidget) => ({
   ROOT: node({
     type: 'div',
     nodes: ['TEXT', 'THEMED_WIDGET'],
     isCanvas: true,
     displayName: 'div',
   }),
-  ...contentNodes('ROOT', text),
+  ...contentNodes('ROOT', text, widget),
 });
 
 // Root and body regions, as the custom page and project page builders store them.
-const regionLayout = (root: string, body: string, text: string) => ({
+const regionLayout = (
+  root: string,
+  body: string,
+  text: string,
+  widget?: Pick<ThemedWidget, 'name' | 'props'>
+) => ({
   ROOT: node({
     type: { resolvedName: root },
     nodes: ['BODY'],
@@ -75,11 +104,23 @@ const regionLayout = (root: string, body: string, text: string) => ({
     isCanvas: true,
     displayName: body,
   }),
-  ...contentNodes('BODY', text),
+  ...contentNodes('BODY', text, widget),
 });
 
-const projectLayout = (text: string) =>
-  regionLayout('ProjectPageRoot', 'ProjectPageBody', text);
+const projectLayout = (
+  text: string,
+  widget?: Pick<ThemedWidget, 'name' | 'props'>
+) => regionLayout('ProjectPageRoot', 'ProjectPageBody', text, widget);
+
+const customPageLayout = (
+  text: string,
+  widget?: Pick<ThemedWidget, 'name' | 'props'>
+) => regionLayout('CustomPageRoot', 'CustomPageBody', text, widget);
+
+const impactStats = (props: Record<string, unknown>) => ({
+  name: 'ThemedImpactStats',
+  props,
+});
 
 // Changes the app configuration the front end receives, so no shared setting is changed and
 // a failed test leaves nothing to restore.
@@ -103,6 +144,7 @@ const stubThemedWidgets = ({
 
 describe('Themed widgets', () => {
   const text = randomString();
+  const folderTitle = randomString();
   let homepageLayout: Record<string, unknown> | undefined;
   let page: { id: string; slug: string } | undefined;
   let project: { id: string; slug: string } | undefined;
@@ -125,7 +167,7 @@ describe('Themed widgets', () => {
         slug: response.body.data.attributes.slug,
       };
     });
-    cy.apiCreateFolder({ title: randomString() }).then((response) => {
+    cy.apiCreateFolder({ title: folderTitle }).then((response) => {
       folder = {
         id: response.body.data.id,
         slug: response.body.data.attributes.slug,
@@ -143,43 +185,42 @@ describe('Themed widgets', () => {
     if (folder) cy.apiRemoveFolder(folder.id);
   });
 
-  describe('in every public builder', () => {
-    // The homepage is one shared layout, so it is replaced here and restored in `after`.
-    it('renders the homepage holding one', () => {
-      cy.apiUpdateHomepageLayout({ craftjs_json: divLayout(text) });
-      cy.visit('/');
-      cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
-    });
+  THEMED_WIDGETS.forEach((widget) => {
+    describe(`${widget.name} in every public builder`, () => {
+      // The homepage is one shared layout, so it is replaced here and restored in `after`.
+      it('renders the homepage holding one', () => {
+        cy.apiUpdateHomepageLayout({ craftjs_json: divLayout(text, widget) });
+        cy.visit('/');
+        cy.contains(text).should('be.visible');
+        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
+      });
 
-    it('renders a custom page holding one', () => {
-      if (!page) throw new Error('custom page not created');
+      it('renders a custom page holding one', () => {
+        if (!page) throw new Error('custom page not created');
 
-      cy.apiUpdateCustomPageLayout(
-        page.id,
-        regionLayout('CustomPageRoot', 'CustomPageBody', text)
-      );
-      cy.visit(`/pages/${page.slug}`);
-      cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
-    });
+        cy.apiUpdateCustomPageLayout(page.id, customPageLayout(text, widget));
+        cy.visit(`/pages/${page.slug}`);
+        cy.contains(text).should('be.visible');
+        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
+      });
 
-    it('renders a project page holding one', () => {
-      if (!project) throw new Error('project not created');
+      it('renders a project page holding one', () => {
+        if (!project) throw new Error('project not created');
 
-      cy.apiUpdateProjectPageLayout(project.id, projectLayout(text));
-      cy.visit(`/projects/${project.slug}`);
-      cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
-    });
+        cy.apiUpdateProjectPageLayout(project.id, projectLayout(text, widget));
+        cy.visit(`/projects/${project.slug}`);
+        cy.contains(text).should('be.visible');
+        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
+      });
 
-    it('renders a folder page holding one', () => {
-      if (!folder) throw new Error('folder not created');
+      it('renders a folder page holding one', () => {
+        if (!folder) throw new Error('folder not created');
 
-      cy.apiUpdateFolderLayout(folder.id, divLayout(text));
-      cy.visit(`/folders/${folder.slug}`);
-      cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
+        cy.apiUpdateFolderLayout(folder.id, divLayout(text, widget));
+        cy.visit(`/folders/${folder.slug}`);
+        cy.contains(text).should('be.visible');
+        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
+      });
     });
   });
 
@@ -236,6 +277,116 @@ describe('Themed widgets', () => {
       cy.clearCookies();
       cy.visit(`/projects/${project.slug}`);
       cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
+    });
+  });
+
+  describe('Impact stats', () => {
+    const LIVE_STAT = {
+      id: 'live',
+      source: 'live',
+      figure: 'participants',
+      labelMultiloc: { en: 'Participants' },
+    };
+
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
+      it(`renders in the ${widgetTheme} theme`, () => {
+        if (!project) throw new Error('project not created');
+
+        stubThemedWidgets({ widgetTheme });
+        cy.apiUpdateProjectPageLayout(
+          project.id,
+          projectLayout(text, impactStats({ stats: [TYPED_STAT] }))
+        );
+        cy.visit(`/projects/${project.slug}`);
+        cy.get(`[data-cy="e2e-themed-impact-stats-${widgetTheme}"]`)
+          .should('be.visible')
+          .and('contain', '2,400');
+      });
+    });
+
+    it('is added from the toolbox and counts the project whose page it is on', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(project.id, EMPTY_PROJECT_LAYOUT);
+      cy.setAdminLoginCookie();
+      cy.intercept('**/content_builder_layouts/project_page/upsert').as(
+        'saveLayout'
+      );
+      cy.visit(`/admin/project-page-builder/projects/${project.id}`);
+      cy.get('#e2e-draggable-themed-impact-stats').dragAndDrop(
+        '#e2e-project-page-body',
+        { position: 'inside' }
+      );
+      cy.get('#e2e-content-builder-settings').should(
+        'contain',
+        'The figures count this project.'
+      );
+      cy.get('#e2e-content-builder-topbar-save').click();
+      cy.wait('@saveLayout');
+
+      cy.clearCookies();
+      cy.intercept('GET', '**/web_api/v1/impact_stats*').as('impactStats');
+      cy.visit(`/projects/${project.slug}`);
+      cy.wait('@impactStats')
+        .its('request.url')
+        .should('contain', 'scope_type=project')
+        .and('contain', `scope_id=${project.id}`);
+      cy.get('[data-cy="e2e-themed-impact-stats"]').should('be.visible');
+    });
+
+    it('counts a folder picked on a custom page', () => {
+      if (!page || !folder) throw new Error('page or folder not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateCustomPageLayout(
+        page.id,
+        customPageLayout(text, impactStats({ stats: [LIVE_STAT] }))
+      );
+      cy.setAdminLoginCookie();
+      cy.intercept('**/content_builder_layouts/custom_page/upsert').as(
+        'saveLayout'
+      );
+      cy.visit(`/admin/custom-page-builder/pages/${page.id}`);
+      cy.get('[data-cy="e2e-themed-impact-stats"]').click();
+      cy.get('label[for="impact-stats-scope-publication"]').click();
+      cy.get('#project-select').type(`${folderTitle}{enter}`, { force: true });
+      cy.get('#e2e-content-builder-topbar-save').click();
+      cy.wait('@saveLayout');
+
+      cy.clearCookies();
+      cy.intercept('GET', '**/web_api/v1/impact_stats*').as('impactStats');
+      cy.visit(`/pages/${page.slug}`);
+      cy.wait('@impactStats')
+        .its('request.url')
+        .should('contain', 'scope_type=folder')
+        .and('contain', `scope_id=${folder.id}`);
+      cy.get('[data-cy="e2e-themed-impact-stats"]').should('be.visible');
+    });
+
+    it('is hidden from visitors when its scope is gone, and the builder says why', () => {
+      if (!page) throw new Error('custom page not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateCustomPageLayout(
+        page.id,
+        customPageLayout(
+          text,
+          impactStats({
+            scopeType: 'project',
+            // No project has this id.
+            scopeId: '00000000-0000-4000-8000-000000000000',
+            stats: [LIVE_STAT],
+          })
+        )
+      );
+      cy.visit(`/pages/${page.slug}`);
+      cy.contains(text).should('be.visible');
+      cy.get('[data-cy="e2e-themed-impact-stats"]').should('not.exist');
+
+      cy.setAdminLoginCookie();
+      cy.visit(`/admin/custom-page-builder/pages/${page.id}`);
+      cy.contains('can no longer be found').should('be.visible');
     });
   });
 });
