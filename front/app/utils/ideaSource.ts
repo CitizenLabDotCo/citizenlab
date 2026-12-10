@@ -1,7 +1,11 @@
 import { removeUrlLocale } from 'utils/removeUrlLocale';
 
 type PopupEntryPoint = 'popup_on_visit' | 'popup_after_action';
-type EntryPoint = PopupEntryPoint | 'cta_widget' | 'platform' | 'direct_link';
+type EntryPoint =
+  | PopupEntryPoint
+  | 'content_builder_widget'
+  | 'platform'
+  | 'direct_link';
 
 export interface IIdeaSource {
   entry_point: EntryPoint;
@@ -39,7 +43,7 @@ export const notePopupClicked = (surveyPath: string) => {
 
 export const noteWidgetClicked = (surveyPath: string) => {
   invitation = {
-    entryPoint: 'cta_widget',
+    entryPoint: 'content_builder_widget',
     surveyPath: normalizePath(surveyPath),
   };
 };

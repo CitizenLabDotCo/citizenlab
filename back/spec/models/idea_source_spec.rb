@@ -46,7 +46,7 @@ RSpec.describe IdeaSource do
     end
 
     it 'ignores attributes that are not part of a source' do
-      source = described_class.record(idea, entry_point: 'cta_widget', idea_id: create(:idea).id, id: SecureRandom.uuid)
+      source = described_class.record(idea, entry_point: 'platform', idea_id: create(:idea).id, id: SecureRandom.uuid)
 
       expect(source.idea).to eq idea
     end

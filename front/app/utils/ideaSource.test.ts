@@ -79,7 +79,9 @@ describe('getIdeaSource', () => {
       const module = startVisit('/en');
       module.noteWidgetClicked(SURVEY);
 
-      expect(module.getIdeaSource(SURVEY).entry_point).toBe('cta_widget');
+      expect(module.getIdeaSource(SURVEY).entry_point).toBe(
+        'content_builder_widget'
+      );
     });
 
     it('does not credit an invitation for a different survey', () => {
