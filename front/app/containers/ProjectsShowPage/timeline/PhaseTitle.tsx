@@ -9,7 +9,6 @@ import {
   isRtl,
   Title,
 } from '@citizenlab/cl2-component-library';
-import { FormattedTime } from 'react-intl';
 import styled from 'styled-components';
 
 import usePhase from 'api/phases/usePhase';
@@ -115,7 +114,7 @@ const PhaseTitle = ({
   const { windowWidth } = useWindowSize();
   const localize = useLocalize();
   const smallerThanSmallTablet = windowWidth <= viewportWidths.tablet;
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatTime } = useIntl();
   const preview = usePhasePreview();
 
   if (phase) {
@@ -143,6 +142,12 @@ const PhaseTitle = ({
     }
 
     const isOneDayPhase = startDate === endDate;
+
+    // One string, so the date line is a single text node. Translation tools
+    // like Weglot replace multi-node blocks, which stops React updates showing.
+    const startTime = dates.start_at ? formatTime(dates.start_at) : '';
+    const endTime = dates.end_at ? ` ${formatTime(dates.end_at)}` : '';
+    const multiDayDateLine = `${startDate ?? ''} ${startTime} - ${endDate}${endTime}`;
 
     return (
       <Container
@@ -179,21 +184,7 @@ const PhaseTitle = ({
             ) : isOneDayPhase ? (
               startDate
             ) : (
-              <>
-                {startDate}
-                <>
-                  {' '}
-                  <FormattedTime value={dates.start_at} />
-                </>
-                {' - '}
-                {endDate}
-                {dates.end_at && (
-                  <>
-                    {' '}
-                    <FormattedTime value={dates.end_at} />
-                  </>
-                )}
-              </>
+              multiDayDateLine
             )}
           </PhaseDate>
         </HeaderTitleWrapper>
