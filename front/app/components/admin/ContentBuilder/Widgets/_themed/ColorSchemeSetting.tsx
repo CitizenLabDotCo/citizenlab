@@ -36,10 +36,13 @@ const Legend = styled.legend`
   color: ${colors.textSecondary};
 `;
 
+// The outlines are drawn up to 4px outside each preview, and the settings panel scrolls, so
+// it would clip them at its edges.
 const Swatches = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  padding: 4px;
 `;
 
 const Input = styled.input`
