@@ -39,6 +39,7 @@ describe AIAssistant::Turn do
     turn.run
 
     expect(bedrock_requests).to be_empty
+    expect(AIAssistant::Run.count).to eq(0)
     expect(conversation.reload).to have_attributes(status: 'idle', last_error_code: nil)
   end
 
@@ -167,52 +168,132 @@ describe AIAssistant::Turn do
     expect(AIAssistant::ToolCall.sole).to have_attributes(status: 'failed', result: include('delete_everything'))
   end
 
-  it 'stops the turn after too many tool calls' do
-    stub_const("#{described_class}::MAX_TOOL_CALLS", 1)
+  it 'runs every call of a reply within one round' do
+    stub_const("#{described_class}::MAX_ROUNDS", 2)
     stub_bedrock(
       bedrock_tool_use(
         { id: 'read_1', name: 'get_form_fields' },
         { id: 'read_2', name: 'get_form_fields' },
         { id: 'read_3', name: 'get_form_fields' }
-      )
+      ),
+      bedrock_text('Here is your form.')
     )
 
     turn.run
 
-    # read_3 never ran: the limit stopped the turn at read_2.
-    expect(AIAssistant::ToolCall.order(:tool_use_id).pluck(:status)).to eq(%w[auto_executed failed failed])
-    expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'tool_budget_exceeded')
+    expect(AIAssistant::ToolCall.pluck(:status)).to all(eq('auto_executed'))
+    expect(conversation.reload).to have_attributes(status: 'idle', last_error_code: nil)
   end
 
-  it 'also stops the turn when the model keeps calling unknown tools' do
-    stub_const("#{described_class}::MAX_TOOL_CALLS", 1)
+  it 'stops the turn when the model still calls tools in its last allowed round' do
+    stub_const("#{described_class}::MAX_ROUNDS", 2)
     stub_bedrock(
-      bedrock_tool_use({ id: 'x_1', name: 'delete_everything' }),
-      bedrock_tool_use({ id: 'x_2', name: 'delete_everything' }),
-      bedrock_text('Never mind.')
+      bedrock_tool_use({ id: 'read_1', name: 'get_form_fields' }),
+      bedrock_tool_use({ id: 'read_2', name: 'get_form_fields' }, { id: 'read_3', name: 'get_form_fields' })
     )
 
     turn.run
 
     expect(bedrock_requests.size).to eq(2)
-    expect(AIAssistant::ToolCall.order(:tool_use_id).pluck(:status)).to eq(%w[failed failed])
-    expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'tool_budget_exceeded')
+    expect(AIAssistant::ToolCall.pluck(:status)).to all(eq('auto_executed'))
+    expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'too_many_rounds')
+    expect(AIAssistant::Run.sole.stopped_because).to eq('round_cap')
   end
 
-  it 'expires the calls awaiting the user of a turn that went over the tool-call limit' do
-    stub_const("#{described_class}::MAX_TOOL_CALLS", 2)
+  it 'lets the last allowed round propose a change, which needs no further round' do
+    stub_const("#{described_class}::MAX_ROUNDS", 1)
     stub_bedrock(
-      bedrock_tool_use(
-        { id: 'read_1', name: 'get_form_fields' },
-        { id: 'write_1', name: 'replace_form_fields', input: { fields: valid_fields } },
-        { id: 'read_2', name: 'get_form_fields' }
-      )
+      bedrock_tool_use({ id: 'read_1', name: 'get_form_fields' }, { id: 'write_1', name: 'replace_form_fields', input: { fields: valid_fields } })
     )
 
     turn.run
 
-    expect(AIAssistant::ToolCall.find_by!(tool_use_id: 'write_1').status).to eq('expired')
-    expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'tool_budget_exceeded')
+    expect(AIAssistant::ToolCall.order(:tool_use_id).pluck(:status)).to eq(%w[auto_executed awaiting_user])
+    expect(conversation.reload).to have_attributes(status: 'awaiting_user', last_error_code: nil)
+    expect(AIAssistant::Run.sole.stopped_because).to eq('done')
+  end
+
+  it 'counts the rounds of earlier attempts at the turn, not those of earlier turns' do
+    stub_const("#{described_class}::MAX_ROUNDS", 2)
+    create(:ai_assistant_message, conversation:, role: 'assistant', content: 'Which topics?', created_at: 1.hour.ago)
+    create(:ai_assistant_message, conversation:, content: 'Trees and benches.')
+    conversation.update!(turn_started_at: 1.minute.ago)
+    earlier_attempt = create(:ai_assistant_message, conversation:, role: 'assistant', content: nil)
+    create(:ai_assistant_tool_call, message: earlier_attempt, name: 'get_form_fields', status: 'auto_executed', result: '{}')
+    stub_bedrock(bedrock_tool_use({ id: 'read_2', name: 'get_form_fields' }))
+
+    turn.run
+
+    expect(bedrock_requests.size).to eq(1)
+    expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'too_many_rounds')
+  end
+
+  it 'fails without calling the model when earlier attempts used every round' do
+    stub_const("#{described_class}::MAX_ROUNDS", 1)
+    conversation.update!(turn_started_at: 1.minute.ago)
+    earlier_attempt = create(:ai_assistant_message, conversation:, role: 'assistant', content: nil)
+    create(:ai_assistant_tool_call, message: earlier_attempt, name: 'get_form_fields', status: 'pending')
+    stub_bedrock
+
+    turn.run
+
+    expect(bedrock_requests).to be_empty
+    expect(AIAssistant::Run.count).to eq(0)
+    expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'too_many_rounds')
+  end
+
+  context 'when the model can ask questions' do
+    before do
+      surface = AIAssistant::Surface.for(conversation)
+      allow(AIAssistant::Surface).to receive(:for).and_return(surface)
+      allow(surface).to receive(:llm_tools).and_wrap_original do |llm_tools, turn|
+        llm_tools.call(turn) + [AIAssistant::AskUserTool.new(turn)]
+      end
+    end
+
+    it 'stops the turn until the user answers its questions' do
+      questions = [{ 'question' => 'When should it start?', 'options' => ['This month', 'Next month'] }]
+      stub_bedrock(bedrock_tool_use({ id: 'ask_1', name: 'ask_user', input: { questions: } }, text: 'A few questions first.'))
+
+      turn.run
+
+      expect(AIAssistant::ToolCall.sole).to have_attributes(status: 'awaiting_user', arguments: { 'questions' => questions })
+      expect(bedrock_requests.size).to eq(1)
+      expect(conversation.reload.status).to eq('awaiting_user')
+    end
+
+    it 'sends malformed questions back to the model instead of asking the user' do
+      stub_bedrock(
+        bedrock_tool_use({ id: 'ask_1', name: 'ask_user', input: { questions: [{ question: 'No options' }] } }),
+        bedrock_text('Sorry, let me try again later.')
+      )
+
+      turn.run
+
+      expect(AIAssistant::ToolCall.find_by!(tool_use_id: 'ask_1')).to have_attributes(status: 'failed', result: start_with('Error:'))
+      expect(conversation.reload.status).to eq('idle')
+    end
+
+    it 'continues with the answers as the result of the questions' do
+      tool_message = create(:ai_assistant_message, conversation:, role: 'assistant', content: 'A few questions first.')
+      answers = [{ 'question' => 'When should it start?', 'answer' => 'Next month' }]
+      create(
+        :ai_assistant_tool_call,
+        message: tool_message,
+        tool_use_id: 'ask_1',
+        name: 'ask_user',
+        status: 'executed',
+        result: { answers: }.to_json
+      )
+      stub_bedrock(bedrock_text('Then the first phase starts next month.'))
+
+      turn.run
+
+      messages = last_request_messages
+      expect(messages.pluck('role')).to eq(%w[user assistant user])
+      expect(messages[2]['content'].sole['toolResult']['content'].sole['text']).to include('Next month')
+      expect(conversation.reload.status).to eq('idle')
+    end
   end
 
   it 'fails when the surface is no longer available' do
@@ -221,6 +302,53 @@ describe AIAssistant::Turn do
     turn.run
 
     expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'surface_unavailable')
+  end
+
+  describe 'recording the turn as a run' do
+    it 'records a turn the user started with a message' do
+      stub_bedrock(bedrock_tool_use({ id: 'read_1', name: 'get_form_fields' }), bedrock_text('Here is your form.'))
+
+      turn.run
+
+      run = AIAssistant::Run.sole
+      expect(run).to have_attributes(
+        kind: 'message',
+        model: LLMSelector.new.llm_class_for_use_case('ai_assistant').new.model,
+        stopped_because: 'done',
+        usage: { 'input_tokens' => 200, 'output_tokens' => 40, 'cache_read_input_tokens' => 0, 'cache_write_input_tokens' => 0 }
+      )
+      replies = conversation.messages.where(role: 'assistant')
+      expect(replies.size).to eq(2)
+      expect(replies).to all(have_attributes(run_id: run.id, author_id: conversation.user_id))
+    end
+
+    it 'records a turn that continues after the user decided on its calls' do
+      assistant_message = create(:ai_assistant_message, conversation:, role: 'assistant', content: 'A first draft.')
+      create(:ai_assistant_tool_call, message: assistant_message, tool_use_id: 'write_1', status: 'executed', result: '{}')
+      stub_bedrock(bedrock_text('The survey is ready.'))
+
+      turn.run
+
+      expect(AIAssistant::Run.sole).to have_attributes(kind: 'decision', stopped_because: 'done')
+    end
+
+    it 'records a run that failed, and leaves the retry to the job' do
+      stub_bedrock
+      stub_request(:post, %r{bedrock-runtime\..+/converse\z}).to_return(status: 400, body: { message: 'Malformed input' }.to_json)
+
+      expect { turn.run }.to raise_error(RubyLLM::BadRequestError)
+      expect(AIAssistant::Run.sole.stopped_because).to eq('failed')
+    end
+
+    it 'fails the run an attempt left going when its job was killed' do
+      killed_run = create(:ai_assistant_run, conversation:, stopped_because: nil)
+      stub_bedrock(bedrock_text('Which topics should the survey cover?'))
+
+      turn.run
+
+      expect(killed_run.reload.stopped_because).to eq('failed')
+      expect(AIAssistant::Run.where.not(id: killed_run.id).sole.stopped_because).to eq('done')
+    end
   end
 
   describe 'replaying the conversation' do

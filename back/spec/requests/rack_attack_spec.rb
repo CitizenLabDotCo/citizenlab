@@ -808,6 +808,7 @@ describe 'Rack::Attack' do
   describe 'AI assistant turns' do
     let(:message_path) { "/web_api/v1/ai_assistant_conversations/#{SecureRandom.uuid}/messages" }
     let(:approve_path) { "/web_api/v1/ai_assistant_tool_calls/#{SecureRandom.uuid}/approve" }
+    let(:answer_path) { "/web_api/v1/ai_assistant_tool_calls/#{SecureRandom.uuid}/answer" }
     let(:params) { '{ "ai_assistant_message": { "content": "Hello" } }' }
 
     it 'limits messages and decisions for the same user to 60 in an hour' do
@@ -828,6 +829,9 @@ describe 'Rack::Attack' do
 
         post(approve_path, headers: json_headers(ip: '1.2.3.4'))
         expect(status).to eq(429) # Too many requests
+
+        post(answer_path, headers: json_headers(ip: '1.2.3.4'))
+        expect(status).to eq(429)
       end
     end
 
