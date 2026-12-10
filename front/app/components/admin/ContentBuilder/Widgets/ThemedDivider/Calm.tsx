@@ -1,23 +1,15 @@
 import React from 'react';
 
 import { Box } from '@citizenlab/cl2-component-library';
-import { useTheme } from 'styled-components';
 
-import { generateTones } from 'utils/colorTones';
+import Rule from './Rule';
 
-const Calm = () => {
-  const theme = useTheme();
-  const tones = generateTones(theme.colors.tenantPrimary);
-  if (!tones) return null;
-
-  return (
-    <Box
-      data-cy="e2e-themed-divider-calm"
-      height="1px"
-      bgColor={tones.soft}
-      aria-hidden
-    />
-  );
-};
+// The design draws no divider in Calm, where the gaps between its panels separate the
+// widgets. Our pages have no panels, so Calm gets the small version its styles define.
+const Calm = () => (
+  <Box data-cy="e2e-themed-divider-calm">
+    <Rule dotSize="6px" gap="12px" lineShare={20} />
+  </Box>
+);
 
 export default Calm;
