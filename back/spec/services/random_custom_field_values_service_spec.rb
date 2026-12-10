@@ -44,6 +44,29 @@ describe RandomCustomFieldValuesService do
     expect(value['coordinates']).to all(have_attributes(size: 2))
   end
 
+  context 'when a multipoint field limits its pins' do
+    where(:minimum, :maximum, :pin_count) do
+      [
+        [nil, 1, 1],
+        [3, 3, 3],
+        [5, nil, 5]
+      ]
+    end
+
+    with_them do
+      it 'keeps the pins within the limits' do
+        multipoint = create(
+          :custom_field_multipoint,
+          required: true, select_count_enabled: true, minimum_select_count: minimum, maximum_select_count: maximum
+        )
+
+        value = service.generate([multipoint])[multipoint.key]
+
+        expect(value['coordinates'].size).to eq pin_count
+      end
+    end
+  end
+
   it 'skips pages and unsupported types' do
     page = create(:custom_field_page)
     file_upload = create(:custom_field_file_upload, required: true)
