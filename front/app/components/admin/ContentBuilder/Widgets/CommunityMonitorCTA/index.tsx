@@ -27,6 +27,7 @@ import SurveyTimeToComplete from 'components/SurveyTimeToComplete';
 import { trackEventByName } from 'utils/analytics';
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
+import { noteWidgetClicked } from 'utils/ideaSource';
 import { removeUrlLocale } from 'utils/removeUrlLocale';
 import { useLocation } from 'utils/router';
 
@@ -70,10 +71,11 @@ const CommunityMonitorCTA = ({
           : tracks.communityMonitorCustomPageWidgetClickedAndRedirected
       );
 
+      const surveyPath = `/projects/${project.data.attributes.slug}/surveys/new/${phaseId}`;
+      noteWidgetClicked(surveyPath);
+
       // Redirect to the survey page
-      clHistory.push(
-        `/projects/${project.data.attributes.slug}/surveys/new/${phaseId}`
-      );
+      clHistory.push(surveyPath);
     }
   };
 

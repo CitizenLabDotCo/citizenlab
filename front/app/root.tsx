@@ -26,6 +26,7 @@ import OutletsProvider from 'containers/OutletsProvider';
 import 'utils/locale';
 
 import { queryClient } from 'utils/cl-react-query/queryClient';
+import { captureLanding } from 'utils/ideaSource';
 import {
   isPhasePreviewFrame,
   phasePreviewReady,
@@ -87,6 +88,7 @@ const Root = () => {
 const mountApplication = () => {
   const container = document.getElementById('app');
   const root = createRoot(container!);
+  captureLanding();
   try {
     if (!isPhasePreviewFrame()) modules.beforeMountApplication();
   } finally {

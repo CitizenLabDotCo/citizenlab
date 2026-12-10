@@ -126,6 +126,7 @@ ALTER TABLE IF EXISTS ONLY public.analysis_additional_custom_fields DROP CONSTRA
 ALTER TABLE IF EXISTS ONLY public.groups_projects DROP CONSTRAINT IF EXISTS fk_rails_73e1dee5fd;
 ALTER TABLE IF EXISTS ONLY public.oauth_access_tokens DROP CONSTRAINT IF EXISTS fk_rails_732cb83ab7;
 ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_730408dafc;
+ALTER TABLE IF EXISTS ONLY public.idea_sources DROP CONSTRAINT IF EXISTS fk_rails_721926107f;
 ALTER TABLE IF EXISTS ONLY public.form_logic_rules DROP CONSTRAINT IF EXISTS fk_rails_71dbc553d6;
 ALTER TABLE IF EXISTS ONLY public.email_campaigns_campaigns_groups DROP CONSTRAINT IF EXISTS fk_rails_712f4ad915;
 ALTER TABLE IF EXISTS ONLY public.report_builder_edits DROP CONSTRAINT IF EXISTS fk_rails_70f6824f7e;
@@ -381,6 +382,7 @@ DROP INDEX IF EXISTS public.index_ideas_on_author_hash;
 DROP INDEX IF EXISTS public.index_ideas_input_topics_on_input_topic_id;
 DROP INDEX IF EXISTS public.index_ideas_input_topics_on_idea_id_and_input_topic_id;
 DROP INDEX IF EXISTS public.index_ideas_input_topics_on_idea_id;
+DROP INDEX IF EXISTS public.index_idea_sources_on_idea_id;
 DROP INDEX IF EXISTS public.index_idea_relations_on_related_idea_id;
 DROP INDEX IF EXISTS public.index_idea_relations_on_idea_id_and_related_idea_id;
 DROP INDEX IF EXISTS public.index_idea_relations_on_idea_id;
@@ -644,6 +646,7 @@ ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS ideas_pkey;
 ALTER TABLE IF EXISTS ONLY public.ideas_phases DROP CONSTRAINT IF EXISTS ideas_phases_pkey;
 ALTER TABLE IF EXISTS ONLY public.ideas_input_topics DROP CONSTRAINT IF EXISTS ideas_input_topics_pkey;
 ALTER TABLE IF EXISTS ONLY public.idea_statuses DROP CONSTRAINT IF EXISTS idea_statuses_pkey;
+ALTER TABLE IF EXISTS ONLY public.idea_sources DROP CONSTRAINT IF EXISTS idea_sources_pkey;
 ALTER TABLE IF EXISTS ONLY public.idea_relations DROP CONSTRAINT IF EXISTS idea_relations_pkey;
 ALTER TABLE IF EXISTS ONLY public.idea_imports DROP CONSTRAINT IF EXISTS idea_imports_pkey;
 ALTER TABLE IF EXISTS ONLY public.idea_import_files DROP CONSTRAINT IF EXISTS idea_import_files_pkey;
@@ -819,6 +822,7 @@ DROP TABLE IF EXISTS public.identities;
 DROP TABLE IF EXISTS public.ideas_phases;
 DROP TABLE IF EXISTS public.ideas_input_topics;
 DROP VIEW IF EXISTS public.idea_trending_infos;
+DROP TABLE IF EXISTS public.idea_sources;
 DROP TABLE IF EXISTS public.idea_relations;
 DROP TABLE IF EXISTS public.idea_imports;
 DROP TABLE IF EXISTS public.idea_import_files;
@@ -2983,7 +2987,7 @@ CREATE TABLE public.form_logic_conditions (
     value jsonb,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    CONSTRAINT form_logic_conditions_operator CHECK (((operator)::text = ANY ((ARRAY['present'::character varying, 'absent'::character varying, 'eq'::character varying, 'one_of'::character varying, 'none_of'::character varying, 'contains_any'::character varying, 'contains_all'::character varying, 'contains_other_than'::character varying, 'gt'::character varying, 'gte'::character varying, 'lt'::character varying, 'lte'::character varying])::text[])))
+    CONSTRAINT form_logic_conditions_operator CHECK (((operator)::text = ANY (ARRAY[('present'::character varying)::text, ('absent'::character varying)::text, ('eq'::character varying)::text, ('one_of'::character varying)::text, ('none_of'::character varying)::text, ('contains_any'::character varying)::text, ('contains_all'::character varying)::text, ('contains_other_than'::character varying)::text, ('gt'::character varying)::text, ('gte'::character varying)::text, ('lt'::character varying)::text, ('lte'::character varying)::text])))
 );
 
 
@@ -3003,8 +3007,8 @@ CREATE TABLE public.form_logic_rules (
     target_end boolean DEFAULT false NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    CONSTRAINT form_logic_rules_action CHECK (((action)::text = ANY ((ARRAY['jump'::character varying, 'display'::character varying, 'required_if'::character varying])::text[]))),
-    CONSTRAINT form_logic_rules_match CHECK (((match)::text = ANY ((ARRAY['all'::character varying, 'any'::character varying])::text[]))),
+    CONSTRAINT form_logic_rules_action CHECK (((action)::text = ANY (ARRAY[('jump'::character varying)::text, ('display'::character varying)::text, ('required_if'::character varying)::text]))),
+    CONSTRAINT form_logic_rules_match CHECK (((match)::text = ANY (ARRAY[('all'::character varying)::text, ('any'::character varying)::text]))),
     CONSTRAINT form_logic_rules_owner CHECK (((((action)::text = 'jump'::text) AND (jump_from_page_id IS NOT NULL) AND (field_id IS NULL)) OR (((action)::text <> 'jump'::text) AND (field_id IS NOT NULL) AND (jump_from_page_id IS NULL)))),
     CONSTRAINT form_logic_rules_target CHECK (((((action)::text = 'jump'::text) AND ((target_page_id IS NOT NULL) <> target_end)) OR (((action)::text <> 'jump'::text) AND (target_page_id IS NULL) AND (NOT target_end))))
 );
@@ -3186,6 +3190,20 @@ CREATE TABLE public.idea_relations (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     idea_id uuid NOT NULL,
     related_idea_id uuid NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: idea_sources; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.idea_sources (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    idea_id uuid NOT NULL,
+    entry_point character varying NOT NULL,
+    referrer_domain character varying,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL
 );
@@ -5174,32 +5192,32 @@ CREATE VIEW public.reporting_platform_baselines AS
            FROM (projects p
              LEFT JOIN contributions c ON ((c.project_id = p.id)))
         UNION ALL
-         SELECT 'contributions_per_project'::text,
+         SELECT 'contributions_per_project'::text AS text,
             p.id,
             COALESCE(c.contributions, (0)::bigint) AS "coalesce"
            FROM (projects p
              LEFT JOIN contributions c ON ((c.project_id = p.id)))
         UNION ALL
-         SELECT 'visitors_per_project'::text,
+         SELECT 'visitors_per_project'::text AS text,
             p.id,
             COALESCE(v.visitors, (0)::bigint) AS "coalesce"
            FROM (projects p
              LEFT JOIN visitors v ON ((v.project_id = p.id)))
         UNION ALL
-         SELECT 'phases_per_project'::text,
+         SELECT 'phases_per_project'::text AS text,
             p.id,
             COALESCE(pc.phases, (0)::bigint) AS "coalesce"
            FROM (projects p
              LEFT JOIN phase_counts pc ON ((pc.project_id = p.id)))
         UNION ALL
-         SELECT 'online_voters_per_voting_phase'::text,
+         SELECT 'online_voters_per_voting_phase'::text AS text,
             ph.project_id,
             COALESCE(ph.online_voters_count, 0) AS "coalesce"
            FROM (public.reporting_phases ph
              JOIN projects p ON ((p.id = ph.project_id)))
           WHERE (((ph.participation_method)::text = 'voting'::text) AND (ph.start_at <= now()))
         UNION ALL
-         SELECT 'survey_responses_per_survey_phase'::text,
+         SELECT 'survey_responses_per_survey_phase'::text AS text,
             ph.project_id,
             COALESCE(sr.responses, (0)::bigint) AS "coalesce"
            FROM ((public.reporting_phases ph
@@ -6414,6 +6432,14 @@ ALTER TABLE ONLY public.idea_imports
 
 ALTER TABLE ONLY public.idea_relations
     ADD CONSTRAINT idea_relations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: idea_sources idea_sources_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.idea_sources
+    ADD CONSTRAINT idea_sources_pkey PRIMARY KEY (id);
 
 
 --
@@ -8334,6 +8360,13 @@ CREATE INDEX index_idea_relations_on_related_idea_id ON public.idea_relations US
 
 
 --
+-- Name: index_idea_sources_on_idea_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_idea_sources_on_idea_id ON public.idea_sources USING btree (idea_id);
+
+
+--
 -- Name: index_ideas_input_topics_on_idea_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10188,6 +10221,14 @@ ALTER TABLE ONLY public.form_logic_rules
 
 
 --
+-- Name: idea_sources fk_rails_721926107f; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.idea_sources
+    ADD CONSTRAINT fk_rails_721926107f FOREIGN KEY (idea_id) REFERENCES public.ideas(id) ON DELETE CASCADE;
+
+
+--
 -- Name: ideas fk_rails_730408dafc; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11135,6 +11176,7 @@ INSERT INTO "schema_migrations" (version) VALUES
 ('20261208135900'),
 ('20261208120000'),
 ('20261207180100'),
+('20261207143739'),
 ('20261207130000'),
 ('20261203150100'),
 ('20261203120000'),

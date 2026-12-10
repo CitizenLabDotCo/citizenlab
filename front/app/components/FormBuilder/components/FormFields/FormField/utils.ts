@@ -9,7 +9,6 @@ import {
 
 import { Conflict, LogicConflictType } from 'components/FormBuilder/edit/utils';
 
-
 import messages from './messages';
 
 /**
@@ -105,12 +104,10 @@ export const buildFieldCopy = (
     ...rest
   } = field;
 
-  const copiedOptions = (options ?? []).map(
-    ({ id: _optionId, ...option }) => ({
-      ...option,
-      id: uuidv4(),
-    })
-  );
+  const copiedOptions = (options ?? []).map(({ id: _optionId, ...option }) => ({
+    ...option,
+    id: uuidv4(),
+  }));
   const copiedStatements = (matrix_statements ?? []).map(
     ({ id: _statementId, ...statement }) => ({
       ...statement,
