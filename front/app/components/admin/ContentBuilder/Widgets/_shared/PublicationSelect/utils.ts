@@ -8,7 +8,7 @@ import {
 
 import { Localize } from 'hooks/useLocalize';
 
-import messages from '../messages';
+import messages from './messages';
 
 export const flattenPagesData = (
   data?: InfiniteData<IAdminPublications>
