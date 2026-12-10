@@ -63,7 +63,7 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
   const { scheduled_at } = project.attributes;
 
   return (
-    <div>
+    <div className="intercom-product-tour-project-setup-checklist">
       <PanelHeading
         title={getTitle()}
         meta={
@@ -100,6 +100,7 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
         />
         <SetupCard
           id="e2e-setup-card-methods"
+          className="intercom-product-tour-project-plan-participation"
           tooltip={formatMessage(setupCardMessages.methodsTooltip)}
           title={formatMessage(setupCardMessages.methodsTitle)}
           ready={isLoading ? undefined : readiness.methods}

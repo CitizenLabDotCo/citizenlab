@@ -22,6 +22,7 @@ type Behaviour =
 
 interface Props {
   id: string;
+  className?: string;
   title: string;
   tooltip?: string;
   ready?: boolean;
@@ -31,6 +32,7 @@ interface Props {
 
 const SetupCard = ({
   id,
+  className,
   title,
   tooltip,
   ready,
@@ -55,7 +57,7 @@ const SetupCard = ({
 
   // Disclosure takes no DOM id, so the wrapper keeps it.
   return (
-    <div id={id}>
+    <div id={id} className={className}>
       {behaviour.kind === 'expand' ? (
         <Disclosure
           title={cardTitle}

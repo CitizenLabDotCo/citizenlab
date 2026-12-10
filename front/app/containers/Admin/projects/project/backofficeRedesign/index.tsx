@@ -179,7 +179,9 @@ const ProjectWorkspace = ({
   // A phase has a single panel: its build fields, then its settings.
   const phaseSlot = (
     <div
-      className={`${styles.phaseSlot} ${showPanels ? '' : styles.hidden}`}
+      className={`${styles.phaseSlot} ${
+        showPanels ? '' : styles.hidden
+      } intercom-product-tour-phase-build`}
       data-wide={wideSidePanel || undefined}
     >
       {phasePending ? (

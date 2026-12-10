@@ -170,7 +170,9 @@ const WorkspaceHeader = ({
         </div>
       </div>
 
-      <div className={styles.viewSwitch}>
+      <div
+        className={`${styles.viewSwitch} intercom-product-tour-phase-view-tabs`}
+      >
         {viewSwitch ??
           (phase && (
             <ViewSwitch
