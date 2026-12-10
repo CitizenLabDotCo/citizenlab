@@ -101,6 +101,18 @@ describe LocalProjectCopyService do
       expect(copied_project.folder_id).to eq source_project.folder_id
     end
 
+    it 'copies only the newest card image when the source project has several' do
+      # Written past the callbacks: creating an image removes the project's other images.
+      { 'newest' => 1.day.ago, 'oldest' => 2.days.ago }.each do |alt_text, created_at|
+        create(:project_image, alt_text_multiloc: { 'en' => alt_text }).update_columns(
+          project_id: open_ended_project.id, created_at: created_at
+        )
+      end
+      copied_project = service.copy(open_ended_project.reload)
+
+      expect(copied_project.project_images.map(&:alt_text_multiloc)).to eq [{ 'en' => 'newest' }]
+    end
+
     it 'associates areas of source project with copied project' do
       source_project = build(:project, areas: create_list(:area, 2))
       copied_project = service.copy(source_project)
