@@ -166,7 +166,7 @@ describe('Redesigned Common Ground manager', () => {
       );
     });
     cy.contains(
-      'Once the project is live, you can review and manage reactions here'
+      'When residents react, you can review and manage reactions here'
     ).should('be.visible');
     cy.contains('0 out of 2 inputs have been imported').should('be.visible');
     [firstTitle, secondTitle].forEach((title) => {
@@ -184,7 +184,7 @@ describe('Redesigned Common Ground manager', () => {
 
     cy.contains('2 statements').should('be.visible');
     cy.contains(
-      'Once the project is live, you can review and manage reactions here'
+      'When residents react, you can review and manage reactions here'
     ).should('not.exist');
     cy.contains('[data-cy^="e2e-statement-row-"]', firstTitle).should(
       'be.visible'

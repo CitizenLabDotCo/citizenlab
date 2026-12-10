@@ -19,4 +19,14 @@ beforeEach(() => {
     },
   });
   cy.setConsentCookie();
+
+  // The seeded admin counts as Go Vocal staff, so the classic back office invites
+  // them to try the new one in a modal that covers the page. Specs that test the
+  // invitation stub this request again, and the later stub wins.
+  cy.intercept('GET', '**/web_api/v1/users/me', (request) => {
+    request.continue((response) => {
+      const attributes = response.body?.data?.attributes;
+      if (attributes) attributes.early_access_prompts_due = [];
+    });
+  });
 });

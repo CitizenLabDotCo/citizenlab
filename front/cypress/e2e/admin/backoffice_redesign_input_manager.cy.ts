@@ -181,7 +181,11 @@ describe('Redesigned input manager', () => {
     cy.get('[role="dialog"] textarea').first().type('An update for both ideas');
     cy.contains('button', /^Send$/).click();
     cy.wait('@secondUpdate');
-    cy.get('[role="alert"]').find('button').click();
+    cy.get('[role="alert"]').should('contain.text', 'Could not post on 1 of 2');
+    cy.get('[role="alert"]')
+      .parent()
+      .siblings('button[aria-label="Dismiss"]')
+      .click();
     cy.get(`[data-cy="e2e-idea-row-${firstIdeaId}"] input`).should(
       'not.be.checked'
     );
@@ -226,6 +230,8 @@ describe('Redesigned input manager', () => {
   });
 
   it('starts with the timeline open and platform navigation hidden', () => {
+    // The timeline starts closed in windows up to 1440 px wide.
+    cy.viewport(1600, 900);
     cy.contains('Participation').should('be.visible');
     cy.get('[data-project-workspace-header]').then((header) => {
       // The button sits in the header row, centred on it.
@@ -245,9 +251,11 @@ describe('Redesigned input manager', () => {
       'aria-expanded',
       'true'
     );
-    cy.get('[aria-label="Platform navigation"]').trigger('keydown', {
-      key: 'Escape',
-    });
+    // The opened navigation covers its button; Escape is pressed inside it.
+    cy.get('[aria-label="Platform navigation"]')
+      .parent()
+      .next()
+      .trigger('keydown', { key: 'Escape' });
     cy.get('[aria-label="Platform navigation"]').should(
       'have.attr',
       'aria-expanded',

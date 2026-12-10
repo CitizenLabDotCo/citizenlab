@@ -161,6 +161,10 @@ describe('Project setup feedback', () => {
     cy.intercept('PATCH', `**/web_api/v1/projects/${projectId}`).as(
       'saveProject'
     );
+    // Without phases the participation panel starts closed: the card's first
+    // press opens it, the next one adds a phase.
+    setupCard('methods').click();
+    cy.get('#e2e-setup-card-methods').should('contain', 'Add phase');
     setupCard('methods').click();
     cy.get('[role="dialog"]')
       .contains(/^Ideation$/)
@@ -184,6 +188,10 @@ describe('Project setup feedback', () => {
       statusCode: 422,
       body: { errors: { base: [{ error: 'invalid' }] } },
     }).as('failedSave');
+    // Without phases the participation panel starts closed: the card's first
+    // press opens it, the next one adds a phase.
+    setupCard('methods').click();
+    cy.get('#e2e-setup-card-methods').should('contain', 'Add phase');
     setupCard('methods').click();
     cy.get('[role="dialog"]')
       .contains(/^Ideation$/)
@@ -198,6 +206,8 @@ describe('Project setup feedback', () => {
   });
 
   it('asks about unsaved phase edits before opening a new phase', () => {
+    // The participation panel starts closed in windows up to 1440 px wide.
+    cy.viewport(1600, 900);
     cy.apiCreatePhase({
       projectId,
       title: randomString(),
@@ -240,8 +250,8 @@ describe('Project setup feedback', () => {
     });
     cy.contains('button', 'Collect demographic data').click();
     cy.get('[role="dialog"]')
-      .should('contain', 'Submitting inputs')
-      .and('not.contain', 'Attending an event');
+      .should('contain', 'Submitting')
+      .and('not.contain', 'Attending events');
     cy.get('[role="dialog"] [data-cy="e2e-modal-close-button"]').click();
     cy.contains('button', 'Attachments').click();
     cy.get('#e2e-file-upload-input').selectFile(
@@ -267,7 +277,7 @@ describe('Project setup feedback', () => {
     });
     cy.reload();
     cy.contains('button', 'Collect demographic data').click();
-    cy.get('[role="dialog"]').should('contain', 'Attending an event');
+    cy.get('[role="dialog"]').should('contain', 'Attending events');
   });
 
   it('saves custom demographics on an inherited phase action and reloads them', () => {
@@ -315,6 +325,13 @@ describe('Project setup feedback', () => {
       nativeSurveyButtonMultiloc: { en: 'Take the survey' },
     }).then(({ body }) => {
       const phaseId = body.data.id;
+      // The form builder lists the demographic questions only when they are
+      // asked in the survey itself.
+      cy.apiSetPhasePermission({
+        phaseId,
+        action: 'posting_idea',
+        permissionBody: { user_fields_in_form: true },
+      });
       cy.visit(
         `/admin/projects/${projectId}/phases/${phaseId}/setup?project_backoffice_redesign`
       );
