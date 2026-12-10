@@ -1,21 +1,28 @@
-import { contrastRatio, generateTones, pickLabelColor } from './colorTones';
+import {
+  accentFill,
+  accentOnLight,
+  contrastRatio,
+  generateTones,
+  pickLabelColor,
+  Tones,
+} from './colorTones';
 
 // The expected tones come from running the script of the "Branding colors" design on
 // these colours, so a difference means the port no longer matches the design.
-const DESIGN_TONES: Record<string, [string, string, string]> = {
-  '#4008ce': ['#f1f3ff', '#d8ddfe', '#1e1c55'],
-  '#a24908': ['#fef0e9', '#fed6c2', '#411901'],
-  '#0a5159': ['#e9f6f8', '#c8e6eb', '#002d32'],
-  '#008292': ['#e4f8fb', '#bce9f1', '#022c33'],
-  '#0f4033': ['#ecf6f2', '#cee6dd', '#012e23'],
-  '#6b8f00': ['#eef8e0', '#d4e9b3', '#1f2c02'],
-  '#1d4ed8': ['#eef4fe', '#d1e0ff', '#0c2156'],
-  '#2563eb': ['#eef4ff', '#d0e0ff', '#0a2256'],
-  '#c8102e': ['#ffefee', '#fdd5d2', '#4c060e'],
-  '#14284b': ['#eef4fe', '#d3e1f8', '#112548'],
-  '#777777': ['#f3f3f3', '#dfdfdf', '#262626'],
-  '#000000': ['#f3f3f3', '#dfdfdf', '#000000'],
-  '#ffffff': ['#f3f3f3', '#dfdfdf', '#262626'],
+const DESIGN_TONES: Record<string, [string, string, string, string]> = {
+  '#4008ce': ['#f1f3ff', '#d8ddfe', '#1e1c55', '#5457b1'],
+  '#a24908': ['#fef0e9', '#fed6c2', '#411901', '#9e4501'],
+  '#0a5159': ['#e9f6f8', '#c8e6eb', '#002d32', '#2f6e76'],
+  '#008292': ['#e4f8fb', '#bce9f1', '#022c33', '#14707d'],
+  '#0f4033': ['#ecf6f2', '#cee6dd', '#012e23', '#406e5f'],
+  '#6b8f00': ['#eef8e0', '#d4e9b3', '#1f2c02', '#536e11'],
+  '#1d4ed8': ['#eef4fe', '#d1e0ff', '#0c2156', '#3a5eb2'],
+  '#2563eb': ['#eef4ff', '#d0e0ff', '#0a2256', '#365fb2'],
+  '#c8102e': ['#ffefee', '#fdd5d2', '#4c060e', '#a43a3d'],
+  '#14284b': ['#eef4fe', '#d3e1f8', '#112548', '#4c648b'],
+  '#777777': ['#f3f3f3', '#dfdfdf', '#262626', '#636363'],
+  '#000000': ['#f3f3f3', '#dfdfdf', '#000000', '#636363'],
+  '#ffffff': ['#f3f3f3', '#dfdfdf', '#262626', '#636363'],
 };
 
 // Label colours from the same script: on the colour itself, and on its Deep tone.
@@ -32,8 +39,8 @@ const DESIGN_LABELS: Record<string, [string, string]> = {
 describe('generateTones', () => {
   it.each(Object.entries(DESIGN_TONES))(
     'matches the design for %s',
-    (hex, [pale, soft, deep]) => {
-      expect(generateTones(hex)).toEqual({ pale, soft, exact: hex, deep });
+    (hex, [pale, soft, deep, mid]) => {
+      expect(generateTones(hex)).toEqual({ pale, soft, exact: hex, deep, mid });
     }
   );
 
@@ -71,6 +78,33 @@ describe('pickLabelColor', () => {
       ).toBeGreaterThanOrEqual(4.5);
     });
   });
+});
+
+// The design's default brands and test brands: Primary, Secondary, Text, and the accents
+// its script picks for them.
+const DESIGN_ACCENTS: [string, string, string, string, string][] = [
+  ['#0f4033', '#dcf58b', '#0f4033', '#5b6c0c', '#dcf58b'],
+  ['#12312f', '#f0562b', '#161a19', '#f0562b', '#fed5c9'],
+  ['#14284b', '#f2bf4f', '#14284b', '#7e5d08', '#f2bf4f'],
+  ['#4008ce', '#a24908', '#2f2f2f', '#a24908', '#fed6c2'],
+  ['#0a5159', '#008292', '#333333', '#008292', '#bce9f1'],
+  ['#c8102e', '#14284b', '#2b2b2b', '#14284b', '#d3e1f8'],
+];
+
+const tonesOf = (hex: string): Tones => {
+  const tones = generateTones(hex);
+  if (!tones) throw new Error(`No tones for ${hex}`);
+  return tones;
+};
+
+describe('accentOnLight and accentFill', () => {
+  it.each(DESIGN_ACCENTS)(
+    'match the design for %s and %s',
+    (primary, secondary, text, onLight, fill) => {
+      expect(accentOnLight(tonesOf(primary), tonesOf(secondary))).toBe(onLight);
+      expect(accentFill(tonesOf(primary), tonesOf(secondary), text)).toBe(fill);
+    }
+  );
 });
 
 describe('contrastRatio', () => {

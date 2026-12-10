@@ -11,6 +11,8 @@ export type Tones = {
   soft: string;
   exact: string;
   deep: string;
+  // Not shown in Branding: only an accent falls back to it (see accentOnLight).
+  mid: string;
 };
 
 type Lch = { L: number; C: number; h: number };
@@ -99,6 +101,7 @@ export const generateTones = (color: string | null): Tones | null => {
     soft: fromLch(0.905, Math.min(C * 0.5, 0.075), h),
     exact: hex.toLowerCase(),
     deep: fromLch(Math.min(L, 0.27), Math.min(C, 0.1), h),
+    mid: fromLch(0.5, Math.min(C, 0.14), h),
   };
 };
 
@@ -146,3 +149,21 @@ export const pickLabelColor = (background: string, hueSource: string) => {
     ? '#ffffff'
     : '#000000';
 };
+
+// Secondary is only ever an accent on the themed widgets (the design's colour rule). These
+// two decide which tone of it a widget may use, as the design does.
+
+// A small mark on a light panel (a dot, a bar): Secondary if it shows on the Pale tone, else
+// its mid tone, which always does.
+export const accentOnLight = (primary: Tones, secondary: Tones) =>
+  contrastRatio(secondary.exact, primary.pale) >= 3
+    ? secondary.exact
+    : secondary.mid;
+
+// A fill that text sits on (the highlight behind a heading's last words): Secondary if
+// the text and the Deep tone both read on it, else its Soft tone.
+export const accentFill = (primary: Tones, secondary: Tones, text: string) =>
+  contrastRatio(text, secondary.exact) >= MIN_TEXT_CONTRAST &&
+  contrastRatio(primary.deep, secondary.exact) >= MIN_TEXT_CONTRAST
+    ? secondary.exact
+    : secondary.soft;
