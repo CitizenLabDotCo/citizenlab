@@ -26,7 +26,7 @@ export type LiveStat = StatTexts &
     | { source: 'live'; figure: 'inputs_by_status'; statusCode: StatusCode }
   );
 
-export type TypedStat = StatTexts & { source: 'typed'; value: number };
+type TypedStat = StatTexts & { source: 'typed'; value: number };
 
 export type Stat = LiveStat | TypedStat;
 

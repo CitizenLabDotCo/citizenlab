@@ -7,6 +7,7 @@ import {
   Input,
   Radio,
   Select,
+  stylingConsts,
   Text,
 } from '@citizenlab/cl2-component-library';
 import { Multiloc } from 'typings';
@@ -105,7 +106,7 @@ const StatSetting = ({
       gap="12px"
       p="16px"
       border={`1px solid ${colors.divider}`}
-      borderRadius="3px"
+      borderRadius={stylingConsts.borderRadius}
     >
       <Box display="flex" alignItems="center" justifyContent="space-between">
         <Text m="0" fontWeight="bold">

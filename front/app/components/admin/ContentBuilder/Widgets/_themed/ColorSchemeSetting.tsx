@@ -1,9 +1,14 @@
 import React from 'react';
 
-import { Box, colors, Text } from '@citizenlab/cl2-component-library';
+import {
+  Box,
+  colors,
+  invisibleA11yText,
+  stylingConsts,
+  Text,
+} from '@citizenlab/cl2-component-library';
 import { useNode } from '@craftjs/core';
 import { focusRing } from 'global-styles';
-import { hideVisually } from 'polished';
 import styled from 'styled-components';
 
 import useWidgetTheme from 'hooks/useWidgetTheme';
@@ -38,7 +43,7 @@ const Swatches = styled.div`
 `;
 
 const Input = styled.input`
-  ${hideVisually()}
+  ${invisibleA11yText()}
 `;
 
 const Preview = styled.span<{ selected: boolean }>`
@@ -47,7 +52,7 @@ const Preview = styled.span<{ selected: boolean }>`
   justify-content: space-between;
   height: 48px;
   padding: 6px;
-  border-radius: 6px;
+  border-radius: ${stylingConsts.borderRadius};
   outline: 2px solid
     ${({ selected }) => (selected ? colors.primary : colors.divider)};
   outline-offset: ${({ selected }) => (selected ? '2px' : '0')};
@@ -113,7 +118,7 @@ const ColorSchemeSetting = () => {
                 <Box
                   width="20px"
                   height="20px"
-                  borderRadius="4px"
+                  borderRadius={stylingConsts.borderRadius}
                   style={{ background: surface.card }}
                 />
               </Preview>

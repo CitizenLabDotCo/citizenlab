@@ -21,14 +21,14 @@ export const DEFAULT_COLOR_SCHEMES: Record<WidgetTheme, ColorScheme> = {
   civic: 'soft',
 };
 
-export const isColorScheme = (value: unknown): value is ColorScheme =>
+const isColorScheme = (value: unknown): value is ColorScheme =>
   typeof value === 'string' && COLOR_SCHEMES.some((scheme) => scheme === value);
 
 export const toColorScheme = (value: unknown, widgetTheme: WidgetTheme) =>
   isColorScheme(value) ? value : DEFAULT_COLOR_SCHEMES[widgetTheme];
 
 // Calm's light panel is a near-white grey, whatever the Branding colours.
-export const CALM_LIGHT_PANEL = '#f7f6f3';
+const CALM_LIGHT_PANEL = '#f7f6f3';
 
 // Greys are the text colour mixed into the panel, as shares of the text colour.
 type GreyShares = {

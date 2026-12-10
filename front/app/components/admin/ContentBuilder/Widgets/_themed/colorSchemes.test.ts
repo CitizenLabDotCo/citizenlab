@@ -38,7 +38,7 @@ describe('getSurface', () => {
     );
   });
 
-  it("draws each theme's default as the widget did before the setting existed", () => {
+  it("draws each theme's default in the design's colours", () => {
     const friendly = getSurface(
       palette,
       'friendly',
