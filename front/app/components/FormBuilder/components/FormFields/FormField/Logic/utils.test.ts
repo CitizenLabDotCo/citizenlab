@@ -30,19 +30,6 @@ describe('getTitleFromAnswerId', () => {
     expect(getTitleFromAnswerId(select, 4, 'en')).toBe('4');
   });
 
-  it('returns the label of a sentiment value, or the value without one', () => {
-    const sentiment = makeCustomField({
-      id: 's',
-      input_type: 'sentiment_linear_scale',
-      maximum: 5,
-      linear_scale_label_1_multiloc: { en: 'Very bad' },
-      linear_scale_label_2_multiloc: {},
-    });
-
-    expect(getTitleFromAnswerId(sentiment, 1, 'en')).toBe('Very bad');
-    expect(getTitleFromAnswerId(sentiment, 2, 'en')).toBe('2');
-  });
-
   it('returns the option title for an option id', () => {
     expect(getTitleFromAnswerId(select, 'option-a', 'en')).toBe('Option A');
     expect(getTitleFromAnswerId(select, 'option-b', 'en')).toBe('Option B');

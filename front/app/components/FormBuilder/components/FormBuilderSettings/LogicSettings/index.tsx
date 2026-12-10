@@ -6,9 +6,7 @@ import { LogicType, IFlatCustomField } from 'api/custom_fields/types';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
-import useLocalize from 'hooks/useLocalize';
 
-import { scalePointLabel } from 'components/FormBuilder/displayConditions';
 import {
   ANY_OTHER_ANSWER,
   NO_ANSWER,
@@ -47,7 +45,6 @@ const LogicSettings = ({
 }: LogicSettingsProps) => {
   const { formatMessage } = useIntl();
   const locale = useLocale();
-  const localize = useLocalize();
   const { field } = editor;
   const selectOptions = field.options;
   const linearScaleMaximum = field.maximum ?? 0;
@@ -92,7 +89,7 @@ const LogicSettings = ({
     );
     answers = linearScaleOptionArray.map((option) => ({
       key: option,
-      label: localize(scalePointLabel(field, option)) || option.toString(),
+      label: option.toString(),
     }));
   }
 

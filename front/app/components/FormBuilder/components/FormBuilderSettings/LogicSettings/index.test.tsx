@@ -94,17 +94,14 @@ describe('LogicSettings answers', () => {
       id: 'q',
       input_type: 'sentiment_linear_scale',
       maximum: 3,
-      linear_scale_label_1_multiloc: { en: 'Bad' },
-      linear_scale_label_2_multiloc: { en: 'OK' },
-      linear_scale_label_3_multiloc: {},
     });
 
-    it('offers a rule per value, by its label, with advanced survey logic', () => {
+    it('offers a rule per value with advanced survey logic', () => {
       jest.mocked(useFeatureFlag).mockReturnValue(true);
       renderLogicSettings(mood);
 
-      ['Bad', 'OK', '3'].forEach((label) =>
-        expect(screen.getByText(label)).toBeInTheDocument()
+      ['1', '2', '3'].forEach((value) =>
+        expect(screen.getByText(value)).toBeInTheDocument()
       );
     });
 
@@ -112,7 +109,7 @@ describe('LogicSettings answers', () => {
       jest.mocked(useFeatureFlag).mockReturnValue(false);
       renderLogicSettings(mood);
 
-      expect(screen.queryByText('Bad')).not.toBeInTheDocument();
+      expect(screen.queryByText('1')).not.toBeInTheDocument();
       expect(screen.queryByText('If any other answer')).not.toBeInTheDocument();
     });
   });
