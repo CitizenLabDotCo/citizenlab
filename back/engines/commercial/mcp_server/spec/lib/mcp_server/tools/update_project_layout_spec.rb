@@ -255,6 +255,33 @@ describe McpServer::Tools::UpdateProjectLayout do
             expect(layout.reload.craftjs_json[body]['nodes']).to eq(%w[T1 DIV1] + seeded_widget_ids)
             expect(layout.craftjs_json.dig('DIV1', 'type', 'resolvedName')).to eq('ThemedDivider')
           end
+
+          it 'adds a ThemedImpactStats with its stats to the page body' do
+            stats = [
+              { 'id' => 'S1', 'source' => 'live', 'figure' => 'inputs_by_status', 'statusCode' => 'accepted' },
+              { 'id' => 'S2', 'source' => 'typed', 'value' => 2400, 'suffix' => '+' }
+            ]
+            impact = craftjs_node(
+              'ThemedImpactStats',
+              parent: body,
+              props: { 'titleMultiloc' => { 'en' => 'By the numbers' }, 'stats' => stats }
+            )
+
+            response = patch(nodes: { body => body_with(%w[T1 STATS]), 'STATS' => impact })
+
+            expect(response).not_to be_error
+            expect(layout.reload.craftjs_json.dig('STATS', 'props', 'stats')).to eq(stats)
+          end
+
+          it 'rejects a ThemedImpactStats counting an unknown scope, saving nothing' do
+            impact = craftjs_node('ThemedImpactStats', parent: body, props: { 'scopeType' => 'area' })
+
+            response = patch(nodes: { body => body_with(%w[T1 STATS]), 'STATS' => impact })
+
+            expect(response).to be_error
+            expect(response.content.first[:text]).to include('must be one of: platform, project, folder, space')
+            expect(layout.reload.craftjs_json).to eq(initial_graph)
+          end
         end
 
         context 'with the themed_widgets feature off' do

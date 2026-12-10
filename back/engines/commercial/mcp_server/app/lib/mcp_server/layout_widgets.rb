@@ -67,6 +67,30 @@ class McpServer::LayoutWidgets
         name starts with Themed, or the user asks for one. Creating one needs the 'themed_widgets'
         feature; one already on the page can be moved or deleted without it.
     DOC
+    'ThemedImpactStats' => <<~DOC,
+      ThemedImpactStats — one to four headline figures with a heading, one of the themed widgets.
+        props: {"eyebrowMultiloc":{...},"titleMultiloc":{...},"titleHighlightMultiloc":{...},
+        "footnoteMultiloc":{...},"scopeType":"platform"|"project"|"folder"|"space","scopeId":"<id>",
+        "stats":[{"id":"<uuid>","source":"live","figure":"participants","labelMultiloc":{...}},
+        {"id":"<uuid>","source":"live","figure":"inputs_by_status","statusCode":"accepted","labelMultiloc":{...}},
+        {"id":"<uuid>","source":"typed","value":2400,"suffix":"+","labelMultiloc":{...},"sublineMultiloc":{...}}]}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.impactStatsTitle","defaultMessage":"Impact stats"}}
+        Every multiloc is optional. titleHighlightMultiloc is shown after the title, set apart.
+        Each stat needs a unique id. figure is one of: participants, ideas, proposals,
+        survey_responses, comments, online_votes, offline_votes, events_held, event_registrations,
+        projects_open, projects_finished, inputs_with_official_response, inputs_by_status.
+        inputs_by_status needs a statusCode: proposed, viewed, under_consideration, accepted,
+        rejected, implemented, threshold_reached, expired, answered or ineligible. A typed stat
+        shows its value as given; suffix is short, not translated. A label left out falls back
+        to the figure's name.
+        On a project's or folder's own page the figures always count that project or folder:
+        send no scopeType or scopeId there; projects_open and projects_finished are not counted
+        for one project. Elsewhere scopeType defaults to platform; project, folder and space
+        need a scopeId the user gives you or one already in a layout, never an invented one.
+        Live figures are counted again every few minutes. A widget whose figures cannot be shown
+        renders nothing for visitors. It is drawn in the platform's widget theme, as ThemedDivider
+        is: send no theme, colour or size. Creating one needs the 'themed_widgets' feature.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.
