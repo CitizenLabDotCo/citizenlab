@@ -1,20 +1,63 @@
 import React from 'react';
 
+import { MessageDescriptor } from 'react-intl';
+import { v4 as uuidv4 } from 'uuid';
+
+import useAppConfigurationLocales, {
+  createMultiloc,
+} from 'hooks/useAppConfigurationLocales';
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableElement';
 import Section from 'components/admin/ContentBuilder/Toolbox/Section';
 import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
+import ThemedImpactStats, {
+  themedImpactStatsTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
+import { FIGURE_LABELS } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/figures';
+import impactStatsMessages from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/messages';
+import { LiveStat } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/types';
 
 import { useIntl } from 'utils/cl-intl';
+import useFormatMessageWithLocale from 'utils/cl-intl/useFormatMessageWithLocale';
+
+// Figures every scope counts, so the prefilled widget shows on any page.
+const DEFAULT_FIGURES = [
+  'participants',
+  'ideas',
+  'comments',
+  'events_held',
+] as const;
 
 // Shared by the four public builders' toolboxes. The widgets themselves render whether or not
 // the feature is on; only adding new ones depends on it.
 const ThemedWidgetsSection = () => {
   const { formatMessage } = useIntl();
   const themedWidgetsEnabled = useFeatureFlag({ name: 'themed_widgets' });
+  const formatMessageWithLocale = useFormatMessageWithLocale();
+  const appConfigurationLocales = useAppConfigurationLocales();
 
-  if (!themedWidgetsEnabled) return null;
+  // A dragged widget keeps the props it had when the toolbox rendered, so the prefilled
+  // texts must be ready in every language first.
+  if (
+    !themedWidgetsEnabled ||
+    !appConfigurationLocales ||
+    !formatMessageWithLocale
+  ) {
+    return null;
+  }
+
+  const toMultiloc = (message: MessageDescriptor) =>
+    createMultiloc(appConfigurationLocales, (locale) =>
+      formatMessageWithLocale(locale, message)
+    );
+
+  const defaultStats: LiveStat[] = DEFAULT_FIGURES.map((figure) => ({
+    id: uuidv4(),
+    source: 'live',
+    figure,
+    labelMultiloc: toMultiloc(FIGURE_LABELS[figure]),
+  }));
 
   return (
     <Section>
@@ -23,6 +66,23 @@ const ThemedWidgetsSection = () => {
         component={<ThemedDivider />}
         icon="minus"
         label={formatMessage(ThemedDivider.craft.custom.title)}
+      />
+      <DraggableElement
+        id="e2e-draggable-themed-impact-stats"
+        component={
+          <ThemedImpactStats
+            eyebrowMultiloc={toMultiloc(impactStatsMessages.defaultEyebrow)}
+            titleMultiloc={toMultiloc(impactStatsMessages.defaultTitle)}
+            titleHighlightMultiloc={toMultiloc(
+              impactStatsMessages.defaultTitleHighlight
+            )}
+            footnoteMultiloc={toMultiloc(impactStatsMessages.defaultFootnote)}
+            scopeType="platform"
+            stats={defaultStats}
+          />
+        }
+        icon="chart-bar"
+        label={formatMessage(themedImpactStatsTitle)}
       />
     </Section>
   );
