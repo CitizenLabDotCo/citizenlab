@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 
+import { Surface } from '../_themed/colorSchemes';
 import { ThemeFonts } from '../_themed/fonts';
-import { WidgetPalette } from '../_themed/palette';
 
 // A stat as drawn: every text already localised and the number formatted.
 export type ViewStat = {
@@ -20,7 +20,8 @@ export type ViewTexts = {
 };
 
 export type LayoutProps = ViewTexts & {
-  palette: WidgetPalette;
+  // The colours of the combination the admin picked, or the theme's default.
+  surface: Surface;
   fonts: ThemeFonts;
   // The widget's own width: the design's sizes and breakpoints follow it, not the window.
   width: number;

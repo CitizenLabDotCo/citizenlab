@@ -3,6 +3,8 @@ import { Multiloc } from 'typings';
 import { InputStatusCode } from 'api/idea_statuses/types';
 import { ImpactStatsCount } from 'api/impact_stats/types';
 
+import { ColorScheme } from '../_themed/colorSchemes';
+
 export type ScopeType = 'platform' | 'project' | 'folder' | 'space';
 
 // `custom` is shared by every custom status, and prescreened inputs are not published, so
@@ -40,4 +42,6 @@ export interface ThemedImpactStatsProps {
   scopeType?: ScopeType;
   scopeId?: string;
   stats?: Stat[];
+  // Unset: the theme's default, so a theme change moves the widget with it.
+  colorScheme?: ColorScheme;
 }

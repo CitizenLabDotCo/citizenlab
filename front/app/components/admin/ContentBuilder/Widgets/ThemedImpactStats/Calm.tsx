@@ -7,12 +7,6 @@ import fluid from '../_themed/fluid';
 import { mix } from '../_themed/palette';
 import { ThemedText, ThemedTitle } from '../_themed/ThemedText';
 
-import {
-  CALM_CARD,
-  CALM_GREY_SHARE,
-  CALM_HEADING_GREY_SHARE,
-  CALM_PANEL,
-} from './calmColors';
 import Figure from './Figure';
 import { LayoutProps, sizeOf, StatList } from './layout';
 
@@ -44,7 +38,7 @@ const Area = styled.div<{ area: string }>`
 // The design's sizes, so they do not come from stylingConsts. In a heading, the opening
 // words are grey and the highlighted ending takes the full text colour.
 const Calm = ({
-  palette,
+  surface,
   fonts,
   width,
   eyebrow,
@@ -54,8 +48,8 @@ const Calm = ({
   stats,
 }: LayoutProps) => {
   const size = sizeOf(width);
-  const { text } = palette;
-  const grey = mix(text, CALM_GREY_SHARE, CALM_PANEL);
+  const { panel, card, text, greys } = surface;
+  const grey = mix(text, greys.small, panel);
 
   const heading = (
     <Box>
@@ -66,7 +60,7 @@ const Calm = ({
             height="6px"
             flex="0 0 auto"
             borderRadius="50%"
-            bgColor={palette.accentOnLight}
+            bgColor={surface.mark}
           />
           <ThemedText
             textStyle={{
@@ -74,7 +68,7 @@ const Calm = ({
               size: '14px',
               lineHeight: '20px',
               weight: 500,
-              color: mix(text, 80, CALM_PANEL),
+              color: mix(text, greys.eyebrow, panel),
             }}
           >
             {eyebrow}
@@ -89,9 +83,7 @@ const Calm = ({
             lineHeight: '1.08',
             weight: 500,
             letterSpacing: '-0.025em',
-            color: titleHighlight
-              ? mix(text, CALM_HEADING_GREY_SHARE, CALM_PANEL)
-              : text,
+            color: titleHighlight ? mix(text, greys.heading, panel) : text,
           }}
           style={{ maxWidth: '20ch' }}
         >
@@ -123,7 +115,7 @@ const Calm = ({
           }
           p="20px"
           borderRadius="12px"
-          bgColor={CALM_CARD}
+          bgColor={card}
         >
           <Figure
             figure={stat.figure}
@@ -197,7 +189,7 @@ const Calm = ({
   }[size];
 
   return (
-    <Box bgColor={CALM_PANEL} borderRadius="20px" px={paddingX} py={paddingY}>
+    <Box bgColor={panel} borderRadius="20px" px={paddingX} py={paddingY}>
       {size === 'desktop' ? (
         <Columns>
           <Area area="heading">{heading}</Area>

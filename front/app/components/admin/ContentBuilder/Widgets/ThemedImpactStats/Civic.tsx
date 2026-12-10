@@ -19,11 +19,11 @@ const Header = styled.div`
   align-items: start;
 `;
 
-// A Soft band in the strict grid of a printed report: a label column, a serif heading with
+// A band in the strict grid of a printed report: a label column, a serif heading with
 // its ending in italics, and figures divided by a hairline on top instead of cards. The
 // sizes are the design's own, so they do not come from stylingConsts.
 const Civic = ({
-  palette,
+  surface,
   fonts,
   width,
   eyebrow,
@@ -33,8 +33,8 @@ const Civic = ({
   stats,
 }: LayoutProps) => {
   const size = sizeOf(width);
-  const { primary, text } = palette;
-  const muted = mix(text, 80, primary.soft);
+  const { panel, text, greys } = surface;
+  const muted = mix(text, greys.small, panel);
   const single = stats.length === 1;
 
   const eyebrowText = eyebrow && (
@@ -44,7 +44,7 @@ const Civic = ({
         height="8px"
         mr="10px"
         flex="0 0 auto"
-        bgColor={primary.deep}
+        bgColor={surface.mark}
       />
       <ThemedText
         textStyle={{
@@ -84,7 +84,7 @@ const Civic = ({
 
   return (
     <Box
-      bgColor={primary.soft}
+      bgColor={panel}
       px={size === 'phone' ? '16px' : fluid(24, 4, 64, width)}
       py={
         size === 'phone' ? fluid(64, 16, 96, width) : fluid(64, 8, 120, width)
@@ -120,7 +120,7 @@ const Civic = ({
               minHeight={single ? undefined : minHeight}
               pt="20px"
               pb="40px"
-              borderTop={`1px solid ${mix(text, 22, primary.soft)}`}
+              borderTop={`1px solid ${mix(text, greys.line, panel)}`}
             >
               <Figure
                 figure={stat.figure}
@@ -131,7 +131,7 @@ const Civic = ({
                   size: fluid(48, 7, 112, width),
                   lineHeight: '0.9',
                   letterSpacing: '-0.02em',
-                  color: primary.deep,
+                  color: surface.figure,
                 }}
               />
               <Box>

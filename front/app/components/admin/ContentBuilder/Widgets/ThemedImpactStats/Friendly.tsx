@@ -11,7 +11,8 @@ import Figure from './Figure';
 import { LayoutProps, sizeOf, statColumns, StatList } from './layout';
 
 // A marker stroke behind the words, the colour the design gives Secondary for text to sit on.
-const Highlight = styled.span<{ fill: string }>`
+const Highlight = styled.span<{ fill: string; textColor: string }>`
+  color: ${({ textColor }) => textColor};
   padding: 0 0.12em;
   margin: 0 -0.12em;
   background: linear-gradient(${({ fill }) => fill}, ${({ fill }) => fill}) 0
@@ -20,11 +21,11 @@ const Highlight = styled.span<{ fill: string }>`
   -webkit-box-decoration-break: clone;
 `;
 
-// Rounded Soft panel, a pill eyebrow, a large light heading, and Pale cards with the label on
+// A rounded panel, a pill eyebrow, a large light heading, and cards with the label on
 // top and the figure at the bottom. The sizes are the design's own, so they do not come from
 // stylingConsts.
 const Friendly = ({
-  palette,
+  surface,
   fonts,
   width,
   eyebrow,
@@ -34,13 +35,13 @@ const Friendly = ({
   stats,
 }: LayoutProps) => {
   const size = sizeOf(width);
-  const { primary, text } = palette;
-  const muted = mix(text, 80, primary.soft);
+  const { panel, card, text, greys } = surface;
+  const muted = mix(text, greys.small, panel);
   const single = stats.length === 1;
 
   return (
     <Box
-      bgColor={primary.soft}
+      bgColor={panel}
       borderRadius={fluid(16, 2, 28, width)}
       px={fluid(24, 4, 64, width)}
       py={fluid(40, 5, 80, width)}
@@ -52,7 +53,7 @@ const Friendly = ({
           px="14px"
           py="6px"
           borderRadius="999px"
-          bgColor={primary.pale}
+          bgColor={card}
         >
           <ThemedText
             textStyle={{
@@ -80,7 +81,12 @@ const Friendly = ({
           {title}
           {title && titleHighlight && ' '}
           {titleHighlight && (
-            <Highlight fill={palette.accentFill}>{titleHighlight}</Highlight>
+            <Highlight
+              fill={surface.highlightFill}
+              textColor={surface.highlightText}
+            >
+              {titleHighlight}
+            </Highlight>
           )}
         </ThemedTitle>
       )}
@@ -108,7 +114,7 @@ const Friendly = ({
               }
               p={fluid(20, 2.2, 32, width)}
               borderRadius="16px"
-              bgColor={primary.pale}
+              bgColor={card}
             >
               <Figure
                 figure={stat.figure}
@@ -119,7 +125,7 @@ const Friendly = ({
                   size: fluid(48, 6.6, 104, width),
                   lineHeight: '0.9',
                   letterSpacing: '-0.05em',
-                  color: primary.deep,
+                  color: surface.figure,
                 }}
               />
               <Box>

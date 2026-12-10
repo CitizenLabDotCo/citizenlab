@@ -7,6 +7,7 @@ import useWidgetPageScope from 'components/admin/ContentBuilder/useWidgetPageSco
 
 import { useIntl } from 'utils/cl-intl';
 
+import ColorSchemeSetting from '../../_themed/ColorSchemeSetting';
 import messages from '../messages';
 import { ThemedImpactStatsProps } from '../types';
 
@@ -31,6 +32,7 @@ const Settings = () => {
 
   return (
     <Box display="flex" flexDirection="column" gap="24px" my="20px">
+      <ColorSchemeSetting />
       <TextSetting
         prop="eyebrowMultiloc"
         label={formatMessage(messages.eyebrow)}

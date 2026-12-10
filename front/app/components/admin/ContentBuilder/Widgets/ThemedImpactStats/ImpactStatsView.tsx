@@ -5,6 +5,7 @@ import { Box } from '@citizenlab/cl2-component-library';
 import useElementWidth from 'hooks/useElementWidth';
 import { WidgetTheme } from 'hooks/useWidgetTheme';
 
+import { ColorScheme, getSurface } from '../_themed/colorSchemes';
 import { ThemeFonts } from '../_themed/fonts';
 import { WidgetPalette } from '../_themed/palette';
 
@@ -22,6 +23,7 @@ const LAYOUTS: Record<WidgetTheme, ComponentType<LayoutProps>> = {
 type Props = ViewTexts & {
   widgetTheme: WidgetTheme;
   palette: WidgetPalette;
+  colorScheme: ColorScheme;
   fonts: ThemeFonts;
   stats: ViewStat[];
 };
@@ -31,6 +33,7 @@ type Props = ViewTexts & {
 const ImpactStatsView = ({
   widgetTheme,
   palette,
+  colorScheme,
   fonts,
   eyebrow,
   title,
@@ -44,7 +47,7 @@ const ImpactStatsView = ({
   return (
     <Box ref={ref} data-cy={`e2e-themed-impact-stats-${widgetTheme}`}>
       <Layout
-        palette={palette}
+        surface={getSurface(palette, widgetTheme, colorScheme)}
         fonts={fonts}
         width={width}
         eyebrow={eyebrow}

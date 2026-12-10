@@ -2,6 +2,7 @@ import React from 'react';
 
 import { WidgetTheme } from 'hooks/useWidgetTheme';
 
+import { DEFAULT_COLOR_SCHEMES } from 'components/admin/ContentBuilder/Widgets/_themed/colorSchemes';
 import { getThemeFonts } from 'components/admin/ContentBuilder/Widgets/_themed/fonts';
 import { WidgetPalette } from 'components/admin/ContentBuilder/Widgets/_themed/palette';
 import { FIGURE_LABELS } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/figures';
@@ -46,6 +47,7 @@ const ImpactStatsSample = ({ palette, widgetTheme, hasCustomFont }: Props) => {
     <ImpactStatsView
       widgetTheme={widgetTheme}
       palette={palette}
+      colorScheme={DEFAULT_COLOR_SCHEMES[widgetTheme]}
       fonts={getThemeFonts(widgetTheme, hasCustomFont)}
       eyebrow={formatMessage(impactStatsMessages.defaultEyebrow)}
       title={formatMessage(impactStatsMessages.defaultTitle)}

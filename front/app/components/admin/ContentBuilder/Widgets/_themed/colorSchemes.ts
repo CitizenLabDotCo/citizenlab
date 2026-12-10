@@ -111,7 +111,12 @@ export const getSurface = (
     panel,
     card,
     text: fg,
-    figure: dark ? onDeep : primary.deep,
+    // On Dark, Friendly's figures take the marker colour, as the design page draws them.
+    figure: dark
+      ? widgetTheme === 'friendly'
+        ? palette.accentFill
+        : onDeep
+      : primary.deep,
     mark: dark ? primary.pale : primary.deep,
     // On the Secondary family the marker is the card colour, as Secondary is the panel.
     highlightFill: scheme === 'accent' ? card : palette.accentFill,

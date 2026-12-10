@@ -18,6 +18,7 @@ import useWidgetPageScope from 'components/admin/ContentBuilder/useWidgetPageSco
 
 import { useIntl } from 'utils/cl-intl';
 
+import { toColorScheme } from '../_themed/colorSchemes';
 import { getThemeFonts } from '../_themed/fonts';
 import { useWidgetPalette } from '../_themed/palette';
 import WidgetPlaceholder from '../WidgetPlaceholder';
@@ -50,6 +51,7 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
   scopeType,
   scopeId,
   stats,
+  colorScheme,
 }) => {
   const widgetTheme = useWidgetTheme();
   const palette = useWidgetPalette();
@@ -129,6 +131,7 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
     <ImpactStatsView
       widgetTheme={widgetTheme}
       palette={palette}
+      colorScheme={toColorScheme(colorScheme, widgetTheme)}
       fonts={getThemeFonts(widgetTheme, hasCustomFont)}
       eyebrow={text(eyebrowMultiloc)}
       title={text(titleMultiloc)}
