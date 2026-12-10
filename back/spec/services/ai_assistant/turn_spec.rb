@@ -195,10 +195,24 @@ describe AIAssistant::Turn do
     turn.run
 
     expect(bedrock_requests.size).to eq(2)
-    expect(AIAssistant::ToolCall.order(:tool_use_id).pluck(:status)).to eq(%w[auto_executed failed failed])
+    expect(AIAssistant::ToolCall.pluck(:status)).to all(eq('auto_executed'))
     expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'too_many_rounds')
     expect(AIAssistant::Run.sole.stopped_because).to eq('round_cap')
   end
+
+  it 'lets the last allowed round propose a change, which needs no further round' do
+    stub_const("#{described_class}::MAX_ROUNDS", 1)
+    stub_bedrock(
+      bedrock_tool_use({ id: 'read_1', name: 'get_form_fields' }, { id: 'write_1', name: 'replace_form_fields', input: { fields: valid_fields } })
+    )
+
+    turn.run
+
+    expect(AIAssistant::ToolCall.order(:tool_use_id).pluck(:status)).to eq(%w[auto_executed awaiting_user])
+    expect(conversation.reload).to have_attributes(status: 'awaiting_user', last_error_code: nil)
+    expect(AIAssistant::Run.sole.stopped_because).to eq('done')
+  end
+
 
   context 'when the model can ask questions' do
     before do

@@ -13,7 +13,6 @@ module AIAssistant
     MAX_ROUNDS = 10
     MAX_OUTPUT_TOKENS = 16_000
     AWAITING_APPROVAL_TEXT = 'Sent to the user, who will approve or reject it.'
-    ROUND_CAP_TEXT = { error: 'The turn ran out of rounds before this call could run.' }.to_json
     ATTACHMENTS_ONLY_TEXT = 'See the attached document(s).'
     ATTACHMENTS_REMOVED_TEXT = 'One or more attached documents are no longer available.'
     # Bedrock refuses two user turns in a row, which happens when a turn failed or its
@@ -30,7 +29,7 @@ module AIAssistant
       @user = conversation.user
       @surface = Surface.for(conversation)
       @rounds = 0
-      @tool_calls_by_use_id = {}
+      @reply_tool_calls = {}
       @usage = Hash.new(0)
       @stopped_because = 'failed'
     end
@@ -103,7 +102,7 @@ module AIAssistant
         .with_tools(*@surface.llm_tools(self))
         .with_params(inferenceConfig: { maxTokens: MAX_OUTPUT_TOKENS })
         .after_message { |message| persist(message) }
-        .before_tool_call { |tool_call| start_tool_call!(tool_call) }
+        .before_tool_call { |tool_call| @current_tool_call = @reply_tool_calls.fetch(tool_call.id) }
     end
 
     def replay(chat)
@@ -170,7 +169,9 @@ module AIAssistant
     def persist(message)
       case message.role
       when :assistant then persist_assistant_message(message)
-      when :tool then persist_tool_result(message)
+      when :tool
+        persist_tool_result(message)
+        stop_before_next_round!
       end
     end
 
@@ -187,8 +188,8 @@ module AIAssistant
           author: @user
         )
 
-        (message.tool_calls || {}).each_value do |tool_call|
-          @tool_calls_by_use_id[tool_call.id] = record.tool_calls.create!(
+        @reply_tool_calls = (message.tool_calls || {}).transform_values do |tool_call|
+          record.tool_calls.create!(
             tool_use_id: tool_call.id,
             name: tool_call.name,
             arguments: tool_call.arguments || {},
@@ -196,15 +197,6 @@ module AIAssistant
           )
         end
       end
-    end
-
-    # The calls of the last allowed reply don't run: their results could need one more round.
-    def start_tool_call!(tool_call)
-      @current_tool_call = @tool_calls_by_use_id.fetch(tool_call.id)
-      return if @rounds < MAX_ROUNDS
-
-      @current_tool_call.update!(status: 'failed', result: ROUND_CAP_TEXT)
-      raise RoundCapReachedError
     end
 
     def run_read_tool(tool, arguments)
@@ -232,10 +224,19 @@ module AIAssistant
     # The tools store their own results. A call still pending here never reached a tool,
     # e.g. because the model asked for a tool that doesn't exist.
     def persist_tool_result(message)
-      tool_call = @tool_calls_by_use_id[message.tool_call_id]
+      tool_call = @reply_tool_calls[message.tool_call_id]
       return unless tool_call&.pending?
 
       tool_call.update!(status: 'failed', result: text_of(message.content))
+    end
+
+    # RubyLLM calls the model again once every call of a reply has run, unless one of them
+    # waits for the user. Out of rounds, the turn stops there instead.
+    def stop_before_next_round!
+      return if @rounds < MAX_ROUNDS
+      return if @reply_tool_calls.values.any? { |tool_call| tool_call.pending? || tool_call.awaiting_user? }
+
+      raise RoundCapReachedError
     end
 
     def finish

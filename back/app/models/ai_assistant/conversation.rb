@@ -60,8 +60,8 @@ module AIAssistant
       end
     end
 
-    # Calls still pending when a turn ends never ran: the round cap or a stopped
-    # worker cut the turn off before their tool did.
+    # Calls still pending when a turn ends never ran: an error or a stopped worker cut
+    # the turn off before their tool did.
     def close_cut_off_tool_calls!
       tool_calls.pending.find_each { |tool_call| tool_call.update!(status: 'failed') }
     end
