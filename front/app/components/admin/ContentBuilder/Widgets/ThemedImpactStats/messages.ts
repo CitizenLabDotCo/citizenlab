@@ -75,7 +75,7 @@ export default defineMessages({
   },
   defaultSublineIdeas: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultSublineIdeas',
-    defaultMessage: 'read by city staff',
+    defaultMessage: 'shared by the community',
   },
   defaultSublineComments: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultSublineComments',
