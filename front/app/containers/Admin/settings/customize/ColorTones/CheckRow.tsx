@@ -39,7 +39,8 @@ interface Props {
 
 const CheckRow = ({ check }: Props) => {
   const { formatNumber } = useIntl();
-  const fails = check.ratio < MIN_CONTRAST;
+  const minimum = check.minimum ?? MIN_CONTRAST;
+  const fails = check.ratio < minimum;
 
   // Focusing a colour field opens its picker.
   const goToField = () => {
@@ -81,7 +82,7 @@ const CheckRow = ({ check }: Props) => {
           >
             <FormattedMessage
               {...messages.belowMinimum2}
-              values={{ minimum: MIN_CONTRAST }}
+              values={{ minimum }}
             />
             <Button
               buttonStyle="text"

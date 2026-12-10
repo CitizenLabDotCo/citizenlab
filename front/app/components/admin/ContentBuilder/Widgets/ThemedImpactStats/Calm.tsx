@@ -7,12 +7,14 @@ import fluid from '../_themed/fluid';
 import { mix } from '../_themed/palette';
 import { ThemedText, ThemedTitle } from '../_themed/ThemedText';
 
+import {
+  CALM_CARD,
+  CALM_GREY_SHARE,
+  CALM_HEADING_GREY_SHARE,
+  CALM_PANEL,
+} from './calmColors';
 import Figure from './Figure';
 import { LayoutProps, sizeOf, StatList } from './layout';
-
-// Calm's panels are a near-white grey with white cards, whatever the Branding colours.
-const PANEL = '#f7f6f3';
-const CARD = '#ffffff';
 
 // A lone last card takes the whole row.
 const CalmStatList = styled(StatList)`
@@ -53,7 +55,7 @@ const Calm = ({
 }: LayoutProps) => {
   const size = sizeOf(width);
   const { text } = palette;
-  const grey = mix(text, 70, PANEL);
+  const grey = mix(text, CALM_GREY_SHARE, CALM_PANEL);
 
   const heading = (
     <Box>
@@ -72,7 +74,7 @@ const Calm = ({
               size: '14px',
               lineHeight: '20px',
               weight: 500,
-              color: mix(text, 80, PANEL),
+              color: mix(text, 80, CALM_PANEL),
             }}
           >
             {eyebrow}
@@ -87,7 +89,9 @@ const Calm = ({
             lineHeight: '1.08',
             weight: 500,
             letterSpacing: '-0.025em',
-            color: titleHighlight ? mix(text, 52, PANEL) : text,
+            color: titleHighlight
+              ? mix(text, CALM_HEADING_GREY_SHARE, CALM_PANEL)
+              : text,
           }}
           style={{ maxWidth: '20ch' }}
         >
@@ -119,7 +123,7 @@ const Calm = ({
           }
           p="20px"
           borderRadius="12px"
-          bgColor={CARD}
+          bgColor={CALM_CARD}
         >
           <Figure
             figure={stat.figure}
@@ -193,7 +197,7 @@ const Calm = ({
   }[size];
 
   return (
-    <Box bgColor={PANEL} borderRadius="20px" px={paddingX} py={paddingY}>
+    <Box bgColor={CALM_PANEL} borderRadius="20px" px={paddingX} py={paddingY}>
       {size === 'desktop' ? (
         <Columns>
           <Area area="heading">{heading}</Area>

@@ -10,21 +10,31 @@ import {
   colors,
 } from '@citizenlab/cl2-component-library';
 
+import { WidgetTheme } from 'hooks/useWidgetTheme';
+
+import {
+  CALM_GREY_SHARE,
+  CALM_HEADING_GREY_SHARE,
+  CALM_PANEL,
+} from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/calmColors';
+
 import { ScreenReaderOnly } from 'utils/a11y';
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
-import { contrastRatio } from 'utils/colorTones';
+import { contrastRatio, mixInOklab } from 'utils/colorTones';
 
 import CheckRow from './CheckRow';
 import messages from './messages';
-import { Check, MIN_CONTRAST, Palette } from './types';
+import { Check, MIN_CONTRAST, MIN_LARGE_TEXT_CONTRAST, Palette } from './types';
 
 interface Props {
   palette: Palette;
+  widgetTheme: WidgetTheme;
 }
 
 // The colour pairs the sample blocks use for text and buttons, and the text colour on
-// both Soft tones, as a block can sit in either colour family.
-const ContrastChecks = ({ palette }: Props) => {
+// both Soft tones, as a block can sit in either colour family. Calm also draws grey text,
+// the text colour mixed into its panel, and only Calm is checked for it.
+const ContrastChecks = ({ palette, widgetTheme }: Props) => {
   const { formatMessage } = useIntl();
   const { primary, secondary, text } = palette;
 
@@ -66,7 +76,26 @@ const ContrastChecks = ({ palette }: Props) => {
       ...fixPrimary,
     },
   ];
-  const failing = checks.filter(({ ratio }) => ratio < MIN_CONTRAST).length;
+  const calmGrey = (share: number) =>
+    contrastRatio(mixInOklab(text, share, CALM_PANEL) ?? text, CALM_PANEL);
+  if (widgetTheme === 'calm') {
+    checks.push(
+      {
+        name: messages.calmGreyText,
+        ratio: calmGrey(CALM_GREY_SHARE),
+        ...fixText,
+      },
+      {
+        name: messages.calmGreyHeading,
+        ratio: calmGrey(CALM_HEADING_GREY_SHARE),
+        minimum: MIN_LARGE_TEXT_CONTRAST,
+        ...fixText,
+      }
+    );
+  }
+  const failing = checks.filter(
+    ({ ratio, minimum = MIN_CONTRAST }) => ratio < minimum
+  ).length;
 
   return (
     <CollapsibleContainer
@@ -80,8 +109,8 @@ const ContrastChecks = ({ palette }: Props) => {
               <Icon name="alert-circle" fill={colors.error} />
               <Text as="span" m="0px" color="error" fontWeight="normal">
                 <FormattedMessage
-                  {...messages.checksBelowMinimum2}
-                  values={{ count: failing, minimum: MIN_CONTRAST }}
+                  {...messages.checksBelowMinimum3}
+                  values={{ count: failing }}
                 />
               </Text>
             </Box>

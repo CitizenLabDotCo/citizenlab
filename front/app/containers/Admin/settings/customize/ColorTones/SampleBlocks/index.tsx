@@ -4,20 +4,28 @@ import { Box } from '@citizenlab/cl2-component-library';
 
 import { WidgetTheme } from 'hooks/useWidgetTheme';
 
+import { WidgetPalette } from 'components/admin/ContentBuilder/Widgets/_themed/palette';
+
 import { Palette } from '../types';
 
 import DarkBlock from './DarkBlock';
-import LightBlock from './LightBlock';
+import ImpactStatsSample from './ImpactStatsSample';
 import { getSampleTheme } from './sampleTheme';
 
 interface Props {
   palette: Palette;
+  widgetPalette: WidgetPalette;
   widgetTheme: WidgetTheme;
   hasCustomFont: boolean;
 }
 
-// A picture of two blocks, described by the caption under it, so screen readers skip it.
-const SampleBlocks = ({ palette, widgetTheme, hasCustomFont }: Props) => {
+// Two sample widgets, described by the caption under it, so screen readers skip it.
+const SampleBlocks = ({
+  palette,
+  widgetPalette,
+  widgetTheme,
+  hasCustomFont,
+}: Props) => {
   const sampleTheme = getSampleTheme(widgetTheme, hasCustomFont);
 
   return (
@@ -29,7 +37,11 @@ const SampleBlocks = ({ palette, widgetTheme, hasCustomFont }: Props) => {
       mt="24px"
       aria-hidden
     >
-      <LightBlock palette={palette} sampleTheme={sampleTheme} />
+      <ImpactStatsSample
+        palette={widgetPalette}
+        widgetTheme={widgetTheme}
+        hasCustomFont={hasCustomFont}
+      />
       <DarkBlock palette={palette} sampleTheme={sampleTheme} />
     </Box>
   );

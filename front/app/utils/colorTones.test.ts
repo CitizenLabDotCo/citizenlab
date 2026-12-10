@@ -3,6 +3,7 @@ import {
   accentOnLight,
   contrastRatio,
   generateTones,
+  mixInOklab,
   pickLabelColor,
   Tones,
 } from './colorTones';
@@ -115,5 +116,23 @@ describe('contrastRatio', () => {
 
   it('is 1 for the same colour', () => {
     expect(contrastRatio('#4008ce', '#4008ce')).toBe(1);
+  });
+});
+
+describe('mixInOklab', () => {
+  it('gives either colour at the ends', () => {
+    expect(mixInOklab('#333333', 100, '#f7f6f3')).toBe('#333333');
+    expect(mixInOklab('#333333', 0, '#f7f6f3')).toBe('#f7f6f3');
+  });
+
+  // What Chrome draws for the same color-mix().
+  it('matches the browser', () => {
+    expect(mixInOklab('#333', 70, '#f7f6f3')).toBe('#686867');
+    expect(mixInOklab('#333333', 52, '#f7f6f3')).toBe('#8b8a89');
+    expect(mixInOklab('#0a3d62', 40, '#ffffff')).toBe('#9aadbf');
+  });
+
+  it('is null for a colour that is not hex', () => {
+    expect(mixInOklab('transparent', 50, '#ffffff')).toBeNull();
   });
 });

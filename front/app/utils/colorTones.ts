@@ -167,3 +167,23 @@ export const accentFill = (primary: Tones, secondary: Tones, text: string) =>
   contrastRatio(primary.deep, secondary.exact) >= MIN_TEXT_CONTRAST
     ? secondary.exact
     : secondary.soft;
+
+// The colour CSS draws for `color-mix(in oklab, color share%, background)`, for checking the
+// contrast of text a widget mixes into its background. Null for a colour that is not hex.
+export const mixInOklab = (
+  color: string,
+  share: number,
+  background: string
+) => {
+  const first = toLongHex(color);
+  const second = toLongHex(background);
+  if (!HEX_COLOR.test(first) || !HEX_COLOR.test(second)) return null;
+
+  const weight = share / 100;
+  const ours = toOklab(first);
+  const theirs = toOklab(second);
+  const [L, a, b] = ours.map(
+    (value, index) => value * weight + theirs[index] * (1 - weight)
+  );
+  return channelsToHex(fromOklab(L, a, b).map(toGamma));
+};
