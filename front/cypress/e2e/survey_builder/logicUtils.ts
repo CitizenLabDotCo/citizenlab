@@ -161,6 +161,17 @@ export const selectQuestion = ({
   dropdown_layout: false,
 });
 
+export const multiselectQuestion = ({
+  title,
+  options,
+}: {
+  title: string;
+  options: { id: string; title: string }[];
+}): FieldParams => ({
+  ...selectQuestion({ title, options }),
+  input_type: 'multiselect',
+});
+
 const scaleQuestion = (
   inputType: 'linear_scale' | 'rating',
   { title, rules = [] }: { title: string; rules?: RuleParams[] }
@@ -293,6 +304,14 @@ export const visitSurveyBuilder = (survey: LogicSurvey) => {
 
 export const pickOption = (title: string) => {
   cy.contains('[data-testid="radio-container"]', title).click();
+};
+
+// Ticks or unticks an option of a multiple choice question. The checkbox is
+// visually hidden and named after the option.
+export const toggleOption = (title: string) => {
+  cy.get(`input[type="checkbox"][aria-label="${title}"]`).click({
+    force: true,
+  });
 };
 
 export const goToPreviousPage = () => {

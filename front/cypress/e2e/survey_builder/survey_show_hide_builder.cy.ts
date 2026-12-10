@@ -8,12 +8,14 @@ import {
   fieldByTitle,
   firstPage,
   LogicSurvey,
+  multiselectQuestion,
   optionByTitle,
   page,
   pickOption,
   selectQuestion,
   shownWhen,
   textQuestion,
+  toggleOption,
   visitSurvey,
   visitSurveyBuilder,
 } from './logicUtils';
@@ -149,6 +151,64 @@ describe('Survey builder: show/hide conditions', () => {
       cy.clickInputFormPageButton('e2e-next-page');
       cy.dataCy('e2e-page-number-2').should('exist');
       cy.contains('More').should('exist');
+    });
+  });
+
+  it('sets a condition on a multiple choice question, and the survey follows it', () => {
+    const toppings = multiselectQuestion({
+      title: 'Toppings',
+      options: [
+        { id: uuidv4(), title: 'Cheese' },
+        { id: uuidv4(), title: 'Olives' },
+        { id: uuidv4(), title: 'Basil' },
+      ],
+    });
+    createSurveyWithFields(
+      [
+        firstPage(),
+        toppings,
+        textQuestion('Anything else?'),
+        page('Second page'),
+        textQuestion('More'),
+        endPage(),
+      ],
+      (id) => {
+        projectId = id;
+      }
+    ).then((survey) => {
+      const toppingsField = fieldByTitle(survey.fields, 'Toppings');
+      const anythingElse = fieldByTitle(survey.fields, 'Anything else?');
+      visitSurveyBuilder(survey);
+
+      openLogic('Anything else?');
+      cy.dataCy('e2e-add-display-condition').click();
+      cy.dataCy('e2e-display-condition-question').select(toppingsField.id);
+      cy.dataCy('e2e-display-condition-operator')
+        .find('option[value="none_of"]')
+        .should('have.text', "is answered, but doesn't include");
+      cy.dataCy('e2e-display-condition-operator').select('none_of');
+      cy.dataCy('e2e-display-condition').should('contain', 'Cheese');
+      cy.get(`#display-condition-answers-${anythingElse.id}`).type(
+        'Olives{enter}'
+      );
+      cy.dataCy('e2e-display-condition').should('contain', 'Olives');
+
+      save(survey);
+      savedDisplay(survey, 'Anything else?').should('deep.equal', {
+        field: toppingsField.id,
+        op: 'none_of',
+        value: [
+          optionByTitle(survey.fields, 'Cheese').id,
+          optionByTitle(survey.fields, 'Olives').id,
+        ],
+      });
+
+      visitSurvey(survey);
+      cy.contains('Anything else?').should('not.exist');
+      toggleOption('Basil');
+      cy.contains('Anything else?').should('exist');
+      toggleOption('Olives');
+      cy.contains('Anything else?').should('not.exist');
     });
   });
 
