@@ -3,12 +3,20 @@ import React from 'react';
 import { Box } from '@citizenlab/cl2-component-library';
 import styled from 'styled-components';
 
-import fluid from '../_themed/fluid';
+import useElementWidth from 'hooks/useElementWidth';
+
+import fluid, { fluidValue } from '../_themed/fluid';
 import { mix } from '../_themed/palette';
 import { ThemedText, ThemedTitle } from '../_themed/ThemedText';
 
 import Figure from './Figure';
-import { LayoutProps, sizeOf, statColumns, StatList } from './layout';
+import {
+  figureSize,
+  LayoutProps,
+  sizeOf,
+  statColumns,
+  StatList,
+} from './layout';
 
 // A marker stroke behind the words, in the colours of the combination picked.
 const Highlight = styled.span<{ fill: string; textColor: string }>`
@@ -24,6 +32,9 @@ const Highlight = styled.span<{ fill: string; textColor: string }>`
 // A rounded panel, a pill eyebrow, a large light heading, and cards with the label on
 // top and the figure at the bottom. The sizes are the design's own, so they do not come from
 // stylingConsts.
+// The design's 79px figures over the 258px cards of four figures on a 1,200px widget.
+const FIGURES = { share: 30.7, min: 48, max: 156 };
+
 const Friendly = ({
   surface,
   fonts,
@@ -37,7 +48,24 @@ const Friendly = ({
   const size = sizeOf(width);
   const { panel, card, text, greys } = surface;
   const muted = mix(text, greys.small, panel);
-  const single = stats.length === 1;
+  // A lone figure sits beside its label, as in the design; on a phone it stacks like the
+  // others, as beside its label it would get half the width.
+  const single = stats.length === 1 && size !== 'phone';
+  const { width: listWidth, ref: listRef } =
+    useElementWidth<HTMLUListElement>();
+  const columns = statColumns(stats.length, size);
+  const gap = size === 'desktop' ? 24 : 20;
+  const cardPadding = fluidValue(20, 2.2, 32, width);
+  const figureFontSize = figureSize({
+    listWidth,
+    columns,
+    gap,
+    padding: cardPadding,
+    row: single,
+    sizing: FIGURES,
+    stats,
+    suffixScale: 0.4,
+  });
 
   return (
     <Box
@@ -92,8 +120,9 @@ const Friendly = ({
       )}
       <Box mt={fluid(48, 7, 112, width)}>
         <StatList
-          columns={statColumns(stats.length, size)}
-          columnGap={size === 'desktop' ? '24px' : '20px'}
+          ref={listRef}
+          columns={columns}
+          columnGap={`${gap}px`}
           style={{ rowGap: '12px' }}
         >
           {stats.map((stat) => (
@@ -112,7 +141,7 @@ const Friendly = ({
                   ? '240px'
                   : fluid(260, 26, 380, width)
               }
-              p={fluid(20, 2.2, 32, width)}
+              p={`${cardPadding}px`}
               borderRadius="16px"
               bgColor={card}
             >
@@ -122,7 +151,7 @@ const Friendly = ({
                 suffixScale={0.4}
                 textStyle={{
                   font: fonts.display,
-                  size: fluid(48, 6.6, 104, width),
+                  size: figureFontSize,
                   lineHeight: '0.9',
                   letterSpacing: '-0.05em',
                   color: surface.figure,

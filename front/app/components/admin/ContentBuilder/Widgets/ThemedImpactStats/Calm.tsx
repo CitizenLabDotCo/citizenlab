@@ -3,12 +3,14 @@ import React from 'react';
 import { Box } from '@citizenlab/cl2-component-library';
 import styled from 'styled-components';
 
+import useElementWidth from 'hooks/useElementWidth';
+
 import fluid from '../_themed/fluid';
 import { mix } from '../_themed/palette';
 import { ThemedText, ThemedTitle } from '../_themed/ThemedText';
 
 import Figure from './Figure';
-import { LayoutProps, sizeOf, StatList } from './layout';
+import { figureSize, LayoutProps, sizeOf, StatList } from './layout';
 
 // A lone last card takes the whole row.
 const CalmStatList = styled(StatList)`
@@ -35,6 +37,10 @@ const Area = styled.div<{ area: string }>`
   grid-area: ${({ area }) => area};
 `;
 
+// The design's 53px figures over the 260px cards of four figures on a 1,200px widget. A
+// lone last card spans the row but keeps the others' size.
+const FIGURES = { share: 20.3, min: 36, max: 96 };
+
 // The design's sizes, so they do not come from stylingConsts. In a heading, the opening
 // words are grey and the highlighted ending takes the full text colour.
 const Calm = ({
@@ -48,6 +54,20 @@ const Calm = ({
   stats,
 }: LayoutProps) => {
   const size = sizeOf(width);
+  const { width: listWidth, ref: listRef } =
+    useElementWidth<HTMLUListElement>();
+  const figureFontSize = figureSize({
+    listWidth,
+    // A lone figure's card spans the row.
+    columns: size === 'phone' ? 1 : Math.min(stats.length, 2),
+    gap: 12,
+    padding: 20,
+    // On a phone the figure sits beside its label.
+    row: size === 'phone',
+    sizing: FIGURES,
+    stats,
+    suffixScale: 0.5,
+  });
   const { panel, card, text, greys } = surface;
   const grey = mix(text, greys.small, panel);
 
@@ -100,7 +120,11 @@ const Calm = ({
   );
 
   const cards = (
-    <CalmStatList columns={size === 'phone' ? 1 : 2} columnGap="12px">
+    <CalmStatList
+      ref={listRef}
+      columns={size === 'phone' ? 1 : 2}
+      columnGap="12px"
+    >
       {stats.map((stat) => (
         <Box
           as="li"
@@ -124,7 +148,7 @@ const Calm = ({
             suffixColor={grey}
             textStyle={{
               font: fonts.display,
-              size: fluid(36, 4.4, 64, width),
+              size: figureFontSize,
               lineHeight: '1',
               weight: 500,
               letterSpacing: '-0.03em',
