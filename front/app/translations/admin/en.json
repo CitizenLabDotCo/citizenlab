@@ -351,6 +351,7 @@
   "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.notFound": "The project, folder or space these figures count can no longer be found, so visitors do not see this widget.",
   "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.notOffered": "This figure is not counted for a single project, so visitors do not see this stat.",
   "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.notPublished": "Visitors will see this widget once the project or folder is published. Its figures only count what visitors can see.",
+  "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.notVisibleToAll": "Visitors do not see this widget, because only some people can see this project or folder. Its figures only count what every visitor can see.",
   "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.number": "Number",
   "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.offlineVotes": "Offline votes",
   "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.onlineVotes": "Online votes",
