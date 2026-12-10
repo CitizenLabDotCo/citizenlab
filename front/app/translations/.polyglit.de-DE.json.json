@@ -8244,6 +8244,11 @@
     "verified_at": "2026-03-18T15:41:17.347666Z",
     "verified_by": "Admin"
   },
+  "app.containers.Comments.deleteCommentTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-10T12:48:48.035616Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Comments.deleteReasonDescriptionError": {
     "state": "verified",
     "verified_at": "2026-03-18T15:41:17.347666Z",
@@ -8253,6 +8258,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T15:41:17.347666Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Comments.deleteReasonLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-10T12:48:48.035616Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Comments.deleteReason_inappropriate": {
     "state": "verified",
@@ -8323,6 +8333,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T15:41:17.347666Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Comments.otherDeleteReasonLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-10T12:48:48.035616Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Comments.postInternalComment": {
     "state": "verified",
@@ -14267,6 +14282,11 @@
   "app.designSystem.MethodIllustration.votingTreesResult": {
     "state": "verified",
     "verified_at": "2026-12-07T09:45:04.542950Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.StatTile.tileLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-10T12:48:48.035616Z",
     "verified_by": "Jelena"
   },
   "app.designSystem.TagPicker.searchGroups": {
