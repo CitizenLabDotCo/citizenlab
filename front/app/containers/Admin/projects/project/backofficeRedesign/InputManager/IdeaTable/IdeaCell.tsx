@@ -10,7 +10,6 @@ import VoteProgress from 'design-system/VoteProgress';
 import { IIdeaStatusData } from 'api/idea_statuses/types';
 import { IIdeaData } from 'api/ideas/types';
 
-
 import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
 

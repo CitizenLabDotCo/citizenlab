@@ -1,4 +1,3 @@
-
 import AnnouncementModal from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
