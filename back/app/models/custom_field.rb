@@ -152,7 +152,6 @@ class CustomField < ApplicationRecord
     :linear_scale_label_11_multiloc
   before_validation :generate_key, on: :create
   before_validation :sanitize_description_multiloc
-  after_save :write_assigned_logic
   before_destroy { FormLogic::Store.forget_field!(self) }
   after_create(if: :domicile?) { Area.recreate_custom_field_options }
 
@@ -181,12 +180,13 @@ class CustomField < ApplicationRecord
     @logic
   end
 
-  # Saving the field replaces the rows of its form with this logic and the other fields' logic.
+  # Only changes the logic this object gives, e.g. for an unsaved copy; saving the field doesn't
+  # store it. Logic is saved through IdeaCustomFields::UpdateAllService, which prunes and validates
+  # it for the whole form.
   def logic=(value)
     value = value.to_unsafe_h if value.respond_to?(:to_unsafe_h)
     # String keys, as a jsonb column gives them.
     @logic = value.nil? ? {} : JSON.parse(value.to_json)
-    @logic_assigned = true
   end
 
   def logic?
@@ -195,7 +195,6 @@ class CustomField < ApplicationRecord
 
   def reload(...)
     @logic = nil
-    @logic_assigned = false
     super
   end
 
@@ -495,20 +494,11 @@ class CustomField < ApplicationRecord
     resource.logic_by_field.fetch(id, {}).deep_dup
   end
 
-  def write_assigned_logic
-    return unless @logic_assigned
-
-    @logic_assigned = false
-    return unless resource_type == 'CustomForm' && resource&.persisted?
-    return if previously_new_record? && @logic.blank?
-
-    FormLogic::Store.write_field!(self)
-  end
-
   def initialize_dup(other)
     super
     @logic = other.logic.deep_dup
-    @logic_assigned = false
+    # dup copies the memoized strategy, which belongs to the original field and its input type.
+    @input_type_strategy = nil
   end
 end
 

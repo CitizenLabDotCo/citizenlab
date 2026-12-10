@@ -4,13 +4,36 @@ import { API_PATH, locales } from 'containers/App/constants';
 
 import { pageChanges$, virtualPageViews$ } from 'utils/analytics';
 import { hasSignedInCookie } from 'utils/auth/signedInCookie';
-import fetcher from 'utils/cl-react-query/fetcher';
+import fetcher, { HttpError } from 'utils/cl-react-query/fetcher';
 import { getRoutePattern } from 'utils/getRoutePattern';
 import { ModuleConfiguration } from 'utils/moduleUtils';
 
 let sessionId: string | undefined;
 let previousPathTracked: string | undefined;
 let sessionTracked = false;
+
+// fetch's network error in Chromium, WebKit and Firefox. Matched by prefix:
+// Sentry may append the host, e.g. "Load failed (example.org)".
+const NETWORK_ERROR_MESSAGES = [
+  'Failed to fetch',
+  'Load failed',
+  'NetworkError when attempting to fetch resource.',
+];
+
+const isNetworkError = (error: unknown) =>
+  error instanceof TypeError &&
+  NETWORK_ERROR_MESSAGES.some((message) => error.message.startsWith(message));
+
+// The API finds no session for the visitor, e.g. their IP changed or the
+// session request never arrived.
+const isMissingSession = (error: unknown) =>
+  error instanceof HttpError && error.status === 404;
+
+// Losing a tracking call to either is expected; rethrow anything else.
+export const ignoreExpectedErrors = (error: unknown) => {
+  if (isNetworkError(error) || isMissingSession(error)) return;
+  throw error;
+};
 
 const trackSessionStarted = async (path: string) => {
   // eslint-disable-next-line
@@ -19,6 +42,7 @@ const trackSessionStarted = async (path: string) => {
   const response = await fetch(`${API_PATH}/sessions`, {
     method: 'POST',
     credentials: 'include', // Include cookies (session, auth tokens)
+    keepalive: true, // Ensure tracking finishes after the page unloads
     body: JSON.stringify({
       session: {
         referrer,
@@ -35,6 +59,9 @@ const trackSessionStarted = async (path: string) => {
     return;
   }
 
+  // A failed request has no session to track.
+  if (!response.ok) return;
+
   const data = await response.json();
 
   // In some cases, we don't get data back.
@@ -43,7 +70,7 @@ const trackSessionStarted = async (path: string) => {
 
   // Because the first page view depends on the response of the session creation,
   // we handle it here and ignore the first page view event (see below).
-  trackPageView(path);
+  trackPageView(path).catch(ignoreExpectedErrors);
 };
 
 const upgradeSession = () => {
@@ -51,7 +78,7 @@ const upgradeSession = () => {
     path: `/sessions/current/upgrade`,
     action: 'patch',
     body: {},
-  });
+  }).catch(ignoreExpectedErrors);
 };
 
 const trackPageView = async (path: string) => {
@@ -66,9 +93,11 @@ const trackPageView = async (path: string) => {
 
   const route = getRoutePattern(path);
 
+  // keepalive: survives a redirect, e.g. to an SSO provider.
   await fetcher({
     path: `/sessions/${sessionId}/track_pageview`,
     action: 'post',
+    keepalive: true,
     body: {
       pageview: {
         client_path: path,
@@ -103,16 +132,17 @@ const configuration: ModuleConfiguration = {
 
       if (hasLocale(strippedPath)) {
         if (!sessionTracked) {
-          trackSessionStarted(strippedPath); // This will also track the first page view
+          // This will also track the first page view
+          trackSessionStarted(strippedPath).catch(ignoreExpectedErrors);
           sessionTracked = true;
         } else {
-          trackPageView(strippedPath);
+          trackPageView(strippedPath).catch(ignoreExpectedErrors);
         }
       }
     });
 
     virtualPageViews$.subscribe((path) => {
-      trackPageView(path);
+      trackPageView(path).catch(ignoreExpectedErrors);
     });
 
     // Upgrade the session when a visitor signs in, not when a user who was already

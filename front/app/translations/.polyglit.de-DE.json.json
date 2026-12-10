@@ -894,6 +894,11 @@
     "verified_at": "2026-10-29T14:20:32.867454Z",
     "verified_by": "Jelena"
   },
+  "app.components.CustomFieldsForm.clickOnMapToAddMultiplePins3": {
+    "state": "verified",
+    "verified_at": "2026-12-09T16:17:56.327947Z",
+    "verified_by": "stephanie"
+  },
   "app.components.CustomFieldsForm.clickOnMapToAddOrType": {
     "state": "verified",
     "verified_at": "2026-03-18T15:41:17.347666Z",
@@ -6004,7 +6009,6 @@
     "verified_at": "2026-03-18T15:41:17.347666Z",
     "verified_by": "Admin"
   },
-
   "app.components.formBuilder.pageNotInForm": {
     "state": "verified",
     "verified_at": "2026-12-02T08:49:52.077596Z",

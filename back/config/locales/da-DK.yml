@@ -187,6 +187,24 @@ da-DK:
       logic_if_not_answered_go_to: Hvis du ikke besvarede spørgsmål %{question}, skal du gå videre til <strong>%{section}</strong> næste.
       logic_no_further_questions: Baseret på dine svar behøver du <strong>ikke</strong> besvare flere spørgsmål.
       logic_section: Afsnit %{letter}
+      logic_show_question_if_absent: Besvar kun dette spørgsmål, hvis du <strong>ikke</strong> har besvaret spørgsmål %{question}.
+      logic_show_question_if_answered_option: Besvar kun dette spørgsmål, hvis du har svaret <strong>%{option}</strong> på spørgsmål %{question}.
+      logic_show_question_if_answered_other_than_option: Besvar kun dette spørgsmål, hvis du har besvaret spørgsmål %{question}, men <strong>ikke</strong> med <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Besvar kun dette spørgsmål, hvis du har markeret alle disse for spørgsmål %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Besvar kun dette spørgsmål, hvis du har markeret mindst ét af disse for spørgsmål %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Besvar kun dette spørgsmål, hvis du har besvaret spørgsmål %{question}, men ikke med nogen af disse: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Besvar kun dette spørgsmål, hvis dit svar på spørgsmål %{question} var et af disse: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Besvar kun dette spørgsmål, hvis du har besvaret spørgsmål %{question}.
+      logic_show_question_if_ticked_option: Besvar kun dette spørgsmål, hvis du har markeret <strong>%{option}</strong> for spørgsmål %{question}.
+      logic_show_section_if_absent: Udfyld kun denne sektion, hvis du <strong>ikke</strong> besvarede spørgsmål %{question}.
+      logic_show_section_if_answered_option: Udfyld kun denne sektion, hvis du svarede <strong>%{option}</strong> på spørgsmål %{question}.
+      logic_show_section_if_answered_other_than_option: Udfyld kun denne sektion, hvis du har besvaret spørgsmål %{question}, men <strong>ikke</strong> med <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Udfyld kun denne sektion, hvis du har markeret alle disse for spørgsmål %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Udfyld kun denne sektion, hvis du har markeret mindst én af disse for spørgsmål %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Udfyld kun denne sektion, hvis du har besvaret spørgsmål %{question}, men ikke med nogen af disse: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Udfyld kun denne sektion, hvis dit svar på spørgsmål %{question} var et af disse: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Udfyld kun denne sektion, hvis du har besvaret spørgsmål %{question}.
+      logic_show_section_if_ticked_option: Udfyld kun denne sektion, hvis du har markeret <strong>%{option}</strong> for spørgsmål %{question}.
       matrix_print_description: Marker en cirkel for hver række med et kryds for at angive din præference.
       multipoint_print_description: Sæt venligst et kryds på kortet herunder for hver lokation, du ønsker at tilføje.
       optional: valgfrit
@@ -427,6 +445,15 @@ da-DK:
       manual_votes: Offline-stemmer
       neutral_reactions_count: Usikker
       participants: Deltagere
+      participation_device_browser: Deltagerens browser
+      participation_device_hash: Deltagerens enheds-id
+      participation_device_os: Deltagerens operativsystem
+      participation_device_type: Deltagerens enhedstype
+      participation_location_city: Deltagerens by
+      participation_location_country: Deltagerens land
+      participation_location_latitude: Deltagerens breddegrad
+      participation_location_longitude: Deltagerens længdegrad
+      participation_location_region: Deltagerens region
       picks: Udvalgt
       project: '{tenantName, select, DeloitteDK {Verdensmål} other {Projekt}}'
       published_at: Udgivet på
@@ -437,3 +464,4 @@ da-DK:
       title: Titel
       user_data: Brugerdata
       votes_count: Afstemninger
+    no_phase_sheet: Ingen fase

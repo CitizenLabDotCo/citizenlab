@@ -5,9 +5,11 @@ module IdeaCustomFields
     # Lowercase only: the database stores ids in lowercase, and logic must point to them as stored.
     UUID_FORMAT = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/
 
-    # The engine can run more than the builder can show (groups, gt/gte/lt/lte, contains_all,
-    # several options in one jump). Until the builder shows it, saving refuses it, so that API
-    # and MCP clients can't create logic that admins can't see or edit.
+    # Saving accepts exactly the logic the form builder can show and edit, also from the API and
+    # MCP, so admins never get logic they can't see or change. The engine can run more (groups,
+    # gt/gte/lt/lte, contains_all, several options in one jump); none of it is supported for now.
+    # To support one, add it to the builder and allow it here in the same change, so the two
+    # always match.
     BUILDER_OPERATORS = %w[one_of contains_any eq none_of contains_other_than present absent].freeze
     SINGLE_OPTION_OPERATORS = %w[one_of contains_any].freeze
 
@@ -330,8 +332,8 @@ module IdeaCustomFields
       @errors[field_index.to_s][:statements][statement_index.to_s] = statements_errors
     end
 
-    # Logic in the engine's format: a page has `jumps` and `next`. Questions don't have logic of
-    # their own yet. A field that isn't sent keeps its logic.
+    # Logic in the engine's format: a page has `jumps`, `next` and `display`, a question has
+    # `display`. A field that isn't sent keeps its logic.
     def update_logic!
       fields = IdeaCustomFieldsService.new(@custom_form).all_fields
       logic = fields.each_with_object({}) do |field, result|
@@ -340,6 +342,7 @@ module IdeaCustomFields
       end
       logic = FormLogic::Pruner.new(fields).call(logic)
       logic = drop_unsupported_jumps(logic, fields)
+      logic = drop_display(logic) unless display_conditions_allowed?
 
       logic_errors = logic_errors(fields, logic)
       if logic_errors.any?
@@ -380,14 +383,17 @@ module IdeaCustomFields
         field = fields_by_id[field_id]
         next unless field && field_logic.is_a?(Hash)
 
-        field_errors = field.page? ? jump_errors(field_logic) : field_logic.keys.map { |key| { error: :unknown_key, path: key } }
-        (errors[field_id] ||= []).concat(field_errors) if field_errors.any?
+        field_errors = field.page? ? jump_errors(field_logic) : (field_logic.keys - ['display']).map { |key| { error: :unknown_key, path: key } }
+        field_errors += display_errors(field_logic)
+        # The Validator and the builder checks both refuse a negated condition.
+        (errors[field_id] ||= []).concat(field_errors).uniq! if field_errors.any?
       end
       errors
     end
 
-    # A jump's condition is one the builder can show: a single condition with an operator and
-    # value the builder offers. Malformed conditions are left to FormLogic::Validator.
+    # A jump's condition must be one the builder can show: a single condition with an operator
+    # and value the builder offers (see BUILDER_OPERATORS). Malformed conditions are left to
+    # FormLogic::Validator.
     def jump_errors(page_logic)
       return [] unless page_logic['jumps'].is_a?(Array)
 
@@ -403,6 +409,19 @@ module IdeaCustomFields
       end
     end
 
+    # A display condition must be one the builder can show: a single condition with an operator
+    # of its "Show this question/page when" control (FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS).
+    def display_errors(field_logic)
+      condition = field_logic['display']
+      return [] unless condition.is_a?(Hash)
+      return [{ error: :unsupported_condition, path: 'display' }] if condition.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
+
+      operator = condition['op']
+      return [] unless FormLogic::Conditions::OPERATORS.include?(operator) && FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS.exclude?(operator)
+
+      [{ error: :unsupported_operator, path: 'display', value: operator }]
+    end
+
     # [code, value] or nil.
     def builder_error(leaf)
       return [:unsupported_condition] if leaf.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
@@ -413,6 +432,15 @@ module IdeaCustomFields
       values = leaf['value']
       single_option = !values.is_a?(Array) || values.empty? || (values.one? && values.first.is_a?(String))
       [:unsupported_value, values] if SINGLE_OPTION_OPERATORS.include?(operator) && !single_option
+    end
+
+    def display_conditions_allowed?
+      @custom_form.participation_context.pmethod.supports_form_logic? &&
+        AppConfiguration.instance.feature_activated?('advanced_survey_logic')
+    end
+
+    def drop_display(logic)
+      logic.transform_values { |field_logic| field_logic.is_a?(Hash) ? field_logic.except('display') : field_logic }
     end
 
     def update_form!

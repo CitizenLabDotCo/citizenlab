@@ -104,7 +104,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
   describe '#attach_logic_instructions' do
     context 'page-level logic pointing to another page' do
       before do
-        page1.update!(logic: { 'next' => page2.id })
+        store_field_logic(page1, { 'next' => page2.id })
       end
 
       it 'generates a "go to section" instruction' do
@@ -119,7 +119,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
     context 'page-level logic pointing to end page' do
       before do
-        page1.update!(logic: { 'next' => 'end' })
+        store_field_logic(page1, { 'next' => 'end' })
       end
 
       it 'generates a "no further questions" instruction' do
@@ -134,7 +134,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
     context 'jumps on a question' do
       before do
-        page1.update!(logic: { 'jumps' => [
+        store_field_logic(page1, { 'jumps' => [
           jump(select_field, :one_of, [select_field.options.second.id], goto: 'end'),
           jump(select_field, :one_of, [select_field.options.first.id], goto: page2)
         ] })
@@ -163,7 +163,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       end
 
       before do
-        page1.update!(logic: { 'jumps' => [
+        store_field_logic(page1, { 'jumps' => [
           jump(second_select_field, :one_of, [second_select_field.options.second.id], goto: 'end'),
           jump(select_field, :one_of, [select_field.options.first.id], goto: page2)
         ] })
@@ -231,8 +231,8 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       let!(:page3) { create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Third page' }).tap { |page| page.insert_at(end_page.ordering) } }
 
       it 'describes a jump on an option and a page default that go to it' do
-        page1.update!(logic: { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: page3)] })
-        page2.update!(logic: { 'next' => page3.id })
+        store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: page3)] })
+        store_field_logic(page2, { 'next' => page3.id })
         fields = build_field_hashes
         generator.attach_logic_instructions(fields)
 
@@ -247,7 +247,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         (3..28).each do |number|
           select_field.options.create!(key: "option_#{number}", title_multiloc: { 'en' => "Option #{number}" })
         end
-        page1.update!(logic: { 'jumps' => [
+        store_field_logic(page1, { 'jumps' => [
           jump(select_field, :one_of, [select_field.options[27].id], goto: 'end'),
           jump(select_field, :one_of, [select_field.options[26].id], goto: page2)
         ] })
@@ -268,7 +268,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       end
 
       it 'prints the instructions in option order, not in the order the jumps are stored' do
-        page1.update!(logic: { 'jumps' => [
+        store_field_logic(page1, { 'jumps' => [
           jump(select_field, :one_of, [select_field.options[25].id], goto: 'end'),
           jump(select_field, :one_of, [select_field.options[26].id], goto: page2),
           jump(select_field, :one_of, [select_field.options[1].id], goto: page2)
@@ -318,6 +318,75 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
           expect(field[:logic_instructions]).to be_nil
         end
       end
+    end
+  end
+
+  describe '#attach_display_instructions' do
+    let(:red) { select_field.options.first }
+    let(:blue) { select_field.options.second }
+
+    def display_instruction(field, condition)
+      store_field_logic(field, { 'display' => condition })
+      fields = build_field_hashes_from(IdeaCustomFieldsService.new(custom_form).printable_fields)
+      described_class.new(IdeaCustomFieldsService.new(custom_form).printable_fields, all_fields, 'en').attach_display_instructions(fields)
+      fields.find { |f| f[:id] == field.id }[:display_instruction]
+    end
+
+    it 'describes a condition on one answer' do
+      expect(display_instruction(text_field, { 'field' => select_field.id, 'op' => 'one_of', 'value' => [red.id] }))
+        .to eq '<em>Only answer this question if you answered <strong>A</strong> for Question 1.</em>'
+    end
+
+    it 'lists the answers of a condition on several answers' do
+      expect(display_instruction(text_field, { 'field' => select_field.id, 'op' => 'one_of', 'value' => [red.id, blue.id] }))
+        .to eq '<em>Only answer this question if your answer to Question 1 was one of: <strong>A, B</strong>.</em>'
+    end
+
+    it 'describes a condition that excludes an answer' do
+      expect(display_instruction(text_field, { 'field' => select_field.id, 'op' => 'none_of', 'value' => [blue.id] }))
+        .to eq '<em>Only answer this question if you answered Question 1, but <strong>not</strong> with <strong>B</strong>.</em>'
+    end
+
+    it 'describes whether a question was answered' do
+      expect(display_instruction(text_field, { 'field' => select_field.id, 'op' => 'absent' }))
+        .to eq '<em>Only answer this question if you <strong>did not</strong> answer Question 1.</em>'
+    end
+
+    it 'describes the condition of a page as one of its section' do
+      expect(display_instruction(page2, { 'field' => select_field.id, 'op' => 'present' }))
+        .to eq '<em>Only fill in this section if you answered Question 1.</em>'
+    end
+
+    it 'describes ticked options and scale values' do
+      multiselect = create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' })
+      multiselect.insert_at(2)
+      scale = create(:custom_field_linear_scale, resource: custom_form, maximum: 5, title_multiloc: { 'en' => 'How often?' })
+      scale.insert_at(3)
+      options = multiselect.options.order(:ordering)
+
+      expect(display_instruction(text_field, { 'field' => multiselect.id, 'op' => 'contains_all', 'value' => options.map(&:id) }))
+        .to eq '<em>Only answer this question if you ticked all of these for Question 2: <strong>A, B</strong>.</em>'
+      expect(display_instruction(text_field, { 'field' => multiselect.id, 'op' => 'contains_any', 'value' => [options.second.id] }))
+        .to eq '<em>Only answer this question if you ticked <strong>B</strong> for Question 2.</em>'
+      expect(display_instruction(text_field, { 'field' => scale.id, 'op' => 'one_of', 'value' => [4, 5] }))
+        .to eq '<em>Only answer this question if your answer to Question 3 was one of: <strong>4, 5</strong>.</em>'
+    end
+
+    it 'leaves out conditions the form builder does not make' do
+      scale = create(:custom_field_linear_scale, resource: custom_form, maximum: 5, title_multiloc: { 'en' => 'How often?' })
+      scale.insert_at(2)
+
+      expect(display_instruction(text_field, { 'field' => scale.id, 'op' => 'gte', 'value' => 4 })).to be_nil
+      expect(display_instruction(text_field, { 'all' => [
+        { 'field' => select_field.id, 'op' => 'present' }, { 'field' => scale.id, 'op' => 'present' }
+      ] })).to be_nil
+    end
+
+    it 'does not attach any instruction without display conditions' do
+      fields = build_field_hashes
+      generator.attach_display_instructions(fields)
+
+      expect(fields.pluck(:display_instruction)).to all(be_nil)
     end
   end
 

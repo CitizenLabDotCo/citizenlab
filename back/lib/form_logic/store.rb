@@ -4,9 +4,9 @@ module FormLogic
   # The engine's logic as rows (FormLogicRule, FormLogicCondition, FormLogicConditionOption), so
   # that every page, question and option it refers to is a foreign key.
   #
-  # Rows are flat: a rule has a list of conditions combined with `match` (all or any). Several
-  # display or required_if rules on one question combine with OR. A page's jumps are ordered by
-  # `position` and the first one that matches wins; a jump without conditions is the page default.
+  # Rows are flat: a rule has a list of conditions combined with `match` (all or any). Which
+  # column owns a rule (`jump_from_page_id` for jumps, `field_id` for display and required_if,
+  # also a page's display) is explained with examples in FormLogicRule.
   #
   # The form builder, the API and `CustomField#logic` use the engine's logic of one page or
   # question: `read` gives it for every field of a form, `write!` stores it.
@@ -14,15 +14,6 @@ module FormLogic
     class UnsupportedLogic < StandardError; end
 
     module_function
-
-    # Replaces the form's rows with the field's logic, and the logic of the other fields as the
-    # rows have it.
-    def write_field!(field)
-      form = field.resource
-      logic = read(form)
-      field.logic.present? ? logic[field.id] = field.logic : logic.delete(field.id)
-      write!(form, CustomField.where(resource: form).includes(:options).order(:ordering).to_a, logic)
-    end
 
     # Replaces the form's rows with `logic`: engine logic keyed by the id of the page or question
     # it belongs to.
@@ -38,8 +29,9 @@ module FormLogic
         .includes(conditions: { condition_options: :option }).to_a
       logic = {}
       end_page_id = (CustomField.where(resource_type: 'CustomForm', resource_id: form_id(form), input_type: 'page', key: 'form_end').pick(:id) if rules.any?(&:target_page_id))
-      rules.select(&:page_id).group_by(&:page_id).each { |page_id, jumps| logic[page_id] = read_page(jumps, end_page_id) }
-      rules.select(&:field_id).group_by(&:field_id).each { |field_id, rules_of_field| logic[field_id] = read_question(rules_of_field) }
+      rules.select(&:jump_from_page_id).group_by(&:jump_from_page_id).each { |page_id, jumps| logic[page_id] = read_page(jumps, end_page_id) }
+      # A page's display rules are owned by the page as a field, next to its jumps.
+      rules.select(&:field_id).group_by(&:field_id).each { |field_id, rules_of_field| (logic[field_id] ||= {}).merge!(read_question(rules_of_field)) }
       logic
     end
 
@@ -138,7 +130,8 @@ module FormLogic
           owner = @fields_by_id[owner_id]
           next unless owner
 
-          owner.page? ? write_page(owner, owner_logic) : write_question(owner, owner_logic)
+          write_page(owner, owner_logic) if owner.page?
+          write_display_rules(owner, owner_logic)
         end
       end
 
@@ -153,7 +146,7 @@ module FormLogic
           next if condition && !conditions
 
           rule = FormLogicRule.create!(
-            form_id: @form.id, page_id: page.id, action: 'jump', position: position,
+            form_id: @form.id, jump_from_page_id: page.id, action: 'jump', position: position,
             match: conditions&.first || 'all', **target(page, goto)
           )
           write_conditions(rule, conditions&.last || [])
@@ -161,8 +154,10 @@ module FormLogic
         end
       end
 
-      def write_question(question, logic)
-        %w[display required_if].each do |action|
+      # Display rules of a page or question, and required_if rules of a question.
+      def write_display_rules(owner, logic)
+        actions = owner.page? ? %w[display] : %w[display required_if]
+        actions.each do |action|
           next unless logic[action]
 
           # Rules of one action combine with OR, so an `any` of groups is one rule per group.
@@ -171,7 +166,7 @@ module FormLogic
             conditions = flatten(group)
             next unless conditions
 
-            rule = FormLogicRule.create!(form_id: @form.id, field_id: question.id, action: action, position: position, match: conditions.first)
+            rule = FormLogicRule.create!(form_id: @form.id, field_id: owner.id, action: action, position: position, match: conditions.first)
             write_conditions(rule, conditions.last)
           end
         end

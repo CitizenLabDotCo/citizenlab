@@ -44,6 +44,8 @@ type BaseResult = {
   customFieldId: string;
   required: boolean;
   hidden: boolean;
+  // Only respondents whose answers matched its display condition saw it.
+  shownForSomeAnswers?: true;
   totalResponseCount: number;
   totalPickCount: number;
   questionResponseCount: number;

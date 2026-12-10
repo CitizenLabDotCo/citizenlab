@@ -189,6 +189,24 @@ pl-PL:
       logic_if_not_answered_go_to: Jeśli nie odpowiedziałeś(-aś) na pytanie %{question}, przejdź następnie do <strong>%{section}</strong>.
       logic_no_further_questions: Na podstawie Twoich odpowiedzi <strong>nie musisz</strong> odpowiadać na dalsze pytania.
       logic_section: Sekcja %{letter}
+      logic_show_question_if_absent: Odpowiedz na to pytanie tylko wtedy, gdy <strong>nie</strong> udzielono odpowiedzi na Pytanie %{question}.
+      logic_show_question_if_answered_option: Odpowiedz na to pytanie tylko wtedy, gdy wybrano opcję <strong>%{option}</strong> w Pytaniu %{question}.
+      logic_show_question_if_answered_other_than_option: Odpowiedz na to pytanie tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale <strong>nie</strong> wybrano opcji <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Odpowiedz na to pytanie tylko wtedy, gdy zaznaczono wszystkie poniższe opcje w Pytaniu %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Odpowiedz na to pytanie tylko wtedy, gdy zaznaczono co najmniej jedną z poniższych opcji w pytaniu %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Odpowiedz na to pytanie tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale nie wybrano żadnej z opcji: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Odpowiedz na to pytanie tylko wtedy, gdy odpowiedzią na Pytanie %{question} była jedna z opcji: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Odpowiedz na to pytanie tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}.
+      logic_show_question_if_ticked_option: Odpowiedz na to pytanie tylko wtedy, gdy zaznaczono opcję <strong>%{option}</strong> w Pytaniu %{question}.
+      logic_show_section_if_absent: Wypełnij tę sekcję tylko wtedy, gdy <strong>nie</strong> udzielono odpowiedzi na pytanie %{question}.
+      logic_show_section_if_answered_option: Wypełnij tę sekcję tylko wtedy, gdy wybrano odpowiedź <strong>%{option}</strong> w pytaniu %{question}.
+      logic_show_section_if_answered_other_than_option: Wypełnij tę sekcję tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale <strong>nie</strong> wybrano opcji <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Wypełnij tę sekcję tylko wtedy, gdy zaznaczono wszystkie poniższe opcje w Pytaniu %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Wypełnij tę sekcję tylko wtedy, gdy zaznaczono przynajmniej jedną z poniższych opcji w Pytaniu %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Wypełnij tę sekcję tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale nie wybrano żadnej z opcji: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Wypełnij tę sekcję tylko wtedy, gdy odpowiedzią na Pytanie %{question} była jedna z opcji: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Wypełnij tę sekcję tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}.
+      logic_show_section_if_ticked_option: Wypełnij tę sekcję tylko wtedy, gdy zaznaczono opcję <strong>%{option}</strong> w Pytaniu %{question}.
       matrix_print_description: Dla każdego rzędu zaznacz jedno kółko krzyżykiem, aby wskazać swoje preferencje.
       multipoint_print_description: Prosimy o zaznaczenie znakiem X na poniższej mapie każdej lokalizacji, którą chcesz dodać.
       optional: opcjonalny
@@ -442,6 +460,15 @@ pl-PL:
       manual_votes: Głosowania offline
       neutral_reactions_count: Nie jestem pewien
       participants: Uczestnicy
+      participation_device_browser: Przeglądarka uczestnika
+      participation_device_hash: Identyfikator urządzenia uczestnika
+      participation_device_os: System operacyjny uczestnika
+      participation_device_type: Typ urządzenia uczestnika
+      participation_location_city: Miasto uczestnika
+      participation_location_country: Kraj uczestnika
+      participation_location_latitude: Szerokość geograficzna uczestnika
+      participation_location_longitude: Długość geograficzna uczestnika
+      participation_location_region: Region uczestnika
       picks: Wybieraki
       project: Projekt
       published_at: Opublikowane
@@ -452,3 +479,4 @@ pl-PL:
       title: Tytuł
       user_data: Dane użytkownika
       votes_count: Głosy
+    no_phase_sheet: Brak etapu

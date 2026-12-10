@@ -308,6 +308,10 @@ namespace :cl2_back do
           enabled: false,
           allowed: false
         },
+        participation_device_tracking: {
+          enabled: false,
+          allowed: false
+        },
         spaces: {
           enabled: true,
           allowed: true
@@ -340,6 +344,10 @@ namespace :cl2_back do
         },
         project_backoffice_redesign: {
           enabled: false,
+          allowed: true
+        },
+        advanced_survey_logic: {
+          enabled: true,
           allowed: true
         },
         userjot: {

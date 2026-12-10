@@ -22,10 +22,6 @@ class StatReactionPolicy < ApplicationPolicy
     end
   end
 
-  def reactions_count?
-    show_stats?
-  end
-
   def reactions_by_topic?
     show_stats?
   end
