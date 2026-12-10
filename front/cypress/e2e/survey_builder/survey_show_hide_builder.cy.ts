@@ -185,7 +185,7 @@ describe('Survey builder: show/hide conditions', () => {
       cy.dataCy('e2e-display-condition-question').select(toppingsField.id);
       cy.dataCy('e2e-display-condition-operator')
         .find('option[value="none_of"]')
-        .should('have.text', "is answered, but doesn't include");
+        .should('have.text', 'is answered, but includes none of');
       cy.dataCy('e2e-display-condition-operator').select('none_of');
       cy.dataCy('e2e-display-condition').should('contain', 'Cheese');
       cy.get(`#display-condition-answers-${anythingElse.id}`).type(

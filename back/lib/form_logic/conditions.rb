@@ -18,7 +18,7 @@ module FormLogic
   #   eq                    the answer is this value
   #   one_of                a single answer in the list
   #   none_of               an answer without any value of the list: a single answer not in it,
-  #                         or a non-empty list answer (multi-select) with none of it
+  #                         or a non-empty list answer (multi-select) of values, none of it
   #   contains_any          a list answer with at least one of the list
   #   contains_all          a list answer with every one of the list
   #   contains_other_than   a list answer with at least one value not in the list
@@ -90,7 +90,7 @@ module FormLogic
       return false unless scalar_list?(expected)
 
       if value.is_a?(Array)
-        present?(value) && value.none? { |v| expected.include?(v) }
+        present?(value) && scalar_list?(value) && value.none? { |v| expected.include?(v) }
       else
         present_scalar?(value) && expected.exclude?(value)
       end
