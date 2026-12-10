@@ -102,4 +102,125 @@ export default defineMessages({
     defaultMessage:
       'The figures could not be loaded, so visitors do not see this widget right now.',
   },
+  eyebrow: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.eyebrow',
+    defaultMessage: 'Eyebrow',
+  },
+  title: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.title',
+    defaultMessage: 'Heading',
+  },
+  titleHighlight: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.titleHighlight',
+    defaultMessage: 'Highlighted ending',
+  },
+  titleHighlightHint: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.titleHighlightHint',
+    defaultMessage: 'Shown after the heading and set apart from it.',
+  },
+  footnote: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.footnote',
+    defaultMessage: 'Footnote',
+  },
+  scope: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.scope',
+    defaultMessage: 'What the figures count',
+  },
+  scopePlatform: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.scopePlatform',
+    defaultMessage: 'The whole platform',
+  },
+  scopePublication: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.scopePublication',
+    defaultMessage: 'One project or folder',
+  },
+  scopeSpace: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.scopeSpace',
+    defaultMessage: 'One space',
+  },
+  projectOrFolder: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.projectOrFolder',
+    defaultMessage: 'Project or folder',
+  },
+  space: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.space',
+    defaultMessage: 'Space',
+  },
+  pageProjectScope: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.pageProjectScope',
+    defaultMessage: 'The figures count this project.',
+  },
+  pageFolderScope: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.pageFolderScope',
+    defaultMessage: 'The figures count this folder.',
+  },
+  stats: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.stats',
+    defaultMessage: 'Stats',
+  },
+  statNumber: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.statNumber',
+    defaultMessage: 'Stat {number}',
+  },
+  liveSource: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.liveSource',
+    defaultMessage: 'Live figure',
+  },
+  typedSource: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.typedSource',
+    defaultMessage: 'Typed number',
+  },
+  figure: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.figure',
+    defaultMessage: 'Figure',
+  },
+  status: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.status',
+    defaultMessage: 'Status',
+  },
+  number: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.number',
+    defaultMessage: 'Number',
+  },
+  suffix: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.suffix',
+    defaultMessage: 'After the number',
+  },
+  suffixHint: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.suffixHint',
+    defaultMessage: 'Short, such as +. Not translated.',
+  },
+  label: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.label',
+    defaultMessage: 'Label',
+  },
+  subline: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.subline',
+    defaultMessage: 'Short line under the label',
+  },
+  addStat: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.addStat',
+    defaultMessage: 'Add a stat',
+  },
+  moveUp: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.moveUp',
+    defaultMessage: 'Move stat {number} up',
+  },
+  moveDown: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.moveDown',
+    defaultMessage: 'Move stat {number} down',
+  },
+  removeStat: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.removeStat',
+    defaultMessage: 'Remove stat {number}',
+  },
+  liveHint: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.liveHint',
+    defaultMessage: 'Live figures are counted again every few minutes.',
+  },
+  notOffered: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.notOffered',
+    defaultMessage:
+      'This figure is not counted for a single project, so visitors do not see this stat.',
+  },
 });

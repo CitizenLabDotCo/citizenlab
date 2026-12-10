@@ -33,6 +33,7 @@ import {
 import ImpactStatsView from './ImpactStatsView';
 import { ViewStat } from './layout';
 import messages from './messages';
+import Settings from './Settings';
 import { ThemedImpactStatsProps } from './types';
 
 // Only asked for while the real scope is not known yet, and then not sent.
@@ -151,6 +152,9 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
 };
 
 ThemedImpactStats.craft = {
+  related: {
+    settings: Settings,
+  },
   custom: {
     title: messages.impactStatsTitle,
   },
