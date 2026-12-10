@@ -12589,6 +12589,11 @@
     "verified_at": "2026-09-17T11:58:59.316498Z",
     "verified_by": "eva@govocal.com"
   },
+  "app.containers.Admin.projects.project.notificationsOnSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-10T12:59:37.750378Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.observationFormTitle": {
     "state": "verified",
     "verified_at": "2026-10-28T15:55:51.849357Z",
