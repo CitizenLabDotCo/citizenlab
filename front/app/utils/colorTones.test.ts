@@ -1,5 +1,6 @@
 import {
   accentFill,
+  accentOnDark,
   accentOnLight,
   contrastRatio,
   generateTones,
@@ -83,13 +84,13 @@ describe('pickLabelColor', () => {
 
 // The design's default brands and test brands: Primary, Secondary, Text, and the accents
 // its script picks for them.
-const DESIGN_ACCENTS: [string, string, string, string, string][] = [
-  ['#0f4033', '#dcf58b', '#0f4033', '#5b6c0c', '#dcf58b'],
-  ['#12312f', '#f0562b', '#161a19', '#f0562b', '#fed5c9'],
-  ['#14284b', '#f2bf4f', '#14284b', '#7e5d08', '#f2bf4f'],
-  ['#4008ce', '#a24908', '#2f2f2f', '#a24908', '#fed6c2'],
-  ['#0a5159', '#008292', '#333333', '#008292', '#bce9f1'],
-  ['#c8102e', '#14284b', '#2b2b2b', '#14284b', '#d3e1f8'],
+const DESIGN_ACCENTS: [string, string, string, string, string, string][] = [
+  ['#0f4033', '#dcf58b', '#0f4033', '#5b6c0c', '#dcf58b', '#dcf58b'],
+  ['#12312f', '#f0562b', '#161a19', '#f0562b', '#fed5c9', '#f0562b'],
+  ['#14284b', '#f2bf4f', '#14284b', '#7e5d08', '#f2bf4f', '#f2bf4f'],
+  ['#4008ce', '#a24908', '#2f2f2f', '#a24908', '#fed6c2', '#fed6c2'],
+  ['#0a5159', '#008292', '#333333', '#008292', '#bce9f1', '#008292'],
+  ['#c8102e', '#14284b', '#2b2b2b', '#14284b', '#d3e1f8', '#d3e1f8'],
 ];
 
 const tonesOf = (hex: string): Tones => {
@@ -98,14 +99,32 @@ const tonesOf = (hex: string): Tones => {
   return tones;
 };
 
-describe('accentOnLight and accentFill', () => {
+describe('accentOnLight, accentFill and accentOnDark', () => {
   it.each(DESIGN_ACCENTS)(
     'match the design for %s and %s',
-    (primary, secondary, text, onLight, fill) => {
+    (primary, secondary, text, onLight, fill, onDark) => {
       expect(accentOnLight(tonesOf(primary), tonesOf(secondary))).toBe(onLight);
       expect(accentFill(tonesOf(primary), tonesOf(secondary), text)).toBe(fill);
+      expect(accentOnDark(tonesOf(primary), tonesOf(secondary))).toBe(onDark);
     }
   );
+});
+
+// The label colour on the Deep tone is the design's --p-on-deep, the text of a dark panel.
+const DESIGN_ON_DEEP: [string, string][] = [
+  ['#0f4033', '#ecf6f2'],
+  ['#12312f', '#eef5f4'],
+  ['#14284b', '#eef4fd'],
+  ['#4008ce', '#f1f3ff'],
+  ['#0a5159', '#eaf6f8'],
+  ['#c8102e', '#ffefee'],
+];
+
+describe('pickLabelColor on the Deep tone', () => {
+  it.each(DESIGN_ON_DEEP)('matches the design for %s', (primary, onDeep) => {
+    const tones = tonesOf(primary);
+    expect(pickLabelColor(tones.deep, tones.exact)).toBe(onDeep);
+  });
 });
 
 describe('contrastRatio', () => {

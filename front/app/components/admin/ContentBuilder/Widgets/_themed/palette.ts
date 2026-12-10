@@ -2,8 +2,10 @@ import { useTheme } from 'styled-components';
 
 import {
   accentFill,
+  accentOnDark,
   accentOnLight,
   generateTones,
+  pickLabelColor,
   Tones,
 } from 'utils/colorTones';
 
@@ -15,6 +17,9 @@ export type WidgetPalette = {
   text: string;
   accentOnLight: string;
   accentFill: string;
+  // Text, and a mark, on a Primary Deep panel.
+  onDeep: string;
+  accentOnDark: string;
 };
 
 // Null when a colour is a value the tones cannot be worked out from, such as `transparent`.
@@ -34,6 +39,8 @@ export const getWidgetPalette = (
     text,
     accentOnLight: accentOnLight(primary, secondary),
     accentFill: accentFill(primary, secondary, text),
+    onDeep: pickLabelColor(primary.deep, primary.exact),
+    accentOnDark: accentOnDark(primary, secondary),
   };
 };
 

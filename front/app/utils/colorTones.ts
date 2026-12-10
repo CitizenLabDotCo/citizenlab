@@ -160,6 +160,13 @@ export const accentOnLight = (primary: Tones, secondary: Tones) =>
     ? secondary.exact
     : secondary.mid;
 
+// A small mark on a dark panel (Primary Deep): Secondary if it shows on Deep, else its Soft
+// tone, which always does.
+export const accentOnDark = (primary: Tones, secondary: Tones) =>
+  contrastRatio(secondary.exact, primary.deep) >= 3
+    ? secondary.exact
+    : secondary.soft;
+
 // A fill that text sits on (the highlight behind a heading's last words): Secondary if
 // the text and the Deep tone both read on it, else its Soft tone.
 export const accentFill = (primary: Tones, secondary: Tones, text: string) =>
