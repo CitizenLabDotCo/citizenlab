@@ -157,6 +157,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
       tracking_and_caches: %w[
         Activity
         IdeaExposure
+        IdeaSource
         ImpactTracking::Pageview
         ImpactTracking::Salt
         ImpactTracking::Session
