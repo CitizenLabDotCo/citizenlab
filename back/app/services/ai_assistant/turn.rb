@@ -28,7 +28,6 @@ module AIAssistant
       @conversation = conversation
       @user = conversation.user
       @surface = Surface.for(conversation)
-      @rounds = 0
       @reply_tool_calls = {}
       @usage = Hash.new(0)
       @stopped_because = 'failed'
@@ -43,6 +42,10 @@ module AIAssistant
       end
 
       unless ended?
+        @rounds = rounds_used
+        # Only when a worker stopped while the calls of the last round ran.
+        raise RoundCapReachedError if @rounds >= MAX_ROUNDS
+
         llm = LLMSelector.new.llm_class_for_use_case('ai_assistant').new
         @run_record = conversation.runs.create!(kind: run_kind, model: llm.model)
         chat = build_chat(llm)
@@ -89,6 +92,11 @@ module AIAssistant
 
       last_message = conversation.messages.last
       last_message.assistant? && last_message.tool_calls.none?
+    end
+
+    # A retried job continues the turn, so the replies of the attempts before it count too.
+    def rounds_used
+      conversation.messages.assistant.where(created_at: conversation.turn_started_at..).count
     end
 
     def run_kind

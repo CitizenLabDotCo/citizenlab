@@ -213,6 +213,34 @@ describe AIAssistant::Turn do
     expect(AIAssistant::Run.sole.stopped_because).to eq('done')
   end
 
+  it 'counts the rounds of earlier attempts at the turn, not those of earlier turns' do
+    stub_const("#{described_class}::MAX_ROUNDS", 2)
+    create(:ai_assistant_message, conversation:, role: 'assistant', content: 'Which topics?', created_at: 1.hour.ago)
+    create(:ai_assistant_message, conversation:, content: 'Trees and benches.')
+    conversation.update!(turn_started_at: 1.minute.ago)
+    earlier_attempt = create(:ai_assistant_message, conversation:, role: 'assistant', content: nil)
+    create(:ai_assistant_tool_call, message: earlier_attempt, name: 'get_form_fields', status: 'auto_executed', result: '{}')
+    stub_bedrock(bedrock_tool_use({ id: 'read_2', name: 'get_form_fields' }))
+
+    turn.run
+
+    expect(bedrock_requests.size).to eq(1)
+    expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'too_many_rounds')
+  end
+
+  it 'fails without calling the model when earlier attempts used every round' do
+    stub_const("#{described_class}::MAX_ROUNDS", 1)
+    conversation.update!(turn_started_at: 1.minute.ago)
+    earlier_attempt = create(:ai_assistant_message, conversation:, role: 'assistant', content: nil)
+    create(:ai_assistant_tool_call, message: earlier_attempt, name: 'get_form_fields', status: 'pending')
+    stub_bedrock
+
+    turn.run
+
+    expect(bedrock_requests).to be_empty
+    expect(AIAssistant::Run.count).to eq(0)
+    expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'too_many_rounds')
+  end
 
   context 'when the model can ask questions' do
     before do
