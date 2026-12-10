@@ -4,11 +4,11 @@
 # what may be shown: only counts, and only over the projects any visitor may see, so
 # adding a figure here makes it public on every platform with themed widgets on.
 #
-# A scope is the whole platform, or one project, folder or space. One cached answer per
-# scope serves every caller, so the service takes no user. A scope a visitor may not see
-# is not found, whoever asks. Participants are counted as on the project description page
-# (ParticipantsService), which includes admins and moderators whatever the statistics
-# setting says.
+# A scope is the whole platform, or one project, folder or space. The cached answers of a
+# scope serve every caller, so the service takes no user. A project or folder a visitor
+# may not see is not found, whoever asks. Participants are counted as on the project
+# description page (ParticipantsService), which includes admins and moderators whatever
+# the statistics setting says.
 #
 # An answer is fresh for five minutes and kept for a day. When it is older than five
 # minutes, one request recalculates it, and any request arriving meanwhile gets the old
@@ -45,7 +45,7 @@ class ImpactStatsService
     inputs_with_official_response
   ].freeze
 
-  # An unknown scope raises rather than falling back to the platform, so a bad scope is
+  # An unknown scope_type raises rather than falling back to the platform, so a bad one is
   # never answered with platform totals. For a folder, a space or the platform, only a
   # real true counts the link-only projects: the value picks the cache key, and any other
   # value must not store the larger total under the default key.
@@ -102,25 +102,29 @@ class ImpactStatsService
     FIGURES.index_with { |figure| send(figure, projects) }
   end
 
-  # Raises ActiveRecord::RecordNotFound for a scope a visitor may not see and for one that
-  # does not exist, so the two get the same answer. A missing id is an unknown one. Only a
-  # single id: find with an array returns an array.
+  # Raises ActiveRecord::RecordNotFound for a project or folder a visitor may not see and
+  # for a scope that does not exist, so the two get the same answer. A missing id is an
+  # unknown one. Only a single id: find_by with an array would match any of them. Raised
+  # bare, as the 404 body is the error's message, which find would fill with the id and
+  # the visibility query. The project lookup drops the policy scope's preload, which it
+  # does not use.
   #
-  # A space has no visibility of its own: its figures count its visible projects, which a
-  # custom page can already list. So it does not go through SpacePolicy, which is for the
-  # people who manage spaces.
+  # A space has no visibility of its own: any space id is found, and its figures count its
+  # visible projects, which a custom page can already list. So it does not go through
+  # SpacePolicy, which is for the people who manage spaces. The spaces feature is checked
+  # on the platform, not per user, as the answer is the same whoever asks.
   def find_scope(scope_type, scope_id)
     return if scope_type == 'platform'
     raise ActiveRecord::RecordNotFound unless scope_id.is_a?(String)
 
-    case scope_type
-    when 'project' then visible_projects.find(scope_id)
-    when 'folder' then ProjectFolders::FolderPolicy::Scope.new(nil, ProjectFolders::Folder).resolve.find(scope_id)
-    when 'space'
-      raise ActiveRecord::RecordNotFound unless AppConfiguration.instance.feature_activated?('spaces')
-
-      Space.find(scope_id)
-    end
+    record =
+      case scope_type
+      when 'project' then visible_projects.except(:includes).find_by(id: scope_id)
+      when 'folder' then ProjectFolders::FolderPolicy::Scope.new(nil, ProjectFolders::Folder).resolve.find_by(id: scope_id)
+      when 'space' then Space.find_by(id: scope_id) if AppConfiguration.instance.feature_activated_on_platform?('spaces')
+      else raise ArgumentError, "Unknown scope_type: #{scope_type.inspect}"
+      end
+    record || raise(ActiveRecord::RecordNotFound)
   end
 
   # Link-only projects (unlisted, or published inside a draft folder) open for anyone
@@ -140,6 +144,7 @@ class ImpactStatsService
     when 'project' then projects.where(id: target.record)
     when 'folder' then projects.where(id: target.record.projects.select(:id))
     when 'space' then projects.where(space_id: target.record)
+    else raise ArgumentError, "Unknown scope_type: #{target.type.inspect}"
     end
   end
 
