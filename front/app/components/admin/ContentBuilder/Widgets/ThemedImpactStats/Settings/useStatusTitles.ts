@@ -5,14 +5,16 @@ import { titlesByCode } from './labels';
 const EXCLUDE_CODES = ['custom' as const, 'prescreening' as const];
 
 // The title of each status a stat can count, from the platform's own statuses.
-const useStatusTitles = () => {
+const useStatusTitles = (enabled = true) => {
   const { data: ideation } = useIdeaStatuses({
+    enabled,
     queryParams: {
       participation_method: 'ideation',
       exclude_codes: EXCLUDE_CODES,
     },
   });
   const { data: proposals } = useIdeaStatuses({
+    enabled,
     queryParams: {
       participation_method: 'proposals',
       exclude_codes: EXCLUDE_CODES,

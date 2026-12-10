@@ -529,5 +529,31 @@ describe('Themed widgets', () => {
         'be.visible'
       );
     });
+
+    it('names a status count with no label after its status', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(
+        project.id,
+        projectLayout(
+          text,
+          impactStats({
+            stats: [
+              {
+                id: 'status',
+                source: 'live',
+                figure: 'inputs_by_status',
+                statusCode: 'proposed',
+              },
+            ],
+          })
+        )
+      );
+      cy.visit(`/projects/${project.slug}`);
+      cy.get('[data-cy="e2e-themed-impact-stats-friendly"]')
+        .should('be.visible')
+        .and('not.contain', 'Inputs with a status');
+    });
   });
 });

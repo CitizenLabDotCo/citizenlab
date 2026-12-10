@@ -35,6 +35,7 @@ import ImpactStatsView from './ImpactStatsView';
 import { ViewStat } from './layout';
 import messages from './messages';
 import Settings from './Settings';
+import useStatusTitles from './Settings/useStatusTitles';
 import { ThemedImpactStatsProps } from './types';
 
 // Only asked for while the real scope is not known yet, and then not sent.
@@ -63,10 +64,21 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
   const { enabled: inEditor } = useEditor((state) => ({
     enabled: state.options.enabled,
   }));
+  const text = (multiloc?: Multiloc) =>
+    (multiloc && localize(multiloc)) || undefined;
 
   const scope = resolveScope(pageScope, scopeType, scopeId);
   const allStats = toStats(stats);
   const needsFigures = allStats.some((stat) => stat.source === 'live');
+  // A status count with no label of its own is named after its status.
+  const statusTitles = useStatusTitles(
+    allStats.some(
+      (stat) =>
+        stat.source === 'live' &&
+        stat.figure === 'inputs_by_status' &&
+        !text(stat.labelMultiloc)
+    )
+  );
   const {
     data: figures,
     error,
@@ -84,8 +96,6 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
   const shownScopeType =
     scope.status === 'ready' ? scope.scope.scope_type : undefined;
   const attributes = figures?.data.attributes;
-  const text = (multiloc?: Multiloc) =>
-    (multiloc && localize(multiloc)) || undefined;
 
   const viewStats = allStats.flatMap((stat): ViewStat[] => {
     if (stat.source === 'typed') {
@@ -112,7 +122,11 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
         figure: formatNumber(liveValue(stat, attributes)),
         suffix: stat.suffix || undefined,
         label:
-          text(stat.labelMultiloc) ?? formatMessage(FIGURE_LABELS[stat.figure]),
+          text(stat.labelMultiloc) ??
+          (stat.figure === 'inputs_by_status'
+            ? text(statusTitles?.[stat.statusCode])
+            : undefined) ??
+          formatMessage(FIGURE_LABELS[stat.figure]),
         subline: text(stat.sublineMultiloc),
       },
     ];

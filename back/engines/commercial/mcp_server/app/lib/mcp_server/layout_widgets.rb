@@ -83,7 +83,7 @@ class McpServer::LayoutWidgets
         inputs_by_status needs a statusCode: proposed, viewed, under_consideration, accepted,
         rejected, implemented, threshold_reached, expired, answered or ineligible. A typed stat
         shows its value as given; suffix is short, not translated. A label left out falls back
-        to the figure's name.
+        to the figure's name, or for inputs_by_status to the status's title.
         On a project's or folder's own page the figures always count that project or folder:
         send no scopeType or scopeId there; projects_open and projects_finished are not counted
         for one project. Elsewhere scopeType defaults to platform; project, folder and space
