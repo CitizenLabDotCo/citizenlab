@@ -1,8 +1,8 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
 import fetcher from 'utils/cl-react-query/fetcher';
 
-import projectImagesKeys from './keys';
+import { invalidateOnCRUD } from './utils';
 
 const deleteProjectImage = ({
   projectId,
@@ -17,16 +17,10 @@ const deleteProjectImage = ({
   });
 
 const useDeleteProjectImage = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: deleteProjectImage,
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: projectImagesKeys.list({
-          projectId: variables.projectId,
-        }),
-      });
+      invalidateOnCRUD(variables.projectId);
     },
   });
 };
