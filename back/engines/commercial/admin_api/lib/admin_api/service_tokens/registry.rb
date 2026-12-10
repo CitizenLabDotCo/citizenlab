@@ -10,8 +10,6 @@ module AdminApi
     #   { "<caller>": { "keys": { "<key id>": "<EC public key on P-256, PEM>" } } }
     #
     # A second key lets a caller change its key with no downtime.
-    # The registry fails closed: a bad value or entry is reported and left out,
-    # and the boot continues.
     class Registry
       ENV_VAR = 'ADMIN_API_CALLERS'
       CURVE = 'prime256v1'

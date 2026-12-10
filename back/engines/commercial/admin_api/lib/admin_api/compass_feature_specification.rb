@@ -19,7 +19,7 @@ module AdminApi
     end
 
     def self.feature_description
-      'Links this platform to a tenant of Go Vocal Compass. Only Go Vocal sets the link.'
+      'Links this platform to a tenant of Go Vocal Compass. Done automatically for new tenants.'
     end
 
     def self.allowed_by_default

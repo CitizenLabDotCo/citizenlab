@@ -2,13 +2,11 @@
 
 module AdminApi
   module V2
-    # The base of each controller of `/admin_api/v2`: the routes for other Go
+    # The base of each controller of `/admin_api/v2`: the routes for internal Go
     # Vocal services. Each call needs a service token (see
     # AdminApi::ServiceTokens) and runs in the tenant of that token.
     #
-    # The claim `tenant` of the verified token is the only source of the tenant.
-    # A route with a tenant id in its path must compare it with that tenant
-    # (see TenantsController).
+    # The claim `tenant` of the verified token switches to that tenant.
     class BaseController < ActionController::API
       ACTIVITY_CHANNEL = 'admin_api'
 
