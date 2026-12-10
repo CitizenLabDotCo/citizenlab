@@ -18,7 +18,7 @@ export type AiAssistantErrorCode =
   | 'llm_request_rejected'
   | 'context_too_long'
   | 'surface_unavailable'
-  | 'tool_budget_exceeded'
+  | 'too_many_rounds'
   | 'unexpected_error';
 
 type ConversationState =
