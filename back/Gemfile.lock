@@ -64,7 +64,7 @@ PATH
       omniauth-saml (~> 2.2.0)
       omniauth_openid_connect (~> 0.8.0)
       rails (~> 7.2)
-      savon (~> 2.17.5)
+      savon (>= 2.17.5, < 2.19.0)
 
 PATH
   remote: engines/commercial/custom_maps
@@ -377,14 +377,14 @@ GEM
       minitest (>= 5.1, < 6)
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
-    acts_as_list (1.2.6)
+    acts_as_list (1.2.7)
       activerecord (>= 6.1)
       activesupport (>= 6.1)
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     aes_key_wrap (1.1.0)
     afm (0.2.2)
-    akami (1.3.3)
+    akami (1.4.0)
       base64
       gyoku (>= 0.4.0)
       nokogiri
@@ -395,19 +395,19 @@ GEM
     anonymous_loader (0.1.5)
       version_gem (~> 1.1, >= 1.1.17)
     api-pagination (6.0.0)
-    ast (2.4.2)
-    attr_required (1.0.1)
+    ast (2.4.3)
+    attr_required (1.0.2)
     auth-sanitizer (0.2.5)
       version_gem (~> 1.1, >= 1.1.16)
     awesome_nested_set (3.9.0)
       activerecord (>= 4.0.0, < 8.2)
     aws-eventstream (1.4.1)
-    aws-partitions (1.1255.0)
-    aws-sdk-bedrockruntime (1.88.0)
-      aws-sdk-core (~> 3, >= 3.260.0)
+    aws-partitions (1.1320.0)
+    aws-sdk-bedrockruntime (1.98.0)
+      aws-sdk-core (~> 3, >= 3.270.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-cloudfront (1.160.0)
-      aws-sdk-core (~> 3, >= 3.260.0)
+    aws-sdk-cloudfront (1.172.0)
+      aws-sdk-core (~> 3, >= 3.270.0)
       aws-sigv4 (~> 1.5)
     aws-sdk-core (3.275.0)
       aws-eventstream (~> 1, >= 1.4.1)
@@ -421,14 +421,14 @@ GEM
     aws-sdk-ecs (1.262.0)
       aws-sdk-core (~> 3, >= 3.274.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-kms (1.118.0)
-      aws-sdk-core (~> 3, >= 3.239.1)
+    aws-sdk-kms (1.146.0)
+      aws-sdk-core (~> 3, >= 3.274.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-route53 (1.146.0)
-      aws-sdk-core (~> 3, >= 3.265.0)
+    aws-sdk-route53 (1.154.0)
+      aws-sdk-core (~> 3, >= 3.270.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-s3 (1.235.0)
-      aws-sdk-core (~> 3, >= 3.258.0)
+    aws-sdk-s3 (1.246.1)
+      aws-sdk-core (~> 3, >= 3.269.0)
       aws-sdk-kms (~> 1)
       aws-sigv4 (~> 1.5)
     aws-sigv4 (1.12.1)
@@ -442,10 +442,10 @@ GEM
     bcrypt (3.1.22)
     benchmark (0.5.0)
     bigdecimal (3.3.1)
-    bindata (2.5.0)
+    bindata (3.0.1)
     binding_of_caller (1.0.0)
       debug_inspector (>= 0.0.1)
-    bootsnap (1.26.1)
+    bootsnap (1.26.2)
       msgpack (~> 1.5)
     browser (6.2.0)
     builder (3.3.0)
@@ -482,7 +482,7 @@ GEM
       mime-types (~> 3.0)
     case_transform (0.2)
       activesupport
-    cgi (0.5.0)
+    cgi (0.5.2)
     cloudfront-rails (0.4.0)
       railties (> 4.0)
     coderay (1.1.3)
@@ -497,14 +497,14 @@ GEM
     crack (1.0.0)
       bigdecimal
       rexml
-    crass (1.0.8)
-    crawler_detect (1.2.21)
+    crass (1.0.9)
+    crawler_detect (1.2.23)
       qonfig (>= 0.24)
     css_parser (3.3.0)
       addressable
       base64
       ssrf_filter (~> 1.5)
-    csv (3.3.6)
+    csv (3.3.7)
     dalli (3.2.17)
       logger
     database_cleaner (2.1.0)
@@ -513,7 +513,7 @@ GEM
       activerecord (>= 5.a)
       database_cleaner-core (~> 2.0)
     database_cleaner-core (2.0.1)
-    date (3.5.1)
+    date (3.6.0)
     debug (1.11.1)
       irb (~> 1.10)
       reline (>= 0.3.8)
@@ -526,13 +526,13 @@ GEM
       nokogiri (~> 1.8, >= 1.8.1)
       rubyzip (~> 1.2, >= 1.2.1)
     domain_name (0.6.20240107)
-    doorkeeper (5.9.9)
+    doorkeeper (5.9.10)
       railties (>= 5)
     drb (2.2.3)
     easy_translate (0.5.2)
       thread
       thread_safe
-    erb (6.0.1.1)
+    erb (6.0.7)
     erubi (1.13.1)
     event_stream_parser (1.0.0)
     excon (1.13.0)
@@ -547,15 +547,15 @@ GEM
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
-    faraday-follow_redirects (0.3.0)
+    faraday-follow_redirects (0.5.0)
       faraday (>= 1, < 3)
     faraday-jwt (0.1.0)
       faraday (~> 2.0)
       json-jwt (~> 1.16)
     faraday-multipart (1.2.0)
       multipart-post (~> 2.0)
-    faraday-net_http (3.4.0)
-      net-http (>= 0.5.0)
+    faraday-net_http (3.5.0)
+      net-http (~> 0.5)
     faraday-retry (2.2.1)
       faraday (~> 2.0)
     ffi (1.17.4-aarch64-linux-gnu)
@@ -566,19 +566,19 @@ GEM
       ffi (>= 1.15.5)
       rake
     fiber-storage (1.0.1)
-    fog-aws (3.33.4)
+    fog-aws (3.33.5)
       base64 (>= 0.2, < 0.4)
       fog-core (~> 2.6)
       fog-json (~> 1.1)
       fog-xml (~> 0.1)
-    fog-core (2.6.0)
+    fog-core (2.7.0)
       builder
-      excon (~> 1.0)
+      excon (~> 1.10)
       formatador (>= 0.2, < 2.0)
       mime-types
-    fog-json (1.3.0)
+    fog-json (1.5.0)
       fog-core
-      multi_json (~> 1.10)
+      json (>= 2.19, < 4)
     fog-xml (0.1.5)
       fog-core
       nokogiri (>= 1.5.11, < 2.0.0)
@@ -638,7 +638,8 @@ GEM
     hana (1.3.7)
     hashdiff (1.1.0)
     hashery (2.1.2)
-    hashie (5.0.0)
+    hashie (5.2.0)
+      logger
     htmlentities (4.3.4)
     http (5.3.1)
       addressable (~> 2.8)
@@ -649,20 +650,21 @@ GEM
     http-cookie (1.0.8)
       domain_name (~> 0.5)
     http-form_data (2.3.0)
-    httparty (0.24.3)
+    httparty (0.25.1)
       csv
       mini_mime (>= 1.0.0)
       multi_xml (>= 0.5.2)
     httpclient (2.9.0)
       mutex_m
-    httpi (4.0.4)
+    httpi (4.1.0)
       base64
+      logger
       mutex_m
       nkf
       rack (>= 2.0, < 4)
-    i18n (1.14.8)
+    i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    icalendar (2.13.0)
+    icalendar (2.14.0)
       base64
       ice_cube (~> 0.16)
       logger
@@ -675,14 +677,15 @@ GEM
       railties (>= 7.0)
     interception (0.5)
     intercom (4.2.3)
-    io-console (0.8.1)
-    irb (1.15.2)
+    io-console (0.9.5)
+    irb (1.19.0)
       pp (>= 0.6.0)
+      prism (>= 1.3.0)
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
-    jmespath (1.6.2)
-    json (2.21.2)
-    json-jwt (1.16.6)
+    jmespath (1.7.0)
+    json (3.2.0)
+    json-jwt (1.17.2)
       activesupport (>= 4.2)
       aes_key_wrap
       base64
@@ -701,18 +704,18 @@ GEM
       activesupport (>= 4.2)
     jwt (2.10.3)
       base64
-    kaminari (1.3.0)
+    kaminari (1.3.3)
       activesupport (>= 4.1.0)
-      kaminari-actionview (= 1.3.0)
-      kaminari-activerecord (= 1.3.0)
-      kaminari-core (= 1.3.0)
-    kaminari-actionview (1.3.0)
+      kaminari-actionview (= 1.3.3)
+      kaminari-activerecord (= 1.3.3)
+      kaminari-core (= 1.3.3)
+    kaminari-actionview (1.3.3)
       actionview
-      kaminari-core (= 1.3.0)
-    kaminari-activerecord (1.3.0)
+      kaminari-core (= 1.3.3)
+    kaminari-activerecord (1.3.3)
       activerecord
-      kaminari-core (= 1.3.0)
-    kaminari-core (1.3.0)
+      kaminari-core (= 1.3.3)
+    kaminari-core (1.3.3)
     koala (3.8.0)
       addressable
       base64
@@ -722,7 +725,7 @@ GEM
       json (>= 2.0)
       ostruct
       rexml
-    language_server-protocol (3.17.0.3)
+    language_server-protocol (3.17.0.6)
     license_finder (7.2.1)
       bundler
       csv (~> 3.2)
@@ -731,6 +734,7 @@ GEM
       tomlrb (>= 1.3, < 2.1)
       with_env (= 1.1.0)
       xml-simple (~> 1.1.9)
+    lint_roller (1.1.0)
     liquid (5.14.0)
       bigdecimal
       strscan (>= 3.1.1)
@@ -751,20 +755,20 @@ GEM
       net-imap
       net-pop
       net-smtp
-    mailgun-ruby (1.4.6)
+    mailgun-ruby (1.4.7)
       faraday (~> 2.1)
       faraday-multipart (< 2)
       mini_mime
       zeitwerk
     marcel (1.0.4)
     matrix (0.4.3)
-    mcp (1.8.2)
+    mcp (1.12.0)
       json_schemer (>= 2.4)
     method_source (1.1.0)
-    mime-types (3.7.0)
+    mime-types (3.7.1)
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
-    mime-types-data (3.2026.0414)
+    mime-types-data (3.2026.1209)
     mimemagic (0.4.3)
       nokogiri (~> 1)
       rake
@@ -777,8 +781,8 @@ GEM
     mrml (1.10.0-x86_64-darwin)
     mrml (1.10.0-x86_64-linux)
     msgpack (1.8.7)
-    multi_json (1.21.1)
-    multi_xml (0.8.1)
+    multi_json (1.21.2)
+    multi_xml (0.9.1)
       bigdecimal (>= 3.1, < 5)
     multipart-post (2.4.1)
     mustache (1.1.3)
@@ -786,30 +790,32 @@ GEM
     nanoid (2.0.1)
     neighbor (0.5.0)
       activerecord (>= 7)
-    net-http (0.6.0)
-      uri
-    net-imap (0.6.4.1)
+    net-http (0.10.0)
+      net-protocol (>= 0.3.0)
+      uri (>= 0.11.1)
+    net-imap (0.6.9)
       date
       net-protocol
     net-pop (0.1.2)
       net-protocol
-    net-protocol (0.2.2)
+    net-protocol (0.4.0)
       timeout
-    net-smtp (0.5.0)
+    net-smtp (0.5.2)
       net-protocol
     netrc (0.11.0)
     nio4r (2.7.5)
     nkf (0.3.0)
-    nokogiri (1.19.6-aarch64-linux-gnu)
+    nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.19.6-arm64-darwin)
+    nokogiri (1.19.7-arm64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.6-x86_64-darwin)
+    nokogiri (1.19.7-x86_64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.6-x86_64-linux-gnu)
+    nokogiri (1.19.7-x86_64-linux-gnu)
       racc (~> 1.4)
-    nori (2.7.1)
+    nori (2.9.1)
       bigdecimal
+      stringio
     oauth2 (2.1.0)
       anonymous_loader (~> 0.1, >= 0.1.5)
       auth-sanitizer (~> 0.2, >= 0.2.5)
@@ -822,7 +828,7 @@ GEM
       version_gem (~> 1.1, >= 1.1.17)
     okcomputer (1.20.0)
       benchmark
-    omniauth (2.3.1)
+    omniauth (2.4.2)
       hashie (>= 3.5.2)
       logger
       rack (>= 2.2.8)
@@ -846,28 +852,28 @@ GEM
     omniauth-saml (2.2.5)
       omniauth (~> 2.1)
       ruby-saml (~> 1.18)
-    omniauth_openid_connect (0.8.0)
+    omniauth_openid_connect (0.8.2)
       omniauth (>= 1.9, < 3)
       openid_connect (~> 2.2)
-    openid_connect (2.2.0)
+      ostruct (~> 0.6.3)
+    openid_connect (2.5.0)
       activemodel
       attr_required (>= 1.0.0)
       faraday (~> 2.0)
       faraday-follow_redirects
       json-jwt (>= 1.16)
-      net-smtp
+      mail
       rack-oauth2 (~> 2.2)
       swd (~> 2.0)
       tzinfo
-      validate_email
       validate_url
       webfinger (~> 2.0)
     order_as_specified (1.7)
       activerecord (>= 5.0.0)
     os (1.1.4)
     ostruct (0.6.3)
-    parallel (1.26.3)
-    parser (3.3.6.0)
+    parallel (1.28.0)
+    parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
     pdf-reader (2.16.0)
@@ -884,13 +890,13 @@ GEM
     pg_search (2.3.8)
       activerecord (>= 7.2)
       activesupport (>= 7.2)
-    phonelib (0.10.28)
-    positioning (0.4.8)
-      activerecord (>= 6.1)
-      activesupport (>= 6.1)
+    phonelib (0.11.0)
+    positioning (0.5.0)
+      activerecord (>= 7.2)
+      activesupport (>= 7.2)
     posthog-ruby (2.11.0)
       concurrent-ruby (~> 1)
-    pp (0.6.2)
+    pp (0.6.4)
       prettyprint
     premailer (1.19.0)
       addressable
@@ -900,10 +906,14 @@ GEM
       actionmailer (>= 3)
       net-smtp
       premailer (~> 1.7, >= 1.7.9)
-    prettyprint (0.2.0)
+    prettyprint (0.2.1)
     prime (0.1.4)
       forwardable
       singleton
+    prism (2.2.0-aarch64-linux-gnu)
+    prism (2.2.0-arm64-darwin)
+    prism (2.2.0-x86_64-darwin)
+    prism (2.2.0-x86_64-linux-gnu)
     proc_to_ast (0.1.0)
       coderay
       parser
@@ -920,42 +930,40 @@ GEM
     pry-rescue (1.6.0)
       interception (>= 0.5)
       pry (>= 0.12.0)
-    psych (5.2.6)
-      date
-      stringio
-    public_suffix (6.0.1)
+    public_suffix (6.0.2)
     puma (7.2.3)
       nio4r (~> 2.0)
     pundit (2.5.2)
       activesupport (>= 3.0.0)
-    qonfig (0.30.0)
+    qonfig (0.31.0)
       base64 (>= 0.2)
     que (2.4.1)
     racc (1.8.1)
-    rack (2.2.26)
+    rack (3.2.9)
     rack-attack (6.8.0)
       rack (>= 1.0, < 4)
     rack-cors (2.0.2)
       rack (>= 2.0.0)
     rack-mini-profiler (4.0.1)
       rack (>= 1.2.0)
-    rack-oauth2 (2.2.0)
+    rack-oauth2 (2.3.0)
       activesupport
       attr_required
       faraday (~> 2.0)
       faraday-follow_redirects
       json-jwt (>= 1.11.0)
       rack (>= 2.1.0)
-    rack-protection (3.2.0)
+    rack-protection (4.2.2)
       base64 (>= 0.1.0)
-      rack (~> 2.2, >= 2.2.4)
-    rack-session (1.0.2)
-      rack (< 3)
-    rack-test (2.2.0)
+      logger (>= 1.6.0)
+      rack (>= 3.0.0, < 4)
+    rack-session (2.1.2)
+      base64 (>= 0.1.0)
+      rack (>= 3.0.0)
+    rack-test (2.3.0)
       rack (>= 1.3)
-    rackup (1.0.1)
-      rack (< 3)
-      webrick
+    rackup (2.3.1)
+      rack (>= 3)
     rails (7.2.4)
       actioncable (= 7.2.4)
       actionmailbox (= 7.2.4)
@@ -995,17 +1003,23 @@ GEM
       tsort (>= 0.2)
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
-    rake (13.3.0)
+    rake (13.4.2)
     rb-fsevent (0.11.2)
     rb-inotify (0.10.1)
       ffi (~> 1.0)
+    rbs (4.2.0)
+      logger
+      prism (>= 1.6.0)
+      tsort
     rbtree (0.4.6)
-    rdoc (6.14.2)
+    rdoc (8.1.0)
       erb
-      psych (>= 4.0.0)
+      prism (>= 1.6.0)
+      rbs (>= 4.0.0)
+      tsort
     redcarpet (3.6.1)
-    regexp_parser (2.10.0)
-    reline (0.6.2)
+    regexp_parser (2.13.4)
+    reline (0.7.0)
       io-console (~> 0.5)
     representable (3.2.0)
       declarative (< 0.1.0)
@@ -1017,7 +1031,7 @@ GEM
       mime-types (>= 1.16, < 4.0)
       netrc (~> 0.8)
     retriable (3.1.2)
-    rexml (3.4.2)
+    rexml (3.4.7)
     rgeo (3.0.1)
     rgeo-activerecord (8.0.0)
       activerecord (>= 7.0)
@@ -1027,11 +1041,11 @@ GEM
       rgeo (>= 1.0.0)
     ricecream (0.2.1)
     rinku (2.0.6)
-    ros-apartment (3.2.0)
-      activerecord (>= 6.1.0, < 8.1)
-      activesupport (>= 6.1.0, < 8.1)
+    ros-apartment (3.4.4)
+      activerecord (>= 7.0.0, < 8.2)
+      activesupport (>= 7.0.0, < 8.2)
       parallel (< 2.0)
-      public_suffix (>= 2.0.5, <= 6.0.1)
+      public_suffix (>= 2.0.5, < 7)
       rack (>= 1.3.6, < 4.0)
     rspec (3.13.0)
       rspec-core (~> 3.13.0)
@@ -1080,30 +1094,36 @@ GEM
       rspec (~> 3.0)
     rspec_junit_formatter (0.8.0)
       rspec-core (>= 3.13, < 4)
-    rubocop (1.69.2)
-      json (~> 2.3)
-      language_server-protocol (>= 3.17.0)
-      parallel (~> 1.10)
+    rubocop (1.93.0)
+      json (>= 2.3)
+      language_server-protocol (~> 3.17.0.2)
+      lint_roller (~> 1.1.0)
+      parallel (>= 1.10)
       parser (>= 3.3.0.2)
       rainbow (>= 2.2.2, < 4.0)
-      regexp_parser (>= 2.9.3, < 3.0)
-      rubocop-ast (>= 1.36.2, < 2.0)
+      regexp_parser (>= 2.11.3, < 3.0)
+      rubocop-ast (>= 1.54.0, < 2.0)
       ruby-progressbar (~> 1.7)
       unicode-display_width (>= 2.4.0, < 4.0)
-    rubocop-ast (1.37.0)
-      parser (>= 3.3.1.0)
+    rubocop-ast (1.54.0)
+      ast (~> 2.4)
+      parser (>= 3.3.7.2)
+      prism (>= 1.7)
+      racc
     rubocop-capybara (2.20.0)
       rubocop (~> 1.41)
     rubocop-factory_bot (2.25.1)
       rubocop (~> 1.41)
-    rubocop-performance (1.23.1)
-      rubocop (>= 1.48.1, < 2.0)
-      rubocop-ast (>= 1.31.1, < 2.0)
-    rubocop-rails (2.28.0)
+    rubocop-performance (1.27.0)
+      lint_roller (~> 1.1)
+      rubocop (>= 1.89.0, < 2.0)
+      rubocop-ast (>= 1.47.1, < 2.0)
+    rubocop-rails (2.38.0)
       activesupport (>= 4.2.0)
+      lint_roller (~> 1.1)
       rack (>= 1.1)
-      rubocop (>= 1.52.0, < 2.0)
-      rubocop-ast (>= 1.31.1, < 2.0)
+      rubocop (>= 1.89.0, < 2.0)
+      rubocop-ast (>= 1.44.0, < 2.0)
     rubocop-rspec (2.29.2)
       rubocop (~> 1.40)
       rubocop-capybara (~> 2.17)
@@ -1138,7 +1158,7 @@ GEM
     rubyzip (1.3.0)
     saharspec (0.0.10)
       ruby2_keywords
-    savon (2.17.5)
+    savon (2.18.1)
       akami (~> 1.2)
       builder (>= 2.1.2)
       gyoku (~> 1.2)
@@ -1178,7 +1198,7 @@ GEM
     simplecov-rcov (0.3.7)
       simplecov (>= 0.4.1)
     simplecov_json_formatter (0.1.4)
-    simpleidn (0.2.3)
+    simpleidn (0.3.0)
     singleton (0.3.0)
     snaky_hash (2.0.9)
       hashie (>= 0.1.0, < 6)
@@ -1194,18 +1214,18 @@ GEM
       spring (>= 4)
     ssrf_filter (1.5.0)
     stackprof (0.2.28)
-    stringio (3.1.7)
+    stringio (3.2.0)
     strong_migrations (2.8.0)
       activerecord (>= 7.2)
     strscan (3.1.5)
-    swd (2.0.2)
+    swd (2.0.3)
       activesupport (>= 3)
       attr_required (>= 0.0.5)
       faraday (~> 2.0)
       faraday-follow_redirects
     test-prof (1.6.4)
       logger
-    thor (1.4.0)
+    thor (1.5.0)
     thread (0.2.2)
     thread_safe (0.3.6)
     tiktoken_ruby (0.0.18-aarch64-linux)
@@ -1218,37 +1238,34 @@ GEM
     tsort (0.2.0)
     ttfunk (1.8.0)
       bigdecimal (~> 3.1)
-    twilio-ruby (7.12.0)
+    twilio-ruby (7.14.0)
       faraday (>= 2.0, < 3.0)
       jwt (>= 1.5, < 4.0)
       nokogiri (>= 1.6, < 2.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
-    tzinfo-data (1.2026.5)
+    tzinfo-data (1.2026.6)
       tzinfo (>= 1.0.0)
     uber (0.1.0)
-    unicode-display_width (3.1.4)
-      unicode-emoji (~> 4.0, >= 4.0.4)
-    unicode-emoji (4.0.4)
+    unicode-display_width (3.3.0)
+      unicode-emoji (~> 4.3)
+    unicode-emoji (4.3.0)
     uniform_notifier (1.18.0)
     unparser (0.6.7)
       diff-lcs (~> 1.3)
       parser (>= 3.2.0)
-    uri (1.0.4)
+    uri (1.1.2)
     useragent (0.16.11)
-    validate_email (0.1.6)
-      activemodel (>= 3.0)
-      mail (>= 2.2.5)
     validate_url (1.0.15)
       activemodel (>= 3.0.0)
       public_suffix
-    vcr (6.4.0)
+    vcr (6.4.1)
     version_gem (1.1.17)
-    wasabi (5.1.0)
+    wasabi (5.3.0)
       addressable
       faraday (>= 1.9, < 3)
       nokogiri (>= 1.13.9)
-    webfinger (2.1.2)
+    webfinger (2.1.3)
       activesupport
       faraday (~> 2.0)
       faraday-follow_redirects
@@ -1256,7 +1273,6 @@ GEM
       addressable (>= 2.8.0)
       crack (>= 0.3.2)
       hashdiff (>= 0.4.0, < 2.0.0)
-    webrick (1.9.1)
     websocket-driver (0.9.2)
       base64
       websocket-extensions (>= 0.2.0)
@@ -1266,7 +1282,7 @@ GEM
       rexml
     xpath (3.2.0)
       nokogiri (~> 1.8)
-    zeitwerk (2.7.3)
+    zeitwerk (2.8.3)
     zxcvbn-ruby (2.0.1)
 
 PLATFORMS
@@ -1292,7 +1308,7 @@ DEPENDENCIES
   api-pagination (~> 6.0.0)
   awesome_nested_set (~> 3.9.0)
   aws-sdk-bedrockruntime (~> 1)
-  aws-sdk-cloudfront (~> 1.160.0)
+  aws-sdk-cloudfront (~> 1.172.0)
   aws-sdk-ecs (~> 1)
   aws-sdk-s3 (~> 1)
   axlsx (= 3.0.0.pre)
@@ -1312,7 +1328,7 @@ DEPENDENCIES
   connection_pool (~> 2.5)
   content_builder!
   counter_culture (~> 3.5)
-  csv (~> 3.3.0)
+  csv (~> 3.3.7)
   custom_id_methods!
   custom_maps!
   dalli (~> 3.2.13)
@@ -1333,7 +1349,7 @@ DEPENDENCIES
   fog-aws (~> 3.33)
   frontend!
   google_tag_manager!
-  icalendar (~> 2.10)
+  icalendar (~> 2.14)
   ice_cube (~> 0.17)
   idea_assignment!
   idea_custom_fields!
@@ -1344,12 +1360,12 @@ DEPENDENCIES
   json-schema (~> 4.3)
   jsonapi-serializer
   jwt (~> 2.10.3)
-  kaminari (~> 1.2)
+  kaminari (~> 1.3)
   license_finder
   liquid (~> 5.8)
   listen (>= 3.0.5, < 4.0)
   machine_translations!
-  mailgun-ruby (~> 1.4.6)
+  mailgun-ruby (~> 1.4.7)
   matomo!
   mcp_server!
   mini_magick (~> 4.13)
@@ -1360,22 +1376,22 @@ DEPENDENCIES
   mutex_m
   neighbor (~> 0.5.0)
   nkf
-  nokogiri (~> 1.19.4)
+  nokogiri (~> 1.19.7)
   okcomputer
-  omniauth (~> 2.3.1)
+  omniauth (~> 2.4.2)
   omniauth-facebook (~> 10.0.0)
   omniauth-google-oauth2 (~> 1.2.2)
   omniauth-rails_csrf_protection (~> 2.0.1)
   omniauth-saml (~> 2.2.3)
-  omniauth_openid_connect (~> 0.8.0)
+  omniauth_openid_connect (~> 0.8.2)
   onboarding!
   order_as_specified
   pdf-reader
   pg (~> 1.7.0)
   pg_search (~> 2.3.7)
-  phonelib (~> 0.10)
+  phonelib (~> 0.11)
   polls!
-  positioning (~> 0.4.6)
+  positioning (~> 0.5.0)
   posthog_integration!
   premailer-rails (~> 1.12.0)
   pry
@@ -1399,7 +1415,7 @@ DEPENDENCIES
   rgeo-geojson
   ricecream (~> 0.2.1)
   rinku (~> 2)
-  ros-apartment (~> 3.2)
+  ros-apartment (~> 3.4)
   rspec-html-matchers (~> 0.10)
   rspec-its
   rspec-parameterized
@@ -1407,7 +1423,7 @@ DEPENDENCIES
   rspec-sqlimit
   rspec_api_documentation
   rspec_junit_formatter
-  rubocop (~> 1.69)
+  rubocop (~> 1.93)
   rubocop-ast
   rubocop-performance
   rubocop-rails
@@ -1433,12 +1449,12 @@ DEPENDENCIES
   strong_migrations (~> 2.5)
   surveys!
   test-prof (~> 1.3)
-  twilio-ruby (~> 7.12.0)
+  twilio-ruby (~> 7.14.0)
   tzinfo (~> 2.0)
-  tzinfo-data (~> 1.2024)
+  tzinfo-data (~> 1.2026)
   user_custom_fields!
   validate_url (~> 1.0.15)
-  vcr (~> 6.2)
+  vcr (~> 6.4)
   volunteering!
   webhooks!
   webmock (~> 3.26)
