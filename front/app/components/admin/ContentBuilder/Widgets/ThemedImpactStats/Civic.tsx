@@ -91,6 +91,7 @@ const Civic = ({
       textStyle={{
         font: fonts.display,
         size: fluid(36, 5.2, 80, width),
+        weight: 500,
         lineHeight: '1',
         letterSpacing: '-0.02em',
         color: text,

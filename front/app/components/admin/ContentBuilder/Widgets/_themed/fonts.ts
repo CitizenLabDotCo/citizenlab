@@ -30,7 +30,8 @@ const THEME_FONTS: Record<WidgetTheme, ThemeFonts> = {
     reading: `'Themed Literata', ${SERIF}`,
   },
   civic: {
-    // Only at heading sizes: the loaded cut is Source Serif 4's Display.
+    // Only at heading sizes. The variable font matches its optical size to the font size, and
+    // from 60px up draws its Display cut.
     display: `'Themed Source Serif 4', ${SERIF}`,
     text: INTER,
     reading: INTER,

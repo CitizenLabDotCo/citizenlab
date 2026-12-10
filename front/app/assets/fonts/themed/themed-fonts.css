@@ -1,6 +1,7 @@
 /* Fonts of the themed content builder widgets, chosen by the designer. Open-licensed
    (SIL OFL 1.1; each family's licence is next to its files). Source Serif 4 is Adobe's own
    web font, unmodified: Adobe reserves the name "Source", so a cut-down copy may not keep it.
+   Adobe ships its 500 only in the variable files, which hold every weight.
    The others are from Fontsource, cut down to Latin. Named "Themed …" so they never merge
    with a platform's custom font of the same name. Without preload, a browser downloads a
    file only for text that uses it. */
@@ -224,16 +225,16 @@
 
 @font-face {
   font-family: 'Themed Source Serif 4';
-  src: url('./source-serif-4/SourceSerif4Display-Regular.ttf.woff2') format('woff2');
+  src: url('./source-serif-4/SourceSerif4Variable-Roman.ttf.woff2') format('woff2');
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 900;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Themed Source Serif 4';
-  src: url('./source-serif-4/SourceSerif4Display-It.ttf.woff2') format('woff2');
+  src: url('./source-serif-4/SourceSerif4Variable-Italic.ttf.woff2') format('woff2');
   font-style: italic;
-  font-weight: 400;
+  font-weight: 200 900;
   font-display: swap;
 }
