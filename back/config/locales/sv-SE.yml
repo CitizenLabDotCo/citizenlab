@@ -195,7 +195,9 @@ sv-SE:
       logic_show_question_if_none_of: 'Besvara endast den här frågan om du besvarade fråga %{question}, men inte med något av: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Besvara endast den här frågan om ditt svar på fråga %{question} var ett av: <strong>%{options}</strong>.'
       logic_show_question_if_present: Besvara endast den här frågan om du besvarade fråga %{question}.
+      logic_show_question_if_ticked_none_of: 'Svara endast på denna fråga om du svarade på fråga %{question}, men inte kryssade i något av: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Besvara endast den här frågan om du markerade <strong>%{option}</strong> för fråga %{question}.
+      logic_show_question_if_ticked_other_than_option: Svara endast på denna fråga om du svarade på fråga %{question}, men <strong>inte</strong> kryssade i <strong>%{option}</strong>.
       logic_show_section_if_absent: Fyll endast i detta avsnitt om du <strong>inte</strong> besvarade fråga %{question}.
       logic_show_section_if_answered_option: Fyll endast i detta avsnitt om du svarade <strong>%{option}</strong> på fråga %{question}.
       logic_show_section_if_answered_other_than_option: Fyll endast i det här avsnittet om du besvarade fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>.
@@ -204,7 +206,9 @@ sv-SE:
       logic_show_section_if_none_of: 'Fyll endast i det här avsnittet om du besvarade fråga %{question}, men inte med något av: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Fyll endast i det här avsnittet om ditt svar på fråga %{question} var ett av: <strong>%{options}</strong>.'
       logic_show_section_if_present: Fyll endast i det här avsnittet om du besvarade fråga %{question}.
+      logic_show_section_if_ticked_none_of: 'Fyll endast i detta avsnitt om du svarade på fråga %{question}, men inte kryssade i något av: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Fyll endast i det här avsnittet om du markerade <strong>%{option}</strong> för fråga %{question}.
+      logic_show_section_if_ticked_other_than_option: Fyll endast i detta avsnitt om du svarade på fråga %{question}, men <strong>inte</strong> kryssade i <strong>%{option}</strong>.
       matrix_print_description: För varje rad markerar du en cirkel med ett kryss för att ange din preferens.
       multipoint_print_description: Vänligen rita ett X på kartan nedan för varje plats du vill lägga till.
       optional: valfri

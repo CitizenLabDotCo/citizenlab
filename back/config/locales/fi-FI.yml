@@ -195,7 +195,9 @@ fi-FI:
       logic_show_question_if_none_of: 'Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Vastaa tähän kysymykseen vain, jos vastauksesi kysymykseen %{question} oli jokin seuraavista: <strong>%{options}</strong>.'
       logic_show_question_if_present: Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}.
+      logic_show_question_if_ticked_none_of: 'Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Vastaa tähän kysymykseen vain, jos valitsit vaihtoehdon <strong>%{option}</strong> kysymykseen %{question}.
+      logic_show_question_if_ticked_other_than_option: Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}, mutta <strong>et</strong> valinnut vaihtoehtoa <strong>%{option}</strong>.
       logic_show_section_if_absent: Täytä tämä osio vain, jos <strong>et</strong> vastannut kysymykseen %{question}.
       logic_show_section_if_answered_option: Täytä tämä osio vain, jos vastasit <strong>%{option}</strong> kysymykseen %{question}.
       logic_show_section_if_answered_other_than_option: Täytä tämä osio vain, jos vastasit kysymykseen %{question}, mutta <strong>et</strong> vaihtoehdolla <strong>%{option}</strong>.
@@ -204,7 +206,9 @@ fi-FI:
       logic_show_section_if_none_of: 'Täytä tämä osio vain, jos vastasit kysymykseen %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Täytä tämä osio vain, jos vastauksesi kysymykseen %{question} oli jokin seuraavista: <strong>%{options}</strong>.'
       logic_show_section_if_present: Täytä tämä osio vain, jos vastasit kysymykseen %{question}.
+      logic_show_section_if_ticked_none_of: 'Täytä tämä osio vain, jos vastasit kysymykseen %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Täytä tämä osio vain, jos valitsit vaihtoehdon <strong>%{option}</strong> kysymykseen %{question}.
+      logic_show_section_if_ticked_other_than_option: Täytä tämä osio vain, jos vastasit kysymykseen %{question}, mutta <strong>et</strong> valinnut vaihtoehtoa <strong>%{option}</strong>.
       matrix_print_description: Merkitse jokaiselle riville yksi ympyrä ristillä osoittaaksesi mieltymyksesi.
       multipoint_print_description: Merkitse rasti (X) alla olevaan karttaan jokaisen lisättävän sijainnin kohdalle.
       optional: valinnainen

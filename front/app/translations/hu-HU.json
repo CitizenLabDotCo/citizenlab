@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "tartalmazza bármelyiket",
   "app.components.formBuilder.displayCondition.operatorLabel": "Feltétel",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "megválaszolva, de nem ezzel:",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "megválaszolva, de nem tartalmazza az alábbiak egyikét sem",
   "app.components.formBuilder.displayCondition.operatorOneOf": "az alábbiak egyike",
   "app.components.formBuilder.displayCondition.operatorPresent": "megválaszolva",
   "app.components.formBuilder.displayCondition.questionLabel": "Kérdés",

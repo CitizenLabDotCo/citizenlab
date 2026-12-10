@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "inclou qualsevol de",
   "app.components.formBuilder.displayCondition.operatorLabel": "Condició",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "s'ha respost, però no amb",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "s'ha respost, però no inclou cap de",
   "app.components.formBuilder.displayCondition.operatorOneOf": "és un de",
   "app.components.formBuilder.displayCondition.operatorPresent": "s'ha respost",
   "app.components.formBuilder.displayCondition.questionLabel": "Pregunta",

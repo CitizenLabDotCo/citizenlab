@@ -195,7 +195,9 @@ de-DE:
       logic_show_question_if_none_of: 'Beantworten Sie diese Frage nur, wenn Sie Frage %{question} beantwortet haben, aber mit keiner der folgenden Optionen: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Beantworten Sie diese Frage nur, wenn Ihre Antwort auf Frage %{question} eine der folgenden war: <strong>%{options}</strong>.'
       logic_show_question_if_present: Beantworten Sie diese Frage nur, wenn Sie Frage %{question} beantwortet haben.
+      logic_show_question_if_ticked_none_of: 'Beantworten Sie diese Frage nur, wenn Sie Frage %{question} beantwortet, aber keine der folgenden Optionen ausgewählt haben: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Beantworten Sie diese Frage nur, wenn Sie bei Frage %{question} <strong>%{option}</strong> ausgewählt haben.
+      logic_show_question_if_ticked_other_than_option: Beantworten Sie diese Frage nur, wenn Sie Frage %{question} beantwortet, aber <strong>nicht</strong> <strong>%{option}</strong> ausgewählt haben.
       logic_show_section_if_absent: Füllen Sie diesen Abschnitt nur aus, wenn Sie Frage %{question} <strong>nicht</strong> beantwortet haben.
       logic_show_section_if_answered_option: Füllen Sie diesen Abschnitt nur aus, wenn Sie bei Frage %{question} <strong>%{option}</strong> geantwortet haben.
       logic_show_section_if_answered_other_than_option: Füllen Sie diesen Abschnitt nur aus, wenn Sie Frage %{question} beantwortet haben, aber <strong>nicht</strong> mit <strong>%{option}</strong>.
@@ -204,7 +206,9 @@ de-DE:
       logic_show_section_if_none_of: 'Füllen Sie diesen Abschnitt nur aus, wenn Sie Frage %{question} beantwortet haben, aber mit keiner der folgenden Optionen: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Füllen Sie diesen Abschnitt nur aus, wenn Ihre Antwort auf Frage %{question} eine der folgenden war: <strong>%{options}</strong>.'
       logic_show_section_if_present: Füllen Sie diesen Abschnitt nur aus, wenn Sie Frage %{question} beantwortet haben.
+      logic_show_section_if_ticked_none_of: 'Füllen Sie diesen Abschnitt nur aus, wenn Sie Frage %{question} beantwortet, aber keine der folgenden Optionen ausgewählt haben: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Füllen Sie diesen Abschnitt nur aus, wenn Sie bei Frage %{question} <strong>%{option}</strong> ausgewählt haben.
+      logic_show_section_if_ticked_other_than_option: Füllen Sie diesen Abschnitt nur aus, wenn Sie Frage %{question} beantwortet, aber <strong>nicht</strong> <strong>%{option}</strong> ausgewählt haben.
       matrix_print_description: Markieren Sie für jede Reihe einen Kreis mit einem Kreuz, um Ihre Präferenz anzugeben.
       multipoint_print_description: Bitte markieren Sie jeden Standort, den Sie hinzufügen möchten, mit einem X auf der Karte unten.
       optional: optional

@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "bevat een van",
   "app.components.formBuilder.displayCondition.operatorLabel": "Voorwaarde",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "is beantwoord, maar niet met",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "is beantwoord, maar bevat geen van",
   "app.components.formBuilder.displayCondition.operatorOneOf": "is een van",
   "app.components.formBuilder.displayCondition.operatorPresent": "is beantwoord",
   "app.components.formBuilder.displayCondition.questionLabel": "Vraag",

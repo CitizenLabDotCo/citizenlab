@@ -66,11 +66,15 @@ const leafMatches = (op: string, value: unknown, expected: unknown) => {
         expected.includes(value)
       );
     case 'none_of':
-      return (
-        isScalarList(expected) &&
-        isPresentScalar(value) &&
-        !expected.includes(value)
-      );
+      if (!isScalarList(expected)) return false;
+      if (Array.isArray(value)) {
+        return (
+          isPresent(value) &&
+          isScalarList(value) &&
+          !value.some((v) => expected.includes(v))
+        );
+      }
+      return isPresentScalar(value) && !expected.includes(value);
     case 'contains_any':
       return (
         isScalarList(expected) &&

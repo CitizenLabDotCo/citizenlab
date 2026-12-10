@@ -55,6 +55,10 @@ export default defineMessages({
     id: 'app.components.formBuilder.displayCondition.operatorNoneOf',
     defaultMessage: 'is answered, but not with',
   },
+  noneOfMultipleChoice: {
+    id: 'app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2',
+    defaultMessage: 'is answered, but includes none of',
+  },
   contains_any: {
     id: 'app.components.formBuilder.displayCondition.operatorContainsAny',
     defaultMessage: 'includes any of',

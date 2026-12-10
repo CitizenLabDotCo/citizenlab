@@ -195,7 +195,9 @@ lb-LU:
       logic_show_question_if_none_of: "Äntwert nëmmen op dës Fro, wann Dir d'Fro %{question} beäntwert hutt, awer mat kenger vun: <strong>%{options}</strong>."
       logic_show_question_if_one_of: "Äntwert nëmmen op dës Fro, wann Är Äntwert op d'Fro %{question} eng vun dëse war: <strong>%{options}</strong>."
       logic_show_question_if_present: Äntwert nëmmen op dës Fro, wann Dir d'Fro %{question} beäntwert hutt.
+      logic_show_question_if_ticked_none_of: "Beäntwert dës Fro nëmmen, wann Dir d'Fro %{question} beäntwert hutt, awer keng vun dësen ugekräizt hutt: <strong>%{options}</strong>."
       logic_show_question_if_ticked_option: Äntwert nëmmen op dës Fro, wann Dir <strong>%{option}</strong> bei der Fro %{question} ugekräizt hutt.
+      logic_show_question_if_ticked_other_than_option: Beäntwert dës Fro nëmmen, wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> <strong>%{option}</strong> ugekräizt hutt.
       logic_show_section_if_absent: Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} <strong>net</strong> beäntwert hutt.
       logic_show_section_if_answered_option: Fëllt dësen Deel nëmmen aus, wann Dir <strong>%{option}</strong> bei der Fro %{question} geäntwert hutt.
       logic_show_section_if_answered_other_than_option: Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> mat <strong>%{option}</strong>.
@@ -204,7 +206,9 @@ lb-LU:
       logic_show_section_if_none_of: "Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer mat kenger vun: <strong>%{options}</strong>."
       logic_show_section_if_one_of: "Fëllt dësen Deel nëmmen aus, wann Är Äntwert op d'Fro %{question} eng vun dëse war: <strong>%{options}</strong>."
       logic_show_section_if_present: Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt.
+      logic_show_section_if_ticked_none_of: "Fëllt dësen Abschnitt nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer keng vun dësen ugekräizt hutt: <strong>%{options}</strong>."
       logic_show_section_if_ticked_option: Fëllt dësen Deel nëmmen aus, wann Dir <strong>%{option}</strong> bei der Fro %{question} ugekräizt hutt.
+      logic_show_section_if_ticked_other_than_option: Fëllt dësen Abschnitt nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> <strong>%{option}</strong> ugekräizt hutt.
       matrix_print_description: Fir all Zeil, markéiert ee Krees mat engem Kräiz fir Är Preferenz unzeweisen.
       multipoint_print_description: Zeechent wgl. en X op d'Kaart hei drënner fir all Standuert deen Dir dobäisetze wëllt.
       optional: fakultativ

@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "ietver jebkuru no",
   "app.components.formBuilder.displayCondition.operatorLabel": "Nosacījums",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "ir atbildēts, bet ne ar",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "ir atbildēts, bet neietver nevienu no",
   "app.components.formBuilder.displayCondition.operatorOneOf": "ir viens no",
   "app.components.formBuilder.displayCondition.operatorPresent": "ir atbildēts",
   "app.components.formBuilder.displayCondition.questionLabel": "Jautājums",

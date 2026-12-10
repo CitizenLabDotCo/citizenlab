@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "şunlardan herhangi birini içeriyor",
   "app.components.formBuilder.displayCondition.operatorLabel": "Koşul",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "yanıtlandı, ancak şununla değil:",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "yanıtlandı, ancak şunların hiçbirini içermiyor",
   "app.components.formBuilder.displayCondition.operatorOneOf": "şunlardan biridir",
   "app.components.formBuilder.displayCondition.operatorPresent": "yanıtlandı",
   "app.components.formBuilder.displayCondition.questionLabel": "Soru",

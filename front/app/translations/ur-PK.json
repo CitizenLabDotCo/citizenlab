@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "ان میں سے کوئی بھی شامل ہے",
   "app.components.formBuilder.displayCondition.operatorLabel": "شرط",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "جواب دیا گیا ہے، لیکن اس کے ساتھ نہیں",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "کا جواب دیا گیا ہے، لیکن ان میں سے کوئی بھی شامل نہیں ہے",
   "app.components.formBuilder.displayCondition.operatorOneOf": "ان میں سے ایک ہے",
   "app.components.formBuilder.displayCondition.operatorPresent": "جواب دیا گیا ہے",
   "app.components.formBuilder.displayCondition.questionLabel": "سوال",

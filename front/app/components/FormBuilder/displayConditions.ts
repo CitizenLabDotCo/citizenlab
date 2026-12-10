@@ -37,6 +37,7 @@ const SCALE_OPERATORS: Operator[] = [
 const MULTIPLE_CHOICE_OPERATORS: Operator[] = [
   'contains_any',
   'contains_all',
+  'none_of',
   'contains_other_than',
   'present',
   'absent',
@@ -87,6 +88,10 @@ export const displayOperators = (source: IFlatCustomField) =>
 
 export const takesValues = (op: Operator) =>
   op !== 'present' && op !== 'absent';
+
+export const isMultipleChoice = (field: IFlatCustomField) =>
+  field.input_type === 'multiselect' ||
+  field.input_type === 'multiselect_image';
 
 const isScale = (field: IFlatCustomField) =>
   field.input_type === 'linear_scale' || field.input_type === 'rating';

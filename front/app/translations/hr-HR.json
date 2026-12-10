@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "uključuje bilo koji od",
   "app.components.formBuilder.displayCondition.operatorLabel": "Uvjet",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "je odgovoreno, ali ne s",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "je odgovoreno, ali ne uključuje ništa od",
   "app.components.formBuilder.displayCondition.operatorOneOf": "je jedan od",
   "app.components.formBuilder.displayCondition.operatorPresent": "je odgovoreno",
   "app.components.formBuilder.displayCondition.questionLabel": "Pitanje",

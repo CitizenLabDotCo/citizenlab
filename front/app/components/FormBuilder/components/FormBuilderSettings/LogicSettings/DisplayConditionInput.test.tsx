@@ -105,6 +105,36 @@ describe('DisplayConditionInput', () => {
     expect(labels).not.toContain('includes any of');
   });
 
+  it('words the operators of a multiple choice question as ticking', () => {
+    const topics = makeCustomField({
+      id: 'topics',
+      input_type: 'multiselect',
+      title_multiloc: { en: 'Topics' },
+      options: [
+        { id: 'parks', key: 'parks', title_multiloc: { en: 'Parks' } },
+        { id: 'paths', key: 'paths', title_multiloc: { en: 'Paths' } },
+      ],
+    });
+    renderInput(withDisplay(why, { field: 'topics', op: 'present' }), [
+      page1,
+      topics,
+      why,
+    ]);
+
+    const labels = Array.from(
+      screen.getByLabelText('Condition').querySelectorAll('option')
+    )
+      .map((option) => option.textContent)
+      .filter(Boolean);
+    expect(labels).toEqual([
+      'includes any of',
+      'includes all of',
+      'is answered, but includes none of',
+      'is answered',
+      'is not answered',
+    ]);
+  });
+
   it('keeps the rest of the logic when the condition is removed', () => {
     const onLogicChange = renderInput(
       withDisplay(
