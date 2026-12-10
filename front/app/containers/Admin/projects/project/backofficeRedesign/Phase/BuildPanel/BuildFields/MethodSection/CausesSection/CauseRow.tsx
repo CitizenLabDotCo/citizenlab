@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 
 import { Multiloc } from 'typings';
 
@@ -6,6 +6,7 @@ import IconButton from 'design-system/IconButton';
 import Text from 'design-system/Text';
 
 import useLocalize from 'hooks/useLocalize';
+import useSortableItem from 'hooks/useSortableItem';
 
 import volunteeringMessages from 'containers/Admin/projects/project/volunteering/messages';
 
@@ -15,25 +16,46 @@ import styles from './CausesSection.module.css';
 import messages from './messages';
 
 interface Props {
+  id: string;
+  index: number;
   title: Multiloc;
   imageUrl: string | null | undefined;
   volunteersCount: number;
   onEdit: () => void;
   onDelete: () => void;
+  onMove: (fromIndex: number, toIndex: number) => void;
+  onDrop: () => void;
 }
 
 const CauseRow = ({
+  id,
+  index,
   title,
   imageUrl,
   volunteersCount,
   onEdit,
   onDelete,
+  onMove,
+  onDrop,
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
+  const ref = useRef<HTMLLIElement>(null);
+  const { drag, drop, isDragging } = useSortableItem({
+    type: 'cause',
+    item: { id, index },
+    ref,
+    moveRow: onMove,
+    onDrop,
+  });
+  drag(drop(ref));
 
   return (
-    <li className={styles.row}>
+    <li
+      ref={ref}
+      className={styles.row}
+      data-dragging={isDragging || undefined}
+    >
       {imageUrl ? (
         <img src={imageUrl} alt="" className={styles.thumbnail} />
       ) : (

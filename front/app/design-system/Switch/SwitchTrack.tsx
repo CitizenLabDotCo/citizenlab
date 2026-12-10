@@ -3,7 +3,7 @@ import React from 'react';
 import styles from './Switch.module.css';
 import '../tokens.css';
 
-type SwitchSize = 36 | 28 | 26;
+type SwitchSize = 28 | 26;
 
 type Props = {
   size: SwitchSize;

@@ -1,0 +1,19 @@
+.link {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  composes: ringOutside from '../../../../../../../design-system/focus.module.css';
+  color: var(--gv-text-link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-8);
+}
+
+.label {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-secondary);
+}

@@ -39,6 +39,17 @@
     dialog-settle var(--gv-motion-duration-slow) var(--gv-motion-easing-silk);
 }
 
+/* Alert dialog and Side panel keep the taller head. */
+.lowHead .head {
+  min-height: calc(var(--gv-space-56) + var(--gv-space-2));
+  padding: var(--gv-space-16) var(--gv-space-24) var(--gv-space-12);
+}
+
+.lowTitle {
+  composes: bodyStrong from '../typography.module.css';
+  color: var(--gv-text-primary);
+}
+
 .size440 {
   width: 440px;
 }
@@ -55,6 +66,11 @@
 .size920 {
   width: 920px;
   height: 640px;
+}
+
+/* After the sizes, so it wins over their fixed height. */
+.hug {
+  height: auto;
 }
 
 /* Shared by Modal, Alert dialog and Side panel. */
@@ -105,6 +121,12 @@
   min-height: 0;
   padding: var(--gv-space-24);
   overflow: auto;
+}
+
+.tabsBody {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 .footer {

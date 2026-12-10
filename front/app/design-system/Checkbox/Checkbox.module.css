@@ -85,7 +85,8 @@
   vector-effect: non-scaling-stroke;
 }
 
-.checkbox[data-selected]:not([data-indeterminate]) .tick {
+.checkbox[data-selected]:not([data-indeterminate]) .tick,
+.menuRow[data-selected]:not([data-indeterminate]) .tick {
   opacity: 1;
   clip-path: inset(0 0 0 0);
   transition: clip-path var(--gv-motion-duration-medium)
@@ -100,14 +101,57 @@
   background: var(--gv-icon-inverse);
 }
 
-.checkbox[data-indeterminate] .tick {
+.checkbox[data-indeterminate] .tick,
+.menuRow[data-indeterminate] .tick {
   display: none;
 }
 
-.checkbox[data-indeterminate] .dash {
+.checkbox[data-indeterminate] .dash,
+.menuRow[data-indeterminate] .dash {
   display: block;
 }
 
 .label {
   min-width: 0;
+}
+
+/* Menu row: a 34 px row in a menu or popover list that turns white on hover. */
+.menuRow {
+  composes: ui from '../typography.module.css';
+  composes: ringInside from '../focus.module.css';
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 9px; /* Off the spacing scale; the library sets 9 between box and label. */
+  min-height: 34px; /* Off the size scale; the library row is 34 high. */
+  padding: 0 var(--gv-space-6);
+  border-radius: var(--gv-radius-8);
+  color: var(--gv-text-primary);
+  cursor: pointer;
+  transition: background-color var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.menuRow[data-hovered] {
+  background: var(--gv-surface-panel);
+}
+
+.menuRow[data-disabled] {
+  opacity: var(--gv-opacity-disabled);
+  cursor: default;
+}
+
+/* 5 px radius and a 1.5 px border are off the scale; the library draws the menu box so. */
+.menuRow .box {
+  width: var(--gv-size-16);
+  height: var(--gv-size-16);
+  border: 1.5px solid var(--gv-border-default);
+  border-radius: 5px;
+  background: transparent;
+}
+
+.menuRow[data-selected] .box,
+.menuRow[data-indeterminate] .box {
+  background: var(--gv-surface-brand-strong);
+  border-color: var(--gv-surface-brand-strong);
 }

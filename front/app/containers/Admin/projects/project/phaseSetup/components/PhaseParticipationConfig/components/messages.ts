@@ -50,6 +50,10 @@ export default defineMessages({
     id: 'app.containers.AdminPage.phase.methodPicker.proposalsTitle',
     defaultMessage: 'Proposals, petitions or initiatives',
   },
+  proposalsAndPetitionsTitle: {
+    id: 'app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle',
+    defaultMessage: 'Proposals and petitions',
+  },
   proposalsDescription: {
     id: 'app.containers.AdminPage.phase.methodPicker.proposalsDescription',
     defaultMessage:
@@ -148,6 +152,10 @@ export default defineMessages({
     id: 'app.containers.AdminPage.phase.methodPicker.lacksReportingText1',
     defaultMessage:
       'Lacks in-platform reporting and data visualisation and processing',
+  },
+  runsAlongsideOtherPhases: {
+    id: 'app.containers.AdminPage.phase.methodPicker.runsAlongsideOtherPhases',
+    defaultMessage: 'Runs alongside other phases',
   },
   addOn: {
     id: 'app.containers.AdminPage.phase.methodPicker.addOn1',

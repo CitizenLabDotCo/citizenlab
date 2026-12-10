@@ -89,6 +89,7 @@ const NativeSurveyInputs = ({
     const ctaError = getApiErrorMessage(
       apiErrors?.native_survey_button_multiloc
     );
+    const surveyTitle = localize(formData.native_survey_title_multiloc);
 
     return (
       <>
@@ -98,9 +99,15 @@ const NativeSurveyInputs = ({
             expandable
           />
         </div>
-        {surveyPlacement}
+        <div className={styles.placement}>{surveyPlacement}</div>
         <PanelGroup
           label={formatMessage(configMessages.participantActionsGroup)}
+          reviewKey="participant_actions"
+          summary={formatMessage(
+            formData.submission_enabled
+              ? configMessages.responsesOpen
+              : configMessages.responsesPaused
+          )}
           hasError={!!submissionError || !!multipleResponsesError}
         >
           <SettingToggleRow
@@ -149,13 +156,24 @@ const NativeSurveyInputs = ({
         </PanelGroup>
         <PanelGroup
           label={formatMessage(parentMessages.surveyTitleAndButtonGroup)}
+          // Collapsed, the pill shows the title: blue once edited from the default.
+          summary={surveyTitle}
+          summaryActive={
+            surveyTitle !==
+            formatMessage(parentMessages.defaultSurveyTitleLabel)
+          }
           defaultOpen
         >
           <div className={styles.fields}>
             <MultilocTextField
               id="native-survey-title"
               label={formatMessage(parentMessages.surveyTitleLabel)}
-              size={32}
+              placeholder={formatMessage(parentMessages.addSurveyTitle)}
+              placeholderInLanguage={(language) =>
+                formatMessage(parentMessages.addSurveyTitleInLanguage, {
+                  language,
+                })
+              }
               valueMultiloc={formData.native_survey_title_multiloc}
               onChange={handleSurveyTitleChange}
               errorMessage={titleError}
@@ -163,7 +181,12 @@ const NativeSurveyInputs = ({
             <MultilocTextField
               id="native-survey-button"
               label={formatMessage(parentMessages.surveyCTALabel)}
-              size={32}
+              placeholder={formatMessage(parentMessages.addButtonText)}
+              placeholderInLanguage={(language) =>
+                formatMessage(parentMessages.addButtonTextInLanguage, {
+                  language,
+                })
+              }
               valueMultiloc={formData.native_survey_button_multiloc}
               onChange={handleSurveyCTAChange}
               errorMessage={ctaError}

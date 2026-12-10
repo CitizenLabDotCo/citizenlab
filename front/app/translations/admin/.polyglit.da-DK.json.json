@@ -674,6 +674,26 @@
     "verified_at": "2026-11-11T13:08:19.333134Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.components.PhasePreview.simulate": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.components.PhasePreview.simulateNew": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.components.PhasePreview.simulateTooltipText": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.components.PhasePreview.simulateTooltipTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.components.PhasePreview.startsIn": {
     "state": "verified",
     "verified_at": "2026-11-11T13:08:19.333134Z",
@@ -1037,6 +1057,11 @@
   "app.components.admin.ActionForm.AccessSections.GroupsSection.allParticipants": {
     "state": "verified",
     "verified_at": "2026-07-08T14:02:45.484916Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.components.admin.ActionForm.AccessSections.GroupsSection.chooseGroups": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.components.admin.ActionForm.AccessSections.GroupsSection.customizeErrorMessage": {
@@ -1459,6 +1484,11 @@
     "verified_at": "2026-09-07T11:01:59.649684Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.components.admin.ActionForm.overridingPlatformDefaults": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.components.admin.ActionForm.password": {
     "state": "verified",
     "verified_at": "2026-07-08T14:02:45.484916Z",
@@ -1487,6 +1517,11 @@
   "app.components.admin.ActionForm.requireUserToSetAPassword2": {
     "state": "verified",
     "verified_at": "2026-09-07T11:01:59.649684Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.components.admin.ActionForm.requireUserToSetAPassword3": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.components.admin.ActionForm.resetDemographicQuestionsAndGroups": {
@@ -1997,6 +2032,16 @@
   "app.components.admin.DatePhasePicker.Input.startTime": {
     "state": "verified",
     "verified_at": "2026-04-23T11:24:37.740148Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.components.admin.DatePhasePicker.endTimeLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.components.admin.DatePhasePicker.startTimeLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.components.admin.DatePickers.DateRangePicker.Calendar.clearEndDate": {
@@ -3074,6 +3119,11 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.components.admin.ProjectAssignee.assigneeTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.components.admin.ProjectEdit.survey.cancelDeleteButtonText2": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
@@ -3133,6 +3183,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.components.admin.ReportExportMenu.downloadChart": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.components.admin.ReportExportMenu.downloadPng": {
     "state": "verified",
@@ -3304,6 +3359,11 @@
     "verified_at": "2026-10-27T12:18:36.616436Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.components.app.containers.AdminPage.ProjectEdit.howInputsAreShown": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.components.app.containers.AdminPage.ProjectEdit.howProposalsAreShown": {
     "state": "verified",
     "verified_at": "2026-11-04T09:13:24.115926Z",
@@ -3449,10 +3509,25 @@
     "verified_at": "2026-11-25T16:20:47.952818Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.components.app.containers.AdminPage.ProjectEdit.participantActionsSummary2": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.components.app.containers.AdminPage.ProjectEdit.participationOptions": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.components.app.containers.AdminPage.ProjectEdit.pauseExternalResponses": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.components.app.containers.AdminPage.ProjectEdit.pausePollResponses": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.components.app.containers.AdminPage.ProjectEdit.petitionTerm": {
     "state": "verified",
@@ -4344,9 +4419,19 @@
     "verified_at": "2026-10-13T15:23:57.842598Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.FeedbackPrompt.findabilityLowScore": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.FeedbackPrompt.projectSetupEaseQuestion": {
     "state": "verified",
     "verified_at": "2026-10-13T15:23:57.842598Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.FeedbackPrompt.projectSetupLowScore": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.FeedbackPrompt.returnFindabilityQuestion2": {
@@ -8594,6 +8679,11 @@
     "verified_at": "2026-09-23T09:05:59.599979Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.NewProjectForm.projectTitleLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.NewProjectForm.public": {
     "state": "verified",
     "verified_at": "2026-09-23T09:05:59.599979Z",
@@ -8612,6 +8702,11 @@
   "app.containers.Admin.projects.NewProjectForm.titlePlaceholder": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.NewProjectForm.titlePlaceholderInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.NewProjectForm.titleRequired2": {
@@ -8722,6 +8817,16 @@
   "app.containers.Admin.projects.PhasePlacement.moveToTimelineTitle": {
     "state": "verified",
     "verified_at": "2026-10-09T13:13:55.614888Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.PhasePlacement.movedToSpotlight": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.PhasePlacement.movedToTimeline": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.PhasePlacement.newLastPhase": {
@@ -9819,6 +9924,16 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.phaseSetup.responsesOpen": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.phaseSetup.responsesPaused": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.accessRights": {
     "state": "verified",
     "verified_at": "2026-09-15T14:58:35.342697Z",
@@ -9849,6 +9964,11 @@
     "verified_at": "2026-10-29T10:03:27.553887Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.addDatesToCreate": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.addDescription": {
     "state": "verified",
     "verified_at": "2026-10-27T13:05:50.688891Z",
@@ -9857,6 +9977,16 @@
   "app.containers.Admin.projects.project.addDescription2": {
     "state": "verified",
     "verified_at": "2026-11-25T16:20:47.952818Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.addDescriptionInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.addDocumentUrlToCreate": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.addFiles": {
@@ -9879,9 +10009,19 @@
     "verified_at": "2026-11-16T11:48:50.763286Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.addPhase": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.addQuestions": {
     "state": "verified",
     "verified_at": "2026-09-21T14:20:31.860772Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.addQuestionsLead": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.addQuestionsSaveError": {
@@ -9889,9 +10029,19 @@
     "verified_at": "2026-11-11T12:26:25.406657Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.addQuestionsToDownload": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.addStatement": {
     "state": "verified",
     "verified_at": "2026-10-29T10:03:27.553887Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.addTitleToCreate": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.addVotingOption": {
@@ -9933,6 +10083,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.annotateSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.annotatingDocumentAction": {
     "state": "verified",
@@ -9989,6 +10144,11 @@
     "verified_at": "2026-11-16T11:48:50.763286Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backToProjectAfterSave": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backToProjectSetup": {
     "state": "verified",
     "verified_at": "2026-09-15T14:58:35.342697Z",
@@ -9997,6 +10157,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.addStatement": {
     "state": "verified",
     "verified_at": "2026-11-13T07:37:54.456157Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.addedByParticipants": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.agree": {
@@ -10034,6 +10199,21 @@
     "verified_at": "2026-11-13T07:37:54.456157Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.importStatements": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmpty": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmptyLive": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.mostlyAgree": {
     "state": "verified",
     "verified_at": "2026-11-13T07:37:54.456157Z",
@@ -10047,6 +10227,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.notSeenYet": {
     "state": "verified",
     "verified_at": "2026-11-13T07:37:54.456157Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.orderByAgreement": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.participants": {
@@ -10109,6 +10294,21 @@
     "verified_at": "2026-11-13T07:37:54.456157Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundSection.importStatementsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundSection.noOfStatementsToImport": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.DemographicsCard.notAsked": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Event.buildView": {
     "state": "verified",
     "verified_at": "2026-11-13T07:37:54.456157Z",
@@ -10127,6 +10327,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.Event.eventView": {
     "state": "verified",
     "verified_at": "2026-11-13T07:37:54.456157Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.exportAllRegistrants": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.Event.exportRegistrants": {
@@ -10204,6 +10409,11 @@
     "verified_at": "2026-11-13T07:37:54.456157Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.spotsTotal": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Event.thisWeek": {
     "state": "verified",
     "verified_at": "2026-11-13T07:37:54.456157Z",
@@ -10217,6 +10427,16 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addColumns": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addInput": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOfflinePicks": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOfflineVotes": {
@@ -10264,9 +10484,59 @@
     "verified_at": "2026-10-14T13:50:17.433373Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssignedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssignedToYouDone": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssigning": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchCopiedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchCopying": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeleteFailed": {
     "state": "verified",
     "verified_at": "2026-11-16T11:48:50.763286Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeletedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeleting": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostUpdateFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostUpdateFailedKept": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostingUpdate": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchStatus": {
@@ -10274,14 +10544,59 @@
     "verified_at": "2026-10-14T13:50:17.433373Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchStatusDone": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagAddedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagAdding": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagRemovedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagRemoving": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTags": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUnassignedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUnassigning": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUpdateFailed": {
     "state": "verified",
     "verified_at": "2026-11-16T11:48:50.763286Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUpdatePostedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUpdating": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearAllFilters": {
@@ -10294,6 +10609,11 @@
     "verified_at": "2026-10-14T13:50:17.433373Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearSearchAndFilters": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearSelection": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
@@ -10304,9 +10624,24 @@
     "verified_at": "2026-11-13T07:37:54.456157Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.contentWarnings": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyOrRemovePhase": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyToPhase": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.countsLoadFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.daysLeft": {
@@ -10374,9 +10709,29 @@
     "verified_at": "2026-11-25T16:15:07.529429Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.downloadExcelTemplate": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.downloadFromForm2": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.downloadFromSurvey": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.edit": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.editOfficialUpdate": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.editTerm": {
@@ -10449,6 +10804,11 @@
     "verified_at": "2026-11-13T07:37:54.456157Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.importPaperForm": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.importPaperTerms": {
     "state": "verified",
     "verified_at": "2026-11-13T07:37:54.456157Z",
@@ -10469,6 +10829,11 @@
     "verified_at": "2026-10-14T13:50:17.433373Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.inputDisplay": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.inputsTile": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
@@ -10482,6 +10847,21 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.isAnyOf": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.keepsOnePhase": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.listDisplay": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.mapDisplay": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.newTerm": {
@@ -10519,6 +10899,11 @@
     "verified_at": "2026-10-14T13:50:17.433373Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noOfflineForm": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noOtherPhases": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
@@ -10532,6 +10917,16 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noOtherPhasesForTerms3": {
     "state": "verified",
     "verified_at": "2026-11-25T16:15:07.529429Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatches": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatchesDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noTermsDescription": {
@@ -10552,6 +10947,41 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noTermsTitle3": {
     "state": "verified",
     "verified_at": "2026-11-25T16:15:07.529429Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdate": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateAuthor": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateAuthorPlaceholder": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateDefaultAuthor": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateLocked": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdatePlaceholder": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateRecipients": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.offlineCollection": {
@@ -10594,9 +11024,34 @@
     "verified_at": "2026-11-13T07:37:54.456157Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.orderByColumn": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.orderByTerm": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.paperAndExcelForms": {
     "state": "verified",
     "verified_at": "2026-10-27T12:18:36.616436Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.paperForms": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.paperFormsDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.phase": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.phases": {
@@ -10759,6 +11214,16 @@
     "verified_at": "2026-10-14T13:50:17.433373Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.selectingAll": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.sendOfficialUpdate": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.showAwaitingReply": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
@@ -10772,6 +11237,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.sourceOnline": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.spreadsheetDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.statusChangeNotifies": {
@@ -10839,9 +11309,104 @@
     "verified_at": "2026-11-13T07:37:54.456157Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputTags.subtagCount": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputTags.tagCount": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputTags.tagsIntro2": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.MethodSection.optionImageLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportButton": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportFirst": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhases": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhasesDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCountsPhaseDates": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCountsPhaseDatesWithoutAdmins": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCoversInputsInManage": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCoversResponsesExcluded": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCoversVotesInManage": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsDateRange": {
     "state": "verified",
     "verified_at": "2026-11-16T11:48:50.763286Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsEmpty": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsLeavesOutAdmins": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsNoActivity": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsOnlyAdminActivity": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsPurpose": {
@@ -10859,14 +11424,54 @@
     "verified_at": "2026-11-16T11:48:50.763286Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmpty2": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmptyLive": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmptyVoting": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.manageTabLink": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.noActivityInDateRange": {
     "state": "verified",
     "verified_at": "2026-11-16T11:48:50.763286Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.noParticipationInPhaseDates": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.reportTemplatePhase": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.retryListLoad": {
     "state": "verified",
     "verified_at": "2026-11-16T11:48:50.763286Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratch": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratchDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.cause": {
@@ -10887,6 +11492,16 @@
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.exportVolunteers": {
     "state": "verified",
     "verified_at": "2026-11-13T07:37:54.456157Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.manageEmpty": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.manageEmptyLive": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.noMatchingVolunteers": {
@@ -10934,6 +11549,16 @@
     "verified_at": "2026-11-13T07:37:54.456157Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.addVotingOption": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.nOptions": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.beforeYouPublish": {
     "state": "verified",
     "verified_at": "2026-10-28T12:17:37.072959Z",
@@ -10942,6 +11567,11 @@
   "app.containers.Admin.projects.project.buildView": {
     "state": "verified",
     "verified_at": "2026-09-15T14:58:35.342697Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.cancelDemographics": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.causeCancel": {
@@ -10989,6 +11619,11 @@
     "verified_at": "2026-10-27T12:18:36.616436Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.collectDemographicDataTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.collectingNow": {
     "state": "verified",
     "verified_at": "2026-09-23T09:05:59.599979Z",
@@ -11009,6 +11644,11 @@
     "verified_at": "2026-09-30T07:42:44.838827Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.contextLoadFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.contextNoFolder": {
     "state": "verified",
     "verified_at": "2026-09-30T07:42:44.838827Z",
@@ -11017,6 +11657,11 @@
   "app.containers.Admin.projects.project.contextNoSpace": {
     "state": "verified",
     "verified_at": "2026-09-30T07:42:44.838827Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.contextRetry": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.contextSearchFolders": {
@@ -11044,9 +11689,79 @@
     "verified_at": "2026-10-27T12:18:36.616436Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.createDemographicQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.createForm": {
     "state": "verified",
     "verified_at": "2026-10-29T10:03:27.553887Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.createPhaseButton": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.createPhaseCancel": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.dateStatusDaysAgo": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.dateStatusDaysLeft": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.dateStatusEndedToday": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.dateStatusEndsToday": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.dateStatusFinished": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.dateStatusLive": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.dateStatusNotStarted": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.dateStatusOpenEnded": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.dateStatusStartsIn": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.dateStatusStartsToday": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.defaultDemographicQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.deleteCause": {
@@ -11079,9 +11794,69 @@
     "verified_at": "2026-11-16T11:48:50.763286Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.deletedTagCount": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.demographics.moveQuestionDown": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.demographics.moveQuestionUp": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.demographics.requireQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.demographicsNotSet": {
     "state": "verified",
     "verified_at": "2026-10-27T12:18:36.616436Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.demographicsSaveFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.demographicsTabAnnotating": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.demographicsTabAttendingEvents": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.demographicsTabCommenting": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.demographicsTabReacting": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.demographicsTabSubmitting": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.demographicsTabVolunteering": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.demographicsTabVoting": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.discardChanges": {
@@ -11099,9 +11874,19 @@
     "verified_at": "2026-11-04T09:13:24.115926Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.downloadForm": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.downloadVolunteers": {
     "state": "verified",
     "verified_at": "2026-10-29T10:03:27.553887Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.draftAccessTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.dropFilesHereOr": {
@@ -11124,9 +11909,179 @@
     "verified_at": "2026-10-14T13:50:17.433373Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.earlyAccess.introEnable": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introFasterSetup": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introFocusedTabs": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introFullControl": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introLivePreview": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introNewExperienceTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introNotNow": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introNote": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introPreviewParticipants": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introSwitchAnytime": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introTaskByTask": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewBuild": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewContribution": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewIdea": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewInputTermQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewInsights": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewManage": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewNewIdeas": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewParticipants": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewProposal": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewWaitingForReply": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewWeekly": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.earlyAccess.profileSettingsLink": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.switchFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.switchLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.switchLosesChanges": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOff": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOffBannerHint": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOffTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOn": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOnBannerHint": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOnBannerHintInternal": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.earlyAccess.turnOnNoticeDescription": {
@@ -11144,6 +12099,11 @@
     "verified_at": "2026-10-14T13:50:17.433373Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.earlyAccess.turnOnTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.edit": {
     "state": "verified",
     "verified_at": "2026-06-30T13:46:50.775933Z",
@@ -11157,6 +12117,11 @@
   "app.containers.Admin.projects.project.editAccessDescription": {
     "state": "verified",
     "verified_at": "2026-09-21T14:20:31.860772Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.editCommunications": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.editForm": {
@@ -11194,6 +12159,11 @@
     "verified_at": "2026-09-15T14:58:35.342697Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.editSurveyLead": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.emptyInputTitleError": {
     "state": "verified",
     "verified_at": "2026-11-13T07:37:54.456157Z",
@@ -11214,6 +12184,11 @@
     "verified_at": "2026-10-19T13:37:37.761890Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.event.addDescriptionInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.event.addEndDate": {
     "state": "verified",
     "verified_at": "2026-10-19T13:37:37.761890Z",
@@ -11222,6 +12197,11 @@
   "app.containers.Admin.projects.project.event.addEventName": {
     "state": "verified",
     "verified_at": "2026-10-19T13:37:37.761890Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.event.addEventNameInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.event.address": {
@@ -11294,6 +12274,11 @@
     "verified_at": "2026-10-19T13:37:37.761890Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.event.eventTimes": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.event.fromProject": {
     "state": "verified",
     "verified_at": "2026-10-19T13:37:37.761890Z",
@@ -11362,6 +12347,11 @@
   "app.containers.Admin.projects.project.event.replaceImage": {
     "state": "verified",
     "verified_at": "2026-10-19T13:37:37.761890Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.event.savedImage": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.event.untitledEvent": {
@@ -11794,6 +12784,11 @@
     "verified_at": "2026-11-13T07:37:54.456157Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.inputFormTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.cancelButton": {
     "state": "verified",
     "verified_at": "2026-07-20T17:30:12.400078Z",
@@ -11994,6 +12989,11 @@
     "verified_at": "2026-11-13T07:37:54.456157Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.insights.adminsLeftOut": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.insights.age": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
@@ -12003,6 +13003,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.aiAnalysisSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.insights.aiSensemaking": {
     "state": "verified",
@@ -12044,6 +13049,11 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.causes": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.insights.comments": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
@@ -12083,6 +13093,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.deleteSurveyResultsDialogText": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.insights.demographicsAndAudience": {
     "state": "verified",
@@ -12129,6 +13144,11 @@
     "verified_at": "2026-11-13T07:37:54.456157Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.insights.editProjectPage": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.insights.errorLoading": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
@@ -12172,6 +13192,11 @@
   "app.containers.Admin.projects.project.insights.exportResponsesToXlsx": {
     "state": "verified",
     "verified_at": "2026-07-20T17:30:12.400078Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.externalSurveyResponses": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.insights.gender": {
@@ -12254,6 +13279,11 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.importPaperForm": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.insights.inputs": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
@@ -12294,6 +13324,11 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.noActivityInPhaseDates": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.insights.noAnswer": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
@@ -12313,6 +13348,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.noVisitsInPhaseDates": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.insights.openForResponses": {
     "state": "verified",
@@ -12344,10 +13384,25 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.phaseInsightsRegion": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.insights.phaseParticipantsMetricTooltip2": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.poll.questionDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.pollQuestions": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.insights.populationPercent": {
     "state": "verified",
@@ -12394,10 +13449,20 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.responseRate": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.insights.responses": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.responsesOverTime": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.insights.responsesPerRespondent": {
     "state": "verified",
@@ -12434,6 +13499,11 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.shared.aiTopicDistributionRow": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.insights.shared.aiTopicsSummary1": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
@@ -12443,6 +13513,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.shared.manualTagsByParticipantsRow": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.insights.shared.manualTagsSummary1": {
     "state": "verified",
@@ -12463,6 +13538,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.shared.shareAndCount": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.insights.shared.topicBreakdown1": {
     "state": "verified",
@@ -12504,10 +13584,20 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.signUpsOverTime": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.insights.statements": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.statementsPosted": {
+    "state": "verified",
+    "verified_at": "2026-12-09T08:43:06.642446Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.insights.statusBreakdown": {
     "state": "verified",
@@ -12544,9 +13634,19 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.visitorsMetricTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.insights.visitorsOverTime": {
     "state": "verified",
     "verified_at": "2026-10-09T15:39:04.282783Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.insights.volunteering.volunteersByCause": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.insights.volunteerings": {
@@ -12994,6 +14094,11 @@
     "verified_at": "2026-11-25T16:20:47.952818Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.notificationsOnSummary2": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.observationFormTitle": {
     "state": "verified",
     "verified_at": "2026-10-27T12:18:36.616436Z",
@@ -13002,6 +14107,11 @@
   "app.containers.Admin.projects.project.offlineCollection": {
     "state": "verified",
     "verified_at": "2026-09-15T14:58:35.342697Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.offlineCollectionTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": {
@@ -13053,6 +14163,16 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": {
     "state": "verified",
@@ -13969,6 +15089,11 @@
     "verified_at": "2026-11-25T16:20:47.952818Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.phaseTitleInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.phaseUnitInputs": {
     "state": "verified",
     "verified_at": "2026-10-28T12:17:37.072959Z",
@@ -14264,6 +15389,11 @@
     "verified_at": "2026-10-13T15:15:30.776498Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.publishOpenEveryoneDescription3": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.publishOpenGroups": {
     "state": "verified",
     "verified_at": "2026-09-15T14:58:35.342697Z",
@@ -14439,6 +15569,11 @@
     "verified_at": "2026-10-27T12:18:36.616436Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.saveDemographics": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.saveProjectSetup": {
     "state": "verified",
     "verified_at": "2026-10-28T12:17:37.072959Z",
@@ -14469,6 +15604,31 @@
     "verified_at": "2026-11-11T12:26:25.406657Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.scheduleCancel": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.scheduleDate": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.scheduleInPast": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.scheduleTime": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.scheduleWhen": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.scheduledToPublish": {
     "state": "verified",
     "verified_at": "2026-10-28T12:17:37.072959Z",
@@ -14479,14 +15639,34 @@
     "verified_at": "2026-11-16T11:48:50.763286Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.seeDemographicQuestions": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.selectAMethod": {
     "state": "verified",
     "verified_at": "2026-09-15T14:58:35.342697Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.selectAllTags": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.selectMethodContinue": {
     "state": "verified",
     "verified_at": "2026-09-21T14:20:31.860772Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.selectTag": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.selectedTagCount": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.settingsAddTag": {
@@ -14614,6 +15794,11 @@
     "verified_at": "2026-11-13T14:21:00.639861Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.setupCards.areaTooltip3": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.setupCards.generalTooltip": {
     "state": "verified",
     "verified_at": "2026-11-13T14:21:00.639861Z",
@@ -14654,6 +15839,16 @@
     "verified_at": "2026-11-25T16:20:47.952818Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.shareArchivedPreviewExplanation": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.shareCopyLink": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.shareInvite": {
     "state": "verified",
     "verified_at": "2026-09-15T14:58:35.342697Z",
@@ -14684,6 +15879,11 @@
     "verified_at": "2026-09-15T14:58:35.342697Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.shareRoleAdmin": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.shareRoleManager": {
     "state": "verified",
     "verified_at": "2026-09-15T14:58:35.342697Z",
@@ -14697,6 +15897,11 @@
   "app.containers.Admin.projects.project.shareRolePending": {
     "state": "verified",
     "verified_at": "2026-09-15T14:58:35.342697Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.shareScheduledPreviewExplanation": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.shareYou": {
@@ -14717,6 +15922,11 @@
   "app.containers.Admin.projects.project.showPanel": {
     "state": "verified",
     "verified_at": "2026-11-03T09:15:36.077189Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.signUpSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.spotlight": {
@@ -15309,6 +16519,11 @@
     "verified_at": "2026-06-30T13:46:50.775933Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.surveyQuestions": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.surveyQuestionsDeleted": {
     "state": "verified",
     "verified_at": "2026-11-16T11:48:50.763286Z",
@@ -15434,6 +16649,11 @@
     "verified_at": "2026-11-13T14:21:00.639861Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.topicTagsDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.topicTagsNoMatch": {
     "state": "verified",
     "verified_at": "2026-10-28T12:17:37.072959Z",
@@ -15467,6 +16687,11 @@
   "app.containers.Admin.projects.project.undoDeleteQuestions": {
     "state": "verified",
     "verified_at": "2026-11-16T11:48:50.763286Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.undoTagDelete": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.unsavedChangesCancel": {
@@ -15672,6 +16897,11 @@
   "app.containers.Admin.projects.setupReview.toSet": {
     "state": "verified",
     "verified_at": "2026-11-13T14:21:00.639861Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.shared.SettingsPanel.collapseAll": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.shared.SettingsPanel.expandAll": {
@@ -17642,6 +18872,46 @@
   "app.containers.Admin.users.UserAssignedItems.thisUserCanManageSpaces": {
     "state": "verified",
     "verified_at": "2026-05-01T08:27:35.647344Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.autoSaveZoomHelp": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.configureMap": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.editMap": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.934837Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.invalidCenterAndZoom": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.mapPositionSaveFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.mapPositionSaved": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.retryMapPositionSave": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.saveZoomHelp": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.AdminPage.DashboardPage.Report.totalUsers": {
@@ -19639,6 +20909,11 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.ProjectEdit.accessSaveFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.AdminPage.ProjectEdit.addNewInput": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
@@ -19864,6 +21139,16 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.ProjectEdit.deletePhaseDialogText": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.ProjectEdit.deletePhaseDialogTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.AdminPage.ProjectEdit.departments": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
@@ -19933,6 +21218,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.ProjectEdit.editMap": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.AdminPage.ProjectEdit.enabled": {
     "state": "verified",
@@ -20238,6 +21528,21 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.ProjectEdit.methodFormLink2": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.ProjectEdit.methodListViewDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.ProjectEdit.methodMapViewDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.AdminPage.ProjectEdit.microsoft_forms": {
     "state": "verified",
@@ -20558,6 +21863,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.ProjectEdit.saveAccessChanges": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.AdminPage.ProjectEdit.saveErrorMessage": {
     "state": "verified",
@@ -21787,6 +23097,26 @@
   "app.containers.AdminPage.ProjectPages.viewPage": {
     "state": "verified",
     "verified_at": "2026-07-20T17:26:51.287036Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addButtonText": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addButtonTextInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addSurveyTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addSurveyTitleInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.AdminPage.ProjectTimeline.allowMultipleResponsesDescription": {
@@ -24104,6 +25434,11 @@
     "verified_at": "2026-04-10T08:26:49.656878Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-03T14:48:10.136283Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
@@ -24128,6 +25463,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.phase.methodPicker.runsAlongsideOtherPhases": {
+    "state": "verified",
+    "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.AdminPage.phase.methodPicker.survey1": {
     "state": "verified",
@@ -27614,6 +28954,11 @@
     "verified_at": "2026-07-08T14:02:45.484916Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "front.app.components.admin.ActionForm.AccessSections.AccessSection.administratorsAndManagers": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "front.app.components.admin.ActionForm.AccessSections.AccessSection.anyone": {
     "state": "verified",
     "verified_at": "2026-07-08T14:02:45.484916Z",
@@ -27687,6 +29032,11 @@
   "front.app.components.admin.ActionForm.AccessSections.AccessSection.noSignInMethodEnabled": {
     "state": "verified",
     "verified_at": "2026-09-07T11:01:59.649684Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "front.app.components.admin.ActionForm.AccessSections.AccessSection.notOpenToParticipants": {
+    "state": "verified",
+    "verified_at": "2026-12-04T11:47:11.642259Z",
     "verified_by": "kielgast@govocal.com"
   },
   "front.app.components.admin.ActionForm.AccessSections.AccessSection.onlyAdminsAndManagers": {

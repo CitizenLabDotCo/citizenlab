@@ -6,11 +6,13 @@ import fetcher from 'utils/cl-react-query/fetcher';
 import pollOptionsKeys from './keys';
 import {
   IPollQuestions,
+  IPollQuestionsQueryParameters,
   PollQuestionsKeys,
-  IPollQuestionParameters,
 } from './types';
 
-const fetchQuestions = ({ phaseId }: IPollQuestionParameters) =>
+const fetchQuestions = ({
+  phaseId,
+}: Pick<IPollQuestionsQueryParameters, 'phaseId'>) =>
   fetcher<IPollQuestions>({
     path: `/phases/${phaseId}/poll_questions`,
     action: 'get',
@@ -19,13 +21,13 @@ const fetchQuestions = ({ phaseId }: IPollQuestionParameters) =>
 const usePollQuestions = ({
   phaseId,
   enabled = true,
-}: IPollQuestionParameters & { enabled?: boolean }) => {
+}: IPollQuestionsQueryParameters) => {
   return useQuery<IPollQuestions, CLErrors, IPollQuestions, PollQuestionsKeys>({
     queryKey: pollOptionsKeys.list({
       phaseId,
     }),
     queryFn: () => fetchQuestions({ phaseId }),
-    enabled,
+    enabled: enabled && !!phaseId,
   });
 };
 

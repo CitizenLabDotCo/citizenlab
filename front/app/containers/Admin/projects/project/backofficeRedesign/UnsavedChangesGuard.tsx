@@ -23,7 +23,9 @@ const UnsavedChangesGuard = () => {
 
   const blocker = useBlocker({
     shouldBlockFn: ({ current, next }) =>
-      !pageSave?.isLeaving() && dirty && current.pathname !== next.pathname,
+      !pageSave?.isLeaving() &&
+      !!pageSave?.isDirty() &&
+      current.pathname !== next.pathname,
     enableBeforeUnload: dirty,
     withResolver: true,
   });
