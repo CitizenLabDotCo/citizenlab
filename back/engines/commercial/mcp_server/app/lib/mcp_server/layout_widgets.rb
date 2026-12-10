@@ -71,6 +71,7 @@ class McpServer::LayoutWidgets
       ThemedImpactStats — one to four headline figures with a heading, one of the themed widgets.
         props: {"eyebrowMultiloc":{...},"titleMultiloc":{...},"titleHighlightMultiloc":{...},
         "footnoteMultiloc":{...},"scopeType":"platform"|"project"|"folder"|"space","scopeId":"<id>",
+        "colorScheme":"light"|"soft"|"dark"|"accent",
         "stats":[{"id":"<uuid>","source":"live","figure":"participants","labelMultiloc":{...}},
         {"id":"<uuid>","source":"live","figure":"inputs_by_status","statusCode":"accepted","labelMultiloc":{...}},
         {"id":"<uuid>","source":"typed","value":2400,"suffix":"+","labelMultiloc":{...},"sublineMultiloc":{...}}]}
@@ -89,7 +90,11 @@ class McpServer::LayoutWidgets
         need a scopeId the user gives you or one already in a layout, never an invented one.
         Live figures are counted again every few minutes. A widget whose figures cannot be shown
         renders nothing for visitors. It is drawn in the platform's widget theme, as ThemedDivider
-        is: send no theme, colour or size. Creating one needs the 'themed_widgets' feature.
+        is: send no theme or size. colorScheme picks one of four colour combinations, all made from
+        the platform's Branding colours: light, soft, dark (a dark panel) or accent (the secondary
+        colour). Leave it out unless the user asks for one: the widget then takes its theme's
+        default and follows a theme change. Send no other colour. Creating one needs the
+        'themed_widgets' feature.
     DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}

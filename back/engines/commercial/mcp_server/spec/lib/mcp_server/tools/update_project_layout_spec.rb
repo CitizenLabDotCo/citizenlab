@@ -264,13 +264,24 @@ describe McpServer::Tools::UpdateProjectLayout do
             impact = craftjs_node(
               'ThemedImpactStats',
               parent: body,
-              props: { 'titleMultiloc' => { 'en' => 'By the numbers' }, 'stats' => stats }
+              props: { 'titleMultiloc' => { 'en' => 'By the numbers' }, 'colorScheme' => 'dark', 'stats' => stats }
             )
 
             response = patch(nodes: { body => body_with(%w[T1 STATS]), 'STATS' => impact })
 
             expect(response).not_to be_error
             expect(layout.reload.craftjs_json.dig('STATS', 'props', 'stats')).to eq(stats)
+            expect(layout.craftjs_json.dig('STATS', 'props', 'colorScheme')).to eq('dark')
+          end
+
+          it 'rejects a ThemedImpactStats with a colour combination of its own, saving nothing' do
+            impact = craftjs_node('ThemedImpactStats', parent: body, props: { 'colorScheme' => '#ff0000' })
+
+            response = patch(nodes: { body => body_with(%w[T1 STATS]), 'STATS' => impact })
+
+            expect(response).to be_error
+            expect(response.content.first[:text]).to include('must be one of: light, soft, dark, accent')
+            expect(layout.reload.craftjs_json).to eq(initial_graph)
           end
 
           it 'rejects a ThemedImpactStats counting an unknown scope, saving nothing' do
