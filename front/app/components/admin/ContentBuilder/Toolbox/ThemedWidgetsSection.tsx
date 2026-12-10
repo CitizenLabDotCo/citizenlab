@@ -21,12 +21,19 @@ import { LiveStat } from 'components/admin/ContentBuilder/Widgets/ThemedImpactSt
 import { useIntl } from 'utils/cl-intl';
 import useFormatMessageWithLocale from 'utils/cl-intl/useFormatMessageWithLocale';
 
-// Figures every scope counts, so the prefilled widget shows on any page.
+// Figures every scope counts, so the prefilled widget shows on any page, each with a
+// sub-line in the design's voice.
 const DEFAULT_FIGURES = [
-  'participants',
-  'ideas',
-  'comments',
-  'events_held',
+  {
+    figure: 'participants',
+    subline: impactStatsMessages.defaultSublineParticipants,
+  },
+  { figure: 'ideas', subline: impactStatsMessages.defaultSublineIdeas },
+  { figure: 'comments', subline: impactStatsMessages.defaultSublineComments },
+  {
+    figure: 'events_held',
+    subline: impactStatsMessages.defaultSublineEventsHeld,
+  },
 ] as const;
 
 // Shared by the four public builders' toolboxes. The widgets themselves render whether or not
@@ -52,12 +59,15 @@ const ThemedWidgetsSection = () => {
       formatMessageWithLocale(locale, message)
     );
 
-  const defaultStats: LiveStat[] = DEFAULT_FIGURES.map((figure) => ({
-    id: uuidv4(),
-    source: 'live',
-    figure,
-    labelMultiloc: toMultiloc(FIGURE_LABELS[figure]),
-  }));
+  const defaultStats: LiveStat[] = DEFAULT_FIGURES.map(
+    ({ figure, subline }) => ({
+      id: uuidv4(),
+      source: 'live',
+      figure,
+      labelMultiloc: toMultiloc(FIGURE_LABELS[figure]),
+      sublineMultiloc: toMultiloc(subline),
+    })
+  );
 
   return (
     <Section>

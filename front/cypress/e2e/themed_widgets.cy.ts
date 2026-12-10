@@ -338,7 +338,10 @@ describe('Themed widgets', () => {
         .its('request.url')
         .should('contain', 'scope_type=project')
         .and('contain', `scope_id=${project.id}`);
-      cy.get('[data-cy="e2e-themed-impact-stats"]').should('be.visible');
+      cy.get('[data-cy="e2e-themed-impact-stats"]')
+        .should('be.visible')
+        // A default figure comes with a default sub-line.
+        .and('contain', 'and counting');
       // Dark draws the panel in Primary Deep, which is always dark whatever the colour.
       cy.get('[data-cy="e2e-themed-impact-stats-friendly"] > div')
         .should('have.css', 'background-color')

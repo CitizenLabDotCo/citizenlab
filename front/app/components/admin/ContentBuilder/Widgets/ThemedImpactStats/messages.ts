@@ -69,6 +69,22 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultTitleHighlight',
     defaultMessage: 'answers back.',
   },
+  defaultSublineParticipants: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultSublineParticipants',
+    defaultMessage: 'and counting',
+  },
+  defaultSublineIdeas: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultSublineIdeas',
+    defaultMessage: 'read by city staff',
+  },
+  defaultSublineComments: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultSublineComments',
+    defaultMessage: 'and the conversation goes on',
+  },
+  defaultSublineEventsHeld: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultSublineEventsHeld',
+    defaultMessage: 'and more to come',
+  },
   defaultFootnote: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultFootnote',
     defaultMessage:
