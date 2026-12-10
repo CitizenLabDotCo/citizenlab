@@ -80,8 +80,6 @@ const ProjectSetupForm = () => {
   );
   const [projectCardImageAltText, setProjectCardImageAltText] =
     useState<Multiloc | null>(null);
-  // project_images should always store one record, but in practice it was (or is?) different (maybe because of a bug)
-  // https://citizenlabco.slack.com/archives/C015M14HYSF/p1674228018666059
   const [projectCardImageToRemove, setProjectCardImageToRemove] =
     useState<UploadFile | null>(null);
   // If we use cropper, we need to store two different images:
@@ -181,7 +179,7 @@ const ProjectSetupForm = () => {
       await syncProjectImages({
         croppedProjectCardBase64,
         projectCardImageAltText,
-        projectCardImageToUpdate: projectCardImage,
+        projectCardImageIdToUpdate: null,
         projectCardImageToRemove,
         projectId,
       });

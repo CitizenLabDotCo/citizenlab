@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 import { Box, colors, IconTooltip } from '@citizenlab/cl2-component-library';
-import { isEmpty } from 'lodash-es';
+import { isEmpty, isEqual } from 'lodash-es';
 import { Multiloc, UploadFile, CLErrors } from 'typings';
 
 import useProjectImages, {
@@ -91,10 +91,17 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
   );
   const [projectCardImageAltText, setProjectCardImageAltText] =
     useState<Multiloc | null>(null);
-  // project_images should always store one record, but in practice it was (or is?) different (maybe because of a bug)
-  // https://citizenlabco.slack.com/archives/C015M14HYSF/p1674228018666059
   const [projectCardImageToRemove, setProjectCardImageToRemove] =
     useState<UploadFile | null>(null);
+  // Set when the admin changes the card image or its alt text, and cleared
+  // on save, so loading the saved image doesn't overwrite an unsaved change.
+  const cardImageEditedRef = useRef(false);
+  // The saved image the form shows: an alt text change is compared to it and
+  // sent to it. Set when the saved image is loaded and from each save's
+  // response, so it is right before the image list has reloaded.
+  const shownCardImageRef = useRef<{ id: string; altText: Multiloc } | null>(
+    null
+  );
   // If we use cropper, we need to store two different images:
   // original and cropped.
   const [croppedProjectCardBase64, setCroppedProjectCardBase64] = useState<
@@ -116,6 +123,9 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
     !project.data.attributes.space_id && !project.data.attributes.folder_id;
 
   useEffect(() => {
+    // A newer load, or a change made while the image was downloading, wins.
+    const load = { cancelled: false };
+
     (async () => {
       if (remoteProjectImages) {
         for (const projectImage of remoteProjectImages.data) {
@@ -128,7 +138,12 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
               projectImage.id,
               null
             );
+            if (load.cancelled || cardImageEditedRef.current) return;
             if (isUploadFile(uploadFile)) {
+              shownCardImageRef.current = {
+                id: projectImage.id,
+                altText: altTextValue,
+              };
               setProjectCardImage(uploadFile);
               setProjectCardImageAltText(altTextValue);
               break;
@@ -137,6 +152,10 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
         }
       }
     })();
+
+    return () => {
+      load.cancelled = true;
+    };
   }, [remoteProjectImages]);
 
   const handleProjectAttributeDiffOnChange: TOnProjectAttributesDiffChangeFunction =
@@ -155,11 +174,13 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
     };
 
   const handleAltTextMultilocOnChange = (altTextMultiloc: Multiloc) => {
+    cardImageEditedRef.current = true;
     setSubmitState('enabled');
     setProjectCardImageAltText(altTextMultiloc);
   };
 
   const handleProjectCardImageOnAdd = (projectImages: UploadFile[]) => {
+    cardImageEditedRef.current = true;
     setSubmitState('enabled');
     setProjectCardImage(projectImages[0]);
     setCroppedProjectCardBase64(projectImages[0].base64);
@@ -168,6 +189,7 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
   const handleProjectCardImageOnRemove = (
     projectCardImageToRemove: UploadFile
   ) => {
+    cardImageEditedRef.current = true;
     setProjectCardImage(null);
     setCroppedProjectCardBase64(null);
     projectCardImageToRemove.remote &&
@@ -180,6 +202,7 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
   };
 
   const handleProjectCardImageOnCompleteCropping = (base64: string) => {
+    cardImageEditedRef.current = true;
     setSubmitState('enabled');
     setCroppedProjectCardBase64(base64);
   };
@@ -214,16 +237,32 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
         });
       }
 
-      await syncProjectImages({
+      const shownImage = shownCardImageRef.current;
+      const altTextChanged = !isEqual(
+        projectCardImageAltText,
+        shownImage?.altText
+      );
+
+      const savedImage = await syncProjectImages({
         croppedProjectCardBase64,
         projectCardImageAltText,
-        projectCardImageToUpdate: projectCardImage,
+        projectCardImageIdToUpdate: altTextChanged
+          ? shownImage?.id ?? null
+          : null,
         projectCardImageToRemove,
         projectId,
       });
+      if (savedImage !== undefined) {
+        shownCardImageRef.current = savedImage && {
+          id: savedImage.id,
+          altText: savedImage.attributes.alt_text_multiloc,
+        };
+      }
 
       setSubmitState('success');
       setProjectCardImageToRemove(null);
+      setCroppedProjectCardBase64(null);
+      cardImageEditedRef.current = false;
       setProcessing(false);
 
       queryClient.invalidateQueries({
