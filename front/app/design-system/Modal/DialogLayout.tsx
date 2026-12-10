@@ -36,13 +36,14 @@ export type DialogLayoutProps = {
   leadingAction?: ReactNode;
   showClose?: boolean;
   isCloseDisabled?: boolean;
-  // Controls in the head before the close button, like a record stepper.
-  headActions?: ReactNode;
-  closeIcon?: IconName;
-  titleClassName?: string;
 };
 
 type Props = DialogLayoutProps & {
+  // Controls in the head before the close button, like a record stepper.
+  headActions?: ReactNode;
+  closeIcon?: IconName;
+  // Replaces the title's text style.
+  titleClassName?: string;
   role?: 'dialog' | 'alertdialog';
   // Danger only in an Alert dialog.
   primaryVariant?: 'primary' | 'danger';
@@ -84,10 +85,7 @@ const DialogLayout = ({
         <>
           <div className={styles.head}>
             <div className={styles.heading}>
-              <Heading
-                slot="title"
-                className={`${styles.title} ${titleClassName ?? ''}`}
-              >
+              <Heading slot="title" className={titleClassName ?? styles.title}>
                 {title}
               </Heading>
               {description && (
@@ -126,6 +124,7 @@ const DialogLayout = ({
                   }
                   isPending={secondaryAction.isPending}
                   isDisabled={secondaryAction.isDisabled}
+                  disabledReason={secondaryAction.disabledReason}
                   type={secondaryAction.type}
                   form={secondaryAction.form}
                   id={secondaryAction.id}

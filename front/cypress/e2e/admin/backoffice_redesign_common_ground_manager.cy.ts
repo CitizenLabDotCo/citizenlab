@@ -1,4 +1,4 @@
-import { format, subDays, subMonths } from 'date-fns';
+import { format, subMonths } from 'date-fns';
 
 import { randomEmail, randomString } from '../../support/commands';
 
@@ -7,7 +7,6 @@ describe('Redesigned Common Ground manager', () => {
   let phaseId: string;
   let userId: string | undefined;
   const projectTitle = randomString();
-  const sourcePhaseTitle = randomString();
   const firstTitle = randomString();
   const secondTitle = randomString();
 
@@ -21,16 +20,6 @@ describe('Redesigned Common Ground manager', () => {
     })
       .then((project) => {
         projectId = project.body.data.id;
-        return cy.apiCreatePhase({
-          projectId,
-          title: sourcePhaseTitle,
-          startAt: format(subMonths(new Date(), 2), 'dd/MM/yyyy'),
-          endAt: format(subDays(subMonths(new Date(), 1), 1), 'dd/MM/yyyy'),
-          participationMethod: 'ideation',
-          canPost: true,
-        });
-      })
-      .then(() => {
         return cy.apiCreatePhase({
           projectId,
           title: randomString(),

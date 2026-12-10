@@ -31,7 +31,9 @@ const ProposalsInsights = ({ phaseId }: MethodSpecificInsightProps) => {
   if (redesigned) {
     return (
       <InputInsightsLayout
-        summary={<AiSummary phaseId={phaseId} participationMethod="proposals" />}
+        summary={
+          <AiSummary phaseId={phaseId} participationMethod="proposals" />
+        }
         topics={
           <TopicBreakdown phaseId={phaseId} participationMethod="proposals" />
         }

@@ -262,6 +262,8 @@ const InputManager = ({ project, phase }: Props) => {
           setPage(1);
         }}
         onDeselect={selection.deselect}
+        deselectUpdated={filters.reply === 'awaiting'}
+        isSelectingAll={selection.isSelectingAll}
         selectAllFailed={selection.selectAllFailed}
         searchTerm={searchTerm}
         onSearch={setSearchTerm}

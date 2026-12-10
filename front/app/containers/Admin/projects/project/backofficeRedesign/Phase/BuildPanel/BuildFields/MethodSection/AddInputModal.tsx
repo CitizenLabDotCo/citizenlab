@@ -12,8 +12,7 @@ import TooltipMark from 'design-system/Tooltip/TooltipMark';
 
 import usePhase from 'api/phases/usePhase';
 
-import ImageField from 'containers/Admin/projects/project/backofficeRedesign/Event/ImageField';
-import { handOffToFullForm } from 'containers/IdeasNewPage/fullFormHandOff';
+import ImageField from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/images/ImageField';
 
 import FormMultilocRichTextField from 'components/admin/MultilocFields/FormMultilocRichTextField';
 import FormMultilocTextField from 'components/admin/MultilocFields/FormMultilocTextField';
@@ -22,6 +21,7 @@ import fieldMessages from 'components/CustomFieldsForm/messages';
 import CheckboxWithLabel from 'components/HookForm/CheckboxWithLabel';
 
 import { useIntl } from 'utils/cl-intl';
+import { handOffToFullForm } from 'utils/fullFormHandOff';
 import validateAtLeastOneLocale from 'utils/yup/validateAtLeastOneLocale';
 
 import messages from './messages';

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { CLErrors, UploadFile } from 'typings';
 
@@ -56,6 +56,14 @@ const usePhaseFileAttachments = ({
   const [staged, setStaged] = useState<IFileAttachmentData[] | null>(null);
   const [toRemove, setToRemove] = useState<IFileAttachmentData[]>([]);
 
+  // An upload finishes in a callback from an earlier render, so staging
+  // starts from the latest list rather than that render's copy. The list
+  // belongs to one phase; another phase starts from its saved files.
+  const latestStaged = useRef<{
+    phaseId: string | undefined;
+    list: IFileAttachmentData[];
+  } | null>(null);
+
   const [stagedFor, setStagedFor] = useState(phaseId);
   if (stagedFor !== phaseId) {
     setStagedFor(phaseId);
@@ -68,7 +76,11 @@ const usePhaseFileAttachments = ({
   const stage = (
     update: (current: IFileAttachmentData[]) => IFileAttachmentData[]
   ) => {
-    const next = update(attachments);
+    const kept = latestStaged.current;
+    const latest = kept && kept.phaseId === phaseId ? kept.list : undefined;
+    const next = update(latest ?? savedAttachments ?? []);
+
+    latestStaged.current = { phaseId, list: next };
     setStaged(next);
     onStage(next);
   };
@@ -136,6 +148,7 @@ const usePhaseFileAttachments = ({
       fileAttachmentOrdering: savedOrdering,
     });
 
+    latestStaged.current = null;
     setToRemove([]);
     setStaged(null);
   };

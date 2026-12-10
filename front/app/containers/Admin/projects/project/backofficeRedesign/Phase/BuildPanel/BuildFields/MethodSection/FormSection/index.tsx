@@ -85,7 +85,11 @@ const FormSection = ({
             <FormattedMessage {...messages.offlineCollectionTooltip} />
           }
         >
-          <OfflineFormsButton participationMethod={participationMethod} />
+          <OfflineFormsButton
+            projectId={projectId}
+            phaseId={phaseId}
+            participationMethod={participationMethod}
+          />
         </PanelField>
       )}
     </>

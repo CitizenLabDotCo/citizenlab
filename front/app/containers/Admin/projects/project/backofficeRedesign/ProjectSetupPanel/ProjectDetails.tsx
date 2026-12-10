@@ -25,7 +25,7 @@ const ProjectDetails = ({ project, onOpenSettings }: Props) => {
         label={formatMessage(messages.projectDetails)}
         toggle={{
           id: 'e2e-project-details-toggle',
-          expanded: opened,
+          isExpanded: opened,
           controls: 'project-details-cards',
           onPress: () => setOpened(!opened),
         }}

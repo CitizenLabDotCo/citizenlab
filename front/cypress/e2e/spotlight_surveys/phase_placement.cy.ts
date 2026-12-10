@@ -251,9 +251,11 @@ describe('Moving a survey phase on and off the timeline', () => {
     });
 
     it('deletes a spotlight survey from its trash button in the rail', () => {
-      cy.dataCy(`e2e-delete-phase-${spotlightPhaseId}`).click({ force: true });
-      cy.dataCy('typed-confirmation-input').type('DELETE');
-      cy.dataCy('typed-confirmation-delete-button').click();
+      cy.dataCy(`e2e-delete-phase-${spotlightPhaseId}`).click();
+      cy.get('[role="alertdialog"] input').type('DELETE');
+      cy.dataCy('e2e-confirm-delete-phase')
+        .should('not.have.attr', 'aria-disabled', 'true')
+        .click();
 
       cy.dataCy(`e2e-delete-phase-${spotlightPhaseId}`).should('not.exist');
     });

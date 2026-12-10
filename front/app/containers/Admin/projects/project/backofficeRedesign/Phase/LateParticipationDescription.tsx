@@ -5,16 +5,18 @@ import { format, isSameMonth, isSameYear } from 'date-fns';
 
 import Link from 'design-system/Link';
 
+import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import { IPhaseData } from 'api/phases/types';
 
 import useLocale from 'hooks/useLocale';
 
+import { adjustEndForDisplay } from 'containers/Admin/projects/project/phaseSetup/components/utils';
 import projectPageMessages from 'containers/Admin/projects/project/projectPage/messages';
 
 import { getLocale } from 'components/admin/DatePickers/_shared/locales';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
-import { parseBackendDateString } from 'utils/dateUtils';
+import { getDateInTimezone, parseBackendDateString } from 'utils/dateUtils';
 
 import messages from './messages';
 import usePhaseViews from './usePhaseViews';
@@ -28,6 +30,8 @@ const LateParticipationDescription = ({ phase, endAt }: Props) => {
   const { formatMessage } = useIntl();
   const locale = useLocale();
   const router = useRouter();
+  const { data: appConfiguration } = useAppConfiguration();
+  const timeZone = appConfiguration?.data.attributes.settings.core.timezone;
   const manageView = usePhaseViews(phase).find((view) => view.key === 'manage');
   const { input_term: inputTerm, participation_method: method } =
     phase.attributes;
@@ -35,7 +39,10 @@ const LateParticipationDescription = ({ phase, endAt }: Props) => {
   // Day first, with the parts the two dates share written once: "2 to 7 October 2026".
   const dateLocale = getLocale(locale);
   const start = parseBackendDateString(phase.attributes.start_at);
-  const end = parseBackendDateString(endAt);
+  // An end at midnight starts the day after the phase's last day.
+  const endMoment = getDateInTimezone(endAt, timeZone);
+  if (!endMoment) return null;
+  const end = adjustEndForDisplay(endMoment);
   const startPattern = !isSameYear(start, end)
     ? 'd MMMM yyyy'
     : isSameMonth(start, end)

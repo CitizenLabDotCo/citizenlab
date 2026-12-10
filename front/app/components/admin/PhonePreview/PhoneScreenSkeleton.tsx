@@ -16,7 +16,9 @@ const PhoneScreenSkeleton = ({ hidden }: Props) => (
       <Skeleton width={24} height={24} />
     </div>
     <div className={styles.body}>
-      <Skeleton shape="block" className={styles.image} />
+      <div className={styles.image}>
+        <Skeleton shape="block" width="100%" height="100%" />
+      </div>
       <Skeleton width="55%" height={16} />
       <div className={styles.lines}>
         <Skeleton width="96%" height={8} />

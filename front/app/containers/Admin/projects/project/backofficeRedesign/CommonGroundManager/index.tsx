@@ -127,12 +127,13 @@ const CommonGroundManager = ({ project, phase }: Props) => {
     content_warnings: true,
   });
   const listedQuery = useIdeasFilterCounts(listed);
+  // Failed until a retry is under way, so the banner goes while it loads.
   const failedCounts = [
     totalQuery,
     participantsQuery,
     warningsQuery,
     listedQuery,
-  ].filter((query) => query.isError);
+  ].filter((query) => query.isError && !query.isFetching);
   const totals = totalQuery.data?.data.attributes;
   const unassigned =
     totals?.assignee_id &&

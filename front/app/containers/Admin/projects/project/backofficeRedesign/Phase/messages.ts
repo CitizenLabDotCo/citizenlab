@@ -159,14 +159,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.phasePreviewTitle',
     defaultMessage: 'Preview of this phase',
   },
-  draftAccessTitle: {
-    id: 'app.containers.Admin.projects.project.draftAccessTitle',
-    defaultMessage: 'Who can take part',
-  },
-  editCommunications: {
-    id: 'app.containers.Admin.projects.project.editCommunications',
-    defaultMessage: 'Edit',
-  },
   editAccess: {
     id: 'app.containers.Admin.projects.project.editAccess',
     defaultMessage: 'Edit access',
@@ -219,6 +211,10 @@ export default defineMessages({
   retryListLoad: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.retryListLoad',
     defaultMessage: 'Try again',
+  },
+  addReportFirst: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportFirst',
+    defaultMessage: 'Add a report first.',
   },
   addReportTitle: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportTitle',

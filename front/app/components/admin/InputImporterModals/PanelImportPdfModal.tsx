@@ -9,7 +9,7 @@ import Text from 'design-system/Text';
 import UnstyledButton from 'design-system/UnstyledButton';
 
 import PDFExportModal from 'components/admin/FormSync/PDFExportModal';
-import Feedback from 'components/HookForm/Feedback';
+import PanelFeedback from 'components/HookForm/Feedback/PanelFeedback';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
 
@@ -71,7 +71,7 @@ const PanelImportPdfModal = ({
             className={styles.form}
             onSubmit={methods.handleSubmit(onSubmit)}
           >
-            <Feedback onlyShowErrors />
+            <PanelFeedback />
             <Text variant="ui" tone="secondary">
               <FormattedMessage
                 {...messages.uploadPdfFile}

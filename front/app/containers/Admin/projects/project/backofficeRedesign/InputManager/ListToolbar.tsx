@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode, useRef, useState } from 'react';
 
 import ActionStatus from 'design-system/ActionStatus';
 import Text from 'design-system/Text';
@@ -33,6 +33,9 @@ interface Props {
   onClearSelection: () => void;
   onDeleted: (ideaIds: string[]) => void;
   onDeselect: (ideaIds: string[], originalSelection: string[]) => void;
+  /** Inputs that got an official update leave the list, e.g. "Waiting for a reply". */
+  deselectUpdated: boolean;
+  isSelectingAll: boolean;
   selectAllFailed: boolean;
   searchTerm: string | undefined;
   onSearch: (term: string | null) => void;
@@ -52,6 +55,8 @@ const ListToolbar = ({
   onClearSelection,
   onDeleted,
   onDeselect,
+  deselectUpdated,
+  isSelectingAll,
   selectAllFailed,
   searchTerm,
   onSearch,
@@ -60,11 +65,22 @@ const ListToolbar = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const { inputTerm, termCount } = useInputTermLabels();
-  const { feedback, setFeedback, dismiss } = useBatchFeedback();
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const { feedback, setFeedback, dismiss } = useBatchFeedback(toolbarRef);
+
+  // The draft stays while inputs are added or removed, as it did inside the
+  // batch bar, and goes once nothing is selected. Other recipients make it a
+  // new send, so it gets a new request id.
   const recipients = recipientKey(selectedIdeas.map(({ id }) => id));
   const [batch, setBatch] = useState({ recipients, draft: EMPTY_UPDATE_DRAFT });
   if (batch.recipients !== recipients) {
-    setBatch({ recipients, draft: EMPTY_UPDATE_DRAFT });
+    setBatch({
+      recipients,
+      draft:
+        selectedIdeas.length === 0
+          ? EMPTY_UPDATE_DRAFT
+          : { body: batch.draft.body, author: batch.draft.author },
+    });
   }
 
   const setUpdateDraft = (draft: OfficialUpdateDraft) =>
@@ -77,6 +93,12 @@ const ListToolbar = ({
           ? { recipients, draft: EMPTY_UPDATE_DRAFT }
           : current
       );
+      if (deselectUpdated) {
+        onDeselect(
+          postedIds,
+          selectedIdeas.map(({ id }) => id)
+        );
+      }
     } else {
       const posted = new Set(postedIds);
       const remaining = recipientKey(
@@ -95,7 +117,7 @@ const ListToolbar = ({
   };
 
   return (
-    <div className={styles.toolbar}>
+    <div className={styles.toolbar} ref={toolbarRef}>
       {feedback ? (
         <ActionStatus
           state={feedback.state}
@@ -114,6 +136,7 @@ const ListToolbar = ({
           onUpdatePosted={handleUpdatePosted}
           updateDraft={batch.draft}
           onUpdateDraftChange={setUpdateDraft}
+          isSelectingAll={isSelectingAll}
           selectAllFailed={selectAllFailed}
         />
       ) : (

@@ -11,6 +11,7 @@ import useAddProject from 'api/projects/useAddProject';
 import NewProjectForm, {
   NewProjectValues,
 } from 'containers/Admin/projects/_shared/components/NewProjectForm';
+import { useProjectContextStatus } from 'containers/Admin/projects/_shared/components/ProjectSetupForm/ProjectContextSection/useProjectContext';
 import { adminProjectsProjectPath } from 'containers/Admin/projects/routes';
 
 import Outlet from 'components/Outlet';
@@ -38,7 +39,7 @@ const NewProjectModal = ({ mode, onClose }: Props) => {
   const [processing, setProcessing] = useState(false);
   const [failed, setFailed] = useState(false);
   // Create waits for the spaces and folders, so they can be chosen first.
-  const [contextReady, setContextReady] = useState(false);
+  const { status: contextStatus } = useProjectContextStatus();
   const [apiErrors, setApiErrors] = useState<CLErrors>({});
 
   const close = () => {
@@ -110,7 +111,7 @@ const NewProjectModal = ({ mode, onClose }: Props) => {
           type: 'submit',
           form: formId,
           isPending: processing,
-          isDisabled: !contextReady,
+          isDisabled: contextStatus === 'loading',
         }}
       >
         <NewProjectForm
@@ -118,7 +119,6 @@ const NewProjectModal = ({ mode, onClose }: Props) => {
           failed={failed}
           apiErrors={apiErrors}
           onSubmit={handleSubmit}
-          onReadyChange={setContextReady}
         />
       </Modal>
 

@@ -60,3 +60,8 @@ export const AllVariants: Story = {
     </div>
   ),
 };
+
+// The selection bar's batch actions: tighter, so they fit on one row.
+export const Compact: Story = {
+  args: { size: 28, isCompact: true, icon: 'tag-16', children: 'Tags' },
+};

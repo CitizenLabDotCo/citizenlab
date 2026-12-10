@@ -1,4 +1,6 @@
+/* A grid, so the card it wraps stretches to the minimum height. */
 .card {
+  display: grid;
   min-height: 212px;
 }
 

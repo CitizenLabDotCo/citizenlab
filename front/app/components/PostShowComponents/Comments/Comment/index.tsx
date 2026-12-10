@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 
 import { Icon, colors, fontSizes } from '@citizenlab/cl2-component-library';
 import styled from 'styled-components';
@@ -17,7 +17,10 @@ import messages from '../messages';
 import CommentBody from './CommentBody';
 import CommentFooter from './CommentFooter';
 import CommentHeader from './CommentHeader';
-import PanelComment from './PanelComment';
+
+// Loaded lazily so the design system, and React Aria with it, stays out of the
+// citizen-facing idea page bundle.
+const PanelComment = lazy(() => import('./PanelComment'));
 
 const Container = styled.div``;
 
@@ -108,37 +111,37 @@ const Comment = ({
     const lastComment =
       (commentType === 'parent' && !hasChildComments) ||
       (commentType === 'child' && last === true);
+    const containerClassName = `${className || ''} ${commentType} ${
+      commentType === 'parent' ? 'e2e-parentcomment' : 'e2e-childcomment'
+    } e2e-comment`;
+
+    if (isPanel) {
+      return (
+        <Container id={commentId} className={containerClassName}>
+          <Suspense fallback={null}>
+            <PanelComment
+              comment={comment.data}
+              commentType={commentType}
+              author={author}
+              ideaId={ideaId}
+              projectId={projectId}
+              authorCanModerate={authorCanModerate}
+              idea={idea?.data}
+            />
+          </Suspense>
+        </Container>
+      );
+    }
 
     return (
-      <Container
-        id={commentId}
-        className={`${className || ''} ${commentType} ${
-          commentType === 'parent' ? 'e2e-parentcomment' : 'e2e-childcomment'
-        } e2e-comment`}
-      >
+      <Container id={commentId} className={containerClassName}>
         <ContainerInner
-          // The panel row lays out a reply itself.
-          className={
-            isPanel ? '' : `${commentType} ${lastComment ? 'lastComment' : ''}`
-          }
+          className={`${commentType} ${lastComment ? 'lastComment' : ''}`}
         >
           {
             // Don't show deleted comments. Better to have a filter in the BE.
           }
-          {comment.data.attributes.publication_status === 'published' &&
-            isPanel && (
-              <PanelComment
-                comment={comment.data}
-                commentType={commentType}
-                author={author}
-                ideaId={ideaId}
-                projectId={projectId}
-                authorCanModerate={authorCanModerate}
-                idea={idea?.data}
-              />
-            )}
-          {comment.data.attributes.publication_status === 'published' &&
-            !isPanel && (
+          {comment.data.attributes.publication_status === 'published' && (
             <>
               <CommentHeader
                 commentAttributes={comment.data.attributes}

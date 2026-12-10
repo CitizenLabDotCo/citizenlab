@@ -44,6 +44,27 @@ export const useShowSpaceSelect = () => {
   return spacesEnabled && (isAdmin(authUser) || isSpaceModerator(authUser));
 };
 
+// Lets a form wait for the pickers without blocking it when a request fails.
+export const useProjectContextStatus = () => {
+  const showSpaceSelect = useShowSpaceSelect();
+  const spaces = useSpaces();
+  const folders = useInfiniteProjectFoldersAdmin({}, FOLDERS_PAGE_SIZE);
+  const queries = showSpaceSelect ? [folders, spaces] : [folders];
+
+  // A failed refetch keeps the data loaded before, so that is not a failure.
+  const failed = queries.filter((query) => query.isError && !query.data);
+  const retry = () => failed.forEach((query) => query.refetch());
+
+  const status: 'loading' | 'ready' | 'error' =
+    failed.length > 0
+      ? 'error'
+      : queries.some((query) => query.isPending)
+      ? 'loading'
+      : 'ready';
+
+  return { status, retry };
+};
+
 const useProjectContext = ({
   spaceId,
   folderId,

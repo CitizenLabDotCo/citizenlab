@@ -85,7 +85,7 @@ const OfficialUpdatePopover = ({
 
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-      <Button size={28} icon="message-square-16">
+      <Button size={28} isCompact icon="message-square-16">
         {label}
       </Button>
       <Popover aria-label={label} placement="bottom start">
@@ -106,6 +106,22 @@ const OfficialUpdatePopover = ({
               )}
             />
           </fieldset>
+          {/* Sent before, so a retry repeats the same update. Editing makes
+              it a new update, sent with a new request id. */}
+          {draft.requestId && (
+            <div className={styles.footer}>
+              <Text variant="small" tone="secondary">
+                {formatMessage(messages.officialUpdateLocked)}
+              </Text>
+              <Button
+                variant="secondary"
+                size={32}
+                onPress={() => onDraftChange({ body, author })}
+              >
+                {formatMessage(messages.editOfficialUpdate)}
+              </Button>
+            </div>
+          )}
           <div className={styles.footer}>
             <Text variant="small" tone="secondary">
               {formatMessage(messages.officialUpdateRecipients, {

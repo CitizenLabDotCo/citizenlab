@@ -1,37 +1,54 @@
 import React from 'react';
 
+import { permissionsData } from 'api/permissions/__mocks__/usePermissions';
 import { CustomFieldsBehavior, IPermissionData } from 'api/permissions/types';
+import { permissionsPhaseCustomFieldsData } from 'api/permissions_phase_custom_fields/__mocks__/usePermissionsPhaseCustomFields';
 import { IPermissionsPhaseCustomFieldData } from 'api/permissions_phase_custom_fields/types';
 
 import { render, screen, userEvent, waitFor } from 'utils/testUtils/rtl';
 
 import DemographicsModal from '.';
 
-const permission = (behavior: CustomFieldsBehavior) =>
-  ({
-    id: 'permission-id',
-    type: 'permission',
+const permission = (behavior: CustomFieldsBehavior): IPermissionData => ({
+  ...permissionsData[0],
+  id: 'permission-id',
+  attributes: {
+    ...permissionsData[0].attributes,
+    action: 'posting_idea',
+    inherited: false,
+    custom_fields_behavior: behavior,
+    permitted_by: 'admins_moderators',
+    require_name: false,
+    user_fields_in_form_descriptor: {
+      value: false,
+      locked: false,
+      explanation: null,
+    },
+  },
+});
+
+const question = (
+  customFieldId: string,
+  required: boolean
+): IPermissionsPhaseCustomFieldData => {
+  const base = permissionsPhaseCustomFieldsData[0];
+  return {
+    ...base,
+    id: `question-${customFieldId}`,
     attributes: {
-      action: 'posting_idea',
-      inherited: false,
-      custom_fields_behavior: behavior,
-      permitted_by: 'admins_moderators',
-      require_name: false,
-      user_fields_in_form_descriptor: {
-        value: false,
-        locked: false,
-        explanation: null,
+      ...base.attributes,
+      required,
+      lock: null,
+      title_multiloc: { en: customFieldId },
+    },
+    relationships: {
+      ...base.relationships,
+      custom_field: {
+        data: { ...base.relationships.custom_field.data, id: customFieldId },
       },
     },
-  } as unknown as IPermissionData);
-
-const question = (customFieldId: string, required: boolean) =>
-  ({
-    id: `question-${customFieldId}`,
-    type: 'permissions_custom_field',
-    attributes: { required, lock: null, title_multiloc: { en: customFieldId } },
-    relationships: { custom_field: { data: { id: customFieldId } } },
-  } as unknown as IPermissionsPhaseCustomFieldData);
+  };
+};
 
 let mockPermission: IPermissionData;
 let mockQuestions: {

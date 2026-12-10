@@ -52,12 +52,6 @@ const PollOption = ({ phaseId, title, description }: Props) => {
           <Button fullWidth variant="secondary" onPress={() => setOpened(true)}>
             {formatMessage(methodSectionMessages.addQuestions)}
           </Button>
-          <Button
-            variant="quiet"
-            icon="download-16"
-            aria-label={formatMessage(methodSectionMessages.downloadForm)}
-            isDisabled
-          />
         </div>
       )}
       <Modal

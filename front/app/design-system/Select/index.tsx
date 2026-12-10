@@ -25,26 +25,29 @@ type LabelProps =
   // Without a visible label (a heading or the row already names it) it needs an aria-label.
   | { label?: undefined; 'aria-label': string };
 
-type SelectProps<T extends object> = LabelProps & {
-  // ListBoxOption elements, or a function of each item when `items` is set.
-  children: ReactNode | ((item: T) => ReactNode);
-  items?: Iterable<T>;
-  value?: Key | null;
-  onChange?: (value: Key | null) => void;
-  placeholder?: string;
-  labelTooltip?: string;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
-  size?: 36 | 32;
+type LayoutProps =
+  | { layout?: 'stacked'; labelTooltip?: string; size?: 36 | 32 }
   // Inline: the label on the left of a row and a compact grey select on the
   // right, as in the project context of the settings modal.
   // Pill: the label right before a grey pill that fits its value (Figma Pill
   // picker), as in the context of New project.
-  layout?: 'stacked' | 'inline' | 'pill';
-  isInvalid?: boolean;
-  id?: string;
-  'data-cy'?: string;
-};
+  // Both have one compact size and a plain label without a tooltip.
+  | { layout: 'inline' | 'pill'; labelTooltip?: never; size?: never };
+
+type SelectProps<T extends object> = LabelProps &
+  LayoutProps & {
+    // ListBoxOption elements, or a function of each item when `items` is set.
+    children: ReactNode | ((item: T) => ReactNode);
+    items?: Iterable<T>;
+    value?: Key | null;
+    onChange?: (value: Key | null) => void;
+    placeholder?: string;
+    description?: ReactNode;
+    errorMessage?: ReactNode;
+    isInvalid?: boolean;
+    id?: string;
+    'data-cy'?: string;
+  };
 
 const Select = <T extends object>({
   label,

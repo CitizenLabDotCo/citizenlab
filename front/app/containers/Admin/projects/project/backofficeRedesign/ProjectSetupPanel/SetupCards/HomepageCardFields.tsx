@@ -11,13 +11,13 @@ import useProjectImages, {
 } from 'api/project_images/useProjectImages';
 import { IProjectData } from 'api/projects/types';
 
-import ImageCropModal from 'containers/Admin/projects/project/backofficeRedesign/Event/ImageCropModal';
-import ImageFileRow from 'containers/Admin/projects/project/backofficeRedesign/Event/ImageFileRow';
+import ImageCropModal from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/images/ImageCropModal';
+import ImageFileRow from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/images/ImageFileRow';
 import {
   isImageTooLarge,
   MAX_IMAGE_FILE_SIZE_MB,
   toUploadFile,
-} from 'containers/Admin/projects/project/backofficeRedesign/Event/imageUpload';
+} from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/images/imageUpload';
 import eventMessages from 'containers/Admin/projects/project/backofficeRedesign/Event/messages';
 
 import MultilocTextArea from 'components/admin/MultilocFields/MultilocTextArea';

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 
 import ActionStatus from 'design-system/ActionStatus';
 import Text from 'design-system/Text';
@@ -41,10 +41,11 @@ const StatementToolbar = ({
   onClearFilters,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const { feedback, setFeedback, dismiss } = useBatchFeedback();
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const { feedback, setFeedback, dismiss } = useBatchFeedback(toolbarRef);
 
   return (
-    <div className={styles.toolbar}>
+    <div className={styles.toolbar} ref={toolbarRef}>
       {feedback ? (
         <ActionStatus
           state={feedback.state}

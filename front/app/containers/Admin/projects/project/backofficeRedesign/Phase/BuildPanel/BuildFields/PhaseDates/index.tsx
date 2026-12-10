@@ -12,6 +12,7 @@ import PhaseDatePicker, {
 } from 'containers/Admin/projects/project/phaseSetup/components/PhaseDatePicker';
 import usePhaseDateRanges from 'containers/Admin/projects/project/phaseSetup/components/PhaseDatePicker/usePhaseDateRanges';
 import { isSurveyMethod } from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/SurveyMethodChoices';
+import { adjustEndForDisplay } from 'containers/Admin/projects/project/phaseSetup/components/utils';
 import phaseSetupMessages from 'containers/Admin/projects/project/phaseSetup/messages';
 import { ValidationErrors } from 'containers/Admin/projects/project/phaseSetup/typings';
 
@@ -56,7 +57,7 @@ const PhaseDates = ({
   );
   const hasError =
     !!errors?.start_at || !!errors?.end_at || !!validationErrors.phaseDateError;
-  // Keep the disclosure mounted while a first date is picked or a save fails.
+  // A date error keeps the dates open, so the error stays in view.
   const open = expanded || hasError;
 
   const handleChange = (dates: Dates) => {
@@ -64,11 +65,14 @@ const PhaseDates = ({
     onChange(dates);
   };
 
-  const toggle: CardButton = {
-    icon: open ? 'chevron-up' : 'chevron-down',
-    expanded: open,
-    onClick: () => setExpanded(!open),
-  };
+  // No toggle while an error holds the dates open: it couldn't close them.
+  const toggle: CardButton | undefined = hasError
+    ? undefined
+    : {
+        icon: open ? 'chevron-up' : 'chevron-down',
+        expanded: open,
+        onClick: () => setExpanded(!open),
+      };
 
   return (
     <PanelField
@@ -97,7 +101,7 @@ const PhaseDates = ({
       {open && ranges.selectedRange.from && now && (
         <DateStatus
           from={ranges.selectedRange.from}
-          to={ranges.selectedRange.to}
+          to={adjustEndForDisplay(ranges.selectedRange.to)}
           now={now}
         />
       )}

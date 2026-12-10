@@ -279,4 +279,16 @@ export default defineMessages({
     id: 'app.containers.Comments.discardComment',
     defaultMessage: 'Discard comment',
   },
+  deleteCommentTitle: {
+    id: 'app.containers.Comments.deleteCommentTitle',
+    defaultMessage: 'Delete comment',
+  },
+  deleteReasonLabel: {
+    id: 'app.containers.Comments.deleteReasonLabel',
+    defaultMessage: 'Why are you deleting this comment?',
+  },
+  otherDeleteReasonLabel: {
+    id: 'app.containers.Comments.otherDeleteReasonLabel',
+    defaultMessage: 'Describe the reason',
+  },
 });

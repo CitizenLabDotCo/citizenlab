@@ -156,9 +156,7 @@ const TagsSection = ({ draft }: Props) => {
               topic={topic}
               allTopics={tags}
               isSelected={selected.has(topic.id)}
-              onSelectionChange={(isSelected) =>
-                select(topic.id, isSelected)
-              }
+              onSelectionChange={(isSelected) => select(topic.id, isSelected)}
               showsSelection={selected.size > 0}
               canAddSubtopics={nestedInputTopicsActive}
               deleteDisabledReason={

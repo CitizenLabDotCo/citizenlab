@@ -18,12 +18,16 @@ import PaperFormImport from './PaperFormImport';
 import 'design-system/tokens.css';
 
 interface Props {
+  projectId: string;
+  phaseId: string;
   participationMethod: ParticipationMethod;
   label?: string;
   cardIcon?: IconName;
 }
 
 const OfflineFormsButton = ({
+  projectId,
+  phaseId,
   participationMethod,
   label,
   cardIcon,
@@ -50,6 +54,8 @@ const OfflineFormsButton = ({
       )}
       <Modal isOpen={opened} onOpenChange={setOpened} title={title}>
         <PaperFormImport
+          projectId={projectId}
+          phaseId={phaseId}
           formType={survey ? 'survey' : 'input_form'}
           pdfImportSupported={isPDFUploadSupported(participationMethod)}
         />

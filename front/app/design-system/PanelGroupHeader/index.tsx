@@ -8,19 +8,23 @@ import UnstyledButton from '../UnstyledButton';
 import styles from './PanelGroupHeader.module.css';
 import '../tokens.css';
 
+type Toggle = {
+  id?: string;
+  controls: string;
+  isExpanded: boolean;
+  onPress: () => void;
+};
+
+// A header that folds its content has no room for an action.
 type Props = {
   label: ReactNode;
   // Panel: names a run of setting cards. Rail: a group of the project rail.
   context?: 'panel' | 'rail';
   level?: number;
-  action?: ReactNode;
-  toggle?: {
-    id?: string;
-    controls: string;
-    expanded: boolean;
-    onPress: () => void;
-  };
-};
+} & (
+  | { action?: ReactNode; toggle?: never }
+  | { toggle: Toggle; action?: never }
+);
 
 const PanelGroupHeader = ({
   label,
@@ -35,7 +39,7 @@ const PanelGroupHeader = ({
         <UnstyledButton
           className={styles.toggle}
           id={toggle.id}
-          aria-expanded={toggle.expanded}
+          aria-expanded={toggle.isExpanded}
           aria-controls={toggle.controls}
           onPress={toggle.onPress}
         >
@@ -46,7 +50,7 @@ const PanelGroupHeader = ({
         label
       )}
     </Heading>
-    {!toggle && action}
+    {action}
   </div>
 );
 

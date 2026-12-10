@@ -15,6 +15,9 @@ export const CommentDraftsContext = createContext<CommentDrafts | undefined>(
 );
 
 // The text of a new comment, kept in the section's drafts when there are any.
+// `forget` empties the kept text once the comment is sent: the form can be
+// gone (another tab) before the reply comes, and the sent text must not come
+// back as a draft.
 export const useCommentDraft = (kind: CommentDraftKind) => {
   const drafts = useContext(CommentDraftsContext);
   const [text, setText] = useState(() => drafts?.read(kind) ?? '');
@@ -24,5 +27,7 @@ export const useCommentDraft = (kind: CommentDraftKind) => {
     drafts?.write(kind, next);
   };
 
-  return [text, change] as const;
+  const forget = () => drafts?.write(kind, '');
+
+  return [text, change, forget] as const;
 };

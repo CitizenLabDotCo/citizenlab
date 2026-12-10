@@ -66,4 +66,35 @@ describe('AlertDialog', () => {
     await user.click(confirm);
     expect(onConfirm).toHaveBeenCalled();
   });
+
+  it('clears the typed word when the caller closes it', async () => {
+    const user = userEvent.setup();
+    const dialog = (isOpen: boolean) => (
+      <AlertDialog
+        title="Delete phase"
+        confirmLabel="Delete phase"
+        onConfirm={jest.fn()}
+        confirmationWord="DELETE"
+        isOpen={isOpen}
+        onOpenChange={jest.fn()}
+      >
+        This cannot be undone.
+      </AlertDialog>
+    );
+    const { rerender } = render(dialog(true));
+
+    await user.type(
+      screen.getByRole('textbox', { name: 'Type DELETE to confirm' }),
+      'delete'
+    );
+    expect(screen.getByRole('button', { name: 'Delete phase' })).toBeEnabled();
+
+    rerender(dialog(false));
+    rerender(dialog(true));
+
+    expect(
+      screen.getByRole('textbox', { name: 'Type DELETE to confirm' })
+    ).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Delete phase' })).toBeDisabled();
+  });
 });

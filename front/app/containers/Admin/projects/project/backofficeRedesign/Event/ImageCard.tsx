@@ -12,14 +12,15 @@ import imagesDropzoneMessages from 'components/UI/ImagesDropzone/messages';
 
 import { useIntl } from 'utils/cl-intl';
 
-import ImageCropModal from './ImageCropModal';
-import ImageFileRow from './ImageFileRow';
+import ImageCropModal from '../_shared/components/images/ImageCropModal';
+import ImageFileRow from '../_shared/components/images/ImageFileRow';
 import {
   ACCEPTED_IMAGE_TYPES,
   isImageTooLarge,
   MAX_IMAGE_FILE_SIZE_MB,
   toUploadFile,
-} from './imageUpload';
+} from '../_shared/components/images/imageUpload';
+
 import messages from './messages';
 import { EventForm } from './useEventForm';
 import 'design-system/tokens.css';

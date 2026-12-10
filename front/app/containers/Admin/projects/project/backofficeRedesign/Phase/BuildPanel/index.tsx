@@ -101,10 +101,10 @@ const BuildPanel = ({ projectId, phase, savedAttachments }: Props) => {
   // them as saved, so the card shows them and Save does not send the old ones
   // back, and keeps the edits not saved yet.
   const takeSwitchedPhase = (saved: IPhaseData) => {
+    const savedValues = new Map(Object.entries(phase.attributes));
     const edits = pickBy(
       getValues('phase'),
-      (value, key) =>
-        !isEqual(value, phase.attributes[key as keyof typeof phase.attributes])
+      (value, key) => !isEqual(value, savedValues.get(key))
     );
 
     reset({ phase: saved.attributes });

@@ -56,7 +56,9 @@ describe('DayPressRangePicker', () => {
       await screen.findByRole('button', { name: /November 1, 2026/ })
     );
 
-    expect(props.onDayPress).toHaveBeenCalledWith(new CalendarDate(2026, 11, 1));
+    expect(props.onDayPress).toHaveBeenCalledWith(
+      new CalendarDate(2026, 11, 1)
+    );
     expect(props.onStartChange).not.toHaveBeenCalled();
   });
 
@@ -120,5 +122,84 @@ describe('DayPressRangePicker', () => {
     await user.keyboard('01112026');
 
     expect(props.onEndChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps the end field while the caller has not taken a typed end day', async () => {
+    const user = userEvent.setup();
+    const props = handlers();
+    render(
+      <DayPressRangePicker
+        aria-label="Dates"
+        value={{ start, end: null }}
+        {...props}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Add end date' }));
+    const endDay = screen.getAllByRole('spinbutton')[3];
+    await user.click(endDay);
+    await user.keyboard('20112026');
+
+    expect(props.onEndChange).toHaveBeenCalledWith(
+      new CalendarDate(2026, 11, 20)
+    );
+    expect(screen.getAllByRole('group')).toHaveLength(2);
+    expect(
+      screen.getByRole('button', { name: 'Remove the end date' })
+    ).toBeInTheDocument();
+  });
+
+  it('closes the empty end field once the caller removes the end', async () => {
+    const user = userEvent.setup();
+    const props = handlers();
+    const end = new CalendarDateTime(2026, 11, 30, 23, 59);
+    const { rerender } = render(
+      <DayPressRangePicker
+        aria-label="Dates"
+        value={{ start, end }}
+        {...props}
+      />
+    );
+
+    rerender(
+      <DayPressRangePicker
+        aria-label="Dates"
+        value={{ start, end: null }}
+        {...props}
+      />
+    );
+
+    expect(screen.getAllByRole('group')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Add end date' }));
+    expect(screen.getAllByRole('group')).toHaveLength(2);
+  });
+
+  it('drops the refusal note once a day is set another way', async () => {
+    const user = userEvent.setup();
+    const props = handlers();
+    const { rerender } = render(
+      <DayPressRangePicker
+        aria-label="Dates"
+        value={{ start, end: null }}
+        {...props}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Add end date' }));
+    await user.click(screen.getAllByRole('spinbutton')[3]);
+    await user.keyboard('01112026');
+    expect(screen.getByText(/This day is not available/)).toBeInTheDocument();
+
+    rerender(
+      <DayPressRangePicker
+        aria-label="Dates"
+        value={{ start, end: new CalendarDateTime(2026, 11, 30, 23, 59) }}
+        {...props}
+      />
+    );
+
+    expect(
+      screen.queryByText(/This day is not available/)
+    ).not.toBeInTheDocument();
   });
 });

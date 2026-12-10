@@ -42,9 +42,10 @@ const usePhaseCounts = (scope: Scope) => {
   const warnings = useIdeasFilterCounts({ ...scope, content_warnings: true });
   const imported = useIdeasFilterCounts({ ...scope, imported: true });
 
-  // The warnings count is optional; the others are all needed.
+  // The warnings count is optional; the others are all needed. Failed until
+  // a retry is under way, so the retry shows as loading.
   const needed = [all, awaiting, replied, imported];
-  const failed = needed.some((query) => query.isError);
+  const failed = needed.some((query) => query.isError && !query.isFetching);
   const retry = () => {
     needed.forEach((query) => {
       if (query.isError) query.refetch();

@@ -45,7 +45,10 @@ const ReportSection = ({ projectId, phase }: Props) => {
           hasButtons
           action={
             <div className={styles.actions}>
-              <Button variant="secondary" isDisabled>
+              <Button
+                variant="secondary"
+                disabledReason={formatMessage(phaseMessages.addReportFirst)}
+              >
                 {formatMessage(topBarMessages.download)}
               </Button>
               <Button
@@ -59,12 +62,15 @@ const ReportSection = ({ projectId, phase }: Props) => {
             </div>
           }
         />
-        <AddReportModal
-          projectId={projectId}
-          phaseId={phase.id}
-          opened={createOpened}
-          onClose={() => setCreateOpened(false)}
-        />
+        {/* Mounted only while open, so each time starts afresh. */}
+        {createOpened && (
+          <AddReportModal
+            projectId={projectId}
+            phaseId={phase.id}
+            opened
+            onClose={() => setCreateOpened(false)}
+          />
+        )}
       </>
     );
   }

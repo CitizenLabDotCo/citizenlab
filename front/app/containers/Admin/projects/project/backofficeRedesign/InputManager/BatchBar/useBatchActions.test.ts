@@ -1,3 +1,4 @@
+import { ideaData } from 'api/ideas/__mocks__/_mockServer';
 import { IIdeaData } from 'api/ideas/types';
 import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
 
@@ -16,7 +17,7 @@ jest.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: mockInvalidate }),
 }));
 
-const idea = (id: string) => ({ id } as IIdeaData);
+const idea = (id: string): IIdeaData => ({ ...ideaData[0], id });
 
 const postUpdate = async (ideas: IIdeaData[]) => {
   const onFeedback = jest.fn();

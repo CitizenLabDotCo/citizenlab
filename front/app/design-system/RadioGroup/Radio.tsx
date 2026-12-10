@@ -34,7 +34,7 @@ const Radio = ({ value, children, isDisabled, disabledReason }: RadioProps) => {
     <AriaRadio
       ref={rootRef}
       inputRef={inputRef}
-      className={`${styles.radio} ${inCard ? styles.inCard : ''} ${
+      className={`${styles.radio} ${inCard ? styles.inCard : styles.regular} ${
         hasReason ? styles.withReason : ''
       }`}
       value={value}

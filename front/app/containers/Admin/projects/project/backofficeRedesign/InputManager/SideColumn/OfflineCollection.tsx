@@ -53,6 +53,8 @@ const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
           }}
         />
         <OfflineFormsButton
+          projectId={phase.relationships.project.data.id}
+          phaseId={phase.id}
           participationMethod={phase.attributes.participation_method}
           label={formatMessage(messages.importPaperForm)}
           cardIcon="upload-16"

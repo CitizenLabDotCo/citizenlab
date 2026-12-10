@@ -25,11 +25,13 @@ export const getDefaultMonth = (
  * If a phase ends at midnight (00:00), it visually appears to end on the previous day.
  * This prevents visual overlaps and ensures clean calendar rendering.
  */
-export const adjustEndForDisplay = (date?: Date) => {
+export function adjustEndForDisplay(date: Date): Date;
+export function adjustEndForDisplay(date?: Date): Date | undefined;
+export function adjustEndForDisplay(date?: Date) {
   if (!date) return date;
 
   const isMidnight =
     date.getHours() === 0 && date.getMinutes() === 0 && date.getSeconds() === 0;
 
   return isMidnight ? subSeconds(date, 1) : date;
-};
+}

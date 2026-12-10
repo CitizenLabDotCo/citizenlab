@@ -58,7 +58,7 @@ const AccessSection = ({
                 methods: signInMethods.join(', '),
               })
         }
-        signInDescriptionColor={noSignInMethod ? 'red600' : undefined}
+        signInDescriptionTone={noSignInMethod ? 'danger' : undefined}
         onChange={onChange}
       />
 

@@ -9,7 +9,7 @@ import Text from 'design-system/Text';
 
 import MultilocRichTextField from 'components/admin/MultilocFields/MultilocRichTextField';
 import { FormType } from 'components/FormBuilder/utils';
-import Feedback from 'components/HookForm/Feedback';
+import PanelFeedback from 'components/HookForm/Feedback/PanelFeedback';
 
 import { MessageDescriptor, useIntl } from 'utils/cl-intl';
 
@@ -75,7 +75,7 @@ const PanelExportModal = ({
           className={styles.form}
           onSubmit={methods.handleSubmit(onExport)}
         >
-          <Feedback onlyShowErrors />
+          <PanelFeedback />
           <Banner tone="info">
             <ul className={styles.notes}>
               <li>{formatMessage(CLICK_EXPORT_MESSAGES[formType])}</li>

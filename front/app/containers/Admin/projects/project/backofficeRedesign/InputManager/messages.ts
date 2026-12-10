@@ -287,6 +287,10 @@ export default defineMessages({
       other {Select all {count, plural, one {# input} other {# inputs}}}
     }`,
   },
+  selectingAll: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.selectingAll',
+    defaultMessage: 'Selecting all…',
+  },
   selectAllFailed: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.selectAllFailed',
     defaultMessage: 'Could not select them all. Please try again.',
@@ -840,6 +844,23 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.statusChangeNotifies',
     defaultMessage:
       'The authors and other contributors get a notification of the new status.',
+  },
+  downloadExcelTemplate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.downloadExcelTemplate',
+    defaultMessage: 'Download the Excel template',
+  },
+  officialUpdateLocked: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateLocked',
+    defaultMessage:
+      'Sending again repeats this update. Edit it to send a new one instead.',
+  },
+  editOfficialUpdate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.editOfficialUpdate',
+    defaultMessage: 'Edit',
+  },
+  keepsOnePhase: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.keepsOnePhase',
+    defaultMessage: 'It has to stay in at least one phase.',
   },
   noOtherPhasesForTerms: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noOtherPhasesForTerms3',

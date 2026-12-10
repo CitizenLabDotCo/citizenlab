@@ -14,7 +14,6 @@ type Props = {
   // Sits at the end of the header, for example a download Icon button.
   actions?: ReactNode;
   children: ReactNode;
-  className?: string;
 };
 
 const DashboardCard = ({
@@ -23,15 +22,11 @@ const DashboardCard = ({
   description,
   actions,
   children,
-  className,
 }: Props) => {
   const titleId = useId();
 
   return (
-    <section
-      className={`${styles.card} ${className ?? ''}`}
-      aria-labelledby={titleId}
-    >
+    <section className={styles.card} aria-labelledby={titleId}>
       <div className={styles.header}>
         <div className={styles.heading}>
           <h3 id={titleId} className={styles.title}>

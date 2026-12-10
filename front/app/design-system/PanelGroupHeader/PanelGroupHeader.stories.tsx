@@ -6,10 +6,11 @@ import PanelGroupHeader from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
-const meta = {
+// Typed from the component: its props are a union (an action or a toggle),
+// which a shared `args` on the meta can't satisfy.
+const meta: Meta<typeof PanelGroupHeader> = {
   title: 'Design system/Layout & containers/PanelGroupHeader',
   component: PanelGroupHeader,
-  args: { label: 'Settings' },
   decorators: [
     (Story) => (
       <div style={{ width: 444 }}>
@@ -17,13 +18,14 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof PanelGroupHeader>;
+};
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof PanelGroupHeader>;
 
 export const Default: Story = {
   args: {
+    label: 'Settings',
     action: <IconButton icon="plus-16" aria-label="Add" />,
   },
 };
@@ -57,7 +59,7 @@ export const Collapsible: Story = {
           label="Project details"
           toggle={{
             controls: 'details-content',
-            expanded,
+            isExpanded: expanded,
             onPress: () => setExpanded(!expanded),
           }}
         />

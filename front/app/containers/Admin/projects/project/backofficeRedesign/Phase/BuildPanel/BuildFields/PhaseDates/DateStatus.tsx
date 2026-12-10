@@ -11,7 +11,8 @@ import messages from './messages';
 import 'design-system/tokens.css';
 
 interface Props {
-  // The phase's days in the platform's time zone; the end is its last moment.
+  // The phase's days in the platform's time zone; the end is its last moment
+  // (an end at midnight is moved back to the day before).
   from: Date;
   to: Date | undefined;
   now: Date;

@@ -22,7 +22,6 @@ import { FormattedMessage } from 'utils/cl-intl';
 
 import messages from '../messages';
 
-
 import AssigneeProperty from './AssigneeProperty';
 import CommonGroundReactions from './CommonGroundReactions';
 import IdeaContent from './IdeaContent';
@@ -91,9 +90,7 @@ const IdeaOverview = ({
             />
           </span>
           {attributes.published_at && (
-            <span>
-              {dayFirstDate(attributes.published_at, locale)}
-            </span>
+            <span>{dayFirstDate(attributes.published_at, locale)}</span>
           )}
         </div>
         <div className={styles.reactionsRow}>

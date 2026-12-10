@@ -1,9 +1,7 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 
 import { colors, fontSizes } from '@citizenlab/cl2-component-library';
 import styled from 'styled-components';
-
-import { CommentAction } from 'design-system/CommentRow';
 
 import { ICommentData } from 'api/comments/types';
 import { IIdeaData } from 'api/ideas/types';
@@ -21,6 +19,14 @@ import { useIsPanelComments } from '../commentsVariant';
 import { commentReplyButtonClicked } from '../events';
 import messages from '../messages';
 import tracks from '../tracks';
+
+// Loaded lazily so the design system, and React Aria with it, stays out of the
+// citizen-facing idea page bundle.
+const CommentAction = lazy(() =>
+  import('design-system/CommentRow').then((module) => ({
+    default: module.CommentAction,
+  }))
+);
 
 const Container = styled.li`
   display: flex;
@@ -137,9 +143,11 @@ const CommentReplyButton = ({
 
   if (!isCommentDeleted && !disabled && isPanel) {
     return (
-      <CommentAction onPress={onReply} className="e2e-comment-reply-button">
-        <FormattedMessage {...messages.commentReplyButton} />
-      </CommentAction>
+      <Suspense fallback={null}>
+        <CommentAction onPress={onReply} data-cy="e2e-comment-reply-button">
+          <FormattedMessage {...messages.commentReplyButton} />
+        </CommentAction>
+      </Suspense>
     );
   }
 

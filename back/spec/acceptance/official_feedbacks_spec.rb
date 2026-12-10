@@ -111,6 +111,24 @@ resource 'OfficialFeedback' do
           expect(json_response.dig(:data, :id)).to eq id
           expect(@idea.reload.official_feedbacks_count).to eq 3
         end
+
+        example 'Keep updates of different managers apart', document: false do
+          expect { do_request }.to change(OfficialFeedback, :count).by(1)
+
+          header_token_for(create(:admin))
+          expect { do_request }.to change(OfficialFeedback, :count).by(1)
+          assert_status 201
+        end
+      end
+
+      context 'when the request id is not a UUID', document: false do
+        let(:request_id) { 'not-a-uuid' }
+
+        example_request '[error] Reject the update' do
+          assert_status 422
+          expect(json_response).to include_response_error(:request_id, 'invalid')
+          expect(@idea.reload.official_feedbacks_count).to eq 2
+        end
       end
 
       describe do

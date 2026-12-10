@@ -29,7 +29,6 @@ import { getAnalysisScope } from 'containers/Admin/projects/_shared/components/A
 import InsightBody from 'containers/Admin/projects/project/analysis/Insights/InsightBody';
 import SummaryHeader from 'containers/Admin/projects/project/analysis/Insights/SummaryHeader';
 
-
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
 import { useParams } from 'utils/router';
@@ -204,7 +203,8 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
     }
   };
 
-  const isLoading = isLoadingAnalyses || isLoadingInsights || isCreatingAnalysis;
+  const isLoading =
+    isLoadingAnalyses || isLoadingInsights || isCreatingAnalysis;
 
   if (redesigned && isLoading) {
     return (

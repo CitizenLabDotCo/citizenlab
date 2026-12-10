@@ -61,6 +61,7 @@ const Modal = ({
         leadingAction={leadingAction}
         showClose={showClose}
         isCloseDisabled={isCloseDisabled}
+        titleClassName={styles.lowTitle}
         bodyClassName={layout === 'tabs' ? styles.tabsBody : undefined}
         data-cy={dataCy}
       >

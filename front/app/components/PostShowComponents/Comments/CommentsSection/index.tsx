@@ -1,11 +1,8 @@
-import React, { useState, MouseEvent } from 'react';
+import React, { lazy, Suspense, useState, MouseEvent } from 'react';
 
 import { Box, colors } from '@citizenlab/cl2-component-library';
 import styled, { css } from 'styled-components';
 import { ITab } from 'typings';
-
-import Banner from 'design-system/Banner';
-import Tabs, { Tab as PanelTab, TabList } from 'design-system/Tabs';
 
 import useIdeaById from 'api/ideas/useIdeaById';
 
@@ -18,12 +15,14 @@ import Warning from 'components/UI/Warning';
 
 import { useIntl } from 'utils/cl-intl';
 
-import panelStyles from '../commentsPanel.module.css';
 import { useIsPanelComments } from '../commentsVariant';
 import messages from '../messages';
 
-import PanelCommentDrafts from './PanelCommentDrafts';
 import PublicComments from './PublicComments';
+
+// Loaded lazily so the design system, and React Aria with it, stays out of the
+// citizen-facing idea page bundle.
+const PanelCommentsSection = lazy(() => import('./PanelCommentsSection'));
 
 const NavigationTabs = styled.nav`
   ${({ theme }) => css`
@@ -64,11 +63,22 @@ const CommentsSection = ({
     isInternalCommentingAllowed && !isInternalCommentingEnabled;
 
   const isPanel = useIsPanelComments();
-  // The back-office panel opens on the participants' comments, as the library does.
-  const [selectedTab, setSelectedTab] = useState<CommentType>(
-    isPanel ? 'public' : 'internal'
-  );
+  const [selectedTab, setSelectedTab] = useState<CommentType>('internal');
   const { data: idea } = useIdeaById(postId);
+
+  if (isPanel) {
+    return (
+      <Suspense fallback={null}>
+        <PanelCommentsSection
+          postId={postId}
+          className={className}
+          allowAnonymousParticipation={allowAnonymousParticipation}
+          showInternalComments={showInternalComments}
+          onUnauthenticatedCommentClick={onUnauthenticatedCommentClick}
+        />
+      </Suspense>
+    );
+  }
 
   if (!idea) return null;
   const publicCommentCount = idea.data.attributes.comments_count;
@@ -92,60 +102,6 @@ const CommentsSection = ({
       url: '',
     },
   ];
-
-  const publicComments = (
-    <PublicComments
-      postId={postId}
-      allowAnonymousParticipation={allowAnonymousParticipation}
-      className={className}
-      onUnauthenticatedCommentClick={onUnauthenticatedCommentClick}
-    />
-  );
-  const internalComments = (
-    <>
-      {!isInternalCommentingAllowed && (
-        <div className={panelStyles.notice}>
-          <Banner tone="info">
-            {formatMessage(messages.internalCommentingNudgeMessage)}
-          </Banner>
-        </div>
-      )}
-      {isInternalCommentingEnabled && (
-        <InternalComments postId={postId} className={className} />
-      )}
-    </>
-  );
-
-  if (isPanel) {
-    return (
-      <PanelCommentDrafts key={postId}>
-        {showInternalComments && !isInternalCommentingAllowedAndDisabled ? (
-          <Tabs
-            selectedKey={selectedTab}
-            onSelectionChange={(key) =>
-              setSelectedTab(key === 'internal' ? 'internal' : 'public')
-            }
-          >
-            <TabList aria-label={formatMessage(messages.commentsTab)}>
-              <PanelTab id="public" data-cy="e2e-comments-tab-public">
-                {`${formatMessage(
-                  messages.commentsTab
-                )} (${publicCommentCount})`}
-              </PanelTab>
-              <PanelTab id="internal" data-cy="e2e-comments-tab-internal">
-                {`${formatMessage(
-                  messages.internalConversation
-                )} (${internalCommentCount})`}
-              </PanelTab>
-            </TabList>
-            {selectedTab === 'public' ? publicComments : internalComments}
-          </Tabs>
-        ) : (
-          publicComments
-        )}
-      </PanelCommentDrafts>
-    );
-  }
 
   if (showInternalComments && !isInternalCommentingAllowedAndDisabled) {
     return (

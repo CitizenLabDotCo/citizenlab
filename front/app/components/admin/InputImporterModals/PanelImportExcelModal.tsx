@@ -7,7 +7,7 @@ import Text from 'design-system/Text';
 import UnstyledButton from 'design-system/UnstyledButton';
 
 import downloadExcelTemplate from 'components/admin/FormSync/downloadExcelTemplate';
-import Feedback from 'components/HookForm/Feedback';
+import PanelFeedback from 'components/HookForm/Feedback/PanelFeedback';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
 
@@ -65,7 +65,7 @@ const PanelImportExcelModal = ({
           className={styles.form}
           onSubmit={methods.handleSubmit(onSubmit)}
         >
-          <Feedback onlyShowErrors />
+          <PanelFeedback />
           <Text variant="ui" tone="secondary">
             <FormattedMessage
               {...messages.uploadExcelFile}

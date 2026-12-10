@@ -45,9 +45,9 @@
   padding: var(--gv-space-16) var(--gv-space-24) var(--gv-space-12);
 }
 
-.lowHead .title {
-  font-size: var(--gv-font-size-14);
-  line-height: var(--gv-font-line-height-20);
+.lowTitle {
+  composes: bodyStrong from '../typography.module.css';
+  color: var(--gv-text-primary);
 }
 
 .size440 {

@@ -14,19 +14,19 @@ const meta = {
     onClearSelection: () => {},
     children: (
       <>
-        <Button size={28} icon="status-16">
+        <Button size={28} isCompact icon="status-16">
           Status
         </Button>
-        <Button size={28} icon="user-16">
+        <Button size={28} isCompact icon="user-16">
           Assign
         </Button>
-        <Button size={28} icon="tag-16">
+        <Button size={28} isCompact icon="tag-16">
           Tags
         </Button>
-        <Button size={28} icon="arrow-right-16">
+        <Button size={28} isCompact icon="arrow-right-16">
           Copy to phase
         </Button>
-        <Button size={28} icon="message-square-16">
+        <Button size={28} isCompact icon="message-square-16">
           Official update
         </Button>
       </>

@@ -323,10 +323,7 @@ const DemographicsSection = ({ phase }: Props) => {
 
   const tabs = (
     <>
-      <TabsContainer
-        data-pdf-exclude="true"
-        data-cy="e2e-insights-demographic-tabs"
-      >
+      <TabsContainer data-pdf-exclude="true">
         {fields.map((field, index) => (
           <TabButton
             key={field.field_id}

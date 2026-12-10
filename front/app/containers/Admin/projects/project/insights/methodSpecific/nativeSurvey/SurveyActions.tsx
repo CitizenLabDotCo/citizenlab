@@ -316,6 +316,8 @@ const SurveyActions = ({ phase }: Props) => {
             title={formatMessage(messages.importPaperForm)}
           >
             <PaperFormImport
+              projectId={projectId}
+              phaseId={phaseId}
               formType="survey"
               pdfImportSupported={isPDFUploadSupported('native_survey')}
             />

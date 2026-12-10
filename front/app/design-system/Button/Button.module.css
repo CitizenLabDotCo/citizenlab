@@ -1,6 +1,5 @@
 .button {
   composes: button from '../reset.module.css';
-  composes: uiStrong from '../typography.module.css';
   composes: ringOutside from '../focus.module.css';
   box-sizing: border-box;
   display: inline-flex;
@@ -27,6 +26,16 @@
   /* A container can tighten it (a setting card header with Buttons: 14). */
   padding: 0 var(--button-padding-inline, var(--gv-space-16));
   gap: var(--gv-space-8);
+}
+
+.regularText {
+  composes: uiStrong from '../typography.module.css';
+}
+
+/* After the sizes, so its padding wins. */
+.compact {
+  composes: smallStrong from '../typography.module.css';
+  padding: 0 var(--gv-space-10);
 }
 
 /* Without a label: a square. */

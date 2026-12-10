@@ -380,4 +380,8 @@ export default defineMessages({
     defaultMessage:
       'Responses are kept in the survey tool. Use Export to download them.',
   },
+  phaseInsightsRegion: {
+    id: 'app.containers.Admin.projects.project.insights.phaseInsightsRegion',
+    defaultMessage: 'Phase insights',
+  },
 });

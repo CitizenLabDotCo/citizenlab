@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -21,14 +21,26 @@ type Props = {
 // after it ends, so the result is read where the action was started.
 const ActionStatus = ({ state, message, onDismiss }: Props) => {
   const { formatMessage } = useIntl();
+  const ref = useRef<HTMLDivElement>(null);
+
+  // The bar that started the action is gone, and focus with it. Focus lands
+  // here so keyboard users keep their place and the first message is read.
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
 
   return (
     <div
+      ref={ref}
+      tabIndex={-1}
       className={`${styles.actionStatus} ${styles[state]}`}
-      role={state === 'failed' ? 'alert' : 'status'}
     >
       {state === 'busy' && <SpinnerGraphic />}
-      <span className={styles.message}>{message}</span>
+      <span className={styles.message}>
+        {/* Stays mounted with the same role, so later changes are announced. */}
+        <span role="status">{state !== 'failed' && message}</span>
+        {state === 'failed' && <span role="alert">{message}</span>}
+      </span>
       {state !== 'busy' && (
         <IconButton
           icon="x-16"

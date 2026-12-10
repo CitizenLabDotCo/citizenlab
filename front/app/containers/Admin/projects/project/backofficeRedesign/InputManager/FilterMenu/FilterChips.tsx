@@ -64,9 +64,7 @@ const FilterChips = ({ categories, count, preset, onClearAll }: Props) => {
         </Menu>
       }
     >
-      {preset && (
-        <FilterChip label={preset.label} onRemove={preset.onRemove} />
-      )}
+      {preset && <FilterChip label={preset.label} onRemove={preset.onRemove} />}
       {chipCategories.map((category) => {
         const values = category.options
           .filter((option) => category.selected.includes(option.value))

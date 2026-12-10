@@ -14,9 +14,9 @@ type LabelProps =
   | { children?: undefined; 'aria-label': string };
 
 type SwitchProps = LabelProps & {
-  // 26 in the back office (Figma Forms/Switch). 36 and 28 are kept for the
-  // stories.
-  size: 36 | 28 | 26;
+  // 26 in the back office (Figma Forms/Switch). 28 is the popover switch
+  // row's size.
+  size: 28 | 26;
   isSelected?: boolean;
   onChange?: (isSelected: boolean) => void;
   isDisabled?: boolean;
@@ -41,7 +41,7 @@ const Switch = ({
 
   return (
     <AriaSwitch
-      className={`${styles.switch} ${inCard ? styles.inCard : ''} ${
+      className={`${styles.switch} ${inCard ? styles.inCard : styles.regular} ${
         labelAlign === 'top' ? styles.top : ''
       }`}
       isSelected={isSelected}

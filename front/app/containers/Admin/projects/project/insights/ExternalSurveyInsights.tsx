@@ -33,7 +33,11 @@ const ExternalSurveyInsights = ({ phase }: Props) => {
   };
 
   return (
-    <div className={styles.panelRegion} role="region" aria-label="Phase Insights">
+    <div
+      className={styles.panelRegion}
+      role="region"
+      aria-label={formatMessage(messages.phaseInsightsRegion)}
+    >
       <div className={styles.panelLayout}>
         <div className={styles.sideColumn}>
           <RecommendedActions phase={phase}>
