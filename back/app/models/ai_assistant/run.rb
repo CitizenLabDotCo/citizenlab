@@ -26,9 +26,9 @@
 #
 module AIAssistant
   # One run of the model on a conversation's subject: the report builder's first
-  # generation, or one turn of its chat.
+  # generation, one turn of its chat, or one turn of the AI assistant.
   #
-  # A run is minutes of paid work behind a background job with nobody watching. When
+  # A run is paid work behind a background job, often with nobody watching. When
   # one produces a disappointing result, or none at all, its messages are the only way
   # to tell a bad prompt from a bad reply from a broken tool — everything else the run
   # leaves behind is the outcome, not the reasoning.

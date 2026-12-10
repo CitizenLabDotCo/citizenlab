@@ -68,6 +68,15 @@ describe AIAssistant::Conversation do
       end
     end
 
+    it 'fails the run of a turn that made no progress for too long' do
+      conversation = create(:ai_assistant_conversation, status: 'running', updated_at: 11.minutes.ago)
+      run = create(:ai_assistant_run, conversation:, stopped_because: nil)
+
+      conversation.recover_if_stuck!
+
+      expect(run.reload.stopped_because).to eq('failed')
+    end
+
     it 'counts a new message as progress' do
       conversation = create(:ai_assistant_conversation, status: 'running', updated_at: 11.minutes.ago)
       create(:ai_assistant_message, conversation:, role: 'assistant')

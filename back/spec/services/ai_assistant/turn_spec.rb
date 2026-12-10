@@ -39,6 +39,7 @@ describe AIAssistant::Turn do
     turn.run
 
     expect(bedrock_requests).to be_empty
+    expect(AIAssistant::Run.count).to eq(0)
     expect(conversation.reload).to have_attributes(status: 'idle', last_error_code: nil)
   end
 
@@ -182,6 +183,7 @@ describe AIAssistant::Turn do
     # read_3 never ran: the limit stopped the turn at read_2.
     expect(AIAssistant::ToolCall.order(:tool_use_id).pluck(:status)).to eq(%w[auto_executed failed failed])
     expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'tool_budget_exceeded')
+    expect(AIAssistant::Run.sole.stopped_because).to eq('round_cap')
   end
 
   it 'also stops the turn when the model keeps calling unknown tools' do
@@ -275,6 +277,53 @@ describe AIAssistant::Turn do
     turn.run
 
     expect(conversation.reload).to have_attributes(status: 'failed', last_error_code: 'surface_unavailable')
+  end
+
+  describe 'recording the turn as a run' do
+    it 'records a turn the user started with a message' do
+      stub_bedrock(bedrock_tool_use({ id: 'read_1', name: 'get_form_fields' }), bedrock_text('Here is your form.'))
+
+      turn.run
+
+      run = AIAssistant::Run.sole
+      expect(run).to have_attributes(
+        kind: 'message',
+        model: LLMSelector.new.llm_class_for_use_case('ai_assistant').new.model,
+        stopped_because: 'done',
+        usage: { 'input_tokens' => 200, 'output_tokens' => 40, 'cache_read_input_tokens' => 0, 'cache_write_input_tokens' => 0 }
+      )
+      replies = conversation.messages.where(role: 'assistant')
+      expect(replies.size).to eq(2)
+      expect(replies).to all(have_attributes(run_id: run.id, author_id: conversation.user_id))
+    end
+
+    it 'records a turn that continues after the user decided on its calls' do
+      assistant_message = create(:ai_assistant_message, conversation:, role: 'assistant', content: 'A first draft.')
+      create(:ai_assistant_tool_call, message: assistant_message, tool_use_id: 'write_1', status: 'executed', result: '{}')
+      stub_bedrock(bedrock_text('The survey is ready.'))
+
+      turn.run
+
+      expect(AIAssistant::Run.sole).to have_attributes(kind: 'decision', stopped_because: 'done')
+    end
+
+    it 'records a run that failed, and leaves the retry to the job' do
+      stub_bedrock
+      stub_request(:post, %r{bedrock-runtime\..+/converse\z}).to_return(status: 400, body: { message: 'Malformed input' }.to_json)
+
+      expect { turn.run }.to raise_error(RubyLLM::BadRequestError)
+      expect(AIAssistant::Run.sole.stopped_because).to eq('failed')
+    end
+
+    it 'fails the run an attempt left going when its job was killed' do
+      killed_run = create(:ai_assistant_run, conversation:, stopped_because: nil)
+      stub_bedrock(bedrock_text('Which topics should the survey cover?'))
+
+      turn.run
+
+      expect(killed_run.reload.stopped_because).to eq('failed')
+      expect(AIAssistant::Run.where.not(id: killed_run.id).sole.stopped_because).to eq('done')
+    end
   end
 
   describe 'replaying the conversation' do

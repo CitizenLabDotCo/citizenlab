@@ -2,8 +2,8 @@
 
 module AIAssistant
   # One turn of a conversation: replays the stored messages to the model, lets it call tools,
-  # and stores what it does. The turn ends with a reply, or with calls that wait for the
-  # user's decision.
+  # and stores what it does as a run. The turn ends with a reply, or with calls that wait for
+  # the user's decision.
   class Turn
     # Stops RubyLLM's loop from a callback, which has no other way to end it.
     class ToolBudgetExceededError < StandardError; end
@@ -17,6 +17,9 @@ module AIAssistant
     # Bedrock refuses two user turns in a row, which happens when a turn failed or its
     # waiting calls expired before the user wrote again.
     NO_REPLY_TEXT = '(No reply.)'
+    # Why a run started: the user wrote, or decided on the calls the previous run waited for.
+    MESSAGE_KIND = 'message'
+    DECISION_KIND = 'decision'
 
     attr_reader :conversation
 
@@ -26,22 +29,32 @@ module AIAssistant
       @surface = Surface.for(conversation)
       @tool_call_count = 0
       @tool_calls_by_use_id = {}
+      @usage = Hash.new(0)
+      @stopped_because = 'failed'
     end
 
     def run
+      conversation.fail_running_runs!
+
       unless @surface.available?
         conversation.fail_turn!('surface_unavailable')
         return
       end
 
       unless ended?
-        chat = build_chat
+        llm = LLMSelector.new.llm_class_for_use_case('ai_assistant').new
+        @run_record = conversation.runs.create!(kind: run_kind, model: llm.model)
+        chat = build_chat(llm)
         replay(chat)
         chat.complete
+        @stopped_because = 'done'
       end
       finish
     rescue ToolBudgetExceededError
+      @stopped_because = 'round_cap'
       conversation.fail_turn!('tool_budget_exceeded')
+    ensure
+      record_run
     end
 
     # Read-only tools run right away, as the conversation's user. Write tools never run here:
@@ -77,9 +90,11 @@ module AIAssistant
       last_message.assistant? && last_message.tool_calls.none?
     end
 
-    def build_chat
-      llm = LLMSelector.new.llm_class_for_use_case('ai_assistant').new
+    def run_kind
+      conversation.messages.last.user? ? MESSAGE_KIND : DECISION_KIND
+    end
 
+    def build_chat(llm)
       llm.chat_context
         .chat(model: llm.model, **llm.chat_options)
         .with_instructions(@surface.system_prompt(locale: conversation.locale))
@@ -158,12 +173,15 @@ module AIAssistant
     end
 
     def persist_assistant_message(message)
+      add_usage(message)
+
       conversation.transaction do
-        record = conversation.messages.create!(
+        record = @run_record.append_message!(
           role: 'assistant',
           content: text_of(message.content),
           input_tokens: message.input_tokens,
-          output_tokens: message.output_tokens
+          output_tokens: message.output_tokens,
+          author: @user
         )
 
         (message.tool_calls || {}).each_value do |tool_call|
@@ -225,6 +243,22 @@ module AIAssistant
       else
         conversation.update!(status: 'idle', last_error_code: nil)
       end
+    end
+
+    # Under the same keys as the report builder's runs.
+    def add_usage(message)
+      @usage['input_tokens'] += message.input_tokens.to_i
+      @usage['output_tokens'] += message.output_tokens.to_i
+      @usage['cache_read_input_tokens'] += message.cache_read_tokens.to_i
+      @usage['cache_write_input_tokens'] += message.cache_write_tokens.to_i
+    end
+
+    # Best effort: the turn's messages are already stored, and an error here would hide the
+    # turn's own error, or fail a turn that worked.
+    def record_run
+      @run_record&.update!(usage: @usage, stopped_because: @stopped_because)
+    rescue StandardError => e
+      ErrorReporter.report(e, extra: { run_id: @run_record.id })
     end
 
     def text_of(content)
