@@ -12,21 +12,26 @@ export type ThemeFonts = {
 const SANS = 'system-ui, sans-serif';
 const SERIF = "Georgia, 'Times New Roman', serif";
 
-// Open-licensed look-alikes of the design's fonts, which are licensed against use on a
-// platform like ours. Loaded in assets/fonts/themed.
-const FIGTREE = `'Themed Figtree', ${SANS}`;
-const MANROPE = `'Themed Manrope', ${SANS}`;
+// Open-licensed fonts the designer chose in place of the design's own, which are licensed
+// against use on a platform like ours. Loaded in assets/fonts/themed.
+const HANKEN_GROTESK = `'Themed Hanken Grotesk', ${SANS}`;
+const DM_SANS = `'Themed DM Sans', ${SANS}`;
 const INTER = `'Themed Inter', ${SANS}`;
 
 const THEME_FONTS: Record<WidgetTheme, ThemeFonts> = {
-  friendly: { display: FIGTREE, text: FIGTREE, reading: FIGTREE },
+  friendly: {
+    display: HANKEN_GROTESK,
+    text: HANKEN_GROTESK,
+    reading: HANKEN_GROTESK,
+  },
   calm: {
-    display: MANROPE,
-    text: MANROPE,
-    reading: `'Themed Newsreader', ${SERIF}`,
+    display: DM_SANS,
+    text: DM_SANS,
+    reading: `'Themed Literata', ${SERIF}`,
   },
   civic: {
-    display: `'Themed Literata', ${SERIF}`,
+    // Only at heading sizes: the loaded cut is Source Serif 4's Display.
+    display: `'Themed Source Serif 4', ${SERIF}`,
     text: INTER,
     reading: INTER,
   },
