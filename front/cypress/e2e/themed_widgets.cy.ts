@@ -72,7 +72,10 @@ const EMPTY_PROJECT_LAYOUT = {
 };
 
 // Homepage and folder description layouts store their root as a plain div.
-const divLayout = (text: string, widget?: ThemedWidget) => ({
+const divLayout = (
+  text: string,
+  widget?: Pick<ThemedWidget, 'name' | 'props'>
+) => ({
   ROOT: node({
     type: 'div',
     nodes: ['TEXT', 'THEMED_WIDGET'],
@@ -383,22 +386,28 @@ describe('Themed widgets', () => {
     it('is hidden from visitors when its scope is gone, and the builder says why', () => {
       if (!page) throw new Error('custom page not created');
 
+      const goneScope = impactStats({
+        scopeType: 'project',
+        // No project has this id.
+        scopeId: '00000000-0000-4000-8000-000000000000',
+        stats: [LIVE_STAT],
+      });
       stubThemedWidgets({});
-      cy.apiUpdateCustomPageLayout(
-        page.id,
-        customPageLayout(
-          text,
-          impactStats({
-            scopeType: 'project',
-            // No project has this id.
-            scopeId: '00000000-0000-4000-8000-000000000000',
-            stats: [LIVE_STAT],
-          })
-        )
-      );
+      cy.intercept('GET', '**/web_api/v1/impact_stats*').as('impactStats');
+      cy.apiUpdateCustomPageLayout(page.id, customPageLayout(text, goneScope));
       cy.visit(`/pages/${page.slug}`);
       cy.contains(text).should('be.visible');
+      // The widget is not drawn until the answer is in, so wait for it first.
+      cy.wait('@impactStats');
       cy.get('[data-cy="e2e-themed-impact-stats"]').should('not.exist');
+
+      // The homepage has a viewer of its own, so it is checked too.
+      cy.apiUpdateHomepageLayout({ craftjs_json: divLayout(text, goneScope) });
+      cy.visit('/');
+      cy.contains(text).should('be.visible');
+      cy.wait('@impactStats');
+      cy.get('[data-cy="e2e-themed-impact-stats"]').should('not.exist');
+      cy.contains('can no longer be found').should('not.exist');
 
       cy.setAdminLoginCookie();
       cy.visit(`/admin/custom-page-builder/pages/${page.id}`);
