@@ -1,3 +1,5 @@
+import { colors } from '@citizenlab/cl2-component-library';
+
 import { WidgetTheme } from 'hooks/useWidgetTheme';
 
 import { contrastRatio, mixInOklab } from 'utils/colorTones';
@@ -66,7 +68,7 @@ export const getSurface = (
   const { primary, secondary, text, onDeep } = palette;
   const dark = scheme === 'dark';
   const fg = dark ? onDeep : text;
-  const accentCard = mix(secondary.soft, 40, '#ffffff');
+  const accentCard = mix(secondary.soft, 40, colors.white);
 
   if (widgetTheme === 'calm') {
     const calm: Record<
@@ -75,7 +77,7 @@ export const getSurface = (
     > = {
       light: {
         panel: CALM_LIGHT_PANEL,
-        card: '#ffffff',
+        card: colors.white,
         mark: palette.accentOnLight,
         greys: { eyebrow: 80, small: 70, heading: 52, line: 12 },
       },
@@ -108,7 +110,7 @@ export const getSurface = (
   }
 
   const shared: Record<ColorScheme, Pick<Surface, 'panel' | 'card'>> = {
-    light: { panel: '#ffffff', card: primary.soft },
+    light: { panel: colors.white, card: primary.soft },
     soft: { panel: primary.soft, card: primary.pale },
     dark: { panel: primary.deep, card: mix(primary.deep, 88, onDeep) },
     accent: { panel: secondary.soft, card: accentCard },
