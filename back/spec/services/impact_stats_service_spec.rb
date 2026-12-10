@@ -72,14 +72,14 @@ describe ImpactStatsService, :clear_cache do
         expect(scope_figures('project', project.id)[:events_held]).to eq 1
       end
 
-      it 'counts a link-only project asked for by id, whatever include_unlisted says' do
+      it 'counts a link-only project asked for by id, without include_unlisted' do
         unlisted = create(:project, listed: false)
         in_draft_folder = create(:project)
         create(:project_folder, admin_publication_attributes: { publication_status: 'draft' }, projects: [in_draft_folder])
         [unlisted, in_draft_folder].each { |link_only| held_event(link_only) }
 
         expect(scope_figures('project', unlisted.id)[:events_held]).to eq 1
-        expect(scope_figures('project', in_draft_folder.id, include_unlisted: true)[:events_held]).to eq 1
+        expect(scope_figures('project', in_draft_folder.id)[:events_held]).to eq 1
       end
 
       it 'gives one answer whatever include_unlisted says' do
@@ -87,6 +87,13 @@ describe ImpactStatsService, :clear_cache do
         held_event(project)
 
         expect(scope_figures('project', project.id, include_unlisted: true)[:events_held]).to eq 1
+      end
+
+      it 'saves the answer under the id of the project found, however the id is written' do
+        scope_figures('project', project.id)
+        held_event(project)
+
+        expect(scope_figures('project', project.id.upcase)[:events_held]).to eq 1
       end
 
       it 'keeps the answers of two projects, and of the platform, apart in the cache' do

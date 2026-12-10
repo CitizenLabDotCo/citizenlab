@@ -24,11 +24,17 @@ resource 'Impact stats', :clear_cache do
 
   get 'web_api/v1/impact_stats' do
     parameter :scope_type, 'What to count: "platform", "project", "folder" or "space".', required: true
-    parameter :scope_id, 'The id of the project, folder or space. Not found (404) if a visitor may not see it, whoever asks.'
+    parameter :scope_id, 'The id of the project, folder or space. Not found (404) for a project or folder a visitor may not see, whoever asks. Any space is found while the spaces feature is on.'
     parameter :include_unlisted, 'With "true", also count projects that open by link but are in no public list. A project asked for by id always counts.'
 
     let(:scope_type) { 'platform' }
     let!(:project) { create(:project) }
+
+    def preview_link_on
+      settings = AppConfiguration.instance.settings
+      settings['project_preview_link'] = { 'enabled' => true, 'allowed' => true }
+      AppConfiguration.instance.update!(settings: settings)
+    end
 
     before do
       create(:idea, project: project)
@@ -72,9 +78,7 @@ resource 'Impact stats', :clear_cache do
     end
 
     example 'Ignore a preview link, as every visitor gets the same answer', document: false do
-      settings = AppConfiguration.instance.settings
-      settings['project_preview_link'] = { 'enabled' => true, 'allowed' => true }
-      AppConfiguration.instance.update!(settings: settings)
+      preview_link_on
       draft = create(:project, :draft)
       create(:idea, project: draft)
       header('Cookie', "preview_token=#{draft.preview_token}")
@@ -96,15 +100,14 @@ resource 'Impact stats', :clear_cache do
     end
 
     describe 'one project, folder or space' do
-      def preview_link_on
-        settings = AppConfiguration.instance.settings
-        settings['project_preview_link'] = { 'enabled' => true, 'allowed' => true }
-        AppConfiguration.instance.update!(settings: settings)
-      end
-
       let(:draft) { create(:project, :draft) }
 
-      before { create(:idea, project: draft) }
+      # A listed project outside the folder or space, so its figures differ from the
+      # platform's.
+      before do
+        create(:idea, project: draft)
+        create(:idea, project: create(:project))
+      end
 
       example 'Get the Impact stats figures of a project' do
         do_request(scope_type: 'project', scope_id: project.id)
@@ -139,10 +142,13 @@ resource 'Impact stats', :clear_cache do
         assert_status 404
       end
 
-      example '[error] Get the figures of an unknown project', document: false do
+      example '[error] Give a hidden project and an unknown one the same answer', document: false do
+        do_request(scope_type: 'project', scope_id: draft.id)
+        hidden = [status, response_body]
         do_request(scope_type: 'project', scope_id: SecureRandom.uuid)
 
         assert_status 404
+        expect([status, response_body]).to eq hidden
       end
 
       example '[error] Get the figures of a draft project with its preview link', document: false do
