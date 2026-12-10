@@ -26,7 +26,7 @@
 #
 module AIAssistant
   # One run of the model on a conversation's subject: the report builder's first
-  # generation, one turn of its chat, or one turn of the AI assistant.
+  # generation, one turn of its chat, or one attempt at a turn of the AI assistant.
   #
   # A run is paid work behind a background job, often with nobody watching. When
   # one produces a disappointing result, or none at all, its messages are the only way
@@ -41,7 +41,8 @@ module AIAssistant
   #
   # A run can outlive the job that runs it: +checkpoint+ holds what the surface needs
   # to continue it after a kill or a retry, and +stopped_because+ stays empty until
-  # the run has really ended.
+  # the run has really ended. Without a checkpoint, a retry starts a new run instead,
+  # and the one before it is recorded as failed.
   #
   # +kind+, +checkpoint+ and the surface's reading of a run are the surface's own;
   # what is here is true of any run.
