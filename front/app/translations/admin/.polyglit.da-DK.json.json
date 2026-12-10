@@ -10529,6 +10529,11 @@
     "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostUpdateFailedKept": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostingUpdate": {
     "state": "verified",
     "verified_at": "2026-12-03T13:57:22.308463Z",
@@ -10632,6 +10637,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyToPhase": {
     "state": "verified",
     "verified_at": "2026-10-14T13:50:17.433373Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.countsLoadFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.daysLeft": {
@@ -11854,6 +11864,11 @@
     "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.earlyAccess.introFocusedTabs": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.earlyAccess.introFullControl": {
     "state": "verified",
     "verified_at": "2026-12-03T13:57:22.308463Z",
@@ -11864,6 +11879,11 @@
     "verified_at": "2026-12-03T13:57:22.308463Z",
     "verified_by": "kielgast@govocal.com"
   },
+  "app.containers.Admin.projects.project.earlyAccess.introNewExperienceTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.project.earlyAccess.introNotNow": {
     "state": "verified",
     "verified_at": "2026-12-03T13:57:22.308463Z",
@@ -11872,6 +11892,21 @@
   "app.containers.Admin.projects.project.earlyAccess.introNote": {
     "state": "verified",
     "verified_at": "2026-12-03T13:57:22.308463Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introPreviewParticipants": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introSwitchAnytime": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introTaskByTask": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:44:20.501809Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Admin.projects.project.earlyAccess.introTitle": {
