@@ -219,7 +219,9 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           Linear_scale, rating and sentiment_linear_scale: `eq` with a number from 1 to
           `maximum` (that answer), or
           `none_of` with a list of such numbers (any other answer). Any of them: `present` (any
-          answer) or `absent` (no answer), without a value. Older multiselect questions that
+          answer) or `absent` (no answer), without a value. Jumps on sentiment_linear_scale are
+          only saved with the advanced survey logic feature; otherwise they are dropped on save.
+          Older multiselect questions that
           already have jumps keep supporting them, with `contains_any` (one option) and
           `contains_other_than` in place of `one_of` and `none_of`; other multiselects can't
           have jumps. Groups (`all`, `any`, `not`) and other operators are refused.

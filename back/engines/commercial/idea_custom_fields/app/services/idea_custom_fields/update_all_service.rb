@@ -359,10 +359,10 @@ module IdeaCustomFields
     end
 
     # Whether a question supports logic can change without the jumps changing (a copied multiselect
-    # is no longer a legacy one), and the builder can't show or remove such jumps, so they are
-    # dropped rather than refused.
+    # is no longer a legacy one, advanced survey logic is turned off), and the builder can't show or
+    # remove such jumps, so they are dropped rather than refused.
     def drop_unsupported_jumps(logic, fields)
-      supported = fields.select(&:supports_logic?).to_set(&:id)
+      supported = fields.select { |field| supports_jumps?(field) }.to_set(&:id)
       logic.transform_values do |field_logic|
         next field_logic unless field_logic.is_a?(Hash) && field_logic['jumps'].is_a?(Array)
 
@@ -434,9 +434,18 @@ module IdeaCustomFields
       [:unsupported_value, values] if SINGLE_OPTION_OPERATORS.include?(operator) && !single_option
     end
 
+    def supports_jumps?(field)
+      return false unless field.supports_logic?
+
+      field.input_type != 'sentiment_linear_scale' || advanced_survey_logic?
+    end
+
     def display_conditions_allowed?
-      @custom_form.participation_context.pmethod.supports_form_logic? &&
-        AppConfiguration.instance.feature_activated?('advanced_survey_logic')
+      @custom_form.participation_context.pmethod.supports_form_logic? && advanced_survey_logic?
+    end
+
+    def advanced_survey_logic?
+      AppConfiguration.instance.feature_activated?('advanced_survey_logic')
     end
 
     def drop_display(logic)

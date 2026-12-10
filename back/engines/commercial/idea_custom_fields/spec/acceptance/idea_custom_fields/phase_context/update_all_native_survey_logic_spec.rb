@@ -448,14 +448,28 @@ resource 'Idea Custom Fields' do
       end
     end
 
-    example 'Stores a jump on a sentiment scale question', document: false do
-      sentiment_field = create(:custom_field_sentiment_linear_scale, resource: custom_form)
-      request = form_params(page2 => { logic: { jumps: [jump(sentiment_field, :eq, 1, goto: 'end')] } })
-      request[:custom_fields].insert(4, field_params(sentiment_field))
-      do_request request
+    context 'with a sentiment scale question' do
+      let!(:sentiment_field) { create(:custom_field_sentiment_linear_scale, resource: custom_form) }
+      let(:sentiment_request) do
+        form_params(page2 => { logic: { jumps: [jump(sentiment_field, :eq, 1, goto: 'end')] } }).tap do |request|
+          request[:custom_fields].insert(4, field_params(sentiment_field))
+        end
+      end
 
-      assert_status 200
-      expect(page2.reload.logic).to eq({ 'jumps' => [jump(sentiment_field, :eq, 1, goto: 'end')] })
+      example 'Stores a jump on it with advanced survey logic', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        do_request sentiment_request
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({ 'jumps' => [jump(sentiment_field, :eq, 1, goto: 'end')] })
+      end
+
+      example 'Drops a jump on it without advanced survey logic', document: false do
+        do_request sentiment_request
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({})
+      end
     end
 
     example 'Drops a jump on a new multiselect question', document: false do
