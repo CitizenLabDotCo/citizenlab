@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "يتضمن أياً من",
   "app.components.formBuilder.displayCondition.operatorLabel": "شرط",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "تمت الإجابة عليه، ولكن ليس بـ",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "تجاوب عليه، ولكن ما كيتضمن حتى شي واحد من",
   "app.components.formBuilder.displayCondition.operatorOneOf": "هو واحد من",
   "app.components.formBuilder.displayCondition.operatorPresent": "تمت الإجابة عليه",
   "app.components.formBuilder.displayCondition.questionLabel": "سؤال",

@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "inneholder noen av",
   "app.components.formBuilder.displayCondition.operatorLabel": "Betingelse",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "er besvart, men ikke med",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "er besvart, men inkluderer ingen av",
   "app.components.formBuilder.displayCondition.operatorOneOf": "er en av",
   "app.components.formBuilder.displayCondition.operatorPresent": "er besvart",
   "app.components.formBuilder.displayCondition.questionLabel": "Spørsmål",

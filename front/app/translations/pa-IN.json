@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "ਵਿੱਚ ਕੋਈ ਵੀ ਸ਼ਾਮਲ ਹੈ",
   "app.components.formBuilder.displayCondition.operatorLabel": "ਸ਼ਰਤ",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "ਉੱਤਰ ਦਿੱਤਾ ਗਿਆ ਹੈ, ਪਰ ਇਸ ਨਾਲ ਨਹੀਂ",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਗਿਆ ਹੈ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਸ਼ਾਮਲ ਨਹੀਂ ਹੈ",
   "app.components.formBuilder.displayCondition.operatorOneOf": "ਵਿੱਚੋਂ ਇੱਕ ਹੈ",
   "app.components.formBuilder.displayCondition.operatorPresent": "ਉੱਤਰ ਦਿੱਤਾ ਗਿਆ ਹੈ",
   "app.components.formBuilder.displayCondition.questionLabel": "ਸਵਾਲ",

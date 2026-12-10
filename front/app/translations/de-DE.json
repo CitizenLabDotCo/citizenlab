@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "enthält eines von",
   "app.components.formBuilder.displayCondition.operatorLabel": "Bedingung",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "beantwortet wurde, aber nicht mit",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "beantwortet wurde, aber keine der folgenden Optionen enthält",
   "app.components.formBuilder.displayCondition.operatorOneOf": "ist eines von",
   "app.components.formBuilder.displayCondition.operatorPresent": "beantwortet wurde",
   "app.components.formBuilder.displayCondition.questionLabel": "Frage",

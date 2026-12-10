@@ -195,7 +195,9 @@ it-IT:
       logic_show_question_if_none_of: 'Rispondi a questa domanda solo se hai risposto alla Domanda %{question}, ma con nessuna delle seguenti: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Rispondi a questa domanda solo se la tua risposta alla Domanda %{question} è stata una tra: <strong>%{options}</strong>.'
       logic_show_question_if_present: Rispondi a questa domanda solo se hai risposto alla Domanda %{question}.
+      logic_show_question_if_ticked_none_of: 'Rispondi a questa domanda solo se hai risposto alla Domanda %{question}, ma non hai selezionato nessuno di: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Rispondi a questa domanda solo se hai selezionato <strong>%{option}</strong> per la Domanda %{question}.
+      logic_show_question_if_ticked_other_than_option: Rispondi a questa domanda solo se hai risposto alla Domanda %{question}, ma <strong>non</strong> hai selezionato <strong>%{option}</strong>.
       logic_show_section_if_absent: Compila questa sezione solo se <strong>non</strong> hai risposto alla Domanda %{question}.
       logic_show_section_if_answered_option: Compila questa sezione solo se hai risposto <strong>%{option}</strong> alla Domanda %{question}.
       logic_show_section_if_answered_other_than_option: Compila questa sezione solo se hai risposto alla Domanda %{question}, ma <strong>non</strong> con <strong>%{option}</strong>.
@@ -204,7 +206,9 @@ it-IT:
       logic_show_section_if_none_of: 'Compila questa sezione solo se hai risposto alla Domanda %{question}, ma con nessuna delle seguenti: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Compila questa sezione solo se la tua risposta alla Domanda %{question} è stata una tra: <strong>%{options}</strong>.'
       logic_show_section_if_present: Compila questa sezione solo se hai risposto alla Domanda %{question}.
+      logic_show_section_if_ticked_none_of: 'Compila questa sezione solo se hai risposto alla Domanda %{question}, ma non hai selezionato nessuno di: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Compila questa sezione solo se hai selezionato <strong>%{option}</strong> per la Domanda %{question}.
+      logic_show_section_if_ticked_other_than_option: Compila questa sezione solo se hai risposto alla Domanda %{question}, ma <strong>non</strong> hai selezionato <strong>%{option}</strong>.
       matrix_print_description: Per ogni riga, segna un'opzione con una croce per indicare la tua preferenza.
       multipoint_print_description: Segna con una X sulla mappa sottostante ogni luogo che desideri aggiungere.
       optional: opzionale

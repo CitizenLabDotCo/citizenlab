@@ -1081,6 +1081,7 @@
   "app.components.formBuilder.displayCondition.operatorContainsAny": "περιλαμβάνει οποιοδήποτε από",
   "app.components.formBuilder.displayCondition.operatorLabel": "Συνθήκη",
   "app.components.formBuilder.displayCondition.operatorNoneOf": "έχει απαντηθεί, αλλά όχι με",
+  "app.components.formBuilder.displayCondition.operatorNoneOfMultipleChoice2": "έχει απαντηθεί, αλλά δεν περιλαμβάνει κανένα από",
   "app.components.formBuilder.displayCondition.operatorOneOf": "είναι ένα από",
   "app.components.formBuilder.displayCondition.operatorPresent": "έχει απαντηθεί",
   "app.components.formBuilder.displayCondition.questionLabel": "Ερώτηση",

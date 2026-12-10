@@ -195,7 +195,9 @@ es-ES:
       logic_show_question_if_none_of: 'Solo responda a esta pregunta si ha respondido a la Pregunta %{question}, pero con ninguna de: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Solo responda a esta pregunta si su respuesta a la Pregunta %{question} fue una de: <strong>%{options}</strong>.'
       logic_show_question_if_present: Solo responda a esta pregunta si ha respondido a la Pregunta %{question}.
+      logic_show_question_if_ticked_none_of: 'Responde a esta pregunta solo si has respondido a la Pregunta %{question}, pero no has marcado ninguna de: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Solo responda a esta pregunta si ha marcado <strong>%{option}</strong> en la Pregunta %{question}.
+      logic_show_question_if_ticked_other_than_option: Responde a esta pregunta solo si has respondido a la Pregunta %{question}, pero <strong>no</strong> has marcado <strong>%{option}</strong>.
       logic_show_section_if_absent: Rellena esta sección solo si <strong>no</strong> has respondido a la pregunta %{question}.
       logic_show_section_if_answered_option: Rellena esta sección solo si has respondido <strong>%{option}</strong> a la pregunta %{question}.
       logic_show_section_if_answered_other_than_option: Solo rellene esta sección si ha respondido a la Pregunta %{question}, pero <strong>no</strong> con <strong>%{option}</strong>.
@@ -204,7 +206,9 @@ es-ES:
       logic_show_section_if_none_of: 'Solo rellene esta sección si ha respondido a la Pregunta %{question}, pero con ninguna de: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Solo rellene esta sección si su respuesta a la Pregunta %{question} fue una de: <strong>%{options}</strong>.'
       logic_show_section_if_present: Solo rellene esta sección si ha respondido a la Pregunta %{question}.
+      logic_show_section_if_ticked_none_of: 'Completa esta sección solo si has respondido a la Pregunta %{question}, pero no has marcado ninguna de: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Solo rellene esta sección si ha marcado <strong>%{option}</strong> en la Pregunta %{question}.
+      logic_show_section_if_ticked_other_than_option: Completa esta sección solo si has respondido a la Pregunta %{question}, pero <strong>no</strong> has marcado <strong>%{option}</strong>.
       matrix_print_description: Para cada fila, marca un círculo con una cruz para indicar tu preferencia.
       multipoint_print_description: Por favor, dibuja una X en el mapa de abajo para cada ubicación que quieras añadir.
       optional: opcional
