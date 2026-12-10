@@ -83,6 +83,22 @@ describe 'single_use:migrate_point_questions_to_multipoint' do
     expect(other.reload.value).to eq 'not a location'
   end
 
+  it 'leaves a Point without a valid position, and reports it as not a location' do
+    field = create(:custom_field_point, resource: form)
+    broken = [
+      { 'type' => 'Point' },
+      { 'type' => 'Point', 'coordinates' => [4.35] },
+      { 'type' => 'Point', 'coordinates' => %w[4.35 50.85] }
+    ]
+    stored = broken.map { |value| answer(field, value) }
+
+    expect { task.invoke('execute') }.to output(/Errors: 1/).to_stdout
+
+    errors = JSON.parse(File.read('migrate_point_questions_to_multipoint.json'))['errors']
+    expect(errors.pluck('error')).to eq ['3 answers are not a location']
+    expect(stored.map { |answer| answer.reload.value }).to eq broken
+  end
+
   it "leaves the question's description as it is" do
     field = create(:custom_field_point, resource: form)
     # A bare URL, which the description sanitizer would turn into a link on save.
@@ -93,13 +109,28 @@ describe 'single_use:migrate_point_questions_to_multipoint' do
       .and output.to_stdout
   end
 
+  it "leaves the form's print texts as they are" do
+    create(:custom_field_point, resource: form)
+    # A trailing empty paragraph, which the print text sanitizer would remove on save.
+    form.update_column(:print_end_multiloc, { 'en' => '<p>Thank you</p><p></p>' })
+
+    expect { task.invoke('execute') }
+      .to not_change { form.reload.print_end_multiloc }
+      .and change { form.reload.fields_last_updated_at }
+      .and output.to_stdout
+  end
+
   it 'does not count a form whose migration was rolled back' do
     field = create(:custom_field_point, resource: form)
     answer(field, point)
-    allow_any_instance_of(CustomForm).to receive(:fields_updated!).and_raise(ActiveRecord::ActiveRecordError, 'boom')
+    answer(field, 'not a location')
+    allow_any_instance_of(CustomForm).to receive(:update_columns).and_raise(ActiveRecord::ActiveRecordError, 'boom')
 
     expect { task.invoke('execute') }
       .to output(/Errors: 1.*Questions converted: 0.*Answers rewritten: 0/m).to_stdout
+
+    errors = JSON.parse(File.read('migrate_point_questions_to_multipoint.json'))['errors']
+    expect(errors.pluck('error')).to eq ['ActiveRecord::ActiveRecordError: boom']
 
     expect(field.reload.input_type).to eq 'point'
   end
@@ -119,6 +150,8 @@ describe 'single_use:migrate_point_questions_to_multipoint' do
         .to not_change { form.reload.fields_last_updated_at }
         .and output(/Errors: 1/).to_stdout
 
+      errors = JSON.parse(File.read('migrate_point_questions_to_multipoint.json'))['errors']
+      expect(errors.pluck('error')).to all start_with('not converted, form left as it is: ')
       expect([valid.reload.input_type, invalid.reload.input_type]).to eq %w[point point]
       expect(stored.reload.value).to eq point
     end

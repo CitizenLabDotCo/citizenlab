@@ -67,6 +67,12 @@ describe RandomCustomFieldValuesService do
     end
   end
 
+  it 'gives no answer to a multipoint field that allows no pin' do
+    multipoint = create(:custom_field_multipoint, required: true, select_count_enabled: true, maximum_select_count: 0)
+
+    expect(service.generate([multipoint])).to eq({})
+  end
+
   it 'skips pages and unsupported types' do
     page = create(:custom_field_page)
     file_upload = create(:custom_field_file_upload, required: true)

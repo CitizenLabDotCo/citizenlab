@@ -10,7 +10,8 @@
 # Each form is migrated in one transaction. When a question is converted, the form's
 # fields_last_updated_at is bumped, so a form builder opened before the run gets a stale data error
 # instead of saving the point question back. A form with a question that would not be valid once
-# converted is left as it is and reported, as are answers to a point question that are not a location.
+# converted is left as it is and reported, as are answers to a point question that are not a location,
+# a Point without a valid position included.
 # Only the conversion attributes are written to the question, so its description stays as it is.
 #
 # Deploy the multipoint question's Point handling before running this, for surveys opened before
@@ -26,6 +27,8 @@ namespace :single_use do
       'migrate_point_questions_to_multipoint',
       args: args,
       description: 'turning point questions into multipoint questions limited to one location',
+      # Every tenant, finalized or not: the point type is about to be removed.
+      tenants: Tenant.not_deleted,
       summary: method(:rake_20261209_print_totals)
     ) do |tenant, script|
       fields = CustomField.where(resource_type: 'CustomForm', input_type: %w[point multipoint])
@@ -51,25 +54,29 @@ def rake_20261209_migrate_form(tenant, form, script)
   if invalid.any?
     invalid.each do |field|
       context = { tenant: tenant.host, custom_form_id: form.id, custom_field_id: field.id }
-      script.reporter.add_error("not converted: #{field.errors.full_messages.to_sentence}", context: context)
+      script.reporter.add_error("not converted, form left as it is: #{field.errors.full_messages.to_sentence}", context: context)
     end
     return
   end
 
   changes = []
+  errors = []
   ActiveRecord::Base.transaction do
     fields.each do |field|
-      change = rake_20261209_migrate_field(tenant, field, points.include?(field), script)
+      change = rake_20261209_migrate_field(tenant, field, points.include?(field), script, errors)
       changes << change if change
     end
-    form.fields_updated! if script.execute? && points.any?
+    # Not fields_updated!: saving the form would also run its print text sanitizers and validations.
+    form.update_columns(fields_last_updated_at: Time.current, updated_at: Time.current) if script.execute? && points.any?
   end
-  # Reported once committed, so that the totals never count a form whose transaction was rolled back.
+  # Reported once committed, so that a form whose transaction was rolled back is neither counted
+  # nor reported for work it did not keep: only the error that rolled it back shows.
   changes.each { |old_value, context| script.reporter.add_change(old_value, 'multipoint', context: context) }
+  errors.each { |message, context| script.reporter.add_error(message, context: context) }
 end
 
-# Returns the change to report, or nil when the field has nothing to migrate.
-def rake_20261209_migrate_field(tenant, field, converted, script)
+# Returns the change to report, or nil when the field has nothing to migrate. Adds the errors to report to `errors`.
+def rake_20261209_migrate_field(tenant, field, converted, script, errors)
   answers = rake_20261209_point_answers.where(custom_field: field)
   context = {
     tenant: tenant.host, custom_form_id: field.resource_id, custom_field_id: field.id,
@@ -79,9 +86,10 @@ def rake_20261209_migrate_field(tenant, field, converted, script)
   return if !converted && context[:answers].zero?
 
   if converted
-    locations = CustomFieldAnswer.where("value ->> 'type' IN ('Point', 'MultiPoint')")
+    locations = rake_20261209_point_answers.or(CustomFieldAnswer.where("value ->> 'type' = 'MultiPoint'"))
+      .where(custom_field: field)
     others = CustomFieldAnswer.where(custom_field: field).where.not(id: locations.select(:id)).count
-    script.reporter.add_error("#{others} answers are not a location", context: context) if others.positive?
+    errors << ["#{others} answers are not a location", context] if others.positive?
   end
 
   if script.execute?
@@ -99,8 +107,21 @@ def rake_20261209_rewrite_answers(answers)
   SQL
 end
 
+# The Points that hold a GeoJSON position (longitude, latitude and an optional altitude), the only
+# ones that make a valid MultiPoint, as in InputTypeStrategy::Multipoint#normalize_value.
+# CASE rather than AND: Postgres does not promise to check that coordinates is an array first.
 def rake_20261209_point_answers
-  CustomFieldAnswer.where("value ->> 'type' = 'Point'")
+  CustomFieldAnswer.where(<<~SQL.squish)
+    value ->> 'type' = 'Point'
+    AND CASE WHEN jsonb_typeof(value -> 'coordinates') = 'array'
+      THEN jsonb_array_length(value -> 'coordinates') BETWEEN 2 AND 3
+        AND NOT EXISTS (
+          SELECT 1 FROM jsonb_array_elements(custom_field_answers.value -> 'coordinates') AS position(coordinate)
+          WHERE jsonb_typeof(position.coordinate) <> 'number'
+        )
+      ELSE false
+    END
+  SQL
 end
 
 # rubocop:disable Rails/Output -- run by hand at a terminal, like TenantScript itself.

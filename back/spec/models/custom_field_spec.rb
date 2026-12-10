@@ -150,6 +150,18 @@ RSpec.describe CustomField do
       expect(field).to be_valid
     end
 
+    it 'follows an input type written without the setter' do
+      field = create(:custom_field_point)
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Point
+
+      field.update_columns(input_type: 'multipoint')
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Multipoint
+    end
+
+    it 'fails on a field with no input type' do
+      expect { described_class.new.input_type_strategy }.to raise_error(NoMethodError)
+    end
+
     it 'follows the input type back on reload' do
       field = create(:custom_field_point)
       field.assign_attributes(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES)
