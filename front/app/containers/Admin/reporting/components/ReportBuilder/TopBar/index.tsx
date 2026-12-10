@@ -51,6 +51,7 @@ import messages from './messages';
 import QuitModal from './QuitModal';
 import ReportTitle from './ReportTitle';
 import tracks from './tracks';
+import useRepairedCharts from './useRepairedCharts';
 
 type ContentBuilderTopBarProps = {
   hasPendingState: boolean;
@@ -96,6 +97,7 @@ const ContentBuilderTopBar = ({
   const [refreshedAt, setRefreshedAt] = useState(dataRefreshedAt);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const { query } = useEditor();
+  const watchForRepairedCharts = useRepairedCharts(reportId);
   const { save, isPending } = useReportSave();
   const { mutate: refreshSnapshots, isPending: isRefreshing } =
     useRefreshSnapshots();
@@ -157,7 +159,10 @@ const ContentBuilderTopBar = ({
       { layoutId },
       {
         onSuccess: ({ data }) => setRefreshedAt(data.attributes.executed_at),
-        onError: () => setRefreshFailed(true),
+        onError: () => {
+          setRefreshFailed(true);
+          watchForRepairedCharts();
+        },
       }
     );
   };
