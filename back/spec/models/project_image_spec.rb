@@ -18,6 +18,40 @@ RSpec.describe ProjectImage do
   it { is_expected.not_to validate_presence_of(:ordering) }
   it { is_expected.to validate_numericality_of(:ordering) }
 
+  describe 'creating an image' do
+    let(:project) { create(:project) }
+    let!(:current_image) { create(:project_image, project: project) }
+
+    it "replaces the project's other images" do
+      new_image = create(:project_image, project: project)
+
+      expect(project.project_images.reload).to eq [new_image]
+    end
+
+    it "leaves other projects' images alone" do
+      other_image = create(:project_image)
+      create(:project_image, project: project)
+
+      expect(described_class.where(id: other_image.id)).to exist
+    end
+
+    it 'keeps the current image when the new one is invalid' do
+      build(:project_image, project: project, image: nil).save
+
+      expect(project.project_images.reload).to eq [current_image]
+    end
+
+    it 'keeps the current image and its file when the save fails after the others were removed' do
+      file_path = current_image.image.file.path
+      new_image = build(:project_image, project: project)
+      allow(new_image).to receive(:store_image!).and_raise('upload failed')
+
+      expect { new_image.save }.to raise_error('upload failed')
+      expect(project.project_images.reload).to eq [current_image]
+      expect(File).to exist(file_path)
+    end
+  end
+
   describe 'image presence' do
     it 'is invalid without an image' do
       project_image = build(:project_image, image: nil)
