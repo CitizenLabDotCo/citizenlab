@@ -22,7 +22,8 @@ describe ContentBuilder::CustomBlocks::RendererStarter do
   end
 
   it 'starts one task when none runs, and waits until the renderer answers' do
-    allow(client).to receive(:up?).and_return(false, false, true)
+    ecs.stub_responses(:describe_services, [{ services: [{ desired_count: 0 }] }, { services: [{ desired_count: 1 }] }])
+    allow(client).to receive(:up?).and_return(false, false, false, true)
 
     expect(starter.call).to be true
     expect(update_service_calls.size).to eq 1
@@ -36,6 +37,19 @@ describe ContentBuilder::CustomBlocks::RendererStarter do
 
     expect(starter.call).to be true
     expect(ecs.api_requests).to be_empty
+  end
+
+  # Right after the last task stopped, the idle alarm is still on and sets the count
+  # back to the minimum, 0 outside office hours.
+  it 'starts the task again when the count went back to zero while waiting' do
+    ecs.stub_responses(
+      :describe_services,
+      [{ services: [{ desired_count: 0 }] }, { services: [{ desired_count: 0 }] }, { services: [{ desired_count: 1 }] }]
+    )
+    allow(client).to receive(:up?).and_return(false, false, false, true)
+
+    expect(starter.call).to be true
+    expect(update_service_calls.size).to eq 2
   end
 
   context 'when tasks are already on their way' do

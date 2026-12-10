@@ -27,7 +27,6 @@ module ContentBuilder
       def call
         return true if @service_arn.blank? || @client.up?
 
-        start_task
         wait_until_up
       rescue Aws::Errors::ServiceError, Aws::Errors::MissingCredentialsError, Aws::Errors::InvalidARNError => e
         ErrorReporter.report(e)
@@ -45,13 +44,15 @@ module ContentBuilder
         ecs.update_service(cluster: cluster, service: @service_arn, desired_count: 1)
       end
 
+      # Starts the task again whenever the count is back at zero: the idle alarm keeps
+      # setting it to the minimum for a minute or two after the last task stopped.
       def wait_until_up
         deadline = monotonic_now + WAIT_SECONDS
         loop do
+          start_task
+          sleep POLL_SECONDS
           return true if @client.up?
           return false if monotonic_now >= deadline
-
-          sleep POLL_SECONDS
         end
       end
 
