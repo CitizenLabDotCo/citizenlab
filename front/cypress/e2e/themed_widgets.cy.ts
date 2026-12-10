@@ -383,6 +383,48 @@ describe('Themed widgets', () => {
       cy.get('[data-cy="e2e-themed-impact-stats"]').should('be.visible');
     });
 
+    it('keeps its figures when a refresh fails', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(
+        project.id,
+        projectLayout(text, impactStats({ stats: [LIVE_STAT] }))
+      );
+      let asks = 0;
+      cy.intercept('GET', '**/web_api/v1/impact_stats*', (request) => {
+        asks += 1;
+        if (asks > 1) {
+          request.reply({ statusCode: 500, body: {} });
+          return;
+        }
+        // Figures being counted again, so the widget asks once more a little later.
+        request.reply({
+          data: {
+            type: 'impact_stats',
+            attributes: {
+              participants: 12,
+              inputs_by_status: {},
+              calculated_at: new Date().toISOString(),
+              refreshing: true,
+            },
+          },
+        });
+      }).as('impactStats');
+      cy.visit(`/projects/${project.slug}`);
+      cy.wait('@impactStats');
+      cy.get('[data-cy="e2e-themed-impact-stats"]').should('contain', '12');
+      // Both later asks fail; the second comes only after the first failure was handled.
+      // Each comes 5 seconds after the last answer, so the waits allow longer.
+      cy.wait('@impactStats', { timeout: 10000 })
+        .its('response.statusCode')
+        .should('eq', 500);
+      cy.wait('@impactStats', { timeout: 10000 })
+        .its('response.statusCode')
+        .should('eq', 500);
+      cy.get('[data-cy="e2e-themed-impact-stats"]').should('contain', '12');
+    });
+
     it('is hidden from visitors when its scope is gone, and the builder says why', () => {
       if (!page) throw new Error('custom page not created');
 

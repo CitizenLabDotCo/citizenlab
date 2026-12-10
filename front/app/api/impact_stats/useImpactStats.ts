@@ -29,10 +29,11 @@ const useImpactStats = ({
     enabled,
     placeholderData: NO_PLACEHOLDER_DATA,
     refetchInterval: ({ state }) =>
-      getRefetchDelay(
-        state.data?.data.attributes.refreshing,
-        state.dataUpdateCount
-      ),
+      getRefetchDelay({
+        refreshing: state.data?.data.attributes.refreshing,
+        dataUpdateCount: state.dataUpdateCount,
+        errorUpdateCount: state.errorUpdateCount,
+      }),
   });
 
 export default useImpactStats;

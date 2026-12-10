@@ -79,7 +79,8 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
   if (!palette || scope.status === 'loading') return null;
   if (needsFigures && isLoading) return null;
 
-  const problem = error ? toImpactStatsProblem(error) : undefined;
+  // A failed refresh keeps the figures already shown.
+  const problem = error && !figures ? toImpactStatsProblem(error) : undefined;
   const shownScopeType =
     scope.status === 'ready' ? scope.scope.scope_type : undefined;
   const attributes = figures?.data.attributes;
