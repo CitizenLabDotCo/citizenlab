@@ -10,7 +10,7 @@ import { ThemedText, ThemedTitle } from '../_themed/ThemedText';
 import Figure from './Figure';
 import { LayoutProps, sizeOf, statColumns, StatList } from './layout';
 
-// A marker stroke behind the words, the colour the design gives Secondary for text to sit on.
+// A marker stroke behind the words, in the colours of the combination picked.
 const Highlight = styled.span<{ fill: string; textColor: string }>`
   color: ${({ textColor }) => textColor};
   padding: 0 0.12em;

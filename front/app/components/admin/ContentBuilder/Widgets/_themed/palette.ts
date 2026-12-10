@@ -10,7 +10,8 @@ import {
 } from 'utils/colorTones';
 
 // The colours a themed widget draws with, from the three Branding colours. Panels and
-// cards use Primary tones; Secondary is only an accent.
+// cards use Primary tones, except in the Accent combination; otherwise Secondary is only an
+// accent.
 export type WidgetPalette = {
   primary: Tones;
   secondary: Tones;

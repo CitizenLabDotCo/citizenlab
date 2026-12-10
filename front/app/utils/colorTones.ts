@@ -150,8 +150,8 @@ export const pickLabelColor = (background: string, hueSource: string) => {
     : '#000000';
 };
 
-// Secondary is only ever an accent on the themed widgets (the design's colour rule). These
-// two decide which tone of it a widget may use, as the design does.
+// Outside the Accent combination, Secondary is only an accent on the themed widgets (the
+// design's colour rule). These decide which tone of it a widget may use, as the design does.
 
 // A small mark on a light panel (a dot, a bar): Secondary if it shows on the Pale tone, else
 // its mid tone, which always does.
