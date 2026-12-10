@@ -26,6 +26,7 @@ const server = Fastify({
 
 const pool = new RenderPool(server.log);
 let queuedRenders = 0;
+let shuttingDown = false;
 
 // Rails is the only caller, over the internal network. The header is what stops
 // anything else that reaches the port from compiling arbitrary TypeScript here.
@@ -42,6 +43,12 @@ server.addHook("onRequest", async (request, reply) => {
   if (request.headers[SECRET_HEADER] !== SECRET) {
     return reply.code(401).send({ error: "unauthorized" });
   }
+});
+
+// A connection kept alive past its last answer would hold the shutdown open until
+// it timed out.
+server.addHook("onSend", async (_request, reply) => {
+  if (shuttingDown) reply.header("connection", "close");
 });
 
 // ECS replaces the task when this fails, which is the only way out once Chromium has
@@ -125,11 +132,28 @@ const start = async () => {
   }
 };
 
-const shutdown = () => {
-  Promise.allSettled([server.close(), pool.stop()]).then(
-    () => process.exit(0),
-    () => process.exit(1)
-  );
+// ECS stops a task on every deploy and scale-in. The browser is closed only once the
+// renders in flight have answered: closed under them, they would report a block
+// that was fine as broken, and the model would rewrite it. New connections are
+// refused in the meantime, and Rails retries those on another task.
+const shutdown = async () => {
+  if (shuttingDown) return;
+  shuttingDown = true;
+
+  let exitCode = 0;
+  try {
+    await server.close();
+  } catch (error) {
+    server.log.error({ err: error }, "The server did not close cleanly.");
+    exitCode = 1;
+  }
+  try {
+    await pool.stop();
+  } catch (error) {
+    server.log.error({ err: error }, "The browser did not close cleanly.");
+    exitCode = 1;
+  }
+  process.exit(exitCode);
 };
 
 process.on("SIGTERM", shutdown);

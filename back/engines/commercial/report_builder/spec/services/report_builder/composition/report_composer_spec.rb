@@ -1338,4 +1338,20 @@ describe ReportBuilder::Composition::ReportComposer do
       expect(client).to have_received(:converse).exactly(described_class::MAX_ROUNDS).times
     end
   end
+
+  # A retry re-sends the whole transcript, and a hung turn takes up to the read timeout.
+  # Over HTTP, because the SDK leaves its retries out of a client with stubbed responses.
+  describe 'the Bedrock client it builds' do
+    it 'makes one attempt per call, also on errors the SDK would retry' do
+      allow(Aws::BedrockRuntime::Client).to receive(:new).and_wrap_original do |original, **options|
+        original.call(**options, credentials: Aws::Credentials.new('key', 'secret'))
+      end
+      allow(Kernel).to receive(:sleep)
+      stub_request(:post, %r{\Ahttps://bedrock-runtime\.[^/]+/model/model/converse\z}).to_return(status: 503)
+
+      expect { described_class.new(project, locale: 'en').send(:client).converse(model_id: 'model', messages: []) }
+        .to raise_error(Aws::BedrockRuntime::Errors::ServiceError)
+      expect(a_request(:post, %r{/model/model/converse})).to have_been_made.once
+    end
+  end
 end
