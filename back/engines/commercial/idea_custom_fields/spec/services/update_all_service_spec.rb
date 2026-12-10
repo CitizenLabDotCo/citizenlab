@@ -273,6 +273,17 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(text.reload.logic).to eq('display' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] })
     end
 
+    it 'saves a display condition on options that were not ticked on a multiple choice question' do
+      multiselect = create(:custom_field_multiselect, :with_options, resource: custom_form)
+      condition = { 'field' => multiselect.id, 'op' => 'none_of', 'value' => [multiselect.options.first.id] }
+      multiselect_params = params(multiselect).merge(options: multiselect.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } })
+
+      result = save([params(page1), select_params, multiselect_params, params(text, { display: condition }), params(page2), params(end_page)])
+
+      expect(result).to be_success
+      expect(text.reload.logic).to eq('display' => condition)
+    end
+
     it 'refuses display conditions the builder cannot show, and saves nothing' do
       result = save([
         params(page1), select_params,

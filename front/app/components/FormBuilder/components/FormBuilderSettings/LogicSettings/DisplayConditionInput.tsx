@@ -19,6 +19,7 @@ import {
   displayOperators,
   displaySources,
   isLeaf,
+  isMultipleChoice,
   sourceValues,
   takesValues,
 } from 'components/FormBuilder/displayConditions';
@@ -135,7 +136,11 @@ const DisplayConditionInput = ({
   const operatorOptions: IOption[] = source
     ? displayOperators(source).map((op) => ({
         value: op,
-        label: formatMessage(messages[op]),
+        label: formatMessage(
+          op === 'none_of' && isMultipleChoice(source)
+            ? messages.noneOfMultipleChoice
+            : messages[op]
+        ),
       }))
     : [];
   const sourceOptions: IOption[] = sources.map((source) => ({

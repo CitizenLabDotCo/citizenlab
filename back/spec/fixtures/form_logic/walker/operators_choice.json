@@ -1,5 +1,5 @@
 {
-  "description": "Single-value comparisons: `eq`, `one_of`, `none_of`.",
+  "description": "Choice comparisons: `eq`, `one_of`, `none_of` (`none_of` also on list answers).",
   "cases": [
     {
       "description": "eq matches the same string",
@@ -563,7 +563,7 @@
       "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
     },
     {
-      "description": "none_of with a list answer never matches",
+      "description": "none_of matches a list answer without a listed value",
       "form": {
         "fields": [
           {
@@ -576,8 +576,93 @@
           {"id": "p3", "input_type": "page"}
         ]
       },
+      "answers": {"q": ["blue", "green"]},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["blue", "green"]}}
+    },
+    {
+      "description": "none_of does not match a list answer with a listed value",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ["blue", "red"]},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["blue", "red"]}}
+    },
+    {
+      "description": "none_of does not match an empty list answer",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": []},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": []}}
+    },
+    {
+      "description": "none_of treats 1 and 1.0 as equal in a list answer",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": [1]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": [2, 1.0]},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": [2, 1.0]}}
+    },
+    {
+      "description": "none_of does not match a list answer with a nested value",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": []}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ["blue", ["a"]]},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["blue", ["a"]]}}
+    },
+    {
+      "description": "none_of with an empty list matches any non-empty list answer",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": []}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
       "answers": {"q": ["blue"]},
-      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["blue"]}}
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["blue"]}}
     },
     {
       "description": "none_of with a string value never matches",
