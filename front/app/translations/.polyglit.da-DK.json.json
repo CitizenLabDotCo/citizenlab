@@ -8224,6 +8224,11 @@
     "verified_at": "2026-03-18T12:49:36.657470Z",
     "verified_by": "Admin"
   },
+  "app.containers.Comments.deleteCommentTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.838961Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Comments.deleteReasonDescriptionError": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.657470Z",
@@ -8233,6 +8238,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.657470Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Comments.deleteReasonLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.838961Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Comments.deleteReason_inappropriate": {
     "state": "verified",
@@ -8303,6 +8313,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.657470Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Comments.otherDeleteReasonLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.838961Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.Comments.postInternalComment": {
     "state": "verified",
@@ -14337,6 +14352,11 @@
   "app.designSystem.SelectionBar.selected": {
     "state": "verified",
     "verified_at": "2026-11-25T16:20:47.887006Z",
+    "verified_by": "kielgast@govocal.com"
+  },
+  "app.designSystem.StatTile.tileLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-10T15:35:42.838961Z",
     "verified_by": "kielgast@govocal.com"
   },
   "app.designSystem.Table.actionsColumn": {

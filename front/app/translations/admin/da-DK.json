@@ -2064,7 +2064,7 @@
   "app.containers.Admin.projects.project.collectingNow": "Indsamler nu",
   "app.containers.Admin.projects.project.commentFormTitle": "Kommentarskema",
   "app.containers.Admin.projects.project.commonGroundSetup": "Opsætning af Common Ground",
-  "app.containers.Admin.projects.project.contextLoadFailed": "Områderne og mapperne kunne ikke indlæses. Du kan stadig oprette projektet og flytte det senere.",
+  "app.containers.Admin.projects.project.contextLoadFailed": "Rum og mapper kunne ikke indlæses. Du kan stadig oprette projektet og flytte det senere.",
   "app.containers.Admin.projects.project.contextNoFolder": "Ingen mappe",
   "app.containers.Admin.projects.project.contextNoSpace": "Intet område",
   "app.containers.Admin.projects.project.contextRetry": "Prøv igen",
