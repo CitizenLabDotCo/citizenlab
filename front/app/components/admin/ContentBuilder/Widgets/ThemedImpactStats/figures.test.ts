@@ -87,6 +87,24 @@ describe('toStats', () => {
     ).toEqual(['a', 'c']);
   });
 
+  it('keeps the first of two stats with one id', () => {
+    expect(
+      toStats([
+        { id: 'a', source: 'typed', value: 1 },
+        { id: 'a', source: 'typed', value: 2 },
+      ])
+    ).toEqual([{ id: 'a', source: 'typed', value: 1 }]);
+  });
+
+  it('keeps at most four stats', () => {
+    const stats = ['a', 'b', 'c', 'd', 'e'].map((id) => ({
+      id,
+      source: 'typed',
+      value: 1,
+    }));
+    expect(toStats(stats).map((stat) => stat.id)).toEqual(['a', 'b', 'c', 'd']);
+  });
+
   it('reads anything that is not a list as no stats', () => {
     expect(toStats(undefined)).toEqual([]);
     expect(toStats({ id: 'a' })).toEqual([]);

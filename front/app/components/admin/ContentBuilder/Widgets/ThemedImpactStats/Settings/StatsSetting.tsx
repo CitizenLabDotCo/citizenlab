@@ -15,14 +15,12 @@ import ButtonWithLink from 'components/UI/ButtonWithLink';
 import { useIntl } from 'utils/cl-intl';
 import useFormatMessageWithLocale from 'utils/cl-intl/useFormatMessageWithLocale';
 
-import { FIGURE_LABELS, toStats } from '../figures';
+import { FIGURE_LABELS, MAX_STATS, toStats } from '../figures';
 import messages from '../messages';
 import { LiveStat, ScopeType, Stat, ThemedImpactStatsProps } from '../types';
 
 import StatSetting from './StatSetting';
 import useStatusTitles from './useStatusTitles';
-
-const MAX_STATS = 4;
 
 interface Props {
   scopeType: ScopeType;
@@ -33,7 +31,7 @@ const StatsSetting = ({ scopeType }: Props) => {
   const formatMessageWithLocale = useFormatMessageWithLocale();
   const appConfigurationLocales = useAppConfigurationLocales();
   const statusTitles = useStatusTitles();
-  // craft stores props as untyped JSON; toStats drops anything that is not a stat.
+  // craft stores props as untyped JSON; toStats keeps only what can be drawn as stats.
   const {
     actions: { setProp },
     stats,

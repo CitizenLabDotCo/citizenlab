@@ -101,10 +101,21 @@ export const toStat = (value: unknown): Stat | null => {
   return { ...texts, source: 'live', figure: value.figure };
 };
 
-export const toStats = (value: unknown): Stat[] =>
-  Array.isArray(value)
-    ? value.map(toStat).filter((stat): stat is Stat => stat !== null)
-    : [];
+export const MAX_STATS = 4;
+
+// The settings find a stat by its id, so of two with one id only the first is kept, or an
+// edit would change both. More than MAX_STATS would squeeze the cards too narrow.
+export const toStats = (value: unknown): Stat[] => {
+  if (!Array.isArray(value)) return [];
+
+  const stats = value.map(toStat).filter((stat): stat is Stat => stat !== null);
+  return stats
+    .filter(
+      (stat, index) =>
+        stats.findIndex((other) => other.id === stat.id) === index
+    )
+    .slice(0, MAX_STATS);
+};
 
 export type ResolvedScope =
   | { status: 'ready'; scope: ImpactStatsScope }
