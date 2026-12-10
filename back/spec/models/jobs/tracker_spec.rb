@@ -110,6 +110,33 @@ RSpec.describe Jobs::Tracker do
     end
   end
 
+  describe '#live?' do
+    let(:tracker) { create(:jobs_tracker) }
+
+    it 'is true while the root job is in the queue, whether it has failed before or not' do
+      tracker.root_job.update!(error_count: 1)
+
+      expect(tracker).to be_live
+    end
+
+    it 'is true while a child job is in the queue' do
+      tracker.root_job.update!(finished_at: Time.current)
+      create(:que_job, data: { root_job_id: tracker.root_job_id })
+
+      expect(tracker).to be_live
+    end
+
+    it 'is false once the job has finished, has expired or is gone' do
+      tracker.root_job.update!(finished_at: Time.current)
+      expired = create(:jobs_tracker)
+      expired.root_job.update!(expired_at: Time.current)
+      gone = create(:jobs_tracker)
+      gone.root_job.delete
+
+      expect([tracker, expired, gone.reload]).to all(satisfy { |t| !t.live? })
+    end
+  end
+
   describe '.completed scope' do
     let_it_be(:completed_tracker) { create(:jobs_tracker, completed_at: 1.hour.ago) }
     let_it_be(:incomplete_tracker) { create(:jobs_tracker, completed_at: nil) }

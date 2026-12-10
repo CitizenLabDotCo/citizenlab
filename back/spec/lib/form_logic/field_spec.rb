@@ -29,7 +29,7 @@ RSpec.describe FormLogic::Field do
 
   describe '.from_custom_field' do
     it 'reads a select with its options in order, using the answer keys' do
-      field = create(:custom_field_select, key: 'colour', required: true, logic: { 'rules' => [] })
+      field = create(:custom_field_select, key: 'colour', required: true)
       blue = create(:custom_field_option, custom_field: field, key: 'blue', ordering: 1)
       red = create(:custom_field_option, custom_field: field, key: 'red', ordering: 0)
 
@@ -76,7 +76,7 @@ RSpec.describe FormLogic::Field do
 
     it 'gives the logic operators of its input type' do
       expect(field('input_type' => 'select').logic_operators).to eq(%w[one_of none_of present absent])
-      expect(field('input_type' => 'text').logic_operators).to eq([])
+      expect(field('input_type' => 'text').logic_operators).to eq(%w[present absent])
       expect(field('input_type' => 'unknown_type').logic_operators).to eq([])
     end
   end

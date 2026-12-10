@@ -41,10 +41,6 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
         custom_field_option_id
       ], # domicile CustomFieldOption is deliberately skipped in TenantSerializer
 
-      'CustomField' => %w[
-        logic
-      ], # Logic cannot be easily serialized
-
       'CustomForm' => %w[
         fields_last_updated_at
       ], # bookkeeping timestamp; the form's print settings are serialized
@@ -110,14 +106,6 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
         Tenant
       ],
 
-      # Survey logic rows, derived from `custom_fields.logic` for now. Copied once they
-      # replace it as the source.
-      form_logic: %w[
-        FormLogicCondition
-        FormLogicConditionOption
-        FormLogicRule
-      ],
-
       # Analytics read models (the materialized/base-table ones; the view-backed
       # Analytics models are filtered out structurally). Derived from live data and
       # rebuilt downstream — never seeded from a template.
@@ -161,11 +149,14 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
       tracking_and_caches: %w[
         Activity
         IdeaExposure
+        IdeaSource
         ImpactTracking::Pageview
         ImpactTracking::Salt
         ImpactTracking::Session
         MachineTranslations::MachineTranslation
+        ParticipationDevice
         ParticipationLocation
+        ReportBuilder::Edit
         ReportBuilder::PublishedGraphDataUnit
         Webhooks::Delivery
         Webhooks::Subscription

@@ -34,6 +34,7 @@ const ExportRow = ({ type, projectId, selectedIds }: Props) => {
             type={type}
             exportType={hasSelection ? 'selected_posts' : 'project'}
             exportQueryParameter={hasSelection ? selectedIds : projectId}
+            projectId={projectId}
           />
         </div>
       </Popover>

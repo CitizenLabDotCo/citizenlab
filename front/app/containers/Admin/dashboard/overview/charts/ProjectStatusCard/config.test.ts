@@ -1,7 +1,5 @@
 import moment from 'moment';
 
-import { Query } from 'api/analytics/types';
-
 import { StatCardData } from '../../../../../../components/admin/GraphCards/StatCard/useStatCard/typings';
 
 import { ProjectStatusCardLabels, projectStatusConfig } from './config';
@@ -117,96 +115,35 @@ describe('Project status card data parsing', () => {
     expect(data).toEqual(expectedCardData);
   });
 
-  it('Creates the correct invitations query with default filters', () => {
-    const expectedQuery: Query = {
-      query: [
-        {
-          fact: 'project_status',
-          aggregations: {
-            all: 'count',
-          },
-        },
-        {
-          fact: 'project_status',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            status: 'published',
-          },
-        },
-        {
-          fact: 'project_status',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            status: 'archived',
-          },
-        },
-        {
-          fact: 'project_status',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            finished: true,
-          },
-        },
-        {
-          fact: 'project_status',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            finished: false,
-            status: 'draft',
-          },
-        },
-      ],
-    };
-
-    const query = projectStatusConfig.queryHandler({
+  it('Asks for the project status query without props by default', () => {
+    const params = projectStatusConfig.queryHandler({
       projectId: undefined,
       startAtMoment: null,
       endAtMoment: null,
       resolution: 'month',
     });
 
-    expect(query).toEqual(expectedQuery);
+    expect(params).toEqual({
+      resolved_name: 'ProjectStatusWidget',
+      props: {},
+    });
   });
 
-  it('Creates the correct invitations query when date & project filters applied', () => {
-    const expectedQuery: Query = {
-      query: [
-        {
-          fact: 'project_status',
-          aggregations: { all: 'count' },
-          filters: {
-            status: 'archived',
-            'dimension_date.date': { from: '2020-10-31', to: '2021-10-31' },
-            'dimension_project.id': 'PROJECT_ID',
-          },
-        },
-        {
-          fact: 'project_status',
-          aggregations: { all: 'count' },
-          filters: {
-            finished: true,
-            'dimension_date.date': { from: '2020-10-31', to: '2021-10-31' },
-            'dimension_project.id': 'PROJECT_ID',
-          },
-        },
-      ],
-    };
-
-    const query = projectStatusConfig.queryHandler({
+  it('Passes the date and project filters as props', () => {
+    const params = projectStatusConfig.queryHandler({
       projectId: 'PROJECT_ID',
       startAtMoment: moment().set('year', 2020),
       endAtMoment: moment().set('year', 2021),
       resolution: 'week',
     });
 
-    expect(query).toEqual(expectedQuery);
+    expect(params).toEqual({
+      resolved_name: 'ProjectStatusWidget',
+      props: {
+        project_id: 'PROJECT_ID',
+        start_at: '2020-10-31',
+        end_at: '2021-10-31',
+      },
+    });
   });
 });

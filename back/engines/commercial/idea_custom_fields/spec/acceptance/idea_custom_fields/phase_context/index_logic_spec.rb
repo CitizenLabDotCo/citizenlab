@@ -30,73 +30,61 @@ resource 'Idea Custom Fields' do
     let(:cat) { select_field.options.find_by(key: 'cat') }
     let(:dog) { select_field.options.find_by(key: 'dog') }
 
+    let(:page1_jumps) do
+      [
+        jump(select_field, :none_of, [cat.id], goto: 'end'),
+        jump(scale_field, :eq, 2, goto: 'end'),
+        jump(select_field, :one_of, [cat.id], goto: page3),
+        jump(scale_field, :absent, goto: page3),
+        jump(select_field, :absent, goto: page2)
+      ]
+    end
+    let(:page2_logic) { { 'jumps' => [jump(disabled_field, :one_of, [disabled_field.options.first.id], goto: 'end')], 'next' => 'end' } }
+
     before do
-      select_field.update!(logic: { rules: [
-        { if: cat.id, goto_page_id: page3.id },
-        { if: 'any_other_answer', goto_page_id: form_end.id },
-        { if: 'no_answer', goto_page_id: page2.id }
-      ] })
-      scale_field.update!(logic: { rules: [{ if: 2, goto_page_id: form_end.id }, { if: 'no_answer', goto_page_id: page3.id }] })
-      page2.update!(logic: { next_page_id: form_end.id })
-      disabled_field.update!(logic: { rules: [{ if: disabled_field.options.first.id, goto_page_id: form_end.id }] })
+      store_field_logic(page1, { 'jumps' => page1_jumps })
+      store_field_logic(page2, page2_logic)
     end
 
     def data_for(field)
       response_data.find { |data| data[:id] == field.id }
     end
 
+    def logic_of(field)
+      data_for(field).dig(:attributes, :logic).deep_stringify_keys
+    end
+
     context 'when a resident fills in the survey' do
       before { header_token_for create(:user) }
 
-      example 'Returns the logic of the enabled fields unchanged', document: false do
+      example 'Returns the logic of the enabled pages, without the jumps on questions residents are not shown', document: false do
         do_request(public_fields: true)
 
         assert_status 200
         expect(response_data.pluck(:id)).not_to include(disabled_field.id)
-        expect(data_for(select_field).dig(:attributes, :logic)).to eq({ rules: [
-          { if: cat.id, goto_page_id: page3.id },
-          { if: 'any_other_answer', goto_page_id: form_end.id },
-          { if: 'no_answer', goto_page_id: page2.id }
-        ] })
-        expect(data_for(page2).dig(:attributes, :logic)).to eq({ next_page_id: form_end.id })
+        expect(logic_of(page1)).to eq({ 'jumps' => page1_jumps })
+        expect(logic_of(page2)).to eq({ 'next' => 'end' })
+        expect(logic_of(select_field)).to eq({})
+        expect(json_response_body).not_to have_key(:meta)
       end
 
-      example 'Returns the logic program of the enabled fields, with answer keys', document: false do
+      example 'Returns the options of each question with their ids and keys, for the logic', document: false do
         do_request(public_fields: true)
 
         assert_status 200
-        expect(json_response_body.dig(:meta, :logic_program)).to eq({
-          pages: [
-            {
-              id: page1.id,
-              fields: [select_field.id, scale_field.id],
-              jumps: [
-                { when: { field: select_field.id, op: 'none_of', value: ['cat'] }, goto: form_end.id },
-                { when: { field: scale_field.id, op: 'eq', value: 2 }, goto: form_end.id },
-                { when: { field: select_field.id, op: 'one_of', value: ['cat'] }, goto: page3.id },
-                { when: { field: scale_field.id, op: 'absent' }, goto: page3.id },
-                { when: { field: select_field.id, op: 'absent' }, goto: page2.id }
-              ]
-            },
-            { id: page2.id, fields: [], next: form_end.id },
-            { id: page3.id, fields: [] },
-            { id: form_end.id, fields: [] }
-          ],
-          fields: { select_field.id.to_sym => { required: false }, scale_field.id.to_sym => { required: false } }
-        })
+        options = json_response_body[:included].select { |included| included[:type] == 'custom_field_option' }
+        expect(options.to_h { |option| [option[:id], option.dig(:attributes, :key)] }).to include(cat.id => 'cat', dog.id => 'dog')
       end
 
       example 'Returns the logic of a rating question', document: false do
         rating_field = create(:custom_field_rating, resource: custom_form, key: 'rating_field', maximum: 5)
         rating_field.insert_at(2)
-        rating_field.update!(logic: { rules: [{ if: 4, goto_page_id: page3.id }, { if: 'any_other_answer', goto_page_id: form_end.id }] })
+        rating_jumps = [jump(rating_field, :none_of, [4], goto: 'end'), jump(rating_field, :eq, 4, goto: page3)]
+        store_field_logic(page1, { 'jumps' => rating_jumps })
         do_request(public_fields: true)
 
         assert_status 200
-        expect(data_for(rating_field).dig(:attributes, :logic)).to eq({ rules: [
-          { if: 4, goto_page_id: page3.id },
-          { if: 'any_other_answer', goto_page_id: form_end.id }
-        ] })
+        expect(logic_of(page1)).to eq({ 'jumps' => rating_jumps })
       end
 
       context 'when user fields are asked in the form' do
@@ -108,18 +96,6 @@ resource 'Idea Custom Fields' do
           create(:permissions_custom_field, custom_field: user_field, permission: permission)
         end
 
-        example 'Sends jumps to the end page to the user fields page in the logic program', document: false do
-          do_request(public_fields: true)
-
-          assert_status 200
-          user_page_id = response_data[-3][:id]
-          user_field_id = response_data[-2][:id]
-          pages = json_response_body.dig(:meta, :logic_program, :pages)
-          expect(pages.last(2)).to eq [{ id: user_page_id, fields: [user_field_id] }, { id: form_end.id, fields: [] }]
-          expect(pages.find { |page| page[:id] == page2.id }[:next]).to eq user_page_id
-          expect(pages.first[:jumps].pluck(:goto)).to eq [user_page_id, user_page_id, page3.id, page3.id, page2.id]
-        end
-
         example 'Returns the stored logic and the same user fields page id on every request', document: false do
           do_request(public_fields: true)
 
@@ -128,12 +104,8 @@ resource 'Idea Custom Fields' do
           expect(keys.last(3)).to eq %w[user_page u_user_select_field form_end]
           user_page_id = response_data[-3][:id]
 
-          expect(data_for(select_field).dig(:attributes, :logic)).to eq({ rules: [
-            { if: cat.id, goto_page_id: page3.id },
-            { if: 'any_other_answer', goto_page_id: form_end.id },
-            { if: 'no_answer', goto_page_id: page2.id }
-          ] })
-          expect(data_for(page2).dig(:attributes, :logic)).to eq({ next_page_id: form_end.id })
+          expect(logic_of(page1)).to eq({ 'jumps' => page1_jumps })
+          expect(logic_of(page2)).to eq({ 'next' => 'end' })
           expect(form_end.reload.id).not_to eq user_page_id
 
           do_request(public_fields: true)
@@ -145,12 +117,13 @@ resource 'Idea Custom Fields' do
     context 'when admin' do
       before { admin_header_token }
 
-      example 'Returns the stored logic, including that of disabled fields', document: false do
+      example 'Returns the stored logic, including the jumps on disabled fields', document: false do
         do_request
 
         assert_status 200
         expect(json_response_body).not_to have_key(:meta)
-        expect(data_for(disabled_field).dig(:attributes, :logic)).to eq({ rules: [{ if: disabled_field.options.first.id, goto_page_id: form_end.id }] })
+        expect(data_for(disabled_field)).to be_present
+        expect(logic_of(page2)).to eq(page2_logic)
       end
 
       example 'Leaves out the user fields page and keeps jumps to the end page when user fields are asked in the form', document: false do
@@ -163,33 +136,33 @@ resource 'Idea Custom Fields' do
 
         assert_status 200
         expect(response_data.map { |data| data.dig(:attributes, :key) }).not_to include('user_page', 'u_user_select_field')
-        expect(data_for(page2).dig(:attributes, :logic)).to eq({ next_page_id: form_end.id })
+        expect(logic_of(page2)).to eq(page2_logic)
       end
 
-      example 'Remaps option and page ids of the copied logic and keeps linear scale values', document: false do
+      example 'Remaps the field, option and page ids of the copied logic and keeps linear scale values', document: false do
         do_request(copy: true)
 
         assert_status 200
         expect(response_data.pluck(:id) & custom_form.custom_fields.ids).to be_empty
         new_ids = custom_form.custom_fields.order(:ordering).map(&:id).zip(response_data.pluck(:id)).to_h
         copied_select = response_data[1]
-        copied_cat_temp_id = json_response_body[:included]
+        copied_cat_id = json_response_body[:included]
           .select { |included| included[:type] == 'custom_field_option' }
           .find { |option| option.dig(:attributes, :key) == 'cat' && copied_select.dig(:relationships, :options, :data).pluck(:id).include?(option[:id]) }
-          .dig(:attributes, :temp_id)
+          .fetch(:id)
 
-        expect(copied_cat_temp_id).to start_with('TEMP-ID-')
-        expect(copied_select.dig(:attributes, :logic)).to eq({ rules: [
-          { if: copied_cat_temp_id, goto_page_id: new_ids[page3.id] },
-          { if: 'any_other_answer', goto_page_id: new_ids[form_end.id] },
-          { if: 'no_answer', goto_page_id: new_ids[page2.id] }
+        expect(CustomFieldOption.exists?(copied_cat_id)).to be(false)
+        copied_select_id = new_ids[select_field.id]
+        copied_scale_id = new_ids[scale_field.id]
+        expect(response_data[0].dig(:attributes, :logic).deep_stringify_keys).to eq({ 'jumps' => [
+          { 'when' => { 'field' => copied_select_id, 'op' => 'none_of', 'value' => [copied_cat_id] }, 'goto' => 'end' },
+          { 'when' => { 'field' => copied_scale_id, 'op' => 'eq', 'value' => 2 }, 'goto' => 'end' },
+          { 'when' => { 'field' => copied_select_id, 'op' => 'one_of', 'value' => [copied_cat_id] }, 'goto' => new_ids[page3.id] },
+          { 'when' => { 'field' => copied_scale_id, 'op' => 'absent' }, 'goto' => new_ids[page3.id] },
+          { 'when' => { 'field' => copied_select_id, 'op' => 'absent' }, 'goto' => new_ids[page2.id] }
         ] })
-        expect(response_data[2].dig(:attributes, :logic)).to eq({ rules: [
-          { if: 2, goto_page_id: new_ids[form_end.id] },
-          { if: 'no_answer', goto_page_id: new_ids[page3.id] }
-        ] })
-        expect(response_data[3].dig(:attributes, :logic)).to eq({ next_page_id: new_ids[form_end.id] })
-        expect(scale_field.reload.logic['rules'].first['if']).to eq 2
+        expect(response_data[3].dig(:attributes, :logic).deep_stringify_keys['next']).to eq 'end'
+        expect(page1.reload.logic['jumps'].second['when']['value']).to eq 2
       end
     end
   end

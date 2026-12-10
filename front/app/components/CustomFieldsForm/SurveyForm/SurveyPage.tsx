@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useMemo, useState } from 'react';
 
 import { Box, useBreakpoint } from '@citizenlab/cl2-component-library';
 import { FormProvider } from 'react-hook-form';
@@ -19,9 +19,10 @@ import CustomFieldsSignupHelperText from 'components/CustomFieldsForm/CustomFiel
 import SubmissionReference from 'components/CustomFieldsForm/SubmissionReference';
 import Feedback from 'components/HookForm/Feedback';
 
+import { ScreenReaderOnly } from 'utils/a11y';
+import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
 import { handleHookFormSubmissionError } from 'utils/errorUtils';
-import { Program } from 'utils/formLogic/types';
 import { isPage } from 'utils/helperUtils';
 import { useLocation, useSearch } from 'utils/router';
 
@@ -29,6 +30,7 @@ import CustomFields from '../CustomFields';
 import PageEsriDivider from '../Map/PageEsriDivider';
 import PageEsriMap from '../Map/PageEsriMap';
 import useEsriMapPage from '../Map/useEsriMapPage';
+import messages from '../messages';
 import PageFooter from '../Page/PageFooter';
 import PageTitle from '../Page/PageTitle';
 import { FormValues } from '../Page/types';
@@ -37,7 +39,7 @@ import PostParticipationBox from '../PostParticipationBox';
 import {
   getFormCompletionPercentage,
   hasUnansweredQuestions,
-  isNillish,
+  isUnanswered,
   Pages,
   trackFormPageView,
 } from '../util';
@@ -46,6 +48,7 @@ import {
   determineNextPageNumber,
   determinePreviousPageNumber,
   getHiddenQuestionKeys,
+  getVisibilityChanges,
 } from './logic';
 import SubmitConfirmation from './SubmitConfirmation';
 
@@ -56,7 +59,6 @@ const StyledForm = styled.form`
 type SurveyPage = {
   page: IFlatCustomField;
   pages: Pages;
-  logicProgram?: Program;
   pageQuestions: IFlatCustomField[];
   currentPageIndex: number;
   setCurrentPageIndex: React.Dispatch<React.SetStateAction<number>>;
@@ -91,7 +93,6 @@ type SurveyPage = {
 const SurveyPage = ({
   page,
   pages,
-  logicProgram,
   pageQuestions,
   lastPageIndex,
   participationMethod,
@@ -122,10 +123,71 @@ const SurveyPage = ({
   const ideaId = (initialIdeaId || searchParams.idea_id) ?? undefined;
   const { data: idea } = useIdeaById(ideaId);
 
+  const visibleQuestionsFor = (formData: Record<string, unknown>) => {
+    const hiddenKeys = new Set(getHiddenQuestionKeys({ pages, formData }));
+    return pageQuestions.filter((question) => !hiddenKeys.has(question.key));
+  };
+
   const { methods, setShowFormFeedback, showFormFeedback } = usePageForm({
     pageQuestions,
     defaultValues,
+    getVisibleQuestions: visibleQuestionsFor,
   });
+  const formData = methods.watch();
+
+  // Questions appear and disappear as the respondent answers.
+  const visibleQuestionIds = visibleQuestionsFor(formData)
+    .map((question) => question.id)
+    .join(',');
+  const visibleQuestions = useMemo(
+    () =>
+      pageQuestions.filter((question) =>
+        visibleQuestionIds.split(',').includes(question.id)
+      ),
+    [pageQuestions, visibleQuestionIds]
+  );
+
+  // Screen readers hear when questions of the page appear or disappear. The
+  // visibility last announced is kept in state and compared while rendering,
+  // so a change is announced in the render that shows it.
+  const { formatMessage } = useIntl();
+  const [visibilityAnnouncement, setVisibilityAnnouncement] = useState('');
+  const [announcedVisibility, setAnnouncedVisibility] = useState({
+    pageId: page.id,
+    visibleIds: visibleQuestionIds,
+  });
+  // Keys of hidden questions whose answers were cleared since the last
+  // announcement: by the time the page renders, those answers are gone.
+  const [clearedKeys, setClearedKeys] = useState<string[]>([]);
+
+  if (
+    announcedVisibility.pageId !== page.id ||
+    announcedVisibility.visibleIds !== visibleQuestionIds
+  ) {
+    setAnnouncedVisibility({ pageId: page.id, visibleIds: visibleQuestionIds });
+    setClearedKeys([]);
+    if (announcedVisibility.pageId === page.id) {
+      const { added, removedAnswered, removedUnanswered } =
+        getVisibilityChanges({
+          questions: pageQuestions,
+          previousVisibleIds: announcedVisibility.visibleIds.split(','),
+          visibleIds: visibleQuestionIds.split(','),
+          clearedKeys,
+        });
+      const sentences = [
+        removedAnswered > 0 &&
+          formatMessage(messages.answeredQuestionsRemoved, {
+            count: removedAnswered,
+          }),
+        removedUnanswered > 0 &&
+          formatMessage(messages.questionsRemoved, {
+            count: removedUnanswered,
+          }),
+        added > 0 && formatMessage(messages.questionsAdded, { count: added }),
+      ].filter(Boolean);
+      if (sentences.length > 0) setVisibilityAnnouncement(sentences.join(' '));
+    }
+  }
 
   // Map logic
   const shouldShowMap = !isAdminPage && isMapPage;
@@ -144,9 +206,8 @@ const SurveyPage = ({
 
   const nextPageNumber = determineNextPageNumber({
     pages,
-    program: logicProgram,
     currentPageIndex,
-    formData: methods.watch(),
+    formData,
   });
 
   const [showSubmitConfirmation, setShowSubmitConfirmation] = useState(false);
@@ -171,24 +232,26 @@ const SurveyPage = ({
   // any previously filled values from now-skipped pages are removed
   useEffect(() => {
     const subscription = methods.watch((formData) => {
-      getHiddenQuestionKeys({
+      const cleared = getHiddenQuestionKeys({
         pages,
-        program: logicProgram,
         formData,
-      }).forEach((key) => {
+      }).filter((key) => {
         const currentValue = methods.getValues(key);
         // Only clear if there's actually a value to clear
-        if (currentValue !== undefined && currentValue !== null) {
-          methods.setValue(key, undefined, {
-            shouldValidate: false,
-            shouldDirty: false,
-          });
-        }
+        if (currentValue === undefined || currentValue === null) return false;
+        methods.setValue(key, undefined, {
+          shouldValidate: false,
+          shouldDirty: false,
+        });
+        return !isUnanswered(currentValue);
       });
+      if (cleared.length > 0) {
+        setClearedKeys((keys) => [...keys, ...cleared]);
+      }
     });
 
     return () => subscription.unsubscribe();
-  }, [methods, pages, logicProgram]);
+  }, [methods, pages]);
 
   const onFormSubmit = async (formValues: FormValues) => {
     // Go to the project page if this is the last page.
@@ -230,7 +293,7 @@ const SurveyPage = ({
   const showIdeaId = idea ? !idea.data.relationships.author?.data : false;
 
   const formCompletionPercentage = getFormCompletionPercentage({
-    pageQuestions,
+    pageQuestions: visibleQuestions,
     currentPageIndex,
     lastPageIndex,
     formValues: methods.getValues(),
@@ -248,7 +311,7 @@ const SurveyPage = ({
     methods.handleSubmit((formValues) => {
       if (
         isSubmissionPage &&
-        hasUnansweredQuestions(pageQuestions, formValues)
+        hasUnansweredQuestions(visibleQuestions, formValues)
       ) {
         setShowSubmitConfirmation(true);
         return;
@@ -261,8 +324,8 @@ const SurveyPage = ({
     setShowSubmitConfirmation(false);
 
     const formValues = methods.getValues();
-    const firstUnanswered = pageQuestions.find((q) =>
-      isNillish(formValues[q.key])
+    const firstUnanswered = visibleQuestions.find((q) =>
+      isUnanswered(formValues[q.key])
     );
 
     // Focus the user back to the first unanswered question on the page
@@ -372,12 +435,15 @@ const SurveyPage = ({
                       )}
 
                       <CustomFields
-                        questions={pageQuestions}
+                        questions={visibleQuestions}
                         projectId={projectId}
                         ideaId={ideaId}
                         phase={phase}
                         participationMethod={participationMethod}
                       />
+                      <ScreenReaderOnly role="status" aria-live="polite">
+                        {visibilityAnnouncement}
+                      </ScreenReaderOnly>
                       {showPostParticipationSignup && project && (
                         <Box mb="24px">
                           <PostParticipationBox
@@ -439,7 +505,7 @@ const SurveyPage = ({
             isLoading={methods.formState.isSubmitting}
             isAdminPage={isAdminPage}
             isMapPage={isMapPage}
-            pageQuestions={pageQuestions}
+            pageQuestions={visibleQuestions}
             currentPageIndex={currentPageIndex}
           />
         </Box>

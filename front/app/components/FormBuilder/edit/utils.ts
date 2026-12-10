@@ -1,4 +1,5 @@
 import { FormatMessage } from 'typings';
+import { v4 as uuidv4 } from 'uuid';
 import { object, boolean, array, string, number } from 'yup';
 
 import {
@@ -13,7 +14,6 @@ import {
   fieldAreaDNDType,
 } from 'components/FormBuilder/components/FormFields/constants';
 
-import { generateTempId } from 'utils/helperUtils';
 import validateElementTitle from 'utils/yup/validateElementTitle';
 import validateLogic from 'utils/yup/validateLogic';
 import validateOneOptionForMultiSelect from 'utils/yup/validateOneOptionForMultiSelect';
@@ -21,13 +21,8 @@ import validateOneStatementForMatrix from 'utils/yup/validateOneStatementForMatr
 
 import messages from '../messages';
 
-import {
-  findIndexById,
-  insertField,
-  moveField,
-  newFieldId,
-  replaceField,
-} from './state';
+import { pageNext, questionRules } from './logic';
+import { findIndexById, insertField, moveField, replaceField } from './state';
 
 const reorder = <ListType>(
   list: ListType[],
@@ -206,10 +201,15 @@ export function detectConflictsByPage(
     conflictsByPage[pageId]!.push(conflict);
   }
 
+  const fields = groupedData.flatMap(({ groupElement, questions }) => [
+    groupElement,
+    ...questions,
+  ]);
+
   groupedData.forEach((pageGroup) => {
     const { groupElement, questions } = pageGroup;
     const pageId = pageGroup.id;
-    const pageNextId = groupElement.logic.next_page_id;
+    const pageNextId = pageNext(fields, groupElement);
 
     // Gather goto-page-ids for the page-level logic check
     const questionGotoIdsForPage = new Set<string>();
@@ -218,16 +218,14 @@ export function detectConflictsByPage(
     let questionsWithGotoCount = 0;
 
     questions.forEach((question) => {
+      const rules = questionRules(fields, question.id);
       // 1) Check MULTIPLE_GOTO_IN_MULTISELECT
       if (
-        (question.input_type === 'multiselect' ||
-          question.input_type === 'multiselect_image') &&
-        question.logic.rules
+        question.input_type === 'multiselect' ||
+        question.input_type === 'multiselect_image'
       ) {
-        const distinctGotoIds = new Set(
-          question.logic.rules.map((rule) => rule.goto_page_id)
-        );
-        if (distinctGotoIds.size > 1 && question.logic.rules.length > 1) {
+        const distinctGotoIds = new Set(rules.map((rule) => rule.goto));
+        if (distinctGotoIds.size > 1) {
           addConflict(pageId, {
             conflictType: LogicConflictType.MULTIPLE_GOTO_IN_MULTISELECT,
             pageId,
@@ -236,8 +234,7 @@ export function detectConflictsByPage(
       }
 
       // Collect all goto-page-ids from this question
-      const questionGotoIds =
-        question.logic.rules?.map((rule) => rule.goto_page_id) || [];
+      const questionGotoIds = rules.map((rule) => rule.goto);
 
       if (questionGotoIds.length > 0) {
         questionsWithGotoCount += 1;
@@ -250,7 +247,7 @@ export function detectConflictsByPage(
     });
 
     // 2) Check QUESTION_VS_PAGE_LOGIC
-    // If the page has a next_page_id, any mismatch is a conflict
+    // If the page has a next page, any mismatch is a conflict
     if (pageNextId) {
       for (const gotoId of questionGotoIdsForPage) {
         if (gotoId !== pageNextId) {
@@ -305,7 +302,18 @@ export const nullableNumber = number()
   })
   .nullable();
 
-export const createValidationSchema = (formatMessage: FormatMessage) => {
+// displayConditionsEnabled: whether the platform has the
+// advanced_survey_logic feature. When it doesn't, the builder doesn't check
+// display conditions ("Show this question/page when"). A form can still hold
+// them, saved while the feature was on, but the control that shows them and
+// their errors is hidden. Checking them would block saving with an error the
+// admin can't see or fix, for example after moving a condition's question
+// below the question it shows. Saving drops them anyway when the feature is
+// off (IdeaCustomFields::UpdateAllService), so there is nothing to check.
+export const createValidationSchema = (
+  formatMessage: FormatMessage,
+  { displayConditionsEnabled }: { displayConditionsEnabled: boolean }
+) => {
   return object().shape({
     customFields: array()
       .of(
@@ -343,7 +351,17 @@ export const createValidationSchema = (formatMessage: FormatMessage) => {
           max_characters: nullableNumber,
           minimum_select_count: nullableNumber,
           maximum_select_count: nullableNumber,
-          logic: validateLogic(formatMessage(messages.logicValidationError)),
+          logic: validateLogic(
+            formatMessage(messages.logicValidationError),
+            displayConditionsEnabled
+              ? {
+                  source: formatMessage(
+                    messages.displayConditionValidationError
+                  ),
+                  answers: formatMessage(messages.displayConditionAnswersError),
+                }
+              : null
+          ),
         })
       )
       .required(),
@@ -356,10 +374,8 @@ export const createNewField = (
   formatMessage: FormatMessage
 ) => {
   return {
-    id: newFieldId(),
-    logic: {
-      ...(type !== 'page' ? { rules: [] } : undefined),
-    },
+    id: uuidv4(),
+    logic: {},
     description_multiloc: {},
     input_type: type,
     required: false,
@@ -413,12 +429,13 @@ export const createNewField = (
     ask_follow_up: false,
     options: [
       {
-        temp_id: generateTempId(),
+        id: uuidv4(),
         title_multiloc: {},
       },
     ],
     matrix_statements: [
       {
+        id: uuidv4(),
         title_multiloc: {},
       },
     ],
@@ -433,20 +450,14 @@ export const transformFieldForSubmission = (
   return {
     id: field.id,
     input_type: field.input_type,
-    ...([
-      'multiselect',
-      'linear_scale',
-      'select',
-      'page',
-      'rating',
-      'multiselect_image',
-    ].includes(field.input_type)
-      ? {
-          logic: field.logic,
-        }
-      : {
-          logic: [],
-        }),
+    // Questions can only be shown for some answers; their other rules are page
+    // jumps.
+    logic:
+      field.input_type === 'page'
+        ? field.logic
+        : field.logic.display
+        ? { display: field.logic.display }
+        : {},
     required: field.required,
     enabled: field.enabled,
     answers_visible_to: field.answers_visible_to,

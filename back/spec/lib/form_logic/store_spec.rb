@@ -16,9 +16,9 @@ RSpec.describe FormLogic::Store do
   let!(:end_page) { create(:custom_field_form_end_page, resource: form) }
 
   def rows
-    FormLogicRule.where(form_id: form.id).includes(conditions: :condition_options).order(:page_id, :field_id, :position).map do |rule|
+    FormLogicRule.where(form_id: form.id).includes(conditions: :condition_options).order(:jump_from_page_id, :field_id, :position).map do |rule|
       {
-        owner: rule.page_id || rule.field_id, action: rule.action, position: rule.position, match: rule.match,
+        owner: rule.jump_from_page_id || rule.field_id, action: rule.action, position: rule.position, match: rule.match,
         target: rule.target_end ? :end : rule.target_page_id,
         conditions: rule.conditions.map do |condition|
           [condition.source_field_id, condition.operator, condition.value, condition.condition_options.map(&:option_id).sort].compact
@@ -27,114 +27,79 @@ RSpec.describe FormLogic::Store do
     end
   end
 
-  # Option lists are sets: rows keep them in option order.
-  def sorted_lists(logic)
-    case logic
-    when Hash then logic.to_h { |key, value| [key, key == 'value' && value.is_a?(Array) ? value.sort_by(&:to_s) : sorted_lists(value)] }
-    when Array then logic.map { |value| sorted_lists(value) }
-    else logic
-    end
-  end
+  describe '.write!' do
+    let(:fields) { form.custom_fields.order(:ordering).to_a }
 
-  def stored_engine_logic
-    sorted_lists(FormLogic.normalize(form.custom_fields.order(:ordering).to_a).logic)
-  end
+    it "stores a page's jumps in order, with the page default last" do
+      described_class.write!(form, fields, page1.id => {
+        'jumps' => [
+          jump(often, :one_of, [never.id], goto: page4),
+          jump(often, :none_of, [never.id, monthly.id], goto: page3),
+          jump(often, :absent, goto: page2)
+        ],
+        'next' => page3.id
+      })
 
-  describe '.sync_from_stored!' do
-    it 'stores the rules of a question as jumps of its page, farthest target first, with the page default last' do
-      often.update!(logic: { 'rules' => [
-        { 'if' => monthly.id, 'goto_page_id' => page3.id },
-        { 'if' => never.id, 'goto_page_id' => end_page.id },
-        { 'if' => 'any_other_answer', 'goto_page_id' => page4.id },
-        { 'if' => 'no_answer', 'goto_page_id' => page2.id }
-      ] })
-      page1.update!(logic: { 'next_page_id' => page3.id })
-
-      described_class.sync_from_stored!(form)
-
-      expect(rows).to contain_exactly(
-        { owner: page1.id, action: 'jump', position: 0, match: 'all', target: end_page.id, conditions: [[often.id, 'one_of', [never.id]]] },
-        { owner: page1.id, action: 'jump', position: 1, match: 'all', target: page4.id, conditions: [[often.id, 'none_of', [monthly.id, never.id].sort]] },
-        { owner: page1.id, action: 'jump', position: 2, match: 'all', target: page3.id, conditions: [[often.id, 'one_of', [monthly.id]]] },
-        { owner: page1.id, action: 'jump', position: 3, match: 'all', target: page2.id, conditions: [[often.id, 'absent', []]] },
-        { owner: page1.id, action: 'jump', position: 4, match: 'all', target: page3.id, conditions: [] }
-      )
-      expect(sorted_lists(described_class.read(form))).to eq(stored_engine_logic)
+      expect(rows).to eq([
+        { owner: page1.id, action: 'jump', position: 0, match: 'all', target: page4.id, conditions: [[often.id, 'one_of', [never.id]]] },
+        { owner: page1.id, action: 'jump', position: 1, match: 'all', target: page3.id, conditions: [[often.id, 'none_of', [monthly.id, never.id].sort]] },
+        { owner: page1.id, action: 'jump', position: 2, match: 'all', target: page2.id, conditions: [[often.id, 'absent', []]] },
+        { owner: page1.id, action: 'jump', position: 3, match: 'all', target: page3.id, conditions: [] }
+      ])
     end
 
     it 'stores scale values as literals' do
-      satisfied.update!(logic: { 'rules' => [
-        { 'if' => 1, 'goto_page_id' => page4.id },
-        { 'if' => 'any_other_answer', 'goto_page_id' => page3.id }
-      ] })
+      described_class.write!(form, fields, page2.id => { 'jumps' => [jump(satisfied, :eq, 1, goto: page4)] })
 
-      described_class.sync_from_stored!(form)
-
-      expect(rows).to contain_exactly(
-        { owner: page2.id, action: 'jump', position: 0, match: 'all', target: page4.id, conditions: [[satisfied.id, 'eq', 1, []]] },
-        { owner: page2.id, action: 'jump', position: 1, match: 'all', target: page3.id, conditions: [[satisfied.id, 'none_of', [1], []]] }
-      )
-      expect(sorted_lists(described_class.read(form))).to eq(stored_engine_logic)
+      expect(rows).to eq([{ owner: page2.id, action: 'jump', position: 0, match: 'all', target: page4.id, conditions: [[satisfied.id, 'eq', 1, []]] }])
     end
 
-    it 'stores legacy multiselect rules with the multiple choice operators' do
-      topics = create(:custom_field_multiselect, resource: form, key: 'topics', created_at: Time.utc(2025, 6, 1))
-      topics.insert_at(page3.reload.ordering + 1)
-      playground = create(:custom_field_option, custom_field: topics, key: 'playground')
-      create(:custom_field_option, custom_field: topics, key: 'paths')
-      topics.update_column(:logic, { 'rules' => [
-        { 'if' => playground.id, 'goto_page_id' => page4.id },
-        { 'if' => 'any_other_answer', 'goto_page_id' => end_page.id }
-      ] })
+    it 'stores the end page, and a target the walk cannot go to, as the end, and a missing target as the next page' do
+      described_class.write!(form, fields, page1.id => {
+        'jumps' => [
+          jump(often, :one_of, [never.id], goto: SecureRandom.uuid),
+          jump(often, :one_of, [monthly.id], goto: page1),
+          jump(often, :one_of, [daily.id], goto: end_page),
+          { 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => nil }
+        ]
+      })
 
-      described_class.sync_from_stored!(form)
-
-      expect(rows.map { |row| row[:conditions] }).to eq([
-        [[topics.id, 'contains_other_than', [playground.id]]],
-        [[topics.id, 'contains_any', [playground.id]]]
-      ])
-      expect(sorted_lists(described_class.read(form))).to eq(stored_engine_logic)
+      expect(rows.map { |row| row[:target] }).to eq([:end, :end, :end, page2.id])
     end
 
-    it 'stores a target the walk cannot go to as the end, and a missing target as the next page' do
-      often.update_column(:logic, { 'rules' => [
-        { 'if' => never.id, 'goto_page_id' => SecureRandom.uuid },
-        { 'if' => monthly.id, 'goto_page_id' => page1.id },
-        { 'if' => daily.id, 'goto_page_id' => nil }
-      ] })
-      page3.update_column(:logic, { 'next_page_id' => 'form_end' })
-
-      described_class.sync_from_stored!(form)
-
-      expect(rows.map { |row| [row[:owner], row[:target]] }).to contain_exactly(
-        [page1.id, :end], [page1.id, :end], [page1.id, page2.id], [page3.id, :end]
-      )
-    end
-
-    it 'keeps the rules of a disabled question' do
-      often.update!(logic: { 'rules' => [{ 'if' => never.id, 'goto_page_id' => page3.id }] })
+    it 'keeps the jumps of a disabled question' do
       often.update_column(:enabled, false)
 
-      described_class.sync_from_stored!(form)
+      described_class.write!(form, fields, page1.id => { 'jumps' => [jump(often, :one_of, [never.id], goto: page3)] })
 
       expect(rows.size).to eq(1)
     end
 
     it 'replaces the rows the form had' do
-      often.update!(logic: { 'rules' => [{ 'if' => never.id, 'goto_page_id' => page3.id }] })
-      described_class.sync_from_stored!(form)
-      often.update!(logic: {})
+      described_class.write!(form, fields, page1.id => { 'jumps' => [jump(often, :one_of, [never.id], goto: page3)] })
 
-      described_class.sync_from_stored!(form)
+      described_class.write!(form, fields, {})
 
       expect(rows).to be_empty
     end
+  end
 
-    it 'returns what the normalizer dropped' do
-      often.update_column(:logic, { 'rules' => [{ 'if' => SecureRandom.uuid, 'goto_page_id' => page3.id }] })
+  describe '.read' do
+    let(:fields) { form.custom_fields.order(:ordering).to_a }
 
-      expect(described_class.sync_from_stored!(form)).to match([hash_including(field_id: often.id, reason: :unknown_option)])
-      expect(rows).to be_empty
+    it 'gives the jumps of each page in order, with the page default as next' do
+      logic = { page1.id => { 'jumps' => [jump(often, :one_of, [monthly.id], goto: page3), jump(often, :absent, goto: page4)], 'next' => page4.id } }
+      described_class.write!(form, fields, logic)
+
+      expect(described_class.read(form)).to eq(logic)
+    end
+
+    it 'gives a jump to the end page, also one stored before the end page counted as the end, as the end' do
+      described_class.write!(form, fields, page1.id => { 'next' => end_page.id })
+      expect(described_class.read(form)).to eq(page1.id => { 'next' => 'end' })
+
+      FormLogicRule.where(form_id: form.id).update_all(target_end: false, target_page_id: end_page.id)
+      expect(described_class.read(form)).to eq(page1.id => { 'next' => 'end' })
     end
   end
 
@@ -159,6 +124,26 @@ RSpec.describe FormLogic::Store do
         { action: 'display', position: 1, match: 'all' },
         { action: 'required_if', position: 0, match: 'any' }
       )
+      expect(described_class.read(form)).to eq(logic)
+    end
+
+    it 'round-trips a page display rule next to the page jumps, owned by the page as a field' do
+      logic = {
+        page2.id => { 'jumps' => [{ 'when' => { 'field' => satisfied.id, 'op' => 'eq', 'value' => 5 }, 'goto' => page4.id }] },
+        page3.id => {
+          'display' => { 'any' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }, { 'field' => satisfied.id, 'op' => 'lte', 'value' => 2 }] },
+          'next' => FormLogic::END_TARGET
+        }
+      }
+
+      described_class.write!(form, fields, logic)
+
+      expect(rows.map { |row| row.slice(:owner, :action, :match) }).to contain_exactly(
+        { owner: page2.id, action: 'jump', match: 'all' },
+        { owner: page3.id, action: 'jump', match: 'all' },
+        { owner: page3.id, action: 'display', match: 'any' }
+      )
+      expect(FormLogicRule.find_by(action: 'display')).to have_attributes(jump_from_page_id: nil, field_id: page3.id)
       expect(described_class.read(form)).to eq(logic)
     end
 

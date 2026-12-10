@@ -191,6 +191,24 @@ ar-MA:
       logic_if_not_answered_go_to: إذا لم تجب على السؤال %{question}، فانتقل إلى <strong>%{section}</strong> كخطوة تالية.
       logic_no_further_questions: على حساب الأجوبة ديالك، <strong>ما كاينش</strong> علاش تزيد تجاوب على أسئلة أخرى.
       logic_section: القسم %{letter}
+      logic_show_question_if_absent: جاوب على هاد السؤال غير يلا <strong>ما جاوبتيش</strong> على السؤال %{question}.
+      logic_show_question_if_answered_option: جاوب على هاد السؤال غير يلا جاوبتي بـ <strong>%{option}</strong> فالسؤال %{question}.
+      logic_show_question_if_answered_other_than_option: جاوب على هاد السؤال غير يلا جاوبتي على السؤال %{question}، ولكن <strong>ماشي</strong> بـ <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'جاوب على هاد السؤال غير يلا ختاريتي هاد الاختيارات كاملين فالسؤال %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'أجب على هذا السؤال فقط إذا اخترت واحداً على الأقل من هذه الخيارات للسؤال %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'جاوب على هاد السؤال غير يلا جاوبتي على السؤال %{question}، ولكن بلا ما تختار حتى شي واحد من: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'جاوب على هاد السؤال غير يلا كان الجواب ديالك على السؤال %{question} هو واحد من: <strong>%{options}</strong>.'
+      logic_show_question_if_present: جاوب على هاد السؤال غير يلا جاوبتي على السؤال %{question}.
+      logic_show_question_if_ticked_option: جاوب على هاد السؤال غير يلا ختاريتي <strong>%{option}</strong> فالسؤال %{question}.
+      logic_show_section_if_absent: املأ هذا القسم فقط إذا <strong>لم</strong> تجب على السؤال %{question}.
+      logic_show_section_if_answered_option: املأ هذا القسم فقط إذا أجبت بـ <strong>%{option}</strong> على السؤال %{question}.
+      logic_show_section_if_answered_other_than_option: عمر هاد القسم غير يلا جاوبتي على السؤال %{question}، ولكن <strong>ماشي</strong> بـ <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'عمر هاد القسم غير يلا ختاريتي هاد الاختيارات كاملين فالسؤال %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'عمر هاد القسم غير يلا ختاريتي على الأقل واحد من هاد الاختيارات فالسؤال %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'عمر هاد القسم غير يلا جاوبتي على السؤال %{question}، ولكن بلا ما تختار حتى شي واحد من: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'عمر هاد القسم غير يلا كان الجواب ديالك على السؤال %{question} هو واحد من: <strong>%{options}</strong>.'
+      logic_show_section_if_present: عمر هاد القسم غير يلا جاوبتي على السؤال %{question}.
+      logic_show_section_if_ticked_option: عمر هاد القسم غير يلا ختاريتي <strong>%{option}</strong> فالسؤال %{question}.
       matrix_print_description: بالنسبة لكل صف، قم بوضع علامة على دائرة بعلامة X للإشارة إلى تفضيلاتك.
       multipoint_print_description: يرجى رسم علامة X على الخريطة أدناه لكل موقع تريد إضافته.
       optional: خياري
@@ -493,6 +511,15 @@ ar-MA:
       manual_votes: الأصوات غير المتصلة بالإنترنت
       neutral_reactions_count: غير متأكد
       participants: مشاركون
+      participation_device_browser: متصفح المشارك
+      participation_device_hash: معرف جهاز المشارك
+      participation_device_os: نظام تشغيل المشارك
+      participation_device_type: نوع جهاز المشارك
+      participation_location_city: مدينة المشارك
+      participation_location_country: بلد المشارك
+      participation_location_latitude: خط عرض المشارك
+      participation_location_longitude: خط طول المشارك
+      participation_location_region: جهة المشارك
       picks: مختارات
       project: المشروع
       published_at: تم النشر في
@@ -503,3 +530,4 @@ ar-MA:
       title: عنوان
       user_data: بيانات المستخدم
       votes_count: الأصوات
+    no_phase_sheet: بدون مرحلة

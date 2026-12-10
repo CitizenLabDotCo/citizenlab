@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module FormLogic
-  # Evaluates one compiled condition against answers keyed by field id. Mirrored by
+  # Evaluates one condition against answers keyed by field id, with option ids for options. Mirrored by
   # front/app/utils/formLogic/walkSurvey.ts (`matches`); both are pinned by the shared
   # fixtures in back/spec/fixtures/form_logic/walker.
   #
@@ -13,6 +13,13 @@ module FormLogic
     LIST_OPERATORS = %w[one_of none_of contains_any contains_all contains_other_than].freeze
     # "Any answer except these": with nothing left to except, any answer matches.
     EXCLUDING_OPERATORS = %w[none_of contains_other_than].freeze
+    # The operators the form builder offers for a display condition, and so the only ones saving
+    # accepts and the printed form describes. The engine supports more; offering one means adding
+    # it here and to DISPLAY_OPERATORS in front/app/components/FormBuilder/displayConditions.ts
+    # (the shared fixture spec/fixtures/form_logic/display/operators.json checks both).
+    BUILDER_DISPLAY_OPERATORS = %w[one_of none_of contains_any contains_all present absent].freeze
+    # Input types whose answer is a number from 1 to the field's maximum.
+    SCALE_TYPES = %w[linear_scale rating].freeze
 
     module_function
 

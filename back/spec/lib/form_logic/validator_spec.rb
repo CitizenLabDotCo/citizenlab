@@ -46,7 +46,7 @@ RSpec.describe FormLogic::Validator do
       'p1' => {
         'jumps' => [
           { 'when' => leaf('colour', 'one_of', %w[red-id]), 'goto' => 'p3' },
-          { 'when' => { 'all' => [leaf('tags', 'contains_any', %w[a-id]), { 'not' => leaf('score', 'gte', 4) }] }, 'goto' => 'end' },
+          { 'when' => { 'all' => [leaf('tags', 'contains_any', %w[a-id]), leaf('score', 'gte', 4)] }, 'goto' => 'end' },
           { 'when' => { 'any' => [leaf('score', 'one_of', [1, 2]), leaf('colour', 'absent')] }, 'goto' => 'the-end' }
         ],
         'next' => 'p3'
@@ -64,8 +64,8 @@ RSpec.describe FormLogic::Validator do
 
   describe 'shape' do
     it 'rejects keys that do not belong to a page' do
-      expect(errors_for('p1' => { 'display' => leaf('colour', 'present'), 'foo' => 1 })).to eq(
-        'p1' => [{ error: :unknown_key, path: 'display' }, { error: :unknown_key, path: 'foo' }]
+      expect(errors_for('p1' => { 'required_if' => leaf('colour', 'present'), 'foo' => 1 })).to eq(
+        'p1' => [{ error: :unknown_key, path: 'required_if' }, { error: :unknown_key, path: 'foo' }]
       )
     end
 
@@ -91,6 +91,12 @@ RSpec.describe FormLogic::Validator do
       )
     end
 
+    it 'rejects keys that do not belong to a jump' do
+      expect(errors_for('p1' => { 'jumps' => [{ 'when' => leaf('colour', 'present'), 'goto' => 'p3', 'goto_page_id' => 'p3' }] })).to eq(
+        'p1' => [{ error: :unknown_key, path: 'jumps.0.goto_page_id' }]
+      )
+    end
+
     it 'rejects malformed conditions' do
       logic = { 'p1' => { 'jumps' => [
         { 'when' => { 'all' => [] }, 'goto' => 'p3' },
@@ -106,16 +112,34 @@ RSpec.describe FormLogic::Validator do
         { error: :invalid_condition, path: 'jumps.1.when.any' },
         { error: :invalid_condition, path: 'jumps.2.when' },
         { error: :unknown_operator, path: 'jumps.3.when', value: nil },
-        { error: :invalid_condition, path: 'jumps.4.when.not' },
+        { error: :unsupported_condition, path: 'jumps.4.when' },
         { error: :invalid_condition, path: 'jumps.5.when' }
       ])
     end
 
-    it 'points into nested groups' do
-      condition = { 'all' => [leaf('colour', 'present'), { 'any' => [leaf('colour', 'present'), leaf('nope', 'present')] }] }
+    it 'points into a group' do
+      condition = { 'any' => [leaf('colour', 'present'), leaf('nope', 'present')] }
 
       expect(errors_for(page_jump(condition))).to eq(
-        'p1' => [{ error: :unknown_field, path: 'jumps.0.when.all.1.any.1', value: 'nope' }]
+        'p1' => [{ error: :unknown_field, path: 'jumps.0.when.any.1', value: 'nope' }]
+      )
+    end
+
+    # Storage holds a single condition or one list of them per rule.
+    it 'never accepts a negated condition or a group in a group, in jumps or display conditions' do
+      nested = { 'all' => [leaf('colour', 'present'), { 'any' => [leaf('colour', 'present'), leaf('score', 'absent')] }] }
+      negated = { 'not' => leaf('colour', 'present') }
+      logic = {
+        'p1' => { 'jumps' => [{ 'when' => nested, 'goto' => 'p3' }, { 'when' => negated, 'goto' => 'p3' }] },
+        'later' => { 'display' => { 'any' => [negated, leaf('score', 'present')] } }
+      }
+
+      expect(errors_for(logic)).to eq(
+        'p1' => [
+          { error: :unsupported_condition, path: 'jumps.0.when.all.1' },
+          { error: :unsupported_condition, path: 'jumps.1.when' }
+        ],
+        'later' => [{ error: :unsupported_condition, path: 'display.any.0' }]
       )
     end
   end
@@ -184,6 +208,26 @@ RSpec.describe FormLogic::Validator do
       )
     end
 
+    it 'accepts a page display condition on a question of an earlier page' do
+      expect(errors_for('p2' => { 'display' => leaf('colour', 'one_of', %w[red-id]) })).to eq({})
+    end
+
+    it 'rejects a page display condition on a question of the page itself or a later page' do
+      expect(errors_for('p2' => { 'display' => leaf('later', 'present') }, 'p1' => { 'display' => leaf('colour', 'present') })).to eq(
+        'p2' => [{ error: :source_after_target, path: 'display', value: 'later' }],
+        'p1' => [{ error: :source_after_target, path: 'display', value: 'colour' }]
+      )
+    end
+
+    it 'rejects a display condition on the end page and the user fields page' do
+      fields << page('user', key: 'user_page')
+
+      expect(errors_for('the-end' => { 'display' => leaf('colour', 'present') }, 'user' => { 'display' => leaf('colour', 'present') })).to eq(
+        'the-end' => [{ error: :logic_on_end_page, path: '' }],
+        'user' => [{ error: :display_not_allowed, path: 'display' }]
+      )
+    end
+
     it 'accepts a display condition on an earlier question on the same page' do
       expect(errors_for('score' => { 'display' => leaf('colour', 'present') })).to eq({})
     end
@@ -200,16 +244,20 @@ RSpec.describe FormLogic::Validator do
       logic = { 'p1' => { 'jumps' => [
         { 'when' => leaf('colour', 'contains_any', %w[red-id]), 'goto' => 'p3' },
         { 'when' => leaf('tags', 'one_of', %w[a-id]), 'goto' => 'p3' },
-        { 'when' => leaf('text', 'present'), 'goto' => 'p3' },
+        { 'when' => leaf('text', 'gt', 3), 'goto' => 'p3' },
         { 'when' => leaf('score', 'between', [1, 2]), 'goto' => 'p3' }
       ] } }
 
       expect(errors_for(logic)['p1']).to eq([
         { error: :operator_not_supported, path: 'jumps.0.when', value: 'contains_any' },
         { error: :operator_not_supported, path: 'jumps.1.when', value: 'one_of' },
-        { error: :operator_not_supported, path: 'jumps.2.when', value: 'present' },
+        { error: :operator_not_supported, path: 'jumps.2.when', value: 'gt' },
         { error: :unknown_operator, path: 'jumps.3.when', value: 'between' }
       ])
+    end
+
+    it 'accepts whether a question of any type was answered' do
+      expect(errors_for('later' => { 'display' => { 'any' => [leaf('text', 'present'), leaf('text', 'absent')] } })).to eq({})
     end
 
     it 'rejects a value on present and absent' do

@@ -15,7 +15,7 @@ module Surveys
 
     def visit_page(field)
       result = super
-      next_page_id = program_page(field.id)&.dig('next')
+      next_page_id = logic_walker.pages.find { |page| page.id == field.id }&.next_target
       result[:logic][:nextPageId] = next_page_id if next_page_id
       result
     end
@@ -42,7 +42,7 @@ module Surveys
 
       target_for = lambda do |answer|
         answers = answer.nil? ? {} : { field.id => answer }
-        jumps.find { |jump| FormLogic::Conditions.match?(jump['when'], answers) }&.dig('goto')
+        logic_walker.matching_jump(jumps, answers)&.dig('goto')
       end
 
       option_logic = answer_options(field).each_with_object({}) do |option, accu|
@@ -57,8 +57,7 @@ module Surveys
     end
 
     def question_jumps(field)
-      page = logic_program['pages'].find { |p| p['fields'].include?(field.id) }
-      Array(page&.dig('jumps')).select do |jump|
+      Array(logic_walker.page_of(field.id)&.jumps).select do |jump|
         FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields] == [field.id]
       end
     end
@@ -75,16 +74,14 @@ module Surveys
       end
     end
 
-    def program_page(page_id)
-      logic_program['pages'].find { |page| page['id'] == page_id }
-    end
-
     # Replace logicNextPageId with logicNextPageNumber & add number used by FE in logic tooltip
     # Add hidden flag to results based on logic ids supplied for filtering
+    # Mark the questions and pages that only some respondents were shown
     def add_logic_to_results(results, logic_ids)
       results_to_hide = []
       results = results.deep_dup.map do |result|
         field_id = result[:customFieldId]
+        result[:shownForSomeAnswers] = true if logic_walker.display_condition(field_id)
         if supports_page_logic? result[:inputType]
           # Transform page logic
           logic_next_page_id = result[:logic][:nextPageId]

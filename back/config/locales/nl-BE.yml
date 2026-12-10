@@ -187,6 +187,24 @@ nl-BE:
       logic_if_not_answered_go_to: Als u vraag %{question} niet heeft beantwoord, ga dan vervolgens naar <strong>%{section}</strong>.
       logic_no_further_questions: Op basis van uw antwoorden hoeft u <strong>geen</strong> verdere vragen meer te beantwoorden.
       logic_section: Sectie %{letter}
+      logic_show_question_if_absent: Beantwoord deze vraag alleen als je Vraag %{question} <strong>niet</strong> hebt beantwoord.
+      logic_show_question_if_answered_option: Beantwoord deze vraag alleen als je <strong>%{option}</strong> hebt geantwoord op Vraag %{question}.
+      logic_show_question_if_answered_other_than_option: Beantwoord deze vraag alleen als je Vraag %{question} hebt beantwoord, maar <strong>niet</strong> met <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Beantwoord deze vraag alleen als je al deze opties hebt aangevinkt bij Vraag %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Beantwoord deze vraag alleen als je ten minste één van deze opties hebt aangevinkt bij Vraag %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Beantwoord deze vraag alleen als je Vraag %{question} hebt beantwoord, maar met geen van de volgende: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Beantwoord deze vraag alleen als je antwoord op Vraag %{question} een van de volgende was: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Beantwoord deze vraag alleen als je Vraag %{question} hebt beantwoord.
+      logic_show_question_if_ticked_option: Beantwoord deze vraag alleen als je <strong>%{option}</strong> hebt aangevinkt bij Vraag %{question}.
+      logic_show_section_if_absent: Vul dit gedeelte alleen in als je Vraag %{question} <strong>niet</strong> hebt beantwoord.
+      logic_show_section_if_answered_option: Vul dit gedeelte alleen in als je <strong>%{option}</strong> hebt geantwoord bij Vraag %{question}.
+      logic_show_section_if_answered_other_than_option: Vul dit gedeelte alleen in als je Vraag %{question} hebt beantwoord, maar <strong>niet</strong> met <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Vul dit gedeelte alleen in als je al deze opties hebt aangevinkt bij Vraag %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Vul dit gedeelte alleen in als je ten minste één van deze opties hebt aangevinkt bij Vraag %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Vul dit gedeelte alleen in als je Vraag %{question} hebt beantwoord, maar met geen van de volgende: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Vul dit gedeelte alleen in als je antwoord op Vraag %{question} een van de volgende was: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Vul dit gedeelte alleen in als je Vraag %{question} hebt beantwoord.
+      logic_show_section_if_ticked_option: Vul dit gedeelte alleen in als je <strong>%{option}</strong> hebt aangevinkt bij Vraag %{question}.
       matrix_print_description: Kruis in elke rij een cirkel aan om je voorkeur aan te geven.
       multipoint_print_description: Zet een X op de onderstaande kaart voor elke locatie die je wilt toevoegen.
       optional: optioneel
@@ -440,6 +458,15 @@ nl-BE:
       manual_votes: Offline stemmen
       neutral_reactions_count: Onzeker
       participants: Deelnemers
+      participation_device_browser: Browser van deelnemer
+      participation_device_hash: Apparaat-ID van deelnemer
+      participation_device_os: Besturingssysteem van deelnemer
+      participation_device_type: Apparaattype van deelnemer
+      participation_location_city: Stad van deelnemer
+      participation_location_country: Land van deelnemer
+      participation_location_latitude: Breedtegraad van deelnemer
+      participation_location_longitude: Lengtegraad van deelnemer
+      participation_location_region: Regio van deelnemer
       picks: Keuzes
       project: Project
       published_at: Gepubliceerd om
@@ -450,3 +477,4 @@ nl-BE:
       title: Naam
       user_data: Gebruikersgegevens
       votes_count: Stemmen
+    no_phase_sheet: Geen fase

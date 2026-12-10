@@ -15,6 +15,7 @@ import { useIntl } from 'utils/cl-intl';
 
 import Files from '../Files';
 import messages from '../messages';
+import ShownForSomeAnswers from '../ShownForSomeAnswers';
 
 import FormResultQuestionValue from './components/FormResultsQuestionValue';
 import InputType from './InputType';
@@ -55,6 +56,7 @@ const FormResultsQuestion = ({
     totalResponseCount,
     questionResponseCount,
     files,
+    shownForSomeAnswers,
   } = result;
 
   if (result.hidden) return null;
@@ -80,6 +82,11 @@ const FormResultsQuestion = ({
         <Title variant="h4" mt="12px" mb="12px">
           {questionNumber}. <T value={question} />
         </Title>
+        {shownForSomeAnswers && (
+          <Box mb="12px">
+            <ShownForSomeAnswers type="question" />
+          </Box>
+        )}
         <Tooltip
           disabled={totalResponseCount === totalSubmissions}
           placement="bottom-start"

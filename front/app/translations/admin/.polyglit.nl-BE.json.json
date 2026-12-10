@@ -8174,6 +8174,16 @@
     "verified_at": "2026-07-06T14:09:37.991081Z",
     "verified_by": "Luuc"
   },
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": {
+    "state": "verified",
+    "verified_at": "2026-12-04T12:33:50.296572Z",
+    "verified_by": "Luuc"
+  },
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": {
+    "state": "verified",
+    "verified_at": "2026-12-04T12:33:50.296572Z",
+    "verified_by": "Luuc"
+  },
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": {
     "state": "verified",
     "verified_at": "2026-07-06T14:09:37.991081Z",
