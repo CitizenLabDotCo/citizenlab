@@ -26,7 +26,7 @@ export const getErrorMessage = (
       return messages.errorSurfaceUnavailable;
     case 'turn_timed_out':
       return messages.errorTurnTimedOut;
-    case 'tool_budget_exceeded':
+    case 'too_many_rounds':
       return messages.errorToolBudgetExceeded;
     case 'conversation_busy':
       return messages.errorConversationBusy;

@@ -6,12 +6,13 @@ module AIAssistant
   # the user's decision.
   class Turn
     # Stops RubyLLM's loop from a callback, which has no other way to end it.
-    class ToolBudgetExceededError < StandardError; end
+    class RoundCapReachedError < StandardError; end
 
-    MAX_TOOL_CALLS = 10
+    # Calls to the model in one turn. Each call sends the whole conversation again, so rounds,
+    # not tool calls, are what a turn costs.
+    MAX_ROUNDS = 10
     MAX_OUTPUT_TOKENS = 16_000
     AWAITING_APPROVAL_TEXT = 'Sent to the user, who will approve or reject it.'
-    BUDGET_TEXT = { error: 'Too many tool calls in one turn. Stop and summarise for the user.' }.to_json
     ATTACHMENTS_ONLY_TEXT = 'See the attached document(s).'
     ATTACHMENTS_REMOVED_TEXT = 'One or more attached documents are no longer available.'
     # Bedrock refuses two user turns in a row, which happens when a turn failed or its
@@ -27,8 +28,7 @@ module AIAssistant
       @conversation = conversation
       @user = conversation.user
       @surface = Surface.for(conversation)
-      @tool_call_count = 0
-      @tool_calls_by_use_id = {}
+      @reply_tool_calls = {}
       @usage = Hash.new(0)
       @stopped_because = 'failed'
     end
@@ -42,6 +42,10 @@ module AIAssistant
       end
 
       unless ended?
+        @rounds = rounds_used
+        # Only when a worker stopped while the calls of the last round ran.
+        raise RoundCapReachedError if @rounds >= MAX_ROUNDS
+
         llm = LLMSelector.new.llm_class_for_use_case('ai_assistant').new
         @run_record = conversation.runs.create!(kind: run_kind, model: llm.model)
         chat = build_chat(llm)
@@ -50,9 +54,9 @@ module AIAssistant
         @stopped_because = 'done'
       end
       finish
-    rescue ToolBudgetExceededError
+    rescue RoundCapReachedError
       @stopped_because = 'round_cap'
-      conversation.fail_turn!('tool_budget_exceeded')
+      conversation.fail_turn!('too_many_rounds')
     ensure
       record_run
     end
@@ -90,6 +94,11 @@ module AIAssistant
       last_message.assistant? && last_message.tool_calls.none?
     end
 
+    # A retried job continues the turn, so the replies of the attempts before it count too.
+    def rounds_used
+      conversation.messages.assistant.where(created_at: conversation.turn_started_at..).count
+    end
+
     def run_kind
       conversation.messages.last.user? ? MESSAGE_KIND : DECISION_KIND
     end
@@ -101,7 +110,7 @@ module AIAssistant
         .with_tools(*@surface.llm_tools(self))
         .with_params(inferenceConfig: { maxTokens: MAX_OUTPUT_TOKENS })
         .after_message { |message| persist(message) }
-        .before_tool_call { |tool_call| count_tool_call!(tool_call) }
+        .before_tool_call { |tool_call| @current_tool_call = @reply_tool_calls.fetch(tool_call.id) }
     end
 
     def replay(chat)
@@ -168,11 +177,14 @@ module AIAssistant
     def persist(message)
       case message.role
       when :assistant then persist_assistant_message(message)
-      when :tool then persist_tool_result(message)
+      when :tool
+        persist_tool_result(message)
+        stop_before_next_round!
       end
     end
 
     def persist_assistant_message(message)
+      @rounds += 1
       add_usage(message)
 
       conversation.transaction do
@@ -184,8 +196,8 @@ module AIAssistant
           author: @user
         )
 
-        (message.tool_calls || {}).each_value do |tool_call|
-          @tool_calls_by_use_id[tool_call.id] = record.tool_calls.create!(
+        @reply_tool_calls = (message.tool_calls || {}).transform_values do |tool_call|
+          record.tool_calls.create!(
             tool_use_id: tool_call.id,
             name: tool_call.name,
             arguments: tool_call.arguments || {},
@@ -193,16 +205,6 @@ module AIAssistant
           )
         end
       end
-    end
-
-    # Counts every call the model asks for, also to tools that don't exist, so the limit covers them all.
-    def count_tool_call!(tool_call)
-      @tool_call_count += 1
-      @current_tool_call = @tool_calls_by_use_id.fetch(tool_call.id)
-      return if @tool_call_count <= MAX_TOOL_CALLS
-
-      @current_tool_call.update!(status: 'failed', result: BUDGET_TEXT)
-      raise ToolBudgetExceededError
     end
 
     def run_read_tool(tool, arguments)
@@ -230,10 +232,19 @@ module AIAssistant
     # The tools store their own results. A call still pending here never reached a tool,
     # e.g. because the model asked for a tool that doesn't exist.
     def persist_tool_result(message)
-      tool_call = @tool_calls_by_use_id[message.tool_call_id]
+      tool_call = @reply_tool_calls[message.tool_call_id]
       return unless tool_call&.pending?
 
       tool_call.update!(status: 'failed', result: text_of(message.content))
+    end
+
+    # RubyLLM calls the model again once every call of a reply has run, unless one of them
+    # waits for the user. Out of rounds, the turn stops there instead.
+    def stop_before_next_round!
+      return if @rounds < MAX_ROUNDS
+      return if @reply_tool_calls.values.any? { |tool_call| tool_call.pending? || tool_call.awaiting_user? }
+
+      raise RoundCapReachedError
     end
 
     def finish
