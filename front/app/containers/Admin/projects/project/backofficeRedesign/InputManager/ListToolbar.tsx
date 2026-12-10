@@ -32,13 +32,15 @@ interface Props {
   onUpdated: (ideas: IIdeaData[], attribute: BatchAttribute) => void;
   onClearSelection: () => void;
   onDeleted: (ideaIds: string[]) => void;
-  onDeselect: (ideaIds: string[]) => void;
+  onDeselect: (ideaIds: string[], originalSelection: string[]) => void;
   selectAllFailed: boolean;
   searchTerm: string | undefined;
   onSearch: (term: string | null) => void;
   categories: FilterCategory[];
   onClearFilters: () => void;
 }
+
+const recipientKey = (ids: string[]) => ids.sort().join(',');
 
 const ListToolbar = ({
   type,
@@ -59,16 +61,36 @@ const ListToolbar = ({
   const { formatMessage } = useIntl();
   const { inputTerm, termCount } = useInputTermLabels();
   const { feedback, setFeedback, dismiss } = useBatchFeedback();
-  const [updateDraft, setUpdateDraft] =
-    useState<OfficialUpdateDraft>(EMPTY_UPDATE_DRAFT);
+  const recipients = recipientKey(selectedIdeas.map(({ id }) => id));
+  const [batch, setBatch] = useState({ recipients, draft: EMPTY_UPDATE_DRAFT });
+  if (batch.recipients !== recipients) {
+    setBatch({ recipients, draft: EMPTY_UPDATE_DRAFT });
+  }
 
-  // Sent to every input: the draft is done. Some failed: only those stay
-  // selected, with the draft, so sending again reaches just them.
+  const setUpdateDraft = (draft: OfficialUpdateDraft) =>
+    setBatch({ recipients, draft });
+
   const handleUpdatePosted = (postedIds: string[], allPosted: boolean) => {
     if (allPosted) {
-      setUpdateDraft(EMPTY_UPDATE_DRAFT);
+      setBatch((current) =>
+        current.recipients === recipients
+          ? { recipients, draft: EMPTY_UPDATE_DRAFT }
+          : current
+      );
     } else {
-      onDeselect(postedIds);
+      const posted = new Set(postedIds);
+      const remaining = recipientKey(
+        selectedIdeas.map(({ id }) => id).filter((id) => !posted.has(id))
+      );
+      setBatch((current) =>
+        current.recipients === recipients
+          ? { ...current, recipients: remaining }
+          : current
+      );
+      onDeselect(
+        postedIds,
+        selectedIdeas.map(({ id }) => id)
+      );
     }
   };
 
@@ -90,7 +112,7 @@ const ListToolbar = ({
           onClear={onClearSelection}
           onDeleted={onDeleted}
           onUpdatePosted={handleUpdatePosted}
-          updateDraft={updateDraft}
+          updateDraft={batch.draft}
           onUpdateDraftChange={setUpdateDraft}
           selectAllFailed={selectAllFailed}
         />

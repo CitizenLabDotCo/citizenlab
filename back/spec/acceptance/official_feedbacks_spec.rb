@@ -78,6 +78,7 @@ resource 'OfficialFeedback' do
   shared_examples 'actions for users with high-level privileges' do
     post 'web_api/v1/ideas/:idea_id/official_feedback' do
       with_options scope: :official_feedback do
+        parameter :request_id, 'UUID shared by retries of the same bulk update'
         parameter :body_multiloc, 'Multi-locale field with the feedback body', required: true
         parameter :author_multiloc, 'Multi-locale field with describing the author', required: true
       end
@@ -95,6 +96,21 @@ resource 'OfficialFeedback' do
         expect(json_response.dig(:data, :attributes, :author_multiloc).stringify_keys).to match author_multiloc
         expect(json_response.dig(:data, :relationships, :idea, :data, :id)).to eq idea_id
         expect(@idea.reload.official_feedbacks_count).to eq 3
+      end
+
+      context 'when retrying the same update' do
+        let(:request_id) { SecureRandom.uuid }
+
+        example 'Return the saved update on retry' do
+          expect { do_request }.to change(OfficialFeedback, :count).by(1)
+          assert_status 201
+          id = json_response.dig(:data, :id)
+
+          expect { do_request }.not_to change(OfficialFeedback, :count)
+          assert_status 200
+          expect(json_response.dig(:data, :id)).to eq id
+          expect(@idea.reload.official_feedbacks_count).to eq 3
+        end
       end
 
       describe do

@@ -77,8 +77,17 @@ const useSelection = (
       return next;
     });
 
-  const deselect = (ideaIds: string[]) =>
+  const deselect = (ideaIds: string[], originalSelection?: string[]) =>
     setSelection((current) => {
+      // A slow batch can finish after the manager has chosen different inputs.
+      if (
+        originalSelection &&
+        (current.size !== originalSelection.length ||
+          !originalSelection.every((id) => current.has(id)))
+      ) {
+        return current;
+      }
+
       const next = new Map(current);
       ideaIds.forEach((ideaId) => next.delete(ideaId));
       return next;

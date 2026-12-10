@@ -1,4 +1,4 @@
-import React, { useRef, useState, MouseEvent } from 'react';
+import React, { useState, MouseEvent } from 'react';
 
 import { Box, colors } from '@citizenlab/cl2-component-library';
 import styled, { css } from 'styled-components';
@@ -18,15 +18,11 @@ import Warning from 'components/UI/Warning';
 
 import { useIntl } from 'utils/cl-intl';
 
-import {
-  CommentDraftKind,
-  CommentDrafts,
-  CommentDraftsContext,
-} from '../commentDrafts';
 import panelStyles from '../commentsPanel.module.css';
 import { useIsPanelComments } from '../commentsVariant';
 import messages from '../messages';
 
+import PanelCommentDrafts from './PanelCommentDrafts';
 import PublicComments from './PublicComments';
 
 const NavigationTabs = styled.nav`
@@ -74,31 +70,11 @@ const CommentsSection = ({
   );
   const { data: idea } = useIdeaById(postId);
 
-  // The unposted text of each tab, for this input only.
-  const draftTexts = useRef<{
-    postId: string;
-    texts: Partial<Record<CommentDraftKind, string>>;
-  }>({ postId, texts: {} });
-  if (draftTexts.current.postId !== postId) {
-    draftTexts.current = { postId, texts: {} };
-  }
-  const drafts: CommentDrafts = {
-    read: (kind) => draftTexts.current.texts[kind] ?? '',
-    write: (kind, text) => {
-      draftTexts.current.texts[kind] = text;
-    },
-  };
-
   if (!idea) return null;
   const publicCommentCount = idea.data.attributes.comments_count;
   const internalCommentCount = idea.data.attributes.internal_comments_count;
-  const commenting_idea =
-    // TODO: Fix this the next time the file is edited.
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    idea?.data.attributes.action_descriptors.commenting_idea;
-  // TODO: Fix this the next time the file is edited.
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  const commentingEnabled = commenting_idea?.enabled;
+  const commentingEnabled =
+    idea.data.attributes.action_descriptors.commenting_idea.enabled;
 
   const tabs: NavTab[] = [
     {
@@ -140,32 +116,34 @@ const CommentsSection = ({
     </>
   );
 
-  if (
-    isPanel &&
-    showInternalComments &&
-    !isInternalCommentingAllowedAndDisabled
-  ) {
+  if (isPanel) {
     return (
-      <CommentDraftsContext.Provider value={drafts}>
-        <Tabs
-          selectedKey={selectedTab}
-          onSelectionChange={(key) =>
-            setSelectedTab(key === 'internal' ? 'internal' : 'public')
-          }
-        >
-          <TabList aria-label={formatMessage(messages.commentsTab)}>
-            <PanelTab id="public" data-cy="e2e-comments-tab-public">
-              {`${formatMessage(messages.commentsTab)} (${publicCommentCount})`}
-            </PanelTab>
-            <PanelTab id="internal" data-cy="e2e-comments-tab-internal">
-              {`${formatMessage(
-                messages.internalConversation
-              )} (${internalCommentCount})`}
-            </PanelTab>
-          </TabList>
-          {selectedTab === 'public' ? publicComments : internalComments}
-        </Tabs>
-      </CommentDraftsContext.Provider>
+      <PanelCommentDrafts key={postId}>
+        {showInternalComments && !isInternalCommentingAllowedAndDisabled ? (
+          <Tabs
+            selectedKey={selectedTab}
+            onSelectionChange={(key) =>
+              setSelectedTab(key === 'internal' ? 'internal' : 'public')
+            }
+          >
+            <TabList aria-label={formatMessage(messages.commentsTab)}>
+              <PanelTab id="public" data-cy="e2e-comments-tab-public">
+                {`${formatMessage(
+                  messages.commentsTab
+                )} (${publicCommentCount})`}
+              </PanelTab>
+              <PanelTab id="internal" data-cy="e2e-comments-tab-internal">
+                {`${formatMessage(
+                  messages.internalConversation
+                )} (${internalCommentCount})`}
+              </PanelTab>
+            </TabList>
+            {selectedTab === 'public' ? publicComments : internalComments}
+          </Tabs>
+        ) : (
+          publicComments
+        )}
+      </PanelCommentDrafts>
     );
   }
 

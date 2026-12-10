@@ -12,6 +12,7 @@ import Text from 'design-system/Text';
 
 import { CustomFieldsBehavior, IPermissionData } from 'api/permissions/types';
 import usePermissionsPhaseCustomFields from 'api/permissions_phase_custom_fields/usePermissionsPhaseCustomFields';
+import { DemographicQuestion } from 'api/phase_permissions/types';
 import useUserCustomFields from 'api/user_custom_fields/useUserCustomFields';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
@@ -47,10 +48,9 @@ interface Props {
   // What the admin changed and has not saved yet, on top of the permission.
   staged: Changes;
   onStage: (changes: Changes) => void;
-  // The custom field ids of the questions to ask, once the admin changed
-  // them. Kept until Save.
-  questionIds?: string[];
-  onStageQuestions: (questionIds: string[]) => void;
+  // Edits stay in the modal until Save.
+  questions?: DemographicQuestion[];
+  onStageQuestions: (questions: DemographicQuestion[]) => void;
 }
 
 // The library's Collect demographic data body for one action: personal info,
@@ -60,7 +60,7 @@ const DemographicsForm = ({
   permission,
   staged,
   onStage,
-  questionIds,
+  questions,
   onStageQuestions,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -87,10 +87,14 @@ const DemographicsForm = ({
   // only change once the saved questions are known.
   const questionsLoaded = !!permissionFields;
   const saved = permissionFields?.data ?? [];
-  const shownIds =
-    questionIds ??
-    saved.map(({ relationships }) => relationships.custom_field.data.id);
-  const shown = shownIds.map((customFieldId) => {
+  const chosen =
+    questions ??
+    saved.map(({ relationships, attributes }) => ({
+      id: relationships.custom_field.data.id,
+      required: attributes.required,
+    }));
+  const shownIds = chosen.map(({ id }) => id);
+  const shown = chosen.map(({ id: customFieldId, required }) => {
     const savedQuestion = saved.find(
       ({ relationships }) =>
         relationships.custom_field.data.id === customFieldId
@@ -105,20 +109,27 @@ const DemographicsForm = ({
           platformField?.attributes.title_multiloc
       ),
       isDefault: !!platformField?.attributes.enabled,
-      locked: savedQuestion?.attributes.lock === 'verification',
+      required,
+      locked: !!savedQuestion?.attributes.lock,
     };
   });
 
   const add = (customFieldId: string) => {
     if (questionsLoaded && !shownIds.includes(customFieldId)) {
-      onStageQuestions([...shownIds, customFieldId]);
+      onStageQuestions([...chosen, { id: customFieldId, required: false }]);
     }
   };
 
   const remove = (customFieldId: string) => {
     if (questionsLoaded) {
-      onStageQuestions(shownIds.filter((id) => id !== customFieldId));
+      onStageQuestions(chosen.filter(({ id }) => id !== customFieldId));
     }
+  };
+
+  const move = (from: number, to: number) => {
+    const next = [...chosen];
+    next.splice(to, 0, ...next.splice(from, 1));
+    onStageQuestions(next);
   };
 
   const placement = attributes.user_fields_in_form_descriptor;
@@ -207,31 +218,77 @@ const DemographicsForm = ({
               {formatMessage(demographicMessages.questions)}
             </Text>
             <ul className={styles.questionList}>
-              {shown.map(({ customFieldId, title, isDefault, locked }) => {
-                return (
-                  <li key={customFieldId} className={styles.questionRow}>
-                    <span className={styles.questionTitle}>{title}</span>
-                    {isDefault && (
-                      <Text as="span" variant="small" tone="tertiary">
-                        {formatMessage(messages.defaultQuestion)}
-                      </Text>
-                    )}
-                    {!locked && (
-                      <span className={styles.questionRemove}>
-                        <IconButton
-                          size={24}
-                          icon="x-16"
-                          aria-label={formatMessage(
-                            rowMessages.removeDemographicField,
-                            { fieldName: title }
-                          )}
-                          onPress={() => remove(customFieldId)}
-                        />
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
+              {shown.map(
+                (
+                  { customFieldId, title, isDefault, locked, required },
+                  index
+                ) => {
+                  return (
+                    <li key={customFieldId} className={styles.questionRow}>
+                      <span className={styles.questionTitle}>{title}</span>
+                      {isDefault && (
+                        <Text as="span" variant="small" tone="tertiary">
+                          {formatMessage(messages.defaultQuestion)}
+                        </Text>
+                      )}
+                      {!locked && (
+                        <span className={styles.questionRemove}>
+                          <Switch
+                            size={26}
+                            isSelected={required}
+                            aria-label={formatMessage(
+                              messages.requireQuestion,
+                              { fieldName: title }
+                            )}
+                            onChange={(value) =>
+                              onStageQuestions(
+                                chosen.map((question) =>
+                                  question.id === customFieldId
+                                    ? { ...question, required: value }
+                                    : question
+                                )
+                              )
+                            }
+                          >
+                            {formatMessage(rowMessages.required)}
+                          </Switch>
+                          <IconButton
+                            size={24}
+                            icon="arrow-up-16"
+                            aria-label={formatMessage(messages.moveQuestionUp, {
+                              fieldName: title,
+                            })}
+                            isDisabled={index === 0 || shown[index - 1]?.locked}
+                            onPress={() => move(index, index - 1)}
+                          />
+                          <IconButton
+                            size={24}
+                            icon="arrow-down-16"
+                            aria-label={formatMessage(
+                              messages.moveQuestionDown,
+                              { fieldName: title }
+                            )}
+                            isDisabled={
+                              index === shown.length - 1 ||
+                              shown[index + 1]?.locked
+                            }
+                            onPress={() => move(index, index + 1)}
+                          />
+                          <IconButton
+                            size={24}
+                            icon="x-16"
+                            aria-label={formatMessage(
+                              rowMessages.removeDemographicField,
+                              { fieldName: title }
+                            )}
+                            onPress={() => remove(customFieldId)}
+                          />
+                        </span>
+                      )}
+                    </li>
+                  );
+                }
+              )}
             </ul>
             <div className={styles.addQuestion}>
               <MenuTrigger>

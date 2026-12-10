@@ -40,17 +40,13 @@ let mockQuestions: {
 };
 const mockRefetch = jest.fn();
 const mockFetchQuestions = jest.fn();
-const mockAdd = jest.fn();
-const mockDelete = jest.fn();
+const mockUpdate = jest.fn();
 
 jest.mock('api/phase_permissions/usePhasePermissions', () => () => ({
   data: { data: [mockPermission] },
 }));
-jest.mock('api/phase_permissions/useOverridePhasePermission', () => () => ({
-  mutateAsync: jest.fn(),
-}));
 jest.mock('api/phase_permissions/useUpdatePhasePermission', () => () => ({
-  mutateAsync: jest.fn(),
+  mutateAsync: mockUpdate,
 }));
 jest.mock(
   'api/permissions_phase_custom_fields/usePermissionsPhaseCustomFields',
@@ -59,14 +55,6 @@ jest.mock(
     default: () => ({ ...mockQuestions, refetch: mockRefetch }),
     fetchPermissionsPhaseCustomFields: () => mockFetchQuestions(),
   })
-);
-jest.mock(
-  'api/permissions_phase_custom_fields/useAddPermissionsPhaseCustomField',
-  () => () => ({ mutateAsync: mockAdd })
-);
-jest.mock(
-  'api/permissions_phase_custom_fields/useDeletePermissionsPhaseCustomField',
-  () => () => ({ mutateAsync: mockDelete })
 );
 jest.mock('api/user_custom_fields/useUserCustomFields', () => () => ({
   data: {
@@ -103,15 +91,13 @@ describe('DemographicsModal', () => {
 
   it('keeps which platform-wide questions are required when switching to custom ones', async () => {
     mockPermission = permission('global');
+    mockPermission.attributes.inherited = true;
     const platformWide = [
       question('birthyear', true),
       question('gender', false),
     ];
     mockQuestions = { data: { data: platformWide }, isError: false };
-    // Once custom, the phase has only the questions saved on it: none yet.
-    mockFetchQuestions
-      .mockResolvedValueOnce({ data: platformWide })
-      .mockResolvedValueOnce({ data: [] });
+    mockFetchQuestions.mockResolvedValue({ data: platformWide });
     renderModal();
 
     await userEvent.click(
@@ -121,14 +107,18 @@ describe('DemographicsModal', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(mockAdd).toHaveBeenCalledTimes(2));
-    expect(mockAdd).toHaveBeenCalledWith(
-      expect.objectContaining({ custom_field_id: 'birthyear', required: true })
+    await waitFor(() =>
+      expect(mockUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          overrideInherited: true,
+          permission: { custom_fields_behavior: 'custom' },
+          demographicQuestions: [
+            { id: 'birthyear', required: true },
+            { id: 'gender', required: false },
+          ],
+        })
+      )
     );
-    expect(mockAdd).toHaveBeenCalledWith(
-      expect.objectContaining({ custom_field_id: 'gender', required: false })
-    );
-    expect(mockDelete).not.toHaveBeenCalled();
   });
 
   it('does not let the custom questions change before the saved ones load', () => {
@@ -168,10 +158,43 @@ describe('DemographicsModal', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(mockAdd).toHaveBeenCalledTimes(1));
-    expect(mockAdd).toHaveBeenCalledWith(
-      expect.objectContaining({ custom_field_id: 'domicile', required: false })
+    await waitFor(() =>
+      expect(mockUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          demographicQuestions: [
+            { id: 'birthyear', required: true },
+            { id: 'gender', required: false },
+            { id: 'domicile', required: false },
+          ],
+        })
+      )
     );
-    expect(mockDelete).not.toHaveBeenCalled();
+  });
+  it('retries the same ordered questions and required settings after a failed save', async () => {
+    mockPermission = permission('custom');
+    mockQuestions = {
+      data: { data: [question('birthyear', true), question('gender', false)] },
+      isError: false,
+    };
+    mockUpdate
+      .mockRejectedValueOnce(new Error('503'))
+      .mockResolvedValueOnce({});
+    renderModal();
+
+    await userEvent.click(
+      screen.getByRole('switch', { name: 'Require gender' })
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Move gender up' })
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText(/could not|try again/i);
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(2));
+    expect(mockUpdate.mock.calls[0]).toEqual(mockUpdate.mock.calls[1]);
+    expect(mockUpdate.mock.calls[1][0].demographicQuestions).toEqual([
+      { id: 'gender', required: true },
+      { id: 'birthyear', required: true },
+    ]);
   });
 });

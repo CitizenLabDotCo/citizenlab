@@ -32,7 +32,11 @@ const postUpdate = async (ideas: IIdeaData[]) => {
   );
 
   await act(() =>
-    result.current.postOfficialUpdate({ en: 'Thanks' }, { en: 'The city' })
+    result.current.postOfficialUpdate(
+      { en: 'Thanks' },
+      { en: 'The city' },
+      'batch-id'
+    )
   );
 
   return { onFeedback, onUpdatePosted };
@@ -54,6 +58,11 @@ describe('useBatchActions postOfficialUpdate', () => {
       idea('c'),
     ]);
 
+    expect(mockAddUpdate.mock.calls.map(([body]) => body.request_id)).toEqual([
+      'batch-id',
+      'batch-id',
+      'batch-id',
+    ]);
     expect(onUpdatePosted).toHaveBeenCalledWith(['a', 'c'], false);
     expect(onFeedback).toHaveBeenLastCalledWith({
       state: 'failed',

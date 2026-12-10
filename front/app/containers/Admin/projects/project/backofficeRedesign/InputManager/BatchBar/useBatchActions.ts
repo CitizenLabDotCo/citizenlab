@@ -240,7 +240,8 @@ const useBatchActions = ({
   // The same update, in every language it was written in, is posted on each input.
   const postOfficialUpdate = async (
     bodyMultiloc: Multiloc,
-    authorMultiloc: Multiloc
+    authorMultiloc: Multiloc,
+    requestId: string
   ) => {
     onFeedback({
       state: 'busy',
@@ -257,6 +258,7 @@ const useBatchActions = ({
         group.map((idea) =>
           addIdeaOfficialFeedback({
             ideaId: idea.id,
+            request_id: requestId,
             body_multiloc: bodyMultiloc,
             author_multiloc: authorMultiloc,
           })

@@ -175,9 +175,9 @@ const InputManager = ({ project, phase }: Props) => {
     phases: false,
   };
 
-  const openPanel = (ideaId: string) => {
+  const openPanel = (ideaId: string, nextPage?: number) => {
     selection.clear();
-    setSelectedIdeaId(ideaId);
+    setSelectedIdeaId(ideaId, nextPage);
   };
 
   const navigation = usePanelNavigation({
@@ -189,7 +189,6 @@ const InputManager = ({ project, phase }: Props) => {
     lastPage,
     total: filteredTotal,
     onOpen: openPanel,
-    onChangePage: setPage,
   });
 
   const hasFilters =

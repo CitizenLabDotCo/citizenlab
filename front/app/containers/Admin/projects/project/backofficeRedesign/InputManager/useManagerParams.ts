@@ -5,6 +5,8 @@ import { ideaSortValues, IIdeaQueryParameters, Sort } from 'api/ideas/types';
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { useSearch } from 'utils/router';
 
+import useSelectedIdea from './useSelectedIdea';
+
 export type ReplyFilter = 'awaiting' | 'replied';
 export type SourceFilter = 'online' | 'imported';
 
@@ -74,11 +76,11 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
   );
 
   const defaultSort = filters.phase === phaseId ? phaseSort : DEFAULT_SORT;
-  const page = Math.max(1, parseInt(search.page ?? '1', 10) || 1);
   const sort: Sort =
     ideaSortValues.find((value) => value === search.sort) ?? defaultSort;
   const searchTerm = search.search;
-  const selectedIdeaId = search.selected_idea_id;
+  const { page, setPage, selectedIdeaId, setSelectedIdeaId } =
+    useSelectedIdea();
 
   const queryParameters: IIdeaQueryParameters<string[]> = useMemo(
     () => ({
@@ -146,16 +148,8 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
     [defaultSort]
   );
 
-  const setPage = useCallback((page: number) => {
-    updateSearchParams({ page: page > 1 ? String(page) : undefined });
-  }, []);
-
   const setSearchTerm = useCallback((term: string | null) => {
     updateSearchParams({ page: undefined, search: term || undefined });
-  }, []);
-
-  const setSelectedIdeaId = useCallback((ideaId: string | undefined) => {
-    updateSearchParams({ selected_idea_id: ideaId });
   }, []);
 
   return {

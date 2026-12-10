@@ -270,6 +270,41 @@ describe('Project setup feedback', () => {
     cy.get('[role="dialog"]').should('contain', 'Attending an event');
   });
 
+  it('saves custom demographics on an inherited phase action and reloads them', () => {
+    cy.apiCreatePhase({
+      projectId,
+      title: randomString(),
+      startAt: '2026-01-01',
+      participationMethod: 'ideation',
+    }).then(({ body }) => {
+      const phaseId = body.data.id;
+      cy.intercept('PATCH', `**/phases/${phaseId}/permissions/posting_idea`).as(
+        'saveQuestions'
+      );
+      cy.visit(
+        `/admin/projects/${projectId}/phases/${phaseId}/setup?project_backoffice_redesign`
+      );
+    });
+
+    const customize = 'Customize which demographic questions should be asked';
+    cy.contains('button', 'Collect demographic data').click();
+    cy.get('[role="dialog"]').contains(customize).click();
+    cy.get('[role="dialog"]').contains('button', 'Save').click();
+    cy.wait('@saveQuestions').then(({ request, response }) => {
+      expect(request.body.override_inherited).to.eq(true);
+      expect(request.body.demographic_questions).to.be.an('array');
+      expect(response?.statusCode).to.eq(200);
+      expect(response?.body.data.attributes.inherited).to.eq(false);
+    });
+    cy.get('[role="dialog"]').should('not.exist');
+    cy.reload();
+    cy.contains('button', 'Collect demographic data').click();
+    cy.get('[role="dialog"]')
+      .contains('label', customize)
+      .find('input')
+      .should('be.checked');
+  });
+
   it('puts survey demographics in the form builder before the end page', () => {
     cy.apiCreatePhase({
       projectId,
@@ -354,6 +389,16 @@ describe('Project setup feedback', () => {
           false;
       });
     });
+    cy.intercept('GET', '**/web_api/v1/users/me', (request) => {
+      request.continue((response) => {
+        const user = response.body.data.attributes;
+        user.offered_early_access_features = {
+          project_backoffice_redesign: 'general',
+        };
+        user.early_access_prompts_due = ['project_backoffice_redesign'];
+        user.early_access_opt_ins = [];
+      });
+    });
     cy.apiCreatePhase({
       projectId,
       title: randomString(),
@@ -361,12 +406,15 @@ describe('Project setup feedback', () => {
       participationMethod: 'ideation',
     }).then(({ body }) => {
       cy.visit(`/admin/projects/${projectId}/phases/${body.data.id}/setup`);
+      cy.get('[role="dialog"]').contains('button', 'Not now').click();
       cy.contains('Edit Phase').should('be.visible');
       cy.get('[data-review-card]').should('not.exist');
       cy.contains('Upload attachments').scrollIntoView().should('be.visible');
       cy.contains('Emails and notifications').should('not.exist');
       cy.contains('button', 'Collect demographic data').should('not.exist');
-      cy.contains('button', 'Select a file').click();
+      cy.dataCy('e2e-file-uploader-container')
+        .contains('button', 'Select a file')
+        .click();
       cy.get('[role="dialog"]').should('contain', 'Select file');
       cy.get('[role="dialog"]').contains('button', 'Done').should('not.exist');
     });

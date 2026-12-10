@@ -97,6 +97,33 @@ describe('Redesigned Common Ground manager', () => {
       });
   });
 
+  it('keeps statements visible and retries failed counts', () => {
+    let unavailable = true;
+    cy.intercept('GET', '**/ideas/filter_counts*', (request) => {
+      if (unavailable) request.reply({ statusCode: 503, body: {} });
+      else request.continue();
+    });
+    cy.apiCreateIdea({
+      phaseId,
+      ideaTitle: firstTitle,
+      ideaContent: randomString(30),
+    }).then(({ body }) => {
+      cy.visit(
+        `admin/projects/${projectId}/phases/${phaseId}/ideas?project_backoffice_redesign`
+      );
+      cy.get(`[data-cy="e2e-statement-row-${body.data.id}"]`).should(
+        'be.visible'
+      );
+      cy.contains('Could not load these counts.')
+        .should('be.visible')
+        .then(() => {
+          unavailable = false;
+        });
+      cy.contains('button', 'Try again').click();
+      cy.contains('Could not load these counts.').should('not.exist');
+    });
+  });
+
   it('opens a statement from its title button', () => {
     cy.apiCreateIdea({
       phaseId,

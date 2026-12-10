@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { Multiloc } from 'typings';
+import { v4 as uuid } from 'uuid';
 
 import Button from 'design-system/Button';
 import Popover, { DialogTrigger } from 'design-system/Popover';
@@ -20,6 +21,7 @@ import styles from './OfficialUpdatePopover.module.css';
 import 'design-system/tokens.css';
 
 export interface OfficialUpdateDraft {
+  requestId?: string;
   body: Multiloc;
   author: Multiloc;
 }
@@ -33,7 +35,11 @@ interface Props {
   // update that failed on some inputs can be sent to those again.
   draft: OfficialUpdateDraft;
   onDraftChange: (draft: OfficialUpdateDraft) => void;
-  onSend: (bodyMultiloc: Multiloc, authorMultiloc: Multiloc) => void;
+  onSend: (
+    bodyMultiloc: Multiloc,
+    authorMultiloc: Multiloc,
+    requestId: string
+  ) => void;
 }
 
 const OfficialUpdatePopover = ({
@@ -67,13 +73,13 @@ const OfficialUpdatePopover = ({
   const sentAuthor = withText(author);
 
   const send = () => {
-    onSend(
-      sentBody,
+    const requestId = draft.requestId ?? uuid();
+    const author =
       Object.keys(sentAuthor).length > 0
         ? sentAuthor
-        : { [locale]: formatMessage(messages.officialUpdateDefaultAuthor) }
-    );
-    // The draft is cleared once the update reached every input.
+        : { [locale]: formatMessage(messages.officialUpdateDefaultAuthor) };
+    onDraftChange({ body: sentBody, author, requestId });
+    onSend(sentBody, author, requestId);
     setIsOpen(false);
   };
 
@@ -84,20 +90,22 @@ const OfficialUpdatePopover = ({
       </Button>
       <Popover aria-label={label} placement="bottom start">
         <div className={styles.form}>
-          <MultilocTextArea
-            label={label}
-            valueMultiloc={body}
-            onChange={setBody}
-            placeholder={formatMessage(messages.officialUpdatePlaceholder)}
-          />
-          <MultilocTextField
-            label={formatMessage(messages.officialUpdateAuthor)}
-            valueMultiloc={author}
-            onChange={setAuthor}
-            placeholder={formatMessage(
-              messages.officialUpdateAuthorPlaceholder
-            )}
-          />
+          <fieldset className={styles.fields} disabled={!!draft.requestId}>
+            <MultilocTextArea
+              label={label}
+              valueMultiloc={body}
+              onChange={setBody}
+              placeholder={formatMessage(messages.officialUpdatePlaceholder)}
+            />
+            <MultilocTextField
+              label={formatMessage(messages.officialUpdateAuthor)}
+              valueMultiloc={author}
+              onChange={setAuthor}
+              placeholder={formatMessage(
+                messages.officialUpdateAuthorPlaceholder
+              )}
+            />
+          </fieldset>
           <div className={styles.footer}>
             <Text variant="small" tone="secondary">
               {formatMessage(messages.officialUpdateRecipients, {
