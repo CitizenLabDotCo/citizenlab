@@ -129,7 +129,7 @@ describe('DisplayConditionInput', () => {
     expect(labels).toEqual([
       'includes any of',
       'includes all of',
-      "is answered, but doesn't include",
+      'is answered, but includes none of',
       'is answered',
       'is not answered',
     ]);
