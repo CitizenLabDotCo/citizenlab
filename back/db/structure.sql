@@ -11130,6 +11130,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209160000'),
 ('20261208150100'),
 ('20261208135900'),
 ('20261208120000'),
