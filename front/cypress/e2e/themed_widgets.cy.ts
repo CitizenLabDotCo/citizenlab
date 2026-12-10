@@ -85,7 +85,7 @@ const projectLayout = (text: string) =>
 // a failed test leaves nothing to restore.
 const stubThemedWidgets = ({
   enabled = true,
-  widgetTheme = 'editorial',
+  widgetTheme = 'friendly',
 }: {
   enabled?: boolean;
   widgetTheme?: string;
@@ -184,7 +184,7 @@ describe('Themed widgets', () => {
   });
 
   describe('Divider', () => {
-    ['editorial', 'friendly', 'magazine'].forEach((widgetTheme) => {
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
       it(`renders in the ${widgetTheme} theme`, () => {
         if (!project) throw new Error('project not created');
 

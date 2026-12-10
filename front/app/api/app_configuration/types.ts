@@ -215,7 +215,7 @@ export interface IAppConfigurationSettings {
   advanced_survey_logic?: AppConfigurationFeature;
   userjot?: AppConfigurationFeature;
   themed_widgets?: AppConfigurationFeature & {
-    widget_theme: 'editorial' | 'friendly' | 'magazine';
+    widget_theme: 'friendly' | 'calm' | 'civic';
   };
 }
 
