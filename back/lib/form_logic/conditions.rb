@@ -78,19 +78,22 @@ module FormLogic
       when 'present' then present?(value)
       when 'absent' then !present?(value)
       when 'eq' then scalar?(expected) && scalar?(value) && value == expected
-      when 'one_of', 'none_of' then choice?(operator, value, expected)
+      when 'one_of' then scalar_list?(expected) && present_scalar?(value) && expected.include?(value)
+      when 'none_of' then none_of?(value, expected)
       when 'contains_any', 'contains_all', 'contains_other_than' then contains?(operator, value, expected)
       when *NUMERIC_OPERATORS then number?(value) && number?(expected) && compare(operator, value, expected)
       else raise InvalidProgram, "Unknown operator #{operator.inspect}"
       end
     end
 
-    def choice?(operator, value, expected)
+    def none_of?(value, expected)
       return false unless scalar_list?(expected)
-      return operator == 'none_of' && present?(value) && value.none? { |v| expected.include?(v) } if value.is_a?(Array)
-      return false unless present_scalar?(value)
 
-      operator == 'one_of' ? expected.include?(value) : expected.exclude?(value)
+      if value.is_a?(Array)
+        present?(value) && value.none? { |v| expected.include?(v) }
+      else
+        present_scalar?(value) && expected.exclude?(value)
+      end
     end
 
     def contains?(operator, value, expected)
