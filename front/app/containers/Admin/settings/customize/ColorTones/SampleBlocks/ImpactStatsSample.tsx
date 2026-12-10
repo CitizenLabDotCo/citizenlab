@@ -50,8 +50,8 @@ const ImpactStatsSample = ({ palette, widgetTheme, hasCustomFont }: Props) => {
       colorScheme={DEFAULT_COLOR_SCHEMES[widgetTheme]}
       fonts={getThemeFonts(widgetTheme, hasCustomFont)}
       eyebrow={formatMessage(impactStatsMessages.defaultEyebrow)}
-      title={formatMessage(impactStatsMessages.defaultTitle)}
-      titleHighlight={formatMessage(impactStatsMessages.defaultTitleHighlight)}
+      title={formatMessage(impactStatsMessages.defaultTitle2)}
+      titleHighlight={formatMessage(impactStatsMessages.defaultTitleHighlight2)}
       footnote={formatMessage(impactStatsMessages.defaultFootnote)}
       stats={stats}
     />

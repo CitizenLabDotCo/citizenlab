@@ -82,9 +82,9 @@ const ThemedWidgetsSection = () => {
         component={
           <ThemedImpactStats
             eyebrowMultiloc={toMultiloc(impactStatsMessages.defaultEyebrow)}
-            titleMultiloc={toMultiloc(impactStatsMessages.defaultTitle)}
+            titleMultiloc={toMultiloc(impactStatsMessages.defaultTitle2)}
             titleHighlightMultiloc={toMultiloc(
-              impactStatsMessages.defaultTitleHighlight
+              impactStatsMessages.defaultTitleHighlight2
             )}
             footnoteMultiloc={toMultiloc(impactStatsMessages.defaultFootnote)}
             scopeType="platform"

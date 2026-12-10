@@ -61,13 +61,13 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultEyebrow',
     defaultMessage: 'By the numbers · {orgName}',
   },
-  defaultTitle: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultTitle',
-    defaultMessage: 'A city that',
+  defaultTitle2: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultTitle2',
+    defaultMessage: 'Participation that',
   },
-  defaultTitleHighlight: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultTitleHighlight',
-    defaultMessage: 'answers back.',
+  defaultTitleHighlight2: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultTitleHighlight2',
+    defaultMessage: 'adds up.',
   },
   defaultSublineParticipants: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultSublineParticipants',
