@@ -51,36 +51,37 @@ module ContentBuilder
 
         # Replaces every stored answer this layout holds: the moment the report's editor
         # decides which data it shows from now on.
+        #
+        # When a query no longer runs, nothing is replaced. For a report, each chart
+        # whose query is itself at fault is queued for repair.
         def refresh
           layout = Layout.find(params[:layout_id])
           authorize_editing(layout)
-          scope = query_scope(layout, current_user)
           report = report_for(layout)
 
-          refreshed = QuerySnapshot.transaction do
-            layout.query_snapshots.map do |snapshot|
-              result = McpServer::ReportingQueryRunner.run(snapshot.sql, scope: scope)
-              snapshot.update!(data: result_data(result), executed_at: Time.current)
-              snapshot
+          answers, failures = run_each(queries_of(layout), query_scope(layout, current_user))
+          if failures.any?
+            enqueue_repairs(report, layout, failures) if report && CustomBlockPolicy.feature_activated?
+            return render json: { errors: { base: [failures.values.first.slice(:error, :detail)] } },
+              status: :unprocessable_entity
+          end
+
+          executed_at = Time.current
+          QuerySnapshot.transaction do
+            answers.each do |sql, data|
+              layout.query_snapshots.find_or_initialize_by(query_hash: QuerySnapshot.hash_for(sql))
+                .update!(sql: sql, data: data, executed_at: executed_at)
             end
           end
-          if report && refreshed.any?
-            ReportBuilder::SideFxReportService.new.after_refresh_data(report, current_user)
-          end
+          ReportBuilder::SideFxReportService.new.after_refresh_data(report, current_user) if report && answers.any?
 
           render json: {
             data: {
               id: layout.id,
               type: 'query_snapshot_refresh',
-              attributes: { refreshed: refreshed.size, executed_at: refreshed.first&.executed_at }
+              attributes: { refreshed: answers.size, executed_at: answers.any? ? executed_at : nil }
             }
           }
-        rescue McpServer::ReportingQueryRunner::Rejected => e
-          render json: { errors: { base: [{ error: 'rejected', detail: e.message }] } },
-            status: :unprocessable_entity
-        rescue ActiveRecord::StatementInvalid => e
-          render json: { errors: { base: [{ error: 'execution_failed', detail: e.message }] } },
-            status: :unprocessable_entity
         end
 
         private
@@ -130,29 +131,74 @@ module ContentBuilder
           policy_scope(Layout).find_by(id: params[:layout_id])
         end
 
+        # The queries with a stored answer, and those of placed charts that have none:
+        # a chart that lost its answer has to be found broken here too.
+        def queries_of(layout)
+          placed = CustomBlockVersion.where(id: layout.placed_version_ids).pluck(:manifest)
+            .flat_map { |manifest| manifest['queries'] || [] }
+          (layout.query_snapshots.pluck(:sql) + placed).uniq
+        end
+
+        # Goes on after an outdated query, so every chart to repair is known. Stops at
+        # any other failure, such as a timeout, which the next query would likely meet too.
+        # @return [Array(Hash, Hash)] sql => its new data, and
+        #   sql => { error:, detail:, outdated: } for each query that did not run.
+        def run_each(queries, scope)
+          answers = {}
+          failures = {}
+
+          queries.each do |sql|
+            answers[sql] = QuerySnapshot.data_for(McpServer::ReportingQueryRunner.run(sql, scope: scope))
+          rescue McpServer::ReportingQueryRunner::Rejected => e
+            failures[sql] = { error: 'rejected', detail: e.message, outdated: rejected_for_everyone?(sql) }
+          rescue ActiveRecord::StatementInvalid => e
+            failures[sql] = { error: 'execution_failed', detail: e.message, outdated: QuerySnapshot.outdated?(e) }
+            break unless failures[sql][:outdated]
+          end
+
+          [answers, failures]
+        end
+
+        # A query the sandbox refuses whoever asks names a view that is gone. One it
+        # refuses only for this user is not at fault.
+        def rejected_for_everyone?(sql)
+          McpServer::ReportingQueryRunner.validate!(sql)
+          false
+        rescue McpServer::ReportingQueryRunner::Rejected
+          true
+        end
+
+        # Queues a repair of each placed chart that runs an outdated query.
+        def enqueue_repairs(report, layout, failures)
+          outdated = failures.select { |_sql, failure| failure[:outdated] }
+
+          CustomBlockVersion.where(id: layout.placed_version_ids).find_each do |version|
+            sql = version.queries.find { |query| outdated.key?(query) }
+            next if sql.nil?
+
+            ReportBuilder::RepairBlockJob.perform_once(
+              report, version,
+              failure: "This query of the chart no longer runs:\n#{sql}\n\n" \
+                       "The database answered:\n#{outdated[sql][:detail]}",
+              author: current_user
+            )
+          end
+        end
+
         def normalized(query)
           McpServer::ReportingQueryRunner.validate!(query)
         end
 
         def execute_and_store(query, layout, scope)
           sql = normalized(query)
-          data = result_data(McpServer::ReportingQueryRunner.run(sql, scope: scope))
-          executed_at = Time.current
+          data = QuerySnapshot.data_for(McpServer::ReportingQueryRunner.run(sql, scope: scope))
 
           if layout
-            # Two blocks asking the same question can race; the unique index decides
-            # and the loser keeps what the winner stored.
-            snapshot = QuerySnapshot.create_or_find_by!(
-              layout_id: layout.id, query_hash: QuerySnapshot.hash_for(sql)
-            ) { |s| s.assign_attributes(sql: sql, data: data, executed_at: executed_at) }
+            snapshot = QuerySnapshot.keep(layout_id: layout.id, sql: sql, data: data)
             return render_result(snapshot.data, snapshot.executed_at, snapshot: true)
           end
 
-          render_result(data, executed_at, snapshot: false)
-        end
-
-        def result_data(result)
-          { 'columns' => result.columns, 'rows' => result.rows, 'truncated' => result.truncated }
+          render_result(data, Time.current, snapshot: false)
         end
 
         def render_result(data, executed_at, snapshot:)

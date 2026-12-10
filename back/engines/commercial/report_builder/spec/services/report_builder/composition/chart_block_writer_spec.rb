@@ -297,6 +297,49 @@ describe ReportBuilder::Composition::ChartBlockWriter do
     end
   end
 
+  describe '#revision' do
+    let(:authored) { author_with }
+    let(:pinned) { stored_version(authored) }
+
+    it 'builds the next version without saving it' do
+      revision = chart_writer.revision(pinned, [{ find: "msg('total')", replace: "msg('heading')" }])
+
+      expect(revision).to be_new_record
+      expect(revision).to have_attributes(
+        custom_block_id: pinned.custom_block_id,
+        bundle: 'export default function Block(){return null}',
+        messages: pinned.messages
+      )
+      expect(revision.explanation).to eq pinned.explanation
+      expect(pinned.custom_block.versions.count).to eq 1
+    end
+
+    it 'revises the version it is given rather than the latest' do
+      chart_writer.edit(block_id: authored.block_id, find: "msg('total')", replace: "msg('later')")
+
+      revision = chart_writer.revision(pinned, [{ find: "msg('total')", replace: "msg('heading')" }])
+
+      expect(revision.source).to include "msg('heading')"
+      expect(revision.source).not_to include "msg('later')"
+    end
+
+    it 'applies several edits together and builds the result once' do
+      revision = chart_writer.revision(pinned, [
+        { find: 'import { Box, Text,', replace: 'import { Box, Label,' },
+        { find: '<Text>', replace: '<Label>' },
+        { find: '</Text>', replace: '</Label>' }
+      ])
+
+      expect(revision.source).to include('import { Box, Label,', '<Label>', '</Label>')
+      expect(WebMock).to have_requested(:post, 'http://custom_block_renderer:3100/build').twice
+    end
+
+    it 'refuses a passage that is not in the source' do
+      expect { chart_writer.revision(pinned, [{ find: 'no such passage', replace: 'x' }]) }
+        .to raise_error described_class::Rejected, /not in the source/
+    end
+  end
+
   describe '#edit' do
     let(:authored) { author_with }
 

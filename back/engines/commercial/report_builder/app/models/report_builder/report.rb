@@ -169,6 +169,13 @@ module ReportBuilder
       reload_chat
     end
 
+    # The language the AI writes this report in: a report is written in one
+    # language, whoever asks for a change to it.
+    # @param asker [User] whose language a report without a chat is written in.
+    def content_locale(asker)
+      (chat&.locale.presence || asker.locale).to_s
+    end
+
     def runs
       ::AIAssistant::Run.where(
         conversation_id: ::AIAssistant::Conversation.where(subject: self, surface_key: CHAT_SURFACE_KEY).select(:id)

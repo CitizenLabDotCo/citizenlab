@@ -50,6 +50,11 @@ module ReportBuilder
       # Query results go into the transcript, so they are sampled rather than passed
       # whole: the model needs the shape and the spread, not every row.
       SAMPLE_ROWS = 15
+      # Which model writes reports is a platform setting like every other AI feature,
+      # not an environment variable only this engine knows about.
+      def self.model_id
+        LLMSelector.new.llm_class_for_use_case('report_generation').new.model
+      end
 
       # @param project [Project] the subject of the report.
       # @param locale [String] the locale the report text is written in.
@@ -693,10 +698,8 @@ module ReportBuilder
         )
       end
 
-      # Which model writes reports is a platform setting like every other AI feature,
-      # not an environment variable only this engine knows about.
       def model_id
-        @model_id ||= LLMSelector.new.llm_class_for_use_case('report_generation').new.model
+        @model_id ||= self.class.model_id
       end
 
       def converse(messages)
