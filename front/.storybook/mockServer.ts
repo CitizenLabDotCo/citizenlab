@@ -32,9 +32,6 @@ import avatarsEndpoints from '../app/api/avatars/__mocks__/_mockServer';
 import reportsEndpoints from '../app/api/reports/__mocks__/_mockServer';
 import reportLayoutEndpoints from '../app/api/report_layout/__mocks__/_mockServer';
 
-// analytics mock data
-import analyticsEndpoints from '../app/api/analytics/__mocks__/_mockServer';
-
 // survey results mock data
 import surveyResultsEndpoints from '../app/api/survey_results/__mocks__/_mockServer';
 
@@ -67,8 +64,6 @@ const endpoints = {
 
   ...reportsEndpoints,
   ...reportLayoutEndpoints,
-
-  ...analyticsEndpoints,
 
   ...surveyResultsEndpoints,
 

@@ -44,7 +44,12 @@
 #   "From page 2, if Q3 is Yes, go to page 5"   jump         page 2             NULL
 #   Page 2's default next page                  jump         page 2             NULL
 #   "Show Q4 only when Q3 is Yes"               display      NULL               Q4
+#   "Show page 3 only when Q3 is Yes"           display      NULL               page 3
 #   "Q4 is required when Q3 is Yes"             required_if  NULL               Q4
+#
+# So a page can own rules in both columns: its jumps under jump_from_page_id and its display rule
+# under field_id. To find all rules of a page, query both. required_if is only for questions;
+# pages never get one (enforced by FormLogic::Validator and Store, not by the database).
 #
 # Positions: a page's jumps are one ordered list per jump_from_page_id (first match wins, a jump
 # without conditions is the default). display and required_if rules are numbered per field_id

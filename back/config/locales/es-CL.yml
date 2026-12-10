@@ -187,6 +187,24 @@ es-CL:
       logic_if_not_answered_go_to: Si no has respondido a la pregunta %{question}, ve a <strong>%{section}</strong> a continuación.
       logic_no_further_questions: En función de sus respuestas, <strong>no</strong> es necesario que responda a más preguntas.
       logic_section: Sección %{letter}
+      logic_show_question_if_absent: Solo responda a esta pregunta si <strong>no</strong> ha respondido a la Pregunta %{question}.
+      logic_show_question_if_answered_option: Solo responda a esta pregunta si ha respondido <strong>%{option}</strong> en la Pregunta %{question}.
+      logic_show_question_if_answered_other_than_option: Solo responda a esta pregunta si ha respondido a la Pregunta %{question}, pero <strong>no</strong> con <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Solo responda a esta pregunta si ha marcado todas estas opciones en la Pregunta %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Responde a esta pregunta solo si has marcado al menos una de estas opciones para la pregunta %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Solo responda a esta pregunta si ha respondido a la Pregunta %{question}, pero con ninguna de: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Solo responda a esta pregunta si su respuesta a la Pregunta %{question} fue una de: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Solo responda a esta pregunta si ha respondido a la Pregunta %{question}.
+      logic_show_question_if_ticked_option: Solo responda a esta pregunta si ha marcado <strong>%{option}</strong> en la Pregunta %{question}.
+      logic_show_section_if_absent: Rellena esta sección solo si <strong>no</strong> has respondido a la pregunta %{question}.
+      logic_show_section_if_answered_option: Rellena esta sección solo si has respondido <strong>%{option}</strong> a la pregunta %{question}.
+      logic_show_section_if_answered_other_than_option: Solo rellene esta sección si ha respondido a la Pregunta %{question}, pero <strong>no</strong> con <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Solo rellene esta sección si ha marcado todas estas opciones en la Pregunta %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Solo rellene esta sección si ha marcado al menos una de estas opciones en la Pregunta %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Solo rellene esta sección si ha respondido a la Pregunta %{question}, pero con ninguna de: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Solo rellene esta sección si su respuesta a la Pregunta %{question} fue una de: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Solo rellene esta sección si ha respondido a la Pregunta %{question}.
+      logic_show_section_if_ticked_option: Solo rellene esta sección si ha marcado <strong>%{option}</strong> en la Pregunta %{question}.
       matrix_print_description: Para cada fila, marca un círculo con una cruz para indicar tu preferencia.
       multipoint_print_description: Por favor, dibuja una X en el mapa de abajo para cada ubicación que quieras añadir.
       optional: opcional
@@ -427,6 +445,15 @@ es-CL:
       manual_votes: Votos offline
       neutral_reactions_count: Pasar
       participants: Participantes
+      participation_device_browser: Navegador del participante
+      participation_device_hash: ID de dispositivo del participante
+      participation_device_os: Sistema operativo del participante
+      participation_device_type: Tipo de dispositivo del participante
+      participation_location_city: Ciudad del participante
+      participation_location_country: País del participante
+      participation_location_latitude: Latitud del participante
+      participation_location_longitude: Longitud del participante
+      participation_location_region: Región del participante
       picks: Recoge
       project: Proyecto
       published_at: Publicado en
@@ -437,3 +464,4 @@ es-CL:
       title: Nombre
       user_data: Datos del usuario
       votes_count: Votos
+    no_phase_sheet: Sin fase

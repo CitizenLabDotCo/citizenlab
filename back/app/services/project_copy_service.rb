@@ -245,6 +245,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
           }
         end
       }
+      yml_custom_field.merge!(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES) if field.point? && !@include_ideas
       store_ref yml_custom_field, field.id, :custom_field
       yml_custom_field
     end
@@ -382,6 +383,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
       'internal_role' => @project.internal_role,
       'listed' => @project.listed,
       'track_participation_location' => @project.track_participation_location,
+      'track_participation_device' => @project.track_participation_device,
       'space_id' => @local_copy ? @project.space_id : nil
     }
     yml_project['slug'] = new_slug if new_slug.present?

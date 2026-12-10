@@ -187,6 +187,24 @@ en-CA:
       logic_if_not_answered_go_to: If you did not answer Question %{question}, go to <strong>%{section}</strong> next.
       logic_no_further_questions: Based on your responses, you <strong>do not</strong> need to answer any further questions.
       logic_section: Section %{letter}
+      logic_show_question_if_absent: Only answer this question if you <strong>did not</strong> answer Question %{question}.
+      logic_show_question_if_answered_option: Only answer this question if you answered <strong>%{option}</strong> for Question %{question}.
+      logic_show_question_if_answered_other_than_option: Only answer this question if you answered Question %{question}, but <strong>not</strong> with <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Only answer this question if you checked all of these for Question %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Only answer this question if you ticked at least one of these for Question %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Only answer this question if you answered Question %{question}, but with none of: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Only answer this question if your answer to Question %{question} was one of: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Only answer this question if you answered Question %{question}.
+      logic_show_question_if_ticked_option: Only answer this question if you checked <strong>%{option}</strong> for Question %{question}.
+      logic_show_section_if_absent: Only fill in this section if you <strong>did not</strong> answer Question %{question}.
+      logic_show_section_if_answered_option: Only fill in this section if you answered <strong>%{option}</strong> for Question %{question}.
+      logic_show_section_if_answered_other_than_option: Only fill in this section if you answered Question %{question}, but <strong>not</strong> with <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Only fill in this section if you checked all of these for Question %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Only fill in this section if you checked at least one of these for Question %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Only fill in this section if you answered Question %{question}, but with none of: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Only fill in this section if your answer to Question %{question} was one of: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Only fill in this section if you answered Question %{question}.
+      logic_show_section_if_ticked_option: Only fill in this section if you checked <strong>%{option}</strong> for Question %{question}.
       matrix_print_description: For each row, mark one circle with a cross to indicate your preference.
       multipoint_print_description: Please draw an X on the map below for each location you want to add.
       optional: optional
@@ -440,6 +458,15 @@ en-CA:
       manual_votes: Offline votes
       neutral_reactions_count: Unsure
       participants: Participants
+      participation_device_browser: Participant browser
+      participation_device_hash: Participant device ID
+      participation_device_os: Participant operating system
+      participation_device_type: Participant device type
+      participation_location_city: Participant city
+      participation_location_country: Participant country
+      participation_location_latitude: Participant latitude
+      participation_location_longitude: Participant longitude
+      participation_location_region: Participant region
       picks: Picks
       project: Project
       published_at: Published at
@@ -450,3 +477,4 @@ en-CA:
       title: Title
       user_data: User data
       votes_count: Votes
+    no_phase_sheet: No phase

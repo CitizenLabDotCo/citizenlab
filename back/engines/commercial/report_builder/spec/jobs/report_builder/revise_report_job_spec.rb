@@ -91,11 +91,20 @@ RSpec.describe ReportBuilder::ReviseReportJob do
       expect(job.tracker.reload).to be_completed
     end
 
+    it 'adds the change to the version history as made by the AI for the admin' do
+      stub_revision({ layout: revised_layout, reply: 'Trimmed the summary.' })
+
+      enqueue_job.perform_now
+
+      expect(report.edits.sole).to have_attributes(user: owner, source: 'ai', kind: 'content')
+    end
+
     it 'answers without touching the report when nothing was asked to change' do
       stub_revision({ layout: nil, reply: 'The chart shows weekly participants.' })
       job = enqueue_job
 
       expect { job.perform_now }.not_to change { report.reload.layout.craftjs_json }
+      expect(report.edits).to be_empty
 
       expect(shown.last.content).to eq 'The chart shows weekly participants.'
     end

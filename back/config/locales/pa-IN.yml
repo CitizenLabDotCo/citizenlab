@@ -187,6 +187,24 @@ pa-IN:
       logic_if_not_answered_go_to: ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਨਹੀਂ ਦਿੱਤਾ ਹੈ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
       logic_no_further_questions: ਤੁਹਾਡੇ ਜਵਾਬਾਂ ਦੇ ਅਧਾਰ 'ਤੇ, ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਹੋਰ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
       logic_section: ਸੈਕਸ਼ਨ %{letter}
+      logic_show_question_if_absent: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ <strong>ਨਹੀਂ</strong> ਦਿੱਤਾ ਹੈ।
+      logic_show_question_if_answered_option: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ <strong>%{option}</strong> ਉੱਤਰ ਦਿੱਤਾ ਹੈ।
+      logic_show_question_if_answered_other_than_option: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ, ਪਰ <strong>%{option}</strong> ਨਾਲ <strong>ਨਹੀਂ</strong>।
+      logic_show_question_if_contains_all: "ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਇਹਨਾਂ ਸਾਰਿਆਂ 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ: <strong>%{options}</strong>।"
+      logic_show_question_if_contains_any: 'ਇਸ ਸਵਾਲ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਲਈ ਇਹਨਾਂ ਵਿੱਚੋਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਨੂੰ ਚੁਣਿਆ ਹੈ: <strong>%{options}</strong>।'
+      logic_show_question_if_none_of: 'ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਨਾਲ ਵੀ ਨਹੀਂ: <strong>%{options}</strong>।'
+      logic_show_question_if_one_of: 'ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਉੱਤਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਸੀ: <strong>%{options}</strong>।'
+      logic_show_question_if_present: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ।
+      logic_show_question_if_ticked_option: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ <strong>%{option}</strong> 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ।
+      logic_show_section_if_absent: ਇਹ ਭਾਗ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਦਾ ਉੱਤਰ <strong>ਨਹੀਂ</strong> ਦਿੱਤਾ ਹੈ।
+      logic_show_section_if_answered_option: ਇਹ ਭਾਗ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਲਈ <strong>%{option}</strong> ਉੱਤਰ ਦਿੱਤਾ ਹੈ।
+      logic_show_section_if_answered_other_than_option: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ, ਪਰ <strong>%{option}</strong> ਨਾਲ <strong>ਨਹੀਂ</strong>।
+      logic_show_section_if_contains_all: "ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਇਹਨਾਂ ਸਾਰਿਆਂ 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ: <strong>%{options}</strong>।"
+      logic_show_section_if_contains_any: "ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਇਹਨਾਂ ਵਿੱਚੋਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ: <strong>%{options}</strong>।"
+      logic_show_section_if_none_of: 'ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਨਾਲ ਵੀ ਨਹੀਂ: <strong>%{options}</strong>।'
+      logic_show_section_if_one_of: 'ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਉੱਤਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਸੀ: <strong>%{options}</strong>।'
+      logic_show_section_if_present: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ।
+      logic_show_section_if_ticked_option: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ <strong>%{option}</strong> 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ।
       matrix_print_description: ਹਰੇਕ ਕਤਾਰ ਲਈ, ਆਪਣੀ ਪਸੰਦ ਨੂੰ ਦਰਸਾਉਣ ਲਈ ਇੱਕ ਚੱਕਰ ਨੂੰ ਕਰਾਸ ਨਾਲ ਚਿੰਨ੍ਹਿਤ ਕਰੋ।
       multipoint_print_description: ਕਿਰਪਾ ਕਰਕੇ ਹਰੇਕ ਥਾਂ ਲਈ ਹੇਠਾਂ ਦਿੱਤੇ ਨਕਸ਼ੇ 'ਤੇ ਇੱਕ X ਬਣਾਓ ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਜੋੜਨਾ ਚਾਹੁੰਦੇ ਹੋ।
       optional: ਵਿਕਲਪਿਕ
@@ -440,6 +458,15 @@ pa-IN:
       manual_votes: ਔਫਲਾਈਨ ਵੋਟਾਂ
       neutral_reactions_count: ਅਨਿਸ਼ਚਿਤ
       participants: ਭਾਗ ਲੈਣ ਵਾਲੇ
+      participation_device_browser: ਭਾਗੀਦਾਰ ਦਾ ਬ੍ਰਾਊਜ਼ਰ
+      participation_device_hash: ਭਾਗੀਦਾਰ ਦੀ ਡਿਵਾਈਸ ਆਈਡੀ
+      participation_device_os: ਭਾਗੀਦਾਰ ਦਾ ਓਪਰੇਟਿੰਗ ਸਿਸਟਮ
+      participation_device_type: ਭਾਗੀਦਾਰ ਦੇ ਡਿਵਾਈਸ ਦੀ ਕਿਸਮ
+      participation_location_city: ਭਾਗੀਦਾਰ ਦਾ ਸ਼ਹਿਰ
+      participation_location_country: ਭਾਗੀਦਾਰ ਦਾ ਦੇਸ਼
+      participation_location_latitude: ਭਾਗੀਦਾਰ ਦਾ ਵਿਥਕਾਰ
+      participation_location_longitude: ਭਾਗੀਦਾਰ ਦਾ ਲੰਬਕਾਰ
+      participation_location_region: ਭਾਗੀਦਾਰ ਦਾ ਖੇਤਰ
       picks: ਪਿਕਸ
       project: ਪ੍ਰੋਜੈਕਟ
       published_at: "'ਤੇ ਪ੍ਰਕਾਸ਼ਿਤ"
@@ -450,3 +477,4 @@ pa-IN:
       title: ਸਿਰਲੇਖ
       user_data: ਉਪਭੋਗਤਾ ਡੇਟਾ
       votes_count: ਵੋਟਾਂ
+    no_phase_sheet: ਕੋਈ ਪੜਾਅ ਨਹੀਂ

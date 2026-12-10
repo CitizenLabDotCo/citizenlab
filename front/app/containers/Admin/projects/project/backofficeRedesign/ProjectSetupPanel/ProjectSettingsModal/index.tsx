@@ -159,9 +159,17 @@ const ProjectSettingsModal = ({ project, opened, onClose }: Props) => {
           currentSlug={project.attributes.slug}
           showSlugErrorMessage={showSlugErrorMessage}
           apiErrors={apiErrors}
+          trackParticipationLocation={projectAttrs.track_participation_location}
+          trackParticipationDevice={projectAttrs.track_participation_device}
           onTitleChange={(title_multiloc) => applyDiff({ title_multiloc })}
           onContextChange={handleContextChange}
           onSlugChange={handleSlugChange}
+          onTrackParticipationLocationChange={(track_participation_location) =>
+            applyDiff({ track_participation_location })
+          }
+          onTrackParticipationDeviceChange={(track_participation_device) =>
+            applyDiff({ track_participation_device })
+          }
         />
       ),
     },

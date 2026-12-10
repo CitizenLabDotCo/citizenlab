@@ -187,6 +187,24 @@ fr-FR:
       logic_if_not_answered_go_to: Si vous n'avez pas répondu à la question %{question}, passez ensuite à <strong>%{section}</strong>.
       logic_no_further_questions: D'après vos réponses précédentes, vous avez terminé. Merci de ne pas remplir le reste du formulaire.
       logic_section: Section %{letter}
+      logic_show_question_if_absent: Ne répondez à cette question que si vous n'avez <strong>pas</strong> répondu à la question %{question}.
+      logic_show_question_if_answered_option: Ne répondez à cette question que si vous avez répondu <strong>%{option}</strong> à la question %{question}.
+      logic_show_question_if_answered_other_than_option: Ne répondez à cette question que si vous avez répondu à la question %{question}, mais <strong>pas</strong> par <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Ne répondez à cette question que si vous avez coché toutes ces options pour la question %{question} : <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: "Ne répondez à cette question que si vous avez coché au moins l'une de ces options pour la Question %{question} : <strong>%{options}</strong>."
+      logic_show_question_if_none_of: 'Ne répondez à cette question que si vous avez répondu à la question %{question}, mais par aucune des suivantes : <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: "Ne répondez à cette question que si votre réponse à la question %{question} était l'une des suivantes : <strong>%{options}</strong>."
+      logic_show_question_if_present: Ne répondez à cette question que si vous avez répondu à la question %{question}.
+      logic_show_question_if_ticked_option: Ne répondez à cette question que si vous avez coché <strong>%{option}</strong> pour la question %{question}.
+      logic_show_section_if_absent: Ne remplissez cette section que si vous <strong>n'avez pas</strong> répondu à la Question %{question}.
+      logic_show_section_if_answered_option: Ne remplissez cette section que si vous avez répondu <strong>%{option}</strong> à la Question %{question}.
+      logic_show_section_if_answered_other_than_option: Ne remplissez cette section que si vous avez répondu à la question %{question}, mais <strong>pas</strong> par <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Ne remplissez cette section que si vous avez coché toutes ces options pour la question %{question} : <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: "Ne remplissez cette section que si vous avez coché au moins l'une des options suivantes pour la question %{question} : <strong>%{options}</strong>."
+      logic_show_section_if_none_of: 'Ne remplissez cette section que si vous avez répondu à la question %{question}, mais par aucune des suivantes : <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: "Ne remplissez cette section que si votre réponse à la question %{question} était l'une des suivantes : <strong>%{options}</strong>."
+      logic_show_section_if_present: Ne remplissez cette section que si vous avez répondu à la question %{question}.
+      logic_show_section_if_ticked_option: Ne remplissez cette section que si vous avez coché <strong>%{option}</strong> pour la question %{question}.
       matrix_print_description: Pour chaque ligne, cochez un cercle avec une croix pour indiquer votre préférence.
       multipoint_print_description: Veuillez dessiner une croix sur la carte ci-dessous pour chaque adresse que vous souhaitez ajouter.
       optional: optionnel
@@ -441,6 +459,15 @@ fr-FR:
       manual_votes: Votes hors ligne
       neutral_reactions_count: Incertain(e)
       participants: Participants
+      participation_device_browser: Navigateur du participant
+      participation_device_hash: Identifiant d'appareil du participant
+      participation_device_os: Système d'exploitation du participant
+      participation_device_type: Type d'appareil du participant
+      participation_location_city: Ville du participant
+      participation_location_country: Pays du participant
+      participation_location_latitude: Latitude du participant
+      participation_location_longitude: Longitude du participant
+      participation_location_region: Région du participant
       picks: Choix
       project: Projet
       published_at: Publié le
@@ -451,3 +478,4 @@ fr-FR:
       title: Titre
       user_data: Données utilisateur
       votes_count: Votes
+    no_phase_sheet: Sans phase

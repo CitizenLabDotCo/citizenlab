@@ -65,31 +65,7 @@ resource 'Idea Custom Fields' do
         expect(logic_of(page1)).to eq({ 'jumps' => page1_jumps })
         expect(logic_of(page2)).to eq({ 'next' => 'end' })
         expect(logic_of(select_field)).to eq({})
-      end
-
-      example 'Returns the logic program, with answer keys, for survey pages loaded before the release', document: false do
-        do_request(public_fields: true)
-
-        assert_status 200
-        expect(json_response_body.dig(:meta, :logic_program)).to eq({
-          pages: [
-            {
-              id: page1.id,
-              fields: [select_field.id, scale_field.id],
-              jumps: [
-                { when: { field: select_field.id, op: 'none_of', value: ['cat'] }, goto: form_end.id },
-                { when: { field: scale_field.id, op: 'eq', value: 2 }, goto: form_end.id },
-                { when: { field: select_field.id, op: 'one_of', value: ['cat'] }, goto: page3.id },
-                { when: { field: scale_field.id, op: 'absent' }, goto: page3.id },
-                { when: { field: select_field.id, op: 'absent' }, goto: page2.id }
-              ]
-            },
-            { id: page2.id, fields: [], next: form_end.id },
-            { id: page3.id, fields: [] },
-            { id: form_end.id, fields: [] }
-          ],
-          fields: { select_field.id.to_sym => { required: false }, scale_field.id.to_sym => { required: false } }
-        })
+        expect(json_response_body).not_to have_key(:meta)
       end
 
       example 'Returns the options of each question with their ids and keys, for the logic', document: false do

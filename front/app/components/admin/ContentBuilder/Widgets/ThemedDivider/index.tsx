@@ -1,21 +1,29 @@
-import React from 'react';
+import React, { ComponentType } from 'react';
 
 import { Box } from '@citizenlab/cl2-component-library';
 
-import useWidgetTheme from 'hooks/useWidgetTheme';
+import useWidgetTheme, { WidgetTheme } from 'hooks/useWidgetTheme';
 
 import { BUILDER_CONTENT_MAX_WIDTH } from 'components/admin/ContentBuilder/constants';
 import useCraftComponentDefaultPadding from 'components/admin/ContentBuilder/useCraftComponentDefaultPadding';
 
-import THEMED_DIVIDER_LAYOUTS from './layouts';
+import Calm from './Calm';
+import Civic from './Civic';
+import Friendly from './Friendly';
 import messages from './messages';
+
+const LAYOUTS: Record<WidgetTheme, ComponentType> = {
+  friendly: Friendly,
+  calm: Calm,
+  civic: Civic,
+};
 
 // Every public builder must resolve this widget: a saved layout naming a widget
 // its builder does not know fails to load.
 const ThemedDivider = () => {
   const widgetTheme = useWidgetTheme();
   const padding = useCraftComponentDefaultPadding();
-  const Layout = THEMED_DIVIDER_LAYOUTS[widgetTheme];
+  const Layout = LAYOUTS[widgetTheme];
 
   // At least 24px tall, so a thin theme is easy to click and drag in the builder. It applies
   // on published pages too, so the builder shows what visitors see.

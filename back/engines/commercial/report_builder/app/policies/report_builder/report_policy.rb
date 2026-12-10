@@ -76,6 +76,7 @@ module ReportBuilder
     alias copy? write?
     alias update? write?
     alias destroy? write?
+    alias edits? write?
 
     # Composing the report with an LLM. Everything write? requires, plus the feature
     # flag and a project to report on: the composer only knows how to write about a

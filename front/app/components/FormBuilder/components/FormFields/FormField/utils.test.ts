@@ -68,4 +68,29 @@ describe('buildFieldCopy', () => {
     expect(copy).not.toHaveProperty('options');
     expect(copy).not.toHaveProperty('matrix_statements');
   });
+
+  it('turns a point question into a multipoint question limited to one location', () => {
+    const point = makeCustomField({ id: 'p', input_type: 'point' });
+
+    expect(buildFieldCopy(point, 'copy')).toMatchObject({
+      input_type: 'multipoint',
+      select_count_enabled: true,
+      maximum_select_count: 1,
+      minimum_select_count: undefined,
+    });
+  });
+
+  it('keeps a multipoint question as it is', () => {
+    const multipoint = makeCustomField({
+      id: 'mp',
+      input_type: 'multipoint',
+      select_count_enabled: true,
+      maximum_select_count: 3,
+    });
+
+    expect(buildFieldCopy(multipoint, 'copy')).toMatchObject({
+      input_type: 'multipoint',
+      maximum_select_count: 3,
+    });
+  });
 });

@@ -308,6 +308,10 @@ namespace :cl2_back do
           enabled: false,
           allowed: false
         },
+        participation_device_tracking: {
+          enabled: false,
+          allowed: false
+        },
         spaces: {
           enabled: true,
           allowed: true
@@ -342,6 +346,10 @@ namespace :cl2_back do
           enabled: false,
           allowed: true
         },
+        advanced_survey_logic: {
+          enabled: true,
+          allowed: true
+        },
         userjot: {
           enabled: true,
           allowed: true
@@ -349,7 +357,7 @@ namespace :cl2_back do
         themed_widgets: {
           enabled: true,
           allowed: true,
-          widget_theme: 'editorial'
+          widget_theme: 'friendly'
         }
       }
     )

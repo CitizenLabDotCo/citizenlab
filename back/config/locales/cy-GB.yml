@@ -191,6 +191,24 @@ cy-GB:
       logic_if_not_answered_go_to: Os na wnaethoch chi ateb Cwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
       logic_no_further_questions: Yn seiliedig ar eich ymatebion, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
       logic_section: Adran %{letter}
+      logic_show_question_if_absent: Atebwch y cwestiwn hwn dim ond os <strong>na wnaethoch</strong> ateb Cwestiwn %{question}.
+      logic_show_question_if_answered_option: Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb <strong>%{option}</strong> ar gyfer Cwestiwn %{question}.
+      logic_show_question_if_answered_other_than_option: Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}, ond <strong>nid</strong> gyda <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: "Atebwch y cwestiwn hwn dim ond os gwnaethoch dicio pob un o'r rhain ar gyfer Cwestiwn %{question}: <strong>%{options}</strong>."
+      logic_show_question_if_contains_any: "Dim ond os gwnaethoch dicio o leiaf un o'r rhain ar gyfer Cwestiwn %{question} y dylech ateb y cwestiwn hwn: <strong>%{options}</strong>."
+      logic_show_question_if_none_of: 'Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}, ond heb ddim un o: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Atebwch y cwestiwn hwn dim ond os oedd eich ateb i Gwestiwn %{question} yn un o: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}.
+      logic_show_question_if_ticked_option: Atebwch y cwestiwn hwn dim ond os gwnaethoch dicio <strong>%{option}</strong> ar gyfer Cwestiwn %{question}.
+      logic_show_section_if_absent: Dim ond os <strong>na wnaethoch</strong> ateb Cwestiwn %{question} y dylech lenwi'r adran hon.
+      logic_show_section_if_answered_option: Dim ond os gwnaethoch ateb <strong>%{option}</strong> ar gyfer Cwestiwn %{question} y dylech lenwi'r adran hon.
+      logic_show_section_if_answered_other_than_option: Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}, ond <strong>nid</strong> gyda <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: "Llenwch yr adran hon dim ond os gwnaethoch dicio pob un o'r rhain ar gyfer Cwestiwn %{question}: <strong>%{options}</strong>."
+      logic_show_section_if_contains_any: "Llenwch yr adran hon dim ond os gwnaethoch dicio o leiaf un o'r rhain ar gyfer Cwestiwn %{question}: <strong>%{options}</strong>."
+      logic_show_section_if_none_of: 'Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}, ond heb ddim un o: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Llenwch yr adran hon dim ond os oedd eich ateb i Gwestiwn %{question} yn un o: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}.
+      logic_show_section_if_ticked_option: Llenwch yr adran hon dim ond os gwnaethoch dicio <strong>%{option}</strong> ar gyfer Cwestiwn %{question}.
       matrix_print_description: Ar gyfer pob rhes, marciwch un cylch gyda chroes i nodi eich dewis.
       multipoint_print_description: Lluniwch X ar y map isod ar gyfer pob lleoliad rydych chi am ei ychwanegu.
       optional: dewisol
@@ -444,6 +462,15 @@ cy-GB:
       manual_votes: Pleidleisiau all-lein
       neutral_reactions_count: Ansicr
       participants: Cyfranogwyr
+      participation_device_browser: Porwr y cyfranogwr
+      participation_device_hash: ID dyfais y cyfranogwr
+      participation_device_os: System weithredu y cyfranogwr
+      participation_device_type: Math o ddyfais y cyfranogwr
+      participation_location_city: Dinas y cyfranogwr
+      participation_location_country: Gwlad y cyfranogwr
+      participation_location_latitude: Lledred y cyfranogwr
+      participation_location_longitude: Hydred y cyfranogwr
+      participation_location_region: Rhanbarth y cyfranogwr
       picks: Picks
       project: Prosiect
       published_at: Cyhoeddwyd yn
@@ -454,3 +481,4 @@ cy-GB:
       title: Teitl
       user_data: Data defnyddwyr
       votes_count: Pleidleisiau
+    no_phase_sheet: Dim cyfnod
