@@ -118,7 +118,7 @@ const customPageLayout = (
 ) => regionLayout('CustomPageRoot', 'CustomPageBody', text, widget);
 
 const impactStats = (props: Record<string, unknown>) => ({
-  name: 'ThemedImpactStats',
+  name: 'ThemedImpactStats' as const,
   props,
 });
 
@@ -304,7 +304,7 @@ describe('Themed widgets', () => {
       });
     });
 
-    it('is added from the toolbox and counts the project whose page it is on', () => {
+    it('is added from the toolbox, counts the project whose page it is on, and shows the colour picked', () => {
       if (!project) throw new Error('project not created');
 
       stubThemedWidgets({});
@@ -322,6 +322,12 @@ describe('Themed widgets', () => {
         'contain',
         'The figures count this project.'
       );
+      cy.get('#e2e-content-builder-settings fieldset')
+        .contains('label', 'Dark')
+        .click();
+      cy.get('#e2e-content-builder-settings input[value="dark"]').should(
+        'be.checked'
+      );
       cy.get('#e2e-content-builder-topbar-save').click();
       cy.wait('@saveLayout');
 
@@ -333,6 +339,13 @@ describe('Themed widgets', () => {
         .should('contain', 'scope_type=project')
         .and('contain', `scope_id=${project.id}`);
       cy.get('[data-cy="e2e-themed-impact-stats"]').should('be.visible');
+      // Dark draws the panel in Primary Deep, which is always dark whatever the colour.
+      cy.get('[data-cy="e2e-themed-impact-stats-friendly"] > div')
+        .should('have.css', 'background-color')
+        .then((background) => {
+          const channels = String(background).match(/\d+/g)?.map(Number) ?? [];
+          expect(Math.max(...channels.slice(0, 3))).to.be.lessThan(100);
+        });
     });
 
     it('counts a folder picked on a custom page', () => {
