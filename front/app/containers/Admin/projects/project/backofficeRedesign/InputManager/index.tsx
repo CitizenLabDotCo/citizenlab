@@ -117,7 +117,11 @@ const InputManager = ({ project, phase }: Props) => {
   });
   const { data: filteredCounts } = useIdeasFilterCounts(filterParameters);
   const { data: phases } = usePhases(project.id);
-  const counts = usePhaseCounts(scope);
+  const {
+    counts,
+    failed: countsFailed,
+    retry: retryCounts,
+  } = usePhaseCounts(scope);
   const { statuses, tagOptions } = usePickerOptions(type, project.id);
   const presets = useStatPresets({ type, phase, counts, statuses });
   const activePreset = presets.find((preset) =>
@@ -193,8 +197,9 @@ const InputManager = ({ project, phase }: Props) => {
   const listBody = getListBody(counts?.total, hasFilters, pageIdeas.length);
 
   // Without the counts, an empty phase would first show the full list with
-  // "no results" before switching to its empty view.
-  if (!counts && !hasFilters && !isError) {
+  // "no results" before switching to its empty view. Counts that failed get
+  // their own error in the side column, so the list still shows.
+  if (!counts && !hasFilters && !isError && !countsFailed) {
     return <ManageSkeleton />;
   }
 
@@ -224,6 +229,8 @@ const InputManager = ({ project, phase }: Props) => {
           project={project}
           phase={phase}
           counts={counts}
+          countsFailed={countsFailed}
+          onRetryCounts={retryCounts}
           statuses={statuses}
           selectedIds={selection.selectedIds}
           filters={filters}
@@ -255,6 +262,7 @@ const InputManager = ({ project, phase }: Props) => {
           // The current page may be gone after the delete.
           setPage(1);
         }}
+        onDeselect={selection.deselect}
         selectAllFailed={selection.selectAllFailed}
         searchTerm={searchTerm}
         onSearch={setSearchTerm}

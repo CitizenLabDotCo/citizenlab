@@ -56,6 +56,18 @@ describe('defaultNewPhaseDates', () => {
     ).toBe('2027-01-10T23:00:00.000Z');
   });
 
+  it('starts the next day when the last phase ends during the day', () => {
+    expect(
+      defaultNewPhaseDates({
+        // 10 January 15:30 in Brussels.
+        phases: [phase('2027-01-10T14:30:00.000Z')],
+        standalone: false,
+        timeZone,
+        now,
+      }).start_at
+    ).toBe('2027-01-10T23:00:00.000Z');
+  });
+
   it('starts tomorrow when every phase has ended', () => {
     expect(
       defaultNewPhaseDates({

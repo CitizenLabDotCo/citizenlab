@@ -672,9 +672,14 @@ export default defineMessages({
       other {This update goes to {count, plural, one {# input} other {# inputs}}}
     }`,
   },
-  batchPostUpdateFailed: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostUpdateFailed',
-    defaultMessage: 'Could not post on {failed} of {total}. Please try again.',
+  countsLoadFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.countsLoadFailed',
+    defaultMessage: 'Could not load these counts.',
+  },
+  batchPostUpdateFailedKept: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostUpdateFailedKept',
+    defaultMessage:
+      'Could not post on {failed} of {total}. Those are still selected and your update is kept, so you can send it again.',
   },
   officialUpdate: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdate',

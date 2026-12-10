@@ -10,6 +10,7 @@ import useAddInternalCommentToIdea from 'api/internal_comments/useAddInternalCom
 import useAuthUser from 'api/me/useAuthUser';
 
 import Avatar from 'components/Avatar';
+import { useCommentDraft } from 'components/PostShowComponents/Comments/commentDrafts';
 import LazyPanelFormButtons from 'components/PostShowComponents/Comments/CommentForm/LazyPanelFormButtons';
 import panelStyles from 'components/PostShowComponents/Comments/commentsPanel.module.css';
 import {
@@ -99,10 +100,12 @@ const InternalParentCommentForm = ({ ideaId, className }: Props) => {
   } = useAddInternalCommentToIdea();
 
   const textareaElement = useRef<HTMLTextAreaElement | null>(null);
-  const [inputValue, setInputValue] = useState('');
+  const [inputValue, setInputValue] = useCommentDraft('internal');
   const [focused, setFocused] = useState(false);
   const [hasApiError, setHasApiError] = useState(false);
-  const [hasEmptyError, setHasEmptyError] = useState(true);
+  const [hasEmptyError, setHasEmptyError] = useState(
+    () => inputValue.trim().length < 1
+  );
   const { data: idea } = useIdeaById(ideaId);
   const projectId = idea ? idea.data.relationships.project.data.id : null;
 

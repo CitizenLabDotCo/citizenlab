@@ -19,19 +19,38 @@ import messages from '../messages';
 import styles from './OfficialUpdatePopover.module.css';
 import 'design-system/tokens.css';
 
+export interface OfficialUpdateDraft {
+  body: Multiloc;
+  author: Multiloc;
+}
+
+export const EMPTY_UPDATE_DRAFT: OfficialUpdateDraft = { body: {}, author: {} };
+
 interface Props {
   inputTerm: string;
   count: number;
+  // Held above the batch bar, which unmounts while the result shows, so an
+  // update that failed on some inputs can be sent to those again.
+  draft: OfficialUpdateDraft;
+  onDraftChange: (draft: OfficialUpdateDraft) => void;
   onSend: (bodyMultiloc: Multiloc, authorMultiloc: Multiloc) => void;
 }
 
-const OfficialUpdatePopover = ({ inputTerm, count, onSend }: Props) => {
+const OfficialUpdatePopover = ({
+  inputTerm,
+  count,
+  draft,
+  onDraftChange,
+  onSend,
+}: Props) => {
   const { formatMessage } = useIntl();
   const locale = useLocale();
   const locales = useAppConfigurationLocales();
   const [isOpen, setIsOpen] = useState(false);
-  const [body, setBody] = useState<Multiloc>({});
-  const [author, setAuthor] = useState<Multiloc>({});
+  const { body, author } = draft;
+  const setBody = (next: Multiloc) => onDraftChange({ ...draft, body: next });
+  const setAuthor = (next: Multiloc) =>
+    onDraftChange({ ...draft, author: next });
   const label = formatMessage(messages.officialUpdate);
 
   // Only the languages with text are sent, trimmed.
@@ -54,9 +73,8 @@ const OfficialUpdatePopover = ({ inputTerm, count, onSend }: Props) => {
         ? sentAuthor
         : { [locale]: formatMessage(messages.officialUpdateDefaultAuthor) }
     );
+    // The draft is cleared once the update reached every input.
     setIsOpen(false);
-    setBody({});
-    setAuthor({});
   };
 
   return (

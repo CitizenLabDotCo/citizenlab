@@ -28,6 +28,7 @@ import { canModerateProject } from 'utils/permissions/rules/projectPermissions';
 import { useLocation } from 'utils/router';
 import { weglotTranslateSubmission } from 'utils/weglot';
 
+import { useCommentDraft } from '../../commentDrafts';
 import Actions from '../../CommentForm/Actions';
 import panelStyles from '../../commentsPanel.module.css';
 import {
@@ -97,7 +98,7 @@ const ParentCommentForm = ({
     useAddCommentToIdea();
 
   const textareaElement = useRef<HTMLTextAreaElement | null>(null);
-  const [inputValue, setInputValue] = useState('');
+  const [inputValue, setInputValue] = useCommentDraft('public');
   const [focused, setFocused] = useState(false);
   const [commentCancelledMessage, setCommentCancelledMessage] = useState('');
   const [hasApiError, setHasApiError] = useState(false);

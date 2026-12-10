@@ -29,6 +29,8 @@ interface Props {
   project: IProjectData;
   phase: IPhaseData;
   counts: PhaseCounts | undefined;
+  countsFailed: boolean;
+  onRetryCounts: () => void;
   statuses: IIdeaStatusData[];
   selectedIds: string[];
   filters: ManagerFilters;
@@ -40,6 +42,8 @@ const SideColumn = ({
   project,
   phase,
   counts,
+  countsFailed,
+  onRetryCounts,
   statuses,
   selectedIds,
   filters,
@@ -65,6 +69,8 @@ const SideColumn = ({
         type={type}
         phase={phase}
         counts={counts}
+        countsFailed={countsFailed}
+        onRetryCounts={onRetryCounts}
         statuses={statuses}
         filters={filters}
         setFilters={setFilters}

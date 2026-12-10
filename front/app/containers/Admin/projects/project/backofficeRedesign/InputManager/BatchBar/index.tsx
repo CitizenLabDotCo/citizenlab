@@ -29,7 +29,9 @@ import useInputTermLabels from '../useInputTermLabels';
 import usePickerOptions from '../usePickerOptions';
 import { phaseIds, topicIds } from '../utils';
 
-import OfficialUpdatePopover from './OfficialUpdatePopover';
+import OfficialUpdatePopover, {
+  OfficialUpdateDraft,
+} from './OfficialUpdatePopover';
 import StatusPicker from './StatusPicker';
 import useBatchActions, { BatchAttribute } from './useBatchActions';
 import { BatchFeedback } from './useBatchFeedback';
@@ -42,6 +44,9 @@ interface Props {
   onFeedback: (feedback: BatchFeedback) => void;
   onClear: () => void;
   onDeleted: (ideaIds: string[]) => void;
+  onUpdatePosted: (postedIds: string[], allPosted: boolean) => void;
+  updateDraft: OfficialUpdateDraft;
+  onUpdateDraftChange: (draft: OfficialUpdateDraft) => void;
   selectAllFailed: boolean;
 }
 
@@ -68,6 +73,9 @@ const BatchBar = ({
   onFeedback,
   onClear,
   onDeleted,
+  onUpdatePosted,
+  updateDraft,
+  onUpdateDraftChange,
   selectAllFailed,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -97,6 +105,7 @@ const BatchBar = ({
       setDeleteModalOpen(false);
       onDeleted(ideaIds);
     },
+    onUpdatePosted,
   });
 
   const statusIds = (idea: IIdeaData) => {
@@ -202,6 +211,8 @@ const BatchBar = ({
         <OfficialUpdatePopover
           inputTerm={inputTerm}
           count={ideas.length}
+          draft={updateDraft}
+          onDraftChange={onUpdateDraftChange}
           onSend={postOfficialUpdate}
         />
 

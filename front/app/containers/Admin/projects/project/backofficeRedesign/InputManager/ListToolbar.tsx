@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState } from 'react';
 
 import ActionStatus from 'design-system/ActionStatus';
 import Text from 'design-system/Text';
@@ -10,6 +10,10 @@ import { ManagerType } from 'components/admin/PostManager';
 import { useIntl } from 'utils/cl-intl';
 
 import BatchBar from './BatchBar';
+import {
+  EMPTY_UPDATE_DRAFT,
+  OfficialUpdateDraft,
+} from './BatchBar/OfficialUpdatePopover';
 import { BatchAttribute } from './BatchBar/useBatchActions';
 import useBatchFeedback from './BatchBar/useBatchFeedback';
 import FilterMenu from './FilterMenu';
@@ -28,6 +32,7 @@ interface Props {
   onUpdated: (ideas: IIdeaData[], attribute: BatchAttribute) => void;
   onClearSelection: () => void;
   onDeleted: (ideaIds: string[]) => void;
+  onDeselect: (ideaIds: string[]) => void;
   selectAllFailed: boolean;
   searchTerm: string | undefined;
   onSearch: (term: string | null) => void;
@@ -44,6 +49,7 @@ const ListToolbar = ({
   onUpdated,
   onClearSelection,
   onDeleted,
+  onDeselect,
   selectAllFailed,
   searchTerm,
   onSearch,
@@ -53,6 +59,18 @@ const ListToolbar = ({
   const { formatMessage } = useIntl();
   const { inputTerm, termCount } = useInputTermLabels();
   const { feedback, setFeedback, dismiss } = useBatchFeedback();
+  const [updateDraft, setUpdateDraft] =
+    useState<OfficialUpdateDraft>(EMPTY_UPDATE_DRAFT);
+
+  // Sent to every input: the draft is done. Some failed: only those stay
+  // selected, with the draft, so sending again reaches just them.
+  const handleUpdatePosted = (postedIds: string[], allPosted: boolean) => {
+    if (allPosted) {
+      setUpdateDraft(EMPTY_UPDATE_DRAFT);
+    } else {
+      onDeselect(postedIds);
+    }
+  };
 
   return (
     <div className={styles.toolbar}>
@@ -71,6 +89,9 @@ const ListToolbar = ({
           onFeedback={setFeedback}
           onClear={onClearSelection}
           onDeleted={onDeleted}
+          onUpdatePosted={handleUpdatePosted}
+          updateDraft={updateDraft}
+          onUpdateDraftChange={setUpdateDraft}
           selectAllFailed={selectAllFailed}
         />
       ) : (

@@ -94,11 +94,13 @@ const DemographicsModal = ({ phaseId, actions, opened, onClose }: Props) => {
   const listQuestions = async (action: IPhasePermissionAction) =>
     (await fetchPermissionsPhaseCustomFields({ phaseId, action })).data;
 
-  // Makes the saved custom questions match the wanted ones.
+  // Makes the saved custom questions match the wanted ones. A question
+  // copied from the platform-wide ones keeps whether it is required.
   const syncQuestions = async (
     action: IPhasePermissionAction,
     permissionId: string,
-    wanted: string[]
+    wanted: string[],
+    requiredById: Map<string, boolean>
   ) => {
     const current = await listQuestions(action);
     const currentIds = current.map(
@@ -117,7 +119,7 @@ const DemographicsModal = ({ phaseId, actions, opened, onClose }: Props) => {
       if (currentIds.includes(customFieldId)) continue;
       await addQuestion({
         custom_field_id: customFieldId,
-        required: false,
+        required: requiredById.get(customFieldId) ?? false,
         phaseId,
         action,
       });
@@ -135,14 +137,20 @@ const DemographicsModal = ({ phaseId, actions, opened, onClose }: Props) => {
         const customAfterSave =
           (changes.custom_fields_behavior ?? savedBehavior) === 'custom';
         // Switching to custom questions starts from the questions shown,
-        // which until then are the platform-wide ones.
+        // which until then are the platform-wide ones, required or not.
+        const switchingToCustom = customAfterSave && savedBehavior !== 'custom';
+        const platformWide = switchingToCustom
+          ? await listQuestions(action)
+          : [];
+        const requiredById = new Map(
+          platformWide.map(({ relationships, attributes }) => [
+            relationships.custom_field.data.id,
+            attributes.required,
+          ])
+        );
         const wanted =
           stagedQuestions[action] ??
-          (customAfterSave && savedBehavior !== 'custom'
-            ? (await listQuestions(action)).map(
-                ({ relationships }) => relationships.custom_field.data.id
-              )
-            : undefined);
+          (switchingToCustom ? [...requiredById.keys()] : undefined);
         const changesSettings = Object.keys(changes).length > 0;
         if (!changesSettings && !wanted) continue;
 
@@ -156,7 +164,7 @@ const DemographicsModal = ({ phaseId, actions, opened, onClose }: Props) => {
           });
         }
         if (customAfterSave && wanted) {
-          await syncQuestions(action, saved.id, wanted);
+          await syncQuestions(action, saved.id, wanted, requiredById);
         }
       }
       await queryClient.invalidateQueries({
