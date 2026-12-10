@@ -1,6 +1,13 @@
 import { WidgetTheme } from 'hooks/useWidgetTheme';
 
-import { mix, WidgetPalette } from './palette';
+import { contrastRatio, mixInOklab } from 'utils/colorTones';
+
+import { WidgetPalette } from './palette';
+
+// The hex colour Chrome draws for color-mix(in oklab, …), so the Branding page can measure
+// it. The tones are always valid hex, so the fallback is never used.
+const mix = (color: string, share: number, background: string) =>
+  mixInOklab(color, share, background) ?? color;
 
 // The four colour combinations an admin picks per themed widget, all worked out from the
 // Branding colours. Unset, a widget takes its theme's default, so a theme change moves it.
@@ -36,7 +43,7 @@ type GreyShares = {
 };
 
 export type Surface = {
-  // Always a hex colour, so the Branding page can check contrast against it.
+  // All hex colours, so the Branding page can check contrast against them.
   panel: string;
   card: string;
   text: string;
@@ -126,3 +133,32 @@ export const getSurface = (
       : { eyebrow: 100, small: 80, heading: 100, line: 22 },
   };
 };
+
+// Civic divides its figures with hairlines; the other themes put them on cards.
+const HAS_CARDS: Record<WidgetTheme, boolean> = {
+  friendly: true,
+  calm: true,
+  civic: false,
+};
+
+// The lowest contrast of a grey over every combination, as the admin can pick any of them:
+// against the panel, and against the cards where the theme has them.
+export const lowestGreyContrast = (
+  palette: WidgetPalette,
+  widgetTheme: WidgetTheme,
+  grey: 'small' | 'heading'
+) =>
+  Math.min(
+    ...COLOR_SCHEMES.flatMap((scheme) => {
+      const { panel, card, text, greys } = getSurface(
+        palette,
+        widgetTheme,
+        scheme
+      );
+      const color = mix(text, greys[grey], panel);
+      // Headings sit on the panel only.
+      const backgrounds =
+        grey === 'small' && HAS_CARDS[widgetTheme] ? [panel, card] : [panel];
+      return backgrounds.map((background) => contrastRatio(color, background));
+    })
+  );

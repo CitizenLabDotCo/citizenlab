@@ -1,9 +1,12 @@
 import { WidgetTheme } from 'hooks/useWidgetTheme';
 
+import { contrastRatio } from 'utils/colorTones';
+
 import {
   COLOR_SCHEMES,
   DEFAULT_COLOR_SCHEMES,
   getSurface,
+  lowestGreyContrast,
   toColorScheme,
 } from './colorSchemes';
 import { getWidgetPalette } from './palette';
@@ -22,12 +25,14 @@ describe('toColorScheme', () => {
 });
 
 describe('getSurface', () => {
-  // The Branding page checks contrast against the panel, which needs a hex colour.
-  it('gives a hex panel for every theme and scheme', () => {
+  // The Branding page measures contrast against these, which needs hex colours.
+  it('gives a hex panel and card for every theme and scheme', () => {
     THEMES.forEach((widgetTheme) =>
       COLOR_SCHEMES.forEach((scheme) =>
-        expect(getSurface(palette, widgetTheme, scheme).panel).toMatch(
-          /^#[0-9a-f]{6}$/
+        (['panel', 'card'] as const).forEach((key) =>
+          expect(getSurface(palette, widgetTheme, scheme)[key]).toMatch(
+            /^#[0-9a-f]{6}$/
+          )
         )
       )
     );
@@ -54,5 +59,26 @@ describe('getSurface', () => {
       expect(surface.panel).toBe(palette.primary.deep);
       expect(surface.text).toBe(palette.onDeep);
     });
+  });
+});
+
+describe('lowestGreyContrast', () => {
+  // #595959 passes on every Soft tone, but its grey on Friendly's Light cards (Primary Soft)
+  // does not.
+  const grey = getWidgetPalette('#0a5159', '#008292', '#595959');
+  if (!grey) throw new Error('No palette');
+
+  it('finds a grey that fails in one combination only', () => {
+    expect(lowestGreyContrast(grey, 'friendly', 'small')).toBeLessThan(4.5);
+    const soft = getSurface(grey, 'friendly', 'soft');
+    expect(contrastRatio(grey.text, soft.panel)).toBeGreaterThan(4.5);
+  });
+
+  it('passes a dark text colour', () => {
+    THEMES.forEach((widgetTheme) =>
+      expect(lowestGreyContrast(palette, widgetTheme, 'small')).toBeGreaterThan(
+        4.5
+      )
+    );
   });
 });

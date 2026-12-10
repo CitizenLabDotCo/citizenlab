@@ -64,7 +64,11 @@ const ColorTones = ({ colors, widgetTheme }: Props) => {
       <Text mt="8px" mb="0px" color="textSecondary">
         <FormattedMessage {...messages.samplesCaption2} />
       </Text>
-      <ContrastChecks palette={palette} widgetTheme={widgetTheme} />
+      <ContrastChecks
+        palette={palette}
+        widgetPalette={widgetPalette}
+        widgetTheme={widgetTheme}
+      />
     </SectionField>
   );
 };

@@ -78,13 +78,13 @@ describe('Branding settings: widget theme', () => {
 
     // The save test leaves Calm saved, which adds checks of its own.
     cy.get('label[for="widget-theme-friendly"]').click();
-    // A light text colour is hard to read on the Soft tones.
+    // A light text colour is hard to read on the Soft tones, and its grey too.
     cy.get('#color-input-color_text').click();
     cy.get('.chrome-picker input').first().clear().type('eeeeee');
     cy.get('body').click('right');
 
     cy.get('[data-cy="e2e-color-tones"]')
-      .contains('1 check is below the minimum')
+      .contains('2 checks are below the minimum')
       .should('be.visible')
       .click();
     cy.get('[data-cy="e2e-color-tones"]')
@@ -103,13 +103,16 @@ describe('Branding settings: widget theme', () => {
       .should('contain', 'Participants');
     cy.get('[data-cy="e2e-color-tones"]').contains('Contrast checks').click();
     cy.get('[data-cy="e2e-color-tones"]')
-      .contains('tr', 'Grey heading words in the Calm theme')
+      .contains(
+        'tr',
+        'Grey heading words in the Calm theme, in every Color option'
+      )
       .should('contain', ': 1');
 
     cy.get('label[for="widget-theme-civic"]').click();
     cy.get('[data-cy="e2e-themed-impact-stats-civic"]').should('exist');
     cy.get('[data-cy="e2e-color-tones"]')
-      .contains('Grey heading words in the Calm theme')
+      .contains('Grey heading words in the Calm theme, in every Color option')
       .should('not.exist');
   });
 

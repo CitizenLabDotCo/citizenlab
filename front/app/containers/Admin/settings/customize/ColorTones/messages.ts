@@ -108,12 +108,13 @@ export default defineMessages({
     defaultMessage:
       '{count, plural, one {# check is} other {# checks are}} below the minimum',
   },
-  calmGreyText: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.calmGreyText',
-    defaultMessage: 'Grey text in the Calm theme',
+  greyText: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.greyText',
+    defaultMessage: 'Grey text in the widgets, in every Color option',
   },
-  calmGreyHeading: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.calmGreyHeading',
-    defaultMessage: 'Grey heading words in the Calm theme',
+  calmGreyHeading2: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.calmGreyHeading2',
+    defaultMessage:
+      'Grey heading words in the Calm theme, in every Color option',
   },
 });
