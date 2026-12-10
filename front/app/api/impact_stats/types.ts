@@ -39,5 +39,6 @@ export interface IImpactStats {
   };
 }
 
-// Why the figures cannot be shown. A project or folder in draft is `not_found` too.
+// Why the figures cannot be shown. A project or folder in draft, or one only some people can
+// see, is `not_found` too.
 export type ImpactStatsProblem = 'not_found' | 'feature_off' | 'failed';

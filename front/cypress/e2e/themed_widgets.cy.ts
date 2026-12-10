@@ -151,6 +151,7 @@ describe('Themed widgets', () => {
   let homepageLayout: Record<string, unknown> | undefined;
   let page: { id: string; slug: string } | undefined;
   let project: { id: string; slug: string } | undefined;
+  let restrictedProject: { id: string } | undefined;
   let folder: { id: string; slug: string } | undefined;
 
   // Created once, so a retried test reuses them instead of leaving one behind per attempt.
@@ -170,6 +171,11 @@ describe('Themed widgets', () => {
         slug: response.body.data.attributes.slug,
       };
     });
+    cy.apiCreateProject({ title: randomString(), visibleTo: 'admins' }).then(
+      (response) => {
+        restrictedProject = { id: response.body.data.id };
+      }
+    );
     cy.apiCreateFolder({ title: folderTitle }).then((response) => {
       folder = {
         id: response.body.data.id,
@@ -185,6 +191,7 @@ describe('Themed widgets', () => {
     }
     if (page) cy.apiRemoveCustomPage(page.id);
     if (project) cy.apiRemoveProject(project.id);
+    if (restrictedProject) cy.apiRemoveProject(restrictedProject.id);
     if (folder) cy.apiRemoveFolder(folder.id);
   });
 
@@ -457,6 +464,21 @@ describe('Themed widgets', () => {
       cy.setAdminLoginCookie();
       cy.visit(`/admin/custom-page-builder/pages/${page.id}`);
       cy.contains('can no longer be found').should('be.visible');
+    });
+
+    it('tells the builder when not everyone can see its project', () => {
+      if (!restrictedProject) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(
+        restrictedProject.id,
+        projectLayout(text, impactStats({ stats: [LIVE_STAT] }))
+      );
+      cy.setAdminLoginCookie();
+      cy.visit(`/admin/project-page-builder/projects/${restrictedProject.id}`);
+      cy.contains('only some people can see this project or folder').should(
+        'be.visible'
+      );
     });
   });
 });

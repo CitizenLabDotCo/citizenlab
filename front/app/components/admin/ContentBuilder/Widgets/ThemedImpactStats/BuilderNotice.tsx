@@ -17,7 +17,8 @@ interface Props {
 }
 
 // Why visitors do not see the widget. Shown in the builder only. The figures count only what
-// visitors can see, so a project or folder in draft is not found, even by an admin.
+// every visitor can see, so a project or folder in draft, or one only some people can see, is
+// not found, even by an admin. One the admin can load still exists, so it is one of those.
 const BuilderNotice = ({ scope, problem }: Props) => {
   const target = scope.status === 'ready' ? scope.scope : undefined;
   const notFound = problem === 'not_found';
@@ -36,6 +37,7 @@ const BuilderNotice = ({ scope, problem }: Props) => {
     if (problem === 'feature_off') return messages.featureOff;
     if (problem === 'failed') return messages.failed;
     if (status === 'draft') return messages.notPublished;
+    if (status) return messages.notVisibleToAll;
     return messages.notFound;
   };
 

@@ -103,6 +103,11 @@ export default defineMessages({
     defaultMessage:
       'Visitors will see this widget once the project or folder is published. Its figures only count what visitors can see.',
   },
+  notVisibleToAll: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.notVisibleToAll',
+    defaultMessage:
+      'Visitors do not see this widget, because only some people can see this project or folder. Its figures only count what every visitor can see.',
+  },
   notFound: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.notFound',
     defaultMessage:
