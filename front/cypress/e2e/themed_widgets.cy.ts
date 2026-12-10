@@ -509,5 +509,25 @@ describe('Themed widgets', () => {
         'be.visible'
       );
     });
+
+    it('tells the builder when its project counts none of its figures', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(
+        project.id,
+        projectLayout(
+          text,
+          impactStats({
+            stats: [{ ...LIVE_STAT, figure: 'projects_open' }],
+          })
+        )
+      );
+      cy.setAdminLoginCookie();
+      cy.visit(`/admin/project-page-builder/projects/${project.id}`);
+      cy.contains('Open and finished projects are not counted').should(
+        'be.visible'
+      );
+    });
   });
 });

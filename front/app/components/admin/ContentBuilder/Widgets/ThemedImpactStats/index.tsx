@@ -125,7 +125,10 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
   ) : viewStats.length === 0 ? (
     inEditor && (
       <WidgetPlaceholder iconName="chart-bar">
-        {formatMessage(messages.noStats)}
+        {formatMessage(
+          // Stats that all drop out are figures the page's project does not count.
+          allStats.length > 0 ? messages.noCountedStats : messages.noStats
+        )}
       </WidgetPlaceholder>
     )
   ) : (

@@ -94,6 +94,11 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.noStats',
     defaultMessage: 'Add a stat to show this widget.',
   },
+  noCountedStats: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.noCountedStats',
+    defaultMessage:
+      'Open and finished projects are not counted on a project, so visitors do not see this widget. Choose other figures.',
+  },
   noScopePicked: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.noScopePicked',
     defaultMessage: 'Choose what the figures count to show this widget.',
