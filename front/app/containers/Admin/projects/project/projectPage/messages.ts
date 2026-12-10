@@ -42,9 +42,9 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.newPhase',
     defaultMessage: 'New phase',
   },
-  newParticipationMethod: {
-    id: 'app.containers.Admin.projects.project.newParticipationMethod',
-    defaultMessage: 'New participation method',
+  addPhase: {
+    id: 'app.containers.Admin.projects.project.addPhase',
+    defaultMessage: 'Add phase',
   },
   timelineEmptyDescription2: {
     id: 'app.containers.Admin.projects.project.timelineEmptyDescription2',

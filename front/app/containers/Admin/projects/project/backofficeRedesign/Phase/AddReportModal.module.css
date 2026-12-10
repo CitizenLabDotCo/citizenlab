@@ -1,0 +1,28 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}
+
+.options {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+/* Each choice is a card; the chosen one gets the strong border. */
+.option {
+  padding: var(--gv-space-16);
+  border: var(--gv-border-width-1) solid var(--gv-border-default);
+  border-radius: var(--gv-radius-8);
+}
+
+.option:has([data-selected]) {
+  border-color: var(--gv-border-focused);
+}
+
+.phasePicker {
+  margin-top: var(--gv-space-12);
+  padding-left: var(--gv-space-28);
+}

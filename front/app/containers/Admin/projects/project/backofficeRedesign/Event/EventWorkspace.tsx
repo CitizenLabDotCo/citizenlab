@@ -37,7 +37,10 @@ const EventWorkspace = ({ project, eventId, onCreate }: Props) => {
   const [activeView, setActiveView] = useState<EventView>('build');
   const form = useEventForm({ projectId: project.id, eventId, onCreate });
 
-  useRegisterPageSaver('event', { dirty: form.dirty, save: form.save });
+  useRegisterPageSaver('event', {
+    dirty: form.dirty,
+    save: form.save,
+  });
 
   // A new event moves to its own URL once nothing is left to save, so the
   // guard against leaving with unsaved changes doesn't stop it.
@@ -66,6 +69,7 @@ const EventWorkspace = ({ project, eventId, onCreate }: Props) => {
         ),
       }}
       sidePanel={<EventSetup projectId={project.id} form={form} />}
+      wideSidePanel
       withParticipation={false}
       activeView={activeView}
       viewSwitch={

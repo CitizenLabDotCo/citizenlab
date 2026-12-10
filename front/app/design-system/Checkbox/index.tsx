@@ -16,7 +16,11 @@ type LabelProps =
   | { slot: 'selection'; children?: undefined; 'aria-label'?: string };
 
 type CheckboxProps = LabelProps & {
+  // A menu row is a full-width labelled row in a menu or popover list.
+  context?: 'form' | 'menu';
   isSelected?: boolean;
+  // Some, not all, of what it selects is selected.
+  isIndeterminate?: boolean;
   isDisabled?: boolean;
   onChange?: (isSelected: boolean) => void;
   'data-cy'?: string;
@@ -24,7 +28,9 @@ type CheckboxProps = LabelProps & {
 
 const Checkbox = ({
   children,
+  context = 'form',
   isSelected,
+  isIndeterminate,
   isDisabled,
   onChange,
   'aria-label': ariaLabel,
@@ -32,8 +38,9 @@ const Checkbox = ({
   slot,
 }: CheckboxProps) => (
   <AriaCheckbox
-    className={styles.checkbox}
+    className={context === 'menu' ? styles.menuRow : styles.checkbox}
     isSelected={isSelected}
+    isIndeterminate={isIndeterminate}
     isDisabled={isDisabled}
     onChange={onChange}
     aria-label={ariaLabel}

@@ -1,4 +1,4 @@
-import React, { RefCallback, useEffect, useRef } from 'react';
+import React, { ReactNode, RefCallback, useEffect, useRef } from 'react';
 
 import 'quill/dist/quill.snow.css';
 import '@enzedonline/quill-blot-formatter2/dist/css/quill-blot-formatter2.css';
@@ -34,8 +34,12 @@ interface Props {
   noLinks?: boolean;
   noAlign?: boolean;
   limitedTextFormatting?: boolean;
+  compactToolbar?: boolean;
   // Adds the "Add button" tool, which turns the selected text into a button link.
   withCTAButton?: boolean;
+  // In the toolbar: before the tools, and at the right end.
+  toolbarStart?: ReactNode;
+  toolbarEnd?: ReactNode;
 }
 
 // The Quill editor in the design-system frame, with the design-system toolbar.
@@ -55,7 +59,10 @@ const RichTextField = ({
   noLinks = false,
   noAlign = false,
   limitedTextFormatting = false,
+  compactToolbar = false,
   withCTAButton = false,
+  toolbarStart,
+  toolbarEnd,
 }: Props) => {
   const { formatMessage } = useIntl();
   // Like the old editor: the text runs right to left when the platform is shown in Arabic.
@@ -87,6 +94,12 @@ const RichTextField = ({
     ariaLabel,
     placeholder,
   });
+
+  // Quill reads the placeholder once; it changes with the language shown.
+  useEffect(() => {
+    if (!editor) return;
+    editor.root.setAttribute('data-placeholder', placeholder ?? '');
+  }, [editor, placeholder]);
 
   useEffect(() => {
     if (!editor || !editorRef) return;
@@ -145,7 +158,10 @@ const RichTextField = ({
             noLinks={noLinks}
             noAlign={noAlign}
             limitedTextFormatting={limitedTextFormatting}
+            compactToolbar={compactToolbar}
             withCTAButton={withCTAButton}
+            start={toolbarStart}
+            end={toolbarEnd}
           />
         }
       >

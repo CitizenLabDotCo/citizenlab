@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 
 import Quill from 'quill';
 import QuillToolbar from 'quill/modules/toolbar';
@@ -24,7 +24,10 @@ interface Props {
   noLinks: boolean;
   noAlign: boolean;
   limitedTextFormatting: boolean;
+  compactToolbar: boolean;
   withCTAButton: boolean;
+  start?: ReactNode;
+  end?: ReactNode;
 }
 
 type Heading = 'title' | 'subtitle' | 'normal';
@@ -88,7 +91,10 @@ const FormattingToolbar = ({
   noLinks,
   noAlign,
   limitedTextFormatting,
+  compactToolbar,
   withCTAButton,
+  start,
+  end,
 }: Props) => {
   const { formatMessage } = useIntl();
   const [active, setActive] = useState<ActiveFormats>(NO_FORMATS);
@@ -192,8 +198,12 @@ const FormattingToolbar = ({
   };
 
   return (
-    <RichTextToolbar aria-label={formatMessage(messages.formatting)}>
-      {!limitedTextFormatting && (
+    <RichTextToolbar
+      aria-label={formatMessage(messages.formatting)}
+      start={start}
+      end={end}
+    >
+      {!compactToolbar && !limitedTextFormatting && (
         <MenuTrigger>
           <RichTextToolbarButton text={headingLabels[active.heading]} hasMenu />
           <Menu
@@ -231,13 +241,13 @@ const FormattingToolbar = ({
           }}
         />
       )}
-      {!noLinks && withCTAButton && (
+      {!compactToolbar && !noLinks && withCTAButton && (
         <RichTextToolbarButton
           text={formatMessage(quillMessages.customLink)}
           onPress={addCTAButton}
         />
       )}
-      {!limitedTextFormatting && !noAlign && (
+      {!compactToolbar && !limitedTextFormatting && !noAlign && (
         <MenuTrigger>
           <RichTextToolbarButton text={alignLabels[active.align]} hasMenu />
           <Menu
@@ -255,13 +265,15 @@ const FormattingToolbar = ({
       )}
       {!limitedTextFormatting && (
         <>
-          <RichTextToolbarButton
-            // No ordered-list icon is drawn yet.
-            text="1."
-            aria-label={formatMessage(quillMessages.orderedList)}
-            isSelected={active.list === 'ordered'}
-            onPress={() => toggleList('ordered')}
-          />
+          {!compactToolbar && (
+            <RichTextToolbarButton
+              // No ordered-list icon is drawn yet.
+              text="1."
+              aria-label={formatMessage(quillMessages.orderedList)}
+              isSelected={active.list === 'ordered'}
+              onPress={() => toggleList('ordered')}
+            />
+          )}
           <RichTextToolbarButton
             icon="list-14"
             aria-label={formatMessage(quillMessages.unorderedList)}
@@ -290,12 +302,14 @@ const FormattingToolbar = ({
           }}
         />
       )}
-      <RichTextToolbarButton
-        // No remove-formatting icon is drawn yet; Tx is the usual mark for it.
-        text="Tx"
-        aria-label={formatMessage(quillMessages.clean)}
-        onPress={() => callQuillHandler('clean')}
-      />
+      {!compactToolbar && (
+        <RichTextToolbarButton
+          // No remove-formatting icon is drawn yet; Tx is the usual mark for it.
+          text="Tx"
+          aria-label={formatMessage(quillMessages.clean)}
+          onPress={() => callQuillHandler('clean')}
+        />
+      )}
     </RichTextToolbar>
   );
 };

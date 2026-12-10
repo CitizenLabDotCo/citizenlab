@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { CLErrors } from 'typings';
 
@@ -18,7 +18,9 @@ import useExpandAll from 'containers/Admin/projects/_shared/components/SettingsP
 import usePhaseEmailCampaigns from 'containers/Admin/projects/project/admin_phase_email_wrapper/usePhaseEmailCampaigns';
 import projectMessages from 'containers/Admin/projects/project/messages';
 import PhaseParticipationConfig from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig';
-import ModerationAssignee from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/inputs/_shared/ModerationAssignee';
+import ModerationAssignee, {
+  AssigneeDraft,
+} from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/inputs/_shared/ModerationAssignee';
 import useAssigneeSummary from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/inputs/_shared/useAssigneeSummary';
 import configMessages from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/messages';
 import { ValidationErrors } from 'containers/Admin/projects/project/phaseSetup/typings';
@@ -28,7 +30,10 @@ import {
   usePageSave,
   useRegisterPageSaver,
 } from 'components/admin/PageSaveContext';
-import { usePhasePreviewPublisher } from 'components/admin/PhasePreview/DraftContext';
+import {
+  usePhasePreviewDraft,
+  usePhasePreviewPublisher,
+} from 'components/admin/PhasePreview/DraftContext';
 import postManagerMessages from 'components/admin/PostManager/messages';
 
 import { useIntl } from 'utils/cl-intl';
@@ -40,6 +45,7 @@ import SurveyPlacement from './BuildPanel/SurveyPlacement';
 import EditAccessButton from './EditAccessButton';
 import messages from './messages';
 import styles from './MethodSettings.module.css';
+import { NotificationDraftProvider } from './NotificationDraftContext';
 import ParticipantActionsGroup from './ParticipantActionsGroup';
 import PhaseNotifications from './PhaseNotifications';
 import 'design-system/tokens.css';
@@ -70,6 +76,13 @@ const ACCESS_ONLY_ACTIONS: Partial<
   ],
 };
 
+const ACCESS_ONLY_SUMMARIES = {
+  volunteering: messages.signUpSummary,
+  document_annotation: messages.annotateSummary,
+} satisfies Partial<
+  Record<ParticipationMethod, typeof messages.annotateSummary>
+>;
+
 interface Props {
   phase: IPhaseData;
 }
@@ -80,10 +93,23 @@ const MethodSettings = ({ phase }: Props) => {
   const { setup_action } = useSearch({ strict: false });
   const openedSection = useRef<HTMLDivElement>(null);
   const campaigns = usePhaseEmailCampaigns(phase.id);
+  // Whether each notification is switched on in the card, saved or not.
+  const [notificationDraft, setNotificationDraft] = useState<
+    Record<string, boolean>
+  >({});
+  const setNotificationEnabled = useCallback(
+    (campaignId: string, enabled?: boolean) =>
+      setNotificationDraft(({ [campaignId]: _, ...others }) =>
+        enabled === undefined ? others : { ...others, [campaignId]: enabled }
+      ),
+    []
+  );
   const expandAll = useExpandAll();
   // Only voting shows the assignee card here; the other methods' cards fetch their own.
+  const [assigneeDraft, setAssigneeDraft] = useState<AssigneeDraft>();
   const assigneeSummary = useAssigneeSummary(
-    phase.attributes.participation_method === 'voting' ? phase.id : undefined
+    phase.attributes.participation_method === 'voting' ? phase.id : undefined,
+    assigneeDraft
   );
 
   useEffect(() => {
@@ -108,9 +134,24 @@ const MethodSettings = ({ phase }: Props) => {
   );
 
   const preview = usePhasePreviewPublisher('settings', phase.id);
+  // Build edits the input term, so the wording here follows its draft and
+  // what was saved since this form was seeded.
+  const editedInputTerm = usePhasePreviewDraft(phase.id).input_term;
+  const shownFormData = {
+    ...formData,
+    input_term:
+      editedInputTerm ??
+      phaseWithRelationships?.data.attributes.input_term ??
+      formData.input_term,
+  };
 
   const participationMethod = phase.attributes.participation_method;
   const accessOnlyActions = ACCESS_ONLY_ACTIONS[participationMethod];
+  const accessOnlySummary =
+    participationMethod === 'volunteering' ||
+    participationMethod === 'document_annotation'
+      ? formatMessage(ACCESS_ONLY_SUMMARIES[participationMethod])
+      : undefined;
 
   const handleChange = (
     config: IUpdatedPhaseProperties,
@@ -137,7 +178,9 @@ const MethodSettings = ({ phase }: Props) => {
     );
 
     setValidationErrors(errors);
-    if (!isValidated) throw new Error('Invalid participation settings');
+    if (!isValidated) {
+      throw new Error('Invalid participation settings');
+    }
 
     try {
       await updatePhase({ phaseId: phase.id, ...changes });
@@ -169,12 +212,13 @@ const MethodSettings = ({ phase }: Props) => {
             <ParticipantActionsGroup
               phaseId={phase.id}
               actions={accessOnlyActions}
+              summary={accessOnlySummary}
             />
           </>
         ) : (
           <PhaseParticipationConfig
             phase={phaseWithRelationships}
-            formData={formData}
+            formData={shownFormData}
             validationErrors={validationErrors}
             apiErrors={errors}
             onChange={handleChange}
@@ -199,7 +243,9 @@ const MethodSettings = ({ phase }: Props) => {
             !METHODS_WITH_ACTION_ROWS.includes(participationMethod)
           }
           onClose={() => {
-            if (setup_action === 'access') removeSearchParams(['setup_action']);
+            if (setup_action === 'access') {
+              removeSearchParams(['setup_action']);
+            }
           }}
         />
 
@@ -212,7 +258,8 @@ const MethodSettings = ({ phase }: Props) => {
                 ? undefined
                 : formatMessage(messages.notificationsOnSummary, {
                     count: campaigns.campaigns.filter(
-                      ({ attributes }) => attributes.enabled
+                      ({ id, attributes }) =>
+                        notificationDraft[id] ?? attributes.enabled
                     ).length,
                   })
             }
@@ -222,7 +269,9 @@ const MethodSettings = ({ phase }: Props) => {
               }
             }}
           >
-            <PhaseNotifications phase={phase} />
+            <NotificationDraftProvider value={setNotificationEnabled}>
+              <PhaseNotifications phase={phase} />
+            </NotificationDraftProvider>
           </PanelGroup>
         </div>
 
@@ -233,7 +282,11 @@ const MethodSettings = ({ phase }: Props) => {
               defaultOpen={setup_action === 'moderation'}
               summary={assigneeSummary}
             >
-              <ModerationAssignee phaseId={phase.id} />
+              <ModerationAssignee
+                phaseId={phase.id}
+                assignee={assigneeDraft}
+                onAssigneeChange={setAssigneeDraft}
+              />
             </PanelGroup>
           </div>
         )}

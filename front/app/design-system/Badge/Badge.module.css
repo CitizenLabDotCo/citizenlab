@@ -6,8 +6,15 @@
   gap: var(--gv-space-4);
   height: 22px;
   border: var(--gv-border-width-1) solid;
+  max-width: 100%;
   border-radius: var(--gv-radius-full);
   white-space: nowrap;
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .summary {

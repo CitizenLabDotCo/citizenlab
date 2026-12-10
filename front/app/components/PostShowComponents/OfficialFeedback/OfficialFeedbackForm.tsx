@@ -15,6 +15,7 @@ import { Multiloc, SupportedLocale } from 'typings';
 import Banner from 'design-system/Banner';
 import Button from 'design-system/Button';
 import TextField from 'design-system/TextField';
+import { TranslatedFrame } from 'design-system/TranslatedTextArea';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import { IOfficialFeedbackData as IIdeaOfficialFeedbackData } from 'api/idea_official_feedback/types';
@@ -24,7 +25,8 @@ import useUpdateIdeaOfficialFeedback from 'api/idea_official_feedback/useUpdateI
 import useAppConfigurationLocales from 'hooks/useAppConfigurationLocales';
 import useLocale from 'hooks/useLocale';
 
-import PanelLocaleSwitcher from 'components/admin/MultilocFields/LocaleSwitcher';
+import hasText from 'components/admin/MultilocFields/hasText';
+import toLanguages from 'components/admin/MultilocFields/toLanguages';
 import { Section } from 'components/admin/Section';
 import { panelTextAreaStyle } from 'components/PostShowComponents/Comments/commentsVariant';
 import { formatEditableCommentContent } from 'components/PostShowComponents/utils';
@@ -332,49 +334,66 @@ const OfficialFeedbackForm = ({
     );
 
   if (selectedLocale && !isNilOrError(tenantLocales) && isPanel) {
+    // With several languages the text sits under the language bar of its frame.
+    const framed = tenantLocales.length > 1;
+    const bodyTextArea = (
+      <MentionsTextArea
+        className={framed ? panelStyles.framedText : undefined}
+        name="official-feedback-form-mentions-textarea"
+        locale={selectedLocale}
+        ariaLabel={formatMessage(messages.officialUpdateBody)}
+        value={formValues.bodyMultiloc[selectedLocale] ?? ''}
+        onChange={handleBodyOnChange}
+        placeholder={formatMessage(messages.addOfficalUpdate)}
+        rows={3}
+        border={
+          framed
+            ? 'none'
+            : 'var(--gv-border-width-1) solid var(--gv-border-control)'
+        }
+        borderRadius={framed ? '0' : 'var(--gv-radius-8)'}
+        padding={
+          framed
+            ? 'var(--gv-space-10) var(--gv-space-12)'
+            : 'var(--gv-space-8) var(--gv-space-10)'
+        }
+        color={panelTextAreaStyle.color}
+        fontSize={panelTextAreaStyle.fontSize}
+        fontWeight={panelTextAreaStyle.fontWeight}
+        lineHeight={panelTextAreaStyle.lineHeight}
+        background={framed ? 'transparent' : 'var(--gv-surface-panel)'}
+      />
+    );
+
     return (
       <div
         className={`${panelStyles.form} ${className ?? ''}`}
         data-testid="official-feedback-form"
       >
         <div id="official-feedback-form" className={panelStyles.form}>
-          {tenantLocales.length > 1 && (
-            <div className={panelStyles.localeRow}>
-              <PanelLocaleSwitcher
-                aria-label={formatMessage(messages.officialUpdateBody)}
-                locales={tenantLocales}
-                selectedLocale={selectedLocale}
-                onChange={handleOnLocaleChange}
-                valueMultiloc={formValues.bodyMultiloc}
-              />
-            </div>
+          {framed ? (
+            <TranslatedFrame
+              aria-label={formatMessage(messages.officialUpdateBody)}
+              languages={toLanguages(tenantLocales, formValues.bodyMultiloc)}
+              selectedLanguage={selectedLocale}
+              onLanguageChange={(id) => {
+                const option = tenantLocales.find((option) => option === id);
+                if (option) handleOnLocaleChange(option);
+              }}
+              hasText={tenantLocales.some((option) =>
+                hasText(formValues.bodyMultiloc[option])
+              )}
+            >
+              {bodyTextArea}
+            </TranslatedFrame>
+          ) : (
+            bodyTextArea
           )}
 
-          <MentionsTextArea
-            name="official-feedback-form-mentions-textarea"
-            locale={selectedLocale}
-            ariaLabel={formatMessage(messages.officialUpdateBody)}
-            // TODO: Fix this the next time the file is edited.
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-            value={formValues.bodyMultiloc?.[selectedLocale] || ''}
-            onChange={handleBodyOnChange}
-            placeholder={formatMessage(messages.addOfficalUpdate)}
-            rows={3}
-            border="var(--gv-border-width-1) solid var(--gv-border-control)"
-            borderRadius="var(--gv-radius-8)"
-            padding="var(--gv-space-8) var(--gv-space-10)"
-            color={panelTextAreaStyle.color}
-            fontSize={panelTextAreaStyle.fontSize}
-            fontWeight={panelTextAreaStyle.fontWeight}
-            lineHeight={panelTextAreaStyle.lineHeight}
-            background="var(--gv-surface-panel)"
-          />
-
+          {/* Follows the text's language: each language needs both. */}
           <TextField
             aria-label={formatMessage(messages.officialUpdateAuthor)}
-            // TODO: Fix this the next time the file is edited.
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-            value={formValues.authorMultiloc?.[selectedLocale] || ''}
+            value={formValues.authorMultiloc[selectedLocale] ?? ''}
             onChange={(author) => handleAuthorOnChange(author, selectedLocale)}
             placeholder={formatMessage(messages.officialNamePlaceholder)}
           />

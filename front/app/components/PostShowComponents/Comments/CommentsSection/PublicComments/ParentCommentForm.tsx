@@ -1,9 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { lazy, Suspense, useState, useRef } from 'react';
 
 import { Box, ClickOutside } from '@citizenlab/cl2-component-library';
 import { isString, trim } from 'lodash-es';
 import { hideVisually } from 'polished';
 import styled from 'styled-components';
+import { CLErrorsWrapper } from 'typings';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import useAddCommentToIdea from 'api/comments/useAddCommentToIdea';
@@ -26,6 +27,7 @@ import { canModerateProject } from 'utils/permissions/rules/projectPermissions';
 import { useLocation } from 'utils/router';
 import { weglotTranslateSubmission } from 'utils/weglot';
 
+import { useCommentDraft } from '../../commentDrafts';
 import Actions from '../../CommentForm/Actions';
 import panelStyles from '../../commentsPanel.module.css';
 import {
@@ -36,6 +38,10 @@ import {
 import { commentAdded } from '../../events';
 import messages from '../../messages';
 import tracks from '../../tracks';
+
+// Loaded lazily so the design system, and React Aria with it, stays out of the
+// citizen-facing idea page bundle.
+const PanelFormAvatar = lazy(() => import('../../CommentForm/PanelFormAvatar'));
 
 const StyledAvatar = styled(Avatar)`
   margin-left: -4px;
@@ -89,12 +95,15 @@ const ParentCommentForm = ({
   const { formatMessage } = useIntl();
   const { pathname } = useLocation();
   const isAdminPage = isPage('admin', pathname);
-  const { mutate: addCommentToIdea, isPending: addCommentToIdeaIsLoading } =
-    useAddCommentToIdea();
+  const {
+    mutateAsync: addCommentToIdea,
+    isPending: addCommentToIdeaIsLoading,
+  } = useAddCommentToIdea();
 
   const textareaElement = useRef<HTMLTextAreaElement | null>(null);
-  const [inputValue, setInputValue] = useState('');
-  const [focused, setFocused] = useState(false);
+  const [inputValue, setInputValue, forgetDraft] = useCommentDraft('public');
+  // A kept draft opens expanded, with its buttons.
+  const [focused, setFocused] = useState(() => inputValue.length > 0);
   const [commentCancelledMessage, setCommentCancelledMessage] = useState('');
   const [hasApiError, setHasApiError] = useState(false);
   const [profanityApiError, setProfanityApiError] = useState(false);
@@ -167,53 +176,52 @@ const ParentCommentForm = ({
       });
 
       if (projectId) {
-        addCommentToIdea(
-          {
-            ideaId,
-            author_id: authUser.data.id,
-            body_multiloc: commentBodyMultiloc,
-            weglot_data: weglotData,
-            anonymous: postAnonymously,
-          },
-          {
-            onSuccess: (comment) => {
-              const parentComment = document.getElementById(comment.data.id);
-              if (parentComment) {
-                setTimeout(() => {
-                  parentComment.scrollIntoView({ behavior: 'smooth' });
-                }, 100);
-              }
-              commentAdded();
-              close();
-            },
-            onError: (error) => {
-              const apiErrors = error.errors;
-              const profanityApiError = apiErrors.base.find(
-                (apiError) => apiError.error === 'includes_banned_words'
-              );
+        forgetDraft();
+        // A promise rather than mutate callbacks: those are skipped once the
+        // form is gone (another tab), and a failed send must still get its
+        // text back as a draft.
+        addCommentToIdea({
+          ideaId,
+          author_id: authUser.data.id,
+          body_multiloc: commentBodyMultiloc,
+          weglot_data: weglotData,
+          anonymous: postAnonymously,
+        })
+          .then((comment) => {
+            const parentComment = document.getElementById(comment.data.id);
+            if (parentComment) {
+              setTimeout(() => {
+                parentComment.scrollIntoView({ behavior: 'smooth' });
+              }, 100);
+            }
+            commentAdded();
+            close();
+          })
+          .catch((error: CLErrorsWrapper) => {
+            setInputValue(inputValue);
+            const apiErrors = error.errors;
+            const profanityApiError = apiErrors.base.find(
+              (apiError) => apiError.error === 'includes_banned_words'
+            );
 
-              setHasApiError(true);
+            setHasApiError(true);
 
-              if (profanityApiError) {
-                trackEventByName(tracks.parentCommentProfanityError, {
-                  locale,
-                  ideaId,
-                  postType: 'idea',
-                  projectId,
-                  profaneMessage: commentBodyMultiloc[locale],
-                  userId: authUser.data.id,
-                  host: appConfiguration
-                    ? appConfiguration.data.attributes.host
-                    : null,
-                });
+            if (profanityApiError) {
+              trackEventByName(tracks.parentCommentProfanityError, {
+                locale,
+                ideaId,
+                postType: 'idea',
+                projectId,
+                profaneMessage: commentBodyMultiloc[locale],
+                userId: authUser.data.id,
+                host: appConfiguration
+                  ? appConfiguration.data.attributes.host
+                  : null,
+              });
 
-                setProfanityApiError(true);
-              }
-
-              throw error;
-            },
-          }
-        );
+              setProfanityApiError(true);
+            }
+          });
       }
     }
   };
@@ -222,7 +230,9 @@ const ParentCommentForm = ({
     textareaElement.current = element;
   };
 
-  const placeholderMessage: MessageDescriptor = isAdminPage
+  const placeholderMessage: MessageDescriptor = isPanel
+    ? messages.replyAsProjectTeam
+    : isAdminPage
     ? messages.visibleToUsersPlaceholder
     : messages.ideaCommentBodyPlaceholder;
   const placeholder = formatMessage(placeholderMessage);
@@ -231,16 +241,27 @@ const ParentCommentForm = ({
     : false;
 
   return (
-    <Box display="flex" className={className || ''} my="12px">
+    <Box
+      display="flex"
+      gap={isPanel ? 'var(--gv-space-12)' : undefined}
+      className={className || ''}
+      my="12px"
+    >
       <ScreenReaderOnly aria-live="polite" role="status">
         {commentCancelledMessage}
       </ScreenReaderOnly>
-      <StyledAvatar
-        userId={authUser.data.id}
-        size={30}
-        isLinkToProfile={!!authUser.data.id}
-        showModeratorStyles={userCanModerate}
-      />
+      {isPanel ? (
+        <Suspense fallback={null}>
+          <PanelFormAvatar firstName={authUser.data.attributes.first_name} />
+        </Suspense>
+      ) : (
+        <StyledAvatar
+          userId={authUser.data.id}
+          size={30}
+          isLinkToProfile={!!authUser.data.id}
+          showModeratorStyles={userCanModerate}
+        />
+      )}
       <FormContainer
         className="ideaCommentForm"
         onClickOutside={close}

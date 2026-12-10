@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { lazy, Suspense, useRef, useState } from 'react';
 
 import { ClickOutside, useBreakpoint } from '@citizenlab/cl2-component-library';
 import { isString, trim } from 'lodash-es';
@@ -10,6 +10,7 @@ import useAddInternalCommentToIdea from 'api/internal_comments/useAddInternalCom
 import useAuthUser from 'api/me/useAuthUser';
 
 import Avatar from 'components/Avatar';
+import { useCommentDraft } from 'components/PostShowComponents/Comments/commentDrafts';
 import LazyPanelFormButtons from 'components/PostShowComponents/Comments/CommentForm/LazyPanelFormButtons';
 import panelStyles from 'components/PostShowComponents/Comments/commentsPanel.module.css';
 import {
@@ -32,6 +33,12 @@ import 'design-system/tokens.css';
 const Container = styled.div`
   display: flex;
 `;
+
+// Loaded lazily so the design system stays out of the idea page bundle.
+const PanelFormAvatar = lazy(
+  () =>
+    import('components/PostShowComponents/Comments/CommentForm/PanelFormAvatar')
+);
 
 const StyledAvatar = styled(Avatar)`
   margin-left: -4px;
@@ -94,15 +101,16 @@ const InternalParentCommentForm = ({ ideaId, className }: Props) => {
   const smallerThanTablet = useBreakpoint('tablet');
   const isPanel = useIsPanelComments();
   const {
-    mutate: addInternalCommentToIdea,
+    mutateAsync: addInternalCommentToIdea,
     isPending: addCommentToIdeaIsLoading,
   } = useAddInternalCommentToIdea();
 
   const textareaElement = useRef<HTMLTextAreaElement | null>(null);
-  const [inputValue, setInputValue] = useState('');
-  const [focused, setFocused] = useState(false);
+  const [inputValue, setInputValue, forgetDraft] = useCommentDraft('internal');
+  // A kept draft opens expanded, with its buttons.
+  const [focused, setFocused] = useState(() => inputValue.length > 0);
   const [hasApiError, setHasApiError] = useState(false);
-  const [hasEmptyError, setHasEmptyError] = useState(true);
+  const hasEmptyError = inputValue.trim().length < 1;
   const { data: idea } = useIdeaById(ideaId);
   const projectId = idea ? idea.data.relationships.project.data.id : null;
 
@@ -116,7 +124,6 @@ const InternalParentCommentForm = ({ ideaId, className }: Props) => {
     setInputValue(inputValue);
     setFocused(true);
     setHasApiError(false);
-    setHasEmptyError(inputValue.trim().length < 1);
   };
 
   const onFocus = () => {
@@ -153,30 +160,29 @@ const InternalParentCommentForm = ({ ideaId, className }: Props) => {
       });
 
       if (projectId && ideaId) {
-        addInternalCommentToIdea(
-          {
-            ideaId,
-            author_id: authUser.data.id,
-            body: commentBodyText,
-          },
-          {
-            onSuccess: (comment) => {
-              const parentComment = document.getElementById(comment.data.id);
-              if (parentComment) {
-                setTimeout(() => {
-                  parentComment.scrollIntoView({ behavior: 'smooth' });
-                }, 100);
-              }
-              commentAdded();
-              close();
-            },
-            onError: (error) => {
-              setHasApiError(true);
-
-              throw error;
-            },
-          }
-        );
+        forgetDraft();
+        // A promise rather than mutate callbacks: those are skipped once the
+        // form is gone (another tab), and a failed send must still get its
+        // text back as a draft.
+        addInternalCommentToIdea({
+          ideaId,
+          author_id: authUser.data.id,
+          body: commentBodyText,
+        })
+          .then((comment) => {
+            const parentComment = document.getElementById(comment.data.id);
+            if (parentComment) {
+              setTimeout(() => {
+                parentComment.scrollIntoView({ behavior: 'smooth' });
+              }, 100);
+            }
+            commentAdded();
+            close();
+          })
+          .catch(() => {
+            setInputValue(inputValue);
+            setHasApiError(true);
+          });
       }
     }
   };
@@ -198,12 +204,18 @@ const InternalParentCommentForm = ({ ideaId, className }: Props) => {
 
   return (
     <Container className={className || ''}>
-      <StyledAvatar
-        userId={authUser.data.id}
-        size={30}
-        isLinkToProfile={!!authUser.data.id}
-        showModeratorStyles
-      />
+      {isPanel ? (
+        <Suspense fallback={null}>
+          <PanelFormAvatar firstName={authUser.data.attributes.first_name} />
+        </Suspense>
+      ) : (
+        <StyledAvatar
+          userId={authUser.data.id}
+          size={30}
+          isLinkToProfile={!!authUser.data.id}
+          showModeratorStyles
+        />
+      )}
       <FormContainer
         className="ideaCommentForm"
         onClickOutside={close}

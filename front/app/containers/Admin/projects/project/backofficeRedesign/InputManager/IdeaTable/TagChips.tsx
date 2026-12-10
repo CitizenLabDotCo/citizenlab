@@ -26,13 +26,15 @@ const TagChips = ({ label, labels }: Props) => {
         ))}
       </InlineTagGroup>
       {hidden.length > 0 && (
-        <TooltipMark label={hidden.join(', ')}>
-          <Text
-            as="span"
-            variant="ui"
-            tone="secondary"
-          >{`+${hidden.length}`}</Text>
-        </TooltipMark>
+        <span className={styles.more}>
+          <TooltipMark label={hidden.join(', ')}>
+            <Text
+              as="span"
+              variant="ui"
+              tone="secondary"
+            >{`+${hidden.length}`}</Text>
+          </TooltipMark>
+        </span>
       )}
     </span>
   );

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { ReactNode, useRef, useState } from 'react';
 
+import ActionStatus from 'design-system/ActionStatus';
 import Text from 'design-system/Text';
 
 import { IIdeaData } from 'api/ideas/types';
@@ -9,7 +10,12 @@ import { ManagerType } from 'components/admin/PostManager';
 import { useIntl } from 'utils/cl-intl';
 
 import BatchBar from './BatchBar';
+import {
+  EMPTY_UPDATE_DRAFT,
+  OfficialUpdateDraft,
+} from './BatchBar/OfficialUpdatePopover';
 import { BatchAttribute } from './BatchBar/useBatchActions';
+import useBatchFeedback from './BatchBar/useBatchFeedback';
 import FilterMenu from './FilterMenu';
 import { FilterCategory } from './FilterMenu/useFilterCategories';
 import styles from './ListToolbar.module.css';
@@ -21,12 +27,14 @@ interface Props {
   type: ManagerType;
   projectId: string;
   count: number | undefined;
+  displayToggle?: ReactNode;
   selectedIdeas: IIdeaData[];
   onUpdated: (ideas: IIdeaData[], attribute: BatchAttribute) => void;
-  onEdit: (ideaId: string) => void;
   onClearSelection: () => void;
   onDeleted: (ideaIds: string[]) => void;
-  onSelectAll: () => void;
+  onDeselect: (ideaIds: string[], originalSelection: string[]) => void;
+  /** Inputs that got an official update leave the list, e.g. "Waiting for a reply". */
+  deselectUpdated: boolean;
   isSelectingAll: boolean;
   selectAllFailed: boolean;
   searchTerm: string | undefined;
@@ -35,16 +43,19 @@ interface Props {
   onClearFilters: () => void;
 }
 
+const recipientKey = (ids: string[]) => ids.sort().join(',');
+
 const ListToolbar = ({
   type,
   projectId,
   count,
+  displayToggle,
   selectedIdeas,
   onUpdated,
-  onEdit,
   onClearSelection,
   onDeleted,
-  onSelectAll,
+  onDeselect,
+  deselectUpdated,
   isSelectingAll,
   selectAllFailed,
   searchTerm,
@@ -54,20 +65,77 @@ const ListToolbar = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const { inputTerm, termCount } = useInputTermLabels();
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const { feedback, setFeedback, dismiss } = useBatchFeedback(toolbarRef);
+
+  // The draft stays while inputs are added or removed, as it did inside the
+  // batch bar, and goes once nothing is selected. Other recipients make it a
+  // new send, so it gets a new request id.
+  const recipients = recipientKey(selectedIdeas.map(({ id }) => id));
+  const [batch, setBatch] = useState({ recipients, draft: EMPTY_UPDATE_DRAFT });
+  if (batch.recipients !== recipients) {
+    setBatch({
+      recipients,
+      draft:
+        selectedIdeas.length === 0
+          ? EMPTY_UPDATE_DRAFT
+          : { body: batch.draft.body, author: batch.draft.author },
+    });
+  }
+
+  const setUpdateDraft = (draft: OfficialUpdateDraft) =>
+    setBatch({ recipients, draft });
+
+  const handleUpdatePosted = (postedIds: string[], allPosted: boolean) => {
+    if (allPosted) {
+      setBatch((current) =>
+        current.recipients === recipients
+          ? { recipients, draft: EMPTY_UPDATE_DRAFT }
+          : current
+      );
+      if (deselectUpdated) {
+        onDeselect(
+          postedIds,
+          selectedIdeas.map(({ id }) => id)
+        );
+      }
+    } else {
+      const posted = new Set(postedIds);
+      const remaining = recipientKey(
+        selectedIdeas.map(({ id }) => id).filter((id) => !posted.has(id))
+      );
+      setBatch((current) =>
+        current.recipients === recipients
+          ? { ...current, recipients: remaining }
+          : current
+      );
+      onDeselect(
+        postedIds,
+        selectedIdeas.map(({ id }) => id)
+      );
+    }
+  };
 
   return (
-    <div className={styles.toolbar}>
-      {selectedIdeas.length > 0 ? (
+    <div className={styles.toolbar} ref={toolbarRef}>
+      {feedback ? (
+        <ActionStatus
+          state={feedback.state}
+          message={feedback.message}
+          onDismiss={dismiss}
+        />
+      ) : selectedIdeas.length > 0 ? (
         <BatchBar
           type={type}
           projectId={projectId}
           ideas={selectedIdeas}
-          total={count}
           onUpdated={onUpdated}
-          onEdit={onEdit}
+          onFeedback={setFeedback}
           onClear={onClearSelection}
           onDeleted={onDeleted}
-          onSelectAll={onSelectAll}
+          onUpdatePosted={handleUpdatePosted}
+          updateDraft={batch.draft}
+          onUpdateDraftChange={setUpdateDraft}
           isSelectingAll={isSelectingAll}
           selectAllFailed={selectAllFailed}
         />
@@ -77,6 +145,7 @@ const ListToolbar = ({
         </Text>
       )}
       <div className={styles.display}>
+        {displayToggle}
         <SearchToggle
           label={formatMessage(messages.searchTerms, { inputTerm })}
           searchTerm={searchTerm}
