@@ -37,6 +37,19 @@ describe Export::InputReportFields do
       end
     end
 
+    describe '#form_question?' do
+      it 'is true for form question columns only' do
+        report_fields = described_class.new(phase)
+        by_key = report_fields.all.index_by(&:key)
+
+        expect(report_fields.form_question?(by_key['q_select'])).to be true
+        expect(report_fields.form_question?(by_key['q_select_other'])).to be true
+        expect(report_fields.form_question?(by_key['input_id'])).to be false
+        expect(report_fields.form_question?(by_key['submitted_at'])).to be false
+        expect(report_fields.form_question?(by_key['residence'])).to be false
+      end
+    end
+
     describe '#reviewable_fields' do
       subject(:reviewable) { described_class.new(phase).reviewable_fields }
 

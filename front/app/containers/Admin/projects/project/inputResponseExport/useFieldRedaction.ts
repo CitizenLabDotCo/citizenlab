@@ -54,4 +54,6 @@ const useFieldRedaction = (phaseId: string) => {
   };
 };
 
+export type FieldRedaction = ReturnType<typeof useFieldRedaction>;
+
 export default useFieldRedaction;

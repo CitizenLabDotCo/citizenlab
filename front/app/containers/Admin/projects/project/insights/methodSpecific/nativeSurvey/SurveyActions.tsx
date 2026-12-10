@@ -14,7 +14,12 @@ import { stringify } from 'qs';
 
 import DsBadge from 'design-system/Badge';
 import DsButton from 'design-system/Button';
-import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
+import Menu, {
+  MenuItem,
+  MenuSection,
+  MenuSeparator,
+  MenuTrigger,
+} from 'design-system/Menu';
 import DsSpinner from 'design-system/Spinner';
 
 import useAddAnalysis from 'api/analyses/useAddAnalysis';
@@ -41,12 +46,13 @@ import clHistory from 'utils/cl-router/history';
 import { getFormActionsConfig } from 'utils/configs/formActionsConfig/utils';
 import { captureAllMapScreenshots } from 'utils/mapViewRegistry';
 
+import ExportDropdownItem from '../../components/ExportDropdownItem';
+import ExportDropdownSection from '../../components/ExportDropdownSection';
 import messages from '../../messages';
 import { usePdfExportContext } from '../../pdf/PdfExportContext';
 import wordMessages from '../../word/messages';
 import { useWordExportContext } from '../../word/WordExportContext';
 
-import ExportDropdownItem from './components/ExportDropdownItem';
 import styles from './SurveyActions.module.css';
 import 'design-system/tokens.css';
 
@@ -62,12 +68,6 @@ const SurveyActions = ({ phase }: Props) => {
   const projectId = phase.relationships.project.data.id;
   const phaseId = phase.id;
   const {
-    openPdfExportModal,
-    openXlsxExportModal,
-    modal: responseExportModal,
-  } = useInputResponseExport({ projectId, phaseId });
-
-  const {
     downloadPdf,
     isDownloading: isDownloadingPdf,
     status: pdfStatus,
@@ -81,6 +81,19 @@ const SurveyActions = ({ phase }: Props) => {
     exportProgress,
     captureWarnings,
   } = useWordExportContext();
+  const isAnyDownloading = isDownloadingPdf || isDownloadingWord;
+  const {
+    openPdfExportModal,
+    openXlsxExportModal,
+    modal: responseExportModal,
+  } = useInputResponseExport({
+    projectId,
+    phaseId,
+    // Same rule as the Export button: one summary download at a time.
+    onDownloadResultsSummary: isAnyDownloading
+      ? undefined
+      : () => downloadInsightsPdf(),
+  });
 
   const { data: project } = useProjectById(projectId);
   const { mutate: updatePhase } = useUpdatePhase();
@@ -231,7 +244,6 @@ const SurveyActions = ({ phase }: Props) => {
     }
   };
 
-  const isAnyDownloading = isDownloadingPdf || isDownloadingWord;
   const exportStatusText =
     (isDownloadingPdf && getPdfStatusText()) ||
     (isDownloadingWord && getWordStatusText()) ||
@@ -266,7 +278,7 @@ const SurveyActions = ({ phase }: Props) => {
       <>
         <div className={styles.panelActions} data-pdf-exclude="true">
           {isAnyDownloading && (
-            <DsSpinner aria-label={formatMessage(messages.downloadInsights)} />
+            <DsSpinner aria-label={formatMessage(messages.exportButton)} />
           )}
           <DsButton
             variant="quiet"
@@ -295,25 +307,64 @@ const SurveyActions = ({ phase }: Props) => {
             <DsButton
               icon="download-16"
               hasMenu
+              isPending={isAnyDownloading}
               data-cy="e2e-survey-export-button"
             >
               {formatMessage(messages.exportButton)}
             </DsButton>
             <Menu aria-label={formatMessage(messages.exportButton)}>
-              <MenuItem
-                icon="download-16"
-                onAction={openPdfExportModal}
-                data-cy="e2e-export-responses-pdf"
+              <MenuSection
+                title={formatMessage(messages.exportSectionResultsSummary)}
               >
-                {formatMessage(messages.exportResponsesToPdf)}
-              </MenuItem>
-              <MenuItem
-                icon="download-16"
-                onAction={openXlsxExportModal}
-                data-cy="e2e-export-responses-xlsx"
+                <MenuItem
+                  icon="download-16"
+                  onAction={downloadInsightsPdf}
+                  description={formatMessage(
+                    messages.exportResultsSummaryPdfDescription
+                  )}
+                >
+                  {formatMessage(messages.exportResultsSummaryPdf)}
+                </MenuItem>
+                <MenuItem
+                  icon="download-16"
+                  onAction={downloadInsightsWord}
+                  description={formatMessage(
+                    messages.exportResultsSummaryWordDescription
+                  )}
+                  count={
+                    <DsBadge use="note">
+                      {formatMessage(projectFilesMessages.beta)}
+                    </DsBadge>
+                  }
+                >
+                  {formatMessage(messages.exportResultsSummaryWord)}
+                </MenuItem>
+              </MenuSection>
+              <MenuSeparator />
+              <MenuSection
+                title={formatMessage(messages.exportSectionIndividualResponses)}
               >
-                {formatMessage(messages.exportResponsesToXlsx)}
-              </MenuItem>
+                <MenuItem
+                  icon="download-16"
+                  onAction={openXlsxExportModal}
+                  description={formatMessage(
+                    messages.exportAllResponsesXlsxDescription
+                  )}
+                  data-cy="e2e-export-responses-xlsx"
+                >
+                  {formatMessage(messages.exportAllResponsesXlsx)}
+                </MenuItem>
+                <MenuItem
+                  icon="download-16"
+                  onAction={openPdfExportModal}
+                  description={formatMessage(
+                    messages.exportAllResponsesPdfDescription
+                  )}
+                  data-cy="e2e-export-responses-pdf"
+                >
+                  {formatMessage(messages.exportAllResponsesPdf)}
+                </MenuItem>
+              </MenuSection>
             </Menu>
           </MenuTrigger>
           <DsButton
@@ -323,27 +374,6 @@ const SurveyActions = ({ phase }: Props) => {
           >
             {formatMessage(messages.aiSensemaking)}
           </DsButton>
-          <MenuTrigger>
-            <DsButton icon="download-16" hasMenu isPending={isAnyDownloading}>
-              {formatMessage(messages.downloadInsights)}
-            </DsButton>
-            <Menu aria-label={formatMessage(messages.downloadInsights)}>
-              <MenuItem icon="download-16" onAction={downloadInsightsPdf}>
-                {formatMessage(messages.downloadInsightsPdf)}
-              </MenuItem>
-              <MenuItem
-                icon="download-16"
-                onAction={downloadInsightsWord}
-                count={
-                  <DsBadge use="note">
-                    {formatMessage(projectFilesMessages.beta)}
-                  </DsBadge>
-                }
-              >
-                {formatMessage(messages.downloadWord)}
-              </MenuItem>
-            </Menu>
-          </MenuTrigger>
           {haveSubmissionsComeIn && (
             <DsButton
               variant="quiet"
@@ -418,41 +448,64 @@ const SurveyActions = ({ phase }: Props) => {
               zIndex="10000"
               content={
                 <Box style={{ whiteSpace: 'nowrap' }}>
-                  <ExportDropdownItem
-                    label={formatMessage(messages.exportResponsesToPdf)}
-                    onClick={() => {
-                      setDropdownOpened(false);
-                      openPdfExportModal();
-                    }}
-                    data-cy="e2e-export-responses-pdf"
-                  />
-                  <ExportDropdownItem
-                    label={formatMessage(messages.exportResponsesToXlsx)}
-                    onClick={() => {
-                      setDropdownOpened(false);
-                      openXlsxExportModal();
-                    }}
-                    data-cy="e2e-export-responses-xlsx"
-                  />
-                  <ExportDropdownItem
-                    label={formatMessage(messages.downloadInsightsPdf)}
-                    onClick={async () => {
-                      setDropdownOpened(false);
-                      await downloadInsightsPdf();
-                    }}
-                  />
-                  <ExportDropdownItem
-                    label={formatMessage(messages.downloadWord)}
-                    onClick={async () => {
-                      setDropdownOpened(false);
-                      await downloadInsightsWord();
-                    }}
-                    badge={
-                      <Badge color={colors.coolGrey600} className="inverse">
-                        {formatMessage(projectFilesMessages.beta)}
-                      </Badge>
-                    }
-                  />
+                  <ExportDropdownSection
+                    title={formatMessage(messages.exportSectionResultsSummary)}
+                  >
+                    <ExportDropdownItem
+                      label={formatMessage(messages.exportResultsSummaryPdf)}
+                      description={formatMessage(
+                        messages.exportResultsSummaryPdfDescription
+                      )}
+                      onClick={async () => {
+                        setDropdownOpened(false);
+                        await downloadInsightsPdf();
+                      }}
+                    />
+                    <ExportDropdownItem
+                      label={formatMessage(messages.exportResultsSummaryWord)}
+                      description={formatMessage(
+                        messages.exportResultsSummaryWordDescription
+                      )}
+                      onClick={async () => {
+                        setDropdownOpened(false);
+                        await downloadInsightsWord();
+                      }}
+                      badge={
+                        <Badge color={colors.coolGrey600} className="inverse">
+                          {formatMessage(projectFilesMessages.beta)}
+                        </Badge>
+                      }
+                    />
+                  </ExportDropdownSection>
+                  <ExportDropdownSection
+                    title={formatMessage(
+                      messages.exportSectionIndividualResponses
+                    )}
+                    withDivider
+                  >
+                    <ExportDropdownItem
+                      label={formatMessage(messages.exportAllResponsesXlsx)}
+                      description={formatMessage(
+                        messages.exportAllResponsesXlsxDescription
+                      )}
+                      onClick={() => {
+                        setDropdownOpened(false);
+                        openXlsxExportModal();
+                      }}
+                      data-cy="e2e-export-responses-xlsx"
+                    />
+                    <ExportDropdownItem
+                      label={formatMessage(messages.exportAllResponsesPdf)}
+                      description={formatMessage(
+                        messages.exportAllResponsesPdfDescription
+                      )}
+                      onClick={() => {
+                        setDropdownOpened(false);
+                        openPdfExportModal();
+                      }}
+                      data-cy="e2e-export-responses-pdf"
+                    />
+                  </ExportDropdownSection>
                 </Box>
               }
             />

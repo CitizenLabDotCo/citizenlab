@@ -39,6 +39,10 @@ class PhasePolicy < ApplicationPolicy
     active_moderator?
   end
 
+  def input_responses_pdf_estimate?
+    active_moderator?
+  end
+
   def input_responses_xlsx?
     active_moderator?
   end

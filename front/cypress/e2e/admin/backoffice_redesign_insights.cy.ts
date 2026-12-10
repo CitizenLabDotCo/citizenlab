@@ -94,10 +94,11 @@ describe('Redesigned phase Insights', () => {
         cy.contains('button', 'Get an AI Sensemaking summary').should(
           'be.visible'
         );
-        cy.contains('button', 'Download insights').click();
+        cy.contains('button', 'Export').click();
       });
-      cy.contains('Download as PDF').should('be.visible');
-      cy.contains('Download as Word').should('be.visible');
+      cy.contains('Results summary (PDF)').should('be.visible');
+      cy.contains('Results summary (Word)').should('be.visible');
+      cy.contains('All responses (Excel)').should('be.visible');
       // Menus are modal: close one before pressing anything else.
       closeMenu();
       cy.get('aside[aria-label="Recommended actions"]')
@@ -312,7 +313,7 @@ describe('Redesigned phase Insights', () => {
     });
   });
 
-  it('keeps survey response exports separate from insight downloads', () => {
+  it('groups the summary and response exports in one Export menu', () => {
     createPhase('native_survey').then(() => {
       cy.intercept('GET', `**/phases/${phaseId}/insights`, (request) => {
         request.continue((response) => {
@@ -323,10 +324,15 @@ describe('Redesigned phase Insights', () => {
       visitInsights();
       cy.get('aside[aria-label="Recommended actions"]').within(() => {
         cy.contains('button', 'Export').click();
-
-        cy.contains('Download insights').should('be.visible');
       });
-      cy.contains('Export responses to Excel').should('be.visible');
+      cy.contains('[role="group"]', 'Results summary').within(() => {
+        cy.contains('Results summary (PDF)').should('be.visible');
+        cy.contains('Results summary (Word)').should('be.visible');
+      });
+      cy.contains('[role="group"]', 'Individual responses').within(() => {
+        cy.contains('All responses (Excel)').should('be.visible');
+        cy.contains('All responses (PDF)').should('be.visible');
+      });
     });
   });
 });

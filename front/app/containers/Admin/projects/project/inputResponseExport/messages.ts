@@ -110,9 +110,9 @@ export default defineMessages({
     defaultMessage:
       'Something went wrong generating the file. Please try again.',
   },
-  collectingResponses: {
-    id: 'app.containers.Admin.projects.project.inputResponseExport.collectingResponses',
-    defaultMessage: 'Collecting responses… ({progress}/{total})',
+  exportProgress: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.exportProgress',
+    defaultMessage: 'Generating the file… {percent, number, percent}',
   },
   renderingPdf: {
     id: 'app.containers.Admin.projects.project.inputResponseExport.renderingPdf',
@@ -123,9 +123,70 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.inputResponseExport.exportStartedBy',
     defaultMessage: 'Export started by {name}.',
   },
-  dontCloseWarning: {
-    id: 'app.containers.Admin.projects.project.inputResponseExport.dontCloseWarning',
+  contentSectionTitle: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.contentSectionTitle',
+    defaultMessage: 'Content',
+  },
+  hideUnansweredLabel: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.hideUnansweredLabel',
+    defaultMessage: 'Hide unanswered questions',
+  },
+  hideUnansweredDescription: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.hideUnansweredDescription',
     defaultMessage:
-      'Please keep this window open. Your download will start automatically when the file is ready.',
+      'Leave out the questions a respondent skipped, instead of showing "No answer". Makes the PDF shorter.',
+  },
+  estimatingSize: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.estimatingSize',
+    defaultMessage: 'Estimating the size of the PDF…',
+  },
+  sizeEstimate: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.sizeEstimate',
+    defaultMessage:
+      '≈ {pages, plural, one {# page} other {# pages}} · {responses, plural, one {# response} other {# responses}}',
+  },
+  splitNotice: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.splitNotice',
+    defaultMessage:
+      'This is too large for one PDF: you will get a ZIP file with several PDFs of 100 respondents each.',
+  },
+  largeExportWarning: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.largeExportWarning',
+    defaultMessage:
+      'This creates a document of about {pages, number} pages, with every answer of every respondent.',
+  },
+  lookingForResults: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.lookingForResults',
+    defaultMessage: 'Looking for the overall results?',
+  },
+  needRawData: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.needRawData',
+    defaultMessage: 'Need the raw data for analysis?',
+  },
+  openResultsSummary: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.openResultsSummary',
+    defaultMessage: 'Download the results summary (PDF)',
+  },
+  openXlsxExport: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.openXlsxExport',
+    defaultMessage: 'Export to Excel',
+  },
+  keepOpenOrComeBack: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.keepOpenOrComeBack',
+    defaultMessage:
+      'Your download starts automatically if you keep this window open. You can also close it and come back later: the file stays available here for 24 hours.',
+  },
+  exportReady: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.exportReady',
+    defaultMessage: 'Your last export is ready (available until {expiresAt}).',
+  },
+  downloadExport: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.downloadExport',
+    defaultMessage: 'Download',
+  },
+  downloadError: {
+    id: 'app.containers.Admin.projects.project.inputResponseExport.downloadError',
+    defaultMessage:
+      'The file could not be downloaded. It may have expired: please generate it again.',
   },
 });

@@ -254,6 +254,7 @@ Rails.application.routes.draw do
           get 'input_response_fields'
           post 'input_responses_pdf'
           get 'input_responses_pdf_result'
+          get 'input_responses_pdf_estimate'
           post 'input_responses_xlsx'
           get 'common_ground_results'
           get 'sentiment_by_quarter'

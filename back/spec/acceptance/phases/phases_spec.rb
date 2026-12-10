@@ -343,6 +343,18 @@ resource 'Phases' do
         )
       end
 
+      example 'Hide unanswered questions unless turned off', :active_job_que_adapter, document: false do
+        do_request
+        expect(QueJob.by_job_class(Export::Pdf::InputResponsesJob).last.args.dig('arguments', 1))
+          .to include('hide_unanswered' => true)
+      end
+
+      example 'Show unanswered questions when turned off', :active_job_que_adapter, document: false do
+        do_request(hide_unanswered: false)
+        expect(QueJob.by_job_class(Export::Pdf::InputResponsesJob).last.args.dig('arguments', 1))
+          .to include('hide_unanswered' => false)
+      end
+
       example 'Refuse to start a second export while one is running', :active_job_que_adapter, document: false do
         do_request
         assert_status 202
@@ -415,6 +427,19 @@ resource 'Phases' do
         expect(response_body).to start_with '%PDF'
       end
 
+      example 'Download the ZIP of a large export', document: false do
+        zip = Tempfile.new(['input_responses', '.zip']).tap do |file|
+          file.write('PK zip')
+          file.rewind
+        end
+        create(:export_result_file, tracker: tracker, name: 'input_responses.zip', content: zip)
+
+        do_request
+        assert_status 200
+        expect(response_headers['Content-Type']).to eq 'application/zip'
+        expect(response_headers['Content-Disposition']).to include('input_responses.zip')
+      end
+
       example 'Not found while no export result is ready', document: false do
         tracker
 
@@ -441,6 +466,78 @@ resource 'Phases' do
 
         do_request(tracker_id: other_admin_tracker.id)
         assert_status 404
+      end
+    end
+  end
+
+  get 'web_api/v1/phases/:id/input_responses_pdf_estimate' do
+    parameter :redacted_field_keys, 'Keys of fields to exclude from the export', required: false
+    parameter :hide_unanswered, 'Leave out questions a respondent skipped (default true)', required: false
+
+    let(:phase) { create(:native_survey_phase) }
+    let(:id) { phase.id }
+
+    context 'when visitor' do
+      example '[error] Unauthorized (401)', document: false do
+        do_request
+        assert_status 401
+      end
+    end
+
+    context 'when resident' do
+      before { header_token_for(create(:user)) }
+
+      example '[error] Unauthorized for a resident (401)', document: false do
+        do_request
+        assert_status 401
+      end
+    end
+
+    context 'when admin' do
+      before { header_token_for(create(:admin)) }
+
+      example 'Estimate the size of the responses PDF' do
+        allow_any_instance_of(Export::Pdf::InputResponsesEstimator).to receive_messages(responses: 800, pages: 8_000, split?: true)
+
+        do_request
+        assert_status 200
+        expect(json_response).to eq({ data: { type: 'input_responses_pdf_estimate', attributes: { responses: 800, pages: 8_000, split: true } } })
+      end
+
+      example 'Pass the chosen fields and options to the estimator', document: false do
+        expect(Export::Pdf::InputResponsesEstimator).to receive(:new)
+          .with(phase, redacted_field_keys: ['author_email'], hide_unanswered: false)
+          .and_return(instance_double(Export::Pdf::InputResponsesEstimator, responses: 0, pages: 0, split?: false))
+
+        do_request(redacted_field_keys: ['author_email'], hide_unanswered: false)
+        assert_status 200
+      end
+
+      example '[error] Gotenberg unavailable (503)', document: false do
+        allow_any_instance_of(Export::Pdf::InputResponsesEstimator).to receive(:pages)
+          .and_raise(GotenbergClient::GotenbergServiceUnavailableError)
+
+        do_request
+        assert_status 503
+        expect(json_response).to eq({ errors: { base: [{ error: 'estimate_unavailable' }] } })
+      end
+
+      example '[error] Unreadable sample PDF (503)', document: false do
+        allow_any_instance_of(Export::Pdf::InputResponsesEstimator).to receive(:pages)
+          .and_raise(PDF::Reader::MalformedPDFError)
+
+        do_request
+        assert_status 503
+        expect(json_response).to eq({ errors: { base: [{ error: 'estimate_unavailable' }] } })
+      end
+
+      context 'when the phase does not support the export' do
+        let(:id) { create(:information_phase).id }
+
+        example 'Unprocessable (422)', document: false do
+          do_request
+          assert_status 422
+        end
       end
     end
   end

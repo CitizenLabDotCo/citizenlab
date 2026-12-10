@@ -29,10 +29,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.createInformationPhase',
     defaultMessage: 'Create an information phase',
   },
-  downloadInsights: {
-    id: 'app.containers.Admin.projects.project.insights.downloadInsights',
-    defaultMessage: 'Download insights',
-  },
   aiSensemaking: {
     id: 'app.containers.Admin.projects.project.insights.aiSensemaking',
     defaultMessage: 'Get an AI Sensemaking summary',
@@ -218,21 +214,9 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.deleteSurveyResults',
     defaultMessage: 'Delete survey results',
   },
-  downloadInsightsPdf: {
-    id: 'app.containers.Admin.projects.project.insights.downloadInsightsPdf',
-    defaultMessage: 'Download insights as PDF',
-  },
   exportButton: {
     id: 'app.containers.Admin.projects.project.insights.exportButton',
     defaultMessage: 'Export',
-  },
-  exportResponsesToPdf: {
-    id: 'app.containers.Admin.projects.project.insights.exportResponsesToPdf3',
-    defaultMessage: 'Export responses to PDF',
-  },
-  exportResponsesToXlsx: {
-    id: 'app.containers.Admin.projects.project.insights.exportResponsesToXlsx',
-    defaultMessage: 'Export responses to Excel',
   },
   noAnswer: {
     id: 'app.containers.Admin.projects.project.insights.noAnswer',
@@ -316,12 +300,46 @@ export default defineMessages({
     defaultMessage:
       'No reference census data is available yet for this demographic dimension. <link>Add it here</link> to understand how representative your data is.',
   },
-  downloadPdf: {
-    id: 'app.containers.Admin.projects.project.insights.downloadPdf',
-    defaultMessage: 'Download as PDF',
+  exportSectionResultsSummary: {
+    id: 'app.containers.Admin.projects.project.insights.exportSectionResultsSummary',
+    defaultMessage: 'Results summary',
   },
-  downloadWord: {
-    id: 'app.containers.Admin.projects.project.insights.downloadWord',
-    defaultMessage: 'Download as Word',
+  exportSectionIndividualResponses: {
+    id: 'app.containers.Admin.projects.project.insights.exportSectionIndividualResponses',
+    defaultMessage: 'Individual responses',
+  },
+  exportResultsSummaryPdf: {
+    id: 'app.containers.Admin.projects.project.insights.exportResultsSummaryPdf',
+    defaultMessage: 'Results summary (PDF)',
+  },
+  exportResultsSummaryPdfDescription: {
+    id: 'app.containers.Admin.projects.project.insights.exportResultsSummaryPdfDescription',
+    defaultMessage: 'Charts and totals, as shown on this page',
+  },
+  exportResultsSummaryWord: {
+    id: 'app.containers.Admin.projects.project.insights.exportResultsSummaryWord',
+    defaultMessage: 'Results summary (Word)',
+  },
+  exportResultsSummaryWordDescription: {
+    id: 'app.containers.Admin.projects.project.insights.exportResultsSummaryWordDescription',
+    defaultMessage: 'Same content, editable',
+  },
+  exportAllResponsesXlsx: {
+    id: 'app.containers.Admin.projects.project.insights.exportAllResponsesXlsx',
+    defaultMessage: 'All responses (Excel)',
+  },
+  exportAllResponsesXlsxDescription: {
+    id: 'app.containers.Admin.projects.project.insights.exportAllResponsesXlsxDescription',
+    defaultMessage:
+      'One row per respondent; best for large surveys and analysis',
+  },
+  exportAllResponsesPdf: {
+    id: 'app.containers.Admin.projects.project.insights.exportAllResponsesPdf',
+    defaultMessage: 'All responses (PDF)',
+  },
+  exportAllResponsesPdfDescription: {
+    id: 'app.containers.Admin.projects.project.insights.exportAllResponsesPdfDescription',
+    defaultMessage:
+      'One section per respondent with every answer; very long for large surveys',
   },
 });

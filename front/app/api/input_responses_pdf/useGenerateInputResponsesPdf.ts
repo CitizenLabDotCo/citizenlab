@@ -12,6 +12,7 @@ type GenerateParams = {
   phaseId: string;
   cover: InputPdfCover;
   redactedFieldKeys: string[];
+  hideUnanswered: boolean;
 };
 
 // Starts the background export job (409 if one is already running). Resolves
@@ -20,6 +21,7 @@ const generateInputResponsesPdf = ({
   phaseId,
   cover,
   redactedFieldKeys,
+  hideUnanswered,
 }: GenerateParams) =>
   fetcher<IJob>({
     path: `/phases/${phaseId}/input_responses_pdf`,
@@ -34,6 +36,7 @@ const generateInputResponsesPdf = ({
         notes: cover.notes,
       },
       redacted_field_keys: redactedFieldKeys,
+      hide_unanswered: hideUnanswered,
     },
   });
 
