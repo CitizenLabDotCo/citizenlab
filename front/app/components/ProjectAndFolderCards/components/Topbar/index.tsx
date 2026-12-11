@@ -128,7 +128,6 @@ const Header = ({
 }: Props) => {
   const { data: appConfiguration } = useAppConfiguration();
   const isSmallerThanPhone = useBreakpoint('phone');
-  const isSmallerThanTablet = useBreakpoint('tablet');
   const { data: topics } = useGlobalTopics({ forHomepageFilter: true });
   const { data: areas } = useAreas({ forHomepageFilter: true });
   const localize = useLocalize();
@@ -172,11 +171,7 @@ const Header = ({
       selectedTopics,
       selectedAreas,
     });
-  const showFiltersLabel = getShowFiltersLabel(
-    topics?.data,
-    areas?.data,
-    isSmallerThanTablet
-  );
+  const showFiltersLabel = getShowFiltersLabel(topics?.data, areas?.data);
 
   const handleOnChangeTopics = (selectedTopics: string[]) => {
     setSelectedTopics(selectedTopics);
