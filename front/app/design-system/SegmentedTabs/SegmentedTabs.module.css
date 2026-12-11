@@ -52,3 +52,9 @@
 .label {
   position: relative;
 }
+
+.count {
+  composes: small from '../typography.module.css';
+  margin-inline-start: var(--gv-space-4);
+  color: var(--gv-text-secondary);
+}

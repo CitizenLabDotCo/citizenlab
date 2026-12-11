@@ -179,7 +179,7 @@ describe('LogicModal', () => {
       );
 
       expect(
-        screen.getByRole('tab', { name: 'Show and hide 1' })
+        screen.getByRole('tab', { name: 'Show and hide (1)' })
       ).toHaveAttribute('aria-selected', 'true');
       const card = document.querySelector('[data-cy="e2e-logic-display-rule"]');
       expect(card).toHaveAttribute('data-expanded');
@@ -190,7 +190,7 @@ describe('LogicModal', () => {
       const user = userEvent.setup();
       render(<Harness initial={form([])} target={{ pageId: 'p1' }} />);
 
-      await user.click(screen.getByRole('tab', { name: 'Show and hide' }));
+      await user.click(screen.getByRole('tab', { name: 'Show and hide (0)' }));
       await user.click(screen.getByRole('button', { name: 'Add condition' }));
       await user.click(screen.getByRole('menuitem', { name: 'Do you cycle?' }));
 

@@ -139,11 +139,11 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
       <SegmentedTabs selectedKey={tab} onSelectionChange={setTab}>
         <div className={styles.toolbar}>
           <SegmentedTabList aria-label={formatMessage(messages.tabs)}>
-            <SegmentedTab id="goTo">
-              {formatMessage(messages.goToTab, { count: jumps.length })}
+            <SegmentedTab id="goTo" count={jumps.length}>
+              {formatMessage(messages.goToTab)}
             </SegmentedTab>
-            <SegmentedTab id="showHide">
-              {formatMessage(messages.showAndHideTab, { count: shown.length })}
+            <SegmentedTab id="showHide" count={shown.length}>
+              {formatMessage(messages.showAndHideTab)}
             </SegmentedTab>
           </SegmentedTabList>
           {tab === 'goTo' && (

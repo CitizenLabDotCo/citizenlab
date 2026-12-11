@@ -22,13 +22,12 @@ export default defineMessages({
     defaultMessage: 'Kind of logic',
   },
   goToTab: {
-    id: 'app.components.formBuilder.logicModal.goToTab',
-    defaultMessage: '{count, plural, =0 {Go to} other {Go to #}}',
+    id: 'app.components.formBuilder.logicModal.goToTab2',
+    defaultMessage: 'Go to',
   },
   showAndHideTab: {
-    id: 'app.components.formBuilder.logicModal.showAndHideTab',
-    defaultMessage:
-      '{count, plural, =0 {Show and hide} other {Show and hide #}}',
+    id: 'app.components.formBuilder.logicModal.showAndHideTab2',
+    defaultMessage: 'Show and hide',
   },
   highlightQuestion: {
     id: 'app.components.formBuilder.logicModal.highlightQuestion',
