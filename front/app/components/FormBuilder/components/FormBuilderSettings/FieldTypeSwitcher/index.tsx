@@ -9,7 +9,6 @@ import {
 } from 'api/custom_fields/util';
 import useFormSubmissionsCount from 'api/submission_count/useSubmissionCount';
 
-
 import { useIntl } from 'utils/cl-intl';
 import { useParams } from 'utils/router';
 

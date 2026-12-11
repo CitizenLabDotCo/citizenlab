@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import { Multiloc } from 'typings';
+import { v4 as uuid } from 'uuid';
 
+import Button from 'design-system/Button';
 import Modal from 'design-system/Modal';
 import Text from 'design-system/Text';
 
@@ -18,12 +20,28 @@ import messages from '../messages';
 import styles from './OfficialUpdateModal.module.css';
 import 'design-system/tokens.css';
 
+export interface OfficialUpdateDraft {
+  requestId?: string;
+  body: Multiloc;
+  author: Multiloc;
+}
+
+export const EMPTY_UPDATE_DRAFT: OfficialUpdateDraft = { body: {}, author: {} };
+
 interface Props {
   inputTerm: string;
   count: number;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onSend: (bodyMultiloc: Multiloc, authorMultiloc: Multiloc) => void;
+  // Held above the batch bar, which unmounts while the result shows, so an
+  // update that failed on some inputs can be sent to those again.
+  draft: OfficialUpdateDraft;
+  onDraftChange: (draft: OfficialUpdateDraft) => void;
+  onSend: (
+    bodyMultiloc: Multiloc,
+    authorMultiloc: Multiloc,
+    requestId: string
+  ) => void;
 }
 
 // One official update posted on every ticked input.
@@ -32,13 +50,17 @@ const OfficialUpdateModal = ({
   count,
   isOpen,
   onOpenChange,
+  draft,
+  onDraftChange,
   onSend,
 }: Props) => {
   const { formatMessage } = useIntl();
   const locale = useLocale();
   const locales = useAppConfigurationLocales();
-  const [body, setBody] = useState<Multiloc>({});
-  const [author, setAuthor] = useState<Multiloc>({});
+  const { body, author } = draft;
+  const setBody = (next: Multiloc) => onDraftChange({ ...draft, body: next });
+  const setAuthor = (next: Multiloc) =>
+    onDraftChange({ ...draft, author: next });
   const label = formatMessage(messages.officialUpdate);
 
   // Only the languages with text are sent, trimmed.
@@ -55,15 +77,15 @@ const OfficialUpdateModal = ({
   const sentAuthor = withText(author);
 
   const send = () => {
-    onSend(
-      sentBody,
+    const requestId = draft.requestId ?? uuid();
+    const author =
       Object.keys(sentAuthor).length > 0
         ? sentAuthor
-        : { [locale]: formatMessage(messages.officialUpdateDefaultAuthor) }
-    );
+        : { [locale]: formatMessage(messages.officialUpdateDefaultAuthor) };
+
+    onDraftChange({ body: sentBody, author, requestId });
+    onSend(sentBody, author, requestId);
     onOpenChange(false);
-    setBody({});
-    setAuthor({});
   };
 
   return (
@@ -78,18 +100,40 @@ const OfficialUpdateModal = ({
       }}
     >
       <div className={styles.form}>
-        <MultilocTextArea
-          label={label}
-          valueMultiloc={body}
-          onChange={setBody}
-          placeholder={formatMessage(messages.officialUpdatePlaceholder)}
-        />
-        <MultilocTextField
-          label={formatMessage(messages.officialUpdateAuthor)}
-          valueMultiloc={author}
-          onChange={setAuthor}
-          placeholder={formatMessage(messages.officialUpdateAuthorPlaceholder)}
-        />
+        <fieldset className={styles.fields} disabled={!!draft.requestId}>
+          <MultilocTextArea
+            label={label}
+            valueMultiloc={body}
+            onChange={setBody}
+            placeholder={formatMessage(messages.officialUpdatePlaceholder)}
+          />
+          <MultilocTextField
+            label={formatMessage(messages.officialUpdateAuthor)}
+            valueMultiloc={author}
+            onChange={setAuthor}
+            placeholder={formatMessage(
+              messages.officialUpdateAuthorPlaceholder
+            )}
+          />
+        </fieldset>
+
+        {/* Sent before, so a retry repeats the same update. Editing makes it a
+            new update, sent with a new request id. */}
+        {draft.requestId && (
+          <div className={styles.locked}>
+            <Text variant="small" tone="secondary">
+              {formatMessage(messages.officialUpdateLocked)}
+            </Text>
+            <Button
+              variant="secondary"
+              size={32}
+              onPress={() => onDraftChange({ body, author })}
+            >
+              {formatMessage(messages.editOfficialUpdate)}
+            </Button>
+          </div>
+        )}
+
         <Text variant="small" tone="secondary">
           {formatMessage(messages.officialUpdateRecipients, {
             inputTerm,

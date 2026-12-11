@@ -187,6 +187,28 @@ lb-LU:
       logic_if_not_answered_go_to: Wann Dir d'Fro %{question} net beäntwert hutt, gitt als Nächst op <strong>%{section}</strong>.
       logic_no_further_questions: Baséierend op Ären Äntwerten braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_section: Sektioun %{letter}
+      logic_show_question_if_absent: Äntwert nëmmen op dës Fro, wann Dir d'Fro %{question} <strong>net</strong> beäntwert hutt.
+      logic_show_question_if_answered_option: Äntwert nëmmen op dës Fro, wann Dir <strong>%{option}</strong> bei der Fro %{question} geäntwert hutt.
+      logic_show_question_if_answered_other_than_option: Äntwert nëmmen op dës Fro, wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> mat <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Äntwert nëmmen op dës Fro, wann Dir bei der Fro %{question} all dës ugekräizt hutt: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: "Beäntwert dës Fro nëmmen, wann Dir op d'mannst eent vun dësen bei der Fro %{question} ugekräizt hutt: <strong>%{options}</strong>."
+      logic_show_question_if_none_of: "Äntwert nëmmen op dës Fro, wann Dir d'Fro %{question} beäntwert hutt, awer mat kenger vun: <strong>%{options}</strong>."
+      logic_show_question_if_one_of: "Äntwert nëmmen op dës Fro, wann Är Äntwert op d'Fro %{question} eng vun dëse war: <strong>%{options}</strong>."
+      logic_show_question_if_present: Äntwert nëmmen op dës Fro, wann Dir d'Fro %{question} beäntwert hutt.
+      logic_show_question_if_ticked_none_of: "Beäntwert dës Fro nëmmen, wann Dir d'Fro %{question} beäntwert hutt, awer keng vun dësen ugekräizt hutt: <strong>%{options}</strong>."
+      logic_show_question_if_ticked_option: Äntwert nëmmen op dës Fro, wann Dir <strong>%{option}</strong> bei der Fro %{question} ugekräizt hutt.
+      logic_show_question_if_ticked_other_than_option: Beäntwert dës Fro nëmmen, wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> <strong>%{option}</strong> ugekräizt hutt.
+      logic_show_section_if_absent: Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} <strong>net</strong> beäntwert hutt.
+      logic_show_section_if_answered_option: Fëllt dësen Deel nëmmen aus, wann Dir <strong>%{option}</strong> bei der Fro %{question} geäntwert hutt.
+      logic_show_section_if_answered_other_than_option: Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> mat <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Fëllt dësen Deel nëmmen aus, wann Dir bei der Fro %{question} all dës ugekräizt hutt: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: "Fëllt dësen Deel nëmmen aus, wann Dir op d'mannst eng vun dësen bei der Fro %{question} ugekräizt hutt: <strong>%{options}</strong>."
+      logic_show_section_if_none_of: "Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer mat kenger vun: <strong>%{options}</strong>."
+      logic_show_section_if_one_of: "Fëllt dësen Deel nëmmen aus, wann Är Äntwert op d'Fro %{question} eng vun dëse war: <strong>%{options}</strong>."
+      logic_show_section_if_present: Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt.
+      logic_show_section_if_ticked_none_of: "Fëllt dësen Abschnitt nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer keng vun dësen ugekräizt hutt: <strong>%{options}</strong>."
+      logic_show_section_if_ticked_option: Fëllt dësen Deel nëmmen aus, wann Dir <strong>%{option}</strong> bei der Fro %{question} ugekräizt hutt.
+      logic_show_section_if_ticked_other_than_option: Fëllt dësen Abschnitt nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> <strong>%{option}</strong> ugekräizt hutt.
       matrix_print_description: Fir all Zeil, markéiert ee Krees mat engem Kräiz fir Är Preferenz unzeweisen.
       multipoint_print_description: Zeechent wgl. en X op d'Kaart hei drënner fir all Standuert deen Dir dobäisetze wëllt.
       optional: fakultativ
@@ -440,6 +462,15 @@ lb-LU:
       manual_votes: Offline Stëmmen
       neutral_reactions_count: Onsécher
       participants: Participanten
+      participation_device_browser: Browser vum Participant
+      participation_device_hash: ID vum Apparat vum Participant
+      participation_device_os: Betribssystem vum Participant
+      participation_device_type: Gerätetyp vum Participant
+      participation_location_city: Stad vum Participant
+      participation_location_country: Land vum Participant
+      participation_location_latitude: Breedegrad vum Participant
+      participation_location_longitude: Längtegrad vum Participant
+      participation_location_region: Regioun vum Participant
       picks: Wielt
       project: Projet
       published_at: Verëffentlecht bei
@@ -450,3 +481,4 @@ lb-LU:
       title: Titel
       user_data: Benotzer Daten
       votes_count: Stëmmen
+    no_phase_sheet: Keng Phas

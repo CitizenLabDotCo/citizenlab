@@ -13,10 +13,17 @@ interface Props {
   ideaIds: string[];
   onFeedback?: (feedback: BatchFeedback) => void;
   onDone?: () => void;
+  // In a selection bar, beside its other batch actions.
+  isCompact?: boolean;
 }
 
 // Marks inputs as not spam: they are only flagged again for a new reason.
-const NotSpamButton = ({ ideaIds, onFeedback, onDone }: Props) => {
+const NotSpamButton = ({
+  ideaIds,
+  onFeedback,
+  onDone,
+  isCompact = false,
+}: Props) => {
   const { formatMessage } = useIntl();
   const { mutate: dismissSpam, isPending } = useDismissSpam();
 
@@ -41,6 +48,7 @@ const NotSpamButton = ({ ideaIds, onFeedback, onDone }: Props) => {
   return (
     <Button
       size={28}
+      isCompact={isCompact}
       icon="circle-check-filled-16"
       isPending={isPending}
       onPress={handlePress}

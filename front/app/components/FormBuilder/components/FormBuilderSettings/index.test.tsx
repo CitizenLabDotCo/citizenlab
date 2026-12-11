@@ -6,6 +6,8 @@ import {
   IFlatCustomField,
 } from 'api/custom_fields/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
@@ -15,6 +17,7 @@ import FormBuilderSettings from '.';
 
 jest.mock('./ContentSettings', () => () => <div>Content settings</div>);
 jest.mock('./LogicSettings', () => () => <div>Logic settings</div>);
+jest.mock('hooks/useFeatureFlag', () => jest.fn(() => false));
 
 const message = { id: 'test', defaultMessage: 'Test' };
 
@@ -161,5 +164,35 @@ describe('FormBuilderSettings logic tab', () => {
 
     expect(screen.getByText('Logic settings')).toBeInTheDocument();
     expect(screen.queryByText('Content settings')).not.toBeInTheDocument();
+  });
+});
+
+describe('FormBuilderSettings logic tab with advanced survey logic', () => {
+  beforeEach(() => {
+    jest.mocked(useFeatureFlag).mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    jest.mocked(useFeatureFlag).mockReturnValue(false);
+  });
+
+  // Every question and page can have a display condition.
+  it.each([
+    'select',
+    'page',
+    'multiselect',
+    'ranking',
+    'text',
+    'sentiment_linear_scale',
+  ] as const)('shows the logic tab for a %s field', (inputType) => {
+    renderSettings(makeField(inputType));
+
+    expect(screen.getByText('Logic')).toBeInTheDocument();
+  });
+
+  it('hides the logic tab for the end page', () => {
+    renderSettings(makeField('page', { key: 'form_end' }));
+
+    expect(screen.queryByText('Logic')).not.toBeInTheDocument();
   });
 });

@@ -17,7 +17,7 @@ const SimulateBar = ({ children }: Props) => {
   const { formatMessage } = useIntl();
 
   return (
-    <div className={styles.bar}>
+    <div className={`${styles.bar} intercom-product-tour-phase-preview-stages`}>
       <Tooltip
         content={
           <>

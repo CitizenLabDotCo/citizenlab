@@ -90,6 +90,127 @@ describe('Redesigned input manager', () => {
     cy.location('search').should('not.include', 'selected_idea_id');
   });
 
+  it('asks before closing an input with a public draft hidden behind the internal tab', () => {
+    cy.get(`[data-cy="e2e-idea-row-${firstIdeaId}"]`)
+      .contains(firstTitle)
+      .click();
+    cy.get('#submit-comment').type('A reply still being written');
+    cy.get('[data-cy="e2e-comments-tab-internal"]').click();
+    cy.get('[data-cy="e2e-modal-close-button"]').click();
+    cy.get('[role="alertdialog"]').contains('button', 'Cancel').click();
+    cy.get('[data-cy="e2e-comments-tab-public"]').click();
+    cy.get('#submit-comment').should(
+      'have.value',
+      'A reply still being written'
+    );
+    cy.get('[data-cy="e2e-modal-close-button"]').click();
+    cy.get('[role="alertdialog"]')
+      .contains('button', 'Discard comment')
+      .click();
+    cy.location('search').should('not.include', 'selected_idea_id');
+  });
+
+  it('protects an internal draft when switching inputs', () => {
+    cy.intercept('GET', '**/web_api/v1/app_configuration**', (request) => {
+      request.continue((response) => {
+        response.body.data.attributes.settings.internal_commenting = {
+          allowed: true,
+          enabled: true,
+        };
+      });
+    });
+    cy.intercept('GET', '**/ideas/*/internal_comments*', (request) => {
+      request.reply({ data: [], links: { self: request.url, next: null } });
+    });
+    cy.reload();
+    cy.get(`[data-cy="e2e-idea-row-${secondIdeaId}"]`)
+      .contains(secondTitle)
+      .click();
+    cy.dataCy('e2e-comments-tab-internal').click();
+    cy.get('#submit-comment').type('A note for the other managers');
+    cy.dataCy('e2e-comments-tab-public').click();
+    const step =
+      '[role="dialog"] button[aria-label^="Previous "], [role="dialog"] button[aria-label^="Next "]';
+    cy.get(step)
+      .filter(':enabled')
+      .not('[aria-disabled="true"]')
+      .first()
+      .click();
+    cy.get('[role="alertdialog"]').contains('button', 'Cancel').click();
+    cy.location('search').should('include', `selected_idea_id=${secondIdeaId}`);
+    cy.dataCy('e2e-comments-tab-internal').click();
+    cy.get('#submit-comment').should(
+      'have.value',
+      'A note for the other managers'
+    );
+    cy.get(step)
+      .filter(':enabled')
+      .not('[aria-disabled="true"]')
+      .first()
+      .click();
+    cy.get('[role="alertdialog"]')
+      .contains('button', 'Discard comment')
+      .click();
+    cy.location('search').should('include', `selected_idea_id=${firstIdeaId}`);
+  });
+
+  it('retries a committed official update without creating another one', () => {
+    let savedId: string;
+    let attempts = 0;
+    cy.intercept(
+      'POST',
+      `**/ideas/${secondIdeaId}/official_feedback`,
+      (request) => {
+        attempts++;
+        request.continue((response) => {
+          if (attempts === 1) {
+            expect(response.statusCode).to.eq(201);
+            savedId = response.body.data.id;
+            response.send({ statusCode: 503, body: {} });
+          } else {
+            expect(response.statusCode).to.eq(200);
+            expect(response.body.data.id).to.eq(savedId);
+          }
+        });
+      }
+    ).as('secondUpdate');
+    [firstIdeaId, secondIdeaId].forEach((id) =>
+      cy.get(`[data-cy="e2e-idea-row-${id}"]`).find('label').first().click()
+    );
+    cy.contains('button', 'Official update').click();
+    cy.get('[role="dialog"] textarea').first().type('An update for both ideas');
+    cy.contains('button', /^Send$/).click();
+    cy.wait('@secondUpdate');
+    cy.get('[role="alert"]').should('contain.text', 'Could not post on 1 of 2');
+    cy.get('[role="alert"]')
+      .parent()
+      .siblings('button[aria-label="Dismiss"]')
+      .click();
+    cy.get(`[data-cy="e2e-idea-row-${firstIdeaId}"] input`).should(
+      'not.be.checked'
+    );
+    cy.contains('button', 'Official update').click();
+    cy.get('[role="dialog"] textarea')
+      .first()
+      .should('have.value', 'An update for both ideas');
+    cy.contains('button', /^Send$/).click();
+    cy.wait('@secondUpdate').then(() => expect(attempts).to.eq(2));
+  });
+
+  it('clears an unsent official update when its recipients are deselected', () => {
+    const select = (id: string) =>
+      cy.get(`[data-cy="e2e-idea-row-${id}"]`).find('label').first().click();
+    select(firstIdeaId);
+    cy.contains('button', 'Official update').click();
+    cy.get('[role="dialog"] textarea')
+      .first()
+      .type('Only for the first input{esc}');
+    select(firstIdeaId);
+    select(secondIdeaId);
+    cy.contains('button', 'Official update').click();
+    cy.get('[role="dialog"] textarea').first().should('have.value', '');
+  });
+
   it('keeps the preview open when selecting an input property', () => {
     cy.get(`[data-cy="e2e-idea-row-${firstIdeaId}"]`)
       .contains(firstTitle)
@@ -109,6 +230,8 @@ describe('Redesigned input manager', () => {
   });
 
   it('starts with the timeline open and platform navigation hidden', () => {
+    // The timeline starts closed in windows up to 1440 px wide.
+    cy.viewport(1600, 900);
     cy.contains('Participation').should('be.visible');
     cy.get('[data-project-workspace-header]').then((header) => {
       // The button sits in the header row, centred on it.
@@ -128,9 +251,11 @@ describe('Redesigned input manager', () => {
       'aria-expanded',
       'true'
     );
-    cy.get('[aria-label="Platform navigation"]').trigger('keydown', {
-      key: 'Escape',
-    });
+    // The opened navigation covers its button; Escape is pressed inside it.
+    cy.get('[aria-label="Platform navigation"]')
+      .parent()
+      .next()
+      .trigger('keydown', { key: 'Escape' });
     cy.get('[aria-label="Platform navigation"]').should(
       'have.attr',
       'aria-expanded',

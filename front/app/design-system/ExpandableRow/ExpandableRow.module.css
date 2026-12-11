@@ -8,6 +8,7 @@
 
 .trigger {
   composes: button from '../reset.module.css';
+  composes: ringInside from '../focus.module.css';
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -17,7 +18,6 @@
   border-radius: var(--gv-radius-6);
   text-align: start;
   cursor: pointer;
-  outline: none;
   transition-property: background-color;
   transition-duration: var(--gv-motion-duration-fast);
   transition-timing-function: var(--gv-motion-easing-standard);
@@ -29,11 +29,6 @@
 
 .trigger[data-pressed] {
   background: var(--gv-surface-pressed);
-}
-
-.trigger[data-focus-visible] {
-  outline: var(--gv-border-width-focus) solid var(--gv-border-focused);
-  outline-offset: var(--gv-focus-ring-offset);
 }
 
 .title {

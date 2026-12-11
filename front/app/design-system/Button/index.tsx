@@ -43,6 +43,9 @@ type LabelProps =
 export type ButtonProps = LabelProps & {
   variant?: ButtonVariant;
   size?: 24 | 28 | 32;
+  // With size 28: tighter padding and small text, so a row of batch actions
+  // fits on one line (the selection bar).
+  isCompact?: boolean;
   fullWidth?: boolean;
   icon?: IconName;
   trailingIcon?: IconName;
@@ -68,6 +71,7 @@ const Button = ({
   children,
   variant = 'secondary',
   size = 32,
+  isCompact = false,
   fullWidth = false,
   icon,
   trailingIcon,
@@ -96,6 +100,7 @@ const Button = ({
     styles[variant],
     variant === 'textDanger' && styles.text,
     variant !== 'text' && variant !== 'textDanger' && styles[`size${size}`],
+    isCompact ? styles.compact : styles.regularText,
     children === undefined ? styles.unlabelled : undefined,
   ]
     .filter(Boolean)

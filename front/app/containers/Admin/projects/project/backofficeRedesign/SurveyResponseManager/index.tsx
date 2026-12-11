@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import ActionStatus from 'design-system/ActionStatus';
 import Divider from 'design-system/Divider';
@@ -163,7 +163,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const questions = columnQuestions(fields ?? []);
   const columns = chosenColumns ?? initialColumns(fields ?? []);
 
-  const { feedback, setFeedback, dismiss } = useBatchFeedback();
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const { feedback, setFeedback, dismiss } = useBatchFeedback(toolbarRef);
   const { mutate: deleteIdeas } = useDeleteIdeas();
   const { mutate: restoreIdeas } = useRestoreIdeas();
   const { mutate: deleteIdeasPermanently } = useDeleteIdeasPermanently();
@@ -422,7 +423,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         />
       }
     >
-      <div className={styles.toolbar}>
+      <div className={styles.toolbar} ref={toolbarRef}>
         {feedback ? (
           <ActionStatus
             state={feedback.state}

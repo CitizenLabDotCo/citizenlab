@@ -3,16 +3,6 @@
 class WebApi::V1::StatsCommentsController < WebApi::V1::StatsController
   @@multiloc_service = MultilocService.new
 
-  def comments_count
-    comments = published_comments
-    count = apply_exclude_admins_and_moderators_filter(comments, :author_id)
-      .where(created_at: @start_at..@end_at)
-      .published
-      .count
-
-    render json: raw_json({ count: count })
-  end
-
   def comments_by_topic_serie(limit = nil)
     comments = published_comments
     comments = apply_project_filter(comments)

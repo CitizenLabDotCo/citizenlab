@@ -12,6 +12,7 @@ import {
   invalidateAfterIdeaDelete,
 } from 'api/ideas/useDeleteIdea';
 import { invalidateAfterIdeaUpdate, updateIdea } from 'api/ideas/useUpdateIdea';
+import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
 
 import tracks from 'components/admin/PostManager/tracks';
 import { UNASSIGNED } from 'components/admin/PostManager/useAssigneeOptions';
@@ -48,6 +49,7 @@ const useBatchActions = ({
   onFeedback,
   onUpdated,
   onDeleted,
+  onUpdatePosted,
 }: {
   ideas: IIdeaData[];
   /** The phase's input term, or 'statement' in Common Ground. */
@@ -55,6 +57,8 @@ const useBatchActions = ({
   onFeedback: (feedback: BatchFeedback) => void;
   onUpdated?: (ideas: IIdeaData[], attribute: BatchAttribute) => void;
   onDeleted: (ideaIds: string[]) => void;
+  /** Which inputs got the official update, once every request is back. */
+  onUpdatePosted?: (postedIds: string[], allPosted: boolean) => void;
 }) => {
   const { formatMessage } = useIntl();
   const { canBin } = useBin();
@@ -243,7 +247,8 @@ const useBatchActions = ({
   // The same update, in every language it was written in, is posted on each input.
   const postOfficialUpdate = async (
     bodyMultiloc: Multiloc,
-    authorMultiloc: Multiloc
+    authorMultiloc: Multiloc,
+    requestId: string
   ) => {
     onFeedback({
       state: 'busy',
@@ -253,41 +258,53 @@ const useBatchActions = ({
       }),
     });
 
-    let posted = 0;
+    // Kept per input, so a retry goes only to the inputs that failed.
+    const postedIds: string[] = [];
     for (const group of inGroupsOf(ideas, GROUP_SIZE)) {
       const results = await Promise.allSettled(
         group.map((idea) =>
           addIdeaOfficialFeedback({
             ideaId: idea.id,
+            request_id: requestId,
             body_multiloc: bodyMultiloc,
             author_multiloc: authorMultiloc,
           })
         )
       );
-      posted += results.filter(
-        (result) => result.status === 'fulfilled'
-      ).length;
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') postedIds.push(group[index].id);
+      });
     }
 
-    if (posted < ideas.length) {
-      reportFailure(
-        messages.batchPostUpdateFailed,
-        ideas.length - posted,
-        ideas.length
-      );
+    const allPosted = postedIds.length === ideas.length;
+    if (!allPosted) {
+      onFeedback({
+        state: 'failed',
+        message: formatMessage(messages.batchPostUpdateFailedKept, {
+          failed: ideas.length - postedIds.length,
+          total: ideas.length,
+        }),
+      });
     } else {
       onFeedback({
         state: 'done',
         message: formatMessage(messages.batchUpdatePostedDone, {
           inputTerm,
-          count: posted,
+          count: postedIds.length,
         }),
       });
     }
+    onUpdatePosted?.(postedIds, allPosted);
 
     queryClient.invalidateQueries({
       queryKey: ideaOfficialFeedbackKeys.lists(),
     });
+    // The same refresh as a single update: the Replied and Awaiting counts
+    // and each input that got the update.
+    queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.items() });
+    postedIds.forEach((id) =>
+      queryClient.invalidateQueries({ queryKey: ideasKeys.item({ id }) })
+    );
     queryClient.invalidateQueries({ queryKey: ideasKeys.lists() });
   };
 

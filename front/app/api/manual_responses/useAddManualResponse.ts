@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CLErrors } from 'typings';
 
-import analyticsKeys from 'api/analytics/keys';
 import ideasKeys from 'api/ideas/keys';
 import { IIdea } from 'api/ideas/types';
 import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
@@ -35,7 +34,6 @@ const useAddManualResponse = () => {
       queryClient.invalidateQueries({ queryKey: submissionsCountKeys.items() });
       queryClient.invalidateQueries({ queryKey: surveyResultsKeys.all() });
       queryClient.invalidateQueries({ queryKey: phaseInsightsKeys.all() });
-      queryClient.invalidateQueries({ queryKey: analyticsKeys.all() });
 
       const projectId = idea.data.relationships.project.data.id;
       queryClient.invalidateQueries({

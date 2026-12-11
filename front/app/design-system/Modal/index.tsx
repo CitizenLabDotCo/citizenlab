@@ -76,6 +76,7 @@ const Modal = ({
           isCloseDisabled={isCloseDisabled}
           closeIcon={isRaised ? 'x-20' : undefined}
           closeTone={isRaised ? 'strong' : undefined}
+          titleClassName={styles.lowTitle}
           headClassName={isRaised ? styles.raisedHead : undefined}
           bodyClassName={
             layout === 'tabs'

@@ -167,10 +167,12 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
         Activity
         IdeaAnswerEdit
         IdeaExposure
+        IdeaSource
         ImpactTracking::Pageview
         ImpactTracking::Salt
         ImpactTracking::Session
         MachineTranslations::MachineTranslation
+        ParticipationDevice
         ParticipationLocation
         ReportBuilder::PublishedGraphDataUnit
         Webhooks::Delivery
@@ -262,6 +264,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
 
       # Reports — tenant-wide reporting state, not project content.
       reports: %w[
+        ReportBuilder::Edit
         ReportBuilder::Report
       ],
 

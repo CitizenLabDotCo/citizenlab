@@ -187,6 +187,28 @@ nb-NO:
       logic_if_not_answered_go_to: Hvis du ikke svarte på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
       logic_no_further_questions: Basert på svarene dine trenger du <strong>ikke</strong> å besvare flere spørsmål.
       logic_section: Del %{letter}
+      logic_show_question_if_absent: Svar bare på dette spørsmålet hvis du <strong>ikke</strong> svarte på spørsmål %{question}.
+      logic_show_question_if_answered_option: Svar bare på dette spørsmålet hvis du svarte <strong>%{option}</strong> på spørsmål %{question}.
+      logic_show_question_if_answered_other_than_option: Svar bare på dette spørsmålet hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> med <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Svar bare på dette spørsmålet hvis du krysset av for alle disse på spørsmål %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Svar bare på dette spørsmålet hvis du krysset av for minst ett av disse for spørsmål %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Svar bare på dette spørsmålet hvis du svarte på spørsmål %{question}, men med ingen av: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Svar bare på dette spørsmålet hvis svaret ditt på spørsmål %{question} var ett av: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Svar bare på dette spørsmålet hvis du svarte på spørsmål %{question}.
+      logic_show_question_if_ticked_none_of: 'Svar bare på dette spørsmålet hvis du svarte på spørsmål %{question}, men ikke krysset av for noen av: <strong>%{options}</strong>.'
+      logic_show_question_if_ticked_option: Svar bare på dette spørsmålet hvis du krysset av for <strong>%{option}</strong> på spørsmål %{question}.
+      logic_show_question_if_ticked_other_than_option: Svar bare på dette spørsmålet hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> krysset av for <strong>%{option}</strong>.
+      logic_show_section_if_absent: Fyll bare ut denne delen hvis du <strong>ikke</strong> svarte på spørsmål %{question}.
+      logic_show_section_if_answered_option: Fyll bare ut denne delen hvis du svarte <strong>%{option}</strong> på spørsmål %{question}.
+      logic_show_section_if_answered_other_than_option: Fyll bare ut denne delen hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> med <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Fyll bare ut denne delen hvis du krysset av for alle disse på spørsmål %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Fyll bare ut denne delen hvis du krysset av for minst ett av disse på spørsmål %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Fyll bare ut denne delen hvis du svarte på spørsmål %{question}, men med ingen av: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Fyll bare ut denne delen hvis svaret ditt på spørsmål %{question} var ett av: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Fyll bare ut denne delen hvis du svarte på spørsmål %{question}.
+      logic_show_section_if_ticked_none_of: 'Fyll bare ut denne seksjonen hvis du svarte på spørsmål %{question}, men ikke krysset av for noen av: <strong>%{options}</strong>.'
+      logic_show_section_if_ticked_option: Fyll bare ut denne delen hvis du krysset av for <strong>%{option}</strong> på spørsmål %{question}.
+      logic_show_section_if_ticked_other_than_option: Fyll bare ut denne seksjonen hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> krysset av for <strong>%{option}</strong>.
       matrix_print_description: Marker en sirkel for hver rad med et kryss for å angi hva du foretrekker.
       multipoint_print_description: Vennligst sett et kryss på kartet nedenfor for hvert sted du vil legge til.
       optional: valgfritt
@@ -440,6 +462,15 @@ nb-NO:
       manual_votes: Analoge stemmer
       neutral_reactions_count: Usikker
       participants: Deltakere
+      participation_device_browser: Deltakers nettleser
+      participation_device_hash: Deltakers enhets-ID
+      participation_device_os: Deltakers operativsystem
+      participation_device_type: Deltakers enhetstype
+      participation_location_city: Deltakerens by
+      participation_location_country: Deltakerens land
+      participation_location_latitude: Deltakerens breddegrad
+      participation_location_longitude: Deltakerens lengdegrad
+      participation_location_region: Deltakerens region
       picks: Valg
       project: Prosjekt
       published_at: Publisert på
@@ -450,3 +481,4 @@ nb-NO:
       title: Tittel
       user_data: Brukerdata
       votes_count: Stemmer
+    no_phase_sheet: Ingen fase

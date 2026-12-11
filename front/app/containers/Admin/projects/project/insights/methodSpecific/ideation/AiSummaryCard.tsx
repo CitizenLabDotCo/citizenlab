@@ -21,21 +21,24 @@ const AiSummaryCard = ({ children, readLine, onExplore }: Props) => {
   const { formatMessage } = useIntl();
 
   return (
-    <DashboardCard
-      title={formatMessage(messages.whatArePeopleSaying)}
-      icon="sparkle-16"
-      className={styles.card}
-    >
-      <div className={styles.body}>{children}</div>
-      {onExplore && (
-        <div className={styles.footer}>
-          <Text variant="small" tone="tertiary">
-            {readLine}
-          </Text>
-          <Button onPress={onExplore}>{formatMessage(messages.explore)}</Button>
-        </div>
-      )}
-    </DashboardCard>
+    <div className={styles.card}>
+      <DashboardCard
+        title={formatMessage(messages.whatArePeopleSaying)}
+        icon="sparkle-16"
+      >
+        <div className={styles.body}>{children}</div>
+        {onExplore && (
+          <div className={styles.footer}>
+            <Text variant="small" tone="tertiary">
+              {readLine}
+            </Text>
+            <Button onPress={onExplore}>
+              {formatMessage(messages.explore)}
+            </Button>
+          </div>
+        )}
+      </DashboardCard>
+    </div>
   );
 };
 

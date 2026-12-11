@@ -59,7 +59,9 @@ const AccessPeopleRow = ({ user, isAuthUser }: Props) => {
             </span>
           )}
         </p>
-        {!isInvitePending && email && <p className={styles.personEmail}>{email}</p>}
+        {!isInvitePending && email && (
+          <p className={styles.personEmail}>{email}</p>
+        )}
       </div>
       <span className={styles.role}>{formatMessage(roleMessage)}</span>
     </div>

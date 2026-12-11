@@ -27,6 +27,7 @@ import { trackEventByName } from 'utils/analytics';
 import { useIntl } from 'utils/cl-intl';
 
 import messages from './messages';
+import offsetLabel from './offsetLabel';
 import styles from './ScheduleModal.module.css';
 import 'design-system/tokens.css';
 
@@ -38,21 +39,6 @@ const startingPoint = (timeZone: string, scheduledAt?: string | null) => {
   return now(timeZone)
     .set({ minute: 0, second: 0, millisecond: 0 })
     .add({ hours: 1 });
-};
-
-// "GMT+1" for the platform's time zone, shown only when it differs from the
-// admin's own, so the time they pick is not read in the wrong zone.
-const offsetLabel = (timeZone: string) => {
-  const format = (zone: string) =>
-    new Intl.DateTimeFormat('en', {
-      timeZone: zone,
-      timeZoneName: 'shortOffset',
-    })
-      .formatToParts(new Date())
-      .find(({ type }) => type === 'timeZoneName')?.value;
-
-  const offset = format(timeZone);
-  return offset !== format(getLocalTimeZone()) ? offset : undefined;
 };
 
 interface Props {
@@ -179,7 +165,10 @@ const ScheduleModal = ({ project, onClose }: Props) => {
               label={formatMessage(messages.scheduleTime)}
               value={time}
               onChange={setTime}
-              description={offsetLabel(timeZone)}
+              description={offsetLabel(
+                timeZone,
+                scheduledAt ? scheduledAt.toDate() : new Date()
+              )}
               isInvalid={inPast}
               errorMessage={
                 inPast ? formatMessage(messages.scheduleInPast) : undefined

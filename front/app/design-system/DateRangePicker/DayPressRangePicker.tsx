@@ -1,4 +1,4 @@
-import React, { ReactNode, useEffect, useId, useState } from 'react';
+import React, { ReactNode, useId, useState } from 'react';
 
 import {
   CalendarDate,
@@ -81,6 +81,9 @@ const toCalendarRange = (
 const isSameDay = (a: CalendarDate | null, b: CalendarDate | null) =>
   a === b || (!!a && !!b && a.compare(b) === 0);
 
+// The day in use when a typed day was refused.
+type Refusal = { day: CalendarDate | null } | null;
+
 type DayFieldProps = {
   'aria-label': string;
   'aria-describedby'?: string;
@@ -130,12 +133,6 @@ const DayField = ({
   }
 
   const refused = !!typed && !isSameDay(typed, day) && isRefused(typed);
-
-  // A day set another way (the calendar, a save) clears the explanation.
-  const dayKey = day?.toString();
-  useEffect(() => {
-    onRefusedChange(false);
-  }, [dayKey, onRefusedChange]);
 
   return (
     <I18nProvider locale={dayFirstLocale(locale)}>
@@ -216,15 +213,28 @@ const DayPressRangePicker = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const [addingEnd, setAddingEnd] = useState(false);
-  const [startRefused, setStartRefused] = useState(false);
-  const [endRefused, setEndRefused] = useState(false);
+  const [startRefusal, setStartRefusal] = useState<Refusal>(null);
+  const [endRefusal, setEndRefusal] = useState<Refusal>(null);
   const refusedId = useId();
-  const hasRefused = startRefused || endRefused;
 
   const range = toCalendarRange(value);
   const start = range?.start ?? null;
   const end = value?.end ? range?.end ?? null : null;
+
+  // The empty end field stays until the caller sends an end or removes it, so
+  // a refused typed end keeps its box.
+  const [savedEnd, setSavedEnd] = useState(end);
+  if (!isSameDay(end, savedEnd)) {
+    setSavedEnd(end);
+    setAddingEnd(false);
+  }
+
   const showEnd = !!end || addingEnd;
+
+  // A day set another way (the calendar, a save) clears the explanation.
+  const startRefused = !!startRefusal && isSameDay(startRefusal.day, start);
+  const endRefused = !!endRefusal && isSameDay(endRefusal.day, end);
+  const hasRefused = startRefused || endRefused;
   const hasFooter = !!startTime || !!endTime || !!calendarNote;
 
   const unavailable = (day: CalendarDate) =>
@@ -291,7 +301,9 @@ const DayPressRangePicker = ({
           aria-label={formatMessage(messages.startDate)}
           day={start}
           onChange={onStartChange}
-          onRefusedChange={setStartRefused}
+          onRefusedChange={(refused) =>
+            setStartRefusal(refused ? { day: start } : null)
+          }
           isRefused={(day) =>
             unavailable(day) ||
             (!!end && (day.compare(end) > 0 || crossesUnavailable(day, end)))
@@ -306,11 +318,10 @@ const DayPressRangePicker = ({
               {...shared}
               aria-label={formatMessage(messages.endDate)}
               day={end}
-              onChange={(day) => {
-                setAddingEnd(false);
-                onEndChange(day);
-              }}
-              onRefusedChange={setEndRefused}
+              onChange={onEndChange}
+              onRefusedChange={(refused) =>
+                setEndRefusal(refused ? { day: end } : null)
+              }
               isRefused={(day) =>
                 unavailable(day) ||
                 (!!start &&
@@ -324,7 +335,7 @@ const DayPressRangePicker = ({
               aria-label={formatMessage(messages.removeEndDate)}
               onPress={() => {
                 setAddingEnd(false);
-                setEndRefused(false);
+                setEndRefusal(null);
                 if (end) onRemoveEnd();
               }}
             />

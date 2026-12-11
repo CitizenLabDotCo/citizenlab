@@ -189,6 +189,28 @@ lt-LT:
       logic_if_not_answered_go_to: Jei neatsakėte į klausimą %{question}, toliau eikite į <strong>%{section}</strong>.
       logic_no_further_questions: Atsižvelgiant į jūsų atsakymus, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
       logic_section: Skiltis %{letter}
+      logic_show_question_if_absent: Atsakykite į šį klausimą tik tuo atveju, jei <strong>neatsakėte</strong> į klausimą %{question}.
+      logic_show_question_if_answered_option: Atsakykite į šį klausimą tik tuo atveju, jei į klausimą %{question} atsakėte <strong>%{option}</strong>.
+      logic_show_question_if_answered_other_than_option: Atsakykite į šį klausimą tik tuo atveju, jei atsakėte į klausimą %{question}, bet <strong>ne</strong> pasirinkimu <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Atsakykite į šį klausimą tik tuo atveju, jei į klausimą %{question} pažymėjote visus šiuos variantus: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Atsakykite į šį klausimą tik tuo atveju, jei klausime %{question} pažymėjote bent vieną iš šių variantų: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Atsakykite į šį klausimą tik tuo atveju, jei atsakėte į klausimą %{question}, bet nepasirinkote nė vieno iš šių: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Atsakykite į šį klausimą tik tuo atveju, jei jūsų atsakymas į klausimą %{question} buvo vienas iš šių: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Atsakykite į šį klausimą tik tuo atveju, jei atsakėte į klausimą %{question}.
+      logic_show_question_if_ticked_none_of: 'Atsakykite į šį klausimą tik tada, jei atsakėte į %{question} klausimą, bet nepažymėjote nė vieno iš: <strong>%{options}</strong>.'
+      logic_show_question_if_ticked_option: Atsakykite į šį klausimą tik tuo atveju, jei į klausimą %{question} pažymėjote <strong>%{option}</strong>.
+      logic_show_question_if_ticked_other_than_option: Atsakykite į šį klausimą tik tada, jei atsakėte į %{question} klausimą, bet <strong>nepažymėjote</strong> <strong>%{option}</strong>.
+      logic_show_section_if_absent: Šį skyrių pildykite tik tuo atveju, jei <strong>neatsakėte</strong> į klausimą %{question}.
+      logic_show_section_if_answered_option: Šį skyrių pildykite tik tuo atveju, jei į klausimą %{question} atsakėte <strong>%{option}</strong>.
+      logic_show_section_if_answered_other_than_option: Užpildykite šią skiltį tik tuo atveju, jei atsakėte į klausimą %{question}, bet <strong>ne</strong> pasirinkimu <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Užpildykite šią skiltį tik tuo atveju, jei į klausimą %{question} pažymėjote visus šiuos variantus: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Užpildykite šią skiltį tik tuo atveju, jei į klausimą %{question} pažymėjote bent vieną iš šių: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Užpildykite šią skiltį tik tuo atveju, jei atsakėte į klausimą %{question}, bet nepasirinkote nė vieno iš šių: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Užpildykite šią skiltį tik tuo atveju, jei jūsų atsakymas į klausimą %{question} buvo vienas iš šių: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Užpildykite šią skiltį tik tuo atveju, jei atsakėte į klausimą %{question}.
+      logic_show_section_if_ticked_none_of: 'Užpildykite šią skiltį tik tada, jei atsakėte į %{question} klausimą, bet nepažymėjote nė vieno iš: <strong>%{options}</strong>.'
+      logic_show_section_if_ticked_option: Užpildykite šią skiltį tik tuo atveju, jei į klausimą %{question} pažymėjote <strong>%{option}</strong>.
+      logic_show_section_if_ticked_other_than_option: Užpildykite šią skiltį tik tada, jei atsakėte į %{question} klausimą, bet <strong>nepažymėjote</strong> <strong>%{option}</strong>.
       matrix_print_description: Kiekvienoje eilutėje kryželiu pažymėkite po vieną apskritimą ir taip išreikškite savo pageidavimą.
       multipoint_print_description: Žemiau esančiame žemėlapyje pažymėkite X kiekvienai vietai, kurią norite pridėti.
       optional: pasirinktinai
@@ -442,6 +464,15 @@ lt-LT:
       manual_votes: Neprisijungusieji balsai
       neutral_reactions_count: Nežinoma
       participants: Dalyviai
+      participation_device_browser: Dalyvio naršyklė
+      participation_device_hash: Dalyvio įrenginio ID
+      participation_device_os: Dalyvio operacinė sistema
+      participation_device_type: Dalyvio įrenginio tipas
+      participation_location_city: Dalyvio miestas
+      participation_location_country: Dalyvio šalis
+      participation_location_latitude: Dalyvio platuma
+      participation_location_longitude: Dalyvio ilguma
+      participation_location_region: Dalyvio regionas
       picks: Parinkimai
       project: Projektas
       published_at: Paskelbta adresu
@@ -452,3 +483,4 @@ lt-LT:
       title: Pavadinimas
       user_data: Naudotojo duomenys
       votes_count: Balsai
+    no_phase_sheet: Be etapo

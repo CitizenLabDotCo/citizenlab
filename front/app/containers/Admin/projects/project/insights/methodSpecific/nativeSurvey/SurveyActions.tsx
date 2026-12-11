@@ -322,6 +322,8 @@ const SurveyActions = ({ phase }: Props) => {
                 title={formatMessage(messages.importPaperForm)}
               >
                 <PaperFormImport
+                  projectId={projectId}
+                  phaseId={phaseId}
                   formType="survey"
                   showScans={offlineImport.scans}
                   showSpreadsheet={offlineImport.spreadsheet}

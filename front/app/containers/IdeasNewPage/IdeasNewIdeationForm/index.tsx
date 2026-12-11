@@ -24,9 +24,12 @@ import { customerAnalyticsEvents, trackEventByName } from 'utils/analytics';
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { getMethodConfig } from 'utils/configs/participationMethodConfig';
 import eventEmitter from 'utils/eventEmitter';
+import {
+  clearFullFormHandOff,
+  readFullFormHandOff,
+} from 'utils/fullFormHandOff';
 import { useSearch } from 'utils/router';
 
-import { clearFullFormHandOff, readFullFormHandOff } from '../fullFormHandOff';
 import IdeasNewMeta from '../IdeasNewMeta';
 
 const IdeationForm = React.lazy(

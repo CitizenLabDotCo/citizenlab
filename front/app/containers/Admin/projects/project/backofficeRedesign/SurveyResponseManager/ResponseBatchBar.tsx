@@ -112,6 +112,7 @@ const ResponseBatchBar = ({
           ideaIds={responseIds}
           onFeedback={onFeedback}
           onDone={onClear}
+          isCompact
         />
       )}
 

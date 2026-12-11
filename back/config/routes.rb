@@ -413,7 +413,6 @@ Rails.application.routes.draw do
         end
 
         with_options controller: 'stats_comments' do
-          get 'comments_count'
           get 'comments_by_topic'
           get 'comments_by_project'
 
@@ -422,7 +421,6 @@ Rails.application.routes.draw do
         end
 
         with_options controller: 'stats_reactions' do
-          get 'reactions_count'
           get 'reactions_by_topic'
           get 'reactions_by_project'
 
@@ -441,6 +439,7 @@ Rails.application.routes.draw do
       put 'baskets/ideas/:idea_id', to: 'baskets_ideas#upsert'
 
       resources :avatars, only: %i[index show]
+      get 'impact_stats', to: 'impact_stats#show'
 
       resources :ideas_phases, only: %i[show]
       resources :input_review_items, only: %i[show] do
@@ -488,6 +487,7 @@ Rails.application.routes.draw do
       resources :ai_assistant_tool_calls, only: [], controller: 'ai_assistant/tool_calls' do
         post :approve, on: :member
         post :reject, on: :member
+        post :answer, on: :member
       end
     end
   end

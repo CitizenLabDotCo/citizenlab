@@ -15,6 +15,7 @@ import { transparentize } from 'polished';
 import styled from 'styled-components';
 
 import DsIcon, { IconName } from 'design-system/Icon';
+import TooltipMark from 'design-system/Tooltip/TooltipMark';
 
 import styles from './ActionFormDs.module.css';
 import DesignSystemContext from './DesignSystemContext';
@@ -29,21 +30,17 @@ export const SectionHeader = ({
 }: {
   icon: IconNames;
   // The library icon drawn in the redesigned back office.
-  panelIcon?: IconName;
+  panelIcon: IconName;
   title: string;
   tooltip?: string;
 }) =>
   useContext(DesignSystemContext) ? (
     <div className={styles.sectionHeader}>
       <span className={styles.sectionIcon}>
-        {panelIcon ? (
-          <DsIcon name={panelIcon} />
-        ) : (
-          <Icon name={icon} width="16px" height="16px" fill="currentColor" />
-        )}
+        <DsIcon name={panelIcon} />
       </span>
       {title}
-      {tooltip && <IconTooltip content={tooltip} iconSize="14px" />}
+      {tooltip && <TooltipMark content={tooltip} />}
     </div>
   ) : (
     <Box display="flex" alignItems="center" gap="8px" mb="12px">
@@ -113,7 +110,7 @@ export const Expander = ({
 }: {
   icon: IconNames;
   // The library icon drawn in the redesigned back office.
-  panelIcon?: IconName;
+  panelIcon: IconName;
   title: string;
   summary: ReactNode;
   children: ReactNode;
@@ -125,7 +122,26 @@ export const Expander = ({
   const [open, setOpen] = useState(defaultOpen);
   const designSystem = useContext(DesignSystemContext);
 
-  if (designSystem && !locked) {
+  if (designSystem && locked) {
+    return (
+      <div data-cy={dataCy} className={styles.expanderLocked}>
+        <span className={styles.expanderIcon}>
+          <DsIcon name="chevron-right-16" />
+        </span>
+        <span className={styles.expanderIcon}>
+          <DsIcon name={panelIcon} />
+        </span>
+        <span className={styles.expanderTitle}>{title}</span>
+        {lockedTooltip && (
+          <TooltipMark label={lockedTooltip}>
+            <DsIcon name="lock-16" />
+          </TooltipMark>
+        )}
+      </div>
+    );
+  }
+
+  if (designSystem) {
     return (
       <div data-cy={dataCy}>
         <button
@@ -139,16 +155,7 @@ export const Expander = ({
             <DsIcon name={open ? 'chevron-down-16' : 'chevron-right-16'} />
           </span>
           <span className={styles.expanderIcon}>
-            {panelIcon ? (
-              <DsIcon name={panelIcon} />
-            ) : (
-              <Icon
-                name={icon}
-                width="16px"
-                height="16px"
-                fill="currentColor"
-              />
-            )}
+            <DsIcon name={panelIcon} />
           </span>
           <span className={styles.expanderTitle}>{title}</span>
           {!open && <span className={styles.expanderSummary}>{summary}</span>}

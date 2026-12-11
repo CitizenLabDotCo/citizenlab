@@ -1,7 +1,11 @@
-import { mixed } from 'yup';
+import { mixed, TestContext } from 'yup';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
+import {
+  DisplayConditionError,
+  displayConditionError,
+} from 'components/FormBuilder/displayConditions';
 import {
   QuestionRule,
   isTargetAfter,
@@ -29,24 +33,45 @@ const QUESTION_TYPES_WITH_RULES = [
   'rating',
 ];
 
-// Rules and the next page must go to a page after the field.
-const validateLogic = (message: string) =>
-  mixed().test('rules reference prior pages', message, (_value, context) => {
-    const fields: IFlatCustomField[] | undefined = context.from?.find(
-      (ancestor) => ancestor.value?.customFields
-    )?.value.customFields;
-    const field: IFlatCustomField | undefined = context.parent;
-    if (!fields || !field) return true;
+const formFields = (context: TestContext): IFlatCustomField[] | undefined =>
+  context.from?.find((ancestor) => ancestor.value?.customFields)?.value
+    .customFields;
 
-    if (field.input_type === 'page') {
-      return isPageRuleValid(fields, field.id, pageNext(fields, field));
-    }
-    if (QUESTION_TYPES_WITH_RULES.includes(field.input_type)) {
-      return questionRules(fields, field.id).every((rule) =>
-        isRuleValid(rule, field.id, fields)
-      );
-    }
-    return true;
-  });
+// A display condition must use earlier questions and list answers; rules and
+// the next page must go to a page after the field.
+//
+// displayMessages is null when display conditions are switched off for the
+// platform (see createValidationSchema): display conditions are then not
+// checked at all.
+const validateLogic = (
+  message: string,
+  displayMessages: Record<DisplayConditionError, string> | null
+) =>
+  mixed()
+    .test('display condition', (_value, context) => {
+      if (!displayMessages) return true;
+
+      const fields = formFields(context);
+      const field: IFlatCustomField | undefined = context.parent;
+      const error = fields && field && displayConditionError(field, fields);
+      return error
+        ? context.createError({ message: displayMessages[error] })
+        : true;
+    })
+    .test('rules reference prior pages', message, (_value, context) => {
+      const fields = formFields(context);
+      const field: IFlatCustomField | undefined = context.parent;
+      if (!fields || !field) return true;
+
+      if (field.input_type === 'page') {
+        return isPageRuleValid(fields, field.id, pageNext(fields, field));
+      }
+      if (QUESTION_TYPES_WITH_RULES.includes(field.input_type)) {
+        return questionRules(fields, field.id).every((rule) =>
+          isRuleValid(rule, field.id, fields)
+        );
+      }
+      return true;
+    });
 
 export default validateLogic;

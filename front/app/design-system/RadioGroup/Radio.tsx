@@ -45,7 +45,7 @@ const Radio = ({
     <AriaRadio
       ref={rootRef}
       inputRef={inputRef}
-      className={`${styles.radio} ${inCard ? styles.inCard : ''} ${
+      className={`${styles.radio} ${inCard ? styles.inCard : styles.regular} ${
         hasReason ? styles.withReason : ''
       } ${isRow ? styles.row : ''} ${size === 'large' ? styles.large : ''}`}
       value={value}

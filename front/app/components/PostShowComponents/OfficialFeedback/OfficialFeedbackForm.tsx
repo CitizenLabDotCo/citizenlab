@@ -14,6 +14,7 @@ import { Multiloc, SupportedLocale } from 'typings';
 
 import Banner from 'design-system/Banner';
 import Button from 'design-system/Button';
+import TextField from 'design-system/TextField';
 import { TranslatedFrame } from 'design-system/TranslatedTextArea';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
@@ -25,7 +26,6 @@ import useAppConfigurationLocales from 'hooks/useAppConfigurationLocales';
 import useLocale from 'hooks/useLocale';
 
 import hasText from 'components/admin/MultilocFields/hasText';
-import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
 import toLanguages from 'components/admin/MultilocFields/toLanguages';
 import { Section } from 'components/admin/Section';
 import { panelTextAreaStyle } from 'components/PostShowComponents/Comments/commentsVariant';
@@ -390,15 +390,11 @@ const OfficialFeedbackForm = ({
             bodyTextArea
           )}
 
-          <MultilocTextField
+          {/* Follows the text's language: each language needs both. */}
+          <TextField
             aria-label={formatMessage(messages.officialUpdateAuthor)}
-            valueMultiloc={formValues.authorMultiloc}
-            onChange={(authorMultiloc, authorLocale) =>
-              handleAuthorOnChange(
-                authorMultiloc[authorLocale] ?? '',
-                authorLocale
-              )
-            }
+            value={formValues.authorMultiloc[selectedLocale] ?? ''}
+            onChange={(author) => handleAuthorOnChange(author, selectedLocale)}
             placeholder={formatMessage(messages.officialNamePlaceholder)}
           />
         </div>

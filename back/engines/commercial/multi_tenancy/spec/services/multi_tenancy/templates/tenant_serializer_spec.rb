@@ -312,7 +312,7 @@ describe MultiTenancy::Templates::TenantSerializer do
       page = create(:custom_field_page, resource: form, key: 'page_with_logic')
       create(:custom_field_form_end_page, resource: form)
       store_logic(form, page.id => { next: 'end' })
-      expect(FormLogicRule.where(page_id: page.id)).to exist
+      expect(FormLogicRule.where(jump_from_page_id: page.id)).to exist
 
       template = tenant_serializer.run(deserializer_format: true)
 

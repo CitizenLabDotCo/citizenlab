@@ -17,11 +17,10 @@ interface Props {
 
 const PollMetrics = ({ metrics, phaseId, showChange }: Props) => {
   const { formatMessage } = useIntl();
-  const { data: questions } = usePollQuestions({
-    phaseId: phaseId ?? '',
-    enabled: !!phaseId,
-  });
-  const change = showChange ? metrics.responses_7_day_percent_change : undefined;
+  const { data: questions } = usePollQuestions({ phaseId });
+  const change = showChange
+    ? metrics.responses_7_day_percent_change
+    : undefined;
 
   if (!phaseId) {
     return (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import Icon from 'design-system/Icon';
 import { MenuTrigger } from 'design-system/Menu';
@@ -15,6 +15,7 @@ import { useIntl } from 'utils/cl-intl';
 
 import messages from '../messages';
 import OptionList from '../OptionList';
+import useInputTermLabels from '../useInputTermLabels';
 import usePickerOptions from '../usePickerOptions';
 import { phaseIds } from '../utils';
 
@@ -34,12 +35,27 @@ const PhasesProperty = ({ idea }: Props) => {
   const ideasPhases = useIdeasPhases(
     idea.relationships.ideas_phases.data.map((ideasPhase) => ideasPhase.id)
   );
+  const { inputTerm } = useInputTermLabels();
   const { mutate: updateIdea, isPending } = useUpdateIdea();
   const [phaseToRemove, setPhaseToRemove] = useState<string | null>(null);
-  const current = phaseIds(idea);
+  // The menu stays open between ticks, so a second tick can come before the
+  // first is saved. Ticks build on the picked phases, not the last saved ones.
+  const [pendingPhaseIds, setPendingPhaseIds] = useState<string[] | null>(null);
+  const lastSave = useRef(0);
+  const current = pendingPhaseIds ?? phaseIds(idea);
 
-  const savePhases = (newPhaseIds: string[]) =>
-    updateIdea({ id: idea.id, requestBody: { phase_ids: newPhaseIds } });
+  const savePhases = (newPhaseIds: string[]) => {
+    const save = ++lastSave.current;
+    setPendingPhaseIds(newPhaseIds);
+    updateIdea(
+      { id: idea.id, requestBody: { phase_ids: newPhaseIds } },
+      {
+        onSettled: () => {
+          if (save === lastSave.current) setPendingPhaseIds(null);
+        },
+      }
+    );
+  };
 
   const removePhase = (phaseId: string) =>
     savePhases(current.filter((id) => id !== phaseId));
@@ -55,6 +71,16 @@ const PhasesProperty = ({ idea }: Props) => {
   const otherPhases = phaseOptions.filter(
     (option) => !current.includes(option.value)
   );
+  const noPhaseToCopyTo = otherPhases.length === 0 && current.length < 2;
+  // In several phases, unticking one takes it out, so say so.
+  const triggerLabel = (
+    <>
+      {formatMessage(
+        current.length > 1 ? messages.copyOrRemovePhase : messages.copyToPhase
+      )}
+      <Icon name="chevron-down-16" />
+    </>
+  );
   const names = phaseOptions
     .filter((option) => current.includes(option.value))
     .map((option) => option.label)
@@ -66,34 +92,39 @@ const PhasesProperty = ({ idea }: Props) => {
         <span className={styles.phaseNames}>{names}</span>
         {/* Every phase, ticked where the idea is: tick to copy it there,
             untick to take it out. */}
-        <MenuTrigger>
+        {noPhaseToCopyTo ? (
+          // Outside the menu trigger: a reason alone doesn't stop it opening.
           <UnstyledButton
             className={styles.linkTrigger}
-            isDisabled={otherPhases.length === 0 && current.length < 2}
+            disabledReason={formatMessage(messages.noOtherPhasesForTerms, {
+              inputTerm,
+            })}
           >
-            {/* In several phases, unticking one takes it out, so say so. */}
-            {formatMessage(
-              current.length > 1
-                ? messages.copyOrRemovePhase
-                : messages.copyToPhase
-            )}
-            <Icon name="chevron-down-16" />
+            {triggerLabel}
           </UnstyledButton>
-          <OptionList
-            aria-label={formatMessage(messages.copyToPhase)}
-            options={phaseOptions.map((option) => ({
-              ...option,
-              // The idea stays in at least one phase.
-              disabled: current.length === 1 && current.includes(option.value),
-            }))}
-            selected={current}
-            onToggle={(phaseId) =>
-              current.includes(phaseId)
-                ? requestRemoval(phaseId)
-                : savePhases([...current, phaseId])
-            }
-          />
-        </MenuTrigger>
+        ) : (
+          <MenuTrigger>
+            <UnstyledButton className={styles.linkTrigger}>
+              {triggerLabel}
+            </UnstyledButton>
+            <OptionList
+              aria-label={formatMessage(messages.copyToPhase)}
+              options={phaseOptions.map((option) => ({
+                ...option,
+                // The idea stays in at least one phase.
+                disabled:
+                  current.length === 1 && current.includes(option.value),
+                disabledReason: formatMessage(messages.keepsOnePhase),
+              }))}
+              selected={current}
+              onToggle={(phaseId) =>
+                current.includes(phaseId)
+                  ? requestRemoval(phaseId)
+                  : savePhases([...current, phaseId])
+              }
+            />
+          </MenuTrigger>
+        )}
       </div>
       <PhaseDeselectModal
         open={!!phaseToRemove}

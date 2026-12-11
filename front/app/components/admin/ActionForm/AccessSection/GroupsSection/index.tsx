@@ -108,6 +108,7 @@ const GroupsSection = ({ permission, onChange }: Props) => {
     <>
       <Expander
         icon="group"
+        panelIcon="users-16"
         title={formatMessage(messages.limitToGroups)}
         summary={summary}
       >

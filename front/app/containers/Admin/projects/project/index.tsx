@@ -9,6 +9,9 @@ import useProjectById from 'api/projects/useProjectById';
 
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
+import EarlyAccessBanner from 'containers/Admin/projects/_shared/earlyAccess/EarlyAccessBanner';
+import IntroModal from 'containers/Admin/projects/_shared/earlyAccess/IntroModal';
+
 import LanguageButtonContext from 'components/admin/MultilocFields/LanguageButtonContext';
 import { PageSaveProvider } from 'components/admin/PageSaveContext';
 import { PhasePreviewDraftProvider } from 'components/admin/PhasePreview/DraftContext';
@@ -23,8 +26,6 @@ import { ParticipationPanelProvider } from './backofficeRedesign/ParticipationPa
 import PhaseSetup from './backofficeRedesign/Phase/PhaseSetup';
 import UnsavedChangesGuard from './backofficeRedesign/UnsavedChangesGuard';
 import WorkspaceLoading from './backofficeRedesign/WorkspaceSkeleton/WorkspaceLoading';
-import EarlyAccessBanner from './earlyAccess/EarlyAccessBanner';
-import IntroModal from './earlyAccess/IntroModal';
 import ProjectHeader from './projectHeader';
 import ProjectSidebar from './projectPage/ProjectSidebar';
 

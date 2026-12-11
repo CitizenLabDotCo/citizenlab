@@ -36,6 +36,7 @@ export interface IOfficialFeedbacks {
 }
 
 export interface INewFeedback {
+  request_id?: string;
   author_multiloc: Multiloc;
   body_multiloc: Multiloc;
   ideaId: string;

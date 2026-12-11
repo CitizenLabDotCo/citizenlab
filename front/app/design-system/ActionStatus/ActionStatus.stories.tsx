@@ -30,5 +30,8 @@ export const DoneWithUndo: Story = {
 };
 
 export const Failed: Story = {
-  args: { state: 'failed', message: 'Could not update 1 of 3. Please try again.' },
+  args: {
+    state: 'failed',
+    message: 'Could not update 1 of 3. Please try again.',
+  },
 };

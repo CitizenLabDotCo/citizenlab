@@ -12,14 +12,14 @@ import Spinner from 'design-system/Spinner';
 import { IPhaseData, InputTerm } from 'api/phases/types';
 import { IProjectData } from 'api/projects/types';
 
+import EarlyAccessBanner from 'containers/Admin/projects/_shared/earlyAccess/EarlyAccessBanner';
+
 import { usePageSave } from 'components/admin/PageSaveContext';
 import { usePhasePreviewDraft } from 'components/admin/PhasePreview/DraftContext';
 import PageLoadingFallbackContext from 'components/UI/PageLoading/FallbackContext';
 
 import { removeSearchParams } from 'utils/cl-router/removeSearchParams';
 import { useLocation, useSearch } from 'utils/router';
-
-import EarlyAccessBanner from '../earlyAccess/EarlyAccessBanner';
 
 import { sectionFromPathname } from './_shared/sections';
 import WorkspaceHeader from './Header';
@@ -179,7 +179,9 @@ const ProjectWorkspace = ({
   // A phase has a single panel: its build fields, then its settings.
   const phaseSlot = (
     <div
-      className={`${styles.phaseSlot} ${showPanels ? '' : styles.hidden}`}
+      className={`${styles.phaseSlot} ${
+        showPanels ? '' : styles.hidden
+      } intercom-product-tour-phase-build`}
       data-wide={wideSidePanel || undefined}
     >
       {phasePending ? (

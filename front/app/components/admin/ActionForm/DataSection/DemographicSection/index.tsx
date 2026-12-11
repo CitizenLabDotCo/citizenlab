@@ -106,6 +106,7 @@ const DemographicSection = ({
   return (
     <Expander
       icon="user-data"
+      panelIcon="users-16"
       defaultOpen={defaultOpen}
       title={formatMessage(messages.demographicQuestions)}
       summary={

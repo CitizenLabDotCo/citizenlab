@@ -41,6 +41,7 @@ describe 'AccountMergeService coverage' do # rubocop:disable RSpec/DescribeClass
       'project_reviews.requester_id' => admin_reason,
       'project_reviews.reviewer_id' => admin_reason,
       'projects.default_assignee_id' => admin_reason,
+      'report_builder_edits.user_id' => admin_reason,
       'report_builder_reports.owner_id' => admin_reason,
 
       'confirmations.user_id' => "codes proving the source's own addresses, deleted with it",

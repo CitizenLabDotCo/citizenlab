@@ -52,6 +52,10 @@ RSpec.describe ReportBuilder::ReviseReportJob do
       .to receive(:stopped_because).and_return(stopped)
   end
 
+  it 'runs below the default priority, on the worker threads that take any job' do
+    expect(described_class.priority).to eq 60
+  end
+
   describe '#perform_later with tracking', :active_job_que_adapter do
     it 'creates a tracker on the report, in the project of its phase' do
       job = nil
@@ -87,11 +91,30 @@ RSpec.describe ReportBuilder::ReviseReportJob do
       expect(job.tracker.reload).to be_completed
     end
 
+    it 'makes sure a renderer runs, so the turn can add charts' do
+      stub_revision({ layout: revised_layout, reply: 'Trimmed the summary.' })
+      starter = instance_double(ContentBuilder::CustomBlocks::RendererStarter, call: true)
+      allow(ContentBuilder::CustomBlocks::RendererStarter).to receive(:new).and_return(starter)
+
+      enqueue_job.perform_now
+
+      expect(starter).to have_received(:call)
+    end
+
+    it 'adds the change to the version history as made by the AI for the admin' do
+      stub_revision({ layout: revised_layout, reply: 'Trimmed the summary.' })
+
+      enqueue_job.perform_now
+
+      expect(report.edits.sole).to have_attributes(user: owner, source: 'ai', kind: 'content')
+    end
+
     it 'answers without touching the report when nothing was asked to change' do
       stub_revision({ layout: nil, reply: 'The chart shows weekly participants.' })
       job = enqueue_job
 
       expect { job.perform_now }.not_to change { report.reload.layout.craftjs_json }
+      expect(report.edits).to be_empty
 
       expect(shown.last.content).to eq 'The chart shows weekly participants.'
     end

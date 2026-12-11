@@ -2,8 +2,8 @@ import React from 'react';
 
 import { useController } from 'react-hook-form';
 
-import ImageField from 'containers/Admin/projects/project/backofficeRedesign/Event/ImageField';
-import { ACCEPTED_IMAGE_TYPES } from 'containers/Admin/projects/project/backofficeRedesign/Event/imageUpload';
+import ImageField from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/images/ImageField';
+import { ACCEPTED_IMAGE_TYPES } from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/images/imageUpload';
 import volunteeringMessages from 'containers/Admin/projects/project/volunteering/messages';
 import { CauseFormValues } from 'containers/Admin/projects/project/volunteering/useCauseForm';
 

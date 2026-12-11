@@ -197,12 +197,9 @@ const ParticipationMetrics = ({ phase }: Props) => {
     return (
       <Box display="flex" gap="10px" aria-busy="true">
         {[0, 1, 2, 3, 4].map((column) => (
-          <Skeleton
-            key={column}
-            shape="block"
-            height={102}
-            className={styles.panelMetric}
-          />
+          <div key={column} className={styles.panelMetric}>
+            <Skeleton shape="block" height={102} />
+          </div>
         ))}
       </Box>
     );

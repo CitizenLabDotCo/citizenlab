@@ -86,6 +86,7 @@ type CollapsibleContainerTitleProps = {
   titleFontSize?: TitleProps['fontSize'];
   titlePadding?: TitleProps['padding'];
   titleFontWeight?: TitleProps['fontWeight'];
+  titleColor?: string;
   titleAs: TitleProps['as'];
 };
 
@@ -94,7 +95,7 @@ type CollapsibleContainerProps = {
   title: ReactNode;
   isOpenByDefault?: boolean;
   useRegionRole?: boolean;
-} & BoxProps &
+} & Omit<BoxProps, 'title'> &
   CollapsibleContainerTitleProps;
 
 const CollapsibleContainer = ({
@@ -105,6 +106,7 @@ const CollapsibleContainer = ({
   titlePadding,
   titleFontSize,
   titleFontWeight = 'bold',
+  titleColor,
   titleAs,
   useRegionRole,
   ...boxProps
@@ -140,7 +142,9 @@ const CollapsibleContainer = ({
           className={isExpanded ? 'expanded' : 'collapsed'}
           onClick={handleChange}
         >
-          <span style={{ fontWeight: titleFontWeight }}>{title}</span>
+          <span style={{ fontWeight: titleFontWeight, color: titleColor }}>
+            {title}
+          </span>
           <ChevronIcon name="chevron-right" />
         </TitleButton>
       </Title>

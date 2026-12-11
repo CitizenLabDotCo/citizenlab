@@ -3,18 +3,6 @@
 class WebApi::V1::StatsReactionsController < WebApi::V1::StatsController
   @@multiloc_service = MultilocService.new
 
-  def reactions_count
-    count = apply_exclude_admins_and_moderators_filter(idea_reactions, :user_id)
-      .where(created_at: @start_at..@end_at)
-      .group(:mode)
-      .count
-    render json: {
-      up: count['up'],
-      down: count['down'],
-      total: (count['up'] || 0) + (count['down'] || 0)
-    }
-  end
-
   def reactions_by_topic_serie(limit = nil)
     reactions = idea_reactions.joins('JOIN ideas ON ideas.id = reactions.reactable_id')
 

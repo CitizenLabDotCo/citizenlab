@@ -86,6 +86,15 @@ const VotingOptionsCard = ({ projectId, phase }: Props) => {
             />
             {hasOptions || showFormSummary ? (
               <>
+                {/* Once there are options, more can still come from an
+                    earlier ideation phase. */}
+                {hasIdeationBefore && (
+                  <IconButton
+                    icon="calendar-16"
+                    aria-label={previousPhaseLabel}
+                    onPress={() => setPreviousPhaseOpened(true)}
+                  />
+                )}
                 <IconButton
                   icon="square-pen-16"
                   aria-label={editFormLabel}

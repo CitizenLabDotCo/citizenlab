@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import Avatar from 'design-system/Avatar';
 import Badge from 'design-system/Badge';
 import CommentRow from 'design-system/CommentRow';
+import Icon from 'design-system/Icon';
 
 import { ICommentData } from 'api/comments/types';
 import { IIdeaData } from 'api/ideas/types';
@@ -10,7 +11,6 @@ import { IUser } from 'api/users/types';
 
 import useLocale from 'hooks/useLocale';
 
-import UserName from 'components/UI/UserName';
 import userNameMessages from 'components/UI/UserName/messages';
 
 import { useIntl } from 'utils/cl-intl';
@@ -20,7 +20,8 @@ import messages from '../messages';
 
 import CommentBody from './CommentBody';
 import CommentReplyButton from './CommentReplyButton';
-import CommentsMoreActions from './CommentsMoreActions';
+import styles from './PanelComment.module.css';
+import PanelCommentMoreActions from './PanelCommentMoreActions';
 
 interface Props {
   comment: ICommentData;
@@ -48,9 +49,34 @@ const PanelComment = ({
   const [editing, setEditing] = useState(false);
   const { attributes } = comment;
 
-  if (attributes.publication_status !== 'published') return null;
+  if (attributes.publication_status === 'deleted') {
+    return (
+      <p
+        className={`${styles.deleted} ${
+          commentType === 'child' ? styles.reply : ''
+        }`}
+      >
+        <Icon name="trash-2-16" />
+        {formatMessage(messages.commentDeletedPlaceholder)}
+      </p>
+    );
+  }
 
-  const authorId = author?.data.id ?? null;
+  const createdAt = Date.parse(attributes.created_at);
+  const time = timeAgo(createdAt, locale);
+
+  // A deleted account leaves the comment without an author.
+  const authorId = comment.relationships.author.data?.id ?? null;
+  const fullName = author
+    ? [author.data.attributes.first_name, author.data.attributes.last_name]
+        .filter(Boolean)
+        .join(' ')
+    : undefined;
+  const name = attributes.anonymous
+    ? formatMessage(userNameMessages.anonymous)
+    : authorId === null
+    ? formatMessage(userNameMessages.deletedUser)
+    : fullName;
   const initial = attributes.anonymous
     ? undefined
     : author?.data.attributes.first_name?.charAt(0).toUpperCase();
@@ -70,22 +96,15 @@ const PanelComment = ({
       }
       name={
         <>
+          {name}
           {/* A moderator's name reads like any other; red is for danger only,
               so their role shows as the library's badge. */}
-          <UserName
-            userId={authorId}
-            isLinkToProfile={!!authorId}
-            color="var(--gv-text-primary)"
-            fontSize={12}
-            fontWeight={500}
-            anonymous={attributes.anonymous}
-          />
           {authorCanModerate && (
             <Badge>{formatMessage(messages.official)}</Badge>
           )}
         </>
       }
-      time={timeAgo(Date.parse(attributes.created_at), locale) ?? ''}
+      time={time}
       isReply={commentType === 'child'}
       actions={
         !editing && (
@@ -97,7 +116,7 @@ const PanelComment = ({
               idea={idea}
               comment={comment}
             />
-            <CommentsMoreActions
+            <PanelCommentMoreActions
               projectId={projectId}
               comment={comment}
               onCommentEdit={() => setEditing(true)}

@@ -23,7 +23,8 @@ export default defineMessages({
   },
   startsIn: {
     id: 'app.containers.Admin.projects.project.dateStatusStartsIn',
-    defaultMessage: '{days, plural, one {Starts in # day} other {Starts in # days}}',
+    defaultMessage:
+      '{days, plural, one {Starts in # day} other {Starts in # days}}',
   },
   endsToday: {
     id: 'app.containers.Admin.projects.project.dateStatusEndsToday',

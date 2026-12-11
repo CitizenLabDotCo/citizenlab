@@ -45,10 +45,15 @@ const DeletedBatchBar = ({
           </Text>
         )}
         {/* The icon set has no restore icon yet. */}
-        <Button size={28} onPress={() => onRestore(ids)}>
+        <Button size={28} isCompact onPress={() => onRestore(ids)}>
           {formatMessage(messages.restore)}
         </Button>
-        <Button size={28} icon="trash-2-16" onPress={() => setDialogOpen(true)}>
+        <Button
+          size={28}
+          isCompact
+          icon="trash-2-16"
+          onPress={() => setDialogOpen(true)}
+        >
           {formatMessage(messages.deletePermanently)}
         </Button>
       </SelectionBar>

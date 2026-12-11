@@ -400,14 +400,14 @@ describe UserFieldsInFormService do
       let!(:form_end) { create(:custom_field_form_end_page, resource: custom_form) }
 
       before do
-        page1.update!(logic: {
+        store_field_logic(page1, {
           'jumps' => [
             jump(select_field, :one_of, [select_field.options.first.id], goto: 'end'),
             jump(select_field, :none_of, [select_field.options.first.id], goto: page2)
           ],
           'next' => 'end'
         })
-        page2.update!(logic: { 'next' => 'end' })
+        store_field_logic(page2, { 'next' => 'end' })
       end
 
       def add_user_fields

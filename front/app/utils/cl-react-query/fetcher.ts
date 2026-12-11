@@ -51,12 +51,12 @@ interface Delete {
   queryParams?: never;
   cacheIndividualItems?: never;
   apiPath?: Path;
-  // Lets the request finish after the page closes, as when a delete waits
-  // for its Undo window to end.
-  keepalive?: boolean;
 }
 
-type FetcherArgs = Get | Patch | Put | Post | Delete;
+// keepalive lets a request finish after the page unloads.
+type FetcherArgs = (Get | Patch | Put | Post | Delete) & {
+  keepalive?: boolean;
+};
 
 export type BaseData = { id?: string; type: string };
 
@@ -105,7 +105,7 @@ async function fetcher({
   queryParams,
   cacheIndividualItems = true,
   apiPath = API_PATH as Path,
-  keepalive = false,
+  keepalive,
 }) {
   const methodMap = {
     get: 'GET',

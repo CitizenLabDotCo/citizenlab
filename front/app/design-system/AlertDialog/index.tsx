@@ -1,15 +1,10 @@
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode } from 'react';
 
-import { Modal as AriaModal, ModalOverlay, Text } from 'react-aria-components';
+import { Modal as AriaModal, ModalOverlay } from 'react-aria-components';
 
-import { useIntl } from 'utils/cl-intl';
-
-import DialogLayout from '../Modal/DialogLayout';
 import modalStyles from '../Modal/Modal.module.css';
-import TextField from '../TextField';
 
-import styles from './AlertDialog.module.css';
-import messages from './messages';
+import AlertDialogLayout from './AlertDialogLayout';
 import '../tokens.css';
 
 type AlertDialogProps = {
@@ -43,62 +38,27 @@ const AlertDialog = ({
   confirmDataCy,
   confirmationWord,
   errorMessage,
-}: AlertDialogProps) => {
-  const { formatMessage } = useIntl();
-  const [typed, setTyped] = useState('');
-  const confirmed =
-    !confirmationWord ||
-    typed.trim().toLocaleLowerCase() === confirmationWord.toLocaleLowerCase();
-
-  return (
-    <ModalOverlay
-      isOpen={isOpen}
-      onOpenChange={(open) => {
-        if (!open) setTyped('');
-        onOpenChange(open);
-      }}
-      className={modalStyles.overlay}
-    >
-      <AriaModal className={`${modalStyles.modal} ${modalStyles.size440}`}>
-        <DialogLayout
-          role="alertdialog"
-          title={title}
-          primaryVariant="danger"
-          primaryAction={{
-            label: confirmLabel,
-            onPress: onConfirm,
-            isPending,
-            isDisabled: !confirmed,
-            id: confirmId,
-            'data-cy': confirmDataCy,
-          }}
-          secondaryAction={{ label: formatMessage(messages.cancel) }}
-          autoFocusSecondary
-        >
-          <Text slot="description" elementType="p" className={styles.text}>
-            {children}
-          </Text>
-          {errorMessage && (
-            <p role="alert" className={styles.error}>
-              {errorMessage}
-            </p>
-          )}
-          {confirmationWord && (
-            <div className={styles.confirmation}>
-              <TextField
-                size={32}
-                label={formatMessage(messages.typeToConfirm, {
-                  word: confirmationWord,
-                })}
-                value={typed}
-                onChange={setTyped}
-              />
-            </div>
-          )}
-        </DialogLayout>
-      </AriaModal>
-    </ModalOverlay>
-  );
-};
+}: AlertDialogProps) => (
+  <ModalOverlay
+    isOpen={isOpen}
+    onOpenChange={onOpenChange}
+    className={modalStyles.overlay}
+  >
+    <AriaModal className={`${modalStyles.modal} ${modalStyles.size440}`}>
+      <AlertDialogLayout
+        title={title}
+        confirmLabel={confirmLabel}
+        onConfirm={onConfirm}
+        isPending={isPending}
+        confirmId={confirmId}
+        confirmDataCy={confirmDataCy}
+        confirmationWord={confirmationWord}
+        errorMessage={errorMessage}
+      >
+        {children}
+      </AlertDialogLayout>
+    </AriaModal>
+  </ModalOverlay>
+);
 
 export default AlertDialog;

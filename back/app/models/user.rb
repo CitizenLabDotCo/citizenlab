@@ -249,8 +249,9 @@ class User < ApplicationRecord
   before_validation :auto_confirm_on_invite_accept, if: -> { invite_status_change&.last == 'accepted' && (!email_changed? || email_changed_only_in_case?) }, prepend: true
   before_validation :complete_registration
 
-  # A bounce belongs to the address, so a different address starts clean.
   before_save :track_early_access_switches, if: -> { persisted? && early_access_opt_ins_changed? }
+
+  # A bounce belongs to the address, so a different address starts clean.
   before_save :clear_email_bounce, if: -> { persisted? && email_changed? && !email_changed_only_in_case? }
 
   has_many :identities, dependent: :destroy

@@ -1,4 +1,4 @@
-import { addDays, addMinutes, max, startOfDay } from 'date-fns';
+import { addDays, max, startOfDay } from 'date-fns';
 
 import { IPhaseData } from 'api/phases/types';
 
@@ -35,10 +35,14 @@ const defaultNewPhaseDates = ({
   const today = getDateInTimezone(now.toISOString(), timeZone);
   if (!today) return {};
 
-  // A phase ending at 23:59 frees the next day; one ending at 00:00 frees that day.
+  // The first midnight at or after the end: a phase ending at 00:00 frees that
+  // day, one ending later in the day (23:59 or 15:30) frees the next.
   const firstFreeDays = timelinePhases.flatMap((phase) => {
     const end = getDateInTimezone(phase.attributes.end_at, timeZone);
-    return end ? [startOfDay(addMinutes(end, 1))] : [];
+    if (!end) return [];
+
+    const midnight = startOfDay(end);
+    return [end > midnight ? addDays(midnight, 1) : midnight];
   });
 
   const start = max([startOfDay(addDays(today, 1)), ...firstFreeDays]);

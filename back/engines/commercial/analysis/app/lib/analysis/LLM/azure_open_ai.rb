@@ -33,6 +33,10 @@ module Analysis
         def headroom_ratio
           0.85
         end
+
+        def configured?
+          ENV.fetch('AZURE_OPENAI_API_KEY', nil).present? && ENV.fetch('AZURE_OPENAI_URI', nil).present?
+        end
       end
 
       attr_reader :response_client

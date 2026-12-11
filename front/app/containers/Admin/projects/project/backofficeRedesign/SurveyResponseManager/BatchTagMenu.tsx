@@ -25,6 +25,7 @@ const BatchTagMenu = ({ label, icon, tagOptions, onSelect }: Props) => {
     return (
       <Button
         size={28}
+        isCompact
         icon={icon}
         disabledReason={formatMessage(messages.noProjectTags)}
       >
@@ -35,7 +36,7 @@ const BatchTagMenu = ({ label, icon, tagOptions, onSelect }: Props) => {
 
   return (
     <MenuTrigger>
-      <Button size={28} icon={icon}>
+      <Button size={28} isCompact icon={icon}>
         {label}
       </Button>
       <OptionList

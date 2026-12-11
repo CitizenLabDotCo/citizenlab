@@ -118,22 +118,23 @@ const PhaseOptionsMenu = ({ projectId, phase, variant = 'sidebar' }: Props) => {
           )}
           isPending={deleting}
           onConfirm={handleDelete}
+          confirmDataCy="e2e-confirm-delete-phase"
         >
           {formatMessage(phaseMessages.deletePhaseDialogText)}
         </AlertDialog>
       ) : (
-      <TypedDeleteConfirmationModal
-        opened={showDeleteModal}
-        onClose={() => setShowDeleteModal(false)}
-        onConfirm={handleDelete}
-        title={phaseMessages.deletePhaseModalTitle}
-        entityName={title}
-        mainWarning={phaseMessages.deletePhaseModalWarning}
-        confirmationWord={
-          typedDeleteConfirmationMessages.confirmationWordDelete
-        }
-        deleteButtonText={phaseMessages.deletePhaseButtonText}
-      />
+        <TypedDeleteConfirmationModal
+          opened={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          onConfirm={handleDelete}
+          title={phaseMessages.deletePhaseModalTitle}
+          entityName={title}
+          mainWarning={phaseMessages.deletePhaseModalWarning}
+          confirmationWord={
+            typedDeleteConfirmationMessages.confirmationWordDelete
+          }
+          deleteButtonText={phaseMessages.deletePhaseButtonText}
+        />
       )}
     </>
   );

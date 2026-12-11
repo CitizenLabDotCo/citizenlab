@@ -7,6 +7,11 @@
   gap: var(--gv-space-8);
 }
 
+/* Focus only lands here when the bar it replaces goes away. It is not a control, so no ring. */
+.actionStatus:focus {
+  outline: none;
+}
+
 .message {
   composes: uiStrong from '../typography.module.css';
   min-width: 0;

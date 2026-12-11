@@ -13,7 +13,8 @@ import {
   IFlatCustomField,
 } from 'api/custom_fields/types';
 
-import { questionRules } from 'components/FormBuilder/edit/logic';
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
 import {
   FieldValidationErrors,
   ServerFieldErrors,
@@ -31,6 +32,7 @@ import tracks from '../tracks';
 import ContentSettings from './ContentSettings';
 import { FieldChange, useFieldEditor } from './fieldEditor';
 import LogicSettings from './LogicSettings';
+import { supportsJumps } from './LogicSettings/supportsJumps';
 import PrintSupportTooltip from './PrintSupportTooltip';
 
 interface Props {
@@ -67,6 +69,9 @@ const FormBuilderSettings = ({
   closeSettings,
   builderConfig,
 }: Props) => {
+  const displayConditionsEnabled = useFeatureFlag({
+    name: 'advanced_survey_logic',
+  });
   const editor = useFieldEditor({
     field,
     onChange,
@@ -80,25 +85,12 @@ const FormBuilderSettings = ({
   const tabNotActiveBorder = `1px solid ${colors.grey400}`;
   const tabActiveBorder = `4px solid ${colors.primary}`;
 
-  const getShowTabbedSettings = () => {
-    const isFieldWithLogicTab = [
-      'linear_scale',
-      'select',
-      'rating',
-      'page',
-    ].includes(fieldType);
-
-    // For backwards compatibility (pre-2026), we only show the logic tab for multiselect/multiselect_image if they already have logic.
-    const fieldHasLogic = questionRules(fields, field.id).length > 0;
-    const isMultiselectWithLogic =
-      ['multiselect', 'multiselect_image'].includes(fieldType) &&
-      fieldHasLogic &&
-      field.created_at < '2026-01-18';
-
-    const isFormEndPage = fieldType === 'page' && field.key === 'form_end';
-
-    return (isFieldWithLogicTab || isMultiselectWithLogic) && !isFormEndPage;
-  };
+  // With display conditions, every question and page has logic; otherwise only
+  // the fields that can jump do.
+  const getShowTabbedSettings = () =>
+    displayConditionsEnabled
+      ? !(fieldType === 'page' && field.key === 'form_end')
+      : supportsJumps(field, fields);
 
   const showTabbedSettings = getShowTabbedSettings();
 

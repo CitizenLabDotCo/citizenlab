@@ -38,25 +38,6 @@ resource 'Stats - Reactions' do
     @idea_status = create(:idea_status)
   end
 
-  get 'web_api/v1/stats/reactions_count' do
-    time_boundary_parameters self
-
-    before do
-      i1, i2 = create_list(:idea, 2, idea_status: @idea_status, project: create(:project), author: create(:user))
-      create_list(:reaction, 3, reactable: i1)
-      create_list(:reaction, 2, mode: 'down', reactable: i2)
-    end
-
-    example 'Count all reactions' do
-      do_request
-      assert_status 200
-      json_response = json_parse(response_body)
-      expect(json_response[:up]).to eq 3
-      expect(json_response[:down]).to eq 2
-      expect(json_response[:total]).to eq 5
-    end
-  end
-
   get 'web_api/v1/stats/reactions_by_topic' do
     time_boundary_parameters self
     project_filter_parameter self
@@ -470,25 +451,8 @@ resource 'Stats - Reactions' do
 
       create(:reaction, reactable: idea, user: create(:user))
       create(:reaction, reactable: idea, user: nil)
-      create_admins_and_moderators(project: @project).each_with_index do |user, i|
-        create(:reaction, reactable: idea, user: user, mode: i.even? ? 'down' : 'up')
-      end
-    end
-
-    get 'web_api/v1/stats/reactions_count' do
-      time_boundary_parameters self
-
-      example 'Count all reactions includes reactions of admins and moderators by default', document: false do
-        do_request
-        assert_status 200
-        expect(json_parse(response_body)).to eq({ up: 4, down: 3, total: 7 })
-      end
-
-      example 'Count all reactions excluding admins and moderators' do
-        enable_exclude_admins_and_moderators_from_statistics
-        do_request
-        assert_status 200
-        expect(json_parse(response_body)).to eq({ up: 2, down: nil, total: 2 })
+      create_admins_and_moderators(project: @project).each do |user|
+        create(:reaction, reactable: idea, user: user)
       end
     end
 
@@ -562,13 +526,6 @@ resource 'Stats - Reactions' do
       create(:reaction, reactable: kept)
       create_list(:reaction, 2, reactable: binned)
       binned.move_to_bin!(create(:admin))
-    end
-
-    get 'web_api/v1/stats/reactions_count' do
-      example_request 'Count all reactions leaves out reactions on inputs in the bin', document: false do
-        assert_status 200
-        expect(json_parse(response_body)).to eq({ up: 1, down: nil, total: 1 })
-      end
     end
 
     get 'web_api/v1/stats/reactions_by_topic' do

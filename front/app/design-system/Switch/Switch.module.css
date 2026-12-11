@@ -1,5 +1,4 @@
 .switch {
-  composes: ui from '../typography.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--gv-space-10);
@@ -7,11 +6,13 @@
   cursor: pointer;
 }
 
+.regular {
+  composes: ui from '../typography.module.css';
+}
+
 /* Inside a card the label is smaller, under the card's title. */
-/* Doubled to win over the composed type style. */
-.switch.inCard {
-  font-size: var(--gv-font-size-12);
-  line-height: var(--gv-font-line-height-16);
+.inCard {
+  composes: small from '../typography.module.css';
 }
 
 .top {
@@ -45,14 +46,6 @@
 
 .track[data-disabled] {
   opacity: var(--gv-opacity-disabled);
-}
-
-.size36 {
-  --switch-width: 36px;
-  --switch-height: 20px;
-  --switch-thumb: 16px;
-  --switch-on: var(--gv-surface-inverse);
-  --switch-on-pressed: var(--gv-surface-inverse-pressed);
 }
 
 .size28 {

@@ -11,6 +11,7 @@ import { ManagerType } from 'components/admin/PostManager';
 
 import { useIntl } from 'utils/cl-intl';
 
+import ListLoadError from '../../Phase/ListLoadError';
 import StatsSkeleton from '../../WorkspaceSkeleton/StatsSkeleton';
 import messages from '../messages';
 import { ManagerFilters, SetFilters } from '../useManagerParams';
@@ -31,6 +32,8 @@ interface Props {
   type: ManagerType;
   phase: IPhaseData;
   counts: PhaseCounts | undefined;
+  countsFailed: boolean;
+  onRetryCounts: () => void;
   statuses: IIdeaStatusData[];
   filters: ManagerFilters;
   setFilters: SetFilters;
@@ -44,6 +47,8 @@ const InputStats = ({
   type,
   phase,
   counts,
+  countsFailed,
+  onRetryCounts,
   statuses,
   filters,
   setFilters,
@@ -69,6 +74,14 @@ const InputStats = ({
       ? votingMetrics.online_picks
       : 0;
 
+  const countsError = !counts && countsFailed && (
+    <ListLoadError
+      message={formatMessage(messages.countsLoadFailed)}
+      onRetry={onRetryCounts}
+    />
+  );
+
+  if (countsError && !isVoting) return countsError;
   if (!counts && !isVoting) return <StatsSkeleton />;
   if (isBudgeting && isLoadingPicks) return <StatsSkeleton />;
 
@@ -118,6 +131,7 @@ const InputStats = ({
         );
       })}
       {extraRow}
+      {countsError}
     </div>
   );
 };

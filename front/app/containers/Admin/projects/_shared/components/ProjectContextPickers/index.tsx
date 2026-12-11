@@ -1,13 +1,19 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
+import Banner from 'design-system/Banner';
+import Button from 'design-system/Button';
 import Skeleton from 'design-system/Skeleton';
 
 import { useIntl } from 'utils/cl-intl';
 
 import contextMessages from '../ProjectSetupForm/ProjectContextSection/messages';
 import { SpaceAndFolderId } from '../ProjectSetupForm/ProjectContextSection/types';
-import { useShowSpaceSelect } from '../ProjectSetupForm/ProjectContextSection/useProjectContext';
+import {
+  useProjectContextStatus,
+  useShowSpaceSelect,
+} from '../ProjectSetupForm/ProjectContextSection/useProjectContext';
 
+import messages from './messages';
 import styles from './ProjectContextPickers.module.css';
 import useContextPickers from './useContextPickers';
 import 'design-system/tokens.css';
@@ -22,8 +28,6 @@ interface Props {
   folderId: string | null;
   projectInRoot: boolean;
   onChange: (spaceAndFolderId: SpaceAndFolderId) => void;
-  // Whether the spaces and folders have loaded, so they can be chosen.
-  onReadyChange?: (ready: boolean) => void;
 }
 
 const ProjectContextPickers = ({
@@ -31,10 +35,10 @@ const ProjectContextPickers = ({
   folderId,
   projectInRoot,
   onChange,
-  onReadyChange,
 }: Props) => {
   const { formatMessage } = useIntl();
   const showSpaceSelect = useShowSpaceSelect();
+  const { status, retry } = useProjectContextStatus();
   const pickers = useContextPickers({
     spaceId,
     folderId,
@@ -42,11 +46,21 @@ const ProjectContextPickers = ({
     onChange,
     layout: 'pill',
   });
-  const ready = !!pickers;
 
-  useEffect(() => {
-    onReadyChange?.(ready);
-  }, [onReadyChange, ready]);
+  if (status === 'error') {
+    return (
+      <Banner
+        tone="error"
+        action={
+          <Button size={28} onPress={retry}>
+            {formatMessage(messages.contextRetry)}
+          </Button>
+        }
+      >
+        {formatMessage(messages.contextLoadFailed)}
+      </Banner>
+    );
+  }
 
   // While they load, the labels show with a grey pill in each picker's place.
   if (!pickers) {

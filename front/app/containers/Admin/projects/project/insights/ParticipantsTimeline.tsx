@@ -43,7 +43,10 @@ const METHOD_SERIES: Partial<
   >
 > = {
   poll: { title: messages.responsesOverTime, label: messages.respondents },
-  volunteering: { title: messages.signUpsOverTime, label: messages.volunteerings },
+  volunteering: {
+    title: messages.signUpsOverTime,
+    label: messages.volunteerings,
+  },
 };
 
 const ParticipantsTimeline = ({ phase }: Props) => {
@@ -130,8 +133,7 @@ const ParticipantsTimeline = ({ phase }: Props) => {
       ? ['participants', 'visitors']
       : ['visitors'];
     const methodSeries = METHOD_SERIES[phase.attributes.participation_method];
-    const participantsLabel =
-      methodSeries && formatMessage(methodSeries.label);
+    const participantsLabel = methodSeries && formatMessage(methodSeries.label);
     const cardTitle = methodSeries ? formatMessage(methodSeries.title) : title;
     const adminsExcluded =
       !!appConfiguration?.data.attributes.settings.core

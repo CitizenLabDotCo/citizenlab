@@ -1,10 +1,12 @@
-import React, { ReactNode } from 'react';
+import React, { lazy, ReactNode, Suspense } from 'react';
 
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
 import { useLocation } from 'utils/router';
 
-import WorkspaceSkeleton from '.';
+// Loaded lazily: the projects routes import this loader for every visitor, and
+// the skeleton would bring the design system into the participants' bundle.
+const WorkspaceSkeleton = lazy(() => import('.'));
 
 interface Props {
   // What the old back office shows while the project loads.
@@ -17,7 +19,11 @@ const WorkspaceLoading = ({ fallback }: Props) => {
 
   if (!redesign) return <>{fallback}</>;
 
-  return <WorkspaceSkeleton inPhase={/\/phases\/[^/]+/.test(pathname)} />;
+  return (
+    <Suspense fallback={fallback}>
+      <WorkspaceSkeleton inPhase={/\/phases\/[^/]+/.test(pathname)} />
+    </Suspense>
+  );
 };
 
 export default WorkspaceLoading;

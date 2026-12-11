@@ -28,7 +28,7 @@ export type PageTarget = string;
 
 export type Jump = { when: Condition; goto: PageTarget };
 
-// A page has jumps and a next page; a question can have display and required_if.
+// A page has jumps, a next page and display; a question can have display and required_if.
 export interface FieldLogic {
   jumps?: Jump[];
   next?: PageTarget | null;

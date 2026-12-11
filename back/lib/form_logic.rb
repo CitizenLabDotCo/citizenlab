@@ -11,11 +11,6 @@ module FormLogic
     SurveyWalker.new(fields, logic || form_logic(fields))
   end
 
-  def self.compile(fields)
-    fields = fields.map { |field| engine_field(field, with_logic: true) }
-    Compiler.new(fields, form_logic(fields)).call
-  end
-
   # The logic of a record of a saved form is not needed here: `form_logic` reads the rows.
   def self.engine_field(field, with_logic:)
     return field if field.is_a?(Field)

@@ -16,9 +16,9 @@ RSpec.describe FormLogic::Store do
   let!(:end_page) { create(:custom_field_form_end_page, resource: form) }
 
   def rows
-    FormLogicRule.where(form_id: form.id).includes(conditions: :condition_options).order(:page_id, :field_id, :position).map do |rule|
+    FormLogicRule.where(form_id: form.id).includes(conditions: :condition_options).order(:jump_from_page_id, :field_id, :position).map do |rule|
       {
-        owner: rule.page_id || rule.field_id, action: rule.action, position: rule.position, match: rule.match,
+        owner: rule.jump_from_page_id || rule.field_id, action: rule.action, position: rule.position, match: rule.match,
         target: rule.target_end ? :end : rule.target_page_id,
         conditions: rule.conditions.map do |condition|
           [condition.source_field_id, condition.operator, condition.value, condition.condition_options.map(&:option_id).sort].compact
@@ -103,32 +103,6 @@ RSpec.describe FormLogic::Store do
     end
   end
 
-  describe '.write_field!' do
-    it "replaces the field's logic and keeps the logic of the other fields" do
-      page2.update!(logic: { 'next' => page4.id })
-
-      page1.update!(logic: { 'jumps' => [jump(often, :one_of, [never.id], goto: page3)] })
-      page1.update!(logic: { 'next' => page3.id })
-
-      expect(described_class.read(form)).to eq(page1.id => { 'next' => page3.id }, page2.id => { 'next' => page4.id })
-    end
-
-    it "removes the field's logic when it is assigned none" do
-      page1.update!(logic: { 'next' => page3.id })
-
-      page1.update!(logic: {})
-
-      expect(described_class.read(form)).to eq({})
-    end
-
-    it "reads the form's logic once, not once per field" do
-      page1.logic = { 'next' => page3.id }
-
-      expect(described_class).to receive(:read).once.and_call_original
-      described_class.write_field!(page1)
-    end
-  end
-
   describe '.write! and .read' do
     let(:fields) { form.custom_fields.order(:ordering).to_a }
 
@@ -150,6 +124,26 @@ RSpec.describe FormLogic::Store do
         { action: 'display', position: 1, match: 'all' },
         { action: 'required_if', position: 0, match: 'any' }
       )
+      expect(described_class.read(form)).to eq(logic)
+    end
+
+    it 'round-trips a page display rule next to the page jumps, owned by the page as a field' do
+      logic = {
+        page2.id => { 'jumps' => [{ 'when' => { 'field' => satisfied.id, 'op' => 'eq', 'value' => 5 }, 'goto' => page4.id }] },
+        page3.id => {
+          'display' => { 'any' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }, { 'field' => satisfied.id, 'op' => 'lte', 'value' => 2 }] },
+          'next' => FormLogic::END_TARGET
+        }
+      }
+
+      described_class.write!(form, fields, logic)
+
+      expect(rows.map { |row| row.slice(:owner, :action, :match) }).to contain_exactly(
+        { owner: page2.id, action: 'jump', match: 'all' },
+        { owner: page3.id, action: 'jump', match: 'all' },
+        { owner: page3.id, action: 'display', match: 'any' }
+      )
+      expect(FormLogicRule.find_by(action: 'display')).to have_attributes(jump_from_page_id: nil, field_id: page3.id)
       expect(described_class.read(form)).to eq(logic)
     end
 

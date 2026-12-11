@@ -17,7 +17,7 @@ import upsellMessages from 'components/UpsellTooltip/messages';
 import { useIntl } from 'utils/cl-intl';
 
 import 'design-system/tokens.css';
-import { usePublishNotificationDraft } from './NotificationDraftContext';
+import { useNotificationDraft } from './NotificationDraftContext';
 import styles from './NotificationRow.module.css';
 import useNotificationDescription from './useNotificationDescription';
 
@@ -58,7 +58,11 @@ const NotificationRow = ({ campaign, projectId, phaseId }: Props) => {
     field: { value: enabled, onChange: setEnabled },
   } = useController({ control, name: 'enabled' });
 
-  usePublishNotificationDraft(campaign.id, enabled);
+  const publishDraft = useNotificationDraft(campaign.id);
+  const switchEnabled = (value: boolean) => {
+    setEnabled(value);
+    publishDraft(value);
+  };
 
   useRegisterPageSaver(`notification-${campaign.id}`, {
     dirty: isDirty,
@@ -110,7 +114,7 @@ const NotificationRow = ({ campaign, projectId, phaseId }: Props) => {
           size={26}
           aria-label={campaign.campaign_description}
           isSelected={enabled}
-          onChange={setEnabled}
+          onChange={switchEnabled}
           isDisabled={!canBeDisabled}
         />
       </div>

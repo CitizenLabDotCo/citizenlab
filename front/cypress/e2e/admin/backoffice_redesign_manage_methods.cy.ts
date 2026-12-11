@@ -124,7 +124,7 @@ describe('Redesigned method-specific Manage views', () => {
         cy.contains('button', 'Import paper').click();
         cy.get('[role="dialog"]').should('contain.text', 'Spreadsheet');
         cy.get('[role="dialog"] [data-cy="e2e-modal-close-button"]').click();
-        cy.contains('button', `New ${inputTerm}`).click();
+        cy.contains('button', new RegExp(`^Add an? ${inputTerm}$`)).click();
         cy.get('[role="dialog"]').should('contain.text', 'Title');
       });
   });
@@ -220,7 +220,7 @@ describe('Redesigned method-specific Manage views', () => {
         `admin/projects/${projectId}/phases/${phaseId}/volunteering?project_backoffice_redesign`
       );
       cy.contains(
-        'Once the project is live, you can review and manage volunteers here'
+        'When residents volunteer, you can review and manage volunteers here'
       ).should('be.visible');
       cy.get('[aria-label="Filter"]').should('not.exist');
     });

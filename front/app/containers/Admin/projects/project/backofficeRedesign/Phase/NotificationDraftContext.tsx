@@ -8,16 +8,16 @@ const NotificationDraftContext = createContext<SetDraft | null>(null);
 
 export const NotificationDraftProvider = NotificationDraftContext.Provider;
 
-// Like useRegisterPageSaver: a row tells the card whether it is switched on,
-// so the card's summary counts the switches as they are now.
-export const usePublishNotificationDraft = (
-  campaignId: string,
-  enabled: boolean
-) => {
+// A row tells the card when it is switched, so the card's summary counts the
+// switches as they are now. Until then the card counts the saved value. A row
+// that goes away is dropped again.
+export const useNotificationDraft = (campaignId: string) => {
   const setDraft = useContext(NotificationDraftContext);
 
-  useEffect(() => {
-    setDraft?.(campaignId, enabled);
-    return () => setDraft?.(campaignId, undefined);
-  }, [setDraft, campaignId, enabled]);
+  useEffect(
+    () => () => setDraft?.(campaignId, undefined),
+    [setDraft, campaignId]
+  );
+
+  return (enabled: boolean) => setDraft?.(campaignId, enabled);
 };

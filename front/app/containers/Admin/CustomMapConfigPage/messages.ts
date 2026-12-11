@@ -306,4 +306,12 @@ export default defineMessages({
     id: 'app.components.admin.PostManager.esriWebMap',
     defaultMessage: 'Esri Web Map',
   },
+  editMap: {
+    id: 'app.containers.AdminPage.CustomMapConfigPage.editMap',
+    defaultMessage: 'Edit map',
+  },
+  configureMap: {
+    id: 'app.containers.AdminPage.CustomMapConfigPage.configureMap',
+    defaultMessage: 'Configure map',
+  },
 });

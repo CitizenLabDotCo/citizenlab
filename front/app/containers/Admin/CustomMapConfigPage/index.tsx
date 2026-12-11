@@ -14,8 +14,6 @@ import useAddProjectMapConfig from 'api/map_config/useAddProjectMapConfig';
 import useProjectMapConfig from 'api/map_config/useProjectMapConfig';
 import useUpdateMapConfig from 'api/map_config/useUpdateMapConfig';
 
-import projectMessages from 'containers/Admin/projects/project/messages';
-
 import { useRegisterPageSaver } from 'components/admin/PageSaveContext';
 import { MAP_CONFIG_SAVER_KEY } from 'components/admin/PageSaveContext/constants';
 import ConfigurationMap from 'components/ConfigurationMap/ConfigurationMap';
@@ -309,8 +307,8 @@ const CustomMapConfigPage = memo<Props>((props) => {
               <h2 className={styles.settingsTitle}>
                 {formatMessage(
                   hasCustomMapSettings(mapConfig.data, appConfig?.data)
-                    ? projectMessages.editMap
-                    : projectMessages.configureMap
+                    ? messages.editMap
+                    : messages.configureMap
                 )}
               </h2>
               <Text role="status" variant="small" tone="secondary">

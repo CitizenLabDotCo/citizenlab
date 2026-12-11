@@ -26,7 +26,9 @@ const useTagsDraft = (projectId: string, newTagsInternal = false) => {
 
   const tags = draft ?? inputTopics?.data;
 
-  const change = (update: (current: IInputTopicData[]) => IInputTopicData[]) => {
+  const change = (
+    update: (current: IInputTopicData[]) => IInputTopicData[]
+  ) => {
     setDeleted(null);
     setDraft((current) => update(current ?? inputTopics?.data ?? []));
   };

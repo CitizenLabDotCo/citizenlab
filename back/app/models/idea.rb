@@ -79,6 +79,7 @@ class Idea < ApplicationRecord
   include Files::FileAttachable
   include ClaimableParticipation
   include LocationTrackableParticipation
+  include DeviceTrackableParticipation
   include Answerable
   extend OrderAsSpecified
 
@@ -152,6 +153,7 @@ class Idea < ApplicationRecord
 
   # Must appear before before_destroy
   after_update :fix_comments_count_on_projects
+  after_update :rehash_participation_devices, if: :saved_change_to_project_id?
 
   belongs_to :assignee, class_name: 'User', optional: true
   belongs_to :manual_votes_last_updated_by, class_name: 'User', optional: true
@@ -193,6 +195,7 @@ class Idea < ApplicationRecord
   has_many :related_ideas, through: :idea_relations
 
   has_many :idea_exposures, dependent: :destroy
+  has_one :idea_source, dependent: :destroy
   has_one :wise_voice_flag, as: :flaggable, class_name: 'WiseVoiceFlag', dependent: :destroy
   # The database deletes the check with its input.
   has_one :spam_check, class_name: 'IdeaSpamCheck', dependent: nil
@@ -533,6 +536,12 @@ class Idea < ApplicationRecord
       save!(validate: false)
       Phase.update_counters(phase_ids, ideas_count: deleted? ? -1 : 1) if phase_ids.any?
     end
+  end
+
+  def rehash_participation_devices
+    ParticipationDevice.rehash_for_moved_idea(self)
+    # The rehash writes to the database directly, so a loaded device is stale.
+    association(:participation_device).reset
   end
 
   def fix_comments_count_on_projects

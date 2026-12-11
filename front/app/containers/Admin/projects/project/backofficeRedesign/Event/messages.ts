@@ -159,33 +159,13 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.event.previewEventImage',
     defaultMessage: 'Event image',
   },
-  cropImage: {
-    id: 'app.containers.Admin.projects.project.event.cropImage',
-    defaultMessage: 'Crop image',
-  },
-  done: {
-    id: 'app.containers.Admin.projects.project.event.done',
-    defaultMessage: 'Done',
-  },
   replace: {
     id: 'app.containers.Admin.projects.project.event.replace',
     defaultMessage: 'Replace',
   },
-  replaceImage: {
-    id: 'app.containers.Admin.projects.project.event.replaceImage',
-    defaultMessage: 'Replace image',
-  },
   delete: {
     id: 'app.containers.Admin.projects.project.event.delete',
     defaultMessage: 'Delete',
-  },
-  savedImage: {
-    id: 'app.containers.Admin.projects.project.event.savedImage',
-    defaultMessage: 'Saved image',
-  },
-  deleteImage: {
-    id: 'app.containers.Admin.projects.project.event.deleteImage',
-    defaultMessage: 'Delete image',
   },
   altText: {
     id: 'app.containers.Admin.projects.project.event.altText',

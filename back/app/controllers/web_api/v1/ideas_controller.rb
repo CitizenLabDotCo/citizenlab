@@ -193,6 +193,7 @@ class WebApi::V1::IdeasController < ApplicationController
       update_file_upload_fields input, form, custom_field_values
       sidefx.after_create(input, current_user, phase)
       write_everyone_tracking_cookie input
+      record_source input
 
       permission = Permissions::PermissionInheritanceService.new.find(phase, 'posting_idea')
       generate_claim_token = permission && permission.permitted_by == 'everyone' && permission.user_data_collection != 'anonymous' && current_user.nil?
@@ -805,6 +806,15 @@ class WebApi::V1::IdeasController < ApplicationController
       input.creation_phase,
       input.request
     ).write_everyone_tracking_cookie(cookies, input.author_hash)
+  end
+
+  # Only the survey form sends a source. A response made any other way (an import, an
+  # admin screen, another API client) sends none and gets no row.
+  def record_source(input)
+    source = params[:source]
+    return if !source.is_a?(ActionController::Parameters) || !phase.pmethod.supports_survey_form?
+
+    IdeaSource.record(input, source.permit(:entry_point, :referrer_domain))
   end
 end
 

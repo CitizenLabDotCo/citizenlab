@@ -11,6 +11,10 @@ jest.mock('utils/router', () => ({
   ...jest.requireActual('utils/router'),
   useParams: () => ({ projectId: 'project-1', phaseId: 'phase-1' }),
 }));
+jest.mock('@tanstack/react-router', () => ({
+  ...jest.requireActual('@tanstack/react-router'),
+  useRouter: () => ({ buildLocation: () => ({ href: '/importer' }) }),
+}));
 
 const phaseWith = (channels: IPhaseData['attributes']['channels']) => ({
   ...phasesData[0],
@@ -33,6 +37,9 @@ describe('OfflineFormsButton', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
 
     expect(screen.getByLabelText('Import file')).toBeInTheDocument();
+    expect(
+      screen.getByLabelText('Download the Excel template')
+    ).toBeInTheDocument();
     expect(screen.queryByLabelText('Import scans')).not.toBeInTheDocument();
   });
 

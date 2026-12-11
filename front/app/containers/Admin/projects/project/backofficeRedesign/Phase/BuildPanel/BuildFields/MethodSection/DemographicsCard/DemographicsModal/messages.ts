@@ -1,6 +1,18 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  requireQuestion: {
+    id: 'app.containers.Admin.projects.project.demographics.requireQuestion',
+    defaultMessage: 'Require {fieldName}',
+  },
+  moveQuestionUp: {
+    id: 'app.containers.Admin.projects.project.demographics.moveQuestionUp',
+    defaultMessage: 'Move {fieldName} up',
+  },
+  moveQuestionDown: {
+    id: 'app.containers.Admin.projects.project.demographics.moveQuestionDown',
+    defaultMessage: 'Move {fieldName} down',
+  },
   collectDemographicDataDescription: {
     id: 'app.containers.Admin.projects.project.collectDemographicDataDescription',
     defaultMessage:

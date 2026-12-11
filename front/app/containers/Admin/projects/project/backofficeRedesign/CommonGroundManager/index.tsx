@@ -18,7 +18,7 @@ import useLocalize from 'hooks/useLocalize';
 import inputManagerMessages from 'components/admin/PostManager/CommonGroundInputManager/messages';
 import { UNASSIGNED } from 'components/admin/PostManager/useAssigneeOptions';
 
-import { FormattedMessage } from 'utils/cl-intl';
+import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
@@ -26,6 +26,7 @@ import inputStatsMessages from '../InputManager/messages';
 import NoMatches from '../InputManager/NoMatches';
 import SidePanel from '../InputManager/SidePanel';
 import usePanelNavigation from '../InputManager/usePanelNavigation';
+import useSelectedIdea from '../InputManager/useSelectedIdea';
 import useSelection from '../InputManager/useSelection';
 import ImportInputsModal from '../Phase/BuildPanel/BuildFields/MethodSection/CommonGroundSection/ImportInputsModal';
 import ListLoadError from '../Phase/ListLoadError';
@@ -51,9 +52,9 @@ interface Props {
 }
 
 const CommonGroundManager = ({ project, phase }: Props) => {
+  const { formatMessage } = useIntl();
   const localize = useLocalize();
   const queryClient = useQueryClient();
-  const [page, setPage] = useState(1);
   const [agreeSort, setAgreeSort] = useState<
     'new' | 'agree_percent' | '-agree_percent'
   >('agree_percent');
@@ -61,7 +62,12 @@ const CommonGroundManager = ({ project, phase }: Props) => {
   const [warningFilter, setWarningFilter] = useState(false);
   const [unassignedFilter, setUnassignedFilter] = useState(false);
   const [search, setSearch] = useState<string>();
-  const [previewId, setPreviewId] = useState<string | null>(null);
+  const {
+    page,
+    setPage,
+    selectedIdeaId: previewId,
+    setSelectedIdeaId: setPreviewId,
+  } = useSelectedIdea();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [importOpened, setImportOpened] = useState(false);
   const [addOpened, setAddOpened] = useState(false);
@@ -111,17 +117,24 @@ const CommonGroundManager = ({ project, phase }: Props) => {
     ...listParameters,
     'page[number]': page,
   });
-  const { data: allCounts } = useIdeasFilterCounts(scope);
-  const { data: participantCounts } = useIdeasFilterCounts({
+  const totalQuery = useIdeasFilterCounts(scope);
+  const participantsQuery = useIdeasFilterCounts({
     ...scope,
     added_by_participants: true,
   });
-  const { data: warningCounts } = useIdeasFilterCounts({
+  const warningsQuery = useIdeasFilterCounts({
     ...scope,
     content_warnings: true,
   });
-  const { data: listedCounts } = useIdeasFilterCounts(listed);
-  const totals = allCounts?.data.attributes;
+  const listedQuery = useIdeasFilterCounts(listed);
+  // Failed until a retry is under way, so the banner goes while it loads.
+  const failedCounts = [
+    totalQuery,
+    participantsQuery,
+    warningsQuery,
+    listedQuery,
+  ].filter((query) => query.isError && !query.isFetching);
+  const totals = totalQuery.data?.data.attributes;
   const unassigned =
     totals?.assignee_id &&
     totals.total - Object.values(totals.assignee_id).reduce((a, b) => a + b, 0);
@@ -135,9 +148,9 @@ const CommonGroundManager = ({ project, phase }: Props) => {
   const resultsById = new Map(
     statements.map((statement) => [statement.id, statement])
   );
-  const listedTotal = listedCounts?.data.attributes.total;
+  const listedTotal = listedQuery.data?.data.attributes.total;
   const pageIdeas = ideas?.data ?? [];
-  const phaseTotal = allCounts?.data.attributes.total;
+  const phaseTotal = totals?.total;
   const lastPage = (ideas && getPageNumberFromUrl(ideas.links.last)) || 1;
   const selection = useSelection(pageIdeas, listed);
   const editingIdea = [...pageIdeas, ...selection.selectedIdeas].find(
@@ -153,7 +166,6 @@ const CommonGroundManager = ({ project, phase }: Props) => {
     lastPage,
     total: listedTotal,
     onOpen: setPreviewId,
-    onChangePage: setPage,
   });
 
   const changeSearch = (term: string | null) => {
@@ -177,7 +189,7 @@ const CommonGroundManager = ({ project, phase }: Props) => {
 
   const refreshAfterDelete = () => {
     // The current page may be gone after the delete.
-    setPage(1);
+    setPreviewId(undefined, 1);
     refreshResults();
   };
 
@@ -221,7 +233,7 @@ const CommonGroundManager = ({ project, phase }: Props) => {
   );
 
   // Wait for the counts, so the stats and the list arrive together.
-  if (phaseTotal === undefined && !isError) {
+  if (phaseTotal === undefined && !totalQuery.isError && !isError) {
     return <ManageSkeleton />;
   }
 
@@ -257,7 +269,7 @@ const CommonGroundManager = ({ project, phase }: Props) => {
           filters={[
             {
               label: messages.addedByParticipants,
-              value: participantCounts?.data.attributes.total,
+              value: participantsQuery.data?.data.attributes.total,
               active: participantFilter,
               toggle: () => {
                 setParticipantFilter(!participantFilter);
@@ -275,7 +287,7 @@ const CommonGroundManager = ({ project, phase }: Props) => {
             },
             {
               label: inputStatsMessages.contentWarnings,
-              value: warningCounts?.data.attributes.total,
+              value: warningsQuery.data?.data.attributes.total,
               active: warningFilter,
               toggle: () => {
                 setWarningFilter(!warningFilter);
@@ -290,6 +302,16 @@ const CommonGroundManager = ({ project, phase }: Props) => {
       }
     >
       {importBanner}
+      {failedCounts.length > 0 && (
+        <ListLoadError
+          message={formatMessage(inputStatsMessages.countsLoadFailed)}
+          onRetry={() => {
+            failedCounts.forEach((query) =>
+              query.refetch({ cancelRefetch: false })
+            );
+          }}
+        />
+      )}
       <StatementToolbar
         selectedIdeas={selection.selectedIdeas}
         listedTotal={listedTotal}
@@ -307,7 +329,7 @@ const CommonGroundManager = ({ project, phase }: Props) => {
 
       {isError && <ListLoadError onRetry={() => refetch()} />}
       {!ideas && !isError && <ListRowsSkeleton />}
-      {ideas && pageIdeas.length === 0 && !!phaseTotal && (
+      {ideas && pageIdeas.length === 0 && phaseTotal !== 0 && (
         <NoMatches onClearFilters={clearFilters} hasSearch={!!search} />
       )}
       {pageIdeas.length > 0 && (
@@ -323,7 +345,7 @@ const CommonGroundManager = ({ project, phase }: Props) => {
           showModeration={phase.attributes.submission_enabled}
           resultsById={resultsById}
           selectedIds={new Set(selection.selectedIds)}
-          openId={previewId}
+          openId={previewId ?? null}
           dimmed={isChangingList}
           currentPage={page}
           lastPage={lastPage}
@@ -344,11 +366,10 @@ const CommonGroundManager = ({ project, phase }: Props) => {
         navigation={navigation}
         onEdit={setEditingId}
         onDeleted={() => {
-          setPreviewId(null);
           selection.clear();
           refreshAfterDelete();
         }}
-        onClose={() => setPreviewId(null)}
+        onClose={() => setPreviewId(undefined)}
         isEditing={!!editingIdea}
       />
       {modals}

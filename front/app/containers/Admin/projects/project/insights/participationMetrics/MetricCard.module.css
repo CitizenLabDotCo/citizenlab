@@ -1,4 +1,6 @@
 .panelMetric {
+  /* A grid, so the tile inside fills the cell. */
+  display: grid;
   flex: 0 0 calc((100% - 4 * var(--gv-space-10)) / 5);
   min-width: 0;
 }

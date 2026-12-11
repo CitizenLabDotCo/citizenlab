@@ -66,24 +66,25 @@ const MetricCard = ({
     const hasHint = !!labelTooltip || !!valueTooltip || change !== undefined;
 
     return (
-      <StatTile
-        className={styles.panelMetric}
-        label={label}
-        value={formattedValue}
-        tooltip={
-          hasHint && (
-            <>
-              {labelTooltip && (
-                <p className={styles.tooltipText}>{labelTooltip}</p>
-              )}
-              {valueTooltip && (
-                <p className={styles.tooltipText}>{valueTooltip}</p>
-              )}
-              {change !== undefined && <MetricTrend change={change} />}
-            </>
-          )
-        }
-      />
+      <div className={styles.panelMetric}>
+        <StatTile
+          label={label}
+          value={formattedValue}
+          tooltip={
+            hasHint && (
+              <>
+                {labelTooltip && (
+                  <p className={styles.tooltipText}>{labelTooltip}</p>
+                )}
+                {valueTooltip && (
+                  <p className={styles.tooltipText}>{valueTooltip}</p>
+                )}
+                {change !== undefined && <MetricTrend change={change} />}
+              </>
+            )
+          }
+        />
+      </div>
     );
   }
 

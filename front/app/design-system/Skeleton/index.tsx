@@ -14,7 +14,6 @@ type Props = {
   width?: number | string;
   height?: number | string;
   radius?: number | string;
-  className?: string;
 };
 
 // Decorative: the region that is loading carries aria-busy.
@@ -24,7 +23,6 @@ const Skeleton = ({
   width,
   height,
   radius,
-  className,
 }: Props) => {
   // Every skeleton runs on the page's clock, so the shine is one band that
   // crosses all of them, even ones that mount later.
@@ -34,7 +32,7 @@ const Skeleton = ({
     <span
       className={`${styles.skeleton} ${styles[shape]} ${
         tone === 'onGrey' ? styles.onGrey : ''
-      } ${className ?? ''}`}
+      }`}
       style={{
         width,
         height,

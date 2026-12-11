@@ -7,7 +7,6 @@ import {
   Text,
   Icon,
   IconNames,
-  Color,
   colors,
   stylingConsts,
 } from '@citizenlab/cl2-component-library';
@@ -46,7 +45,7 @@ export const ModeCard = ({
   panelIcon,
   title,
   description,
-  descriptionColor = 'coolGrey600',
+  descriptionTone,
   selected,
   className,
   onClick,
@@ -56,7 +55,7 @@ export const ModeCard = ({
   panelIcon: IconName;
   title: string;
   description: string;
-  descriptionColor?: Color;
+  descriptionTone?: 'danger';
   selected: boolean;
   className?: string;
   onClick: () => void;
@@ -72,7 +71,15 @@ export const ModeCard = ({
         <DsIcon name={panelIcon} />
       </span>
       <span className={styles.modeTitle}>{title}</span>
-      <span className={styles.modeDescription}>{description}</span>
+      <span
+        className={
+          descriptionTone === 'danger'
+            ? styles.modeDescriptionDanger
+            : styles.modeDescription
+        }
+      >
+        {description}
+      </span>
     </button>
   ) : (
     <Box
@@ -105,7 +112,12 @@ export const ModeCard = ({
         <Text as="span" m="0" fontSize="s" fontWeight="bold" color="primary">
           {title}
         </Text>
-        <Text as="span" m="0" fontSize="xs" color={descriptionColor}>
+        <Text
+          as="span"
+          m="0"
+          fontSize="xs"
+          color={descriptionTone === 'danger' ? 'red600' : 'coolGrey600'}
+        >
           {description}
         </Text>
       </Box>

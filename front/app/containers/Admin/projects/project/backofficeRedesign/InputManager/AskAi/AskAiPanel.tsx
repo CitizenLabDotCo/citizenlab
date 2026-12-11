@@ -29,9 +29,9 @@ import QuestionTurn from './QuestionTurn';
 import { nextScope, scopeFilters, ScopeSources } from './scope';
 import ScopeMenu from './ScopeMenu';
 import StatusLine from './StatusLine';
+import suggestionsFor from './suggestions';
 import { AskAi } from './useAskAi';
 import useNouns from './useNouns';
-import suggestionsFor from './suggestions';
 import { MAX_WIDTH, MIN_WIDTH } from './usePanelWidth';
 import useQuestionFiles from './useQuestionFiles';
 
@@ -213,7 +213,7 @@ const AskAiPanel = ({
     formatMessage(suggestion, {
       nouns,
       count: scopeSources.selectedIds.length,
-      tag: topTag,
+      ...(topTag ? { tag: topTag } : {}),
     })
   );
 

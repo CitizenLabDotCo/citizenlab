@@ -30,6 +30,7 @@ import Warning from 'components/UI/Warning';
 
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
+import { isObject } from 'utils/helperUtils';
 import { useParams, useSearch } from 'utils/router';
 
 import messages from '../../../messages';
@@ -48,6 +49,13 @@ import {
 // ./AnalysisInsights gates its default summary on the same textResponsesCount
 // and threshold value, so all three stay in step.
 const AUTO_ANALYSIS_MIN_RESPONSES = 10;
+
+// The mutation cache types every mutation's variables as unknown.
+const isAddAnalysis = (variables: unknown): variables is IAddAnalysis =>
+  isObject(variables) &&
+  ['projectId', 'phaseId', 'mainCustomField'].every(
+    (key) => variables[key] === undefined || typeof variables[key] === 'string'
+  );
 
 type Props = {
   customFieldId: string;
@@ -181,18 +189,11 @@ const Analysis = ({
     const alreadyCreating =
       queryClient.isMutating({
         mutationKey: addAnalysisMutationKey,
-        predicate: (mutation) => {
-          const variables = mutation.state.variables as
-            | IAddAnalysis
-            | undefined;
-          if (!variables) return false;
-
-          return (
-            variables.mainCustomField === params.mainCustomField &&
-            variables.phaseId === params.phaseId &&
-            variables.projectId === params.projectId
-          );
-        },
+        predicate: ({ state: { variables } }) =>
+          isAddAnalysis(variables) &&
+          variables.mainCustomField === params.mainCustomField &&
+          variables.phaseId === params.phaseId &&
+          variables.projectId === params.projectId,
       }) > 0;
 
     if (!alreadyCreating) {

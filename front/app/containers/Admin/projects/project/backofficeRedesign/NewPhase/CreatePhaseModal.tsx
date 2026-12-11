@@ -58,12 +58,17 @@ interface Props {
   onCreated: (phaseId: string) => void;
 }
 
-// Asks for what a phase needs before it can be saved, its title and dates (and
-// the document's URL for document annotation), then saves it with the method's
-// defaults. Every setting then opens on a
-// saved phase.
-const CreatePhaseModal = (props: Props) => {
-  const { data: phases } = usePhases(props.projectId);
+// Asks for what a phase needs before it can be saved: its title and dates, and
+// the document's URL for document annotation. It then saves the phase with the
+// method's defaults, so every other setting opens on a saved phase.
+const CreatePhaseModal = ({
+  projectId,
+  participationMethod,
+  standalone,
+  onCancel,
+  onCreated,
+}: Props) => {
+  const { data: phases } = usePhases(projectId);
   const { data: tenant } = useAppConfiguration();
   const timeZone = tenant?.data.attributes.settings.core.timezone;
 
@@ -71,10 +76,14 @@ const CreatePhaseModal = (props: Props) => {
 
   return (
     <CreatePhaseForm
-      {...props}
+      projectId={projectId}
+      participationMethod={participationMethod}
+      standalone={standalone}
+      onCancel={onCancel}
+      onCreated={onCreated}
       initialDates={defaultNewPhaseDates({
         phases: phases.data,
-        standalone: props.standalone,
+        standalone,
         timeZone,
       })}
     />

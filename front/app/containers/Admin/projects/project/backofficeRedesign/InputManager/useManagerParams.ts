@@ -14,6 +14,7 @@ import { useSearch } from 'utils/router';
 import { isSentiment } from './aiAttributes';
 import { isChannel } from './channels';
 import { recentSince } from './recent';
+import useSelectedIdea from './useSelectedIdea';
 
 export type ReplyFilter = 'awaiting' | 'replied';
 export type RecentFilter = 'ideas' | 'comments';
@@ -124,7 +125,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
   const sort: Sort =
     ideaSortValues.find((value) => value === search.sort) ?? defaultSort;
   const searchTerm = search.search;
-  const selectedIdeaId = search.selected_idea_id;
+  const { selectedIdeaId, setSelectedIdeaId } = useSelectedIdea();
 
   const queryParameters: IIdeaQueryParameters<string[]> = useMemo(
     () => ({
@@ -233,10 +234,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
 
   const setSearchTerm = useCallback((term: string | null) => {
     updateSearchParams({ search: term || undefined });
-  }, []);
-
-  const setSelectedIdeaId = useCallback((ideaId: string | undefined) => {
-    updateSearchParams({ selected_idea_id: ideaId });
   }, []);
 
   return {

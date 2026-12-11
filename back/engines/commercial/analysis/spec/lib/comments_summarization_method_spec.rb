@@ -58,9 +58,9 @@ RSpec.describe Analysis::CommentsSummarizationMethod do
         .to be_a(Analysis::LLM::GPT54)
     end
 
-    it 'uses the provider configured for summarization' do
+    it 'uses the provider configured for comment summarization' do
       config = AppConfiguration.instance
-      config.settings['core']['ai_providers'] = { 'sensemaking_summarization' => 'aws_anthropic' }
+      config.settings['core']['ai_providers'] = { 'sensemaking_comments_summarization' => 'aws_anthropic' }
       config.save!
 
       expect(Analysis::CommentsSummarizationMethod::OnePassLLM.new(comments_summary).llm)

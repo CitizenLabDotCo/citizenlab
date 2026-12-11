@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 
+import { router } from 'routes';
+
 import alertDialogMessages from 'design-system/AlertDialog/messages';
 import Banner from 'design-system/Banner';
 import { InCardContext } from 'design-system/Field';
@@ -14,6 +16,7 @@ import usePhases from 'api/phases/usePhases';
 import { PHASE_REPORT_TEMPLATE_METHODS } from 'api/reports/constants';
 import useAddReport from 'api/reports/useAddReport';
 
+import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
 
 import ChoiceRadio from 'containers/Admin/projects/_shared/components/ChoiceRadio';
@@ -21,7 +24,6 @@ import { findInitialPhase } from 'containers/Admin/projects/project/information/
 import reportBuilderMessages from 'containers/Admin/reporting/components/ReportBuilderPage/messages';
 
 import { useIntl } from 'utils/cl-intl';
-import clHistory from 'utils/cl-router/history';
 
 import styles from './AddReportModal.module.css';
 import messages from './messages';
@@ -40,6 +42,7 @@ interface Props {
 const AddReportModal = ({ projectId, phaseId, opened, onClose }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
+  const locale = useLocale();
   const { data: phases } = usePhases(projectId, 'all');
   const { refetch: refetchPhase, isFetching } = usePhase(phaseId);
   const { mutate: createReport, isPending } = useAddReport();
@@ -49,8 +52,12 @@ const AddReportModal = ({ projectId, phaseId, opened, onClose }: Props) => {
     PHASE_REPORT_TEMPLATE_METHODS.includes(attributes.participation_method)
   );
   const [templatePhaseId, setTemplatePhaseId] = useState<string>();
+  // The default skips phases that haven't started; with only such phases,
+  // the first one is picked rather than none.
   const shownTemplatePhaseId =
-    templatePhaseId ?? (phases ? findInitialPhase(phases.data) : undefined);
+    templatePhaseId ??
+    (phases ? findInitialPhase(phases.data) : undefined) ??
+    templatePhases.at(0)?.id;
   // Starts blank, as in the library; building from a phase is the second choice.
   const [shownTemplate, setTemplate] = useState<Template>('blank');
   const [failed, setFailed] = useState(false);
@@ -72,14 +79,16 @@ const AddReportModal = ({ projectId, phaseId, opened, onClose }: Props) => {
     createReport(
       { phase_id: phaseId },
       {
-        onSuccess: (report) => {
-          const editor = `/admin/reporting/report-builder/${report.data.id}/editor`;
-          clHistory.push(
-            shownTemplate === 'phase' && shownTemplatePhaseId
-              ? `${editor}?templatePhaseId=${shownTemplatePhaseId}`
-              : editor
-          );
-        },
+        // Through the router, so the guard can ask about unsaved changes.
+        onSuccess: (report) =>
+          router.navigate({
+            to: '/$locale/admin/reporting/report-builder/$reportId/editor',
+            params: { locale, reportId: report.data.id },
+            search:
+              shownTemplate === 'phase' && shownTemplatePhaseId
+                ? { templatePhaseId: shownTemplatePhaseId }
+                : {},
+          }),
         onError: () => setFailed(true),
       }
     );

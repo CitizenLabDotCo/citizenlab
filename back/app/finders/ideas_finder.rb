@@ -222,7 +222,7 @@ class IdeasFinder < ApplicationFinder
     return unless value.in?([true, 'true', '1', 1])
     return records.none unless current_user&.active?
 
-    moderatable_records.where(author_id: User.normal_user.select(:id))
+    StatisticsRoleExclusion.new.exclude_admin_and_moderator_records(moderatable_records, :author_id)
   end
 
   def publication_status_condition(publication_status)

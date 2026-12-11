@@ -1,6 +1,7 @@
 import React from 'react';
 
-import EarlyAccessBanner from '../../earlyAccess/EarlyAccessBanner';
+import EarlyAccessBanner from 'containers/Admin/projects/_shared/earlyAccess/EarlyAccessBanner';
+
 import workspaceStyles from '../ProjectWorkspace.module.css';
 
 import HeaderSkeleton from './HeaderSkeleton';

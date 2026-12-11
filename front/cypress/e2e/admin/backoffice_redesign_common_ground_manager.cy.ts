@@ -1,4 +1,4 @@
-import { format, subDays, subMonths } from 'date-fns';
+import { format, subMonths } from 'date-fns';
 
 import { randomEmail, randomString } from '../../support/commands';
 
@@ -7,7 +7,6 @@ describe('Redesigned Common Ground manager', () => {
   let phaseId: string;
   let userId: string | undefined;
   const projectTitle = randomString();
-  const sourcePhaseTitle = randomString();
   const firstTitle = randomString();
   const secondTitle = randomString();
 
@@ -21,16 +20,6 @@ describe('Redesigned Common Ground manager', () => {
     })
       .then((project) => {
         projectId = project.body.data.id;
-        return cy.apiCreatePhase({
-          projectId,
-          title: sourcePhaseTitle,
-          startAt: format(subMonths(new Date(), 2), 'dd/MM/yyyy'),
-          endAt: format(subDays(subMonths(new Date(), 1), 1), 'dd/MM/yyyy'),
-          participationMethod: 'ideation',
-          canPost: true,
-        });
-      })
-      .then(() => {
         return cy.apiCreatePhase({
           projectId,
           title: randomString(),
@@ -97,6 +86,33 @@ describe('Redesigned Common Ground manager', () => {
       });
   });
 
+  it('keeps statements visible and retries failed counts', () => {
+    let unavailable = true;
+    cy.intercept('GET', '**/ideas/filter_counts*', (request) => {
+      if (unavailable) request.reply({ statusCode: 503, body: {} });
+      else request.continue();
+    });
+    cy.apiCreateIdea({
+      phaseId,
+      ideaTitle: firstTitle,
+      ideaContent: randomString(30),
+    }).then(({ body }) => {
+      cy.visit(
+        `admin/projects/${projectId}/phases/${phaseId}/ideas?project_backoffice_redesign`
+      );
+      cy.get(`[data-cy="e2e-statement-row-${body.data.id}"]`).should(
+        'be.visible'
+      );
+      cy.contains('Could not load these counts.')
+        .should('be.visible')
+        .then(() => {
+          unavailable = false;
+        });
+      cy.contains('button', 'Try again').click();
+      cy.contains('Could not load these counts.').should('not.exist');
+    });
+  });
+
   it('opens a statement from its title button', () => {
     cy.apiCreateIdea({
       phaseId,
@@ -150,7 +166,7 @@ describe('Redesigned Common Ground manager', () => {
       );
     });
     cy.contains(
-      'Once the project is live, you can review and manage reactions here'
+      'When residents react, you can review and manage reactions here'
     ).should('be.visible');
     cy.contains('0 out of 2 inputs have been imported').should('be.visible');
     [firstTitle, secondTitle].forEach((title) => {
@@ -168,7 +184,7 @@ describe('Redesigned Common Ground manager', () => {
 
     cy.contains('2 statements').should('be.visible');
     cy.contains(
-      'Once the project is live, you can review and manage reactions here'
+      'When residents react, you can review and manage reactions here'
     ).should('not.exist');
     cy.contains('[data-cy^="e2e-statement-row-"]', firstTitle).should(
       'be.visible'

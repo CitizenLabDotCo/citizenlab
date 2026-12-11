@@ -43,3 +43,9 @@ export type IPollQuestions = {
 export type IPollQuestionParameters = {
   phaseId: string;
 };
+
+// A phase that isn't known yet loads nothing.
+export type IPollQuestionsQueryParameters = {
+  phaseId?: string;
+  enabled?: boolean;
+};

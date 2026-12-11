@@ -44,6 +44,23 @@
   color: var(--gv-text-secondary);
 }
 
+/* A row the pricing plan does not include: it cannot open. */
+.expanderLocked {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  padding: var(--gv-space-12) 0;
+  color: var(--gv-text-secondary);
+}
+
+.expanderLocked .expanderIcon {
+  color: var(--gv-icon-disabled);
+}
+
+.expanderLocked .expanderTitle {
+  color: var(--gv-text-disabled);
+}
+
 .expanderBody {
   padding: 0 0 var(--gv-space-16) var(--gv-space-24);
 }
@@ -92,6 +109,11 @@
 .modeDescription {
   composes: small from '../../../design-system/typography.module.css';
   color: var(--gv-text-secondary);
+}
+
+.modeDescriptionDanger {
+  composes: modeDescription;
+  color: var(--gv-text-danger);
 }
 
 .requirements {

@@ -66,6 +66,8 @@ const OfflineFormsButton = ({ phase, label, trigger = 'button' }: Props) => {
       )}
       <Modal isOpen={opened} onOpenChange={setOpened} title={title}>
         <PaperFormImport
+          projectId={phase.relationships.project.data.id}
+          phaseId={phase.id}
           formType={survey ? 'survey' : 'input_form'}
           showScans={imports.scans}
           showSpreadsheet={imports.spreadsheet}
