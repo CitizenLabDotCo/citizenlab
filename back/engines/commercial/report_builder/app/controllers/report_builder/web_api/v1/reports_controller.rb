@@ -264,7 +264,7 @@ module ReportBuilder
               # The report's own locale, not the locale of whoever is asking: a report
               # is written in one language, and a chart added to it in another is a
               # chart the rest of the report cannot be read with.
-              locale: (report.chat&.locale.presence || current_user.locale).to_s,
+              locale: report.content_locale(current_user),
               craftjs_json: params[:craftjs_json]&.to_unsafe_h,
               # Which turn this job answers: by the time it runs, the chat may have
               # given up on it and moved on to a newer question.

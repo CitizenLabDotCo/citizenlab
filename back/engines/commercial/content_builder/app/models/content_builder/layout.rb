@@ -112,25 +112,43 @@ module ContentBuilder
       query_snapshots.where.not(query_hash: placed_query_hashes).delete_all
     end
 
+    # @return [Array<String>] ids of the block versions the CustomBlock nodes pin.
+    def placed_version_ids
+      pins = custom_block_nodes.map { |node| node['props'].values_at('blockId', 'version') }
+      return [] if pins.empty?
+
+      CustomBlockVersion
+        .where(custom_block_id: pins.map(&:first).uniq)
+        .pluck(:id, :custom_block_id, :number)
+        .filter_map { |id, block_id, number| id if pins.include?([block_id, number]) }
+    end
+
+    # Makes every node that pins +from+ pin +to+, a later version of the same
+    # block. Not saved.
+    # @return [Boolean] whether a node pinned +from+.
+    def repin(from, to)
+      nodes = custom_block_nodes.select do |node|
+        node['props'].values_at('blockId', 'version') == [from.custom_block_id, from.number]
+      end
+      nodes.each { |node| node['props']['version'] = to.number }
+      nodes.any?
+    end
+
     private
+
+    def custom_block_nodes
+      (craftjs_json || {}).each_value.select do |node|
+        node.is_a?(Hash) && Craftjs::Query.resolved_name(node) == 'CustomBlock' && node['props'].is_a?(Hash)
+      end
+    end
 
     # A version's queries and a snapshot's key are normalized by the same SQL sandbox
     # from the same string, so hashing the stored query gives the snapshot's key.
     def placed_query_hashes
-      return [] if craftjs_json.blank?
-
-      placements = craftjs_json.each_value.filter_map do |node|
-        next unless node.is_a?(Hash) && Craftjs::Query.resolved_name(node) == 'CustomBlock'
-
-        [node.dig('props', 'blockId'), node.dig('props', 'version')]
-      end
-      return [] if placements.empty?
-
       CustomBlockVersion
-        .where(custom_block_id: placements.map(&:first))
-        .pluck(:custom_block_id, :number, :manifest)
-        .select { |block_id, number, _manifest| placements.include?([block_id, number]) }
-        .flat_map { |_block_id, _number, manifest| manifest['queries'] || [] }
+        .where(id: placed_version_ids)
+        .pluck(:manifest)
+        .flat_map { |manifest| manifest['queries'] || [] }
         .map { |sql| QuerySnapshot.hash_for(sql) }
     end
 
