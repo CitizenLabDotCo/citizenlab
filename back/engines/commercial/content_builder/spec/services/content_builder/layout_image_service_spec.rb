@@ -353,6 +353,28 @@ describe ContentBuilder::LayoutImageService do
       expect(pages[1]['image']).to eq({ 'dataCode' => layout_image.code, 'imageUrl' => layout_image.image.url })
     end
 
+    it 'adds the imageUrl to the photo of the themed leader widgets, and skips a cleared one' do
+      layout_image = create(:layout_image)
+      craftjs_json = {
+        'ROOT' => { 'type' => 'div', 'isCanvas' => true, 'props' => {}, 'nodes' => %w[LETTER PORTRAIT], 'linkedNodes' => {} },
+        'LETTER' => {
+          'type' => { 'resolvedName' => 'ThemedLeaderLetter' },
+          'props' => { 'image' => { 'dataCode' => layout_image.code } },
+          'parent' => 'ROOT', 'nodes' => [], 'linkedNodes' => {}
+        },
+        'PORTRAIT' => {
+          'type' => { 'resolvedName' => 'ThemedLeaderPortrait' },
+          'props' => { 'image' => nil },
+          'parent' => 'ROOT', 'nodes' => [], 'linkedNodes' => {}
+        }
+      }
+
+      output = service.render_data_images craftjs_json
+
+      expect(output.dig('LETTER', 'props', 'image')).to eq({ 'dataCode' => layout_image.code, 'imageUrl' => layout_image.image.url })
+      expect(output.dig('PORTRAIT', 'props', 'image')).to be_nil
+    end
+
     it 'can deal with craftjs_json in an unexpected format' do
       craftjs_json = {
         'ROOT' => {

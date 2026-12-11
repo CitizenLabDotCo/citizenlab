@@ -91,6 +91,137 @@ class McpServer::LayoutWidgets
         default and follows a theme change. Send no other colour. Creating one needs the
         'themed_widgets' feature.
     DOC
+    'ThemedYouSaidWeDid' => <<~DOC,
+      ThemedYouSaidWeDid — what residents said next to what the city did about it, one of the
+        themed widgets.
+        props: {"titleMultiloc":{...},"titleHighlightMultiloc":{...},
+        "responseLabelMultiloc":{...},"colorScheme":"light"|"soft"|"dark"|"accent",
+        "pairs":[{"id":"<any unique string>","quoteMultiloc":{...},"whoMultiloc":{...},
+        "responseMultiloc":{...}}]}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedYouSaidWeDid.youSaidWeDidTitle","defaultMessage":"You said, we did"}}
+        One to four pairs; more are not drawn. quoteMultiloc is what was said, whoMultiloc who
+        said it, responseMultiloc what the city did. responseLabelMultiloc is the label shown
+        above every response, such as "The city responded". Every multiloc is optional; a pair
+        with neither a quote nor a response is not drawn. titleHighlightMultiloc is the
+        title's last words, highlighted in the theme's style. Drawn in the platform's widget
+        theme, as ThemedDivider is: send no theme or size. colorScheme as for
+        ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
+    'ThemedHowItWorks' => <<~DOC,
+      ThemedHowItWorks — three numbered steps explaining how taking part works, one of the
+        themed widgets.
+        props: {"eyebrowMultiloc":{...},"titleMultiloc":{...},"titleHighlightMultiloc":{...},
+        "colorScheme":"light"|"soft"|"dark"|"accent",
+        "steps":[{"id":"<any unique string>","titleMultiloc":{...},"textMultiloc":{...}}]}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedHowItWorks.howItWorksTitle","defaultMessage":"How it works"}}
+        Exactly three steps; more are not drawn. They are numbered by the widget, so put no
+        numbers in the texts. Every multiloc is optional; a step with neither a title nor a
+        text is not drawn. titleHighlightMultiloc is the title's last words, highlighted in
+        the theme's style. Drawn in the platform's widget theme, as ThemedDivider is: send no
+        theme or size. colorScheme as for ThemedImpactStats. Creating one needs the
+        'themed_widgets' feature.
+    DOC
+    'ThemedFaq' => <<~DOC,
+      ThemedFaq — questions and their answers, each opened and closed by the visitor, one of
+        the themed widgets.
+        props: {"eyebrowMultiloc":{...},"titleMultiloc":{...},"titleHighlightMultiloc":{...},
+        "colorScheme":"light"|"soft"|"dark"|"accent",
+        "questions":[{"id":"<any unique string>","questionMultiloc":{...},"answerMultiloc":{...}}]}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedFaq.faqTitle","defaultMessage":"FAQ"}}
+        Two to eight questions; more are not drawn. Answers are plain text: no HTML, no links.
+        A question without text is not drawn. Every other multiloc is optional.
+        titleHighlightMultiloc is the title's last words, highlighted in the theme's style.
+        Drawn in the platform's widget theme, as ThemedDivider is: send no theme or size.
+        colorScheme as for ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
+    'ThemedStoryOfTheMonth' => <<~DOC,
+      ThemedStoryOfTheMonth — one resident's quote and what changed because of it, one of the
+        themed widgets.
+        props: {"eyebrowMultiloc":{...},"quoteMultiloc":{...},"whoMultiloc":{...},
+        "changeLabelMultiloc":{...},"changeMultiloc":{...},"linkLabelMultiloc":{...},
+        "linkUrl":"https://...","colorScheme":"light"|"soft"|"dark"|"accent"}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedStoryOfTheMonth.storyOfTheMonthTitle","defaultMessage":"Story of the month"}}
+        quoteMultiloc is what was said, with its quotation marks; whoMultiloc who said it.
+        changeLabelMultiloc is the label above changeMultiloc, such as "What changed". The
+        button shows only with both linkLabelMultiloc and a linkUrl that starts with
+        https://, http:// or mailto:; any other linkUrl is not drawn. Every field is
+        optional, but the widget shows nothing without a quote or a change. Drawn in the
+        platform's widget theme, as ThemedDivider is: send no theme or size. colorScheme as
+        for ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
+    'ThemedWaysToParticipate' => <<~DOC,
+      ThemedWaysToParticipate — an index of ways to take part, each item a link, one of the
+        themed widgets.
+        props: {"eyebrowMultiloc":{...},"titleMultiloc":{...},"titleHighlightMultiloc":{...},
+        "colorScheme":"light"|"soft"|"dark"|"accent",
+        "ways":[{"id":"<any unique string>","titleMultiloc":{...},"textMultiloc":{...},
+        "url":"https://..."}]}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedWaysToParticipate.waysToParticipateTitle","defaultMessage":"Ways to participate"}}
+        Three to six ways; more are not drawn. They are numbered by the widget, so put no
+        numbers in the texts. A way without a title is not drawn. A way is a link only when
+        its url starts with https://, http:// or mailto:. titleHighlightMultiloc is the
+        title's last words, highlighted in the theme's style. Drawn in the platform's widget
+        theme, as ThemedDivider is: send no theme or size. colorScheme as for
+        ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
+    'ThemedCityAmbitions' => <<~DOC,
+      ThemedCityAmbitions — the city's commitments and how far each has got, one of the
+        themed widgets.
+        props: {"eyebrowMultiloc":{...},"titleMultiloc":{...},"titleHighlightMultiloc":{...},
+        "introMultiloc":{...},"footnoteMultiloc":{...},
+        "colorScheme":"light"|"soft"|"dark"|"accent",
+        "ambitions":[{"id":"<any unique string>","titleMultiloc":{...},
+        "descriptionMultiloc":{...},"statusMultiloc":{...},"progress":48}]}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedCityAmbitions.cityAmbitionsTitle","defaultMessage":"City ambitions"}}
+        Three to five commitments; more are not drawn. progress is a whole percentage from 0
+        to 100, typed by an admin (other values are clamped). statusMultiloc is free text,
+        such as "On track". A commitment without a title is not drawn. titleHighlightMultiloc
+        is the title's last words, highlighted in the theme's style. Drawn in the platform's
+        widget theme, as ThemedDivider is: send no theme or size. colorScheme as for
+        ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
+    'ThemedLeaderLetter' => <<~DOC,
+      ThemedLeaderLetter — a letter from a leader, such as the mayor, with their photo, one of
+        the themed widgets.
+        props: {"image":{"imageUrl":"<public url>"},"alt":{...},"captionMultiloc":{...},
+        "eyebrowMultiloc":{...},"letterMultiloc":{...},"secondParagraphMultiloc":{...},
+        "nameMultiloc":{...},"roleMultiloc":{...},"colorScheme":"light"|"soft"|"dark"|"accent"}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedLeaderLetter.leaderLetterTitle","defaultMessage":"A word from a leader: letter"}}
+        Images as for ImageMultiloc: keep "dataCode" for an existing image, pass only
+        "imageUrl" for a new one; "image":null for none, and the photo is left out. alt
+        describes the photo. letterMultiloc is plain text drawn large as the opening; the
+        widget shows nothing without it. secondParagraphMultiloc is body text. Every other
+        field is optional. Drawn in the platform's widget theme, as ThemedDivider is: send no
+        theme or size. colorScheme as for ThemedImpactStats. Creating one needs the
+        'themed_widgets' feature.
+    DOC
+    'ThemedLeaderPortrait' => <<~DOC,
+      ThemedLeaderPortrait — a leader's portrait with a quote, one of the themed widgets.
+        props: {"image":{"imageUrl":"<public url>"},"alt":{...},"captionMultiloc":{...},
+        "eyebrowMultiloc":{...},"quoteMultiloc":{...},"nameMultiloc":{...},"roleMultiloc":{...},
+        "paragraphMultiloc":{...},"linkLabelMultiloc":{...},"linkUrl":"https://...",
+        "colorScheme":"light"|"soft"|"dark"|"accent"}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedLeaderPortrait.leaderPortraitTitle","defaultMessage":"A word from a leader: portrait"}}
+        Images as for ThemedLeaderLetter: "image":null for none, and the photo is left out.
+        quoteMultiloc is plain text; the widget shows nothing without it. Every other field is
+        optional. The button shows only with both linkLabelMultiloc and a linkUrl that is an
+        http(s) or mailto address. Drawn in the platform's widget theme, as ThemedDivider is:
+        send no theme or size. colorScheme as for ThemedImpactStats. Creating one needs the
+        'themed_widgets' feature.
+    DOC
+    'ThemedClosingSoon' => <<~DOC,
+      ThemedClosingSoon — a project open to participation, with how long it stays open and a
+        button to it, one of the themed widgets.
+        props: {"labelMultiloc":{...},"projectId":"<project id>","textMultiloc":{...},
+        "buttonLabelMultiloc":{...},"colorScheme":"light"|"soft"|"dark"|"accent"}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedClosingSoon.closingSoonTitle","defaultMessage":"Closing soon"}}
+        Leave projectId out to show the platform's soonest closing open project. The widget is
+        hidden from residents when no project is open, or when the chosen one is not open or
+        not visible to them. The title, time left and link come from the project; an empty
+        buttonLabelMultiloc uses the project's own call to action. Every field is optional.
+        Drawn in the platform's widget theme, as ThemedDivider is: send no theme or size.
+        colorScheme as for ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.

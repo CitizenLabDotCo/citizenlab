@@ -48,6 +48,8 @@ interface Props {
   onProjectFilter: (filter: Option) => void;
   includeHiddenProjects?: boolean;
   isClearable?: boolean;
+  // Ties a label outside the filter to its input.
+  inputId?: string;
 }
 
 const generateProjectOptions = (
@@ -78,6 +80,7 @@ const ProjectFilter = ({
   onProjectFilter,
   includeHiddenProjects = false,
   isClearable = true,
+  inputId,
   id,
   ...boxProps
 }: Props & Omit<BoxProps, 'children'>) => {
@@ -171,6 +174,7 @@ const ProjectFilter = ({
     <Box {...boxProps} width="100%">
       <ReactSelect
         id={id}
+        inputId={inputId}
         value={selectedOption}
         options={filteredOptions}
         onChange={handleChange}

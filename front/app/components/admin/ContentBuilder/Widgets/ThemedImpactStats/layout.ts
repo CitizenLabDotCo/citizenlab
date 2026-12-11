@@ -1,8 +1,6 @@
-import styled from 'styled-components';
-
-import { Surface } from '../_themed/colorSchemes';
 import { fluidValue } from '../_themed/fluid';
-import { ThemeFonts } from '../_themed/fonts';
+import { Size } from '../_themed/size';
+import { ViewBase } from '../_themed/view';
 
 // A stat as drawn: every text already localised and the number formatted.
 export type ViewStat = {
@@ -19,20 +17,10 @@ export type ViewTexts = {
   footnote?: string;
 };
 
-export type LayoutProps = ViewTexts & {
-  // The colours of the combination the admin picked, or the theme's default.
-  surface: Surface;
-  fonts: ThemeFonts;
-  // The widget's own width: the design's sizes and breakpoints follow it, not the window.
-  width: number;
-  stats: ViewStat[];
-};
-
-export type Size = 'phone' | 'tablet' | 'desktop';
-
-// The design's breakpoints.
-export const sizeOf = (width: number): Size =>
-  width > 1000 ? 'desktop' : width > 600 ? 'tablet' : 'phone';
+export type LayoutProps = ViewBase &
+  ViewTexts & {
+    stats: ViewStat[];
+  };
 
 // Friendly and Civic put the stats side by side on a wide widget; on a medium one four stats
 // make two rows and fewer stack.
@@ -41,15 +29,6 @@ export const statColumns = (count: number, size: Size) => {
   if (size === 'tablet' && count === 4) return 2;
   return 1;
 };
-
-export const StatList = styled.ul<{ columns: number; columnGap: string }>`
-  display: grid;
-  grid-template-columns: repeat(${({ columns }) => columns}, minmax(0, 1fr));
-  column-gap: ${({ columnGap }) => columnGap};
-  margin: 0;
-  padding: 0;
-  list-style: none;
-`;
 
 // A character's width against the font size: the theme fonts measure 0.49 to 0.53 a
 // character (commas included), and a platform's own font may be a little wider.

@@ -1,12 +1,6 @@
 import { IImpactStatsAttributes } from 'api/impact_stats/types';
 
-import {
-  defaultStat,
-  liveValue,
-  optionalMultiloc,
-  toStat,
-  toStats,
-} from './figures';
+import { defaultStat, liveValue, toStat, toStats } from './figures';
 
 describe('toStat', () => {
   it('keeps a figure and its texts', () => {
@@ -135,21 +129,5 @@ describe('defaultStat', () => {
     expect(defaultStat('projects_finished', toMultiloc).sublineMultiloc).toBe(
       undefined
     );
-  });
-});
-
-describe('optionalMultiloc', () => {
-  it('keeps a multiloc', () => {
-    expect(optionalMultiloc({ en: 'Our impact' })).toEqual({
-      en: 'Our impact',
-    });
-  });
-
-  it.each([
-    ['a nested object', { en: {} }],
-    ['a string', 'Our impact'],
-    ['null', null],
-  ])('drops %s', (_name, value) => {
-    expect(optionalMultiloc(value)).toBe(undefined);
   });
 });

@@ -17,8 +17,17 @@ import Published from 'components/admin/ContentBuilder/Widgets/Published';
 import Selection from 'components/admin/ContentBuilder/Widgets/Selection';
 import Spotlight from 'components/admin/ContentBuilder/Widgets/Spotlight';
 import TextMultiloc from 'components/admin/ContentBuilder/Widgets/TextMultiloc';
+import ThemedCityAmbitions from 'components/admin/ContentBuilder/Widgets/ThemedCityAmbitions';
+import ThemedClosingSoon from 'components/admin/ContentBuilder/Widgets/ThemedClosingSoon';
 import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
+import ThemedFaq from 'components/admin/ContentBuilder/Widgets/ThemedFaq';
+import ThemedHowItWorks from 'components/admin/ContentBuilder/Widgets/ThemedHowItWorks';
 import ThemedImpactStats from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
+import ThemedLeaderLetter from 'components/admin/ContentBuilder/Widgets/ThemedLeaderLetter';
+import ThemedLeaderPortrait from 'components/admin/ContentBuilder/Widgets/ThemedLeaderPortrait';
+import ThemedStoryOfTheMonth from 'components/admin/ContentBuilder/Widgets/ThemedStoryOfTheMonth';
+import ThemedWaysToParticipate from 'components/admin/ContentBuilder/Widgets/ThemedWaysToParticipate';
+import ThemedYouSaidWeDid from 'components/admin/ContentBuilder/Widgets/ThemedYouSaidWeDid';
 import ThreeColumn from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
 import TwoColumn from 'components/admin/ContentBuilder/Widgets/TwoColumn';
 import WhiteSpace from 'components/admin/ContentBuilder/Widgets/WhiteSpace';
@@ -58,6 +67,15 @@ const Editor: React.FC<EditorProps> = ({
         WhiteSpace,
         ThemedDivider,
         ThemedImpactStats,
+        ThemedClosingSoon,
+        ThemedLeaderPortrait,
+        ThemedLeaderLetter,
+        ThemedCityAmbitions,
+        ThemedWaysToParticipate,
+        ThemedStoryOfTheMonth,
+        ThemedFaq,
+        ThemedHowItWorks,
+        ThemedYouSaidWeDid,
         InfoWithAccordions,
         ImageTextCards,
         ButtonMultiloc,

@@ -1,31 +1,20 @@
 import React from 'react';
 
 import { Box } from '@citizenlab/cl2-component-library';
-import styled from 'styled-components';
 
 import useElementWidth from 'hooks/useElementWidth';
 
 import fluid from '../_themed/fluid';
-import { mix } from '../_themed/palette';
-import { ThemedText, ThemedTitle } from '../_themed/ThemedText';
+import Footnote from '../_themed/Footnote';
+import Header from '../_themed/Header';
+import ItemGrid from '../_themed/ItemGrid';
+import Panel from '../_themed/Panel';
+import { sizeOf } from '../_themed/size';
+import { ThemedText } from '../_themed/ThemedText';
+import { grey } from '../_themed/view';
 
 import Figure from './Figure';
-import {
-  figureSize,
-  LayoutProps,
-  sizeOf,
-  statColumns,
-  StatList,
-} from './layout';
-
-// On a wide widget the eyebrow takes the first three of twelve columns and the heading
-// the rest.
-const Header = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-  column-gap: 24px;
-  align-items: start;
-`;
+import { figureSize, LayoutProps, statColumns } from './layout';
 
 // A band in the strict grid of a printed report: a label column, a serif heading with
 // its ending in italics, and figures divided by a hairline on top instead of cards. The
@@ -34,6 +23,7 @@ const Header = styled.div`
 const FIGURES = { share: 32.6, min: 48, max: 168 };
 
 const Civic = ({
+  widgetTheme,
   surface,
   fonts,
   width,
@@ -44,8 +34,8 @@ const Civic = ({
   stats,
 }: LayoutProps) => {
   const size = sizeOf(width);
-  const { panel, text, greys } = surface;
-  const muted = mix(text, greys.small, panel);
+  const { text } = surface;
+  const muted = grey(surface, 'small');
   // A lone figure sits beside its label, as in the design; on a phone it stacks like the
   // others, as beside its label it would get half the width.
   const single = stats.length === 1 && size !== 'phone';
@@ -63,46 +53,6 @@ const Civic = ({
     stats,
   });
 
-  const eyebrowText = eyebrow && (
-    <Box display="flex" alignItems="center">
-      <Box
-        width="8px"
-        height="8px"
-        mr="10px"
-        flex="0 0 auto"
-        bgColor={surface.mark}
-      />
-      <ThemedText
-        textStyle={{
-          font: fonts.text,
-          size: '16px',
-          lineHeight: '20px',
-          color: text,
-        }}
-      >
-        {eyebrow}
-      </ThemedText>
-    </Box>
-  );
-
-  const titleText = (title || titleHighlight) && (
-    <ThemedTitle
-      textStyle={{
-        font: fonts.display,
-        size: fluid(36, 5.2, 80, width),
-        weight: 500,
-        lineHeight: '1',
-        letterSpacing: '-0.02em',
-        color: text,
-      }}
-      style={{ maxWidth: '20ch' }}
-    >
-      {title}
-      {title && titleHighlight && ' '}
-      {titleHighlight && <i>{titleHighlight}</i>}
-    </ThemedTitle>
-  );
-
   const minHeight = {
     desktop: fluid(240, 24, 360, width),
     tablet: fluid(260, 34, 360, width),
@@ -110,26 +60,23 @@ const Civic = ({
   }[size];
 
   return (
-    <Box
-      bgColor={panel}
-      px={size === 'phone' ? '16px' : fluid(24, 4, 64, width)}
-      py={
-        size === 'phone' ? fluid(64, 16, 96, width) : fluid(64, 8, 120, width)
-      }
-    >
-      {size === 'desktop' && eyebrowText ? (
-        <Header>
-          {eyebrowText}
-          {titleText}
-        </Header>
-      ) : (
-        <>
-          {eyebrowText && <Box mb="24px">{eyebrowText}</Box>}
-          {titleText}
-        </>
-      )}
+    <Panel widgetTheme={widgetTheme} surface={surface} width={width}>
+      <Header
+        widgetTheme={widgetTheme}
+        surface={surface}
+        fonts={fonts}
+        width={width}
+        eyebrow={eyebrow}
+        title={title}
+        titleHighlight={titleHighlight}
+      />
       <Box mt={size === 'phone' ? '48px' : fluid(40, 5, 72, width)}>
-        <StatList ref={listRef} columns={columns} columnGap={`${gap}px`}>
+        <ItemGrid
+          ref={listRef}
+          columns={columns}
+          columnGap={`${gap}px`}
+          rowGap="0"
+        >
           {stats.map((stat) => (
             <Box
               as="li"
@@ -142,7 +89,7 @@ const Civic = ({
               minHeight={single ? undefined : minHeight}
               pt="20px"
               pb="40px"
-              borderTop={`1px solid ${mix(text, greys.line, panel)}`}
+              borderTop={`1px solid ${grey(surface, 'line')}`}
             >
               <Figure
                 figure={stat.figure}
@@ -183,22 +130,14 @@ const Civic = ({
               </Box>
             </Box>
           ))}
-        </StatList>
+        </ItemGrid>
       </Box>
       {footnote && (
-        <ThemedText
-          textStyle={{
-            font: fonts.text,
-            size: '14px',
-            lineHeight: '20px',
-            color: muted,
-          }}
-          style={{ marginTop: '56px' }}
-        >
+        <Footnote widgetTheme={widgetTheme} surface={surface} fonts={fonts}>
           {footnote}
-        </ThemedText>
+        </Footnote>
       )}
-    </Box>
+    </Panel>
   );
 };
 

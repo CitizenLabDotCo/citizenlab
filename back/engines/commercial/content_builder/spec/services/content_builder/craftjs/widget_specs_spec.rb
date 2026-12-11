@@ -81,8 +81,17 @@ describe ContentBuilder::Craftjs::WidgetSpecs do
         ProjectBanner
         ProjectTitle
         ProjectPageBody
+        ThemedCityAmbitions
+        ThemedClosingSoon
         ThemedDivider
+        ThemedFaq
+        ThemedHowItWorks
         ThemedImpactStats
+        ThemedLeaderLetter
+        ThemedLeaderPortrait
+        ThemedStoryOfTheMonth
+        ThemedWaysToParticipate
+        ThemedYouSaidWeDid
       ])
     end
   end

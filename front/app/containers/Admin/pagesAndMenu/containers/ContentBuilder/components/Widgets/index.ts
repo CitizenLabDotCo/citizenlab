@@ -50,12 +50,39 @@ import Selection, {
 import Spotlight, {
   spotlightTitle,
 } from 'components/admin/ContentBuilder/Widgets/Spotlight';
+import ThemedCityAmbitions, {
+  themedCityAmbitionsTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedCityAmbitions';
+import ThemedClosingSoon, {
+  themedClosingSoonTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedClosingSoon';
 import ThemedDivider, {
   themedDividerTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
+import ThemedFaq, {
+  themedFaqTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedFaq';
+import ThemedHowItWorks, {
+  themedHowItWorksTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedHowItWorks';
 import ThemedImpactStats, {
   themedImpactStatsTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
+import ThemedLeaderLetter, {
+  themedLeaderLetterTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedLeaderLetter';
+import ThemedLeaderPortrait, {
+  themedLeaderPortraitTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedLeaderPortrait';
+import ThemedStoryOfTheMonth, {
+  themedStoryOfTheMonthTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedStoryOfTheMonth';
+import ThemedWaysToParticipate, {
+  themedWaysToParticipateTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedWaysToParticipate';
+import ThemedYouSaidWeDid, {
+  themedYouSaidWeDidTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedYouSaidWeDid';
 import ThreeColumn, {
   threeColumnTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
@@ -105,6 +132,15 @@ export const WIDGETS = {
   EventsList,
   ThemedDivider,
   ThemedImpactStats,
+  ThemedClosingSoon,
+  ThemedLeaderPortrait,
+  ThemedLeaderLetter,
+  ThemedCityAmbitions,
+  ThemedWaysToParticipate,
+  ThemedStoryOfTheMonth,
+  ThemedFaq,
+  ThemedHowItWorks,
+  ThemedYouSaidWeDid,
 
   // Homepage builder widgets
   Areas,
@@ -154,6 +190,15 @@ export const WIDGET_TITLES: Record<WidgetName, MessageDescriptor> = {
   EventsList: eventsListTitle,
   ThemedDivider: themedDividerTitle,
   ThemedImpactStats: themedImpactStatsTitle,
+  ThemedClosingSoon: themedClosingSoonTitle,
+  ThemedLeaderPortrait: themedLeaderPortraitTitle,
+  ThemedLeaderLetter: themedLeaderLetterTitle,
+  ThemedCityAmbitions: themedCityAmbitionsTitle,
+  ThemedWaysToParticipate: themedWaysToParticipateTitle,
+  ThemedStoryOfTheMonth: themedStoryOfTheMonthTitle,
+  ThemedFaq: themedFaqTitle,
+  ThemedHowItWorks: themedHowItWorksTitle,
+  ThemedYouSaidWeDid: themedYouSaidWeDidTitle,
 
   // Homepage builder widgets
   Areas: areasTitle,
@@ -203,6 +248,11 @@ const WIDGETS_WITHOUT_POINTER_EVENTS = new Set<string>([
   'Published',
   'Selection',
   'Spotlight',
+  'ThemedClosingSoon',
+  'ThemedLeaderPortrait',
+  'ThemedWaysToParticipate',
+  'ThemedStoryOfTheMonth',
+  'ThemedFaq',
 
   // Homepage builder widgets
   'Areas',

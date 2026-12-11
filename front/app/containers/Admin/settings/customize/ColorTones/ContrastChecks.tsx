@@ -12,7 +12,10 @@ import {
 
 import { WidgetTheme } from 'hooks/useWidgetTheme';
 
-import { lowestGreyContrast } from 'components/admin/ContentBuilder/Widgets/_themed/colorSchemes';
+import {
+  getSurface,
+  lowestGreyContrast,
+} from 'components/admin/ContentBuilder/Widgets/_themed/colorSchemes';
 import { WidgetPalette } from 'components/admin/ContentBuilder/Widgets/_themed/palette';
 
 import { ScreenReaderOnly } from 'utils/a11y';
@@ -36,6 +39,8 @@ interface Props {
 const ContrastChecks = ({ palette, widgetPalette, widgetTheme }: Props) => {
   const { formatMessage } = useIntl();
   const { primary, secondary, text } = palette;
+  // The Dark combination, as the City ambitions sample draws it.
+  const dark = getSurface(widgetPalette, widgetTheme, 'dark');
 
   const fixText = {
     fieldId: 'color-input-color_text',
@@ -56,7 +61,11 @@ const ContrastChecks = ({ palette, widgetPalette, widgetTheme }: Props) => {
     },
     {
       name: messages.textOnDeepWidget,
-      ratio: contrastRatio(palette.deepLabel, primary.deep),
+      // On the panel and on its cards.
+      ratio: Math.min(
+        contrastRatio(dark.text, dark.panel),
+        contrastRatio(dark.text, dark.card)
+      ),
       ...fixPrimary,
     },
     {
@@ -71,7 +80,7 @@ const ContrastChecks = ({ palette, widgetPalette, widgetTheme }: Props) => {
     },
     {
       name: messages.buttonOnDeepWidget,
-      ratio: contrastRatio(primary.deep, primary.pale),
+      ratio: contrastRatio(dark.button.label, dark.button.background),
       ...fixPrimary,
     },
   ];

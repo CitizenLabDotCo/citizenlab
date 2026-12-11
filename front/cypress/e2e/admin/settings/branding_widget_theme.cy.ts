@@ -93,7 +93,7 @@ describe('Branding settings: widget theme', () => {
     cy.focused().should('have.id', 'color-input-color_text');
   });
 
-  it('draws the Impact stats sample in the theme being edited, with its checks', () => {
+  it('draws the Impact stats and City ambitions samples in the theme being edited, with their checks', () => {
     stubThemedWidgetsFlag(true);
     cy.visit('/admin/settings/branding');
 
@@ -101,6 +101,9 @@ describe('Branding settings: widget theme', () => {
     cy.get('[data-cy="e2e-color-tones"]')
       .find('[data-cy="e2e-themed-impact-stats-calm"]')
       .should('contain', 'Participants');
+    cy.get('[data-cy="e2e-color-tones"]')
+      .find('[data-cy="e2e-themed-city-ambitions-calm"]')
+      .should('contain', '48');
     cy.get('[data-cy="e2e-color-tones"]').contains('Contrast checks').click();
     cy.get('[data-cy="e2e-color-tones"]')
       .contains(
@@ -108,9 +111,13 @@ describe('Branding settings: widget theme', () => {
         'Grey heading words in the Calm theme, in every Color option'
       )
       .should('contain', ': 1');
+    cy.get('[data-cy="e2e-color-tones"]')
+      .contains('tr', 'Button on the Deep-colored widget')
+      .should('contain', ': 1');
 
     cy.get('label[for="widget-theme-civic"]').click();
     cy.get('[data-cy="e2e-themed-impact-stats-civic"]').should('exist');
+    cy.get('[data-cy="e2e-themed-city-ambitions-civic"]').should('exist');
     cy.get('[data-cy="e2e-color-tones"]')
       .contains('Grey heading words in the Calm theme, in every Color option')
       .should('not.exist');

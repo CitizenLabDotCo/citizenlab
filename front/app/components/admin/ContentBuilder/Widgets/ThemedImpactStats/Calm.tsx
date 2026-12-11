@@ -5,17 +5,19 @@ import styled from 'styled-components';
 
 import useElementWidth from 'hooks/useElementWidth';
 
-import fluid from '../_themed/fluid';
-import { mix } from '../_themed/palette';
-import { ThemedText, ThemedTitle } from '../_themed/ThemedText';
+import Footnote from '../_themed/Footnote';
+import Header from '../_themed/Header';
+import ItemGrid from '../_themed/ItemGrid';
+import Panel from '../_themed/Panel';
+import { sizeOf } from '../_themed/size';
+import { ThemedText } from '../_themed/ThemedText';
+import { grey as greyOf } from '../_themed/view';
 
 import Figure from './Figure';
-import { figureSize, LayoutProps, sizeOf, StatList } from './layout';
+import { figureSize, LayoutProps } from './layout';
 
 // A lone last card takes the whole row.
-const CalmStatList = styled(StatList)`
-  gap: 12px;
-
+const CalmStatList = styled(ItemGrid)`
   & > li:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
@@ -41,9 +43,10 @@ const Area = styled.div<{ area: string }>`
 // lone last card spans the row but keeps the others' size.
 const FIGURES = { share: 20.3, min: 36, max: 96 };
 
-// The design's sizes, so they do not come from stylingConsts. In a heading, the opening
-// words are grey and the highlighted ending takes the full text colour.
+// The heading and footnote beside the cards when wide, above and under them when narrow. The
+// design's sizes, so they do not come from stylingConsts.
 const Calm = ({
+  widgetTheme,
   surface,
   fonts,
   width,
@@ -67,55 +70,19 @@ const Calm = ({
     sizing: FIGURES,
     stats,
   });
-  const { panel, card, text, greys } = surface;
-  const grey = mix(text, greys.small, panel);
+  const { card, text } = surface;
+  const grey = greyOf(surface, 'small');
 
   const heading = (
-    <Box>
-      {eyebrow && (
-        <Box display="flex" alignItems="center" gap="8px" mb="16px">
-          <Box
-            width="6px"
-            height="6px"
-            flex="0 0 auto"
-            borderRadius="50%"
-            bgColor={surface.mark}
-          />
-          <ThemedText
-            textStyle={{
-              font: fonts.text,
-              size: '14px',
-              lineHeight: '20px',
-              weight: 500,
-              color: mix(text, greys.eyebrow, panel),
-            }}
-          >
-            {eyebrow}
-          </ThemedText>
-        </Box>
-      )}
-      {(title || titleHighlight) && (
-        <ThemedTitle
-          textStyle={{
-            font: fonts.display,
-            size: fluid(30, 3.7, 52, width),
-            lineHeight: '1.08',
-            weight: 500,
-            letterSpacing: '-0.025em',
-            color: titleHighlight ? mix(text, greys.heading, panel) : text,
-          }}
-          style={{ maxWidth: '20ch' }}
-        >
-          {title}
-          {title && titleHighlight && ' '}
-          {titleHighlight && (
-            <Box as="span" color={text}>
-              {titleHighlight}
-            </Box>
-          )}
-        </ThemedTitle>
-      )}
-    </Box>
+    <Header
+      widgetTheme={widgetTheme}
+      surface={surface}
+      fonts={fonts}
+      width={width}
+      eyebrow={eyebrow}
+      title={title}
+      titleHighlight={titleHighlight}
+    />
   );
 
   const cards = (
@@ -123,6 +90,7 @@ const Calm = ({
       ref={listRef}
       columns={size === 'phone' ? 1 : 2}
       columnGap="12px"
+      rowGap="12px"
     >
       {stats.map((stat) => (
         <Box
@@ -185,49 +153,27 @@ const Calm = ({
   );
 
   const footnoteText = footnote && (
-    <ThemedText
-      textStyle={{
-        font: fonts.text,
-        size: '14px',
-        lineHeight: '20px',
-        color: grey,
-      }}
-    >
+    <Footnote widgetTheme={widgetTheme} surface={surface} fonts={fonts}>
       {footnote}
-    </ThemedText>
+    </Footnote>
   );
 
-  const paddingX = {
-    desktop: fluid(40, 4.6, 64, width),
-    tablet: '32px',
-    phone: '20px',
-  }[size];
-  const paddingY = {
-    desktop: fluid(56, 5.6, 80, width),
-    tablet: fluid(48, 7, 64, width),
-    phone: '40px',
-  }[size];
-
   return (
-    <Box bgColor={panel} borderRadius="20px" px={paddingX} py={paddingY}>
+    <Panel widgetTheme={widgetTheme} surface={surface} width={width}>
       {size === 'desktop' ? (
         <Columns>
           <Area area="heading">{heading}</Area>
           <Area area="cards">{cards}</Area>
-          {footnoteText && (
-            <Area area="footnote">
-              <Box mt="20px">{footnoteText}</Box>
-            </Area>
-          )}
+          {footnoteText && <Area area="footnote">{footnoteText}</Area>}
         </Columns>
       ) : (
         <>
           {heading}
           <Box mt="32px">{cards}</Box>
-          {footnoteText && <Box mt="24px">{footnoteText}</Box>}
+          {footnoteText}
         </>
       )}
-    </Box>
+    </Panel>
   );
 };
 

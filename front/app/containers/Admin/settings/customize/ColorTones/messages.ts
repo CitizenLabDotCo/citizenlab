@@ -39,26 +39,6 @@ export default defineMessages({
     defaultMessage:
       'Two sample widgets with your colors and theme. Each widget stays in one color family, and your Secondary color is the accent.',
   },
-  darkBlockTitle: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.darkBlockTitle',
-    defaultMessage: 'What the city promised',
-  },
-  carbonNeutral: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.carbonNeutral',
-    defaultMessage: 'Carbon neutral by 2035',
-  },
-  fifteenMinuteCity: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.fifteenMinuteCity',
-    defaultMessage: 'A 15-minute city',
-  },
-  affordableHomes: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.affordableHomes',
-    defaultMessage: 'New affordable homes',
-  },
-  seeAllAmbitions: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.seeAllAmbitions',
-    defaultMessage: 'See all ambitions',
-  },
   contrastChecks: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.contrastChecks',
     defaultMessage: 'Contrast checks',

@@ -47,6 +47,7 @@ const ImpactStatsView = ({
   return (
     <Box ref={ref} data-cy={`e2e-themed-impact-stats-${widgetTheme}`}>
       <Layout
+        widgetTheme={widgetTheme}
         surface={getSurface(palette, widgetTheme, colorScheme)}
         fonts={fonts}
         width={width}
