@@ -1,0 +1,146 @@
+/* Built on the Setting card container (Disclosure): same frame and radius. */
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--gv-border-width-1) solid var(--gv-border-default);
+  border-radius: var(--gv-radius-8);
+  background: var(--gv-surface-panel);
+  overflow: hidden;
+  transition-property: border-color;
+  transition-duration: var(--gv-motion-duration-fast);
+  transition-timing-function: var(--gv-motion-easing-standard);
+}
+
+.card[data-highlighted] {
+  border-color: var(--gv-border-selected);
+}
+
+.card[data-highlighted] > .header {
+  background: var(--gv-surface-selected-row);
+}
+
+.header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-4);
+  padding: var(--gv-space-4);
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.trigger {
+  composes: button from '../../reset.module.css';
+  composes: ringInside from '../../focus.module.css';
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  width: 100%;
+  min-width: 0;
+  height: var(--gv-size-40);
+  padding: var(--gv-space-4) var(--gv-space-4) var(--gv-space-4)
+    var(--gv-space-8);
+  border-radius: var(--gv-radius-6);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition-property: background-color;
+  transition-duration: var(--gv-motion-duration-fast);
+  transition-timing-function: var(--gv-motion-easing-standard);
+}
+
+.trigger[data-hovered] {
+  background: var(--gv-surface-hovered);
+}
+
+.trigger[data-pressed] {
+  background: var(--gv-surface-pressed);
+}
+
+.rank {
+  composes: smallStrong from '../../typography.module.css';
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--gv-size-20);
+  height: var(--gv-size-20);
+  border-radius: var(--gv-radius-full);
+  background: var(--gv-surface-control-subtle);
+  color: var(--gv-text-secondary);
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--gv-icon-primary);
+}
+
+.title {
+  composes: bodyStrong from '../../typography.module.css';
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--gv-text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.summary {
+  composes: body from '../../typography.module.css';
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--gv-text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card[data-expanded] .summary {
+  display: none;
+}
+
+.chevronBox {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--gv-size-28);
+  height: var(--gv-size-28);
+  margin-inline-start: auto;
+  color: var(--gv-icon-primary);
+}
+
+.chevron {
+  transition-property: transform;
+  transition-duration: var(--gv-motion-duration-medium);
+  transition-timing-function: var(--gv-motion-easing-standard);
+}
+
+.card[data-expanded] .chevron {
+  transform: rotate(180deg);
+}
+
+.panel {
+  height: var(--disclosure-panel-height);
+  overflow: clip;
+  transition-property: height;
+  transition-duration: var(--gv-motion-duration-medium);
+  transition-timing-function: var(--gv-motion-easing-move);
+}
+
+.body {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+  padding: var(--gv-space-4) var(--gv-space-12) var(--gv-space-12);
+}

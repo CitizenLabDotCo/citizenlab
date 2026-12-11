@@ -60,6 +60,7 @@ const sizeStory = (size: NonNullable<ModalProps['size']>): Story => ({
 
 export const Size440 = sizeStory(440);
 export const Size560 = sizeStory(560);
+export const Size760 = sizeStory(760);
 export const Size866 = sizeStory(866);
 export const Size920 = sizeStory(920);
 
