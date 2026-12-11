@@ -209,6 +209,19 @@ class McpServer::LayoutWidgets
         send no theme or size. colorScheme as for ThemedImpactStats. Creating one needs the
         'themed_widgets' feature.
     DOC
+    'ThemedClosingSoon' => <<~DOC,
+      ThemedClosingSoon — a project open to participation, with how long it stays open and a
+        button to it, one of the themed widgets.
+        props: {"labelMultiloc":{...},"projectId":"<project id>","textMultiloc":{...},
+        "buttonLabelMultiloc":{...},"colorScheme":"light"|"soft"|"dark"|"accent"}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedClosingSoon.closingSoonTitle","defaultMessage":"Closing soon"}}
+        Leave projectId out to show the platform's soonest closing open project. The widget is
+        hidden from residents when no project is open, or when the chosen one is not open or
+        not visible to them. The title, time left and link come from the project; an empty
+        buttonLabelMultiloc uses the project's own call to action. Every field is optional.
+        Drawn in the platform's widget theme, as ThemedDivider is: send no theme or size.
+        colorScheme as for ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.

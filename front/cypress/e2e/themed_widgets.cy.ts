@@ -1,3 +1,5 @@
+import moment = require('moment');
+
 import { randomString } from '../support/commands';
 
 // A layout naming a widget its builder does not know fails to load, and the page shows an
@@ -254,6 +256,11 @@ describe('Themed widgets', () => {
   let project: { id: string; slug: string } | undefined;
   let projectPage: { id: string; slug: string } | undefined;
   let folder: { id: string; slug: string } | undefined;
+  // Open to participation, one until a set date and one with no end date.
+  let openProject:
+    | { id: string; slug: string; title: string; phaseId: string }
+    | undefined;
+  let openEndedProject: { id: string; slug: string; title: string } | undefined;
 
   // Created once, so a retried test reuses them instead of leaving one behind per attempt.
   before(() => {
@@ -286,6 +293,40 @@ describe('Themed widgets', () => {
         slug: response.body.data.attributes.slug,
       };
     });
+    const openTitle = randomString();
+    cy.apiCreateProject({ title: openTitle }).then((response) => {
+      const id = response.body.data.id;
+      const slug = response.body.data.attributes.slug;
+      cy.apiCreatePhase({
+        projectId: id,
+        title: randomString(),
+        startAt: moment().subtract(1, 'month').format('DD/MM/YYYY'),
+        endAt: moment().add(10, 'days').format('DD/MM/YYYY'),
+        participationMethod: 'ideation',
+        canPost: true,
+      }).then((phase) => {
+        openProject = {
+          id,
+          slug,
+          title: openTitle,
+          phaseId: phase.body.data.id,
+        };
+      });
+    });
+    const openEndedTitle = randomString();
+    cy.apiCreateProject({ title: openEndedTitle }).then((response) => {
+      const id = response.body.data.id;
+      const slug = response.body.data.attributes.slug;
+      cy.apiCreatePhase({
+        projectId: id,
+        title: randomString(),
+        startAt: moment().subtract(1, 'month').format('DD/MM/YYYY'),
+        participationMethod: 'ideation',
+        canPost: true,
+      }).then(() => {
+        openEndedProject = { id, slug, title: openEndedTitle };
+      });
+    });
   });
 
   // In a hook, not at the end of each test, so a failed assertion cannot skip it.
@@ -297,18 +338,32 @@ describe('Themed widgets', () => {
     if (projectPage) cy.apiRemoveCustomPage(projectPage.id);
     if (project) cy.apiRemoveProject(project.id);
     if (folder) cy.apiRemoveFolder(folder.id);
+    if (openProject) cy.apiRemoveProject(openProject.id);
+    if (openEndedProject) cy.apiRemoveProject(openEndedProject.id);
   });
 
   describe('every themed widget in every public builder', () => {
+    // Closing soon is picked a project of its own, so it does not depend on the platform's.
+    const everyWidget = () => {
+      if (!openProject) throw new Error('open project not created');
+      return [
+        ...THEMED_WIDGETS,
+        {
+          name: 'ThemedClosingSoon',
+          dataCy: 'e2e-themed-closing-soon',
+          props: { projectId: openProject.id },
+        },
+      ];
+    };
     const showsEveryWidget = () =>
-      THEMED_WIDGETS.forEach(({ dataCy }) =>
+      everyWidget().forEach(({ dataCy }) =>
         cy.get(`[data-cy="${dataCy}"]`).should('be.visible')
       );
 
     // The homepage is one shared layout, so it is replaced here and restored in `after`.
     it('renders the homepage holding them', () => {
       cy.apiUpdateHomepageLayout({
-        craftjs_json: divLayout(text, THEMED_WIDGETS),
+        craftjs_json: divLayout(text, everyWidget()),
       });
       cy.visit('/');
       cy.contains(text).should('be.visible');
@@ -320,7 +375,7 @@ describe('Themed widgets', () => {
 
       cy.apiUpdateCustomPageLayout(
         page.id,
-        customPageLayout(text, THEMED_WIDGETS)
+        customPageLayout(text, everyWidget())
       );
       cy.visit(`/pages/${page.slug}`);
       cy.contains(text).should('be.visible');
@@ -332,7 +387,7 @@ describe('Themed widgets', () => {
 
       cy.apiUpdateProjectPageLayout(
         project.id,
-        projectLayout(text, THEMED_WIDGETS)
+        projectLayout(text, everyWidget())
       );
       cy.visit(`/projects/${project.slug}`);
       cy.contains(text).should('be.visible');
@@ -342,7 +397,7 @@ describe('Themed widgets', () => {
     it('renders a folder page holding them', () => {
       if (!folder) throw new Error('folder not created');
 
-      cy.apiUpdateFolderLayout(folder.id, divLayout(text, THEMED_WIDGETS));
+      cy.apiUpdateFolderLayout(folder.id, divLayout(text, everyWidget()));
       cy.visit(`/folders/${folder.slug}`);
       cy.contains(text).should('be.visible');
       showsEveryWidget();
@@ -1030,6 +1085,120 @@ describe('Themed widgets', () => {
           .find('a')
           .should('not.exist');
       });
+    });
+  });
+
+  describe('Closing soon', () => {
+    const closingSoon = (props: Record<string, unknown>) => ({
+      name: 'ThemedClosingSoon',
+      props: {
+        labelMultiloc: { en: 'Notice' },
+        textMultiloc: { en: 'Pin your suggestions.' },
+        ...props,
+      },
+    });
+    const widget = '[data-cy="e2e-themed-closing-soon"]';
+
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
+      it(`renders the picked project in the ${widgetTheme} theme, with its time left and call to action`, () => {
+        if (!project || !openProject) throw new Error('projects not created');
+
+        stubThemedWidgets({ widgetTheme });
+        cy.apiUpdateProjectPageLayout(
+          project.id,
+          projectLayout(text, closingSoon({ projectId: openProject.id }))
+        );
+        cy.visit(`/projects/${project.slug}`);
+        cy.get(`[data-cy="e2e-themed-closing-soon-${widgetTheme}"]`)
+          .should('be.visible')
+          .and('contain', openProject.title)
+          .and('contain', 'Notice')
+          .and('contain', 'Pin your suggestions.')
+          .and('contain', 'days left')
+          .find('a')
+          // The project's own call to action, which depends on what the visitor may do.
+          .should('not.be.empty')
+          .and('have.attr', 'href')
+          .and('match', new RegExp(`/projects/${openProject.slug}$`));
+      });
+    });
+
+    it('shows no time left for a phase without an end date', () => {
+      if (!project || !openEndedProject)
+        throw new Error('projects not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(
+        project.id,
+        projectLayout(
+          text,
+          closingSoon({
+            projectId: openEndedProject.id,
+            buttonLabelMultiloc: { en: 'Have your say' },
+          })
+        )
+      );
+      cy.visit(`/projects/${project.slug}`);
+      cy.get(widget)
+        .should('contain', openEndedProject.title)
+        .and('contain', 'Notice')
+        .and('contain', 'Have your say')
+        .and('not.contain', 'left');
+    });
+
+    it('shows the soonest closing open project when none is picked', () => {
+      if (!project || !openProject) throw new Error('projects not created');
+      const { id, slug, title, phaseId } = openProject;
+
+      stubThemedWidgets({});
+      cy.intercept('GET', '**/projects/with_active_participatory_phase*', {
+        body: {
+          data: [
+            {
+              id,
+              type: 'project',
+              attributes: {
+                title_multiloc: { en: title },
+                slug,
+                participation_status: 'active',
+              },
+              relationships: {
+                highlighted_phase: { data: { id: phaseId, type: 'phase' } },
+                project_images: { data: [] },
+              },
+            },
+          ],
+          links: { self: 'x?page[number]=1', next: null },
+        },
+      });
+      cy.apiUpdateProjectPageLayout(
+        project.id,
+        projectLayout(text, closingSoon({}))
+      );
+      cy.visit(`/projects/${project.slug}`);
+      cy.get(widget).should('contain', title);
+    });
+
+    it('is hidden from residents when no project is open, and the builder says why', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.intercept('GET', '**/projects/with_active_participatory_phase*', {
+        body: { data: [], links: { self: 'x?page[number]=1', next: null } },
+      });
+      cy.apiUpdateProjectPageLayout(
+        project.id,
+        projectLayout(text, closingSoon({}))
+      );
+      cy.visit(`/projects/${project.slug}`);
+      cy.contains(text).should('be.visible');
+      cy.get(widget).should('not.exist');
+
+      cy.setAdminLoginCookie();
+      cy.visit(`/admin/project-page-builder/projects/${project.id}`);
+      cy.get(widget)
+        .should('contain', 'Closing soon is hidden')
+        .and('contain', 'No project is open right now');
     });
   });
 });

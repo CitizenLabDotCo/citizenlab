@@ -45,6 +45,10 @@ module ContentBuilder
         'ThemedLeaderPortrait' => {
           'multilocs' => %w[alt captionMultiloc eyebrowMultiloc quoteMultiloc nameMultiloc roleMultiloc paragraphMultiloc linkLabelMultiloc],
           'enums' => { 'colorScheme' => COLOR_SCHEMES }
+        },
+        'ThemedClosingSoon' => {
+          'multilocs' => %w[labelMultiloc textMultiloc buttonLabelMultiloc],
+          'enums' => { 'colorScheme' => COLOR_SCHEMES }
         }
       }.freeze
     end

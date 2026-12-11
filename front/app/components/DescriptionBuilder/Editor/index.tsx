@@ -18,6 +18,7 @@ import Selection from 'components/admin/ContentBuilder/Widgets/Selection';
 import Spotlight from 'components/admin/ContentBuilder/Widgets/Spotlight';
 import TextMultiloc from 'components/admin/ContentBuilder/Widgets/TextMultiloc';
 import ThemedCityAmbitions from 'components/admin/ContentBuilder/Widgets/ThemedCityAmbitions';
+import ThemedClosingSoon from 'components/admin/ContentBuilder/Widgets/ThemedClosingSoon';
 import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
 import ThemedFaq from 'components/admin/ContentBuilder/Widgets/ThemedFaq';
 import ThemedHowItWorks from 'components/admin/ContentBuilder/Widgets/ThemedHowItWorks';
@@ -66,6 +67,7 @@ const Editor: React.FC<EditorProps> = ({
         WhiteSpace,
         ThemedDivider,
         ThemedImpactStats,
+        ThemedClosingSoon,
         ThemedLeaderPortrait,
         ThemedLeaderLetter,
         ThemedCityAmbitions,

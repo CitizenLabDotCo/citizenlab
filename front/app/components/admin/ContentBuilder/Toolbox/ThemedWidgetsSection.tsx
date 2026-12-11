@@ -5,6 +5,7 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableElement';
 import Section from 'components/admin/ContentBuilder/Toolbox/Section';
 import ThemedCityAmbitionsElement from 'components/admin/ContentBuilder/Toolbox/ThemedCityAmbitionsElement';
+import ThemedClosingSoonElement from 'components/admin/ContentBuilder/Toolbox/ThemedClosingSoonElement';
 import ThemedFaqElement from 'components/admin/ContentBuilder/Toolbox/ThemedFaqElement';
 import ThemedHowItWorksElement from 'components/admin/ContentBuilder/Toolbox/ThemedHowItWorksElement';
 import ThemedImpactStatsElement from 'components/admin/ContentBuilder/Toolbox/ThemedImpactStatsElement';
@@ -43,6 +44,7 @@ const ThemedWidgetsSection = () => {
       <ThemedCityAmbitionsElement />
       <ThemedLeaderLetterElement />
       <ThemedLeaderPortraitElement />
+      <ThemedClosingSoonElement />
     </Section>
   );
 };
