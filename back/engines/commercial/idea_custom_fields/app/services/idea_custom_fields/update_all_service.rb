@@ -434,10 +434,13 @@ module IdeaCustomFields
       [:unsupported_value, values] if SINGLE_OPTION_OPERATORS.include?(operator) && !single_option
     end
 
+    # Jumps on sentiment questions need advanced survey logic; the other
+    # question types had jumps before that feature existed.
     def supports_jumps?(field)
       return false unless field.supports_logic?
+      return advanced_survey_logic? if field.input_type == 'sentiment_linear_scale'
 
-      field.input_type != 'sentiment_linear_scale' || advanced_survey_logic?
+      true
     end
 
     def display_conditions_allowed?
