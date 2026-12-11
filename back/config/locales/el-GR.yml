@@ -195,7 +195,9 @@ el-GR:
       logic_show_question_if_none_of: 'Απαντήστε σε αυτή την ερώτηση μόνο εάν απαντήσατε στην Ερώτηση %{question}, αλλά με κανένα από τα: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Απαντήστε σε αυτή την ερώτηση μόνο εάν η απάντησή σας στην Ερώτηση %{question} ήταν μία από τις: <strong>%{options}</strong>.'
       logic_show_question_if_present: Απαντήστε σε αυτή την ερώτηση μόνο εάν απαντήσατε στην Ερώτηση %{question}.
+      logic_show_question_if_ticked_none_of: 'Απαντήστε σε αυτή την ερώτηση μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά δεν επιλέξατε κανένα από τα: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Απαντήστε σε αυτή την ερώτηση μόνο εάν επιλέξατε <strong>%{option}</strong> για την Ερώτηση %{question}.
+      logic_show_question_if_ticked_other_than_option: Απαντήστε σε αυτή την ερώτηση μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά <strong>δεν</strong> επιλέξατε το <strong>%{option}</strong>.
       logic_show_section_if_absent: Συμπληρώστε αυτήν την ενότητα μόνο εάν <strong>δεν</strong> απαντήσατε στην Ερώτηση %{question}.
       logic_show_section_if_answered_option: Συμπληρώστε αυτήν την ενότητα μόνο εάν απαντήσατε <strong>%{option}</strong> στην Ερώτηση %{question}.
       logic_show_section_if_answered_other_than_option: Συμπληρώστε αυτή την ενότητα μόνο εάν απαντήσατε στην Ερώτηση %{question}, αλλά <strong>όχι</strong> με <strong>%{option}</strong>.
@@ -204,7 +206,9 @@ el-GR:
       logic_show_section_if_none_of: 'Συμπληρώστε αυτή την ενότητα μόνο εάν απαντήσατε στην Ερώτηση %{question}, αλλά με κανένα από τα: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Συμπληρώστε αυτή την ενότητα μόνο εάν η απάντησή σας στην Ερώτηση %{question} ήταν μία από τις: <strong>%{options}</strong>.'
       logic_show_section_if_present: Συμπληρώστε αυτή την ενότητα μόνο εάν απαντήσατε στην Ερώτηση %{question}.
+      logic_show_section_if_ticked_none_of: 'Συμπληρώστε αυτή την ενότητα μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά δεν επιλέξατε κανένα από τα: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Συμπληρώστε αυτή την ενότητα μόνο εάν επιλέξατε <strong>%{option}</strong> για την Ερώτηση %{question}.
+      logic_show_section_if_ticked_other_than_option: Συμπληρώστε αυτή την ενότητα μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά <strong>δεν</strong> επιλέξατε το <strong>%{option}</strong>.
       matrix_print_description: Για κάθε σειρά, σημειώστε έναν κύκλο με σταυρό για να υποδείξετε την προτίμησή σας.
       multipoint_print_description: Παρακαλούμε σημειώστε ένα X στον παρακάτω χάρτη για κάθε τοποθεσία που θέλετε να προσθέσετε.
       optional: προαιρετικό

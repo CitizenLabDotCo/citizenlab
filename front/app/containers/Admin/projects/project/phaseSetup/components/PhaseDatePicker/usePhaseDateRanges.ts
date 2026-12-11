@@ -23,13 +23,18 @@ export interface PhaseDateRanges {
 interface Options {
   formData: IUpdatedPhaseProperties;
   standalone?: boolean;
+  // A phase still being created, so none of the saved phases is this one, even
+  // when it is created from another phase's page.
+  newPhase?: boolean;
 }
 
 const usePhaseDateRanges = ({
   formData,
   standalone,
+  newPhase = false,
 }: Options): PhaseDateRanges | null => {
-  const { projectId, phaseId } = useParams({ strict: false });
+  const { projectId, phaseId: phaseIdParam } = useParams({ strict: false });
+  const phaseId = newPhase ? undefined : phaseIdParam;
   const { data: phases } = usePhases(projectId);
   const { data: tenant } = useAppConfiguration();
   const timeZone = tenant?.data.attributes.settings.core.timezone;

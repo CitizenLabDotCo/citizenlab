@@ -5,7 +5,7 @@ require 'rails_helper'
 RSpec.describe InputTypeStrategy::Base do
   describe '#logic_operators' do
     choice = %w[one_of none_of present absent]
-    multiple_choice = %w[contains_any contains_all contains_other_than present absent]
+    multiple_choice = %w[contains_any contains_all none_of contains_other_than present absent]
     scale = %w[eq one_of none_of gt gte lt lte present absent]
     expected = {
       'select' => choice,

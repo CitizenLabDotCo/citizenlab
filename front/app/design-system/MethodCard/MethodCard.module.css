@@ -4,10 +4,9 @@
   flex-direction: column;
   align-items: stretch;
   width: 100%;
-  min-height: 340px;
   padding: 0;
   overflow: hidden;
-  border: var(--gv-border-width-1) solid var(--gv-border-divider);
+  border: var(--gv-border-width-1) solid var(--gv-border-default);
   border-radius: var(--gv-radius-12);
   background: var(--gv-surface-panel);
   text-align: start;
@@ -32,15 +31,15 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  height: 168px;
+  height: 195px; /* Figma: the illustration stage */
   overflow: hidden;
-  background: var(--gv-surface-control-subtle);
+  background: var(--gv-surface-sunken);
 }
 
 .text {
   display: flex;
   flex-direction: column;
-  gap: var(--gv-space-4);
+  gap: var(--gv-space-8);
   padding: var(--gv-space-16);
 }
 
@@ -57,5 +56,4 @@
 .notes {
   display: flex;
   gap: var(--gv-space-6);
-  padding-top: var(--gv-space-4);
 }

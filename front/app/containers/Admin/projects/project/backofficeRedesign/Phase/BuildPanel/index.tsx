@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+import { isEqual, pickBy } from 'lodash-es';
 import { useForm } from 'react-hook-form';
 import { CLErrors } from 'typings';
 
@@ -64,7 +65,14 @@ const BuildPanel = ({ projectId, phase, savedAttachments }: Props) => {
     projectId,
     phaseId: phase.id,
     savedAttachments,
-    onStage: () => setFilesChanged(true),
+    onStage: (attachments) => {
+      setFilesChanged(true);
+      preview.publish({
+        attachmentFileIds: attachments.map(
+          ({ relationships }) => relationships.file.data.id
+        ),
+      });
+    },
   });
 
   // Detached phases skip the timeline rules: their dates may overlap and stay
@@ -87,6 +95,26 @@ const BuildPanel = ({ projectId, phase, savedAttachments }: Props) => {
       { ...getValues('phase'), ...newData },
       { shouldDirty: true }
     );
+  };
+
+  // The switch saves the new method with its service and link. The form takes
+  // them as saved, so the card shows them and Save does not send the old ones
+  // back, and keeps the edits not saved yet.
+  const takeSwitchedPhase = (saved: IPhaseData) => {
+    const savedValues = new Map(Object.entries(phase.attributes));
+    const edits = pickBy(
+      getValues('phase'),
+      (value, key) => !isEqual(value, savedValues.get(key))
+    );
+
+    reset({ phase: saved.attributes });
+    if (Object.keys(edits).length > 0) {
+      setValue(
+        'phase',
+        { ...saved.attributes, ...edits },
+        { shouldDirty: true }
+      );
+    }
   };
 
   const save = async () => {
@@ -151,7 +179,9 @@ const BuildPanel = ({ projectId, phase, savedAttachments }: Props) => {
           participationMethod={phase.attributes.participation_method}
           formData={formData}
           errors={errors}
-          validationErrors={{ phaseDateError: formErrors.root?.dates.message }}
+          validationErrors={{
+            phaseDateError: formErrors.root?.dates.message,
+          }}
           standalone={standalone}
           files={files}
           surveyMethodSwitch={{
@@ -170,6 +200,7 @@ const BuildPanel = ({ projectId, phase, savedAttachments }: Props) => {
         phase={phase}
         method={pendingSurveyMethod}
         onClose={() => setPendingSurveyMethod(null)}
+        onSwitched={takeSwitchedPhase}
       />
     </div>
   );

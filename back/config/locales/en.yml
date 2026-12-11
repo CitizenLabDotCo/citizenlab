@@ -382,6 +382,8 @@ en:
       logic_show_question_if_ticked_option: 'Only answer this question if you ticked <strong>%{option}</strong> for Question %{question}.'
       logic_show_question_if_contains_any: 'Only answer this question if you ticked at least one of these for Question %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_all: 'Only answer this question if you ticked all of these for Question %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_ticked_other_than_option: 'Only answer this question if you answered Question %{question}, but <strong>did not</strong> tick <strong>%{option}</strong>.'
+      logic_show_question_if_ticked_none_of: 'Only answer this question if you answered Question %{question}, but ticked none of: <strong>%{options}</strong>.'
       logic_show_section_if_present: 'Only fill in this section if you answered Question %{question}.'
       logic_show_section_if_absent: 'Only fill in this section if you <strong>did not</strong> answer Question %{question}.'
       logic_show_section_if_answered_option: 'Only fill in this section if you answered <strong>%{option}</strong> for Question %{question}.'
@@ -391,6 +393,8 @@ en:
       logic_show_section_if_ticked_option: 'Only fill in this section if you ticked <strong>%{option}</strong> for Question %{question}.'
       logic_show_section_if_contains_any: 'Only fill in this section if you ticked at least one of these for Question %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_all: 'Only fill in this section if you ticked all of these for Question %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_ticked_other_than_option: 'Only fill in this section if you answered Question %{question}, but <strong>did not</strong> tick <strong>%{option}</strong>.'
+      logic_show_section_if_ticked_none_of: 'Only fill in this section if you answered Question %{question}, but ticked none of: <strong>%{options}</strong>.'
   project_copy:
     title_suffix: 'Copy'
   user:

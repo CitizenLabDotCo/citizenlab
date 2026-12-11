@@ -1,10 +1,17 @@
-import React, { ReactNode, RefCallback } from 'react';
+import React, { ReactNode, RefCallback, useContext } from 'react';
 
 import { Multiloc, SupportedLocale } from 'typings';
 
+import { InCardContext } from 'design-system/Field';
+import { LanguageCount, LanguagePicker } from 'design-system/TranslatedField';
+
+import { appLocalePairs } from 'containers/App/constants';
+
+import LanguageButtonContext from './LanguageButtonContext';
 import LocaleSwitcher from './LocaleSwitcher';
 import styles from './MultilocFields.module.css';
 import RichTextField from './RichTextField';
+import toLanguages from './toLanguages';
 import useSelectedLocale from './useSelectedLocale';
 import 'design-system/tokens.css';
 
@@ -15,6 +22,8 @@ interface Props {
   label?: ReactNode;
   'aria-label': string;
   placeholder?: string;
+  // Names the language picked in the toolbar, e.g. "Add a description in Français".
+  placeholderInLanguage?: (language: string) => string;
   valueMultiloc: Multiloc | null | undefined;
   onChange: (valueMultiloc: Multiloc, locale: SupportedLocale) => void;
   onFocus?: () => void;
@@ -27,16 +36,19 @@ interface Props {
   noLinks?: boolean;
   noAlign?: boolean;
   limitedTextFormatting?: boolean;
+  compactToolbar?: boolean;
   withCTAButton?: boolean;
 }
 
-// A multilingual rich text field: the label and the locale switcher on one
-// row, the editor for the picked locale under it.
+// A multilingual rich text field. In the new back office the language picker
+// opens the editor's toolbar and the count of languages done closes it;
+// elsewhere the label and the locale switcher share a row above the editor.
 const MultilocRichTextField = ({
   id,
   label,
   'aria-label': ariaLabel,
   placeholder,
+  placeholderInLanguage,
   valueMultiloc,
   onChange,
   onFocus,
@@ -48,28 +60,41 @@ const MultilocRichTextField = ({
   noLinks,
   noAlign,
   limitedTextFormatting,
+  compactToolbar,
   withCTAButton,
 }: Props) => {
+  const redesigned = useContext(LanguageButtonContext);
+  const inCard = useContext(InCardContext);
   const { locales, selectedLocale, setSelectedLocale } = useSelectedLocale();
 
   if (!selectedLocale) return null;
 
   const errorId = `${id}-error`;
+  const inToolbar = redesigned && locales.length > 1;
+  const switcherAbove = !redesigned && locales.length > 1;
+
+  const languages = toLanguages(locales, valueMultiloc);
 
   return (
     <div id={id} className={styles.field}>
-      {(label !== undefined || locales.length > 1) && (
+      {(label !== undefined || switcherAbove) && (
         <div
           className={label === undefined ? styles.localeRow : styles.labelRow}
         >
-          {label !== undefined && <span className={styles.label}>{label}</span>}
-          <LocaleSwitcher
-            aria-label={ariaLabel}
-            locales={locales}
-            selectedLocale={selectedLocale}
-            onChange={setSelectedLocale}
-            valueMultiloc={valueMultiloc}
-          />
+          {label !== undefined && (
+            <span className={inCard ? styles.labelInCard : styles.label}>
+              {label}
+            </span>
+          )}
+          {switcherAbove && (
+            <LocaleSwitcher
+              aria-label={ariaLabel}
+              locales={locales}
+              selectedLocale={selectedLocale}
+              onChange={setSelectedLocale}
+              valueMultiloc={valueMultiloc}
+            />
+          )}
         </div>
       )}
       <RichTextField
@@ -84,13 +109,41 @@ const MultilocRichTextField = ({
         aria-label={ariaLabel}
         aria-describedby={errorMessage ? errorId : undefined}
         isInvalid={!!errorMessage}
-        placeholder={placeholder}
+        placeholder={
+          inToolbar && placeholderInLanguage
+            ? placeholderInLanguage(appLocalePairs[selectedLocale])
+            : placeholder
+        }
         noImages={noImages}
         noVideos={noVideos}
         noLinks={noLinks}
         noAlign={noAlign}
         limitedTextFormatting={limitedTextFormatting}
+        compactToolbar={compactToolbar}
         withCTAButton={withCTAButton}
+        toolbarStart={
+          inToolbar && (
+            <LanguagePicker
+              variant="toolbar"
+              aria-label={ariaLabel}
+              languages={languages}
+              selectedLanguage={selectedLocale}
+              onLanguageChange={(languageId) =>
+                setSelectedLocale(
+                  locales.find((option) => option === languageId)
+                )
+              }
+            />
+          )
+        }
+        toolbarEnd={
+          inToolbar && (
+            <LanguageCount
+              languages={languages}
+              hasText={languages.some((language) => language.done)}
+            />
+          )
+        }
       />
       {errorMessage && (
         <p id={errorId} className={styles.error}>

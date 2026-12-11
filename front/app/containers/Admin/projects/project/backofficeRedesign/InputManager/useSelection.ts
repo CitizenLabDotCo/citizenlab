@@ -68,7 +68,16 @@ const useSelection = (
     }
   };
 
-  const refresh = (updated: IIdeaData[]) =>
+  // A select all still loading would otherwise land on top of this change.
+  const stopSelectingAll = () => {
+    selectAllRequest.current += 1;
+    // Say so, rather than silently keeping the smaller selection.
+    if (isSelectingAll) setSelectAllFailed(true);
+    setIsSelectingAll(false);
+  };
+
+  const refresh = (updated: IIdeaData[]) => {
+    stopSelectingAll();
     setSelection((current) => {
       const next = new Map(current);
       updated.forEach((idea) => {
@@ -76,13 +85,25 @@ const useSelection = (
       });
       return next;
     });
+  };
 
-  const deselect = (ideaIds: string[]) =>
+  const deselect = (ideaIds: string[], originalSelection?: string[]) => {
+    stopSelectingAll();
     setSelection((current) => {
+      // A slow batch can finish after the manager has chosen different inputs.
+      if (
+        originalSelection &&
+        (current.size !== originalSelection.length ||
+          !originalSelection.every((id) => current.has(id)))
+      ) {
+        return current;
+      }
+
       const next = new Map(current);
       ideaIds.forEach((ideaId) => next.delete(ideaId));
       return next;
     });
+  };
 
   // The listed version first: a selected one can predate an edit.
   const pageIdeasById = new Map(pageIdeas.map((idea) => [idea.id, idea]));

@@ -20,8 +20,9 @@ interface Props {
   valueMultiloc?: Multiloc | null;
 }
 
-// Picks which locale of a multilingual field is being edited. Hidden when
-// the platform has one locale.
+// Picks which locale of a multilingual field is being edited, outside the new
+// back office, whose fields pick their language inside themselves. Hidden
+// when the platform has one locale.
 const LocaleSwitcher = ({
   'aria-label': ariaLabel,
   locales,

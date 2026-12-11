@@ -13,7 +13,17 @@ import Tooltip from '../Tooltip';
 import styles from './Button.module.css';
 import '../tokens.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';
+// Live is the project status control of a published project.
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'quiet'
+  // Tertiary text with no fill: a secondary control at the end of a row.
+  | 'quietSubtle'
+  | 'danger'
+  // Red text with no fill: a destructive action that is not the main one.
+  | 'quietDanger'
+  | 'live';
 
 type LabelProps =
   | { children: ReactNode; 'aria-label'?: string }
@@ -23,6 +33,9 @@ type LabelProps =
 export type ButtonProps = LabelProps & {
   variant?: ButtonVariant;
   size?: 28 | 32;
+  // With size 28: tighter padding and small text, so a row of batch actions
+  // fits on one line (the selection bar).
+  isCompact?: boolean;
   fullWidth?: boolean;
   icon?: IconName;
   trailingIcon?: IconName;
@@ -48,6 +61,7 @@ const Button = ({
   children,
   variant = 'secondary',
   size = 32,
+  isCompact = false,
   fullWidth = false,
   icon,
   trailingIcon,
@@ -74,6 +88,7 @@ const Button = ({
     fullWidth && styles.fullWidth,
     styles[variant],
     styles[`size${size}`],
+    isCompact ? styles.compact : styles.regularText,
     children === undefined ? styles.unlabelled : undefined,
   ]
     .filter(Boolean)

@@ -1,0 +1,25 @@
+.chart {
+  height: 166px;
+  margin-bottom: var(--gv-space-6);
+}
+
+/* The chart library sets these as attributes; the card uses the dashboard type. */
+.chart :global(.recharts-cartesian-axis-tick-value) {
+  fill: var(--gv-text-tertiary);
+  font-family: var(--gv-font-family);
+  font-size: var(--gv-font-size-12);
+}
+
+.chart :global(.recharts-cartesian-axis-line),
+.chart :global(.recharts-cartesian-axis-tick-line) {
+  stroke: var(--gv-border-control);
+}
+
+/* Sits in the chart's empty box, which centres it. */
+.empty {
+  composes: body from '../../../../../design-system/typography.module.css';
+  max-width: 360px;
+  margin: 0;
+  color: var(--gv-text-secondary);
+  text-align: center;
+}

@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 
 import { Button } from '@citizenlab/cl2-component-library';
 import { useTheme } from 'styled-components';
 
-import { IPhaseData } from 'api/phases/types';
 import { getPhaseActionDescriptor } from 'api/phases/utils';
 
 import { triggerAuthenticationFlow } from 'containers/Authentication/events';
@@ -24,12 +23,8 @@ import messages from '../messages';
 
 const EmbeddedSurveyCTABar = ({ phases, project }: CTABarProps) => {
   const theme = useTheme();
-  const [currentPhase, setCurrentPhase] = useState<IPhaseData | undefined>();
+  const currentPhase = getCTAPhase(phases);
   const { pathname, hash: divId } = useLocation();
-
-  useEffect(() => {
-    setCurrentPhase(getCTAPhase(phases));
-  }, [phases]);
 
   useEffect(() => {
     const element = document.getElementById(divId);

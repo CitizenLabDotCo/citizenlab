@@ -1,0 +1,182 @@
+/* The language picker: the left segment of a field, or the first segment of an editor's toolbar. */
+.picker {
+  composes: button from '../reset.module.css';
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gv-space-6);
+  color: var(--gv-text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+  transition-property: background-color, color;
+  transition-duration: var(--gv-motion-duration-fast);
+  transition-timing-function: var(--gv-motion-easing-standard);
+}
+
+.picker[data-hovered] {
+  background: var(--gv-surface-hovered);
+}
+
+.picker[data-pressed],
+.picker[aria-expanded='true'] {
+  background: var(--gv-surface-pressed);
+}
+
+.picker[data-disabled] {
+  color: var(--gv-text-disabled);
+  cursor: default;
+}
+
+/* Full height inside the field, its divider on the right. */
+.inlinePicker {
+  composes: picker;
+  composes: ui from '../typography.module.css';
+  composes: ringInside from '../focus.module.css';
+  align-self: stretch;
+  padding: 0 var(--gv-space-10) 0 var(--gv-space-12);
+  border-right: var(--gv-border-width-1) solid var(--gv-border-control);
+  border-radius: calc(var(--gv-radius-8) - var(--gv-border-width-1)) 0 0
+    calc(var(--gv-radius-8) - var(--gv-border-width-1));
+}
+
+/* The editor frame is rounded 10, so only its top-left corner is rounded. */
+.toolbarPicker {
+  composes: inlinePicker;
+  border-radius: calc(var(--gv-radius-10) - var(--gv-border-width-1)) 0 0 0;
+}
+
+/* Bare (Figma Language button · bare): the code alone above a narrow field,
+   with a dotted underline on hover and while open, and no fill. */
+.barePicker {
+  composes: picker;
+  composes: ui from '../typography.module.css';
+  composes: ringOutside from '../focus.module.css';
+  gap: var(--gv-space-4);
+  padding: 0;
+  border-radius: var(--gv-radius-4);
+}
+
+.barePicker[data-hovered],
+.barePicker[data-pressed],
+.barePicker[aria-expanded='true'] {
+  background: none;
+}
+
+.barePicker[data-hovered] .pickerText,
+.barePicker[aria-expanded='true'] .pickerText {
+  text-decoration: underline dotted;
+  text-underline-offset: var(--gv-space-2);
+}
+
+/* Narrow (Figma Translated field · narrow): the picker and the count sit in a
+   row above the field, so the text gets the whole width. */
+.narrowRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gv-space-8);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--gv-icon-primary);
+}
+
+.picker[data-disabled] .chevron {
+  color: var(--gv-icon-disabled);
+}
+
+.popover {
+  display: flex;
+  flex-direction: column;
+  min-width: 172px;
+  max-height: 264px;
+}
+
+.menu {
+  composes: collection from '../collection.module.css';
+  padding: var(--gv-space-6);
+}
+
+.item {
+  composes: item from '../collection.module.css';
+  composes: ui from '../typography.module.css';
+  color: var(--gv-text-primary);
+  outline: none;
+}
+
+.item[data-hovered],
+.item[data-focused],
+.item[data-current] {
+  background: var(--gv-surface-hovered);
+}
+
+.item[data-pressed],
+.item[data-current][data-hovered] {
+  background: var(--gv-surface-pressed);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.done {
+  flex-shrink: 0;
+  color: var(--gv-surface-success-strong);
+}
+
+.toDo {
+  flex-shrink: 0;
+  color: var(--gv-icon-tertiary);
+}
+
+.count {
+  composes: small from '../typography.module.css';
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gv-space-4);
+  height: var(--gv-size-24);
+  padding: 0 var(--gv-space-8);
+  border-radius: var(--gv-radius-full);
+  white-space: nowrap;
+  background: var(--gv-surface-muted);
+  color: var(--gv-text-secondary);
+}
+
+.toTranslate {
+  background: var(--gv-surface-warning);
+  color: var(--gv-text-warning);
+}
+
+.complete {
+  background: var(--gv-surface-info);
+  color: var(--gv-text-info);
+}
+
+.countCheck {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+}
+
+/* The field box: picker, text, count. Its own padding sits only on the right of the count. */
+.frame {
+  composes: input size36 from '../TextField/input.module.css';
+  gap: 0;
+  padding: 0 var(--gv-space-8) 0 0;
+}
+
+/* Repeated class: outranks the shared inner input's zero padding. */
+.input.input {
+  padding: 0 var(--gv-space-12);
+}
+
+.input {
+  composes: innerInput from '../TextField/input.module.css';
+  text-overflow: ellipsis;
+}

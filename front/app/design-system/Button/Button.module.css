@@ -1,6 +1,5 @@
 .button {
   composes: button from '../reset.module.css';
-  composes: uiStrong from '../typography.module.css';
   composes: ringOutside from '../focus.module.css';
   box-sizing: border-box;
   display: inline-flex;
@@ -24,13 +23,28 @@
 
 .size32 {
   height: var(--gv-size-32);
-  padding: 0 var(--gv-space-16);
+  /* A container can tighten it (a setting card header with Buttons: 14). */
+  padding: 0 var(--button-padding-inline, var(--gv-space-16));
   gap: var(--gv-space-8);
+}
+
+.regularText {
+  composes: uiStrong from '../typography.module.css';
+}
+
+/* After the sizes, so its padding wins. */
+.compact {
+  composes: smallStrong from '../typography.module.css';
+  padding: 0 var(--gv-space-10);
 }
 
 /* Without a label: a square. */
 .unlabelled {
   padding: 0;
+}
+
+.unlabelled.size28 {
+  width: var(--gv-size-28);
 }
 
 .unlabelled.size32 {
@@ -124,6 +138,26 @@
   color: var(--gv-text-primary);
 }
 
+/* Quiet subtle: tertiary text, for a secondary control at the end of a row. */
+.quietSubtle {
+  color: var(--gv-text-tertiary);
+}
+
+.quietSubtle .icon,
+.quietSubtle .chevron {
+  color: var(--gv-icon-tertiary);
+}
+
+.quietSubtle[data-hovered]:not([aria-disabled='true']) {
+  background: var(--gv-surface-hovered);
+  color: var(--gv-text-primary);
+}
+
+.quietSubtle[data-pressed] {
+  background: var(--gv-surface-pressed);
+  color: var(--gv-text-primary);
+}
+
 /* Danger */
 .danger {
   background: var(--gv-surface-danger-strong);
@@ -143,6 +177,85 @@
   background: var(--gv-surface-danger-strong-pressed);
 }
 
+/* Quiet danger */
+.quietDanger {
+  color: var(--gv-text-danger);
+}
+
+.quietDanger .icon,
+.quietDanger .chevron {
+  color: var(--gv-text-danger);
+}
+
+.quietDanger[data-hovered]:not([aria-disabled='true']) {
+  background: var(--gv-surface-danger-hovered);
+}
+
+.quietDanger[data-pressed] {
+  background: var(--gv-surface-danger);
+}
+
+/* Live: the green tint has no hovered or pressed token; the tint is laid twice and three times. */
+.live {
+  background: var(--gv-surface-success);
+  color: var(--gv-component-status-text-live);
+}
+
+.live .icon,
+.live .chevron {
+  color: var(--gv-icon-tertiary);
+  opacity: 1;
+}
+
+.live[data-hovered]:not([aria-disabled='true']) {
+  background: linear-gradient(
+      var(--gv-surface-success),
+      var(--gv-surface-success)
+    ),
+    var(--gv-surface-success);
+}
+
+.live[data-pressed] {
+  background: linear-gradient(
+      var(--gv-surface-success),
+      var(--gv-surface-success)
+    ),
+    linear-gradient(var(--gv-surface-success), var(--gv-surface-success)),
+    var(--gv-surface-success);
+}
+
+/* Shrinks to share a row with a button beside it. */
 .fullWidth {
+  flex-shrink: 1;
   width: 100%;
+  min-width: 0;
+}
+
+/* A button that is a link keeps its variant's text colour: the app's global
+   link colours for a:hover, a:focus and a:visited would win otherwise. */
+a.primary:is(:hover, :focus, :visited),
+a.danger:is(:hover, :focus, :visited) {
+  color: var(--gv-text-inverse);
+}
+
+a.secondary:is(:hover, :focus, :visited),
+a.quiet:is(:hover, :focus),
+a.quietSubtle:is(:hover, :focus) {
+  color: var(--gv-text-primary);
+}
+
+a.quiet:visited:not(:hover, :focus) {
+  color: var(--gv-text-secondary);
+}
+
+a.quietSubtle:visited:not(:hover, :focus) {
+  color: var(--gv-text-tertiary);
+}
+
+a.quietDanger:is(:hover, :focus, :visited) {
+  color: var(--gv-text-danger);
+}
+
+a.live:is(:hover, :focus, :visited) {
+  color: var(--gv-component-status-text-live);
 }

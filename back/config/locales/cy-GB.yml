@@ -199,7 +199,9 @@ cy-GB:
       logic_show_question_if_none_of: 'Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}, ond heb ddim un o: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Atebwch y cwestiwn hwn dim ond os oedd eich ateb i Gwestiwn %{question} yn un o: <strong>%{options}</strong>.'
       logic_show_question_if_present: Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}.
+      logic_show_question_if_ticked_none_of: "Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}, ond heb dicio'r un o: <strong>%{options}</strong>."
       logic_show_question_if_ticked_option: Atebwch y cwestiwn hwn dim ond os gwnaethoch dicio <strong>%{option}</strong> ar gyfer Cwestiwn %{question}.
+      logic_show_question_if_ticked_other_than_option: Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}, ond <strong>na wnaethoch</strong> dicio <strong>%{option}</strong>.
       logic_show_section_if_absent: Dim ond os <strong>na wnaethoch</strong> ateb Cwestiwn %{question} y dylech lenwi'r adran hon.
       logic_show_section_if_answered_option: Dim ond os gwnaethoch ateb <strong>%{option}</strong> ar gyfer Cwestiwn %{question} y dylech lenwi'r adran hon.
       logic_show_section_if_answered_other_than_option: Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}, ond <strong>nid</strong> gyda <strong>%{option}</strong>.
@@ -208,7 +210,9 @@ cy-GB:
       logic_show_section_if_none_of: 'Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}, ond heb ddim un o: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Llenwch yr adran hon dim ond os oedd eich ateb i Gwestiwn %{question} yn un o: <strong>%{options}</strong>.'
       logic_show_section_if_present: Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}.
+      logic_show_section_if_ticked_none_of: "Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}, ond heb dicio'r un o: <strong>%{options}</strong>."
       logic_show_section_if_ticked_option: Llenwch yr adran hon dim ond os gwnaethoch dicio <strong>%{option}</strong> ar gyfer Cwestiwn %{question}.
+      logic_show_section_if_ticked_other_than_option: Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}, ond <strong>na wnaethoch</strong> dicio <strong>%{option}</strong>.
       matrix_print_description: Ar gyfer pob rhes, marciwch un cylch gyda chroes i nodi eich dewis.
       multipoint_print_description: Lluniwch X ar y map isod ar gyfer pob lleoliad rydych chi am ei ychwanegu.
       optional: dewisol

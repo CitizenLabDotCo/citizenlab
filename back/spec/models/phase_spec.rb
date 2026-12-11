@@ -108,6 +108,31 @@ RSpec.describe Phase do
     end
   end
 
+  describe 'submission_enabled on a participation method change' do
+    let(:phase) { create(:phase, participation_method: 'ideation', submission_enabled: false) }
+
+    it 'enables submissions when an ideation phase becomes a poll' do
+      phase.update!(participation_method: 'poll', ideas_order: nil)
+      expect(phase.reload.submission_enabled).to be true
+    end
+
+    it 'enables submissions when an ideation phase becomes an external survey' do
+      phase.update!(
+        participation_method: 'survey',
+        survey_service: 'typeform',
+        survey_embed_url: 'https://citizenlabco.typeform.com/to/HKGaPV?source=xxxxx',
+        ideas_order: nil
+      )
+      expect(phase.reload.submission_enabled).to be true
+    end
+
+    it 'keeps submissions disabled when the switch also disables them' do
+      phase.update_column(:submission_enabled, true)
+      phase.update!(participation_method: 'poll', submission_enabled: false, ideas_order: nil)
+      expect(phase.reload.submission_enabled).to be false
+    end
+  end
+
   describe 'pmethod' do
     {
       'information' => ParticipationMethod::Information,

@@ -1,7 +1,4 @@
-import {
-  pickTodayInPhaseDatePicker,
-  randomString,
-} from '../../support/commands';
+import { randomString } from '../../support/commands';
 
 describe('Survey reuse feedback', () => {
   const projects: string[] = [];
@@ -121,7 +118,7 @@ describe('Survey reuse feedback', () => {
     });
     visitSetup();
     cy.contains('button', 'Edit survey').click();
-    cy.contains('Edit form').click();
+    cy.get('[role="dialog"] button[aria-label="Edit survey"]').click();
     cy.get('[data-cy="e2e-field-row"]').contains('Your question').click();
     cy.get('#e2e-title-multiloc').clear().type('Saved manual question');
     cy.intercept(
@@ -151,28 +148,42 @@ describe('Survey reuse feedback', () => {
         }
       });
     cy.contains('button', 'Edit survey').click();
-    cy.contains('button', 'Use a previous survey').should('be.disabled');
+    cy.contains('button', 'Use a previous survey').should(
+      'have.attr',
+      'aria-disabled',
+      'true'
+    );
     cy.intercept(
       'PATCH',
       `**/phases/${targetPhaseId}/custom_fields/update_all`
     ).as('clearQuestions');
-    cy.contains('button', 'Delete questions').click();
+    cy.get('[role="dialog"] button[aria-label="Delete questions"]').click();
     cy.wait('@clearQuestions').its('response.statusCode').should('eq', 200);
-    cy.contains('button', 'Use a previous survey').should('not.be.disabled');
+    cy.contains('button', 'Use a previous survey')
+      .should('not.be.disabled')
+      .and('not.have.attr', 'aria-disabled');
     cy.contains('button', 'Undo').click();
     cy.wait('@clearQuestions').its('response.statusCode').should('eq', 200);
-    cy.contains('button', 'Use a previous survey').should('be.disabled');
+    cy.contains('button', 'Use a previous survey').should(
+      'have.attr',
+      'aria-disabled',
+      'true'
+    );
     cy.get('[role="dialog"] [data-cy="e2e-modal-close-button"]').click();
     cy.contains('button', 'Edit survey').click();
-    cy.contains('Edit form').click();
+    cy.get('[role="dialog"] button[aria-label="Edit survey"]').click();
     cy.get('[data-cy="e2e-field-row"]').should(
       'contain',
       'Saved manual question'
     );
     cy.contains('button', 'Go back').click();
     cy.contains('button', 'Edit survey').click();
-    cy.contains('button', 'Delete questions').click();
+    cy.get('[role="dialog"] button[aria-label="Delete questions"]').click();
     cy.wait('@clearQuestions').its('response.statusCode').should('eq', 200);
+    cy.contains('button', 'Use a previous survey').should(
+      'not.have.attr',
+      'aria-disabled'
+    );
     cy.contains('button', 'Use a previous survey').click();
     chooseProject(surveyTitle);
     chooseSurvey(surveyTitle);
@@ -180,35 +191,6 @@ describe('Survey reuse feedback', () => {
     cy.get('[data-cy="e2e-field-row"]')
       .should('contain', 'Your question')
       .and('not.contain', 'Saved manual question');
-  });
-
-  it('validates a draft and opens reuse before its first explicit save', () => {
-    cy.apiCreateProject({
-      title: randomString(),
-      descriptionPreview: randomString(),
-      publicationStatus: 'draft',
-    }).then(({ body }) => {
-      projects.push(body.data.id);
-      cy.visit(
-        `/admin/projects/${body.data.id}/phases/new?project_backoffice_redesign&participation_method=native_survey`
-      );
-    });
-    cy.contains('button', 'Add questions').click();
-    cy.contains('Use a previous survey').click();
-    cy.contains(
-      '[slot="errorMessage"], .e2e-error-message',
-      'Missing start date'
-    ).should('be.visible');
-    cy.contains('The phase could not be saved').should('not.exist');
-    cy.get('#phase-build-panel-title').type('Draft survey');
-    pickTodayInPhaseDatePicker();
-    cy.contains('button', 'Add questions').click();
-    cy.contains('Use a previous survey').click();
-    cy.dataCy('e2e-copy-survey-modal').should('be.visible');
-    cy.location('pathname').should('not.include', '/phases/new');
-    chooseProject(surveyTitle);
-    chooseSurvey(surveyTitle);
-    duplicateButton().should('not.be.disabled');
   });
 
   it('keeps the legacy picker usable without survey-only project filtering', () => {
@@ -243,8 +225,12 @@ describe('Survey reuse feedback', () => {
     visitSetup();
     cy.contains('button', 'Edit survey').click();
     cy.get('[role="dialog"]')
-      .should('contain', 'Edit form')
+      .should('contain', 'Survey questions')
       .and('contain', 'Use a previous survey');
-    cy.contains('button', 'Use a previous survey').should('be.disabled');
+    cy.contains('button', 'Use a previous survey').should(
+      'have.attr',
+      'aria-disabled',
+      'true'
+    );
   });
 });

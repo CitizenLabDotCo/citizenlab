@@ -195,7 +195,9 @@ pa-IN:
       logic_show_question_if_none_of: 'ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਨਾਲ ਵੀ ਨਹੀਂ: <strong>%{options}</strong>।'
       logic_show_question_if_one_of: 'ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਉੱਤਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਸੀ: <strong>%{options}</strong>।'
       logic_show_question_if_present: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ।
+      logic_show_question_if_ticked_none_of: "ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ 'ਤੇ ਨਿਸ਼ਾਨ ਨਹੀਂ ਲਗਾਇਆ: <strong>%{options}</strong>।"
       logic_show_question_if_ticked_option: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ <strong>%{option}</strong> 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ।
+      logic_show_question_if_ticked_other_than_option: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਪਰ <strong>%{option}</strong> 'ਤੇ ਨਿਸ਼ਾਨ <strong>ਨਹੀਂ ਲਗਾਇਆ</strong>।
       logic_show_section_if_absent: ਇਹ ਭਾਗ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਦਾ ਉੱਤਰ <strong>ਨਹੀਂ</strong> ਦਿੱਤਾ ਹੈ।
       logic_show_section_if_answered_option: ਇਹ ਭਾਗ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਲਈ <strong>%{option}</strong> ਉੱਤਰ ਦਿੱਤਾ ਹੈ।
       logic_show_section_if_answered_other_than_option: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ, ਪਰ <strong>%{option}</strong> ਨਾਲ <strong>ਨਹੀਂ</strong>।
@@ -204,7 +206,9 @@ pa-IN:
       logic_show_section_if_none_of: 'ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਨਾਲ ਵੀ ਨਹੀਂ: <strong>%{options}</strong>।'
       logic_show_section_if_one_of: 'ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਉੱਤਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਸੀ: <strong>%{options}</strong>।'
       logic_show_section_if_present: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ।
+      logic_show_section_if_ticked_none_of: "ਇਸ ਭਾਗ ਨੂੰ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ 'ਤੇ ਨਿਸ਼ਾਨ ਨਹੀਂ ਲਗਾਇਆ: <strong>%{options}</strong>।"
       logic_show_section_if_ticked_option: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ <strong>%{option}</strong> 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ।
+      logic_show_section_if_ticked_other_than_option: ਇਸ ਭਾਗ ਨੂੰ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਪਰ <strong>%{option}</strong> 'ਤੇ ਨਿਸ਼ਾਨ <strong>ਨਹੀਂ ਲਗਾਇਆ</strong>।
       matrix_print_description: ਹਰੇਕ ਕਤਾਰ ਲਈ, ਆਪਣੀ ਪਸੰਦ ਨੂੰ ਦਰਸਾਉਣ ਲਈ ਇੱਕ ਚੱਕਰ ਨੂੰ ਕਰਾਸ ਨਾਲ ਚਿੰਨ੍ਹਿਤ ਕਰੋ।
       multipoint_print_description: ਕਿਰਪਾ ਕਰਕੇ ਹਰੇਕ ਥਾਂ ਲਈ ਹੇਠਾਂ ਦਿੱਤੇ ਨਕਸ਼ੇ 'ਤੇ ਇੱਕ X ਬਣਾਓ ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਜੋੜਨਾ ਚਾਹੁੰਦੇ ਹੋ।
       optional: ਵਿਕਲਪਿਕ

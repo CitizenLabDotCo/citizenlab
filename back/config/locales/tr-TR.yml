@@ -195,7 +195,9 @@ tr-TR:
       logic_show_question_if_none_of: "Bu soruyu yalnızca Soru %{question}'u yanıtladıysanız ancak şunlardan hiçbiriyle değilse yanıtlayın: <strong>%{options}</strong>."
       logic_show_question_if_one_of: 'Bu soruyu yalnızca Soru %{question} cevabınız şunlardan biriyse yanıtlayın: <strong>%{options}</strong>.'
       logic_show_question_if_present: Bu soruyu yalnızca Soru %{question}'u yanıtladıysanız yanıtlayın.
+      logic_show_question_if_ticked_none_of: 'Bu soruyu yalnızca %{question}. soruyu yanıtladıysanız ancak şunların hiçbirini işaretlemediyseniz yanıtlayın: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Bu soruyu yalnızca Soru %{question} için <strong>%{option}</strong> seçeneğini işaretlediyseniz yanıtlayın.
+      logic_show_question_if_ticked_other_than_option: Bu soruyu yalnızca %{question}. soruyu yanıtladıysanız ancak <strong>%{option}</strong> seçeneğini <strong>işaretlemediyseniz</strong> yanıtlayın.
       logic_show_section_if_absent: Bu bölümü yalnızca %{question}. Soruyu <strong>yanıtlamadıysanız</strong> doldurun.
       logic_show_section_if_answered_option: Bu bölümü yalnızca %{question}. Soru için <strong>%{option}</strong> yanıtını verdiyseniz doldurun.
       logic_show_section_if_answered_other_than_option: Bu bölümü yalnızca Soru %{question}'u yanıtladıysanız ancak <strong>%{option}</strong> seçeneğiyle <strong>değilse</strong> doldurun.
@@ -204,7 +206,9 @@ tr-TR:
       logic_show_section_if_none_of: "Bu bölümü yalnızca Soru %{question}'u yanıtladıysanız ancak şunlardan hiçbiriyle değilse doldurun: <strong>%{options}</strong>."
       logic_show_section_if_one_of: 'Bu bölümü yalnızca Soru %{question} cevabınız şunlardan biriyse doldurun: <strong>%{options}</strong>.'
       logic_show_section_if_present: Bu bölümü yalnızca Soru %{question}'u yanıtladıysanız doldurun.
+      logic_show_section_if_ticked_none_of: 'Bu bölümü yalnızca %{question}. soruyu yanıtladıysanız ancak şunların hiçbirini işaretlemediyseniz doldurun: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Bu bölümü yalnızca Soru %{question} için <strong>%{option}</strong> seçeneğini işaretlediyseniz doldurun.
+      logic_show_section_if_ticked_other_than_option: Bu bölümü yalnızca %{question}. soruyu yanıtladıysanız ancak <strong>%{option}</strong> seçeneğini <strong>işaretlemediyseniz</strong> doldurun.
       matrix_print_description: Her sıra için, tercihinizi belirtmek üzere bir daireyi çarpı ile işaretleyin.
       multipoint_print_description: Lütfen eklemek istediğiniz her konum için aşağıdaki haritaya bir X çizin.
       optional: isteğe bağlı

@@ -21,6 +21,7 @@ import ExportRow from './ExportRow';
 import InputStats from './InputStats';
 import OfflineCollection from './OfflineCollection';
 import OfflineVotesModal from './OfflineVotesModal';
+import styles from './SideColumn.module.css';
 import 'design-system/tokens.css';
 
 interface Props {
@@ -28,6 +29,8 @@ interface Props {
   project: IProjectData;
   phase: IPhaseData;
   counts: PhaseCounts | undefined;
+  countsFailed: boolean;
+  onRetryCounts: () => void;
   statuses: IIdeaStatusData[];
   selectedIds: string[];
   filters: ManagerFilters;
@@ -39,6 +42,8 @@ const SideColumn = ({
   project,
   phase,
   counts,
+  countsFailed,
+  onRetryCounts,
   statuses,
   selectedIds,
   filters,
@@ -46,6 +51,12 @@ const SideColumn = ({
 }: Props) => {
   const isVoting = phase.attributes.participation_method === 'voting';
   const { formatMessage } = useIntl();
+  // Budget allocation counts picks, not votes.
+  const addOfflineLabel = formatMessage(
+    phase.attributes.voting_method === 'budgeting'
+      ? messages.addOfflinePicks
+      : messages.addOfflineVotes
+  );
   const [offlineOpened, setOfflineOpened] = useState(false);
   const [importOpened, setImportOpened] = useState(false);
   const exports = (
@@ -58,31 +69,38 @@ const SideColumn = ({
         type={type}
         phase={phase}
         counts={counts}
+        countsFailed={countsFailed}
+        onRetryCounts={onRetryCounts}
         statuses={statuses}
         filters={filters}
         setFilters={setFilters}
       />
       {isVoting ? (
         <Card fillHeight={false}>
-          <Disclosure
-            header="button"
-            title={formatMessage(messages.addOfflineVotes)}
-            actionIcon="plus-16"
-            onPress={() => setOfflineOpened(true)}
-          />
-          <Disclosure
-            header="button"
-            title={formatMessage(messages.importOptions)}
-            actionIcon="upload-16"
-            onPress={() => setImportOpened(true)}
-          />
-          {exports}
+          <div
+            className={`${styles.actions} intercom-product-tour-manage-actions`}
+          >
+            <Disclosure
+              header="button"
+              title={addOfflineLabel}
+              actionIcon="plus-16"
+              onPress={() => setOfflineOpened(true)}
+            />
+            <Disclosure
+              header="button"
+              title={formatMessage(messages.importOptions)}
+              actionIcon="upload-16"
+              onPress={() => setImportOpened(true)}
+            />
+            {exports}
+          </div>
         </Card>
       ) : (
         <OfflineCollection phase={phase}>{exports}</OfflineCollection>
       )}
       {offlineOpened && (
         <OfflineVotesModal
+          title={addOfflineLabel}
           phase={phase}
           onClose={() => setOfflineOpened(false)}
         />

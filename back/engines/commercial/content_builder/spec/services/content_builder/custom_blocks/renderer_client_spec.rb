@@ -13,6 +13,7 @@ describe ContentBuilder::CustomBlocks::RendererClient do
   before do
     allow(ENV).to receive(:fetch).and_call_original
     allow(ENV).to receive(:fetch).with('CUSTOM_BLOCK_RENDERER_SECRET', nil).and_return('test-secret')
+    stub_const("#{described_class}::RETRY_DELAY_SECONDS", 0)
   end
 
   describe '#build' do
@@ -69,6 +70,46 @@ describe ContentBuilder::CustomBlocks::RendererClient do
       expect { client.build(**payload) }
         .to raise_error described_class::Unavailable, /not configured/
       expect(a_request(:post, build_url)).not_to have_been_made
+    end
+  end
+
+  describe 'retries' do
+    it 'tries again when a task is busy, since the next try may reach another one' do
+      stub_request(:post, build_url)
+        .to_return({ status: 503, body: '{"error":"renderer_busy"}' }, { status: 200, body: '{"ok":true}' })
+
+      expect(client.build(**payload)).to include('ok' => true)
+      expect(a_request(:post, build_url)).to have_been_made.twice
+    end
+
+    it 'tries again when the connection is refused' do
+      stub_request(:post, build_url)
+        .to_raise(Errno::ECONNREFUSED).then
+        .to_return(status: 200, body: '{"ok":true}')
+
+      expect(client.build(**payload)).to include('ok' => true)
+    end
+
+    it 'gives up after a few tries' do
+      stub_request(:post, build_url).to_return(status: 503, body: 'busy')
+
+      expect { client.build(**payload) }.to raise_error described_class::Unavailable, /responded with 503/
+      expect(a_request(:post, build_url)).to have_been_made.times(described_class::RETRIES + 1)
+    end
+
+    # A request that timed out may have done its work, and a render takes up to 90s.
+    it 'does not try again after a timeout' do
+      stub_request(:post, build_url).to_raise(Net::ReadTimeout)
+
+      expect { client.build(**payload) }.to raise_error described_class::Unavailable, /unreachable/
+      expect(a_request(:post, build_url)).to have_been_made.once
+    end
+
+    it 'does not try again on other errors' do
+      stub_request(:post, build_url).to_return(status: 401, body: 'unauthorized')
+
+      expect { client.build(**payload) }.to raise_error described_class::Unavailable, /responded with 401/
+      expect(a_request(:post, build_url)).to have_been_made.once
     end
   end
 

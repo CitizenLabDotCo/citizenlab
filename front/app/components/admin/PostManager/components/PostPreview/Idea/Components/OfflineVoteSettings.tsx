@@ -154,8 +154,9 @@ const OfflineVoteSettings = ({
                   }
                 />
               }
-              value={manualVotersAmount ?? undefined}
+              value={manualVotersAmount ?? 0}
               // NumberField commits its value on blur, Enter and the steppers.
+              // An empty field would step to 0 first and lose the first click.
               onChange={(value) => {
                 const amount = toAmount(value);
                 setManualVotersAmount(amount);
@@ -211,7 +212,7 @@ const OfflineVoteSettings = ({
                 }
               />
             }
-            value={manualVotesAmount ?? undefined}
+            value={manualVotesAmount ?? 0}
             isDisabled={votesDisabled}
             description={
               votesDisabled

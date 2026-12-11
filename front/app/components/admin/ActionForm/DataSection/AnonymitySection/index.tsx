@@ -54,6 +54,7 @@ const AnonymitySection = ({ permission, onChange }: Props) => {
   return (
     <Expander
       icon="shield-checkered"
+      panelIcon="eye-off-16"
       title={formatMessage(messages.anonymityInResults)}
       summary={formatMessage(
         DATA_COLLECTION_SUMMARY[attributes.user_data_collection]

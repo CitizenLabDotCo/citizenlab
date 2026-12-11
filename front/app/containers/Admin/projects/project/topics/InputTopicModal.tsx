@@ -6,6 +6,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { Multiloc } from 'typings';
 import { object } from 'yup';
 
+import { InCardContext } from 'design-system/Field';
 import DSModal from 'design-system/Modal';
 
 import { IInputTopicData } from 'api/input_topics/types';
@@ -148,36 +149,39 @@ const InputTopicModal = ({
           onPress: close,
         }}
       >
-        <FormProvider {...methods}>
-          <form
-            onSubmit={submit}
-            data-testid="inputTopicForm"
-            className={styles.form}
-          >
-            <Feedback />
-            <div className={styles.titleRow}>
-              <FormMultilocTextField
-                name="title_multiloc"
-                label={formatMessage(messages.fieldTopicTitle)}
-              />
-              {showEmojiField && (
-                <TopicEmojiField
-                  label={formatMessage(messages.fieldTopicEmoji)}
+        {/* Figma Edit input tag: small grey labels, as in a setting card. */}
+        <InCardContext.Provider value>
+          <FormProvider {...methods}>
+            <form
+              onSubmit={submit}
+              data-testid="inputTopicForm"
+              className={styles.form}
+            >
+              <Feedback />
+              <div className={styles.titleRow}>
+                <FormMultilocTextField
+                  name="title_multiloc"
+                  label={formatMessage(messages.fieldTopicTitle)}
                 />
-              )}
-            </div>
-            <FormMultilocRichTextField
-              name="description_multiloc"
-              label={formatMessage(messages.fieldTopicDescription)}
-              aria-label={formatMessage(messages.fieldTopicDescription)}
-              noImages
-              noLinks
-              noVideos
-              noAlign
-              limitedTextFormatting
-            />
-          </form>
-        </FormProvider>
+                {showEmojiField && (
+                  <TopicEmojiField
+                    label={formatMessage(messages.fieldTopicEmoji)}
+                  />
+                )}
+              </div>
+              <FormMultilocRichTextField
+                name="description_multiloc"
+                label={formatMessage(messages.fieldTopicDescription)}
+                aria-label={formatMessage(messages.fieldTopicDescription)}
+                noImages
+                noLinks
+                noVideos
+                noAlign
+                limitedTextFormatting
+              />
+            </form>
+          </FormProvider>
+        </InCardContext.Provider>
       </DSModal>
     );
   }

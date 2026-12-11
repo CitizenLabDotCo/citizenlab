@@ -5,6 +5,7 @@ import { Dialog, Heading } from 'react-aria-components';
 import { useIntl } from 'utils/cl-intl';
 
 import Button from '../Button';
+import { IconName } from '../Icon';
 import IconButton from '../IconButton';
 
 import messages from './messages';
@@ -18,6 +19,8 @@ export type DialogAction = {
   onPress?: (close: () => void) => void;
   isPending?: boolean;
   isDisabled?: boolean;
+  // Looks disabled but stays focusable, with a tooltip that says why.
+  disabledReason?: ReactNode;
   type?: 'submit';
   form?: string;
   id?: string;
@@ -36,6 +39,11 @@ export type DialogLayoutProps = {
 };
 
 type Props = DialogLayoutProps & {
+  // Controls in the head before the close button, like a record stepper.
+  headActions?: ReactNode;
+  closeIcon?: IconName;
+  // Replaces the title's text style.
+  titleClassName?: string;
   role?: 'dialog' | 'alertdialog';
   // Danger only in an Alert dialog.
   primaryVariant?: 'primary' | 'danger';
@@ -54,6 +62,9 @@ const DialogLayout = ({
   leadingAction,
   showClose = true,
   isCloseDisabled,
+  headActions,
+  closeIcon = 'x-16',
+  titleClassName,
   role = 'dialog',
   primaryVariant = 'primary',
   autoFocusSecondary = false,
@@ -74,7 +85,7 @@ const DialogLayout = ({
         <>
           <div className={styles.head}>
             <div className={styles.heading}>
-              <Heading slot="title" className={styles.title}>
+              <Heading slot="title" className={titleClassName ?? styles.title}>
                 {title}
               </Heading>
               {description && (
@@ -83,9 +94,10 @@ const DialogLayout = ({
                 </p>
               )}
             </div>
+            {headActions}
             {showClose && (
               <IconButton
-                icon="x-16"
+                icon={closeIcon}
                 aria-label={formatMessage(messages.close)}
                 onPress={close}
                 isDisabled={isCloseDisabled}
@@ -112,6 +124,7 @@ const DialogLayout = ({
                   }
                   isPending={secondaryAction.isPending}
                   isDisabled={secondaryAction.isDisabled}
+                  disabledReason={secondaryAction.disabledReason}
                   type={secondaryAction.type}
                   form={secondaryAction.form}
                   id={secondaryAction.id}
@@ -128,6 +141,7 @@ const DialogLayout = ({
                   onPress={() => primaryAction.onPress?.(close)}
                   isPending={primaryAction.isPending}
                   isDisabled={primaryAction.isDisabled}
+                  disabledReason={primaryAction.disabledReason}
                   type={primaryAction.type}
                   form={primaryAction.form}
                   id={primaryAction.id}

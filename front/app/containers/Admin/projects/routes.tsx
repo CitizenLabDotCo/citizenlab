@@ -5,7 +5,9 @@ import * as yup from 'yup';
 import { ideaSortValues } from 'api/ideas/types';
 import { participationMethods } from 'api/phases/types';
 
+import FullPageSpinner from 'components/UI/FullPageSpinner';
 import PageLoading from 'components/UI/PageLoading';
+import FullScreenFallback from 'components/UI/PageLoading/FullScreenFallback';
 
 import Navigate from 'utils/cl-router/Navigate';
 import { parseModuleRoutes, RouteConfiguration } from 'utils/moduleUtils';
@@ -14,6 +16,7 @@ import { createRoute, useParams } from 'utils/router';
 import { adminRoute } from '../routes';
 
 import { projectsIndexSearchSchema } from './all/_shared/searchSchema';
+import WorkspaceLoading from './project/backofficeRedesign/WorkspaceSkeleton/WorkspaceLoading';
 
 const AdminProjectIdeaPreviewIndex = lazy(
   () => import('./AdminProjectIdeaPreviewIndex')
@@ -190,7 +193,9 @@ const projectRoute = createRoute({
   getParentRoute: () => projectsRoute,
   path: '$projectId',
   component: () => (
-    <PageLoading>
+    <PageLoading
+      fallback={<WorkspaceLoading fallback={<FullPageSpinner admin />} />}
+    >
       <AdminProjectsProjectIndex />
     </PageLoading>
   ),
@@ -509,6 +514,7 @@ const phasesSearchSchema = yup.object({
   topics: yup.string().optional(),
   assignee: yup.string().optional(),
   feedback_needed: yup.string().oneOf(['true', 'false']).optional(),
+  content_warnings: yup.string().oneOf(['true']).optional(),
   source: yup.string().oneOf(['online', 'imported']).optional(),
   phase: yup.string().optional(),
   projects: yup.string().optional(),
@@ -558,10 +564,7 @@ const phaseSetupRoute = createRoute({
           .mixed<'access' | 'notifications' | 'moderation'>()
           .oneOf(['access', 'notifications', 'moderation'])
           .optional(),
-        survey_action: yup
-          .mixed<'copy' | 'pdf' | 'excel'>()
-          .oneOf(['copy', 'pdf', 'excel'])
-          .optional(),
+        survey_action: yup.mixed<'copy'>().oneOf(['copy']).optional(),
       })
       .validateSync(search, {
         stripUnknown: true,
@@ -733,7 +736,7 @@ const phaseIdeaFormEditRoute = createRoute({
   getParentRoute: () => projectPhasesRoute,
   path: '$phaseId/form/edit',
   component: () => (
-    <PageLoading>
+    <PageLoading fallback={<FullScreenFallback />}>
       <IdeaFormBuilder />
     </PageLoading>
   ),
@@ -747,7 +750,7 @@ const phaseNativeSurveyFormEditRoute = createRoute({
   ): SurveyFormBuilderSearchParams =>
     surveyFormBuilderSearchSchema.validateSync(search, { stripUnknown: true }),
   component: () => (
-    <PageLoading>
+    <PageLoading fallback={<FullScreenFallback />}>
       <SurveyFormBuilder />
     </PageLoading>
   ),
@@ -771,7 +774,7 @@ const phaseInputImporterRoute = createRoute({
   ): InputImporterSearchParams =>
     inputImporterSearchSchema.validateSync(search, { stripUnknown: true }),
   component: () => (
-    <PageLoading>
+    <PageLoading fallback={<FullScreenFallback />}>
       <InputImporter />
     </PageLoading>
   ),

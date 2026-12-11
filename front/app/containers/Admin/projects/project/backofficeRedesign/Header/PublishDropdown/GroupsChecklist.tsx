@@ -69,15 +69,15 @@ const GroupsChecklist = ({ projectId }: Props) => {
         )}
       </p>
       {groups.data.map((group) => (
-        <div key={group.id} className={styles.groupOption}>
-          <Checkbox
-            isSelected={linkIds.has(group.id)}
-            isDisabled={busy}
-            onChange={() => toggle(group.id)}
-          >
-            {localize(group.attributes.title_multiloc)}
-          </Checkbox>
-        </div>
+        <Checkbox
+          key={group.id}
+          context="menu"
+          isSelected={linkIds.has(group.id)}
+          isDisabled={busy}
+          onChange={() => toggle(group.id)}
+        >
+          {localize(group.attributes.title_multiloc)}
+        </Checkbox>
       ))}
       {(addFailed || deleteFailed) && (
         <Banner tone="error">

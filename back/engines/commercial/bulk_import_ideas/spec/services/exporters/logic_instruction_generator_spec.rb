@@ -372,6 +372,17 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         .to eq '<em>Only answer this question if your answer to Question 3 was one of: <strong>4, 5</strong>.</em>'
     end
 
+    it 'describes options that were not ticked on an answered multiple choice question' do
+      multiselect = create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' })
+      multiselect.insert_at(2)
+      options = multiselect.options.order(:ordering)
+
+      expect(display_instruction(text_field, { 'field' => multiselect.id, 'op' => 'none_of', 'value' => [options.second.id] }))
+        .to eq '<em>Only answer this question if you answered Question 2, but <strong>did not</strong> tick <strong>B</strong>.</em>'
+      expect(display_instruction(page2, { 'field' => multiselect.id, 'op' => 'none_of', 'value' => options.map(&:id) }))
+        .to eq '<em>Only fill in this section if you answered Question 2, but ticked none of: <strong>A, B</strong>.</em>'
+    end
+
     it 'leaves out conditions the form builder does not make' do
       scale = create(:custom_field_linear_scale, resource: custom_form, maximum: 5, title_multiloc: { 'en' => 'How often?' })
       scale.insert_at(2)

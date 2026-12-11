@@ -28,8 +28,14 @@ interface FormFieldsProps {
   actions: FieldActions;
 }
 
-const shouldShowField = (field: IFlatCustomField) =>
-  field.code ? field.enabled : true;
+const shouldShowField = (field: IFlatCustomField) => {
+  if (field.code) {
+    return field.enabled;
+  }
+  // Deleting the questions of a survey keeps them, switched off, so Undo can
+  // restore them. They are not part of the form until then.
+  return field.enabled !== false;
+};
 
 const FormFields = ({
   fields,

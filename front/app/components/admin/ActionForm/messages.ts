@@ -30,6 +30,10 @@ export default defineMessages({
     id: 'app.components.admin.ActionForm.requireUserToSetAPassword2',
     defaultMessage: 'Require users to set a password',
   },
+  requireUserToSetAPassword3: {
+    id: 'app.components.admin.ActionForm.requireUserToSetAPassword3',
+    defaultMessage: 'Require user to set a password',
+  },
   password: {
     id: 'app.components.admin.ActionForm.password3',
     defaultMessage: 'Password',
@@ -71,6 +75,10 @@ export default defineMessages({
   usingPlatformDefaults: {
     id: 'app.components.admin.ActionForm.usingPlatformDefaults',
     defaultMessage: 'Using <link>platform defaults</link>',
+  },
+  overridingPlatformDefaults: {
+    id: 'app.components.admin.ActionForm.overridingPlatformDefaults',
+    defaultMessage: 'Overriding platform defaults',
   },
   override: {
     id: 'app.components.admin.ActionForm.override',
