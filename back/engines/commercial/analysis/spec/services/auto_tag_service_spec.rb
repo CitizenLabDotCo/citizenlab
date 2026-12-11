@@ -76,13 +76,15 @@ RSpec.describe Analysis::AutoTagService do
       expect(parks.reload.ideas_input_topics.map(&:auto?)).to eq [true]
     end
 
-    it 'classifies "by label" into a tag an earlier "fully automated" run made' do
+    # By label can't classify into the analysis tag Fully automated made: the
+    # controller refuses the tag first (name_taken?).
+    it 'marks the tags an earlier "fully automated" run made as taken for "by label"' do
       allow_any_instance_of(Analysis::AutoTaggingMethod::NLPTopic).to receive(:topic_modeling).and_return(%w[Bikes])
       allow_any_instance_of(Analysis::AutoTaggingMethod::Base).to receive(:classify_input_text).and_return('Bikes')
       run!('nlp_topic')
       bikes = project.input_topics.find_by(title_multiloc: { 'en' => 'Bikes' })
 
-      expect(run!('label_classification', topics: [bikes]).status).to eq 'succeeded'
+      expect(described_class.name_taken?(analysis, [bikes])).to be true
     end
 
     it 'learns "by example" from the inputs a manager tagged' do
