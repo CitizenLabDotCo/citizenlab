@@ -62,10 +62,11 @@ type QuestionTarget = {
   controlName?: string;
 };
 
-// Hidden inputs can't take focus: the rating field renders one before its
-// slider.
+// Hidden and disabled inputs can't take focus. The rating field renders a
+// hidden input before its slider, and options past a selection limit are
+// disabled.
 const FOCUSABLE =
-  'input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
+  'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]):not(:disabled)';
 
 // Takes the respondent to a question: focuses its control and scrolls its
 // error into view, or the question itself when it shows no error. The

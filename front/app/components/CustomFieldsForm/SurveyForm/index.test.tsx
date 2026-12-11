@@ -44,7 +44,7 @@ jest.mock('utils/analytics', () => ({
 
 // No server-side draft for anonymous users — intermediate page submits no-op
 let mockDraftIdeaQuery: {
-  data?: { data: { id?: string } };
+  data?: { data: { id?: string; attributes?: Record<string, unknown> } };
   isLoading: boolean;
   isSuccess: boolean;
   isPlaceholderData: boolean;
@@ -726,6 +726,28 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
     await user.click(screen.getByRole('button', { name: /next/i }));
 
     await waitFor(() => expect(screen.getByRole('slider')).toHaveFocus());
+  });
+
+  // An admin can lower the maximum after answers were saved. The options
+  // the respondent didn't pick are then locked, so focus has to skip them.
+  it('focuses a picked option when a saved answer is over the maximum', async () => {
+    const user = userEvent.setup();
+    const noDraft = mockDraftIdeaQuery;
+    mockDraftIdeaQuery = {
+      ...noDraft,
+      data: { data: { attributes: { question_image: ['b', 'c'] } } },
+    };
+    try {
+      renderWithImageQuestion({ maximum: 1 });
+      const checkboxes = await screen.findAllByRole('checkbox');
+      expect(checkboxes[0]).toBeDisabled();
+
+      await user.click(screen.getByRole('button', { name: /next/i }));
+
+      await waitFor(() => expect(checkboxes[1]).toHaveFocus());
+    } finally {
+      mockDraftIdeaQuery = noDraft;
+    }
   });
 
   it('still moves on when the selection is within the maximum', async () => {

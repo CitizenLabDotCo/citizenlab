@@ -63,6 +63,56 @@ describe('MultiSelect', () => {
       expect(screen.getByText('Error message')).toBeInTheDocument();
     });
   });
+  describe('with a maximum', () => {
+    const LimitedForm = ({
+      deferValidation,
+    }: {
+      deferValidation?: boolean;
+    }) => {
+      const methods = useForm({
+        resolver: yupResolver(
+          object({ multiSelect: array().max(1, 'Too many') })
+        ),
+      });
+      return (
+        <FormProvider {...methods}>
+          <form>
+            <MultiSelect
+              name="multiSelect"
+              options={[
+                { label: '1', value: '1' },
+                { label: '2', value: '2' },
+              ]}
+              label="multiSelect"
+              deferValidation={deferValidation}
+            />
+          </form>
+        </FormProvider>
+      );
+    };
+
+    const pickBoth = () => {
+      selectEvent.openMenu(screen.getByLabelText(/multiSelect/i));
+      fireEvent.click(screen.getByText('1'));
+      selectEvent.openMenu(screen.getByLabelText(/multiSelect/i));
+      fireEvent.click(screen.getByText('2'));
+    };
+
+    // The widget builder never submits, so this is where its errors show.
+    it('validates on change by default', async () => {
+      render(<LimitedForm />);
+      pickBoth();
+      expect(await screen.findByText('Too many')).toBeInTheDocument();
+    });
+
+    it('does not validate on change when validation is deferred', async () => {
+      render(<LimitedForm deferValidation />);
+      pickBoth();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(screen.queryByText('Too many')).not.toBeInTheDocument();
+    });
+  });
+
   it('shows API validation error when there is one', async () => {
     const FormWithAPIError = () => {
       const methods = useForm();

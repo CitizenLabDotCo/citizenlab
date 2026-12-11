@@ -54,6 +54,9 @@ const MultiSelectField = ({
           scrollErrorIntoView={scrollErrorIntoView}
           disabled={disabled}
           aria-required={question.required}
+          // A minimum checked on every change would show an error, and
+          // scroll to it, while people are choosing.
+          deferValidation
         />
       ) : (
         <CheckboxMultiSelect
