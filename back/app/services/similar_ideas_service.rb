@@ -38,6 +38,9 @@ class SimilarIdeasService
   end
 
   def upsert_embedding!(text, embedded_attributes)
+    # The multiloc can resolve to nil (e.g. an empty multiloc), in which case there is nothing to embed.
+    return if text.blank?
+
     embeddings_similarity = idea.embeddings_similarities.find_or_initialize_by(embedded_attributes:)
     embedding = CohereMultilingualEmbeddings.new.embedding(text)
     embeddings_similarity.embedding = embedding
@@ -47,6 +50,9 @@ class SimilarIdeasService
   private
 
   def similar_by_text_attribute(text, embedded_attributes, distance_threshold, scope: nil)
+    # A multiloc that is present can still resolve to no text (e.g. { en: nil }).
+    return EmbeddingsSimilarity.none if text.blank?
+
     # Watch out when editing the code of this method! Make sure the HNSW index is used.
     # https://www.notion.so/govocal/Research-Duplicate-Detection-1a19663b7b268080b211fdbd88ca2cd2?pvs=4#1a19663b7b2680a7a8d4fee6988baf0a
 
