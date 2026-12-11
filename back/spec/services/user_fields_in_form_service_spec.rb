@@ -400,12 +400,14 @@ describe UserFieldsInFormService do
       let!(:form_end) { create(:custom_field_form_end_page, resource: custom_form) }
 
       before do
-        select_field.update!(logic: { 'rules' => [
-          { 'if' => select_field.options.first.id, 'goto_page_id' => form_end.id },
-          { 'if' => 'any_other_answer', 'goto_page_id' => page2.id }
-        ] })
-        page1.update!(logic: { 'next_page_id' => form_end.id })
-        page2.update!(logic: { 'next_page_id' => form_end.id })
+        store_field_logic(page1, {
+          'jumps' => [
+            jump(select_field, :one_of, [select_field.options.first.id], goto: 'end'),
+            jump(select_field, :none_of, [select_field.options.first.id], goto: page2)
+          ],
+          'next' => 'end'
+        })
+        store_field_logic(page2, { 'next' => 'end' })
       end
 
       def add_user_fields
@@ -422,9 +424,9 @@ describe UserFieldsInFormService do
           fields = add_user_fields
           user_page = fields.find { |field| field.key == 'user_page' }
 
-          expect(fields.find { |field| field.id == select_field.id }.logic['rules'].pluck('goto_page_id')).to eq [form_end.id, page2.id]
-          expect(fields.find { |field| field.id == page1.id }.logic).to eq('next_page_id' => form_end.id)
-          expect(FormLogic.compile(fields)['pages'].find { |page| page['id'] == page1.id }['jumps'].pluck('goto'))
+          expect(fields.find { |field| field.id == page1.id }.logic['jumps'].pluck('goto')).to eq ['end', page2.id]
+          expect(fields.find { |field| field.id == page1.id }.logic['next']).to eq 'end'
+          expect(FormLogic.walker(fields).pages.find { |page| page.id == page1.id }.jumps.pluck('goto'))
             .to eq [user_page.id, page2.id]
         end
 
@@ -432,7 +434,7 @@ describe UserFieldsInFormService do
           fields = add_user_fields
           fields.find { |field| field.id == page1.id }.save!
 
-          expect(page1.reload.logic).to eq('next_page_id' => form_end.id)
+          expect(page1.reload.logic['next']).to eq 'end'
         end
 
         it 'gives the user page the same id every time' do
@@ -466,7 +468,7 @@ describe UserFieldsInFormService do
           fields = add_user_fields
 
           expect(fields.pluck(:key)).not_to include('user_page')
-          expect(fields.find { |field| field.id == page1.id }.logic).to eq('next_page_id' => form_end.id)
+          expect(fields.find { |field| field.id == page1.id }.logic['next']).to eq 'end'
         end
       end
     end

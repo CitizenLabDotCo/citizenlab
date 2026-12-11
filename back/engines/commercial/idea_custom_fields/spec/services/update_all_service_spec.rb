@@ -56,7 +56,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
     def save(new_page_id)
       described_class.new(custom_form, user, custom_fields: [
-        { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, logic: { next_page_id: new_page_id } },
+        { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, logic: { next: new_page_id } },
         { id: new_page_id, input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
         { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
       ].map(&:with_indifferent_access)).update_all
@@ -69,7 +69,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
       expect(result).to be_success
       expect(CustomField.find(new_page_id)).to have_attributes(resource: custom_form, title_multiloc: { 'en' => 'New page' })
-      expect(page.reload.logic).to eq({ 'next_page_id' => new_page_id })
+      expect(page.reload.logic).to eq({ 'next' => new_page_id })
     end
 
     it 'rejects the id of a field in another form' do
@@ -92,15 +92,53 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
       expect(result.errors).to eq({ '1' => { id: [{ error: 'invalid' }] } })
     end
+  end
 
-    it 'rejects a temp_id on a field' do
-      result = described_class.new(custom_form, user, custom_fields: [
+  describe 'new options and matrix statements' do
+    let(:phase) { create(:native_survey_phase) }
+    let!(:custom_form) { create(:custom_form, participation_context: phase) }
+    let!(:page) { create(:custom_field_page, resource: custom_form) }
+    let!(:select) { create(:custom_field_select, resource: custom_form) }
+    let!(:matrix) { create(:custom_field_matrix_linear_scale, resource: custom_form) }
+    let!(:end_page) { create(:custom_field_form_end_page, resource: custom_form) }
+    let(:user) { create(:admin) }
+
+    def save(option: {}, statement: {})
+      described_class.new(custom_form, user, custom_fields: [
         { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc },
-        { temp_id: 'TEMP-ID-PAGE', input_type: 'page', page_layout: 'default', title_multiloc: { 'en' => 'New page' } },
+        { id: select.id, input_type: 'select', title_multiloc: select.title_multiloc, options: [{ title_multiloc: { 'en' => 'New' }, **option }] },
+        {
+          id: matrix.id, input_type: 'matrix_linear_scale', title_multiloc: matrix.title_multiloc,
+          matrix_statements: [{ title_multiloc: { 'en' => 'New' }, **statement }]
+        },
         { id: end_page.id, input_type: 'page', page_layout: 'default', key: 'form_end', title_multiloc: end_page.title_multiloc }
       ].map(&:with_indifferent_access)).update_all
+    end
 
-      expect(result.errors).to eq({ '1' => { temp_id: [{ error: 'unsupported' }] } })
+    it 'creates them with the ids they were sent' do
+      option_id = SecureRandom.uuid
+      statement_id = SecureRandom.uuid
+
+      result = save(option: { id: option_id }, statement: { id: statement_id })
+
+      expect(result).to be_success
+      expect(select.reload.options.sole.id).to eq option_id
+      expect(matrix.reload.matrix_statements.sole.id).to eq statement_id
+    end
+
+    it 'creates them with a new id when they are sent without one' do
+      expect(save).to be_success
+      expect(select.reload.options.sole.title_multiloc).to eq('en' => 'New')
+      expect(matrix.reload.matrix_statements.sole.title_multiloc).to eq('en' => 'New')
+    end
+
+    it 'rejects ids that are taken or not a uuid' do
+      result = save(option: { id: create(:custom_field_option).id }, statement: { id: 'statement-1' })
+
+      expect(result.errors).to eq({
+        '1' => { options: { '0' => { id: [{ error: 'taken' }] } } },
+        '2' => { statements: { '0' => { id: [{ error: 'invalid' }] } } }
+      })
     end
   end
 
@@ -118,8 +156,12 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       { id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc, key: page.key, logic: logic }
     end
 
-    def select_params(options, logic)
-      { id: select.id, input_type: 'select', title_multiloc: select.title_multiloc, options: options, logic: logic }
+    def select_params(options)
+      { id: select.id, input_type: 'select', title_multiloc: select.title_multiloc, options: options }
+    end
+
+    def current_options
+      select.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } }
     end
 
     def save(fields)
@@ -128,64 +170,172 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
     it 'writes the saved logic as rows, with new options' do
       option = select.options.first
-      old_option_ids = select.options.pluck(:id)
+      new_option_id = SecureRandom.uuid
       result = save([
-        page_params(page1, { next_page_id: page2.id }),
-        select_params(
-          [{ id: option.id, title_multiloc: option.title_multiloc }, { temp_id: 'TEMP-1', title_multiloc: { 'en' => 'New' } }],
-          { rules: [{ if: option.id, goto_page_id: page3.id }, { if: 'TEMP-1', goto_page_id: end_page.id }] }
-        ),
+        page_params(page1, {
+          jumps: [
+            { when: { field: select.id, op: 'one_of', value: [new_option_id] }, goto: 'end' },
+            { when: { field: select.id, op: 'one_of', value: [option.id] }, goto: page3.id }
+          ],
+          next: page2.id
+        }),
+        select_params([{ id: option.id, title_multiloc: option.title_multiloc }, { id: new_option_id, title_multiloc: { 'en' => 'New' } }]),
         page_params(page2), page_params(page3), page_params(end_page)
       ])
 
       expect(result).to be_success
-      new_option = select.reload.options.where.not(id: old_option_ids).sole
       expect(FormLogic::Store.read(custom_form)).to eq(page1.id => {
         'jumps' => [
-          { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option.id] }, 'goto' => end_page.id },
+          { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] }, 'goto' => 'end' },
           { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => page3.id }
         ],
         'next' => page2.id
       })
-      expect(FormLogic::StoreCheck.diff(custom_form)).to be_nil
     end
 
     it 'deletes a page, a question and an option that rows refer to in one save' do
       option = select.options.first
-      select.update!(logic: { rules: [{ if: option.id, goto_page_id: page3.id }] })
-      page2.update!(logic: { next_page_id: page3.id })
-      FormLogic::Store.sync_from_stored!(custom_form)
+      store_field_logic(page1, { 'jumps' => [jump(select, :one_of, [option.id], goto: page3)] })
+      store_field_logic(page2, { 'next' => page3.id })
 
       result = save([page_params(page1), page_params(page2), page_params(end_page)])
 
       expect(result).to be_success
       expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
-      expect(FormLogic::StoreCheck.diff(custom_form)).to be_nil
     end
 
-    it 'saves the form and reports to Sentry when writing the rows fails' do
-      allow(FormLogic::Store).to receive(:sync_from_stored!).and_raise(ArgumentError, 'boom')
-      expect(ErrorReporter).to receive(:report).with(
-        an_instance_of(FormLogic::Store::ShadowSyncFailed).and(having_attributes(cause: an_instance_of(ArgumentError))),
-        extra: { form_id: custom_form.id }
-      )
+    it 'keeps the logic of a field sent without logic' do
+      store_field_logic(page1, { 'next' => page3.id })
+      params = page_params(page1).except(:logic)
 
       result = save([
-        page_params(page1, { next_page_id: page2.id }), select_params(select.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } }, {}),
+        params, select_params(current_options),
         page_params(page2), page_params(page3), page_params(end_page)
       ])
 
       expect(result).to be_success
-      expect(page1.reload.logic).to eq('next_page_id' => page2.id)
+      expect(page1.reload.logic).to eq({ 'next' => page3.id })
     end
 
     it 'writes no rows when the logic is invalid' do
       result = save([
-        page_params(page1), select_params(select.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } }, {}),
-        page_params(page2, { next_page_id: page1.id }), page_params(page3), page_params(end_page)
+        page_params(page1), select_params(current_options),
+        page_params(page2, { next: page1.id }), page_params(page3), page_params(end_page)
       ])
 
       expect(result).not_to be_success
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+    end
+  end
+
+  describe 'display conditions' do
+    let(:phase) { create(:native_survey_phase) }
+    let!(:custom_form) { create(:custom_form, participation_context: phase) }
+    let!(:page1) { create(:custom_field_page, resource: custom_form) }
+    let!(:select) { create(:custom_field_select, :with_options, resource: custom_form) }
+    let!(:text) { create(:custom_field_text, resource: custom_form) }
+    let!(:page2) { create(:custom_field_page, resource: custom_form) }
+    let!(:end_page) { create(:custom_field_form_end_page, resource: custom_form) }
+    let(:user) { create(:admin) }
+
+    before { SettingsService.new.activate_feature!('advanced_survey_logic') }
+
+    def params(field, logic = {})
+      { id: field.id, input_type: field.input_type, title_multiloc: field.title_multiloc, key: field.key, logic: logic }
+        .tap { |p| p[:page_layout] = 'default' if field.page? }
+    end
+
+    def select_params(logic = {}, extra_options: [])
+      params(select, logic).merge(options: select.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } } + extra_options)
+    end
+
+    def save(fields)
+      described_class.new(custom_form, user, custom_fields: fields.map(&:with_indifferent_access)).update_all
+    end
+
+    it 'saves display conditions on a question of any type and on a page, also on a new option' do
+      option = select.options.first
+      new_option_id = SecureRandom.uuid
+      result = save([
+        params(page1, { jumps: [{ when: { field: select.id, op: 'one_of', value: [option.id] }, goto: 'end' }] }),
+        select_params(extra_options: [{ id: new_option_id, title_multiloc: { 'en' => 'New' } }]),
+        params(text, { display: { field: select.id, op: 'one_of', value: [new_option_id] } }),
+        params(page2, { display: { field: text.id, op: 'present' } }),
+        params(end_page)
+      ])
+
+      expect(result).to be_success
+      expect(FormLogic::Store.read(custom_form)).to eq(
+        page1.id => { 'jumps' => [{ 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => 'end' }] },
+        text.id => { 'display' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] } },
+        page2.id => { 'display' => { 'field' => text.id, 'op' => 'present' } }
+      )
+      expect(text.reload.logic).to eq('display' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] })
+    end
+
+    it 'saves a display condition on options that were not ticked on a multiple choice question' do
+      multiselect = create(:custom_field_multiselect, :with_options, resource: custom_form)
+      condition = { 'field' => multiselect.id, 'op' => 'none_of', 'value' => [multiselect.options.first.id] }
+      multiselect_params = params(multiselect).merge(options: multiselect.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } })
+
+      result = save([params(page1), select_params, multiselect_params, params(text, { display: condition }), params(page2), params(end_page)])
+
+      expect(result).to be_success
+      expect(text.reload.logic).to eq('display' => condition)
+    end
+
+    it 'refuses display conditions the builder cannot show, and saves nothing' do
+      result = save([
+        params(page1), select_params,
+        params(text, { display: { any: [{ field: select.id, op: 'present' }, { field: select.id, op: 'absent' }] } }),
+        params(page2, { display: { field: select.id, op: 'contains_other_than', value: [select.options.first.id] } }),
+        params(end_page)
+      ])
+
+      expect(result.errors).to include(
+        '2' => { logic: [{ error: :unsupported_condition, path: 'display' }] },
+        '3' => { logic: include({ error: :unsupported_operator, path: 'display', value: 'contains_other_than' }) }
+      )
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+    end
+
+    it 'removes a display condition that is no longer sent' do
+      store_field_logic(text, { display: { field: select.id, op: 'present' } })
+
+      result = save([params(page1), select_params, params(text), params(page2), params(end_page)])
+
+      expect(result).to be_success
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+    end
+
+    it 'returns what is wrong with a display condition by field index, and saves nothing' do
+      result = save([
+        params(page1), select_params({ display: { field: text.id, op: 'present' } }),
+        params(text), params(page2), params(end_page)
+      ])
+
+      expect(result.errors).to include('1' => { logic: [{ error: :source_after_target, path: 'display', value: text.id }] })
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+    end
+
+    it 'drops display conditions when advanced survey logic is off' do
+      store_field_logic(text, { display: { field: select.id, op: 'present' } })
+      SettingsService.new.deactivate_feature!('advanced_survey_logic')
+
+      result = save([params(page1), select_params, params(text, { display: { field: select.id, op: 'absent' } }), params(page2), params(end_page)])
+
+      expect(result).to be_success
+      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+    end
+
+    it 'drops display conditions in a form of a method without logic' do
+      without_logic = ParticipationMethod::NativeSurvey.new(phase)
+      allow(without_logic).to receive(:supports_form_logic?).and_return(false)
+      allow(ParticipationMethod::NativeSurvey).to receive(:new).and_return(without_logic)
+
+      result = save([params(page1), select_params, params(text, { display: { field: select.id, op: 'present' } }), params(page2), params(end_page)])
+
+      expect(result).to be_success
       expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
     end
   end

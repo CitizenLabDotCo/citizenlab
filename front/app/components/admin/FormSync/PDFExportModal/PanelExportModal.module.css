@@ -1,0 +1,24 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+  margin: 0;
+  padding-left: var(--gv-space-16);
+}
+
+/* The checkbox with its explanation under the label. */
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+}
+
+.option > :last-child {
+  padding-left: var(--gv-space-24);
+}

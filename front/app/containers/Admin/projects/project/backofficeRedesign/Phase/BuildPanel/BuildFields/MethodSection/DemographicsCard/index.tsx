@@ -4,9 +4,7 @@ import useEvents from 'api/events/useEvents';
 import { Action, IPhasePermissionAction } from 'api/permissions/types';
 import usePhasePermissions from 'api/phase_permissions/usePhasePermissions';
 
-import { useIntl } from 'utils/cl-intl';
-
-import PanelField from '../../../PanelField';
+import { FormattedMessage, useIntl } from 'utils/cl-intl';
 
 import DemographicsModal from './DemographicsModal';
 import DemographicsSummary from './DemographicsSummary';
@@ -56,18 +54,27 @@ const DemographicsCard = ({
 
   if (actions.length === 0) return null;
 
+  const notAsked =
+    permissions?.data.find(({ attributes }) => attributes.action === actions[0])
+      ?.attributes.custom_fields_behavior === 'disabled';
+
   const label = formatMessage(
     surveyForm ? messages.demographicQuestions : messages.collectDemographicData
   );
 
   return (
     <>
-      <PanelField
-        reviewKey="demographics"
+      <DemographicsSummary
+        phaseId={phaseId}
+        action={actions[0]}
+        notAsked={notAsked}
         label={label}
-        // The summary follows the phase's main action, sorted first.
-        action={<DemographicsSummary phaseId={phaseId} action={actions[0]} />}
-        button={{ icon: 'chevron-right', onClick: () => setOpened(true) }}
+        labelTooltip={
+          surveyForm ? undefined : (
+            <FormattedMessage {...messages.collectDemographicDataTooltip} />
+          )
+        }
+        onOpen={() => setOpened(true)}
       />
       <DemographicsModal
         phaseId={phaseId}

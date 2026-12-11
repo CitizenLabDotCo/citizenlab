@@ -17,9 +17,8 @@ RSpec.describe FormLogic::SubmissionGuard do
   # p1: colour (red skips p2); p2: why (required); p3: brand (only shown for blue), title
   let(:fields) do
     [
-      page('p1', 'logic' => {}),
-      question('colour', options: %w[red blue other], required: true,
-        'logic' => { 'rules' => [{ 'if' => 'red-id', 'goto_page_id' => 'p3-id' }] }),
+      page('p1', 'logic' => { 'jumps' => [{ 'when' => { 'field' => 'colour-id', 'op' => 'one_of', 'value' => %w[red-id] }, 'goto' => 'p3-id' }] }),
+      question('colour', options: %w[red blue other], required: true),
       page('p2'),
       question('why', 'text', required: true),
       page('p3'),
@@ -29,9 +28,10 @@ RSpec.describe FormLogic::SubmissionGuard do
     ]
   end
   let(:logic) do
-    FormLogic::LegacyNormalizer.new(fields).call.logic.merge(
+    {
+      'p1-id' => fields.first.logic,
       'brand-id' => { 'display' => { 'field' => 'colour-id', 'op' => 'one_of', 'value' => %w[blue-id] } }
-    )
+    }
   end
 
   def guard(mode: :enforce) = described_class.new(fields, logic: logic, mode: mode)
@@ -123,7 +123,7 @@ RSpec.describe FormLogic::SubmissionGuard do
     end
   end
 
-  it 'normalizes the stored logic when no logic is given' do
+  it "uses the fields' own logic when no logic is given" do
     result = described_class.new(fields, mode: :enforce).call({ 'colour' => 'red', 'why' => 'x', 'brand' => 'b' }, publishing: false)
 
     expect(result.values).to eq('colour' => 'red', 'brand' => 'b')

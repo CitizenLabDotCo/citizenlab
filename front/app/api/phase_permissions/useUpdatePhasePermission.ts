@@ -15,11 +15,18 @@ const updatePhasePermission = ({
   phaseId,
   action,
   permission,
+  overrideInherited,
+  demographicQuestions,
 }: UpdatePermissionParams) =>
   fetcher<IPermission>({
     path: `/phases/${phaseId}/permissions/${action}`,
     action: 'patch',
-    body: { permissionId, permission },
+    body: {
+      permissionId,
+      permission,
+      override_inherited: overrideInherited,
+      demographic_questions: demographicQuestions,
+    },
   });
 
 const useUpdatePhasePermission = () => {

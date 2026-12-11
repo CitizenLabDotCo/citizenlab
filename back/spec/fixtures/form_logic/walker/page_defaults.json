@@ -3,30 +3,33 @@
   "cases": [
     {
       "description": "next skips pages",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q1"], "next": "p3"},
-          {"id": "p2", "fields": ["q2"]},
-          {"id": "p3", "fields": ["q3"]},
-          {"id": "p4", "fields": ["q4"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"next": "p3"}},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
         ]
       },
       "answers": {"q2": "stale"},
-      "expected": {
-        "path": ["p1", "p3", "p4"],
-        "visible_ids": ["q1", "q3", "q4"],
-        "required_ids": [],
-        "answers": {}
-      }
+      "expected": {"path": ["p1", "p3", "p4"], "visible_ids": ["q1", "q3", "q4"], "required_ids": [], "answers": {}}
     },
     {
       "description": "next can go to the last page",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q1"], "next": "p4"},
-          {"id": "p2", "fields": ["q2"]},
-          {"id": "p3", "fields": ["q3"]},
-          {"id": "p4", "fields": ["q4"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"next": "p4"}},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
         ]
       },
       "answers": {},
@@ -34,12 +37,16 @@
     },
     {
       "description": "next null means the following page",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q1"], "next": null},
-          {"id": "p2", "fields": ["q2"]},
-          {"id": "p3", "fields": ["q3"]},
-          {"id": "p4", "fields": ["q4"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
         ]
       },
       "answers": {},
@@ -52,12 +59,16 @@
     },
     {
       "description": "a missing next means the following page",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q1"]},
-          {"id": "p2", "fields": ["q2"]},
-          {"id": "p3", "fields": ["q3"]},
-          {"id": "p4", "fields": ["q4"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
         ]
       },
       "answers": {},
@@ -70,12 +81,16 @@
     },
     {
       "description": "next end stops after the page",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q1"], "next": "end"},
-          {"id": "p2", "fields": ["q2"]},
-          {"id": "p3", "fields": ["q3"]},
-          {"id": "p4", "fields": ["q4"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"next": "end"}},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
         ]
       },
       "answers": {"q2": 1},
@@ -83,12 +98,16 @@
     },
     {
       "description": "next end on a later page",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q1"]},
-          {"id": "p2", "fields": ["q2"], "next": "end"},
-          {"id": "p3", "fields": ["q3"]},
-          {"id": "p4", "fields": ["q4"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page", "logic": {"next": "end"}},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
         ]
       },
       "answers": {},
@@ -96,12 +115,16 @@
     },
     {
       "description": "next to the following page is the same as no next",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q1"], "next": "p2"},
-          {"id": "p2", "fields": ["q2"]},
-          {"id": "p3", "fields": ["q3"]},
-          {"id": "p4", "fields": ["q4"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"next": "p2"}},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
         ]
       },
       "answers": {},
@@ -114,12 +137,16 @@
     },
     {
       "description": "chained defaults",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q1"], "next": "p3"},
-          {"id": "p2", "fields": ["q2"]},
-          {"id": "p3", "fields": ["q3"], "next": "end"},
-          {"id": "p4", "fields": ["q4"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"next": "p3"}},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page", "logic": {"next": "end"}},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
         ]
       },
       "answers": {},
@@ -127,12 +154,16 @@
     },
     {
       "description": "next to the page itself ends the walk",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q1"]},
-          {"id": "p2", "fields": ["q2"], "next": "p2"},
-          {"id": "p3", "fields": ["q3"]},
-          {"id": "p4", "fields": ["q4"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page", "logic": {"next": "p2"}},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
         ]
       },
       "answers": {},
@@ -140,30 +171,33 @@
     },
     {
       "description": "next to an earlier page ends the walk",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q1"]},
-          {"id": "p2", "fields": ["q2"]},
-          {"id": "p3", "fields": ["q3"], "next": "p1"},
-          {"id": "p4", "fields": ["q4"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page", "logic": {"next": "p1"}},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
         ]
       },
       "answers": {},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q1", "q2", "q3"],
-        "required_ids": [],
-        "answers": {}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q1", "q2", "q3"], "required_ids": [], "answers": {}}
     },
     {
       "description": "next to an unknown page ends the walk",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q1"], "next": "nope"},
-          {"id": "p2", "fields": ["q2"]},
-          {"id": "p3", "fields": ["q3"]},
-          {"id": "p4", "fields": ["q4"]}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"next": "nope"}},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
         ]
       },
       "answers": {},
@@ -171,30 +205,52 @@
     },
     {
       "description": "next on the last page is ignored",
-      "program": {"pages": [{"id": "p1", "fields": ["q1"]}, {"id": "p2", "fields": ["q2"], "next": "p1"}]},
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "q1", "input_type": "text"},
+          {"id": "p2", "input_type": "page", "logic": {"next": "p1"}},
+          {"id": "q2", "input_type": "text"}
+        ]
+      },
       "answers": {},
       "expected": {"path": ["p1", "p2"], "visible_ids": ["q1", "q2"], "required_ids": [], "answers": {}}
     },
     {
       "description": "a page whose id is end can never be jumped to",
-      "program": {"pages": [{"id": "p1", "next": "end"}, {"id": "end", "fields": ["q"]}]},
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"next": "end"}},
+          {"id": "end", "input_type": "page"},
+          {"id": "q", "input_type": "text"}
+        ]
+      },
       "answers": {"q": 1},
       "expected": {"path": ["p1"], "visible_ids": [], "required_ids": [], "answers": {}}
     },
     {
       "description": "a page whose id is end is still reached in order",
-      "program": {"pages": [{"id": "p1"}, {"id": "end", "fields": ["q"]}]},
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "end", "input_type": "page"},
+          {"id": "q", "input_type": "text"}
+        ]
+      },
       "answers": {"q": 1},
       "expected": {"path": ["p1", "end"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": 1}}
     },
     {
       "description": "duplicate page ids: the last one wins as a target",
-      "program": {
-        "pages": [
-          {"id": "a", "next": "b"},
-          {"id": "b", "fields": ["x"]},
-          {"id": "c", "fields": ["y"]},
-          {"id": "b", "fields": ["z"]}
+      "form": {
+        "fields": [
+          {"id": "a", "input_type": "page", "logic": {"next": "b"}},
+          {"id": "b", "input_type": "page"},
+          {"id": "x", "input_type": "text"},
+          {"id": "c", "input_type": "page"},
+          {"id": "y", "input_type": "text"},
+          {"id": "b", "input_type": "page"},
+          {"id": "z", "input_type": "text"}
         ]
       },
       "answers": {},

@@ -1,10 +1,11 @@
-import React, { ReactNode, useId, useRef } from 'react';
+import React, { ReactNode, useContext, useId, useRef } from 'react';
 
 import { Radio as AriaRadio } from 'react-aria-components';
 
 import { useRegisterReasonKey } from '../disabledReason/reasonKeys';
 import ReasonTooltip from '../disabledReason/ReasonTooltip';
 import useAriaDisabledInput from '../disabledReason/useAriaDisabledInput';
+import { InCardContext } from '../Field';
 
 import styles from './RadioGroup.module.css';
 import '../tokens.css';
@@ -21,6 +22,8 @@ type RadioProps = {
 // Only used inside a RadioGroup.
 const Radio = ({ value, children, isDisabled, disabledReason }: RadioProps) => {
   const hasReason = !!disabledReason;
+  // Figma Forms/Radio: the label is 12/16 inside a card, 13/20 elsewhere.
+  const inCard = useContext(InCardContext);
   const reasonId = useId();
   const rootRef = useRef<HTMLLabelElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -31,7 +34,9 @@ const Radio = ({ value, children, isDisabled, disabledReason }: RadioProps) => {
     <AriaRadio
       ref={rootRef}
       inputRef={inputRef}
-      className={`${styles.radio} ${hasReason ? styles.withReason : ''}`}
+      className={`${styles.radio} ${inCard ? styles.inCard : styles.regular} ${
+        hasReason ? styles.withReason : ''
+      }`}
       value={value}
       isDisabled={isDisabled && !hasReason}
       aria-describedby={hasReason ? reasonId : undefined}

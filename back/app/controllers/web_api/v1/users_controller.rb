@@ -25,8 +25,7 @@ class WebApi::V1::UsersController < ApplicationController
     # Filter by project participants
     if params[:project].present?
       # Block access to project participants list if private_attributes_in_export is disabled
-      private_attributes_in_export = AppConfiguration.instance.settings['core']['private_attributes_in_export'] != false
-      raise ActiveRecord::RecordNotFound unless private_attributes_in_export
+      raise ActiveRecord::RecordNotFound unless AppConfiguration.instance.private_attributes_in_export?
 
       project = Project.find(params[:project])
       participant_ids = ParticipantsService.new.project_participants(project).pluck(:id)
@@ -123,6 +122,18 @@ class WebApi::V1::UsersController < ApplicationController
 
     token = IntercomMessengerTokenService.new.token(current_user)
     render json: raw_json({ token: })
+  end
+
+  # "Not now" to the invitation to try an early access feature.
+  def decline_early_access
+    @user = current_user
+    authorize @user, :decline_early_access?
+
+    if @user.decline_early_access(params.require(:feature))
+      render json: WebApi::V1::UserSerializer.new(@user, params: jsonapi_serializer_params).serializable_hash
+    else
+      render json: { errors: @user.errors.details }, status: :unprocessable_entity
+    end
   end
 
   def userjot_identity

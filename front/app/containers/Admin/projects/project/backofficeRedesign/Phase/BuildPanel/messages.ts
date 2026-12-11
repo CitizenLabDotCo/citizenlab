@@ -1,9 +1,9 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  savedSurveyQuestions: {
-    id: 'app.containers.Admin.projects.project.savedSurveyQuestions',
-    defaultMessage: 'Questions added',
+  surveyQuestions: {
+    id: 'app.containers.Admin.projects.project.surveyQuestions',
+    defaultMessage: 'Survey questions',
   },
   deleteSurveyQuestions: {
     id: 'app.containers.Admin.projects.project.deleteSurveyQuestions',
@@ -71,19 +71,14 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.switchConfirm',
     defaultMessage: 'Change',
   },
-  savingAndOpening: {
-    id: 'app.containers.Admin.projects.project.savingAndOpeningSurvey',
-    defaultMessage: 'Saving the phase and opening your selection…',
-  },
-  waitingForAttachment: {
-    id: 'app.containers.Admin.projects.project.waitingForSurveyAttachment',
+  addQuestionsLead: {
+    id: 'app.containers.Admin.projects.project.addQuestionsLead',
     defaultMessage:
-      'Wait for the attachment to finish uploading before continuing.',
+      'Build the survey from scratch, or reuse one you ran before.',
   },
-  surveySetupLead: {
-    id: 'app.containers.Admin.projects.project.surveySetupLead',
-    defaultMessage:
-      'Build the survey, or bring in responses you collected offline.',
+  editSurveyLead: {
+    id: 'app.containers.Admin.projects.project.editSurveyLead',
+    defaultMessage: 'Edit the questions, or delete them to start over.',
   },
   startFromScratch: {
     id: 'app.containers.Admin.projects.project.startFromScratch',
@@ -96,9 +91,5 @@ export default defineMessages({
   usePreviousSurveyTooltip: {
     id: 'app.containers.Admin.projects.project.usePreviousSurveyTooltip',
     defaultMessage: 'Reuse the questions from a survey you ran before',
-  },
-  importResponses: {
-    id: 'app.containers.Admin.projects.project.importResponses',
-    defaultMessage: 'Import responses you already have',
   },
 });

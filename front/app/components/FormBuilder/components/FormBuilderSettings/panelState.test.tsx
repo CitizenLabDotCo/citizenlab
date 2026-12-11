@@ -103,7 +103,10 @@ const Harness = ({
 }: HarnessProps) => {
   const { formatMessage } = useIntl();
   const schema = useMemo(
-    () => createValidationSchema(formatMessage),
+    () =>
+      createValidationSchema(formatMessage, {
+        displayConditionsEnabled: true,
+      }),
     [formatMessage]
   );
   const [fields, setFields] = useState(initialFields);
@@ -115,6 +118,7 @@ const Harness = ({
     <FormBuilderSettings
       field={field}
       fields={fields}
+      onFieldsChange={setFields}
       onChange={(id, change) => {
         onChange(id, typeof change === 'function' ? change(field) : change);
         setFields((fields) =>
@@ -200,15 +204,19 @@ describe('FormBuilderSettings state', () => {
     });
 
     expect(onChange).toHaveBeenLastCalledWith(fields[0].id, {
-      logic: { next_page_id: 'page-3' },
+      logic: { next: 'page-3' },
     });
   });
 
-  it('reports a rule for an option that was just added', () => {
+  it("stores a rule for an option that was just added on the question's page", () => {
     const fields = makeFields();
+    let latestFields = fields;
     const { onChange, rerender } = renderPanel({
       initialFields: fields,
       id: fields[2].id,
+      onRender: (rendered) => {
+        latestFields = rendered;
+      },
     });
 
     const addAnswer = document.querySelector('[data-cy="e2e-add-answer"]');
@@ -230,10 +238,15 @@ describe('FormBuilderSettings state', () => {
     const optionChanges = onChange.mock.calls
       .map(([, changes]) => changes.options)
       .filter(Boolean);
-    const newOptionTempId = optionChanges[optionChanges.length - 1][2].temp_id;
-    expect(newOptionTempId).toEqual(expect.any(String));
-    expect(onChange).toHaveBeenLastCalledWith(fields[2].id, {
-      logic: { rules: [{ if: newOptionTempId, goto_page_id: 'page-3' }] },
+    const newOptionId = optionChanges[optionChanges.length - 1][2].id;
+    expect(newOptionId).toEqual(expect.any(String));
+    expect(latestFields[0].logic).toEqual({
+      jumps: [
+        {
+          when: { field: 'choice', op: 'one_of', value: [newOptionId] },
+          goto: 'page-3',
+        },
+      ],
     });
   });
 

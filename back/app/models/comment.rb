@@ -39,6 +39,7 @@
 class Comment < ApplicationRecord
   include AnonymousParticipation
   include LocationTrackableParticipation
+  include DeviceTrackableParticipation
 
   # `SanitizationService` features allowed in the body, shared with anything that re-sanitizes a
   # stored body (e.g. machine translations). `:link` is safe only because `sanitize_comment_body`
@@ -90,6 +91,14 @@ class Comment < ApplicationRecord
 
   def published?
     publication_status == 'published'
+  end
+
+  def deleted?
+    publication_status == 'deleted'
+  end
+
+  def marked_as_deleted?
+    saved_change_to_publication_status?(to: 'deleted')
   end
 
   def author_name

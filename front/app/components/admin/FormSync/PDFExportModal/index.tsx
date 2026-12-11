@@ -34,6 +34,7 @@ import FormActions from './FormActions';
 import LogicCheckbox from './LogicCheckbox';
 import messages from './messages';
 import MultilocFieldCollapsible from './MultilocFieldCollapsible';
+import PanelExportModal from './PanelExportModal';
 import PersonalDataCheckbox from './PersonalDataCheckbox';
 
 export interface FormPDFExportFormValues {
@@ -53,6 +54,28 @@ const IT_IS_POSSIBLE_MESSAGES: { [key in FormType]: MessageDescriptor } = {
   survey: messages.itIsAlsoPossibleSurvey,
 };
 
+const schema = object({
+  print_start_multiloc: object(),
+  print_end_multiloc: object(),
+  print_personal_data_fields: boolean().required(),
+  include_logic: boolean().required(),
+});
+
+const useExportForm = () =>
+  useForm({
+    mode: 'onSubmit',
+    defaultValues: {
+      print_start_multiloc: {},
+      print_end_multiloc: {},
+      print_personal_data_fields: false,
+      include_logic: false,
+    },
+    resolver: yupResolver(schema),
+  });
+
+// The form both versions of the modal fill in.
+export type ExportForm = ReturnType<typeof useExportForm>;
+
 type PDFExportModalProps = Props & {
   phase: IPhaseData;
 };
@@ -62,6 +85,7 @@ const PDFExportModal = ({
   formType,
   onClose,
   phase,
+  variant,
 }: PDFExportModalProps) => {
   const { formatMessage } = useIntl();
   const [loading, setLoading] = useState(false);
@@ -73,28 +97,10 @@ const PDFExportModal = ({
   const phaseId = phase.id;
 
   const formHasLogic = customFields?.some(
-    (field) =>
-      (field.logic.rules && field.logic.rules.length > 0) ||
-      field.logic.next_page_id
+    (field) => (field.logic.jumps?.length ?? 0) > 0 || !!field.logic.next
   );
 
-  const schema = object({
-    print_start_multiloc: object(),
-    print_end_multiloc: object(),
-    print_personal_data_fields: boolean().required(),
-    include_logic: boolean().required(),
-  });
-
-  const methods = useForm({
-    mode: 'onSubmit',
-    defaultValues: {
-      print_start_multiloc: {},
-      print_end_multiloc: {},
-      print_personal_data_fields: false,
-      include_logic: false,
-    },
-    resolver: yupResolver(schema),
-  });
+  const methods = useExportForm();
 
   useEffect(() => {
     if (customForm) {
@@ -147,6 +153,20 @@ const PDFExportModal = ({
       handleHookFormSubmissionError(e, methods.setError);
     }
   };
+
+  if (variant === 'panel') {
+    return (
+      <PanelExportModal
+        open={open}
+        onClose={onClose}
+        formType={formType}
+        methods={methods}
+        formHasLogic={!!formHasLogic}
+        loading={loading}
+        onExport={handleExport}
+      />
+    );
+  }
 
   return (
     <Modal
@@ -219,6 +239,8 @@ type Props = {
   open: boolean;
   formType: FormType;
   onClose: () => void;
+  // Panel: the new back office's design-system modal.
+  variant?: 'panel';
 };
 
 export default (props: Props) => {

@@ -287,8 +287,8 @@
             "admin_writable": true
           },
           "private_attributes_in_export":  {
-            "title": "Allow private attributes (user name & email) in native survey exports & analysis?",
-            "description": "When disabled exports and analyses on native survey phases will not return any private attributes.",
+            "title": "Allow private attributes (user name & email in native survey exports & analysis, participant location and device in all exports)?",
+            "description": "When disabled exports and analyses on native survey phases will not return any private attributes, and no export includes participant location or device.",
             "type": "boolean",
             "default": true
           },
@@ -947,7 +947,19 @@
       "participation_location_tracking": {
         "type": "object",
         "title": "Participation location tracking",
-        "description": "Tracks the geographic location of participants when they submit ideas, comments, reactions, or votes. Only the city, country, and coordinates are stored. IP addresses are not collected.",
+        "description": "Lets admins record participants' approximate location (country, region, city and coordinates) per project, and adds it to exports. Not recorded for anonymous posts, and left out of exports when private attributes in exports are disabled. IP addresses are not stored. US Only: Privacy is a slightly grey area for now.",
+        "additionalProperties": false,
+        "required": ["allowed", "enabled"],
+        "properties": {
+          "allowed": { "type": "boolean", "default": false },
+          "enabled": { "type": "boolean", "default": false }
+        }
+      },
+
+      "participation_device_tracking": {
+        "type": "object",
+        "title": "Participation device tracking",
+        "description": "Lets admins record participants' device (device ID, type, browser and operating system) per project, and adds it to exports. The device ID is a one-way hash of the IP address and browser, which helps spot repeat participation. Not recorded for anonymous posts, and left out of exports when private attributes in exports are disabled. IP addresses are not stored. US Only: Privacy is a slightly grey area for now.",
         "additionalProperties": false,
         "required": ["allowed", "enabled"],
         "properties": {
@@ -1642,6 +1654,19 @@
         }
       },
 
+      "advanced_survey_logic": {
+        "type": "object",
+        "title": "Advanced survey logic",
+        "description": "Lets admins show a survey question or page only for some answers to an earlier question. Under development, not ready for customer use.",
+        "development": true,
+        "additionalProperties": false,
+        "required": ["allowed", "enabled"],
+        "properties": {
+          "allowed": { "type": "boolean", "default": false },
+          "enabled": { "type": "boolean", "default": false }
+        }
+      },
+
       "userjot": {
         "type": "object",
         "title": "UserJot feedback board",
@@ -1670,8 +1695,8 @@
             "title": "Widget theme",
             "description": "The theme every themed widget on the platform is drawn in.",
             "type": "string",
-            "enum": ["editorial", "friendly", "magazine"],
-            "default": "editorial",
+            "enum": ["friendly", "calm", "civic"],
+            "default": "friendly",
             "admin_writable": true
           }
         }

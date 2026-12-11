@@ -27,7 +27,7 @@ const StatusPicker = ({ options, selected, onSelect }: Props) => {
 
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-      <Button size={28} icon="status-16">
+      <Button size={28} isCompact icon="status-16">
         {label}
       </Button>
       <Popover aria-label={label} placement="bottom start">

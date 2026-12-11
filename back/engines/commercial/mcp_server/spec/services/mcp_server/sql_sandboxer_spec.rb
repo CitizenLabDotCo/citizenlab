@@ -180,7 +180,7 @@ RSpec.describe McpServer::SqlSandboxer do
       'a legacy analytics view that left the reporting surface' =>
         ['SELECT * FROM analytics_fact_participations', /not queryable/],
       'an analytics_-looking table never in the allowlist' =>
-        ['SELECT * FROM analytics_fact_visits', /not queryable/],
+        ['SELECT * FROM analytics_dimension_types', /not queryable/],
       'a non-whitelisted table inside a JOIN' =>
         ['SELECT * FROM reporting_contributions f JOIN users u ON u.id = f.user_id', /not queryable/],
 

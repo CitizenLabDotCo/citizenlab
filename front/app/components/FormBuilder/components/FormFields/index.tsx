@@ -4,7 +4,10 @@ import { Box, colors } from '@citizenlab/cl2-component-library';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { hasLogicTargeting } from 'components/FormBuilder/edit/state';
+import {
+  hasLogicTargeting,
+  questionRules,
+} from 'components/FormBuilder/edit/logic';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { detectConflictsByPage, getNestedGroupData } from '../../edit/utils';
@@ -25,8 +28,14 @@ interface FormFieldsProps {
   actions: FieldActions;
 }
 
-const shouldShowField = (field: IFlatCustomField) =>
-  field.code ? field.enabled : true;
+const shouldShowField = (field: IFlatCustomField) => {
+  if (field.code) {
+    return field.enabled;
+  }
+  // Deleting the questions of a survey keeps them, switched off, so Undo can
+  // restore them. They are not part of the form until then.
+  return field.enabled !== false;
+};
 
 const FormFields = ({
   fields,
@@ -60,7 +69,8 @@ const FormFields = ({
   const renderField = (field: IFlatCustomField) => {
     const showsLogic =
       builderConfig.isLogicEnabled &&
-      (field.input_type === 'page' || (field.logic.rules?.length ?? 0) > 0);
+      (field.input_type === 'page' ||
+        questionRules(fields, field.id).length > 0);
 
     return (
       <FormField

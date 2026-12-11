@@ -6,6 +6,8 @@ import {
   IFlatCustomField,
 } from 'api/custom_fields/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
@@ -15,6 +17,7 @@ import FormBuilderSettings from '.';
 
 jest.mock('./ContentSettings', () => () => <div>Content settings</div>);
 jest.mock('./LogicSettings', () => () => <div>Logic settings</div>);
+jest.mock('hooks/useFeatureFlag', () => jest.fn(() => false));
 
 const message = { id: 'test', defaultMessage: 'Test' };
 
@@ -50,13 +53,15 @@ const makeField = (
 const renderSettings = (
   field: IFlatCustomField,
   config: ResolvedFormBuilderConfig = builderConfig,
-  tab: ICustomFieldSettingsTab = 'content'
+  tab: ICustomFieldSettingsTab = 'content',
+  fields: IFlatCustomField[] = [field]
 ) => {
   render(
     <FormBuilderSettings
       field={field}
-      fields={[field]}
+      fields={fields}
       onChange={() => undefined}
+      onFieldsChange={() => undefined}
       currentTab={tab}
       setCurrentTab={() => undefined}
       showAllErrors={false}
@@ -66,9 +71,23 @@ const renderSettings = (
   );
 };
 
-const multiselectRules = {
-  rules: [{ if: 'option-a', goto_page_id: 'page-2' }],
-};
+// The multiselect with a rule, on a page with its jump.
+const withRule = (field: IFlatCustomField) => [
+  makeCustomField({
+    id: 'page-1',
+    input_type: 'page',
+    logic: {
+      jumps: [
+        {
+          when: { field: field.id, op: 'contains_any', value: ['option-a'] },
+          goto: 'page-2',
+        },
+      ],
+    },
+  }),
+  field,
+  makeCustomField({ id: 'page-2', input_type: 'page' }),
+];
 
 describe('FormBuilderSettings logic tab', () => {
   it.each(['select', 'linear_scale', 'rating', 'page'] as const)(
@@ -102,24 +121,20 @@ describe('FormBuilderSettings logic tab', () => {
   it.each(['multiselect', 'multiselect_image'] as const)(
     'shows the logic tab for a %s field created before 2026-01-18 that has rules',
     (inputType) => {
-      renderSettings(
-        makeField(inputType, {
-          created_at: '2026-01-17T23:59:59.000Z',
-          logic: multiselectRules,
-        })
-      );
+      const field = makeField(inputType, {
+        created_at: '2026-01-17T23:59:59.000Z',
+      });
+      renderSettings(field, builderConfig, 'content', withRule(field));
 
       expect(screen.getByText('Logic')).toBeInTheDocument();
     }
   );
 
   it('hides the logic tab for a multiselect field created on 2026-01-18 that has rules', () => {
-    renderSettings(
-      makeField('multiselect', {
-        created_at: '2026-01-18T00:00:00.000Z',
-        logic: multiselectRules,
-      })
-    );
+    const field = makeField('multiselect', {
+      created_at: '2026-01-18T00:00:00.000Z',
+    });
+    renderSettings(field, builderConfig, 'content', withRule(field));
 
     expect(screen.queryByText('Logic')).not.toBeInTheDocument();
   });
@@ -128,7 +143,6 @@ describe('FormBuilderSettings logic tab', () => {
     renderSettings(
       makeField('multiselect', {
         created_at: '2025-01-01T00:00:00.000Z',
-        logic: { rules: [] },
       })
     );
 
@@ -150,5 +164,35 @@ describe('FormBuilderSettings logic tab', () => {
 
     expect(screen.getByText('Logic settings')).toBeInTheDocument();
     expect(screen.queryByText('Content settings')).not.toBeInTheDocument();
+  });
+});
+
+describe('FormBuilderSettings logic tab with advanced survey logic', () => {
+  beforeEach(() => {
+    jest.mocked(useFeatureFlag).mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    jest.mocked(useFeatureFlag).mockReturnValue(false);
+  });
+
+  // Every question and page can have a display condition.
+  it.each([
+    'select',
+    'page',
+    'multiselect',
+    'ranking',
+    'text',
+    'sentiment_linear_scale',
+  ] as const)('shows the logic tab for a %s field', (inputType) => {
+    renderSettings(makeField(inputType));
+
+    expect(screen.getByText('Logic')).toBeInTheDocument();
+  });
+
+  it('hides the logic tab for the end page', () => {
+    renderSettings(makeField('page', { key: 'form_end' }));
+
+    expect(screen.queryByText('Logic')).not.toBeInTheDocument();
   });
 });

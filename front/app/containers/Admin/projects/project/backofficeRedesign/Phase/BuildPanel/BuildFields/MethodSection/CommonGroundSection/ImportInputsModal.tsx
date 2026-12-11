@@ -81,20 +81,20 @@ const ImportInputsModal = ({
         if (!isOpen) onClose();
       }}
       size={560}
-      title={formatMessage(inputManagerMessages.importInputs)}
+      title={formatMessage(messages.importStatements)}
       secondaryAction={{
         label: formatMessage(inputManagerMessages.cancel),
         onPress: onClose,
       }}
       primaryAction={{
-        label: formatMessage(inputManagerMessages.importInputs),
+        label: formatMessage(messages.importStatements),
         isDisabled: !fromPhaseId || counting || !count,
         onPress: () => handleImport(),
       }}
     >
       <div>
         <p className={styles.lead}>
-          {formatMessage(inputManagerMessages.createInputsDescription)}
+          {formatMessage(messages.importStatementsDescription)}
         </p>
         <div className={styles.projectField}>
           <ProjectComboBox
@@ -113,7 +113,6 @@ const ImportInputsModal = ({
               phaseId={fromPhaseId}
               participationMethods={['ideation', 'voting', 'common_ground']}
               onChange={handlePhaseChange}
-              data-cy="e2e-import-phase-select"
               filterPhases={
                 fromProjectId === projectId && phaseStartDate
                   ? (phases) =>
@@ -128,7 +127,7 @@ const ImportInputsModal = ({
         )}
         {fromPhaseId && count !== undefined && (
           <Text variant="ui" tone="secondary">
-            {formatMessage(inputManagerMessages.noOfInputsToImport, { count })}
+            {formatMessage(messages.noOfStatementsToImport, { count })}
           </Text>
         )}
       </div>

@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState } from 'react';
 
 import Badge from 'design-system/Badge';
 import Disclosure from 'design-system/Disclosure';
@@ -22,6 +22,7 @@ type Behaviour =
 
 interface Props {
   id: string;
+  className?: string;
   title: string;
   tooltip?: string;
   ready?: boolean;
@@ -31,12 +32,14 @@ interface Props {
 
 const SetupCard = ({
   id,
+  className,
   title,
   tooltip,
   ready,
   summary,
   behaviour,
 }: Props) => {
+  const [expanded, setExpanded] = useState(false);
   const cardTitle = (
     <>
       {ready !== undefined && (
@@ -54,9 +57,15 @@ const SetupCard = ({
 
   // Disclosure takes no DOM id, so the wrapper keeps it.
   return (
-    <div id={id}>
+    <div id={id} className={className}>
       {behaviour.kind === 'expand' ? (
-        <Disclosure title={cardTitle} summary={badge} tooltip={tooltip}>
+        <Disclosure
+          title={cardTitle}
+          summary={badge}
+          tooltip={tooltip}
+          isExpanded={expanded}
+          onExpandedChange={setExpanded}
+        >
           {behaviour.children}
         </Disclosure>
       ) : (

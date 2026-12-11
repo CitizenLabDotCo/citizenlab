@@ -1,7 +1,7 @@
-// What the survey form does with the logic program: the semantics of the program itself are
-// pinned by the walker fixtures (utils/formLogic/walkSurvey.test.ts), and how stored logic
-// compiles into a program by back/spec/lib/form_logic.
-import { Condition, Program } from 'utils/formLogic/types';
+// What the survey form does with the fields' logic: the semantics of the logic itself are
+// pinned by the walker fixtures (utils/formLogic/walkSurvey.test.ts).
+
+import { Condition, FieldLogic } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import { convertCustomFieldsToNestedPages } from '../util';
@@ -10,26 +10,42 @@ import {
   determineNextPageNumber,
   determinePreviousPageNumber,
   getHiddenQuestionKeys,
+  getVisibilityChanges,
 } from './logic';
 
-const page = (id: string) =>
-  makeCustomField({ id, key: id, input_type: 'page', options: [] });
+type Logic = Partial<Record<string, FieldLogic>>;
 
-// The program refers to questions by id, the form's answers by key.
-const question = (id: string) =>
-  makeCustomField({ id: `${id}-id`, key: id, input_type: 'text' });
+const page = (id: string, logic: Logic) =>
+  makeCustomField({
+    id,
+    key: id,
+    input_type: 'page',
+    options: [],
+    logic: logic[id] ?? {},
+  });
 
-const pages = convertCustomFieldsToNestedPages([
-  page('p1'),
-  question('q1'),
-  page('p2'),
-  question('q2'),
-  page('p3'),
-  question('q3'),
-  page('user_page'),
-  question('u_gender'),
-  page('form_end'),
-]);
+// The logic refers to questions by id, the form's answers by key.
+const question = (id: string, logic: Logic) =>
+  makeCustomField({
+    id: `${id}-id`,
+    key: id,
+    input_type: 'text',
+    logic: logic[`${id}-id`] ?? {},
+  });
+
+const pagesWith = (logic: Logic = {}, { userPage = true } = {}) =>
+  convertCustomFieldsToNestedPages([
+    page('p1', logic),
+    question('q1', logic),
+    page('p2', logic),
+    question('q2', logic),
+    page('p3', logic),
+    question('q3', logic),
+    ...(userPage
+      ? [page('user_page', logic), question('u_gender', logic)]
+      : []),
+    page('form_end', logic),
+  ]);
 
 const answerIs = (id: string, value: string): Condition => ({
   field: `${id}-id`,
@@ -37,44 +53,26 @@ const answerIs = (id: string, value: string): Condition => ({
   value: [value],
 });
 
-const program = ({
-  p1 = {},
-  p2 = {},
-  fields = {},
-}: {
-  p1?: Partial<Program['pages'][number]>;
-  p2?: Partial<Program['pages'][number]>;
-  fields?: Program['fields'];
-} = {}): Program => ({
-  pages: [
-    { id: 'p1', fields: ['q1-id'], ...p1 },
-    { id: 'p2', fields: ['q2-id'], ...p2 },
-    { id: 'p3', fields: ['q3-id'] },
-    { id: 'user_page', fields: ['u_gender-id'] },
-    { id: 'form_end', fields: [] },
-  ],
-  fields,
+const jumpTo = (goto: string): Logic => ({
+  p1: { jumps: [{ when: answerIs('q1', 'yes'), goto }] },
 });
 
-const jumpTo = (goto: string) =>
-  program({ p1: { jumps: [{ when: answerIs('q1', 'yes'), goto }] } });
-
 const nextPage = (
-  logicProgram: Program | undefined,
+  logic: Logic,
   formData: Record<string, unknown>,
-  currentPageIndex = 0
+  currentPageIndex = 0,
+  options = {}
 ) =>
   determineNextPageNumber({
-    pages,
-    program: logicProgram,
+    pages: pagesWith(logic, options),
     currentPageIndex,
     formData,
   });
 
 describe('determineNextPageNumber', () => {
-  it('goes to the following page without a program', () => {
-    expect(nextPage(undefined, {})).toBe(1);
-    expect(nextPage(undefined, {}, 3)).toBe(4);
+  it('goes to the following page without logic', () => {
+    expect(nextPage({}, {})).toBe(1);
+    expect(nextPage({}, {}, 3)).toBe(4);
   });
 
   it('follows a matching jump, reading the answer by question key', () => {
@@ -84,34 +82,38 @@ describe('determineNextPageNumber', () => {
   });
 
   it('follows the page default when no jump matches', () => {
-    const logicProgram = program({
+    const logic = {
       p1: {
         jumps: [{ when: answerIs('q1', 'yes'), goto: 'p3' }],
         next: 'user_page',
       },
-    });
+    };
 
-    expect(nextPage(logicProgram, { q1: 'no' })).toBe(3);
-    expect(nextPage(logicProgram, { q1: 'yes' })).toBe(2);
+    expect(nextPage(logic, { q1: 'no' })).toBe(3);
+    expect(nextPage(logic, { q1: 'yes' })).toBe(2);
   });
 
   it('follows the path from a later page', () => {
-    const logicProgram = program({
-      p2: { jumps: [{ when: answerIs('q2', 'yes'), goto: 'form_end' }] },
-    });
+    const logic = {
+      p2: { jumps: [{ when: answerIs('q2', 'yes'), goto: 'end' }] },
+    };
 
-    expect(nextPage(logicProgram, { q2: 'yes' }, 1)).toBe(4);
-    expect(nextPage(logicProgram, { q2: 'no' }, 1)).toBe(2);
+    expect(nextPage(logic, { q2: 'yes' }, 1)).toBe(3);
+    expect(nextPage(logic, { q2: 'no' }, 1)).toBe(2);
   });
 
-  it('goes to the end page when the path ends on the current page', () => {
-    expect(nextPage(jumpTo('not-a-page'), { q1: 'yes' })).toBe(4);
-    expect(nextPage(jumpTo('p1'), { q1: 'yes' })).toBe(4);
-    expect(nextPage(jumpTo('end'), { q1: 'yes' })).toBe(4);
+  it('goes to the user fields page for the end, the end page or a page that ends the walk', () => {
+    expect(nextPage(jumpTo('end'), { q1: 'yes' })).toBe(3);
+    expect(nextPage(jumpTo('form_end'), { q1: 'yes' })).toBe(3);
+    expect(nextPage(jumpTo('not-a-page'), { q1: 'yes' })).toBe(3);
+    expect(nextPage(jumpTo('p1'), { q1: 'yes' })).toBe(3);
   });
 
-  it('can jump to a user fields page placed before the end page', () => {
-    expect(nextPage(jumpTo('user_page'), { q1: 'yes' })).toBe(3);
+  it('goes to the end page for the end without a user fields page', () => {
+    const options = { userPage: false };
+
+    expect(nextPage(jumpTo('end'), { q1: 'yes' }, 0, options)).toBe(3);
+    expect(nextPage(jumpTo('not-a-page'), { q1: 'yes' }, 0, options)).toBe(3);
   });
 
   it('goes to the end page from a page that is not on the path', () => {
@@ -120,54 +122,59 @@ describe('determineNextPageNumber', () => {
 });
 
 describe('getHiddenQuestionKeys', () => {
-  it('hides nothing without a program', () => {
-    expect(getHiddenQuestionKeys({ pages, formData: {} })).toEqual([]);
+  const hidden = (logic: Logic, formData: Record<string, unknown>) =>
+    getHiddenQuestionKeys({ pages: pagesWith(logic), formData });
+
+  it('hides nothing without logic', () => {
+    expect(hidden({}, {})).toEqual([]);
   });
 
   it('hides the questions of the pages a jump skips', () => {
-    expect(
-      getHiddenQuestionKeys({
-        pages,
-        program: jumpTo('user_page'),
-        formData: { q1: 'yes' },
-      })
-    ).toEqual(['q2', 'q3']);
+    expect(hidden(jumpTo('user_page'), { q1: 'yes' })).toEqual(['q2', 'q3']);
   });
 
   it('follows the answers as they change', () => {
-    const logicProgram = jumpTo('p3');
-
-    expect(
-      getHiddenQuestionKeys({ pages, program: logicProgram, formData: {} })
-    ).toEqual([]);
-    expect(
-      getHiddenQuestionKeys({
-        pages,
-        program: logicProgram,
-        formData: { q1: 'yes' },
-      })
-    ).toEqual(['q2']);
+    expect(hidden(jumpTo('p3'), {})).toEqual([]);
+    expect(hidden(jumpTo('p3'), { q1: 'yes' })).toEqual(['q2']);
   });
 
   it('hides a question whose display condition does not match', () => {
-    const logicProgram = program({
-      fields: { 'q2-id': { display: answerIs('q1', 'yes') } },
-    });
+    const logic = { 'q2-id': { display: answerIs('q1', 'yes') } };
 
-    expect(
-      getHiddenQuestionKeys({
-        pages,
-        program: logicProgram,
-        formData: { q1: 'no' },
-      })
-    ).toEqual(['q2']);
-    expect(
-      getHiddenQuestionKeys({
-        pages,
-        program: logicProgram,
-        formData: { q1: 'yes' },
-      })
-    ).toEqual([]);
+    expect(hidden(logic, { q1: 'no' })).toEqual(['q2']);
+    expect(hidden(logic, { q1: 'yes' })).toEqual([]);
+  });
+
+  it('matches an option answer by the option id the logic refers to', () => {
+    const pages = convertCustomFieldsToNestedPages([
+      makeCustomField({
+        id: 'p1',
+        key: 'p1',
+        input_type: 'page',
+        logic: {
+          jumps: [
+            {
+              when: { field: 'q1-id', op: 'one_of', value: ['yes-id'] },
+              goto: 'p3',
+            },
+          ],
+        },
+      }),
+      makeCustomField({
+        id: 'q1-id',
+        key: 'q1',
+        input_type: 'select',
+        options: [{ id: 'yes-id', key: 'yes', title_multiloc: {} }],
+        logic: {},
+      }),
+      makeCustomField({ id: 'p2', key: 'p2', input_type: 'page', logic: {} }),
+      question('q2', {}),
+      makeCustomField({ id: 'p3', key: 'p3', input_type: 'page', logic: {} }),
+    ]);
+
+    expect(getHiddenQuestionKeys({ pages, formData: { q1: 'yes' } })).toEqual([
+      'q2',
+    ]);
   });
 });
 
@@ -238,5 +245,31 @@ describe('determinePreviousPageNumber', () => {
 
     // Should return page 2 (the most recent previous page in history)
     expect(previousPageIndex).toBe(2);
+  });
+});
+
+describe('getVisibilityChanges', () => {
+  const questions = [question('a', {}), question('b', {}), question('c', {})];
+
+  it('counts the questions that appeared', () => {
+    expect(
+      getVisibilityChanges({
+        questions,
+        previousVisibleIds: ['a-id'],
+        visibleIds: ['a-id', 'b-id', 'c-id'],
+        clearedKeys: [],
+      })
+    ).toEqual({ added: 2, removedAnswered: 0, removedUnanswered: 0 });
+  });
+
+  it('counts the questions that disappeared, apart from those whose answer was cleared', () => {
+    expect(
+      getVisibilityChanges({
+        questions,
+        previousVisibleIds: ['a-id', 'b-id', 'c-id'],
+        visibleIds: ['a-id'],
+        clearedKeys: ['b'],
+      })
+    ).toEqual({ added: 0, removedAnswered: 1, removedUnanswered: 1 });
   });
 });

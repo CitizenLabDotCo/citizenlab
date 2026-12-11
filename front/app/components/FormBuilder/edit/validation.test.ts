@@ -15,7 +15,9 @@ import {
 
 const formatMessage: FormatMessage = ({ defaultMessage }) =>
   typeof defaultMessage === 'string' ? defaultMessage : '';
-const schema = createValidationSchema(formatMessage);
+const schema = createValidationSchema(formatMessage, {
+  displayConditionsEnabled: true,
+});
 
 const titleError = 'Provide a question title';
 const logicError = 'Logic may not link to prior pages';
@@ -31,15 +33,22 @@ const select = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
     ...attributes,
   });
 
+const optionJump = (goto: string) => ({
+  when: { field: 'q1', op: 'one_of' as const, value: ['option-a'] },
+  goto,
+});
+
 // Page 1 has a select, page 2 is in between, then the end page.
 const makeForm = ({
+  page1Attributes = {},
   selectAttributes = {},
   page2Attributes = {},
 }: {
+  page1Attributes?: Partial<IFlatCustomField>;
   selectAttributes?: Partial<IFlatCustomField>;
   page2Attributes?: Partial<IFlatCustomField>;
 } = {}) => [
-  page('p1'),
+  page('p1', page1Attributes),
   select('q1', selectAttributes),
   page('p2', page2Attributes),
   page('end', { key: 'form_end' }),
@@ -65,7 +74,7 @@ describe('validateFields', () => {
 
   it('reports page logic that goes back to an earlier page', () => {
     const fields = makeForm({
-      page2Attributes: { logic: { next_page_id: 'p1' } },
+      page2Attributes: { logic: { next: 'p1' } },
     });
 
     const errors = validateFields(fields, schema);
@@ -75,9 +84,7 @@ describe('validateFields', () => {
 
   it('reports a select rule that goes to the page the question is on', () => {
     const fields = makeForm({
-      selectAttributes: {
-        logic: { rules: [{ if: 'a', goto_page_id: 'p1' }] },
-      },
+      page1Attributes: { logic: { jumps: [optionJump('p1')] } },
     });
 
     const errors = validateFields(fields, schema);
@@ -87,18 +94,50 @@ describe('validateFields', () => {
 
   it('accepts a rule that goes to a later page', () => {
     const fields = makeForm({
-      selectAttributes: {
-        logic: { rules: [{ if: 'a', goto_page_id: 'end' }] },
+      page1Attributes: { logic: { jumps: [optionJump('end')] } },
+    });
+
+    expect(validateFields(fields, schema)).toEqual({});
+  });
+
+  it('accepts a page shown only for an answer to an earlier question', () => {
+    const fields = makeForm({
+      page2Attributes: {
+        logic: { display: { field: 'q1', op: 'one_of', value: ['option-a'] } },
       },
     });
 
     expect(validateFields(fields, schema)).toEqual({});
   });
 
+  it('reports a display condition on a question that does not come before', () => {
+    const fields = makeForm({
+      selectAttributes: { logic: { display: { field: 'q1', op: 'present' } } },
+    });
+
+    const errors = validateFields(fields, schema);
+
+    expect(errors[fields[1].id]?.logic).toBe(
+      'The condition can only use a question that comes before this one'
+    );
+  });
+
+  it('ignores display conditions when the platform has them switched off', () => {
+    const schemaWithoutDisplayConditions = createValidationSchema(
+      formatMessage,
+      { displayConditionsEnabled: false }
+    );
+    const fields = makeForm({
+      selectAttributes: { logic: { display: { field: 'q1', op: 'present' } } },
+    });
+
+    expect(validateFields(fields, schemaWithoutDisplayConditions)).toEqual({});
+  });
+
   it('reports the errors of several fields at once', () => {
     const fields = makeForm({
       selectAttributes: { title_multiloc: { en: '' } },
-      page2Attributes: { logic: { next_page_id: 'p1' } },
+      page2Attributes: { logic: { next: 'p1' } },
     });
 
     expect(Object.keys(validateFields(fields, schema)).sort()).toEqual(

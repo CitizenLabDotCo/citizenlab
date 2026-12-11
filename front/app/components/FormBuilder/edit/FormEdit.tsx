@@ -24,6 +24,7 @@ import useCustomForm from 'api/custom_form/useCustomForm';
 import { IPhaseData } from 'api/phases/types';
 
 import useDebouncedValue from 'hooks/useDebouncedValue';
+import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 
 import useAiAssistantEnabled from 'components/AiAssistant/useAiAssistantEnabled';
@@ -48,9 +49,14 @@ import { useSearch } from 'utils/router';
 import { DragAndDrop, Drop } from '../components/DragAndDrop';
 import { pageDNDType } from '../components/FormFields/constants';
 import FormStatus from '../components/FormStatus';
+import {
+  followNewDisplaySource,
+  pruneDisplayConditions,
+} from '../displayConditions';
 import messages from '../messages';
 import { ResolvedFormBuilderConfig } from '../utils';
 
+import { followNewQuestionId, removeLogicTargeting, tidyLogic } from './logic';
 import {
   PanelState,
   closeIfSelected,
@@ -64,7 +70,6 @@ import {
   deleteField,
   findIndexById,
   insertField,
-  removeLogicTargeting,
   replaceField,
 } from './state';
 import {
@@ -179,9 +184,14 @@ const FormEdit = ({
     }
   };
 
+  // Without the feature, display conditions are not checked: see
+  // createValidationSchema for why.
+  const displayConditionsEnabled = useFeatureFlag({
+    name: 'advanced_survey_logic',
+  });
   const schema = useMemo(
-    () => createValidationSchema(formatMessage),
-    [formatMessage]
+    () => createValidationSchema(formatMessage, { displayConditionsEnabled }),
+    [formatMessage, displayConditionsEnabled]
   );
   // Validating the whole form on every keystroke is slow for large forms.
   // Saving validates the current fields itself.
@@ -245,7 +255,7 @@ const FormEdit = ({
       const response = await updateFormCustomFields({
         projectId,
         phaseId,
-        customFields: sent.map((field) =>
+        customFields: tidyLogic(sent).map((field) =>
           transformFieldForSubmission(field, sent)
         ),
         customForm: {
@@ -294,15 +304,28 @@ const FormEdit = ({
   };
 
   const onFieldChange = useCallback((id: string, change: FieldChange) => {
-    setFields((fields) =>
-      replaceField(fields, id, (field) => ({
-        ...field,
-        ...(typeof change === 'function' ? change(field) : change),
-      }))
-    );
     // Only a type switch gives a field a new id, and it doesn't use a function.
     const newId = typeof change === 'function' ? undefined : change.id;
-    if (newId !== undefined && newId !== id) {
+    const idChanged = newId !== undefined && newId !== id;
+    setFields((fields) => {
+      const updated = replaceField(fields, id, (field) => ({
+        ...field,
+        ...(typeof change === 'function' ? change(field) : change),
+      }));
+      // A changed type gives a question a new id, and options can be deleted:
+      // display conditions that use them go too, except those that still mean
+      // the same for the new type (followNewDisplaySource).
+      return pruneDisplayConditions(
+        idChanged
+          ? followNewDisplaySource(
+              followNewQuestionId(fields, updated, id, newId),
+              id,
+              newId
+            )
+          : updated
+      );
+    });
+    if (idChanged) {
       setPanel((current) => followNewId(current, id, newId));
     }
   }, []);
@@ -313,14 +336,16 @@ const FormEdit = ({
     () => ({
       onEdit: select,
       onDelete: (id) => {
-        setFields((fields) => deleteField(fields, id));
+        setFields((fields) => pruneDisplayConditions(deleteField(fields, id)));
         setPanel((current) => closeIfSelected(current, id));
       },
       onDeletePageAndLogic: (id) => {
         setFields((fields) => {
           const page = fields.find((field) => field.id === id);
           if (!page) return fields;
-          return deleteField(removeLogicTargeting(fields, page), id);
+          return pruneDisplayConditions(
+            deleteField(removeLogicTargeting(fields, page), id)
+          );
         });
         setPanel((current) => closeIfSelected(current, id));
       },
@@ -441,6 +466,7 @@ const FormEdit = ({
                         field={selectedField}
                         fields={fields}
                         onChange={onFieldChange}
+                        onFieldsChange={setFields}
                         currentTab={selection.tab}
                         setCurrentTab={(tab) => select(selectedField.id, tab)}
                         validationErrors={validationErrors[selectedField.id]}

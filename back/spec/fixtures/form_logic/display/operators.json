@@ -1,0 +1,151 @@
+{
+  "description": "The operators a condition may use with a question of each input type as its source (every input type strategy must be listed), and the operators the builder's display condition control offers, which are exactly the ones saving accepts.",
+  "operators": {
+    "checkbox": [],
+    "cosponsor_ids": [
+      "present",
+      "absent"
+    ],
+    "date": [
+      "present",
+      "absent"
+    ],
+    "file_upload": [
+      "present",
+      "absent"
+    ],
+    "files": [
+      "present",
+      "absent"
+    ],
+    "geographic": [
+      "present",
+      "absent"
+    ],
+    "html": [
+      "present",
+      "absent"
+    ],
+    "html_multiloc": [
+      "present",
+      "absent"
+    ],
+    "image_files": [
+      "present",
+      "absent"
+    ],
+    "line": [
+      "present",
+      "absent"
+    ],
+    "linear_scale": [
+      "eq",
+      "one_of",
+      "none_of",
+      "gt",
+      "gte",
+      "lt",
+      "lte",
+      "present",
+      "absent"
+    ],
+    "matrix_linear_scale": [
+      "present",
+      "absent"
+    ],
+    "multiline_text": [
+      "present",
+      "absent"
+    ],
+    "multiline_text_multiloc": [
+      "present",
+      "absent"
+    ],
+    "multipoint": [
+      "present",
+      "absent"
+    ],
+    "multiselect": [
+      "contains_any",
+      "contains_all",
+      "none_of",
+      "contains_other_than",
+      "present",
+      "absent"
+    ],
+    "multiselect_image": [
+      "contains_any",
+      "contains_all",
+      "none_of",
+      "contains_other_than",
+      "present",
+      "absent"
+    ],
+    "number": [
+      "present",
+      "absent"
+    ],
+    "page": [],
+    "point": [
+      "present",
+      "absent"
+    ],
+    "polygon": [
+      "present",
+      "absent"
+    ],
+    "ranking": [
+      "present",
+      "absent"
+    ],
+    "rating": [
+      "eq",
+      "one_of",
+      "none_of",
+      "gt",
+      "gte",
+      "lt",
+      "lte",
+      "present",
+      "absent"
+    ],
+    "select": [
+      "one_of",
+      "none_of",
+      "present",
+      "absent"
+    ],
+    "select_image": [
+      "present",
+      "absent"
+    ],
+    "sentiment_linear_scale": [
+      "present",
+      "absent"
+    ],
+    "shapefile_upload": [
+      "present",
+      "absent"
+    ],
+    "text": [
+      "present",
+      "absent"
+    ],
+    "text_multiloc": [
+      "present",
+      "absent"
+    ],
+    "topic_ids": [
+      "present",
+      "absent"
+    ]
+  },
+  "builder_display_operators": [
+    "one_of",
+    "none_of",
+    "contains_any",
+    "contains_all",
+    "present",
+    "absent"
+  ]
+}

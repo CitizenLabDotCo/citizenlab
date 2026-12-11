@@ -124,6 +124,14 @@ module ReportBuilder
           ).serializable_hash
         end
 
+        def edits
+          render json: linked_json(
+            paginate(report.edits.latest_first.includes(:user)),
+            EditSerializer,
+            params: jsonapi_serializer_params
+          )
+        end
+
         # Composes the whole report layout with an LLM in the background and returns
         # the Jobs::Tracker for the frontend to poll. Overwrites whatever the layout
         # holds, which is why the frontend confirms first.

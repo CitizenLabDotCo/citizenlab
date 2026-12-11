@@ -3,11 +3,18 @@
 require 'rails_helper'
 
 describe AIAssistant::ToolCall do
-  describe '#expired?' do
+  describe '#overdue?' do
     it 'is true for calls awaiting the user longer than the TTL' do
-      expect(build(:ai_assistant_tool_call, created_at: 25.hours.ago)).to be_expired
-      expect(build(:ai_assistant_tool_call, created_at: 1.hour.ago)).not_to be_expired
-      expect(build(:ai_assistant_tool_call, status: 'executed', created_at: 25.hours.ago)).not_to be_expired
+      expect(build(:ai_assistant_tool_call, created_at: 25.hours.ago)).to be_overdue
+      expect(build(:ai_assistant_tool_call, created_at: 1.hour.ago)).not_to be_overdue
+      expect(build(:ai_assistant_tool_call, status: 'executed', created_at: 25.hours.ago)).not_to be_overdue
+    end
+  end
+
+  describe '#question?' do
+    it 'is true for calls of the tool that asks the user questions' do
+      expect(build(:ai_assistant_tool_call, name: 'ask_user')).to be_question
+      expect(build(:ai_assistant_tool_call, name: 'replace_form_fields')).not_to be_question
     end
   end
 

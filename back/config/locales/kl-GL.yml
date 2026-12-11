@@ -216,6 +216,28 @@ kl-GL:
       logic_if_not_answered_go_to: Apeqqut %{question} akisimanngikkukku, tullianik <strong>%{section}</strong>-imut ingerlagit.
       logic_no_further_questions: Akissutitit tunngavigalugit, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
       logic_section: Immikkoortoq %{letter}
+      logic_show_question_if_absent: Apeqqut %{question} <strong>akisimanngikkukku</strong> aatsaat apeqqut manna akissavat.
+      logic_show_question_if_answered_option: Apeqqut %{question}-mut <strong>%{option}</strong> akissutigisimagukku aatsaat apeqqut manna akissavat.
+      logic_show_question_if_answered_other_than_option: Apeqqut %{question} akisimagukku, kisianni <strong>%{option}</strong>-mik <strong>akisimanngikkukku</strong> aatsaat apeqqut manna akissavat.
+      logic_show_question_if_contains_all: 'Apeqqut %{question}-mut ukua tamakkerlugit toqqarsimagukkit aatsaat apeqqut manna akissavat: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Apeqqut una taamaallaat akiguk Apeqqut %{question}-mut ukuninnga minnerpaamik ataatsimik nalunaaqutsiisimaguit: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Apeqqut %{question} akisimagukku, kisianni ukua arlaannaalluunniit akisimanngikkukku aatsaat apeqqut manna akissavat: <strong>%{options}</strong>.'
+      logic_show_question_if_one_of: 'Apeqqut %{question}-mut akissutit ukua arlaattut ippat aatsaat apeqqut manna akissavat: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Apeqqut %{question} akisimagukku aatsaat apeqqut manna akissavat.
+      logic_show_question_if_ticked_none_of: 'Apeqqut una taamaallaat akiuk, apeqqut %{question} akisimagukku, kisianni uku toqqarsimanngikkukkit: <strong>%{options}</strong>.'
+      logic_show_question_if_ticked_option: Apeqqut %{question}-mut <strong>%{option}</strong> toqqarsimagukku aatsaat apeqqut manna akissavat.
+      logic_show_question_if_ticked_other_than_option: Apeqqut una taamaallaat akiuk, apeqqut %{question} akisimagukku, kisianni <strong>%{option}</strong> <strong>toqqarsimanngikkukku</strong>.
+      logic_show_section_if_absent: Immikkoortoq una taamaallaat immersuguk Apeqqut %{question} <strong>akinngikkukku</strong>.
+      logic_show_section_if_answered_option: Immikkoortoq una taamaallaat immersuguk Apeqqut %{question}-mut <strong>%{option}</strong> akissutigisimagukku.
+      logic_show_section_if_answered_other_than_option: Apeqqut %{question} akisimagukku, kisianni <strong>%{option}</strong>-mik <strong>akisimanngikkukku</strong> aatsaat immikkoortoq manna immersussavat.
+      logic_show_section_if_contains_all: 'Apeqqut %{question}-mut ukua tamakkerlugit toqqarsimagukkit aatsaat immikkoortoq manna immersussavat: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Apeqqut %{question}-mut ukua arlaat ikinnerpaamik ataaseq toqqarsimagukku aatsaat immikkoortoq manna immersussavat: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Apeqqut %{question} akisimagukku, kisianni ukua arlaannaalluunniit akisimanngikkukku aatsaat immikkoortoq manna immersussavat: <strong>%{options}</strong>.'
+      logic_show_section_if_one_of: 'Apeqqut %{question}-mut akissutit ukua arlaattut ippat aatsaat immikkoortoq manna immersussavat: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Apeqqut %{question} akisimagukku aatsaat immikkoortoq manna immersussavat.
+      logic_show_section_if_ticked_none_of: 'Immikkoortoq una taamaallaat immersuguk, apeqqut %{question} akisimagukku, kisianni uku toqqarsimanngikkukkit: <strong>%{options}</strong>.'
+      logic_show_section_if_ticked_option: Apeqqut %{question}-mut <strong>%{option}</strong> toqqarsimagukku aatsaat immikkoortoq manna immersussavat.
+      logic_show_section_if_ticked_other_than_option: Immikkoortoq una taamaallaat immersuguk, apeqqut %{question} akisimagukku, kisianni <strong>%{option}</strong> <strong>toqqarsimanngikkukku</strong>.
       matrix_print_description: Sanileriiaani tamani ammalortoq ataaseq sanningasuleruk tulluunnerpaatut isigisat nalunaarlugu.
       multipoint_print_description: Nunap assingani ataaniittumi sumiiffiit ikkukkusutatit X-ilerlugit nalunaaqutsikkit.
       optional: piumasaqaataanngitsoq
@@ -462,6 +484,15 @@ kl-GL:
       manual_votes: Offline-mik taasinerit
       neutral_reactions_count: Nalornivunga
       participants: Peqataasut
+      participation_device_browser: Peqataasup browseria
+      participation_device_hash: Peqataasup atortuata ID-a
+      participation_device_os: Peqataasup ingerlatsissutaa
+      participation_device_type: Peqataasup atortuata suussusaa
+      participation_location_city: Peqataasup illoqarfia
+      participation_location_country: Peqataasup nunaa
+      participation_location_latitude: Peqataasup latitude-a
+      participation_location_longitude: Peqataasup longitude-a
+      participation_location_region: Peqataasup nunap immikkoortua
       picks: Toqqakkat
       project: Project
       published_at: Published at
@@ -473,3 +504,4 @@ kl-GL:
       upvotes_count: Upvotes
       user_data: Atuisup paasissutissartai
       votes_count: Taasinerit
+    no_phase_sheet: Immikkoortoqanngitsoq

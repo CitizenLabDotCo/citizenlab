@@ -142,11 +142,13 @@ module BulkImportIdeas::Exporters
           option_columns: field_option_columns?(field),
           matrix: field_matrix_details(field),
           map_url: field_map_url(field),
-          logic_instructions: nil
+          logic_instructions: nil,
+          display_instruction: nil
         }
       end
 
       logic_generator&.attach_logic_instructions(fields)
+      logic_generator&.attach_display_instructions(fields)
       group_fields(fields)
     end
 

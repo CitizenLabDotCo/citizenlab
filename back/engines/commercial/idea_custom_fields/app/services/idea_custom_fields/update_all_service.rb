@@ -5,6 +5,14 @@ module IdeaCustomFields
     # Lowercase only: the database stores ids in lowercase, and logic must point to them as stored.
     UUID_FORMAT = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/
 
+    # Saving accepts exactly the logic the form builder can show and edit, also from the API and
+    # MCP, so admins never get logic they can't see or change. The engine can run more (groups,
+    # gt/gte/lt/lte, contains_all, several options in one jump); none of it is supported for now.
+    # To support one, add it to the builder and allow it here in the same change, so the two
+    # always match.
+    BUILDER_OPERATORS = %w[one_of contains_any eq none_of contains_other_than present absent].freeze
+    SINGLE_OPTION_OPERATORS = %w[one_of contains_any].freeze
+
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
 
     def initialize(custom_form, current_user, custom_fields:, fields_last_updated_at: nil, form_save_type: nil, form_opened_at: nil, params_size: nil)
@@ -16,23 +24,22 @@ module IdeaCustomFields
       @form_opened_at = form_opened_at
       @params_size = params_size
       @errors = {}
+      @logic_params = {}
       @page_count = 0
       @field_count = 0
     end
 
     def update_all
-      option_temp_ids_to_ids_mapping = {}
-
       ActiveRecord::Base.transaction do
         # Concurrent saves of the same form wait here, so the stale check sees the other save's changes.
         @custom_form.lock! if @custom_form.persisted?
         validation_errors = validate
         raise UpdateAllFailedError, validation_errors if validation_errors
 
-        update_fields!(option_temp_ids_to_ids_mapping)
+        update_fields!
         @custom_form.reload if @custom_form.persisted?
-        update_logic!(option_temp_ids_to_ids_mapping)
-        FormLogic::Store.shadow_sync!(@custom_form) if @custom_form.persisted?
+        update_logic!
+        @custom_form.reload if @custom_form.persisted?
         update_form!
       end
 
@@ -63,7 +70,7 @@ module IdeaCustomFields
       raise UpdateAllFailedError, { form: [{ error: 'stale_data' }] }
     end
 
-    def update_fields!(option_temp_ids_to_ids_mapping)
+    def update_fields!
       idea_custom_fields_service = IdeaCustomFieldsService.new(@custom_form)
       fields = idea_custom_fields_service.all_fields
       fields_by_id = fields.index_by(&:id)
@@ -79,12 +86,9 @@ module IdeaCustomFields
       given_fields.each_with_index do |field_params, index|
         options_params = field_params.delete(:options)
         statements_params = field_params.delete(:matrix_statements)
-
-        # Logic points to a new page by the id the page is sent with.
-        if field_params[:temp_id].present?
-          @errors[index.to_s] = { temp_id: [{ error: 'unsupported' }] }
-          next
-        end
+        # Logic is written once all fields and options exist, as it points to them.
+        logic_given = field_params.key?(:logic)
+        logic_params = field_params.delete(:logic)
 
         if field_params[:id] && fields_by_id.key?(field_params[:id])
           field = fields_by_id[field_params[:id]]
@@ -94,11 +98,8 @@ module IdeaCustomFields
           next unless field
         end
 
-        if options_params
-          option_mapping = update_options!(field, options_params, index)
-          option_temp_ids_to_ids_mapping.merge!(option_mapping)
-        end
-
+        update_options!(field, options_params, index) if options_params
+        @logic_params[field.id] = logic_params if logic_given
         update_statements!(field, statements_params, index) if statements_params
         relate_map_config_to_field(field, field_params, index)
         processed_field_ids << field.id
@@ -118,7 +119,7 @@ module IdeaCustomFields
       end
 
       # A new field is created with the id the client sends, so ids stay the same across saves.
-      id_error = new_field_id_error(field_params[:id])
+      id_error = new_id_error(CustomField, field_params[:id])
       if id_error
         @errors[index.to_s] = { id: [{ error: id_error }] }
         return false
@@ -145,11 +146,11 @@ module IdeaCustomFields
       end
     end
 
-    def new_field_id_error(id)
+    def new_id_error(model, id)
       return if id.nil?
       return 'invalid' unless UUID_FORMAT.match?(id.to_s)
 
-      'taken' if CustomField.exists?(id: id)
+      'taken' if model.exists?(id: id)
     end
 
     def update_field!(field, field_params, index)
@@ -179,38 +180,41 @@ module IdeaCustomFields
     end
 
     def update_options!(field, options_params, field_index)
-      {}.tap do |option_temp_ids_to_ids_mapping|
-        options = field.options
-        options_by_id = options.index_by(&:id)
-        given_ids = options_params.pluck(:id)
+      options = field.options
+      options_by_id = options.index_by(&:id)
+      given_ids = options_params.pluck(:id)
 
-        deleted_options = options.reject { |option| given_ids.include?(option.id) }
-        deleted_options.each { |option| delete_option!(option) }
+      deleted_options = options.reject { |option| given_ids.include?(option.id) }
+      deleted_options.each { |option| delete_option!(option) }
 
-        processed_option_ids = []
+      processed_option_ids = []
 
-        options_params.each_with_index do |option_params, option_index|
-          if option_params[:id] && options_by_id[option_params[:id]]
-            option = options_by_id[option_params[:id]]
-            next unless update_option!(option, option_params, field_index, option_index)
-          else
-            option = create_option!(option_params, field, option_temp_ids_to_ids_mapping, field_index, option_index)
-            next unless option
-          end
-          update_option_image!(option, option_params[:image_id])
-          processed_option_ids << option.id
+      options_params.each_with_index do |option_params, option_index|
+        if option_params[:id] && options_by_id[option_params[:id]]
+          option = options_by_id[option_params[:id]]
+          next unless update_option!(option, option_params, field_index, option_index)
+        else
+          option = create_option!(option_params, field, field_index, option_index)
+          next unless option
         end
-
-        field.options.bulk_reorder!(processed_option_ids)
+        update_option_image!(option, option_params[:image_id])
+        processed_option_ids << option.id
       end
+
+      field.options.bulk_reorder!(processed_option_ids)
     end
 
-    def create_option!(option_params, field, option_temp_ids_to_ids_mapping, field_index, option_index)
-      create_params = option_params.except('temp_id', 'image_id')
-      option = CustomFieldOption.new(create_params.merge(custom_field: field))
+    # Like a field, a new option is created with the id the client sends, which logic can point to.
+    def create_option!(option_params, field, field_index, option_index)
+      id_error = new_id_error(CustomFieldOption, option_params[:id])
+      if id_error
+        add_options_errors({ id: [{ error: id_error }] }, field_index, option_index)
+        return false
+      end
+
+      option = CustomFieldOption.new(option_params.except('image_id').merge(custom_field: field))
       SideFxCustomFieldOptionService.new.before_create(option, @current_user)
       if option.save
-        option_temp_ids_to_ids_mapping[option_params[:temp_id]] = option.id if option_params[:temp_id]
         SideFxCustomFieldOptionService.new.after_create(option, @current_user)
         option
       else
@@ -288,6 +292,12 @@ module IdeaCustomFields
     end
 
     def create_statement!(statement_params, field, field_index, statement_index)
+      id_error = new_id_error(CustomFieldMatrixStatement, statement_params[:id])
+      if id_error
+        add_statements_errors({ id: [{ error: id_error }] }, field_index, statement_index)
+        return false
+      end
+
       statement = CustomFieldMatrixStatement.new(statement_params.merge(custom_field: field))
       if statement.save
         SideFxCustomFieldMatrixStatementService.new.after_create(statement, @current_user)
@@ -322,18 +332,115 @@ module IdeaCustomFields
       @errors[field_index.to_s][:statements][statement_index.to_s] = statements_errors
     end
 
-    def update_logic!(option_temp_ids_to_ids_mapping)
+    # Logic in the engine's format: a page has `jumps`, `next` and `display`, a question has
+    # `display`. A field that isn't sent keeps its logic.
+    def update_logic!
       fields = IdeaCustomFieldsService.new(@custom_form).all_fields
-      form_logic = FormLogicService.new(fields)
-      form_logic.replace_temp_ids!(option_temp_ids_to_ids_mapping)
-
-      return if form_logic.valid?
-
-      logic_errors = {}
-      fields.each_with_index do |field, index|
-        logic_errors[index.to_s] = field.errors.details
+      logic = fields.each_with_object({}) do |field, result|
+        field_logic = @logic_params.key?(field.id) ? plain_logic(@logic_params[field.id]) : field.logic
+        result[field.id] = field_logic if field_logic.present?
       end
-      raise UpdateAllFailedError, logic_errors
+      logic = FormLogic::Pruner.new(fields).call(logic)
+      logic = drop_unsupported_jumps(logic, fields)
+      logic = drop_display(logic) unless display_conditions_allowed?
+
+      logic_errors = logic_errors(fields, logic)
+      if logic_errors.any?
+        errors_by_index = fields.each_with_index.to_h { |field, index| [index.to_s, logic_errors[field.id] ? { logic: logic_errors[field.id] } : {}] }
+        raise UpdateAllFailedError, errors_by_index
+      end
+
+      FormLogic::Store.write!(@custom_form, fields, logic) if @custom_form.persisted?
+    end
+
+    def plain_logic(value)
+      value = value.to_unsafe_h if value.respond_to?(:to_unsafe_h)
+      value.nil? ? {} : JSON.parse(value.to_json)
+    end
+
+    # Whether a question supports logic can change without the jumps changing (a copied multiselect
+    # is no longer a legacy one), and the builder can't show or remove such jumps, so they are
+    # dropped rather than refused.
+    def drop_unsupported_jumps(logic, fields)
+      supported = fields.select(&:supports_logic?).to_set(&:id)
+      logic.transform_values do |field_logic|
+        next field_logic unless field_logic.is_a?(Hash) && field_logic['jumps'].is_a?(Array)
+
+        jumps = field_logic['jumps'].select do |jump|
+          !jump.is_a?(Hash) || FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields].all? { |id| supported.include?(id) }
+        end
+        jumps.any? ? field_logic.merge('jumps' => jumps) : field_logic.except('jumps')
+      end
+    end
+
+    # { field id => [{ error:, path:, value: }] }
+    def logic_errors(fields, logic)
+      # Disabled questions keep their jumps, so they work again once enabled. Pages are never disabled.
+      engine_fields = fields.map { |field| FormLogic::Field.from_custom_field(field, logic: {}).tap { |f| f.enabled = true } }
+      errors = FormLogic::Validator.new(engine_fields, logic).call
+      fields_by_id = fields.index_by(&:id)
+      logic.each do |field_id, field_logic|
+        field = fields_by_id[field_id]
+        next unless field && field_logic.is_a?(Hash)
+
+        field_errors = field.page? ? jump_errors(field_logic) : (field_logic.keys - ['display']).map { |key| { error: :unknown_key, path: key } }
+        field_errors += display_errors(field_logic)
+        # The Validator and the builder checks both refuse a negated condition.
+        (errors[field_id] ||= []).concat(field_errors).uniq! if field_errors.any?
+      end
+      errors
+    end
+
+    # A jump's condition must be one the builder can show: a single condition with an operator
+    # and value the builder offers (see BUILDER_OPERATORS). Malformed conditions are left to
+    # FormLogic::Validator.
+    def jump_errors(page_logic)
+      return [] unless page_logic['jumps'].is_a?(Array)
+
+      page_logic['jumps'].each_with_index.filter_map do |jump, index|
+        leaf = jump.is_a?(Hash) ? jump['when'] : nil
+        next unless leaf.is_a?(Hash)
+
+        code, value = builder_error(leaf)
+        next unless code
+
+        error = { error: code, path: "jumps.#{index}.when" }
+        value.nil? ? error : error.merge(value: value)
+      end
+    end
+
+    # A display condition must be one the builder can show: a single condition with an operator
+    # of its "Show this question/page when" control (FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS).
+    def display_errors(field_logic)
+      condition = field_logic['display']
+      return [] unless condition.is_a?(Hash)
+      return [{ error: :unsupported_condition, path: 'display' }] if condition.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
+
+      operator = condition['op']
+      return [] unless FormLogic::Conditions::OPERATORS.include?(operator) && FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS.exclude?(operator)
+
+      [{ error: :unsupported_operator, path: 'display', value: operator }]
+    end
+
+    # [code, value] or nil.
+    def builder_error(leaf)
+      return [:unsupported_condition] if leaf.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
+
+      operator = leaf['op']
+      return [:unsupported_operator, operator] if FormLogic::Conditions::OPERATORS.include?(operator) && BUILDER_OPERATORS.exclude?(operator)
+
+      values = leaf['value']
+      single_option = !values.is_a?(Array) || values.empty? || (values.one? && values.first.is_a?(String))
+      [:unsupported_value, values] if SINGLE_OPTION_OPERATORS.include?(operator) && !single_option
+    end
+
+    def display_conditions_allowed?
+      @custom_form.participation_context.pmethod.supports_form_logic? &&
+        AppConfiguration.instance.feature_activated?('advanced_survey_logic')
+    end
+
+    def drop_display(logic)
+      logic.transform_values { |field_logic| field_logic.is_a?(Hash) ? field_logic.except('display') : field_logic }
     end
 
     def update_form!

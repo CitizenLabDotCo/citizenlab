@@ -22,7 +22,8 @@ describe SortByParamsService do
           votes_count: 2,
           manual_votes_amount: 5,
           comments_count: 7,
-          budget: 10
+          budget: 10,
+          official_feedbacks_count: 1
         },
         {
           published_at: Time.now - 1.hour,
@@ -32,7 +33,8 @@ describe SortByParamsService do
           baskets_count: 2,
           votes_count: 4,
           comments_count: 5,
-          budget: 20
+          budget: 20,
+          official_feedbacks_count: 3
         },
         {
           published_at: Time.now + 2.days,
@@ -503,6 +505,24 @@ describe SortByParamsService do
       end
     end
 
+    describe 'official_feedbacks_count' do
+      let(:sort) { 'official_feedbacks_count' }
+      let(:expected_record_ids) { [ideas[1].id, ideas[0].id, ideas[2].id] }
+
+      it 'returns the sorted records' do
+        expect(result_record_ids).to eq expected_record_ids
+      end
+    end
+
+    describe '-official_feedbacks_count' do
+      let(:sort) { '-official_feedbacks_count' }
+      let(:expected_record_ids) { [ideas[2].id, ideas[0].id, ideas[1].id] }
+
+      it 'returns the sorted records' do
+        expect(result_record_ids).to eq expected_record_ids
+      end
+    end
+
     describe 'budget' do
       let(:sort) { 'budget' }
       let(:expected_record_ids) { [ideas[2].id, ideas[1].id, ideas[0].id] }
@@ -518,6 +538,68 @@ describe SortByParamsService do
 
       it 'returns the sorted records' do
         expect(result_record_ids).to eq expected_record_ids
+      end
+    end
+
+    describe 'agree_percent' do
+      let(:common_ground_phase) { create(:common_ground_phase, :ongoing) }
+      let(:phase_id) { common_ground_phase.id }
+      let(:agreed) { create(:common_ground_input, phase: common_ground_phase) }
+      let(:split) { create(:common_ground_input, phase: common_ground_phase) }
+      let(:unreacted) { create(:common_ground_input, phase: common_ground_phase) }
+      let(:ideas) { [unreacted, split, agreed] }
+
+      before do
+        create(:reaction, reactable: agreed, mode: 'up')
+        create(:reaction, reactable: split, mode: 'up')
+        create(:reaction, reactable: split, mode: 'down')
+      end
+
+      context 'when descending' do
+        let(:sort) { 'agree_percent' }
+
+        it 'puts the most agreed statements first' do
+          expect(result_record_ids).to eq [agreed.id, split.id, unreacted.id]
+        end
+      end
+
+      context 'when ascending' do
+        let(:sort) { '-agree_percent' }
+
+        it 'puts statements without reactions first' do
+          expect(result_record_ids).to eq [unreacted.id, split.id, agreed.id]
+        end
+      end
+
+      context 'when the user cannot see the phase results' do
+        let(:common_ground_phase) { create(:common_ground_phase, :ongoing, project: create(:project, :draft)) }
+        let(:sort) { 'agree_percent' }
+
+        it 'returns no records' do
+          expect(result_record_ids).to be_empty
+        end
+      end
+
+      context 'when the phase is not a common ground phase' do
+        let(:phase_id) { timeline_project.phases.first.id }
+        let(:sort) { 'agree_percent' }
+
+        it 'raises a 400 ApiError' do
+          expect { result_record_ids }.to raise_error(ApiError) do |error|
+            expect(error.status).to eq 400
+          end
+        end
+      end
+
+      context 'without a phase' do
+        let(:phase_id) { nil }
+        let(:sort) { '-agree_percent' }
+
+        it 'raises a 400 ApiError' do
+          expect { result_record_ids }.to raise_error(ApiError) do |error|
+            expect(error.status).to eq 400
+          end
+        end
       end
     end
   end

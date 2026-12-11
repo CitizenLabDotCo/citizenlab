@@ -834,6 +834,11 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
+  "app.components.CustomFieldsForm.answeredQuestionsRemoved": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
+  },
   "app.components.CustomFieldsForm.atLeastOnePinRequired": {
     "state": "verified",
     "verified_at": "2026-10-01T14:48:11.874281Z",
@@ -884,6 +889,11 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
+  "app.components.CustomFieldsForm.clickOnMapToAddLocations": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
+  },
   "app.components.CustomFieldsForm.clickOnMapToAddMultiplePins": {
     "state": "verified",
     "verified_at": "2026-10-01T14:48:11.874281Z",
@@ -893,6 +903,11 @@
     "state": "verified",
     "verified_at": "2026-10-29T14:20:33.037778Z",
     "verified_by": "Jelena"
+  },
+  "app.components.CustomFieldsForm.clickOnMapToAddMultiplePins3": {
+    "state": "verified",
+    "verified_at": "2026-12-09T16:17:56.530299Z",
+    "verified_by": "stephanie"
   },
   "app.components.CustomFieldsForm.clickOnMapToAddOrType": {
     "state": "verified",
@@ -959,6 +974,11 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
+  "app.components.CustomFieldsForm.maximumLocationsReached": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
+  },
   "app.components.CustomFieldsForm.maximumPinsAllowed": {
     "state": "verified",
     "verified_at": "2026-10-01T14:48:11.874281Z",
@@ -1003,6 +1023,16 @@
     "state": "verified",
     "verified_at": "2026-05-27T09:53:40.427541Z",
     "verified_by": "Jelena"
+  },
+  "app.components.CustomFieldsForm.questionsAdded": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
+  },
+  "app.components.CustomFieldsForm.questionsRemoved": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
   },
   "app.components.CustomFieldsForm.removeAnswer": {
     "state": "verified",
@@ -1054,10 +1084,20 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
+  "app.components.CustomFieldsForm.tapOnMapToAddLocations": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
+  },
   "app.components.CustomFieldsForm.tapOnMapToAddMultiplePins": {
     "state": "verified",
     "verified_at": "2026-10-01T14:48:11.874281Z",
     "verified_by": "Jelena"
+  },
+  "app.components.CustomFieldsForm.tapOnMapToAddMultiplePins2": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
   },
   "app.components.CustomFieldsForm.tapOnMapToAddOrType": {
     "state": "verified",
@@ -1439,6 +1479,16 @@
     "verified_at": "2026-11-13T10:17:43.402264Z",
     "verified_by": "Jelena"
   },
+  "app.components.FileRepositorySelectAndUpload.deleteFile": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.components.FileRepositorySelectAndUpload.deleteFileAriaLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
   "app.components.FileRepositorySelectAndUpload.done": {
     "state": "verified",
     "verified_at": "2026-11-13T12:43:59.160829Z",
@@ -1468,6 +1518,11 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.components.FileRepositorySelectAndUpload.viewFile": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
   },
   "app.components.FileUploader.a11y_file": {
     "state": "verified",
@@ -2818,6 +2873,11 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.components.PostShowComponents.OfficialFeedback.panelPostHead": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
   },
   "app.components.ProjectArchivedIndicator.archivedProject": {
     "state": "verified",
@@ -5104,10 +5164,30 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
+  "app.components.customFields.mapInput.addressNotFound": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
+  },
+  "app.components.customFields.mapInput.lookingUpAddress": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
+  },
+  "app.components.customFields.mapInput.pinAddressLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
+  },
   "app.components.customFields.mapInput.removeAnswer": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.components.customFields.mapInput.removeLocation": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
   },
   "app.components.customFields.mapInput.undo": {
     "state": "verified",
@@ -5984,7 +6064,6 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
-
   "app.components.formBuilder.pageNotInForm": {
     "state": "verified",
     "verified_at": "2026-12-02T08:49:52.401150Z",
@@ -6009,6 +6088,21 @@
     "state": "verified",
     "verified_at": "2026-10-01T14:48:11.874281Z",
     "verified_by": "Jelena"
+  },
+  "app.components.formBuilder.pinCount.noLimit": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
+  },
+  "app.components.formBuilder.pinCount.noMinimum": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
+  },
+  "app.components.formBuilder.pinCount.numberOfLocations": {
+    "state": "verified",
+    "verified_at": "2026-12-10T08:15:53.241606Z",
+    "verified_by": "stephanie"
   },
   "app.components.formBuilder.preview": {
     "state": "verified",
@@ -8125,6 +8219,11 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
+  "app.containers.Comments.commentsTab": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Comments.completeProfileLinkText": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
@@ -8145,6 +8244,11 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
+  "app.containers.Comments.deleteCommentTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-10T12:48:48.344074Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Comments.deleteReasonDescriptionError": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
@@ -8154,6 +8258,11 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.containers.Comments.deleteReasonLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-10T12:48:48.344074Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Comments.deleteReason_inappropriate": {
     "state": "verified",
@@ -8169,6 +8278,11 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.containers.Comments.discardComment": {
+    "state": "verified",
+    "verified_at": "2026-12-08T08:58:00.633417Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Comments.editComment": {
     "state": "verified",
@@ -8210,10 +8324,20 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
+  "app.containers.Comments.noCommentsYet": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Comments.notVisibleToUsersPlaceholder": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.containers.Comments.otherDeleteReasonLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-10T12:48:48.344074Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Comments.postInternalComment": {
     "state": "verified",
@@ -8240,6 +8364,11 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
+  "app.containers.Comments.replyAsProjectTeam": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Comments.reportAsSpamModalTitle": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
@@ -8264,6 +8393,16 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.containers.Comments.unpostedCommentDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-08T08:58:00.633417Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Comments.unpostedCommentTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-08T08:58:00.633417Z",
+    "verified_by": "Jelena"
   },
   "app.containers.Comments.verifyIdentityLinkText": {
     "state": "verified",
@@ -13939,6 +14078,231 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.designSystem.ActionStatus.dismiss": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.AlertDialog.typeToConfirm": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.Banner.dismiss": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.DateRangePicker.addEndDate": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.DateRangePicker.endDate": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.DateRangePicker.openCalendar": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.DateRangePicker.removeEndDate": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.DateRangePicker.startDate": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.DateRangePicker.unavailableDay": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.LanguageSwitcher.toTranslate": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.agree": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.disagree": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.documentComment": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.documentHighlight": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.documentText": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.documentTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.fiveDaysAgo": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.ideaPotholes": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.ideaShade": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.informationDates": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.informationText": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.informationTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.pollNo": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.pollNotSure": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.pollQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.pollYes": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.proposalDaysLeft": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.proposalStatus": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.proposalTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.statement": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.statementCount": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.surveyPage": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.surveyQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.twoDaysAgo": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.unsure": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.volunteeringCount": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.volunteeringTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.votingCrossing": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.votingCrossingResult": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.votingTrees": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.MethodIllustration.votingTreesResult": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.StatTile.tileLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-10T12:48:48.344074Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.TagPicker.searchGroups": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.TagPicker.selectedGroupsCount": {
+    "state": "verified",
+    "verified_at": "2026-12-07T09:45:04.822110Z",
+    "verified_by": "Jelena"
+  },
+  "app.designSystem.TranslatedField.languagesCount": {
+    "state": "verified",
+    "verified_at": "2026-12-01T09:58:16.223389Z",
+    "verified_by": "Jelena"
   },
   "app.errors.after_end_at": {
     "state": "verified",

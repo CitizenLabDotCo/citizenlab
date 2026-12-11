@@ -18,11 +18,11 @@ RSpec.describe FormLogic::SurveyWalker do
 
     describe File.basename(file) do
       fixture['cases'].each do |test_case|
-        program = test_case['program']
-        program = fixture.fetch('programs').fetch(program) if program.is_a?(String)
+        form = test_case['form']
+        form = fixture.fetch('forms').fetch(form) if form.is_a?(String)
 
         it test_case['description'] do
-          walker = described_class.new(program)
+          walker = described_class.new(form['fields'].map { |field| FormLogic::Field.from_h(field) })
 
           if test_case['raises']
             expect { walker.walk(test_case['answers']) }.to raise_error(FormLogic::InvalidProgram)

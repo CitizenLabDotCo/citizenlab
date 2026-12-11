@@ -6,57 +6,30 @@ module FormLogic
 
   class InvalidProgram < StandardError; end
 
-  # fields: the form's custom fields (records or FormLogic::Field) in form order, with their
-  # stored logic.
-  def self.normalize(fields)
-    LegacyNormalizer.new(fields).call
+  def self.walker(fields, logic = nil)
+    fields = fields.map { |field| engine_field(field, with_logic: logic.nil?) }
+    SurveyWalker.new(fields, logic || form_logic(fields))
   end
 
-  # Whether `compile` runs the logic in the form_logic_* rows (FormLogic::Store) instead of the
-  # stored (v1) logic. Both are read and compared either way, until the rows replace it.
-  READ_FROM_ROWS = false
+  # The logic of a record of a saved form is not needed here: `form_logic` reads the rows.
+  def self.engine_field(field, with_logic:)
+    return field if field.is_a?(Field)
 
-  def self.compile(fields, logic = nil)
-    fields = fields.map { |field| Field.wrap(field) }
-    logic ||= form_logic(fields)
-    Compiler.new(fields, logic).call
+    saved_form = field.resource_type == 'CustomForm' && field.resource_id
+    with_logic && !saved_form ? Field.from_custom_field(field) : Field.from_custom_field(field, logic: {})
   end
+  private_class_method :engine_field
 
-  # The logic of the form the fields belong to. Fields of no saved form only have stored logic.
+  # The logic of a saved form is in its rows. Fields of no saved form carry their own.
   def self.form_logic(fields)
-    from_stored = normalize(fields).logic
     form_id = fields.filter_map(&:form_id).first
-    return from_stored unless form_id
+    return Store.read(form_id) if form_id
 
-    begin
-      from_rows = Store.read(form_id)
-    rescue StandardError => e
-      raise if READ_FROM_ROWS
-
-      ErrorReporter.report(e, extra: { custom_form_id: form_id })
-      return from_stored
-    end
-    report_difference(fields, form_id, from_stored, from_rows)
-    READ_FROM_ROWS ? from_rows : from_stored
-  end
-
-  def self.report_difference(fields, form_id, from_stored, from_rows)
-    stored_program = StoreCheck.canonical(Compiler.new(fields, from_stored).call, fields)
-    rows_program = StoreCheck.canonical(Compiler.new(fields, from_rows).call, fields)
-    return if stored_program == rows_program
-
-    ErrorReporter.report_msg(
-      'Survey logic rows differ from the stored logic',
-      extra: { custom_form_id: form_id, stored: stored_program, rows: rows_program },
-      fingerprint: ['form_logic_rows_differ', form_id]
-    )
-  rescue StandardError => e
-    # The comparison must never break the survey.
-    ErrorReporter.report(e, extra: { custom_form_id: form_id })
+    fields.each_with_object({}) { |field, logic| logic[field.id] = field.logic if field.logic.present? }
   end
 
   # answers: { field id => answer }
   def self.walk(fields, answers, logic = nil)
-    SurveyWalker.new(compile(fields, logic)).walk(answers)
+    walker(fields, logic).walk(answers)
   end
 end

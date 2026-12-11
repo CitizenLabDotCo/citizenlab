@@ -298,25 +298,6 @@ export function randomPhoneNumber() {
   return { national, e164: `+32${national}` };
 }
 
-// Picks today in the redesigned phase date picker, then closes its calendar.
-export function pickTodayInPhaseDatePicker() {
-  cy.get('.e2e-date-phase-picker-input button').first().click();
-  // The calendar opens on the month the previous phase ends in. When that is
-  // last month, today only shows there as a disabled day of the next month.
-  const today =
-    '[role="dialog"] [role="grid"] [data-today]:not([data-outside-month])';
-  cy.get('[role="dialog"] [role="grid"]').then(($grid) => {
-    if ($grid.find('[data-today]:not([data-outside-month])').length === 0) {
-      cy.get('[role="dialog"] button[aria-label="Next"]').click();
-    }
-  });
-  cy.get(today).click();
-  // The pressed day keeps focus, so Escape reaches the calendar popover.
-  // Typing into the dialog instead would first click it, pressing another day.
-  cy.focused().should('have.attr', 'role', 'button').type('{esc}');
-  cy.get('[role="dialog"] [role="grid"]').should('not.exist');
-}
-
 function unregisterServiceWorkers() {
   if (navigator.serviceWorker) {
     navigator.serviceWorker.getRegistrations().then((registrations) => {
@@ -2294,7 +2275,6 @@ const createBaseCustomField =
 const getOptions = (input_type: string, imageId?: string, optionCount = 2) => {
   if (['select', 'multiselect', 'multiselect_image'].indexOf(input_type) > -1) {
     return Array.from({ length: optionCount }, (_, index) => ({
-      temp_id: `TEMP-ID-${randomString()}`,
       title_multiloc: { en: `${input_type}: Option ${index + 1}` },
       ...(imageId ? { image_id: imageId } : {}),
     }));

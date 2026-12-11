@@ -29,6 +29,7 @@ const PersonalInfoSection = ({ permission, defaultOpen, onChange }: Props) => {
       dataCy="e2e-personal-info-section"
       defaultOpen={defaultOpen}
       icon="user-circle"
+      panelIcon="user-16"
       title={formatMessage(messages.personalInfo)}
       summary={formatMessage(
         attributes.require_name

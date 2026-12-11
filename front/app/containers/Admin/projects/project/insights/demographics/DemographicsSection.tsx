@@ -9,7 +9,9 @@ import {
 } from '@citizenlab/cl2-component-library';
 import styled, { css } from 'styled-components';
 
+import DashboardCard from 'design-system/DashboardCard';
 import EmptyState from 'design-system/EmptyState';
+import Skeleton from 'design-system/Skeleton';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import { transformDemographicsResponse } from 'api/phase_insights/transformDemographics';
@@ -29,14 +31,15 @@ import {
 
 import { useIntl } from 'utils/cl-intl';
 
-import InsightCard from '../InsightCard';
 import messages from '../messages';
 import { usePdfExportContext } from '../pdf/PdfExportContext';
 import { useWordSection, type WordSection } from '../word/useWordSection';
 import WordExportableInsight from '../word/WordExportableInsight';
 import { useWordExportContext } from '../word/WordExportContext';
 
+import DemographicFieldCard from './DemographicFieldCard';
 import DemographicFieldContent from './DemographicFieldContent';
+import styles from './DemographicsSection.module.css';
 
 // Styled components reusing NavigationTabs constants and styles
 const TabsContainer = styled.div`
@@ -175,6 +178,14 @@ const DemographicsSection = ({ phase }: Props) => {
     return null;
   }
 
+  if (isLoading && redesigned) {
+    return (
+      <section aria-busy="true">
+        <Skeleton shape="block" height={144} />
+      </section>
+    );
+  }
+
   if (isLoading) {
     return (
       <WordExportableInsight exportId="demographics">
@@ -229,13 +240,13 @@ const DemographicsSection = ({ phase }: Props) => {
   if (fields.length === 0 && redesigned) {
     return (
       <WordExportableInsight exportId="demographics">
-        <InsightCard
+        <DashboardCard
           title={formatMessage(messages.demographicsAndAudienceCard)}
         >
           <EmptyState context="card">
             {formatMessage(messages.noDemographicData)}
           </EmptyState>
-        </InsightCard>
+        </DashboardCard>
       </WordExportableInsight>
     );
   }
@@ -312,10 +323,7 @@ const DemographicsSection = ({ phase }: Props) => {
 
   const tabs = (
     <>
-      <TabsContainer
-        data-pdf-exclude="true"
-        data-cy="e2e-insights-demographic-tabs"
-      >
+      <TabsContainer data-pdf-exclude="true">
         {fields.map((field, index) => (
           <TabButton
             key={field.field_id}
@@ -358,11 +366,15 @@ const DemographicsSection = ({ phase }: Props) => {
   if (redesigned) {
     return (
       <WordExportableInsight exportId="demographics">
-        <InsightCard
-          title={formatMessage(messages.demographicsAndAudienceCard)}
+        <section
+          className={styles.cards}
+          aria-label={formatMessage(messages.demographicsAndAudience)}
+          data-cy="e2e-insights-demographics"
         >
-          <Box position="relative">{tabs}</Box>
-        </InsightCard>
+          {fields.map((field) => (
+            <DemographicFieldCard key={field.field_id} field={field} />
+          ))}
+        </section>
       </WordExportableInsight>
     );
   }

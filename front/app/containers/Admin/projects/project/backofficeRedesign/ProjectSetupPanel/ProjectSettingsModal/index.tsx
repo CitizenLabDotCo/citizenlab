@@ -47,6 +47,7 @@ const ProjectSettingsModal = ({ project, opened, onClose }: Props) => {
     useState<IUpdatedProjectProperties>({});
   const [projectContextError, setProjectContextError] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [section, setSection] = useState<string>();
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
   const [slug, setSlug] = useState(project.attributes.slug);
@@ -156,12 +157,19 @@ const ProjectSettingsModal = ({ project, opened, onClose }: Props) => {
           projectInRoot={projectInRoot}
           contextError={projectContextError}
           slug={slug}
-          currentSlug={project.attributes.slug}
           showSlugErrorMessage={showSlugErrorMessage}
           apiErrors={apiErrors}
+          trackParticipationLocation={projectAttrs.track_participation_location}
+          trackParticipationDevice={projectAttrs.track_participation_device}
           onTitleChange={(title_multiloc) => applyDiff({ title_multiloc })}
           onContextChange={handleContextChange}
           onSlugChange={handleSlugChange}
+          onTrackParticipationLocationChange={(track_participation_location) =>
+            applyDiff({ track_participation_location })
+          }
+          onTrackParticipationDeviceChange={(track_participation_device) =>
+            applyDiff({ track_participation_device })
+          }
         />
       ),
     },
@@ -181,6 +189,8 @@ const ProjectSettingsModal = ({ project, opened, onClose }: Props) => {
         close={handleClose}
         header={formatMessage(messages.settingsTitle)}
         sections={sections}
+        section={section}
+        onSectionChange={setSection}
         notice={
           saveFailed && (
             <Banner tone="error">

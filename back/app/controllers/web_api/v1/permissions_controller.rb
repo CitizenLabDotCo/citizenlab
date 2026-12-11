@@ -23,20 +23,23 @@ class WebApi::V1::PermissionsController < ApplicationController
   end
 
   def update
-    raise ActiveRecord::RecordNotFound if @permission.inherited?
+    if @permission.inherited?
+      scope = @permission.permission_scope
+      raise ActiveRecord::RecordNotFound unless scope.is_a?(Phase) && params[:override_inherited] == true
 
-    attributes = permission_params
-    require_feature!('permissions_custom_fields') if attributes[:custom_fields_behavior] == 'custom'
-
-    old_group_ids = @permission.group_ids
-    @permission.assign_attributes(attributes)
-    authorize @permission
-    if @permission.save
-      sidefx.after_update(@permission, current_user, old_group_ids)
-      render json: serialize(@permission), status: :ok
+      # A failed edit should leave the phase following the platform settings.
+      scope.with_lock do
+        @permission = inheritance_service.find(scope, permission_action)
+        if @permission.inherited?
+          @permission = inheritance_service.override!(scope, permission_action)
+          sidefx.after_override(@permission, current_user)
+        end
+        update_permission!
+      end
     else
-      render json: { errors: @permission.errors.details }, status: :unprocessable_entity
+      update_permission!
     end
+    render json: serialize(@permission.reload), status: :ok
   end
 
   # Detach the action from the global 'visiting' permission by persisting a copy
@@ -110,6 +113,27 @@ class WebApi::V1::PermissionsController < ApplicationController
   end
 
   private
+
+  def update_permission!
+    attributes = permission_params
+    questions = params[:demographic_questions]
+    if attributes[:custom_fields_behavior] == 'custom' || !questions.nil?
+      require_feature!('permissions_custom_fields')
+    end
+
+    @permission.with_lock do
+      old_group_ids = @permission.group_ids
+      @permission.assign_attributes(attributes)
+      authorize @permission, :update?
+      save_or_raise!(@permission)
+      unless questions.nil?
+        raise ApiError.new(:invalid, field: :demographic_questions) unless @permission.custom_fields_behavior == 'custom'
+
+        Permissions::PermissionsCustomFieldsService.new.replace_questions!(@permission, questions, current_user)
+      end
+      sidefx.after_update(@permission, current_user, old_group_ids)
+    end
+  end
 
   def serialize(permission)
     WebApi::V1::PermissionSerializer.new(
