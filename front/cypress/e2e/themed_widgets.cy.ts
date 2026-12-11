@@ -23,6 +23,19 @@ const STEPS = [
   { id: 'step-3', titleMultiloc: { en: 'The city acts' } },
 ];
 
+const QUESTIONS = [
+  {
+    id: 'question-1',
+    questionMultiloc: { en: 'Who can take part?' },
+    answerMultiloc: { en: 'Everyone who lives here.' },
+  },
+  {
+    id: 'question-2',
+    questionMultiloc: { en: 'Do I need an account?' },
+    answerMultiloc: { en: 'Only to post.' },
+  },
+];
+
 const PAIRS = [
   {
     id: 'pair-1',
@@ -47,6 +60,11 @@ const THEMED_WIDGETS = [
     name: 'ThemedHowItWorks',
     dataCy: 'e2e-themed-how-it-works',
     props: { steps: STEPS },
+  },
+  {
+    name: 'ThemedFaq',
+    dataCy: 'e2e-themed-faq',
+    props: { questions: QUESTIONS },
   },
 ] as const;
 
@@ -617,6 +635,94 @@ describe('Themed widgets', () => {
           .last()
           .should('contain', 'The city acts');
       });
+    });
+  });
+
+  describe('FAQ', () => {
+    const faq = {
+      name: 'ThemedFaq',
+      props: { titleMultiloc: { en: 'Good to know' }, questions: QUESTIONS },
+    };
+
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
+      it(`renders its questions closed in the ${widgetTheme} theme`, () => {
+        if (!project) throw new Error('project not created');
+
+        stubThemedWidgets({ widgetTheme });
+        cy.apiUpdateProjectPageLayout(project.id, projectLayout(text, faq));
+        cy.visit(`/projects/${project.slug}`);
+        cy.get(`[data-cy="e2e-themed-faq-${widgetTheme}"]`)
+          .should('be.visible')
+          .find('details')
+          .should('have.length', 2)
+          .and('not.have.attr', 'open');
+      });
+    });
+
+    it('opens and closes an answer from the keyboard', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(project.id, projectLayout(text, faq));
+      cy.visit(`/projects/${project.slug}`);
+      // Native key presses go to the focused frame: click in the page first. cy.focus()
+      // does not count a <summary> as focusable, though the browser does.
+      cy.contains(text).click();
+      cy.contains('summary', 'Who can take part?').then(($summary) =>
+        $summary[0].focus()
+      );
+      // A native key press: the browser, not a script, opens a <details>.
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.contains('details', 'Who can take part?').should('have.attr', 'open');
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.contains('details', 'Who can take part?').should(
+        'not.have.attr',
+        'open'
+      );
+    });
+
+    it('reorders its questions by dragging a row by its handle', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(project.id, projectLayout(text, faq));
+      cy.setAdminLoginCookie();
+      cy.intercept('**/content_builder_layouts/project_page/upsert').as(
+        'saveLayout'
+      );
+      cy.visit(`/admin/project-page-builder/projects/${project.id}`);
+      // The widget is inert in the editor; the click bubbles to its node, which selects it.
+      cy.get('[data-cy="e2e-themed-faq"]').click({ force: true });
+
+      cy.get('#e2e-content-builder-settings').within(() => {
+        cy.get('.sortablerow-draghandle').should('have.length', 2);
+        // react-dnd listens for HTML5 drag events: drag the first row below the second.
+        const dataTransfer = new DataTransfer();
+        cy.get('.sortablerow-draghandle')
+          .first()
+          .trigger('dragstart', { dataTransfer, scrollBehavior: 'center' });
+        cy.get('.sortablerow-draghandle')
+          .last()
+          .then(($handle) => {
+            const { left, bottom } = $handle[0].getBoundingClientRect();
+            const point = { clientX: left + 4, clientY: bottom - 2 };
+            cy.wrap($handle)
+              .trigger('dragenter', { dataTransfer, ...point })
+              .trigger('dragover', { dataTransfer, ...point })
+              .trigger('drop', { dataTransfer, ...point });
+          });
+        cy.get('.sortablerow-draghandle')
+          .first()
+          .trigger('dragend', { dataTransfer, force: true });
+      });
+      cy.get('#e2e-content-builder-topbar-save').click();
+      cy.wait('@saveLayout');
+
+      cy.clearCookies();
+      cy.visit(`/projects/${project.slug}`);
+      cy.get('[data-cy="e2e-themed-faq"] summary')
+        .first()
+        .should('contain', 'Do I need an account?');
     });
   });
 });

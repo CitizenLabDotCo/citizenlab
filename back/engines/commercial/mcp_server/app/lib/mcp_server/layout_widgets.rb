@@ -121,6 +121,19 @@ class McpServer::LayoutWidgets
         theme or size. colorScheme as for ThemedImpactStats. Creating one needs the
         'themed_widgets' feature.
     DOC
+    'ThemedFaq' => <<~DOC,
+      ThemedFaq — questions and their answers, each opened and closed by the visitor, one of
+        the themed widgets.
+        props: {"eyebrowMultiloc":{...},"titleMultiloc":{...},"titleHighlightMultiloc":{...},
+        "colorScheme":"light"|"soft"|"dark"|"accent",
+        "questions":[{"id":"<any unique string>","questionMultiloc":{...},"answerMultiloc":{...}}]}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedFaq.faqTitle","defaultMessage":"FAQ"}}
+        Two to eight questions; more are not drawn. Answers are plain text: no HTML, no links.
+        A question without text is not drawn. Every other multiloc is optional.
+        titleHighlightMultiloc is the title's last words, highlighted in the theme's style.
+        Drawn in the platform's widget theme, as ThemedDivider is: send no theme or size.
+        colorScheme as for ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.

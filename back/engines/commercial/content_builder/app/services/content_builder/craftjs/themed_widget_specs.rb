@@ -21,6 +21,10 @@ module ContentBuilder
         'ThemedHowItWorks' => {
           'multilocs' => %w[eyebrowMultiloc titleMultiloc titleHighlightMultiloc],
           'enums' => { 'colorScheme' => COLOR_SCHEMES }
+        },
+        'ThemedFaq' => {
+          'multilocs' => %w[eyebrowMultiloc titleMultiloc titleHighlightMultiloc],
+          'enums' => { 'colorScheme' => COLOR_SCHEMES }
         }
       }.freeze
     end

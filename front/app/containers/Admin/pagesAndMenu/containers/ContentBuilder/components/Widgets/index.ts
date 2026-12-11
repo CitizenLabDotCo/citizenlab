@@ -53,6 +53,9 @@ import Spotlight, {
 import ThemedDivider, {
   themedDividerTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
+import ThemedFaq, {
+  themedFaqTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedFaq';
 import ThemedHowItWorks, {
   themedHowItWorksTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedHowItWorks';
@@ -111,6 +114,7 @@ export const WIDGETS = {
   EventsList,
   ThemedDivider,
   ThemedImpactStats,
+  ThemedFaq,
   ThemedHowItWorks,
   ThemedYouSaidWeDid,
 
@@ -162,6 +166,7 @@ export const WIDGET_TITLES: Record<WidgetName, MessageDescriptor> = {
   EventsList: eventsListTitle,
   ThemedDivider: themedDividerTitle,
   ThemedImpactStats: themedImpactStatsTitle,
+  ThemedFaq: themedFaqTitle,
   ThemedHowItWorks: themedHowItWorksTitle,
   ThemedYouSaidWeDid: themedYouSaidWeDidTitle,
 
@@ -213,6 +218,7 @@ const WIDGETS_WITHOUT_POINTER_EVENTS = new Set<string>([
   'Published',
   'Selection',
   'Spotlight',
+  'ThemedFaq',
 
   // Homepage builder widgets
   'Areas',
