@@ -2,7 +2,6 @@ import React from 'react';
 
 import { Box } from '@citizenlab/cl2-component-library';
 import { UserComponent, useEditor } from '@craftjs/core';
-import { Multiloc } from 'typings';
 
 import { ImpactStatsScope } from 'api/impact_stats/types';
 import useImpactStats from 'api/impact_stats/useImpactStats';
@@ -22,7 +21,7 @@ import { getThemeFonts } from '../_themed/fonts';
 import { useWidgetPalette } from '../_themed/palette';
 import WidgetPlaceholder from '../WidgetPlaceholder';
 
-import { FIGURE_LABELS, liveValue, toStats } from './figures';
+import { FIGURE_LABELS, liveValue, optionalMultiloc, toStats } from './figures';
 import ImpactStatsView from './ImpactStatsView';
 import { ViewStat } from './layout';
 import messages from './messages';
@@ -52,8 +51,12 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
   const { enabled: inEditor } = useEditor((state) => ({
     enabled: state.options.enabled,
   }));
-  const text = (multiloc?: Multiloc) =>
-    (multiloc && localize(multiloc)) || undefined;
+  // Layouts can be written by the MCP server or by hand, so a text that is not a multiloc
+  // is left out rather than breaking the page.
+  const text = (value: unknown) => {
+    const multiloc = optionalMultiloc(value);
+    return (multiloc && localize(multiloc)) || undefined;
+  };
 
   const allStats = toStats(stats);
   const needsFigures = allStats.length > 0;

@@ -67,7 +67,7 @@ const isMultiloc = (value: unknown): value is Multiloc =>
   isRecord(value) &&
   Object.values(value).every((text) => typeof text === 'string');
 
-const optionalMultiloc = (value: unknown) =>
+export const optionalMultiloc = (value: unknown) =>
   isMultiloc(value) ? value : undefined;
 
 // Layouts can be written by the MCP server or by hand, so a stat is checked before it is
