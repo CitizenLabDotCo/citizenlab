@@ -1,6 +1,7 @@
 import {
   isNilOrError,
   isEmptyMultiloc,
+  isMultiloc,
   isNonEmptyString,
   isPage,
   isTopBarNavActive,
@@ -39,6 +40,22 @@ describe('isEmptyMultiloc', () => {
 
   it("returns false when the Multiloc's second language key has no corresponding value, but the first has", () => {
     expect(isEmptyMultiloc({ 'en-GB': 'Bla', 'nl-BE': '' })).toBe(false);
+  });
+});
+
+describe('isMultiloc', () => {
+  it('accepts an object of strings', () => {
+    expect(isMultiloc({ en: 'Hello', 'nl-BE': '' })).toBe(true);
+    expect(isMultiloc({})).toBe(true);
+  });
+
+  it.each([
+    ['a nested object', { en: {} }],
+    ['an array of strings', ['Hello']],
+    ['a string', 'Hello'],
+    ['null', null],
+  ])('rejects %s', (_name, value) => {
+    expect(isMultiloc(value)).toBe(false);
   });
 });
 

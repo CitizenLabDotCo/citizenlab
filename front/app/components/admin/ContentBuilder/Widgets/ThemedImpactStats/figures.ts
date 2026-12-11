@@ -3,6 +3,8 @@ import { Multiloc } from 'typings';
 
 import { IImpactStatsAttributes } from 'api/impact_stats/types';
 
+import { isMultiloc } from 'utils/helperUtils';
+
 import messages from './messages';
 import { Metric, Stat } from './types';
 
@@ -62,10 +64,6 @@ const isMetric = (value: unknown): value is Metric =>
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
-
-const isMultiloc = (value: unknown): value is Multiloc =>
-  isRecord(value) &&
-  Object.values(value).every((text) => typeof text === 'string');
 
 export const optionalMultiloc = (value: unknown) =>
   isMultiloc(value) ? value : undefined;
