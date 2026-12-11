@@ -261,12 +261,29 @@ export function showDotAfterDay(locale: SupportedLocale) {
   return locale === 'de-DE';
 }
 
+// The tz database names a zone's offset, not its region: since these provinces
+// and territories stopped changing clocks (November 2026), it labels them with
+// the next zone east (BC as MST, Alberta as CST…), which residents read as a
+// neighbouring province's time.
+const TIMEZONE_LABEL_OVERRIDES: Record<string, string> = {
+  'America/Vancouver': 'PT', // British Columbia
+  'America/Edmonton': 'MT', // Alberta
+  'America/Yellowknife': 'MT', // Northwest Territories
+  'America/Inuvik': 'MT', // Northwest Territories
+  'America/Winnipeg': 'CT', // Manitoba
+};
+
+export function getTimezoneLabel(m: Moment) {
+  const zone = m.tz();
+  return (zone && TIMEZONE_LABEL_OVERRIDES[zone]) || m.format('z');
+}
+
 // Function used to get the event dates in a localized string format,
 // converted to the viewer's local timezone with a timezone label.
 export function getEventDateString(event: IEventData) {
   const startMoment = moment.tz(event.attributes.start_at, userTimezone);
   const endMoment = moment.tz(event.attributes.end_at, userTimezone);
-  const tzLabel = startMoment.format('z');
+  const tzLabel = getTimezoneLabel(startMoment);
 
   const isEventMultipleDays =
     startMoment.dayOfYear() !== endMoment.dayOfYear() ||

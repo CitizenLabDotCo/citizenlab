@@ -18,6 +18,7 @@ import { getLocale } from 'components/admin/DatePickers/_shared/locales';
 import eventCardMessages from 'components/EventCards/messages';
 
 import { useIntl } from 'utils/cl-intl';
+import { getTimezoneLabel } from 'utils/dateUtils';
 
 import messages from './messages';
 import PreviewDateBlock from './PreviewDateBlock';
@@ -60,11 +61,12 @@ const PreviewInfoCard = ({
     appConfig?.data.attributes.settings.core.timezone ?? '';
   const tenantColor =
     appConfig?.data.attributes.settings.core.color_main ?? undefined;
-  // Shows the dates as the platform's wall clock, like the event page does.
+  // Shows the dates as the platform's wall clock. The event page uses the
+  // viewer's timezone instead, so an admin elsewhere sees different times there.
   const startAtDate = toPlatformWallClock(startAt, platformTimezone);
   const endAtDate = toPlatformWallClock(endAt, platformTimezone);
   const timezoneLabel = platformTimezone
-    ? moment.tz(startAt, platformTimezone).format('z')
+    ? getTimezoneLabel(moment.tz(startAt, platformTimezone))
     : '';
 
   const time = (date: Date) => format(date, 'p', { locale: dateLocale });
