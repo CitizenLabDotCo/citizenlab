@@ -1,4 +1,4 @@
-import { Multiloc, UploadFile } from 'typings';
+import { Multiloc } from 'typings';
 
 import { IProjectImageData } from 'api/project_images/types';
 import useAddProjectImage from 'api/project_images/useAddProjectImage';
@@ -10,7 +10,8 @@ interface Params {
   projectCardImageAltText: Multiloc | null;
   // The saved image to update, when only its alt text changed.
   projectCardImageIdToUpdate: string | null;
-  projectCardImageToRemove: UploadFile | null;
+  // The saved image to delete, when the image was removed.
+  projectCardImageIdToRemove: string | null;
   projectId: string;
 }
 
@@ -26,7 +27,7 @@ const useSyncProjectImages = () => {
     croppedProjectCardBase64,
     projectCardImageAltText,
     projectCardImageIdToUpdate,
-    projectCardImageToRemove,
+    projectCardImageIdToRemove,
     projectId,
   }: Params): Promise<IProjectImageData | null | undefined> => {
     if (croppedProjectCardBase64) {
@@ -42,10 +43,10 @@ const useSyncProjectImages = () => {
       return data;
     }
 
-    if (projectCardImageToRemove?.id) {
+    if (projectCardImageIdToRemove) {
       await deleteProjectImage({
         projectId,
-        imageId: projectCardImageToRemove.id,
+        imageId: projectCardImageIdToRemove,
       });
       return null;
     }

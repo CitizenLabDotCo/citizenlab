@@ -1,5 +1,3 @@
-import { UploadFile } from 'typings';
-
 import { renderHook } from 'utils/testUtils/rtl';
 
 import useSyncProjectImages from './useSyncProjectImages';
@@ -18,14 +16,6 @@ jest.mock('api/project_images/useDeleteProjectImage', () => () => ({
   mutateAsync: mockDeleteProjectImage,
 }));
 
-const savedImage: UploadFile = Object.assign(new File([''], 'saved.png'), {
-  id: 'image-1',
-  base64: 'data:image/png;base64,large-version',
-  remote: true,
-  filename: 'saved.png',
-  url: 'https://example.com/saved.png',
-});
-
 describe('useSyncProjectImages', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -38,7 +28,7 @@ describe('useSyncProjectImages', () => {
       croppedProjectCardBase64: 'data:image/png;base64,new',
       projectCardImageAltText: { en: 'Alt text' },
       projectCardImageIdToUpdate: null,
-      projectCardImageToRemove: savedImage,
+      projectCardImageIdToRemove: 'image-1',
       projectId: 'project-1',
     });
 
@@ -60,7 +50,7 @@ describe('useSyncProjectImages', () => {
       croppedProjectCardBase64: null,
       projectCardImageAltText: null,
       projectCardImageIdToUpdate: null,
-      projectCardImageToRemove: savedImage,
+      projectCardImageIdToRemove: 'image-1',
       projectId: 'project-1',
     });
 
@@ -78,7 +68,7 @@ describe('useSyncProjectImages', () => {
       croppedProjectCardBase64: null,
       projectCardImageAltText: { en: 'A new alt text' },
       projectCardImageIdToUpdate: 'image-1',
-      projectCardImageToRemove: null,
+      projectCardImageIdToRemove: null,
       projectId: 'project-1',
     });
 

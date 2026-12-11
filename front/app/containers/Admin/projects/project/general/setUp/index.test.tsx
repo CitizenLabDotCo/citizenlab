@@ -110,7 +110,16 @@ jest.mock(
   'containers/Admin/projects/_shared/components/ProjectSetupForm/TopicInputs',
   () => () => null
 );
-jest.mock('components/admin/ImageCropper/Container', () => () => null);
+jest.mock(
+  'components/admin/ImageCropper/Container',
+  () =>
+    ({ onRemove }: { onRemove: () => void }) =>
+      (
+        <button type="button" onClick={onRemove}>
+          Remove card image
+        </button>
+      )
+);
 jest.mock(
   'containers/Admin/projects/_shared/components/ProjectSetupForm/ProjectCardImageDropzone',
   () =>
@@ -212,6 +221,99 @@ describe('AdminProjectsProjectGeneral card image', () => {
       );
       expect(mockSyncProjectImages).toHaveBeenLastCalledWith(
         expect.objectContaining({ projectCardImageIdToUpdate: 'image-2' })
+      );
+    });
+
+    it('keeps an alt text change made while the save is running', async () => {
+      let finishSave: (image: IProjectImageData) => void = () => {};
+      mockSyncProjectImages.mockReturnValueOnce(
+        new Promise((resolve) => {
+          finishSave = resolve;
+        })
+      );
+      const { rerender } = render(<AdminProjectsProjectGeneral />);
+      const altTextInput = await screen.findByDisplayValue('Saved alt');
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Add card image' })
+      );
+      await save();
+      await waitFor(() => expect(mockSyncProjectImages).toHaveBeenCalled());
+
+      await userEvent.type(altTextInput, '!');
+      await act(async () => {
+        finishSave(imageData('image-2', { en: 'Saved alt' }));
+      });
+      // The image list reloads with what the save sent.
+      mockRemoteImages = { data: [imageData('image-2', { en: 'Saved alt' })] };
+      await act(async () => {
+        rerender(<AdminProjectsProjectGeneral />);
+      });
+
+      expect(screen.getByDisplayValue('Saved alt!')).toBeInTheDocument();
+      await save();
+      await waitFor(() =>
+        expect(mockSyncProjectImages).toHaveBeenCalledTimes(2)
+      );
+      expect(mockSyncProjectImages).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          croppedProjectCardBase64: null,
+          projectCardImageAltText: { en: 'Saved alt!' },
+          projectCardImageIdToUpdate: 'image-2',
+        })
+      );
+    });
+
+    // Until the image list has reloaded, the form still shows the local file.
+    it('deletes an image just added when it is removed right after the save', async () => {
+      render(<AdminProjectsProjectGeneral />);
+      await screen.findByDisplayValue('Saved alt');
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Add card image' })
+      );
+      mockSyncProjectImages.mockResolvedValueOnce(
+        imageData('image-2', { en: 'Saved alt' })
+      );
+      await save();
+      await waitFor(() =>
+        expect(mockSyncProjectImages).toHaveBeenCalledTimes(1)
+      );
+
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Remove card image' })
+      );
+      await save();
+
+      await waitFor(() =>
+        expect(mockSyncProjectImages).toHaveBeenCalledTimes(2)
+      );
+      expect(mockSyncProjectImages).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          croppedProjectCardBase64: null,
+          projectCardImageIdToRemove: 'image-2',
+        })
+      );
+    });
+
+    it('does not send the alt text of a removed image with the next one', async () => {
+      render(<AdminProjectsProjectGeneral />);
+      await screen.findByDisplayValue('Saved alt');
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Add card image' })
+      );
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Remove card image' })
+      );
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Add card image' })
+      );
+      await save();
+
+      await waitFor(() => expect(mockSyncProjectImages).toHaveBeenCalled());
+      expect(mockSyncProjectImages).toHaveBeenCalledWith(
+        expect.objectContaining({
+          croppedProjectCardBase64: newImage.base64,
+          projectCardImageAltText: null,
+        })
       );
     });
   });

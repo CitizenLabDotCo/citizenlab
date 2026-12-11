@@ -80,8 +80,6 @@ const ProjectSetupForm = () => {
   );
   const [projectCardImageAltText, setProjectCardImageAltText] =
     useState<Multiloc | null>(null);
-  const [projectCardImageToRemove, setProjectCardImageToRemove] =
-    useState<UploadFile | null>(null);
   // If we use cropper, we need to store two different images:
   // original and cropped.
   const [croppedProjectCardBase64, setCroppedProjectCardBase64] = useState<
@@ -131,18 +129,11 @@ const ProjectSetupForm = () => {
     setCroppedProjectCardBase64(projectImages[0].base64);
   };
 
-  const handleProjectCardImageOnRemove = (
-    projectCardImageToRemove: UploadFile
-  ) => {
+  const handleProjectCardImageOnRemove = () => {
     setProjectCardImage(null);
     setCroppedProjectCardBase64(null);
-    projectCardImageToRemove.remote &&
-      setProjectCardImageToRemove(projectCardImageToRemove);
+    setProjectCardImageAltText(null);
     setSubmitState('enabled');
-  };
-
-  const handleCroppedProjectCardImageOnRemove = () => {
-    projectCardImage && handleProjectCardImageOnRemove(projectCardImage);
   };
 
   const handleProjectCardImageOnCompleteCropping = (base64: string) => {
@@ -180,12 +171,11 @@ const ProjectSetupForm = () => {
         croppedProjectCardBase64,
         projectCardImageAltText,
         projectCardImageIdToUpdate: null,
-        projectCardImageToRemove,
+        projectCardImageIdToRemove: null,
         projectId,
       });
 
       setSubmitState('success');
-      setProjectCardImageToRemove(null);
       setProcessing(false);
 
       setTimeout(() => {
@@ -326,7 +316,7 @@ const ProjectSetupForm = () => {
                   onComplete={handleProjectCardImageOnCompleteCropping}
                   aspectRatioWidth={CARD_IMAGE_ASPECT_RATIO_WIDTH}
                   aspectRatioHeight={CARD_IMAGE_ASPECT_RATIO_HEIGHT}
-                  onRemove={handleCroppedProjectCardImageOnRemove}
+                  onRemove={handleProjectCardImageOnRemove}
                 />
               </Box>
             ) : (

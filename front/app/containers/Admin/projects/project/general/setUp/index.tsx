@@ -91,14 +91,17 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
   );
   const [projectCardImageAltText, setProjectCardImageAltText] =
     useState<Multiloc | null>(null);
-  const [projectCardImageToRemove, setProjectCardImageToRemove] =
-    useState<UploadFile | null>(null);
-  // Set when the admin changes the card image or its alt text, and cleared
-  // on save, so loading the saved image doesn't overwrite an unsaved change.
-  const cardImageEditedRef = useRef(false);
+  const [projectCardImageIdToRemove, setProjectCardImageIdToRemove] = useState<
+    string | null
+  >(null);
+  // Counts the admin's changes to the card image or its alt text since the
+  // last save, so loading the saved image doesn't overwrite an unsaved
+  // change, including one made while a save was running.
+  const cardImageEditsRef = useRef(0);
   // The saved image the form shows: an alt text change is compared to it and
-  // sent to it. Set when the saved image is loaded and from each save's
-  // response, so it is right before the image list has reloaded.
+  // sent to it, and removing the image deletes it. Set when the saved image is
+  // loaded and from each save's response, so it is right before the image list
+  // has reloaded.
   const shownCardImageRef = useRef<{ id: string; altText: Multiloc } | null>(
     null
   );
@@ -138,7 +141,7 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
               projectImage.id,
               null
             );
-            if (load.cancelled || cardImageEditedRef.current) return;
+            if (load.cancelled || cardImageEditsRef.current > 0) return;
             if (isUploadFile(uploadFile)) {
               shownCardImageRef.current = {
                 id: projectImage.id,
@@ -174,35 +177,31 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
     };
 
   const handleAltTextMultilocOnChange = (altTextMultiloc: Multiloc) => {
-    cardImageEditedRef.current = true;
+    cardImageEditsRef.current += 1;
     setSubmitState('enabled');
     setProjectCardImageAltText(altTextMultiloc);
   };
 
   const handleProjectCardImageOnAdd = (projectImages: UploadFile[]) => {
-    cardImageEditedRef.current = true;
+    cardImageEditsRef.current += 1;
     setSubmitState('enabled');
     setProjectCardImage(projectImages[0]);
     setCroppedProjectCardBase64(projectImages[0].base64);
   };
 
-  const handleProjectCardImageOnRemove = (
-    projectCardImageToRemove: UploadFile
-  ) => {
-    cardImageEditedRef.current = true;
+  // The image shown can still be the local file of a save that just ran, so
+  // the image to delete comes from what is saved, not from the file shown.
+  const handleProjectCardImageOnRemove = () => {
+    cardImageEditsRef.current += 1;
     setProjectCardImage(null);
     setCroppedProjectCardBase64(null);
-    projectCardImageToRemove.remote &&
-      setProjectCardImageToRemove(projectCardImageToRemove);
+    setProjectCardImageAltText(null);
+    setProjectCardImageIdToRemove(shownCardImageRef.current?.id ?? null);
     setSubmitState('enabled');
   };
 
-  const handleCroppedProjectCardImageOnRemove = () => {
-    projectCardImage && handleProjectCardImageOnRemove(projectCardImage);
-  };
-
   const handleProjectCardImageOnCompleteCropping = (base64: string) => {
-    cardImageEditedRef.current = true;
+    cardImageEditsRef.current += 1;
     setSubmitState('enabled');
     setCroppedProjectCardBase64(base64);
   };
@@ -228,6 +227,8 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
 
     if (processing) return;
 
+    const cardImageEditsAtSave = cardImageEditsRef.current;
+
     try {
       setProcessing(true);
       if (!isEmpty(projectAttributesDiff)) {
@@ -249,7 +250,7 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
         projectCardImageIdToUpdate: altTextChanged
           ? shownImage?.id ?? null
           : null,
-        projectCardImageToRemove,
+        projectCardImageIdToRemove,
         projectId,
       });
       if (savedImage !== undefined) {
@@ -259,10 +260,18 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
         };
       }
 
-      setSubmitState('success');
-      setProjectCardImageToRemove(null);
-      setCroppedProjectCardBase64(null);
-      cardImageEditedRef.current = false;
+      // The admin can change the image or its alt text while the save runs.
+      // Keep that change: clear only what this save sent.
+      const cardImageEditedDuringSave =
+        cardImageEditsRef.current !== cardImageEditsAtSave;
+      setSubmitState(cardImageEditedDuringSave ? 'enabled' : 'success');
+      setProjectCardImageIdToRemove((current) =>
+        current === projectCardImageIdToRemove ? null : current
+      );
+      setCroppedProjectCardBase64((current) =>
+        current === croppedProjectCardBase64 ? null : current
+      );
+      if (!cardImageEditedDuringSave) cardImageEditsRef.current = 0;
       setProcessing(false);
 
       queryClient.invalidateQueries({
@@ -432,7 +441,7 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
                   onComplete={handleProjectCardImageOnCompleteCropping}
                   aspectRatioWidth={CARD_IMAGE_ASPECT_RATIO_WIDTH}
                   aspectRatioHeight={CARD_IMAGE_ASPECT_RATIO_HEIGHT}
-                  onRemove={handleCroppedProjectCardImageOnRemove}
+                  onRemove={handleProjectCardImageOnRemove}
                 />
               </Box>
             ) : (
