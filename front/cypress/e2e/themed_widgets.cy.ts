@@ -102,6 +102,11 @@ const THEMED_WIDGETS = [
     dataCy: 'e2e-themed-leader-letter',
     props: { image: null, letterMultiloc: { en: 'Write to us.' } },
   },
+  {
+    name: 'ThemedLeaderPortrait',
+    dataCy: 'e2e-themed-leader-portrait',
+    props: { image: null, quoteMultiloc: { en: 'Thank you for showing up.' } },
+  },
 ] as const;
 
 // Any widget a layout here holds: the themed ones, or one they are checked against.
@@ -983,6 +988,48 @@ describe('Themed widgets', () => {
             0
           );
         });
+    });
+  });
+
+  describe('Leader portrait', () => {
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
+      it(`renders in the ${widgetTheme} theme, with its button only for a safe link`, () => {
+        if (!project) throw new Error('project not created');
+
+        const portrait = (linkUrl: string) => ({
+          name: 'ThemedLeaderPortrait',
+          props: {
+            image: null,
+            quoteMultiloc: { en: 'Thank you for showing up.' },
+            nameMultiloc: { en: 'Eleanor Hayes' },
+            roleMultiloc: { en: 'Mayor' },
+            linkLabelMultiloc: { en: 'See what neighbours say' },
+            linkUrl,
+          },
+        });
+
+        stubThemedWidgets({ widgetTheme });
+        cy.apiUpdateProjectPageLayout(
+          project.id,
+          projectLayout(text, [
+            portrait('https://example.org/say'),
+            portrait('javascript:alert(1)'),
+          ])
+        );
+        cy.visit(`/projects/${project.slug}`);
+        cy.get(`[data-cy="e2e-themed-leader-portrait-${widgetTheme}"]`)
+          .should('have.length', 2)
+          .first()
+          .should('contain', 'Thank you for showing up.')
+          .and('contain', 'Eleanor Hayes')
+          .and('contain', 'Mayor')
+          .find('a')
+          .should('have.attr', 'href', 'https://example.org/say');
+        cy.get(`[data-cy="e2e-themed-leader-portrait-${widgetTheme}"]`)
+          .last()
+          .find('a')
+          .should('not.exist');
+      });
     });
   });
 });

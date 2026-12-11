@@ -195,6 +195,20 @@ class McpServer::LayoutWidgets
         theme or size. colorScheme as for ThemedImpactStats. Creating one needs the
         'themed_widgets' feature.
     DOC
+    'ThemedLeaderPortrait' => <<~DOC,
+      ThemedLeaderPortrait — a leader's portrait with a quote, one of the themed widgets.
+        props: {"image":{"imageUrl":"<public url>"},"alt":{...},"captionMultiloc":{...},
+        "eyebrowMultiloc":{...},"quoteMultiloc":{...},"nameMultiloc":{...},"roleMultiloc":{...},
+        "paragraphMultiloc":{...},"linkLabelMultiloc":{...},"linkUrl":"https://...",
+        "colorScheme":"light"|"soft"|"dark"|"accent"}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedLeaderPortrait.leaderPortraitTitle","defaultMessage":"A word from a leader: portrait"}}
+        Images as for ThemedLeaderLetter: "image":null for none, and the photo is left out.
+        quoteMultiloc is plain text; the widget shows nothing without it. Every other field is
+        optional. The button shows only with both linkLabelMultiloc and a linkUrl that is an
+        http(s) or mailto address. Drawn in the platform's widget theme, as ThemedDivider is:
+        send no theme or size. colorScheme as for ThemedImpactStats. Creating one needs the
+        'themed_widgets' feature.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.

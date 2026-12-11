@@ -68,6 +68,9 @@ import ThemedImpactStats, {
 import ThemedLeaderLetter, {
   themedLeaderLetterTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedLeaderLetter';
+import ThemedLeaderPortrait, {
+  themedLeaderPortraitTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedLeaderPortrait';
 import ThemedStoryOfTheMonth, {
   themedStoryOfTheMonthTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedStoryOfTheMonth';
@@ -126,6 +129,7 @@ export const WIDGETS = {
   EventsList,
   ThemedDivider,
   ThemedImpactStats,
+  ThemedLeaderPortrait,
   ThemedLeaderLetter,
   ThemedCityAmbitions,
   ThemedWaysToParticipate,
@@ -182,6 +186,7 @@ export const WIDGET_TITLES: Record<WidgetName, MessageDescriptor> = {
   EventsList: eventsListTitle,
   ThemedDivider: themedDividerTitle,
   ThemedImpactStats: themedImpactStatsTitle,
+  ThemedLeaderPortrait: themedLeaderPortraitTitle,
   ThemedLeaderLetter: themedLeaderLetterTitle,
   ThemedCityAmbitions: themedCityAmbitionsTitle,
   ThemedWaysToParticipate: themedWaysToParticipateTitle,
@@ -238,6 +243,7 @@ const WIDGETS_WITHOUT_POINTER_EVENTS = new Set<string>([
   'Published',
   'Selection',
   'Spotlight',
+  'ThemedLeaderPortrait',
   'ThemedWaysToParticipate',
   'ThemedStoryOfTheMonth',
   'ThemedFaq',
