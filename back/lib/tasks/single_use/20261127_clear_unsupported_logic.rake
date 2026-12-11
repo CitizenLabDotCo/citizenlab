@@ -25,7 +25,7 @@ namespace :single_use do
       args: args,
       description: 'clearing logic on input types that do not support it'
     ) do |tenant, script|
-      CustomForm.where(id: FormLogicRule.select(:form_id)).find_each do |form|
+      CustomForm.where(id: FormLogicJump.select(:form_id)).find_each do |form|
         fields = CustomField.where(resource: form).includes(:options).order(:ordering).to_a
         fields_by_id = fields.index_by(&:id)
         logic = FormLogic::Store.read(form)
