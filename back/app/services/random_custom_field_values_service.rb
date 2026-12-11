@@ -73,9 +73,10 @@ class RandomCustomFieldValuesService
     when 'polygon'
       generate_polygon_value
     when 'multipoint'
-      generate_multipoint_value
+      generate_multipoint_value(field)
     end
-    # Returns nil for unsupported types like file_upload, shapefile_upload, files, image_files
+    # Returns nil for unsupported types like file_upload, shapefile_upload, files, image_files,
+    # and for a multipoint question that allows no pin.
   end
 
   def generate_text_value(field)
@@ -192,16 +193,30 @@ class RandomCustomFieldValuesService
     { 'type' => 'Polygon', 'coordinates' => [coordinates] }
   end
 
-  def generate_multipoint_value
+  def generate_multipoint_value(field)
     base_lat = 50.5 + (rand * 1.0)
     base_lng = 3.5 + (rand * 2.0)
 
+    pin_count = multipoint_pin_count(field)
+    return if pin_count.zero?
+
     # The pins are independent locations, so they are scattered rather than sequential.
-    coordinates = Array.new(rand(2..4)) do
+    coordinates = Array.new(pin_count) do
       [(base_lng + (rand * 0.05)).round(6), (base_lat + (rand * 0.05)).round(6)]
     end
 
     { 'type' => 'MultiPoint', 'coordinates' => coordinates }
+  end
+
+  # 2 to 4 pins (at least the minimum) when the question sets no maximum; otherwise any count
+  # within its limits. A maximum of 0 allows no pin.
+  def multipoint_pin_count(field)
+    min = [field.minimum_select_count.to_i, 1].max
+    max = field.maximum_select_count
+    return rand([min, 2].max..[min, 4].max) if max.nil?
+    return 0 if max < min
+
+    rand(min..max)
   end
 
   def locale

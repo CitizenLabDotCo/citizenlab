@@ -198,8 +198,12 @@ class CustomField < ApplicationRecord
     super
   end
 
+  # Rebuilt when the input type changes, however it was written (setter, update_columns, rollback).
   def input_type_strategy
-    @input_type_strategy ||= "InputTypeStrategy::#{input_type.camelize}".constantize.new(self)
+    return @input_type_strategy if @input_type_strategy && @input_type_strategy_type == input_type
+
+    @input_type_strategy_type = input_type
+    @input_type_strategy = "InputTypeStrategy::#{input_type.camelize}".constantize.new(self)
   end
 
   def includes_other_option?
