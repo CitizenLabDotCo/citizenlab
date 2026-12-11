@@ -1,4 +1,3 @@
-import { FocusOn } from 'react-focus-on';
 import React, { useState } from 'react';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
@@ -125,31 +124,6 @@ describe('LogicModal', () => {
 
     expect(gotos()).toHaveLength(2);
     expect(gotos()[0]).toBe('p2');
-  });
-
-  it('TMP closes the menu on an outside click', async () => {
-    const user = userEvent.setup();
-    render(
-      <div>
-        <FocusOn enabled={false}>
-          <form>
-            <p>builder</p>
-          </form>
-        </FocusOn>
-        <Harness initial={form([carYes, bikeYes])} target={{ pageId: 'p1' }} />
-      </div>
-    );
-    const [first] = rules();
-    await user.click(
-      within(first).getByRole('button', { name: 'Rule actions' })
-    );
-    expect(screen.getByRole('menu')).toBeInTheDocument();
-    await user.click(
-      screen.getByText(
-        'Rules run from top to bottom and the first one that applies wins'
-      )
-    );
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
   it('moves a rule down from its menu', async () => {
