@@ -1,33 +1,20 @@
 import React from 'react';
 
 import { Box } from '@citizenlab/cl2-component-library';
-import styled from 'styled-components';
 
 import useElementWidth from 'hooks/useElementWidth';
 
 import fluid, { fluidValue } from '../_themed/fluid';
-import { mix } from '../_themed/palette';
-import { ThemedText, ThemedTitle } from '../_themed/ThemedText';
+import Footnote from '../_themed/Footnote';
+import Header from '../_themed/Header';
+import ItemGrid from '../_themed/ItemGrid';
+import Panel from '../_themed/Panel';
+import { sizeOf } from '../_themed/size';
+import { ThemedText } from '../_themed/ThemedText';
+import { grey } from '../_themed/view';
 
 import Figure from './Figure';
-import {
-  figureSize,
-  LayoutProps,
-  sizeOf,
-  statColumns,
-  StatList,
-} from './layout';
-
-// A marker stroke behind the words, in the colours of the combination picked.
-const Highlight = styled.span<{ fill: string; textColor: string }>`
-  color: ${({ textColor }) => textColor};
-  padding: 0 0.12em;
-  margin: 0 -0.12em;
-  background: linear-gradient(${({ fill }) => fill}, ${({ fill }) => fill}) 0
-    62% / 100% 0.78em no-repeat;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-`;
+import { figureSize, LayoutProps, statColumns } from './layout';
 
 // A rounded panel, a pill eyebrow, a large light heading, and cards with the label on
 // top and the figure at the bottom. The sizes are the design's own, so they do not come from
@@ -36,6 +23,7 @@ const Highlight = styled.span<{ fill: string; textColor: string }>`
 const FIGURES = { share: 30.7, min: 48, max: 156 };
 
 const Friendly = ({
+  widgetTheme,
   surface,
   fonts,
   width,
@@ -46,8 +34,8 @@ const Friendly = ({
   stats,
 }: LayoutProps) => {
   const size = sizeOf(width);
-  const { panel, card, text, greys } = surface;
-  const muted = mix(text, greys.small, panel);
+  const { card, text } = surface;
+  const muted = grey(surface, 'small');
   // A lone figure sits beside its label, as in the design; on a phone it stacks like the
   // others, as beside its label it would get half the width.
   const single = stats.length === 1 && size !== 'phone';
@@ -67,62 +55,22 @@ const Friendly = ({
   });
 
   return (
-    <Box
-      bgColor={panel}
-      borderRadius={fluid(16, 2, 28, width)}
-      px={fluid(24, 4, 64, width)}
-      py={fluid(40, 5, 80, width)}
-    >
-      {eyebrow && (
-        <Box
-          display="inline-flex"
-          mb="32px"
-          px="14px"
-          py="6px"
-          borderRadius="999px"
-          bgColor={card}
-        >
-          <ThemedText
-            textStyle={{
-              font: fonts.text,
-              size: '15px',
-              lineHeight: '20px',
-              color: text,
-            }}
-          >
-            {eyebrow}
-          </ThemedText>
-        </Box>
-      )}
-      {(title || titleHighlight) && (
-        <ThemedTitle
-          textStyle={{
-            font: fonts.display,
-            size: fluid(36, 5.6, 88, width),
-            lineHeight: '0.98',
-            letterSpacing: '-0.045em',
-            color: text,
-          }}
-          style={{ maxWidth: '16ch' }}
-        >
-          {title}
-          {title && titleHighlight && ' '}
-          {titleHighlight && (
-            <Highlight
-              fill={surface.highlightFill}
-              textColor={surface.highlightText}
-            >
-              {titleHighlight}
-            </Highlight>
-          )}
-        </ThemedTitle>
-      )}
+    <Panel widgetTheme={widgetTheme} surface={surface} width={width}>
+      <Header
+        widgetTheme={widgetTheme}
+        surface={surface}
+        fonts={fonts}
+        width={width}
+        eyebrow={eyebrow}
+        title={title}
+        titleHighlight={titleHighlight}
+      />
       <Box mt={fluid(48, 7, 112, width)}>
-        <StatList
+        <ItemGrid
           ref={listRef}
           columns={columns}
           columnGap={`${gap}px`}
-          style={{ rowGap: '12px' }}
+          rowGap="12px"
         >
           {stats.map((stat) => (
             <Box
@@ -183,22 +131,14 @@ const Friendly = ({
               </Box>
             </Box>
           ))}
-        </StatList>
+        </ItemGrid>
       </Box>
       {footnote && (
-        <ThemedText
-          textStyle={{
-            font: fonts.text,
-            size: '14px',
-            lineHeight: '20px',
-            color: muted,
-          }}
-          style={{ marginTop: '40px' }}
-        >
+        <Footnote widgetTheme={widgetTheme} surface={surface} fonts={fonts}>
           {footnote}
-        </ThemedText>
+        </Footnote>
       )}
-    </Box>
+    </Panel>
   );
 };
 
