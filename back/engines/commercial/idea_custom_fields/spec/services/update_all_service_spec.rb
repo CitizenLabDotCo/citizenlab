@@ -201,7 +201,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       result = save([page_params(page1), page_params(page2), page_params(end_page)])
 
       expect(result).to be_success
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
 
     it "drops a jump on a question that is not on the jump's page, and saves the rest" do
@@ -253,7 +253,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       ])
 
       expect(result).not_to be_success
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
   end
 
@@ -325,7 +325,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
         '2' => { logic: [{ error: :unsupported_condition, path: 'display' }] },
         '3' => { logic: include({ error: :unsupported_operator, path: 'display', value: 'contains_other_than' }) }
       )
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
 
     it 'removes a display condition that is no longer sent' do
@@ -334,7 +334,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       result = save([params(page1), select_params, params(text), params(page2), params(end_page)])
 
       expect(result).to be_success
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
 
     it 'returns what is wrong with a display condition by field index, and saves nothing' do
@@ -344,7 +344,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       ])
 
       expect(result.errors).to include('1' => { logic: [{ error: :source_after_target, path: 'display', value: text.id }] })
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
 
     it 'drops display conditions when advanced survey logic is off' do
@@ -354,7 +354,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       result = save([params(page1), select_params, params(text, { display: { field: select.id, op: 'absent' } }), params(page2), params(end_page)])
 
       expect(result).to be_success
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
 
     it 'drops display conditions in a form of a method without logic' do
@@ -365,7 +365,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       result = save([params(page1), select_params, params(text, { display: { field: select.id, op: 'present' } }), params(page2), params(end_page)])
 
       expect(result).to be_success
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
   end
 
