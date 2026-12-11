@@ -75,7 +75,8 @@ class McpServer::LayoutWidgets
         "stats":[{"figure":"participants","labelMultiloc":{...},"sublineMultiloc":{...}},
         {"figure":"inputs_accepted","labelMultiloc":{...}}]}
         custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.impactStatsTitle","defaultMessage":"Impact stats"}}
-        Every multiloc is optional. titleHighlightMultiloc is shown after the title, set apart.
+        Every multiloc is optional. titleHighlightMultiloc is the title's last words,
+        highlighted in the theme's style (a marker, full colour or italics).
         figure is one of: participants, ideas, survey_responses, comments, online_votes,
         offline_votes, events_held, event_registrations, projects_open, projects_finished,
         inputs_accepted, inputs_with_official_response. Each figure at most once; they are

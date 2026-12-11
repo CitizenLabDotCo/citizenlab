@@ -116,9 +116,10 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.titleHighlight',
     defaultMessage: 'Highlighted ending',
   },
-  titleHighlightHint: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.titleHighlightHint',
-    defaultMessage: 'Shown after the heading and set apart from it.',
+  titleHighlightHint2: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.titleHighlightHint2',
+    defaultMessage:
+      "The heading's last words, highlighted in your theme's style.",
   },
   footnote: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.footnote',

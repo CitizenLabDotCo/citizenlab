@@ -24,7 +24,7 @@ const Settings = () => {
       <TextSetting
         prop="titleHighlightMultiloc"
         label={formatMessage(messages.titleHighlight)}
-        hint={formatMessage(messages.titleHighlightHint)}
+        hint={formatMessage(messages.titleHighlightHint2)}
       />
       <StatsSetting />
       <TextSetting

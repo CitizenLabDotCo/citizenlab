@@ -17,7 +17,7 @@ export type Stat = {
 export interface ThemedImpactStatsProps {
   eyebrowMultiloc?: Multiloc;
   titleMultiloc?: Multiloc;
-  // Shown after the title, highlighted.
+  // The heading's last words, highlighted in the theme's style.
   titleHighlightMultiloc?: Multiloc;
   footnoteMultiloc?: Multiloc;
   stats?: Stat[];
