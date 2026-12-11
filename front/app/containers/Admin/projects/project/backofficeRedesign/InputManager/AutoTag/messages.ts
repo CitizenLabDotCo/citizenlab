@@ -86,10 +86,10 @@ export default defineMessages({
     defaultMessage:
       'Tag a few inputs yourself with each picked tag first, as examples.',
   },
-  nameTaken: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nameTaken',
+  nameTakenByOtherMethod: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nameTakenByOtherMethod',
     defaultMessage:
-      'One of the picked tags has the same name as a tag Fully automated made, so By label and By example cannot use it.',
+      'One of the picked tags has the same name as a tag Auto-tag made with another method, so By label and By example cannot use it.',
   },
   noInputs: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noInputs',
