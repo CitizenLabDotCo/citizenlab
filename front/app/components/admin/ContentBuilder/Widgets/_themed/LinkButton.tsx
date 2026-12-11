@@ -25,9 +25,14 @@ const shape = css`
 
   &:hover,
   &:focus-visible {
-    background: var(--themed-button-hover);
     color: var(--themed-button-label);
     text-decoration: none;
+  }
+
+  /* Not on focus, which the outline already shows: a darker background can take a dark
+     label below the minimum contrast. */
+  &:hover {
+    background: var(--themed-button-hover);
   }
 
   svg {
