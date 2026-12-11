@@ -92,6 +92,7 @@ export const availableMethods = (
 const ERROR_MESSAGES: Record<string, MessageDescriptor> = {
   already_running: messages.alreadyRunning,
   no_examples: messages.noExamples,
+  name_taken: messages.nameTaken,
   no_inputs: messages.noInputs,
   no_analysis: messages.noAnalysis,
 };

@@ -46,7 +46,7 @@ describe Facets::IdeaInputTopic do
       IdeasInputTopic.create!(idea: auto_tagged, input_topic: other_topic, auto_tagging_method: 'nlp_topic')
       create(:idea, project:, input_topics: [other_topic])
 
-      counts = described_class.new(taggings: IdeasInputTopic.where(auto_tagging_method: nil)).counts(Idea.all)
+      counts = described_class.new(taggings: IdeasInputTopic.by_people).counts(Idea.all)
 
       expect(counts).to eq({ other_topic.id => 1 })
     end

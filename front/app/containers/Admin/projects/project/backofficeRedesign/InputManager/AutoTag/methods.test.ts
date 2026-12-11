@@ -49,6 +49,9 @@ describe('launchErrorMessage', () => {
     expect(
       launchErrorMessage({ errors: { topic_ids: [{ error: 'no_examples' }] } })
     ).toBe(messages.noExamples);
+    expect(
+      launchErrorMessage({ errors: { topic_ids: [{ error: 'name_taken' }] } })
+    ).toBe(messages.nameTaken);
   });
 
   it('falls back to a general message', () => {

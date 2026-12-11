@@ -435,12 +435,15 @@ describe ParticipantsService do
       expect(service.input_topics_participants([t1, t2]).map(&:id)).to match_array participants.map(&:id)
     end
 
-    it 'leaves out the authors of inputs only AI put the tags on' do
+    it 'leaves out inputs that only Auto-tag gave the topic' do
       topic = create(:input_topic)
-      idea = create(:idea, project: topic.project)
-      IdeasInputTopic.create!(idea:, input_topic: topic, auto_tagging_method: 'nlp_topic')
+      project = create(:project, input_topics: [topic])
+      manual_author, auto_author = create_list(:user, 2)
+      create(:idea, input_topics: [topic], author: manual_author, project:)
+      auto_idea = create(:idea, author: auto_author, project:)
+      IdeasInputTopic.create!(idea: auto_idea, input_topic: topic, auto_tagging_method: 'label_classification')
 
-      expect(service.input_topics_participants([topic])).to be_empty
+      expect(service.input_topics_participants([topic])).to contain_exactly(manual_author)
     end
   end
 
