@@ -12,7 +12,9 @@ import {
   optionByTitle,
   page,
   pickOption,
+  pickSentiment,
   selectQuestion,
+  sentimentQuestion,
   shownWhen,
   textQuestion,
   toggleOption,
@@ -209,6 +211,48 @@ describe('Survey builder: show/hide conditions', () => {
       cy.contains('Anything else?').should('exist');
       toggleOption('Olives');
       cy.contains('Anything else?').should('not.exist');
+    });
+  });
+
+  it('sets a condition on a sentiment question, and the survey follows it', () => {
+    createSurveyWithFields(
+      [
+        firstPage(),
+        sentimentQuestion({ title: 'How was your visit?' }),
+        textQuestion('What went wrong?'),
+        page('Second page'),
+        textQuestion('More'),
+        endPage(),
+      ],
+      (id) => {
+        projectId = id;
+      }
+    ).then((survey) => {
+      const visit = fieldByTitle(survey.fields, 'How was your visit?');
+      const wentWrong = fieldByTitle(survey.fields, 'What went wrong?');
+      visitSurveyBuilder(survey);
+
+      openLogic('What went wrong?');
+      cy.dataCy('e2e-add-display-condition').click();
+      cy.dataCy('e2e-display-condition-question').select(visit.id);
+      cy.dataCy('e2e-display-condition-operator').select('one_of');
+      cy.get(`#display-condition-answers-${wentWrong.id}`).type('2{enter}');
+
+      save(survey);
+      savedDisplay(survey, 'What went wrong?').should('deep.equal', {
+        field: visit.id,
+        op: 'one_of',
+        value: [1, 2],
+      });
+
+      visitSurvey(survey);
+      cy.contains('What went wrong?').should('not.exist');
+      pickSentiment(2);
+      cy.contains('What went wrong?').should('exist');
+      pickSentiment(4);
+      cy.contains('What went wrong?').should('not.exist');
+      pickSentiment(1);
+      cy.contains('What went wrong?').should('exist');
     });
   });
 
