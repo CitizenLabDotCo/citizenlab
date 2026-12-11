@@ -32,6 +32,7 @@ const QUESTION_TYPES_WITH_RULES = [
   'select',
   'linear_scale',
   'rating',
+  'sentiment_linear_scale',
 ];
 
 const formFields = (context: TestContext): IFlatCustomField[] | undefined =>

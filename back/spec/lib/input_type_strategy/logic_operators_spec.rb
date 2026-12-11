@@ -13,6 +13,7 @@ RSpec.describe InputTypeStrategy::Base do
       'multiselect_image' => multiple_choice,
       'linear_scale' => scale,
       'rating' => scale,
+      'sentiment_linear_scale' => scale,
       'page' => [],
       'checkbox' => []
     }

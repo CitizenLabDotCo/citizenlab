@@ -2,10 +2,14 @@ import React from 'react';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
 import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen } from 'utils/testUtils/rtl';
 
 import LogicSettings from '.';
+
+jest.mock('hooks/useFeatureFlag', () => jest.fn(() => false));
 
 const renderLogicSettings = (
   question: IFlatCustomField,
@@ -84,6 +88,31 @@ describe('LogicSettings answers', () => {
       expect(screen.getByText('If not answered')).toBeInTheDocument();
     }
   );
+
+  describe('on a sentiment question', () => {
+    const mood = makeCustomField({
+      id: 'q',
+      input_type: 'sentiment_linear_scale',
+      maximum: 3,
+    });
+
+    it('offers a rule per value with advanced survey logic', () => {
+      jest.mocked(useFeatureFlag).mockReturnValue(true);
+      renderLogicSettings(mood);
+
+      ['1', '2', '3'].forEach((value) =>
+        expect(screen.getByText(value)).toBeInTheDocument()
+      );
+    });
+
+    it('offers no rules without advanced survey logic', () => {
+      jest.mocked(useFeatureFlag).mockReturnValue(false);
+      renderLogicSettings(mood);
+
+      expect(screen.queryByText('1')).not.toBeInTheDocument();
+      expect(screen.queryByText('If any other answer')).not.toBeInTheDocument();
+    });
+  });
 });
 
 describe('LogicSettings rules', () => {

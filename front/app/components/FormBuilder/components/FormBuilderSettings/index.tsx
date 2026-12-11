@@ -94,7 +94,7 @@ const FormBuilderSettings = ({
   const getShowTabbedSettings = () =>
     displayConditionsEnabled
       ? !(fieldType === 'page' && field.key === 'form_end')
-      : supportsJumps(field, fields);
+      : supportsJumps(field, fields, { advancedLogic: false });
 
   const showTabbedSettings = getShowTabbedSettings();
   const hasLogic = showTabbedSettings && builderConfig.isLogicEnabled;

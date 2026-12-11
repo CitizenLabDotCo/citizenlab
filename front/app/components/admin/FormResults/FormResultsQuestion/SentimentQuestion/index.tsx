@@ -7,25 +7,32 @@ import {
   BoxProps,
 } from '@citizenlab/cl2-component-library';
 
-import { ResultGrouped, ResultUngrouped } from 'api/survey_results/types';
+import {
+  LogicConfig,
+  ResultGrouped,
+  ResultUngrouped,
+} from 'api/survey_results/types';
 
 import { legendColors } from 'components/admin/Graphs/legendColors';
 import { DEFAULT_CATEGORICAL_COLORS } from 'components/admin/Graphs/styling';
 
 import Comments from './components/Comments';
 import GroupedSentimentScore from './components/GroupedSentimentScore/GroupedSentimentScore';
+import SentimentJumps from './components/SentimentJumps';
 import SentimentResultTitle from './components/SentimentResultTitle';
 
 type Props = {
   result: ResultUngrouped | ResultGrouped;
   showAnalysis?: boolean;
   legendLabels?: string[];
+  logicConfig?: LogicConfig;
 };
 
 const SentimentQuestion = ({
   result,
   showAnalysis,
   legendLabels,
+  logicConfig,
   ...props
 }: Props & BoxProps) => {
   const { textResponses } = result;
@@ -53,6 +60,7 @@ const SentimentQuestion = ({
           result={result}
           textResponsesCount={textResponsesCount}
         />
+        <SentimentJumps result={result} logicConfig={logicConfig} px="8px" />
         {result.grouped && (
           <>
             {result.legend.map((groupKey, index) => (
@@ -99,6 +107,7 @@ const SentimentQuestion = ({
           />
         )}
       </Accordion>
+      <SentimentJumps result={result} logicConfig={logicConfig} px="20px" />
       {result.grouped && (
         <>
           {result.legend.map((groupKey, index) => (
