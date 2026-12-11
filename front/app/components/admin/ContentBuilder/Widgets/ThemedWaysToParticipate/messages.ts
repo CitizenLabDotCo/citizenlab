@@ -36,7 +36,7 @@ export default defineMessages({
   },
   defaultTitle: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedWaysToParticipate.defaultTitle',
-    defaultMessage: 'Choose how to',
+    defaultMessage: 'Choose how you want to',
   },
   defaultTitleHighlight: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedWaysToParticipate.defaultTitleHighlight',
