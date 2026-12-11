@@ -578,6 +578,46 @@ describe 'Rack::Attack' do
     end
   end
 
+  # Thousands of requests are too slow to send for real, so these check which
+  # counter each request lands in.
+  describe 'public API' do
+    def discriminator(name, path, token: nil, ip: '1.2.3.4')
+      env = Rack::MockRequest.env_for(path, 'REMOTE_ADDR' => ip)
+      env['HTTP_AUTHORIZATION'] = "Bearer #{token}" if token
+      Rack::Attack.throttles.fetch(name).block.call(Rack::Attack::Request.new(env))
+    end
+
+    let(:api_client) { create(:api_client) }
+    let(:api_token) { AuthToken::AuthToken.new(payload: api_client.to_token_payload).token }
+
+    it 'counts requests with an API client token per client, not per IP' do
+      expect(discriminator('req/ip', '/api/v2/ideas', token: api_token)).to be_nil
+      expect(discriminator('public_api/client', '/api/v2/ideas', token: api_token)).to eq(api_client.id)
+    end
+
+    it 'counts requests per IP when the token is not a valid API client token' do
+      forged_token = JWT.encode(api_client.to_token_payload, OpenSSL::PKey::RSA.new(2048), 'RS256')
+      user_token = AuthToken::AuthToken.new(payload: user.to_token_payload).token
+
+      [nil, 'not-a-jwt', forged_token, user_token].each do |token|
+        expect(discriminator('req/ip', '/api/v2/ideas', token: token)).to eq('1.2.3.4')
+        expect(discriminator('public_api/client', '/api/v2/ideas', token: token)).to be_nil
+      end
+    end
+
+    it 'counts authenticate requests per IP, whatever their path suffix' do
+      %w[/api/v2/authenticate /api/v2/authenticate.json /api/v2/authenticate/].each do |path|
+        expect(discriminator('req/ip', path)).to eq('1.2.3.4')
+        expect(discriminator('public_api/client', path)).to be_nil
+      end
+    end
+
+    it 'only uses API client tokens on the public API' do
+      expect(discriminator('req/ip', '/web_api/v1/projects', token: api_token)).to eq('1.2.3.4')
+      expect(discriminator('public_api/client', '/web_api/v1/projects', token: api_token)).to be_nil
+    end
+  end
+
   it 'limits authoring assistance response requests from same IP to 10 in 20 seconds' do
     token = AuthToken::AuthToken.new(payload: create(:user).to_token_payload).token
 

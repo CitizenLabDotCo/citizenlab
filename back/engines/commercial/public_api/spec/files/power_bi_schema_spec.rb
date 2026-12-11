@@ -54,7 +54,7 @@ describe 'Power BI files' do # rubocop:disable RSpec/DescribeClass
   # Each query declares its columns twice: in the empty-table fallback used when
   # the endpoint returns no rows, and in the type conversions. Both have to hold.
   def declared_columns(expression)
-    fallback = expression[/otherwise\s+#table\(\{(.*?)\}\s*,\s*\{\}\)/m, 1].to_s.scan(/"([^"]+)"/).flatten
+    fallback = expression[/(?:otherwise|else)\s+#table\(\{(.*?)\}\s*,\s*\{\}\)/m, 1].to_s.scan(/"([^"]+)"/).flatten
     typed = expression.scan(/\{"([^"]+)",\s*(?:type\s+\w+|Int64\.Type)\}/).flatten
     (fallback + typed).uniq
   end

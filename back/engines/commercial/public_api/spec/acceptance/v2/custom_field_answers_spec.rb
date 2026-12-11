@@ -39,6 +39,8 @@ resource 'Custom field answers' do
       ones first. The value is returned as stored: text, a number, a list of option keys, or an
       object for matrix and file questions. For questions with options, custom_field_option_ids
       holds the chosen options, in the order of the answer (the rank, for ranking questions).
+      value_label holds the answer as readable text in the requested locale: the titles of the
+      chosen options, or the value itself for text and number answers.
     DESC
 
     include_context 'common_list_params'
@@ -54,7 +56,7 @@ resource 'Custom field answers' do
 
       expect(answers.keys).to match_array CustomFieldAnswer.ids
       expect(answers[user_answer.id].keys).to match_array %i[
-        id answerable_type answerable_id custom_field_id key value custom_field_option_ids created_at updated_at
+        id answerable_type answerable_id custom_field_id key value custom_field_option_ids value_label created_at updated_at
       ]
 
       expect(answers[user_answer.id]).to include(
@@ -68,6 +70,19 @@ resource 'Custom field answers' do
       expect(answers[text_answer.id]).to include(value: 'free text', custom_field_option_ids: [])
       expect(answers[prefixed_answer.id][:custom_field_option_ids]).to eq [select_field.options.find_by(key: 'option1').id]
       expect(answers[other_answer.id][:custom_field_option_ids]).to eq []
+    end
+
+    example_request 'Labels each answer with readable text', document: false do
+      assert_status 200
+      labels = json_response_body[:custom_field_answers].to_h { [it[:id], it[:value_label]] }
+      option_title = ->(field, key) { field.options.find_by(key: key).title_multiloc['en'] }
+
+      expect(labels[user_answer.id]).to eq option_title.call(select_field, 'option2')
+      expect(labels[ranking_answer.id]).to eq %w[by_bike by_train].map { option_title.call(ranking_field, it) }.join(', ')
+      expect(labels[prefixed_answer.id]).to eq option_title.call(select_field, 'option1')
+      expect(labels[text_answer.id]).to eq 'free text'
+      # The _other companion holds free text, not an option key.
+      expect(labels[other_answer.id]).to eq 'option1'
     end
 
     context 'when answering the domicile question' do

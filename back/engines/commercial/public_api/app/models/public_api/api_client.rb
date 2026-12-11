@@ -39,6 +39,7 @@ module PublicApi
     def to_token_payload
       {
         sub: id,
+        api_client: true, # tells API client tokens apart from user tokens, which use the same key
         exp: 1.day.from_now.to_i
       }
     end
