@@ -24,7 +24,7 @@ module StaffDataFacets
     taggings = policy_scope(IdeasInputTopic)
     topics = policy_scope(InputTopic)
     [
-      [Facets::IdeaInputTopic.new(key: 'input_topic_id_by_people', topics:, taggings: taggings.where(auto_tagging_method: nil)), :input_topics_by_people],
+      [Facets::IdeaInputTopic.new(key: 'input_topic_id_by_people', topics:, taggings: taggings.manual), :input_topics_by_people],
       [Facets::IdeaInputTopic.new(key: 'input_topic_id_by_ai', topics:, taggings: taggings.auto), :input_topics_by_ai]
     ].select { |_facet, filter| moderates_ideas_without_filter?(filter) }
   end

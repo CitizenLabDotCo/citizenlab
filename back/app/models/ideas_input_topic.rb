@@ -29,6 +29,7 @@ class IdeasInputTopic < ApplicationRecord
   validates :input_topic_id, uniqueness: { scope: :idea_id }
 
   scope :auto, -> { where.not(auto_tagging_method: nil) }
+  scope :manual, -> { where(auto_tagging_method: nil) }
 
   def auto?
     auto_tagging_method.present?

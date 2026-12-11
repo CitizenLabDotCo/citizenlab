@@ -95,7 +95,7 @@ module Export
       # The participant's own download: what we recorded about them is for
       # managers' exports only, and it leaves out the internal tags and the auto tags.
       def generate_input_sheet(workbook, input)
-        manual_topic_ids = input.ideas_input_topics.where(auto_tagging_method: nil).select(:input_topic_id)
+        manual_topic_ids = input.ideas_input_topics.manual.select(:input_topic_id)
         ActiveRecord::Associations::Preloader.new(
           records: [input], associations: :input_topics, scope: InputTopic.publicly_visible.where(id: manual_topic_ids)
         ).call

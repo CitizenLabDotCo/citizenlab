@@ -30,7 +30,7 @@ module Analysis
           if AutoTagService::LABEL_METHODS.include?(auto_tagging_method) && topics.empty?
             return error(:topic_ids, :blank)
           end
-          if auto_tagging_method == 'few_shot_classification' && topics.any? { |topic| !topic.ideas_input_topics.exists?(auto_tagging_method: nil) }
+          if auto_tagging_method == 'few_shot_classification' && topics.any? { |topic| !topic.ideas_input_topics.manual.exists? }
             return error(:topic_ids, :no_examples)
           end
 
@@ -39,6 +39,9 @@ module Analysis
 
           analysis = MainAnalysisFinder.new(@phase).find_or_create(current_user)
           return error(:base, :no_analysis) if !analysis
+          if AutoTagService::LABEL_METHODS.include?(auto_tagging_method) && AutoTagService.name_taken?(analysis, topics)
+            return error(:topic_ids, :name_taken)
+          end
 
           run = AutoTagService.start!(phase: @phase, user: current_user, auto_tagging_method:, input_ids:, analysis:, topics:)
           render json: serialize(run), status: :created

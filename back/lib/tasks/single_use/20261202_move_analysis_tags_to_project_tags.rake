@@ -7,7 +7,7 @@
 # Survey question analyses: tags of the same name are merged into one project
 # tag, whichever question they came from (Analysis::ProjectTagMover#project_tag_name).
 # A tag whose name is taken by a public project tag goes onto an internal
-# "<name> (AI analysis)" tag instead (Analysis::ProjectTagMover#project_tag_for).
+# "<name> (AI analysis)" tag instead (Analysis::InternalTagFinder#find_or_create).
 #
 #     rake single_use:move_analysis_tags_to_project_tags                     # dry run, all tenants
 #     rake 'single_use:move_analysis_tags_to_project_tags[execute,foo.com]'  # move, one tenant

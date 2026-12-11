@@ -169,7 +169,8 @@ class ParticipantsService
   end
 
   def input_topics_participants(input_topics, options = {})
-    ideas = Idea.with_some_input_topics(input_topics)
+    # Auto-tag's taggings are for managers only, so they don't count here.
+    ideas = Idea.with_some_input_topics(input_topics, IdeasInputTopic.manual)
     ideas_participants ideas, options
   end
 

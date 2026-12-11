@@ -90,7 +90,7 @@ class IdeasFinder < ApplicationFinder
   def input_topics_by_people_condition(input_topics)
     return if input_topics.blank?
 
-    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings.where(auto_tagging_method: nil))
+    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings.manual)
   end
 
   # The inputs with one of these tags, or one of their subtags, set by Auto-tag.

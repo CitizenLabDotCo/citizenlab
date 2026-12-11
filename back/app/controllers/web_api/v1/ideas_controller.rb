@@ -404,7 +404,7 @@ class WebApi::V1::IdeasController < ApplicationController
       [Facets::IdeaInputTopic.new(topics: policy_scope(InputTopic), taggings: policy_scope(IdeasInputTopic)), :input_topics],
       # The tags as residents see them, without auto tags: Insights shows these
       # as the participants' tags, apart from the auto tags.
-      [Facets::IdeaInputTopic.new(key: 'public_input_topic_id', topics: InputTopic.publicly_visible, taggings: IdeasInputTopic.where(auto_tagging_method: nil)), :input_topics],
+      [Facets::IdeaInputTopic.new(key: 'public_input_topic_id', topics: InputTopic.publicly_visible, taggings: IdeasInputTopic.manual), :input_topics],
       *answer_facets,
       *staff_data_facets
     ]
