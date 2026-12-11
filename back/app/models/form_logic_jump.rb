@@ -16,9 +16,9 @@
 #
 # Indexes
 #
-#  index_form_logic_jumps_on_form_id                (form_id)
-#  index_form_logic_jumps_on_page_id_and_position   (page_id,position) UNIQUE
-#  index_form_logic_jumps_on_target_page_id         (target_page_id)
+#  index_form_logic_jumps_on_form_id               (form_id)
+#  index_form_logic_jumps_on_page_id_and_position  (page_id,position) UNIQUE
+#  index_form_logic_jumps_on_target_page_id        (target_page_id)
 #
 # Foreign Keys
 #
