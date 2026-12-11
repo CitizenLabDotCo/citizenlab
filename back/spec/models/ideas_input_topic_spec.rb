@@ -7,34 +7,6 @@ RSpec.describe IdeasInputTopic do
     end
   end
 
-  describe '#source' do
-    let(:idea) { create(:idea) }
-    let(:topic) { create(:input_topic, project: idea.project) }
-
-    it 'is a manager by default' do
-      expect(described_class.create!(idea:, input_topic: topic).source).to eq 'manager'
-    end
-
-    it 'is AI when an auto-tagging method made it' do
-      tagging = described_class.create!(idea:, input_topic: topic, auto_tagging_method: 'nlp_topic', source: 'manager')
-      expect(tagging).to have_attributes(source: 'ai', auto?: true)
-    end
-
-    it 'takes the source the input form set' do
-      idea.tagging_source = 'resident'
-      idea.update!(input_topic_ids: [topic.id])
-
-      expect(idea.ideas_input_topics.sole.source).to eq 'resident'
-    end
-
-    it 'counts the taggings a person set as by people' do
-      described_class.create!(idea:, input_topic: topic, source: 'resident')
-      described_class.create!(idea:, input_topic: create(:input_topic, project: idea.project), auto_tagging_method: 'sentiment')
-
-      expect(described_class.by_people.map(&:input_topic)).to eq [topic]
-    end
-  end
-
   describe '#enfore_clean_topic_hierarchy callback' do
     let(:project) { create(:project) }
     let(:idea) { create(:idea, project: project) }

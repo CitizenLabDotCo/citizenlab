@@ -19,7 +19,6 @@ type Props = {
   confirmId?: string;
   confirmDataCy?: string;
   confirmationWord?: string;
-  errorMessage?: ReactNode;
 };
 
 // Holds the typed word, so it is cleared whenever the modal closes and this
@@ -33,7 +32,6 @@ const AlertDialogLayout = ({
   confirmId,
   confirmDataCy,
   confirmationWord,
-  errorMessage,
 }: Props) => {
   const { formatMessage } = useIntl();
   const [typed, setTyped] = useState('');
@@ -60,11 +58,6 @@ const AlertDialogLayout = ({
       <Text slot="description" elementType="p" className={styles.text}>
         {children}
       </Text>
-      {errorMessage && (
-        <p role="alert" className={styles.error}>
-          {errorMessage}
-        </p>
-      )}
       {confirmationWord && (
         <div className={styles.confirmation}>
           <TextField

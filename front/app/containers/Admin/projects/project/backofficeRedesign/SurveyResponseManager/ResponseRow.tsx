@@ -10,8 +10,6 @@ import useLocale from 'hooks/useLocale';
 
 import { useIntl } from 'utils/cl-intl';
 
-import { AiAttributeColumn } from '../InputManager/aiAttributes';
-import AiAttributeValue from '../InputManager/AiAttributeValue';
 import autoTagMessages from '../InputManager/AutoTag/messages';
 import ChannelLabel from '../InputManager/ChannelLabel';
 import RowTitleButton from '../InputManager/IdeaTable/RowTitleButton';
@@ -32,7 +30,6 @@ interface Props {
   index: number;
   response: IIdeaData;
   columns: IFlatCustomField[];
-  attributeColumns: AiAttributeColumn[];
   tagColumns: TagColumn[];
   active: boolean;
   onOpen: () => void;
@@ -42,7 +39,6 @@ const ResponseRow = ({
   index,
   response,
   columns,
-  attributeColumns,
   tagColumns,
   active,
   onOpen,
@@ -82,11 +78,6 @@ const ResponseRow = ({
             idea={response}
             source={column === 'autoTags' ? 'ai' : 'people'}
           />
-        </Cell>
-      ))}
-      {attributeColumns.map((column) => (
-        <Cell key={column} tone="secondary">
-          <AiAttributeValue column={column} idea={response} />
         </Cell>
       ))}
       {columns.map((question) => {

@@ -4,11 +4,8 @@ module Analysis
   # Auto-tags inputs of a phase from the input manager, with the auto-tagging
   # methods of the AI analysis. The method runs as an auto-tagging task on the
   # phase's main analysis, as in the AI analysis screen. Its taggings are then
-  # copied onto the project tags of the same name, or new internal ones (see
-  # ProjectTagFinder), marked as auto tags with the method's name. Tags are applied straight away, with no review.
-  #
-  # Sentiment, language and controversial are not tags: they are written onto
-  # the inputs' attributes instead (InputAttributeWriter).
+  # copied onto internal project tags (see InternalTagFinder), marked as auto
+  # tags with the method's name. Tags are applied straight away, with no review.
   #
   # Running a method again on the same inputs replaces the auto tags it gave
   # them before, on the project tags and on the analysis. Manual tags, and the
@@ -39,17 +36,14 @@ module Analysis
       run
     end
 
-    # An analysis has one tag per name, whatever its type, such as one an
-    # earlier "fully automated" run made.
     def self.analysis_tag_for(analysis, topic)
-      name = MultilocService.new.t(topic.title_multiloc)
-      Tag.find_by(analysis:, name:) || Tag.create!(analysis:, tag_type: 'custom', name:)
+      Tag.find_or_create_by!(analysis:, tag_type: 'custom', name: MultilocService.new.t(topic.title_multiloc))
     end
 
     # The examples of "by example" are the inputs a manager tagged by hand.
     def self.add_examples!(tags, topics, analysis)
       tags.zip(topics).each do |tag, topic|
-        input_ids = topic.ideas_input_topics.by_people.where(idea_id: analysis.inputs.select(:id)).pluck(:idea_id)
+        input_ids = topic.ideas_input_topics.where(auto_tagging_method: nil).where(idea_id: analysis.inputs.select(:id)).pluck(:idea_id)
         (input_ids - tag.taggings.pluck(:input_id)).each { |input_id| Tagging.create!(tag:, input_id:) }
       end
     end
@@ -69,7 +63,7 @@ module Analysis
       done_ids = failed ? method.done_input_ids.to_a : @run.input_ids
       @run.update!(
         status: failed ? 'failed' : 'succeeded',
-        tags_count: apply!(done_ids),
+        tags_count: copy_taggings!(done_ids),
         done_count: done_ids.size
       )
     rescue StandardError => e
@@ -90,22 +84,10 @@ module Analysis
       Tagging.where(input_id: @run.input_ids, background_task_id: previous_tasks.select(:id)).delete_all
     end
 
-    # Returns the number of project tags applied.
-    def apply!(input_ids)
-      return copy_taggings!(input_ids) if InputAttributeWriter::METHODS.exclude?(auto_tagging_method)
-
-      ActiveRecord::Base.transaction do
-        # Left by runs from before these were attributes.
-        IdeasInputTopic.where(idea_id: input_ids, auto_tagging_method:).delete_all
-        InputAttributeWriter.new.write_task!(@task, input_ids)
-      end
-      0
-    end
-
     # Replaces the method's project tags on the given inputs with its new
-    # taggings.
+    # taggings. Returns the number of project tags applied.
     def copy_taggings!(input_ids)
-      finder = ProjectTagFinder.new(@run.project)
+      finder = InternalTagFinder.new(@run.project)
 
       ActiveRecord::Base.transaction do
         IdeasInputTopic.where(idea_id: input_ids, auto_tagging_method:).delete_all

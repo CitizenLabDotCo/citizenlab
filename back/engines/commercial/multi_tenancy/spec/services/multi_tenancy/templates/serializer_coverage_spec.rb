@@ -135,7 +135,6 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
         Analysis::CommentsSummary
         Analysis::HeatmapCell
         Analysis::Insight
-        Analysis::MovedTagging
         Analysis::Question
         Analysis::Summary
         Analysis::Tag

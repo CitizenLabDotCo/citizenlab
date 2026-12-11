@@ -36,7 +36,6 @@ resource 'Input tags' do
       assert_status 204
       expect(first_response.reload.input_topics).to eq [parking]
       expect(second_response.reload.input_topics).to eq [parking]
-      expect(IdeasInputTopic.pluck(:source)).to eq %w[manager manager]
     end
 
     context 'when removing a tag' do
@@ -247,7 +246,6 @@ resource 'Input tags' do
 
         assert_status 200
         expect(response_data.pluck(:id)).to eq [auto_tagged.id]
-        expect(response_data.dig(0, :attributes, :topic_sources)).to eq({ parking.id.to_sym => 'ai' })
       end
 
       example 'A manager lists the inputs without tags', document: false do
@@ -347,30 +345,6 @@ resource 'Input tags' do
 
         assert_status 200
         expect(response_data.pluck(:id)).to eq [parking.id, safety.id]
-      end
-    end
-  end
-
-  context 'when a manager changes the tags in the form' do
-    let(:project) { create(:single_phase_ideation_project) }
-    let(:first_response) { nil }
-    let(:second_response) { nil }
-    let!(:idea) { create(:idea, project:, phases: project.phases) }
-
-    before { IdeasInputTopic.create!(idea:, input_topic: safety, source: 'resident') }
-
-    patch 'web_api/v1/ideas/:id' do
-      with_options scope: :idea do
-        parameter :topic_ids, 'The ids of the project tags of the input', required: false
-      end
-
-      let(:id) { idea.id }
-      let(:topic_ids) { [safety.id, parking.id] }
-
-      example_request 'The tags they add are set by a manager, the others keep who set them', document: false do
-        assert_status 200
-        expect(idea.ideas_input_topics.to_h { |tagging| [tagging.input_topic_id, tagging.source] })
-          .to eq(safety.id => 'resident', parking.id => 'manager')
       end
     end
   end

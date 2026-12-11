@@ -12,8 +12,8 @@ resource 'Ideas' do
       parameter :size, 'Number of ideas per page'
     end
     parameter :input_topics, 'Filter by topics (OR)', required: false
-    parameter :input_topics_by_people, 'Filter by topics a resident or manager set (OR), with their subtopics', required: false
-    parameter :input_topics_by_ai, 'Filter by topics AI set (OR), with their subtopics', required: false
+    parameter :input_topics_by_people, 'Filter by topics set by hand, not by Auto-tag (OR), with their subtopics', required: false
+    parameter :input_topics_by_ai, 'Filter by topics Auto-tag set (OR), with their subtopics', required: false
     parameter :without_input_topics, 'Filter to inputs without any tag the user may see', required: false
     parameter :projects, 'Filter by projects (OR)', required: false
     parameter :phase, 'Filter by project phase', required: false
@@ -30,9 +30,6 @@ resource 'Ideas' do
     parameter :added_by_participants, 'Filter to inputs from resident accounts in moderatable projects', required: false
     parameter :content_warnings, 'Filter to inputs with active inappropriate-content flags in moderatable projects', required: false
     parameter :channels, "Filter to inputs in moderatable projects given through one of these channels: #{Idea::CHANNELS.join(', ')}", required: false
-    parameter :sentiments, "Filter to inputs in moderatable projects with one of these sentiments, found by Auto-tag: #{Idea::SENTIMENTS.join(', ')}", required: false
-    parameter :languages, 'Filter to inputs in moderatable projects written in one of these languages (two-letter codes), found by Auto-tag', required: false
-    parameter :controversial, 'Filter to inputs in moderatable projects Auto-tag found controversial', required: false
 
     context 'with the Manage filters' do
       let(:project) { create(:project) }
@@ -69,28 +66,6 @@ resource 'Ideas' do
         assert_status 200
         expect(json_response_body[:data].pluck(:id)).to eq [resident_input.id]
         expect(json_response_body.dig(:data, 0, :attributes, :channel)).to eq 'paper'
-      end
-
-      example 'Filter inputs by what Auto-tag found without listing other projects' do
-        resident_input.update_columns(sentiment: 'positive', language: 'nl', controversial: true)
-        staff_input.update_columns(sentiment: 'negative', language: 'nl', controversial: false)
-        other_input.update_columns(sentiment: 'positive', language: 'nl', controversial: true)
-
-        do_request(sentiments: %w[positive], languages: %w[nl], controversial: true)
-        assert_status 200
-        expect(json_response_body[:data].pluck(:id)).to eq [resident_input.id]
-        expect(json_response_body.dig(:data, 0, :attributes)).to include(sentiment: 'positive', language: 'nl', controversial: true)
-      end
-
-      example 'Leave out what Auto-tag found for a resident', document: false do
-        resident_input.update_columns(sentiment: 'positive')
-        header_token_for create(:user)
-
-        do_request(sentiments: %w[positive])
-        assert_status 200
-        expect(json_response_body[:data].pluck(:id)).to be_empty
-        do_request
-        expect(json_response_body.dig(:data, 0, :attributes)).not_to have_key(:sentiment)
       end
     end
 

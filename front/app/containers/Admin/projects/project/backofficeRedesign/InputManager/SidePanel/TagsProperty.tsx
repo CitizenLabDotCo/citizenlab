@@ -24,9 +24,9 @@ import { tagsSave } from './tagsSave';
 
 interface Props {
   idea: IIdeaData;
-  // Tags: the ones a person set, where more can be added. Auto tags: the
-  // ones AI set, which a person can take off. A tag a person adds is theirs,
-  // so it is added in the Tags row only.
+  // Tags: the ones set by hand, where more can be added. Auto tags: the ones
+  // Auto-tag set, which a manager can take off. A tag added by hand is not an
+  // auto tag, so it is added in the Tags row only.
   source: 'people' | 'ai';
 }
 
@@ -43,7 +43,7 @@ const TagsProperty = ({ idea, source }: Props) => {
   const lastSave = useRef(0);
   const selected = pendingTagIds ?? topicIds(idea);
   const chips = useTagChips(idea, selected).filter(
-    (chip) => (chip.source === 'ai') === (source === 'ai')
+    (chip) => chip.isAuto === (source === 'ai')
   );
   const label = formatMessage(
     source === 'ai' ? autoTagMessages.autoTags : messages.filterTags

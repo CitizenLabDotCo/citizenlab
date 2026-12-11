@@ -165,10 +165,8 @@ class ParticipantsService
     participants
   end
 
-  # Only tags a person set count: smart groups built on them decide what
-  # residents may do, and AI-made tags are for managers only.
   def input_topics_participants(input_topics, options = {})
-    ideas = Idea.with_some_input_topics(input_topics, IdeasInputTopic.by_people)
+    ideas = Idea.with_some_input_topics(input_topics)
     ideas_participants ideas, options
   end
 

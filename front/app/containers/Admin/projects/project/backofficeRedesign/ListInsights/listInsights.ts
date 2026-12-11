@@ -1,6 +1,5 @@
 import { IIdeaQueryParameters } from 'api/ideas/types';
 
-import { hasAiAttributeFilters } from '../InputManager/aiAttributes';
 import { FilterCategory } from '../InputManager/FilterMenu/useFilterCategories';
 import { ManagerFilters } from '../InputManager/useManagerParams';
 
@@ -30,7 +29,6 @@ export const hasListFilters = (
   filters.autoTags.length > 0 ||
   !!filters.untagged ||
   filters.channels.length > 0 ||
-  hasAiAttributeFilters(filters) ||
   !!filters.reply ||
   !!filters.recent ||
   !!filters.contentWarnings ||
@@ -50,7 +48,6 @@ export const responseResultsFilters = (
   const isFiltered =
     !!searchTerm ||
     filters.channels.length > 0 ||
-    hasAiAttributeFilters(filters) ||
     filters.topics.length > 0 ||
     filters.tags.length > 0 ||
     filters.autoTags.length > 0 ||
@@ -62,9 +59,6 @@ export const responseResultsFilters = (
   return {
     search: searchTerm,
     channels: filters.channels.length > 0 ? filters.channels : undefined,
-    sentiments: filters.sentiments.length > 0 ? filters.sentiments : undefined,
-    languages: filters.languages.length > 0 ? filters.languages : undefined,
-    controversial: filters.controversial || undefined,
     input_topics: filters.topics.length > 0 ? filters.topics : undefined,
     input_topics_by_people: filters.tags.length > 0 ? filters.tags : undefined,
     input_topics_by_ai:

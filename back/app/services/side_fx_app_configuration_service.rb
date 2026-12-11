@@ -46,4 +46,3 @@ class SideFxAppConfigurationService
 end
 
 SideFxAppConfigurationService.prepend(MultiTenancy::Patches::SideFxAppConfigurationService)
-SideFxAppConfigurationService.prepend(Analysis::Patches::SideFxAppConfigurationService)

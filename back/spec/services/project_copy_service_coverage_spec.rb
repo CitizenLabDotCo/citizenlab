@@ -56,12 +56,9 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
       'Idea' => %w[
         assigned_at
         assignee_id
-        controversial
         edited_by_manager_at
         idea_status_id
-        language
-        sentiment
-      ], # status/moderation operational state, edit history, and Auto-tag results (tags aren't copied either)
+      ], # status/moderation operational state, and edit history
 
       'Phase' => %w[reviewed_setup_cards], # copied projects start with no cards reviewed
 
@@ -132,7 +129,6 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
         Analysis::CommentsSummary
         Analysis::HeatmapCell
         Analysis::Insight
-        Analysis::MovedTagging
         Analysis::Question
         Analysis::Summary
         Analysis::Tag

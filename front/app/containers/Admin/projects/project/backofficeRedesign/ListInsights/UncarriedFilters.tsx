@@ -36,8 +36,6 @@ const UncarriedFilters = ({ phase }: Props) => {
     filters,
     setFilters,
     counts: undefined,
-    // Only the filters that are on are named here.
-    hasAiAnalysis: true,
   });
   const { backToList } = useListInsightsNavigation(phase);
 

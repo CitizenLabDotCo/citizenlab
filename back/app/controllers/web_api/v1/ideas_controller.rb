@@ -132,7 +132,7 @@ class WebApi::V1::IdeasController < ApplicationController
     # sent as '' fails the publication validation for not being one of its options.
     custom_field_values = CustomFieldService.new.compact_custom_field_values!(params_for_create.delete(:custom_field_values).to_h)
 
-    input = Idea.new params_for_create.merge(tagging_source: 'resident') # The tags picked when posting are the resident's.
+    input = Idea.new params_for_create
     input.project = phase.project
     input.creation_phase = (phase if !phase.pmethod.transitive?)
     input.phases = [phase]
@@ -382,7 +382,7 @@ class WebApi::V1::IdeasController < ApplicationController
       [Facets::IdeaInputTopic.new(topics: policy_scope(InputTopic), taggings: policy_scope(IdeasInputTopic)), :input_topics],
       # The tags as residents see them, without auto tags: Insights shows these
       # as the participants' tags, apart from the auto tags.
-      [Facets::IdeaInputTopic.new(key: 'public_input_topic_id', topics: InputTopic.publicly_visible, taggings: IdeasInputTopic.by_people), :input_topics],
+      [Facets::IdeaInputTopic.new(key: 'public_input_topic_id', topics: InputTopic.publicly_visible, taggings: IdeasInputTopic.where(auto_tagging_method: nil)), :input_topics],
       *answer_facets,
       *staff_data_facets
     ]
@@ -439,6 +439,7 @@ class WebApi::V1::IdeasController < ApplicationController
     params[:idea][:custom_field_values] = custom_field_values if custom_field_values.present?
   end
 
+  # The form's topics field sets the input's tags (input topics).
   def map_topic_ids!(project, input = nil)
     return if !params[:idea].key?(:topic_ids)
 

@@ -21,7 +21,6 @@ const counts: PhaseCounts = {
   byTopicSource: undefined,
   byAssignee: undefined,
   byChannel: undefined,
-  aiAttributes: undefined,
   awaiting: 3,
   replied: 1,
   newInputs: 4,
@@ -37,8 +36,6 @@ const NO_FILTERS = {
   tags: [],
   autoTags: [],
   channels: [],
-  sentiments: [],
-  languages: [],
   ids: [],
 };
 

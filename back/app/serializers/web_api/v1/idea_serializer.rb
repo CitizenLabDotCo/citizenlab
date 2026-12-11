@@ -42,11 +42,6 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
     can_moderate?(object, params)
   }
 
-  # What Auto-tag found out about the input.
-  attributes :sentiment, :language, :controversial, if: proc { |object, params|
-    can_moderate?(object, params)
-  }
-
   attribute :edited_by_manager_at, if: proc { |object, params|
     can_moderate?(object, params)
   }
@@ -97,11 +92,6 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
   # The tags of `input_topics` that AI put on the input.
   attribute :auto_topic_ids, if: proc { |input, params| can_moderate?(input, params) } do |input|
     input.ideas_input_topics.select(&:auto?).map(&:input_topic_id)
-  end
-
-  # Who set each tag of `input_topics`: resident, manager or ai, by tag id.
-  attribute :topic_sources, if: proc { |input, params| can_moderate?(input, params) } do |input|
-    input.ideas_input_topics.to_h { |tagging| [tagging.input_topic_id, tagging.source] }
   end
   has_many :idea_images, serializer: WebApi::V1::ImageSerializer
   has_many :phases

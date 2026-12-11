@@ -308,40 +308,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.hideFromResidents',
     defaultMessage: 'Hide from residents',
   },
-  mergeTag: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeTag',
-    defaultMessage: 'Merge into',
-  },
-  mergeTagTitle: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeTagTitle',
-    defaultMessage: 'Merge "{tag}" into "{into}"?',
-  },
-  mergeTagHint: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeTagHint',
-    defaultMessage:
-      'The inputs tagged "{tag}" get "{into}" instead, keeping who tagged them. Then "{tag}" is deleted. This can\'t be undone.',
-  },
-  merge: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.merge',
-    defaultMessage: 'Merge',
-  },
-  mergeHasSubtags: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeHasSubtags',
-    defaultMessage: 'Move or delete its subtags first',
-  },
-  mergeFailed: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.mergeFailed',
-    defaultMessage: 'The tags could not be merged. Try again.',
-  },
-  internalTagSourceCounts: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.internalTagSourceCounts',
-    defaultMessage:
-      'Internal: residents never see it · {people} by people · {ai} by AI',
-  },
-  shownTagSourceCounts: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.shownTagSourceCounts',
-    defaultMessage: 'Shown to residents · {people} by people · {ai} by AI',
-  },
   modalDescription2: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.modalDescription2',
     defaultMessage:

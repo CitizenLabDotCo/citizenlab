@@ -40,9 +40,6 @@
 #  weglot_data                     :jsonb            not null
 #  channel                         :string           default("online"), not null
 #  edited_by_manager_at            :datetime
-#  sentiment                       :string
-#  language                        :string
-#  controversial                   :boolean
 #
 # Indexes
 #
@@ -85,18 +82,10 @@ class Idea < ApplicationRecord
   # How an input reached the platform. `spreadsheet` is an Excel or CSV import.
   CHANNELS = %w[online paper spreadsheet email whatsapp sms audio phone].freeze
 
-  # What Auto-tag finds out about an input, for managers only (see
-  # Analysis::InputAttributeWriter).
-  SENTIMENTS = %w[positive negative neutral].freeze
-
   # `SanitizationService` features allowed in the body, shared with anything that re-sanitizes a
   # stored body (e.g. machine translations). The idea editor offers no button, but many stored ideas
   # written by admins hold one.
   BODY_SANITIZE_FEATURES = %i[title alignment list decoration link button image video].freeze
-
-  # Who sets the tags the form assigns: 'resident' or 'manager' (see
-  # IdeasInputTopic#source). Not stored.
-  attr_accessor :tagging_source
 
   attr_accessor :request # Non persisted attribute to store request to be used by EveryoneTrackingService
 
@@ -190,8 +179,6 @@ class Idea < ApplicationRecord
 
   validates :publication_status, presence: true, inclusion: { in: PUBLICATION_STATUSES }
   validates :channel, inclusion: { in: CHANNELS }
-  validates :sentiment, inclusion: { in: SENTIMENTS }, allow_nil: true
-  validates :language, format: { with: /\A[a-z]{2}\z/ }, allow_nil: true
 
   validates :title_multiloc, presence: true, multiloc: { presence: true }, if: :title_multiloc_required?
   validates :body_multiloc, multiloc: { presence: false, html: true }

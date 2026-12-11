@@ -131,22 +131,6 @@ class WebApi::V1::InputTopicsController < ApplicationController
     end
   end
 
-  # Merges this tag into another tag of the project: its taggings move there,
-  # keeping who set them, and this tag is deleted. Renders the kept tag.
-  def merge
-    into = InputTopic.find(params.require(:input_topic).require(:into_id))
-    authorize into, :update?
-
-    InputTopicMergeService.new(user: current_user).merge!(@input_topic, into:)
-    render json: WebApi::V1::InputTopicSerializer.new(
-      into.reload,
-      params: jsonapi_serializer_params,
-      include: [:children]
-    ).serializable_hash, status: :ok
-  rescue InputTopicMergeService::MergeError => e
-    render json: { errors: { base: [{ error: e.code }] } }, status: :unprocessable_entity
-  end
-
   private
 
   def set_project

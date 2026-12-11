@@ -15,10 +15,6 @@ type TagProps = {
   id?: Key;
   // Before the text, e.g. a sparkle on a tag AI added.
   icon?: IconName;
-  // `ai`: the icon in the assistant's ink, for something AI did.
-  iconTone?: 'ai';
-  // After the text, with what it means, e.g. a lock on an internal tag.
-  endIcon?: { name: IconName; label: string };
   // `neutral`: a small grey chip, as in a list's tag column.
   // `outlined`: a white chip with a grey edge, as in a side panel's tag rows.
   variant?: 'selected' | 'neutral' | 'outlined';
@@ -29,8 +25,6 @@ const Tag = ({
   children,
   id,
   icon,
-  iconTone,
-  endIcon,
   variant = 'selected',
 }: TagProps) => {
   const { formatMessage } = useIntl();
@@ -45,22 +39,10 @@ const Tag = ({
     >
       {({ allowsRemoving }) => (
         <>
-          {icon && (
-            <Icon
-              name={icon}
-              className={iconTone === 'ai' ? styles.aiIcon : styles.icon}
-            />
-          )}
+          {icon && <Icon name={icon} className={styles.icon} />}
           <span className={styles.label} title={children}>
             {children}
           </span>
-          {endIcon && (
-            <Icon
-              name={endIcon.name}
-              className={styles.icon}
-              aria-label={endIcon.label}
-            />
-          )}
           {allowsRemoving && (
             <Button
               slot="remove"

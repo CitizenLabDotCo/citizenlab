@@ -2,7 +2,6 @@ import { useCallback, useMemo } from 'react';
 
 import {
   IdeaChannel,
-  IdeaSentiment,
   ideaSortValues,
   IIdeaQueryParameters,
   Sort,
@@ -11,7 +10,6 @@ import {
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { useSearch } from 'utils/router';
 
-import { isSentiment } from './aiAttributes';
 import { isChannel } from './channels';
 import { recentSince } from './recent';
 import useSelectedIdea from './useSelectedIdea';
@@ -30,17 +28,13 @@ export interface ManagerFilters {
   assignees: string[];
   /** Tags set by anyone, as the Tags card filters. */
   topics: string[];
-  /** Tags set by a resident or a manager. */
+  /** Tags set by hand. */
   tags: string[];
-  /** Tags set by AI. */
+  /** Tags set by Auto-tag. */
   autoTags: string[];
   /** Only inputs without tags. */
   untagged?: boolean;
   channels: IdeaChannel[];
-  /** What Auto-tag found out about the inputs. */
-  sentiments: IdeaSentiment[];
-  languages: string[];
-  controversial?: boolean;
   reply?: ReplyFilter;
   /** Only the inputs posted or commented on this week, as the New stats. */
   recent?: RecentFilter;
@@ -68,9 +62,6 @@ const NO_REPLACED_FILTERS = {
   tags: undefined,
   auto_tags: undefined,
   channel: undefined,
-  sentiment: undefined,
-  language: undefined,
-  controversial: undefined,
   feedback_needed: undefined,
   recent: undefined,
   content_warnings: undefined,
@@ -99,9 +90,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       autoTags: list(search.auto_tags),
       untagged: search.untagged === true,
       channels: list(search.channel).filter(isChannel),
-      sentiments: list(search.sentiment).filter(isSentiment),
-      languages: list(search.language),
-      controversial: search.controversial === true,
       reply:
         search.feedback_needed === true
           ? 'awaiting'
@@ -132,9 +120,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       input_topics_by_ai: filters.autoTags,
       without_input_topics: filters.untagged || undefined,
       channels: filters.channels,
-      sentiments: filters.sentiments,
-      languages: filters.languages,
-      controversial: filters.controversial || undefined,
       feedback_needed: filters.reply === 'awaiting' || undefined,
       official_feedback: filters.reply === 'replied' || undefined,
       published_after: filters.recent === 'ideas' ? recentSince() : undefined,
@@ -172,15 +157,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       }
       if ('channels' in changes) {
         updates.channel = joined(changes.channels ?? []);
-      }
-      if ('sentiments' in changes) {
-        updates.sentiment = joined(changes.sentiments ?? []);
-      }
-      if ('languages' in changes) {
-        updates.language = joined(changes.languages ?? []);
-      }
-      if ('controversial' in changes) {
-        updates.controversial = changes.controversial ? 'true' : undefined;
       }
       if ('reply' in changes) {
         updates.feedback_needed = changes.reply

@@ -85,15 +85,15 @@ class IdeasFinder < ApplicationFinder
     InputTopicPolicy::Scope.new(current_user, InputTopic).resolve
   end
 
-  # The inputs with one of these tags, or one of their subtags, set by a
-  # resident or a manager.
+  # The inputs with one of these tags, or one of their subtags, set by hand
+  # rather than by Auto-tag.
   def input_topics_by_people_condition(input_topics)
     return if input_topics.blank?
 
-    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings.by_people)
+    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings.where(auto_tagging_method: nil))
   end
 
-  # The inputs with one of these tags, or one of their subtags, set by AI.
+  # The inputs with one of these tags, or one of their subtags, set by Auto-tag.
   def input_topics_by_ai_condition(input_topics)
     return if input_topics.blank?
 
@@ -133,25 +133,6 @@ class IdeasFinder < ApplicationFinder
     return if channels.blank?
 
     moderatable_records.where(channel: channels)
-  end
-
-  # What Auto-tag found out about an input is staff data, like its channel.
-  def sentiments_condition(sentiments)
-    return if sentiments.blank?
-
-    moderatable_records.where(sentiment: sentiments)
-  end
-
-  def languages_condition(languages)
-    return if languages.blank?
-
-    moderatable_records.where(language: languages)
-  end
-
-  def controversial_condition(controversial)
-    return if !Utils.to_bool(controversial)
-
-    moderatable_records.where(controversial: true)
   end
 
   # Spam signals are staff data, so only a moderator's inputs are filtered on them.

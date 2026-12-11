@@ -5,7 +5,6 @@ import { ManagerType } from 'components/admin/PostManager';
 
 import { useIntl } from 'utils/cl-intl';
 
-import { hasAiAttributeFilters } from './aiAttributes';
 import messages from './messages';
 import { ManagerFilters } from './useManagerParams';
 import { PhaseCounts } from './usePhaseCounts';
@@ -51,7 +50,6 @@ export const isOnlyFilter = (filters: ManagerFilters, filter: PresetFilter) =>
   filters.autoTags.length === 0 &&
   !filters.untagged &&
   filters.channels.length === 0 &&
-  !hasAiAttributeFilters(filters) &&
   filters.ids.length === 0;
 
 interface Props {

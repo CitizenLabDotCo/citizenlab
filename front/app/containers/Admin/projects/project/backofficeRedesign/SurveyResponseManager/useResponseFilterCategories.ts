@@ -1,6 +1,5 @@
 import { IIdeasFilterCounts } from 'api/ideas_filter_counts/types';
 
-import useAiAttributeCategories from '../InputManager/FilterMenu/useAiAttributeCategories';
 import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
 import { FilterCategory } from '../InputManager/FilterMenu/useFilterCategories';
 import useFlagsCategory from '../InputManager/FilterMenu/useFlagsCategory';
@@ -15,8 +14,6 @@ interface Props {
   setFilters: SetFilters;
   /** Left out where no counts are shown. */
   counts?: IIdeasFilterCounts['data']['attributes'];
-  /** What Auto-tag finds out comes with AI analysis. */
-  hasAiAnalysis?: boolean;
 }
 
 // The filters of a survey's responses, in the response list and in Insights.
@@ -25,7 +22,6 @@ const useResponseFilterCategories = ({
   filters,
   setFilters,
   counts,
-  hasAiAnalysis = false,
 }: Props): FilterCategory[] => {
   // Each count follows the other filters, but not its own.
   const channelCategory = useChannelCategory({
@@ -53,11 +49,6 @@ const useResponseFilterCategories = ({
     setFilters,
     inputTerm: 'response',
   });
-  const aiAttributeCategories = useAiAttributeCategories({
-    filters,
-    setFilters,
-    counts,
-  });
   const flagsCategory = useFlagsCategory({
     filters,
     setFilters,
@@ -69,12 +60,6 @@ const useResponseFilterCategories = ({
     tagsCategory,
     ...(flagsCategory ? [{ ...flagsCategory, isSecondary: true }] : []),
     { ...autoTagsCategory, isSecondary: true },
-    ...(hasAiAnalysis
-      ? aiAttributeCategories.map((category) => ({
-          ...category,
-          isSecondary: true,
-        }))
-      : []),
     tagListCategory,
   ];
 };

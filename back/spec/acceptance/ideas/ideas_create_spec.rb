@@ -113,7 +113,6 @@ resource 'Ideas' do
           assert_status 201
           expect(response_data.dig(:relationships, :project, :data, :id)).to eq project.id
           expect(response_data.dig(:relationships, :input_topics, :data).pluck(:id)).to match_array topic_ids
-          expect(IdeasInputTopic.where(idea_id: response_data[:id]).pluck(:source)).to eq %w[resident resident]
           expect(response_data.dig(:attributes, :location_point_geojson)).to eq location_point_geojson
           expect(response_data.dig(:attributes, :location_description)).to eq location_description
 

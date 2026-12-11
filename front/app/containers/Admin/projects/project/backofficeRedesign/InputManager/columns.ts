@@ -5,7 +5,6 @@ import postManagerMessages from 'components/admin/PostManager/messages';
 
 import { MessageDescriptor } from 'utils/cl-intl';
 
-import { AI_ATTRIBUTE_LABELS, AiAttributeColumn } from './aiAttributes';
 import autoTagMessages from './AutoTag/messages';
 import messages from './messages';
 
@@ -17,7 +16,6 @@ export type ColumnKey =
   | 'channel'
   | 'autoTags'
   | 'tags'
-  | AiAttributeColumn
   | 'likes'
   | 'dislikes'
   | 'comments'
@@ -46,9 +44,6 @@ export const COLUMNS: Record<ColumnKey, Column> = {
   channel: { label: messages.filterSource },
   autoTags: { label: autoTagMessages.autoTags },
   tags: { label: messages.tagsColumn },
-  sentiment: { label: AI_ATTRIBUTE_LABELS.sentiment },
-  language: { label: AI_ATTRIBUTE_LABELS.language },
-  controversial: { label: AI_ATTRIBUTE_LABELS.controversial },
   likes: { label: postManagerMessages.likes, sort: 'likes_count' },
   dislikes: { label: postManagerMessages.dislikes, sort: 'dislikes_count' },
   comments: { label: postManagerMessages.comments, sort: 'comments_count' },
@@ -82,9 +77,6 @@ const COLUMN_ORDER: ColumnKey[] = [
   'channel',
   'autoTags',
   'tags',
-  'sentiment',
-  'language',
-  'controversial',
   'totalVotes',
   'totalPicks',
   'votes',
@@ -108,9 +100,6 @@ const GENERAL_COLUMNS: ColumnKey[] = [
   'channel',
   'autoTags',
   'tags',
-  'sentiment',
-  'language',
-  'controversial',
   'likes',
   'dislikes',
   'comments',

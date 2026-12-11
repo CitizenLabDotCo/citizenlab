@@ -23,7 +23,7 @@ export interface IIdeasFilterCounts {
       public_input_topic_id: {
         [key: string]: number;
       };
-      /** Per tag, the inputs a person tagged and the ones AI tagged. Only sent to moderators of every counted input. */
+      /** Per tag, the inputs tagged by hand and the ones Auto-tag tagged. Only sent to moderators of every counted input. */
       input_topic_id_by_people?: {
         [key: string]: number;
       };
@@ -41,17 +41,6 @@ export interface IIdeasFilterCounts {
       likely_spam?: number;
       /** The comments posted since `commented_after`, when it is set. */
       new_comments?: number;
-      /** What Auto-tag found out. Only sent to moderators of every counted input. */
-      sentiment?: {
-        [sentiment: string]: number;
-      };
-      language?: {
-        [language: string]: number;
-      };
-      controversial?: {
-        true?: number;
-        false?: number;
-      };
       custom_field_answers?: {
         [fieldId: string]: {
           [optionKey: string]: number;

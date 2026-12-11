@@ -26,7 +26,6 @@ import { PhaseCounts } from '../usePhaseCounts';
 import usePickerOptions from '../usePickerOptions';
 import { toggled } from '../utils';
 
-import useAiAttributeCategories from './useAiAttributeCategories';
 import useChannelCategory from './useChannelCategory';
 import useFlagsCategory from './useFlagsCategory';
 import useTagListCategory from './useTagListCategory';
@@ -35,9 +34,6 @@ import useTagsCategory from './useTagsCategory';
 export type FilterCategoryKey =
   | 'phase'
   | 'channel'
-  | 'sentiment'
-  | 'language'
-  | 'controversial'
   | 'status'
   | 'assignee'
   | 'tags'
@@ -79,8 +75,6 @@ interface Props {
   filters: ManagerFilters;
   setFilters: SetFilters;
   counts: PhaseCounts | undefined;
-  /** What Auto-tag finds out comes with AI analysis. */
-  hasAiAnalysis: boolean;
 }
 
 const useFilterCategories = ({
@@ -90,7 +84,6 @@ const useFilterCategories = ({
   filters,
   setFilters,
   counts,
-  hasAiAnalysis,
 }: Props): FilterCategory[] => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
@@ -125,11 +118,6 @@ const useFilterCategories = ({
     filters,
     setFilters,
     inputTerm: phase.attributes.input_term,
-  });
-  const aiAttributeCategories = useAiAttributeCategories({
-    filters,
-    setFilters,
-    counts: counts?.aiAttributes,
   });
   const flagsCategory = useFlagsCategory({
     filters,
@@ -215,12 +203,6 @@ const useFilterCategories = ({
     },
     ...(flagsCategory ? [{ ...flagsCategory, isSecondary: true }] : []),
     { ...autoTagsCategory, isSecondary: true },
-    ...(hasAiAnalysis
-      ? aiAttributeCategories.map((category) => ({
-          ...category,
-          isSecondary: true,
-        }))
-      : []),
     tagListCategory,
   ];
 

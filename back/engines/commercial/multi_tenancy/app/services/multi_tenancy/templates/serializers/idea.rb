@@ -19,9 +19,6 @@ module MultiTenancy
           anonymous
           baskets_count
           votes_count
-          sentiment
-          language
-          controversial
         ]
 
         attribute(:submitted_at) { |idea| serialize_timestamp(idea.submitted_at) }

@@ -13,10 +13,9 @@ import { IPhaseData } from 'api/phases/types';
 import { ManagerFilters, SetFilters } from '../useManagerParams';
 
 import AutoTagCard from './AutoTagCard';
-import AutoTagModal from './AutoTagModal';
-import MergeTagDialog from './MergeTagDialog';
+import AutoTagModal, { TagSourceCounts } from './AutoTagModal';
 import RenameTagModal from './RenameTagModal';
-import TagList, { TagSourceCounts } from './TagList';
+import TagList from './TagList';
 import usePendingTagDelete from './usePendingTagDelete';
 
 type Filters = IIdeaQueryParameters<string | string[]>;
@@ -34,8 +33,8 @@ interface Props {
   countLabel: (count: number) => string;
   // The project's tags.
   tags: IInputTopicData[];
-  // Inputs of the phase per tag, per tag those a person or AI tagged, and
-  // those without a tag.
+  // Inputs of the phase per tag, per tag those tagged by hand or by
+  // Auto-tag, and those without a tag.
   tagCounts: Record<string, number> | undefined;
   tagSourceCounts: TagSourceCounts | undefined;
   untaggedCount: number | undefined;
@@ -66,10 +65,6 @@ const AutoTag = ({
   const [opened, setOpened] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [renaming, setRenaming] = useState<IInputTopicData | null>(null);
-  const [merging, setMerging] = useState<{
-    tag: IInputTopicData;
-    into: IInputTopicData;
-  } | null>(null);
   const { data: run } = useAutoTagRun(phase.id, { enabled: !isLocked });
   const { data: topics } = useInputTopics(projectId);
   const { mutate: deleteTopic } = useDeleteInputTopic();
@@ -115,7 +110,6 @@ const AutoTag = ({
           projectId={projectId}
           topics={tags}
           counts={tagCounts}
-          sourceCounts={tagSourceCounts}
           total={modalProps.allCount}
           untaggedCount={untaggedCount}
           inputTerm={inputTerm}
@@ -135,10 +129,6 @@ const AutoTag = ({
               internal: !tag.attributes.internal,
             })
           }
-          onMerge={(tag, intoId) => {
-            const into = tags.find((topic) => topic.id === intoId);
-            if (into) setMerging({ tag, into });
-          }}
           onDelete={(tag) => {
             dropFromFilter(tag.id);
             pendingDelete.remove(tag);
@@ -164,18 +154,6 @@ const AutoTag = ({
           tags={tags}
           sourceCounts={tagSourceCounts}
           onClose={() => setOpened(false)}
-        />
-      )}
-      {merging && (
-        <MergeTagDialog
-          projectId={projectId}
-          tag={merging.tag}
-          into={merging.into}
-          onClose={() => setMerging(null)}
-          onMerged={() => {
-            dropFromFilter(merging.tag.id);
-            setMerging(null);
-          }}
         />
       )}
       {renaming && (
