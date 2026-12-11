@@ -39,6 +39,9 @@ module Analysis
 
           analysis = MainAnalysisFinder.new(@phase).find_or_create(current_user)
           return error(:base, :no_analysis) if !analysis
+          if AutoTagService::LABEL_METHODS.include?(auto_tagging_method) && AutoTagService.name_taken?(analysis, topics)
+            return error(:topic_ids, :name_taken)
+          end
 
           run = AutoTagService.start!(phase: @phase, user: current_user, auto_tagging_method:, input_ids:, analysis:, topics:)
           render json: serialize(run), status: :created

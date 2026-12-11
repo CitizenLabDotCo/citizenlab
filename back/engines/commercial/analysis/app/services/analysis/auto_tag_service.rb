@@ -37,7 +37,18 @@ module Analysis
     end
 
     def self.analysis_tag_for(analysis, topic)
-      Tag.find_or_create_by!(analysis:, tag_type: 'custom', name: MultilocService.new.t(topic.title_multiloc))
+      Tag.find_or_create_by!(analysis:, tag_type: 'custom', name: analysis_tag_name(topic))
+    end
+
+    # By label and by example classify into the analysis's own tags only, as on
+    # the AI analysis screen, and an analysis has one tag per name. So a tag
+    # whose name an AI-made tag of the analysis already has can't take part.
+    def self.name_taken?(analysis, topics)
+      Tag.where(analysis:, name: topics.map { |topic| analysis_tag_name(topic) }).where.not(tag_type: 'custom').exists?
+    end
+
+    def self.analysis_tag_name(topic)
+      MultilocService.new.t(topic.title_multiloc)
     end
 
     # The examples of "by example" are the inputs a manager tagged by hand.

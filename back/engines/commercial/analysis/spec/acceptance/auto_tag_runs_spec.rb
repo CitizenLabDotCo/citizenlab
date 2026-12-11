@@ -69,6 +69,19 @@ resource 'Auto-tag runs' do
         expect(Analysis::Tag.where(id: task.tags_ids).pluck(:name, :tag_type)).to eq [%w[Parking custom]]
       end
 
+      context 'when the analysis has an AI-made tag of the same name' do
+        before do
+          analysis = Analysis::MainAnalysisFinder.new(phase).find_or_create(moderator)
+          create(:tag, analysis:, name: 'Parking', tag_type: 'nlp_topic')
+        end
+
+        example_request '[error] Classify into a tag whose name an AI-made tag has', document: false do
+          assert_status 422
+          expect(json_response_body.dig(:errors, :topic_ids, 0, :error)).to eq 'name_taken'
+          expect(Analysis::AutoTagRun.count).to eq 0
+        end
+      end
+
       context 'without tags' do
         let(:topic_ids) { [] }
 
