@@ -14,6 +14,10 @@ export default defineMessages({
     id: 'app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder',
     defaultMessage: 'What would you like to change?',
   },
+  keyboardHint: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.keyboardHint',
+    defaultMessage: 'Enter to send, Shift + Enter for a new line',
+  },
   send: {
     id: 'app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send',
     defaultMessage: 'Send',

@@ -1,12 +1,13 @@
 import React from 'react';
 
 import { Input, Select, Toggle } from '@citizenlab/cl2-component-library';
-import { Multiloc } from 'typings';
 
 import { ConfigFieldSchema } from 'api/custom_blocks/types';
 
 import InputMultilocWithLocaleSwitcher from 'components/UI/InputMultilocWithLocaleSwitcher';
 import ProjectFilter from 'components/UI/ProjectFilter';
+
+import isMultiloc from '../isMultiloc';
 
 interface Props {
   name: string;
@@ -14,12 +15,6 @@ interface Props {
   value: unknown;
   onChange: (value: unknown) => void;
 }
-
-const isMultiloc = (value: unknown): value is Multiloc =>
-  typeof value === 'object' &&
-  value !== null &&
-  !Array.isArray(value) &&
-  Object.values(value).every((entry) => typeof entry === 'string');
 
 /**
  * One control for one property of a block's `config_schema`.
