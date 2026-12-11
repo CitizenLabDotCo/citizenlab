@@ -102,9 +102,10 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
   // sent to it, and removing the image deletes it. Set when the saved image is
   // loaded and from each save's response, so it is right before the image list
   // has reloaded.
-  const shownCardImageRef = useRef<{ id: string; altText: Multiloc } | null>(
-    null
-  );
+  const [shownCardImage, setShownCardImage] = useState<{
+    id: string;
+    altText: Multiloc;
+  } | null>(null);
   // If we use cropper, we need to store two different images:
   // original and cropped.
   const [croppedProjectCardBase64, setCroppedProjectCardBase64] = useState<
@@ -143,10 +144,10 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
             );
             if (load.cancelled || cardImageEditsRef.current > 0) return;
             if (isUploadFile(uploadFile)) {
-              shownCardImageRef.current = {
+              setShownCardImage({
                 id: projectImage.id,
                 altText: altTextValue,
-              };
+              });
               setProjectCardImage(uploadFile);
               setProjectCardImageAltText(altTextValue);
               break;
@@ -196,7 +197,7 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
     setProjectCardImage(null);
     setCroppedProjectCardBase64(null);
     setProjectCardImageAltText(null);
-    setProjectCardImageIdToRemove(shownCardImageRef.current?.id ?? null);
+    setProjectCardImageIdToRemove(shownCardImage?.id ?? null);
     setSubmitState('enabled');
   };
 
@@ -238,26 +239,27 @@ const AdminProjectsProjectGeneral = ({ project }: Props) => {
         });
       }
 
-      const shownImage = shownCardImageRef.current;
       const altTextChanged = !isEqual(
         projectCardImageAltText,
-        shownImage?.altText
+        shownCardImage?.altText
       );
 
       const savedImage = await syncProjectImages({
         croppedProjectCardBase64,
         projectCardImageAltText,
         projectCardImageIdToUpdate: altTextChanged
-          ? shownImage?.id ?? null
+          ? shownCardImage?.id ?? null
           : null,
         projectCardImageIdToRemove,
         projectId,
       });
       if (savedImage !== undefined) {
-        shownCardImageRef.current = savedImage && {
-          id: savedImage.id,
-          altText: savedImage.attributes.alt_text_multiloc,
-        };
+        setShownCardImage(
+          savedImage && {
+            id: savedImage.id,
+            altText: savedImage.attributes.alt_text_multiloc,
+          }
+        );
       }
 
       // The admin can change the image or its alt text while the save runs.

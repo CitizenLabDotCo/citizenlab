@@ -19,7 +19,8 @@ namespace :single_use do
       Project.where(id: project_ids).find_each do |project|
         # `project_images` lists the newest first. Keep the newest whose file is still in storage,
         # so a row whose file was deleted doesn't replace a working image. Storage errors are not
-        # rescued: better to stop than to delete on a check that failed.
+        # rescued here, so nothing is deleted on a check that failed: TenantScript reports the
+        # error and moves on to the next tenant, leaving this one partly cleaned up.
         images = project.project_images.to_a
         kept = images.find { |image| image.image.file&.exists? }
         kept_file_missing = kept.nil?

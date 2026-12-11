@@ -94,9 +94,10 @@ export const SetupDraftProvider = ({ project, children }: Props) => {
     projectForm.clearErrors('root');
   };
 
-  // Doesn't reuse useSyncProjectImages: that one works on the legacy form's
-  // UploadFile objects. A project has one card image, and the server replaces
-  // it when a new one is added, so a new image needs no delete.
+  // Doesn't reuse useSyncProjectImages: that one takes the legacy form's state
+  // (the cropped image as base64, the ids of the shown image), not this draft.
+  // A project has one card image, and the server replaces it when a new one is
+  // added, so a new image needs no delete.
   const saveImage = async ({ image, altText }: ImageChanges) => {
     const savedImageId = images?.data[0]?.id;
 
