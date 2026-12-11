@@ -2012,6 +2012,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.launchFailed": "Auto-tagging could not start. Try again.",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.modalDescription2": "Auto-tags are automatically derived by the computer. You can change or remove them at all times.",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.moreAbout": "About {method}",
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nameTaken": "One of the picked tags has the same name as a tag Fully automated made, so By label and By example cannot use it.",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nlpTopicDescription2": "The computer automatically detects tags and assigns them to your {nouns}.",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nlpTopicName": "Fully automated",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nlpTopicTip": "Works well when your projects covers a broad range of tags. Good place to start.",
