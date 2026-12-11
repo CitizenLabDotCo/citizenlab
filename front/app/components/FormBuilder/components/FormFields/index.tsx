@@ -129,7 +129,6 @@ const FormFields = ({
             <Drag key={grouping.id} id={grouping.id} index={pageIndex}>
               {renderField(grouping.groupElement)}
               <Drop
-                key={grouping.id}
                 id={grouping.id}
                 type={fieldAreaDNDType}
                 data-cy={
