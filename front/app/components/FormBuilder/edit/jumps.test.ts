@@ -1,10 +1,11 @@
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { Jump } from 'utils/formLogic/types';
+import { Jump, Leaf } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
-
 import {
+  hasJumpConflict,
+  hasLogic,
   jumpConflicts,
   jumpError,
   jumpOperators,
@@ -227,5 +228,49 @@ describe('jumpError', () => {
     expect(
       jumpError(form(), 'p1', jump({ field: 'q1', op: 'present' }, 'p3'))
     ).toBeUndefined();
+  });
+});
+
+describe('hasLogic', () => {
+  const field = (fields: IFlatCustomField[], id: string) => {
+    const found = fields.find((f) => f.id === id);
+    if (!found) throw new Error(id);
+    return found;
+  };
+
+  it('is true for a page with rules and for the questions they use', () => {
+    const fields = form([jump({ field: 'q1', op: 'present' }, 'p3')]);
+    expect(hasLogic(fields, field(fields, 'p1'))).toBe(true);
+    expect(hasLogic(fields, field(fields, 'q1'))).toBe(true);
+    expect(hasLogic(fields, field(fields, 'scale'))).toBe(false);
+    expect(hasLogic(fields, field(fields, 'p2'))).toBe(false);
+  });
+
+  it('is true for a page that goes to another page and for a condition', () => {
+    const q1Answered: Leaf = { field: 'q1', op: 'present' };
+    const fields = form().map((f) => {
+      if (f.id === 'p2') return { ...f, logic: { next: 'end' } };
+      if (f.id === 'q2') {
+        return { ...f, logic: { display: q1Answered } };
+      }
+      return f;
+    });
+    expect(hasLogic(fields, field(fields, 'p2'))).toBe(true);
+    expect(hasLogic(fields, field(fields, 'q2'))).toBe(true);
+  });
+});
+
+describe('hasJumpConflict', () => {
+  it('is true when an earlier rule wins for some answers of a later one', () => {
+    const conflicting = form([
+      jump({ field: 'q1', op: 'present' }, 'p2'),
+      jump({ field: 'q1', op: 'one_of', value: ['q1-a'] }, 'p3'),
+    ]);
+    const separate = form([
+      jump({ field: 'q1', op: 'one_of', value: ['q1-a'] }, 'p2'),
+      jump({ field: 'q1', op: 'one_of', value: ['q1-b'] }, 'p3'),
+    ]);
+    expect(hasJumpConflict(conflicting, conflicting[0])).toBe(true);
+    expect(hasJumpConflict(separate, separate[0])).toBe(false);
   });
 });

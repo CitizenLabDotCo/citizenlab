@@ -198,3 +198,22 @@ export const jumpError = (
   }
   return undefined;
 };
+
+// Whether the page or question has logic to show: for a page its rules, a
+// page to go to or its condition; for a question the rules that use it or its
+// condition.
+export const hasLogic = (
+  fields: IFlatCustomField[],
+  field: IFlatCustomField
+) => {
+  if (field.logic.display) return true;
+  if (isPage(field)) return jumpsOf(field).length > 0 || !!field.logic.next;
+  const page = pageOf(fields, field.id);
+  return !!page && jumpsOf(page).some((jump) => usesQuestion(jump, field.id));
+};
+
+// Whether an earlier rule of the page wins for some answers of a later one.
+export const hasJumpConflict = (
+  fields: IFlatCustomField[],
+  page: IFlatCustomField
+) => jumpConflicts(fields, jumpsOf(page)).some((earlier) => earlier.length > 0);

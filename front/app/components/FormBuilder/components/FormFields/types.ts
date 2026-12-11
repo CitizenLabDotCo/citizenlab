@@ -11,4 +11,6 @@ export interface FieldActions {
   // Deletes a page and every rule that goes to it.
   onDeletePageAndLogic: (id: string) => void;
   onInsertAfter: (id: string, field: IFlatCreateCustomField) => void;
+  // Opens the logic modal on the page or question.
+  onOpenLogic: (id: string) => void;
 }

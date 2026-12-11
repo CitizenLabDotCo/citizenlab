@@ -36,6 +36,7 @@ import FormBuilderToolbox from 'components/FormBuilder/components/FormBuilderToo
 import FormBuilderTopBar from 'components/FormBuilder/components/FormBuilderTopBar';
 import FormFields from 'components/FormBuilder/components/FormFields';
 import { FieldActions } from 'components/FormBuilder/components/FormFields/types';
+import LogicModal from 'components/FormBuilder/components/LogicModal';
 import SurveyAssistant from 'components/FormBuilder/components/SurveyAssistant';
 import surveyAssistantMessages from 'components/FormBuilder/components/SurveyAssistant/messages';
 import HelmetIntl from 'components/HelmetIntl';
@@ -58,6 +59,7 @@ import { ResolvedFormBuilderConfig } from '../utils';
 
 import {
   followNewQuestionId,
+  pageOf,
   removeLogicTargeting,
   sortJumpsFarthestFirst,
   tidyLogic,
@@ -124,6 +126,8 @@ const FormEdit = ({
   const [savedFields, setSavedFields] = useState<IFlatCustomField[]>(fields);
 
   const [panel, setPanel] = useState<PanelState>(closedPanel);
+  // The page or question the logic modal was opened from.
+  const [logicFieldId, setLogicFieldId] = useState<string | null>(null);
   const { selection, visitedIds } = panel;
   // Set by a failed save, cleared by a successful one: until then every
   // validation error shows, not only those of fields and inputs that were left.
@@ -357,6 +361,7 @@ const FormEdit = ({
         });
         setPanel((current) => closeIfSelected(current, id));
       },
+      onOpenLogic: setLogicFieldId,
       onInsertAfter: (id, field) => {
         setFields((fields) =>
           insertField(
@@ -369,6 +374,8 @@ const FormEdit = ({
     }),
     [select]
   );
+
+  const logicPage = logicFieldId ? pageOf(fields, logicFieldId) : undefined;
 
   const createField = (type: ICustomFieldInputType) => {
     return asBuilderField(createNewField(type, locale, formatMessage));
@@ -398,7 +405,8 @@ const FormEdit = ({
       data-cy="e2e-survey-form-builder"
     >
       <HelmetIntl title={messages.helmetTitle} />
-      <FocusOn>
+      {/* The modal is outside the form's focus lock, so the lock is off while it is open. */}
+      <FocusOn enabled={!logicPage}>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -475,6 +483,7 @@ const FormEdit = ({
                         fields={fields}
                         onChange={onFieldChange}
                         onFieldsChange={setFields}
+                        onOpenLogic={() => setLogicFieldId(selectedField.id)}
                         currentTab={selection.tab}
                         setCurrentTab={(tab) => select(selectedField.id, tab)}
                         validationErrors={validationErrors[selectedField.id]}
@@ -508,6 +517,18 @@ const FormEdit = ({
           </DragAndDrop>
         </form>
       </FocusOn>
+      {logicFieldId && logicPage && (
+        <LogicModal
+          fields={fields}
+          target={{
+            pageId: logicPage.id,
+            questionId:
+              logicFieldId === logicPage.id ? undefined : logicFieldId,
+          }}
+          onFieldsChange={setFields}
+          onClose={() => setLogicFieldId(null)}
+        />
+      )}
     </Box>
   );
 };

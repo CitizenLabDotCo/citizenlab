@@ -4,6 +4,9 @@ import { Box, colors } from '@citizenlab/cl2-component-library';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
+import { hasJumpConflict, hasLogic } from 'components/FormBuilder/edit/jumps';
 import {
   hasLogicTargeting,
   questionRules,
@@ -44,6 +47,9 @@ const FormFields = ({
   builderConfig,
   actions,
 }: FormFieldsProps) => {
+  // With advanced logic, rows link to the logic modal instead of listing
+  // their rules.
+  const advancedLogic = useFeatureFlag({ name: 'advanced_survey_logic' });
   const nestedGroupData = useMemo(() => getNestedGroupData(fields), [fields]);
   const conflictsByPage = useMemo(
     () => detectConflictsByPage(nestedGroupData),
@@ -67,10 +73,13 @@ const FormFields = ({
   const userFieldsInFormNotice = builderConfig.getUserFieldsNotice;
 
   const renderField = (field: IFlatCustomField) => {
+    const isPage = field.input_type === 'page';
     const showsLogic =
       builderConfig.isLogicEnabled &&
-      (field.input_type === 'page' ||
-        questionRules(fields, field.id).length > 0);
+      !advancedLogic &&
+      (isPage || questionRules(fields, field.id).length > 0);
+    const opensLogic =
+      builderConfig.isLogicEnabled && advancedLogic && hasLogic(fields, field);
 
     return (
       <FormField
@@ -80,10 +89,14 @@ const FormFields = ({
         hasErrors={idsWithErrors.has(field.id)}
         fieldNumber={fieldNumbers[field.id]}
         conflictMessage={
-          field.input_type === 'page'
+          isPage && !advancedLogic
             ? getConflictMessageKey(conflictsByPage[field.id])
             : undefined
         }
+        hasOverlappingRules={
+          isPage && opensLogic && hasJumpConflict(fields, field)
+        }
+        opensLogic={opensLogic}
         logicContext={showsLogic ? logicContext : undefined}
         isOnlyPage={field.input_type === 'page' && realPageCount === 1}
         hasLinkedLogic={

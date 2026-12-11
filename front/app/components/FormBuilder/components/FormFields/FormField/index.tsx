@@ -46,6 +46,13 @@ const FormFieldsContainer = styled(Box)`
   }
 `;
 
+const BadgeButton = styled.button`
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+`;
+
 const MAPPING_INPUT_TYPES: ICustomFieldInputType[] = [
   'point',
   'line',
@@ -70,6 +77,11 @@ type Props = {
   hasErrors: boolean;
   fieldNumber?: number;
   conflictMessage?: MessageDescriptor;
+  // With advanced logic: an earlier rule of the page wins for some answers of
+  // a later one.
+  hasOverlappingRules: boolean;
+  // With advanced logic: the row has logic, shown in the logic modal.
+  opensLogic: boolean;
   // Only given when the row shows logic.
   logicContext?: LogicContext;
   // The only page besides the end page, which can't be deleted.
@@ -87,6 +99,8 @@ export const FormField = memo(
     hasErrors,
     fieldNumber,
     conflictMessage,
+    hasOverlappingRules,
+    opensLogic,
     logicContext,
     isOnlyPage,
     hasLinkedLogic,
@@ -225,6 +239,25 @@ export const FormField = memo(
                     </Box>
                   </Tooltip>
                 )}
+                {hasOverlappingRules && (
+                  <Tooltip
+                    content={formatMessage(messages.overlappingRulesTooltip)}
+                    theme="dark"
+                  >
+                    <BadgeButton
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        actions.onOpenLogic(field.id);
+                      }}
+                      data-cy="e2e-overlapping-rules"
+                    >
+                      <Badge color={colors.orange500} className="inverse">
+                        {formatMessage(messages.overlappingRules)}
+                      </Badge>
+                    </BadgeButton>
+                  </Tooltip>
+                )}
                 <IconsAndBadges
                   field={field}
                   displayBuiltInFields={displayBuiltInFields}
@@ -251,6 +284,25 @@ export const FormField = memo(
               </Box>
             )}
           </FlexibleRow>
+          {opensLogic && (
+            <Box ml={isFieldGrouping ? '8px' : '32px'} mb="12px">
+              <Button
+                type="button"
+                buttonStyle="text"
+                padding="0px"
+                margin="0px"
+                fontSize="14px"
+                textDecorationHover="underline"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  actions.onOpenLogic(field.id);
+                }}
+                data-cy="e2e-show-logic"
+              >
+                {formatMessage(messages.showLogic)}
+              </Button>
+            </Box>
+          )}
           {logicContext && (
             <Logic
               field={field}

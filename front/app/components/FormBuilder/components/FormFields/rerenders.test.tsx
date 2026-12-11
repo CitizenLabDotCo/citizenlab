@@ -58,6 +58,7 @@ const actions: FieldActions = {
   onDelete: jest.fn(),
   onDeletePageAndLogic: jest.fn(),
   onInsertAfter: jest.fn(),
+  onOpenLogic: jest.fn(),
 };
 
 const makeFields = () => [

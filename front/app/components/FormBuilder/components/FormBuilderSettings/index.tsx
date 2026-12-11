@@ -2,6 +2,7 @@ import React from 'react';
 
 import {
   Box,
+  Button,
   Title,
   Text,
   stylingConsts,
@@ -44,6 +45,8 @@ interface Props {
   onFieldsChange: (
     update: (fields: IFlatCustomField[]) => IFlatCustomField[]
   ) => void;
+  // With advanced logic the logic is edited in a modal instead of a tab.
+  onOpenLogic: () => void;
   currentTab: ICustomFieldSettingsTab;
   setCurrentTab: (tab: ICustomFieldSettingsTab) => void;
   validationErrors?: FieldValidationErrors;
@@ -61,6 +64,7 @@ const FormBuilderSettings = ({
   fields,
   onChange,
   onFieldsChange,
+  onOpenLogic,
   currentTab,
   setCurrentTab,
   validationErrors,
@@ -93,6 +97,8 @@ const FormBuilderSettings = ({
       : supportsJumps(field, fields);
 
   const showTabbedSettings = getShowTabbedSettings();
+  const hasLogic = showTabbedSettings && builderConfig.isLogicEnabled;
+  const showTabs = hasLogic && !displayConditionsEnabled;
 
   return (
     <Box
@@ -135,7 +141,19 @@ const FormBuilderSettings = ({
           </Box>
         </Box>
       )}
-      {showTabbedSettings && builderConfig.isLogicEnabled && (
+      {hasLogic && displayConditionsEnabled && (
+        <Box display="flex" mb="24px">
+          <Button
+            type="button"
+            buttonStyle="secondary-outlined"
+            onClick={onOpenLogic}
+            data-cy="e2e-form-builder-open-logic"
+          >
+            <FormattedMessage {...messages.openLogic} />
+          </Button>
+        </Box>
+      )}
+      {showTabs && (
         <Box display="flex" width="100%" mb="40px">
           <Box
             flexGrow={1}
@@ -168,12 +186,10 @@ const FormBuilderSettings = ({
           </Box>
         </Box>
       )}
-      {(!showTabbedSettings ||
-        !builderConfig.isLogicEnabled ||
-        currentTab === 'content') && (
+      {(!showTabs || currentTab === 'content') && (
         <ContentSettings editor={editor} builderConfig={builderConfig} />
       )}
-      {showTabbedSettings && currentTab === 'logic' && (
+      {showTabs && currentTab === 'logic' && (
         <LogicSettings
           editor={editor}
           fields={fields}
