@@ -34,7 +34,6 @@ const renderPanel = () =>
       navigation={undefined}
       onClose={jest.fn()}
       onDelete={jest.fn()}
-      onRestore={jest.fn()}
     />
   );
 

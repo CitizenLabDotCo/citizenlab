@@ -6,9 +6,6 @@ import DesignSystemEmptyState from 'design-system/EmptyState';
 import IconButton from 'design-system/IconButton';
 
 import useCustomFields from 'api/custom_fields/useCustomFields';
-import useDeleteIdeas from 'api/ideas/useDeleteIdeas';
-import useDeleteIdeasPermanently from 'api/ideas/useDeleteIdeasPermanently';
-import useRestoreIdeas from 'api/ideas/useRestoreIdeas';
 import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
 import useInputTopics from 'api/input_topics/useInputTopics';
 import { IPhaseData } from 'api/phases/types';
@@ -59,13 +56,13 @@ import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 import AddResponseModal from './AddResponseModal';
 import { columnQuestions, initialColumns, panelQuestions } from './answers';
 import CitedResponse from './CitedResponse';
-import DeletedBatchBar from './DeletedBatchBar';
 import messages from './messages';
 import ResponseBatchBar from './ResponseBatchBar';
 import ResponsePanel from './ResponsePanel';
 import ResponseStats from './ResponseStats';
 import ResponseTable from './ResponseTable';
 import styles from './SurveyResponseManager.module.css';
+import usePendingDelete from './usePendingDelete';
 import useResponseFilterCategories from './useResponseFilterCategories';
 import 'design-system/tokens.css';
 
@@ -99,11 +96,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     transitive: false,
     survey_responses: true,
   };
-  // The bin lists the deleted responses instead, with the same filters.
-  const showDeleted = !!filters.deleted;
   const filterParameters = {
     ...scope,
-    deleted: showDeleted || undefined,
     search: searchTerm,
     channels: filters.channels,
     sentiments: filters.sentiments,
@@ -126,10 +120,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     loadMore,
   } = useListedIdeas({ ...filterParameters, sort });
   const { data: phaseCounts } = useIdeasFilterCounts(scope);
-  const { data: deletedCounts } = useIdeasFilterCounts({
-    ...scope,
-    deleted: true,
-  });
   const { data: filteredCounts } = useIdeasFilterCounts(filterParameters);
   const { data: fields } = useCustomFields({
     projectId: project.id,
@@ -165,13 +155,22 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
 
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { feedback, setFeedback, dismiss } = useBatchFeedback(toolbarRef);
-  const { mutate: deleteIdeas } = useDeleteIdeas();
-  const { mutate: restoreIdeas } = useRestoreIdeas();
-  const { mutate: deleteIdeasPermanently } = useDeleteIdeasPermanently();
+  const pendingDelete = usePendingDelete({
+    onFailed: (ids) =>
+      setFeedback({
+        state: 'failed',
+        message: formatMessage(inputManagerMessages.batchDeleteFailed, {
+          failed: ids.length,
+          total: ids.length,
+        }),
+      }),
+  });
 
-  const listedResponses = responses ?? [];
+  // Deleted responses leave the list at once, before the delete is sent.
+  const listedResponses = (responses ?? []).filter(
+    (response) => !pendingDelete.hiddenIds.has(response.id)
+  );
   const phaseTotal = phaseCounts?.data.attributes.total;
-  const deletedTotal = deletedCounts?.data.attributes.total;
   const filteredTotal = filteredCounts?.data.attributes.total;
   const tagOptions = useTagOptions(project.id);
   const categories = useResponseFilterCategories({
@@ -179,11 +178,9 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     filters,
     setFilters,
     counts: filteredCounts?.data.attributes,
-    deletedCount: deletedTotal,
     hasAiAnalysis: aiPlan.hasAnalysis,
   });
   const isFiltered =
-    showDeleted ||
     !!searchTerm ||
     filters.channels.length > 0 ||
     hasAiAttributeFilters(filters) ||
@@ -195,7 +192,9 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     filters.ids.length > 0;
 
   const selection = useSelection(listedResponses, filterParameters);
-  const selectedIds = selection.selectedIds;
+  const selectedIds = selection.selectedIds.filter(
+    (id) => !pendingDelete.hiddenIds.has(id)
+  );
   // Select all can hold ids of responses that are not loaded yet.
   const canMarkNotSpam =
     !!filters.likelySpam ||
@@ -210,70 +209,20 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     setSelectedIdeaId(responseId);
   };
 
-  // Moving responses in or out of the bin takes them off the list.
-  const changeBin = (
-    responseIds: string[],
-    mutate: typeof deleteIdeas,
-    copy: { busy?: string; done: string; failed: string }
-  ) => {
-    if (copy.busy) setFeedback({ state: 'busy', message: copy.busy });
-    mutate(responseIds, {
-      onSuccess: () => {
-        setFeedback({ state: 'done', message: copy.done });
-        selection.deselect(responseIds);
-        if (selectedIdeaId && responseIds.includes(selectedIdeaId)) {
-          setSelectedIdeaId(undefined);
-        }
-      },
-      onError: () => setFeedback({ state: 'failed', message: copy.failed }),
-    });
-  };
-
   const deleteResponses = (responseIds: string[]) => {
-    const count = responseIds.length;
-    changeBin(responseIds, deleteIdeas, {
-      busy: formatMessage(messages.movingToDeleted, { count }),
-      done: formatMessage(messages.movedToDeleted, { count }),
-      failed: formatMessage(inputManagerMessages.batchDeleteFailed, {
-        failed: count,
-        total: count,
-      }),
-    });
-  };
-
-  const restoreResponses = (responseIds: string[]) => {
-    const count = responseIds.length;
-    changeBin(responseIds, restoreIdeas, {
-      done: formatMessage(messages.restored, { count }),
-      failed: formatMessage(messages.restoreFailed, { count }),
-    });
-  };
-
-  const deleteResponsesPermanently = (responseIds: string[]) => {
-    const count = responseIds.length;
-    changeBin(responseIds, deleteIdeasPermanently, {
-      done: formatMessage(messages.deletedPermanently, { count }),
-      failed: formatMessage(inputManagerMessages.batchDeleteFailed, {
-        failed: count,
-        total: count,
-      }),
-    });
+    pendingDelete.schedule(responseIds);
+    selection.deselect(responseIds);
+    if (selectedIdeaId && responseIds.includes(selectedIdeaId)) {
+      setSelectedIdeaId(undefined);
+    }
   };
 
   const responseStats = (
     <ResponseStats
       total={phaseTotal}
-      deletedCount={deletedTotal}
-      isShowingDeleted={showDeleted}
-      onToggleDeleted={() => setFilters({ deleted: !showDeleted })}
       queue={reviewQueue}
     />
   );
-  const countLabel = (count: number) =>
-    formatMessage(
-      showDeleted ? messages.deletedResponseCount : messages.responseCount,
-      { count }
-    );
 
   const navigation = useListNavigation({
     openIdeaId: selectedIdeaId,
@@ -424,26 +373,24 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
       }
     >
       <div className={styles.toolbar} ref={toolbarRef}>
-        {feedback ? (
+        {pendingDelete.pendingIds.length > 0 ? (
+          <ActionStatus
+            state="done"
+            message={formatMessage(inputManagerMessages.batchDeletedDone, {
+              inputTerm: 'response',
+              count: pendingDelete.pendingIds.length,
+            })}
+            action={{
+              label: formatMessage(messages.undo),
+              onPress: pendingDelete.undo,
+            }}
+            onDismiss={pendingDelete.commit}
+          />
+        ) : feedback ? (
           <ActionStatus
             state={feedback.state}
             message={feedback.message}
             onDismiss={dismiss}
-          />
-        ) : selectedIds.length > 0 && showDeleted ? (
-          <DeletedBatchBar
-            ids={selectedIds}
-            onClear={selection.clear}
-            onRestore={restoreResponses}
-            onDeletePermanently={deleteResponsesPermanently}
-            selectAllFailed={selection.selectAllFailed}
-            dialogTitle={formatMessage(messages.deletePermanentlyTitle, {
-              count: selectedIds.length,
-            })}
-            dialogExplanation={formatMessage(
-              messages.deletePermanentlyExplanation,
-              { count: selectedIds.length }
-            )}
           />
         ) : selectedIds.length > 0 ? (
           <ResponseBatchBar
@@ -461,7 +408,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
           />
         ) : (
           <span className={styles.count}>
-            {filteredTotal !== undefined && countLabel(filteredTotal)}
+            {filteredTotal !== undefined &&
+              formatMessage(messages.responseCount, { count: filteredTotal })}
           </span>
         )}
         {/* Ticked rows hide the search, the filters and the actions: the
@@ -525,11 +473,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
       ) : listedResponses.length === 0 ? (
         <EmptyState
           size="small"
-          description={formatMessage(
-            showDeleted
-              ? messages.noDeletedResponses
-              : messages.noMatchingResponses
-          )}
+          description={formatMessage(messages.noMatchingResponses)}
         />
       ) : (
         <div className={isChangingList ? styles.changing : styles.list}>
@@ -560,7 +504,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         navigation={navigation}
         onClose={() => setSelectedIdeaId(undefined)}
         onDelete={(responseId) => deleteResponses([responseId])}
-        onRestore={(responseId) => restoreResponses([responseId])}
       />
       {addResponseModal}
     </ManageLayout>

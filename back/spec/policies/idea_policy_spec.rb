@@ -1325,42 +1325,4 @@ describe IdeaPolicy do
       it_behaves_like 'moderator on common ground input outside their scope'
     end
   end
-
-  describe 'move_to_bin?' do
-    subject { described_class.new(user, idea) }
-
-    let(:idea) { create(:idea) }
-
-    before { SettingsService.new.activate_feature!('project_backoffice_redesign') }
-
-    context 'for a moderator of the project' do
-      let(:user) { create(:project_moderator, projects: [idea.project]) }
-
-      it { is_expected.to permit(:move_to_bin) }
-    end
-
-    context 'for its author' do
-      let(:user) { idea.author }
-
-      it { is_expected.not_to permit(:move_to_bin) }
-    end
-
-    context 'for an admin without the redesigned Manage view, which shows the bin' do
-      let(:user) { create(:admin) }
-
-      before { SettingsService.new.deactivate_feature!('project_backoffice_redesign') }
-
-      it { is_expected.not_to permit(:move_to_bin) }
-    end
-
-    context 'for an admin on a voting option' do
-      let(:user) { create(:admin) }
-      let(:idea) do
-        project = create(:single_phase_budgeting_project)
-        create(:idea, project: project, phases: project.phases)
-      end
-
-      it { is_expected.not_to permit(:move_to_bin) }
-    end
-  end
 end

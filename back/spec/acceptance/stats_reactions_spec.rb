@@ -516,30 +516,4 @@ resource 'Stats - Reactions' do
       end
     end
   end
-
-  describe 'leaving out the inputs in the bin' do
-    before do
-      @project = create(:project)
-      topic = create(:input_topic, project: @project)
-      kept = create(:idea, idea_status: @idea_status, project: @project, input_topics: [topic])
-      binned = create(:idea, idea_status: @idea_status, project: @project, input_topics: [topic])
-      create(:reaction, reactable: kept)
-      create_list(:reaction, 2, reactable: binned)
-      binned.move_to_bin!(create(:admin))
-    end
-
-    get 'web_api/v1/stats/reactions_by_topic' do
-      example_request 'Reactions by topic leaves out reactions on inputs in the bin', document: false do
-        assert_status 200
-        expect(json_parse(response_body).dig(:data, :attributes, :series, :total).values).to eq [1]
-      end
-    end
-
-    get 'web_api/v1/stats/reactions_by_project' do
-      example_request 'Reactions by project leaves out reactions on inputs in the bin', document: false do
-        assert_status 200
-        expect(json_parse(response_body).dig(:data, :attributes, :series, :total).stringify_keys).to eq({ @project.id => 1 })
-      end
-    end
-  end
 end

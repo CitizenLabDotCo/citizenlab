@@ -39,9 +39,8 @@ interface Props {
   setFilters: SetFilters;
   // The Auto-tag card, where AI analysis is available.
   autoTag?: ReactNode;
-  // The counts that do not filter the list, under the other stats: the bin
-  // and the messages to review.
-  extraStats?: ReactNode;
+  // The count of messages to review, under the other stats.
+  reviewStat?: ReactNode;
 }
 
 const SideColumn = ({
@@ -56,7 +55,7 @@ const SideColumn = ({
   filters,
   setFilters,
   autoTag,
-  extraStats,
+  reviewStat,
 }: Props) => {
   const isVoting = phase.attributes.participation_method === 'voting';
   const { formatMessage } = useIntl();
@@ -92,7 +91,7 @@ const SideColumn = ({
         statuses={statuses}
         filters={filters}
         setFilters={setFilters}
-        extraRow={extraStats}
+        extraRow={reviewStat}
       />
       {isVoting ? (
         <Card fillHeight={false}>

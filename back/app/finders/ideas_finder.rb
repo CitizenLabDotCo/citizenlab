@@ -108,8 +108,7 @@ class IdeasFinder < ApplicationFinder
   def phase_condition(phase)
     return if phase.blank?
 
-    # The scope decides on the bin; this only picks the phase.
-    where(id: Idea.with_deleted.in_phase(phase).select(:id))
+    where(id: Idea.in_phase(phase).select(:id))
   end
 
   # Common ground statements in the given agreement buckets, read from the results of the

@@ -10,7 +10,6 @@ import { ManagerType } from 'components/admin/PostManager';
 import { useIntl } from 'utils/cl-intl';
 
 import BatchBar from './BatchBar';
-import DeletedInputsBar from './BatchBar/DeletedInputsBar';
 import {
   EMPTY_UPDATE_DRAFT,
   OfficialUpdateDraft,
@@ -34,15 +33,12 @@ interface Props {
   selectedIdeas: IIdeaData[];
   onUpdated: (ideas: IIdeaData[], attribute: BatchAttribute) => void;
   onClearSelection: () => void;
-  /** Runs once inputs left the list: deleted, restored or deleted for good. */
   onDeleted: (ideaIds: string[]) => void;
   onDeselect: (ideaIds: string[], originalSelection: string[]) => void;
   /** Inputs that got an official update leave the list, e.g. "Waiting for a reply". */
   deselectUpdated: boolean;
   isSelectingAll: boolean;
   selectAllFailed: boolean;
-  /** Whether the list shows the bin, where the selection is restored or deleted for good. */
-  isShowingDeleted: boolean;
   searchTerm: string | undefined;
   onSearch: (term: string | null) => void;
   categories: FilterCategory[];
@@ -64,7 +60,6 @@ const ListToolbar = ({
   deselectUpdated,
   isSelectingAll,
   selectAllFailed,
-  isShowingDeleted,
   searchTerm,
   onSearch,
   categories,
@@ -129,14 +124,6 @@ const ListToolbar = ({
           state={feedback.state}
           message={feedback.message}
           onDismiss={dismiss}
-        />
-      ) : selectedIdeas.length > 0 && isShowingDeleted ? (
-        <DeletedInputsBar
-          ideaIds={selectedIdeas.map((idea) => idea.id)}
-          onFeedback={setFeedback}
-          onClear={onClearSelection}
-          onDone={onDeleted}
-          selectAllFailed={selectAllFailed}
         />
       ) : selectedIdeas.length > 0 ? (
         <BatchBar

@@ -57,79 +57,14 @@ export default defineMessages({
     defaultMessage: 'No answer',
   },
 
-  deleted: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.deleted',
-    defaultMessage: 'Deleted',
-  },
-  deletedResponses: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.deletedResponses',
-    defaultMessage: 'Deleted responses',
-  },
-  deletedResponseCount: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.deletedResponseCount',
+  deleteResponsesExplanation: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.deleteResponsesExplanation',
     defaultMessage:
-      '{count, plural, one {# deleted response} other {# deleted responses}}',
+      '{count, plural, one {The response and all its answers will be deleted. You can undo this for a few seconds. After that, it cannot be recovered.} other {The # responses and all their answers will be deleted. You can undo this for a few seconds. After that, they cannot be recovered.}}',
   },
-  noDeletedResponses: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.noDeletedResponses',
-    defaultMessage: 'No deleted responses',
-  },
-  moveToDeleted: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.moveToDeleted',
-    defaultMessage:
-      '{count, plural, one {Delete the response. It stays in Deleted for 30 days and can be restored} other {Delete # responses. They stay in Deleted for 30 days and can be restored}}',
-  },
-  movingToDeleted: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.movingToDeleted',
-    defaultMessage:
-      '{count, plural, one {Deleting # response…} other {Deleting # responses…}}',
-  },
-  movedToDeleted: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.movedToDeleted',
-    defaultMessage:
-      '{count, plural, one {# response moved to Deleted. You can restore it for 30 days} other {# responses moved to Deleted. You can restore them for 30 days}}',
-  },
-  restore: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.restore',
-    defaultMessage: 'Restore',
-  },
-  restored: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.restored',
-    defaultMessage:
-      '{count, plural, one {# response restored} other {# responses restored}}',
-  },
-  restoreFailed: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.restoreFailed',
-    defaultMessage:
-      '{count, plural, one {Could not restore the response. Please try again.} other {Could not restore the # responses. Please try again.}}',
-  },
-  deletePermanently: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.deletePermanently',
-    defaultMessage: 'Delete permanently',
-  },
-  deletePermanentlyTitle: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.deletePermanentlyTitle',
-    defaultMessage:
-      '{count, plural, one {Delete this response permanently?} other {Delete # responses permanently?}}',
-  },
-  deletePermanentlyExplanation: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.deletePermanentlyExplanation',
-    defaultMessage:
-      '{count, plural, one {The response and all its answers will be deleted. It cannot be restored.} other {The # responses and all their answers will be deleted. They cannot be restored.}}',
-  },
-  deletedPermanently: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.deletedPermanently',
-    defaultMessage:
-      '{count, plural, one {# response deleted permanently} other {# responses deleted permanently}}',
-  },
-  restorableUntil: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.restorableUntil',
-    defaultMessage: 'Deleted. You can restore it until {date}.',
-  },
-  daysLeft: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.daysLeft',
-    defaultMessage:
-      '{days, plural, =0 {Less than a day left} one {# day left} other {# days left}}',
+  undo: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.undo',
+    defaultMessage: 'Undo',
   },
 
   editAnswers: {

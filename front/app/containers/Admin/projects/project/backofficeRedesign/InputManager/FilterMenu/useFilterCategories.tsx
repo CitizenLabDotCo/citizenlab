@@ -48,8 +48,7 @@ export type FilterCategoryKey =
   | 'signedUp'
   | 'cause'
   | 'agreement'
-  | 'flags'
-  | 'deleted';
+  | 'flags';
 
 export interface FilterCategory {
   key: FilterCategoryKey;

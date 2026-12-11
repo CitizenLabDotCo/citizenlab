@@ -12,7 +12,6 @@ namespace :cl2back do
         CreateHeatmapGenerationJob.perform_later now.to_i
         IdeaFeed::TopicModelingSchedulerJob.perform_later
         DeleteInvitesJob.perform_later
-        DeleteExpiredBinnedIdeasJob.perform_later
         CleanupExpiredClaimTokensJob.perform_later
         Export::CleanupExpiredResultsJob.perform_later
         Analysis::DeleteUnsentQuestionFilesJob.perform_later

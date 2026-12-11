@@ -4,7 +4,9 @@ class WebApi::V1::StatsReactionsController < WebApi::V1::StatsController
   @@multiloc_service = MultilocService.new
 
   def reactions_by_topic_serie(limit = nil)
-    reactions = idea_reactions.joins('JOIN ideas ON ideas.id = reactions.reactable_id')
+    reactions = policy_scope(Reaction, policy_scope_class: StatReactionPolicy::Scope)
+      .where(reactable_type: 'Idea')
+      .joins('JOIN ideas ON ideas.id = reactions.reactable_id')
 
     reactions = apply_group_filter(reactions)
     reactions = apply_exclude_admins_and_moderators_filter(reactions, :user_id)
@@ -44,7 +46,9 @@ class WebApi::V1::StatsReactionsController < WebApi::V1::StatsController
   end
 
   def reactions_by_project_serie
-    reactions = idea_reactions.joins('JOIN ideas ON ideas.id = reactions.reactable_id')
+    reactions = policy_scope(Reaction, policy_scope_class: StatReactionPolicy::Scope)
+      .where(reactable_type: 'Idea')
+      .joins('JOIN ideas ON ideas.id = reactions.reactable_id')
 
     reactions = apply_group_filter(reactions)
     reactions = apply_exclude_admins_and_moderators_filter(reactions, :user_id)
@@ -80,11 +84,6 @@ class WebApi::V1::StatsReactionsController < WebApi::V1::StatsController
   end
 
   private
-
-  # Reactions on inputs in the bin are left out, as the inputs are.
-  def idea_reactions
-    policy_scope(Reaction.where(reactable: Idea.all), policy_scope_class: StatReactionPolicy::Scope)
-  end
 
   def apply_group_filter(reactions)
     if params[:group]

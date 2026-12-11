@@ -26,11 +26,9 @@ interface Props {
 const IdeaContent = ({ idea }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
+  const { data: images } = useIdeaImages(idea.id);
+  const { data: files } = useIdeaFiles(idea.id);
   const { attributes } = idea;
-  // The images and files of an input in the bin don't load until it is restored.
-  const loadableId = attributes.restorable_until ? undefined : idea.id;
-  const { data: images } = useIdeaImages(loadableId);
-  const { data: files } = useIdeaFiles(loadableId);
   const image = images?.data[0]?.attributes.versions.large;
   const position = attributes.location_point_geojson;
   const address = getAddressOrFallbackDMS(

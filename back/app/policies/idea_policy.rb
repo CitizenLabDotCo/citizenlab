@@ -40,16 +40,6 @@ class IdeaPolicy < ApplicationPolicy
     end
   end
 
-  # The bin of deleted inputs, for the moderators of their project.
-  class DeletedScope < ApplicationPolicy::Scope
-    def resolve
-      return scope.none if !user&.active?
-      return scope.all if user.admin?
-
-      scope.where(project: UserRoleService.new.moderatable_projects(user))
-    end
-  end
-
   def index_xlsx?
     active? && (admin? || user&.moderator?)
   end
@@ -82,7 +72,6 @@ class IdeaPolicy < ApplicationPolicy
   end
 
   def show?
-    return moderates_project? if record.deleted?
     return true if record.draft? && owner?
 
     if record.participation_method_on_creation.supports_public_visibility?
@@ -119,22 +108,6 @@ class IdeaPolicy < ApplicationPolicy
 
   def destroy?
     (user && UserRoleService.new.can_moderate_project?(record.project, user)) || update?
-  end
-
-  # What managers delete waits in the bin, where they can restore it for a
-  # while. Only the redesigned Manage view shows the bin, so without it inputs
-  # are deleted at once. Residents deleting their own idea delete it at once.
-  def move_to_bin?
-    AppConfiguration.instance.feature_activated?('project_backoffice_redesign') &&
-      record.binnable? && moderates_project?
-  end
-
-  def restore?
-    record.deleted? && moderates_project?
-  end
-
-  def destroy_permanently?
-    record.deleted? && moderates_project?
   end
 
   # Managers can correct the answers of a submitted survey response, which its
@@ -187,10 +160,6 @@ class IdeaPolicy < ApplicationPolicy
 
   def owner?
     user && record.author_id == user.id
-  end
-
-  def moderates_project?
-    !!active? && UserRoleService.new.can_moderate_project?(record.project, user)
   end
 end
 

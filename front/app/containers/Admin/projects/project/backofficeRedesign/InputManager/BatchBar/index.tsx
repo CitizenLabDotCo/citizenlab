@@ -30,7 +30,6 @@ import { getFullName } from 'utils/textUtils';
 import messages from '../messages';
 import NotSpamButton from '../NotSpamButton';
 import OptionList, { Option } from '../OptionList';
-import useBin from '../useBin';
 import useInputTermLabels from '../useInputTermLabels';
 import usePickerOptions from '../usePickerOptions';
 import { phaseIds, topicIds } from '../utils';
@@ -88,7 +87,6 @@ const BatchBar = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const { inputTerm } = useInputTermLabels();
-  const { canBin, binExplanation } = useBin();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [officialUpdateOpen, setOfficialUpdateOpen] = useState(false);
   const { statusOptions, tagOptions, phaseOptions } = usePickerOptions(
@@ -287,9 +285,7 @@ const BatchBar = ({
         confirmLabel={formatMessage(warningModalMessages.confirm)}
         onConfirm={deleteAll}
       >
-        {canBin
-          ? binExplanation(ideas.length)
-          : isSingle
+        {isSingle
           ? formatMessage(messages.deleteTermExplanation, { inputTerm })
           : formatMessage(messages.deleteTermsExplanation, { inputTerm })}
       </AlertDialog>

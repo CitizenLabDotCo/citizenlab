@@ -145,10 +145,6 @@ export interface IIdeaData {
     /** When a manager last changed a survey response's answers. Only sent to
      * moderators of the input's project. */
     edited_by_manager_at?: string | null;
-    /** Only sent for an input in the bin, which only its moderators see. */
-    deleted_at?: string;
-    /** When an input in the bin is deleted for good, unless it is restored. */
-    restorable_until?: string;
     /** Only sent to moderators of the input's project. */
     likely_spam?: boolean;
     /** The tags of `input_topics` that AI put on the input. Only sent to
@@ -351,8 +347,6 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   transitive?: boolean;
   /** Lists a survey phase's responses. Needs `phase`, `transitive: false` and moderation rights. */
   survey_responses?: boolean;
-  /** Lists the inputs in the bin instead. Only lists those of projects one moderates. */
-  deleted?: boolean;
 }
 
 export interface IIdeaApprovals {

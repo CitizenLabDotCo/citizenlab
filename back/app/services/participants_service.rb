@@ -104,11 +104,8 @@ class ParticipantsService
     end
   end
 
-  # Also clears the cached participants, so an input moved to or out of the bin
-  # changes who shows as a participant at once.
   def clear_project_participants_count_cache(project)
     Rails.cache.delete("#{project.cache_key}/participant_count")
-    Rails.cache.delete("#{project.cache_key}/participant_ids")
   end
 
   # Returns the total count of all folder participants including anonymous posts - cached
@@ -212,7 +209,7 @@ class ParticipantsService
     # (Ideas in voting phases are considered part of the project setup.)
     voting_phases = project.phases.where(participation_method: 'voting')
     ideas_in_voting_phases = IdeasPhase.where(phase: voting_phases).select(:idea_id)
-    Idea.with_deleted.where(project: project).where.not(id: ideas_in_voting_phases).destroy_all
+    Idea.where(project: project).where.not(id: ideas_in_voting_phases).destroy_all
   end
 
   # @param user [User] The user to get participation stats for
@@ -258,7 +255,7 @@ class ParticipantsService
       end
 
       user.reactions.destroy_all
-      Idea.with_deleted.where(author: user).destroy_all
+      user.ideas.destroy_all
       user.baskets.destroy_all
       user.poll_responses.destroy_all
       user.volunteers.destroy_all

@@ -63,7 +63,6 @@ class Project < ApplicationRecord
   has_one :custom_form, as: :participation_context, dependent: :destroy # ideation & voting phases only
 
   has_many :ideas, dependent: :destroy
-  has_many :deleted_ideas, -> { deleted }, class_name: 'Idea', dependent: :destroy, inverse_of: false
   has_many :reactions, through: :ideas
 
   # Use case A - Project categorization (GlobalTopics)

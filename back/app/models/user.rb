@@ -267,9 +267,6 @@ class User < ApplicationRecord
   has_one :merge_account_confirmation, dependent: :destroy
   has_many :baskets, -> { order(:phase_id) }
   before_destroy :destroy_baskets
-  # The associations to ideas don't reach the ones in the bin, so this clears
-  # their references to the user. The bin deletes them for good later.
-  before_destroy :release_deleted_ideas
 
   has_many :scheduled_admin_publications, class_name: 'AdminPublication', foreign_key: :scheduled_by_id, dependent: :nullify
   has_many :requested_project_reviews, class_name: 'ProjectReview', foreign_key: :requester_id, dependent: :nullify
@@ -732,12 +729,6 @@ class User < ApplicationRecord
 
   def destroy_baskets
     baskets.each(&:destroy_or_keep!)
-  end
-
-  def release_deleted_ideas
-    %i[author_id assignee_id manual_votes_last_updated_by_id].each do |column|
-      Idea.deleted.where(column => id).update_all(column => nil)
-    end
   end
 
   def authenticated_at_least_once?

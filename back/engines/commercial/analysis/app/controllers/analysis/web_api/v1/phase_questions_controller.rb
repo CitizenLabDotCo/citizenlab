@@ -240,8 +240,7 @@ module Analysis
           end
         end
 
-        # Per question, the inputs its answer cites that were deleted since:
-        # in the bin, or gone.
+        # Per question, the inputs its answer cites that were deleted since.
         def deleted_input_ids(questions)
           cited_ids = questions.to_h do |question|
             [question.id, question.answer.scan(CITED_ID).uniq & question.inputs_ids]

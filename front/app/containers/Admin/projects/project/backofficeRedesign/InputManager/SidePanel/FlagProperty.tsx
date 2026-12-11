@@ -14,7 +14,6 @@ import warningModalMessages from 'components/WarningModal/messages';
 import { useIntl } from 'utils/cl-intl';
 
 import messages from '../messages';
-import useBin from '../useBin';
 import useInputTermLabels from '../useInputTermLabels';
 import useLikelySpamReasons from '../useLikelySpamReasons';
 
@@ -31,7 +30,6 @@ interface Props {
 const FlagProperty = ({ idea, onDeleted }: Props) => {
   const { formatMessage } = useIntl();
   const { inputTerm } = useInputTermLabels();
-  const { canBin, binExplanation } = useBin();
   const reasons = useLikelySpamReasons(idea);
   const { mutate: dismissSpam, isPending: isDismissing } = useDismissSpam();
   const { mutate: deleteIdea, isPending: isDeleting } = useDeleteIdea();
@@ -76,8 +74,7 @@ const FlagProperty = ({ idea, onDeleted }: Props) => {
         {isDuplicate && (
           <Button
             variant="textDanger"
-            onPress={() => (canBin ? remove() : setIsConfirming(true))}
-            isPending={isDeleting && !isConfirming}
+            onPress={() => setIsConfirming(true)}
           >
             {formatMessage(messages.deleteDuplicate)}
           </Button>
@@ -91,9 +88,7 @@ const FlagProperty = ({ idea, onDeleted }: Props) => {
         confirmLabel={formatMessage(warningModalMessages.confirm)}
         onConfirm={remove}
       >
-        {canBin
-          ? binExplanation(1)
-          : formatMessage(messages.deleteTermExplanation, { inputTerm })}
+        {formatMessage(messages.deleteTermExplanation, { inputTerm })}
       </AlertDialog>
     </PropertyRow>
   );
