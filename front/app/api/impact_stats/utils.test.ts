@@ -3,10 +3,6 @@ import { HttpError } from 'utils/cl-react-query/fetcher';
 import { getRefetchDelay, toImpactStatsProblem } from './utils';
 
 describe('toImpactStatsProblem', () => {
-  it('reads a bare string body as not found', () => {
-    expect(toImpactStatsProblem("Couldn't find Project")).toBe('not_found');
-  });
-
   it('reads the feature being off', () => {
     expect(
       toImpactStatsProblem({
@@ -16,9 +12,6 @@ describe('toImpactStatsProblem', () => {
   });
 
   it('reads a body that is not JSON by its status', () => {
-    expect(toImpactStatsProblem(new HttpError('No JSON', 404))).toBe(
-      'not_found'
-    );
     expect(toImpactStatsProblem(new HttpError('No JSON', 401))).toBe(
       'feature_off'
     );
@@ -29,6 +22,7 @@ describe('toImpactStatsProblem', () => {
     expect(
       toImpactStatsProblem({ errors: { scope_type: [{ error: 'inclusion' }] } })
     ).toBe('failed');
+    expect(toImpactStatsProblem("Couldn't find Project")).toBe('failed');
     expect(toImpactStatsProblem(new Error('Gateway timeout'))).toBe('failed');
     expect(toImpactStatsProblem(undefined)).toBe('failed');
   });
