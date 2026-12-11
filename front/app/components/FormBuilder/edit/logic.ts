@@ -86,7 +86,7 @@ export const shownTarget = (
   target: PageTarget | null | undefined
 ) => (target === END ? endPageId(fields) ?? END : target ?? undefined);
 
-const storedTarget = (fields: IFlatCustomField[], target: string) =>
+export const storedTarget = (fields: IFlatCustomField[], target: string) =>
   target === endPageId(fields) ? END : target;
 
 // The page a field is on: the last page before it, or the field itself.

@@ -1,0 +1,199 @@
+import { IFlatCustomField } from 'api/custom_fields/types';
+
+import { supportsJumps } from 'components/FormBuilder/components/FormBuilderSettings/LogicSettings/supportsJumps';
+import {
+  isLeaf,
+  isMultipleChoice,
+  sourceValues,
+  takesValues,
+} from 'components/FormBuilder/displayConditions';
+
+import { Answers, Jump, Leaf, Operator } from 'utils/formLogic/types';
+import { matches } from 'utils/formLogic/walkSurvey';
+
+import { pageOf, shownTarget, storedTarget } from './logic';
+
+// A page's jumps as the logic modal shows them: an ordered list of rules,
+// each one condition on a question of the page and a target page. The first
+// rule that matches wins. The operators are those saving accepts for a jump
+// (IdeaCustomFields::UpdateAllService::BUILDER_OPERATORS).
+
+const isPage = (field: IFlatCustomField) => field.input_type === 'page';
+
+const isScale = (field: IFlatCustomField) =>
+  field.input_type === 'linear_scale' || field.input_type === 'rating';
+
+export const jumpsOf = (page: IFlatCustomField): Jump[] =>
+  Array.isArray(page.logic.jumps) ? page.logic.jumps : [];
+
+export const setJumps = (
+  fields: IFlatCustomField[],
+  pageId: string,
+  jumps: Jump[]
+): IFlatCustomField[] =>
+  fields.map((field) => {
+    if (field.id !== pageId) return field;
+    const { jumps: _, ...rest } = field.logic;
+    return { ...field, logic: jumps.length > 0 ? { ...rest, jumps } : rest };
+  });
+
+export const moveJump = (jumps: Jump[], from: number, to: number): Jump[] => {
+  const result = [...jumps];
+  const [moved] = result.splice(from, 1);
+  result.splice(to, 0, moved);
+  return result;
+};
+
+// The questions on the page, in form order.
+export const pageQuestions = (fields: IFlatCustomField[], pageId: string) =>
+  fields.filter(
+    (field) =>
+      !isPage(field) &&
+      field.enabled !== false &&
+      pageOf(fields, field.id)?.id === pageId
+  );
+
+// The questions on the page a jump can use.
+export const jumpSources = (fields: IFlatCustomField[], pageId: string) =>
+  pageQuestions(fields, pageId).filter((field) => supportsJumps(field, fields));
+
+export const jumpOperators = (source: IFlatCustomField): Operator[] => {
+  const answered: Operator[] = source.required
+    ? ['present']
+    : ['present', 'absent'];
+  if (isMultipleChoice(source)) {
+    return ['contains_any', 'contains_other_than', ...answered];
+  }
+  if (isScale(source)) return ['eq', 'none_of', ...answered];
+  return ['one_of', 'none_of', ...answered];
+};
+
+// Operators that take a list of answers rather than one.
+export const takesSeveralValues = (op: Operator) =>
+  op === 'none_of' || op === 'contains_other_than';
+
+// The condition for a question and operator, with the first answer when the
+// operator needs answers, so it is complete right away.
+export const leafFor = (source: IFlatCustomField, op: Operator): Leaf => {
+  if (!takesValues(op)) return { field: source.id, op };
+  const first = sourceValues(source).at(0)?.value;
+  if (first === undefined) return { field: source.id, op, value: [] };
+  return { field: source.id, op, value: op === 'eq' ? first : [first] };
+};
+
+// The answers of a condition, as a list.
+export const leafValues = (leaf: Leaf): (string | number)[] => {
+  const values: unknown[] = Array.isArray(leaf.value)
+    ? leaf.value
+    : [leaf.value];
+  return values.filter(
+    (value): value is string | number =>
+      typeof value === 'string' || typeof value === 'number'
+  );
+};
+
+export const withValues = (leaf: Leaf, values: (string | number)[]): Leaf =>
+  leaf.op === 'eq'
+    ? { ...leaf, value: values.at(0) }
+    : { ...leaf, value: values };
+
+// The pages a jump from the page can go to: the pages after it, the end page
+// last.
+export const jumpTargets = (fields: IFlatCustomField[], pageId: string) => {
+  const index = fields.findIndex((field) => field.id === pageId);
+  return fields.slice(index + 1).filter(isPage);
+};
+
+// The page a new rule goes to: the page after the next one, so that it does
+// something, or the end.
+const defaultTarget = (fields: IFlatCustomField[], pageId: string) => {
+  const targets = jumpTargets(fields, pageId);
+  return (targets.at(1) ?? targets.at(0))?.id;
+};
+
+// A new rule on the first question that can have one, with its first operator
+// and answer; undefined when no question on the page can have one.
+export const newJump = (
+  fields: IFlatCustomField[],
+  pageId: string
+): Jump | undefined => {
+  const source = jumpSources(fields, pageId).at(0);
+  const target = defaultTarget(fields, pageId);
+  if (!source || !target) return undefined;
+  return {
+    when: leafFor(source, jumpOperators(source)[0]),
+    goto: storedTarget(fields, target),
+  };
+};
+
+export const jumpTarget = (fields: IFlatCustomField[], jump: Jump) =>
+  shownTarget(fields, jump.goto);
+
+export const usesQuestion = (jump: Jump, questionId: string) =>
+  isLeaf(jump.when) && jump.when.field === questionId;
+
+// What a respondent can answer to a question, enough to find two conditions
+// that both match: no answer, each answer, and for multiple choice each pair.
+const possibleAnswers = (source: IFlatCustomField): unknown[] => {
+  const values = sourceValues(source).map(({ value }) => value);
+  if (!isMultipleChoice(source)) return [undefined, ...values];
+  const pairs = values.flatMap((a, i) =>
+    values.slice(i + 1).map((b) => [a, b])
+  );
+  return [[], ...values.map((value) => [value]), ...pairs];
+};
+
+// Whether one respondent can match both conditions. Conditions on different
+// questions always can.
+const overlap = (fields: IFlatCustomField[], a: Leaf, b: Leaf) => {
+  if (a.field !== b.field) return true;
+  const source = fields.find((field) => field.id === a.field);
+  if (!source) return false;
+  return possibleAnswers(source).some((answer) => {
+    const answers: Answers = { [a.field]: answer };
+    return matches(a, answers) && matches(b, answers);
+  });
+};
+
+// For each rule, the earlier rules that also match some respondents it
+// matches and send them elsewhere: those run first for them.
+export const jumpConflicts = (
+  fields: IFlatCustomField[],
+  jumps: Jump[]
+): number[][] =>
+  jumps.map((jump, index) => {
+    const { when } = jump;
+    if (!isLeaf(when)) return [];
+    return jumps
+      .slice(0, index)
+      .flatMap((earlier, earlierIndex) =>
+        isLeaf(earlier.when) &&
+        earlier.goto !== jump.goto &&
+        overlap(fields, earlier.when, when)
+          ? [earlierIndex]
+          : []
+      );
+  });
+
+export type JumpError = 'target' | 'answers';
+
+// What is wrong with a jump the modal can show: a target that isn't after the
+// page, or an operator that needs answers without any.
+export const jumpError = (
+  fields: IFlatCustomField[],
+  pageId: string,
+  jump: Jump
+): JumpError | undefined => {
+  const target = jumpTarget(fields, jump);
+  const after =
+    target === 'end' ||
+    jumpTargets(fields, pageId).some((page) => page.id === target);
+  if (!after) {
+    return 'target';
+  }
+  const { when } = jump;
+  if (isLeaf(when) && takesValues(when.op) && leafValues(when).length === 0) {
+    return 'answers';
+  }
+  return undefined;
+};

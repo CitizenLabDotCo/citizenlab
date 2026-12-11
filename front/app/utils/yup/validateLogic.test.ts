@@ -12,14 +12,16 @@ const displayMessages = {
 };
 
 describe('validateLogic rules', () => {
-  const schema = object().shape({
-    customFields: array().of(
-      object().shape({
-        input_type: string(),
-        logic: validateLogic('Logic is invalid', displayMessages),
-      })
-    ),
-  });
+  const schemaWith = (messages: typeof displayMessages | null) =>
+    object().shape({
+      customFields: array().of(
+        object().shape({
+          input_type: string(),
+          logic: validateLogic('Logic is invalid', messages),
+        })
+      ),
+    });
+  const schema = schemaWith(displayMessages);
 
   type TestField = {
     id: string;
@@ -107,13 +109,32 @@ describe('validateLogic rules', () => {
   });
 
   it.each(['ranking', 'text', 'number', 'sentiment_linear_scale'])(
-    'does not check the rules of a %s question',
+    'does not check the rules of a %s question without advanced logic',
     async (inputType) => {
       expect(
-        await isValid(formWithQuestion(inputType, [optionJump('page-1')]))
+        await schemaWith(null).isValid({
+          customFields: formWithQuestion(inputType, [optionJump('page-1')]),
+        })
       ).toBe(true);
     }
   );
+
+  it('checks every jump of a page with advanced logic', async () => {
+    expect(
+      await isValid(formWithQuestion('text', [optionJump('page-1')]))
+    ).toBe(false);
+  });
+
+  it('rejects a jump without answers with advanced logic', async () => {
+    const jump: Jump = {
+      when: { field: 'q', op: 'none_of', value: [] },
+      goto: 'page-3',
+    };
+    const fields = formWithQuestion('select', [jump]);
+
+    expect(await isValid(fields)).toBe(false);
+    expect(await schemaWith(null).isValid({ customFields: fields })).toBe(true);
+  });
 
   it('validates the default next page of a page', async () => {
     const fields = (next: string): TestField[] => [

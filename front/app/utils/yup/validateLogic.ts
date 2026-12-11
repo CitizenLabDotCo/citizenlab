@@ -6,6 +6,7 @@ import {
   DisplayConditionError,
   displayConditionError,
 } from 'components/FormBuilder/displayConditions';
+import { jumpError, jumpsOf } from 'components/FormBuilder/edit/jumps';
 import {
   QuestionRule,
   isTargetAfter,
@@ -38,9 +39,11 @@ const formFields = (context: TestContext): IFlatCustomField[] | undefined =>
     .customFields;
 
 // A display condition must use earlier questions and list answers; rules and
-// the next page must go to a page after the field.
+// the next page must go to a page after the field. With advanced logic, the
+// logic modal edits a page's jumps directly, so each must also list answers
+// when its operator needs them.
 //
-// displayMessages is null when display conditions are switched off for the
+// displayMessages is null when advanced logic is switched off for the
 // platform (see createValidationSchema): display conditions are then not
 // checked at all.
 const validateLogic = (
@@ -57,6 +60,22 @@ const validateLogic = (
       return error
         ? context.createError({ message: displayMessages[error] })
         : true;
+    })
+    .test('page jumps', (_value, context) => {
+      if (!displayMessages) return true;
+
+      const fields = formFields(context);
+      const field: IFlatCustomField | undefined = context.parent;
+      if (!fields || field?.input_type !== 'page') return true;
+
+      const errors = jumpsOf(field).map((jump) =>
+        jumpError(fields, field.id, jump)
+      );
+      if (errors.includes('target')) return context.createError({ message });
+      if (errors.includes('answers')) {
+        return context.createError({ message: displayMessages.answers });
+      }
+      return true;
     })
     .test('rules reference prior pages', message, (_value, context) => {
       const fields = formFields(context);

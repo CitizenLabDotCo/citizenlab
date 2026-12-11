@@ -1,0 +1,231 @@
+import { IFlatCustomField } from 'api/custom_fields/types';
+
+import { Jump } from 'utils/formLogic/types';
+import { makeCustomField } from 'utils/testUtils/customFields';
+
+
+import {
+  jumpConflicts,
+  jumpError,
+  jumpOperators,
+  jumpSources,
+  leafFor,
+  moveJump,
+  newJump,
+  setJumps,
+} from './jumps';
+
+const page = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
+  makeCustomField({ id, input_type: 'page', ...attributes });
+
+const choice = (
+  id: string,
+  input_type: IFlatCustomField['input_type'] = 'select',
+  attributes: Partial<IFlatCustomField> = {}
+) =>
+  makeCustomField({
+    id,
+    input_type,
+    options: [
+      { id: `${id}-a`, title_multiloc: {} },
+      { id: `${id}-b`, title_multiloc: {} },
+      { id: `${id}-c`, title_multiloc: {} },
+    ],
+    ...attributes,
+  });
+
+const scale = makeCustomField({
+  id: 'scale',
+  input_type: 'linear_scale',
+  maximum: 5,
+});
+
+const form = (jumps: Jump[] = []) => [
+  page('p1', { logic: jumps.length > 0 ? { jumps } : {} }),
+  choice('q1'),
+  makeCustomField({ id: 'text', input_type: 'text' }),
+  scale,
+  page('p2'),
+  choice('q2'),
+  page('p3'),
+  page('the-end', { key: 'form_end' }),
+];
+
+const jump = (when: Jump['when'], goto: string): Jump => ({ when, goto });
+
+describe('jumpSources', () => {
+  it('lists the questions of the page that can have jumps', () => {
+    expect(jumpSources(form(), 'p1').map((field) => field.id)).toEqual([
+      'q1',
+      'scale',
+    ]);
+  });
+
+  it('leaves out multiple choice questions without jumps', () => {
+    const fields = [page('p1'), choice('multi', 'multiselect'), page('p2')];
+
+    expect(jumpSources(fields, 'p1')).toEqual([]);
+  });
+});
+
+describe('jumpOperators', () => {
+  it('offers the operators saving accepts for each type', () => {
+    expect(jumpOperators(choice('q'))).toEqual([
+      'one_of',
+      'none_of',
+      'present',
+      'absent',
+    ]);
+    expect(jumpOperators(scale)).toEqual([
+      'eq',
+      'none_of',
+      'present',
+      'absent',
+    ]);
+    expect(jumpOperators(choice('m', 'multiselect'))).toEqual([
+      'contains_any',
+      'contains_other_than',
+      'present',
+      'absent',
+    ]);
+  });
+
+  it('leaves out "is not answered" for a required question', () => {
+    expect(jumpOperators(choice('q', 'select', { required: true }))).toEqual([
+      'one_of',
+      'none_of',
+      'present',
+    ]);
+  });
+});
+
+describe('leafFor', () => {
+  it('starts with the first answer when the operator needs answers', () => {
+    expect(leafFor(choice('q1'), 'one_of')).toEqual({
+      field: 'q1',
+      op: 'one_of',
+      value: ['q1-a'],
+    });
+    expect(leafFor(scale, 'eq')).toEqual({
+      field: 'scale',
+      op: 'eq',
+      value: 1,
+    });
+    expect(leafFor(choice('q1'), 'absent')).toEqual({
+      field: 'q1',
+      op: 'absent',
+    });
+  });
+});
+
+describe('newJump', () => {
+  it('uses the first question and goes to the page after the next one', () => {
+    expect(newJump(form(), 'p1')).toEqual(
+      jump({ field: 'q1', op: 'one_of', value: ['q1-a'] }, 'p3')
+    );
+  });
+
+  it('stores the end page as the end', () => {
+    expect(newJump(form(), 'p2')?.goto).toEqual('end');
+  });
+
+  it('returns nothing when no question on the page can have a jump', () => {
+    expect(newJump(form(), 'p3')).toBeUndefined();
+  });
+});
+
+describe('moveJump and setJumps', () => {
+  it('moves a jump and stores the list on the page', () => {
+    const a = jump({ field: 'q1', op: 'absent' }, 'p2');
+    const b = jump({ field: 'scale', op: 'absent' }, 'p3');
+
+    const result = setJumps(form([a, b]), 'p1', moveJump([a, b], 1, 0));
+
+    expect(result[0].logic).toEqual({ jumps: [b, a] });
+    expect(setJumps(result, 'p1', [])[0].logic).toEqual({});
+  });
+});
+
+describe('jumpConflicts', () => {
+  const conflictsOf = (jumps: Jump[]) => jumpConflicts(form(jumps), jumps);
+
+  it('reports earlier rules on another question that go elsewhere', () => {
+    expect(
+      conflictsOf([
+        jump({ field: 'q1', op: 'one_of', value: ['q1-a'] }, 'p2'),
+        jump({ field: 'scale', op: 'eq', value: 3 }, 'p3'),
+        jump({ field: 'scale', op: 'eq', value: 4 }, 'p2'),
+      ])
+    ).toEqual([[], [0], []]);
+  });
+
+  it('ignores rules that go to the same page', () => {
+    expect(
+      conflictsOf([
+        jump({ field: 'q1', op: 'present' }, 'p2'),
+        jump({ field: 'scale', op: 'present' }, 'p2'),
+      ])
+    ).toEqual([[], []]);
+  });
+
+  it('ignores answers of one question that exclude each other', () => {
+    expect(
+      conflictsOf([
+        jump({ field: 'q1', op: 'one_of', value: ['q1-a'] }, 'p2'),
+        jump({ field: 'q1', op: 'none_of', value: ['q1-a'] }, 'p3'),
+        jump({ field: 'q1', op: 'absent' }, 'the-end'),
+      ])
+    ).toEqual([[], [], []]);
+  });
+
+  it('reports answers of one question that overlap', () => {
+    expect(
+      conflictsOf([
+        jump({ field: 'q1', op: 'none_of', value: ['q1-a'] }, 'p2'),
+        jump({ field: 'q1', op: 'one_of', value: ['q1-b'] }, 'p3'),
+      ])
+    ).toEqual([[], [0]]);
+  });
+
+  it('reports two options of a multiple choice question', () => {
+    const fields = [
+      page('p1'),
+      choice('m', 'multiselect'),
+      page('p2'),
+      page('p3'),
+    ];
+    const jumps = [
+      jump({ field: 'm', op: 'contains_any', value: ['m-a'] }, 'p2'),
+      jump({ field: 'm', op: 'contains_any', value: ['m-b'] }, 'p3'),
+    ];
+
+    expect(jumpConflicts(fields, jumps)).toEqual([[], [0]]);
+  });
+});
+
+describe('jumpError', () => {
+  it('reports a target that is not after the page', () => {
+    expect(
+      jumpError(form(), 'p2', jump({ field: 'q2', op: 'present' }, 'p1'))
+    ).toEqual('target');
+  });
+
+  it('reports an operator without answers', () => {
+    expect(
+      jumpError(
+        form(),
+        'p1',
+        jump({ field: 'q1', op: 'none_of', value: [] }, 'p2')
+      )
+    ).toEqual('answers');
+  });
+
+  it('accepts the end and later pages', () => {
+    expect(
+      jumpError(form(), 'p1', jump({ field: 'q1', op: 'present' }, 'end'))
+    ).toBeUndefined();
+    expect(
+      jumpError(form(), 'p1', jump({ field: 'q1', op: 'present' }, 'p3'))
+    ).toBeUndefined();
+  });
+});
