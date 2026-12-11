@@ -51,7 +51,7 @@ describe('launchErrorMessage', () => {
     ).toBe(messages.noExamples);
     expect(
       launchErrorMessage({ errors: { topic_ids: [{ error: 'name_taken' }] } })
-    ).toBe(messages.nameTaken);
+    ).toBe(messages.nameTakenByOtherMethod);
   });
 
   it('falls back to a general message', () => {

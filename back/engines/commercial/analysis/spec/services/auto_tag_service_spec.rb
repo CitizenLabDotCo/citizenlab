@@ -31,6 +31,22 @@ RSpec.describe Analysis::AutoTagService do
     end
   end
 
+  describe '.name_taken?' do
+    let(:parking) { create(:input_topic, project:, title_multiloc: { 'en' => 'Parking' }) }
+
+    it 'is false when the analysis has no tag of that name, or a custom one' do
+      expect(described_class.name_taken?(analysis, [parking])).to be false
+
+      create(:tag, analysis:, name: 'Parking', tag_type: 'custom')
+      expect(described_class.name_taken?(analysis, [parking])).to be false
+    end
+
+    it 'is true when another method made a tag of that name' do
+      create(:tag, analysis:, name: 'Parking', tag_type: 'nlp_topic')
+      expect(described_class.name_taken?(analysis, [parking])).to be true
+    end
+  end
+
   describe 'applying the methods' do
     it 'applies the topics of "fully automated" as internal auto tags' do
       allow_any_instance_of(Analysis::AutoTaggingMethod::NLPTopic).to receive(:topic_modeling).and_return(%w[Bikes Parks])
