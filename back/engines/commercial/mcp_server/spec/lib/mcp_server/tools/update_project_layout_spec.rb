@@ -274,6 +274,44 @@ describe McpServer::Tools::UpdateProjectLayout do
             expect(layout.craftjs_json.dig('STATS', 'props', 'colorScheme')).to eq('dark')
           end
 
+          it 'adds a ThemedFaq with its list of questions' do
+            questions = [
+              { 'id' => 'q1', 'questionMultiloc' => { 'en' => 'Who reads it?' }, 'answerMultiloc' => { 'en' => 'We do.' } }
+            ]
+            faq = craftjs_node('ThemedFaq', parent: body, props: { 'questions' => questions })
+
+            response = patch(nodes: { body => body_with(%w[T1 FAQ]), 'FAQ' => faq })
+
+            expect(response).not_to be_error
+            expect(layout.reload.craftjs_json.dig('FAQ', 'props', 'questions')).to eq(questions)
+          end
+
+          it 'adds a ThemedLeaderLetter, importing its photo from a public imageUrl' do
+            # CarrierWave resolves the host through real DNS before WebMock steps in.
+            image_url = 'https://example.com/mayor.png'
+            stub_request(:get, image_url).to_return(
+              status: 200,
+              body: Rails.root.join('spec/fixtures/logo.png').binread,
+              headers: { 'Content-Type' => 'image/png' }
+            )
+            letter = craftjs_node(
+              'ThemedLeaderLetter',
+              parent: body,
+              props: {
+                'image' => { 'imageUrl' => image_url },
+                'alt' => { 'en' => 'The mayor' },
+                'letterMultiloc' => { 'en' => 'Write to us.' }
+              }
+            )
+
+            response = patch(nodes: { body => body_with(%w[T1 LETTER]), 'LETTER' => letter })
+
+            expect(response).not_to be_error
+            image = layout.reload.craftjs_json.dig('LETTER', 'props', 'image')
+            expect(image['dataCode']).to eq(ContentBuilder::LayoutImage.sole.code)
+            expect(image).not_to have_key('imageUrl')
+          end
+
           it 'rejects a ThemedImpactStats with a colour combination of its own, saving nothing' do
             impact = craftjs_node('ThemedImpactStats', parent: body, props: { 'colorScheme' => '#ff0000' })
 
