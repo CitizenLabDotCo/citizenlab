@@ -160,3 +160,63 @@ test("only critical accessibility problems fail the check", () => {
   );
   assert.equal(verdict(critical, "a11y_no_critical").ok, false);
 });
+
+const chart = (overrides: Record<string, unknown>): HarnessFacts =>
+  healthy({
+    metrics: {
+      root: { width: 794, height: 320 },
+      charts: [
+        {
+          nodeId: "c1",
+          width: 700,
+          height: 280,
+          dataElements: 5,
+          ...overrides,
+        },
+      ],
+      boxes: [{ nodeId: "c1", width: 700, height: 280 }],
+    },
+  });
+
+// Bars of zero are in the DOM, so counting marks alone passes them.
+test("a chart whose every mark is empty fails", () => {
+  const checks = runChecks(chart({ drawnDataElements: 0 }), noBrowserTrouble());
+
+  const visible = verdict(checks, "has_visible_data");
+  assert.equal(visible.ok, false);
+  assert.match(visible.message, /every value is zero or missing/);
+});
+
+test("a chart with some empty marks passes", () => {
+  const checks = runChecks(chart({ drawnDataElements: 3 }), noBrowserTrouble());
+
+  assert.equal(verdict(checks, "has_visible_data").ok, true);
+});
+
+test("a front end that does not measure drawn marks is not failed for it", () => {
+  const checks = runChecks(chart({}), noBrowserTrouble());
+
+  assert.deepEqual(failedChecks(checks), []);
+});
+
+test("a label that prints a missing value fails, and is named", () => {
+  const checks = runChecks(
+    chart({ drawnDataElements: 5, brokenLabels: ["undefined (undefined%)"] }),
+    noBrowserTrouble()
+  );
+
+  const labels = verdict(checks, "labels_have_values");
+  assert.equal(labels.ok, false);
+  assert.match(labels.message, /"undefined \(undefined%\)"/);
+});
+
+test("a label cut off at the edge of the chart fails, and is named", () => {
+  const checks = runChecks(
+    chart({ drawnDataElements: 5, clippedLabels: ["28"] }),
+    noBrowserTrouble()
+  );
+
+  const fit = verdict(checks, "labels_fit");
+  assert.equal(fit.ok, false);
+  assert.match(fit.message, /"28"/);
+});

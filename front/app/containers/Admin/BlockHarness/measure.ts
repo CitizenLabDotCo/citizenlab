@@ -3,7 +3,42 @@ interface MeasuredBox {
   width: number;
   height: number;
   dataElements?: number;
+  // Marks with a size: a bar of zero is in the DOM and shows nothing.
+  drawnDataElements?: number;
+  // Labels that print a missing value, such as "undefined (NaN%)".
+  brokenLabels?: string[];
+  // Labels that reach outside the chart, where the page cuts them off.
+  clippedLabels?: string[];
 }
+
+const BROKEN_LABEL = /\b(undefined|NaN|null)\b|\[object Object\]/;
+const MAX_REPORTED_LABELS = 5;
+
+const hasArea = (element: Element) => {
+  const { width, height } = element.getBoundingClientRect();
+  return width > 0 && height > 0;
+};
+
+// A flat line has no height and is still a line.
+const hasLength = (element: Element) => {
+  const { width, height } = element.getBoundingClientRect();
+  return width > 0 || height > 0;
+};
+
+const labelsOf = (wrapper: Element) =>
+  [...wrapper.querySelectorAll('svg text, .recharts-legend-item-text')]
+    .map((element) => ({ element, text: (element.textContent || '').trim() }))
+    .filter(({ text }) => text !== '');
+
+const reachesOutside = (element: Element, frame: DOMRect) => {
+  const box = element.getBoundingClientRect();
+  return (
+    box.top < frame.top - 1 ||
+    box.bottom > frame.bottom + 1 ||
+    box.left < frame.left - 1 ||
+    box.right > frame.right + 1
+  );
+};
 
 export interface Metrics {
   root: { width: number; height: number };
@@ -44,11 +79,33 @@ const measure = (rootSelector: string): Metrics => {
         'svg path.recharts-curve, svg path.recharts-sector, svg .recharts-bar-rectangle, svg .recharts-dot'
       ).length;
 
+      const drawnDataElements =
+        [
+          ...wrapper.querySelectorAll(
+            'svg .recharts-bar-rectangle, svg path.recharts-sector'
+          ),
+        ].filter(hasArea).length +
+        [
+          ...wrapper.querySelectorAll(
+            'svg path.recharts-curve, svg .recharts-dot'
+          ),
+        ].filter(hasLength).length;
+      const labels = labelsOf(wrapper);
+
       return {
         nodeId: identify(wrapper),
         width: box.width,
         height: box.height,
         dataElements,
+        drawnDataElements,
+        brokenLabels: labels
+          .filter(({ text }) => BROKEN_LABEL.test(text))
+          .map(({ text }) => text)
+          .slice(0, MAX_REPORTED_LABELS),
+        clippedLabels: labels
+          .filter(({ element }) => reachesOutside(element, box))
+          .map(({ text }) => text)
+          .slice(0, MAX_REPORTED_LABELS),
       };
     }
   );

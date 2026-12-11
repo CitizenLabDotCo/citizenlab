@@ -77,6 +77,58 @@ export const runChecks = (
     );
   }
 
+  if (harness.metrics.charts.length > 0) {
+    // Marks that are all zero wide or high: the query ran and every value it
+    // returned is zero or is not a number, which a filter on a value the data
+    // does not hold produces.
+    const flatCharts = harness.metrics.charts.filter(
+      (chart) => (chart.dataElements ?? 0) > 0 && chart.drawnDataElements === 0
+    );
+    checks.push(
+      check(
+        "has_visible_data",
+        flatCharts.length === 0,
+        flatCharts.length === 0
+          ? "Every chart shows its data."
+          : `${flatCharts.length} chart(s) drew only empty marks: every value is zero or missing. Run the query and look at the rows. A filter on a value that is not in the data (an option's key instead of its label, a different apostrophe) returns zeros.`
+      )
+    );
+
+    const broken = harness.metrics.charts.flatMap(
+      (chart) => chart.brokenLabels ?? []
+    );
+    checks.push(
+      check(
+        "labels_have_values",
+        broken.length === 0,
+        broken.length === 0
+          ? "Every label has its value."
+          : `Labels print a missing value: ${broken
+              .map((label) => `"${label}"`)
+              .join(
+                ", "
+              )}. A label reads a column the query does not return under that name.`
+      )
+    );
+
+    const clipped = harness.metrics.charts.flatMap(
+      (chart) => chart.clippedLabels ?? []
+    );
+    checks.push(
+      check(
+        "labels_fit",
+        clipped.length === 0,
+        clipped.length === 0
+          ? "Every label fits inside its chart."
+          : `Labels are cut off at the edge of the chart: ${clipped
+              .map((label) => `"${label}"`)
+              .join(
+                ", "
+              )}. Give the chart more margin on that side, or the axis more width.`
+      )
+    );
+  }
+
   const overflowing = harness.metrics.boxes.filter(
     (box) => box.width > harness.metrics.root.width + 1
   );
