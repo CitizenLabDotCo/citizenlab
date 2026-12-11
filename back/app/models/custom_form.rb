@@ -20,8 +20,9 @@
 #
 class CustomForm < ApplicationRecord
   belongs_to :participation_context, polymorphic: true
-  # Before custom_fields: the rules point to fields and options that are about to be deleted.
-  has_many :form_logic_rules, foreign_key: :form_id, dependent: :delete_all, inverse_of: :form
+  # Before custom_fields: the logic points to fields and options that are about to be deleted.
+  has_many :form_logic_jumps, foreign_key: :form_id, dependent: :delete_all, inverse_of: :form
+  has_many :form_logic_field_rules, foreign_key: :form_id, dependent: :delete_all, inverse_of: :form
   has_many :custom_fields, -> { order(:ordering) }, as: :resource, dependent: :destroy, inverse_of: :resource
   has_many :text_images, as: :imageable, dependent: :destroy
 

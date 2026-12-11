@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
 module FormLogic
-  # The engine's logic as rows (FormLogicRule, FormLogicCondition, FormLogicConditionOption), so
-  # that every page, question and option it refers to is a foreign key.
+  # The engine's logic as rows, so that every page, question and option it refers to is a
+  # foreign key: a page's jumps are FormLogicJumps, the display of a page or question and the
+  # required_if of a question are FormLogicFieldRules. Both have FormLogicConditions, with their
+  # options in FormLogicConditionOptions.
   #
-  # Rows are flat: a rule has a list of conditions combined with `match` (all or any). Which
-  # column owns a rule (`jump_from_page_id` for jumps, `field_id` for display and required_if,
-  # also a page's display) is explained with examples in FormLogicRule.
+  # Rows are flat: a jump or field rule has a list of conditions combined with `match` (all or
+  # any), and a field has at most one rule per action.
   #
   # The form builder, the API and `CustomField#logic` use the engine's logic of one page or
   # question: `read` gives it for every field of a form, `write!` stores it.
@@ -18,31 +19,41 @@ module FormLogic
     # Replaces the form's rows with `logic`: engine logic keyed by the id of the page or question
     # it belongs to.
     def write!(form, fields, logic)
-      FormLogicRule.transaction { Writer.new(form, fields).call(logic) }
+      FormLogicJump.transaction { Writer.new(form, fields).call(logic) }
       form.forget_logic! if form.is_a?(CustomForm)
     end
 
     # The form's rows as engine logic, keyed like the input of `write!`. Takes the form or its id.
     # A jump to the end page is the end.
     def read(form)
-      rules = FormLogicRule.where(form_id: form_id(form)).order(:position)
-        .includes(conditions: { condition_options: :option }).to_a
+      conditions = { conditions: { condition_options: :option } }
+      jumps = FormLogicJump.where(form_id: form_id(form)).includes(conditions).to_a
+      field_rules = FormLogicFieldRule.where(form_id: form_id(form)).includes(conditions).to_a
       logic = {}
-      end_page_id = (CustomField.where(resource_type: 'CustomForm', resource_id: form_id(form), input_type: 'page', key: 'form_end').pick(:id) if rules.any?(&:target_page_id))
-      rules.select(&:jump_from_page_id).group_by(&:jump_from_page_id).each { |page_id, jumps| logic[page_id] = read_page(jumps, end_page_id) }
-      # A page's display rules are owned by the page as a field, next to its jumps.
-      rules.select(&:field_id).group_by(&:field_id).each { |field_id, rules_of_field| (logic[field_id] ||= {}).merge!(read_question(rules_of_field)) }
+      end_page_id = (CustomField.where(resource_type: 'CustomForm', resource_id: form_id(form), input_type: 'page', key: 'form_end').pick(:id) if jumps.any?(&:target_page_id))
+      jumps.group_by(&:page_id).each { |page_id, jumps_of_page| logic[page_id] = read_page(jumps_of_page, end_page_id) }
+      # A page can have a display rule next to its jumps.
+      field_rules.group_by(&:field_id).each do |field_id, rules|
+        (logic[field_id] ||= {}).merge!(rules.to_h { |rule| [rule.action, read_condition(rule)] })
+      end
       logic
+    end
+
+    # Whether the form has any jump or field rule, in one query.
+    def any?(form)
+      jumps = FormLogicJump.where(form_id: form_id(form)).arel.exists
+      field_rules = FormLogicFieldRule.where(form_id: form_id(form)).arel.exists
+      CustomForm.where(id: form_id(form)).where(jumps.or(field_rules)).exists?
     end
 
     # Before a question or page is deleted: from now on its answer is always missing. A condition
     # on it that needs an answer leaves an `any` rule; any other rule that uses it is dropped as a
     # whole, rather than reinterpreted. A jump to it ends the survey, as it did before.
     def forget_field!(field)
-      FormLogicCondition.where(source_field_id: field.id).includes(:rule).group_by(&:rule).each do |rule, conditions|
+      FormLogicCondition.where(source_field_id: field.id).includes(:jump, :field_rule).group_by(&:rule).each do |rule, conditions|
         forget_conditions!(rule, conditions, always_match: conditions.any? { |condition| condition.operator == 'absent' })
       end
-      FormLogicRule.where(target_page_id: field.id).update_all(target_page_id: nil, target_end: true)
+      FormLogicJump.where(target_page_id: field.id).update_all(target_page_id: nil, target_end: true)
     end
 
     # Before an option is deleted, with the semantics of ReferenceWalker.drop_option: the option
@@ -50,7 +61,7 @@ module FormLogic
     # `contains_all` condition, or one whose list is left empty, can no longer match: it leaves an
     # `any` rule, and drops any other rule.
     def forget_option!(option)
-      links = FormLogicConditionOption.where(option_id: option.id).includes(condition: %i[condition_options rule])
+      links = FormLogicConditionOption.where(option_id: option.id).includes(condition: %i[condition_options jump field_rule])
       dead = links.select do |link|
         condition = link.condition
         remaining = condition.condition_options.count { |other| other.option_id != option.id }
@@ -64,12 +75,13 @@ module FormLogic
     end
 
     # Conditions that can never match again are no-ops in an `any` rule that has other conditions.
+    # `rule` is a FormLogicJump or a FormLogicFieldRule.
     def forget_conditions!(rule, conditions, always_match:)
       others = rule.conditions.where.not(id: conditions.map(&:id))
       if !always_match && rule.match == 'any' && others.exists?
         FormLogicCondition.where(id: conditions.map(&:id)).delete_all
       else
-        FormLogicRule.where(id: rule.id).delete_all
+        rule.class.where(id: rule.id).delete_all
       end
     end
 
@@ -89,13 +101,6 @@ module FormLogic
         (result['jumps'] ||= []) << { 'when' => read_condition(jump), 'goto' => target }
       end
       result
-    end
-
-    def read_question(rules)
-      rules.group_by(&:action).transform_values do |rules_of_action|
-        conditions = rules_of_action.sort_by(&:position).map { |rule| read_condition(rule) }
-        conditions.one? ? conditions.first : { 'any' => conditions }
-      end
     end
 
     def read_condition(rule)
@@ -125,13 +130,14 @@ module FormLogic
       end
 
       def call(logic)
-        FormLogicRule.where(form_id: @form.id).delete_all
+        FormLogicJump.where(form_id: @form.id).delete_all
+        FormLogicFieldRule.where(form_id: @form.id).delete_all
         logic.each do |owner_id, owner_logic|
           owner = @fields_by_id[owner_id]
           next unless owner
 
           write_page(owner, owner_logic) if owner.page?
-          write_display_rules(owner, owner_logic)
+          write_field_rules(owner, owner_logic)
         end
       end
 
@@ -145,30 +151,25 @@ module FormLogic
           conditions = condition && flatten(condition)
           next if condition && !conditions
 
-          rule = FormLogicRule.create!(
-            form_id: @form.id, jump_from_page_id: page.id, action: 'jump', position: position,
-            match: conditions&.first || 'all', **target(page, goto)
+          jump = FormLogicJump.create!(
+            form_id: @form.id, page_id: page.id, position: position, match: conditions&.first || 'all', **target(page, goto)
           )
-          write_conditions(rule, conditions&.last || [])
+          write_conditions(jump, conditions&.last || [])
           position += 1
         end
       end
 
-      # Display rules of a page or question, and required_if rules of a question.
-      def write_display_rules(owner, logic)
+      # The display rule of a page or question, and the required_if rule of a question.
+      def write_field_rules(owner, logic)
         actions = owner.page? ? %w[display] : %w[display required_if]
         actions.each do |action|
           next unless logic[action]
 
-          # Rules of one action combine with OR, so an `any` of groups is one rule per group.
-          groups = logic[action].is_a?(Hash) && logic[action].key?('any') && logic[action]['any'].any? { |part| group?(part) } ? logic[action]['any'] : [logic[action]]
-          groups.each_with_index do |group, position|
-            conditions = flatten(group)
-            next unless conditions
+          conditions = flatten(logic[action])
+          next unless conditions
 
-            rule = FormLogicRule.create!(form_id: @form.id, field_id: owner.id, action: action, position: position, match: conditions.first)
-            write_conditions(rule, conditions.last)
-          end
+          rule = FormLogicFieldRule.create!(form_id: @form.id, field_id: owner.id, action: action, match: conditions.first)
+          write_conditions(rule, conditions.last)
         end
       end
 
@@ -210,8 +211,8 @@ module FormLogic
         leaves.each_with_index do |leaf, position|
           source = @fields_by_id[leaf['field']]
           option_values = leaf['value'].is_a?(Array) && source.options.any?
-          condition = FormLogicCondition.create!(
-            rule: rule, position: position, operator: leaf['op'], source_field_id: source.id,
+          condition = rule.conditions.create!(
+            position: position, operator: leaf['op'], source_field_id: source.id,
             value: option_values ? nil : leaf['value']
           )
           next unless option_values

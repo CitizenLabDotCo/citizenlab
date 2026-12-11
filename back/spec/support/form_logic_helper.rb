@@ -17,6 +17,11 @@ module FormLogicHelper
     field.reload
   end
 
+  # The form's jumps and field rules.
+  def logic_rows(form)
+    FormLogicJump.where(form_id: form.id).to_a + FormLogicFieldRule.where(form_id: form.id).to_a
+  end
+
   # A page's jump to `goto` (a page or 'end') when `field` matches `op` and `value`.
   def jump(field, op, value = nil, goto:)
     leaf = { 'field' => field.id, 'op' => op.to_s }
