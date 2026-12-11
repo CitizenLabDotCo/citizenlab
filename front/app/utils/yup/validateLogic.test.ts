@@ -51,14 +51,17 @@ describe('validateLogic rules', () => {
   const isValid = (customFields: TestField[]) =>
     schema.isValid({ customFields });
 
-  it.each(['select', 'multiselect', 'multiselect_image', 'rating'])(
-    'rejects a %s rule that targets an earlier page',
-    async (inputType) => {
-      expect(
-        await isValid(formWithQuestion(inputType, [optionJump('page-1')]))
-      ).toBe(false);
-    }
-  );
+  it.each([
+    'select',
+    'multiselect',
+    'multiselect_image',
+    'rating',
+    'sentiment_linear_scale',
+  ])('rejects a %s rule that targets an earlier page', async (inputType) => {
+    expect(
+      await isValid(formWithQuestion(inputType, [optionJump('page-1')]))
+    ).toBe(false);
+  });
 
   it('rejects a linear scale rule that targets an earlier page', async () => {
     const jump: Jump = {
@@ -106,7 +109,7 @@ describe('validateLogic rules', () => {
     expect(await isValid(formWithQuestion('select', jumps))).toBe(false);
   });
 
-  it.each(['ranking', 'text', 'number', 'sentiment_linear_scale'])(
+  it.each(['ranking', 'text', 'number'])(
     'does not check the rules of a %s question',
     async (inputType) => {
       expect(

@@ -101,7 +101,9 @@ const Logic = ({
           );
         })}
 
-      {['linear_scale', 'rating'].includes(field.input_type) &&
+      {['linear_scale', 'rating', 'sentiment_linear_scale'].includes(
+        field.input_type
+      ) &&
         field.maximum &&
         getLinearOrRatingOptions(field.maximum).map((option) => {
           const linearScaleRule = ruleFor(option.key);
