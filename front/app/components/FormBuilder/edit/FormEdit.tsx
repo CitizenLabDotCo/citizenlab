@@ -56,7 +56,12 @@ import {
 import messages from '../messages';
 import { ResolvedFormBuilderConfig } from '../utils';
 
-import { followNewQuestionId, removeLogicTargeting, tidyLogic } from './logic';
+import {
+  followNewQuestionId,
+  removeLogicTargeting,
+  sortJumpsFarthestFirst,
+  tidyLogic,
+} from './logic';
 import {
   PanelState,
   closeIfSelected,
@@ -184,11 +189,14 @@ const FormEdit = ({
     }
   };
 
-  // Without the feature, display conditions are not checked: see
-  // createValidationSchema for why.
+  // Without the feature, display conditions are not checked (see
+  // createValidationSchema for why) and jumps are saved farthest target first.
   const displayConditionsEnabled = useFeatureFlag({
     name: 'advanced_survey_logic',
   });
+  const orderJumps = displayConditionsEnabled
+    ? (fields: IFlatCustomField[]) => fields
+    : sortJumpsFarthestFirst;
   const schema = useMemo(
     () => createValidationSchema(formatMessage, { displayConditionsEnabled }),
     [formatMessage, displayConditionsEnabled]
@@ -255,7 +263,7 @@ const FormEdit = ({
       const response = await updateFormCustomFields({
         projectId,
         phaseId,
-        customFields: tidyLogic(sent).map((field) =>
+        customFields: orderJumps(tidyLogic(sent)).map((field) =>
           transformFieldForSubmission(field, sent)
         ),
         customForm: {
@@ -318,7 +326,7 @@ const FormEdit = ({
       return pruneDisplayConditions(
         idChanged
           ? followNewDisplaySource(
-              followNewQuestionId(fields, updated, id, newId),
+              followNewQuestionId(updated, id, newId),
               id,
               newId
             )
