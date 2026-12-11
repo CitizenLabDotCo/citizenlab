@@ -10,6 +10,7 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  auto_tagging_method :string
+#  source              :string           default("manager"), not null
 #
 # Indexes
 #
@@ -22,21 +23,38 @@
 #  fk_rails_...  (idea_id => ideas.id)
 #  fk_rails_...  (input_topic_id => input_topics.id)
 #
+# `source`: who set the tagging. The resident posting the input, a manager,
+# or AI, with the method in `auto_tagging_method`. Residents only see the tags
+# a person set.
 class IdeasInputTopic < ApplicationRecord
+  SOURCES = %w[resident manager ai].freeze
+
   belongs_to :idea
   belongs_to :input_topic
 
   validates :input_topic_id, uniqueness: { scope: :idea_id }
+  validates :source, inclusion: { in: SOURCES }
 
-  scope :auto, -> { where.not(auto_tagging_method: nil) }
+  # A tagging with an auto-tagging method was made by AI. A new tagging made
+  # through its input's form takes the source the form set (Idea#tagging_source).
+  before_validation :set_source, on: :create
+  before_validation -> { self.source = 'ai' }, if: -> { auto_tagging_method.present? }
+
+  scope :auto, -> { where(source: 'ai') }
+  scope :by_people, -> { where.not(source: 'ai') }
 
   def auto?
-    auto_tagging_method.present?
+    source == 'ai'
   end
 
-  after_create :enfore_clean_topic_hierarchy
+  # Also when a tagging moves to another tag, as when tags are merged.
+  after_save :enfore_clean_topic_hierarchy, if: :saved_change_to_input_topic_id?
 
   private
+
+  def set_source
+    self.source = idea.tagging_source if idea&.tagging_source
+  end
 
   def enfore_clean_topic_hierarchy
     remove_parent_if_child_added

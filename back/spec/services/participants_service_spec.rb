@@ -434,6 +434,14 @@ describe ParticipantsService do
 
       expect(service.input_topics_participants([t1, t2]).map(&:id)).to match_array participants.map(&:id)
     end
+
+    it 'leaves out the authors of inputs only AI put the tags on' do
+      topic = create(:input_topic)
+      idea = create(:idea, project: topic.project)
+      IdeasInputTopic.create!(idea:, input_topic: topic, auto_tagging_method: 'nlp_topic')
+
+      expect(service.input_topics_participants([topic])).to be_empty
+    end
   end
 
   describe 'idea_statuses_participants' do

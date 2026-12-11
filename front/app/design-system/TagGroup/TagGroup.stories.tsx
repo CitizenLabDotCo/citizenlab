@@ -66,6 +66,21 @@ export const Tags: Story = {
           </Tag>
         </TagList>
       </AriaTagGroup>
+      <AriaTagGroup aria-label="Who set it, and internal">
+        <TagList style={{ display: 'flex', gap: 16 }}>
+          <Tag id="person" icon="user-16">
+            Harbour
+          </Tag>
+          <Tag
+            id="ai"
+            icon="sparkle-16"
+            iconTone="ai"
+            endIcon={{ name: 'lock-16', label: 'Internal' }}
+          >
+            Old Town
+          </Tag>
+        </TagList>
+      </AriaTagGroup>
       <AriaTagGroup aria-label="Neutral">
         <TagList style={{ display: 'flex', gap: 16 }}>
           <Tag id="culture" variant="neutral">

@@ -56,6 +56,7 @@ resource 'Ideas' do
           json_response = json_parse(response_body)
           expect(json_response.dig(:data, :attributes, :title_multiloc, :en)).to eq 'Changed title'
           expect(json_response.dig(:data, :relationships, :input_topics, :data).pluck(:id)).to match_array topic_ids
+          expect(input.ideas_input_topics.pluck(:source)).to eq %w[resident resident]
           expect(json_response.dig(:data, :attributes, :location_point_geojson)).to eq location_point_geojson
           expect(json_response.dig(:data, :attributes, :location_description)).to eq location_description
         end

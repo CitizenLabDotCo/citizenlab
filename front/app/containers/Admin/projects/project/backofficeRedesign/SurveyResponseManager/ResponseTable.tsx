@@ -15,6 +15,10 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { getSortDirection } from 'utils/paginationUtils';
 
+import {
+  AI_ATTRIBUTE_LABELS,
+  AiAttributeColumn,
+} from '../InputManager/aiAttributes';
 import autoTagMessages from '../InputManager/AutoTag/messages';
 import headerSelectionHandler, {
   allSelectedState,
@@ -32,12 +36,15 @@ const SUBMITTED_SORT = 'new';
 // Answers share the width left by the other columns; past their minimum,
 // the list scrolls sideways.
 const ANSWER_COLUMN_MIN_WIDTH = 160;
+const ATTRIBUTE_COLUMN_WIDTH = 128;
 const TAG_COLUMN_WIDTH = 160;
 
 interface Props {
   // The responses loaded so far; more load as the list is scrolled.
   responses: IIdeaData[];
   questions: IFlatCustomField[];
+  /** What Auto-tag found out, offered as columns. */
+  attributeColumns: AiAttributeColumn[];
   columns: string[];
   onChangeColumns: (columns: string[]) => void;
   sort: Sort;
@@ -56,6 +63,7 @@ interface Props {
 const ResponseTable = ({
   responses,
   questions,
+  attributeColumns,
   columns,
   onChangeColumns,
   sort,
@@ -74,6 +82,9 @@ const ResponseTable = ({
   const localize = useLocalize();
   const shownQuestions = questions.filter((question) =>
     columns.includes(question.key)
+  );
+  const shownAttributes = attributeColumns.filter((column) =>
+    columns.includes(column)
   );
   const shownTagColumns = TAG_COLUMNS.filter((column) =>
     columns.includes(column)
@@ -129,6 +140,7 @@ const ResponseTable = ({
         addColumn={
           <QuestionColumnsMenu
             questions={questions}
+            attributeColumns={attributeColumns}
             columns={columns}
             onChange={onChangeColumns}
           />
@@ -158,6 +170,16 @@ const ResponseTable = ({
                 ? autoTagMessages.autoTags
                 : inputManagerMessages.tagsColumn
             )}
+          </ColumnHeader>
+        ))}
+        {shownAttributes.map((column) => (
+          <ColumnHeader
+            key={column}
+            id={column}
+            defaultWidth={ATTRIBUTE_COLUMN_WIDTH}
+            showChevron={false}
+          >
+            {formatMessage(AI_ATTRIBUTE_LABELS[column])}
           </ColumnHeader>
         ))}
         {shownQuestions.map((question) => (
@@ -194,6 +216,7 @@ const ResponseTable = ({
             index={index}
             response={response}
             columns={shownQuestions}
+            attributeColumns={shownAttributes}
             tagColumns={shownTagColumns}
             active={response.id === openResponseId}
             onOpen={() => onOpen(response.id)}

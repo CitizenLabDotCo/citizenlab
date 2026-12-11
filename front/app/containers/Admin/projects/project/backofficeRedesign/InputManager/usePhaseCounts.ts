@@ -27,6 +27,9 @@ const combine = (
     assignee_id,
     channel,
     likely_spam,
+    sentiment,
+    language,
+    controversial,
   } = counts.data.attributes;
   const byAssignee = assignee_id && {
     ...assignee_id,
@@ -43,6 +46,7 @@ const combine = (
     },
     byAssignee,
     byChannel: channel,
+    aiAttributes: sentiment && { sentiment, language, controversial },
     awaiting: awaiting.data.attributes.total,
     contentWarnings: warnings?.data.attributes.total,
     likelySpam: likely_spam,

@@ -30,6 +30,10 @@ class InputTopicPolicy < ApplicationPolicy
     update?
   end
 
+  def merge?
+    update?
+  end
+
   def show?
     record.publicly_visible? || can_moderate?(record.project)
   end

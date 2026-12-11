@@ -261,6 +261,76 @@ resource 'InputTopics' do
         expect { InputTopic.find(id) }.to raise_error(ActiveRecord::RecordNotFound)
         expect(InputTopic.count).to eq(old_count - 1)
       end
+
+      context 'with a subtopic' do
+        let(:parent) { create(:input_topic, project: project) }
+        let(:input_topic) { create(:input_topic, project: project, parent:) }
+
+        example 'Delete a subtopic: its inputs move to the parent, keeping who tagged them', document: false do
+          by_ai = create(:idea, project: project)
+          by_resident = create(:idea, project: project)
+          IdeasInputTopic.create!(idea: by_ai, input_topic:, auto_tagging_method: 'nlp_topic')
+          IdeasInputTopic.create!(idea: by_resident, input_topic:, source: 'resident')
+
+          do_request
+          assert_status(200)
+          expect(parent.ideas_input_topics.to_h { |tagging| [tagging.idea_id, [tagging.source, tagging.auto_tagging_method]] })
+            .to eq(by_ai.id => %w[ai nlp_topic], by_resident.id => ['resident', nil])
+        end
+      end
+    end
+  end
+
+  context 'when merging tags' do
+    let(:moderator) { create(:project_moderator, projects: [project]) }
+    let(:input_topic) { create(:input_topic, project: project) }
+    let(:into) { create(:input_topic, project: project) }
+    let(:id) { input_topic.id }
+    let(:into_id) { into.id }
+    let(:idea) { create(:idea, project: project) }
+
+    before do
+      header_token_for moderator
+      IdeasInputTopic.create!(idea:, input_topic:, source: 'resident')
+    end
+
+    post 'web_api/v1/input_topics/:id/merge' do
+      with_options scope: :input_topic do
+        parameter :into_id, 'The tag of the same project to merge this one into. Its taggings move there, keeping who set them, and this tag is deleted.', required: true
+      end
+
+      example_request 'Merge a tag into another' do
+        assert_status 200
+        expect(response_data[:id]).to eq into.id
+        expect(InputTopic.exists?(input_topic.id)).to be false
+        expect(into.ideas_input_topics.map { |tagging| [tagging.idea_id, tagging.source] }).to eq [[idea.id, 'resident']]
+      end
+
+      context 'with a tag of another project' do
+        let(:into) { create(:input_topic) }
+
+        example_request '[error] Merge into a tag of another project', document: false do
+          assert_status 401
+          expect(InputTopic.exists?(input_topic.id)).to be true
+        end
+      end
+
+      context 'with a tag that has child tags' do
+        before { create(:input_topic, project: project, parent: input_topic) }
+
+        example_request '[error] Merge a tag with child tags' do
+          assert_status 422
+          expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'has_children'
+        end
+      end
+
+      context 'for a resident' do
+        before { header_token_for create(:user) }
+
+        example_request '[error] Merge without moderating the project', document: false do
+          assert_status 401
+        end
+      end
     end
   end
 
