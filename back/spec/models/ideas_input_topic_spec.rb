@@ -7,6 +7,16 @@ RSpec.describe IdeasInputTopic do
     end
   end
 
+  describe 'scopes' do
+    let!(:manual) { create(:ideas_input_topic) }
+    let!(:auto) { create(:ideas_input_topic, auto_tagging_method: 'nlp_topic') }
+
+    it 'splits taggings set by hand from taggings set by Auto-tag' do
+      expect(described_class.manual).to eq [manual]
+      expect(described_class.auto).to eq [auto]
+    end
+  end
+
   describe '#enfore_clean_topic_hierarchy callback' do
     let(:project) { create(:project) }
     let(:idea) { create(:idea, project: project) }

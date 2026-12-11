@@ -43,7 +43,7 @@ module Analysis
     # The examples of "by example" are the inputs a manager tagged by hand.
     def self.add_examples!(tags, topics, analysis)
       tags.zip(topics).each do |tag, topic|
-        input_ids = topic.ideas_input_topics.where(auto_tagging_method: nil).where(idea_id: analysis.inputs.select(:id)).pluck(:idea_id)
+        input_ids = topic.ideas_input_topics.manual.where(idea_id: analysis.inputs.select(:id)).pluck(:idea_id)
         (input_ids - tag.taggings.pluck(:input_id)).each { |input_id| Tagging.create!(tag:, input_id:) }
       end
     end

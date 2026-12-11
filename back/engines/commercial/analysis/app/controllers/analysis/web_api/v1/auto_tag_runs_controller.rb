@@ -30,7 +30,7 @@ module Analysis
           if AutoTagService::LABEL_METHODS.include?(auto_tagging_method) && topics.empty?
             return error(:topic_ids, :blank)
           end
-          if auto_tagging_method == 'few_shot_classification' && topics.any? { |topic| !topic.ideas_input_topics.exists?(auto_tagging_method: nil) }
+          if auto_tagging_method == 'few_shot_classification' && topics.any? { |topic| !topic.ideas_input_topics.manual.exists? }
             return error(:topic_ids, :no_examples)
           end
 
