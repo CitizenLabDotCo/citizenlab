@@ -35,3 +35,11 @@ export const toListItems = <T>(
     )
     .slice(0, max);
 };
+
+// A whole percentage from 0 to 100. Anything else stored (text, out of range) is read as the
+// nearest valid one, or 0.
+export const toPercent = (value: unknown) => {
+  const number = typeof value === 'string' ? Number(value) : value;
+  if (typeof number !== 'number' || !Number.isFinite(number)) return 0;
+  return Math.round(Math.min(100, Math.max(0, number)));
+};

@@ -33,6 +33,10 @@ module ContentBuilder
         'ThemedWaysToParticipate' => {
           'multilocs' => %w[eyebrowMultiloc titleMultiloc titleHighlightMultiloc],
           'enums' => { 'colorScheme' => COLOR_SCHEMES }
+        },
+        'ThemedCityAmbitions' => {
+          'multilocs' => %w[eyebrowMultiloc titleMultiloc titleHighlightMultiloc introMultiloc footnoteMultiloc],
+          'enums' => { 'colorScheme' => COLOR_SCHEMES }
         }
       }.freeze
     end

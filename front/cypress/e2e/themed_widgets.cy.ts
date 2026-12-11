@@ -46,6 +46,12 @@ const WAYS = [
   { id: 'way-3', titleMultiloc: { en: 'Take a survey' } },
 ];
 
+const AMBITIONS = [
+  { id: 'ambition-1', titleMultiloc: { en: 'Carbon neutral' }, progress: 48 },
+  { id: 'ambition-2', titleMultiloc: { en: 'Parks for all' }, progress: 140 },
+  { id: 'ambition-3', titleMultiloc: { en: 'Safe routes' }, progress: '20' },
+];
+
 const PAIRS = [
   {
     id: 'pair-1',
@@ -85,6 +91,11 @@ const THEMED_WIDGETS = [
     name: 'ThemedWaysToParticipate',
     dataCy: 'e2e-themed-ways-to-participate',
     props: { ways: WAYS },
+  },
+  {
+    name: 'ThemedCityAmbitions',
+    dataCy: 'e2e-themed-city-ambitions',
+    props: { ambitions: AMBITIONS },
   },
 ] as const;
 
@@ -868,6 +879,37 @@ describe('Themed widgets', () => {
         'href',
         'https://example.org/b'
       );
+    });
+  });
+
+  describe('City ambitions', () => {
+    const ambitions = {
+      name: 'ThemedCityAmbitions',
+      props: {
+        titleMultiloc: { en: 'What the city promised' },
+        ambitions: AMBITIONS,
+      },
+    };
+
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
+      it(`renders its commitments in the ${widgetTheme} theme, progress clamped to 100`, () => {
+        if (!project) throw new Error('project not created');
+
+        stubThemedWidgets({ widgetTheme });
+        cy.apiUpdateProjectPageLayout(
+          project.id,
+          projectLayout(text, ambitions)
+        );
+        cy.visit(`/projects/${project.slug}`);
+        cy.get(`[data-cy="e2e-themed-city-ambitions-${widgetTheme}"]`)
+          .should('be.visible')
+          .within(() => {
+            cy.get('li').should('have.length', 3);
+            cy.contains('li', 'Carbon neutral').should('contain', '48%');
+            cy.contains('li', 'Parks for all').should('contain', '100%');
+            cy.contains('li', 'Safe routes').should('contain', '20%');
+          });
+      });
     });
   });
 });

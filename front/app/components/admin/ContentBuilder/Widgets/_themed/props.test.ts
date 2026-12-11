@@ -1,4 +1,9 @@
-import { optionalMultiloc, optionalString, toListItems } from './props';
+import {
+  optionalMultiloc,
+  optionalString,
+  toListItems,
+  toPercent,
+} from './props';
 
 describe('optionalMultiloc', () => {
   it('keeps a multiloc', () => {
@@ -77,5 +82,25 @@ describe('toListItems', () => {
 
   it('reads a value that is not a list as an empty list', () => {
     expect(toListItems({ id: 'a' }, 4, read)).toEqual([]);
+  });
+});
+
+describe('toPercent', () => {
+  it('keeps a whole percentage', () => {
+    expect(toPercent(48)).toBe(48);
+  });
+
+  it('clamps to 0 to 100 and rounds', () => {
+    expect(toPercent(140)).toBe(100);
+    expect(toPercent(-5)).toBe(0);
+    expect(toPercent(33.6)).toBe(34);
+  });
+
+  it('reads a number typed as text, and anything else as 0', () => {
+    expect(toPercent('62')).toBe(62);
+    expect(toPercent('')).toBe(0);
+    expect(toPercent('abc')).toBe(0);
+    expect(toPercent(undefined)).toBe(0);
+    expect(toPercent(Number.NaN)).toBe(0);
   });
 });

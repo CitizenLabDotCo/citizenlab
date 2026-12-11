@@ -164,6 +164,22 @@ class McpServer::LayoutWidgets
         theme, as ThemedDivider is: send no theme or size. colorScheme as for
         ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
     DOC
+    'ThemedCityAmbitions' => <<~DOC,
+      ThemedCityAmbitions — the city's commitments and how far each has got, one of the
+        themed widgets.
+        props: {"eyebrowMultiloc":{...},"titleMultiloc":{...},"titleHighlightMultiloc":{...},
+        "introMultiloc":{...},"footnoteMultiloc":{...},
+        "colorScheme":"light"|"soft"|"dark"|"accent",
+        "ambitions":[{"id":"<any unique string>","titleMultiloc":{...},
+        "descriptionMultiloc":{...},"statusMultiloc":{...},"progress":48}]}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedCityAmbitions.cityAmbitionsTitle","defaultMessage":"City ambitions"}}
+        Three to five commitments; more are not drawn. progress is a whole percentage from 0
+        to 100, typed by an admin (other values are clamped). statusMultiloc is free text,
+        such as "On track". A commitment without a title is not drawn. titleHighlightMultiloc
+        is the title's last words, highlighted in the theme's style. Drawn in the platform's
+        widget theme, as ThemedDivider is: send no theme or size. colorScheme as for
+        ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.

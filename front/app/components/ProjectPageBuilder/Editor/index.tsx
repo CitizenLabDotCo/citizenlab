@@ -16,6 +16,7 @@ import ImageMultiloc from 'components/admin/ContentBuilder/Widgets/ImageMultiloc
 import ImageTextCards from 'components/admin/ContentBuilder/Widgets/ImageTextCards';
 import PageLink from 'components/admin/ContentBuilder/Widgets/PageLink';
 import TextMultiloc from 'components/admin/ContentBuilder/Widgets/TextMultiloc';
+import ThemedCityAmbitions from 'components/admin/ContentBuilder/Widgets/ThemedCityAmbitions';
 import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
 import ThemedFaq from 'components/admin/ContentBuilder/Widgets/ThemedFaq';
 import ThemedHowItWorks from 'components/admin/ContentBuilder/Widgets/ThemedHowItWorks';
@@ -64,6 +65,7 @@ const Editor = ({ onNodesChange, isPreview, children }: EditorProps) => {
           WhiteSpace,
           ThemedDivider,
           ThemedImpactStats,
+          ThemedCityAmbitions,
           ThemedWaysToParticipate,
           ThemedStoryOfTheMonth,
           ThemedFaq,

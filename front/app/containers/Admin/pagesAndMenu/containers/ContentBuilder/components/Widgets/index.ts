@@ -50,6 +50,9 @@ import Selection, {
 import Spotlight, {
   spotlightTitle,
 } from 'components/admin/ContentBuilder/Widgets/Spotlight';
+import ThemedCityAmbitions, {
+  themedCityAmbitionsTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedCityAmbitions';
 import ThemedDivider, {
   themedDividerTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
@@ -120,6 +123,7 @@ export const WIDGETS = {
   EventsList,
   ThemedDivider,
   ThemedImpactStats,
+  ThemedCityAmbitions,
   ThemedWaysToParticipate,
   ThemedStoryOfTheMonth,
   ThemedFaq,
@@ -174,6 +178,7 @@ export const WIDGET_TITLES: Record<WidgetName, MessageDescriptor> = {
   EventsList: eventsListTitle,
   ThemedDivider: themedDividerTitle,
   ThemedImpactStats: themedImpactStatsTitle,
+  ThemedCityAmbitions: themedCityAmbitionsTitle,
   ThemedWaysToParticipate: themedWaysToParticipateTitle,
   ThemedStoryOfTheMonth: themedStoryOfTheMonthTitle,
   ThemedFaq: themedFaqTitle,
