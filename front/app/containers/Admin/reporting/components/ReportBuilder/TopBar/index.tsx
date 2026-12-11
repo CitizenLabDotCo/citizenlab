@@ -96,8 +96,9 @@ const ContentBuilderTopBar = ({
   const [versionHistoryOpened, setVersionHistoryOpened] = useState(false);
   const [refreshedAt, setRefreshedAt] = useState(dataRefreshedAt);
   const [refreshFailed, setRefreshFailed] = useState(false);
+  const [repairing, setRepairing] = useState(false);
   const { query } = useEditor();
-  const watchForRepairedCharts = useRepairedCharts(reportId);
+  const repairedCharts = useRepairedCharts(reportId);
   const { save, isPending } = useReportSave();
   const { mutate: refreshSnapshots, isPending: isRefreshing } =
     useRefreshSnapshots();
@@ -158,10 +159,28 @@ const ContentBuilderTopBar = ({
     refreshSnapshots(
       { layoutId },
       {
-        onSuccess: ({ data }) => setRefreshedAt(data.attributes.executed_at),
+        onSuccess: ({ data: { attributes } }) => {
+          if (attributes.repairing) {
+            // The button stays pending until the repaired charts are in the
+            // editor, and then the refresh is done again.
+            setRepairing(true);
+            repairedCharts.watch({
+              onRepaired: handleRefreshData,
+              onGiveUp: () => {
+                setRepairing(false);
+                setRefreshFailed(true);
+              },
+            });
+            return;
+          }
+
+          repairedCharts.stop();
+          setRepairing(false);
+          setRefreshedAt(attributes.executed_at);
+        },
         onError: () => {
-          setRefreshFailed(true);
-          watchForRepairedCharts();
+          // Another chart may still be under repair: keep waiting for it.
+          if (!repairedCharts.isWatching()) setRefreshFailed(true);
         },
       }
     );
@@ -404,14 +423,14 @@ const ContentBuilderTopBar = ({
                   px="12px"
                   py="8px"
                   onClick={handleRefreshData}
-                  disabled={isRefreshing}
-                  processing={isRefreshing}
+                  disabled={isRefreshing || repairing}
+                  processing={isRefreshing || repairing}
                 >
                   {formatMessage(messages.refreshData)}
                 </Button>
               </div>
             </Tooltip>
-            {refreshFailed && !isRefreshing && (
+            {refreshFailed && !isRefreshing && !repairing && (
               <Text m="0" fontSize="s" color="error">
                 {formatMessage(messages.refreshDataError)}
               </Text>

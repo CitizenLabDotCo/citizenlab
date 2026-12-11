@@ -53,7 +53,8 @@ module ContentBuilder
         # decides which data it shows from now on.
         #
         # When a query no longer runs, nothing is replaced. For a report, each chart
-        # whose query is itself at fault is queued for repair.
+        # whose query is itself at fault is queued for repair, and the answer says
+        # +repairing+: the client refreshes again once the repairs are saved.
         def refresh
           layout = Layout.find(params[:layout_id])
           authorize_editing(layout)
@@ -61,7 +62,10 @@ module ContentBuilder
 
           answers, failures = run_each(queries_of(layout), query_scope(layout, current_user))
           if failures.any?
-            enqueue_repairs(report, layout, failures) if report && CustomBlockPolicy.feature_activated?
+            if report && CustomBlockPolicy.feature_activated? && enqueue_repairs(report, layout, failures)
+              return render json: refresh_json(layout, repairing: true)
+            end
+
             return render json: { errors: { base: [failures.values.first.slice(:error, :detail)] } },
               status: :unprocessable_entity
           end
@@ -75,16 +79,20 @@ module ContentBuilder
           end
           ReportBuilder::SideFxReportService.new.after_refresh_data(report, current_user) if report && answers.any?
 
-          render json: {
-            data: {
-              id: layout.id,
-              type: 'query_snapshot_refresh',
-              attributes: { refreshed: answers.size, executed_at: answers.any? ? executed_at : nil }
-            }
-          }
+          render json: refresh_json(layout, refreshed: answers.size, executed_at: answers.any? ? executed_at : nil)
         end
 
         private
+
+        def refresh_json(layout, refreshed: 0, executed_at: nil, repairing: false)
+          {
+            data: {
+              id: layout.id,
+              type: 'query_snapshot_refresh',
+              attributes: { refreshed: refreshed, executed_at: executed_at, repairing: repairing }
+            }
+          }
+        end
 
         # LayoutPolicy only knows the content types UserRoleService#can_moderate? knows,
         # which does not include reports; a report says for itself who may read it and
@@ -169,20 +177,21 @@ module ContentBuilder
         end
 
         # Queues a repair of each placed chart that runs an outdated query.
+        # @return [Boolean] whether a repair was queued.
         def enqueue_repairs(report, layout, failures)
           outdated = failures.select { |_sql, failure| failure[:outdated] }
 
-          CustomBlockVersion.where(id: layout.placed_version_ids).find_each do |version|
+          CustomBlockVersion.where(id: layout.placed_version_ids).to_a.count do |version|
             sql = version.queries.find { |query| outdated.key?(query) }
-            next if sql.nil?
+            next false if sql.nil?
 
             ReportBuilder::RepairBlockJob.perform_once(
               report, version,
               failure: "This query of the chart no longer runs:\n#{sql}\n\n" \
                        "The database answered:\n#{outdated[sql][:detail]}",
               author: current_user
-            )
-          end
+            ).present?
+          end.positive?
         end
 
         def normalized(query)

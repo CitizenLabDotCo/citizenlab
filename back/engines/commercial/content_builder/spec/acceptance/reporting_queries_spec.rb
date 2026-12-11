@@ -389,12 +389,14 @@ resource 'ReportingQueries' do
           allow(McpServer::ReportingQueryRunner).to receive(:run).and_raise(failure)
         end
 
-        example '[error] Start a repair of the chart, as the user who refreshed', document: false do
+        example 'Start a repair of the chart, as the user who refreshed, and say so' do
           expect { do_request }
             .to have_enqueued_job(ReportBuilder::RepairBlockJob)
             .with(report, broken, failure: a_string_including(snapshot.sql, 'column "week" does not exist'), author: an_instance_of(User))
             .exactly(:once)
-          assert_status 422
+          assert_status 200
+          expect(response_data[:attributes]).to eq(refreshed: 0, executed_at: nil, repairing: true)
+          expect(snapshot.reload.executed_at).to be < 1.minute.ago
         end
 
         # A repair would rewrite a chart that is not broken.
@@ -402,18 +404,20 @@ resource 'ReportingQueries' do
           allow(failure).to receive(:cause).and_return(PG::QueryCanceled.new('canceling statement due to statement timeout'))
 
           expect { do_request }.not_to have_enqueued_job(ReportBuilder::RepairBlockJob)
+          assert_status 422
         end
 
         example '[error] Start one repair however often the data is refreshed', document: false do
           expect { 2.times { do_request } }.to have_enqueued_job(ReportBuilder::RepairBlockJob).exactly(:once)
+          assert_status 422
         end
 
         # A stale editor saved the broken pin back after a repair, which dropped its answer.
-        example '[error] Start a repair of a chart that holds no stored answer', document: false do
+        example 'Start a repair of a chart that holds no stored answer', document: false do
           snapshot.destroy!
 
           expect { do_request }.to have_enqueued_job(ReportBuilder::RepairBlockJob).exactly(:once)
-          assert_status 422
+          assert_status 200
         end
 
         example '[error] Start no repair when the database refuses access to the view', document: false do
@@ -429,7 +433,7 @@ resource 'ReportingQueries' do
           expect { do_request }.not_to have_enqueued_job(ReportBuilder::RepairBlockJob)
         end
 
-        example '[error] Start a repair when the query is refused whoever asks', document: false do
+        example 'Start a repair when the query is refused whoever asks', document: false do
           allow(McpServer::ReportingQueryRunner).to receive(:run)
             .and_raise(McpServer::ReportingQueryRunner::Rejected, 'unknown view')
           allow(McpServer::ReportingQueryRunner).to receive(:validate!)
