@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { MessageDescriptor } from 'react-intl';
-import { v4 as uuidv4 } from 'uuid';
 
 import useAppConfigurationLocales, {
   createMultiloc,
@@ -11,26 +10,26 @@ import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableE
 import ThemedImpactStats, {
   themedImpactStatsTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
-import { FIGURE_LABELS } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/figures';
+import {
+  DEFAULT_SUBLINES,
+  FIGURE_LABELS,
+} from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/figures';
 import impactStatsMessages from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/messages';
-import { LiveStat } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/types';
+import {
+  Metric,
+  Stat,
+} from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/types';
 
 import { useIntl } from 'utils/cl-intl';
 import useFormatMessageWithLocale from 'utils/cl-intl/useFormatMessageWithLocale';
 
-// Each default figure comes with a sub-line in the design's voice.
-const DEFAULT_FIGURES = [
-  {
-    figure: 'participants',
-    subline: impactStatsMessages.defaultSublineParticipants,
-  },
-  { figure: 'ideas', subline: impactStatsMessages.defaultSublineIdeas },
-  { figure: 'comments', subline: impactStatsMessages.defaultSublineComments },
-  {
-    figure: 'events_held',
-    subline: impactStatsMessages.defaultSublineEventsHeld,
-  },
-] as const;
+// The design's default figures, each with its default sub-line.
+const DEFAULT_FIGURES: Metric[] = [
+  'participants',
+  'ideas',
+  'projects_open',
+  'inputs_accepted',
+];
 
 const ThemedImpactStatsElement = () => {
   const { formatMessage } = useIntl();
@@ -46,15 +45,14 @@ const ThemedImpactStatsElement = () => {
       formatMessageWithLocale(locale, message)
     );
 
-  const defaultStats: LiveStat[] = DEFAULT_FIGURES.map(
-    ({ figure, subline }) => ({
-      id: uuidv4(),
-      source: 'live',
+  const defaultStats: Stat[] = DEFAULT_FIGURES.map((figure) => {
+    const subline = DEFAULT_SUBLINES[figure];
+    return {
       figure,
       labelMultiloc: toMultiloc(FIGURE_LABELS[figure]),
-      sublineMultiloc: toMultiloc(subline),
-    })
-  );
+      sublineMultiloc: subline && toMultiloc(subline),
+    };
+  });
 
   return (
     <DraggableElement

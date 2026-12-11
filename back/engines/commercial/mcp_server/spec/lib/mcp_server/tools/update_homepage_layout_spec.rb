@@ -121,7 +121,7 @@ describe McpServer::Tools::UpdateHomepageLayout do
       SettingsService.new.activate_feature!('themed_widgets')
       root = layout.craftjs_json['ROOT'].merge('nodes' => %w[HOMEPAGEBANNER PROJECTS STATS])
       props = {
-        'stats' => [{ 'id' => 'S1', 'source' => 'live', 'figure' => 'participants' }]
+        'stats' => [{ 'figure' => 'participants' }, { 'figure' => 'inputs_accepted' }]
       }
 
       response = run(nodes: { 'ROOT' => root, 'STATS' => craftjs_node('ThemedImpactStats', parent: 'ROOT', props: props) })

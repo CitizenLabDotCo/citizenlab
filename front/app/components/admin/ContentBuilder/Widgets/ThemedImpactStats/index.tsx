@@ -27,7 +27,6 @@ import ImpactStatsView from './ImpactStatsView';
 import { ViewStat } from './layout';
 import messages from './messages';
 import Settings from './Settings';
-import useStatusTitles from './Settings/useStatusTitles';
 import { ThemedImpactStatsProps } from './types';
 
 // The figures are always the whole platform's, whatever page the widget is on.
@@ -57,16 +56,7 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
     (multiloc && localize(multiloc)) || undefined;
 
   const allStats = toStats(stats);
-  const needsFigures = allStats.some((stat) => stat.source === 'live');
-  // A status count with no label of its own is named after its status.
-  const statusTitles = useStatusTitles(
-    allStats.some(
-      (stat) =>
-        stat.source === 'live' &&
-        stat.figure === 'inputs_by_status' &&
-        !text(stat.labelMultiloc)
-    )
-  );
+  const needsFigures = allStats.length > 0;
   const {
     data: figures,
     error,
@@ -83,34 +73,15 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
   const problem = error && !figures ? toImpactStatsProblem(error) : undefined;
   const attributes = figures?.data.attributes;
 
-  const viewStats = allStats.flatMap((stat): ViewStat[] => {
-    if (stat.source === 'typed') {
-      return [
-        {
-          key: stat.id,
-          figure: formatNumber(stat.value),
-          suffix: stat.suffix || undefined,
-          label: text(stat.labelMultiloc),
-          subline: text(stat.sublineMultiloc),
-        },
-      ];
-    }
-    if (!attributes) return [];
-    return [
-      {
-        key: stat.id,
-        figure: formatNumber(liveValue(stat, attributes)),
-        suffix: stat.suffix || undefined,
+  const viewStats: ViewStat[] = attributes
+    ? allStats.map((stat) => ({
+        key: stat.figure,
+        figure: formatNumber(liveValue(stat.figure, attributes)),
         label:
-          text(stat.labelMultiloc) ??
-          (stat.figure === 'inputs_by_status'
-            ? text(statusTitles?.[stat.statusCode])
-            : undefined) ??
-          formatMessage(FIGURE_LABELS[stat.figure]),
+          text(stat.labelMultiloc) ?? formatMessage(FIGURE_LABELS[stat.figure]),
         subline: text(stat.sublineMultiloc),
-      },
-    ];
-  });
+      }))
+    : [];
 
   // Why visitors do not see the widget, said in the builder only.
   const content = problem ? (
@@ -124,7 +95,7 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
   ) : viewStats.length === 0 ? (
     inEditor && (
       <WidgetPlaceholder iconName="chart-bar">
-        {formatMessage(messages.noStats)}
+        {formatMessage(messages.noMetrics)}
       </WidgetPlaceholder>
     )
   ) : (

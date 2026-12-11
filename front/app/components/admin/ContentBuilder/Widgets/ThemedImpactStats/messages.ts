@@ -13,10 +13,6 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.ideas',
     defaultMessage: 'Ideas',
   },
-  proposals: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.proposals',
-    defaultMessage: 'Proposals',
-  },
   surveyResponses: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.surveyResponses',
     defaultMessage: 'Survey responses',
@@ -53,9 +49,9 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.inputsWithOfficialResponse',
     defaultMessage: 'Inputs with an official response',
   },
-  inputsWithStatus: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.inputsWithStatus',
-    defaultMessage: 'Inputs with a status',
+  inputsAccepted: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.inputsAccepted',
+    defaultMessage: 'Inputs accepted',
   },
   defaultEyebrow: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultEyebrow',
@@ -85,14 +81,18 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultSublineEventsHeld',
     defaultMessage: 'and more to come',
   },
+  defaultSublineProjectsOpen: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultSublineProjectsOpen',
+    defaultMessage: 'join one today',
+  },
+  defaultSublineInputsAccepted: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultSublineInputsAccepted',
+    defaultMessage: 'so far',
+  },
   defaultFootnote: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.defaultFootnote',
     defaultMessage:
       'Figures from the {orgName} platform, updated continuously.',
-  },
-  noStats: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.noStats',
-    defaultMessage: 'Add a stat to show this widget.',
   },
   featureOff: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.featureOff',
@@ -124,42 +124,6 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.footnote',
     defaultMessage: 'Footnote',
   },
-  stats: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.stats',
-    defaultMessage: 'Stats',
-  },
-  statNumber: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.statNumber',
-    defaultMessage: 'Stat {number}',
-  },
-  liveSource: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.liveSource',
-    defaultMessage: 'Live figure',
-  },
-  typedSource: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.typedSource',
-    defaultMessage: 'Typed number',
-  },
-  figure: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.figure',
-    defaultMessage: 'Figure',
-  },
-  status: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.status',
-    defaultMessage: 'Status',
-  },
-  number: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.number',
-    defaultMessage: 'Number',
-  },
-  suffix: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.suffix',
-    defaultMessage: 'After the number',
-  },
-  suffixHint: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.suffixHint',
-    defaultMessage: 'Short, such as +. Not translated.',
-  },
   label: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.label',
     defaultMessage: 'Label',
@@ -168,24 +132,28 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.subline',
     defaultMessage: 'Short line under the label',
   },
-  addStat: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.addStat',
-    defaultMessage: 'Add a stat',
+  noMetrics: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.noMetrics',
+    defaultMessage: 'Choose the figures to show this widget.',
   },
-  moveUp: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.moveUp',
-    defaultMessage: 'Move stat {number} up',
+  metrics: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.metrics',
+    defaultMessage: 'Metrics',
   },
-  moveDown: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.moveDown',
-    defaultMessage: 'Move stat {number} down',
+  metricsHint: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.metricsHint',
+    defaultMessage: 'Figures come from your platform and update on their own.',
   },
-  removeStat: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.removeStat',
-    defaultMessage: 'Remove stat {number}',
+  metricsCount: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.metricsCount',
+    defaultMessage: '{count} of {max} selected',
   },
-  liveHint: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.liveHint',
-    defaultMessage: 'Live figures are counted again every few minutes.',
+  metricsAtMax: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.metricsAtMax',
+    defaultMessage: 'Clear one to choose another.',
+  },
+  metricsAtMin: {
+    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.metricsAtMin',
+    defaultMessage: 'The widget needs at least {min}.',
   },
 });

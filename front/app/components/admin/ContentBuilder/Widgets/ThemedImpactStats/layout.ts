@@ -8,7 +8,6 @@ import { ThemeFonts } from '../_themed/fonts';
 export type ViewStat = {
   key: string;
   figure: string;
-  suffix?: string;
   label?: string;
   subline?: string;
 };
@@ -76,7 +75,6 @@ export const figureSize = ({
   row,
   sizing,
   stats,
-  suffixScale,
 }: {
   // The measured width of the list of cards; 0 before it is measured.
   listWidth: number;
@@ -88,18 +86,12 @@ export const figureSize = ({
   row: boolean;
   sizing: FigureSizing;
   stats: ViewStat[];
-  suffixScale: number;
 }) => {
   if (listWidth === 0) return `${sizing.min}px`;
 
   const card = (listWidth - (columns - 1) * gap) / columns;
   const proportional = fluidValue(sizing.min, sizing.share, sizing.max, card);
   const room = (card - 2 * padding) * (row ? 0.5 : 1);
-  const longest = Math.max(
-    ...stats.map(
-      ({ figure, suffix }) =>
-        figure.length + (suffix?.length ?? 0) * suffixScale
-    )
-  );
+  const longest = Math.max(...stats.map(({ figure }) => figure.length));
   return `${Math.min(proportional, room / (longest * DIGIT_WIDTH))}px`;
 };

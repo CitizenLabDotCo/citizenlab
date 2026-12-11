@@ -64,7 +64,6 @@ const Friendly = ({
     row: single,
     sizing: FIGURES,
     stats,
-    suffixScale: 0.4,
   });
 
   return (
@@ -147,8 +146,6 @@ const Friendly = ({
             >
               <Figure
                 figure={stat.figure}
-                suffix={stat.suffix}
-                suffixScale={0.4}
                 textStyle={{
                   font: fonts.display,
                   size: figureFontSize,

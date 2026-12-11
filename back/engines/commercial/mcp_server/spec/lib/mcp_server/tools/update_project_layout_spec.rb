@@ -258,8 +258,8 @@ describe McpServer::Tools::UpdateProjectLayout do
 
           it 'adds a ThemedImpactStats with its stats to the page body' do
             stats = [
-              { 'id' => 'S1', 'source' => 'live', 'figure' => 'inputs_by_status', 'statusCode' => 'accepted' },
-              { 'id' => 'S2', 'source' => 'typed', 'value' => 2400, 'suffix' => '+' }
+              { 'figure' => 'participants', 'labelMultiloc' => { 'en' => 'Residents taking part' } },
+              { 'figure' => 'inputs_accepted' }
             ]
             impact = craftjs_node(
               'ThemedImpactStats',

@@ -4,14 +4,14 @@ import { Multiloc } from 'typings';
 import { IImpactStatsAttributes } from 'api/impact_stats/types';
 
 import messages from './messages';
-import { LiveFigure, LiveStat, Stat, StatusCode } from './types';
+import { Metric, Stat } from './types';
 
-// Every figure the endpoint counts, with the label a stat gets by default. A Record, so a
-// figure added to the type but not here does not compile.
-export const FIGURE_LABELS: Record<LiveFigure, MessageDescriptor> = {
+// Each figure an admin can tick, with the label a stat gets by default, in the order the
+// settings list them and the widget draws them. A Record, so a figure added to the type but
+// not here does not compile.
+export const FIGURE_LABELS: Record<Metric, MessageDescriptor> = {
   participants: messages.participants,
   ideas: messages.ideas,
-  proposals: messages.proposals,
   survey_responses: messages.surveyResponses,
   comments: messages.comments,
   online_votes: messages.onlineVotes,
@@ -20,32 +20,30 @@ export const FIGURE_LABELS: Record<LiveFigure, MessageDescriptor> = {
   event_registrations: messages.eventRegistrations,
   projects_open: messages.projectsOpen,
   projects_finished: messages.projectsFinished,
+  inputs_accepted: messages.inputsAccepted,
   inputs_with_official_response: messages.inputsWithOfficialResponse,
-  inputs_by_status: messages.inputsWithStatus,
 };
 
-export const LIVE_FIGURES = Object.keys(FIGURE_LABELS).filter(
-  (key): key is LiveFigure => key in FIGURE_LABELS
+export const METRICS = Object.keys(FIGURE_LABELS).filter(
+  (key): key is Metric => key in FIGURE_LABELS
 );
 
-const STATUS_CODES: Record<StatusCode, true> = {
-  proposed: true,
-  viewed: true,
-  under_consideration: true,
-  accepted: true,
-  rejected: true,
-  implemented: true,
-  threshold_reached: true,
-  expired: true,
-  answered: true,
-  ineligible: true,
+// The sub-line a stat gets when its figure is ticked. Figures with none start without one.
+export const DEFAULT_SUBLINES: Partial<Record<Metric, MessageDescriptor>> = {
+  participants: messages.defaultSublineParticipants,
+  ideas: messages.defaultSublineIdeas,
+  comments: messages.defaultSublineComments,
+  events_held: messages.defaultSublineEventsHeld,
+  projects_open: messages.defaultSublineProjectsOpen,
+  inputs_accepted: messages.defaultSublineInputsAccepted,
 };
 
-export const isStatusCode = (value: unknown): value is StatusCode =>
-  typeof value === 'string' &&
-  Object.prototype.hasOwnProperty.call(STATUS_CODES, value);
+// The settings keep between two and four ticked, as the design does: fewer looks empty, and
+// more would squeeze the cards too narrow.
+export const MIN_STATS = 2;
+export const MAX_STATS = 4;
 
-const isLiveFigure = (value: unknown): value is LiveFigure =>
+const isMetric = (value: unknown): value is Metric =>
   typeof value === 'string' &&
   Object.prototype.hasOwnProperty.call(FIGURE_LABELS, value);
 
@@ -61,53 +59,28 @@ const optionalMultiloc = (value: unknown) =>
 
 // Layouts can be written by the MCP server or by hand, so a stat is checked before it is
 // drawn. One that is not a stat is skipped rather than breaking the page.
-export const toStat = (value: unknown): Stat | null => {
-  if (!isRecord(value) || typeof value.id !== 'string') return null;
+export const toStat = (value: unknown): Stat | null =>
+  isRecord(value) && isMetric(value.figure)
+    ? {
+        figure: value.figure,
+        labelMultiloc: optionalMultiloc(value.labelMultiloc),
+        sublineMultiloc: optionalMultiloc(value.sublineMultiloc),
+      }
+    : null;
 
-  const texts = {
-    id: value.id,
-    labelMultiloc: optionalMultiloc(value.labelMultiloc),
-    sublineMultiloc: optionalMultiloc(value.sublineMultiloc),
-    suffix: typeof value.suffix === 'string' ? value.suffix : undefined,
-  };
-
-  if (value.source === 'typed') {
-    return typeof value.value === 'number' && Number.isFinite(value.value)
-      ? { ...texts, source: 'typed', value: value.value }
-      : null;
-  }
-  if (value.source !== 'live' || !isLiveFigure(value.figure)) return null;
-  if (value.figure === 'inputs_by_status') {
-    return isStatusCode(value.statusCode)
-      ? {
-          ...texts,
-          source: 'live',
-          figure: 'inputs_by_status',
-          statusCode: value.statusCode,
-        }
-      : null;
-  }
-  return { ...texts, source: 'live', figure: value.figure };
-};
-
-export const MAX_STATS = 4;
-
-// The settings find a stat by its id, so of two with one id only the first is kept, or an
-// edit would change both. More than MAX_STATS would squeeze the cards too narrow.
+// Each figure once, in the list's order, at most MAX_STATS.
 export const toStats = (value: unknown): Stat[] => {
   if (!Array.isArray(value)) return [];
 
   const stats = value.map(toStat).filter((stat): stat is Stat => stat !== null);
-  return stats
-    .filter(
-      (stat, index) =>
-        stats.findIndex((other) => other.id === stat.id) === index
-    )
-    .slice(0, MAX_STATS);
+  return METRICS.flatMap((metric) => {
+    const stat = stats.find(({ figure }) => figure === metric);
+    return stat ? [stat] : [];
+  }).slice(0, MAX_STATS);
 };
 
 // A status no input has is left out of the answer.
-export const liveValue = (stat: LiveStat, figures: IImpactStatsAttributes) =>
-  stat.figure === 'inputs_by_status'
-    ? figures.inputs_by_status[stat.statusCode] ?? 0
-    : figures[stat.figure];
+export const liveValue = (figure: Metric, figures: IImpactStatsAttributes) =>
+  figure === 'inputs_accepted'
+    ? figures.inputs_by_status.accepted ?? 0
+    : figures[figure];

@@ -37,7 +37,7 @@ const CALM_NEUTRAL = '#f7f6f3';
 type GreyShares = {
   // The eyebrow's text.
   eyebrow: number;
-  // Sub-lines, the footnote, a figure's suffix.
+  // Sub-lines and the footnote.
   small: number;
   // The heading's opening words, when it has a highlighted ending.
   heading: number;

@@ -61,7 +61,6 @@ const Civic = ({
     row: single,
     sizing: FIGURES,
     stats,
-    suffixScale: 0.4,
   });
 
   const eyebrowText = eyebrow && (
@@ -147,8 +146,6 @@ const Civic = ({
             >
               <Figure
                 figure={stat.figure}
-                suffix={stat.suffix}
-                suffixScale={0.4}
                 textStyle={{
                   font: fonts.display,
                   size: figureFontSize,

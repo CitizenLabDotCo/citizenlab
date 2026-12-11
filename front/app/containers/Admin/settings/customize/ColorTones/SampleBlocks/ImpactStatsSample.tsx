@@ -11,8 +11,6 @@ import impactStatsMessages from 'components/admin/ContentBuilder/Widgets/ThemedI
 
 import { useIntl } from 'utils/cl-intl';
 
-import messages from '../messages';
-
 interface Props {
   palette: WidgetPalette;
   widgetTheme: WidgetTheme;
@@ -36,10 +34,9 @@ const ImpactStatsSample = ({ palette, widgetTheme, hasCustomFont }: Props) => {
       label: formatMessage(FIGURE_LABELS.projects_open),
     },
     {
-      key: 'ideas_and_votes',
-      figure: formatNumber(2400),
-      suffix: '+',
-      label: formatMessage(messages.ideasAndVotes),
+      key: 'ideas',
+      figure: formatNumber(1286),
+      label: formatMessage(FIGURE_LABELS.ideas),
     },
   ];
 

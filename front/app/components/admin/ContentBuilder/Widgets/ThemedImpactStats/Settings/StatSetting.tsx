@@ -3,87 +3,26 @@ import React from 'react';
 import {
   Box,
   colors,
-  IconButton,
-  Input,
-  Radio,
-  Select,
   stylingConsts,
   Text,
 } from '@citizenlab/cl2-component-library';
-import { Multiloc } from 'typings';
-
-import useLocalize from 'hooks/useLocalize';
 
 import InputMultilocWithLocaleSwitcher from 'components/UI/InputMultilocWithLocaleSwitcher';
 
 import { useIntl } from 'utils/cl-intl';
 
-import { FIGURE_LABELS, isStatusCode, LIVE_FIGURES } from '../figures';
+import { FIGURE_LABELS } from '../figures';
 import messages from '../messages';
-import { LiveFigure, LiveStat, Stat, StatusCode } from '../types';
-
-import { nextLabel } from './labels';
-import TypedNumberSetting from './TypedNumberSetting';
+import { Stat } from '../types';
 
 interface Props {
   stat: Stat;
-  index: number;
-  count: number;
-  statusTitles: Partial<Record<StatusCode, Multiloc>>;
-  defaultLabel: (stat: LiveStat) => Multiloc | undefined;
   onChange: (stat: Stat) => void;
-  onMove: (offset: -1 | 1) => void;
-  onRemove: () => void;
 }
 
-const StatSetting = ({
-  stat,
-  index,
-  count,
-  statusTitles,
-  defaultLabel,
-  onChange,
-  onMove,
-  onRemove,
-}: Props) => {
+// The texts of one ticked figure. The figure itself comes from the platform.
+const StatSetting = ({ stat, onChange }: Props) => {
   const { formatMessage } = useIntl();
-  const localize = useLocalize();
-  const number = index + 1;
-  const statusCodes = Object.keys(statusTitles).filter(isStatusCode);
-
-  // The label follows a new figure or status unless the admin wrote their own.
-  const toLive = (live: LiveStat) => {
-    const previous = stat.source === 'live' ? defaultLabel(stat) : undefined;
-    const next = defaultLabel(live);
-    onChange({
-      ...live,
-      labelMultiloc: next
-        ? nextLabel(stat.labelMultiloc, previous, next)
-        : stat.labelMultiloc,
-    });
-  };
-
-  const texts = {
-    id: stat.id,
-    labelMultiloc: stat.labelMultiloc,
-    sublineMultiloc: stat.sublineMultiloc,
-    suffix: stat.suffix,
-  };
-
-  const pickFigure = (figure: LiveFigure) => {
-    if (figure !== 'inputs_by_status') {
-      toLive({ ...texts, source: 'live', figure });
-      return;
-    }
-    const statusCode = statusCodes.at(0);
-    if (!statusCode) return;
-    toLive({ ...texts, source: 'live', figure, statusCode });
-  };
-
-  const figureOptions = LIVE_FIGURES.map((figure) => ({
-    value: figure,
-    label: formatMessage(FIGURE_LABELS[figure]),
-  }));
 
   return (
     <Box
@@ -94,131 +33,18 @@ const StatSetting = ({
       border={`1px solid ${colors.divider}`}
       borderRadius={stylingConsts.borderRadius}
     >
-      <Box display="flex" alignItems="center" justifyContent="space-between">
-        <Text m="0" fontWeight="bold">
-          {formatMessage(messages.statNumber, { number })}
-        </Text>
-        <Box display="flex" gap="4px">
-          <IconButton
-            iconName="chevron-up"
-            a11y_buttonActionMessage={formatMessage(messages.moveUp, {
-              number,
-            })}
-            onClick={() => onMove(-1)}
-            disabled={index === 0}
-            iconColor={colors.textSecondary}
-            iconColorOnHover={colors.black}
-          />
-          <IconButton
-            iconName="chevron-down"
-            a11y_buttonActionMessage={formatMessage(messages.moveDown, {
-              number,
-            })}
-            onClick={() => onMove(1)}
-            disabled={index === count - 1}
-            iconColor={colors.textSecondary}
-            iconColorOnHover={colors.black}
-          />
-          <IconButton
-            iconName="delete"
-            a11y_buttonActionMessage={formatMessage(messages.removeStat, {
-              number,
-            })}
-            onClick={onRemove}
-            disabled={count === 1}
-            iconColor={colors.textSecondary}
-            iconColorOnHover={colors.red600}
-          />
-        </Box>
-      </Box>
-
-      <Box>
-        <Radio
-          onChange={() => {
-            if (stat.source !== 'live') pickFigure('participants');
-          }}
-          currentValue={stat.source}
-          id={`impact-stats-${stat.id}-live`}
-          name={`impact-stats-${stat.id}-source`}
-          value="live"
-          label={formatMessage(messages.liveSource)}
-        />
-        <Radio
-          onChange={() => {
-            if (stat.source !== 'typed') {
-              onChange({ ...texts, source: 'typed', value: 0 });
-            }
-          }}
-          currentValue={stat.source}
-          id={`impact-stats-${stat.id}-typed`}
-          name={`impact-stats-${stat.id}-source`}
-          value="typed"
-          label={formatMessage(messages.typedSource)}
-        />
-      </Box>
-
-      {stat.source === 'live' && (
-        <>
-          <Select
-            id={`impact-stats-${stat.id}-figure`}
-            label={formatMessage(messages.figure)}
-            value={stat.figure}
-            options={figureOptions}
-            onChange={(option) => {
-              const figure = LIVE_FIGURES.find((live) => live === option.value);
-              if (figure) pickFigure(figure);
-            }}
-          />
-          {stat.figure === 'inputs_by_status' && (
-            <Select
-              id={`impact-stats-${stat.id}-status`}
-              label={formatMessage(messages.status)}
-              value={stat.statusCode}
-              // A status the platform deleted stays listed, so the select shows what is stored.
-              options={(statusCodes.includes(stat.statusCode)
-                ? statusCodes
-                : [stat.statusCode, ...statusCodes]
-              ).map((code) => ({
-                value: code,
-                label: localize(statusTitles[code]) || code,
-              }))}
-              onChange={(option) => {
-                if (isStatusCode(option.value)) {
-                  toLive({ ...stat, statusCode: option.value });
-                }
-              }}
-            />
-          )}
-        </>
-      )}
-
-      {stat.source === 'typed' && (
-        <TypedNumberSetting
-          id={`impact-stats-${stat.id}-number`}
-          value={stat.value}
-          onChange={(value) => onChange({ ...stat, value })}
-        />
-      )}
-
-      <Input
-        id={`impact-stats-${stat.id}-suffix`}
-        type="text"
-        label={formatMessage(messages.suffix)}
-        labelTooltipText={formatMessage(messages.suffixHint)}
-        value={stat.suffix ?? ''}
-        onChange={(suffix) =>
-          onChange({ ...stat, suffix: suffix === '' ? undefined : suffix })
-        }
-      />
+      <Text m="0" fontWeight="bold">
+        {formatMessage(FIGURE_LABELS[stat.figure])}
+      </Text>
       <InputMultilocWithLocaleSwitcher
-        id={`impact-stats-${stat.id}-label`}
+        id={`impact-stats-${stat.figure}-label`}
         type="text"
         label={formatMessage(messages.label)}
         valueMultiloc={stat.labelMultiloc}
         onChange={(labelMultiloc) => onChange({ ...stat, labelMultiloc })}
       />
       <InputMultilocWithLocaleSwitcher
-        id={`impact-stats-${stat.id}-subline`}
+        id={`impact-stats-${stat.figure}-subline`}
         type="text"
         label={formatMessage(messages.subline)}
         valueMultiloc={stat.sublineMultiloc}

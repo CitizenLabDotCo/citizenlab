@@ -1,34 +1,18 @@
 import { Multiloc } from 'typings';
 
-import { InputStatusCode } from 'api/idea_statuses/types';
 import { ImpactStatsCount } from 'api/impact_stats/types';
 
 import { ColorScheme } from '../_themed/colorSchemes';
 
-// `custom` is shared by every custom status, and prescreened inputs are not published, so
-// their count is always 0.
-export type StatusCode = Exclude<InputStatusCode, 'custom' | 'prescreening'>;
+// The figures an admin can tick. Inputs accepted is the endpoint's count for the accepted
+// status.
+export type Metric = Exclude<ImpactStatsCount, 'proposals'> | 'inputs_accepted';
 
-type StatTexts = {
-  // Stable across reordering, so each stat keeps its own inputs in the settings.
-  id: string;
+export type Stat = {
+  figure: Metric;
   labelMultiloc?: Multiloc;
   sublineMultiloc?: Multiloc;
-  // Drawn smaller after the number, such as "+". Not translated.
-  suffix?: string;
 };
-
-export type LiveStat = StatTexts &
-  (
-    | { source: 'live'; figure: ImpactStatsCount }
-    | { source: 'live'; figure: 'inputs_by_status'; statusCode: StatusCode }
-  );
-
-type TypedStat = StatTexts & { source: 'typed'; value: number };
-
-export type Stat = LiveStat | TypedStat;
-
-export type LiveFigure = LiveStat['figure'];
 
 export interface ThemedImpactStatsProps {
   eyebrowMultiloc?: Multiloc;

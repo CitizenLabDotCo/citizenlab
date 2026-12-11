@@ -68,27 +68,24 @@ class McpServer::LayoutWidgets
         feature; one already on the page can be moved or deleted without it.
     DOC
     'ThemedImpactStats' => <<~DOC,
-      ThemedImpactStats — one to four of the platform's headline figures with a heading, one of
+      ThemedImpactStats — two to four of the platform's headline figures with a heading, one of
         the themed widgets.
         props: {"eyebrowMultiloc":{...},"titleMultiloc":{...},"titleHighlightMultiloc":{...},
         "footnoteMultiloc":{...},"colorScheme":"light"|"soft"|"dark"|"accent",
-        "stats":[{"id":"<uuid>","source":"live","figure":"participants","labelMultiloc":{...}},
-        {"id":"<uuid>","source":"live","figure":"inputs_by_status","statusCode":"accepted","labelMultiloc":{...}},
-        {"id":"<uuid>","source":"typed","value":2400,"suffix":"+","labelMultiloc":{...},"sublineMultiloc":{...}}]}
+        "stats":[{"figure":"participants","labelMultiloc":{...},"sublineMultiloc":{...}},
+        {"figure":"inputs_accepted","labelMultiloc":{...}}]}
         custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.impactStatsTitle","defaultMessage":"Impact stats"}}
         Every multiloc is optional. titleHighlightMultiloc is shown after the title, set apart.
-        Each stat needs a unique id. figure is one of: participants, ideas, proposals,
-        survey_responses, comments, online_votes, offline_votes, events_held, event_registrations,
-        projects_open, projects_finished, inputs_with_official_response, inputs_by_status.
-        inputs_by_status needs a statusCode: proposed, viewed, under_consideration, accepted,
-        rejected, implemented, threshold_reached, expired, answered or ineligible. A typed stat
-        shows its value as given; suffix is short, not translated. A label left out falls back
-        to the figure's name, or for inputs_by_status to the status's title.
-        The figures always count the whole platform, on every page. Live figures are counted
-        again every few minutes. A widget whose figures cannot be shown renders nothing for
-        visitors. It is drawn in the platform's widget theme, as ThemedDivider
-        is: send no theme or size. colorScheme picks one of four colour combinations, all made from
-        the platform's Branding colours: light, soft, dark (a dark panel) or accent (the secondary
+        figure is one of: participants, ideas, survey_responses, comments, online_votes,
+        offline_votes, events_held, event_registrations, projects_open, projects_finished,
+        inputs_accepted, inputs_with_official_response. Each figure at most once; they are
+        drawn in that order, whatever order is sent. Numbers cannot be typed. A label left out
+        falls back to the figure's name.
+        The figures always count the whole platform, on every page, and are counted again
+        every few minutes. A widget whose figures cannot be shown renders nothing for
+        visitors. It is drawn in the platform's widget theme, as ThemedDivider is: send no
+        theme or size. colorScheme picks one of four colour combinations, all made from the
+        platform's Branding colours: light, soft, dark (a dark panel) or accent (the secondary
         colour). Leave it out unless the user asks for one: the widget then takes its theme's
         default and follows a theme change. Send no other colour. Creating one needs the
         'themed_widgets' feature.

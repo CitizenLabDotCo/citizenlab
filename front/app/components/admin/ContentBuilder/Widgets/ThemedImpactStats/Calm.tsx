@@ -66,7 +66,6 @@ const Calm = ({
     row: size === 'phone',
     sizing: FIGURES,
     stats,
-    suffixScale: 0.5,
   });
   const { panel, card, text, greys } = surface;
   const grey = mix(text, greys.small, panel);
@@ -143,9 +142,6 @@ const Calm = ({
         >
           <Figure
             figure={stat.figure}
-            suffix={stat.suffix}
-            suffixScale={0.5}
-            suffixColor={grey}
             textStyle={{
               font: fonts.display,
               size: figureFontSize,

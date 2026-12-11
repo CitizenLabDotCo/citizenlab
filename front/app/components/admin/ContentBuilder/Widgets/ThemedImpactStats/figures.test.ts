@@ -3,60 +3,24 @@ import { IImpactStatsAttributes } from 'api/impact_stats/types';
 import { liveValue, toStat, toStats } from './figures';
 
 describe('toStat', () => {
-  it('keeps a typed stat and its texts', () => {
+  it('keeps a figure and its texts', () => {
     expect(
       toStat({
-        id: 'a',
-        source: 'typed',
-        value: 2400,
-        suffix: '+',
-        labelMultiloc: { en: 'Ideas, votes and comments' },
+        figure: 'comments',
+        labelMultiloc: { en: 'Comments' },
+        sublineMultiloc: { en: 'and counting' },
       })
     ).toEqual({
-      id: 'a',
-      source: 'typed',
-      value: 2400,
-      suffix: '+',
-      labelMultiloc: { en: 'Ideas, votes and comments' },
-      sublineMultiloc: undefined,
+      figure: 'comments',
+      labelMultiloc: { en: 'Comments' },
+      sublineMultiloc: { en: 'and counting' },
     });
   });
 
-  it('keeps a live stat, and a status count with its status', () => {
-    expect(toStat({ id: 'a', source: 'live', figure: 'comments' })).toEqual(
-      expect.objectContaining({ source: 'live', figure: 'comments' })
-    );
-    expect(
-      toStat({
-        id: 'b',
-        source: 'live',
-        figure: 'inputs_by_status',
-        statusCode: 'implemented',
-      })
-    ).toEqual(expect.objectContaining({ statusCode: 'implemented' }));
-  });
-
   it.each([
-    ['no id', { source: 'typed', value: 1 }],
-    [
-      'a typed value that is not a number',
-      { id: 'a', source: 'typed', value: '12' },
-    ],
-    ['an unknown figure', { id: 'a', source: 'live', figure: 'residents' }],
-    [
-      'a status count without a status',
-      { id: 'a', source: 'live', figure: 'inputs_by_status' },
-    ],
-    [
-      'a status that cannot be picked',
-      {
-        id: 'a',
-        source: 'live',
-        figure: 'inputs_by_status',
-        statusCode: 'custom',
-      },
-    ],
-    ['an unknown source', { id: 'a', source: 'guess', value: 1 }],
+    ['no figure', { labelMultiloc: { en: 'Ideas' } }],
+    ['an unknown figure', { figure: 'residents' }],
+    ['a figure that is not offered', { figure: 'proposals' }],
     ['not an object', 'participants'],
   ])('drops %s', (_name, value) => {
     expect(toStat(value)).toBeNull();
@@ -64,49 +28,61 @@ describe('toStat', () => {
 
   it('drops texts that are not multilocs', () => {
     expect(
-      toStat({ id: 'a', source: 'typed', value: 1, labelMultiloc: 'Ideas' })
-        ?.labelMultiloc
+      toStat({ figure: 'ideas', labelMultiloc: 'Ideas' })?.labelMultiloc
     ).toBeUndefined();
   });
 });
 
 describe('toStats', () => {
-  it('keeps the valid stats in order', () => {
+  const figures = (value: unknown) => toStats(value).map((stat) => stat.figure);
+
+  it("keeps the valid stats, in the list's order", () => {
     expect(
-      toStats([
-        { id: 'a', source: 'typed', value: 1 },
-        { id: 'b' },
-        { id: 'c', source: 'live', figure: 'ideas' },
-      ]).map((stat) => stat.id)
-    ).toEqual(['a', 'c']);
+      figures([
+        { figure: 'inputs_accepted' },
+        { figure: 'residents' },
+        { figure: 'participants' },
+      ])
+    ).toEqual(['participants', 'inputs_accepted']);
   });
 
-  it('keeps the first of two stats with one id', () => {
+  it('keeps the first of two stats with one figure', () => {
     expect(
       toStats([
-        { id: 'a', source: 'typed', value: 1 },
-        { id: 'a', source: 'typed', value: 2 },
+        { figure: 'ideas', labelMultiloc: { en: 'First' } },
+        { figure: 'ideas', labelMultiloc: { en: 'Second' } },
       ])
-    ).toEqual([{ id: 'a', source: 'typed', value: 1 }]);
+    ).toEqual([
+      {
+        figure: 'ideas',
+        labelMultiloc: { en: 'First' },
+        sublineMultiloc: undefined,
+      },
+    ]);
   });
 
   it('keeps at most four stats', () => {
-    const stats = ['a', 'b', 'c', 'd', 'e'].map((id) => ({
-      id,
-      source: 'typed',
-      value: 1,
-    }));
-    expect(toStats(stats).map((stat) => stat.id)).toEqual(['a', 'b', 'c', 'd']);
+    expect(
+      figures(
+        [
+          'participants',
+          'ideas',
+          'comments',
+          'events_held',
+          'projects_open',
+        ].map((figure) => ({ figure }))
+      )
+    ).toEqual(['participants', 'ideas', 'comments', 'events_held']);
   });
 
   it('reads anything that is not a list as no stats', () => {
     expect(toStats(undefined)).toEqual([]);
-    expect(toStats({ id: 'a' })).toEqual([]);
+    expect(toStats({ figure: 'ideas' })).toEqual([]);
   });
 });
 
 describe('liveValue', () => {
-  const figures: IImpactStatsAttributes = {
+  const attributes: IImpactStatsAttributes = {
     participants: 0,
     ideas: 0,
     proposals: 0,
@@ -119,36 +95,19 @@ describe('liveValue', () => {
     projects_open: 0,
     projects_finished: 0,
     inputs_with_official_response: 0,
-    inputs_by_status: { implemented: 3 },
+    inputs_by_status: { accepted: 3 },
     calculated_at: '2026-12-10T10:00:00Z',
     refreshing: false,
   };
 
-  it('reads a count, and a status no input has as 0', () => {
+  it('reads a count, and the accepted inputs from the status counts', () => {
+    expect(liveValue('comments', attributes)).toBe(12);
+    expect(liveValue('inputs_accepted', attributes)).toBe(3);
+  });
+
+  it('reads accepted inputs as 0 when no input has the status', () => {
     expect(
-      liveValue({ id: 'a', source: 'live', figure: 'comments' }, figures)
-    ).toBe(12);
-    expect(
-      liveValue(
-        {
-          id: 'b',
-          source: 'live',
-          figure: 'inputs_by_status',
-          statusCode: 'implemented',
-        },
-        figures
-      )
-    ).toBe(3);
-    expect(
-      liveValue(
-        {
-          id: 'c',
-          source: 'live',
-          figure: 'inputs_by_status',
-          statusCode: 'accepted',
-        },
-        figures
-      )
+      liveValue('inputs_accepted', { ...attributes, inputs_by_status: {} })
     ).toBe(0);
   });
 });

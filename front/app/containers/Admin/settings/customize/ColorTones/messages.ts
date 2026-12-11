@@ -39,10 +39,6 @@ export default defineMessages({
     defaultMessage:
       'Two sample widgets with your colors and theme. Each widget stays in one color family, and your Secondary color is the accent.',
   },
-  ideasAndVotes: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.ideasAndVotes',
-    defaultMessage: 'Ideas and votes',
-  },
   darkBlockTitle: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.darkBlockTitle',
     defaultMessage: 'What the city promised',

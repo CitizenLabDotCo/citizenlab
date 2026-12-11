@@ -15,20 +15,14 @@ const node = (override: Record<string, unknown>) => ({
   ...override,
 });
 
-// A typed number needs no figures from the server, so the widget renders wherever it is stored.
-const TYPED_STAT = {
-  id: 'typed',
-  source: 'typed',
-  value: 2400,
-  labelMultiloc: { en: 'Ideas and votes' },
-};
+const STATS = [{ figure: 'participants' }, { figure: 'ideas' }];
 
 const THEMED_WIDGETS = [
   { name: 'ThemedDivider', dataCy: 'e2e-themed-divider', props: {} },
   {
     name: 'ThemedImpactStats',
     dataCy: 'e2e-themed-impact-stats',
-    props: { stats: [TYPED_STAT] },
+    props: { stats: STATS },
   },
 ] as const;
 
@@ -307,20 +301,34 @@ describe('Themed widgets', () => {
 
   describe('Impact stats', () => {
     const LIVE_STAT = {
-      id: 'live',
-      source: 'live',
       figure: 'participants',
       labelMultiloc: { en: 'Participants' },
     };
+
+    // Figures as the platform would count them, so a test does not depend on its data.
+    const stubFigures = (participants: number) =>
+      cy.intercept('GET', '**/web_api/v1/impact_stats*', {
+        data: {
+          type: 'impact_stats',
+          attributes: {
+            participants,
+            ideas: 1286,
+            inputs_by_status: {},
+            calculated_at: new Date().toISOString(),
+            refreshing: false,
+          },
+        },
+      });
 
     ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
       it(`renders in the ${widgetTheme} theme`, () => {
         if (!project) throw new Error('project not created');
 
         stubThemedWidgets({ widgetTheme });
+        stubFigures(2400);
         cy.apiUpdateProjectPageLayout(
           project.id,
-          projectLayout(text, impactStats({ stats: [TYPED_STAT] }))
+          projectLayout(text, impactStats({ stats: STATS }))
         );
         cy.visit(`/projects/${project.slug}`);
         cy.get(`[data-cy="e2e-themed-impact-stats-${widgetTheme}"]`)
@@ -349,6 +357,15 @@ describe('Themed widgets', () => {
       cy.get('#e2e-content-builder-settings input[value="dark"]').should(
         'be.checked'
       );
+      // Four figures are ticked by default, so another can only be ticked once one is cleared.
+      cy.get('[data-cy="e2e-impact-stats-metric-comments"] input').should(
+        'be.disabled'
+      );
+      cy.get('[data-cy="e2e-impact-stats-metric-ideas"] label').click();
+      cy.get('[data-cy="e2e-impact-stats-metric-comments"] label').click();
+      cy.get('[data-cy="e2e-impact-stats-metric-comments"] input').should(
+        'be.checked'
+      );
       cy.get('#e2e-content-builder-topbar-save').click();
       cy.wait('@saveLayout');
 
@@ -363,7 +380,9 @@ describe('Themed widgets', () => {
       cy.get('[data-cy="e2e-themed-impact-stats"]')
         .should('be.visible')
         // A default figure comes with a default sub-line.
-        .and('contain', 'and counting');
+        .and('contain', 'and counting')
+        .and('contain', 'Comments')
+        .and('not.contain', 'Ideas');
       // Dark draws the panel in Primary Deep, which is always dark whatever the colour.
       cy.get('[data-cy="e2e-themed-impact-stats-friendly"] > div')
         .should('have.css', 'background-color')
@@ -442,32 +461,6 @@ describe('Themed widgets', () => {
       cy.setAdminLoginCookie();
       cy.visit(`/admin/custom-page-builder/pages/${page.id}`);
       cy.contains('could not be loaded').should('be.visible');
-    });
-
-    it('names a status count with no label after its status', () => {
-      if (!project) throw new Error('project not created');
-
-      stubThemedWidgets({});
-      cy.apiUpdateProjectPageLayout(
-        project.id,
-        projectLayout(
-          text,
-          impactStats({
-            stats: [
-              {
-                id: 'status',
-                source: 'live',
-                figure: 'inputs_by_status',
-                statusCode: 'proposed',
-              },
-            ],
-          })
-        )
-      );
-      cy.visit(`/projects/${project.slug}`);
-      cy.get('[data-cy="e2e-themed-impact-stats-friendly"]')
-        .should('be.visible')
-        .and('not.contain', 'Inputs with a status');
     });
   });
 });
