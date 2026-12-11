@@ -21,6 +21,12 @@ export const getCommunityMonitorTabs = (
       url: '/admin/community-monitor/reports',
       name: 'reports',
     },
+    // PROTOTYPE
+    {
+      label: 'Share',
+      name: 'share',
+      url: '/admin/community-monitor/share',
+    },
     {
       label: formatMessage(messages.settings),
       name: 'settings',
