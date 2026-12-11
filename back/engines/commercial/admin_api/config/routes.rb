@@ -32,6 +32,8 @@ AdminApi::Engine.routes.draw do
 
   resources :ideas, only: %i[index show]
 
+  get 'community_monitor/widget_question', to: 'community_monitor#widget_question'
+
   post '/graphql', to: 'graphql#execute'
 
   # For other Go Vocal services, with a service token (see AdminApi::V2::BaseController).

@@ -23,6 +23,33 @@ class CommunityMonitorService
     @phase ||= Phase.find_by(project_id: project_id)
   end
 
+  # The questions a widget on another website may show. A click on an answer there opens the
+  # survey with that answer selected, so the question has to be on the first page and always shown.
+  def widget_questions
+    return [] if !phase
+
+    fields = IdeaCustomFieldsService.new(phase.pmethod.custom_form).enabled_fields
+    first_page = fields.slice_when { |_field, next_field| next_field.page? }.first || []
+
+    first_page.select do |field|
+      field.input_type == 'sentiment_linear_scale' && field.logic['display'].blank?
+    end
+  end
+
+  # Whether a widget may invite visitors to the survey: they can see the project, the survey
+  # takes responses, and a visitor who is not signed in may answer, if need be after signing in.
+  def open_to_visitors?
+    return false if !phase
+    return false if !ProjectPolicy::Scope.new(nil, Project).resolve.exists?(id: project_id)
+
+    permissions = Permissions::PhasePermissionsService
+    reason = permissions.new(phase, nil).denied_reason_for_action('posting_idea')
+    return false if reason && permissions::FIXABLE_DENIED_REASONS.exclude?(reason)
+
+    # Signing in does not help where only admins and managers may answer.
+    Permissions::PermissionInheritanceService.new.find(phase, 'posting_idea').permitted_by != 'admins_moderators'
+  end
+
   def find_or_create_project(current_user)
     raise ActiveRecord::RecordNotFound unless enabled?
 

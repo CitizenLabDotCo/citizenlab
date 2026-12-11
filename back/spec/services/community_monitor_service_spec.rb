@@ -182,4 +182,55 @@ describe CommunityMonitorService do
       end
     end
   end
+
+  describe '#widget_questions' do
+    let(:form) { create(:custom_form, participation_context: project.phases.first) }
+    let!(:first_page) { create(:custom_field_page, resource: form) }
+    let!(:first_question) { create(:custom_field_sentiment_linear_scale, resource: form) }
+    let!(:conditional_question) { create(:custom_field_sentiment_linear_scale, resource: form) }
+    let!(:disabled_question) { create(:custom_field_sentiment_linear_scale, resource: form, enabled: false) }
+    let!(:second_question) { create(:custom_field_sentiment_linear_scale, resource: form) }
+    let!(:second_page) { create(:custom_field_page, resource: form) }
+    let!(:later_question) { create(:custom_field_sentiment_linear_scale, resource: form) }
+
+    before do
+      store_field_logic(conditional_question, 'display' => { 'field' => first_question.id, 'op' => 'present' })
+    end
+
+    it "returns the first page's questions that are always shown, in the form's order" do
+      expect(service.widget_questions).to eq [first_question, second_question]
+    end
+
+    it 'returns nothing when the monitor is switched off' do
+      SettingsService.new.deactivate_feature! 'community_monitor'
+
+      expect(service.widget_questions).to eq []
+    end
+  end
+
+  describe '#open_to_visitors?' do
+    using RSpec::Parameterized::TableSyntax
+
+    let(:phase) { project.phases.first }
+    let(:permission) { phase.permissions.find_by(action: 'posting_idea') }
+
+    where(:situation, :change, :open) do
+      'everyone may answer'                    | -> {}                                                                    | true
+      'an account is needed'                   | -> { permission.update!(permitted_by: 'users') }                         | true
+      'only certain groups may answer'         | -> { permission.update!(permitted_by: 'users', groups: [create(:group)]) } | true
+      'only admins may answer'                 | -> { permission.update!(permitted_by: 'admins_moderators') }             | false
+      'the monitor takes no responses'         | -> { phase.update!(submission_enabled: false) }                          | false
+      'the project is archived'                | -> { project.admin_publication.update!(publication_status: 'archived') } | false
+      'the project is not visible to visitors' | -> { project.update!(visible_to: 'admins') }                             | false
+      'the monitor is switched off'            | -> { SettingsService.new.deactivate_feature! 'community_monitor' }       | false
+    end
+
+    with_them do
+      it "is #{params[:open]} when #{params[:situation]}" do
+        instance_exec(&change)
+
+        expect(service.open_to_visitors?).to be open
+      end
+    end
+  end
 end
