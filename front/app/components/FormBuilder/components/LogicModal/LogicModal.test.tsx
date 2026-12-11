@@ -85,6 +85,11 @@ const rules = () =>
     document.querySelectorAll<HTMLElement>('[data-cy="e2e-logic-jump-rule"]')
   );
 
+// jsdom has no Web Animations; the segmented tabs animate their indicator.
+beforeAll(() => {
+  Element.prototype.getAnimations = () => [];
+});
+
 describe('LogicModal', () => {
   it('opens and highlights the rules of the question it was opened from', () => {
     render(
@@ -153,5 +158,70 @@ describe('LogicModal', () => {
     await user.click(screen.getByRole('button', { name: 'Run this first' }));
 
     expect(gotos()).toEqual(['end', 'p2']);
+  });
+
+  describe('Show and hide', () => {
+    const shownWhenCar = (fields: IFlatCustomField[]) =>
+      fields.map((field) =>
+        field.id === 'bike'
+          ? {
+              ...field,
+              logic: {
+                display: { field: 'car', op: 'one_of', value: ['car-yes'] },
+              },
+            }
+          : field
+      );
+
+    const display = (id: string) =>
+      latest.find((field) => field.id === id)?.logic.display;
+
+    it('opens on the condition of the question it was opened from', () => {
+      render(
+        <Harness
+          initial={shownWhenCar(form([]))}
+          target={{ pageId: 'p1', questionId: 'bike' }}
+        />
+      );
+
+      expect(
+        screen.getByRole('tab', { name: 'Show and hide 1' })
+      ).toHaveAttribute('aria-selected', 'true');
+      const card = document.querySelector('[data-cy="e2e-logic-display-rule"]');
+      expect(card).toHaveAttribute('data-expanded');
+      expect(card).toHaveAttribute('data-highlighted');
+    });
+
+    it('adds a condition to a question that has an earlier one', async () => {
+      const user = userEvent.setup();
+      render(<Harness initial={form([])} target={{ pageId: 'p1' }} />);
+
+      await user.click(screen.getByRole('tab', { name: 'Show and hide' }));
+      await user.click(screen.getByRole('button', { name: 'Add condition' }));
+      await user.click(screen.getByRole('menuitem', { name: 'Do you cycle?' }));
+
+      expect(display('bike')).toEqual({
+        field: 'car',
+        op: 'one_of',
+        value: ['car-yes'],
+      });
+    });
+
+    it('deletes a condition', async () => {
+      const user = userEvent.setup();
+      render(
+        <Harness
+          initial={shownWhenCar(form([]))}
+          target={{ pageId: 'p1', questionId: 'bike' }}
+        />
+      );
+
+      await user.click(
+        screen.getByRole('button', { name: 'Condition actions' })
+      );
+      await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
+
+      expect(display('bike')).toBeUndefined();
+    });
   });
 });

@@ -30,6 +30,7 @@ type Props = {
   // The condition for a newly picked question or operator.
   leafFor: (source: IFlatCustomField, op: Operator) => Leaf;
   onChange: (leaf: Leaf) => void;
+  questionError?: string;
   answersError?: string;
 };
 
@@ -42,6 +43,7 @@ const ConditionFields = ({
   takesSeveralValues,
   leafFor,
   onChange,
+  questionError,
   answersError,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -86,6 +88,8 @@ const ConditionFields = ({
           size={32}
           value={source ? leaf.field : null}
           onChange={(key) => typeof key === 'string' && onSourceChange(key)}
+          isInvalid={!!questionError}
+          errorMessage={questionError}
           data-cy="e2e-logic-condition-question"
         >
           {sources.map((field) => (

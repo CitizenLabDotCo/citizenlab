@@ -16,8 +16,13 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import useLocalize from 'hooks/useLocalize';
 
 import {
+  displayOperators,
+  displaySources,
+} from 'components/FormBuilder/displayConditions';
+import {
   jumpSources,
   jumpsOf,
+  leafFor,
   newJump,
   pageQuestions,
   setJumps,
@@ -25,11 +30,13 @@ import {
 } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
-import { Jump } from 'utils/formLogic/types';
+import { Jump, Leaf } from 'utils/formLogic/types';
 
+import AddConditionMenu from './AddConditionMenu';
 import GoToTab from './GoToTab';
 import styles from './LogicModal.module.css';
 import messages from './messages';
+import ShowHideTab from './ShowHideTab';
 import useLogicLabels from './useLogicLabels';
 
 // The page the modal shows, and the question it was opened from.
@@ -46,26 +53,44 @@ type Props = {
   onClose: () => void;
 };
 
-// The logic of one page: its jumps ("Go to"). Opened from a question, the
-// rules that use it are open and highlighted; the others are closed.
+// The logic of one page: its jumps ("Go to") and the conditions of the page
+// and its questions ("Show and hide"). Opened from a question, the rules
+// about it are open and highlighted; the others are closed.
 const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const { pageLabel } = useLogicLabels(fields);
   const page = fields.find(({ id }) => id === target.pageId);
   const jumps = page ? jumpsOf(page) : [];
+  const questions = page ? pageQuestions(fields, page.id) : [];
+  const onPage = page ? [page, ...questions] : [];
+  const shown = onPage.filter(({ logic }) => logic.display);
 
-  const [tab, setTab] = useState<Key>('goTo');
-  const [highlightedId, setHighlightedId] = useState(target.questionId);
   const openFor = (questionId: string | undefined) =>
     jumps.map((jump) => !!questionId && usesQuestion(jump, questionId));
+  const shownFor = (questionId: string | undefined) =>
+    shown.filter(({ id }) => id === questionId).map(({ id }) => id);
+
+  // Starts on Show and hide only when that is all the logic there is about
+  // what it was opened from.
+  const [tab, setTab] = useState<Key>(() => {
+    const id = target.questionId;
+    const hasJumps = id
+      ? openFor(id).some(Boolean)
+      : jumps.length > 0 || !!page?.logic.next;
+    const hasDisplay = id ? shownFor(id).length > 0 : shown.length > 0;
+    return !hasJumps && hasDisplay ? 'showHide' : 'goTo';
+  });
+  const [highlightedId, setHighlightedId] = useState(target.questionId);
   const [expandedJumps, setExpandedJumps] = useState(() =>
     openFor(target.questionId)
+  );
+  const [expandedDisplays, setExpandedDisplays] = useState(() =>
+    shownFor(target.questionId)
   );
 
   if (!page) return null;
 
-  const questions = pageQuestions(fields, page.id);
   const added = newJump(fields, page.id);
 
   const changeJumps = (changed: Jump[], expanded: boolean[]) => {
@@ -73,9 +98,27 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
     setExpandedJumps(expanded);
   };
 
+  const changeDisplay = (fieldId: string, display: Leaf | undefined) =>
+    onFieldsChange((fields) =>
+      fields.map((field) => {
+        if (field.id !== fieldId) return field;
+        const { display: _, ...logic } = field.logic;
+        return { ...field, logic: display ? { ...logic, display } : logic };
+      })
+    );
+
+  const addDisplay = (field: IFlatCustomField) => {
+    const source = displaySources(field, fields).at(0);
+    const op = source ? displayOperators(source).at(0) : undefined;
+    if (!source || !op) return;
+    changeDisplay(field.id, leafFor(source, op));
+    setExpandedDisplays([...expandedDisplays, field.id]);
+  };
+
   const highlight = (questionId: string | undefined) => {
     setHighlightedId(questionId);
     setExpandedJumps(openFor(questionId));
+    setExpandedDisplays(shownFor(questionId));
   };
 
   return (
@@ -98,6 +141,9 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
           <SegmentedTabList aria-label={formatMessage(messages.tabs)}>
             <SegmentedTab id="goTo">
               {formatMessage(messages.goToTab, { count: jumps.length })}
+            </SegmentedTab>
+            <SegmentedTab id="showHide">
+              {formatMessage(messages.showAndHideTab, { count: shown.length })}
             </SegmentedTab>
           </SegmentedTabList>
           {tab === 'goTo' && (
@@ -125,6 +171,13 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
             >
               {formatMessage(messages.addRule)}
             </Button>
+          )}
+          {tab === 'showHide' && (
+            <AddConditionMenu
+              fields={fields}
+              candidates={onPage}
+              onAdd={addDisplay}
+            />
           )}
         </div>
         {questions.length > 0 && (
@@ -169,6 +222,16 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
                 )
               )
             }
+          />
+        </TabPanel>
+        <TabPanel id="showHide">
+          <ShowHideTab
+            fields={fields}
+            shown={shown}
+            expanded={expandedDisplays}
+            highlightedId={highlightedId}
+            onDisplayChange={changeDisplay}
+            onExpandedChange={setExpandedDisplays}
           />
         </TabPanel>
       </SegmentedTabs>

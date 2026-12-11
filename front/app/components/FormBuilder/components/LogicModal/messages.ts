@@ -169,4 +169,61 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.isNotAnswered',
     defaultMessage: 'is not answered',
   },
+  addCondition: {
+    id: 'app.components.formBuilder.logicModal.addCondition',
+    defaultMessage: 'Add condition',
+  },
+  thisPage: {
+    id: 'app.components.formBuilder.logicModal.thisPage',
+    defaultMessage: 'This page',
+  },
+  needsEarlierQuestion: {
+    id: 'app.components.formBuilder.logicModal.needsEarlierQuestion',
+    defaultMessage: 'Needs an earlier question',
+  },
+  hasCondition: {
+    id: 'app.components.formBuilder.logicModal.hasCondition',
+    defaultMessage: 'Already has a condition',
+  },
+  noConditions: {
+    id: 'app.components.formBuilder.logicModal.noConditions',
+    defaultMessage: 'Everyone sees this page and all its questions',
+  },
+  show: {
+    id: 'app.components.formBuilder.logicModal.show',
+    defaultMessage: 'Show {question}',
+  },
+  showThisPage: {
+    id: 'app.components.formBuilder.logicModal.showThisPage',
+    defaultMessage: 'Show this page',
+  },
+  conditionActions: {
+    id: 'app.components.formBuilder.logicModal.conditionActions',
+    defaultMessage: 'Condition actions',
+  },
+  questionError: {
+    id: 'app.components.formBuilder.logicModal.questionError',
+    defaultMessage: 'Pick a question that comes before this one',
+  },
+  hiddenQuestionNote: {
+    id: 'app.components.formBuilder.logicModal.hiddenQuestionNote',
+    defaultMessage:
+      'Respondents who don’t see the question never have to answer it, even when it’s required.',
+  },
+  isOneOf: {
+    id: 'app.components.formBuilder.logicModal.isOneOf',
+    defaultMessage: 'is one of',
+  },
+  includesNoneOf: {
+    id: 'app.components.formBuilder.logicModal.includesNoneOf',
+    defaultMessage: 'is answered, but includes none of',
+  },
+  includesAnyOf: {
+    id: 'app.components.formBuilder.logicModal.includesAnyOf',
+    defaultMessage: 'includes any of',
+  },
+  includesAllOf: {
+    id: 'app.components.formBuilder.logicModal.includesAllOf',
+    defaultMessage: 'includes all of',
+  },
 });
