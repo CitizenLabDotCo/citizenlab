@@ -17,6 +17,12 @@ const node = (override: Record<string, unknown>) => ({
 
 const STATS = [{ figure: 'participants' }, { figure: 'ideas' }];
 
+const STEPS = [
+  { id: 'step-1', titleMultiloc: { en: 'You speak' } },
+  { id: 'step-2', titleMultiloc: { en: 'We listen' } },
+  { id: 'step-3', titleMultiloc: { en: 'The city acts' } },
+];
+
 const PAIRS = [
   {
     id: 'pair-1',
@@ -36,6 +42,11 @@ const THEMED_WIDGETS = [
     name: 'ThemedYouSaidWeDid',
     dataCy: 'e2e-themed-you-said-we-did',
     props: { pairs: PAIRS },
+  },
+  {
+    name: 'ThemedHowItWorks',
+    dataCy: 'e2e-themed-how-it-works',
+    props: { steps: STEPS },
   },
 ] as const;
 
@@ -580,6 +591,32 @@ describe('Themed widgets', () => {
         .and('contain', 'The city responded')
         // The first prefilled pair was removed.
         .and('not.contain', 'shaded places');
+    });
+  });
+
+  describe('How it works', () => {
+    const howItWorks = {
+      name: 'ThemedHowItWorks',
+      props: { titleMultiloc: { en: 'From your idea' }, steps: STEPS },
+    };
+
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
+      it(`renders its three steps in the ${widgetTheme} theme`, () => {
+        if (!project) throw new Error('project not created');
+
+        stubThemedWidgets({ widgetTheme });
+        cy.apiUpdateProjectPageLayout(
+          project.id,
+          projectLayout(text, howItWorks)
+        );
+        cy.visit(`/projects/${project.slug}`);
+        cy.get(`[data-cy="e2e-themed-how-it-works-${widgetTheme}"]`)
+          .should('be.visible')
+          .find('ol > li')
+          .should('have.length', 3)
+          .last()
+          .should('contain', 'The city acts');
+      });
     });
   });
 });

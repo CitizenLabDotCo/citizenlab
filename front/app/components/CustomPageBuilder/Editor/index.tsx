@@ -27,6 +27,7 @@ import Selection from 'components/admin/ContentBuilder/Widgets/Selection';
 import Spotlight from 'components/admin/ContentBuilder/Widgets/Spotlight';
 import TextMultiloc from 'components/admin/ContentBuilder/Widgets/TextMultiloc';
 import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
+import ThemedHowItWorks from 'components/admin/ContentBuilder/Widgets/ThemedHowItWorks';
 import ThemedImpactStats from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
 import ThemedYouSaidWeDid from 'components/admin/ContentBuilder/Widgets/ThemedYouSaidWeDid';
 import ThreeColumn from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
@@ -69,6 +70,7 @@ const Editor = ({ onNodesChange, isPreview, children }: EditorProps) => {
           WhiteSpace,
           ThemedDivider,
           ThemedImpactStats,
+          ThemedHowItWorks,
           ThemedYouSaidWeDid,
           InfoWithAccordions,
           AboutBox,

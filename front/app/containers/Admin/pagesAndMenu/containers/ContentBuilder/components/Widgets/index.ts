@@ -53,6 +53,9 @@ import Spotlight, {
 import ThemedDivider, {
   themedDividerTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
+import ThemedHowItWorks, {
+  themedHowItWorksTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedHowItWorks';
 import ThemedImpactStats, {
   themedImpactStatsTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
@@ -108,6 +111,7 @@ export const WIDGETS = {
   EventsList,
   ThemedDivider,
   ThemedImpactStats,
+  ThemedHowItWorks,
   ThemedYouSaidWeDid,
 
   // Homepage builder widgets
@@ -158,6 +162,7 @@ export const WIDGET_TITLES: Record<WidgetName, MessageDescriptor> = {
   EventsList: eventsListTitle,
   ThemedDivider: themedDividerTitle,
   ThemedImpactStats: themedImpactStatsTitle,
+  ThemedHowItWorks: themedHowItWorksTitle,
   ThemedYouSaidWeDid: themedYouSaidWeDidTitle,
 
   // Homepage builder widgets
