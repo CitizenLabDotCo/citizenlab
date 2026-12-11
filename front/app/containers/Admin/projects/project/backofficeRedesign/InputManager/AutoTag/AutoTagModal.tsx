@@ -32,16 +32,11 @@ import {
   needsTags,
   runMethod,
 } from './methods';
+import { TagSourceCounts } from './TagList';
 import useAddTag from './useAddTag';
 
 type Filters = IIdeaQueryParameters<string | string[]>;
 type Scope = 'selected' | 'all' | 'filtered';
-
-// Per tag, the inputs tagged by hand and those Auto-tag tagged.
-export interface TagSourceCounts {
-  people: Record<string, number>;
-  ai: Record<string, number>;
-}
 
 interface Props {
   phaseId: string;
@@ -56,7 +51,7 @@ interface Props {
   isFiltered: boolean;
   // The rows ticked in the list.
   selectedIds: string[];
-  // The project's tags, and per tag the inputs tagged by hand or by Auto-tag.
+  // The project's tags, and per tag the inputs a person or AI tagged.
   tags: IInputTopicData[];
   sourceCounts: TagSourceCounts | undefined;
   onClose: () => void;

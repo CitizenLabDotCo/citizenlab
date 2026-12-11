@@ -530,10 +530,14 @@ const phasesSearchSchema = yup.object({
   topics: yup.string().optional(),
   // Only inputs without tags.
   untagged: yup.boolean().optional(),
-  // Comma-separated tag ids, set by hand (tags) or by Auto-tag (auto_tags).
+  // Comma-separated tag ids, set by a person (tags) or by AI (auto_tags).
   tags: yup.string().optional(),
   auto_tags: yup.string().optional(),
   channel: yup.string().optional(),
+  // What Auto-tag found out: comma-separated values, and an on/off filter.
+  sentiment: yup.string().optional(),
+  language: yup.string().optional(),
+  controversial: yup.boolean().optional(),
   assignee: yup.string().optional(),
   feedback_needed: yup.boolean().optional(),
   // The inputs posted (ideas) or commented on (comments) this week.

@@ -11,17 +11,17 @@ describe SideFxInputTopicService do
     let(:parent) { create(:input_topic, project:) }
     let(:subtopic) { create(:input_topic, project:, parent:) }
 
-    it 'moves the inputs of a subtopic to its parent, keeping which ones Auto-tag set' do
+    it 'moves the inputs of a subtopic to its parent, keeping who set each tag' do
       manual = create(:idea, project:)
       auto = create(:idea, project:)
-      IdeasInputTopic.create!(idea: manual, input_topic: subtopic)
+      IdeasInputTopic.create!(idea: manual, input_topic: subtopic, source: 'resident')
       IdeasInputTopic.create!(idea: auto, input_topic: subtopic, auto_tagging_method: 'nlp_topic')
 
       service.before_destroy(subtopic, user)
       subtopic.destroy!
 
-      expect(parent.ideas_input_topics.pluck(:idea_id, :auto_tagging_method))
-        .to contain_exactly([manual.id, nil], [auto.id, 'nlp_topic'])
+      expect(parent.ideas_input_topics.pluck(:idea_id, :source, :auto_tagging_method))
+        .to contain_exactly([manual.id, 'resident', nil], [auto.id, 'ai', 'nlp_topic'])
     end
 
     it 'leaves inputs that have a sibling subtopic on that sibling' do

@@ -47,6 +47,10 @@ const WithTriggerExample = (args: ComponentProps<typeof AlertDialog>) => {
   );
 };
 
+export const Failed: Story = {
+  args: { errorMessage: 'The project could not be deleted. Try again.' },
+};
+
 export const WithTrigger: Story = {
   render: (args) => <WithTriggerExample {...args} />,
 };

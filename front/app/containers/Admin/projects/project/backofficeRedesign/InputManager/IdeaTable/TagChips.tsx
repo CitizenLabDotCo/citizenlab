@@ -15,14 +15,14 @@ const VISIBLE_TAGS = 2;
 interface Props {
   label: string;
   idea: IIdeaData;
-  // The Tags column holds the tags set by hand, Auto tags those Auto-tag set.
+  // The Tags column holds the tags people set, Auto tags those AI set.
   source: 'people' | 'ai';
 }
 
 // One line of grey tags; the rest show as "+N".
 const TagChips = ({ label, idea, source }: Props) => {
   const chips = useTagChips(idea).filter(
-    (chip) => chip.isAuto === (source === 'ai')
+    (chip) => (chip.source === 'ai') === (source === 'ai')
   );
   const hidden = chips.slice(VISIBLE_TAGS);
 

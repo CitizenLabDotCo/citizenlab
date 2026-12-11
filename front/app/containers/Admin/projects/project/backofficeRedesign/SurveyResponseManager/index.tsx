@@ -17,6 +17,10 @@ import useLocalize from 'hooks/useLocalize';
 
 import { useIntl } from 'utils/cl-intl';
 
+import {
+  aiAttributeColumns,
+  hasAiAttributeFilters,
+} from '../InputManager/aiAttributes';
 import AskAiPanel from '../InputManager/AskAi/AskAiPanel';
 import AskAiStrip from '../InputManager/AskAi/AskAiStrip';
 import askAiMessages from '../InputManager/AskAi/messages';
@@ -96,6 +100,9 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     ...scope,
     search: searchTerm,
     channels: filters.channels,
+    sentiments: filters.sentiments,
+    languages: filters.languages,
+    controversial: filters.controversial || undefined,
     input_topics: filters.topics,
     input_topics_by_people: filters.tags,
     input_topics_by_ai: filters.autoTags,
@@ -171,10 +178,12 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     filters,
     setFilters,
     counts: filteredCounts?.data.attributes,
+    hasAiAnalysis: aiPlan.hasAnalysis,
   });
   const isFiltered =
     !!searchTerm ||
     filters.channels.length > 0 ||
+    hasAiAttributeFilters(filters) ||
     filters.topics.length > 0 ||
     filters.tags.length > 0 ||
     filters.autoTags.length > 0 ||
@@ -472,6 +481,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             responses={listedResponses}
             questions={questions}
             columns={columns}
+            attributeColumns={aiPlan.hasAnalysis ? [...aiAttributeColumns] : []}
             onChangeColumns={setChosenColumns}
             sort={sort}
             onSort={setSort}

@@ -87,6 +87,13 @@
   color: var(--gv-icon-selected-chip);
 }
 
+/* The assistant's star. No DS token yet: AI ink as the AI style declares it. */
+.aiIcon {
+  --ai-ink: #7350de;
+  flex-shrink: 0;
+  color: var(--ai-ink);
+}
+
 /* A name too long for its row ends in an ellipsis; the full name shows on hover. */
 .label {
   min-width: 0;
