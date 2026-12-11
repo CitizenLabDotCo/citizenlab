@@ -5,11 +5,18 @@ module ContentBuilder
     # Widget conventions for the themed widgets. Every public builder resolves all of
     # them, so WidgetSpecs and HomepageWidgetSpecs both merge these in.
     module ThemedWidgetSpecs
+      COLOR_SCHEMES = %w[light soft dark accent].freeze
+
+      # Only top-level props are checked. A widget checks each item of its lists itself.
       SPECS = {
         'ThemedDivider' => {},
         'ThemedImpactStats' => {
           'multilocs' => %w[eyebrowMultiloc titleMultiloc titleHighlightMultiloc footnoteMultiloc],
-          'enums' => { 'colorScheme' => %w[light soft dark accent] }
+          'enums' => { 'colorScheme' => COLOR_SCHEMES }
+        },
+        'ThemedYouSaidWeDid' => {
+          'multilocs' => %w[titleMultiloc titleHighlightMultiloc responseLabelMultiloc],
+          'enums' => { 'colorScheme' => COLOR_SCHEMES }
         }
       }.freeze
     end

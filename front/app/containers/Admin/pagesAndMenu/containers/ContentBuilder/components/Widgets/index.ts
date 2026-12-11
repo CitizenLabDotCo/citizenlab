@@ -56,6 +56,9 @@ import ThemedDivider, {
 import ThemedImpactStats, {
   themedImpactStatsTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
+import ThemedYouSaidWeDid, {
+  themedYouSaidWeDidTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedYouSaidWeDid';
 import ThreeColumn, {
   threeColumnTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
@@ -105,6 +108,7 @@ export const WIDGETS = {
   EventsList,
   ThemedDivider,
   ThemedImpactStats,
+  ThemedYouSaidWeDid,
 
   // Homepage builder widgets
   Areas,
@@ -154,6 +158,7 @@ export const WIDGET_TITLES: Record<WidgetName, MessageDescriptor> = {
   EventsList: eventsListTitle,
   ThemedDivider: themedDividerTitle,
   ThemedImpactStats: themedImpactStatsTitle,
+  ThemedYouSaidWeDid: themedYouSaidWeDidTitle,
 
   // Homepage builder widgets
   Areas: areasTitle,

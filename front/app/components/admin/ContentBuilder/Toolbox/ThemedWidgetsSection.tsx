@@ -5,6 +5,7 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableElement';
 import Section from 'components/admin/ContentBuilder/Toolbox/Section';
 import ThemedImpactStatsElement from 'components/admin/ContentBuilder/Toolbox/ThemedImpactStatsElement';
+import ThemedYouSaidWeDidElement from 'components/admin/ContentBuilder/Toolbox/ThemedYouSaidWeDidElement';
 import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
 
 import { useIntl } from 'utils/cl-intl';
@@ -27,6 +28,7 @@ const ThemedWidgetsSection = () => {
         label={formatMessage(ThemedDivider.craft.custom.title)}
       />
       <ThemedImpactStatsElement />
+      <ThemedYouSaidWeDidElement />
     </Section>
   );
 };

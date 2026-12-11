@@ -91,6 +91,22 @@ class McpServer::LayoutWidgets
         default and follows a theme change. Send no other colour. Creating one needs the
         'themed_widgets' feature.
     DOC
+    'ThemedYouSaidWeDid' => <<~DOC,
+      ThemedYouSaidWeDid — what residents said next to what the city did about it, one of the
+        themed widgets.
+        props: {"titleMultiloc":{...},"titleHighlightMultiloc":{...},
+        "responseLabelMultiloc":{...},"colorScheme":"light"|"soft"|"dark"|"accent",
+        "pairs":[{"id":"<any unique string>","quoteMultiloc":{...},"whoMultiloc":{...},
+        "responseMultiloc":{...}}]}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedYouSaidWeDid.youSaidWeDidTitle","defaultMessage":"You said, we did"}}
+        One to four pairs; more are not drawn. quoteMultiloc is what was said, whoMultiloc who
+        said it, responseMultiloc what the city did. responseLabelMultiloc is the label shown
+        above every response, such as "The city responded". Every multiloc is optional; a pair
+        with neither a quote nor a response is not drawn. titleHighlightMultiloc is the
+        title's last words, highlighted in the theme's style. Drawn in the platform's widget
+        theme, as ThemedDivider is: send no theme or size. colorScheme as for
+        ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.

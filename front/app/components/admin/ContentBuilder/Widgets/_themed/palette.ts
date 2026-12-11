@@ -21,6 +21,8 @@ export type WidgetPalette = {
   accentFill: string;
   // Text, and a mark, on a Primary Deep panel.
   onDeep: string;
+  // A button's label on the Primary colour.
+  onPrimary: string;
   accentOnDark: string;
 };
 
@@ -42,6 +44,7 @@ export const getWidgetPalette = (
     accentOnLight: accentOnLight(primary, secondary),
     accentFill: accentFill(primary, secondary, text),
     onDeep: pickLabelColor(primary.deep, primary.exact),
+    onPrimary: pickLabelColor(primary.exact, primary.exact),
     accentOnDark: accentOnDark(primary, secondary),
   };
 };

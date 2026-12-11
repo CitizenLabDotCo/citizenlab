@@ -83,6 +83,7 @@ describe ContentBuilder::Craftjs::WidgetSpecs do
         ProjectPageBody
         ThemedDivider
         ThemedImpactStats
+        ThemedYouSaidWeDid
       ])
     end
   end

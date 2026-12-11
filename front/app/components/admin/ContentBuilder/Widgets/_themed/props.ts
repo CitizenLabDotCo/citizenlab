@@ -1,0 +1,37 @@
+import { v4 as uuidv4 } from 'uuid';
+
+import { isMultiloc } from 'utils/helperUtils';
+
+// Layouts can be written by the MCP server or by hand, so a stored prop is checked before it
+// is used: one of the wrong shape is left out rather than breaking the page.
+
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+export const optionalMultiloc = (value: unknown) =>
+  isMultiloc(value) ? value : undefined;
+
+export const optionalString = (value: unknown) =>
+  typeof value === 'string' && value !== '' ? value : undefined;
+
+// The id a list item gets when it is created. Ids keep the settings' rows and inputs
+// attached to their item while the list is reordered.
+export const newItemId = () => uuidv4();
+
+// A list stored in a prop: its items that are records, at most `max`. An item stored
+// without an id gets one from its place, which stays the same from render to render.
+export const toListItems = <T>(
+  value: unknown,
+  max: number,
+  read: (item: Record<string, unknown>, id: string) => T
+): T[] => {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .flatMap((item, index) =>
+      isRecord(item)
+        ? [read(item, optionalString(item.id) ?? `item-${index}`)]
+        : []
+    )
+    .slice(0, max);
+};

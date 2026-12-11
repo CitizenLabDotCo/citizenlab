@@ -22,6 +22,7 @@ const WIDGET_ROLES: Record<string, WidgetRole> = {
   WhiteSpace: 'flow',
   ThemedDivider: 'flow',
   ThemedImpactStats: 'card',
+  ThemedYouSaidWeDid: 'card',
   HtmlBlockMultiloc: 'flow',
   FileAttachment: 'flow',
   PageLink: 'flow',
@@ -82,7 +83,11 @@ export const getBoundaryMargin = (
 
 // Every themed widget is listed here and in WIDGET_ROLES by hand; nothing checks it. One
 // missing here gets no spacing on the homepage and folder pages.
-const THEMED_WIDGETS = new Set(['ThemedDivider', 'ThemedImpactStats']);
+const THEMED_WIDGETS = new Set([
+  'ThemedDivider',
+  'ThemedImpactStats',
+  'ThemedYouSaidWeDid',
+]);
 
 // Margin above the current craft node, derived from the roles of the node and
 // its previous sibling. Undefined when the node has no role (regions, columns'

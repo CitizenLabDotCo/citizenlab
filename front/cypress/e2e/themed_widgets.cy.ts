@@ -17,6 +17,14 @@ const node = (override: Record<string, unknown>) => ({
 
 const STATS = [{ figure: 'participants' }, { figure: 'ideas' }];
 
+const PAIRS = [
+  {
+    id: 'pair-1',
+    quoteMultiloc: { en: 'More benches, please.' },
+    responseMultiloc: { en: 'Twenty benches installed.' },
+  },
+];
+
 const THEMED_WIDGETS = [
   { name: 'ThemedDivider', dataCy: 'e2e-themed-divider', props: {} },
   {
@@ -24,15 +32,23 @@ const THEMED_WIDGETS = [
     dataCy: 'e2e-themed-impact-stats',
     props: { stats: STATS },
   },
+  {
+    name: 'ThemedYouSaidWeDid',
+    dataCy: 'e2e-themed-you-said-we-did',
+    props: { pairs: PAIRS },
+  },
 ] as const;
 
 // Any widget a layout here holds: the themed ones, or one they are checked against.
 type LayoutWidget = { name: string; props: Record<string, unknown> };
 
+const widgetKey = (index: number) => `WIDGET_${index}`;
+
+// A text, so a test can tell the page loaded, then the widgets.
 const contentNodes = (
   parent: string,
   text: string,
-  widget: LayoutWidget = THEMED_WIDGETS[0]
+  widgets: readonly LayoutWidget[]
 ) => ({
   TEXT: node({
     type: { resolvedName: 'TextMultiloc' },
@@ -40,13 +56,27 @@ const contentNodes = (
     parent,
     displayName: 'TextMultiloc',
   }),
-  THEMED_WIDGET: node({
-    type: { resolvedName: widget.name },
-    props: widget.props,
-    parent,
-    displayName: widget.name,
-  }),
+  ...widgets.reduce<Record<string, unknown>>(
+    (nodes, widget, index) => ({
+      ...nodes,
+      [widgetKey(index)]: node({
+        type: { resolvedName: widget.name },
+        props: widget.props,
+        parent,
+        displayName: widget.name,
+      }),
+    }),
+    {}
+  ),
 });
+
+const childKeys = (widgets: readonly LayoutWidget[]) => [
+  'TEXT',
+  ...widgets.map((_widget, index) => widgetKey(index)),
+];
+
+const asList = (widgets: LayoutWidget | readonly LayoutWidget[]) =>
+  'name' in widgets ? [widgets] : widgets;
 
 const EMPTY_PROJECT_LAYOUT = {
   ROOT: node({
@@ -67,46 +97,59 @@ const EMPTY_PROJECT_LAYOUT = {
 };
 
 // Homepage and folder description layouts store their root as a plain div.
-const divLayout = (text: string, widget?: LayoutWidget) => ({
-  ROOT: node({
-    type: 'div',
-    nodes: ['TEXT', 'THEMED_WIDGET'],
-    isCanvas: true,
-    displayName: 'div',
-  }),
-  ...contentNodes('ROOT', text, widget),
-});
+const divLayout = (
+  text: string,
+  widget: LayoutWidget | readonly LayoutWidget[] = THEMED_WIDGETS[0]
+) => {
+  const widgets = asList(widget);
+  return {
+    ROOT: node({
+      type: 'div',
+      nodes: childKeys(widgets),
+      isCanvas: true,
+      displayName: 'div',
+    }),
+    ...contentNodes('ROOT', text, widgets),
+  };
+};
 
 // Root and body regions, as the custom page and project page builders store them.
 const regionLayout = (
   root: string,
   body: string,
   text: string,
-  widget?: LayoutWidget
-) => ({
-  ROOT: node({
-    type: { resolvedName: root },
-    nodes: ['BODY'],
-    custom: { region: true },
-    isCanvas: true,
-    displayName: root,
-  }),
-  BODY: node({
-    type: { resolvedName: body },
-    nodes: ['TEXT', 'THEMED_WIDGET'],
-    custom: { region: true },
-    parent: 'ROOT',
-    isCanvas: true,
-    displayName: body,
-  }),
-  ...contentNodes('BODY', text, widget),
-});
+  widget: LayoutWidget | readonly LayoutWidget[] = THEMED_WIDGETS[0]
+) => {
+  const widgets = asList(widget);
+  return {
+    ROOT: node({
+      type: { resolvedName: root },
+      nodes: ['BODY'],
+      custom: { region: true },
+      isCanvas: true,
+      displayName: root,
+    }),
+    BODY: node({
+      type: { resolvedName: body },
+      nodes: childKeys(widgets),
+      custom: { region: true },
+      parent: 'ROOT',
+      isCanvas: true,
+      displayName: body,
+    }),
+    ...contentNodes('BODY', text, widgets),
+  };
+};
 
-const projectLayout = (text: string, widget?: LayoutWidget) =>
-  regionLayout('ProjectPageRoot', 'ProjectPageBody', text, widget);
+const projectLayout = (
+  text: string,
+  widget?: LayoutWidget | readonly LayoutWidget[]
+) => regionLayout('ProjectPageRoot', 'ProjectPageBody', text, widget);
 
-const customPageLayout = (text: string, widget?: LayoutWidget) =>
-  regionLayout('CustomPageRoot', 'CustomPageBody', text, widget);
+const customPageLayout = (
+  text: string,
+  widget?: LayoutWidget | readonly LayoutWidget[]
+) => regionLayout('CustomPageRoot', 'CustomPageBody', text, widget);
 
 const impactStats = (props: Record<string, unknown>) => ({
   name: 'ThemedImpactStats' as const,
@@ -186,42 +229,53 @@ describe('Themed widgets', () => {
     if (folder) cy.apiRemoveFolder(folder.id);
   });
 
-  THEMED_WIDGETS.forEach((widget) => {
-    describe(`${widget.name} in every public builder`, () => {
-      // The homepage is one shared layout, so it is replaced here and restored in `after`.
-      it('renders the homepage holding one', () => {
-        cy.apiUpdateHomepageLayout({ craftjs_json: divLayout(text, widget) });
-        cy.visit('/');
-        cy.contains(text).should('be.visible');
-        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
+  describe('every themed widget in every public builder', () => {
+    const showsEveryWidget = () =>
+      THEMED_WIDGETS.forEach(({ dataCy }) =>
+        cy.get(`[data-cy="${dataCy}"]`).should('be.visible')
+      );
+
+    // The homepage is one shared layout, so it is replaced here and restored in `after`.
+    it('renders the homepage holding them', () => {
+      cy.apiUpdateHomepageLayout({
+        craftjs_json: divLayout(text, THEMED_WIDGETS),
       });
+      cy.visit('/');
+      cy.contains(text).should('be.visible');
+      showsEveryWidget();
+    });
 
-      it('renders a custom page holding one', () => {
-        if (!page) throw new Error('custom page not created');
+    it('renders a custom page holding them', () => {
+      if (!page) throw new Error('custom page not created');
 
-        cy.apiUpdateCustomPageLayout(page.id, customPageLayout(text, widget));
-        cy.visit(`/pages/${page.slug}`);
-        cy.contains(text).should('be.visible');
-        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
-      });
+      cy.apiUpdateCustomPageLayout(
+        page.id,
+        customPageLayout(text, THEMED_WIDGETS)
+      );
+      cy.visit(`/pages/${page.slug}`);
+      cy.contains(text).should('be.visible');
+      showsEveryWidget();
+    });
 
-      it('renders a project page holding one', () => {
-        if (!project) throw new Error('project not created');
+    it('renders a project page holding them', () => {
+      if (!project) throw new Error('project not created');
 
-        cy.apiUpdateProjectPageLayout(project.id, projectLayout(text, widget));
-        cy.visit(`/projects/${project.slug}`);
-        cy.contains(text).should('be.visible');
-        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
-      });
+      cy.apiUpdateProjectPageLayout(
+        project.id,
+        projectLayout(text, THEMED_WIDGETS)
+      );
+      cy.visit(`/projects/${project.slug}`);
+      cy.contains(text).should('be.visible');
+      showsEveryWidget();
+    });
 
-      it('renders a folder page holding one', () => {
-        if (!folder) throw new Error('folder not created');
+    it('renders a folder page holding them', () => {
+      if (!folder) throw new Error('folder not created');
 
-        cy.apiUpdateFolderLayout(folder.id, divLayout(text, widget));
-        cy.visit(`/folders/${folder.slug}`);
-        cy.contains(text).should('be.visible');
-        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
-      });
+      cy.apiUpdateFolderLayout(folder.id, divLayout(text, THEMED_WIDGETS));
+      cy.visit(`/folders/${folder.slug}`);
+      cy.contains(text).should('be.visible');
+      showsEveryWidget();
     });
   });
 
@@ -461,6 +515,71 @@ describe('Themed widgets', () => {
       cy.setAdminLoginCookie();
       cy.visit(`/admin/custom-page-builder/pages/${page.id}`);
       cy.contains('could not be loaded').should('be.visible');
+    });
+  });
+
+  describe('You said, we did', () => {
+    const youSaid = {
+      name: 'ThemedYouSaidWeDid',
+      props: {
+        titleMultiloc: { en: 'You said,' },
+        titleHighlightMultiloc: { en: 'we did' },
+        pairs: PAIRS,
+      },
+    };
+
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
+      it(`renders in the ${widgetTheme} theme`, () => {
+        if (!project) throw new Error('project not created');
+
+        stubThemedWidgets({ widgetTheme });
+        cy.apiUpdateProjectPageLayout(project.id, projectLayout(text, youSaid));
+        cy.visit(`/projects/${project.slug}`);
+        cy.get(`[data-cy="e2e-themed-you-said-we-did-${widgetTheme}"]`)
+          .should('be.visible')
+          .and('contain', 'More benches, please.')
+          .and('contain', 'Twenty benches installed.');
+      });
+    });
+
+    it('is added from the toolbox, its pairs edited, and shown on the published page', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(project.id, EMPTY_PROJECT_LAYOUT);
+      cy.setAdminLoginCookie();
+      cy.intercept('**/content_builder_layouts/project_page/upsert').as(
+        'saveLayout'
+      );
+      cy.visit(`/admin/project-page-builder/projects/${project.id}`);
+      cy.get('#e2e-draggable-themed-you-said-we-did').dragAndDrop(
+        '#e2e-project-page-body',
+        { position: 'inside' }
+      );
+      cy.get('#e2e-content-builder-settings').within(() => {
+        cy.contains('3 of at most 4.').should('exist');
+        // The panel's header is sticky: scroll the buttons to the middle, not under it.
+        cy.contains('button', 'Remove Pair 1').click({
+          scrollBehavior: 'center',
+        });
+        cy.contains('2 of at most 4.').should('exist');
+        cy.contains('button', 'Add a pair').click({ scrollBehavior: 'center' });
+        cy.contains('3 of at most 4.').should('exist');
+        cy.get('input[id*="-quote"]')
+          .last()
+          .type('Light the path, please.', { scrollBehavior: 'center' });
+      });
+      cy.get('#e2e-content-builder-topbar-save').click();
+      cy.wait('@saveLayout');
+
+      cy.clearCookies();
+      cy.visit(`/projects/${project.slug}`);
+      cy.get('[data-cy="e2e-themed-you-said-we-did"]')
+        .should('be.visible')
+        .and('contain', 'Light the path, please.')
+        .and('contain', 'The city responded')
+        // The first prefilled pair was removed.
+        .and('not.contain', 'shaded places');
     });
   });
 });

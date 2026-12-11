@@ -19,9 +19,10 @@ import { useIntl } from 'utils/cl-intl';
 import { toColorScheme } from '../_themed/colorSchemes';
 import { getThemeFonts } from '../_themed/fonts';
 import { useWidgetPalette } from '../_themed/palette';
+import { optionalMultiloc } from '../_themed/props';
 import WidgetPlaceholder from '../WidgetPlaceholder';
 
-import { FIGURE_LABELS, liveValue, optionalMultiloc, toStats } from './figures';
+import { FIGURE_LABELS, liveValue, toStats } from './figures';
 import ImpactStatsView from './ImpactStatsView';
 import { ViewStat } from './layout';
 import messages from './messages';

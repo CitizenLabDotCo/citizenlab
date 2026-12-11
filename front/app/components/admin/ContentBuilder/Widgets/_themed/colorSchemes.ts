@@ -32,6 +32,8 @@ const CALM_NEUTRAL = '#f7f6f3';
 type GreyShares = {
   // The eyebrow's text.
   eyebrow: number;
+  // Reading text under a heading or a title: descriptions, answers, responses.
+  body: number;
   // Sub-lines and the footnote.
   small: number;
   // The heading's opening words, when it has a highlighted ending.
@@ -48,9 +50,16 @@ export type Surface = {
   figure: string;
   // Calm's dot and Civic's square before the eyebrow.
   mark: string;
+  // The icon on a mark, such as the tick on Friendly's and Civic's tiles.
+  markText: string;
   // Friendly's marker behind the highlighted ending.
   highlightFill: string;
   highlightText: string;
+  // Large numbers other than Impact stats' figures: percentages, step numbers.
+  number: string;
+  // A small accent drawn on the panel or a card: a progress bar's fill, Calm's dot.
+  accent: string;
+  button: { background: string; label: string; hover: string };
   greys: GreyShares;
 };
 
@@ -65,6 +74,17 @@ export const getSurface = (
   const dark = scheme === 'dark';
   const fg = dark ? onDeep : text;
   const accentCard = mix(secondary.soft, 40, colors.white);
+  const markText = dark ? primary.deep : onDeep;
+  const buttonBackground = dark ? primary.pale : primary.exact;
+  const button = {
+    background: buttonBackground,
+    label: dark ? primary.deep : palette.onPrimary,
+    hover: mix(
+      buttonBackground,
+      dark ? 88 : widgetTheme === 'calm' ? 84 : 82,
+      colors.black
+    ),
+  };
 
   if (widgetTheme === 'calm') {
     const calm: Record<
@@ -75,33 +95,37 @@ export const getSurface = (
         panel: CALM_NEUTRAL,
         card: colors.white,
         mark: palette.accentOnLight,
-        greys: { eyebrow: 80, small: 70, heading: 52, line: 12 },
+        greys: { eyebrow: 80, body: 80, small: 70, heading: 52, line: 12 },
       },
       soft: {
         panel: primary.soft,
         card: primary.pale,
         mark: palette.accentOnLight,
-        greys: { eyebrow: 86, small: 78, heading: 62, line: 16 },
+        greys: { eyebrow: 86, body: 86, small: 78, heading: 62, line: 16 },
       },
       dark: {
         panel: primary.deep,
         card: mix(primary.deep, 90, onDeep),
         mark: palette.accentOnDark,
-        greys: { eyebrow: 86, small: 76, heading: 60, line: 16 },
+        greys: { eyebrow: 86, body: 86, small: 76, heading: 60, line: 16 },
       },
       accent: {
         panel: secondary.soft,
         card: accentCard,
         mark: text,
-        greys: { eyebrow: 86, small: 78, heading: 62, line: 16 },
+        greys: { eyebrow: 86, body: 86, small: 78, heading: 62, line: 16 },
       },
     };
     return {
       ...calm[scheme],
       text: fg,
       figure: fg,
+      markText,
       highlightFill: 'transparent',
       highlightText: fg,
+      number: fg,
+      accent: calm[scheme].mark,
+      button,
     };
   }
 
@@ -123,12 +147,20 @@ export const getSurface = (
         : onDeep
       : primary.deep,
     mark: dark ? primary.pale : primary.deep,
+    markText,
     // On the Secondary family the marker is the card colour, as Secondary is the panel.
     highlightFill: scheme === 'accent' ? card : palette.accentFill,
     highlightText: dark ? primary.deep : text,
+    number: dark ? fg : primary.deep,
+    accent: dark
+      ? palette.accentOnDark
+      : scheme === 'accent'
+      ? text
+      : palette.accentOnLight,
+    button,
     greys: dark
-      ? { eyebrow: 100, small: 72, heading: 100, line: 24 }
-      : { eyebrow: 100, small: 80, heading: 100, line: 22 },
+      ? { eyebrow: 100, body: 88, small: 72, heading: 100, line: 24 }
+      : { eyebrow: 100, body: 88, small: 80, heading: 100, line: 22 },
   };
 };
 

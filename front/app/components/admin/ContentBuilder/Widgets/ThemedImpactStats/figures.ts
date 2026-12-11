@@ -3,7 +3,7 @@ import { Multiloc } from 'typings';
 
 import { IImpactStatsAttributes } from 'api/impact_stats/types';
 
-import { isMultiloc } from 'utils/helperUtils';
+import { isRecord, optionalMultiloc } from '../_themed/props';
 
 import messages from './messages';
 import { Metric, Stat } from './types';
@@ -61,12 +61,6 @@ export const MAX_STATS = 4;
 const isMetric = (value: unknown): value is Metric =>
   typeof value === 'string' &&
   Object.prototype.hasOwnProperty.call(FIGURE_LABELS, value);
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
-export const optionalMultiloc = (value: unknown) =>
-  isMultiloc(value) ? value : undefined;
 
 // Layouts can be written by the MCP server or by hand, so a stat is checked before it is
 // drawn. One that is not a stat is skipped rather than breaking the page.
