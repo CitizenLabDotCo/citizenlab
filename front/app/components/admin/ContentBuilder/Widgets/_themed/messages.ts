@@ -79,4 +79,46 @@ export default defineMessages({
     defaultMessage:
       'Start the link with https://, http:// or mailto:. Save stays off until it does.',
   },
+  image: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.image',
+    defaultMessage: 'Image',
+  },
+  uploadImage: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.uploadImage',
+    defaultMessage: 'Upload an image',
+  },
+  removeImage: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.removeImage',
+    defaultMessage: 'Remove image',
+  },
+  imagePreviewAlt: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.imagePreviewAlt',
+    defaultMessage: 'The uploaded image',
+  },
+  imageUploadError: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.imageUploadError',
+    defaultMessage:
+      'The image could not be uploaded. Try again, or try another image.',
+  },
+  imageAlt: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.imageAlt',
+    defaultMessage: 'Image description',
+  },
+  imageAltHint: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.imageAltHint',
+    defaultMessage:
+      'Describes the image for people who cannot see it, such as “Eleanor Hayes, Mayor of Greenville”.',
+  },
+  caption: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.caption',
+    defaultMessage: 'Caption',
+  },
+  name: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.name',
+    defaultMessage: 'Name',
+  },
+  role: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.role',
+    defaultMessage: 'Role',
+  },
 });

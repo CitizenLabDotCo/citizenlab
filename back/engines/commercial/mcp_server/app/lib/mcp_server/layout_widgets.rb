@@ -180,6 +180,21 @@ class McpServer::LayoutWidgets
         widget theme, as ThemedDivider is: send no theme or size. colorScheme as for
         ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
     DOC
+    'ThemedLeaderLetter' => <<~DOC,
+      ThemedLeaderLetter — a letter from a leader, such as the mayor, with their photo, one of
+        the themed widgets.
+        props: {"image":{"imageUrl":"<public url>"},"alt":{...},"captionMultiloc":{...},
+        "eyebrowMultiloc":{...},"letterMultiloc":{...},"secondParagraphMultiloc":{...},
+        "nameMultiloc":{...},"roleMultiloc":{...},"colorScheme":"light"|"soft"|"dark"|"accent"}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedLeaderLetter.leaderLetterTitle","defaultMessage":"A word from a leader: letter"}}
+        Images as for ImageMultiloc: keep "dataCode" for an existing image, pass only
+        "imageUrl" for a new one; "image":null for none, and the photo is left out. alt
+        describes the photo. letterMultiloc is plain text drawn large as the opening; the
+        widget shows nothing without it. secondParagraphMultiloc is body text. Every other
+        field is optional. Drawn in the platform's widget theme, as ThemedDivider is: send no
+        theme or size. colorScheme as for ThemedImpactStats. Creating one needs the
+        'themed_widgets' feature.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.

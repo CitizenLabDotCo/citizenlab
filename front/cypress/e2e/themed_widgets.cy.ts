@@ -97,6 +97,11 @@ const THEMED_WIDGETS = [
     dataCy: 'e2e-themed-city-ambitions',
     props: { ambitions: AMBITIONS },
   },
+  {
+    name: 'ThemedLeaderLetter',
+    dataCy: 'e2e-themed-leader-letter',
+    props: { image: null, letterMultiloc: { en: 'Write to us.' } },
+  },
 ] as const;
 
 // Any widget a layout here holds: the themed ones, or one they are checked against.
@@ -910,6 +915,74 @@ describe('Themed widgets', () => {
             cy.contains('li', 'Safe routes').should('contain', '20%');
           });
       });
+    });
+  });
+
+  describe('Leader letter', () => {
+    const letter = {
+      name: 'ThemedLeaderLetter',
+      props: {
+        image: null,
+        letterMultiloc: { en: 'The best ideas come from you.' },
+        secondParagraphMultiloc: { en: 'It all gets read.' },
+        nameMultiloc: { en: 'Eleanor Hayes' },
+      },
+    };
+
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
+      it(`renders in the ${widgetTheme} theme, with no photo until one is uploaded`, () => {
+        if (!project) throw new Error('project not created');
+
+        stubThemedWidgets({ widgetTheme });
+        cy.apiUpdateProjectPageLayout(project.id, projectLayout(text, letter));
+        cy.visit(`/projects/${project.slug}`);
+        cy.get(`[data-cy="e2e-themed-leader-letter-${widgetTheme}"]`)
+          .should('be.visible')
+          .and('contain', 'The best ideas come from you.')
+          .and('contain', 'It all gets read.')
+          .and('contain', 'Eleanor Hayes')
+          .find('img')
+          .should('not.exist');
+      });
+    });
+
+    it('is added from the toolbox, takes a photo with its description, and shows it published', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(project.id, EMPTY_PROJECT_LAYOUT);
+      cy.setAdminLoginCookie();
+      cy.intercept('**/content_builder_layouts/project_page/upsert').as(
+        'saveLayout'
+      );
+      cy.visit(`/admin/project-page-builder/projects/${project.id}`);
+      cy.get('#e2e-draggable-themed-leader-letter').dragAndDrop(
+        '#e2e-project-page-body',
+        { position: 'inside' }
+      );
+      cy.get('#e2e-content-builder-settings').within(() => {
+        cy.get('input[type="file"]').attachFile('icon.png');
+        cy.contains('button', 'Remove image').should('exist');
+        cy.get('input[id*="-alt"]')
+          .first()
+          .type('The mayor in the square', { scrollBehavior: 'center' });
+      });
+      // Save waits for the upload to finish.
+      cy.get('#e2e-content-builder-topbar-save')
+        .find('button')
+        .should('not.have.attr', 'aria-disabled', 'true');
+      cy.get('#e2e-content-builder-topbar-save').click();
+      cy.wait('@saveLayout');
+
+      cy.clearCookies();
+      cy.visit(`/projects/${project.slug}`);
+      cy.get('[data-cy="e2e-themed-leader-letter"] img')
+        .should('have.attr', 'alt', 'The mayor in the square')
+        .and(($img) => {
+          expect(($img[0] as HTMLImageElement).naturalWidth).to.be.greaterThan(
+            0
+          );
+        });
     });
   });
 });

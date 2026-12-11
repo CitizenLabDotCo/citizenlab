@@ -2,6 +2,7 @@ import {
   optionalMultiloc,
   optionalString,
   toListItems,
+  toImage,
   toPercent,
 } from './props';
 
@@ -102,5 +103,20 @@ describe('toPercent', () => {
     expect(toPercent('abc')).toBe(0);
     expect(toPercent(undefined)).toBe(0);
     expect(toPercent(Number.NaN)).toBe(0);
+  });
+});
+
+describe('toImage', () => {
+  it('keeps an image with a url', () => {
+    expect(
+      toImage({ dataCode: 'abc', imageUrl: 'https://x.org/a.jpg' })
+    ).toEqual({ dataCode: 'abc', imageUrl: 'https://x.org/a.jpg' });
+  });
+
+  it('gives null for a cleared or malformed image', () => {
+    expect(toImage(null)).toBeNull();
+    expect(toImage({})).toBeNull();
+    expect(toImage({ dataCode: 'abc' })).toBeNull();
+    expect(toImage(['https://x.org/a.jpg'])).toBeNull();
   });
 });

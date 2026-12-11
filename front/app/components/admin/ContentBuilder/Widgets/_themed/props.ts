@@ -43,3 +43,14 @@ export const toPercent = (value: unknown) => {
   if (typeof number !== 'number' || !Number.isFinite(number)) return 0;
   return Math.round(Math.min(100, Math.max(0, number)));
 };
+
+// An uploaded image, as the builder stores it: the code the back end swaps for its url.
+export type ThemedImage = { dataCode?: string; imageUrl: string };
+
+// A stored image that can be drawn, or null: a cleared one is stored as null, never `{}`.
+export const toImage = (value: unknown): ThemedImage | null => {
+  if (!isRecord(value)) return null;
+  const imageUrl = optionalString(value.imageUrl);
+  if (!imageUrl) return null;
+  return { dataCode: optionalString(value.dataCode), imageUrl };
+};

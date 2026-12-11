@@ -86,6 +86,7 @@ describe ContentBuilder::Craftjs::WidgetSpecs do
         ThemedFaq
         ThemedHowItWorks
         ThemedImpactStats
+        ThemedLeaderLetter
         ThemedStoryOfTheMonth
         ThemedWaysToParticipate
         ThemedYouSaidWeDid

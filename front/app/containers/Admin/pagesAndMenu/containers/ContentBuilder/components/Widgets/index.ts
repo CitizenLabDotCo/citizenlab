@@ -65,6 +65,9 @@ import ThemedHowItWorks, {
 import ThemedImpactStats, {
   themedImpactStatsTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
+import ThemedLeaderLetter, {
+  themedLeaderLetterTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedLeaderLetter';
 import ThemedStoryOfTheMonth, {
   themedStoryOfTheMonthTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedStoryOfTheMonth';
@@ -123,6 +126,7 @@ export const WIDGETS = {
   EventsList,
   ThemedDivider,
   ThemedImpactStats,
+  ThemedLeaderLetter,
   ThemedCityAmbitions,
   ThemedWaysToParticipate,
   ThemedStoryOfTheMonth,
@@ -178,6 +182,7 @@ export const WIDGET_TITLES: Record<WidgetName, MessageDescriptor> = {
   EventsList: eventsListTitle,
   ThemedDivider: themedDividerTitle,
   ThemedImpactStats: themedImpactStatsTitle,
+  ThemedLeaderLetter: themedLeaderLetterTitle,
   ThemedCityAmbitions: themedCityAmbitionsTitle,
   ThemedWaysToParticipate: themedWaysToParticipateTitle,
   ThemedStoryOfTheMonth: themedStoryOfTheMonthTitle,

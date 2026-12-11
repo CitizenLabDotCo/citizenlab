@@ -37,6 +37,10 @@ module ContentBuilder
         'ThemedCityAmbitions' => {
           'multilocs' => %w[eyebrowMultiloc titleMultiloc titleHighlightMultiloc introMultiloc footnoteMultiloc],
           'enums' => { 'colorScheme' => COLOR_SCHEMES }
+        },
+        'ThemedLeaderLetter' => {
+          'multilocs' => %w[alt captionMultiloc eyebrowMultiloc letterMultiloc secondParagraphMultiloc nameMultiloc roleMultiloc],
+          'enums' => { 'colorScheme' => COLOR_SCHEMES }
         }
       }.freeze
     end

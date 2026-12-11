@@ -22,6 +22,7 @@ const WIDGET_ROLES: Record<string, WidgetRole> = {
   WhiteSpace: 'flow',
   ThemedDivider: 'flow',
   ThemedImpactStats: 'card',
+  ThemedLeaderLetter: 'card',
   ThemedCityAmbitions: 'card',
   ThemedWaysToParticipate: 'card',
   ThemedStoryOfTheMonth: 'card',
@@ -97,6 +98,7 @@ const THEMED_WIDGETS = new Set([
   'ThemedStoryOfTheMonth',
   'ThemedWaysToParticipate',
   'ThemedCityAmbitions',
+  'ThemedLeaderLetter',
 ]);
 
 // Margin above the current craft node, derived from the roles of the node and

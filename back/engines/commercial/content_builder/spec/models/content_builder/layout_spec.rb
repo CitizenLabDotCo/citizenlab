@@ -144,6 +144,28 @@ RSpec.describe ContentBuilder::Layout do
       layout = create(:layout, :with_image)
       expect { layout.duplicate! }.to change(ContentBuilder::LayoutImage, :count).by(1)
     end
+
+    it "copies a themed leader widget's photo, and skips a cleared one" do
+      layout_image = create(:layout_image)
+      layout = create(:layout, craftjs_json: {
+        'ROOT' => { 'type' => 'div', 'isCanvas' => true, 'props' => {}, 'nodes' => %w[LETTER PORTRAIT], 'linkedNodes' => {} },
+        'LETTER' => {
+          'type' => { 'resolvedName' => 'ThemedLeaderLetter' },
+          'props' => { 'image' => { 'dataCode' => layout_image.code } },
+          'parent' => 'ROOT', 'nodes' => [], 'linkedNodes' => {}
+        },
+        'PORTRAIT' => {
+          'type' => { 'resolvedName' => 'ThemedLeaderPortrait' },
+          'props' => { 'image' => nil },
+          'parent' => 'ROOT', 'nodes' => [], 'linkedNodes' => {}
+        }
+      })
+
+      layout_copy = nil
+      expect { layout_copy = layout.duplicate! }.to change(ContentBuilder::LayoutImage, :count).by(1)
+      expect(layout_copy.craftjs_json.dig('LETTER', 'props', 'image', 'dataCode')).not_to eq(layout_image.code)
+      expect(layout_copy.craftjs_json.dig('PORTRAIT', 'props', 'image')).to be_nil
+    end
   end
 
   describe 'craftjs_json' do
