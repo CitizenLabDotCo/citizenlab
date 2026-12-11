@@ -36,11 +36,11 @@ export default defineMessages({
   },
   defaultTitle: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedWaysToParticipate.defaultTitle',
-    defaultMessage: 'An index of',
+    defaultMessage: 'Choose how to',
   },
   defaultTitleHighlight: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedWaysToParticipate.defaultTitleHighlight',
-    defaultMessage: 'ways in.',
+    defaultMessage: 'take part.',
   },
   defaultWayTitle1: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedWaysToParticipate.defaultWayTitle1',
