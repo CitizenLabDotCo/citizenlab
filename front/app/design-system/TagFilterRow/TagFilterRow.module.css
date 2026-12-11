@@ -1,0 +1,111 @@
+/* 32 high: the filter box (16), the label with its count, and a 28 px
+   action. Rows without a box or action keep their columns, so every label
+   and count lines up. */
+.row {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--gv-size-16) minmax(0, 1fr) var(--gv-size-28);
+  align-items: center;
+  column-gap: var(--gv-space-8);
+  min-height: var(--gv-size-32);
+  padding: 0 var(--gv-space-4) 0 var(--gv-space-8);
+  border-radius: var(--gv-radius-8);
+  transition-property: background-color;
+  transition-duration: var(--gv-motion-duration-fast);
+  transition-timing-function: var(--gv-motion-easing-standard);
+}
+
+.row:hover {
+  background: var(--gv-surface-hovered);
+}
+
+.row[data-current] {
+  background: var(--gv-surface-control-subtle);
+}
+
+.check {
+  display: flex;
+  opacity: 0;
+}
+
+.row:hover .check,
+.row:focus-within .check,
+.row .check:has([data-selected]) {
+  opacity: 1;
+}
+
+.label {
+  composes: ringInside from '../focus.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  min-width: 0;
+  height: var(--gv-size-32);
+  border-radius: var(--gv-radius-4);
+  text-align: start;
+}
+
+.name {
+  composes: ui from '../typography.module.css';
+  flex: 1;
+  min-width: 0;
+  color: var(--gv-text-body-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row[data-current] .name {
+  color: var(--gv-text-primary);
+}
+
+.count {
+  composes: ui from '../typography.module.css';
+  flex-shrink: 0;
+  color: var(--gv-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  opacity: 0;
+}
+
+.row:hover .actions,
+.row:focus-within .actions {
+  opacity: 1;
+}
+
+/* Under the label and count, from the label's start to the count's end. */
+.bar {
+  position: absolute;
+  inset-inline: calc(var(--gv-space-8) + var(--gv-size-16) + var(--gv-space-8))
+    calc(var(--gv-space-4) + var(--gv-size-28) + var(--gv-space-8));
+  bottom: var(--gv-space-2);
+  height: var(--gv-space-2);
+  /* 2 has no radius token: 4 is clamped to the 2 px height. */
+  border-radius: var(--gv-radius-4);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gv-surface-muted-strong);
+}
+
+@media (hover: none) {
+  .check,
+  .actions {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

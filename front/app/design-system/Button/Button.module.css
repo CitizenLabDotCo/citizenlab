@@ -15,6 +15,13 @@
   transition-timing-function: var(--gv-motion-easing-standard);
 }
 
+.size24 {
+  height: var(--gv-size-24);
+  padding: 0 var(--gv-space-8);
+  gap: var(--gv-space-4);
+  border-radius: var(--gv-radius-6);
+}
+
 .size28 {
   height: var(--gv-size-28);
   padding: 0 var(--gv-space-12);
@@ -32,15 +39,29 @@
   composes: uiStrong from '../typography.module.css';
 }
 
-/* After the sizes, so its padding wins. */
+/* After the sizes, so its padding wins. Doubled so the 18 line beats the
+   composed small strong (the prototype's bulk bar is 12/18). */
 .compact {
   composes: smallStrong from '../typography.module.css';
   padding: 0 var(--gv-space-10);
 }
 
+.compact.compact {
+  line-height: var(--gv-font-line-height-18);
+}
+
+/* The prototype's bulk bar draws its icons in icon/secondary. */
+.secondary.compact .icon {
+  color: var(--gv-icon-secondary);
+}
+
 /* Without a label: a square. */
 .unlabelled {
   padding: 0;
+}
+
+.unlabelled.size24 {
+  width: var(--gv-size-24);
 }
 
 .unlabelled.size28 {
@@ -138,6 +159,25 @@
   color: var(--gv-text-primary);
 }
 
+/* Quiet link */
+.quietLink {
+  color: var(--gv-text-link);
+}
+
+.quietLink .icon,
+.quietLink .chevron {
+  color: var(--gv-icon-tertiary);
+}
+
+.quietLink[data-hovered]:not([aria-disabled='true']) {
+  background: var(--gv-surface-hovered);
+}
+
+.quietLink[data-pressed] {
+  background: var(--gv-surface-pressed);
+  color: var(--gv-text-link-pressed);
+}
+
 /* Quiet subtle: tertiary text, for a secondary control at the end of a row. */
 .quietSubtle {
   color: var(--gv-text-tertiary);
@@ -156,6 +196,36 @@
 .quietSubtle[data-pressed] {
   background: var(--gv-surface-pressed);
   color: var(--gv-text-primary);
+}
+
+/* Text: Small strong on an 18 line with a 6 padding (30 high), no fill. Set
+   here, over the button's own UI strong. */
+.text {
+  gap: var(--gv-space-4);
+  padding: var(--gv-space-6);
+  color: var(--gv-text-secondary);
+}
+
+.text.text {
+  font-size: var(--gv-font-size-12);
+  line-height: var(--gv-font-line-height-18);
+}
+
+.text .icon,
+.text .chevron {
+  color: var(--gv-icon-secondary);
+}
+
+.text[data-hovered]:not([aria-disabled='true']),
+.text[data-pressed] {
+  color: var(--gv-text-primary);
+}
+
+/* Text danger: the text variant in red; it keeps its colour on hover. */
+.textDanger.textDanger,
+.textDanger.textDanger[data-hovered]:not([aria-disabled='true']),
+.textDanger.textDanger[data-pressed] {
+  color: var(--gv-text-danger);
 }
 
 /* Danger */
@@ -222,6 +292,37 @@
     ),
     linear-gradient(var(--gv-surface-success), var(--gv-surface-success)),
     var(--gv-surface-success);
+}
+
+/* The assistant's colours have no tokens yet; see the AI style of the revamp.
+   Its buttons get darker on hover, never lighter. */
+.ai {
+  --ai-ink: #7350de;
+  --ai-btn: #9174eb;
+  --ai-btn-off: #dfd8f4;
+}
+
+/* AI: the assistant's primary button */
+.ai {
+  background: var(--ai-btn);
+  color: var(--gv-text-inverse);
+}
+
+.ai .icon,
+.ai .chevron {
+  color: var(--gv-icon-inverse);
+}
+
+.ai[data-hovered]:not([aria-disabled='true']),
+.ai[data-pressed] {
+  background: var(--ai-ink);
+}
+
+/* Disabled, it stays solid with a white label instead of fading. */
+.ai[data-disabled]:not([data-pending]),
+.ai[aria-disabled='true'] {
+  background: var(--ai-btn-off);
+  opacity: 1;
 }
 
 /* Shrinks to share a row with a button beside it. */

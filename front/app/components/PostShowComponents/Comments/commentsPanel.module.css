@@ -55,15 +55,20 @@
 
 /* "No comments yet", above the reply box. */
 .empty {
-  composes: ui from '../../../design-system/typography.module.css';
-  margin: var(--gv-space-12) 0;
+  composes: small from '../../../design-system/typography.module.css';
+  margin: var(--gv-space-12) 0 var(--gv-space-16);
   color: var(--gv-text-secondary);
 }
 
-/* The reply box's avatar, centred on its one-line text area. */
+.empty.empty {
+  line-height: var(--gv-font-line-height-18);
+}
+
+/* The reply box's avatar, centred on its 38 px one-line text area (5, no
+   token). */
 .formAvatar {
   display: flex;
-  padding-top: var(--gv-space-6);
+  padding-top: 5px;
 }
 
 /* A comment's text in the panel row: the UI text style, over the rich text's own size. */

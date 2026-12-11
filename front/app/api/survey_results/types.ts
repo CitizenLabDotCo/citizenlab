@@ -1,6 +1,7 @@
 import { ImageSizes, Multiloc } from 'typings';
 
 import { ICustomFieldInputType } from 'api/custom_fields/types';
+import { IIdeaQueryParameters } from 'api/ideas/types';
 
 import { Keys } from 'utils/cl-react-query/types';
 
@@ -13,6 +14,8 @@ export type IParameters = {
   filterLogicIds: string[];
   quarter?: number;
   year?: number;
+  /** The input manager's list parameters: counts only the responses it lists. */
+  filters?: IIdeaQueryParameters<string[]>;
 };
 
 export interface Answer {

@@ -28,6 +28,11 @@
     var(--gv-motion-easing-standard);
 }
 
+/* Small keeps the 20 px line, so the tab stays 39 high. */
+.small .tab {
+  font-size: var(--gv-font-size-12);
+}
+
 .content {
   position: relative;
   display: flex;

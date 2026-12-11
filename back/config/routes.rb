@@ -87,6 +87,9 @@ Rails.application.routes.draw do
         resources :cosponsorships, defaults: { container_type: 'Idea' } do
           patch 'accept', on: :member
         end
+        resource :answers, only: [:update], controller: 'idea_answers' do
+          get :edits
+        end
 
         get :as_xlsx, on: :collection, action: 'index_xlsx'
         get :mini, on: :collection, action: 'index_mini'
@@ -94,6 +97,9 @@ Rails.application.routes.draw do
         get 'by_slug/:slug', on: :collection, to: 'ideas#by_slug'
         get :as_markers, on: :collection, action: 'index_idea_markers'
         get :filter_counts, on: :collection
+        delete :bulk_destroy, on: :collection
+        patch 'spam_checks/dismiss', on: :collection, to: 'spam_checks#dismiss'
+        patch 'bulk_tags', on: :collection, to: 'idea_tags#bulk_update'
         get 'draft/:phase_id', on: :collection, to: 'ideas#draft_by_phase'
 
         resources :official_feedback, shallow: true
@@ -272,6 +278,9 @@ Rails.application.routes.draw do
           post 'copy', on: :collection
           post 'similar', on: :collection, action: 'similar_ideas'
         end
+        resources :manual_responses, only: [:create]
+        resources :input_review_items, only: %i[index create]
+        post 'spam_checks', to: 'spam_checks#scan'
 
         resource :insights, only: [], controller: 'insights/phase_insights' do
           get '', action: 'show_insights'
@@ -428,6 +437,13 @@ Rails.application.routes.draw do
       get 'impact_stats', to: 'impact_stats#show'
 
       resources :ideas_phases, only: %i[show]
+      resources :input_review_items, only: %i[show] do
+        member do
+          post :rerun
+          post :decide
+          post :reject
+        end
+      end
 
       resources :id_methods, only: [:index] do
         get :first_enabled_verification_method, on: :collection

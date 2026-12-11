@@ -15,6 +15,7 @@ const fetchSurveyResults = ({
   filterLogicIds,
   quarter,
   year,
+  filters,
 }: IParameters) =>
   fetcher<SurveyResultsType>({
     path: `/${getSurveyResultsEndpoint(phaseId)}`,
@@ -23,6 +24,7 @@ const fetchSurveyResults = ({
       filter_logic_ids: filterLogicIds.length > 0 ? filterLogicIds : [],
       quarter,
       year,
+      filters,
     },
   });
 
@@ -31,6 +33,7 @@ const useSurveyResults = ({
   filterLogicIds,
   quarter,
   year,
+  filters,
 }: IParameters) => {
   return useQuery<
     SurveyResultsType,
@@ -43,9 +46,10 @@ const useSurveyResults = ({
       filterLogicIds,
       quarter,
       year,
+      filters,
     }),
     queryFn: () =>
-      fetchSurveyResults({ phaseId, filterLogicIds, quarter, year }),
+      fetchSurveyResults({ phaseId, filterLogicIds, quarter, year, filters }),
   });
 };
 

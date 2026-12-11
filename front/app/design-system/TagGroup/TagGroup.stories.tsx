@@ -59,7 +59,29 @@ export const Tags: Story = {
           <Tag id="default">Harbour</Tag>
         </TagList>
       </AriaTagGroup>
+      <AriaTagGroup aria-label="With an icon" onRemove={() => {}}>
+        <TagList style={{ display: 'flex', gap: 16 }}>
+          <Tag id="icon" icon="sparkle-16">
+            Harbour
+          </Tag>
+        </TagList>
+      </AriaTagGroup>
+      <AriaTagGroup aria-label="Neutral">
+        <TagList style={{ display: 'flex', gap: 16 }}>
+          <Tag id="culture" variant="neutral">
+            Culture
+          </Tag>
+        </TagList>
+      </AriaTagGroup>
       <TagAdd>Add tag</TagAdd>
+      <AriaTagGroup aria-label="Outlined" onRemove={() => {}}>
+        <TagList style={{ display: 'flex', gap: 6 }}>
+          <Tag id="environment" variant="outlined">
+            Environment
+          </Tag>
+        </TagList>
+      </AriaTagGroup>
+      <TagAdd variant="link">Add tag</TagAdd>
     </div>
   ),
 };

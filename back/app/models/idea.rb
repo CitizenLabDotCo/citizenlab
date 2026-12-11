@@ -38,6 +38,8 @@
 #  manual_votes_last_updated_at    :datetime
 #  neutral_reactions_count         :integer          default(0), not null
 #  weglot_data                     :jsonb            not null
+#  channel                         :string           default("online"), not null
+#  edited_by_manager_at            :datetime
 #
 # Indexes
 #
@@ -76,6 +78,9 @@ class Idea < ApplicationRecord
 
   PUBLICATION_STATUSES = %w[draft submitted published].freeze
   SUBMISSION_STATUSES = %w[submitted published].freeze
+
+  # How an input reached the platform. `spreadsheet` is an Excel or CSV import.
+  CHANNELS = %w[online paper spreadsheet email whatsapp sms audio phone].freeze
 
   # `SanitizationService` features allowed in the body, shared with anything that re-sanitizes a
   # stored body (e.g. machine translations). The idea editor offers no button, but many stored ideas
@@ -160,6 +165,8 @@ class Idea < ApplicationRecord
   has_many :idea_exposures, dependent: :destroy
   has_one :idea_source, dependent: :destroy
   has_one :wise_voice_flag, as: :flaggable, class_name: 'WiseVoiceFlag', dependent: :destroy
+  # The database deletes the check with its input.
+  has_one :spam_check, class_name: 'IdeaSpamCheck', dependent: nil
 
   accepts_nested_attributes_for :text_images, :idea_images, :idea_files
 
@@ -171,6 +178,7 @@ class Idea < ApplicationRecord
   end
 
   validates :publication_status, presence: true, inclusion: { in: PUBLICATION_STATUSES }
+  validates :channel, inclusion: { in: CHANNELS }
 
   validates :title_multiloc, presence: true, multiloc: { presence: true }, if: :title_multiloc_required?
   validates :body_multiloc, multiloc: { presence: false, html: true }
@@ -205,19 +213,21 @@ class Idea < ApplicationRecord
   # > it will be impossible to speed up searches with database indexes. However, it
   # > is supported as a quick way to try out cross-model searching.
 
-  scope :with_some_input_topics, (proc do |input_topics|
-    ideas = joins(:ideas_input_topics).where(ideas_input_topics: { input_topic: input_topics })
-    where(id: ideas)
+  # Only the taggings in `taggings` count, such as the ones the user may see.
+  # Lambdas: a proc would spread an array of topics over its optional arguments.
+  scope :with_some_input_topics, (lambda do |input_topics, taggings = IdeasInputTopic.all|
+    where(id: taggings.where(input_topic: input_topics).select(:idea_id))
   end)
 
-  # Same as with_some_input_topics, but also includes ideas assigned to child topics
-  scope :with_some_input_topics_and_children, (proc do |input_topics|
+  # Same as with_some_input_topics, but also includes ideas assigned to child topics.
+  # Only the tags in `within` and the taggings in `taggings` count, such as the
+  # ones the user may see.
+  scope :with_some_input_topics_and_children, (lambda do |input_topics, within = InputTopic.all, taggings = IdeasInputTopic.all|
     input_topics = Array(input_topics)
-    input_topic_ids = InputTopic.where(id: input_topics).or(
-      InputTopic.where(parent_id: input_topics)
+    input_topic_ids = within.where(id: input_topics).or(
+      within.where(parent_id: input_topics)
     ).pluck(:id)
-    ideas = joins(:ideas_input_topics).where(ideas_input_topics: { input_topic_id: input_topic_ids })
-    where(id: ideas)
+    where(id: taggings.where(input_topic_id: input_topic_ids).select(:idea_id))
   end)
 
   scope :in_phase, (proc do |phase_id|

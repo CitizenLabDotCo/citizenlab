@@ -89,3 +89,17 @@ it('keeps a button header with a disabled reason focusable and inert', async () 
   await user.click(trigger);
   expect(onPress).not.toHaveBeenCalled();
 });
+
+it('keeps its notice under the header while closed', () => {
+  render(
+    <Disclosure title="Auto-tag" notice={<p>14 ideas without tags</p>}>
+      <p>Tag rows</p>
+    </Disclosure>
+  );
+
+  expect(screen.getByText('14 ideas without tags')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Auto-tag' })).toHaveAttribute(
+    'aria-expanded',
+    'false'
+  );
+});

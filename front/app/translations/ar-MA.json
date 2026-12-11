@@ -2760,7 +2760,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "حط الملف هنا أو {browse}",
   "app.designSystem.DropZone.dropToUpload": "حط هنا للرفع",
   "app.designSystem.Field.required": "إجباري",
-  "app.designSystem.FilterBar.addFilter": "إضافة فلتر",
   "app.designSystem.FilterBar.clear": "مسح",
   "app.designSystem.FilterBar.removeFilter": "إزالة الفلتر",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}، للترجمة",

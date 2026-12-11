@@ -2760,7 +2760,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Gollwng ffeil yma neu {browse}",
   "app.designSystem.DropZone.dropToUpload": "Gollwng i uwchlwytho",
   "app.designSystem.Field.required": "Gofynnol",
-  "app.designSystem.FilterBar.addFilter": "Ychwanegu hidlydd",
   "app.designSystem.FilterBar.clear": "Clirio",
   "app.designSystem.FilterBar.removeFilter": "Dileu hidlydd",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, i'w gyfieithu",

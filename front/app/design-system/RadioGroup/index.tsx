@@ -9,6 +9,7 @@ import {
 } from '../disabledReason/reasonKeys';
 import { FieldLabel, fieldStyles } from '../Field';
 
+import { RadioGroupLook, RadioGroupLookContext } from './look';
 import styles from './RadioGroup.module.css';
 import '../tokens.css';
 
@@ -31,6 +32,10 @@ type RadioGroupProps = LabelProps & {
   name?: string;
   // Side by side: a short choice nested under a setting row.
   orientation?: 'vertical' | 'horizontal';
+  // Rows: a bordered list of choices with descriptions, the chosen one filled.
+  variant?: RadioGroupLook['variant'];
+  // Large: Body 14/20 labels, as in a form dialog.
+  size?: RadioGroupLook['size'];
 };
 
 const RadioGroup = ({
@@ -40,6 +45,8 @@ const RadioGroup = ({
   onChange,
   name,
   orientation = 'vertical',
+  variant = 'default',
+  size = 'default',
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
 }: RadioGroupProps) => {
@@ -56,20 +63,27 @@ const RadioGroup = ({
 
   return (
     <ReasonKeysContext.Provider value={reasonKeys}>
-      <AriaRadioGroup
-        className={fieldStyles.field}
-        value={currentValue}
-        onChange={handleChange}
-        name={name}
-        orientation={orientation}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledBy}
-      >
-        {label !== undefined && <FieldLabel>{label}</FieldLabel>}
-        <div className={styles.options} data-orientation={orientation}>
-          {children}
-        </div>
-      </AriaRadioGroup>
+      <RadioGroupLookContext.Provider value={{ variant, size }}>
+        <AriaRadioGroup
+          className={fieldStyles.field}
+          value={currentValue}
+          onChange={handleChange}
+          name={name}
+          orientation={orientation}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+        >
+          {label !== undefined && <FieldLabel>{label}</FieldLabel>}
+          <div
+            className={`${styles.options} ${
+              variant === 'rows' ? styles.rows : ''
+            }`}
+            data-orientation={orientation}
+          >
+            {children}
+          </div>
+        </AriaRadioGroup>
+      </RadioGroupLookContext.Provider>
     </ReasonKeysContext.Provider>
   );
 };

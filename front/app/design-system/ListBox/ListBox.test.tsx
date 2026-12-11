@@ -51,3 +51,35 @@ describe('ListBoxOption with a disabled reason', () => {
     expect(onSelectionChange).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('ListBox nav variant', () => {
+  it('marks the selected row without a check and still selects on click', async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = jest.fn();
+    const { container } = render(
+      <ListBox
+        aria-label="Messages to review"
+        selectionMode="single"
+        selectedKeys={new Set(['one'])}
+        onSelectionChange={onSelectionChange}
+        variant="nav"
+      >
+        <ListBoxOption id="one" description="Email · Today, 09:12">
+          Water fountains
+        </ListBoxOption>
+        <ListBoxOption id="two" description="Audio · 28 Nov">
+          Market square
+        </ListBoxOption>
+      </ListBox>
+    );
+
+    expect(
+      screen.getByRole('option', { name: /Water fountains/ })
+    ).toHaveAttribute('aria-selected', 'true');
+    expect(container.querySelectorAll('svg')).toHaveLength(0);
+
+    await user.click(screen.getByRole('option', { name: /Market square/ }));
+
+    expect(onSelectionChange).toHaveBeenCalled();
+  });
+});

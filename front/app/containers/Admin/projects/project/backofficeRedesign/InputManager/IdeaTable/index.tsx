@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 
-import Pagination from 'design-system/Pagination';
-import Table, { TableBody } from 'design-system/Table';
+import Table, { TableBody, useVirtualRows } from 'design-system/Table';
 
 import { IIdeaStatusData } from 'api/idea_statuses/types';
 import { IIdeaData, Sort } from 'api/ideas/types';
@@ -9,37 +8,37 @@ import { IIdeaData, Sort } from 'api/ideas/types';
 import { useIntl } from 'utils/cl-intl';
 
 import { ColumnKey } from '../columns';
-import headerSelectionHandler from '../headerSelection';
+import headerSelectionHandler, { allSelectedState } from '../headerSelection';
+import LoadingMore from '../LoadingMore';
 import messages from '../messages';
 import useInputTermLabels from '../useInputTermLabels';
 
 import HeaderRow from './HeaderRow';
 import IdeaRow from './IdeaRow';
-import styles from './IdeaTable.module.css';
 import 'design-system/tokens.css';
 
 interface Props {
+  // The inputs loaded so far; more load as the list is scrolled.
   ideas: IIdeaData[];
   columns: ColumnKey[];
   availableColumns: ColumnKey[];
   onChangeColumns: (columns: ColumnKey[]) => void;
   sort: Sort;
-  showVoteThumbnails: boolean;
   leadingVoteCount?: number;
   onSort: (sort: Sort) => void;
   statuses: IIdeaStatusData[];
-  tagLabels: Map<string, string>;
   selectedIds: Set<string>;
-  onSelectOnPage: (ideaIds: Set<string>) => void;
-  /** How many inputs match the current filters, on every page. */
+  onSelectShown: (shownIds: string[], tickedIds: Set<string>) => void;
+  /** How many inputs match the current filters, loaded or not. */
   total: number | undefined;
   onSelectAll: () => void;
   onClearSelection: () => void;
   openIdeaId: string | undefined;
   onOpen: (ideaId: string) => void;
-  currentPage: number;
-  lastPage: number;
-  onChangePage: (page: number) => void;
+  onLoadMore: () => void;
+  isLoadingMore: boolean;
+  // Under the column heads when there are no rows.
+  emptyState?: ReactNode;
 }
 
 const IdeaTable = ({
@@ -48,81 +47,80 @@ const IdeaTable = ({
   availableColumns,
   onChangeColumns,
   sort,
-  showVoteThumbnails,
   leadingVoteCount,
   onSort,
   statuses,
-  tagLabels,
   selectedIds,
-  onSelectOnPage,
+  onSelectShown,
   total,
   onSelectAll,
   onClearSelection,
   openIdeaId,
   onOpen,
-  currentPage,
-  lastPage,
-  onChangePage,
+  onLoadMore,
+  isLoadingMore,
+  emptyState,
 }: Props) => {
   const { formatMessage } = useIntl();
   const { capitalizedTerms, inputTerm } = useInputTermLabels();
-  const pageIds = ideas.map((idea) => idea.id);
+  // The input open in the side panel stays in view, also when it was opened
+  // from a link or stepped to from the panel.
+  const { indexes, scrollArea } = useVirtualRows({
+    ids: ideas.map((idea) => idea.id),
+    onNearEnd: onLoadMore,
+    activeId: openIdeaId,
+  });
+  const shownIdeas = indexes.map((index) => ({ index, idea: ideas[index] }));
+  const shownIds = shownIdeas.map(({ idea }) => idea.id);
   const handleSelection = headerSelectionHandler({
-    pageIds,
+    shownIds,
     selectedIds,
-    onSelectOnPage,
+    total,
+    onSelectShown,
     onSelectAll,
     onClearSelection,
   });
 
   return (
-    <div>
-      <Table
-        aria-label={capitalizedTerms}
-        keyboardNavigationBehavior="tab"
-        selection={{
-          selectedKeys: pageIds.filter((id) => selectedIds.has(id)),
-          onSelectionChange: handleSelection,
-          selectAll: formatMessage(messages.selectAllTerms, {
-            inputTerm,
-            count: total ?? ideas.length,
-          }),
-          selectRow: formatMessage(messages.selectTerm, { inputTerm }),
-        }}
-      >
-        <HeaderRow
-          columns={columns}
-          availableColumns={availableColumns}
-          onChangeColumns={onChangeColumns}
-          sort={sort}
-          onSort={onSort}
-        />
-        <TableBody>
-          {ideas.map((idea) => (
-            <IdeaRow
-              key={idea.id}
-              idea={idea}
-              columns={columns}
-              statuses={statuses}
-              showVoteThumbnail={showVoteThumbnails}
-              leadingVoteCount={leadingVoteCount}
-              tagLabels={tagLabels}
-              active={idea.id === openIdeaId}
-              onOpen={() => onOpen(idea.id)}
-            />
-          ))}
-        </TableBody>
-      </Table>
-      {lastPage > 1 && (
-        <div className={styles.pagination}>
-          <Pagination
-            page={currentPage}
-            pageCount={lastPage}
-            onChange={onChangePage}
+    <Table
+      aria-label={capitalizedTerms}
+      keyboardNavigationBehavior="tab"
+      rowLayout="wrap"
+      scrollArea={scrollArea}
+      footer={<LoadingMore isLoading={isLoadingMore} />}
+      selection={{
+        selectedKeys: shownIds.filter((id) => selectedIds.has(id)),
+        onSelectionChange: handleSelection,
+        allSelected: allSelectedState(selectedIds, total),
+        selectAll: formatMessage(messages.selectAllTerms, {
+          inputTerm,
+          count: total ?? ideas.length,
+        }),
+        selectRow: formatMessage(messages.selectTerm, { inputTerm }),
+      }}
+    >
+      <HeaderRow
+        columns={columns}
+        availableColumns={availableColumns}
+        onChangeColumns={onChangeColumns}
+        sort={sort}
+        onSort={onSort}
+      />
+      <TableBody renderEmptyState={emptyState ? () => emptyState : undefined}>
+        {shownIdeas.map(({ index, idea }) => (
+          <IdeaRow
+            key={idea.id}
+            index={index}
+            idea={idea}
+            columns={columns}
+            statuses={statuses}
+            leadingVoteCount={leadingVoteCount}
+            active={idea.id === openIdeaId}
+            onOpen={() => onOpen(idea.id)}
           />
-        </div>
-      )}
-    </div>
+        ))}
+      </TableBody>
+    </Table>
   );
 };
 

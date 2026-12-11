@@ -24,6 +24,9 @@ export const AllVariants: Story = {
       <div style={{ width: 360 }}>
         <EmptyState context="card">There are no projects available.</EmptyState>
       </div>
+      <div style={{ width: 760 }}>
+        <EmptyState context="phase">No ideas in this phase yet.</EmptyState>
+      </div>
     </div>
   ),
 };

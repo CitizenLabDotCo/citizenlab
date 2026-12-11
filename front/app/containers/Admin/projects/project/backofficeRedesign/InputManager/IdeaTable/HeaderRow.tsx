@@ -21,13 +21,15 @@ interface Props {
   onSort: (sort: Sort) => void;
 }
 
-// The library's list widths; the others fit their longest values.
-// The library's widths for the list with every column on, so the input's text
-// keeps its room; long statuses wrap and tags stack.
+// Each column fits its usual values on one line; the input's text takes the
+// rest of the width. Tags show "+N" for those that don't fit. Columns that
+// don't fit scroll sideways.
 const COLUMN_WIDTHS: Partial<Record<ColumnKey, number>> = {
-  status: 91,
+  status: 136,
   assignee: 96,
-  tags: 130,
+  channel: 112,
+  autoTags: 160,
+  tags: 160,
   likes: 56,
   published: 112,
   totalVotes: 200,
@@ -81,8 +83,8 @@ const HeaderRow = ({
         id="title"
         isRowHeader
         defaultWidth="1fr"
-        // Leaves room for the default proposals columns in the 764 px list.
-        minWidth={160}
+        // Stays readable when the other columns scroll under it.
+        minWidth={240}
         sortDirection={sortDirectionOf('title')}
         showChevron={false}
         sortAction={sortAction(

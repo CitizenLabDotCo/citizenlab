@@ -4,6 +4,7 @@ import { Cell as AriaCell, Key, Row as AriaRow } from 'react-aria-components';
 
 import Checkbox from '../Checkbox';
 
+import MeasureRowContext from './MeasureRowContext';
 import styles from './Row.module.css';
 import SelectionLabelsContext from './SelectionLabelsContext';
 import '../tokens.css';
@@ -17,6 +18,8 @@ type RowProps = {
   isActive?: boolean;
   textValue?: string;
   onAction?: () => void;
+  // The row's place in the whole list, for a table that renders only the rows in view.
+  index?: number;
   'data-cy'?: string;
 };
 
@@ -26,9 +29,11 @@ const Row = ({
   isActive = false,
   textValue,
   onAction,
+  index,
   'data-cy': dataCy,
 }: RowProps) => {
   const selectionLabels = useContext(SelectionLabelsContext);
+  const measureRow = useContext(MeasureRowContext);
 
   // React Aria's Row does not pass aria-current through, so set it on the element.
   // A callback ref, because the row element mounts after the collection is built.
@@ -40,8 +45,9 @@ const Row = ({
       } else {
         row.removeAttribute('aria-current');
       }
+      measureRow?.(row);
     },
-    [isActive]
+    [isActive, measureRow]
   );
 
   return (
@@ -52,11 +58,14 @@ const Row = ({
       onAction={onAction}
       className={styles.row}
       data-active={isActive || undefined}
+      data-index={index}
       data-cy={dataCy}
     >
       {selectionLabels && (
         <AriaCell className={styles.selectionCell}>
-          <Checkbox slot="selection" aria-label={selectionLabels.selectRow} />
+          <span className={styles.selectionBox}>
+            <Checkbox slot="selection" aria-label={selectionLabels.selectRow} />
+          </span>
         </AriaCell>
       )}
       {children}

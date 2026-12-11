@@ -5,6 +5,8 @@ import * as yup from 'yup';
 import { ideaSortValues } from 'api/ideas/types';
 import { participationMethods } from 'api/phases/types';
 
+import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
+
 import FullPageSpinner from 'components/UI/FullPageSpinner';
 import PageLoading from 'components/UI/PageLoading';
 import FullScreenFallback from 'components/UI/PageLoading/FullScreenFallback';
@@ -85,6 +87,9 @@ const AdminCustomMapConfigComponent = lazy(
 );
 
 const AdminProjectAnalysis = lazy(() => import('./project/analysis'));
+const AdminProjectAnalysisRedirect = lazy(
+  () => import('./project/backofficeRedesign/AnalysisRedirect')
+);
 const ReportTab = lazy(() => import('./project/information/ReportTab'));
 const AdminPhaseInsights = lazy(() => import('./project/insights'));
 
@@ -403,6 +408,15 @@ const projectAnalysisSearchSchema = yup.object({
   from: yup.string().optional(),
 });
 
+// The redesigned back office has no AI analysis screen: its Ask AI, Auto-tag
+// and summaries live in the phase's Manage and Insights views.
+const ProjectAnalysis = () =>
+  useProjectBackofficeRedesign() ? (
+    <AdminProjectAnalysisRedirect />
+  ) : (
+    <AdminProjectAnalysis />
+  );
+
 const projectAnalysisRoute = createRoute({
   getParentRoute: () => projectRoute,
   path: 'analysis/$analysisId',
@@ -415,7 +429,7 @@ const projectAnalysisRoute = createRoute({
     projectAnalysisSearchSchema.validateSync(search),
   component: () => (
     <PageLoading>
-      <AdminProjectAnalysis />
+      <ProjectAnalysis />
     </PageLoading>
   ),
 });
@@ -506,17 +520,29 @@ const projectEventsEditRoute = createRoute({
 // --- Phases layout ---
 // Input manager search params (used by PostManager on ideas/proposals tabs).
 // These are raw string params; the hook useInputManagerSearchParams parses them.
+// The on/off filters are booleans: the router reads `true` in the URL as a
+// boolean, and writes a string "true" back quoted.
 const phasesSearchSchema = yup.object({
   sort: yup.string().oneOf(ideaSortValues).optional(),
   page: yup.string().optional(),
   search: yup.string().optional(),
   status: yup.string().optional(),
   topics: yup.string().optional(),
+  // Only inputs without tags.
+  untagged: yup.boolean().optional(),
+  // Comma-separated tag ids, set by hand (tags) or by Auto-tag (auto_tags).
+  tags: yup.string().optional(),
+  auto_tags: yup.string().optional(),
+  channel: yup.string().optional(),
   assignee: yup.string().optional(),
-  feedback_needed: yup.string().oneOf(['true', 'false']).optional(),
-  content_warnings: yup.string().oneOf(['true']).optional(),
-  source: yup.string().oneOf(['online', 'imported']).optional(),
+  feedback_needed: yup.boolean().optional(),
+  // The inputs posted (ideas) or commented on (comments) this week.
+  recent: yup.string().oneOf(['ideas', 'comments']).optional(),
+  content_warnings: yup.boolean().optional(),
+  likely_spam: yup.boolean().optional(),
   phase: yup.string().optional(),
+  // Comma-separated input ids: the inputs an AI answer cites.
+  ids: yup.string().optional(),
   projects: yup.string().optional(),
   tab: yup
     .string()
@@ -792,6 +818,14 @@ const phaseReportRoute = createRoute({
 
 const phaseInsightsSearchSchema = yup.object({
   votingClusterBy: yup.string().optional(),
+  // Compare who took part, in place of the dashboard: what is counted, the
+  // demographic question and the cell a finding opened.
+  compare: yup
+    .mixed<'inputs' | 'likes' | 'dislikes' | 'participants'>()
+    .oneOf(['inputs', 'likes', 'dislikes', 'participants'])
+    .optional(),
+  compare_by: yup.string().optional(),
+  compare_cell: yup.string().optional(),
 });
 
 const phaseInsightsRoute = createRoute({

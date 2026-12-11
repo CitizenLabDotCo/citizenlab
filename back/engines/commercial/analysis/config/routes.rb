@@ -35,6 +35,26 @@ Analysis::Engine.routes.draw do
           end
         end
       end
+
+      resources :phases, only: [] do
+        resource :auto_tag_run, only: %i[show create]
+        resources :questions, only: %i[index show create update], controller: 'phase_questions' do
+          post :pre_check, on: :collection
+          post :regenerate, on: :member
+        end
+        resources :question_files, only: %i[create destroy], controller: 'phase_question_files'
+        resources :chats, only: %i[index], controller: 'phase_chats'
+        resources :inputs, only: [] do
+          resource :comments_summary, only: %i[show create], controller: 'phase_comments_summaries'
+        end
+        resource :auto_insights, only: %i[show], controller: 'phase_auto_insights' do
+          get :heatmap
+        end
+      end
+
+      resources :chats, only: %i[index update destroy] do
+        post :restore, on: :member
+      end
     end
   end
 end

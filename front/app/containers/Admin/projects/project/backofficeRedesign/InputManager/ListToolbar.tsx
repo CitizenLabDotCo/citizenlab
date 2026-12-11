@@ -1,7 +1,7 @@
 import React, { ReactNode, useRef, useState } from 'react';
 
 import ActionStatus from 'design-system/ActionStatus';
-import Text from 'design-system/Text';
+import Divider from 'design-system/Divider';
 
 import { IIdeaData } from 'api/ideas/types';
 
@@ -13,7 +13,7 @@ import BatchBar from './BatchBar';
 import {
   EMPTY_UPDATE_DRAFT,
   OfficialUpdateDraft,
-} from './BatchBar/OfficialUpdatePopover';
+} from './BatchBar/OfficialUpdateModal';
 import { BatchAttribute } from './BatchBar/useBatchActions';
 import useBatchFeedback from './BatchBar/useBatchFeedback';
 import FilterMenu from './FilterMenu';
@@ -28,6 +28,8 @@ interface Props {
   projectId: string;
   count: number | undefined;
   displayToggle?: ReactNode;
+  // Import, export and add, after the search and the filters.
+  actions?: ReactNode;
   selectedIdeas: IIdeaData[];
   onUpdated: (ideas: IIdeaData[], attribute: BatchAttribute) => void;
   onClearSelection: () => void;
@@ -40,7 +42,6 @@ interface Props {
   searchTerm: string | undefined;
   onSearch: (term: string | null) => void;
   categories: FilterCategory[];
-  onClearFilters: () => void;
 }
 
 const recipientKey = (ids: string[]) => ids.sort().join(',');
@@ -50,6 +51,7 @@ const ListToolbar = ({
   projectId,
   count,
   displayToggle,
+  actions,
   selectedIdeas,
   onUpdated,
   onClearSelection,
@@ -61,7 +63,6 @@ const ListToolbar = ({
   searchTerm,
   onSearch,
   categories,
-  onClearFilters,
 }: Props) => {
   const { formatMessage } = useIntl();
   const { inputTerm, termCount } = useInputTermLabels();
@@ -140,20 +141,39 @@ const ListToolbar = ({
           selectAllFailed={selectAllFailed}
         />
       ) : (
-        <Text variant="title" tone="primary">
+        <span className={styles.count}>
           {count !== undefined && termCount(count)}
-        </Text>
+        </span>
       )}
-      <div className={styles.display}>
-        {displayToggle}
-        <SearchToggle
-          label={formatMessage(messages.searchTerms, { inputTerm })}
-          searchTerm={searchTerm}
-          onChange={onSearch}
-          resultCount={count ?? 0}
-        />
-        <FilterMenu categories={categories} onClearAll={onClearFilters} />
-      </div>
+      {/* Ticked rows hide the view, the search and the filters: the batch
+          actions take their place. */}
+      {(selectedIdeas.length === 0 || !!feedback) && (
+        <div className={styles.display}>
+          {displayToggle && (
+            <>
+              {displayToggle}
+              <span className={styles.divider}>
+                <Divider orientation="vertical" />
+              </span>
+            </>
+          )}
+          <SearchToggle
+            label={formatMessage(messages.searchTerms, { inputTerm })}
+            searchTerm={searchTerm}
+            onChange={onSearch}
+            resultCount={count ?? 0}
+          />
+          <FilterMenu categories={categories} />
+          {actions && (
+            <>
+              <span className={styles.divider}>
+                <Divider orientation="vertical" />
+              </span>
+              {actions}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -2760,7 +2760,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Slip en fil her eller {browse}",
   "app.designSystem.DropZone.dropToUpload": "Slip for at uploade",
   "app.designSystem.Field.required": "Påkrævet",
-  "app.designSystem.FilterBar.addFilter": "Tilføj filter",
   "app.designSystem.FilterBar.clear": "Ryd",
   "app.designSystem.FilterBar.removeFilter": "Fjern filter",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, skal oversættes",

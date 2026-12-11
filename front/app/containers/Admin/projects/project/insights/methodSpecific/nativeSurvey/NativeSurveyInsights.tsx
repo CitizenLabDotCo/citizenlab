@@ -17,6 +17,7 @@ import { useIntl } from 'utils/cl-intl';
 import fetcher from 'utils/cl-react-query/fetcher';
 import { getMapScreenshot } from 'utils/mapViewRegistry';
 
+import useListedResponseFilters from '../../../backofficeRedesign/ListInsights/useListedResponseFilters';
 import { usePdfExportContext } from '../../pdf/PdfExportContext';
 import {
   AISummaryMap,
@@ -116,6 +117,10 @@ const NativeSurveyInsights = ({ phaseId }: Props) => {
   const localize = useLocalize();
   const { data: phase } = usePhase(phaseId);
   const { isPdfRenderMode } = usePdfExportContext();
+  const listedFilters = useListedResponseFilters(
+    phaseId,
+    phase?.data.attributes.participation_method
+  );
 
   const { data: surveyResultsData, isLoading: isSurveyLoading } =
     useSurveyResults({
@@ -175,7 +180,11 @@ const NativeSurveyInsights = ({ phaseId }: Props) => {
 
   return (
     <WordExportableInsight exportId="survey-results" skipExport>
-      <FormResults projectId={projectId} phaseId={phaseDataId} />
+      <FormResults
+        projectId={projectId}
+        phaseId={phaseDataId}
+        filters={listedFilters}
+      />
     </WordExportableInsight>
   );
 };

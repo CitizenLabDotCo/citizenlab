@@ -24,6 +24,7 @@ import AnalysisBanner from '../../_shared/components/AnalysisBanner';
 import NewIdeaButton from '../../_shared/components/NewIdeaButton';
 import CommonGroundManager from '../backofficeRedesign/CommonGroundManager';
 import InputManagerRedesign from '../backofficeRedesign/InputManager';
+import SurveyResponseManager from '../backofficeRedesign/SurveyResponseManager';
 import ManageSkeleton from '../backofficeRedesign/WorkspaceSkeleton/ManageSkeleton';
 import messages from '../messages';
 
@@ -48,6 +49,8 @@ const AdminProjectIdeas = () => {
   const isBackofficeRedesignEnabled = useProjectBackofficeRedesign();
   const isCommonGround =
     phase?.data.attributes.participation_method === 'common_ground';
+  const isNativeSurvey =
+    phase?.data.attributes.participation_method === 'native_survey';
 
   if (isBackofficeRedesignEnabled && (!project || !phase)) {
     return <ManageSkeleton />;
@@ -60,6 +63,16 @@ const AdminProjectIdeas = () => {
   if (isBackofficeRedesignEnabled && phase && isCommonGround) {
     return (
       <CommonGroundManager
+        key={phaseId}
+        project={project.data}
+        phase={phase.data}
+      />
+    );
+  }
+
+  if (isBackofficeRedesignEnabled && phase && isNativeSurvey) {
+    return (
+      <SurveyResponseManager
         key={phaseId}
         project={project.data}
         phase={phase.data}

@@ -7,11 +7,13 @@ import useAnalysisQuestion from 'api/analysis_questions/useAnalysisQuestion';
 import useRegenerateAnalysisQuestion from 'api/analysis_questions/useRegenerateAnalysisQuestion';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
+import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
 import InsightBody from 'containers/Admin/projects/project/analysis/Insights/InsightBody';
 import InsightFooter from 'containers/Admin/projects/project/analysis/Insights/InsightFooter';
 import QuestionHeader from 'containers/Admin/projects/project/analysis/Insights/QuestionHeader';
 
+import AskAiInManageLink from 'components/admin/AskAiInManageLink';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
@@ -30,6 +32,7 @@ const Question = ({
   phaseId?: string;
 }) => {
   const { formatMessage } = useIntl();
+  const redesigned = useProjectBackofficeRedesign();
 
   const largeSummariesAllowed = useFeatureFlag({
     name: 'large_summaries',
@@ -108,18 +111,22 @@ const Question = ({
             values={{ count: missingInputsCount }}
           />
         </ButtonWithLink>
-        <ButtonWithLink
-          buttonStyle="secondary-outlined"
-          icon="eye"
-          to="/admin/projects/$projectId/analysis/$analysisId"
-          params={{ projectId, analysisId }}
-          search={{
-            ...filters,
-            phase_id: phaseId,
-          }}
-        >
-          {formatMessage(messages.explore)}
-        </ButtonWithLink>
+        {redesigned ? (
+          <AskAiInManageLink projectId={projectId} phaseId={phaseId} />
+        ) : (
+          <ButtonWithLink
+            buttonStyle="secondary-outlined"
+            icon="eye"
+            to="/admin/projects/$projectId/analysis/$analysisId"
+            params={{ projectId, analysisId }}
+            search={{
+              ...filters,
+              phase_id: phaseId,
+            }}
+          >
+            {formatMessage(messages.explore)}
+          </ButtonWithLink>
+        )}
       </Box>
     </Box>
   );

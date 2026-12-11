@@ -21,6 +21,7 @@ import useAnalysisSummary from 'api/analysis_summaries/useAnalysisSummary';
 import useRegenerateAnalysisSummary from 'api/analysis_summaries/useRegenerateAnalysisSummary';
 import useAddAnalysisSummaryPreCheck from 'api/analysis_summary_pre_check/useAddAnalysisSummaryPreCheck';
 import { ParticipationMethod } from 'api/phases/types';
+import usePhase from 'api/phases/usePhase';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
@@ -28,6 +29,8 @@ import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 import { getAnalysisScope } from 'containers/Admin/projects/_shared/components/AnalysisBanner/utils';
 import InsightBody from 'containers/Admin/projects/project/analysis/Insights/InsightBody';
 import SummaryHeader from 'containers/Admin/projects/project/analysis/Insights/SummaryHeader';
+import useInputTermLabels from 'containers/Admin/projects/project/backofficeRedesign/InputManager/useInputTermLabels';
+import useListInsightsNavigation from 'containers/Admin/projects/project/backofficeRedesign/ListInsights/useListInsightsNavigation';
 
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
@@ -40,6 +43,7 @@ import WordExportableInsight from '../../word/WordExportableInsight';
 import AiSummaryCard from './AiSummaryCard';
 import styles from './AiSummaryCard.module.css';
 import messages from './messages';
+import SummaryReadLine from './SummaryReadLine';
 
 const MIN_INPUTS_FOR_SUMMARY = 10;
 
@@ -53,6 +57,9 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
   const { isPdfRenderMode } = usePdfExportContext();
   const redesigned = useProjectBackofficeRedesign() && !isPdfRenderMode;
   const { projectId } = useParams({ strict: false }) as { projectId: string };
+  const { data: phase } = usePhase(phaseId);
+  const { backToList } = useListInsightsNavigation(phase?.data);
+  const { termCount } = useInputTermLabels();
   const [automaticSummaryCreated, setAutomaticSummaryCreated] = useState(false);
   const [analysisCreationAttempted, setAnalysisCreationAttempted] =
     useState(false);
@@ -219,8 +226,8 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
       <WordExportableInsight exportId="ai-summary" skipExport>
         <AiSummaryCard>
           <EmptyState context="card">
-            {formatMessage(messages.notEnoughInputs, {
-              minInputs: MIN_INPUTS_FOR_SUMMARY,
+            {formatMessage(messages.notEnoughIdeas, {
+              minLabel: termCount(MIN_INPUTS_FOR_SUMMARY),
               count: inputCount,
             })}
           </EmptyState>
@@ -323,8 +330,19 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
     return (
       <WordExportableInsight exportId="ai-summary" skipExport>
         <AiSummaryCard
-          coverage={`${missingInputsCount} / ${inputCount}`}
-          onExplore={handleExplore}
+          readLine={
+            // Made once the summary is written.
+            summary && (
+              <SummaryReadLine
+                projectId={projectId}
+                phaseId={phaseId}
+                participationMethod={participationMethod}
+                readCount={summaryData.data.attributes.inputs_count}
+                generatedAt={summaryData.data.attributes.generated_at}
+              />
+            )
+          }
+          onExplore={backToList}
         >
           <InsightBody
             text={summary ?? null}

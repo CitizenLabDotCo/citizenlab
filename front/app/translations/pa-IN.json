@@ -2760,7 +2760,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "ਇੱਥੇ ਫ਼ਾਈਲ ਸੁੱਟੋ ਜਾਂ {browse}",
   "app.designSystem.DropZone.dropToUpload": "ਅੱਪਲੋਡ ਕਰਨ ਲਈ ਇੱਥੇ ਸੁੱਟੋ",
   "app.designSystem.Field.required": "ਲੋੜੀਂਦਾ",
-  "app.designSystem.FilterBar.addFilter": "ਫਿਲਟਰ ਜੋੜੋ",
   "app.designSystem.FilterBar.clear": "ਸਾਫ਼ ਕਰੋ",
   "app.designSystem.FilterBar.removeFilter": "ਫਿਲਟਰ ਹਟਾਓ",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, ਅਨੁਵਾਦ ਕਰਨ ਲਈ",

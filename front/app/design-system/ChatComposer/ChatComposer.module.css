@@ -1,0 +1,67 @@
+.composer {
+  margin: 0;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+  padding: var(--gv-space-12);
+  border: var(--gv-border-width-1) solid var(--gv-border-default);
+  border-radius: var(--gv-radius-12);
+  background: var(--gv-surface-panel);
+  transition: border-color var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.box:focus-within {
+  border-color: var(--gv-border-control-active);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  /* The chip's 4 px padding hangs out, so its icon lines up with the text. */
+  margin-inline-start: calc(-1 * var(--gv-space-4));
+}
+
+.text {
+  composes: ui from '../typography.module.css';
+  box-sizing: border-box;
+  min-height: var(--gv-size-40);
+  max-height: 160px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--gv-text-primary);
+  outline: none;
+  resize: none;
+}
+
+.text::placeholder {
+  color: var(--gv-text-placeholder);
+  opacity: 1;
+}
+
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gv-space-6);
+}
+
+/* Add files at the start, Send at the end. */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer > :last-child {
+  margin-inline-start: auto;
+}
+
+/* A chat's first view gives the text three lines. */
+.firstView .text {
+  min-height: 60px;
+}

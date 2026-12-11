@@ -7,10 +7,12 @@ import {
   Table as AriaTable,
 } from 'react-aria-components';
 
+import MeasureRowContext from './MeasureRowContext';
 import SelectionLabelsContext, {
   SelectionLabels,
 } from './SelectionLabelsContext';
 import styles from './Table.module.css';
+import { VirtualRows } from './useVirtualRows';
 import '../tokens.css';
 
 export { TableBody } from 'react-aria-components';
@@ -20,11 +22,12 @@ export { default as ColumnHeader } from './ColumnHeader';
 export { default as ColumnMenu } from './ColumnMenu';
 export { default as Row } from './Row';
 export { default as Cell } from './Cell';
+export { default as useVirtualRows } from './useVirtualRows';
 
 type TableSelection = SelectionLabels & {
-  // Keys of this page's rows only: React Aria counts any key towards select-all.
+  // Keys of the rendered rows only: React Aria counts any key towards select-all.
   selectedKeys: Iterable<Key>;
-  // 'all' means every row on the page.
+  // 'all' means every rendered row.
   onSelectionChange: (keys: Selection) => void;
 };
 
@@ -37,6 +40,15 @@ type TableProps = {
   // Adds a checkbox column. The labels are the app's, because React Aria
   // translates its own into fewer languages.
   selection?: TableSelection;
+  // The table fills its parent's height and scrolls both ways inside it, with
+  // the header and the first column pinned. From useVirtualRows, which renders
+  // only the rows in view.
+  scrollArea?: VirtualRows['scrollArea'];
+  // Under the last row, inside the scroll area: e.g. while more rows load.
+  footer?: ReactNode;
+  // `wrap`: cells sit at the top of their row and text runs over lines of
+  // 18, so a row grows with its longest cell; a one-line row stays 37 high.
+  rowLayout?: 'line' | 'wrap';
 };
 
 const hasSameKeys = (selection: Selection, keys: Set<Key>) =>
@@ -50,6 +62,9 @@ const Table = ({
   'aria-label': ariaLabel,
   keyboardNavigationBehavior,
   selection,
+  scrollArea,
+  footer,
+  rowLayout = 'line',
 }: TableProps) => {
   const [reported, setReported] = useState<Selection | null>(null);
   const keys = new Set(selection?.selectedKeys);
@@ -58,30 +73,62 @@ const Table = ({
   const selectedKeys =
     reported && hasSameKeys(reported, keys) ? reported : keys;
 
-  return (
-    <ResizableTableContainer className={styles.container}>
-      <SelectionLabelsContext.Provider
-        value={
-          selection
-            ? { selectAll: selection.selectAll, selectRow: selection.selectRow }
-            : null
+  const table = (
+    <SelectionLabelsContext.Provider
+      value={
+        selection
+          ? {
+              selectAll: selection.selectAll,
+              selectRow: selection.selectRow,
+              allSelected: selection.allSelected,
+            }
+          : null
+      }
+    >
+      <AriaTable
+        className={
+          rowLayout === 'wrap' ? `${styles.table} ${styles.wrap}` : styles.table
         }
+        aria-label={ariaLabel}
+        keyboardNavigationBehavior={keyboardNavigationBehavior}
+        selectionMode={selection ? 'multiple' : undefined}
+        selectionBehavior="toggle"
+        selectedKeys={selection ? selectedKeys : undefined}
+        onSelectionChange={(next) => {
+          setReported(next);
+          selection?.onSelectionChange(next);
+        }}
       >
-        <AriaTable
-          className={styles.table}
-          aria-label={ariaLabel}
-          keyboardNavigationBehavior={keyboardNavigationBehavior}
-          selectionMode={selection ? 'multiple' : undefined}
-          selectionBehavior="toggle"
-          selectedKeys={selection ? selectedKeys : undefined}
-          onSelectionChange={(next) => {
-            setReported(next);
-            selection?.onSelectionChange(next);
-          }}
-        >
-          {children}
-        </AriaTable>
-      </SelectionLabelsContext.Provider>
+        {children}
+      </AriaTable>
+    </SelectionLabelsContext.Provider>
+  );
+
+  if (!scrollArea) {
+    return (
+      <ResizableTableContainer className={styles.container}>
+        {table}
+      </ResizableTableContainer>
+    );
+  }
+
+  const { ref, rowSpace, measureRow } = scrollArea;
+
+  return (
+    <ResizableTableContainer
+      ref={ref}
+      className={styles.scrollArea}
+      data-selectable={!!selection || undefined}
+    >
+      {/* Takes the room of the rows that aren't rendered. */}
+      <div
+        style={{ paddingTop: rowSpace.before, paddingBottom: rowSpace.after }}
+      >
+        <MeasureRowContext.Provider value={measureRow}>
+          {table}
+        </MeasureRowContext.Provider>
+      </div>
+      {footer}
     </ResizableTableContainer>
   );
 };

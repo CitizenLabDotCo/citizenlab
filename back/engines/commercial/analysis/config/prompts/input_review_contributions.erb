@@ -1,0 +1,24 @@
+Citizens sent the following <%= group_chat ? 'group chat' : 'message' %> by <%= channel %> to the participation project '<%= project_title %>'. The project asks: '<%= phase_title %>'.
+
+List the separate contributions in it: each distinct idea, request or complaint about the project. <% if group_chat %>Merge messages that support or repeat the same point into one contribution, and leave out greetings and chatter.<% else %>A message usually holds one contribution; only split it when it clearly makes separate points.<% end %>
+
+For each contribution give:
+- "title": a short title of at most 10 words,
+- "text": the contribution in one or two sentences, close to the citizens' own words,
+- "author_label": who made it, using only the first names or labels that appear in the messages (empty when unknown),
+- "quotes": the passages of the messages it comes from, copied word for word, so a manager can find them in the messages. Keep each passage short: a sentence or part of one.
+
+Also give the <%= group_chat ? 'chat' : 'message' %> a short "title" of at most 8 words, saying what it is about.
+
+Never make up contributions.
+
+Language: first name the language the messages are written in, as "language". Then write every "title", "text" and the overall "title" in that language, even when the project or its question above is in another language. Never translate. Copy each quote exactly as it appears in the messages.
+
+Return only valid JSON, with no other text, in this shape:
+{"language": "...", "title": "...", "contributions": [{"title": "...", "text": "...", "author_label": "...", "quotes": ["<passage copied from the messages>"]}]}
+
+=== MESSAGES ===
+<%= message %>
+
+=== END OF MESSAGES ===
+Remember: answer in the language of the messages above, not in any other language.

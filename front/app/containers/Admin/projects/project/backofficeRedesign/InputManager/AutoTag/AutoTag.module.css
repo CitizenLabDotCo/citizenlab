@@ -1,0 +1,88 @@
+/* The Auto-tag dialog */
+.note {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-secondary);
+}
+
+/* "What … do you want to tag?" and "How do you want to tag?": 8 more above. */
+.section {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  margin: var(--gv-space-8) 0 0;
+  color: var(--gv-text-secondary);
+}
+
+/* The info mark after a method's name: 14, 4 from the name, on its line. */
+.methodTip {
+  margin-inline-start: var(--gv-space-4);
+  vertical-align: -2px;
+}
+
+.methodTip svg {
+  width: var(--gv-size-icon-14);
+  height: var(--gv-size-icon-14);
+  color: var(--gv-icon-quiet);
+}
+
+.methodTip:hover svg {
+  color: var(--gv-icon-primary);
+}
+
+.recommended {
+  display: inline-flex;
+  margin-inline-start: var(--gv-space-8);
+  vertical-align: 1px;
+}
+
+/* Go back lines its chevron up with the text under it. */
+.back {
+  margin-inline-start: calc(-1 * var(--gv-space-12));
+}
+
+/* The tags to fill, on the dialog's second step. */
+.picks {
+  display: flex;
+  flex-direction: column;
+}
+
+.picks > * {
+  min-height: var(--gv-size-32);
+}
+
+.pickLabel {
+  composes: body from '../../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-primary);
+}
+
+.pickReason {
+  display: flex;
+  align-items: center;
+  border-radius: var(--gv-radius-4);
+  outline: none;
+}
+
+.tagListCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+}
+
+.tagRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+  /* The rows reach the card's edges, less 4 px. */
+  margin-inline: calc(-1 * var(--gv-space-8));
+}
+
+/* "Tag … deleted" sits where the tag's name was. */
+.deletedRow {
+  padding: var(--gv-space-6) var(--gv-space-8) var(--gv-space-6)
+    calc(var(--gv-space-8) + var(--gv-size-16) + var(--gv-space-8));
+}
+
+.tagListFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

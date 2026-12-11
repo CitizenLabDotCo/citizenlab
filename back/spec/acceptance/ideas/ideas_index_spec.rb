@@ -12,6 +12,9 @@ resource 'Ideas' do
       parameter :size, 'Number of ideas per page'
     end
     parameter :input_topics, 'Filter by topics (OR)', required: false
+    parameter :input_topics_by_people, 'Filter by topics set by hand, not by Auto-tag (OR), with their subtopics', required: false
+    parameter :input_topics_by_ai, 'Filter by topics Auto-tag set (OR), with their subtopics', required: false
+    parameter :without_input_topics, 'Filter to inputs without any tag the user may see', required: false
     parameter :projects, 'Filter by projects (OR)', required: false
     parameter :phase, 'Filter by project phase', required: false
     parameter :basket_id, 'Filter by basket', required: false
@@ -26,6 +29,7 @@ resource 'Ideas' do
     parameter :filter_trending, 'Filter out truly trending ideas', required: false
     parameter :added_by_participants, 'Filter to inputs from resident accounts in moderatable projects', required: false
     parameter :content_warnings, 'Filter to inputs with active inappropriate-content flags in moderatable projects', required: false
+    parameter :channels, "Filter to inputs in moderatable projects given through one of these channels: #{Idea::CHANNELS.join(', ')}", required: false
 
     context 'with the Manage filters' do
       let(:project) { create(:project) }
@@ -51,6 +55,17 @@ resource 'Ideas' do
         do_request(content_warnings: true)
         assert_status 200
         expect(json_response_body[:data].pluck(:id)).to eq [resident_input.id]
+      end
+
+      example 'Filter inputs by channel without listing other projects' do
+        resident_input.update!(channel: 'paper')
+        staff_input.update!(channel: 'email')
+        other_input.update!(channel: 'paper')
+
+        do_request(channels: %w[paper])
+        assert_status 200
+        expect(json_response_body[:data].pluck(:id)).to eq [resident_input.id]
+        expect(json_response_body.dig(:data, 0, :attributes, :channel)).to eq 'paper'
       end
     end
 

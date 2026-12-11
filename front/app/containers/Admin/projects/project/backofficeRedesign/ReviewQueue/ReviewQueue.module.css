@@ -1,0 +1,207 @@
+/* The review view fills the cover of the Manage layout. */
+.view {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 64 high, as the prototype's screen header; no size token. */
+.header {
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gv-space-8);
+  height: 64px;
+  padding: 0 var(--gv-space-24) 0 var(--gv-space-16);
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-default);
+}
+
+/* Prototype 14/21: Body strong keeps the 20 line. */
+.title {
+  composes: bodyStrong from '../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-primary);
+}
+
+.left {
+  composes: ui from '../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-tertiary);
+}
+
+.headerEnd {
+  margin-left: auto;
+}
+
+/* The queue, the message and what AI proposes, each scrolling on its own. */
+.panes {
+  display: grid;
+  flex-grow: 1;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  min-height: 0;
+}
+
+.itemsPane,
+.messagePane,
+.proposalsPane {
+  min-height: 0;
+  padding: var(--gv-space-24);
+  overflow-y: auto;
+}
+
+.itemsPane {
+  padding: var(--gv-space-8);
+  border-right: var(--gv-border-width-1) solid var(--gv-border-divider);
+}
+
+.messagePane {
+  border-right: var(--gv-border-width-1) solid var(--gv-border-divider);
+  background: var(--gv-surface-panel-subtle);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+.messageMeta {
+  composes: small from '../../../../../../design-system/typography.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-6);
+  margin: 0;
+  color: var(--gv-text-tertiary);
+}
+
+.original {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+}
+
+/* Prototype 14/21: Body strong keeps the 20 line. */
+.subject {
+  composes: bodyStrong from '../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-primary);
+}
+
+/* The message reads on a 22 line (no token), as received. */
+.messageText {
+  composes: body from '../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.messageText.messageText {
+  line-height: 22px;
+}
+
+/* Where a proposal comes from. No highlight token exists (prototype
+   #fdf0a3): the warning surface is the nearest. Radius 2 and the 1 px
+   padding have no tokens. */
+.highlight {
+  padding: 1px var(--gv-space-2);
+  border-radius: 2px;
+  background: var(--gv-surface-warning);
+  color: var(--gv-text-primary);
+}
+
+.highlight[data-emphasised] {
+  outline: var(--gv-border-width-2) solid var(--gv-icon-warning);
+}
+
+.proposals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+.proposalsHeading,
+.footnote {
+  composes: small from '../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-tertiary);
+}
+
+.proposal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+  padding: var(--gv-space-12);
+  border: var(--gv-border-width-1) solid var(--gv-border-divider);
+  border-radius: var(--gv-radius-8);
+}
+
+.proposalActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gv-space-12);
+}
+
+.proposalStatus {
+  composes: ui from '../../../../../../design-system/typography.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-6);
+  color: var(--gv-text-secondary);
+}
+
+.proposal[data-decided] .proposalStatus {
+  color: var(--gv-text-tertiary);
+}
+
+.decidedText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+}
+
+.answerRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--gv-space-16);
+  gap: var(--gv-space-8);
+  align-items: start;
+}
+
+.confidence {
+  display: inline-block;
+  width: var(--gv-space-8);
+  height: var(--gv-space-8);
+  margin-top: var(--gv-space-6);
+  border-radius: var(--gv-radius-full);
+}
+
+.high {
+  background: var(--gv-icon-success);
+}
+
+.medium {
+  background: var(--gv-icon-warning);
+}
+
+.low {
+  background: var(--gv-border-danger);
+}
+
+.none {
+  background: var(--gv-surface-muted-strong);
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-8);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}

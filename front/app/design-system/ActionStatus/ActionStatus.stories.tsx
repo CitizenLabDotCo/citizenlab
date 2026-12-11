@@ -21,6 +21,14 @@ export const Done: Story = {
   args: { state: 'done', message: '3 ideas marked as Accepted' },
 };
 
+export const DoneWithUndo: Story = {
+  args: {
+    state: 'done',
+    message: '3 responses deleted',
+    action: { label: 'Undo', onPress: () => {} },
+  },
+};
+
 export const Failed: Story = {
   args: {
     state: 'failed',

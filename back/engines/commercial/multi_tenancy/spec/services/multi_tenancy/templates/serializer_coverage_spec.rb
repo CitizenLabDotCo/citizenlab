@@ -56,10 +56,11 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
       'Idea' => %w[
         assigned_at
         assignee_id
+        edited_by_manager_at
         manual_votes_amount
         manual_votes_last_updated_at
         manual_votes_last_updated_by_id
-      ], # moderation / manual-vote operational state
+      ], # moderation / manual-vote operational state, and edit history
 
       'Phase' => %w[
         manual_voters_amount
@@ -128,7 +129,9 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
       analysis: %w[
         Analysis::AdditionalCustomField
         Analysis::Analysis
+        Analysis::AutoTagRun
         Analysis::BackgroundTask
+        Analysis::Chat
         Analysis::CommentsSummary
         Analysis::HeatmapCell
         Analysis::Insight
@@ -149,6 +152,7 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
       # Activity logs, telemetry and derived caches — runtime data, not content.
       tracking_and_caches: %w[
         Activity
+        IdeaAnswerEdit
         IdeaExposure
         IdeaSource
         ImpactTracking::Pageview
@@ -197,6 +201,8 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
       # Moderation / spam / content flags — per-tenant runtime moderation state.
       moderation: %w[
         FlagInappropriateContent::InappropriateContentFlag
+        IdeaSpamCheck
+        InputReviewItem
         Moderation::ModerationStatus
         ProjectReview
         SpamReport

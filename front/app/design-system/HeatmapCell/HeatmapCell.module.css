@@ -1,0 +1,69 @@
+/* 48 high, radius 4: the count in Body 14/20 over the change in Small 12/16. */
+.heatmapCell {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--gv-size-48);
+  border-radius: var(--gv-radius-4);
+  text-align: center;
+}
+
+.count {
+  composes: body from '../typography.module.css';
+  color: var(--gv-text-primary);
+}
+
+.change {
+  composes: small from '../typography.module.css';
+  color: var(--gv-text-secondary);
+}
+
+/* Figma's Above and Below fills and their hovers have no tokens yet (the
+   nearest, surface/info and surface/danger, are visibly lighter or redder).
+   They stay local until the design system adds them. */
+.heatmapCell {
+  --heatmap-above: #e5f5f7;
+  --heatmap-above-hovered: #dcebed;
+  --heatmap-below: #fde9e8;
+  --heatmap-below-hovered: #f3e0df;
+}
+
+.above {
+  background: var(--heatmap-above);
+}
+
+.neutral {
+  background: var(--gv-surface-control-subtle);
+}
+
+.below {
+  background: var(--heatmap-below);
+}
+
+.pressable {
+  composes: ringOutside from '../focus.module.css';
+  cursor: pointer;
+  transition: background-color var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.pressable[data-hovered].above {
+  background: var(--heatmap-above-hovered);
+}
+
+.pressable[data-hovered].neutral {
+  background: var(--gv-surface-muted-hovered);
+}
+
+.pressable[data-hovered].below {
+  background: var(--heatmap-below-hovered);
+}
+
+/* Selected: the cell a finding opened, outlined 2 px in text/primary. */
+.selected {
+  outline: var(--gv-border-width-2) solid var(--gv-text-primary);
+  outline-offset: calc(-1 * var(--gv-border-width-2));
+}

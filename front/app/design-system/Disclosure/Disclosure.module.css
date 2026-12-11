@@ -148,7 +148,7 @@
   flex-shrink: 0;
 }
 
-.card[data-expanded] .summary {
+.card[data-expanded]:not([data-keep-summary]) .summary {
   display: none;
 }
 
@@ -238,6 +238,15 @@
   transition-timing-function: var(--gv-motion-easing-silk);
 }
 
+.notice {
+  padding: var(--gv-space-0) var(--gv-space-12) var(--gv-space-12);
+}
+
+/* An open card's rows follow its notice. */
+.notice + .panel .panelContent {
+  padding-top: var(--gv-space-4);
+}
+
 .body {
   display: flex;
   flex-direction: column;
@@ -258,4 +267,16 @@
   opacity: 1;
   transition-duration: var(--gv-motion-duration-medium);
   transition-delay: var(--gv-motion-duration-instant);
+}
+
+/* The assistant's star keeps its ink on hover. No DS token yet: AI ink as
+   the AI style declares it. Disabled, it turns grey like the other icons. */
+.aiIcon {
+  --ai-ink: #7350de;
+  color: var(--ai-ink);
+}
+
+.trigger[data-reason] .aiIcon,
+.trigger[data-disabled] .aiIcon {
+  color: var(--gv-icon-disabled);
 }

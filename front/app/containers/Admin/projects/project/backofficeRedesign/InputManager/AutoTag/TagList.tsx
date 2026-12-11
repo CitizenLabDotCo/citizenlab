@@ -1,0 +1,188 @@
+import React from 'react';
+
+import Button from 'design-system/Button';
+import IconButton from 'design-system/IconButton';
+import InlineStatus from 'design-system/InlineStatus';
+import NewTagField from 'design-system/NewTagField';
+import TagFilterRow from 'design-system/TagFilterRow';
+
+import { IInputTopicData } from 'api/input_topics/types';
+
+import useLocalize from 'hooks/useLocalize';
+
+import { useIntl } from 'utils/cl-intl';
+
+import { ManagerFilters, SetFilters } from '../useManagerParams';
+import { isInternal } from '../useTagOptions';
+import { toggled } from '../utils';
+
+import styles from './AutoTag.module.css';
+import messages from './messages';
+import TagRowMenu from './TagRowMenu';
+import useAddTag from './useAddTag';
+import { PendingDelete } from './usePendingTagDelete';
+
+interface Props {
+  projectId: string;
+  // The project's tags, listed here, whose names a new tag can't take.
+  topics: IInputTopicData[];
+  // Inputs of the phase per tag.
+  counts: Record<string, number> | undefined;
+  total: number | undefined;
+  untaggedCount: number | undefined;
+  inputTerm: string;
+  filters: ManagerFilters;
+  setFilters: SetFilters;
+  // What "Add the N ideas to this tag" adds: the ticked rows, else the list.
+  addCount: number;
+  onAddInputs: (tag: IInputTopicData) => void;
+  onRename: (tag: IInputTopicData) => void;
+  onToggleVisibility: (tag: IInputTopicData) => void;
+  onDelete: (tag: PendingDelete) => void;
+  pendingDelete: PendingDelete | null;
+  onUndoDelete: () => void;
+  onAutoTag: () => void;
+  // Why Auto-tag can't start, such as a plan without it.
+  autoTagDisabledReason?: string;
+}
+
+/**
+ * The open Tags card: the phase's inputs by tag, most used first. A row
+ * filters the list by it, in step with its filter chip.
+ */
+const TagList = ({
+  projectId,
+  topics,
+  counts,
+  total,
+  untaggedCount,
+  inputTerm,
+  filters,
+  setFilters,
+  addCount,
+  onAddInputs,
+  onRename,
+  onToggleVisibility,
+  onDelete,
+  pendingDelete,
+  onUndoDelete,
+  onAutoTag,
+  autoTagDisabledReason,
+}: Props) => {
+  const { formatMessage } = useIntl();
+  const localize = useLocalize();
+  const newTag = useAddTag(projectId, topics);
+
+  const selected = filters.topics;
+  const countOf = (tag: IInputTopicData) => counts?.[tag.id] ?? 0;
+  const sorted = [...topics].sort((a, b) => countOf(b) - countOf(a));
+  const largest = Math.max(1, ...sorted.map(countOf));
+  const nameOf = (tag: IInputTopicData) =>
+    localize(tag.attributes.full_title_multiloc);
+
+  const showTag = (id: string, isCurrent: boolean) =>
+    setFilters({ untagged: false, topics: isCurrent ? [] : [id] });
+
+  return (
+    <div className={styles.tagListCard}>
+      <div
+        className={styles.tagRows}
+        role="group"
+        aria-label={formatMessage(messages.tagsList)}
+      >
+        <TagFilterRow
+          label={formatMessage(messages.allInputsRow, { inputTerm })}
+          count={total ?? 0}
+          isCurrent={!filters.untagged && selected.length === 0}
+          onPress={() => setFilters({ untagged: false, topics: [] })}
+        />
+        <TagFilterRow
+          label={formatMessage(messages.untaggedRow, { inputTerm })}
+          count={untaggedCount ?? 0}
+          isCurrent={!!filters.untagged}
+          onPress={() =>
+            setFilters({ untagged: !filters.untagged, topics: [] })
+          }
+        />
+        {sorted.map((tag) => {
+          const name = nameOf(tag);
+          const internal = isInternal(tag, topics);
+
+          if (pendingDelete?.id === tag.id) {
+            return (
+              <div key={tag.id} className={styles.deletedRow}>
+                <InlineStatus
+                  message={formatMessage(messages.tagDeleted, { tag: name })}
+                  action={{
+                    label: formatMessage(messages.undo),
+                    onPress: onUndoDelete,
+                  }}
+                />
+              </div>
+            );
+          }
+
+          const isSelected = selected.includes(tag.id);
+          const isCurrent = isSelected && selected.length === 1;
+          return (
+            <TagFilterRow
+              key={tag.id}
+              label={name}
+              count={countOf(tag)}
+              share={countOf(tag) / largest}
+              isCurrent={isCurrent}
+              onPress={() => showTag(tag.id, isCurrent)}
+              filterCheck={{
+                isSelected,
+                label: formatMessage(messages.addTagToFilter, { tag: name }),
+                onChange: () =>
+                  setFilters({
+                    untagged: false,
+                    topics: toggled(selected, tag.id),
+                  }),
+              }}
+              actions={
+                <TagRowMenu
+                  addCount={addCount}
+                  inputTerm={inputTerm}
+                  isInternal={internal}
+                  onAddInputs={() => onAddInputs(tag)}
+                  onRename={() => onRename(tag)}
+                  onToggleVisibility={() => onToggleVisibility(tag)}
+                  onDelete={() => onDelete({ id: tag.id, name })}
+                />
+              }
+            />
+          );
+        })}
+      </div>
+      <NewTagField
+        label={formatMessage(messages.addTag)}
+        value={newTag.name}
+        onChange={newTag.setName}
+        onAdd={newTag.add}
+        errorMessage={newTag.error}
+        isPending={newTag.isPending}
+      />
+      <div className={styles.tagListFooter}>
+        <Button
+          variant="secondary"
+          size={32}
+          icon="sparkle-16"
+          onPress={onAutoTag}
+          disabledReason={autoTagDisabledReason}
+        >
+          {formatMessage(messages.autoTag)}
+        </Button>
+        <IconButton
+          icon="info-16"
+          aria-label={formatMessage(messages.howToWorkWithAi)}
+          href={formatMessage(messages.aiSupportArticleLink)}
+          target="_blank"
+        />
+      </div>
+    </div>
+  );
+};
+
+export default TagList;

@@ -2760,7 +2760,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Trascina un file qui o {browse}",
   "app.designSystem.DropZone.dropToUpload": "Rilascia per caricare",
   "app.designSystem.Field.required": "Obbligatorio",
-  "app.designSystem.FilterBar.addFilter": "Aggiungi filtro",
   "app.designSystem.FilterBar.clear": "Cancella",
   "app.designSystem.FilterBar.removeFilter": "Rimuovi filtro",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, da tradurre",

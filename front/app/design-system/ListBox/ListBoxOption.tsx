@@ -1,4 +1,4 @@
-import React, { ReactNode, useId, useRef } from 'react';
+import React, { ReactNode, useContext, useId, useRef } from 'react';
 
 import { Key, ListBoxItem, Text } from 'react-aria-components';
 
@@ -7,6 +7,7 @@ import ReasonTooltip from '../disabledReason/ReasonTooltip';
 import Icon, { IconName } from '../Icon';
 
 import styles from './ListBox.module.css';
+import { ListBoxVariantContext } from './variant';
 import '../tokens.css';
 
 type LabelProps =
@@ -36,6 +37,7 @@ const ListBoxOption = ({
   'data-cy': dataCy,
 }: ListBoxOptionProps) => {
   const hasReason = !!disabledReason;
+  const isNav = useContext(ListBoxVariantContext) === 'nav';
   const reasonId = useId();
   const optionRef = useRef<HTMLDivElement>(null);
   useRegisterReasonKey(id, hasReason);
@@ -61,7 +63,11 @@ const ListBoxOption = ({
             )
           : undefined
       }
-      className={`${styles.option} ${description ? styles.described : ''}`}
+      className={
+        isNav
+          ? styles.navOption
+          : `${styles.option} ${description ? styles.described : ''}`
+      }
       data-cy={dataCy}
     >
       {({ selectionMode, isSelected, isHovered, isFocusVisible }) => (
@@ -84,7 +90,7 @@ const ListBoxOption = ({
               </Text>
             )}
           </span>
-          {selectionMode === 'single' && isSelected && (
+          {selectionMode === 'single' && isSelected && !isNav && (
             <Icon name="check-14" className={styles.check} />
           )}
           {hasReason && (

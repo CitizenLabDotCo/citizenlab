@@ -2760,7 +2760,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Eng Datei hei falen loossen oder {browse}",
   "app.designSystem.DropZone.dropToUpload": "Hei falen loosse fir eropzelueden",
   "app.designSystem.Field.required": "Obligatoresch",
-  "app.designSystem.FilterBar.addFilter": "Filter dobäisetzen",
   "app.designSystem.FilterBar.clear": "Läschen",
   "app.designSystem.FilterBar.removeFilter": "Filter läschen",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, fir ze iwwersetzen",

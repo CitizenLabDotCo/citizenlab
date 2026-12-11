@@ -4,6 +4,7 @@ import Spinner from 'design-system/Spinner';
 
 import useIdeas from 'api/ideas/useIdeas';
 import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
+import useInputTopics from 'api/input_topics/useInputTopics';
 import { IPhaseData } from 'api/phases/types';
 import usePhases from 'api/phases/usePhases';
 import { IProjectData } from 'api/projects/types';
@@ -12,15 +13,31 @@ import useLocalize from 'hooks/useLocalize';
 
 import { ManagerType } from 'components/admin/PostManager';
 
-import { getPageNumberFromUrl } from 'utils/paginationUtils';
+import { useIntl } from 'utils/cl-intl';
 
+import {
+  useFoldTimeline,
+  useParticipationPanel,
+} from '../ParticipationPanelContext';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
+import ReviewStat from '../ReviewQueue/ReviewStat';
+import ReviewView from '../ReviewQueue/ReviewView';
+import useReviewQueue from '../ReviewQueue/useReviewQueue';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
 import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
+import AskAiPanel from './AskAi/AskAiPanel';
+import AskAiStrip from './AskAi/AskAiStrip';
+import CitedIdea from './AskAi/CitedIdea';
+import askAiMessages from './AskAi/messages';
+import useAiPlan from './AskAi/useAiPlan';
+import useAskAi from './AskAi/useAskAi';
+import useTopTag from './AskAi/useTopTag';
+import AutoTag from './AutoTag';
+import autoTagMessages from './AutoTag/messages';
 import { BatchAttribute } from './BatchBar/useBatchActions';
-import { ColumnKey, getColumns } from './columns';
+import { ColumnKey, getColumns, orderColumns } from './columns';
 import EditInputModal from './EditInputModal';
 import EmptyState from './EmptyState';
 import FilterChips from './FilterMenu/FilterChips';
@@ -28,15 +45,17 @@ import useFilterCategories from './FilterMenu/useFilterCategories';
 import IdeaTable from './IdeaTable';
 import InputDisplayToggle, { InputDisplay } from './InputDisplayToggle';
 import styles from './InputManager.module.css';
+import ListActions from './ListActions';
 import ListToolbar from './ListToolbar';
-import NoMatches from './NoMatches';
+import messages from './messages';
+import NoMatchingInputs from './NoMatchingInputs';
 import SideColumn from './SideColumn';
-import OfflineCollection from './SideColumn/OfflineCollection';
 import VotingOptionActions from './SideColumn/VotingOptionActions';
 import SidePanel from './SidePanel';
 import useInputTermLabels from './useInputTermLabels';
+import useListedIdeas from './useListedIdeas';
+import useListNavigation from './useListNavigation';
 import useManagerParams, { DEFAULT_SORT } from './useManagerParams';
-import usePanelNavigation from './usePanelNavigation';
 import usePhaseCounts from './usePhaseCounts';
 import usePickerOptions from './usePickerOptions';
 import useSelection from './useSelection';
@@ -44,8 +63,6 @@ import useStatPresets, { isOnlyFilter } from './useStatPresets';
 import 'design-system/tokens.css';
 
 const ManagedInputsMap = lazy(() => import('./ManagedInputsMap'));
-
-const PAGE_SIZE = 20;
 
 const getListBody = (
   phaseTotal: number | undefined,
@@ -63,10 +80,11 @@ interface Props {
 }
 
 const InputManager = ({ project, phase }: Props) => {
-  const isLive = project.attributes.publication_status !== 'draft';
+  const { formatMessage } = useIntl();
   const isVoting = phase.attributes.participation_method === 'voting';
   const localize = useLocalize();
   const { termCount } = useInputTermLabels();
+  const inputTerm = phase.attributes.input_term;
   const type: ManagerType =
     phase.attributes.participation_method === 'proposals'
       ? 'ProjectProposals'
@@ -87,14 +105,13 @@ const InputManager = ({ project, phase }: Props) => {
   const {
     filters,
     queryParameters,
-    page,
     sort,
     searchTerm,
     selectedIdeaId,
     setFilters,
     clearFilters,
+    showOnly,
     setSort,
-    setPage,
     setSearchTerm,
     setSelectedIdeaId,
   } = useManagerParams(phase.id, defaultSort);
@@ -104,17 +121,15 @@ const InputManager = ({ project, phase }: Props) => {
     ? { projects: [project.id], phase: phase.id }
     : { projects: [project.id], phase: listedPhaseId, transitive: true };
   const filterParameters = { ...queryParameters, ...scope };
-  const listParameters = { ...filterParameters, 'page[size]': PAGE_SIZE };
-
   const {
-    data: ideas,
-    isPlaceholderData: isChangingList,
+    ideas,
+    isChanging: isChangingList,
     isError,
     refetch,
-  } = useIdeas({
-    ...listParameters,
-    'page[number]': page,
-  });
+    hasMore,
+    isLoadingMore,
+    loadMore,
+  } = useListedIdeas(filterParameters);
   const { data: filteredCounts } = useIdeasFilterCounts(filterParameters);
   const { data: phases } = usePhases(project.id);
   const {
@@ -122,7 +137,28 @@ const InputManager = ({ project, phase }: Props) => {
     failed: countsFailed,
     retry: retryCounts,
   } = usePhaseCounts(scope);
-  const { statuses, tagOptions } = usePickerOptions(type, project.id);
+  const { statuses } = usePickerOptions(type, project.id);
+  const aiPlan = useAiPlan();
+  const { data: topics } = useInputTopics(project.id);
+  const projectTags = topics?.data ?? [];
+  const hasTags = projectTags.length > 0;
+  const { data: untaggedCounts } = useIdeasFilterCounts(
+    { ...scope, without_input_topics: true },
+    hasTags
+  );
+  const untaggedCount = untaggedCounts?.data.attributes.total;
+  const askAi = useAskAi(phase.id);
+  const topTag = useTopTag(project.id, counts?.byTopic);
+  const foldTimeline = useFoldTimeline();
+  const { collapsed: isTimelineFolded } = useParticipationPanel();
+  const reviewQueue = useReviewQueue(phase);
+  const reviewView = reviewQueue.isOpen && (
+    <ReviewView
+      phase={phase}
+      items={reviewQueue.items}
+      onClose={reviewQueue.close}
+    />
+  );
   const presets = useStatPresets({ type, phase, counts, statuses });
   const activePreset = presets.find((preset) =>
     isOnlyFilter(filters, preset.filter)
@@ -140,7 +176,17 @@ const InputManager = ({ project, phase }: Props) => {
     listedPhaseId === phase.id
       ? phase
       : phases?.data.find((item) => item.id === listedPhaseId);
-  const { available, initial } = getColumns(listedPhase, isProposals);
+  const { available, initial: phaseColumns } = getColumns(
+    listedPhase,
+    isProposals
+  );
+  // Once AI tagged inputs of the phase, their auto tags show from the start.
+  const hasAutoTags = Object.values(counts?.byTopicSource?.ai ?? {}).some(
+    (count) => count > 0
+  );
+  const initial = hasAutoTags
+    ? orderColumns([...phaseColumns, 'autoTags'])
+    : phaseColumns;
   const listedVotingMethod = listedPhase?.attributes.voting_method;
   const { data: leaders, isPlaceholderData: isChangingLeader } = useIdeas(
     {
@@ -155,45 +201,42 @@ const InputManager = ({ project, phase }: Props) => {
     ? undefined
     : leaders?.data[0]?.attributes.total_votes;
   const [chosenColumns, setChosenColumns] = useState<ColumnKey[] | null>(null);
-  const columns = (chosenColumns ?? initial).filter((column) =>
-    available.includes(column)
-  );
 
   const [editingIdeaId, setEditingIdeaId] = useState<string>();
 
-  const pageIdeas = ideas?.data ?? [];
-  const lastPage = (ideas && getPageNumberFromUrl(ideas.links.last)) || 1;
+  const listedIdeas = ideas ?? [];
   const filteredTotal = filteredCounts?.data.attributes.total;
-  const selection = useSelection(pageIdeas, filterParameters);
+  const selection = useSelection(listedIdeas, filterParameters);
 
   // Editing an attribute the list is filtered on can take inputs off the
   // list. Left selected, a later batch action would reach unlisted inputs.
   const filteredOn: Record<BatchAttribute, boolean> = {
     status: filters.statuses.length > 0 || filters.reply === 'awaiting',
     assignee: filters.assignees.length > 0,
-    tags: filters.topics.length > 0,
+    tags: filters.topics.length > 0 || !!filters.untagged,
     phases: false,
   };
 
-  const openPanel = (ideaId: string, nextPage?: number) => {
+  const openPanel = (ideaId: string) => {
+    foldTimeline();
     selection.clear();
-    setSelectedIdeaId(ideaId, nextPage);
+    setSelectedIdeaId(ideaId);
   };
 
-  const navigation = usePanelNavigation({
+  const navigation = useListNavigation({
     openIdeaId: selectedIdeaId,
-    pageIdeas,
-    listParameters,
-    page,
-    pageSize: PAGE_SIZE,
-    lastPage,
+    ideas,
     total: filteredTotal,
+    hasMore,
+    loadMore,
     onOpen: openPanel,
   });
 
   const hasFilters =
-    categories.some((category) => category.isActive) || !!searchTerm;
-  const listBody = getListBody(counts?.total, hasFilters, pageIdeas.length);
+    categories.some((category) => category.isActive) ||
+    !!searchTerm ||
+    filters.ids.length > 0;
+  const listBody = getListBody(counts?.total, hasFilters, listedIdeas.length);
 
   // Without the counts, an empty phase would first show the full list with
   // "no results" before switching to its empty view. Counts that failed get
@@ -202,38 +245,123 @@ const InputManager = ({ project, phase }: Props) => {
     return <ManageSkeleton />;
   }
 
-  // Nothing in the phase yet: the library drops the stats, the export and the
-  // toolbar, but keeps the ways to add the first inputs.
-  if (counts?.total === 0 && !hasFilters) {
-    return (
-      <ManageLayout
-        side={
-          isVoting ? (
-            <VotingOptionActions phase={phase} />
-          ) : (
-            <OfflineCollection phase={phase} />
-          )
-        }
-      >
-        <EmptyState isLive={isLive} isVoting={isVoting} />
-      </ManageLayout>
-    );
-  }
+  // AI reads the inputs, so it waits for the first one.
+  const noInputsReason =
+    counts?.total === 0
+      ? formatMessage(messages.availableOnceInputs, { inputTerm })
+      : undefined;
+  const askAiDisabledReason = aiPlan.hasAnalysis
+    ? noInputsReason
+    : formatMessage(askAiMessages.analysisLocked);
+  const showsAskAi = !askAiDisabledReason && askAi.state.visibility === 'open';
+  // Beside the chat the list narrows: the auto tags step aside, so the
+  // text keeps its room.
+  const columns = (chosenColumns ?? initial).filter(
+    (column) =>
+      available.includes(column) && !(showsAskAi && column === 'autoTags')
+  );
 
   return (
     <ManageLayout
+      listScrolls
+      hasFloatingPanel={!!selectedIdeaId}
+      // The timeline opened by hand beside the chat: the cards step aside.
+      isSideHidden={showsAskAi && !isTimelineFolded}
       side={
-        <SideColumn
-          type={type}
-          project={project}
-          phase={phase}
-          counts={counts}
-          countsFailed={countsFailed}
-          onRetryCounts={retryCounts}
-          statuses={statuses}
-          selectedIds={selection.selectedIds}
-          filters={filters}
-          setFilters={setFilters}
+        // A voting phase without options: the ways to add the first ones.
+        isVoting && counts?.total === 0 ? (
+          <VotingOptionActions phase={phase} />
+        ) : (
+          <SideColumn
+            type={type}
+            project={project}
+            phase={phase}
+            counts={counts}
+            countsFailed={countsFailed}
+            onRetryCounts={retryCounts}
+            statuses={statuses}
+            selectedIds={selection.selectedIds}
+            filters={filters}
+            setFilters={setFilters}
+            autoTag={
+              <AutoTag
+                phase={phase}
+                projectId={project.id}
+                inputTerm={inputTerm}
+                tags={projectTags}
+                tagCounts={counts?.byTopic}
+                tagSourceCounts={counts?.byTopicSource}
+                untaggedCount={untaggedCount}
+                filters={filters}
+                setFilters={setFilters}
+                selectedIds={selection.selectedIds}
+                listFilters={filterParameters}
+                allFilters={scope}
+                listedCount={filteredTotal}
+                allCount={counts?.total}
+                isFiltered={hasFilters}
+                countLabel={termCount}
+                disabledReason={
+                  aiPlan.hasAutoTag
+                    ? noInputsReason
+                    : formatMessage(autoTagMessages.autoTagLocked)
+                }
+                isLocked={!aiPlan.hasAutoTag}
+              />
+            }
+            reviewStat={
+              // A phase without inputs only counts what is new, unless the
+              // review queue holds something.
+              (counts?.total !== 0 ||
+                !!reviewQueue.items?.meta.counts.pending) && (
+                <ReviewStat queue={reviewQueue} />
+              )
+            }
+          />
+        )
+      }
+      cover={reviewView}
+      aside={
+        showsAskAi && (
+          <AskAiPanel
+            phaseId={phase.id}
+            phaseTitle={localize(phase.attributes.title_multiloc)}
+            askAi={askAi}
+            scopeSources={{
+              listFilters: filterParameters,
+              allFilters: scope,
+              selectedIds: selection.selectedIds,
+            }}
+            listedCount={filteredTotal}
+            allCount={counts?.total}
+            isFiltered={hasFilters}
+            countLabel={termCount}
+            inputTerm={inputTerm}
+            canAsk={aiPlan.hasQuestions}
+            topTag={topTag}
+            renderInput={(ideaId, quote) => (
+              <CitedIdea
+                ideaId={ideaId}
+                projectId={project.id}
+                type={type}
+                quote={quote}
+              />
+            )}
+            onManageInput={openPanel}
+            onShowInputs={showOnly}
+          />
+        )
+      }
+      asideWidth={askAi.width}
+      isAsideExpanded={askAi.state.isExpanded}
+      footer={
+        <AskAiStrip
+          projectId={project.id}
+          phaseId={phase.id}
+          askAi={askAi}
+          canAsk={aiPlan.hasQuestions}
+          disabledReason={askAiDisabledReason}
+          isLocked={!aiPlan.hasAnalysis}
         />
       }
     >
@@ -241,6 +369,15 @@ const InputManager = ({ project, phase }: Props) => {
         type={type}
         projectId={project.id}
         count={filteredTotal}
+        actions={
+          !isVoting && (
+            <ListActions
+              type={type}
+              phase={phase}
+              selectedIds={selection.selectedIds}
+            />
+          )
+        }
         displayToggle={
           mapAvailable && (
             <InputDisplayToggle
@@ -256,11 +393,7 @@ const InputManager = ({ project, phase }: Props) => {
             : selection.refresh(updatedIdeas)
         }
         onClearSelection={selection.clear}
-        onDeleted={(ideaIds) => {
-          selection.deselect(ideaIds);
-          // The current page may be gone after the delete.
-          setPage(1);
-        }}
+        onDeleted={selection.deselect}
         onDeselect={selection.deselect}
         deselectUpdated={filters.reply === 'awaiting'}
         isSelectingAll={selection.isSelectingAll}
@@ -268,19 +401,25 @@ const InputManager = ({ project, phase }: Props) => {
         searchTerm={searchTerm}
         onSearch={setSearchTerm}
         categories={categories}
-        onClearFilters={clearFilters}
       />
       <FilterChips
         categories={categories}
-        count={
-          filteredTotal !== undefined ? termCount(filteredTotal) : undefined
-        }
         preset={
           activePreset && {
             label: activePreset.label,
             onRemove: () =>
               setFilters({ phase: filters.phase }, { replace: true }),
           }
+        }
+        cited={
+          filters.ids.length > 0
+            ? {
+                label: formatMessage(askAiMessages.citedFilter, {
+                  count: filters.ids.length,
+                }),
+                onRemove: () => setFilters({ ids: [] }),
+              }
+            : undefined
         }
         onClearAll={clearFilters}
       />
@@ -306,44 +445,33 @@ const InputManager = ({ project, phase }: Props) => {
         ) : !ideas ? (
           <ListRowsSkeleton />
         ) : (
-          <div className={isChangingList ? styles.changing : undefined}>
-            {listBody === 'empty' && (
-              <EmptyState isLive={isLive} isVoting={isVoting} />
-            )}
-            {listBody === 'noMatches' && (
-              <NoMatches
-                onClearFilters={clearFilters}
-                hasSearch={!!searchTerm}
-              />
-            )}
-            {listBody === 'table' && (
-              <IdeaTable
-                ideas={pageIdeas}
-                columns={columns}
-                availableColumns={available}
-                onChangeColumns={setChosenColumns}
-                sort={sort}
-                showVoteThumbnails={!!listedVotingMethod}
-                leadingVoteCount={leadingVoteCount}
-                onSort={setSort}
-                statuses={statuses}
-                tagLabels={
-                  new Map(
-                    tagOptions.map((option) => [option.value, option.label])
-                  )
-                }
-                selectedIds={new Set(selection.selectedIds)}
-                onSelectOnPage={selection.selectOnPage}
-                total={filteredTotal}
-                onSelectAll={selection.selectAll}
-                onClearSelection={selection.clear}
-                openIdeaId={selectedIdeaId}
-                onOpen={openPanel}
-                currentPage={page}
-                lastPage={lastPage}
-                onChangePage={setPage}
-              />
-            )}
+          <div className={isChangingList ? styles.changing : styles.body}>
+            <IdeaTable
+              ideas={listedIdeas}
+              columns={columns}
+              availableColumns={available}
+              onChangeColumns={setChosenColumns}
+              sort={sort}
+              leadingVoteCount={leadingVoteCount}
+              onSort={setSort}
+              statuses={statuses}
+              selectedIds={new Set(selection.selectedIds)}
+              onSelectShown={selection.selectShown}
+              total={filteredTotal}
+              onSelectAll={selection.selectAll}
+              onClearSelection={selection.clear}
+              openIdeaId={selectedIdeaId}
+              onOpen={openPanel}
+              onLoadMore={loadMore}
+              isLoadingMore={isLoadingMore}
+              emptyState={
+                listBody === 'empty' ? (
+                  <EmptyState phase={phase} />
+                ) : listBody === 'noMatches' ? (
+                  <NoMatchingInputs onClearFilters={clearFilters} />
+                ) : undefined
+              }
+            />
           </div>
         )}
         {ideas && isChangingList && (

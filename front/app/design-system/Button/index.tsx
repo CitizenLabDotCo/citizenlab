@@ -18,12 +18,22 @@ export type ButtonVariant =
   | 'primary'
   | 'secondary'
   | 'quiet'
+  // Link-coloured text with no fill: a way out of a view, such as Back to
+  // answer or Manage this idea.
+  | 'quietLink'
   // Tertiary text with no fill: a secondary control at the end of a row.
   | 'quietSubtle'
+  // Small strong secondary text with only a 6 px padding, whatever the size:
+  // the low-key choice beside a primary button, such as Discard.
+  | 'text'
+  // The same in red: a destructive choice beside it, such as Delete duplicate.
+  | 'textDanger'
   | 'danger'
   // Red text with no fill: a destructive action that is not the main one.
   | 'quietDanger'
-  | 'live';
+  | 'live'
+  // The assistant's primary button, such as the Launch of Auto-tag.
+  | 'ai';
 
 type LabelProps =
   | { children: ReactNode; 'aria-label'?: string }
@@ -32,7 +42,7 @@ type LabelProps =
 
 export type ButtonProps = LabelProps & {
   variant?: ButtonVariant;
-  size?: 28 | 32;
+  size?: 24 | 28 | 32;
   // With size 28: tighter padding and small text, so a row of batch actions
   // fits on one line (the selection bar).
   isCompact?: boolean;
@@ -80,14 +90,16 @@ const Button = ({
   'aria-describedby': ariaDescribedBy,
   'data-cy': dataCy,
 }: ButtonProps) => {
-  const isFilled = variant === 'primary' || variant === 'danger';
+  const isFilled =
+    variant === 'primary' || variant === 'danger' || variant === 'ai';
   const hasReason = !!disabledReason;
 
   const className = [
     styles.button,
     fullWidth && styles.fullWidth,
     styles[variant],
-    styles[`size${size}`],
+    variant === 'textDanger' && styles.text,
+    variant !== 'text' && variant !== 'textDanger' && styles[`size${size}`],
     isCompact ? styles.compact : styles.regularText,
     children === undefined ? styles.unlabelled : undefined,
   ]

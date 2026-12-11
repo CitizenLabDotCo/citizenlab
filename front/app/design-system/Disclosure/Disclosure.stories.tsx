@@ -2,6 +2,7 @@ import React, { ReactNode } from 'react';
 
 import Badge from '../Badge';
 import IconButton from '../IconButton';
+import InlineStatus from '../InlineStatus';
 import Menu, { MenuItem } from '../Menu';
 import ReviewStatus from '../ReviewStatus';
 
@@ -55,6 +56,14 @@ export const HeaderDisclosure: Story = {
       <Disclosure title="Attachments" isDisabled>
         <Body />
       </Disclosure>
+      <Disclosure
+        title="Tags"
+        summary={<Badge icon="check-14">7 tags</Badge>}
+        keepSummary
+        isExpanded
+      >
+        <Body />
+      </Disclosure>
     </Column>
   ),
 };
@@ -68,6 +77,12 @@ export const HeaderButton: Story = {
         title="Attachments"
         actionIcon="plus-16"
         isDisabled
+      />
+      <Disclosure
+        header="button"
+        title="Tags"
+        actionIcon="sparkle-16"
+        actionTone="ai"
       />
       <Disclosure
         header="button"
@@ -178,5 +193,35 @@ export const HeaderMenu: Story = {
         </Menu>
       }
     />
+  ),
+};
+
+export const WithNotice: Story = {
+  render: () => (
+    <Column>
+      <Disclosure
+        title="Auto-tag"
+        summary={<Badge icon="check-14">7 auto tags</Badge>}
+        notice={
+          <InlineStatus
+            message="14 ideas without tags"
+            action={{ label: 'Tag new ideas', onPress: () => {} }}
+          />
+        }
+      >
+        <Body />
+      </Disclosure>
+      <Disclosure
+        header="button"
+        title="Auto-tag"
+        actionIcon="sparkle-16"
+        notice={
+          <InlineStatus
+            message="Auto-tag stopped after 40 of 124 ideas. The tags made so far are kept."
+            action={{ label: 'Try again', onPress: () => {} }}
+          />
+        }
+      />
+    </Column>
   ),
 };

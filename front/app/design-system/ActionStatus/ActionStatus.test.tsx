@@ -49,6 +49,22 @@ describe('ActionStatus', () => {
     expect(onDismiss).toHaveBeenCalled();
   });
 
+  it('offers an action once the action is done', async () => {
+    const onUndo = jest.fn();
+    render(
+      <ActionStatus
+        state="done"
+        message="3 responses deleted"
+        onDismiss={jest.fn()}
+        action={{ label: 'Undo', onPress: onUndo }}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(onUndo).toHaveBeenCalled();
+  });
+
   it('keeps the same status region from busy to done', () => {
     const { rerender } = render(
       <ActionStatus

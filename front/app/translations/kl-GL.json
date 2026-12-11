@@ -2760,7 +2760,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Fiili uunga naluguk imaluunniit {browse}",
   "app.designSystem.DropZone.dropToUpload": "Naluguk uunga aallerniarlutit",
   "app.designSystem.Field.required": "Piumasaqaataavoq",
-  "app.designSystem.FilterBar.addFilter": "Filterimik ilanngussigit",
   "app.designSystem.FilterBar.clear": "Peeruk",
   "app.designSystem.FilterBar.removeFilter": "Siffigititaq peeruk",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, nutserneqartussaq",

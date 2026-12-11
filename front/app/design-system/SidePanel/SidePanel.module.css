@@ -44,6 +44,41 @@
     var(--gv-motion-easing-exit);
 }
 
+/* Floating: a wider card over the blurred page, with its own edge and shadow.
+   The veil stops above the page's bottom strip (38 px, no token), so Ask AI
+   stays in view and usable. Width 560 and radius 18 are as drawn. */
+.overlay.blurred {
+  bottom: 38px;
+  /* Just under dialogs (50000), so one opened from the panel covers the page
+     strip kept above this veil (49999). */
+  z-index: 49998;
+  background: var(--gv-surface-backdrop-light);
+  /* Blur has no token: 2 px, as drawn. */
+  backdrop-filter: blur(2px);
+}
+
+.panel.floating {
+  top: var(--gv-space-16);
+  right: var(--gv-space-16);
+  bottom: 0;
+  width: 560px;
+  border: var(--gv-border-width-1) solid var(--gv-border-divider);
+  border-radius: var(--gv-radius-18);
+  box-shadow: var(--gv-shadow-floating);
+  --gv-side-panel-out: translateX(calc(100% + var(--gv-space-16)));
+}
+
+.floatingHead.floatingHead {
+  gap: var(--gv-space-8);
+  padding: var(--gv-space-14) var(--gv-space-18) var(--gv-space-14)
+    var(--gv-space-24);
+  border-bottom-color: var(--gv-border-default);
+}
+
+.floating .body {
+  padding-top: var(--gv-space-16);
+}
+
 /* The body's cards rise as one wave, ordered by position and capped near 200 ms of delay.
    They run once on mount, so they do not replay when the panel leaves. */
 .body > * {
@@ -117,4 +152,13 @@
 .title {
   composes: ui from '../typography.module.css';
   color: var(--gv-text-secondary);
+}
+
+/* A floating panel's head line is Small, cut with "…". */
+.floating .title.title {
+  overflow: hidden;
+  font-size: var(--gv-font-size-12);
+  line-height: var(--gv-font-line-height-18);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

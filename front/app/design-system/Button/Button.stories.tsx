@@ -19,15 +19,19 @@ const variants: ButtonVariant[] = [
   'primary',
   'secondary',
   'quiet',
+  'quietLink',
+  'text',
+  'textDanger',
   'danger',
   'quietDanger',
+  'ai',
 ];
 
 export const AllVariants: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: 16 }}>
       {variants.map((variant) =>
-        ([28, 32] as const).map((size) => (
+        ([24, 28, 32] as const).map((size) => (
           <div
             key={`${variant}-${size}`}
             style={{ display: 'flex', gap: 16, alignItems: 'center' }}

@@ -2,6 +2,7 @@
 
 class WebApi::V1::IdeasController < ApplicationController
   include BlockingProfanity
+  include StaffDataFacets
 
   SIMILARITIES_LIMIT = 5
 
@@ -19,7 +20,7 @@ class WebApi::V1::IdeasController < ApplicationController
     ideas = ideas.includes(
       :idea_images,
       :idea_trending_info,
-      :input_topics,
+      :input_topics, :spam_check,
       :idea_status,
       :manual_votes_last_updated_by,
       {
@@ -124,10 +125,7 @@ class WebApi::V1::IdeasController < ApplicationController
   def create
     form = phase.pmethod.custom_form
     extract_custom_field_values_from_params!(form)
-    # Map topic_ids to input_topic_ids for the new InputTopics system
-    if params[:idea].key?(:topic_ids)
-      params[:idea][:input_topic_ids] = params[:idea].delete(:topic_ids) || []
-    end
+    map_topic_ids!(phase.project)
     params_for_create = idea_params(form).except(:project_id, :phase_ids)
     files_params = extract_file_params(params_for_create)
     # Blank answers mean unanswered, as in #update. Left in, an optional select
@@ -315,6 +313,20 @@ class WebApi::V1::IdeasController < ApplicationController
     end
   end
 
+  # All or nothing: when one input can't be found or deleted, none are deleted.
+  def bulk_destroy
+    ids = Array(params.require(:ids)).uniq
+    inputs = Idea.where(id: ids).to_a
+    raise ActiveRecord::RecordNotFound if inputs.size < ids.size
+
+    inputs.each { |input| authorize input, :destroy? }
+
+    destroyed = ActiveRecord::Base.transaction { inputs.map(&:destroy!) }
+    destroyed.each { |input| sidefx.after_destroy(input, current_user) }
+
+    head :ok
+  end
+
   def similar_ideas
     require_feature! 'input_iq'
 
@@ -358,16 +370,21 @@ class WebApi::V1::IdeasController < ApplicationController
 
   private
 
+  # Only the index and its filter counts list survey responses, and only on request.
   def find_ideas(scope: policy_scope(Idea).submitted_or_published, finder_params: params)
-    IdeasFinder.new(finder_params, scope:, current_user:).find_records
+    IdeasFinder.new(finder_params, scope:, current_user:, survey_responses: action_name.in?(%w[index filter_counts]) && params[:survey_responses].to_s == 'true').find_records
   end
 
   # Each facet with the request parameter it answers, as a key or a nested key path.
   def filter_count_facets
     [
       [Facets::Column.new(:idea_status_id), :idea_status],
-      [Facets::IdeaInputTopic.new, :input_topics],
-      *answer_facets
+      [Facets::IdeaInputTopic.new(topics: policy_scope(InputTopic), taggings: policy_scope(IdeasInputTopic)), :input_topics],
+      # The tags as residents see them, without auto tags: Insights shows these
+      # as the participants' tags, apart from the auto tags.
+      [Facets::IdeaInputTopic.new(key: 'public_input_topic_id', topics: InputTopic.publicly_visible, taggings: IdeasInputTopic.manual), :input_topics],
+      *answer_facets,
+      *staff_data_facets
     ]
   end
 
@@ -422,13 +439,17 @@ class WebApi::V1::IdeasController < ApplicationController
     params[:idea][:custom_field_values] = custom_field_values if custom_field_values.present?
   end
 
+  # The form's topics field sets the input's tags (input topics).
+  def map_topic_ids!(project, input = nil)
+    return if !params[:idea].key?(:topic_ids)
+
+    params[:idea][:input_topic_ids] = IdeaTagsService.new.form_topic_ids(params[:idea].delete(:topic_ids) || [], project:, input:, user: current_user)
+  end
+
   # Mutates `params` to shape them for permitting, like the create action does inline.
   def prepare_update_params(input)
     extract_custom_field_values_from_params!(input.custom_form)
-    # Map topic_ids to input_topic_ids for the new InputTopics system
-    if params[:idea].key?(:topic_ids)
-      params[:idea][:input_topic_ids] = params[:idea].delete(:topic_ids) || []
-    end
+    map_topic_ids!(input.project, input)
     params[:idea][:cosponsor_ids] ||= [] if params[:idea].key?(:cosponsor_ids)
     params[:idea][:phase_ids] ||= [] if params[:idea].key?(:phase_ids)
     stored_values = CustomFieldValuesTransitionService.new.custom_field_values(input)

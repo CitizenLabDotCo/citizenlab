@@ -1,9 +1,22 @@
+.frame {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+  min-width: 0;
+  min-height: 0;
+}
+
 .layout {
   display: flex;
   flex-grow: 1;
   gap: var(--gv-space-8);
   min-width: 0;
   min-height: 0;
+}
+
+.side[hidden] {
+  display: none;
 }
 
 .side {
@@ -23,8 +36,73 @@
   flex-grow: 1;
   min-width: 0;
   min-height: 0;
-  padding: var(--gv-space-18);
+  padding: var(--gv-space-16) var(--gv-space-18);
   overflow-y: auto;
+}
+
+.main[data-list-scrolls] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.aside {
+  composes: panel from '../../../../../../design-system/surfaces.module.css';
+  position: relative;
+  box-sizing: border-box;
+  border: var(--gv-border-width-1) solid var(--gv-border-control);
+  flex: 0 0 380px;
+  width: 380px;
+  min-height: 0;
+}
+
+.layout[data-aside-expanded] .side,
+.layout[data-aside-expanded] .main,
+.layout[data-aside-expanded] .cover,
+.layout[data-covered] .side,
+.layout[data-covered] .main {
+  display: none;
+}
+
+.cover {
+  composes: panel from '../../../../../../design-system/surfaces.module.css';
+  position: relative;
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Over the panel surface's radius: the chat beside the list is rounder. */
+.layout .aside {
+  border-radius: var(--gv-radius-16);
+}
+
+.layout[data-aside-expanded] .aside {
+  flex: 1 1 auto;
+  width: auto;
+  border-color: var(--gv-border-divider);
+  border-radius: var(--gv-radius-12);
+}
+
+.frame[data-strip] {
+  gap: 5px;
+}
+
+/* The bottom strip is 38 high: 5 above its 28 high pieces and 5 below. The
+   workspace pads its bottom by 8, so the strip takes 3 of them. No spacing
+   token holds 5 or 3. */
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-bottom: -3px;
+}
+
+.aside[hidden] {
+  display: none;
 }
 
 .emptySide {

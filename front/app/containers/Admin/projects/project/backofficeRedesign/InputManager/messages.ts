@@ -235,14 +235,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterPhase',
     defaultMessage: 'Phase',
   },
-  sourceOnline: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.sourceOnline',
-    defaultMessage: 'Online',
-  },
-  sourceImported: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.sourceImported',
-    defaultMessage: 'Imported',
-  },
   replyAwaiting: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.replyAwaiting',
     defaultMessage: 'Awaiting reply',
@@ -254,10 +246,6 @@ export default defineMessages({
   clearAllFilters: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearAllFilters',
     defaultMessage: 'Clear all filters',
-  },
-  isAnyOf: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.isAnyOf',
-    defaultMessage: 'is any of',
   },
   is: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.is',
@@ -709,29 +697,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.sendOfficialUpdate',
     defaultMessage: 'Send',
   },
-  deleteTerms: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTerms3',
-    defaultMessage: `{inputTerm, select,
-      idea {Delete {count, plural, one {# idea} other {# ideas}}}
-      option {Delete {count, plural, one {# option} other {# options}}}
-      project {Delete {count, plural, one {# project} other {# projects}}}
-      question {Delete {count, plural, one {# question} other {# questions}}}
-      issue {Delete {count, plural, one {# issue} other {# issues}}}
-      contribution {Delete {count, plural, one {# contribution} other {# contributions}}}
-      proposal {Delete {count, plural, one {# proposal} other {# proposals}}}
-      initiative {Delete {count, plural, one {# initiative} other {# initiatives}}}
-      petition {Delete {count, plural, one {# petition} other {# petitions}}}
-      comment {Delete {count, plural, one {# comment} other {# comments}}}
-      response {Delete {count, plural, one {# response} other {# responses}}}
-      suggestion {Delete {count, plural, one {# suggestion} other {# suggestions}}}
-      topic {Delete {count, plural, one {# topic} other {# topics}}}
-      post {Delete {count, plural, one {# post} other {# posts}}}
-      story {Delete {count, plural, one {# story} other {# stories}}}
-      observation {Delete {count, plural, one {# observation} other {# observations}}}
-      statement {Delete {count, plural, one {# statement} other {# statements}}}
-      other {Delete {count, plural, one {# input} other {# inputs}}}
-    }`,
-  },
   deleteTermTitle: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTermTitle3',
     defaultMessage: `{inputTerm, select,
@@ -988,10 +953,6 @@ export default defineMessages({
     defaultMessage: 'Add tag',
   },
 
-  waitingForReply: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.waitingForReply',
-    defaultMessage: 'Waiting for a reply',
-  },
   waitingForResponse: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.waitingForResponse',
     defaultMessage: 'Waiting for a response',
@@ -1057,6 +1018,10 @@ export default defineMessages({
   importPaperForm: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.importPaperForm',
     defaultMessage: 'Import paper form',
+  },
+  importSpreadsheet: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.importSpreadsheet',
+    defaultMessage: 'Import spreadsheet',
   },
   paperAndExcelForms: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.paperAndExcelForms',
@@ -1140,6 +1105,144 @@ export default defineMessages({
       other {Import inputs collected in another tool or on paper}
     }`,
   },
+  channelOnline: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelOnline',
+    defaultMessage: 'Online',
+  },
+  channelPaper: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelPaper',
+    defaultMessage: 'Paper',
+  },
+  channelSpreadsheet: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelSpreadsheet',
+    defaultMessage: 'Spreadsheet',
+  },
+  channelEmail: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelEmail',
+    defaultMessage: 'Email',
+  },
+  channelWhatsapp: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelWhatsapp',
+    defaultMessage: 'WhatsApp',
+  },
+  channelSms: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelSms',
+    defaultMessage: 'SMS',
+  },
+  channelAudio: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelAudio',
+    defaultMessage: 'Audio',
+  },
+  channelPhone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelPhone',
+    defaultMessage: 'Phone',
+  },
+  likelySpam: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.likelySpam',
+    defaultMessage: 'Likely spam',
+  },
+  likelySpamReasons: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.likelySpamReasons',
+    defaultMessage: 'Likely spam: {reasons}',
+  },
+  spamReasonDuplicate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonDuplicate',
+    defaultMessage: 'the same text as an earlier input',
+  },
+  spamReasonBurst: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonBurst',
+    defaultMessage: 'sent with many similar inputs within minutes',
+  },
+  spamReasonGibberish: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonGibberish',
+    defaultMessage: 'random letters',
+  },
+  spamReasonLinks: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spamReasonLinks',
+    defaultMessage: 'mostly links',
+  },
+  notSpam: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notSpam',
+    defaultMessage: 'Not spam',
+  },
+  notSpamDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notSpamDone',
+    defaultMessage: 'Marked {count} as not spam',
+  },
+  notSpamFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notSpamFailed',
+    defaultMessage: 'Could not mark as not spam. Please try again.',
+  },
+  availableOnceInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.availableOnceInputs',
+    defaultMessage: `{inputTerm, select,
+      idea {Available once this phase has ideas}
+      option {Available once this phase has options}
+      project {Available once this phase has projects}
+      question {Available once this phase has questions}
+      issue {Available once this phase has issues}
+      contribution {Available once this phase has contributions}
+      proposal {Available once this phase has proposals}
+      initiative {Available once this phase has initiatives}
+      petition {Available once this phase has petitions}
+      comment {Available once this phase has comments}
+      response {Available once this phase has responses}
+      suggestion {Available once this phase has suggestions}
+      topic {Available once this phase has topics}
+      post {Available once this phase has posts}
+      story {Available once this phase has stories}
+      observation {Available once this phase has observations}
+      other {Available once this phase has inputs}
+    }`,
+  },
+  phaseStartsOn: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.phaseStartsOn',
+    defaultMessage: `{inputTerm, select,
+      idea {This phase starts on {startDate}. Ideas show here once it opens.}
+      option {This phase starts on {startDate}. Options show here once it opens.}
+      project {This phase starts on {startDate}. Projects show here once it opens.}
+      question {This phase starts on {startDate}. Questions show here once it opens.}
+      issue {This phase starts on {startDate}. Issues show here once it opens.}
+      contribution {This phase starts on {startDate}. Contributions show here once it opens.}
+      proposal {This phase starts on {startDate}. Proposals show here once it opens.}
+      initiative {This phase starts on {startDate}. Initiatives show here once it opens.}
+      petition {This phase starts on {startDate}. Petitions show here once it opens.}
+      comment {This phase starts on {startDate}. Comments show here once it opens.}
+      response {This phase starts on {startDate}. Responses show here once it opens.}
+      suggestion {This phase starts on {startDate}. Suggestions show here once it opens.}
+      topic {This phase starts on {startDate}. Topics show here once it opens.}
+      post {This phase starts on {startDate}. Posts show here once it opens.}
+      story {This phase starts on {startDate}. Stories show here once it opens.}
+      observation {This phase starts on {startDate}. Observations show here once it opens.}
+      other {This phase starts on {startDate}. Inputs show here once it opens.}
+    }`,
+  },
+  noMatchingInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noMatchingInputs',
+    defaultMessage: `{inputTerm, select,
+      idea {No ideas match these filters.}
+      option {No options match these filters.}
+      project {No projects match these filters.}
+      question {No questions match these filters.}
+      issue {No issues match these filters.}
+      contribution {No contributions match these filters.}
+      proposal {No proposals match these filters.}
+      initiative {No initiatives match these filters.}
+      petition {No petitions match these filters.}
+      comment {No comments match these filters.}
+      response {No responses match these filters.}
+      suggestion {No suggestions match these filters.}
+      topic {No topics match these filters.}
+      post {No posts match these filters.}
+      story {No stories match these filters.}
+      observation {No observations match these filters.}
+      other {No inputs match these filters.}
+    }`,
+  },
+  clearFilters: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearFilters',
+    defaultMessage: 'Clear filters',
+  },
   noSearchMatches: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatches',
     defaultMessage: 'Nothing matches your search',
@@ -1156,5 +1259,179 @@ export default defineMessages({
   copyOrRemovePhase: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyOrRemovePhase',
     defaultMessage: 'Copy to or remove from phase',
+  },
+  loadingMore: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.loadingMore',
+    defaultMessage: 'Loading more',
+  },
+  filterTag: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterTag',
+    defaultMessage: 'Tag',
+  },
+  filterOptions: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterOptions',
+    defaultMessage: 'Filter options',
+  },
+  filterOptionsPlaceholder: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterOptionsPlaceholder',
+    defaultMessage: 'Filter…',
+  },
+  noAutoTagsYet: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noAutoTagsYet',
+    defaultMessage: 'No auto tags yet',
+  },
+  filterFlags: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterFlags',
+    defaultMessage: 'Flags',
+  },
+  newInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.newInputs',
+    defaultMessage: `{inputTerm, select,
+      idea {New ideas}
+      option {New options}
+      project {New projects}
+      question {New questions}
+      issue {New issues}
+      contribution {New contributions}
+      proposal {New proposals}
+      initiative {New initiatives}
+      petition {New petitions}
+      comment {New comments}
+      response {New responses}
+      suggestion {New suggestions}
+      topic {New topics}
+      post {New posts}
+      story {New stories}
+      observation {New observations}
+      other {New inputs}
+    }`,
+  },
+  newComments: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.newComments',
+    defaultMessage: 'New comments',
+  },
+  noInputsYet: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noInputsYet',
+    defaultMessage: `{inputTerm, select,
+      idea {No ideas in this phase yet.}
+      option {No options in this phase yet.}
+      project {No projects in this phase yet.}
+      question {No questions in this phase yet.}
+      issue {No issues in this phase yet.}
+      contribution {No contributions in this phase yet.}
+      proposal {No proposals in this phase yet.}
+      initiative {No initiatives in this phase yet.}
+      petition {No petitions in this phase yet.}
+      comment {No comments in this phase yet.}
+      response {No responses in this phase yet.}
+      suggestion {No suggestions in this phase yet.}
+      topic {No topics in this phase yet.}
+      post {No posts in this phase yet.}
+      story {No stories in this phase yet.}
+      observation {No observations in this phase yet.}
+      other {No inputs in this phase yet.}
+    }`,
+  },
+  importInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.importInputs',
+    defaultMessage: `{inputTerm, select,
+      idea {Import ideas}
+      option {Import options}
+      project {Import projects}
+      question {Import questions}
+      issue {Import issues}
+      contribution {Import contributions}
+      proposal {Import proposals}
+      initiative {Import initiatives}
+      petition {Import petitions}
+      comment {Import comments}
+      response {Import responses}
+      suggestion {Import suggestions}
+      topic {Import topics}
+      post {Import posts}
+      story {Import stories}
+      observation {Import observations}
+      other {Import inputs}
+    }`,
+  },
+  moreActions: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.moreActions',
+    defaultMessage: 'More actions',
+  },
+  deleteTerms: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTerms3',
+    defaultMessage: `{inputTerm, select,
+      idea {Delete {count, plural, one {# idea} other {# ideas}}}
+      option {Delete {count, plural, one {# option} other {# options}}}
+      project {Delete {count, plural, one {# project} other {# projects}}}
+      question {Delete {count, plural, one {# question} other {# questions}}}
+      issue {Delete {count, plural, one {# issue} other {# issues}}}
+      contribution {Delete {count, plural, one {# contribution} other {# contributions}}}
+      proposal {Delete {count, plural, one {# proposal} other {# proposals}}}
+      initiative {Delete {count, plural, one {# initiative} other {# initiatives}}}
+      petition {Delete {count, plural, one {# petition} other {# petitions}}}
+      comment {Delete {count, plural, one {# comment} other {# comments}}}
+      response {Delete {count, plural, one {# response} other {# responses}}}
+      suggestion {Delete {count, plural, one {# suggestion} other {# suggestions}}}
+      topic {Delete {count, plural, one {# topic} other {# topics}}}
+      post {Delete {count, plural, one {# post} other {# posts}}}
+      story {Delete {count, plural, one {# story} other {# stories}}}
+      observation {Delete {count, plural, one {# observation} other {# observations}}}
+      statement {Delete {count, plural, one {# statement} other {# statements}}}
+      other {Delete {count, plural, one {# input} other {# inputs}}}
+    }`,
+  },
+  flagRow: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.flagRow',
+    defaultMessage: 'Flag',
+  },
+  flagDuplicate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.flagDuplicate',
+    defaultMessage: 'Likely duplicate',
+  },
+  flagBurst: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.flagBurst',
+    defaultMessage: 'Posted in a burst',
+  },
+  keepBoth: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.keepBoth',
+    defaultMessage: 'Keep both',
+  },
+  deleteDuplicate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteDuplicate',
+    defaultMessage: 'Delete duplicate',
+  },
+  notAProblem: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.notAProblem',
+    defaultMessage: 'Not a problem',
+  },
+  locationRow: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.locationRow',
+    defaultMessage: 'Location',
+  },
+  summarizeComments: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.summarizeComments',
+    defaultMessage: 'Summarize comments',
+  },
+  aiSummary: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.aiSummary',
+    defaultMessage: 'AI summary',
+  },
+  refreshSummary: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.refreshSummary',
+    defaultMessage: 'Refresh',
+  },
+  summarizingComments: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.summarizingComments',
+    defaultMessage:
+      'Summarizing {count, plural, one {# comment} other {# comments}}…',
+  },
+  commentsRead: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.commentsRead',
+    defaultMessage: '{count, plural, one {# comment} other {# comments}} read',
+  },
+  summaryFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.summaryFailed',
+    defaultMessage: 'The summary could not be made. Nothing was changed.',
   },
 });

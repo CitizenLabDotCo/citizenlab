@@ -88,3 +88,59 @@
 .radio[data-selected][data-pressed]:not(.withReason) .dot {
   background: var(--gv-surface-brand-strong-pressed);
 }
+
+/* Large: Body 14/20 labels in the primary text colour, 32 high, 8 from the ring. */
+.radio.large {
+  font-size: var(--gv-font-size-14);
+  line-height: var(--gv-font-line-height-20);
+  gap: var(--gv-space-8);
+  min-height: var(--gv-size-32);
+  color: var(--gv-text-primary);
+}
+
+/* Rows: a bordered list; each choice is a padded row with its description. */
+.options.rows {
+  align-items: stretch;
+  gap: 0;
+  border: var(--gv-border-width-1) solid var(--gv-border-divider);
+  border-radius: var(--gv-radius-8);
+  overflow: hidden;
+}
+
+.radio.row {
+  align-items: flex-start;
+  gap: var(--gv-space-12);
+  padding: var(--gv-space-12) var(--gv-space-16);
+  transition: background-color var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.radio.row + .radio.row {
+  border-top: var(--gv-border-width-1) solid var(--gv-border-divider);
+}
+
+.radio.row[data-hovered]:not(.withReason),
+.radio.row[data-selected] {
+  background: var(--gv-surface-control-subtle);
+}
+
+/* The ring sits on the label's first 20 px line. */
+.radio.row .indicator {
+  margin-top: var(--gv-space-2);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowLabel {
+  composes: body from '../typography.module.css';
+  color: var(--gv-text-primary);
+}
+
+.rowDescription {
+  composes: ui from '../typography.module.css';
+  color: var(--gv-text-secondary);
+}

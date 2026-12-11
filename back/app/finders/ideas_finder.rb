@@ -1,17 +1,37 @@
 # frozen_string_literal: true
 
 class IdeasFinder < ApplicationFinder
-  def initialize(params, scope: nil, includes: [], current_user: nil)
+  # survey_responses lets a caller list survey responses (see #moderated_survey_phase).
+  # It is an option, not a request param, so only callers that offer it opt in.
+  def initialize(params, scope: nil, includes: [], current_user: nil, survey_responses: false)
     scope ||= _base_scope
+    @survey_phase = moderated_survey_phase(params, current_user) if survey_responses
+
+    listed = scope.publicly_visible.with_content
+    listed = listed.or(scope.submitted_or_published.where(creation_phase: @survey_phase)) if @survey_phase
+
     super(
       params,
-      scope: scope.publicly_visible.with_content,
+      scope: listed,
       includes: includes,
       current_user: current_user
     )
   end
 
   private
+
+  # Survey responses are private and have no title or body, so they are left
+  # out of the list. The exception is a caller that opts in and asks for the
+  # non-transitive inputs of a survey phase, for someone who moderates its project.
+  def moderated_survey_phase(params, current_user)
+    return if !current_user || params[:phase].blank? || params[:transitive].nil?
+    return if Utils.to_bool(params[:transitive])
+
+    phase = Phase.find_by(id: params[:phase])
+    return if !phase&.pmethod&.supports_survey_form?
+
+    phase if UserRoleService.new.can_moderate_project?(phase.project, current_user)
+  end
 
   def ideas_condition(ids)
     where(id: ids)
@@ -41,7 +61,7 @@ class IdeasFinder < ApplicationFinder
     return if input_topics.blank?
 
     @records.includes(:input_topics)
-    scope(:with_some_input_topics_and_children, input_topics)
+    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings)
   end
   alias input_topic_condition input_topics_condition
 
@@ -50,7 +70,39 @@ class IdeasFinder < ApplicationFinder
     return if input_topics.blank?
 
     @records.includes(:input_topics)
-    scope(:with_some_input_topics, input_topics)
+    scope(:with_some_input_topics, visible_input_topics.where(id: input_topics), visible_taggings)
+  end
+
+  # The inputs without any tag the user may see.
+  def without_input_topics_condition(value)
+    return if !Utils.to_bool(value)
+
+    where.not(id: visible_taggings.where(input_topic: visible_input_topics).select(:idea_id))
+  end
+
+  # Filtering on an internal tag would give away which ideas have it.
+  def visible_input_topics
+    InputTopicPolicy::Scope.new(current_user, InputTopic).resolve
+  end
+
+  # The inputs with one of these tags, or one of their subtags, set by hand
+  # rather than by Auto-tag.
+  def input_topics_by_people_condition(input_topics)
+    return if input_topics.blank?
+
+    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings.manual)
+  end
+
+  # The inputs with one of these tags, or one of their subtags, set by Auto-tag.
+  def input_topics_by_ai_condition(input_topics)
+    return if input_topics.blank?
+
+    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings.auto)
+  end
+
+  # Nor on an auto tag, which only moderators see.
+  def visible_taggings
+    IdeasInputTopicPolicy::Scope.new(current_user, IdeasInputTopic).resolve
   end
 
   def phase_condition(phase)
@@ -76,6 +128,20 @@ class IdeasFinder < ApplicationFinder
     where(idea_status_id: idea_status)
   end
 
+  # Only moderators may see an input's channel, so only their inputs are filtered on it.
+  def channels_condition(channels)
+    return if channels.blank?
+
+    moderatable_records.where(channel: channels)
+  end
+
+  # Spam signals are staff data, so only a moderator's inputs are filtered on them.
+  def likely_spam_condition(likely_spam)
+    return if !Utils.to_bool(likely_spam)
+
+    moderatable_records.where(id: IdeaSpamCheck.likely_spam.select(:idea_id))
+  end
+
   # keys_by_field maps a question id to the option keys picked for it. Keeps the
   # ideas that gave one of the picked answers to every question, skipping the
   # questions the user may not see or whose answers are not public.
@@ -99,12 +165,28 @@ class IdeasFinder < ApplicationFinder
     where(id: Idea.feedback_needed) if feedback_needed
   end
 
+  # The inputs published since this time, such as the new ones of the week.
+  def published_after_condition(time)
+    return if time.blank?
+
+    where(ideas: { published_at: Time.zone.parse(time.to_s).. })
+  end
+
+  # The inputs with a published comment posted since this time.
+  def commented_after_condition(time)
+    return if time.blank?
+
+    where(id: Comment.published.where(created_at: Time.zone.parse(time.to_s)..).select(:idea_id))
+  end
+
   def official_feedback_condition(official_feedback)
     where('ideas.official_feedbacks_count > 0') if Utils.to_bool(official_feedback)
   end
 
+  # A survey response has nothing to search but its answers.
   def search_condition(search)
-    _search_restricted? ? scope(:search_by_all, search) : scope(:restricted_search, search)
+    searches_answers = _search_restricted? || @survey_phase
+    searches_answers ? scope(:search_by_all, search) : scope(:restricted_search, search)
   end
 
   def filter_trending_condition(filter_trending)

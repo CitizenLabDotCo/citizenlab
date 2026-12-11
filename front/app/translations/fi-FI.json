@@ -2760,7 +2760,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Pudota tiedosto tähän tai {browse}",
   "app.designSystem.DropZone.dropToUpload": "Pudota ladataksesi",
   "app.designSystem.Field.required": "Pakollinen",
-  "app.designSystem.FilterBar.addFilter": "Lisää suodatin",
   "app.designSystem.FilterBar.clear": "Tyhjennä",
   "app.designSystem.FilterBar.removeFilter": "Poista suodatin",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, käännettävänä",

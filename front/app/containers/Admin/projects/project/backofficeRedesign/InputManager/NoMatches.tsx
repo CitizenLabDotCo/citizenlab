@@ -22,7 +22,7 @@ const NoMatches = ({ onClearFilters, hasSearch = false }: Props) => {
 
   return (
     <DesignSystemEmptyState>
-      <span className={styles.content}>
+      <span className={styles.noMatch}>
         <Text as="span" variant="uiStrong" tone="primary">
           {formatMessage(
             hasSearch

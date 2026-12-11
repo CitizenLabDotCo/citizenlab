@@ -1,0 +1,45 @@
+.handle {
+  composes: ringInside from '../focus.module.css';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-1 * var(--gv-space-8));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--gv-space-8);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* A 4 × 32 grip at rest; on hover or focus it gives way to a 2 px line along
+   the panel, 16 from its top and bottom. */
+.grip {
+  width: var(--gv-space-4);
+  height: var(--gv-size-32);
+  border-radius: var(--gv-radius-full);
+  background: var(--gv-border-control);
+  transition: background-color var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.handle::after {
+  content: '';
+  position: absolute;
+  inset-block: var(--gv-space-16);
+  inset-inline-start: 3px;
+  width: var(--gv-border-width-2);
+  border-radius: var(--gv-radius-full);
+  background: transparent;
+  transition: background-color var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.handle:hover .grip,
+.handle[data-focus-visible] .grip {
+  background: transparent;
+}
+
+.handle:hover::after,
+.handle[data-focus-visible]::after {
+  background: var(--gv-border-selected);
+}

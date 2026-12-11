@@ -240,8 +240,34 @@ resource 'Ideas' do
 
         parameter :content_warnings, 'Filter to inputs with active inappropriate-content flags in moderatable projects', required: false
         parameter :added_by_participants, 'Filter to inputs from resident accounts in moderatable projects', required: false
+        parameter :channels, 'Filter to inputs in moderatable projects given through one of these channels', required: false
 
         let(:projects) { [@project.id] }
+
+        describe 'channel counts' do
+          before do
+            @i1.update!(channel: 'paper')
+            @i2.update!(channel: 'email')
+          end
+
+          example 'Count inputs per channel for a moderator, ignoring the channel filter' do
+            header_token_for create(:project_moderator, projects: [@project])
+
+            do_request(channels: %w[paper])
+
+            assert_status 200
+            json_attributes = json_parse(response_body).dig(:data, :attributes)
+            expect(json_attributes[:channel]).to eq({ online: 2, paper: 1, email: 1 })
+            expect(json_attributes[:total]).to eq 1
+          end
+
+          example 'Leave out the channel counts for a resident', document: false do
+            do_request
+
+            assert_status 200
+            expect(json_parse(response_body).dig(:data, :attributes)).not_to have_key(:channel)
+          end
+        end
 
         example 'Counts flagged inputs in the requested phase' do
           header_token_for create(:project_moderator, projects: [@project])

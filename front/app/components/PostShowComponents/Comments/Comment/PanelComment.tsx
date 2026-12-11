@@ -85,10 +85,10 @@ const PanelComment = ({
     <CommentRow
       avatar={
         initial ? (
-          <Avatar size={24} initials={initial} tone="muted" />
+          <Avatar size={28} initials={initial} tone="muted" />
         ) : (
           <Avatar
-            size={24}
+            size={28}
             content="image"
             alt={formatMessage(userNameMessages.anonymous)}
           />

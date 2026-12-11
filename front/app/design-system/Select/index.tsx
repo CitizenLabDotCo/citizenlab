@@ -45,6 +45,8 @@ type SelectProps<T extends object> = LabelProps &
     description?: ReactNode;
     errorMessage?: ReactNode;
     isInvalid?: boolean;
+    // Shows a value that can't be changed here, e.g. the only choice there is.
+    isDisabled?: boolean;
     id?: string;
     'data-cy'?: string;
   };
@@ -62,6 +64,7 @@ const Select = <T extends object>({
   size = 36,
   layout = 'stacked',
   isInvalid,
+  isDisabled,
   id,
   'aria-label': ariaLabel,
   'data-cy': dataCy,
@@ -86,6 +89,7 @@ const Select = <T extends object>({
         onChange={handleChange}
         placeholder={placeholder}
         isInvalid={isInvalid}
+        isDisabled={isDisabled}
         id={id}
         aria-label={ariaLabel}
         data-cy={dataCy}

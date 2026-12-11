@@ -30,6 +30,14 @@
   color: var(--gv-text-placeholder);
 }
 
+.button[data-disabled] .value {
+  color: var(--gv-text-disabled);
+}
+
+.button[data-disabled] .chevron {
+  color: var(--gv-icon-disabled);
+}
+
 .chevron {
   flex-shrink: 0;
   color: var(--gv-icon-primary);

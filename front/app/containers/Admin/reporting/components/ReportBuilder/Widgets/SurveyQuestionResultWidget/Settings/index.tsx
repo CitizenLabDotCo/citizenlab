@@ -11,7 +11,9 @@ import { GroupMode } from 'api/graph_data_units/requestTypes';
 import usePhase from 'api/phases/usePhase';
 
 import useLocale from 'hooks/useLocale';
+import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
+import AskAiInManageLink from 'components/admin/AskAiInManageLink';
 import HeatmapTooltipContent from 'components/admin/FormResults/FormResultsQuestion/MappingQuestions/PointLocationQuestion/HeatmapTooltipContent';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 import PhaseFilter from 'components/UI/PhaseFilter';
@@ -46,6 +48,7 @@ const findQuestion = (questions: ICustomFields, questionId: string) => {
 const Settings = () => {
   const { formatMessage } = useIntl();
   const locale = useLocale();
+  const redesigned = useProjectBackofficeRedesign();
 
   const {
     actions: { setProp },
@@ -264,13 +267,17 @@ const Settings = () => {
             gap="8px"
             mb="16px"
           >
-            <ButtonWithLink
-              to="/admin/projects/$projectId/analysis/$analysisId"
-              params={{ projectId, analysisId: analysis.id }}
-              search={{ phase_id: phaseId }}
-            >
-              {formatMessage(messages.openAIAnalysis)}
-            </ButtonWithLink>
+            {redesigned ? (
+              <AskAiInManageLink projectId={projectId} phaseId={phaseId} />
+            ) : (
+              <ButtonWithLink
+                to="/admin/projects/$projectId/analysis/$analysisId"
+                params={{ projectId, analysisId: analysis.id }}
+                search={{ phase_id: phaseId }}
+              >
+                {formatMessage(messages.openAIAnalysis)}
+              </ButtonWithLink>
+            )}
             <Warning>{formatMessage(messages.dragAndDrop)}</Warning>
             <Insights
               analysisId={analysis.id}

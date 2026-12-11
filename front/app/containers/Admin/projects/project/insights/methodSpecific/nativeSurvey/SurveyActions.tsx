@@ -32,9 +32,10 @@ import useDeleteSurveyResults from 'api/survey_results/useDeleteSurveyResults';
 import useLocale from 'hooks/useLocale';
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
+import { offlineImports } from 'containers/Admin/projects/project/backofficeRedesign/InputManager/channels';
 import PaperFormImport from 'containers/Admin/projects/project/backofficeRedesign/InputManager/SideColumn/PaperFormImport';
+import useListInsightsNavigation from 'containers/Admin/projects/project/backofficeRedesign/ListInsights/useListInsightsNavigation';
 import projectFilesMessages from 'containers/Admin/projects/project/files/components/messages';
-import { isPDFUploadSupported } from 'containers/Admin/projects/project/inputImporter/ReviewSection/utils';
 import useInputResponseExport from 'containers/Admin/projects/project/inputResponseExport/useInputResponseExport';
 
 import DeleteModal from 'components/admin/SurveyDeleteModal/SurveyDeleteModal';
@@ -66,6 +67,7 @@ const SurveyActions = ({ phase }: Props) => {
   const router = useRouter();
   const projectId = phase.relationships.project.data.id;
   const phaseId = phase.id;
+  const { backToList } = useListInsightsNavigation(phase);
   const {
     openPdfExportModal,
     openXlsxExportModal,
@@ -108,6 +110,7 @@ const SurveyActions = ({ phase }: Props) => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDropdownOpened, setDropdownOpened] = useState(false);
   const [importOpened, setImportOpened] = useState(false);
+  const offlineImport = offlineImports(phase);
 
   if (!project || !submissionCount) {
     return null;
@@ -306,22 +309,28 @@ const SurveyActions = ({ phase }: Props) => {
           >
             {formatMessage(messages.newSubmission)}
           </DsButton>
-          {/* The same Paper forms / Spreadsheet window as Manage's import. */}
-          <DsButton icon="upload-16" onPress={() => setImportOpened(true)}>
-            {formatMessage(messages.importPaperForm)}
-          </DsButton>
-          <DsModal
-            isOpen={importOpened}
-            onOpenChange={setImportOpened}
-            title={formatMessage(messages.importPaperForm)}
-          >
-            <PaperFormImport
-              projectId={projectId}
-              phaseId={phaseId}
-              formType="survey"
-              pdfImportSupported={isPDFUploadSupported('native_survey')}
-            />
-          </DsModal>
+          {/* The same Paper forms / Spreadsheet window as Manage's import,
+              as far as the phase's paper form and spreadsheet channels are on. */}
+          {(offlineImport.scans || offlineImport.spreadsheet) && (
+            <>
+              <DsButton icon="upload-16" onPress={() => setImportOpened(true)}>
+                {formatMessage(messages.importPaperForm)}
+              </DsButton>
+              <DsModal
+                isOpen={importOpened}
+                onOpenChange={setImportOpened}
+                title={formatMessage(messages.importPaperForm)}
+              >
+                <PaperFormImport
+                  projectId={projectId}
+                  phaseId={phaseId}
+                  formType="survey"
+                  showScans={offlineImport.scans}
+                  showSpreadsheet={offlineImport.spreadsheet}
+                />
+              </DsModal>
+            </>
+          )}
           <MenuTrigger>
             <DsButton
               icon="download-16"
@@ -347,13 +356,11 @@ const SurveyActions = ({ phase }: Props) => {
               </MenuItem>
             </Menu>
           </MenuTrigger>
-          <DsButton
-            icon="sparkles-16"
-            onPress={goToAnalysis}
-            isPending={isAddLoading || isUpdateLoading}
-          >
-            {formatMessage(messages.aiAnalysisSummary)}
-          </DsButton>
+          {backToList && (
+            <DsButton icon="sparkle-16" onPress={backToList}>
+              {formatMessage(messages.aiInManage)}
+            </DsButton>
+          )}
           <MenuTrigger>
             <DsButton icon="download-16" hasMenu isPending={isAnyDownloading}>
               {formatMessage(messages.downloadInsights)}

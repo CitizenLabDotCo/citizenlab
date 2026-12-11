@@ -9,7 +9,9 @@ type UseProps =
   // The value pill of a setting card.
   | { use?: 'summary'; icon?: IconName }
   // A fact about an option (method picker cards). Figma draws it without an icon.
-  | { use: 'note'; icon?: undefined };
+  | { use: 'note'; icon?: undefined }
+  // The assistant's advice on an option, such as Recommended: its star, square.
+  | { use: 'ai'; icon?: undefined };
 
 type Props = UseProps & {
   children: ReactNode;
@@ -30,6 +32,7 @@ const Badge = ({
       use === 'summary' && typeof children === 'string' ? children : undefined
     }
   >
+    {use === 'ai' && <Icon name="sparkle-16" className={styles.aiStar} />}
     {icon && <Icon name={icon} className={styles.icon} />}
     <span className={styles.label}>{children}</span>
   </span>

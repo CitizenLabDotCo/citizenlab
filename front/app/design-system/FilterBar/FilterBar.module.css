@@ -4,17 +4,35 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gv-space-6);
-  min-height: 44px;
-  padding-bottom: var(--gv-space-8);
-  border-bottom: var(--gv-border-width-1) solid var(--gv-border-subtle);
+  padding: var(--gv-space-6) var(--gv-space-8);
+  border-radius: var(--gv-radius-8);
+  background: var(--gv-surface-panel-subtle);
 }
 
 .spacer {
   flex-grow: 1;
 }
 
-.count {
-  composes: small from '../typography.module.css';
-  color: var(--gv-text-placeholder);
+/* Clear: UI strong in text/primary, 28 high, padding 0 10, as drawn. */
+.clear {
+  composes: button from '../reset.module.css';
+  composes: uiStrong from '../typography.module.css';
+  composes: ringOutside from '../focus.module.css';
+  height: var(--gv-size-28);
+  padding: 0 var(--gv-space-10);
+  border-radius: var(--gv-radius-8);
+  color: var(--gv-text-primary);
   white-space: nowrap;
+  cursor: pointer;
+  transition-property: background-color;
+  transition-duration: var(--gv-motion-duration-fast);
+  transition-timing-function: var(--gv-motion-easing-standard);
+}
+
+.clear[data-hovered] {
+  background: var(--gv-surface-hovered);
+}
+
+.clear[data-pressed] {
+  background: var(--gv-surface-pressed);
 }

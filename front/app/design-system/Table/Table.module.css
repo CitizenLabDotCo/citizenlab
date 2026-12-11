@@ -8,3 +8,68 @@
   border-spacing: 0;
   outline: none;
 }
+
+/* Row layout wrap: top-aligned cells, lines of 18, 9 above and below a line
+   so a one-line row is still Size 36 and its hairline. */
+.wrap > tbody > tr > td {
+  vertical-align: top;
+}
+
+/* Not the empty state, which lays itself out. */
+.wrap > tbody:not([data-empty]) > tr > td > div {
+  align-items: flex-start;
+  min-height: 0;
+  padding-block: calc((var(--gv-size-36) - var(--gv-font-line-height-18)) / 2);
+  line-height: var(--gv-font-line-height-18);
+}
+
+/* Fills the parent's height and scrolls both ways. */
+.scrollArea {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* A row scrolled into view, e.g. by the keyboard, clears the pinned
+     header (Size 32). */
+  scroll-padding-top: var(--gv-size-32);
+}
+
+/* The header stays on top while the rows scroll under it. */
+.scrollArea thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* The first column (with the checkboxes, when rows can be picked) stays in
+   place while the other columns scroll sideways. */
+.scrollArea tr > :first-child,
+.scrollArea[data-selectable] tr > :nth-child(2) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.scrollArea[data-selectable] tr > :nth-child(2) {
+  left: var(--gv-size-28);
+}
+
+.scrollArea thead tr > :first-child,
+.scrollArea[data-selectable] thead tr > :nth-child(2) {
+  z-index: 3;
+}
+
+/* Pinned cells cover what scrolls under them. Kept weak, so a row's hover
+   and selected colours still win. */
+:where(.scrollArea thead th),
+:where(.scrollArea tr > :first-child),
+:where(.scrollArea[data-selectable] tr > :nth-child(2)) {
+  background: var(--gv-surface-panel);
+}
+
+/* In a list that scrolls sideways, what doesn't fit is cut at the column's
+   edge instead of being drawn over the next column. */
+.scrollArea td > div {
+  overflow: hidden;
+}

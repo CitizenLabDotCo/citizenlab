@@ -324,7 +324,6 @@ const CommonGroundManager = ({ project, phase }: Props) => {
         search={search}
         onSearch={changeSearch}
         agreementCategory={agreementCategory}
-        onClearFilters={clearFilters}
       />
       <FilterChips categories={[agreementCategory]} onClearAll={clearFilters} />
 
@@ -350,7 +349,7 @@ const CommonGroundManager = ({ project, phase }: Props) => {
           dimmed={isChangingList}
           currentPage={page}
           lastPage={lastPage}
-          onSelectOnPage={selection.selectOnPage}
+          onSelectShown={selection.selectShown}
           total={listedTotal}
           onSelectAll={selection.selectAll}
           onClearSelection={selection.clear}

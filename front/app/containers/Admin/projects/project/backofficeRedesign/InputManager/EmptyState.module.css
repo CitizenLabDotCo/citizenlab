@@ -1,5 +1,13 @@
 .content {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: var(--gv-space-16);
+}
+
+/* No matches: the sentence, then the way back. */
+.noMatch {
+  display: flex;
+  flex-direction: column;
   gap: var(--gv-space-8);
 }

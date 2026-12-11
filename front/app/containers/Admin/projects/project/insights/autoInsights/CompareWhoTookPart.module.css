@@ -1,0 +1,56 @@
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-24);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gv-space-16);
+}
+
+/* 200 wide, as drawn; no size token. */
+.control {
+  width: 200px;
+}
+
+.scroller {
+  overflow-x: auto;
+}
+
+/* Cells 4 apart; the tag names take the first, wider column. */
+.grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: var(--gv-space-4);
+}
+
+/* The fixed table takes the column widths from its first row. */
+.corner {
+  width: 20%;
+}
+
+.answer {
+  composes: ui from '../../../../../../design-system/typography.module.css';
+  height: var(--gv-size-48);
+  color: var(--gv-text-secondary);
+  text-align: center;
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+
+.tag {
+  composes: ui from '../../../../../../design-system/typography.module.css';
+  padding-inline-end: var(--gv-space-8);
+  color: var(--gv-text-body-subtle);
+  text-align: start;
+  overflow-wrap: anywhere;
+}

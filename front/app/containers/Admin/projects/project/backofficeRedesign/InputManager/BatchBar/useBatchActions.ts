@@ -7,7 +7,10 @@ import ideaOfficialFeedbackKeys from 'api/idea_official_feedback/keys';
 import { addIdeaOfficialFeedback } from 'api/idea_official_feedback/useAddIdeaOfficialFeedback';
 import ideasKeys from 'api/ideas/keys';
 import { IIdea, IIdeaData, IIdeaUpdate } from 'api/ideas/types';
-import { deleteIdea, invalidateAfterIdeaDelete } from 'api/ideas/useDeleteIdea';
+import {
+  deleteIdeas,
+  invalidateAfterIdeaDelete,
+} from 'api/ideas/useDeleteIdea';
 import { invalidateAfterIdeaUpdate, updateIdea } from 'api/ideas/useUpdateIdea';
 import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
 
@@ -314,31 +317,21 @@ const useBatchActions = ({
       }),
     });
 
-    const deletedIds: string[] = [];
+    const ids = ideas.map((idea) => idea.id);
+    let deletedIds: string[] = [];
 
-    for (const group of inGroupsOf(ideas, GROUP_SIZE)) {
-      const results = await Promise.allSettled(
-        group.map((idea) => deleteIdea(idea.id))
-      );
-      results.forEach((result, index) => {
-        if (result.status === 'fulfilled') deletedIds.push(group[index].id);
-      });
-    }
-
-    if (deletedIds.length < ideas.length) {
-      reportFailure(
-        messages.batchDeleteFailed,
-        ideas.length - deletedIds.length,
-        ideas.length
-      );
-    } else {
+    try {
+      await deleteIdeas(ids);
+      deletedIds = ids;
       onFeedback({
         state: 'done',
         message: formatMessage(messages.batchDeletedDone, {
           inputTerm,
-          count: deletedIds.length,
+          count: ids.length,
         }),
       });
+    } catch {
+      reportFailure(messages.batchDeleteFailed, ids.length, ids.length);
     }
 
     invalidateAfterIdeaDelete(queryClient, deletedIds);

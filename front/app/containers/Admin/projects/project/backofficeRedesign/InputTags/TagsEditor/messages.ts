@@ -1,6 +1,22 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  internalTag: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputTags.internalTag',
+    defaultMessage: 'Internal',
+  },
+  makeTagInternal: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputTags.makeTagInternal',
+    defaultMessage: 'Make internal: only managers see it',
+  },
+  makeTagPublic: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputTags.makeTagPublic',
+    defaultMessage: 'Make public: everyone sees it',
+  },
+  parentTagInternal: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputTags.parentTagInternal',
+    defaultMessage: 'Its parent tag is internal, so this subtag is too.',
+  },
   tagCount: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputTags.tagCount',
     defaultMessage: '{count, plural, one {# tag} other {# tags}}',

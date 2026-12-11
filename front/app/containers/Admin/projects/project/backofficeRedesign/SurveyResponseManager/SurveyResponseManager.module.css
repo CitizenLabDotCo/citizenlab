@@ -1,0 +1,241 @@
+/* As the input list's toolbar: Size 32, 6 above the column heads. */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gv-space-12);
+  min-height: var(--gv-size-32);
+  margin-bottom: var(--gv-space-6);
+}
+
+/* "62 responses": Title size, regular weight. */
+.count {
+  composes: title from '../../../../../../design-system/typography.module.css';
+  font-weight: var(--gv-font-weight-regular);
+  color: var(--gv-text-primary);
+}
+
+.display {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gv-space-4);
+}
+
+/* 10 on each side of the line, with the group's gap of 4. */
+.divider {
+  display: flex;
+  padding: 0 var(--gv-space-6);
+}
+
+.loading {
+  composes: loading from '../_shared/listManager.module.css';
+}
+
+/* The list fills the rest of the column and scrolls inside it. */
+.list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.changing {
+  composes: list;
+  composes: dimmed from '../_shared/listManager.module.css';
+}
+
+.date {
+  white-space: nowrap;
+}
+
+/* An answer runs over two lines at most, then "…"; the panel has the rest. */
+.answer {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.blankAnswer {
+  color: var(--gv-text-tertiary);
+}
+
+/* The respondent takes the cell's width, its mark at the end. */
+.titleLine {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  min-width: 0;
+  gap: var(--gv-space-8);
+}
+
+.titleLine > :first-child {
+  flex: 1;
+}
+
+.response {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-24);
+}
+
+/* Tags and Auto tags, spaced as the input panel's property rows. */
+.tagRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-10);
+}
+
+.panelActions {
+  display: flex;
+  gap: var(--gv-space-6);
+}
+
+.byline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gv-space-12);
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+  margin: 0;
+}
+
+.answerItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+}
+
+.question {
+  composes: uiStrong from '../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-primary);
+}
+
+.answerText {
+  composes: body from '../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-primary);
+  white-space: pre-wrap;
+}
+
+.noAnswer {
+  composes: body from '../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-tertiary);
+}
+
+.answerControl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.notEditable,
+.fieldNote {
+  composes: small from '../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-tertiary);
+}
+
+.answerForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-24);
+}
+
+.otherQuestions {
+  composes: body from '../../../../../../design-system/typography.module.css';
+  margin: 0;
+  padding-inline-start: var(--gv-space-16);
+  color: var(--gv-text-secondary);
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gv-space-8);
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+  padding-block-start: var(--gv-space-16);
+  border-block-start: var(--gv-border-width-1) solid var(--gv-border-subtle);
+}
+
+.historyList,
+.changeList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyList {
+  gap: var(--gv-space-16);
+}
+
+.changeList {
+  gap: var(--gv-space-8);
+}
+
+.historyEntry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+}
+
+.change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-2);
+}
+
+.changeQuestion {
+  composes: smallStrong from '../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-primary);
+}
+
+.changeValues {
+  composes: small from '../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-secondary);
+}
+
+.changeValues del {
+  color: var(--gv-text-tertiary);
+}
+
+.changeValues ins {
+  text-decoration: none;
+  color: var(--gv-text-primary);
+}
+
+/* The badge sits after the date, on the row's first line. */
+.submitted {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+}
+
+.stats {
+  composes: panel from '../../../../../../design-system/surfaces.module.css';
+  padding: var(--gv-space-8);
+}

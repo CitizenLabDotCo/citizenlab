@@ -1,0 +1,6 @@
+.note {
+  composes: small from '../typography.module.css';
+  margin: var(--gv-space-8) 0 0;
+  padding-inline-start: var(--gv-space-4);
+  color: var(--gv-text-secondary);
+}

@@ -2760,7 +2760,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Ispustite datoteku ovdje ili {browse}",
   "app.designSystem.DropZone.dropToUpload": "Ispustite za prijenos",
   "app.designSystem.Field.required": "Obavezno",
-  "app.designSystem.FilterBar.addFilter": "Dodaj filtar",
   "app.designSystem.FilterBar.clear": "Očisti",
   "app.designSystem.FilterBar.removeFilter": "Ukloni filtar",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, za prijevod",

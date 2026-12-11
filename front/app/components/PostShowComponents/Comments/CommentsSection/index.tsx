@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, MouseEvent } from 'react';
+import React, { lazy, Suspense, useState, MouseEvent, ReactNode } from 'react';
 
 import { Box, colors } from '@citizenlab/cl2-component-library';
 import styled, { css } from 'styled-components';
@@ -39,6 +39,9 @@ export interface Props {
   allowAnonymousParticipation?: boolean;
   showInternalComments?: boolean;
   onUnauthenticatedCommentClick?: () => void;
+  // The back-office panel's content under its comment tabs, such as an AI
+  // summary of the comments.
+  panelHeader?: ReactNode;
 }
 
 type CommentType = 'internal' | 'public';
@@ -50,6 +53,7 @@ const CommentsSection = ({
   allowAnonymousParticipation,
   showInternalComments = false,
   onUnauthenticatedCommentClick,
+  panelHeader,
 }: Props) => {
   const { formatMessage } = useIntl();
   const isInternalCommentingEnabled = useFeatureFlag({
@@ -75,6 +79,7 @@ const CommentsSection = ({
           allowAnonymousParticipation={allowAnonymousParticipation}
           showInternalComments={showInternalComments}
           onUnauthenticatedCommentClick={onUnauthenticatedCommentClick}
+          panelHeader={panelHeader}
         />
       </Suspense>
     );

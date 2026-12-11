@@ -18,10 +18,11 @@ import postManagerMessages from 'components/admin/PostManager/messages';
 import { useIntl } from 'utils/cl-intl';
 import FormattedBudget from 'utils/currency/FormattedBudget';
 import { timeAgo } from 'utils/dateUtils';
+import { capitalize } from 'utils/textUtils';
 
+import ChannelLabel from '../ChannelLabel';
 import { ColumnKey, COLUMNS } from '../columns';
 import messages from '../messages';
-import { topicIds } from '../utils';
 
 import AssigneeMark from './AssigneeMark';
 import TagChips from './TagChips';
@@ -30,17 +31,10 @@ interface Props {
   column: ColumnKey;
   idea: IIdeaData;
   status: IIdeaStatusData | undefined;
-  tagLabels: Map<string, string>;
   leadingVoteCount?: number;
 }
 
-const IdeaCell = ({
-  column,
-  idea,
-  status,
-  tagLabels,
-  leadingVoteCount,
-}: Props) => {
+const IdeaCell = ({ column, idea, status, leadingVoteCount }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const locale = useLocale();
@@ -60,7 +54,7 @@ const IdeaCell = ({
   if (column === 'status') {
     return (
       <Cell tone="secondary">
-        {status && localize(status.attributes.title_multiloc)}
+        {status && capitalize(localize(status.attributes.title_multiloc))}
       </Cell>
     );
   }
@@ -73,12 +67,21 @@ const IdeaCell = ({
     );
   }
 
-  if (column === 'tags') {
+  if (column === 'channel') {
+    return (
+      <Cell tone="secondary">
+        <ChannelLabel channel={attributes.channel} />
+      </Cell>
+    );
+  }
+
+  if (column === 'tags' || column === 'autoTags') {
     return (
       <Cell>
         <TagChips
-          label={formatMessage(COLUMNS.tags.label)}
-          labels={topicIds(idea).flatMap((id) => tagLabels.get(id) ?? [])}
+          label={formatMessage(COLUMNS[column].label)}
+          idea={idea}
+          source={column === 'autoTags' ? 'ai' : 'people'}
         />
       </Cell>
     );
@@ -98,7 +101,14 @@ const IdeaCell = ({
       ));
 
   const values: Record<
-    Exclude<ColumnKey, 'totalVotes' | 'totalPicks'>,
+    Exclude<
+      ColumnKey,
+      | 'totalVotes'
+      | 'totalPicks'
+      | 'channel'
+      | 'tags'
+      | 'autoTags'
+    >,
     ReactNode
   > = {
     support: (
@@ -117,7 +127,6 @@ const IdeaCell = ({
       : formatMessage(messages.daysLeft, { days: daysLeft }),
     status: null,
     assignee: null,
-    tags: null,
     replied: attributes.official_feedbacks_count > 0 && (
       <Icon name="check-14" aria-label={formatMessage(messages.repliedMark)} />
     ),

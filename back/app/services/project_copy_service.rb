@@ -463,7 +463,8 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'voting_filtering_enabled' => phase.voting_filtering_enabled,
         'voting_term_plural_multiloc' => phase.voting_term_plural_multiloc,
         'voting_term_singular_multiloc' => phase.voting_term_singular_multiloc,
-        'placement_type' => phase.placement_type
+        'placement_type' => phase.placement_type,
+        'channels' => phase.channels
       }
       if yml_phase['participation_method'] == 'voting'
         yml_phase['voting_method'] = phase.voting_method
@@ -587,6 +588,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'title_multiloc' => topic.title_multiloc,
         'description_multiloc' => topic.description_multiloc,
         'icon' => topic.icon,
+        'internal' => topic.internal,
         'created_at' => shift_timestamp(topic.created_at, shift_timestamps)&.iso8601,
         'updated_at' => shift_timestamp(topic.updated_at, shift_timestamps)&.iso8601
       }
@@ -751,6 +753,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'author_ref' => lookup_ref(idea.author_id, :user),
         'author_hash' => idea.author_hash,
         'anonymous' => idea.anonymous,
+        'channel' => idea.channel,
         'created_at' => shift_timestamp(idea.created_at, shift_timestamps)&.iso8601,
         'updated_at' => shift_timestamp(idea.updated_at, shift_timestamps)&.iso8601,
         'location_point_geojson' => idea.location_point_geojson,

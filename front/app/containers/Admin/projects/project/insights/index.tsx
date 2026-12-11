@@ -34,8 +34,13 @@ import { captureAllMapScreenshots } from 'utils/mapViewRegistry';
 import { useParams } from 'utils/router';
 
 import { getAnalysisScope } from '../../_shared/components/AnalysisBanner/utils';
+import ListFilters from '../backofficeRedesign/ListInsights/ListFilters';
+import useListInsightsNavigation from '../backofficeRedesign/ListInsights/useListInsightsNavigation';
 import InsightsSkeleton from '../backofficeRedesign/WorkspaceSkeleton/InsightsSkeleton';
 
+import AutoInsightsCard from './autoInsights/AutoInsightsCard';
+import CompareWhoTookPart from './autoInsights/CompareWhoTookPart';
+import useCompareParams from './autoInsights/useCompareParams';
 import DemographicsSection from './demographics/DemographicsSection';
 import getExportFilename from './getExportFilename';
 import styles from './Insights.module.css';
@@ -92,9 +97,11 @@ const InsightsContent = () => {
   };
   const { data: phase } = usePhase(phaseId);
   const redesigned = useProjectBackofficeRedesign();
+  const { backToList } = useListInsightsNavigation(phase?.data);
   const { formatMessage } = useIntl();
   const [dropdownOpened, setDropdownOpened] = useState(false);
   const inputResponseExport = useInputResponseExport({ projectId, phaseId });
+  const { comparison } = useCompareParams();
   useRefreshParticipationData(phaseId, redesigned);
 
   const {
@@ -341,13 +348,12 @@ const InsightsContent = () => {
     <SurveyActions phase={phase.data} />
   ) : (
     <div className={styles.panelActions}>
-      {supportsAiAnalysis && (
+      {supportsAiAnalysis && backToList && (
         <Disclosure
           header="button"
-          title={formatMessage(messages.aiAnalysisSummary)}
-          actionIcon="sparkles-16"
-          onPress={handleGoToAnalysis}
-          isPending={isCreatingAnalysis}
+          title={formatMessage(messages.aiInManage)}
+          actionIcon="sparkle-16"
+          onPress={backToList}
         />
       )}
       {participationMethod === 'poll' && (
@@ -388,6 +394,10 @@ const InsightsContent = () => {
     </div>
   );
 
+  // Auto-insights compare who took part in the auto tags, which only the
+  // redesigned ideation Manage has.
+  const hasAutoInsights = redesigned && participationMethod === 'ideation';
+
   const dashboard = (
     <Box
       display="flex"
@@ -411,6 +421,8 @@ const InsightsContent = () => {
           participationMethod={phase.data.attributes.participation_method}
         />
       </PageBreakBox>
+
+      {hasAutoInsights && <AutoInsightsCard phase={phase.data} />}
 
       {redesigned && <DemographicsSection phase={phase.data} />}
     </Box>
@@ -451,7 +463,17 @@ const InsightsContent = () => {
             <div
               className={`${styles.dashboardPanel} intercom-product-tour-insights-dashboard`}
             >
-              {dashboard}
+              {hasAutoInsights && comparison ? (
+                <CompareWhoTookPart
+                  phase={phase.data}
+                  comparison={comparison}
+                />
+              ) : (
+                <>
+                  <ListFilters phase={phase.data} />
+                  {dashboard}
+                </>
+              )}
             </div>
           </div>
         </div>

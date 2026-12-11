@@ -2760,7 +2760,6 @@
   "app.designSystem.DropZone.dropOrBrowse": "Scaoil comhad anseo nó {browse}",
   "app.designSystem.DropZone.dropToUpload": "Scaoil anseo chun uaslódáil",
   "app.designSystem.Field.required": "Riachtanach",
-  "app.designSystem.FilterBar.addFilter": "Cuir scagaire leis",
   "app.designSystem.FilterBar.clear": "Glan",
   "app.designSystem.FilterBar.removeFilter": "Bain an scagaire",
   "app.designSystem.LanguageSwitcher.toTranslate": "{language}, le haistriú",

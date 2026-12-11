@@ -50,3 +50,22 @@ export const AllVariants: Story = {
     </div>
   ),
 };
+
+// A proposal card's fields: no visible label, two and three lines, the title in medium.
+export const CompactRows: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 8, width: 390 }}>
+      <TextArea
+        aria-label="Title"
+        rows={2}
+        isStrong
+        value="Make the school crossing on Linden Avenue safer"
+      />
+      <TextArea
+        aria-label="Description"
+        rows={3}
+        value="Cars do not stop at the crossing in the morning."
+      />
+    </div>
+  ),
+};

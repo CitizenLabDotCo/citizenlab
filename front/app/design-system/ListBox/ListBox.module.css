@@ -103,3 +103,55 @@
 .checkboxIcon path {
   stroke-width: calc(1.5 * 14 / 11);
 }
+
+/* Nav: rows to move through, 2 apart. A row is 58 high with a description:
+   padding 10 8, radius 6, icon 16 on the label's line. Hovered rows take the
+   subtle panel fill and the selected one the control fill; no check. */
+.nav {
+  gap: var(--gv-space-2);
+}
+
+.navOption {
+  composes: item from '../collection.module.css';
+}
+
+/* Over the composed item's own values, whatever order the stylesheets load in. */
+.nav .navOption {
+  align-items: flex-start;
+  gap: var(--gv-space-8);
+  padding: var(--gv-space-10) var(--gv-space-8);
+  border-radius: var(--gv-radius-6);
+  cursor: pointer;
+}
+
+.navOption[data-hovered],
+.navOption[data-focus-visible] {
+  background: var(--gv-surface-panel-subtle);
+}
+
+.navOption[data-selected] {
+  background: var(--gv-surface-control-subtle);
+}
+
+/* A 14 px icon is drawn at 16, centred on the label's 20 px line. */
+.navOption .icon {
+  width: var(--gv-size-16);
+  height: var(--gv-size-16);
+  margin-top: var(--gv-space-2);
+  color: var(--gv-icon-tertiary);
+}
+
+.navOption .text {
+  gap: var(--gv-space-2);
+}
+
+.navOption .label,
+.navOption .description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navOption .description {
+  color: var(--gv-text-tertiary);
+}

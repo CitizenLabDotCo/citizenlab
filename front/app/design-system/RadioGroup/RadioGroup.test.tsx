@@ -25,3 +25,30 @@ describe('Radio with a disabled reason', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+describe('Radio rows', () => {
+  it('names each row by its label and shows its description', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    render(
+      <RadioGroup
+        aria-label="How do you want to tag?"
+        variant="rows"
+        value="automated"
+        onChange={onChange}
+      >
+        <Radio value="automated" description="Finds the tags itself">
+          Fully automated
+        </Radio>
+        <Radio value="label" description="You create the tags">
+          By label
+        </Radio>
+      </RadioGroup>
+    );
+
+    expect(screen.getByText('You create the tags')).toBeInTheDocument();
+    await user.click(screen.getByText('You create the tags'));
+
+    expect(onChange).toHaveBeenCalledWith('label');
+  });
+});
