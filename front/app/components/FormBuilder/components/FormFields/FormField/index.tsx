@@ -29,6 +29,7 @@ import { MessageDescriptor, useIntl } from 'utils/cl-intl';
 import { useParams } from 'utils/router';
 
 import { FlexibleRow } from '../../FlexibleRow';
+import ShowLogicButton from '../../ShowLogicButton';
 import { FieldActions } from '../types';
 import { getFieldBackgroundColor } from '../utils';
 
@@ -43,14 +44,6 @@ const FormFieldsContainer = styled(Box)`
   &:hover {
     cursor: pointer;
     background: ${rgba(colors.tealLight, 0.2)};
-  }
-`;
-
-// The legacy button puts 8px between its icon and text.
-const ShowLogicButton = styled.div`
-  display: inline-block;
-  .buttonIcon.hasText.left {
-    margin-right: 4px;
   }
 `;
 
@@ -228,28 +221,9 @@ export const FormField = memo(
                     fieldNumber={fieldNumber}
                     action={
                       opensLogic && (
-                        <ShowLogicButton>
-                          <Button
-                            type="button"
-                            buttonStyle="secondary"
-                            size="s"
-                            icon="logic"
-                            iconSize="14px"
-                            fontSize="13px"
-                            bgColor={colors.grey100}
-                            bgHoverColor={colors.grey200}
-                            textColor={colors.textSecondary}
-                            iconColor={colors.textSecondary}
-                            padding="2px 6px"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              actions.onOpenLogic(field.id);
-                            }}
-                            data-cy="e2e-show-logic"
-                          >
-                            {formatMessage(messages.showLogic)}
-                          </Button>
-                        </ShowLogicButton>
+                        <ShowLogicButton
+                          onClick={() => actions.onOpenLogic(field.id)}
+                        />
                       )
                     }
                   />

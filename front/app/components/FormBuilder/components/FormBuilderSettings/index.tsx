@@ -2,7 +2,6 @@ import React from 'react';
 
 import {
   Box,
-  Button,
   Title,
   Text,
   stylingConsts,
@@ -28,6 +27,7 @@ import { trackEventByName } from 'utils/analytics';
 import { FormattedMessage } from 'utils/cl-intl';
 
 import messages from '../messages';
+import ShowLogicButton from '../ShowLogicButton';
 import tracks from '../tracks';
 
 import ContentSettings from './ContentSettings';
@@ -143,14 +143,7 @@ const FormBuilderSettings = ({
       )}
       {hasLogic && displayConditionsEnabled && (
         <Box display="flex" mb="24px">
-          <Button
-            type="button"
-            buttonStyle="secondary-outlined"
-            onClick={onOpenLogic}
-            data-cy="e2e-form-builder-open-logic"
-          >
-            <FormattedMessage {...messages.openLogic} />
-          </Button>
+          <ShowLogicButton onClick={onOpenLogic} />
         </Box>
       )}
       {showTabs && (

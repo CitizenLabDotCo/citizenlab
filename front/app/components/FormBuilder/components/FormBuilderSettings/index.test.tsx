@@ -194,7 +194,7 @@ describe('FormBuilderSettings logic with advanced survey logic', () => {
 
       expect(screen.queryByText('Logic')).not.toBeInTheDocument();
       expect(screen.getByText('Content settings')).toBeInTheDocument();
-      await userEvent.click(screen.getByRole('button', { name: 'Open logic' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Show logic' }));
       expect(onOpenLogic).toHaveBeenCalled();
     }
   );
@@ -203,7 +203,7 @@ describe('FormBuilderSettings logic with advanced survey logic', () => {
     renderSettings(makeField('page', { key: 'form_end' }));
 
     expect(
-      screen.queryByRole('button', { name: 'Open logic' })
+      screen.queryByRole('button', { name: 'Show logic' })
     ).not.toBeInTheDocument();
   });
 });

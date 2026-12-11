@@ -69,10 +69,6 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicConflicts.conflictingLogic',
     defaultMessage: 'Conflicting logic',
   },
-  showLogic: {
-    id: 'app.components.formBuilder.showLogic',
-    defaultMessage: 'Show logic',
-  },
   overlappingRules: {
     id: 'app.components.formBuilder.logicConflicts.overlappingRules',
     defaultMessage: 'Rules overlap',

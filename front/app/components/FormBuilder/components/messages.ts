@@ -381,8 +381,4 @@ export default defineMessages({
     id: 'app.components.formBuilder.inputTagManager',
     defaultMessage: 'Input tags page',
   },
-  openLogic: {
-    id: 'app.components.formBuilder.openLogic',
-    defaultMessage: 'Open logic',
-  },
 });
