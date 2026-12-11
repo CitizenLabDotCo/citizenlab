@@ -263,7 +263,9 @@ const ProjectLabel = typedStyled(Link)`
   font-size: ${fontSizes.s}px;
   font-weight: 400;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
   padding: 8px 14px;
   border-radius: ${(props) => props.theme.borderRadius};
   border: 1px solid ${({ theme }) =>
@@ -522,9 +524,7 @@ const ProjectCard = memo<InputProps>(
             className={size}
             minHeight={`${ContentHeaderHeight}px`}
             display="flex"
-            flexGrow={0}
-            flexShrink={1}
-            flexBasis={140}
+            flex="0 0 auto"
             mr="15px"
           >
             {countdown}
@@ -534,6 +534,7 @@ const ProjectCard = memo<InputProps>(
         {ctaMessage && !isFinished && !isArchived && (
           <Box
             minHeight={`${ContentHeaderHeight}px`}
+            minWidth="0"
             className={`${size} ${countdown ? 'hasProgressBar' : ''}`}
           >
             <ProjectLabel
