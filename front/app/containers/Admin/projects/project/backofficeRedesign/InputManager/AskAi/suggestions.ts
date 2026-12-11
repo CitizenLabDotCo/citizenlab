@@ -4,9 +4,10 @@ import messages from './messages';
 
 // The tag on the most inputs of the phase, which a suggestion asks about.
 export const largestTagId = (tagCounts?: Record<string, number>) => {
-  const [largest] = Object.entries(tagCounts ?? {})
+  const largest = Object.entries(tagCounts ?? {})
     .filter(([, count]) => count > 0)
-    .sort(([, a], [, b]) => b - a);
+    .sort(([, a], [, b]) => b - a)
+    .at(0);
 
   return largest?.[0];
 };
