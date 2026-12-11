@@ -126,10 +126,6 @@ describe('Survey logic in the builder', () => {
     ).then((survey) => {
       const visit = fieldByTitle(survey.fields, sentimentTitle);
       const goodVisit = fieldByTitle(survey.fields, 'Good visit');
-      const ending = fieldByTitle(
-        survey.fields,
-        'Thank you for sharing your input!'
-      );
       visitSurveyBuilder(survey);
 
       cy.contains('[data-cy="e2e-field-row"]', sentimentTitle).click();
@@ -158,7 +154,7 @@ describe('Survey logic in the builder', () => {
           fieldByTitle(body, 'Page one').attributes.logic.jumps
         ).to.have.deep.members([
           { when: { field: visit.id, op: 'eq', value: 5 }, goto: goodVisit.id },
-          { when: { field: visit.id, op: 'absent' }, goto: ending.id },
+          { when: { field: visit.id, op: 'absent' }, goto: 'end' },
         ]);
       });
 
