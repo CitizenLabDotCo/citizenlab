@@ -138,7 +138,7 @@ module DecidimImporter
     # The AppConfiguration patch derived from `01--organization.csv` — a JSON-able hash of just the fields
     # with a Go Vocal equivalent, merged into the tenant on import. `{}` when there's no organization file.
     def app_config_patch
-      AppConfigMapper.new(organization_row, locale_mapper: @locale_mapper, primary_locale: @primary_locale).patch
+      app_config_mapper.patch
     end
 
     # The YAML artifact (the product output) for the configured exports.
@@ -670,8 +670,13 @@ module DecidimImporter
         rows_for(:users), ref_map,
         locale_mapper: @locale_mapper, primary_locale: @primary_locale,
         extra_text_field_keys: user_custom_fields.text_field_keys,
-        anonymize_users: @anonymize_users
+        anonymize_users: @anonymize_users,
+        platform_locales: app_config_mapper.mapped_locales
       ).run
+    end
+
+    def app_config_mapper
+      AppConfigMapper.new(organization_row, locale_mapper: @locale_mapper, primary_locale: @primary_locale)
     end
 
     def organization_row
