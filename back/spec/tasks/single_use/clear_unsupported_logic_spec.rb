@@ -38,7 +38,6 @@ describe 'single_use:clear_unsupported_logic' do
   it 'clears the jumps on input types that do not support logic' do
     fields = [
       question(:custom_field_ranking, :with_options),
-      question(:custom_field_sentiment_linear_scale),
       question(:custom_field_text),
       question(:custom_field_multiselect, :with_options)
     ]
@@ -54,6 +53,7 @@ describe 'single_use:clear_unsupported_logic' do
     fields = [
       question(:custom_field_select, :with_options),
       question(:custom_field_linear_scale),
+      question(:custom_field_sentiment_linear_scale),
       question(:custom_field_rating, maximum: 5),
       question(:custom_field_multiselect, :with_options, created_at: Time.utc(2025, 6, 1))
     ]
