@@ -50,7 +50,7 @@ const SentimentJumps = ({
     <Box
       display="flex"
       flexWrap="wrap"
-      gap="16px"
+      gap="8px 32px"
       mt="12px"
       data-cy="e2e-sentiment-jumps"
       {...props}
@@ -65,6 +65,7 @@ const SentimentJumps = ({
             logicConfig={logicConfig}
             fieldLogic={logic}
             type="option"
+            ml="4px"
           />
         </Box>
       ))}
