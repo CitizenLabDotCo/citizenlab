@@ -2,14 +2,9 @@ import { colors } from '@citizenlab/cl2-component-library';
 
 import { WidgetTheme } from 'hooks/useWidgetTheme';
 
-import { contrastRatio, mixInOklab } from 'utils/colorTones';
+import { contrastRatio } from 'utils/colorTones';
 
-import { WidgetPalette } from './palette';
-
-// The hex colour Chrome draws for color-mix(in oklab, …), so the Branding page can measure
-// it. The tones are always valid hex, so the fallback is never used.
-const mix = (color: string, share: number, background: string) =>
-  mixInOklab(color, share, background) ?? color;
+import { mix, WidgetPalette } from './palette';
 
 // The four colour combinations an admin picks per themed widget, all worked out from the
 // Branding colours. Unset, a widget takes its theme's default, so a theme change moves it.

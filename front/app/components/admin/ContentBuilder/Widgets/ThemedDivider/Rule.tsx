@@ -2,26 +2,22 @@ import React from 'react';
 
 import { Box } from '@citizenlab/cl2-component-library';
 
-import { mix, useWidgetPalette } from '../_themed/palette';
+import { useWidgetPalette } from '../_themed/palette';
 
 interface Props {
   dotSize: string;
   gap: string;
-  // Text mixed into whatever is behind the divider, so the line suits any page background.
-  lineShare: number;
+  // The line is the text colour at this opacity, so it suits any page background.
+  lineOpacity: number;
 }
 
 // The design's divider: a hairline, a dot in the accent colour, a hairline.
-const Rule = ({ dotSize, gap, lineShare }: Props) => {
+const Rule = ({ dotSize, gap, lineOpacity }: Props) => {
   const palette = useWidgetPalette();
   if (!palette) return null;
 
   const line = (
-    <Box
-      flex="1"
-      height="1px"
-      background={mix(palette.text, lineShare, 'transparent')}
-    />
+    <Box flex="1" height="1px" bgColor={palette.text} opacity={lineOpacity} />
   );
 
   return (

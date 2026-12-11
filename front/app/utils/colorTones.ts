@@ -175,8 +175,9 @@ export const accentFill = (primary: Tones, secondary: Tones, text: string) =>
     ? secondary.exact
     : secondary.soft;
 
-// The colour CSS draws for `color-mix(in oklab, color share%, background)`, for checking the
-// contrast of text a widget mixes into its background. Null for a colour that is not hex.
+// The colour CSS draws for `color-mix(in oklab, color share%, background)`, as hex, so the
+// widgets can draw it in any browser and the Branding page can check its contrast. Null for
+// a colour that is not hex.
 export const mixInOklab = (
   color: string,
   share: number,

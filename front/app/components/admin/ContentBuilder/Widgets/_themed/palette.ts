@@ -5,6 +5,7 @@ import {
   accentOnDark,
   accentOnLight,
   generateTones,
+  mixInOklab,
   pickLabelColor,
   Tones,
 } from 'utils/colorTones';
@@ -56,5 +57,8 @@ export const useWidgetPalette = () => {
 };
 
 // The design's greys and hairlines are the text colour mixed into the background behind it.
+// Worked out as hex rather than drawn with CSS color-mix(), which older browsers drop, and
+// so the Branding page measures the colour the widget draws. The tones are always valid
+// hex, so the fallback is never used.
 export const mix = (color: string, share: number, background: string) =>
-  `color-mix(in oklab, ${color} ${share}%, ${background})`;
+  mixInOklab(color, share, background) ?? color;

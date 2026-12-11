@@ -8,7 +8,7 @@ import Rule from './Rule';
 // widgets. Our pages have no panels, so Calm gets the small version its styles define.
 const Calm = () => (
   <Box data-cy="e2e-themed-divider-calm">
-    <Rule dotSize="6px" gap="12px" lineShare={20} />
+    <Rule dotSize="6px" gap="12px" lineOpacity={0.2} />
   </Box>
 );
 

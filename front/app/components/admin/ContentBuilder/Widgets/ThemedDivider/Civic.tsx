@@ -6,7 +6,7 @@ import Rule from './Rule';
 
 const Civic = () => (
   <Box data-cy="e2e-themed-divider-civic">
-    <Rule dotSize="12px" gap="16px" lineShare={22} />
+    <Rule dotSize="12px" gap="16px" lineOpacity={0.22} />
   </Box>
 );
 
