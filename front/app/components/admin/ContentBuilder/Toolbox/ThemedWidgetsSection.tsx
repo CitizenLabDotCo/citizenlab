@@ -8,6 +8,7 @@ import ThemedFaqElement from 'components/admin/ContentBuilder/Toolbox/ThemedFaqE
 import ThemedHowItWorksElement from 'components/admin/ContentBuilder/Toolbox/ThemedHowItWorksElement';
 import ThemedImpactStatsElement from 'components/admin/ContentBuilder/Toolbox/ThemedImpactStatsElement';
 import ThemedStoryOfTheMonthElement from 'components/admin/ContentBuilder/Toolbox/ThemedStoryOfTheMonthElement';
+import ThemedWaysToParticipateElement from 'components/admin/ContentBuilder/Toolbox/ThemedWaysToParticipateElement';
 import ThemedYouSaidWeDidElement from 'components/admin/ContentBuilder/Toolbox/ThemedYouSaidWeDidElement';
 import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
 
@@ -35,6 +36,7 @@ const ThemedWidgetsSection = () => {
       <ThemedHowItWorksElement />
       <ThemedFaqElement />
       <ThemedStoryOfTheMonthElement />
+      <ThemedWaysToParticipateElement />
     </Section>
   );
 };

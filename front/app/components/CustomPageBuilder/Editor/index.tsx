@@ -31,6 +31,7 @@ import ThemedFaq from 'components/admin/ContentBuilder/Widgets/ThemedFaq';
 import ThemedHowItWorks from 'components/admin/ContentBuilder/Widgets/ThemedHowItWorks';
 import ThemedImpactStats from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
 import ThemedStoryOfTheMonth from 'components/admin/ContentBuilder/Widgets/ThemedStoryOfTheMonth';
+import ThemedWaysToParticipate from 'components/admin/ContentBuilder/Widgets/ThemedWaysToParticipate';
 import ThemedYouSaidWeDid from 'components/admin/ContentBuilder/Widgets/ThemedYouSaidWeDid';
 import ThreeColumn from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
 import TwoColumn from 'components/admin/ContentBuilder/Widgets/TwoColumn';
@@ -72,6 +73,7 @@ const Editor = ({ onNodesChange, isPreview, children }: EditorProps) => {
           WhiteSpace,
           ThemedDivider,
           ThemedImpactStats,
+          ThemedWaysToParticipate,
           ThemedStoryOfTheMonth,
           ThemedFaq,
           ThemedHowItWorks,

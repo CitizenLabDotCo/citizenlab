@@ -149,6 +149,21 @@ class McpServer::LayoutWidgets
         platform's widget theme, as ThemedDivider is: send no theme or size. colorScheme as
         for ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
     DOC
+    'ThemedWaysToParticipate' => <<~DOC,
+      ThemedWaysToParticipate — an index of ways to take part, each item a link, one of the
+        themed widgets.
+        props: {"eyebrowMultiloc":{...},"titleMultiloc":{...},"titleHighlightMultiloc":{...},
+        "colorScheme":"light"|"soft"|"dark"|"accent",
+        "ways":[{"id":"<any unique string>","titleMultiloc":{...},"textMultiloc":{...},
+        "url":"https://..."}]}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedWaysToParticipate.waysToParticipateTitle","defaultMessage":"Ways to participate"}}
+        Three to six ways; more are not drawn. They are numbered by the widget, so put no
+        numbers in the texts. A way without a title is not drawn. A way is a link only when
+        its url starts with https://, http:// or mailto:. titleHighlightMultiloc is the
+        title's last words, highlighted in the theme's style. Drawn in the platform's widget
+        theme, as ThemedDivider is: send no theme or size. colorScheme as for
+        ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.

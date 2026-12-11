@@ -36,6 +36,16 @@ const QUESTIONS = [
   },
 ];
 
+const WAYS = [
+  {
+    id: 'way-1',
+    titleMultiloc: { en: 'Share an idea' },
+    url: 'https://example.org/ideas',
+  },
+  { id: 'way-2', titleMultiloc: { en: 'Map your street' } },
+  { id: 'way-3', titleMultiloc: { en: 'Take a survey' } },
+];
+
 const PAIRS = [
   {
     id: 'pair-1',
@@ -70,6 +80,11 @@ const THEMED_WIDGETS = [
     name: 'ThemedStoryOfTheMonth',
     dataCy: 'e2e-themed-story-of-the-month',
     props: { quoteMultiloc: { en: '“More shade, please.”' } },
+  },
+  {
+    name: 'ThemedWaysToParticipate',
+    dataCy: 'e2e-themed-ways-to-participate',
+    props: { ways: WAYS },
   },
 ] as const;
 
@@ -777,6 +792,82 @@ describe('Themed widgets', () => {
       cy.get('[data-cy="e2e-themed-story-of-the-month"]')
         .should('contain', 'Forty trees planted.')
         .and('not.contain', 'Read the report');
+    });
+  });
+
+  describe('Ways to participate', () => {
+    const waysWidget = {
+      name: 'ThemedWaysToParticipate',
+      props: { titleMultiloc: { en: 'Ways in' }, ways: WAYS },
+    };
+
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
+      it(`renders its ways in the ${widgetTheme} theme, a way with an address as a link`, () => {
+        if (!project) throw new Error('project not created');
+
+        stubThemedWidgets({ widgetTheme });
+        cy.apiUpdateProjectPageLayout(
+          project.id,
+          projectLayout(text, waysWidget)
+        );
+        cy.visit(`/projects/${project.slug}`);
+        cy.get(`[data-cy="e2e-themed-ways-to-participate-${widgetTheme}"]`)
+          .should('be.visible')
+          .within(() => {
+            cy.get('li').should('have.length', 3);
+            cy.contains('a', 'Share an idea')
+              .should('have.attr', 'href', 'https://example.org/ideas')
+              .and('have.attr', 'target', '_blank');
+            cy.contains('a', 'Map your street').should('not.exist');
+            cy.contains('h3', 'Map your street').should('be.visible');
+          });
+      });
+    });
+
+    it('keeps Save off while any of its links is invalid', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(project.id, EMPTY_PROJECT_LAYOUT);
+      cy.setAdminLoginCookie();
+      cy.intercept('**/content_builder_layouts/project_page/upsert').as(
+        'saveLayout'
+      );
+      cy.visit(`/admin/project-page-builder/projects/${project.id}`);
+      cy.get('#e2e-draggable-themed-ways-to-participate').dragAndDrop(
+        '#e2e-project-page-body',
+        { position: 'inside' }
+      );
+      const save = () =>
+        cy.get('#e2e-content-builder-topbar-save').find('button');
+      const link = (index: number) =>
+        cy.get('#e2e-content-builder-settings input[id$="-link"]').eq(index);
+
+      link(0).type('javascript:alert(1)', { scrollBehavior: 'center' }).blur();
+      link(1).type('www.example.org', { scrollBehavior: 'center' }).blur();
+      save().should('have.attr', 'aria-disabled', 'true');
+
+      // Fixing one link leaves the other's error in place.
+      link(0)
+        .clear({ scrollBehavior: 'center' })
+        .type('https://example.org/a')
+        .blur();
+      save().should('have.attr', 'aria-disabled', 'true');
+
+      link(1)
+        .clear({ scrollBehavior: 'center' })
+        .type('https://example.org/b')
+        .blur();
+      save().should('not.have.attr', 'aria-disabled', 'true');
+      cy.get('#e2e-content-builder-topbar-save').click();
+      cy.wait('@saveLayout');
+
+      cy.visit(`/projects/${project.slug}`);
+      cy.contains('a', 'Map your neighbourhood').should(
+        'have.attr',
+        'href',
+        'https://example.org/b'
+      );
     });
   });
 });

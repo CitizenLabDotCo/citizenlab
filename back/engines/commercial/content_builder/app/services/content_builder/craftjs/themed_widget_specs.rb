@@ -29,6 +29,10 @@ module ContentBuilder
         'ThemedStoryOfTheMonth' => {
           'multilocs' => %w[eyebrowMultiloc quoteMultiloc whoMultiloc changeLabelMultiloc changeMultiloc linkLabelMultiloc],
           'enums' => { 'colorScheme' => COLOR_SCHEMES }
+        },
+        'ThemedWaysToParticipate' => {
+          'multilocs' => %w[eyebrowMultiloc titleMultiloc titleHighlightMultiloc],
+          'enums' => { 'colorScheme' => COLOR_SCHEMES }
         }
       }.freeze
     end
