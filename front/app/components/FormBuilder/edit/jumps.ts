@@ -4,6 +4,7 @@ import { supportsJumps } from 'components/FormBuilder/components/FormBuilderSett
 import {
   isLeaf,
   isMultipleChoice,
+  isScale,
   sourceValues,
   takesValues,
 } from 'components/FormBuilder/displayConditions';
@@ -19,9 +20,6 @@ import { pageOf, shownTarget, storedTarget } from './logic';
 // (IdeaCustomFields::UpdateAllService::BUILDER_OPERATORS).
 
 const isPage = (field: IFlatCustomField) => field.input_type === 'page';
-
-const isScale = (field: IFlatCustomField) =>
-  field.input_type === 'linear_scale' || field.input_type === 'rating';
 
 export const jumpsOf = (page: IFlatCustomField): Jump[] =>
   Array.isArray(page.logic.jumps) ? page.logic.jumps : [];
@@ -56,7 +54,10 @@ export const pageQuestions = (fields: IFlatCustomField[], pageId: string) =>
 
 // The questions on the page a jump can use.
 export const jumpSources = (fields: IFlatCustomField[], pageId: string) =>
-  pageQuestions(fields, pageId).filter((field) => supportsJumps(field, fields));
+  pageQuestions(fields, pageId).filter((field) =>
+    // The logic modal only exists with advanced logic.
+    supportsJumps(field, fields, { advancedLogic: true })
+  );
 
 export const jumpOperators = (source: IFlatCustomField): Operator[] => {
   const answered: Operator[] = source.required

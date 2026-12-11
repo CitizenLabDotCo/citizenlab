@@ -55,6 +55,17 @@ const form = (jumps: Jump[] = []) => [
 const jump = (when: Jump['when'], goto: string): Jump => ({ when, goto });
 
 describe('jumpSources', () => {
+  it('includes sentiment questions', () => {
+    const fields = [
+      page('p1'),
+      makeCustomField({ id: 'mood', input_type: 'sentiment_linear_scale' }),
+      page('p2'),
+    ];
+    expect(jumpSources(fields, 'p1').map((field) => field.id)).toEqual([
+      'mood',
+    ]);
+  });
+
   it('lists the questions of the page that can have jumps', () => {
     expect(jumpSources(form(), 'p1').map((field) => field.id)).toEqual([
       'q1',
@@ -77,6 +88,11 @@ describe('jumpOperators', () => {
       'present',
       'absent',
     ]);
+    expect(
+      jumpOperators(
+        makeCustomField({ id: 'mood', input_type: 'sentiment_linear_scale' })
+      )
+    ).toEqual(['eq', 'none_of', 'present', 'absent']);
     expect(jumpOperators(scale)).toEqual([
       'eq',
       'none_of',
