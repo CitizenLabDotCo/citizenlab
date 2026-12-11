@@ -173,7 +173,7 @@ export const multiselectQuestion = ({
 });
 
 const scaleQuestion = (
-  inputType: 'linear_scale' | 'rating',
+  inputType: 'linear_scale' | 'rating' | 'sentiment_linear_scale',
   { title, rules = [] }: { title: string; rules?: RuleParams[] }
 ): FieldParams => ({
   id: uuidv4(),
@@ -196,6 +196,14 @@ export const ratingQuestion = (params: {
   title: string;
   rules?: RuleParams[];
 }) => scaleQuestion('rating', params);
+
+export const sentimentQuestion = (params: {
+  title: string;
+  rules?: RuleParams[];
+}) => ({
+  ...scaleQuestion('sentiment_linear_scale', params),
+  ask_follow_up: false,
+});
 
 export const textQuestion = (title: string): FieldParams => ({
   id: uuidv4(),
@@ -312,6 +320,12 @@ export const toggleOption = (title: string) => {
   cy.get(`input[type="checkbox"][aria-label="${title}"]`).click({
     force: true,
   });
+};
+
+// Picks, or unpicks when picked already, a point of a sentiment question. The
+// emoji is hidden from screen readers, so the button is named "3 out of 5".
+export const pickSentiment = (value: number) => {
+  cy.contains('button', `${value} out of 5`).click();
 };
 
 export const goToPreviousPage = () => {
