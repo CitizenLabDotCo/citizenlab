@@ -19,7 +19,7 @@ module ReportBuilder
           Platform locales: #{locales.join(', ')}. This report is written in "#{@locale}".
           Brand colours: primary #{setting('color_main')}, secondary #{setting('color_secondary')},
           text #{setting('color_text')}. In a block these are theme.colors.tenantPrimary,
-          tenantSecondary and tenantText — never the hex values themselves.
+          tenantSecondary and tenantText, not the hex values themselves.
         TEXT
       end
 

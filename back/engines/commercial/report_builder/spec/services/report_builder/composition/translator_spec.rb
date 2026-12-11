@@ -129,6 +129,14 @@ describe ReportBuilder::Composition::Translator do
     end
   end
 
+  # A translated quote is no longer what the participant wrote, and nothing on the
+  # page would say so.
+  it 'asks for quotes to be kept in the words they were written in' do
+    translator.call('t0' => 'A resident wrote “too loud”.')
+
+    expect(chat).to have_received(:ask).with(a_string_including('word for word', '(translation: ...)')).twice
+  end
+
   it 'leaves out the texts that are blank' do
     expect(translator.call('t0' => '  ', 't1' => nil)).to eq({})
   end

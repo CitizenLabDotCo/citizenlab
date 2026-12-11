@@ -44,9 +44,15 @@ ORDER BY date_trunc('month', contributed_at)
 ```
 
 Use `week` for a project shorter than three months, `month` otherwise. A series with one
-point is a number, not a chart. Label a period with `YYYY-MM`: `Mon` writes English month
-names whatever the report's locale, and a month name is reader-visible text like any
-other, so if you want one it belongs in messages, read with msg() from a tickFormatter.
+point is a number, not a chart. Label a month with `YYYY-MM` and a week with the date it
+starts on, `to_char(date_trunc('week', contributed_at), 'YYYY-MM-DD')`, so the axis always
+shows the year. `Mon` writes English month names whatever the report's locale, and a month
+name is reader-visible text like any other, so if you want one it belongs in messages, read
+with msg() from a tickFormatter.
+
+A period with nothing in it has no row, and a chart that skips it hides the gap. When the
+series has empty weeks or months inside it, fill them with `generate_series` between two
+written-out dates and a LEFT JOIN, so they show as zero.
 
 ## Per phase
 
@@ -69,28 +75,92 @@ Votes and survey answers each have their own view. A survey answer row is one in
 answer to one question: for a select question `value_label` holds the option as people
 saw it (`value_text` is its key); `value_text` and `value_numeric` hold a free answer;
 and `input_id` is the input it belongs to, which is how
-it is scoped to a project. The question ids are in the project context. Rank by count,
-keep the top ten for a bar chart with a readable axis, and compute a share in SQL when
-the chart shows one.
+it is scoped to a project. The question ids are in the project context.
+
+Look before you filter. Run `SELECT DISTINCT value_text, value_label` for the question
+first, and write a filter only with values you saw there: an option's key is not its
+label ('agree_i3g', not 'agree'), and a label can hold a curly apostrophe where you would
+type a straight one. A filter on a value that is not in the data draws a chart of zeros.
+
+Group by the key and show the label, so two options whose labels read the same stay two
+bars. A share is a share of the people who answered the question, counted once each:
 
 ```sql
-SELECT label, count, ROUND(100.0 * count / SUM(count) OVER (), 0) AS share
-FROM (
-  SELECT a.value_label AS label, COUNT(*) AS count
-  FROM reporting_input_question_answers a
-  JOIN reporting_inputs i ON i.id = a.input_id
-  WHERE i.project_id = '...' AND a.question_id = '...'
-  GROUP BY a.value_label
-) answers
+SELECT a.value_label AS label,
+       COUNT(DISTINCT a.input_id) AS count,
+       ROUND(100.0 * COUNT(DISTINCT a.input_id) / MAX(t.respondents), 0) AS share,
+       MAX(t.respondents) AS respondents
+FROM reporting_input_question_answers a
+JOIN reporting_inputs i ON i.id = a.input_id
+CROSS JOIN (
+  SELECT COUNT(DISTINCT a2.input_id) AS respondents
+  FROM reporting_input_question_answers a2
+  JOIN reporting_inputs i2 ON i2.id = a2.input_id
+  WHERE i2.project_id = '...' AND a2.question_id = '...'
+) t
+WHERE i.project_id = '...' AND a.question_id = '...'
+GROUP BY a.value_text, a.value_label
 ORDER BY count DESC
-LIMIT 10
 ```
+
+This is right for both kinds of question. Where one person picks one option the shares
+add up to 100. Where a person can pick several (the project context says which questions
+those are) there is one row per picked option, so the counts add up to more than the
+number of respondents and the shares to more than 100: say so in the caption, and never
+divide by the total number of picks. Return `respondents` with the rows and read the
+base from it in the caption and the text, rather than counting it a second time.
+
+Keep the top ten for a bar chart with a readable axis. When the list is longer, say how
+many there are in all, and do not cut through a tie: keep every option that has the same
+count as the tenth.
 
 Column names above are the common ones; the schema section of the prompt is the
 authority when they differ.
 
 For an ordered scale (1 to 5, agree to disagree) do not order by count: `ORDER BY` the
-scale value, and keep every step even when its count is zero.
+scale value, and keep every step even when its count is zero. The project context gives
+each scale's length; `value_label` holds the label a point carries, and most points carry
+none. Show a point without a label as its number, never with a label of your own.
+
+For a ranking question `value_numeric` is the rank a person gave an option, and 1 is the
+best. An average rank makes the least wanted option the longest bar, so chart how many
+people ranked each option first instead, and give the average in the label:
+
+```sql
+SELECT a.value_label AS label,
+       COUNT(*) FILTER (WHERE a.value_numeric = 1) AS ranked_first,
+       ROUND(AVG(a.value_numeric), 1) AS average_rank
+FROM reporting_input_question_answers a
+JOIN reporting_inputs i ON i.id = a.input_id
+WHERE i.project_id = '...' AND a.question_id = '...'
+GROUP BY a.value_text, a.value_label
+ORDER BY ranked_first DESC, average_rank
+```
+
+## One number in the text and in the chart
+
+A figure the report states and a chart shows comes from one query. Decide what is
+counted before writing either: for a vote, the votes cast, the people who voted and the
+ideas voted on are three numbers, and a key figure labelled "votes" next to a chart of
+votes must be the sum of that chart's bars. When in doubt, add the total to the chart's
+own query (`SUM(count) OVER () AS total`) and read it from there.
+
+## What the organisation published
+
+Official replies to ideas are in `reporting_official_feedbacks`, one row per reply, with
+the reply text as HTML. Read them before writing about how the organisation responded:
+
+```sql
+SELECT i.title, regexp_replace(f.body, '<[^>]+>', ' ', 'g') AS reply, f.created_at
+FROM reporting_official_feedbacks f
+JOIN reporting_inputs i ON i.id = f.input_id
+WHERE i.project_id = '...'
+ORDER BY f.created_at
+LIMIT 15 OFFSET 0
+```
+
+A query shows its first rows only, so page through with OFFSET when there are more
+replies than that. Phase descriptions and events are in the project context.
 
 ## Visitors
 

@@ -38,6 +38,18 @@ module ReportBuilder
       EXPLANATION_PARTS = %w[included calculation caveat].freeze
       REQUIRED_EXPLANATION_PARTS = %w[included calculation].freeze
 
+      # What an explanation written from the query looks like, as opposed to one
+      # written for the admin: identifiers, SQL and the vocabulary of the schema.
+      EXPLANATION_JARGON = {
+        /\b[a-z]+(?:_[a-z0-9]+)+\b/ => 'a table, column or code name',
+        /\b(?:SELECT|JOIN|GROUP BY|WHERE|COUNT\(|NULL)\b/ => 'SQL',
+        /\bn\s*=\s*\d+/i => 'a base written as a formula (say how many people or responses in words)',
+        /\b(?:distinct|deduplicat\w*|rows?|inputs?)\b/i => 'database wording'
+      }.freeze
+
+      # Two short sentences a part, with some room.
+      MAX_EXPLANATION_PART_CHARS = 320
+
       # `x-multiloc` marks a string field whose value is a multiloc object, so the
       # sidebar offers one input per locale. Plain JSON Schema has no notion of a
       # translated string, and a chart title that only exists in one language is not
@@ -84,8 +96,10 @@ module ReportBuilder
         # proves the same thing without paying for a translation that is thrown away.
         built = build!(source, schema, { locale => catalogue }, in_source_locale(parts), locales: [locale])
 
+        # The name the builder lists the chart under is the title the chart shows,
+        # so an admin never has to match two names for one chart.
         title_multiloc, catalogues, explanation_multilocs =
-          localize(title.to_s.strip.presence || 'Chart', catalogue, parts)
+          localize(catalogue['title'].presence || title.to_s.strip.presence || 'Chart', catalogue, parts)
 
         block = ContentBuilder::CustomBlock.create!(
           title_multiloc: title_multiloc,
@@ -144,6 +158,12 @@ module ReportBuilder
           # every language would make it uneditable.
           locales: previous.messages.keys.presence
         )
+        if explanation.blank? && built.manifest['queries'] != previous.manifest['queries']
+          raise Rejected,
+            'This edit changes a query, so the stored explanation no longer describes the ' \
+            'chart. Nothing was changed. Send the edit again with an explanation that ' \
+            'describes the query as it now is.'
+        end
 
         version = block.versions.create!(
           source: source,
@@ -295,7 +315,26 @@ module ReportBuilder
         missing = REQUIRED_EXPLANATION_PARTS - parts.keys
         raise Rejected, "explanation is missing #{missing.join(' and ')}." if missing.any?
 
+        reject_jargon!(parts)
         parts
+      end
+
+      # The explanation is the only part of a chart an admin reads to trust it, and
+      # nothing else checks its wording.
+      def reject_jargon!(parts)
+        problems = parts.flat_map do |name, text|
+          found = EXPLANATION_JARGON.filter_map do |pattern, kind|
+            "#{kind}: \"#{text[pattern]}\"" if text.match?(pattern)
+          end
+          found << 'more than two short sentences' if text.length > MAX_EXPLANATION_PART_CHARS
+          found.map { |problem| "#{name} has #{problem}" }
+        end
+        return if problems.empty?
+
+        raise Rejected,
+          "The explanation is not written for an admin yet: #{problems.join('; ')}. Nothing " \
+          'was stored. Rewrite it in the words the platform uses (ideas, comments, votes, ' \
+          'survey responses, people), one or two short sentences a part.'
       end
 
       # Each part is read as prose, so it ends like prose however the model finished it.
