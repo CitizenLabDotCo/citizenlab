@@ -12,7 +12,6 @@ export type Palette = {
   text: string;
   // Generated, so they reach 4.5:1 where any tint of the Primary hue can.
   primaryLabel: string;
-  deepLabel: string;
 };
 
 export type Check = {

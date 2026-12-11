@@ -43,7 +43,6 @@ const ColorTones = ({ colors, widgetTheme }: Props) => {
     secondary,
     text,
     primaryLabel: pickLabelColor(primary.exact, primary.exact),
-    deepLabel: pickLabelColor(primary.deep, primary.exact),
   };
 
   return (
@@ -56,7 +55,6 @@ const ColorTones = ({ colors, widgetTheme }: Props) => {
       </Text>
       <ToneTable primary={primary} secondary={secondary} />
       <SampleBlocks
-        palette={palette}
         widgetPalette={widgetPalette}
         widgetTheme={widgetTheme}
         hasCustomFont={hasCustomFont}
