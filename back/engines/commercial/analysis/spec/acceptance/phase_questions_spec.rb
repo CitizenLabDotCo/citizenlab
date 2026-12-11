@@ -471,7 +471,7 @@ resource 'Phase questions' do
 
         example 'Count the inputs that came in since an answer, and the cited inputs deleted since', document: false do
           create(:idea, project:)
-          new_idea.update!(deleted_at: Time.current)
+          new_idea.destroy!
           do_request
 
           assert_status 200
