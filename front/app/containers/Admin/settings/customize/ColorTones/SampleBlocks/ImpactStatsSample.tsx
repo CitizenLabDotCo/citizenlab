@@ -29,14 +29,19 @@ const ImpactStatsSample = ({ palette, widgetTheme, hasCustomFont }: Props) => {
       label: formatMessage(FIGURE_LABELS.participants),
     },
     {
+      key: 'ideas',
+      figure: formatNumber(1286),
+      label: formatMessage(FIGURE_LABELS.ideas),
+    },
+    {
       key: 'projects_open',
       figure: formatNumber(10),
       label: formatMessage(FIGURE_LABELS.projects_open),
     },
     {
-      key: 'ideas',
-      figure: formatNumber(1286),
-      label: formatMessage(FIGURE_LABELS.ideas),
+      key: 'inputs_accepted',
+      figure: formatNumber(214),
+      label: formatMessage(FIGURE_LABELS.inputs_accepted),
     },
   ];
 
