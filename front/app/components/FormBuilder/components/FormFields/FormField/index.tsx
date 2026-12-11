@@ -218,6 +218,29 @@ export const FormField = memo(
                     hasErrors={hasErrors}
                     field={field}
                     fieldNumber={fieldNumber}
+                    action={
+                      opensLogic && (
+                        <Button
+                          type="button"
+                          buttonStyle="secondary"
+                          size="s"
+                          icon="logic"
+                          iconSize="16px"
+                          bgColor={colors.grey200}
+                          bgHoverColor={colors.grey300}
+                          textColor={colors.textPrimary}
+                          iconColor={colors.textPrimary}
+                          padding="2px 8px"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            actions.onOpenLogic(field.id);
+                          }}
+                          data-cy="e2e-show-logic"
+                        >
+                          {formatMessage(messages.showLogic)}
+                        </Button>
+                      )
+                    }
                   />
                 </Box>
               </Box>
@@ -284,25 +307,6 @@ export const FormField = memo(
               </Box>
             )}
           </FlexibleRow>
-          {opensLogic && (
-            <Box ml={isFieldGrouping ? '8px' : '32px'} mb="12px">
-              <Button
-                type="button"
-                buttonStyle="text"
-                padding="0px"
-                margin="0px"
-                fontSize="14px"
-                textDecorationHover="underline"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  actions.onOpenLogic(field.id);
-                }}
-                data-cy="e2e-show-logic"
-              >
-                {formatMessage(messages.showLogic)}
-              </Button>
-            </Box>
-          )}
           {logicContext && (
             <Logic
               field={field}

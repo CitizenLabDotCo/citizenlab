@@ -19,7 +19,7 @@ jest.mock('hooks/useFeatureFlag', () => jest.fn(() => true));
 
 jest.mock('./FormField/FieldTitle', () => ({
   __esModule: true,
-  default: () => null,
+  default: ({ action }: { action?: React.ReactNode }) => <>{action}</>,
 }));
 
 jest.mock('api/submission_count/useSubmissionCount', () =>
