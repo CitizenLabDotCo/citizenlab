@@ -15,7 +15,25 @@ const node = (override: Record<string, unknown>) => ({
   ...override,
 });
 
-const contentNodes = (parent: string, text: string) => ({
+const STATS = [{ figure: 'participants' }, { figure: 'ideas' }];
+
+const THEMED_WIDGETS = [
+  { name: 'ThemedDivider', dataCy: 'e2e-themed-divider', props: {} },
+  {
+    name: 'ThemedImpactStats',
+    dataCy: 'e2e-themed-impact-stats',
+    props: { stats: STATS },
+  },
+] as const;
+
+// Any widget a layout here holds: the themed ones, or one they are checked against.
+type LayoutWidget = { name: string; props: Record<string, unknown> };
+
+const contentNodes = (
+  parent: string,
+  text: string,
+  widget: LayoutWidget = THEMED_WIDGETS[0]
+) => ({
   TEXT: node({
     type: { resolvedName: 'TextMultiloc' },
     props: { text: { en: `<p>${text}</p>` } },
@@ -23,9 +41,10 @@ const contentNodes = (parent: string, text: string) => ({
     displayName: 'TextMultiloc',
   }),
   THEMED_WIDGET: node({
-    type: { resolvedName: 'ThemedDivider' },
+    type: { resolvedName: widget.name },
+    props: widget.props,
     parent,
-    displayName: 'ThemedDivider',
+    displayName: widget.name,
   }),
 });
 
@@ -48,18 +67,23 @@ const EMPTY_PROJECT_LAYOUT = {
 };
 
 // Homepage and folder description layouts store their root as a plain div.
-const divLayout = (text: string) => ({
+const divLayout = (text: string, widget?: LayoutWidget) => ({
   ROOT: node({
     type: 'div',
     nodes: ['TEXT', 'THEMED_WIDGET'],
     isCanvas: true,
     displayName: 'div',
   }),
-  ...contentNodes('ROOT', text),
+  ...contentNodes('ROOT', text, widget),
 });
 
 // Root and body regions, as the custom page and project page builders store them.
-const regionLayout = (root: string, body: string, text: string) => ({
+const regionLayout = (
+  root: string,
+  body: string,
+  text: string,
+  widget?: LayoutWidget
+) => ({
   ROOT: node({
     type: { resolvedName: root },
     nodes: ['BODY'],
@@ -75,11 +99,19 @@ const regionLayout = (root: string, body: string, text: string) => ({
     isCanvas: true,
     displayName: body,
   }),
-  ...contentNodes('BODY', text),
+  ...contentNodes('BODY', text, widget),
 });
 
-const projectLayout = (text: string) =>
-  regionLayout('ProjectPageRoot', 'ProjectPageBody', text);
+const projectLayout = (text: string, widget?: LayoutWidget) =>
+  regionLayout('ProjectPageRoot', 'ProjectPageBody', text, widget);
+
+const customPageLayout = (text: string, widget?: LayoutWidget) =>
+  regionLayout('CustomPageRoot', 'CustomPageBody', text, widget);
+
+const impactStats = (props: Record<string, unknown>) => ({
+  name: 'ThemedImpactStats' as const,
+  props,
+});
 
 // Changes the app configuration the front end receives, so no shared setting is changed and
 // a failed test leaves nothing to restore.
@@ -92,7 +124,8 @@ const stubThemedWidgets = ({
 }) => {
   cy.intercept('GET', '**/web_api/v1/app_configuration', (request) => {
     request.continue((response) => {
-      response.body.data.attributes.settings.themed_widgets = {
+      const settings = response.body.data.attributes.settings;
+      settings.themed_widgets = {
         allowed: true,
         enabled,
         widget_theme: widgetTheme,
@@ -106,6 +139,7 @@ describe('Themed widgets', () => {
   let homepageLayout: Record<string, unknown> | undefined;
   let page: { id: string; slug: string } | undefined;
   let project: { id: string; slug: string } | undefined;
+  let projectPage: { id: string; slug: string } | undefined;
   let folder: { id: string; slug: string } | undefined;
 
   // Created once, so a retried test reuses them instead of leaving one behind per attempt.
@@ -124,6 +158,14 @@ describe('Themed widgets', () => {
         id: response.body.data.id,
         slug: response.body.data.attributes.slug,
       };
+      cy.apiCreateCustomPage(randomString(), project.id).then(
+        (pageResponse) => {
+          projectPage = {
+            id: pageResponse.body.data.id,
+            slug: pageResponse.body.data.attributes.slug,
+          };
+        }
+      );
     });
     cy.apiCreateFolder({ title: randomString() }).then((response) => {
       folder = {
@@ -139,48 +181,66 @@ describe('Themed widgets', () => {
       cy.apiUpdateHomepageLayout({ craftjs_json: homepageLayout });
     }
     if (page) cy.apiRemoveCustomPage(page.id);
+    if (projectPage) cy.apiRemoveCustomPage(projectPage.id);
     if (project) cy.apiRemoveProject(project.id);
     if (folder) cy.apiRemoveFolder(folder.id);
   });
 
-  describe('in every public builder', () => {
-    // The homepage is one shared layout, so it is replaced here and restored in `after`.
-    it('renders the homepage holding one', () => {
-      cy.apiUpdateHomepageLayout({ craftjs_json: divLayout(text) });
-      cy.visit('/');
-      cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
+  THEMED_WIDGETS.forEach((widget) => {
+    describe(`${widget.name} in every public builder`, () => {
+      // The homepage is one shared layout, so it is replaced here and restored in `after`.
+      it('renders the homepage holding one', () => {
+        cy.apiUpdateHomepageLayout({ craftjs_json: divLayout(text, widget) });
+        cy.visit('/');
+        cy.contains(text).should('be.visible');
+        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
+      });
+
+      it('renders a custom page holding one', () => {
+        if (!page) throw new Error('custom page not created');
+
+        cy.apiUpdateCustomPageLayout(page.id, customPageLayout(text, widget));
+        cy.visit(`/pages/${page.slug}`);
+        cy.contains(text).should('be.visible');
+        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
+      });
+
+      it('renders a project page holding one', () => {
+        if (!project) throw new Error('project not created');
+
+        cy.apiUpdateProjectPageLayout(project.id, projectLayout(text, widget));
+        cy.visit(`/projects/${project.slug}`);
+        cy.contains(text).should('be.visible');
+        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
+      });
+
+      it('renders a folder page holding one', () => {
+        if (!folder) throw new Error('folder not created');
+
+        cy.apiUpdateFolderLayout(folder.id, divLayout(text, widget));
+        cy.visit(`/folders/${folder.slug}`);
+        cy.contains(text).should('be.visible');
+        cy.get(`[data-cy="${widget.dataCy}"]`).should('be.visible');
+      });
     });
+  });
 
-    it('renders a custom page holding one', () => {
-      if (!page) throw new Error('custom page not created');
+  // Widgets that read the page's project: a project's static page opens at two addresses.
+  it("finds the project of a project's static page, whichever address opens it", () => {
+    if (!project || !projectPage) throw new Error('project page not created');
 
-      cy.apiUpdateCustomPageLayout(
-        page.id,
-        regionLayout('CustomPageRoot', 'CustomPageBody', text)
-      );
-      cy.visit(`/pages/${page.slug}`);
-      cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
-    });
-
-    it('renders a project page holding one', () => {
-      if (!project) throw new Error('project not created');
-
-      cy.apiUpdateProjectPageLayout(project.id, projectLayout(text));
-      cy.visit(`/projects/${project.slug}`);
-      cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
-    });
-
-    it('renders a folder page holding one', () => {
-      if (!folder) throw new Error('folder not created');
-
-      cy.apiUpdateFolderLayout(folder.id, divLayout(text));
-      cy.visit(`/folders/${folder.slug}`);
-      cy.contains(text).should('be.visible');
-      cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
-    });
+    cy.apiUpdateCustomPageLayout(
+      projectPage.id,
+      customPageLayout(text, {
+        name: 'EventsList',
+        props: { source: 'currentProject' },
+      })
+    );
+    cy.intercept('GET', '**/web_api/v1/events*').as('events');
+    cy.visit(`/projects/${project.slug}/pages/${projectPage.slug}`);
+    cy.wait('@events').its('request.url').should('contain', project.id);
+    cy.visit(`/pages/${projectPage.slug}`);
+    cy.wait('@events').its('request.url').should('contain', project.id);
   });
 
   describe('Divider', () => {
@@ -236,6 +296,171 @@ describe('Themed widgets', () => {
       cy.clearCookies();
       cy.visit(`/projects/${project.slug}`);
       cy.get('[data-cy="e2e-themed-divider"]').should('be.visible');
+    });
+  });
+
+  describe('Impact stats', () => {
+    const LIVE_STAT = {
+      figure: 'participants',
+      labelMultiloc: { en: 'Participants' },
+    };
+
+    // Figures as the platform would count them, so a test does not depend on its data.
+    const stubFigures = (participants: number) =>
+      cy.intercept('GET', '**/web_api/v1/impact_stats*', {
+        data: {
+          type: 'impact_stats',
+          attributes: {
+            participants,
+            ideas: 1286,
+            inputs_by_status: {},
+            calculated_at: new Date().toISOString(),
+            refreshing: false,
+          },
+        },
+      });
+
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
+      it(`renders in the ${widgetTheme} theme`, () => {
+        if (!project) throw new Error('project not created');
+
+        stubThemedWidgets({ widgetTheme });
+        stubFigures(2400);
+        cy.apiUpdateProjectPageLayout(
+          project.id,
+          projectLayout(text, impactStats({ stats: STATS }))
+        );
+        cy.visit(`/projects/${project.slug}`);
+        cy.get(`[data-cy="e2e-themed-impact-stats-${widgetTheme}"]`)
+          .should('be.visible')
+          .and('contain', '2,400');
+      });
+    });
+
+    it('is added from the toolbox, counts the whole platform, and shows the colour picked', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(project.id, EMPTY_PROJECT_LAYOUT);
+      cy.setAdminLoginCookie();
+      cy.intercept('**/content_builder_layouts/project_page/upsert').as(
+        'saveLayout'
+      );
+      cy.visit(`/admin/project-page-builder/projects/${project.id}`);
+      cy.get('#e2e-draggable-themed-impact-stats').dragAndDrop(
+        '#e2e-project-page-body',
+        { position: 'inside' }
+      );
+      cy.get('#e2e-content-builder-settings fieldset')
+        .contains('label', 'Dark')
+        .click();
+      cy.get('#e2e-content-builder-settings input[value="dark"]').should(
+        'be.checked'
+      );
+      // Four figures are ticked by default, so another can only be ticked once one is cleared.
+      cy.get('[data-cy="e2e-impact-stats-metric-comments"] input').should(
+        'be.disabled'
+      );
+      cy.get('[data-cy="e2e-impact-stats-metric-ideas"] label').click();
+      cy.get('[data-cy="e2e-impact-stats-metric-comments"] label').click();
+      cy.get('[data-cy="e2e-impact-stats-metric-comments"] input').should(
+        'be.checked'
+      );
+      cy.get('#e2e-content-builder-topbar-save').click();
+      cy.wait('@saveLayout');
+
+      cy.clearCookies();
+      cy.intercept('GET', '**/web_api/v1/impact_stats*').as('impactStats');
+      cy.visit(`/projects/${project.slug}`);
+      cy.wait('@impactStats')
+        .its('request.url')
+        // Even on a project's page.
+        .should('contain', 'scope_type=platform')
+        .and('not.contain', 'scope_id');
+      cy.get('[data-cy="e2e-themed-impact-stats"]')
+        .should('be.visible')
+        // A default figure comes with a default sub-line.
+        .and('contain', 'and counting')
+        .and('contain', 'Comments')
+        .and('not.contain', 'Ideas');
+      // Dark draws the panel in Primary Deep, which is always dark whatever the colour.
+      cy.get('[data-cy="e2e-themed-impact-stats-friendly"] > div')
+        .should('have.css', 'background-color')
+        .then((background) => {
+          const channels = String(background).match(/\d+/g)?.map(Number) ?? [];
+          expect(Math.max(...channels.slice(0, 3))).to.be.lessThan(100);
+        });
+    });
+
+    it('keeps its figures when a refresh fails', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(
+        project.id,
+        projectLayout(text, impactStats({ stats: [LIVE_STAT] }))
+      );
+      let asks = 0;
+      cy.intercept('GET', '**/web_api/v1/impact_stats*', (request) => {
+        asks += 1;
+        if (asks > 1) {
+          request.reply({ statusCode: 500, body: {} });
+          return;
+        }
+        // Figures being counted again, so the widget asks once more a little later.
+        request.reply({
+          data: {
+            type: 'impact_stats',
+            attributes: {
+              participants: 12,
+              inputs_by_status: {},
+              calculated_at: new Date().toISOString(),
+              refreshing: true,
+            },
+          },
+        });
+      }).as('impactStats');
+      cy.visit(`/projects/${project.slug}`);
+      cy.wait('@impactStats');
+      cy.get('[data-cy="e2e-themed-impact-stats"]').should('contain', '12');
+      // Both later asks fail; the second comes only after the first failure was handled.
+      // Each comes 5 seconds after the last answer, so the waits allow longer.
+      cy.wait('@impactStats', { timeout: 10000 })
+        .its('response.statusCode')
+        .should('eq', 500);
+      cy.wait('@impactStats', { timeout: 10000 })
+        .its('response.statusCode')
+        .should('eq', 500);
+      cy.get('[data-cy="e2e-themed-impact-stats"]').should('contain', '12');
+    });
+
+    it('is hidden from visitors when its figures fail to load, and the builder says why', () => {
+      if (!page) throw new Error('custom page not created');
+
+      const stats = impactStats({ stats: [LIVE_STAT] });
+      stubThemedWidgets({});
+      cy.intercept('GET', '**/web_api/v1/impact_stats*', {
+        statusCode: 500,
+        body: {},
+      }).as('impactStats');
+      cy.apiUpdateCustomPageLayout(page.id, customPageLayout(text, stats));
+      cy.visit(`/pages/${page.slug}`);
+      cy.contains(text).should('be.visible');
+      // The widget is not drawn until the answer is in, so wait for it first.
+      cy.wait('@impactStats');
+      cy.get('[data-cy="e2e-themed-impact-stats"]').should('not.exist');
+
+      // The homepage has a viewer of its own, so it is checked too.
+      cy.apiUpdateHomepageLayout({ craftjs_json: divLayout(text, stats) });
+      cy.visit('/');
+      cy.contains(text).should('be.visible');
+      cy.wait('@impactStats');
+      cy.get('[data-cy="e2e-themed-impact-stats"]').should('not.exist');
+      cy.contains('could not be loaded').should('not.exist');
+
+      cy.setAdminLoginCookie();
+      cy.visit(`/admin/custom-page-builder/pages/${page.id}`);
+      cy.contains('could not be loaded').should('be.visible');
     });
   });
 });

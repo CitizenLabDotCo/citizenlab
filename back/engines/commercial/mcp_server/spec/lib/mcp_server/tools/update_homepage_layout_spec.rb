@@ -117,6 +117,19 @@ describe McpServer::Tools::UpdateHomepageLayout do
       expect(layout.reload.craftjs_json.dig('DIV1', 'type', 'resolvedName')).to eq('ThemedDivider')
     end
 
+    it 'adds a ThemedImpactStats when the themed_widgets feature is on' do
+      SettingsService.new.activate_feature!('themed_widgets')
+      root = layout.craftjs_json['ROOT'].merge('nodes' => %w[HOMEPAGEBANNER PROJECTS STATS])
+      props = {
+        'stats' => [{ 'figure' => 'participants' }, { 'figure' => 'inputs_accepted' }]
+      }
+
+      response = run(nodes: { 'ROOT' => root, 'STATS' => craftjs_node('ThemedImpactStats', parent: 'ROOT', props: props) })
+
+      expect(response).not_to be_error
+      expect(layout.reload.craftjs_json.dig('STATS', 'props')).to eq(props)
+    end
+
     it 'refuses to add it when the themed_widgets feature is off, saving nothing' do
       response = run(nodes: { 'ROOT' => root_with_divider, 'DIV1' => craftjs_node('ThemedDivider', parent: 'ROOT') })
 

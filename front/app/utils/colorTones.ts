@@ -11,6 +11,8 @@ export type Tones = {
   soft: string;
   exact: string;
   deep: string;
+  // Not shown in Branding: only an accent falls back to it (see accentOnLight).
+  mid: string;
 };
 
 type Lch = { L: number; C: number; h: number };
@@ -99,6 +101,7 @@ export const generateTones = (color: string | null): Tones | null => {
     soft: fromLch(0.905, Math.min(C * 0.5, 0.075), h),
     exact: hex.toLowerCase(),
     deep: fromLch(Math.min(L, 0.27), Math.min(C, 0.1), h),
+    mid: fromLch(0.5, Math.min(C, 0.14), h),
   };
 };
 
@@ -145,4 +148,50 @@ export const pickLabelColor = (background: string, hueSource: string) => {
     contrastRatio('#000000', background)
     ? '#ffffff'
     : '#000000';
+};
+
+// Outside the Accent combination, Secondary is only an accent on the themed widgets (the
+// design's colour rule). These decide which tone of it a widget may use, as the design does.
+
+// A small mark on a light panel (a dot, a bar): Secondary if it shows on the Pale tone, else
+// its mid tone, which always does.
+export const accentOnLight = (primary: Tones, secondary: Tones) =>
+  contrastRatio(secondary.exact, primary.pale) >= 3
+    ? secondary.exact
+    : secondary.mid;
+
+// A small mark on a dark panel (Primary Deep): Secondary if it shows on Deep, else its Soft
+// tone, which always does.
+export const accentOnDark = (primary: Tones, secondary: Tones) =>
+  contrastRatio(secondary.exact, primary.deep) >= 3
+    ? secondary.exact
+    : secondary.soft;
+
+// A fill that text sits on (the highlight behind a heading's last words): Secondary if
+// the text and the Deep tone both read on it, else its Soft tone.
+export const accentFill = (primary: Tones, secondary: Tones, text: string) =>
+  contrastRatio(text, secondary.exact) >= MIN_TEXT_CONTRAST &&
+  contrastRatio(primary.deep, secondary.exact) >= MIN_TEXT_CONTRAST
+    ? secondary.exact
+    : secondary.soft;
+
+// The colour CSS draws for `color-mix(in oklab, color share%, background)`, as hex, so the
+// widgets can draw it in any browser and the Branding page can check its contrast. Null for
+// a colour that is not hex.
+export const mixInOklab = (
+  color: string,
+  share: number,
+  background: string
+) => {
+  const first = toLongHex(color);
+  const second = toLongHex(background);
+  if (!HEX_COLOR.test(first) || !HEX_COLOR.test(second)) return null;
+
+  const weight = share / 100;
+  const ours = toOklab(first);
+  const theirs = toOklab(second);
+  const [L, a, b] = ours.map(
+    (value, index) => value * weight + theirs[index] * (1 - weight)
+  );
+  return channelsToHex(fromOklab(L, a, b).map(toGamma));
 };

@@ -76,19 +76,44 @@ describe('Branding settings: widget theme', () => {
     stubThemedWidgetsFlag(true);
     cy.visit('/admin/settings/branding');
 
-    // A light text colour is hard to read on the Soft tones.
+    // The save test leaves Calm saved, which adds checks of its own.
+    cy.get('label[for="widget-theme-friendly"]').click();
+    // A light text colour is hard to read on the Soft tones, and its grey too.
     cy.get('#color-input-color_text').click();
     cy.get('.chrome-picker input').first().clear().type('eeeeee');
     cy.get('body').click('right');
 
     cy.get('[data-cy="e2e-color-tones"]')
-      .contains('1 check below 4.5 : 1')
+      .contains('2 checks are below the minimum')
       .should('be.visible')
       .click();
     cy.get('[data-cy="e2e-color-tones"]')
       .contains('button', 'Change the text color')
       .click();
     cy.focused().should('have.id', 'color-input-color_text');
+  });
+
+  it('draws the Impact stats sample in the theme being edited, with its checks', () => {
+    stubThemedWidgetsFlag(true);
+    cy.visit('/admin/settings/branding');
+
+    cy.get('label[for="widget-theme-calm"]').click();
+    cy.get('[data-cy="e2e-color-tones"]')
+      .find('[data-cy="e2e-themed-impact-stats-calm"]')
+      .should('contain', 'Participants');
+    cy.get('[data-cy="e2e-color-tones"]').contains('Contrast checks').click();
+    cy.get('[data-cy="e2e-color-tones"]')
+      .contains(
+        'tr',
+        'Grey heading words in the Calm theme, in every Color option'
+      )
+      .should('contain', ': 1');
+
+    cy.get('label[for="widget-theme-civic"]').click();
+    cy.get('[data-cy="e2e-themed-impact-stats-civic"]').should('exist');
+    cy.get('[data-cy="e2e-color-tones"]')
+      .contains('Grey heading words in the Calm theme, in every Color option')
+      .should('not.exist');
   });
 
   it('shows nothing new when the feature is off', () => {
