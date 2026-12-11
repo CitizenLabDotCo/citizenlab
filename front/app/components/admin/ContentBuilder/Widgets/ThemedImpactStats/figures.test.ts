@@ -1,6 +1,6 @@
 import { IImpactStatsAttributes } from 'api/impact_stats/types';
 
-import { liveValue, toStat, toStats } from './figures';
+import { defaultStat, liveValue, toStat, toStats } from './figures';
 
 describe('toStat', () => {
   it('keeps a figure and its texts', () => {
@@ -109,5 +109,25 @@ describe('liveValue', () => {
     expect(
       liveValue('inputs_accepted', { ...attributes, inputs_by_status: {} })
     ).toBe(0);
+  });
+});
+
+describe('defaultStat', () => {
+  const toMultiloc = ({ defaultMessage }: { defaultMessage?: unknown }) => ({
+    en: String(defaultMessage),
+  });
+
+  it('gives a figure its label and default sub-line', () => {
+    expect(defaultStat('participants', toMultiloc)).toEqual({
+      figure: 'participants',
+      labelMultiloc: { en: 'Participants' },
+      sublineMultiloc: expect.objectContaining({ en: expect.any(String) }),
+    });
+  });
+
+  it('gives a figure with no default sub-line none', () => {
+    expect(defaultStat('projects_finished', toMultiloc).sublineMultiloc).toBe(
+      undefined
+    );
   });
 });

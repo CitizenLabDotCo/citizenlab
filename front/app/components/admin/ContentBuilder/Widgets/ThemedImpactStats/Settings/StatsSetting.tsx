@@ -17,7 +17,7 @@ import { useIntl } from 'utils/cl-intl';
 import useFormatMessageWithLocale from 'utils/cl-intl/useFormatMessageWithLocale';
 
 import {
-  DEFAULT_SUBLINES,
+  defaultStat,
   FIGURE_LABELS,
   MAX_STATS,
   METRICS,
@@ -59,17 +59,7 @@ const StatsSetting = () => {
       save(stats.filter(({ figure }) => figure !== metric));
       return;
     }
-    const subline = DEFAULT_SUBLINES[metric];
-    save(
-      toStats([
-        ...stats,
-        {
-          figure: metric,
-          labelMultiloc: toMultiloc(FIGURE_LABELS[metric]),
-          sublineMultiloc: subline && toMultiloc(subline),
-        },
-      ])
-    );
+    save(toStats([...stats, defaultStat(metric, toMultiloc)]));
   };
 
   const count = stats.length;

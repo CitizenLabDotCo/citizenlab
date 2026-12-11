@@ -38,6 +38,19 @@ export const DEFAULT_SUBLINES: Partial<Record<Metric, MessageDescriptor>> = {
   inputs_accepted: messages.defaultSublineInputsAccepted,
 };
 
+// A newly ticked figure, with its label and default sub-line in every language.
+export const defaultStat = (
+  figure: Metric,
+  toMultiloc: (message: MessageDescriptor) => Multiloc
+): Stat => {
+  const subline = DEFAULT_SUBLINES[figure];
+  return {
+    figure,
+    labelMultiloc: toMultiloc(FIGURE_LABELS[figure]),
+    sublineMultiloc: subline && toMultiloc(subline),
+  };
+};
+
 // The settings keep between two and four ticked, as the design does: fewer looks empty, and
 // more would squeeze the cards too narrow.
 export const MIN_STATS = 2;

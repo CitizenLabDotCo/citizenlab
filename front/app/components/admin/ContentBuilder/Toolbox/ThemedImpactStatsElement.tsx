@@ -10,15 +10,9 @@ import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableE
 import ThemedImpactStats, {
   themedImpactStatsTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
-import {
-  DEFAULT_SUBLINES,
-  FIGURE_LABELS,
-} from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/figures';
+import { defaultStat } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/figures';
 import impactStatsMessages from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/messages';
-import {
-  Metric,
-  Stat,
-} from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/types';
+import { Metric } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats/types';
 
 import { useIntl } from 'utils/cl-intl';
 import useFormatMessageWithLocale from 'utils/cl-intl/useFormatMessageWithLocale';
@@ -45,14 +39,9 @@ const ThemedImpactStatsElement = () => {
       formatMessageWithLocale(locale, message)
     );
 
-  const defaultStats: Stat[] = DEFAULT_FIGURES.map((figure) => {
-    const subline = DEFAULT_SUBLINES[figure];
-    return {
-      figure,
-      labelMultiloc: toMultiloc(FIGURE_LABELS[figure]),
-      sublineMultiloc: subline && toMultiloc(subline),
-    };
-  });
+  const defaultStats = DEFAULT_FIGURES.map((figure) =>
+    defaultStat(figure, toMultiloc)
+  );
 
   return (
     <DraggableElement
