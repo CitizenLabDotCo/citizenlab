@@ -123,12 +123,7 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
 
   return (
     <Modal
-      title={
-        <span className={styles.modalTitle}>
-          {formatMessage(messages.title)}
-          <span className={styles.modalSubtitle}>{pageLabel(page)}</span>
-        </span>
-      }
+      title={formatMessage(messages.titleForPage, { page: pageLabel(page) })}
       size={760}
       height="hug"
       isOpen

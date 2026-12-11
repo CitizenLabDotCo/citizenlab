@@ -1,9 +1,9 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  title: {
-    id: 'app.components.formBuilder.logicModal.title',
-    defaultMessage: 'Logic',
+  titleForPage: {
+    id: 'app.components.formBuilder.logicModal.titleForPage',
+    defaultMessage: 'Logic of {page}',
   },
   pageTitle: {
     id: 'app.components.formBuilder.logicModal.pageTitle',
