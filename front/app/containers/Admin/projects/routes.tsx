@@ -540,6 +540,8 @@ const phasesSearchSchema = yup.object({
   recent: yup.string().oneOf(['ideas', 'comments']).optional(),
   content_warnings: yup.boolean().optional(),
   likely_spam: yup.boolean().optional(),
+  // The deleted inputs, in the bin.
+  deleted: yup.boolean().optional(),
   phase: yup.string().optional(),
   // Comma-separated input ids: the inputs an AI answer cites.
   ids: yup.string().optional(),

@@ -87,8 +87,11 @@ module Surveys
       end
     end
 
+    # The subquery already applies Idea's default scope; the outer query reads from
+    # the subquery alias, so it must not add `ideas.deleted_at` again.
     def select_group_query(query)
       Idea
+        .unscoped
         .select(:answer)
         .from(query)
         .group(:answer, :group)

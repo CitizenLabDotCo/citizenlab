@@ -2,14 +2,16 @@
 
 class SlugService
   # @param [ApplicationRecord,nil] record if a record is specified, the generator can
-  #   check for slug collisions with existing records of the same class.
+  #   check for slug collisions with existing records of the same class. Records
+  #   hidden by a default scope (inputs in the bin) still hold their slug.
   def generate_slug(record, string, excluded: [])
     return nil if string.blank?
 
     slug = base_slug = slugify(string)
     index = 1
+    records = record&.class&.unscoped
 
-    while slug.in?(excluded) || record&.class&.find_by(slug: slug)
+    while slug.in?(excluded) || records&.exists?(slug: slug)
       slug = "#{base_slug}-#{index}"
       index += 1
     end

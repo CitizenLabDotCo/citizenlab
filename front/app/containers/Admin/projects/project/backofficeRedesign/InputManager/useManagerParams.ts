@@ -40,6 +40,8 @@ export interface ManagerFilters {
   recent?: RecentFilter;
   contentWarnings?: boolean;
   likelySpam?: boolean;
+  /** A survey's responses in the bin, instead of the others. */
+  deleted?: boolean;
   phase?: string;
   // The inputs an AI answer cites.
   ids: string[];
@@ -66,6 +68,7 @@ const NO_REPLACED_FILTERS = {
   recent: undefined,
   content_warnings: undefined,
   likely_spam: undefined,
+  deleted: undefined,
   phase: undefined,
   ids: undefined,
 };
@@ -99,6 +102,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       recent: isRecentFilter(search.recent) ? search.recent : undefined,
       contentWarnings: search.content_warnings === true,
       likelySpam: search.likely_spam === true,
+      deleted: search.deleted === true,
       phase: search.phase === ALL_PHASES ? undefined : search.phase || phaseId,
       ids: list(search.ids),
     }),
@@ -169,6 +173,9 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       }
       if ('likelySpam' in changes) {
         updates.likely_spam = changes.likelySpam ? 'true' : undefined;
+      }
+      if ('deleted' in changes) {
+        updates.deleted = changes.deleted ? 'true' : undefined;
       }
       if ('ids' in changes) updates.ids = joined(changes.ids ?? []);
       if ('phase' in changes) {

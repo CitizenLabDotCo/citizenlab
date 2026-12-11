@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import IconButton from 'design-system/IconButton';
 import SelectionBar from 'design-system/SelectionBar';
@@ -15,7 +15,6 @@ import { Option } from '../InputManager/OptionList';
 import useTagOptions from '../InputManager/useTagOptions';
 
 import BatchTagMenu from './BatchTagMenu';
-import DeleteResponsesDialog from './DeleteResponsesDialog';
 import messages from './messages';
 
 interface Props {
@@ -41,7 +40,6 @@ const ResponseBatchBar = ({
   onTagsChanged,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const tagOptions = useTagOptions(projectId);
   const { mutate: updateTags } = useUpdateIdeaTags();
   const count = responseIds.length;
@@ -89,54 +87,43 @@ const ResponseBatchBar = ({
   };
 
   return (
-    <>
-      <SelectionBar count={count} onClearSelection={onClear}>
-        {selectAllFailed && (
-          <Text as="span" variant="small" tone="danger" role="alert">
-            {formatMessage(inputManagerMessages.selectAllFailed)}
-          </Text>
-        )}
+    <SelectionBar count={count} onClearSelection={onClear}>
+      {selectAllFailed && (
+        <Text as="span" variant="small" tone="danger" role="alert">
+          {formatMessage(inputManagerMessages.selectAllFailed)}
+        </Text>
+      )}
 
-        <BatchTagMenu
-          label={formatMessage(inputManagerMessages.addTag)}
-          icon="tag-16"
-          tagOptions={tagOptions}
-          onSelect={(tag) => changeTag(tag, 'add')}
-        />
-        <BatchTagMenu
-          label={formatMessage(messages.removeTag)}
-          icon="x-16"
-          tagOptions={tagOptions}
-          onSelect={(tag) => changeTag(tag, 'remove')}
-        />
-
-        {canMarkNotSpam && (
-          <NotSpamButton
-            ideaIds={responseIds}
-            onFeedback={onFeedback}
-            onDone={onClear}
-            isCompact
-          />
-        )}
-
-        <IconButton
-          variant="bordered"
-          icon="trash-2-16"
-          aria-label={formatMessage(inputManagerMessages.deleteTerms, {
-            inputTerm: 'response',
-            count,
-          })}
-          onPress={() => setDeleteDialogOpen(true)}
-        />
-      </SelectionBar>
-
-      <DeleteResponsesDialog
-        count={count}
-        isOpen={deleteDialogOpen}
-        onOpenChange={setDeleteDialogOpen}
-        onConfirm={() => onDelete(responseIds)}
+      <BatchTagMenu
+        label={formatMessage(inputManagerMessages.addTag)}
+        icon="tag-16"
+        tagOptions={tagOptions}
+        onSelect={(tag) => changeTag(tag, 'add')}
       />
-    </>
+      <BatchTagMenu
+        label={formatMessage(messages.removeTag)}
+        icon="x-16"
+        tagOptions={tagOptions}
+        onSelect={(tag) => changeTag(tag, 'remove')}
+      />
+
+      {canMarkNotSpam && (
+        <NotSpamButton
+          ideaIds={responseIds}
+          onFeedback={onFeedback}
+          onDone={onClear}
+          isCompact
+        />
+      )}
+
+      {/* Deleting moves them to the bin, so it needs no confirmation. */}
+      <IconButton
+        variant="bordered"
+        icon="trash-2-16"
+        aria-label={formatMessage(messages.moveToDeleted, { count })}
+        onPress={() => onDelete(responseIds)}
+      />
+    </SelectionBar>
   );
 };
 

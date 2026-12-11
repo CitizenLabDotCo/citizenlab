@@ -22,16 +22,13 @@ export const deleteIdea = (id: string) =>
     action: 'delete',
   });
 
-// All or nothing: when one input can't be deleted, none are.
-export const deleteIdeas = (
-  ids: string[],
-  { keepalive = false }: { keepalive?: boolean } = {}
-) =>
+// All or nothing: when one input can't be deleted, none are. What managers
+// delete goes to the bin when it can, where it can be restored for a while.
+export const deleteIdeas = (ids: string[]) =>
   fetcher({
     path: '/ideas/bulk_destroy',
     action: 'delete',
     body: { ids },
-    keepalive,
   });
 
 // Shared with batch deletes, which refresh once for the whole batch.
@@ -42,6 +39,8 @@ export const invalidateAfterIdeaDelete = (
   queryClient.invalidateQueries({
     queryKey: ideasKeys.lists(),
   });
+  // An input in the bin still opens, showing it is deleted.
+  queryClient.invalidateQueries({ queryKey: ideasKeys.items() });
   queryClient.invalidateQueries({ queryKey: ideaMarkersKeys.lists() });
   queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.all() });
   queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.items() });
