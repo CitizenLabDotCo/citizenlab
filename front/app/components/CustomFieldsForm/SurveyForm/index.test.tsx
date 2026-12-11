@@ -168,11 +168,13 @@ const customFields = [
   },
 ];
 
-let mockCustomFieldsQuery: { data?: typeof customFields; isLoading: boolean } =
-  {
-    data: customFields,
-    isLoading: false,
-  };
+let mockCustomFieldsQuery: {
+  data?: Record<string, unknown>[];
+  isLoading: boolean;
+} = {
+  data: customFields,
+  isLoading: false,
+};
 
 jest.mock(
   'api/custom_fields/useCustomFields',
@@ -283,7 +285,11 @@ describe('SurveyForm — anonymous multi-page persistence', () => {
     );
   });
 
-  const renderWithDropdown = (inputType: string) => {
+  const renderWithDropdown = (
+    inputType: string,
+    maximum?: number,
+    minimum?: number
+  ) => {
     mockCustomFieldsQuery = {
       data: [
         customFields[0],
@@ -292,6 +298,8 @@ describe('SurveyForm — anonymous multi-page persistence', () => {
           input_type: inputType,
           required: false,
           dropdown_layout: true,
+          maximum_select_count: maximum,
+          minimum_select_count: minimum,
           options: Array.from(
             { length: SEARCHABLE_OPTION_COUNT },
             (_, index) => ({
@@ -302,7 +310,7 @@ describe('SurveyForm — anonymous multi-page persistence', () => {
           ),
         },
         ...customFields.slice(2),
-      ] as typeof customFields,
+      ],
       isLoading: false,
     };
 
@@ -330,6 +338,30 @@ describe('SurveyForm — anonymous multi-page persistence', () => {
       expect(screen.queryByText(/Question Two/i)).not.toBeInTheDocument();
     }
   );
+
+  it('does not show the minimum error while choosing in a dropdown', async () => {
+    const user = userEvent.setup();
+    renderWithDropdown('multiselect', undefined, 2);
+
+    await user.click(screen.getByRole('combobox'));
+    await user.click(screen.getByRole('option', { name: 'Option 1' }));
+
+    expect(screen.queryByTestId('error-message')).not.toBeInTheDocument();
+  });
+
+  it('locks the other multiselect dropdown options at the maximum', async () => {
+    const user = userEvent.setup();
+    renderWithDropdown('multiselect', 1);
+
+    await user.click(screen.getByRole('combobox'));
+    await user.click(screen.getByRole('option', { name: 'Option 1' }));
+    await user.click(screen.getByRole('combobox'));
+
+    expect(screen.getByRole('option', { name: 'Option 2' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+  });
 
   // A search that matches nothing leaves the dropdown with no option to pick,
   // so it does nothing with the Enter it is given.
@@ -362,7 +394,7 @@ describe('SurveyForm — anonymous multi-page persistence', () => {
           maximum: 5,
         },
         ...customFields.slice(2),
-      ] as typeof customFields,
+      ],
       isLoading: false,
     };
 
@@ -401,11 +433,10 @@ describe('SurveyForm — image choice over-selection', () => {
     mockCustomFieldsQuery = { data: customFields, isLoading: false };
   });
 
-  // The maximum is only enforced by validation, and the error is rendered after
-  // the tile grid. After Next, the respondent has to be able to see what is
-  // wrong. Any fix is fine: blocking the extra selection, putting the error
-  // above the grid, or scrolling or focusing to the error on a failed submit.
-  it('lets the respondent see why Next did not continue', async () => {
+  // The error for too many choices renders below the tile grid, out of sight
+  // on a long grid. Locking the other tiles at the maximum means it can't
+  // happen.
+  it('locks the other tiles at the maximum, so Next can continue', async () => {
     const user = userEvent.setup();
     mockCustomFieldsQuery = {
       data: [
@@ -422,7 +453,7 @@ describe('SurveyForm — image choice over-selection', () => {
           })),
         },
         ...customFields.slice(2),
-      ] as typeof customFields,
+      ],
       isLoading: false,
     };
 
@@ -439,45 +470,25 @@ describe('SurveyForm — image choice over-selection', () => {
     await user.click(checkboxes[1]);
     await user.click(checkboxes[2]);
 
-    // Selecting past the maximum is blocked: nothing is wrong to show.
-    const selectedCount = checkboxes.filter(
-      (checkbox) => checkbox instanceof HTMLInputElement && checkbox.checked
-    ).length;
-    if (selectedCount <= 2) return;
+    expect(checkboxes[2]).not.toBeChecked();
+    expect(checkboxes[2]).toBeDisabled();
+    expect(checkboxes[3]).toBeDisabled();
+    expect(screen.queryByTestId('error-message')).not.toBeInTheDocument();
 
-    // Let the validation of the selection settle. Only what happens after Next
-    // counts, because Next scrolls the page back to the top.
-    await screen.findByTestId('error-message');
-    jest.mocked(Element.prototype.scrollIntoView).mockClear();
     await user.click(screen.getByRole('button', { name: /next/i }));
 
-    // The over-selection is still there, so Next must not have moved on.
-    expect(screen.queryByText(/Question Two/i)).not.toBeInTheDocument();
-    const error = screen.getByTestId('error-message');
-
-    const errorIsAboveGrid = !!(
-      checkboxes[0].compareDocumentPosition(error) &
-      Node.DOCUMENT_POSITION_PRECEDING
-    );
-    const scrolledToError = jest
-      .mocked(Element.prototype.scrollIntoView)
-      .mock.contexts.some(
-        (element) =>
-          element instanceof Node &&
-          (element.contains(error) || error.contains(element))
-      );
-    const focusedOnErrorOrField =
-      error.contains(document.activeElement) ||
-      checkboxes.some((checkbox) => checkbox === document.activeElement);
-
-    expect(errorIsAboveGrid || scrolledToError || focusedOnErrorOrField).toBe(
-      true
-    );
+    expect(await screen.findByText(/Question Two/i)).toBeInTheDocument();
   });
 });
 
 describe('SurveyForm — scrolling to an invalid answer', () => {
-  const renderWithImageQuestion = (maximum: number) => {
+  const renderWithImageQuestion = ({
+    minimum,
+    maximum,
+  }: {
+    minimum?: number;
+    maximum?: number;
+  }) => {
     mockCustomFieldsQuery = {
       data: [
         customFields[0],
@@ -494,6 +505,7 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
           key: 'question_image',
           input_type: 'multiselect_image',
           required: false,
+          minimum_select_count: minimum,
           maximum_select_count: maximum,
           options: ['a', 'b', 'c'].map((key) => ({
             id: `option-${key}`,
@@ -502,7 +514,7 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
           })),
         },
         ...customFields.slice(2),
-      ] as typeof customFields,
+      ],
       isLoading: false,
     };
 
@@ -516,43 +528,67 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
   };
 
   // Scrolling to the whole question could leave an error below a tall grid
-  // out of sight, so the scroll has to target the error element.
+  // out of sight, so the last scroll, the one the page ends on, has to target
+  // the error.
   const expectScrolledToError = () => {
     const error = screen.getByTestId('error-message');
-    expect(
-      jest
-        .mocked(Element.prototype.scrollIntoView)
-        .mock.contexts.some((element) => element === error)
-    ).toBe(true);
+    const lastScrolled = jest
+      .mocked(Element.prototype.scrollIntoView)
+      .mock.contexts.at(-1);
+    expect(lastScrolled instanceof Node && error.contains(lastScrolled)).toBe(
+      true
+    );
     expect(screen.queryByText(/Question Two/i)).not.toBeInTheDocument();
   };
 
-  const overSelect = async (user: ReturnType<typeof userEvent.setup>) => {
+  // The minimum is only checked on Next, so picking too few shows no error yet.
+  const selectTooFew = async (user: ReturnType<typeof userEvent.setup>) => {
     const checkboxes = await screen.findAllByRole('checkbox');
     await user.click(checkboxes[0]);
-    await user.click(checkboxes[1]);
-    await screen.findByTestId('error-message');
+    expect(screen.queryByTestId('error-message')).not.toBeInTheDocument();
     jest.mocked(Element.prototype.scrollIntoView).mockClear();
   };
 
+  it('does not show or scroll to the minimum error while choosing', async () => {
+    const user = userEvent.setup();
+    renderWithImageQuestion({ minimum: 2 });
+    await selectTooFew(user);
+
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('clears the minimum error as soon as enough options are picked', async () => {
+    const user = userEvent.setup();
+    renderWithImageQuestion({ minimum: 2 });
+    await selectTooFew(user);
+    await user.click(screen.getByRole('button', { name: /next/i }));
+    await screen.findByTestId('error-message');
+
+    await user.click(screen.getAllByRole('checkbox')[1]);
+
+    await waitFor(() =>
+      expect(screen.queryByTestId('error-message')).not.toBeInTheDocument()
+    );
+  });
+
   it('scrolls to the error when Next fails validation', async () => {
     const user = userEvent.setup();
-    renderWithImageQuestion(1);
-    await overSelect(user);
+    renderWithImageQuestion({ minimum: 2 });
+    await selectTooFew(user);
 
     await user.click(screen.getByRole('button', { name: /next/i }));
 
-    expectScrolledToError();
+    await waitFor(() => expectScrolledToError());
   });
 
   it('scrolls to the error when Enter in a text question fails validation', async () => {
     const user = userEvent.setup();
-    renderWithImageQuestion(1);
-    await overSelect(user);
+    renderWithImageQuestion({ minimum: 2 });
+    await selectTooFew(user);
 
     await user.type(screen.getByLabelText(/Text Question/i), '{Enter}');
 
-    expectScrolledToError();
+    await waitFor(() => expectScrolledToError());
   });
 
   it.each(['select', 'multiselect'])(
@@ -573,7 +609,7 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
             })),
           },
           ...customFields.slice(2),
-        ] as typeof customFields,
+        ],
         isLoading: false,
       };
       render(
@@ -592,11 +628,12 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
 
       await user.click(screen.getByRole('button', { name: /next/i }));
 
-      expectScrolledToError();
+      await waitFor(() => expectScrolledToError());
+      expect(screen.getByRole('textbox')).toHaveFocus();
     }
   );
 
-  it('scrolls to the question when an error only appears on submit', async () => {
+  it('scrolls to an error that only appears on submit', async () => {
     const user = userEvent.setup();
     mockCustomFieldsQuery = { data: customFields, isLoading: false };
     render(
@@ -611,18 +648,89 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
 
     await user.click(screen.getByRole('button', { name: /next/i }));
 
-    const questionEl = document.querySelector('[data-question-id="q1"]');
-    expect(
-      jest
+    await waitFor(() => expectScrolledToError());
+  });
+
+  // Every new error scrolls itself into view, in page order, so without the
+  // page's own scroll the last one would win.
+  it('ends on the first invalid question when several fail', async () => {
+    const user = userEvent.setup();
+    mockCustomFieldsQuery = {
+      data: [
+        customFields[0],
+        customFields[1],
+        {
+          ...customFields[1],
+          id: 'q-image',
+          key: 'question_image',
+          title_multiloc: { en: 'Image Question' },
+          input_type: 'multiselect_image',
+          required: false,
+          minimum_select_count: 2,
+          options: ['a', 'b', 'c'].map((key) => ({
+            id: `option-${key}`,
+            key,
+            title_multiloc: { en: `Option ${key}` },
+          })),
+        },
+        ...customFields.slice(2),
+      ],
+      isLoading: false,
+    };
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+    await user.click((await screen.findAllByRole('checkbox'))[0]);
+    jest.mocked(Element.prototype.scrollIntoView).mockClear();
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+
+    await waitFor(() =>
+      expect(screen.getAllByTestId('error-message')).toHaveLength(2)
+    );
+    const firstError = document.querySelector(
+      '[data-question-id="q1"] [data-testid="error-message"]'
+    );
+    await waitFor(() => {
+      const lastScrolled = jest
         .mocked(Element.prototype.scrollIntoView)
-        .mock.contexts.some((element) => element === questionEl)
-    ).toBe(true);
-    expect(screen.queryByText(/Question Two/i)).not.toBeInTheDocument();
+        .mock.contexts.at(-1);
+      expect(lastScrolled).toBe(firstError);
+    });
+  });
+
+  // The rating field renders a hidden input before its slider.
+  it('focuses the slider of a required rating question', async () => {
+    const user = userEvent.setup();
+    mockCustomFieldsQuery = {
+      data: [
+        customFields[0],
+        { ...customFields[1], input_type: 'rating', maximum: 5 },
+        ...customFields.slice(2),
+      ],
+      isLoading: false,
+    };
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+    await screen.findByRole('slider');
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+
+    await waitFor(() => expect(screen.getByRole('slider')).toHaveFocus());
   });
 
   it('still moves on when the selection is within the maximum', async () => {
     const user = userEvent.setup();
-    renderWithImageQuestion(2);
+    renderWithImageQuestion({ maximum: 2 });
     const checkboxes = await screen.findAllByRole('checkbox');
     await user.click(checkboxes[0]);
     await user.click(checkboxes[1]);

@@ -14,23 +14,26 @@ import { CLError, IOption, RHFErrors } from 'typings';
 
 import Error, { TFieldName } from 'components/UI/Error';
 
+import { isOptionLocked, toggleSelection } from 'utils/selectionLimit';
+
 interface Props extends Omit<SelectProps, 'onChange'> {
   name: string;
   options: IOption[];
   scrollErrorIntoView?: boolean;
   title: string;
+  maxSelections?: number;
   'aria-required'?: boolean;
 }
 
-const StyledBox = styled(Box)<{ selected: boolean; $disabled?: boolean }>`
+const StyledBox = styled(Box)<{ selected: boolean; disabled?: boolean }>`
   cursor: pointer;
   &:hover {
     box-shadow: 0 0 0 1px
       ${({ selected }) => (selected ? 'undefined' : colors.borderDark)};
   }
 
-  ${({ $disabled }) =>
-    $disabled &&
+  ${({ disabled }) =>
+    disabled &&
     `
     background-color: ${colors.grey100};
 
@@ -50,6 +53,7 @@ const CheckboxMultiSelect = ({
   options,
   scrollErrorIntoView,
   disabled,
+  maxSelections,
   'aria-required': ariaRequired,
 }: Props) => {
   const {
@@ -86,58 +90,69 @@ const CheckboxMultiSelect = ({
               aria-invalid={fieldState.error ? true : undefined}
               aria-describedby={ariaDescribedBy}
             >
-              {options.map((option, index) => (
-                <StyledBox
-                  mb="12px"
-                  border={
-                    checkedOptions.includes(option.value)
-                      ? `2px solid ${
-                          disabled ? colors.grey400 : theme.colors.tenantPrimary
-                        }`
-                      : `1px solid ${
-                          disabled ? colors.grey400 : theme.colors.borderDark
-                        }`
-                  }
-                  key={option.value}
-                  borderRadius="3px"
-                  selected={checkedOptions.includes(option.value)}
-                  $disabled={disabled}
-                >
-                  <CheckboxWithLabel
-                    size="20px"
-                    padding="18px 20px 18px 20px"
-                    checkedColor={'tenantPrimary'}
-                    label={
-                      <Text m="0px" color="black">
-                        {option.label}
-                      </Text>
-                    }
-                    ariaLabel={option.label}
-                    checked={checkedOptions.includes(option.value)}
-                    usePrimaryBorder={false}
-                    disabled={disabled}
-                    setRef={index === 0 ? (el) => ref(el) : undefined}
-                    ariaInvalid={!!fieldState.error}
-                    ariaDescribedBy={ariaDescribedBy}
-                    onChange={() => {
-                      // Checkbox still calls onChange on click when disabled
-                      if (disabled) return;
+              {options.map((option, index) => {
+                const optionDisabled =
+                  disabled ||
+                  isOptionLocked(checkedOptions, option.value, maxSelections);
 
-                      if (checkedOptions.includes(option.value)) {
+                return (
+                  <StyledBox
+                    mb="12px"
+                    border={
+                      checkedOptions.includes(option.value)
+                        ? `2px solid ${
+                            optionDisabled
+                              ? colors.grey400
+                              : theme.colors.tenantPrimary
+                          }`
+                        : `1px solid ${
+                            optionDisabled
+                              ? colors.grey400
+                              : theme.colors.borderDark
+                          }`
+                    }
+                    key={option.value}
+                    borderRadius="3px"
+                    selected={checkedOptions.includes(option.value)}
+                    disabled={optionDisabled}
+                  >
+                    <CheckboxWithLabel
+                      size="20px"
+                      padding="18px 20px 18px 20px"
+                      checkedColor={'tenantPrimary'}
+                      label={
+                        <Text m="0px" color="black">
+                          {option.label}
+                        </Text>
+                      }
+                      ariaLabel={option.label}
+                      checked={checkedOptions.includes(option.value)}
+                      usePrimaryBorder={false}
+                      disabled={optionDisabled}
+                      setRef={index === 0 ? (el) => ref(el) : undefined}
+                      ariaInvalid={!!fieldState.error}
+                      ariaDescribedBy={ariaDescribedBy}
+                      onChange={() => {
+                        // Checkbox still calls onChange on click when disabled
+                        if (optionDisabled) return;
+
                         setValue(
                           name,
-                          checkedOptions.filter(
-                            (value: string) => value !== option.value
+                          toggleSelection(
+                            checkedOptions,
+                            option.value,
+                            maxSelections
                           )
                         );
-                      } else {
-                        setValue(name, [...checkedOptions, option.value]);
-                      }
-                      trigger(name);
-                    }}
-                  />
-                </StyledBox>
-              ))}
+                        // Only clear an error that is already shown. A minimum
+                        // checked on every click would show an error, and
+                        // scroll to it, while people are choosing.
+                        if (errors) trigger(name);
+                      }}
+                    />
+                  </StyledBox>
+                );
+              })}
             </Box>
           );
         }}

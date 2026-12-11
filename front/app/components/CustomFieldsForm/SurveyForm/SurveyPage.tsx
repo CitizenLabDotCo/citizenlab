@@ -53,6 +53,39 @@ const StyledForm = styled.form`
   height: 100%;
 `;
 
+type QuestionTarget = {
+  questionId: string;
+  // The name of the control to focus, when it isn't the question's first one.
+  controlName?: string;
+};
+
+// Hidden inputs can't take focus: the rating field renders one before its
+// slider.
+const FOCUSABLE =
+  'input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
+// Takes the respondent to a question: focuses its control and scrolls its
+// error into view, or the question itself when it shows no error. The
+// question can be taller than the screen, so the error is the better target.
+const goToQuestion = ({ questionId, controlName }: QuestionTarget) => {
+  const questionEl = document.querySelector(
+    `[data-question-id="${questionId}"]`
+  );
+  if (!questionEl) return;
+
+  const control =
+    (controlName &&
+      questionEl.querySelector<HTMLElement>(`[name="${controlName}"]`)) ||
+    questionEl.querySelector<HTMLElement>(FOCUSABLE);
+  control?.focus({ preventScroll: true });
+
+  const errorEl = questionEl.querySelector('[data-testid="error-message"]');
+  (errorEl ?? questionEl).scrollIntoView({
+    behavior: 'smooth',
+    block: 'center',
+  });
+};
+
 type SurveyPage = {
   page: IFlatCustomField;
   pages: Pages;
@@ -125,6 +158,9 @@ const SurveyPage = ({
   const { methods, setShowFormFeedback, showFormFeedback } = usePageForm({
     pageQuestions,
     defaultValues,
+    // Its focus would scroll the page to the first field that takes focus,
+    // away from the first error, which goToQuestion handles.
+    shouldFocusError: false,
   });
 
   // Map logic
@@ -238,8 +274,12 @@ const SurveyPage = ({
   });
 
   // Next scrolls the page to the top, so an error further down (e.g. below a
-  // long image grid) would stay out of sight without this. Scroll to the error
-  // itself, as the question can be taller than the viewport.
+  // long image grid) would stay out of sight without this. The errors aren't
+  // rendered yet when the submit fails, so the scroll waits for the render
+  // that shows them.
+  const invalidTargetRef = useRef<QuestionTarget>();
+  const { submitCount } = methods.formState;
+
   const handleInvalidSubmit = (errors: FieldErrors<FormValues>) => {
     // Select questions also validate the text of their 'Other' option.
     const firstInvalid = pageQuestions.find(
@@ -247,24 +287,25 @@ const SurveyPage = ({
     );
     if (!firstInvalid) return;
 
-    const questionEl = document.querySelector(
-      `[data-question-id="${firstInvalid.id}"]`
-    );
-    if (!questionEl) return;
-
-    questionEl
-      .querySelector<HTMLElement>(
-        'input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      )
-      ?.focus({ preventScroll: true });
-
-    const errorEl = questionEl.querySelector('[data-testid="error-message"]');
-    if (errorEl) {
-      errorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-      questionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    invalidTargetRef.current = {
+      questionId: firstInvalid.id,
+      // When only the 'Other' text is wrong, that box is what needs filling.
+      controlName:
+        firstInvalid.key in errors ? undefined : `${firstInvalid.key}_other`,
+    };
   };
+
+  // Each new error scrolls itself into view when it mounts, and the last one
+  // would win. Waiting a frame puts this scroll after all of them, so the page
+  // ends on the first invalid question. Effects alone aren't enough: in
+  // development, Strict Mode runs the errors' effects again after this one.
+  useEffect(() => {
+    const target = invalidTargetRef.current;
+    if (!target) return;
+    invalidTargetRef.current = undefined;
+    const frame = requestAnimationFrame(() => goToQuestion(target));
+    return () => cancelAnimationFrame(frame);
+  }, [submitCount]);
 
   const handleNextAndSubmit = () => {
     pageRef.current?.scrollTo(0, 0);
@@ -296,16 +337,7 @@ const SurveyPage = ({
 
     // Focus the user back to the first unanswered question on the page
     if (firstUnanswered) {
-      const questionEl = document.querySelector(
-        `[data-question-id="${firstUnanswered.id}"]`
-      );
-      if (questionEl) {
-        const focusable = questionEl.querySelector<HTMLElement>(
-          'input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        focusable?.focus();
-        questionEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      goToQuestion({ questionId: firstUnanswered.id });
     }
   };
 

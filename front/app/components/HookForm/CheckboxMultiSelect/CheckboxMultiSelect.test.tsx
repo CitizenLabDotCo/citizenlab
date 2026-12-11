@@ -8,7 +8,13 @@ import CheckboxMultiSelect from '.';
 
 const onSubmit = jest.fn();
 
-const Form = ({ disabled }: { disabled?: boolean }) => {
+const Form = ({
+  disabled,
+  maxSelections,
+}: {
+  disabled?: boolean;
+  maxSelections?: number;
+}) => {
   const methods = useForm({ defaultValues: { multiSelect: ['1'] } });
 
   return (
@@ -20,8 +26,10 @@ const Form = ({ disabled }: { disabled?: boolean }) => {
           options={[
             { label: 'Option 1', value: '1' },
             { label: 'Option 2', value: '2' },
+            { label: 'Option 3', value: '3' },
           ]}
           disabled={disabled}
+          maxSelections={maxSelections}
         />
         <button type="submit">Submit</button>
       </form>
@@ -69,6 +77,32 @@ describe('CheckboxMultiSelect', () => {
 
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({ multiSelect: ['1', '2'] })
+    );
+  });
+
+  it('locks the other options once the maximum is reached', async () => {
+    render(<Form maxSelections={2} />);
+
+    fireEvent.click(screen.getAllByTestId('check-mark-background')[1]);
+
+    expect(screen.getAllByRole('checkbox')[2]).toBeDisabled();
+
+    fireEvent.click(screen.getAllByTestId('check-mark-background')[2]);
+    fireEvent.click(screen.getByText(/submit/i));
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ multiSelect: ['1', '2'] })
+    );
+  });
+
+  it('replaces the pick at a maximum of 1', async () => {
+    render(<Form maxSelections={1} />);
+
+    fireEvent.click(screen.getAllByTestId('check-mark-background')[1]);
+    fireEvent.click(screen.getByText(/submit/i));
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ multiSelect: ['2'] })
     );
   });
 });

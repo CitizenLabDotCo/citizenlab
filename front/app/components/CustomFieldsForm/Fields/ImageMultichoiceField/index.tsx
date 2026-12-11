@@ -21,14 +21,24 @@ import Error, { TFieldName } from 'components/UI/Error';
 import FullscreenImage from 'components/UI/FullscreenImage';
 
 import { useIntl } from 'utils/cl-intl';
+import { isOptionLocked, toggleSelection } from 'utils/selectionLimit';
 
 import messages from '../../messages';
 import { extractOptions } from '../../util';
 
 import emptyImageFile from './emptyImage.png';
 
-const HoverBox = styled(Box)<{ selected: boolean; disabled?: boolean }>`
+const HoverBox = styled(Box)<{
+  selected: boolean;
+  disabled?: boolean;
+  locked?: boolean;
+}>`
   cursor: pointer;
+
+  img {
+    transition: opacity 0.2s;
+  }
+
   &:hover {
     box-shadow: 0 0 0 1px
       ${({ selected }) => (selected ? 'undefined' : colors.borderDark)};
@@ -46,6 +56,14 @@ const HoverBox = styled(Box)<{ selected: boolean; disabled?: boolean }>`
     /* The checkbox shows not-allowed when disabled */
     .disabled {
       cursor: default;
+    }
+  `}
+
+  ${({ locked }) =>
+    locked &&
+    `
+    img {
+      opacity: 0.5;
     }
   `}
 `;
@@ -95,26 +113,22 @@ const ImageMultichoiceField = ({
   const validationError = errors?.message;
   const apiError = errors?.error && ([errors] as CLError[]);
 
+  const selected: string[] = value || [];
+  const maxSelections = question.maximum_select_count;
+  const isTileDisabled = (optionValue?: string) =>
+    disabled || isOptionLocked(selected, optionValue, maxSelections);
+
   const onChange = (option) => {
     // Checkbox still calls onChange on click when disabled
-    if (disabled) return;
+    if (isTileDisabled(option.value)) return;
 
-    if (value?.includes(option.value)) {
-      setValue(
-        name,
-        value.filter((v: string) => v !== option.value),
-        {
-          shouldDirty: true,
-          shouldTouch: true,
-        }
-      );
-    } else {
-      setValue(name, [...(value || []), option.value], {
-        shouldDirty: true,
-        shouldTouch: true,
-      });
-    }
-    trigger(name);
+    setValue(name, toggleSelection(selected, option.value, maxSelections), {
+      shouldDirty: true,
+      shouldTouch: true,
+    });
+    // Only clear an error that is already shown. A minimum checked on every
+    // click would show an error, and scroll to it, while people are choosing.
+    if (errors) trigger(name);
   };
 
   return (
@@ -126,6 +140,11 @@ const ImageMultichoiceField = ({
           return (
             <StyledGrid isSmallerThanPhone={isSmallerThanPhone}>
               {options.map((option, index: number) => {
+                const tileDisabled = isTileDisabled(option.value);
+                // Only fade the tiles the limit locks. A disabled field also
+                // shows submitted answers, which should keep their colours.
+                const tileLocked = !disabled && tileDisabled;
+
                 return (
                   <HoverBox
                     key={option.value}
@@ -133,21 +152,24 @@ const ImageMultichoiceField = ({
                     border={
                       value?.includes(option.value)
                         ? `2px solid ${
-                            disabled
+                            tileDisabled
                               ? colors.grey400
                               : theme.colors.tenantPrimary
                           }`
                         : `1px solid ${
-                            disabled ? colors.grey400 : theme.colors.borderDark
+                            tileDisabled
+                              ? colors.grey400
+                              : theme.colors.borderDark
                           }`
                     }
                     selected={value?.includes(option.value)}
-                    disabled={disabled}
+                    disabled={tileDisabled}
+                    locked={tileLocked}
                   >
                     <Box
                       as="label"
                       htmlFor={`${name}-checkbox-${index}`}
-                      style={{ cursor: disabled ? 'default' : 'pointer' }}
+                      style={{ cursor: tileDisabled ? 'default' : 'pointer' }}
                     >
                       <Box p="16px" pb="0">
                         {option.value === 'other' ? (
@@ -178,8 +200,8 @@ const ImageMultichoiceField = ({
                           id={`${name}-checkbox-${index}`}
                           data-cy="e2e-image-multichoice-control-checkbox"
                           onChange={() => onChange(option)}
-                          checked={value?.includes(option.value)}
-                          disabled={disabled}
+                          checked={!!value?.includes(option.value)}
+                          disabled={tileDisabled}
                           mr="8px"
                         />
                         <Text color="textPrimary" m="0">

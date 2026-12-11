@@ -54,7 +54,10 @@ const MultipleSelect = ({ name, scrollErrorIntoView, ...rest }: Props) => {
                     shouldDirty: true,
                   }
                 );
-                trigger(name);
+                // Only clear an error that is already shown. A minimum
+                // checked on every change would show an error, and scroll to
+                // it, while people are choosing.
+                if (errors) trigger(name);
               }}
             />
           );

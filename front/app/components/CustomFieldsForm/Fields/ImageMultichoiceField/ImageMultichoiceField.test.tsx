@@ -31,14 +31,15 @@ const question: IFlatCustomField = {
 
 const renderComponent = (
   defaultValues: Record<string, unknown>,
-  disabled = false
+  disabled = false,
+  field = question
 ) => {
   const Wrapper = () => {
     const methods = useForm({ defaultValues });
 
     return (
       <FormProvider {...methods}>
-        <ImageMultichoiceField question={question} disabled={disabled} />
+        <ImageMultichoiceField question={field} disabled={disabled} />
       </FormProvider>
     );
   };
@@ -66,5 +67,64 @@ describe('ImageMultichoiceField', () => {
     expect(cobbles).toBeChecked();
     expect(grass).not.toBeChecked();
     expect(grass).toBeDisabled();
+  });
+
+  describe('with a maximum', () => {
+    const limited = (maximum: number): IFlatCustomField => ({
+      ...question,
+      select_count_enabled: true,
+      maximum_select_count: maximum,
+      options: [
+        ...(question.options ?? []),
+        { key: 'gravel', title_multiloc: { en: 'Gravel' } },
+      ],
+    });
+
+    it('locks the other tiles once the maximum is reached', async () => {
+      renderComponent({ [question.key]: ['cobbles'] }, false, limited(2));
+      const [, grass, gravel] = screen.getAllByRole('checkbox');
+
+      await userEvent.click(grass);
+      await userEvent.click(gravel);
+
+      expect(gravel).toBeDisabled();
+      expect(gravel).not.toBeChecked();
+    });
+
+    it('unlocks the tiles when one is taken off', async () => {
+      renderComponent(
+        { [question.key]: ['cobbles', 'grass'] },
+        false,
+        limited(2)
+      );
+      const [cobbles, , gravel] = screen.getAllByRole('checkbox');
+
+      await userEvent.click(cobbles);
+
+      expect(gravel).toBeEnabled();
+    });
+
+    it('replaces the pick at a maximum of 1', async () => {
+      renderComponent({ [question.key]: ['cobbles'] }, false, limited(1));
+      const [cobbles, grass] = screen.getAllByRole('checkbox');
+
+      await userEvent.click(grass);
+
+      expect(cobbles).not.toBeChecked();
+      expect(grass).toBeChecked();
+    });
+
+    it('lets an answer saved over the maximum come back under it', async () => {
+      renderComponent(
+        { [question.key]: ['cobbles', 'grass', 'gravel'] },
+        false,
+        limited(2)
+      );
+      const [, , gravel] = screen.getAllByRole('checkbox');
+
+      await userEvent.click(gravel);
+
+      expect(gravel).not.toBeChecked();
+    });
   });
 });

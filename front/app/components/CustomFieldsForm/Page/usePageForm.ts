@@ -17,10 +17,12 @@ const usePageForm = ({
   pageQuestions,
   defaultValues,
   otherTextOptional,
+  shouldFocusError = true,
 }: {
   pageQuestions: IFlatCustomField[];
   defaultValues?: FormValues;
   otherTextOptional?: boolean;
+  shouldFocusError?: boolean;
 }) => {
   const [showFormFeedback, setShowFormFeedback] = useState(false);
   const { formatMessage } = useIntl();
@@ -36,7 +38,7 @@ const usePageForm = ({
     mode: 'onBlur',
     resolver: yupResolver(schema),
     defaultValues,
-    shouldFocusError: true,
+    shouldFocusError,
   });
 
   return {
