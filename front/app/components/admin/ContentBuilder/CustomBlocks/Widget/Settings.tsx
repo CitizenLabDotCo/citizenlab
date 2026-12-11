@@ -66,8 +66,7 @@ const Settings = () => {
   const tabName = (value: string) => `${value}-${blockId}`;
 
   const values = catalogueValues(schema, catalogue, config ?? {});
-  // The title the chart itself shows, so the panel and the chart carry one name.
-  // A block with no title of its own falls back to the name it is listed under.
+  // The title the chart shows, so the panel and the chart carry one name.
   const chartTitle = isMultiloc(values.title) ? localize(values.title) : '';
 
   return (

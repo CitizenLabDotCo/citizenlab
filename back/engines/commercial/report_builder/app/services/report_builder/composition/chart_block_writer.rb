@@ -38,8 +38,7 @@ module ReportBuilder
       EXPLANATION_PARTS = %w[included calculation caveat].freeze
       REQUIRED_EXPLANATION_PARTS = %w[included calculation].freeze
 
-      # What an explanation written from the query looks like, as opposed to one
-      # written for the admin: identifiers, SQL and the vocabulary of the schema.
+      # Wording that shows an explanation was written from the query.
       EXPLANATION_JARGON = {
         /\b[a-z]+(?:_[a-z0-9]+)+\b/ => 'a table, column or code name',
         /\b(?:SELECT|JOIN|GROUP BY|WHERE|COUNT\(|NULL)\b/ => 'SQL',
@@ -47,7 +46,6 @@ module ReportBuilder
         /\b(?:distinct|deduplicat\w*|rows?|inputs?)\b/i => 'database wording'
       }.freeze
 
-      # Two short sentences a part, with some room.
       MAX_EXPLANATION_PART_CHARS = 320
 
       # `x-multiloc` marks a string field whose value is a multiloc object, so the
@@ -96,8 +94,7 @@ module ReportBuilder
         # proves the same thing without paying for a translation that is thrown away.
         built = build!(source, schema, { locale => catalogue }, in_source_locale(parts), locales: [locale])
 
-        # The name the builder lists the chart under is the title the chart shows,
-        # so an admin never has to match two names for one chart.
+        # Named after the chart's own title, so an admin sees one name.
         title_multiloc, catalogues, explanation_multilocs =
           localize(catalogue['title'].presence || title.to_s.strip.presence || 'Chart', catalogue, parts)
 
@@ -319,8 +316,6 @@ module ReportBuilder
         parts
       end
 
-      # The explanation is the only part of a chart an admin reads to trust it, and
-      # nothing else checks its wording.
       def reject_jargon!(parts)
         problems = parts.flat_map do |name, text|
           found = EXPLANATION_JARGON.filter_map do |pattern, kind|

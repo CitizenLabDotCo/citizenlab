@@ -3,11 +3,10 @@ interface MeasuredBox {
   width: number;
   height: number;
   dataElements?: number;
-  // Marks with a size: a bar of zero is in the DOM and shows nothing.
+  // A bar of zero is in the DOM and shows nothing.
   drawnDataElements?: number;
-  // Labels that print a missing value, such as "undefined (NaN%)".
+  // Such as "undefined (NaN%)".
   brokenLabels?: string[];
-  // Labels that reach outside the chart, where the page cuts them off.
   clippedLabels?: string[];
 }
 

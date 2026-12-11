@@ -129,8 +129,6 @@ describe ReportBuilder::Composition::Translator do
     end
   end
 
-  # A translated quote is no longer what the participant wrote, and nothing on the
-  # page would say so.
   it 'asks for quotes to be kept in the words they were written in' do
     translator.call('t0' => 'A resident wrote “too loud”.')
 

@@ -2,20 +2,15 @@
 
 module ReportBuilder
   module Composition
-    # Finds the quotes in a piece of report text that are not in the project's data.
+    # Finds the quotes in report text that are not in the project's data.
     #
-    # A quote is the one thing in a report a reader takes as somebody's exact words,
-    # and nothing else holds the model to that: a quote that was tidied, extended or
-    # written from memory reads exactly like a real one.
-    #
-    # Words are compared, not characters: case, punctuation, markup and the kind of
-    # apostrophe differ between what was stored and what is quoted without the quote
-    # being any less exact.
+    # Compares words, not characters: case, punctuation, markup and the kind of
+    # apostrophe may differ without the quote being less exact.
     class QuoteCheck
-      # Shorter passages in quotation marks are names and phrases, not testimony.
+      # Shorter passages in quotation marks are names and phrases.
       MIN_WORDS = 5
 
-      # A part of a quote this short, between two cuts, proves nothing either way.
+      # A shorter part between two cuts proves nothing.
       MIN_FRAGMENT_WORDS = 3
 
       QUOTED = /“([^”]+)”|„([^“”]+)[“”]|«([^»]+)»|"([^"]+)"/
@@ -26,13 +21,11 @@ module ReportBuilder
         @allowed = []
       end
 
-      # Text that may be quoted although no participant wrote it: what the admin
-      # typed, what the report already says.
+      # Text that may be quoted although no participant wrote it.
       def allow(text)
         @allowed << normalize(text)
       end
 
-      # @param texts [Array<String>] plain report text.
       # @return [Array<String>] the quotes that are not in the data word for word.
       def unverified(texts)
         texts.flat_map { |text| quotes_in(text) }.uniq.reject { |quote| found?(quote) }
@@ -60,8 +53,7 @@ module ReportBuilder
         ReportText.plain(text).unicode_normalize(:nfkc).downcase.gsub(/[^[:alnum:]]+/, ' ').strip
       end
 
-      # Everything a report may quote from: what participants and the organisation
-      # wrote in this project. Read once, since a run patches the report many times.
+      # Read once: a run patches the report many times.
       def corpus
         @corpus ||= normalize(sources.join(' | '))
       end
@@ -84,7 +76,6 @@ module ReportBuilder
         ].flat_map { |value| ReportText.strings(value) }
       end
 
-      # Question and option wording: a report quotes the question it reports on.
       def form_texts(phases)
         forms = CustomForm.where(participation_context: [@project, *phases])
         fields = CustomField.where(resource_id: forms.select(:id))

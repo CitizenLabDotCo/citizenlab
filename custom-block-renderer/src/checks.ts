@@ -78,9 +78,7 @@ export const runChecks = (
   }
 
   if (harness.metrics.charts.length > 0) {
-    // Marks that are all zero wide or high: the query ran and every value it
-    // returned is zero or is not a number, which a filter on a value the data
-    // does not hold produces.
+    // Bars of zero are in the DOM, so counting marks alone passes them.
     const flatCharts = harness.metrics.charts.filter(
       (chart) => (chart.dataElements ?? 0) > 0 && chart.drawnDataElements === 0
     );

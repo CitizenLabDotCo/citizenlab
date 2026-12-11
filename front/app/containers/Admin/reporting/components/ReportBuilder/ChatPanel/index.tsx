@@ -100,7 +100,6 @@ const ChatPanel = ({ reportId }: Props) => {
 
       <Box
         onKeyDown={(event: React.KeyboardEvent) => {
-          // Enter sends and Shift+Enter starts a new line, as in other chats.
           // An Enter that confirms an IME composition is still typing.
           if (
             event.key === 'Enter' &&

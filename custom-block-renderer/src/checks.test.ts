@@ -178,7 +178,6 @@ const chart = (overrides: Record<string, unknown>): HarnessFacts =>
     },
   });
 
-// Bars of zero are in the DOM, so counting marks alone passes them.
 test("a chart whose every mark is empty fails", () => {
   const checks = runChecks(chart({ drawnDataElements: 0 }), noBrowserTrouble());
 

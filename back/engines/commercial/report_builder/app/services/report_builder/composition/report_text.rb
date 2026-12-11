@@ -2,16 +2,13 @@
 
 module ReportBuilder
   module Composition
-    # The words a reader reads in a set of report nodes, as plain text: what the
-    # checks on a report's claims are run over.
+    # The text a reader sees in a set of report nodes, without markup.
     module ReportText
       module_function
 
-      # The widgets whose props are prose. A chart's props are ids and settings.
       PROSE_WIDGETS = %w[TextMultiloc KeyFigures Cover].freeze
 
-      # @param nodes [Hash] node id => node, as a layout or a patch holds them.
-      # @return [Array<String>] one plain text per string a reader sees.
+      # @param nodes [Hash] node id => node.
       def texts(nodes)
         nodes.values.flat_map do |node|
           next [] unless node.is_a?(Hash) && node['type'].is_a?(Hash)
@@ -23,8 +20,7 @@ module ReportBuilder
 
       BLOCK_END = %r{</(?:p|h\d|li|blockquote|div)>|<br\s*/?>}i
 
-      # One line per paragraph, heading or list item, so a heading does not run
-      # into the sentence under it.
+      # One line per block, so a heading does not run into the sentence under it.
       def plain(html)
         lines = html.to_s.gsub(BLOCK_END, "\n").split("\n").map do |line|
           CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(line)).squish

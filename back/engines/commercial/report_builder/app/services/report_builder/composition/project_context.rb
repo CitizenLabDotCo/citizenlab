@@ -24,13 +24,11 @@ module ReportBuilder
       # INPUT_TYPES in the demographics widget's settings.
       CHARTABLE_FIELD_TYPES = %w[select number].freeze
 
-      # A phase description is where a council publishes results and decisions, so it
-      # is given whole when it is short and cut when it is a page of its own.
       MAX_PHASE_DESCRIPTION_CHARS = 2500
 
       MAX_EVENTS = 20
 
-      # Methods whose participation happens somewhere the reporting data cannot see.
+      # Methods whose answers are not in the reporting data.
       METHODS_WITHOUT_DATA = %w[survey document_annotation].freeze
 
       # @param phase [Phase, nil] the one phase the report is about, when it is a
@@ -94,7 +92,6 @@ module ReportBuilder
         TEXT
       end
 
-      # @return [Array<String>] the title of every phase, as the report should name it.
       def phase_titles
         phases.map { |phase| localize(phase.title_multiloc) }.compact_blank
       end
@@ -182,8 +179,6 @@ module ReportBuilder
         end.join("\n")
       end
 
-      # Stated rather than left to be worked out from the dates: a finished vote
-      # described as upcoming is the error a wrong guess at today's date produces.
       def phase_state(phase)
         return 'no dates set' if phase.start_at.blank?
         return 'not started yet' if phase.start_at.to_date > @today
@@ -198,8 +193,7 @@ module ReportBuilder
         ', its answers are held outside the platform and are not in the reporting data'
       end
 
-      # The rules of a vote decide how its numbers read, and they are not in the data:
-      # a report that works them out from the votes gets them wrong.
+      # The rules of a vote are not in the reporting data.
       def voting_note(phase)
         return '' unless phase.participation_method == 'voting'
 
@@ -222,8 +216,6 @@ module ReportBuilder
         end.join("\n")
       end
 
-      # Counted here because the two ways to get this wrong are both common: reporting
-      # that nothing was answered without looking, and looking only at statuses.
       def official_feedback_lines
         inputs = @project.ideas.published.where(creation_phase_id: [nil, *proposal_phase_ids])
         total = inputs.count
@@ -279,8 +271,6 @@ module ReportBuilder
         end.join("\n")
       end
 
-      # What a wrong chart most often gets wrong about a question: how many options a
-      # person could pick, and how long its scale is.
       def answer_note(field)
         case field.input_type
         when 'multiselect', 'multiselect_image' then ', a respondent can pick several options'

@@ -2,33 +2,24 @@
 
 module ReportBuilder
   module Composition
-    # Finds the figures in a piece of report text that the run never saw.
-    #
-    # The model is told to state only numbers it read in a query result, and the
-    # numbers readers found wrong were mostly ones it worked out itself: a share of
-    # the wrong base, a total added up by hand. This keeps what the run has seen and
-    # names what it has not, so the model checks those before the reader does.
-    #
-    # It names, it does not refuse: a date or a count of sections is a number too,
-    # and only the model can tell those from a claim about the data.
+    # Finds the figures in report text that the run never saw in a query result or
+    # the project context. Wrong figures were mostly ones the model worked out itself.
     class FigureCheck
       NUMBER = /\d{1,3}(?:[.,   ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?/
 
-      # Counts this small are in every query result, and in every sentence.
+      # Smaller counts are in every query result.
       SMALLEST_CHECKED = 13
 
       def initialize
         @seen = []
       end
 
-      # @param text [String, nil] something the run was shown: a query result, the
-      #   project context, the report as it stood.
+      # @param text [String, nil] something the run was shown.
       def see(text)
         text.to_s.scan(/\d+(?:\.\d+)?/) { |number| @seen << number.to_f }
         @sorted = nil
       end
 
-      # @param texts [Array<String>] plain report text.
       # @return [Array<String>] the figures, as written, that match nothing seen.
       def unseen(texts)
         texts.flat_map { |text| figures_in(text) }.uniq.reject { |figure| seen?(figure) }
@@ -47,8 +38,7 @@ module ReportBuilder
         end
       end
 
-      # "1.472" is fourteen hundred in one locale and one and a half in another, so a
-      # figure is taken every way it can be read.
+      # "1.472" is a thousand in one locale and a decimal in another.
       def readings(written)
         digits = written.delete('%')
         grouped = digits.gsub(/[.,   ](?=\d{3}(?:\D|\z))/, '')

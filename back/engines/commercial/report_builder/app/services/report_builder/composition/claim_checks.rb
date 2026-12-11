@@ -2,15 +2,11 @@
 
 module ReportBuilder
   module Composition
-    # What a run is told about the claims in the text it just wrote: the quotes that
-    # are not in the project's data, the figures it never saw, the names from the
-    # data model that reached the prose.
-    #
-    # Kept for the length of a run: what counts as seen grows with every query.
+    # Checks the claims in text a run just wrote. One per run: what counts as seen
+    # grows with every query.
     class ClaimChecks
-      # @param context_text [String] the project context the run was given. Its
-      #   figures count as seen, and its texts may be quoted.
-      # @param locale [String] the language the report is written in.
+      # @param context_text [String] the project context. Its figures count as seen
+      #   and its texts may be quoted.
       def initialize(project, context_text, locale:)
         @quotes = QuoteCheck.new(project)
         @figures = FigureCheck.new
@@ -18,20 +14,18 @@ module ReportBuilder
         accept(context_text)
       end
 
-      # @param text [String, nil] something the run was shown, such as a query result.
+      # @param text [String, nil] something the run was shown.
       def see(text)
         @figures.see(text)
       end
 
-      # Text the report may repeat as it stands: what the admin typed, what the
-      # report already says.
+      # Text the report may repeat: the admin's words, the report as it stood.
       def accept(text)
         @figures.see(text)
         @quotes.allow(text)
       end
 
-      # What an earlier attempt or an earlier turn was shown counts as seen: the
-      # conversation continues, and so does what the model may rely on.
+      # What earlier turns were shown counts as seen.
       def show(history)
         history.each do |message|
           message[:content].each do |block|
@@ -41,7 +35,6 @@ module ReportBuilder
         end
       end
 
-      # @param texts [Array<String>] the plain text of a patch.
       # @return [String, nil] why the patch is refused, if it is.
       def refusal(texts)
         quotes = @quotes.unverified(texts)
@@ -56,10 +49,8 @@ module ReportBuilder
         TEXT
       end
 
-      # Said, not enforced: a date is a figure too, and a web address can hold an
-      # underscore.
-      # @return [Array<String>] what the model should look at again in a patch that
-      #   was taken.
+      # Not refusals: a date is a figure too, and a URL can hold an underscore.
+      # @return [Array<String>] what the model should look at again.
       def notes(texts)
         [unseen_figures(texts), data_names(texts), *loose_wording(texts)].compact
       end
@@ -105,8 +96,6 @@ module ReportBuilder
         sentences.map { |sentence| "- #{sentence}" }.join("\n")
       end
 
-      # A table or column name in the prose is the report talking about its own
-      # plumbing.
       def data_names(texts)
         names = texts.flat_map { |text| text.scan(/\b[a-z]+(?:_[a-z0-9]+)+\b/) }.uniq
         return nil if names.empty?

@@ -198,8 +198,7 @@ module ReportBuilder
         # So do charts an earlier run wrote but never placed — this turn continues it.
         @authored_blocks |= block_ids_in(current_layout) | blocks_from_earlier_runs
         claims.show(history)
-        # What the report already says and what the admin asks for are theirs to keep:
-        # the checks are on what this turn adds.
+        # Only what this turn adds is checked.
         [instruction, *ReportText.texts(@layout)].each { |text| claims.accept(text) }
 
         messages = history + [{ role: 'user', content: [{ text: revision_turn(instruction, history.empty?) }] }]
@@ -225,7 +224,6 @@ module ReportBuilder
         "I rendered the report. Some checks failed:\n\n#{outcome[:text]}"
       end
 
-      # A phase the report never names is a phase its reader cannot tell was left out.
       # Only a whole-project report owes every phase a mention.
       def unnamed_phases(layout)
         return nil if @phase
@@ -582,7 +580,6 @@ module ReportBuilder
         )
         @authored_blocks << result.block_id
 
-        # A caption makes claims like any sentence of the report, and is read first.
         notes = claims.notes(ReportText.strings(input['messages']))
         { text: ["Stored. Place it with #{placement(result)}.", *notes].join("\n\n") }
       rescue ChartBlockWriter::Rejected => e

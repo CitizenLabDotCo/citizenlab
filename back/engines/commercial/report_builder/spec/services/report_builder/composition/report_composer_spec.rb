@@ -61,7 +61,7 @@ describe ReportBuilder::Composition::ReportComposer do
       }
     TSX
   end
-  # Named as text_layout names it: a report that leaves a phase out is reviewed.
+  # text_layout names this phase, so the report is not reviewed for leaving it out.
   let!(:phase) { create(:phase, project: project, title_multiloc: { 'en' => 'The project' }) }
   let(:client) { instance_double(Aws::BedrockRuntime::Client) }
   let(:composer) { described_class.new(project, locale: 'en', client: client) }
