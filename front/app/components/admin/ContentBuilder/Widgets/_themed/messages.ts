@@ -62,4 +62,21 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.Widgets._themed.removeItem',
     defaultMessage: 'Remove {item}',
   },
+  linkLabel: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.linkLabel',
+    defaultMessage: 'Button text',
+  },
+  linkUrl: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.linkUrl',
+    defaultMessage: 'Button link',
+  },
+  linkHint: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.linkHint',
+    defaultMessage: 'The button shows when it has both a text and a link.',
+  },
+  invalidLinkUrl: {
+    id: 'app.components.admin.ContentBuilder.Widgets._themed.invalidLinkUrl',
+    defaultMessage:
+      'Start the link with https://, http:// or mailto:. Save stays off until it does.',
+  },
 });

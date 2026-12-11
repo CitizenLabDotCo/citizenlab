@@ -25,6 +25,10 @@ module ContentBuilder
         'ThemedFaq' => {
           'multilocs' => %w[eyebrowMultiloc titleMultiloc titleHighlightMultiloc],
           'enums' => { 'colorScheme' => COLOR_SCHEMES }
+        },
+        'ThemedStoryOfTheMonth' => {
+          'multilocs' => %w[eyebrowMultiloc quoteMultiloc whoMultiloc changeLabelMultiloc changeMultiloc linkLabelMultiloc],
+          'enums' => { 'colorScheme' => COLOR_SCHEMES }
         }
       }.freeze
     end

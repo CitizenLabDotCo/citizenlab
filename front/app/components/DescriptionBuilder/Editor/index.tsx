@@ -21,6 +21,7 @@ import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider
 import ThemedFaq from 'components/admin/ContentBuilder/Widgets/ThemedFaq';
 import ThemedHowItWorks from 'components/admin/ContentBuilder/Widgets/ThemedHowItWorks';
 import ThemedImpactStats from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
+import ThemedStoryOfTheMonth from 'components/admin/ContentBuilder/Widgets/ThemedStoryOfTheMonth';
 import ThemedYouSaidWeDid from 'components/admin/ContentBuilder/Widgets/ThemedYouSaidWeDid';
 import ThreeColumn from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
 import TwoColumn from 'components/admin/ContentBuilder/Widgets/TwoColumn';
@@ -61,6 +62,7 @@ const Editor: React.FC<EditorProps> = ({
         WhiteSpace,
         ThemedDivider,
         ThemedImpactStats,
+        ThemedStoryOfTheMonth,
         ThemedFaq,
         ThemedHowItWorks,
         ThemedYouSaidWeDid,

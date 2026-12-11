@@ -62,6 +62,9 @@ import ThemedHowItWorks, {
 import ThemedImpactStats, {
   themedImpactStatsTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
+import ThemedStoryOfTheMonth, {
+  themedStoryOfTheMonthTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedStoryOfTheMonth';
 import ThemedYouSaidWeDid, {
   themedYouSaidWeDidTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThemedYouSaidWeDid';
@@ -114,6 +117,7 @@ export const WIDGETS = {
   EventsList,
   ThemedDivider,
   ThemedImpactStats,
+  ThemedStoryOfTheMonth,
   ThemedFaq,
   ThemedHowItWorks,
   ThemedYouSaidWeDid,
@@ -166,6 +170,7 @@ export const WIDGET_TITLES: Record<WidgetName, MessageDescriptor> = {
   EventsList: eventsListTitle,
   ThemedDivider: themedDividerTitle,
   ThemedImpactStats: themedImpactStatsTitle,
+  ThemedStoryOfTheMonth: themedStoryOfTheMonthTitle,
   ThemedFaq: themedFaqTitle,
   ThemedHowItWorks: themedHowItWorksTitle,
   ThemedYouSaidWeDid: themedYouSaidWeDidTitle,
@@ -218,6 +223,7 @@ const WIDGETS_WITHOUT_POINTER_EVENTS = new Set<string>([
   'Published',
   'Selection',
   'Spotlight',
+  'ThemedStoryOfTheMonth',
   'ThemedFaq',
 
   // Homepage builder widgets

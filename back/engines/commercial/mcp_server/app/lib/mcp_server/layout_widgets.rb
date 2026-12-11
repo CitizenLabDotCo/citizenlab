@@ -134,6 +134,21 @@ class McpServer::LayoutWidgets
         Drawn in the platform's widget theme, as ThemedDivider is: send no theme or size.
         colorScheme as for ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
     DOC
+    'ThemedStoryOfTheMonth' => <<~DOC,
+      ThemedStoryOfTheMonth — one resident's quote and what changed because of it, one of the
+        themed widgets.
+        props: {"eyebrowMultiloc":{...},"quoteMultiloc":{...},"whoMultiloc":{...},
+        "changeLabelMultiloc":{...},"changeMultiloc":{...},"linkLabelMultiloc":{...},
+        "linkUrl":"https://...","colorScheme":"light"|"soft"|"dark"|"accent"}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedStoryOfTheMonth.storyOfTheMonthTitle","defaultMessage":"Story of the month"}}
+        quoteMultiloc is what was said, with its quotation marks; whoMultiloc who said it.
+        changeLabelMultiloc is the label above changeMultiloc, such as "What changed". The
+        button shows only with both linkLabelMultiloc and a linkUrl that starts with
+        https://, http:// or mailto:; any other linkUrl is not drawn. Every field is
+        optional, but the widget shows nothing without a quote or a change. Drawn in the
+        platform's widget theme, as ThemedDivider is: send no theme or size. colorScheme as
+        for ThemedImpactStats. Creating one needs the 'themed_widgets' feature.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.

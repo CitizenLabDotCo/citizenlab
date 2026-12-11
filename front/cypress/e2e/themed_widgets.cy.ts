@@ -66,6 +66,11 @@ const THEMED_WIDGETS = [
     dataCy: 'e2e-themed-faq',
     props: { questions: QUESTIONS },
   },
+  {
+    name: 'ThemedStoryOfTheMonth',
+    dataCy: 'e2e-themed-story-of-the-month',
+    props: { quoteMultiloc: { en: '“More shade, please.”' } },
+  },
 ] as const;
 
 // Any widget a layout here holds: the themed ones, or one they are checked against.
@@ -723,6 +728,55 @@ describe('Themed widgets', () => {
       cy.get('[data-cy="e2e-themed-faq"] summary')
         .first()
         .should('contain', 'Do I need an account?');
+    });
+  });
+
+  describe('Story of the month', () => {
+    const story = (linkUrl: string) => ({
+      name: 'ThemedStoryOfTheMonth',
+      props: {
+        quoteMultiloc: { en: '“More shade, please.”' },
+        changeMultiloc: { en: 'Forty trees planted.' },
+        linkLabelMultiloc: { en: 'Read the report' },
+        linkUrl,
+      },
+    });
+
+    ['friendly', 'calm', 'civic'].forEach((widgetTheme) => {
+      it(`renders in the ${widgetTheme} theme, its button opening a page of the platform in place`, () => {
+        if (!project) throw new Error('project not created');
+
+        stubThemedWidgets({ widgetTheme });
+        cy.apiUpdateProjectPageLayout(
+          project.id,
+          projectLayout(
+            text,
+            story(`${Cypress.config().baseUrl}/en/projects/${project.slug}`)
+          )
+        );
+        cy.visit(`/projects/${project.slug}`);
+        cy.get(`[data-cy="e2e-themed-story-of-the-month-${widgetTheme}"]`)
+          .should('be.visible')
+          .and('contain', 'More shade, please.')
+          .and('contain', 'Forty trees planted.')
+          .contains('a', 'Read the report')
+          .should('have.attr', 'href', `/en/projects/${project.slug}`)
+          .and('not.have.attr', 'target');
+      });
+    });
+
+    it('draws no button for an unsafe stored link', () => {
+      if (!project) throw new Error('project not created');
+
+      stubThemedWidgets({});
+      cy.apiUpdateProjectPageLayout(
+        project.id,
+        projectLayout(text, story('javascript:alert(1)//https://example.org'))
+      );
+      cy.visit(`/projects/${project.slug}`);
+      cy.get('[data-cy="e2e-themed-story-of-the-month"]')
+        .should('contain', 'Forty trees planted.')
+        .and('not.contain', 'Read the report');
     });
   });
 });
