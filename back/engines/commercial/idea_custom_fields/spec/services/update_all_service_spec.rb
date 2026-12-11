@@ -204,6 +204,35 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
     end
 
+    it "drops a jump on a question that is not on the jump's page, and saves the rest" do
+      option = select.options.first
+      result = save([
+        page_params(page1, { jumps: [{ when: { field: select.id, op: 'one_of', value: [option.id] }, goto: page3.id }] }),
+        select_params(current_options),
+        page_params(page2, { jumps: [{ when: { field: select.id, op: 'one_of', value: [option.id] }, goto: 'end' }], next: page3.id }),
+        page_params(page3), page_params(end_page)
+      ])
+
+      expect(result).to be_success
+      expect(FormLogic::Store.read(custom_form)).to eq(
+        page1.id => { 'jumps' => [{ 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => page3.id }] },
+        page2.id => { 'next' => page3.id }
+      )
+    end
+
+    it 'drops the jumps of a stored question that is moved to another page' do
+      option = select.options.first
+      store_field_logic(page1, { 'jumps' => [jump(select, :one_of, [option.id], goto: page3)] })
+
+      result = save([
+        page_params(page1).except(:logic), page_params(page2), select_params(current_options),
+        page_params(page3), page_params(end_page)
+      ])
+
+      expect(result).to be_success
+      expect(FormLogic::Store.read(custom_form)).to eq({})
+    end
+
     it 'keeps the logic of a field sent without logic' do
       store_field_logic(page1, { 'next' => page3.id })
       params = page_params(page1).except(:logic)

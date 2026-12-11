@@ -55,7 +55,7 @@ class McpServer::Tools::GetFormFields < McpServer::BaseTool
 
       In native-survey forms, pages can carry branching logic. By default, participants
       move through fields in display order, but a page's jumps can skip ahead to a later
-      page, based on answers on that page or before it, and a page can set the page that
+      page, based on answers on that page, and a page can set the page that
       follows it. A question or page can also have a display condition, which shows it only
       to respondents whose earlier answers match it.
 
