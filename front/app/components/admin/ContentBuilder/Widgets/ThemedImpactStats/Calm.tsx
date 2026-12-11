@@ -10,7 +10,7 @@ import { mix } from '../_themed/palette';
 import { ThemedText, ThemedTitle } from '../_themed/ThemedText';
 
 import Figure from './Figure';
-import { figureSize, LayoutProps, sizeOf, StatList } from './layout';
+import { figureSize, LayoutProps, StatList } from './layout';
 
 // A lone last card takes the whole row.
 const CalmStatList = styled(StatList)`
@@ -47,13 +47,13 @@ const Calm = ({
   surface,
   fonts,
   width,
+  size,
   eyebrow,
   title,
   titleHighlight,
   footnote,
   stats,
 }: LayoutProps) => {
-  const size = sizeOf(width);
   const { width: listWidth, ref: listRef } =
     useElementWidth<HTMLUListElement>();
   const figureFontSize = figureSize({

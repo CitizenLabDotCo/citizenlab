@@ -23,8 +23,10 @@ export type LayoutProps = ViewTexts & {
   // The colours of the combination the admin picked, or the theme's default.
   surface: Surface;
   fonts: ThemeFonts;
-  // The widget's own width: the design's sizes and breakpoints follow it, not the window.
+  // The widget's own width: the design's sizes follow it, not the window.
   width: number;
+  // The design's layout for that width, unless the caller asks for one.
+  size: Size;
   stats: ViewStat[];
 };
 

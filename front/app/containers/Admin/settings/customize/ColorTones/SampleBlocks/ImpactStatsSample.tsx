@@ -51,6 +51,7 @@ const ImpactStatsSample = ({ palette, widgetTheme, hasCustomFont }: Props) => {
       titleHighlight={formatMessage(impactStatsMessages.defaultTitleHighlight2)}
       footnote={formatMessage(impactStatsMessages.defaultFootnote)}
       stats={stats}
+      size="desktop"
     />
   );
 };

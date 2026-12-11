@@ -12,7 +12,7 @@ import { WidgetPalette } from '../_themed/palette';
 import Calm from './Calm';
 import Civic from './Civic';
 import Friendly from './Friendly';
-import { LayoutProps, ViewStat, ViewTexts } from './layout';
+import { LayoutProps, Size, sizeOf, ViewStat, ViewTexts } from './layout';
 
 const LAYOUTS: Record<WidgetTheme, ComponentType<LayoutProps>> = {
   friendly: Friendly,
@@ -26,6 +26,9 @@ type Props = ViewTexts & {
   colorScheme: ColorScheme;
   fonts: ThemeFonts;
   stats: ViewStat[];
+  // Unset: the layout for the widget's width. The Branding page asks for the desktop one,
+  // as its sample sits in a narrow column but stands for a widget across a page.
+  size?: Size;
 };
 
 // Draws from its props only, never from the saved settings, so the Branding page can show
@@ -40,6 +43,7 @@ const ImpactStatsView = ({
   titleHighlight,
   footnote,
   stats,
+  size,
 }: Props) => {
   const { width, ref } = useElementWidth<HTMLDivElement>();
   const Layout = LAYOUTS[widgetTheme];
@@ -50,6 +54,7 @@ const ImpactStatsView = ({
         surface={getSurface(palette, widgetTheme, colorScheme)}
         fonts={fonts}
         width={width}
+        size={size ?? sizeOf(width)}
         eyebrow={eyebrow}
         title={title}
         titleHighlight={titleHighlight}
