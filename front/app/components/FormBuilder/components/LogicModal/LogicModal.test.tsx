@@ -1,0 +1,157 @@
+import React, { useState } from 'react';
+
+import { IFlatCustomField } from 'api/custom_fields/types';
+
+import { jumpsOf } from 'components/FormBuilder/edit/jumps';
+
+import { Jump } from 'utils/formLogic/types';
+import { makeCustomField } from 'utils/testUtils/customFields';
+import { render, screen, userEvent, within } from 'utils/testUtils/rtl';
+
+import LogicModal, { LogicModalTarget } from '.';
+
+const option = (id: string, title: string) => ({
+  id,
+  title_multiloc: { en: title },
+});
+
+const page = (id: string, title: string, jumps: Jump[] = []) =>
+  makeCustomField({
+    id,
+    input_type: 'page',
+    title_multiloc: { en: title },
+    logic: jumps.length > 0 ? { jumps } : {},
+  });
+
+const question = (id: string, title: string) =>
+  makeCustomField({
+    id,
+    input_type: 'select',
+    title_multiloc: { en: title },
+    options: [option(`${id}-yes`, 'Yes'), option(`${id}-no`, 'No')],
+  });
+
+const form = (jumps: Jump[]) => [
+  page('p1', 'About you', jumps),
+  question('car', 'Do you own a car?'),
+  question('bike', 'Do you cycle?'),
+  page('p2', 'Driving'),
+  page('p3', 'Cycling'),
+  makeCustomField({
+    id: 'end',
+    key: 'form_end',
+    input_type: 'page',
+    title_multiloc: { en: 'Thank you' },
+  }),
+];
+
+const carYes: Jump = {
+  when: { field: 'car', op: 'one_of', value: ['car-yes'] },
+  goto: 'p2',
+};
+const bikeYes: Jump = {
+  when: { field: 'bike', op: 'one_of', value: ['bike-yes'] },
+  goto: 'p3',
+};
+
+let latest: IFlatCustomField[] = [];
+
+const Harness = ({
+  initial,
+  target,
+}: {
+  initial: IFlatCustomField[];
+  target: LogicModalTarget;
+}) => {
+  const [fields, setFields] = useState(initial);
+  latest = fields;
+  return (
+    <LogicModal
+      fields={fields}
+      target={target}
+      onFieldsChange={(update) => setFields(update)}
+      onClose={() => {}}
+    />
+  );
+};
+
+const gotos = () => {
+  const p1 = latest.find(({ id }) => id === 'p1');
+  return p1 ? jumpsOf(p1).map(({ goto }) => goto) : [];
+};
+
+const rules = () =>
+  Array.from(
+    document.querySelectorAll<HTMLElement>('[data-cy="e2e-logic-jump-rule"]')
+  );
+
+describe('LogicModal', () => {
+  it('opens and highlights the rules of the question it was opened from', () => {
+    render(
+      <Harness
+        initial={form([carYes, bikeYes])}
+        target={{ pageId: 'p1', questionId: 'bike' }}
+      />
+    );
+
+    const [first, second] = rules();
+    expect(first).not.toHaveAttribute('data-expanded');
+    expect(first).not.toHaveAttribute('data-highlighted');
+    expect(second).toHaveAttribute('data-expanded');
+    expect(second).toHaveAttribute('data-highlighted');
+  });
+
+  it('keeps every rule closed when opened from the page', () => {
+    render(
+      <Harness initial={form([carYes, bikeYes])} target={{ pageId: 'p1' }} />
+    );
+
+    rules().forEach((rule) =>
+      expect(rule).not.toHaveAttribute('data-expanded')
+    );
+  });
+
+  it('adds a rule at the end', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={form([carYes])} target={{ pageId: 'p1' }} />);
+
+    await user.click(screen.getByRole('button', { name: 'Add rule' }));
+
+    expect(gotos()).toHaveLength(2);
+    expect(gotos()[0]).toBe('p2');
+  });
+
+  it('moves a rule down from its menu', async () => {
+    const user = userEvent.setup();
+    render(
+      <Harness initial={form([carYes, bikeYes])} target={{ pageId: 'p1' }} />
+    );
+
+    const [first] = rules();
+    await user.click(
+      within(first).getByRole('button', { name: 'Rule actions' })
+    );
+    await user.click(screen.getByRole('menuitem', { name: 'Move down' }));
+
+    expect(gotos()).toEqual(['p3', 'p2']);
+  });
+
+  it('says which rule runs first and lets a later rule go first', async () => {
+    const user = userEvent.setup();
+    const carGoesToEnd = { ...carYes, goto: 'end' };
+    render(
+      <Harness
+        initial={form([carYes, carGoesToEnd])}
+        target={{ pageId: 'p1', questionId: 'car' }}
+      />
+    );
+
+    expect(
+      screen.getByText('Rule 1 runs first when both apply.')
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Run this first' }));
+
+    expect(gotos()).toEqual(['end', 'p2']);
+  });
+});

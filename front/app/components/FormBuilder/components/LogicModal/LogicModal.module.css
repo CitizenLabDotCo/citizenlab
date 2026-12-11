@@ -1,0 +1,110 @@
+.modalTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gv-space-8);
+  min-width: 0;
+}
+
+.modalSubtitle {
+  composes: body from '../../../../design-system/typography.module.css';
+  overflow: hidden;
+  color: var(--gv-text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gv-space-12);
+  margin-block-end: var(--gv-space-12);
+}
+
+.highlightRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: var(--gv-space-12);
+}
+
+.tabContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+.hint {
+  composes: body from '../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-secondary);
+}
+
+.empty {
+  composes: body from '../../../../design-system/typography.module.css';
+  margin: 0;
+  padding: var(--gv-space-56) 0;
+  color: var(--gv-text-secondary);
+  text-align: center;
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+}
+
+/* "If" and "Then" in a narrow column before the fields. */
+.fieldRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gv-space-8);
+  /* The room of the card's "…" button, so the condition ends where its
+     header ends. */
+  padding-inline-end: calc(var(--gv-size-28) + var(--gv-space-8));
+}
+
+.thenRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gv-space-8);
+}
+
+.rowLabel {
+  composes: ui from '../../../../design-system/typography.module.css';
+  flex-shrink: 0;
+  /* 36 has no token: the width Figma gives the If and Then column. */
+  width: 36px;
+  padding-block-start: var(--gv-space-6);
+  color: var(--gv-text-secondary);
+}
+
+.conditionFields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+  min-width: 0;
+}
+
+.operatorRow {
+  display: flex;
+  gap: var(--gv-space-8);
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.otherwiseRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gv-space-12);
+}
+
+.otherwiseLabel {
+  composes: ui from '../../../../design-system/typography.module.css';
+  flex-shrink: 0;
+  padding-block-start: var(--gv-space-6);
+  color: var(--gv-text-secondary);
+}

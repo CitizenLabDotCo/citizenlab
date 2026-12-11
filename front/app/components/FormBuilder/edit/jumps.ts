@@ -37,8 +37,9 @@ export const setJumps = (
     return { ...field, logic: jumps.length > 0 ? { ...rest, jumps } : rest };
   });
 
-export const moveJump = (jumps: Jump[], from: number, to: number): Jump[] => {
-  const result = [...jumps];
+// Moves a rule, or anything kept per rule, to another place in the list.
+export const moveJump = <T>(items: T[], from: number, to: number): T[] => {
+  const result = [...items];
   const [moved] = result.splice(from, 1);
   result.splice(to, 0, moved);
   return result;
