@@ -357,7 +357,7 @@
   "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.surveyResponses": "Survey responses",
   "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.title": "Heading",
   "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.titleHighlight": "Highlighted ending",
-  "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.titleHighlightHint": "Shown after the heading and set apart from it.",
+  "app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.titleHighlightHint2": "The heading's last words, highlighted in your theme's style.",
   "app.components.admin.ContentBuilder.Widgets._themed.accent": "Accent",
   "app.components.admin.ContentBuilder.Widgets._themed.color": "Color",
   "app.components.admin.ContentBuilder.Widgets._themed.colorHint": "Each option is made from your platform's Branding colors.",
