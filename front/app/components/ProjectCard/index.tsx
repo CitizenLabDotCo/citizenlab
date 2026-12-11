@@ -524,9 +524,7 @@ const ProjectCard = memo<InputProps>(
             className={size}
             minHeight={`${ContentHeaderHeight}px`}
             display="flex"
-            flexGrow={0}
-            flexShrink={0}
-            flexBasis={140}
+            flex="0 0 auto"
             mr="15px"
           >
             {countdown}
