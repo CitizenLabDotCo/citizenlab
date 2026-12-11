@@ -14,7 +14,7 @@ class McpServer::Tools::AttachImage < McpServer::BaseTool
   def annotations
     {
       read_only_hint: false,
-      destructive_hint: false,
+      destructive_hint: true, # Replaces a project's current card image.
       idempotent_hint: false,
       open_world_hint: true # Fetches the image from an arbitrary public URL.
     }
@@ -24,7 +24,8 @@ class McpServer::Tools::AttachImage < McpServer::BaseTool
     <<~DESC.squish
       Adds an image to an existing project, event, folder or input (idea or
       proposal) by fetching it from a public URL. It is shown on the resource's
-      page, and for inputs also as the card image in listings.
+      page, and for inputs also as the card image in listings. A project has
+      one card image: attaching an image to a project replaces its current one.
     DESC
   end
 

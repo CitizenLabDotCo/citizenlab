@@ -67,6 +67,8 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
         preview_token
       ], # setup checklist progress / admin reference / regenerated token
 
+      'ProjectImage' => %w[ordering], # a project has one card image, so there is nothing to order
+
       'User' => %w[
         confirmation_required
         early_access_opt_ins

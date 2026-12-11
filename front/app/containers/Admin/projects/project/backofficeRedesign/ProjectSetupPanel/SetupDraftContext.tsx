@@ -94,22 +94,22 @@ export const SetupDraftProvider = ({ project, children }: Props) => {
     projectForm.clearErrors('root');
   };
 
-  // Doesn't reuse useSyncProjectImages: that one sends the image again with an
-  // alt text change, and runs add and delete in parallel.
+  // Doesn't reuse useSyncProjectImages: that one takes the legacy form's state
+  // (the cropped image as base64, the ids of the shown image), not this draft.
+  // A project has one card image, and the server replaces it when a new one is
+  // added, so a new image needs no delete.
   const saveImage = async ({ image, altText }: ImageChanges) => {
     const savedImageId = images?.data[0]?.id;
 
-    if (image !== undefined) {
-      // Add before delete, so a failed upload keeps the current image.
-      if (image) {
-        await addProjectImage({
-          projectId,
-          image: {
-            image: image.cropped,
-            ...(altText ? { alt_text_multiloc: altText } : {}),
-          },
-        });
-      }
+    if (image) {
+      await addProjectImage({
+        projectId,
+        image: {
+          image: image.cropped,
+          ...(altText ? { alt_text_multiloc: altText } : {}),
+        },
+      });
+    } else if (image === null) {
       if (savedImageId) {
         await deleteProjectImage({ projectId, imageId: savedImageId });
       }

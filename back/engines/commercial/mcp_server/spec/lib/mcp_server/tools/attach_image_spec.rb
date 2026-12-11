@@ -20,6 +20,20 @@ describe McpServer::Tools::AttachImage do
     expect(project.project_images.first.image.file.read).to eq(fixture_path.binread)
   end
 
+  it "replaces the project's current card image" do
+    create(:project_image, project:)
+
+    response = run_mcp_tool(
+      described_class,
+      params: { resource_type: 'project', resource_id: project.id, remote_url: remote_url },
+      current_user:
+    )
+
+    expect(response).not_to be_error
+    expect(project.reload.project_images.count).to eq(1)
+    expect(project.project_images.first.image.file.read).to eq(fixture_path.binread)
+  end
+
   it 'attaches an image to an event' do
     event = create(:event, project: project)
 
@@ -89,9 +103,10 @@ describe McpServer::Tools::AttachImage do
     expect(idea.reload.idea_images.count).to eq(1)
   end
 
-  it 'returns an error when the download fails' do
+  it 'returns an error when the download fails, and keeps the current card image' do
     failing_url = 'https://example.com/missing.jpg'
     stub_failing_remote_download(failing_url)
+    current_image = create(:project_image, project:)
 
     response = run_mcp_tool(
       described_class,
@@ -101,7 +116,7 @@ describe McpServer::Tools::AttachImage do
 
     expect(response).to be_error
     expect(response.structured_content[:errors].pluck(:error)).to include(:carrierwave_download_error)
-    expect(project.reload.project_images.count).to eq(0)
+    expect(project.reload.project_images.pluck(:id)).to eq [current_image.id]
   end
 
   it 'refuses when the project is published' do
