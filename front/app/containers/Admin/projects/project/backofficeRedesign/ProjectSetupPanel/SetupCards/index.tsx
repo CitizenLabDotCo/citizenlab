@@ -1,9 +1,12 @@
 import React from 'react';
 
+import { router } from 'routes';
+
 import { IProjectData } from 'api/projects/types';
 
+import useLocale from 'hooks/useLocale';
+
 import { useIntl } from 'utils/cl-intl';
-import clHistory from 'utils/cl-router/history';
 
 import projectSetupPanelMessages from '../messages';
 import SetupCard from '../SetupCard';
@@ -22,6 +25,7 @@ interface Props {
 
 const SetupCards = ({ project, readiness, onOpenSettings }: Props) => {
   const { formatMessage } = useIntl();
+  const locale = useLocale();
 
   return (
     <>
@@ -58,10 +62,12 @@ const SetupCards = ({ project, readiness, onOpenSettings }: Props) => {
           kind: 'action',
           icon: 'chevron-right-16',
           actionLabel: formatMessage(messages.editProjectPage),
+          // Through the router, so the guard can ask about unsaved setup changes.
           onClick: () =>
-            clHistory.push(
-              `/admin/project-page-builder/projects/${project.id}`
-            ),
+            router.navigate({
+              to: '/$locale/admin/project-page-builder/projects/$projectId',
+              params: { locale, projectId: project.id },
+            }),
         }}
       />
     </>

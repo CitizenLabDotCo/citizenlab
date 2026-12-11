@@ -16,6 +16,7 @@ import useOnQuerySuccess from 'hooks/useOnQuerySuccess';
 
 import { customerAnalyticsEvents, trackEventByName } from 'utils/analytics';
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
+import { getIdeaSource } from 'utils/ideaSource';
 
 import { FormValues } from '../Page/types';
 import { convertCustomFieldsToNestedPages } from '../util';
@@ -117,6 +118,7 @@ const SurveyForm = ({
           ...mergedValues,
           publication_status: isSubmitPage ? 'published' : 'draft',
         },
+        source: getIdeaSource(window.location.pathname),
       });
 
       updateSearchParams({ idea_id: isSubmitPage ? idea.data.id : undefined });

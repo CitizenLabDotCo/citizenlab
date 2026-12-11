@@ -1,0 +1,62 @@
+/* Drawn like the rich text editor's frame, so long texts look alike with or without tools. */
+.frame {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* A narrow frame shows the language code in its toolbar (see LanguagePicker). */
+  container-type: inline-size;
+  border: var(--gv-border-width-1) solid var(--gv-border-control);
+  border-radius: var(--gv-radius-10);
+  background: var(--gv-surface-panel);
+  transition: border-color var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.frame:focus-within {
+  border-color: var(--gv-border-focused);
+}
+
+.frame[data-invalid] {
+  border-color: var(--gv-border-danger);
+}
+
+/* 40 high like a translated field, the picker on the left and the count on the right. */
+.bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--gv-size-40);
+  padding: 0 var(--gv-space-8) 0 0;
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-subtle);
+  border-radius: calc(var(--gv-radius-10) - var(--gv-border-width-1))
+    calc(var(--gv-radius-10) - var(--gv-border-width-1)) 0 0;
+  background: var(--gv-surface-panel-subtle);
+}
+
+.bar > :first-child {
+  align-self: stretch;
+}
+
+.textArea {
+  composes: ui from '../typography.module.css';
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 74px;
+  margin: 0;
+  padding: var(--gv-space-10) var(--gv-space-12);
+  border: none;
+  border-radius: 0 0 var(--gv-radius-10) var(--gv-radius-10);
+  background: transparent;
+  color: var(--gv-text-primary);
+  outline: none;
+  overflow: hidden;
+  resize: none;
+}
+
+.textArea::placeholder {
+  color: var(--gv-text-placeholder);
+  opacity: 1;
+}

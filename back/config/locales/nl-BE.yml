@@ -195,7 +195,9 @@ nl-BE:
       logic_show_question_if_none_of: 'Beantwoord deze vraag alleen als je Vraag %{question} hebt beantwoord, maar met geen van de volgende: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Beantwoord deze vraag alleen als je antwoord op Vraag %{question} een van de volgende was: <strong>%{options}</strong>.'
       logic_show_question_if_present: Beantwoord deze vraag alleen als je Vraag %{question} hebt beantwoord.
+      logic_show_question_if_ticked_none_of: 'Beantwoord deze vraag alleen als je vraag %{question} hebt beantwoord, maar geen van de volgende opties hebt aangevinkt: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Beantwoord deze vraag alleen als je <strong>%{option}</strong> hebt aangevinkt bij Vraag %{question}.
+      logic_show_question_if_ticked_other_than_option: Beantwoord deze vraag alleen als je vraag %{question} hebt beantwoord, maar <strong>%{option}</strong> <strong>niet</strong> hebt aangevinkt.
       logic_show_section_if_absent: Vul dit gedeelte alleen in als je Vraag %{question} <strong>niet</strong> hebt beantwoord.
       logic_show_section_if_answered_option: Vul dit gedeelte alleen in als je <strong>%{option}</strong> hebt geantwoord bij Vraag %{question}.
       logic_show_section_if_answered_other_than_option: Vul dit gedeelte alleen in als je Vraag %{question} hebt beantwoord, maar <strong>niet</strong> met <strong>%{option}</strong>.
@@ -204,7 +206,9 @@ nl-BE:
       logic_show_section_if_none_of: 'Vul dit gedeelte alleen in als je Vraag %{question} hebt beantwoord, maar met geen van de volgende: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Vul dit gedeelte alleen in als je antwoord op Vraag %{question} een van de volgende was: <strong>%{options}</strong>.'
       logic_show_section_if_present: Vul dit gedeelte alleen in als je Vraag %{question} hebt beantwoord.
+      logic_show_section_if_ticked_none_of: 'Vul dit gedeelte alleen in als je vraag %{question} hebt beantwoord, maar geen van de volgende opties hebt aangevinkt: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Vul dit gedeelte alleen in als je <strong>%{option}</strong> hebt aangevinkt bij Vraag %{question}.
+      logic_show_section_if_ticked_other_than_option: Vul dit gedeelte alleen in als je vraag %{question} hebt beantwoord, maar <strong>%{option}</strong> <strong>niet</strong> hebt aangevinkt.
       matrix_print_description: Kruis in elke rij een cirkel aan om je voorkeur aan te geven.
       multipoint_print_description: Zet een X op de onderstaande kaart voor elke locatie die je wilt toevoegen.
       optional: optioneel

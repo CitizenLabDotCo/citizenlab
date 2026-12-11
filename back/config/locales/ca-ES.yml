@@ -195,7 +195,9 @@ ca-ES:
       logic_show_question_if_none_of: 'Responeu aquesta pregunta només si heu respost la pregunta %{question}, però amb cap de les següents: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Responeu aquesta pregunta només si la vostra resposta a la pregunta %{question} ha estat una de les següents: <strong>%{options}</strong>.'
       logic_show_question_if_present: Responeu aquesta pregunta només si heu respost la pregunta %{question}.
+      logic_show_question_if_ticked_none_of: 'Respon aquesta pregunta només si has respost la Pregunta %{question}, però no has marcat cap de: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Responeu aquesta pregunta només si heu marcat <strong>%{option}</strong> a la pregunta %{question}.
+      logic_show_question_if_ticked_other_than_option: Respon aquesta pregunta només si has respost la Pregunta %{question}, però <strong>no</strong> has marcat <strong>%{option}</strong>.
       logic_show_section_if_absent: Emplena aquesta secció només si <strong>no</strong> has respost a la pregunta %{question}.
       logic_show_section_if_answered_option: Emplena aquesta secció només si has respost <strong>%{option}</strong> a la pregunta %{question}.
       logic_show_section_if_answered_other_than_option: Ompliu aquesta secció només si heu respost la pregunta %{question}, però <strong>no</strong> amb <strong>%{option}</strong>.
@@ -204,7 +206,9 @@ ca-ES:
       logic_show_section_if_none_of: 'Ompliu aquesta secció només si heu respost la pregunta %{question}, però amb cap de les següents: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Ompliu aquesta secció només si la vostra resposta a la pregunta %{question} ha estat una de les següents: <strong>%{options}</strong>.'
       logic_show_section_if_present: Ompliu aquesta secció només si heu respost la pregunta %{question}.
+      logic_show_section_if_ticked_none_of: 'Omple aquesta secció només si has respost la Pregunta %{question}, però no has marcat cap de: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Ompliu aquesta secció només si heu marcat <strong>%{option}</strong> a la pregunta %{question}.
+      logic_show_section_if_ticked_other_than_option: Omple aquesta secció només si has respost la Pregunta %{question}, però <strong>no</strong> has marcat <strong>%{option}</strong>.
       matrix_print_description: Per a cada fila, marqueu un cercle amb una creu per indicar la vostra preferència.
       multipoint_print_description: Dibuixa una X al mapa següent per a cada ubicació que vulguis afegir.
       optional: opcional

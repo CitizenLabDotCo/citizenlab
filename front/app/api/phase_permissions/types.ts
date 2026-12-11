@@ -6,8 +6,15 @@ import phasePermissionKeys from './keys';
 
 export type PhasePermissionKeys = Keys<typeof phasePermissionKeys>;
 
+export interface DemographicQuestion {
+  id: string;
+  required: boolean;
+}
+
 export type UpdatePermissionParams = {
   permissionId: string;
+  overrideInherited?: boolean;
+  demographicQuestions?: DemographicQuestion[];
   phaseId: string;
   action: Action;
   permission: Partial<IPermissionUpdate>;

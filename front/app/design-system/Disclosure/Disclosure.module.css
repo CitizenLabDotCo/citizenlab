@@ -3,6 +3,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  container: setting-card / inline-size;
   border: var(--gv-border-width-1) solid var(--gv-border-default);
   border-radius: var(--gv-radius-8);
   background: var(--gv-surface-panel);
@@ -39,6 +40,35 @@
     var(--gv-space-12);
 }
 
+/* The title line starts 15 px below the card's top edge, with the status or
+   marker on the same line; the body starts 56 px below it. */
+.card[data-spaced-body] > .header {
+  align-items: flex-start;
+  padding-top: var(--gv-space-14);
+  padding-bottom: 0;
+}
+
+.card[data-spaced-body] > .header > .actions,
+.card[data-spaced-body] > .header > .iconBox {
+  min-height: 0;
+  height: auto;
+}
+
+.card[data-spaced-body] > .body {
+  /* 25 has no token: the spacing step plus a border's width. */
+  padding-top: calc(var(--gv-space-24) + var(--gv-border-width-1));
+}
+
+/* A header with 32 px Buttons: 58 px card, buttons padded 14 px. */
+.card[data-has-buttons] > .header {
+  padding-top: var(--gv-space-12);
+  padding-bottom: var(--gv-space-12);
+}
+
+.card[data-has-buttons] > .header > .actions {
+  --button-padding-inline: var(--gv-space-14);
+}
+
 .trigger {
   composes: button from '../reset.module.css';
   composes: header;
@@ -53,8 +83,16 @@
   transition-timing-function: var(--gv-motion-easing-standard);
 }
 
-.trigger[data-disabled] {
+.trigger[data-disabled],
+.trigger[data-reason] {
   cursor: default;
+}
+
+/* With a disabled reason the header stays focusable for its tooltip, but
+   looks and acts disabled: no hover or press fill. */
+.trigger[data-reason][data-hovered],
+.trigger[data-reason][data-pressed] {
+  background: none;
 }
 
 .trigger[data-hovered] {
@@ -65,6 +103,11 @@
   background: var(--gv-surface-pressed);
 }
 
+/* An open card reads as one surface: its header never fills. */
+.card[data-expanded] > .heading > .trigger {
+  background: none;
+}
+
 .title {
   composes: small from '../typography.module.css';
   flex: 1;
@@ -73,6 +116,26 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* With a description, the title and the line under it share the title's place,
+   and the header gets 12 above and below (Figma Setting card, Show description). */
+.titleBlock {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gv-space-2);
+  min-width: 0;
+}
+
+.header:has(> .titleBlock) {
+  padding-top: var(--gv-space-12);
+  padding-bottom: var(--gv-space-12);
+}
+
+.description {
+  composes: small from '../typography.module.css';
+  color: var(--gv-text-secondary);
 }
 
 .slot {
@@ -87,6 +150,35 @@
 
 .card[data-expanded] .summary {
   display: none;
+}
+
+/* Narrow (Figma Setting card, Width=Narrow): under 400 px a card with a
+   summary keeps its whole title on one line. The summary gives way first, cut
+   with "…" between 56 and 96 px; the status keeps only its icon. 400 and 96
+   have no token, and a container query cannot read one. */
+@container setting-card (max-width: 399px) {
+  .header:has(> .summary) > .title,
+  .trigger:has(> .summary) > .title {
+    flex: 1 0 auto;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .summary {
+    flex-shrink: 1;
+    min-width: var(--gv-space-56);
+    max-width: 96px;
+  }
+
+  .header:has(> .summary) > .slot [data-status-label],
+  .trigger:has(> .summary) > .slot [data-status-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .iconBox {
@@ -109,6 +201,11 @@
   color: var(--gv-icon-primary);
 }
 
+.trigger[data-reason][data-hovered] .iconBox,
+.trigger[data-reason][data-pressed] .iconBox {
+  color: var(--gv-icon-tertiary);
+}
+
 .chevron {
   transition-property: transform;
   transition-duration: var(--gv-motion-duration-medium);
@@ -123,6 +220,8 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
+  /* A card whose action is a switch is as tall as one with an icon box. */
+  min-height: var(--gv-size-28);
 }
 
 /* Closing: the height on easing-move. Opening (below): easing-silk. */

@@ -93,5 +93,16 @@ RSpec.describe Analysis::SummarizationMethod do
       end
       plan.summarization_method_class.new(summary).execute(plan)
     end
+
+    it 'tells the LLM to answer in plain text, without Markdown' do
+      inputs
+      plan = Analysis::SummarizationMethod::OnePassLLM.new(summary).generate_plan
+      mock_llm = instance_double(Analysis::LLM::GPT54)
+      plan.llm = mock_llm
+      expect(mock_llm).to receive(:chat_async).with(kind_of(String)) do |prompt|
+        expect(prompt).to match(/plain text|(not|no|never|without|avoid)\b.{0,40}(markdown|markup)/i)
+      end
+      plan.summarization_method_class.new(summary).execute(plan)
+    end
   end
 end

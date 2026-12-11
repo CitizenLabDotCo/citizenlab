@@ -11,11 +11,16 @@
 }
 
 .row {
+  cursor: grab;
   display: flex;
   align-items: center;
   gap: var(--gv-space-12);
   padding: var(--gv-space-8) 0;
   border-bottom: var(--gv-border-width-1) solid var(--gv-border-row);
+}
+
+.row[data-dragging] {
+  opacity: 0;
 }
 
 .thumbnail {

@@ -296,11 +296,11 @@ class Rack::Attack
     end
   end
 
-  # AI assistant turns (a new message, or a decision on a proposed change), which run LLM
-  # calls.
+  # AI assistant turns (a new message, a decision on a proposed change, or answers to the
+  # assistant's questions), which run LLM calls.
   AI_ASSISTANT_TURN_PATH = Regexp.union(
     %r{\A/web_api/v1/ai_assistant_conversations/[^/]+/messages(\.[^/]+)?\z},
-    %r{\A/web_api/v1/ai_assistant_tool_calls/[^/]+/(approve|reject)(\.[^/]+)?\z}
+    %r{\A/web_api/v1/ai_assistant_tool_calls/[^/]+/(approve|reject|answer)(\.[^/]+)?\z}
   )
 
   throttle('ai_assistant_turns/user', limit: 60, period: 1.hour) do |req|

@@ -6,15 +6,18 @@ import {
   Box,
   Text,
 } from '@citizenlab/cl2-component-library';
+import { useRouter } from '@tanstack/react-router';
 import { CLErrors } from 'typings';
 
 import { FieldError } from 'design-system/Field';
+import Link from 'design-system/Link';
 
-import { PresentationMode } from 'api/phases/types';
+import { InputTerm, PresentationMode } from 'api/phases/types';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelGroup';
+import inputTagsMessages from 'containers/Admin/projects/project/backofficeRedesign/InputTags/messages';
 
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
 import { SectionField, SubSectionTitle } from 'components/admin/Section';
@@ -51,6 +54,7 @@ interface Props {
   ) => void;
   title?: MessageDescriptor;
   hideFeed?: boolean;
+  inputTerm?: InputTerm | null;
   variant?: 'default' | 'panel';
 }
 
@@ -62,6 +66,7 @@ const ViewSelector = ({
   handleAvailableViewsChange,
   title,
   hideFeed,
+  inputTerm,
   variant = 'default',
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -72,20 +77,38 @@ const ViewSelector = ({
     phaseId: string;
   };
   const ideaFeedEnabled = useFeatureFlag({ name: 'idea_feed' });
+  const router = useRouter();
+
+  const panel = variant === 'panel';
+  const term = inputTerm ?? 'idea';
 
   const currentAvailableViews = available_views || ['card'];
 
   const inputFormUrl = `/admin/projects/${projectId}/phases/${phaseId}/form/edit`;
   const inputFormLink = (
     <a href={inputFormUrl} target="_blank" rel="noreferrer">
-      <FormattedMessage {...messages.locationFieldWarningLink} />
+      {panel
+        ? formatMessage(messages.methodFormLink, { inputTerm: term })
+        : formatMessage(messages.locationFieldWarningLink)}
     </a>
   );
 
-  const inputTagsUrl = `/admin/projects/${projectId}/general/input-tags`;
-  const inputTagsLink = (
-    <a href={inputTagsUrl} target="_blank" rel="noreferrer">
-      <FormattedMessage {...messages.inputTagsPageLink} />
+  // In the workspace the tags page opens in place, like the setup card does.
+  const workspaceTagsUrl = router.buildLocation({
+    to: '.',
+    search: (search) => ({ ...search, input_tags: true }),
+  }).href;
+  const inputTagsLink = panel ? (
+    <Link href={workspaceTagsUrl}>
+      {formatMessage(inputTagsMessages.tagsTitle, { inputTerm: term })}
+    </Link>
+  ) : (
+    <a
+      href={`/admin/projects/${projectId}/general/input-tags`}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {formatMessage(messages.inputTagsPageLink)}
     </a>
   );
 
@@ -94,15 +117,22 @@ const ViewSelector = ({
       value: 'card',
       title: messages.listViewTitle,
       shortTitle: viewNameMessages.list,
-      description: messages.listViewDescription,
+      description: panel
+        ? messages.methodListViewDescription
+        : messages.listViewDescription,
+      descriptionValues: panel ? { inputTerm: term } : undefined,
       alwaysEnabled: true,
     },
     {
       value: 'map',
       title: messages.mapViewTitle,
       shortTitle: viewNameMessages.map,
-      description: messages.mapViewDescription,
-      descriptionValues: { inputFormLink },
+      description: panel
+        ? messages.methodMapViewDescription
+        : messages.mapViewDescription,
+      descriptionValues: panel
+        ? { inputFormLink, inputTerm: term }
+        : { inputFormLink },
     },
     // Feed view is hidden for voting and proposals phases, as it's only relevant for ideation
     ...(ideaFeedEnabled && !hideFeed
@@ -185,7 +215,9 @@ const ViewSelector = ({
                 onToggle={handleToggle(option.value)}
                 onMakeDefault={handleMakeDefault(option.value)}
               >
-                {option.value === 'map' && <MapConfigButton />}
+                {option.value === 'map' && (
+                  <MapConfigButton projectId={projectId} />
+                )}
               </ViewRow>
             </div>
           ))}

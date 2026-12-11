@@ -91,7 +91,7 @@ describe('Redesigned phase Insights', () => {
       visitInsights();
       cy.get('aside[aria-label="Recommended actions"]').within(() => {
         cy.contains('button', 'Add a report').should('be.visible');
-        cy.contains('button', 'Get an AI Sensemaking summary').should(
+        cy.contains('button', 'Get an AI analysis summary').should(
           'be.visible'
         );
         cy.contains('button', 'Download insights').click();
@@ -136,10 +136,10 @@ describe('Redesigned phase Insights', () => {
   it('shows the empty state without recommended actions before participation', () => {
     createPhase('ideation').then(() => {
       visitInsights();
-      cy.contains('No activity in this phase’s date range').should(
-        'be.visible'
-      );
-      cy.contains('No insights yet').should('be.visible');
+      cy.contains('No activity counted in this phase').should('be.visible');
+      cy.contains(
+        'Insights counts the visits and participation during the phase dates'
+      ).should('be.visible');
       cy.get('aside[aria-label="Recommended actions"]').should('not.exist');
     });
   });
@@ -158,11 +158,9 @@ describe('Redesigned phase Insights', () => {
       cy.get('[aria-label="Phase Insights"]')
         .should('contain.text', 'Visitors')
         .and('contain.text', '8');
-      cy.contains('No activity in this phase’s date range').should('not.exist');
+      cy.contains('No activity counted in this phase').should('not.exist');
       cy.get('aside[aria-label="Recommended actions"]').should('be.visible');
-      cy.contains('button', 'Get an AI Sensemaking summary').should(
-        'not.exist'
-      );
+      cy.contains('button', 'Get an AI analysis summary').should('not.exist');
     });
   });
 
@@ -177,9 +175,7 @@ describe('Redesigned phase Insights', () => {
         });
       });
       visitInsights();
-      cy.contains('No activity in this phase’s date range').should(
-        'be.visible'
-      );
+      cy.contains('No activity counted in this phase').should('be.visible');
       cy.contains('a', /^Manage$/).click();
       cy.location('pathname').should('include', '/volunteering');
       cy.then(() => {
@@ -198,18 +194,14 @@ describe('Redesigned phase Insights', () => {
       cy.intercept('GET', `**/phases/${phaseId}/insights`).as('insights');
       visitInsights();
       cy.wait('@insights');
-      cy.contains('No activity in this phase’s date range').should(
-        'be.visible'
-      );
+      cy.contains('No activity counted in this phase').should('be.visible');
       cy.window().then((win) => {
         win.dispatchEvent(new win.Event('visibilitychange'));
       });
       cy.contains('a', /^Manage$/).click();
       cy.location('pathname').should('include', '/volunteering');
       cy.contains('a', /^Insights$/).click();
-      cy.contains('No activity in this phase’s date range').should(
-        'be.visible'
-      );
+      cy.contains('No activity counted in this phase').should('be.visible');
       cy.get('@insights.all').should('have.length', 2);
     });
   });
@@ -238,17 +230,15 @@ describe('Redesigned phase Insights', () => {
         });
       });
       visitInsights();
-      cy.get('[data-cy="e2e-insights-demographic-tabs"]').within(() => {
-        cy.contains('button', 'Demographic question 8').scrollIntoView();
-        cy.contains('button', 'Demographic question 8')
-          .click()
-          .should('have.attr', 'aria-selected', 'true');
+      cy.get('[data-cy="e2e-insights-demographics"]').within(() => {
+        cy.contains('h3', 'Demographic question 8')
+          .scrollIntoView()
+          .should('be.visible');
       });
-      cy.get('[data-cy="e2e-insights-demographic-tabs"]').then(($tabs) => {
-        const bounds = $tabs[0].getBoundingClientRect();
+      cy.get('[data-cy="e2e-insights-demographics"]').then(($cards) => {
+        const bounds = $cards[0].getBoundingClientRect();
         expect(bounds.left).to.be.at.least(0);
         expect(bounds.right).to.be.at.most(1280);
-        expect($tabs[0].scrollWidth).to.be.greaterThan($tabs[0].clientWidth);
       });
       cy.get('[aria-label="Phase Insights"]').then(($region) => {
         expect($region[0].scrollWidth).to.be.at.most($region[0].clientWidth);
@@ -305,7 +295,7 @@ describe('Redesigned phase Insights', () => {
       });
       visitInsights();
       cy.location('pathname').should('include', '/survey-results');
-      cy.contains('Consult the survey answers').should('be.visible');
+      cy.contains('Responses are kept in the survey tool').should('be.visible');
       cy.then(() => {
         expect(requestedMetrics).to.eq(false);
       });

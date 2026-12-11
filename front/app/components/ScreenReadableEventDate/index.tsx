@@ -6,7 +6,7 @@ import { IEventData } from 'api/events/types';
 
 import { ScreenReaderOnly } from 'utils/a11y';
 import { useIntl } from 'utils/cl-intl';
-import { userTimezone } from 'utils/dateUtils';
+import { getTimezoneLabel, userTimezone } from 'utils/dateUtils';
 
 import messages from './messages';
 
@@ -25,7 +25,7 @@ const ScreenReadableEventDate = ({ event }: Props) => {
   const { formatMessage } = useIntl();
   const startAtMoment = moment.tz(event.attributes.start_at, userTimezone);
   const endAtMoment = moment.tz(event.attributes.end_at, userTimezone);
-  const tzLabel = startAtMoment.format('z');
+  const tzLabel = getTimezoneLabel(startAtMoment);
   const isEventMultipleDays =
     startAtMoment.dayOfYear() !== endAtMoment.dayOfYear();
 

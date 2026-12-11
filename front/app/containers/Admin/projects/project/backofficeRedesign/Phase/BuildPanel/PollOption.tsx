@@ -48,9 +48,11 @@ const PollOption = ({ phaseId, title, description }: Props) => {
         description={description}
       />
       {pollQuestions && (
-        <Button fullWidth variant="secondary" onPress={() => setOpened(true)}>
-          {formatMessage(methodSectionMessages.addQuestions)}
-        </Button>
+        <div className={styles.questionActions}>
+          <Button fullWidth variant="secondary" onPress={() => setOpened(true)}>
+            {formatMessage(methodSectionMessages.addQuestions)}
+          </Button>
+        </div>
       )}
       <Modal
         isOpen={opened}

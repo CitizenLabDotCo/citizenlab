@@ -8,7 +8,7 @@ import { IEventData } from 'api/events/types';
 
 import ScreenReadableEventDate from 'components/ScreenReadableEventDate';
 
-import { userTimezone } from 'utils/dateUtils';
+import { getTimezoneLabel, userTimezone } from 'utils/dateUtils';
 
 import SingleDateStylized from './SingleDateStylized';
 
@@ -22,7 +22,7 @@ const EventDateStylized = ({ event }: Props) => {
   const endAtMoment = moment.tz(event.attributes.end_at, userTimezone);
   const startDateMonth = startAtMoment.format('MMM');
   const endDateMonth = endAtMoment.format('MMM');
-  const tzLabel = startAtMoment.format('z');
+  const tzLabel = getTimezoneLabel(startAtMoment);
   const isEventMultipleDays =
     startAtMoment.dayOfYear() !== endAtMoment.dayOfYear();
   const oneDayEventTime = `${startAtMoment.format('LT')} - ${endAtMoment.format(

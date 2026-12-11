@@ -1,7 +1,8 @@
 .breadcrumbs {
   display: flex;
   align-items: center;
-  gap: var(--gv-space-4);
+  /* The library's 5 px either side of the separator has no token. */
+  gap: 5px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -13,14 +14,19 @@
   display: flex;
   flex: 0 1 auto;
   align-items: center;
-  gap: var(--gv-space-4);
+  gap: 5px;
   min-width: 0;
 }
 
-/* The current level keeps its full name first; the links truncate before it. */
+/* The current level keeps its full name first; the links truncate before it.
+   A very long current name still leaves the levels above it some room. */
 .breadcrumb[data-current] {
   flex-shrink: 0;
   max-width: 100%;
+}
+
+.breadcrumb[data-current]:not(:first-child) {
+  max-width: 60%;
 }
 
 .text,

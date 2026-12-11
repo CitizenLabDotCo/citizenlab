@@ -1,14 +1,10 @@
 import React, { ReactNode } from 'react';
 
-import { Modal as AriaModal, ModalOverlay, Text } from 'react-aria-components';
+import { Modal as AriaModal, ModalOverlay } from 'react-aria-components';
 
-import { useIntl } from 'utils/cl-intl';
-
-import DialogLayout from '../Modal/DialogLayout';
 import modalStyles from '../Modal/Modal.module.css';
 
-import styles from './AlertDialog.module.css';
-import messages from './messages';
+import AlertDialogLayout from './AlertDialogLayout';
 import '../tokens.css';
 
 type AlertDialogProps = {
@@ -23,6 +19,8 @@ type AlertDialogProps = {
   onOpenChange: (isOpen: boolean) => void;
   confirmId?: string;
   confirmDataCy?: string;
+  // For what is hardest to undo: the action stays off until this word is typed.
+  confirmationWord?: string;
 };
 
 // Only for a destructive action that cannot be undone. Focus starts on Cancel.
@@ -36,37 +34,27 @@ const AlertDialog = ({
   onOpenChange,
   confirmId,
   confirmDataCy,
-}: AlertDialogProps) => {
-  const { formatMessage } = useIntl();
-
-  return (
-    <ModalOverlay
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-      className={modalStyles.overlay}
-    >
-      <AriaModal className={`${modalStyles.modal} ${modalStyles.size440}`}>
-        <DialogLayout
-          role="alertdialog"
-          title={title}
-          primaryVariant="danger"
-          primaryAction={{
-            label: confirmLabel,
-            onPress: onConfirm,
-            isPending,
-            id: confirmId,
-            'data-cy': confirmDataCy,
-          }}
-          secondaryAction={{ label: formatMessage(messages.cancel) }}
-          autoFocusSecondary
-        >
-          <Text slot="description" elementType="p" className={styles.text}>
-            {children}
-          </Text>
-        </DialogLayout>
-      </AriaModal>
-    </ModalOverlay>
-  );
-};
+  confirmationWord,
+}: AlertDialogProps) => (
+  <ModalOverlay
+    isOpen={isOpen}
+    onOpenChange={onOpenChange}
+    className={modalStyles.overlay}
+  >
+    <AriaModal className={`${modalStyles.modal} ${modalStyles.size440}`}>
+      <AlertDialogLayout
+        title={title}
+        confirmLabel={confirmLabel}
+        onConfirm={onConfirm}
+        isPending={isPending}
+        confirmId={confirmId}
+        confirmDataCy={confirmDataCy}
+        confirmationWord={confirmationWord}
+      >
+        {children}
+      </AlertDialogLayout>
+    </AriaModal>
+  </ModalOverlay>
+);
 
 export default AlertDialog;

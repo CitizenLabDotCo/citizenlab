@@ -84,14 +84,6 @@ export default defineMessages({
     defaultMessage:
       "Your platform's custom font replaces the theme's own font.",
   },
-  widgetThemeEditorial: {
-    id: 'app.containers.AdminPage.SettingsPage.widgetThemeEditorial',
-    defaultMessage: 'Editorial',
-  },
-  widgetThemeEditorialDescription: {
-    id: 'app.containers.AdminPage.SettingsPage.widgetThemeEditorialDescription',
-    defaultMessage: 'Serif headings, thin lines and sparing use of color.',
-  },
   widgetThemeFriendly: {
     id: 'app.containers.AdminPage.SettingsPage.widgetThemeFriendly',
     defaultMessage: 'Friendly',
@@ -100,13 +92,21 @@ export default defineMessages({
     id: 'app.containers.AdminPage.SettingsPage.widgetThemeFriendlyDescription',
     defaultMessage: 'Rounded shapes, soft tints and a warm tone.',
   },
-  widgetThemeMagazine: {
-    id: 'app.containers.AdminPage.SettingsPage.widgetThemeMagazine',
-    defaultMessage: 'Magazine',
+  widgetThemeCalm: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeCalm',
+    defaultMessage: 'Calm',
   },
-  widgetThemeMagazineDescription: {
-    id: 'app.containers.AdminPage.SettingsPage.widgetThemeMagazineDescription',
-    defaultMessage: 'Bold headings, strong lines and a strong accent.',
+  widgetThemeCalmDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeCalmDescription',
+    defaultMessage: 'Quiet headings, thin lines and soft, muted tones.',
+  },
+  widgetThemeCivic: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeCivic',
+    defaultMessage: 'Civic',
+  },
+  widgetThemeCivicDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeCivicDescription',
+    defaultMessage: 'Serif headings, strong lines and one confident accent.',
   },
 
   homePageCustomizableDescription: {

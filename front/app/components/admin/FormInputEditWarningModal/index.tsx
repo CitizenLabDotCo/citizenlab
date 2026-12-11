@@ -35,7 +35,11 @@ const FormInputEditWarningModal = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const close = () => setShowEditWarningModal(false);
-  const goToForm = () => clHistory.push(editFormLink);
+  // The page behind the form builder stays mounted, so close the modal first.
+  const goToForm = () => {
+    close();
+    clHistory.push(editFormLink);
+  };
 
   if (variant === 'panel') {
     return (

@@ -1,20 +1,26 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 
 import { Icon, colors, fontSizes } from '@citizenlab/cl2-component-library';
 import styled from 'styled-components';
 
 import useComment from 'api/comments/useComment';
+import useIdeaById from 'api/ideas/useIdeaById';
 import useProjectById from 'api/projects/useProjectById';
 import useUserById from 'api/users/useUserById';
 
 import { FormattedMessage } from 'utils/cl-intl';
 import { canModerateProject } from 'utils/permissions/rules/projectPermissions';
 
+import { useIsPanelComments } from '../commentsVariant';
 import messages from '../messages';
 
 import CommentBody from './CommentBody';
 import CommentFooter from './CommentFooter';
 import CommentHeader from './CommentHeader';
+
+// Loaded lazily so the design system, and React Aria with it, stays out of the
+// citizen-facing idea page bundle.
+const PanelComment = lazy(() => import('./PanelComment'));
 
 const Container = styled.div``;
 
@@ -76,6 +82,8 @@ const Comment = ({
     comment?.data.relationships?.author?.data?.id
   );
   const { data: project } = useProjectById(projectId);
+  const isPanel = useIsPanelComments();
+  const { data: idea } = useIdeaById(isPanel ? ideaId : undefined);
 
   const [editing, setEditing] = useState(false);
 
@@ -103,14 +111,30 @@ const Comment = ({
     const lastComment =
       (commentType === 'parent' && !hasChildComments) ||
       (commentType === 'child' && last === true);
+    const containerClassName = `${className || ''} ${commentType} ${
+      commentType === 'parent' ? 'e2e-parentcomment' : 'e2e-childcomment'
+    } e2e-comment`;
+
+    if (isPanel) {
+      return (
+        <Container id={commentId} className={containerClassName}>
+          <Suspense fallback={null}>
+            <PanelComment
+              comment={comment.data}
+              commentType={commentType}
+              author={author}
+              ideaId={ideaId}
+              projectId={projectId}
+              authorCanModerate={authorCanModerate}
+              idea={idea?.data}
+            />
+          </Suspense>
+        </Container>
+      );
+    }
 
     return (
-      <Container
-        id={commentId}
-        className={`${className || ''} ${commentType} ${
-          commentType === 'parent' ? 'e2e-parentcomment' : 'e2e-childcomment'
-        } e2e-comment`}
-      >
+      <Container id={commentId} className={containerClassName}>
         <ContainerInner
           className={`${commentType} ${lastComment ? 'lastComment' : ''}`}
         >

@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { useState } from 'react';
 
 import { CLErrors } from 'typings';
 
@@ -27,6 +27,7 @@ import SurveySetupModal from '../SurveySetupModal';
 import styles from './BuildFields.module.css';
 import DescriptionField from './DescriptionField';
 import DocumentUrlCard from './DocumentUrlCard';
+import EmptyDescriptionBanner from './EmptyDescriptionBanner';
 import InputTermCard from './InputTermCard';
 import messages from './messages';
 import MethodSection from './MethodSection';
@@ -47,7 +48,6 @@ interface Props {
   standalone: boolean;
   files: ReturnType<typeof usePhaseFileAttachments>;
   surveyMethodSwitch: SurveyMethodSwitch;
-  draftQuestionsAction?: ReactNode;
   onChange: (newData: Partial<IUpdatedPhaseProperties>) => void;
   onDatesChange: (dates: Dates) => void;
 }
@@ -62,7 +62,6 @@ const BuildFields = ({
   standalone,
   files,
   surveyMethodSwitch,
-  draftQuestionsAction,
   onChange,
   onDatesChange,
 }: Props) => {
@@ -83,22 +82,24 @@ const BuildFields = ({
       </div>
 
       <div className={styles.sections}>
-        <PhaseDates
-          participationMethod={participationMethod}
-          formData={formData}
-          errors={errors}
-          validationErrors={validationErrors}
-          standalone={standalone}
-          onChange={onDatesChange}
-        />
-
         <div className={styles.details}>
+          <PhaseDates
+            participationMethod={participationMethod}
+            formData={formData}
+            errors={errors}
+            validationErrors={validationErrors}
+            standalone={standalone}
+            onChange={onDatesChange}
+          />
           <div className={styles.group}>
             <div className="intercom-admin-phase-name">
               <MultilocTitleField
                 id="phase-build-panel-title"
                 aria-label={formatMessage(phaseSetupMessages.titleLabel)}
                 placeholder={formatMessage(messages.phaseTitle)}
+                placeholderInLanguage={(language) =>
+                  formatMessage(messages.phaseTitleInLanguage, { language })
+                }
                 valueMultiloc={formData.title_multiloc}
                 onChange={(title_multiloc) => onChange({ title_multiloc })}
                 errorMessage={apiErrorText(errors?.title_multiloc)}
@@ -106,7 +107,6 @@ const BuildFields = ({
             </div>
 
             <DescriptionField
-              projectId={projectId}
               phaseId={phaseId}
               value={formData.description_multiloc}
               errors={errors}
@@ -120,6 +120,11 @@ const BuildFields = ({
             title={formatMessage(messages.attachments)}
             files={files}
             errors={errors}
+          />
+          <EmptyDescriptionBanner
+            projectId={projectId}
+            phaseId={phaseId}
+            value={formData.description_multiloc}
           />
         </div>
 
@@ -167,7 +172,6 @@ const BuildFields = ({
               onExternalSurveyChange={onChange}
               disabledReasons={surveyMethodSwitch.disabledReasons}
               onSelect={surveyMethodSwitch.onSelect}
-              draftQuestionsAction={draftQuestionsAction}
               onAddQuestions={() => setSurveySetupOpened(true)}
             />
           )}
@@ -178,7 +182,6 @@ const BuildFields = ({
             phaseId={phaseId}
             inputTerm={formData.input_term}
             formInSurveyOptions={surveyOptionsShown}
-            draftQuestionsAction={draftQuestionsAction}
           />
         </div>
 

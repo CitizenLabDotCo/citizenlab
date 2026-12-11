@@ -24,6 +24,11 @@
   color: var(--gv-text-primary);
 }
 
+/* In a setting card or a form drawn like one, as the design-system fields do. */
+.labelInCard {
+  composes: labelInCard from '../../../design-system/Field/Field.module.css';
+}
+
 .error {
   composes: error from '../../../design-system/Field/Field.module.css';
 }

@@ -196,7 +196,9 @@ hr-HR:
       logic_show_question_if_none_of: 'Odgovorite na ovo pitanje samo ako ste odgovorili na Pitanje %{question}, ali ni s jednim od: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Odgovorite na ovo pitanje samo ako je vaš odgovor na Pitanje %{question} bio jedan od: <strong>%{options}</strong>.'
       logic_show_question_if_present: Odgovorite na ovo pitanje samo ako ste odgovorili na Pitanje %{question}.
+      logic_show_question_if_ticked_none_of: 'Odgovorite na ovo pitanje samo ako ste odgovorili na pitanje %{question}, ali niste označili ništa od: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Odgovorite na ovo pitanje samo ako ste označili <strong>%{option}</strong> za Pitanje %{question}.
+      logic_show_question_if_ticked_other_than_option: Odgovorite na ovo pitanje samo ako ste odgovorili na pitanje %{question}, ali <strong>niste</strong> označili <strong>%{option}</strong>.
       logic_show_section_if_absent: Popunite ovaj odjeljak samo ako <strong>niste</strong> odgovorili na pitanje %{question}.
       logic_show_section_if_answered_option: Popunite ovaj odjeljak samo ako ste odgovorili <strong>%{option}</strong> na pitanje %{question}.
       logic_show_section_if_answered_other_than_option: Popunite ovaj odjeljak samo ako ste odgovorili na Pitanje %{question}, ali <strong>ne</strong> s <strong>%{option}</strong>.
@@ -205,7 +207,9 @@ hr-HR:
       logic_show_section_if_none_of: 'Popunite ovaj odjeljak samo ako ste odgovorili na Pitanje %{question}, ali ni s jednim od: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Popunite ovaj odjeljak samo ako je vaš odgovor na Pitanje %{question} bio jedan od: <strong>%{options}</strong>.'
       logic_show_section_if_present: Popunite ovaj odjeljak samo ako ste odgovorili na Pitanje %{question}.
+      logic_show_section_if_ticked_none_of: 'Ispunite ovaj odjeljak samo ako ste odgovorili na pitanje %{question}, ali niste označili ništa od: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Popunite ovaj odjeljak samo ako ste označili <strong>%{option}</strong> za Pitanje %{question}.
+      logic_show_section_if_ticked_other_than_option: Ispunite ovaj odjeljak samo ako ste odgovorili na pitanje %{question}, ali <strong>niste</strong> označili <strong>%{option}</strong>.
       matrix_print_description: Za svaki red označite jedan krug križićem kako biste naznačili svoju preferenciju.
       multipoint_print_description: Molimo nacrtajte X na karti ispod za svaku lokaciju koju želite dodati.
       optional: neobavezan

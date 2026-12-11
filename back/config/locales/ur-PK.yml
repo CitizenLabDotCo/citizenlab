@@ -195,7 +195,9 @@ ur-PK:
       logic_show_question_if_none_of: 'صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کا جواب دیا ہے، لیکن ان میں سے کسی کے ساتھ نہیں: <strong>%{options}</strong>۔'
       logic_show_question_if_one_of: 'صرف اس صورت میں اس سوال کا جواب دیں اگر سوال %{question} کے لیے آپ کا جواب ان میں سے ایک تھا: <strong>%{options}</strong>۔'
       logic_show_question_if_present: صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کا جواب دیا ہے۔
+      logic_show_question_if_ticked_none_of: 'اس سوال کا جواب صرف تب دیں اگر آپ نے سوال %{question} کا جواب دیا ہو، لیکن ان میں سے کسی پر نشان نہ لگایا ہو: <strong>%{options}</strong>۔'
       logic_show_question_if_ticked_option: صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> کا انتخاب کیا ہے۔
+      logic_show_question_if_ticked_other_than_option: اس سوال کا جواب صرف تب دیں اگر آپ نے سوال %{question} کا جواب دیا ہو، لیکن <strong>%{option}</strong> پر نشان <strong>نہ لگایا ہو</strong>۔
       logic_show_section_if_absent: یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} کا جواب <strong>نہیں</strong> دیا ہو۔
       logic_show_section_if_answered_option: یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> جواب دیا ہو۔
       logic_show_section_if_answered_other_than_option: صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کا جواب دیا ہے، لیکن <strong>%{option}</strong> کے ساتھ <strong>نہیں</strong>۔
@@ -204,7 +206,9 @@ ur-PK:
       logic_show_section_if_none_of: 'صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کا جواب دیا ہے، لیکن ان میں سے کسی کے ساتھ نہیں: <strong>%{options}</strong>۔'
       logic_show_section_if_one_of: 'صرف اس صورت میں یہ حصہ پُر کریں اگر سوال %{question} کے لیے آپ کا جواب ان میں سے ایک تھا: <strong>%{options}</strong>۔'
       logic_show_section_if_present: صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کا جواب دیا ہے۔
+      logic_show_section_if_ticked_none_of: 'یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} کا جواب دیا ہو، لیکن ان میں سے کسی پر نشان نہ لگایا ہو: <strong>%{options}</strong>۔'
       logic_show_section_if_ticked_option: صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> کا انتخاب کیا ہے۔
+      logic_show_section_if_ticked_other_than_option: یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} کا جواب دیا ہو، لیکن <strong>%{option}</strong> پر نشان <strong>نہ لگایا ہو</strong>۔
       matrix_print_description: ہر قطار کے لیے، اپنی ترجیح کی نشاندہی کرنے کے لیے ایک دائرے کو کراس سے نشان زد کریں۔
       multipoint_print_description: براہ کرم ہر اس مقام کے لیے نیچے نقشے پر X کا نشان لگائیں جسے آپ شامل کرنا چاہتے ہیں۔
       optional: اختیاری

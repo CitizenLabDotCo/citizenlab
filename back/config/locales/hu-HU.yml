@@ -195,7 +195,9 @@ hu-HU:
       logic_show_question_if_none_of: 'Csak akkor válaszoljon erre a kérdésre, ha válaszolt a(z) %{question}. kérdésre, de nem az alábbiak egyikével: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésre adott válasza az alábbiak egyike volt: <strong>%{options}</strong>.'
       logic_show_question_if_present: Csak akkor válaszoljon erre a kérdésre, ha válaszolt a(z) %{question}. kérdésre.
+      logic_show_question_if_ticked_none_of: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésre válaszolt, de az alábbiak közül egyiket sem jelölte be: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésnél bejelölte a következőt: <strong>%{option}</strong>.'
+      logic_show_question_if_ticked_other_than_option: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésre válaszolt, de <strong>nem</strong> jelölte be a következőt: <strong>%{option}</strong>.'
       logic_show_section_if_absent: Csak akkor töltse ki ezt a részt, ha <strong>nem</strong> válaszolt a(z) %{question}. kérdésre.
       logic_show_section_if_answered_option: 'Csak akkor töltse ki ezt a részt, ha a(z) %{question}. kérdésre a következő választ adta: <strong>%{option}</strong>.'
       logic_show_section_if_answered_other_than_option: 'Csak akkor töltse ki ezt a szakaszt, ha válaszolt a(z) %{question}. kérdésre, de <strong>nem</strong> a következő választ adta: <strong>%{option}</strong>.'
@@ -204,7 +206,9 @@ hu-HU:
       logic_show_section_if_none_of: 'Csak akkor töltse ki ezt a szakaszt, ha válaszolt a(z) %{question}. kérdésre, de nem az alábbiak egyikével: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésre adott válasza az alábbiak egyike volt: <strong>%{options}</strong>.'
       logic_show_section_if_present: Csak akkor töltse ki ezt a szakaszt, ha válaszolt a(z) %{question}. kérdésre.
+      logic_show_section_if_ticked_none_of: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésre válaszolt, de az alábbiak közül egyiket sem jelölte be: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésnél bejelölte a következőt: <strong>%{option}</strong>.'
+      logic_show_section_if_ticked_other_than_option: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésre válaszolt, de <strong>nem</strong> jelölte be a következőt: <strong>%{option}</strong>.'
       matrix_print_description: Minden sorban jelöljön meg egy kört egy kereszttel a preferenciája jelzésére.
       multipoint_print_description: Kérjük, rajzoljon egy X-et az alábbi térképre minden egyes hozzáadni kívánt helyszínhez.
       optional: választható

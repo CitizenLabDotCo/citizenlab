@@ -7,12 +7,11 @@ import {
 import { Multiloc, SupportedLocale } from 'typings';
 
 import Button from 'design-system/Button';
-import TextField from 'design-system/TextField';
 
 import useAppConfigurationLocales from 'hooks/useAppConfigurationLocales';
 import useLocale from 'hooks/useLocale';
 
-import LocaleSwitcher from 'components/admin/MultilocFields/LocaleSwitcher';
+import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
 import { TextCell, Row } from 'components/admin/ResourceList';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 
@@ -70,37 +69,29 @@ const QuestionFormRow = ({
 
   return (
     <Row className="e2e-form-question-row" data-testid="question-form-row">
-      <TextCell>
-        {selectedLocale &&
-          (isPanel ? (
-            <LocaleSwitcher
-              aria-label={formatMessage(messages.questionTitleLabel)}
-              locales={!isNilOrError(tenantLocales) ? tenantLocales : []}
-              selectedLocale={selectedLocale}
-              onChange={onChangeLocale}
-              valueMultiloc={titleMultiloc}
-            />
-          ) : (
+      {!isPanel && (
+        <TextCell>
+          {selectedLocale && (
             <PageLocaleSwitcher
               onSelectedLocaleChange={onChangeLocale}
               locales={!isNilOrError(tenantLocales) ? tenantLocales : []}
               selectedLocale={selectedLocale}
               values={{ titleMultiloc }}
             />
-          ))}
-      </TextCell>
+          )}
+        </TextCell>
+      )}
 
       <TextCell className="expand">
-        {selectedLocale &&
-          (isPanel ? (
-            <TextField
-              aria-label={formatMessage(messages.questionTitleLabel)}
-              autoFocus
-              size={32}
-              value={titleMultiloc[selectedLocale] ?? ''}
-              onChange={(value) => onChangeTitle(value, selectedLocale)}
-            />
-          ) : (
+        {isPanel ? (
+          <MultilocTextField
+            aria-label={formatMessage(messages.questionTitleLabel)}
+            autoFocus
+            valueMultiloc={titleMultiloc}
+            onChange={onChange}
+          />
+        ) : (
+          selectedLocale && (
             <Input
               autoFocus
               value={titleMultiloc[selectedLocale]}
@@ -108,7 +99,8 @@ const QuestionFormRow = ({
               type="text"
               onChange={onChangeTitle}
             />
-          ))}
+          )
+        )}
       </TextCell>
 
       {isPanel ? (

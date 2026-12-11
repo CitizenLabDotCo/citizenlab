@@ -1,4 +1,4 @@
-import React, { ReactNode, RefCallback, useLayoutEffect, useRef } from 'react';
+import React, { ReactNode, RefCallback } from 'react';
 
 import {
   TextArea as AriaTextArea,
@@ -9,6 +9,7 @@ import { FieldHelp, FieldLabel, fieldStyles } from '../Field';
 import inputStyles from '../TextField/input.module.css';
 
 import styles from './TextArea.module.css';
+import useFitToContent from './useFitToContent';
 import '../tokens.css';
 
 type TextAreaProps = {
@@ -35,27 +36,10 @@ const TextArea = ({
   id,
   inputRef,
 }: TextAreaProps) => {
-  const ref = useRef<HTMLTextAreaElement | null>(null);
-
-  // The box grows with its text instead of scrolling inside.
-  const fitToContent = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    const borders = el.offsetHeight - el.clientHeight;
-    el.style.height = `${el.scrollHeight + borders}px`;
-  };
-
-  useLayoutEffect(fitToContent, [value]);
-
-  // The box measures itself through ref; a caller's inputRef gets the same element.
-  const setRefs = (el: HTMLTextAreaElement | null) => {
-    ref.current = el;
-    inputRef?.(el);
-  };
+  const { fit, setRef } = useFitToContent(value, inputRef);
 
   const handleChange = (newValue: string) => {
-    fitToContent();
+    fit();
     onChange?.(newValue);
   };
 
@@ -71,7 +55,7 @@ const TextArea = ({
       <FieldLabel>{label}</FieldLabel>
       <div className={fieldStyles.control}>
         <AriaTextArea
-          ref={setRefs}
+          ref={setRef}
           className={styles.textArea}
           placeholder={placeholder}
         />

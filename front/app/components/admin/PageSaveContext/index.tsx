@@ -27,6 +27,8 @@ interface PageSaveContextValue {
   revision: number;
   leave: () => void;
   isLeaving: () => boolean;
+  /** Like `dirty`, but current even before the next render. */
+  isDirty: () => boolean;
 }
 
 const PageSaveContext = createContext<PageSaveContextValue | null>(null);
@@ -41,6 +43,11 @@ export const PageSaveProvider = ({ children }: { children: ReactNode }) => {
   const [revision, setRevision] = useState(0);
 
   const dirty = dirtyKeys.length > 0;
+
+  // A save can navigate in the same commit that clears `dirty`, before a
+  // navigation guard has re-rendered. The guard reads this instead.
+  const dirtyNow = useRef(new Set<string>());
+  const isDirty = useCallback(() => dirtyNow.current.size > 0, []);
 
   const leaving = useRef(false);
 
@@ -57,11 +64,17 @@ export const PageSaveProvider = ({ children }: { children: ReactNode }) => {
     savers.current.set(key, save);
     return () => {
       savers.current.delete(key);
+      dirtyNow.current.delete(key);
       setDirtyKeys((keys) => keys.filter((k) => k !== key));
     };
   }, []);
 
   const setDirty = useCallback((key: string, dirty: boolean) => {
+    if (dirty) {
+      dirtyNow.current.add(key);
+    } else {
+      dirtyNow.current.delete(key);
+    }
     setDirtyKeys((keys) => {
       if (keys.includes(key) === dirty) return keys;
       return dirty ? [...keys, key] : keys.filter((k) => k !== key);
@@ -97,12 +110,14 @@ export const PageSaveProvider = ({ children }: { children: ReactNode }) => {
       save,
       saveAll,
       discardAll: () => {
+        dirtyNow.current.clear();
         setDirtyKeys([]);
         setRevision((revision) => revision + 1);
       },
       revision,
       leave,
       isLeaving,
+      isDirty,
     };
   }, [
     register,
@@ -115,6 +130,7 @@ export const PageSaveProvider = ({ children }: { children: ReactNode }) => {
     revision,
     leave,
     isLeaving,
+    isDirty,
   ]);
 
   return (

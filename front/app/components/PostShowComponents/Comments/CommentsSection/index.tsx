@@ -1,4 +1,4 @@
-import React, { useState, MouseEvent } from 'react';
+import React, { lazy, Suspense, useState, MouseEvent } from 'react';
 
 import { Box, colors } from '@citizenlab/cl2-component-library';
 import styled, { css } from 'styled-components';
@@ -15,9 +15,14 @@ import Warning from 'components/UI/Warning';
 
 import { useIntl } from 'utils/cl-intl';
 
+import { useIsPanelComments } from '../commentsVariant';
 import messages from '../messages';
 
 import PublicComments from './PublicComments';
+
+// Loaded lazily so the design system, and React Aria with it, stays out of the
+// citizen-facing idea page bundle.
+const PanelCommentsSection = lazy(() => import('./PanelCommentsSection'));
 
 const NavigationTabs = styled.nav`
   ${({ theme }) => css`
@@ -57,19 +62,29 @@ const CommentsSection = ({
   const isInternalCommentingAllowedAndDisabled =
     isInternalCommentingAllowed && !isInternalCommentingEnabled;
 
+  const isPanel = useIsPanelComments();
   const [selectedTab, setSelectedTab] = useState<CommentType>('internal');
   const { data: idea } = useIdeaById(postId);
+
+  if (isPanel) {
+    return (
+      <Suspense fallback={null}>
+        <PanelCommentsSection
+          postId={postId}
+          className={className}
+          allowAnonymousParticipation={allowAnonymousParticipation}
+          showInternalComments={showInternalComments}
+          onUnauthenticatedCommentClick={onUnauthenticatedCommentClick}
+        />
+      </Suspense>
+    );
+  }
 
   if (!idea) return null;
   const publicCommentCount = idea.data.attributes.comments_count;
   const internalCommentCount = idea.data.attributes.internal_comments_count;
-  const commenting_idea =
-    // TODO: Fix this the next time the file is edited.
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    idea?.data.attributes.action_descriptors.commenting_idea;
-  // TODO: Fix this the next time the file is edited.
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  const commentingEnabled = commenting_idea?.enabled;
+  const commentingEnabled =
+    idea.data.attributes.action_descriptors.commenting_idea.enabled;
 
   const tabs: NavTab[] = [
     {

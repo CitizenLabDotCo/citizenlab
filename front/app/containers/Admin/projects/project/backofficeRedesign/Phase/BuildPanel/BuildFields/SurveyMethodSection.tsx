@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 
 import { CLErrors } from 'typings';
 
@@ -10,6 +10,7 @@ import { ParticipationMethod, TSurveyService } from 'api/phases/types';
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import ChoiceRadio from 'containers/Admin/projects/_shared/components/ChoiceRadio';
+import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelGroup';
 import pickerMessages from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/messages';
 import { SurveyMethod } from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/SurveyMethodChoices';
 
@@ -17,7 +18,6 @@ import { useIntl } from 'utils/cl-intl';
 
 import ExternalSurveyFields from '../ExternalSurveyFields';
 import NativeSurveyOption from '../NativeSurveyOption';
-import PanelField from '../PanelField';
 import PollOption from '../PollOption';
 
 import styles from './BuildFields.module.css';
@@ -44,7 +44,6 @@ interface Props extends SurveyMethodSwitch {
   surveyEmbedUrl: string | null | undefined;
   errors: CLErrors | null;
   onExternalSurveyChange: (changes: ExternalSurveyChanges) => void;
-  draftQuestionsAction?: ReactNode;
   onAddQuestions: () => void;
 }
 
@@ -58,7 +57,6 @@ const SurveyMethodSection = ({
   surveyEmbedUrl,
   errors,
   onExternalSurveyChange,
-  draftQuestionsAction,
   onAddQuestions,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -89,7 +87,7 @@ const SurveyMethodSection = ({
   const label = formatMessage(pickerMessages.surveyOptions);
 
   return (
-    <PanelField reviewKey="survey_method" label={label}>
+    <PanelGroup reviewKey="survey_method" label={label} defaultOpen>
       <div className={styles.choice}>
         <RadioGroup
           aria-label={label}
@@ -140,9 +138,6 @@ const SurveyMethodSection = ({
                       description={description}
                       disabledReason={disabledReasons[method]}
                     />
-                    {method === selected &&
-                      method === 'native_survey' &&
-                      draftQuestionsAction}
                     {method === selected && method === 'poll' && (
                       <Text variant="ui" tone="secondary">
                         {formatMessage(formSectionMessages.saveToEditForm)}
@@ -169,7 +164,7 @@ const SurveyMethodSection = ({
           />
         )}
       </div>
-    </PanelField>
+    </PanelGroup>
   );
 };
 

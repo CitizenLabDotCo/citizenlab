@@ -195,7 +195,9 @@ da-DK:
       logic_show_question_if_none_of: 'Besvar kun dette spørgsmål, hvis du har besvaret spørgsmål %{question}, men ikke med nogen af disse: <strong>%{options}</strong>.'
       logic_show_question_if_one_of: 'Besvar kun dette spørgsmål, hvis dit svar på spørgsmål %{question} var et af disse: <strong>%{options}</strong>.'
       logic_show_question_if_present: Besvar kun dette spørgsmål, hvis du har besvaret spørgsmål %{question}.
+      logic_show_question_if_ticked_none_of: 'Besvar kun dette spørgsmål, hvis du har besvaret spørgsmål %{question}, men ikke har afkrydset nogen af: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Besvar kun dette spørgsmål, hvis du har markeret <strong>%{option}</strong> for spørgsmål %{question}.
+      logic_show_question_if_ticked_other_than_option: Besvar kun dette spørgsmål, hvis du har besvaret spørgsmål %{question}, men <strong>ikke</strong> har afkrydset <strong>%{option}</strong>.
       logic_show_section_if_absent: Udfyld kun denne sektion, hvis du <strong>ikke</strong> besvarede spørgsmål %{question}.
       logic_show_section_if_answered_option: Udfyld kun denne sektion, hvis du svarede <strong>%{option}</strong> på spørgsmål %{question}.
       logic_show_section_if_answered_other_than_option: Udfyld kun denne sektion, hvis du har besvaret spørgsmål %{question}, men <strong>ikke</strong> med <strong>%{option}</strong>.
@@ -204,7 +206,9 @@ da-DK:
       logic_show_section_if_none_of: 'Udfyld kun denne sektion, hvis du har besvaret spørgsmål %{question}, men ikke med nogen af disse: <strong>%{options}</strong>.'
       logic_show_section_if_one_of: 'Udfyld kun denne sektion, hvis dit svar på spørgsmål %{question} var et af disse: <strong>%{options}</strong>.'
       logic_show_section_if_present: Udfyld kun denne sektion, hvis du har besvaret spørgsmål %{question}.
+      logic_show_section_if_ticked_none_of: 'Udfyld kun denne sektion, hvis du har besvaret spørgsmål %{question}, men ikke har afkrydset nogen af: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Udfyld kun denne sektion, hvis du har markeret <strong>%{option}</strong> for spørgsmål %{question}.
+      logic_show_section_if_ticked_other_than_option: Udfyld kun denne sektion, hvis du har besvaret spørgsmål %{question}, men <strong>ikke</strong> har afkrydset <strong>%{option}</strong>.
       matrix_print_description: Marker en cirkel for hver række med et kryds for at angive din præference.
       multipoint_print_description: Sæt venligst et kryds på kortet herunder for hver lokation, du ønsker at tilføje.
       optional: valgfrit

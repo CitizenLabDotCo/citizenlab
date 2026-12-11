@@ -1,0 +1,21 @@
+/* The placeholder left where a deleted comment was. */
+.deleted {
+  composes: ui from '../../../../design-system/typography.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  color: var(--gv-text-secondary);
+}
+
+/* Lines a deleted reply up with its parent's text, as the comment row does. */
+.reply {
+  margin-top: var(--gv-space-16);
+  margin-left: calc(var(--gv-size-24) + var(--gv-space-12));
+}
+
+/* The fields that say why a moderator deletes a comment. */
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}

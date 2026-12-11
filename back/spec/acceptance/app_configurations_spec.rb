@@ -155,6 +155,7 @@ resource 'AppConfigurations' do
         'an unsupported feature'             | { 'gibberish_feature' => { 'setting1' => 'fake' } }
         'an unsupported setting'             | { 'core' => { 'fake_setting' => 'should_fail' } }
         'a widget theme that does not exist' | { 'themed_widgets' => { 'widget_theme' => 'brutalist' } }
+        'a retired widget theme'             | { 'themed_widgets' => { 'widget_theme' => 'magazine' } }
       end
 
       with_them do
@@ -213,10 +214,10 @@ resource 'AppConfigurations' do
 
     example 'An admin changes the widget theme', document: false do
       SettingsService.new.activate_feature!('themed_widgets')
-      do_request(app_configuration: { settings: { themed_widgets: { widget_theme: 'magazine' } } })
+      do_request(app_configuration: { settings: { themed_widgets: { widget_theme: 'calm' } } })
 
       assert_status 200
-      expect(AppConfiguration.instance.reload.settings('themed_widgets', 'widget_theme')).to eq 'magazine'
+      expect(AppConfiguration.instance.reload.settings('themed_widgets', 'widget_theme')).to eq 'calm'
     end
 
     example 'An admin saves a helper text with unsafe HTML', document: false do
