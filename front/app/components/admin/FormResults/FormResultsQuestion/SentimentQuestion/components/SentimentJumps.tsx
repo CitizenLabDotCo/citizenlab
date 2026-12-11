@@ -47,14 +47,7 @@ const SentimentJumps = ({
   if (jumps.length === 0) return null;
 
   return (
-    <Box
-      display="flex"
-      flexWrap="wrap"
-      gap="8px 32px"
-      mt="12px"
-      data-cy="e2e-sentiment-jumps"
-      {...props}
-    >
+    <Box display="flex" flexWrap="wrap" gap="8px 32px" mt="12px" {...props}>
       {jumps.map(({ id, label, logic }) => (
         <Box key={id} display="flex" alignItems="center">
           <Text variant="bodyS" color="textSecondary" m="0">
