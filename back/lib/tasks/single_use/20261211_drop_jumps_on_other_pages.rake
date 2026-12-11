@@ -20,7 +20,7 @@ namespace :single_use do
       args: args,
       description: "removing jumps on questions that are not on the jump's page"
     ) do |tenant, script|
-      CustomForm.where(id: FormLogicRule.where(action: 'jump').select(:form_id)).find_each do |form|
+      CustomForm.where(id: FormLogicJump.select(:form_id)).find_each do |form|
         fields = CustomField.where(resource: form).includes(:options).order(:ordering).to_a
         page_id = nil
         page_ids = fields.each_with_object({}) do |field, result|
