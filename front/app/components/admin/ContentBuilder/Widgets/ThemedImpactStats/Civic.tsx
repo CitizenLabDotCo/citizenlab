@@ -10,7 +10,13 @@ import { mix } from '../_themed/palette';
 import { ThemedText, ThemedTitle } from '../_themed/ThemedText';
 
 import Figure from './Figure';
-import { figureSize, LayoutProps, statColumns, StatList } from './layout';
+import {
+  figureSize,
+  LayoutProps,
+  sizeOf,
+  statColumns,
+  StatList,
+} from './layout';
 
 // On a wide widget the eyebrow takes the first three of twelve columns and the heading
 // the rest.
@@ -31,13 +37,13 @@ const Civic = ({
   surface,
   fonts,
   width,
-  size,
   eyebrow,
   title,
   titleHighlight,
   footnote,
   stats,
 }: LayoutProps) => {
+  const size = sizeOf(width);
   const { panel, text, greys } = surface;
   const muted = mix(text, greys.small, panel);
   // A lone figure sits beside its label, as in the design; on a phone it stacks like the

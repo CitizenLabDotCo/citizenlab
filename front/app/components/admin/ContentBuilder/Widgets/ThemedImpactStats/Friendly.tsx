@@ -10,7 +10,13 @@ import { mix } from '../_themed/palette';
 import { ThemedText, ThemedTitle } from '../_themed/ThemedText';
 
 import Figure from './Figure';
-import { figureSize, LayoutProps, statColumns, StatList } from './layout';
+import {
+  figureSize,
+  LayoutProps,
+  sizeOf,
+  statColumns,
+  StatList,
+} from './layout';
 
 // A marker stroke behind the words, in the colours of the combination picked.
 const Highlight = styled.span<{ fill: string; textColor: string }>`
@@ -33,13 +39,13 @@ const Friendly = ({
   surface,
   fonts,
   width,
-  size,
   eyebrow,
   title,
   titleHighlight,
   footnote,
   stats,
 }: LayoutProps) => {
+  const size = sizeOf(width);
   const { panel, card, text, greys } = surface;
   const muted = mix(text, greys.small, panel);
   // A lone figure sits beside its label, as in the design; on a phone it stacks like the
