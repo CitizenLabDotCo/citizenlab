@@ -43,8 +43,11 @@ const formOf = (question: IFlatCustomField, withRule = false) => [
   makeCustomField({ id: 'page-2', input_type: 'page', logic: {} }),
 ];
 
-const supports = (question: IFlatCustomField, withRule = false) =>
-  supportsJumps(question, formOf(question, withRule));
+const supports = (
+  question: IFlatCustomField,
+  withRule = false,
+  advancedLogic = false
+) => supportsJumps(question, formOf(question, withRule), { advancedLogic });
 
 describe('supportsJumps', () => {
   it.each(['select', 'linear_scale', 'rating', 'page'] as const)(
@@ -61,6 +64,10 @@ describe('supportsJumps', () => {
     'sentiment_linear_scale',
   ] as const)('is false for a %s field', (inputType) => {
     expect(supports(field(inputType))).toBe(false);
+  });
+
+  it('is true for a sentiment field with advanced survey logic', () => {
+    expect(supports(field('sentiment_linear_scale'), false, true)).toBe(true);
   });
 
   it('is false for the end page', () => {

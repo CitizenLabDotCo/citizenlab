@@ -6,12 +6,14 @@ import { questionRules } from 'components/FormBuilder/edit/logic';
 // question or page can have a display condition.
 export const supportsJumps = (
   field: IFlatCustomField,
-  fields: IFlatCustomField[]
+  fields: IFlatCustomField[],
+  { advancedLogic }: { advancedLogic: boolean }
 ) => {
   if (field.input_type === 'page') return field.key !== 'form_end';
   if (['linear_scale', 'select', 'rating'].includes(field.input_type)) {
     return true;
   }
+  if (field.input_type === 'sentiment_linear_scale') return advancedLogic;
 
   // For backwards compatibility (pre-2026), multiselect and
   // multiselect_image only keep jumps they already have.
