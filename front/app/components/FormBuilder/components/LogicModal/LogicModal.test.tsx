@@ -4,7 +4,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { jumpsOf } from 'components/FormBuilder/edit/jumps';
 
-import { Jump } from 'utils/formLogic/types';
+import { Jump, Leaf } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen, userEvent, within } from 'utils/testUtils/rtl';
 
@@ -161,16 +161,10 @@ describe('LogicModal', () => {
   });
 
   describe('Show and hide', () => {
+    const carIsYes: Leaf = { field: 'car', op: 'one_of', value: ['car-yes'] };
     const shownWhenCar = (fields: IFlatCustomField[]) =>
       fields.map((field) =>
-        field.id === 'bike'
-          ? {
-              ...field,
-              logic: {
-                display: { field: 'car', op: 'one_of', value: ['car-yes'] },
-              },
-            }
-          : field
+        field.id === 'bike' ? { ...field, logic: { display: carIsYes } } : field
       );
 
     const display = (id: string) =>
