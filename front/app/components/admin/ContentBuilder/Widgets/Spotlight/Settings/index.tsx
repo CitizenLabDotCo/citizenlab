@@ -8,9 +8,10 @@ import QuillMutilocWithLocaleSwitcher from 'components/UI/QuillEditor/QuillMulti
 
 import { useIntl } from 'utils/cl-intl';
 
-import PublicationSelect from '../../_shared/PublicationSelect';
 import TitleVariantSetting from '../../_shared/TitleVariantSetting';
 import messages from '../messages';
+
+import PublicationSelect from './PublicationSelect';
 
 const Settings = () => {
   const { formatMessage } = useIntl();
@@ -35,7 +36,6 @@ const Settings = () => {
     <Box mt="48px" mb="20px">
       <Box mb="20px">
         <PublicationSelect
-          label={formatMessage(messages.selectProjectOrFolder)}
           publicationId={publicationId}
           onSelect={(adminPublication) => {
             const relationship =

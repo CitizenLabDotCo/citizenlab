@@ -14,7 +14,6 @@ import useWidgetTheme from 'hooks/useWidgetTheme';
 
 import { BUILDER_CONTENT_MAX_WIDTH } from 'components/admin/ContentBuilder/constants';
 import useCraftComponentDefaultPadding from 'components/admin/ContentBuilder/useCraftComponentDefaultPadding';
-import useWidgetPageScope from 'components/admin/ContentBuilder/useWidgetPageScope';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -23,14 +22,7 @@ import { getThemeFonts } from '../_themed/fonts';
 import { useWidgetPalette } from '../_themed/palette';
 import WidgetPlaceholder from '../WidgetPlaceholder';
 
-import BuilderNotice from './BuilderNotice';
-import {
-  FIGURE_LABELS,
-  isOfferedFor,
-  liveValue,
-  resolveScope,
-  toStats,
-} from './figures';
+import { FIGURE_LABELS, liveValue, toStats } from './figures';
 import ImpactStatsView from './ImpactStatsView';
 import { ViewStat } from './layout';
 import messages from './messages';
@@ -38,7 +30,7 @@ import Settings from './Settings';
 import useStatusTitles from './Settings/useStatusTitles';
 import { ThemedImpactStatsProps } from './types';
 
-// Only asked for while the real scope is not known yet, and then not sent.
+// The figures are always the whole platform's, whatever page the widget is on.
 const PLATFORM: ImpactStatsScope = { scope_type: 'platform' };
 
 // Every public builder must resolve this widget: a saved layout naming a widget its builder
@@ -49,8 +41,6 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
   titleMultiloc,
   titleHighlightMultiloc,
   footnoteMultiloc,
-  scopeType,
-  scopeId,
   stats,
   colorScheme,
 }) => {
@@ -58,7 +48,6 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
   const palette = useWidgetPalette();
   const hasCustomFont = useHasCustomFont();
   const padding = useCraftComponentDefaultPadding();
-  const pageScope = useWidgetPageScope();
   const localize = useLocalize();
   const { formatMessage, formatNumber } = useIntl();
   const { enabled: inEditor } = useEditor((state) => ({
@@ -67,7 +56,6 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
   const text = (multiloc?: Multiloc) =>
     (multiloc && localize(multiloc)) || undefined;
 
-  const scope = resolveScope(pageScope, scopeType, scopeId);
   const allStats = toStats(stats);
   const needsFigures = allStats.some((stat) => stat.source === 'live');
   // A status count with no label of its own is named after its status.
@@ -84,17 +72,15 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
     error,
     isLoading,
   } = useImpactStats({
-    scope: scope.status === 'ready' ? scope.scope : PLATFORM,
-    enabled: needsFigures && scope.status === 'ready',
+    scope: PLATFORM,
+    enabled: needsFigures,
   });
 
-  if (!palette || scope.status === 'loading') return null;
+  if (!palette) return null;
   if (needsFigures && isLoading) return null;
 
   // A failed refresh keeps the figures already shown.
   const problem = error && !figures ? toImpactStatsProblem(error) : undefined;
-  const shownScopeType =
-    scope.status === 'ready' ? scope.scope.scope_type : undefined;
   const attributes = figures?.data.attributes;
 
   const viewStats = allStats.flatMap((stat): ViewStat[] => {
@@ -109,13 +95,7 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
         },
       ];
     }
-    if (
-      !attributes ||
-      !shownScopeType ||
-      !isOfferedFor(stat.figure, shownScopeType)
-    ) {
-      return [];
-    }
+    if (!attributes) return [];
     return [
       {
         key: stat.id,
@@ -132,17 +112,19 @@ const ThemedImpactStats: UserComponent<ThemedImpactStatsProps> = ({
     ];
   });
 
-  const blocked = needsFigures && (scope.status === 'unpicked' || !!problem);
-
-  const content = blocked ? (
-    inEditor && <BuilderNotice scope={scope} problem={problem} />
+  // Why visitors do not see the widget, said in the builder only.
+  const content = problem ? (
+    inEditor && (
+      <WidgetPlaceholder iconName="alert-circle" variant="error">
+        {formatMessage(
+          problem === 'feature_off' ? messages.featureOff : messages.failed
+        )}
+      </WidgetPlaceholder>
+    )
   ) : viewStats.length === 0 ? (
     inEditor && (
       <WidgetPlaceholder iconName="chart-bar">
-        {formatMessage(
-          // Stats that all drop out are figures the page's project does not count.
-          allStats.length > 0 ? messages.noCountedStats : messages.noStats
-        )}
+        {formatMessage(messages.noStats)}
       </WidgetPlaceholder>
     )
   ) : (

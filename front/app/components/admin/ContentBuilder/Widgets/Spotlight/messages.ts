@@ -29,6 +29,10 @@ export default defineMessages({
     id: 'app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.CraftComponents.SpotlightProject.pleaseSelectAProjectOrFolder',
     defaultMessage: 'Please select a project or folder',
   },
+  folder: {
+    id: 'app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.CraftComponents.SpotlightProject.folder',
+    defaultMessage: 'folder',
+  },
   showAvatars: {
     id: 'app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.CraftComponents.SpotlightProject.showAvatars',
     defaultMessage: 'Show avatars',

@@ -17,16 +17,12 @@ import useFormatMessageWithLocale from 'utils/cl-intl/useFormatMessageWithLocale
 
 import { FIGURE_LABELS, MAX_STATS, toStats } from '../figures';
 import messages from '../messages';
-import { LiveStat, ScopeType, Stat, ThemedImpactStatsProps } from '../types';
+import { LiveStat, Stat, ThemedImpactStatsProps } from '../types';
 
 import StatSetting from './StatSetting';
 import useStatusTitles from './useStatusTitles';
 
-interface Props {
-  scopeType: ScopeType;
-}
-
-const StatsSetting = ({ scopeType }: Props) => {
+const StatsSetting = () => {
   const { formatMessage } = useIntl();
   const formatMessageWithLocale = useFormatMessageWithLocale();
   const appConfigurationLocales = useAppConfigurationLocales();
@@ -85,7 +81,6 @@ const StatsSetting = ({ scopeType }: Props) => {
           stat={stat}
           index={index}
           count={stats.length}
-          scopeType={scopeType}
           statusTitles={statusTitles}
           defaultLabel={defaultLabel}
           onChange={(changed) =>

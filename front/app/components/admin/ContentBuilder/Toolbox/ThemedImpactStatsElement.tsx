@@ -18,8 +18,7 @@ import { LiveStat } from 'components/admin/ContentBuilder/Widgets/ThemedImpactSt
 import { useIntl } from 'utils/cl-intl';
 import useFormatMessageWithLocale from 'utils/cl-intl/useFormatMessageWithLocale';
 
-// Figures every scope counts, so the prefilled widget shows on any page, each with a
-// sub-line in the design's voice.
+// Each default figure comes with a sub-line in the design's voice.
 const DEFAULT_FIGURES = [
   {
     figure: 'participants',
@@ -68,7 +67,6 @@ const ThemedImpactStatsElement = () => {
             impactStatsMessages.defaultTitleHighlight2
           )}
           footnoteMultiloc={toMultiloc(impactStatsMessages.defaultFootnote)}
-          scopeType="platform"
           stats={defaultStats}
         />
       }

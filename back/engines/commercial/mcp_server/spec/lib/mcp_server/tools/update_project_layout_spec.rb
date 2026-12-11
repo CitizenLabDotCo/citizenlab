@@ -283,16 +283,6 @@ describe McpServer::Tools::UpdateProjectLayout do
             expect(response.content.first[:text]).to include('must be one of: light, soft, dark, accent')
             expect(layout.reload.craftjs_json).to eq(initial_graph)
           end
-
-          it 'rejects a ThemedImpactStats counting an unknown scope, saving nothing' do
-            impact = craftjs_node('ThemedImpactStats', parent: body, props: { 'scopeType' => 'area' })
-
-            response = patch(nodes: { body => body_with(%w[T1 STATS]), 'STATS' => impact })
-
-            expect(response).to be_error
-            expect(response.content.first[:text]).to include('must be one of: platform, project, folder, space')
-            expect(layout.reload.craftjs_json).to eq(initial_graph)
-          end
         end
 
         context 'with the themed_widgets feature off' do

@@ -117,13 +117,10 @@ describe McpServer::Tools::UpdateHomepageLayout do
       expect(layout.reload.craftjs_json.dig('DIV1', 'type', 'resolvedName')).to eq('ThemedDivider')
     end
 
-    it 'adds a ThemedImpactStats counting a folder when the themed_widgets feature is on' do
+    it 'adds a ThemedImpactStats when the themed_widgets feature is on' do
       SettingsService.new.activate_feature!('themed_widgets')
-      folder = create(:project_folder)
       root = layout.craftjs_json['ROOT'].merge('nodes' => %w[HOMEPAGEBANNER PROJECTS STATS])
       props = {
-        'scopeType' => 'folder',
-        'scopeId' => folder.id,
         'stats' => [{ 'id' => 'S1', 'source' => 'live', 'figure' => 'participants' }]
       }
 

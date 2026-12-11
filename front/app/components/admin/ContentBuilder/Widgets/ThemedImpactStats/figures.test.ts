@@ -1,12 +1,6 @@
 import { IImpactStatsAttributes } from 'api/impact_stats/types';
 
-import {
-  isOfferedFor,
-  liveValue,
-  resolveScope,
-  toStat,
-  toStats,
-} from './figures';
+import { liveValue, toStat, toStats } from './figures';
 
 describe('toStat', () => {
   it('keeps a typed stat and its texts', () => {
@@ -111,15 +105,6 @@ describe('toStats', () => {
   });
 });
 
-describe('isOfferedFor', () => {
-  it('does not count projects for a single project', () => {
-    expect(isOfferedFor('projects_open', 'project')).toBe(false);
-    expect(isOfferedFor('projects_finished', 'project')).toBe(false);
-    expect(isOfferedFor('participants', 'project')).toBe(true);
-    expect(isOfferedFor('projects_open', 'folder')).toBe(true);
-  });
-});
-
 describe('liveValue', () => {
   const figures: IImpactStatsAttributes = {
     participants: 0,
@@ -165,38 +150,5 @@ describe('liveValue', () => {
         figures
       )
     ).toBe(0);
-  });
-});
-
-describe('resolveScope', () => {
-  it('waits while the page is loading', () => {
-    expect(resolveScope({ type: 'loading' }, 'space', 's1')).toEqual({
-      status: 'loading',
-    });
-  });
-
-  it("uses a project's or folder's own page, whatever is stored", () => {
-    expect(resolveScope({ type: 'project', id: 'p1' }, 'space', 's1')).toEqual({
-      status: 'ready',
-      scope: { scope_type: 'project', scope_id: 'p1' },
-    });
-    expect(resolveScope({ type: 'folder', id: 'f1' })).toEqual({
-      status: 'ready',
-      scope: { scope_type: 'folder', scope_id: 'f1' },
-    });
-  });
-
-  it('uses the stored scope elsewhere, the platform by default', () => {
-    expect(resolveScope({ type: 'none' })).toEqual({
-      status: 'ready',
-      scope: { scope_type: 'platform' },
-    });
-    expect(resolveScope({ type: 'none' }, 'space', 's1')).toEqual({
-      status: 'ready',
-      scope: { scope_type: 'space', scope_id: 's1' },
-    });
-    expect(resolveScope({ type: 'none' }, 'project')).toEqual({
-      status: 'unpicked',
-    });
   });
 });

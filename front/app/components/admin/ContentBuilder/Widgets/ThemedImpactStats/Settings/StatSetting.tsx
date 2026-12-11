@@ -15,18 +15,12 @@ import { Multiloc } from 'typings';
 import useLocalize from 'hooks/useLocalize';
 
 import InputMultilocWithLocaleSwitcher from 'components/UI/InputMultilocWithLocaleSwitcher';
-import Warning from 'components/UI/Warning';
 
 import { useIntl } from 'utils/cl-intl';
 
-import {
-  FIGURE_LABELS,
-  isOfferedFor,
-  isStatusCode,
-  LIVE_FIGURES,
-} from '../figures';
+import { FIGURE_LABELS, isStatusCode, LIVE_FIGURES } from '../figures';
 import messages from '../messages';
-import { LiveFigure, LiveStat, ScopeType, Stat, StatusCode } from '../types';
+import { LiveFigure, LiveStat, Stat, StatusCode } from '../types';
 
 import { nextLabel } from './labels';
 import TypedNumberSetting from './TypedNumberSetting';
@@ -35,7 +29,6 @@ interface Props {
   stat: Stat;
   index: number;
   count: number;
-  scopeType: ScopeType;
   statusTitles: Partial<Record<StatusCode, Multiloc>>;
   defaultLabel: (stat: LiveStat) => Multiloc | undefined;
   onChange: (stat: Stat) => void;
@@ -47,7 +40,6 @@ const StatSetting = ({
   stat,
   index,
   count,
-  scopeType,
   statusTitles,
   defaultLabel,
   onChange,
@@ -88,13 +80,7 @@ const StatSetting = ({
     toLive({ ...texts, source: 'live', figure, statusCode });
   };
 
-  // A stored figure stays listed when the scope no longer counts it, so it can be read and
-  // changed; the warning below says visitors do not see it.
-  const figureOptions = LIVE_FIGURES.filter(
-    (figure) =>
-      isOfferedFor(figure, scopeType) ||
-      (stat.source === 'live' && stat.figure === figure)
-  ).map((figure) => ({
+  const figureOptions = LIVE_FIGURES.map((figure) => ({
     value: figure,
     label: formatMessage(FIGURE_LABELS[figure]),
   }));
@@ -183,9 +169,6 @@ const StatSetting = ({
               if (figure) pickFigure(figure);
             }}
           />
-          {!isOfferedFor(stat.figure, scopeType) && (
-            <Warning>{formatMessage(messages.notOffered)}</Warning>
-          )}
           {stat.figure === 'inputs_by_status' && (
             <Select
               id={`impact-stats-${stat.id}-status`}

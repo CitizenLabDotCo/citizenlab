@@ -9,10 +9,7 @@ module ContentBuilder
         'ThemedDivider' => {},
         'ThemedImpactStats' => {
           'multilocs' => %w[eyebrowMultiloc titleMultiloc titleHighlightMultiloc footnoteMultiloc],
-          'enums' => {
-            'scopeType' => %w[platform project folder space],
-            'colorScheme' => %w[light soft dark accent]
-          }
+          'enums' => { 'colorScheme' => %w[light soft dark accent] }
         }
       }.freeze
     end

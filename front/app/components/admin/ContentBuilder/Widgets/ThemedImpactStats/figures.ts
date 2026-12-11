@@ -1,15 +1,10 @@
 import { MessageDescriptor } from 'react-intl';
 import { Multiloc } from 'typings';
 
-import {
-  IImpactStatsAttributes,
-  ImpactStatsScope,
-} from 'api/impact_stats/types';
-
-import { WidgetPageScope } from '../../useWidgetPageScope';
+import { IImpactStatsAttributes } from 'api/impact_stats/types';
 
 import messages from './messages';
-import { LiveFigure, LiveStat, ScopeType, Stat, StatusCode } from './types';
+import { LiveFigure, LiveStat, Stat, StatusCode } from './types';
 
 // Every figure the endpoint counts, with the label a stat gets by default. A Record, so a
 // figure added to the type but not here does not compile.
@@ -53,12 +48,6 @@ export const isStatusCode = (value: unknown): value is StatusCode =>
 const isLiveFigure = (value: unknown): value is LiveFigure =>
   typeof value === 'string' &&
   Object.prototype.hasOwnProperty.call(FIGURE_LABELS, value);
-
-// One project is either open or finished, so counting projects says nothing about it.
-const PROJECT_COUNTS: LiveFigure[] = ['projects_open', 'projects_finished'];
-
-export const isOfferedFor = (figure: LiveFigure, scopeType: ScopeType) =>
-  scopeType !== 'project' || !PROJECT_COUNTS.includes(figure);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
@@ -115,35 +104,6 @@ export const toStats = (value: unknown): Stat[] => {
         stats.findIndex((other) => other.id === stat.id) === index
     )
     .slice(0, MAX_STATS);
-};
-
-export type ResolvedScope =
-  | { status: 'ready'; scope: ImpactStatsScope }
-  | { status: 'loading' }
-  // A project, folder or space was chosen as the kind of scope, but not which one.
-  | { status: 'unpicked' };
-
-// A project's or folder's own pages always count that project or folder.
-export const resolveScope = (
-  pageScope: WidgetPageScope,
-  scopeType: ScopeType = 'platform',
-  scopeId?: string
-): ResolvedScope => {
-  if (pageScope.type === 'loading') return { status: 'loading' };
-  if (pageScope.type === 'project' || pageScope.type === 'folder') {
-    return {
-      status: 'ready',
-      scope: { scope_type: pageScope.type, scope_id: pageScope.id },
-    };
-  }
-  if (scopeType === 'platform') {
-    return { status: 'ready', scope: { scope_type: 'platform' } };
-  }
-  if (!scopeId) return { status: 'unpicked' };
-  return {
-    status: 'ready',
-    scope: { scope_type: scopeType, scope_id: scopeId },
-  };
 };
 
 // A status no input has is left out of the answer.

@@ -94,35 +94,6 @@ export default defineMessages({
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.noStats',
     defaultMessage: 'Add a stat to show this widget.',
   },
-  noCountedStats: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.noCountedStats',
-    defaultMessage:
-      'Open and finished projects are not counted on a project, so visitors do not see this widget. Choose other figures.',
-  },
-  noScopePicked: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.noScopePicked',
-    defaultMessage: 'Choose what the figures count to show this widget.',
-  },
-  notPublished: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.notPublished',
-    defaultMessage:
-      'Visitors will see this widget once the project or folder is published. Its figures only count what visitors can see.',
-  },
-  notVisibleToAll: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.notVisibleToAll',
-    defaultMessage:
-      'Visitors do not see this widget, because only some people can see this project or folder. Its figures only count what every visitor can see.',
-  },
-  notFound: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.notFound',
-    defaultMessage:
-      'The project, folder or space these figures count can no longer be found, so visitors do not see this widget.',
-  },
-  spacesOff: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.spacesOff',
-    defaultMessage:
-      'Spaces are turned off, so the figures for this space cannot be counted and visitors do not see this widget.',
-  },
   featureOff: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.featureOff',
     defaultMessage:
@@ -152,38 +123,6 @@ export default defineMessages({
   footnote: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.footnote',
     defaultMessage: 'Footnote',
-  },
-  scope: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.scope',
-    defaultMessage: 'What the figures count',
-  },
-  scopePlatform: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.scopePlatform',
-    defaultMessage: 'The whole platform',
-  },
-  scopePublication: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.scopePublication',
-    defaultMessage: 'One project or folder',
-  },
-  scopeSpace: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.scopeSpace',
-    defaultMessage: 'One space',
-  },
-  projectOrFolder: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.projectOrFolder',
-    defaultMessage: 'Project or folder',
-  },
-  space: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.space',
-    defaultMessage: 'Space',
-  },
-  pageProjectScope: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.pageProjectScope',
-    defaultMessage: 'The figures count this project.',
-  },
-  pageFolderScope: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.pageFolderScope',
-    defaultMessage: 'The figures count this folder.',
   },
   stats: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.stats',
@@ -248,10 +187,5 @@ export default defineMessages({
   liveHint: {
     id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.liveHint',
     defaultMessage: 'Live figures are counted again every few minutes.',
-  },
-  notOffered: {
-    id: 'app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.notOffered',
-    defaultMessage:
-      'This figure is not counted for a single project, so visitors do not see this stat.',
   },
 });

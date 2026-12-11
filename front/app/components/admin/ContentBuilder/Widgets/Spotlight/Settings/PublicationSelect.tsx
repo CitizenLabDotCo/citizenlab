@@ -15,15 +15,16 @@ import selectStyles from 'components/UI/MultipleSelect/styles';
 import { useIntl } from 'utils/cl-intl';
 import { useParams } from 'utils/router';
 
+import messages from '../messages';
+
 import { flattenPagesData, getLabel } from './utils';
 
 interface Props {
-  label: string;
   publicationId?: string;
   onSelect: (adminPublication: IAdminPublicationData) => void;
 }
 
-const PublicationSelect = ({ label, publicationId, onSelect }: Props) => {
+const PublicationSelect = ({ publicationId, onSelect }: Props) => {
   const { folderId } = useParams({ strict: false }) as {
     folderId: string; // We only return projects from the folder if folderId is defined
   };
@@ -65,7 +66,9 @@ const PublicationSelect = ({ label, publicationId, onSelect }: Props) => {
 
   return (
     <Box>
-      <Label htmlFor="project-select">{label}</Label>
+      <Label htmlFor="project-select">
+        {formatMessage(messages.selectProjectOrFolder)}
+      </Label>
       <ReactSelect
         id="e2e-publication-select"
         inputId="project-select"
