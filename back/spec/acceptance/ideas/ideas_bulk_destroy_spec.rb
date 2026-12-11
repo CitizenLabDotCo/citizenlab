@@ -10,6 +10,8 @@ resource 'Ideas' do
     header 'Content-Type', 'application/json'
     header_token_for user
     create(:idea_status_proposed)
+    # The bin comes with the redesigned Manage view.
+    SettingsService.new.activate_feature!('project_backoffice_redesign')
   end
 
   delete 'web_api/v1/ideas/bulk_destroy' do
@@ -34,9 +36,10 @@ resource 'Ideas' do
       json_parse(response_body).dig(:data, :attributes, :total)
     end
 
-    example_request 'Delete several survey responses' do
+    example_request 'Delete several survey responses, which go to the bin' do
       assert_status 200
       expect(Idea.where(id: ids)).to be_empty
+      expect(Idea.deleted.where(id: ids, deleted_by: user).count).to eq 2
       expect(Idea.exists?(kept_response.id)).to be true
     end
 
@@ -47,8 +50,8 @@ resource 'Ideas' do
       expect(survey_response_count).to eq 1
     end
 
-    example 'Logs a deleted activity for each input', document: false do
-      expect { do_request }.to have_enqueued_job(LogActivityJob).with(anything, 'deleted', user, anything, anything).exactly(2).times
+    example 'Logs a moved to bin activity for each survey response', document: false do
+      expect { do_request }.to have_enqueued_job(LogActivityJob).with(anything, 'moved_to_bin', user, anything, anything).exactly(2).times
     end
 
     describe 'with ideas from an ideation phase' do
@@ -57,11 +60,32 @@ resource 'Ideas' do
       let!(:comment) { create(:comment, idea: ideas.first) }
       let(:ids) { ideas.map(&:id) }
 
-      example_request 'Delete several ideas, with their comments' do
+      example_request 'Delete several ideas at once, which go to the bin with their comments' do
         assert_status 200
-        expect(Idea.where(id: ids)).to be_empty
-        expect(Comment.exists?(comment.id)).to be false
+        expect(Idea.deleted.where(id: ids, deleted_by: user).count).to eq 2
+        expect(Comment.exists?(comment.id)).to be true
         expect(ideation_project.reload.ideas_count).to eq 0
+        expect(ideation_project.comments_count).to eq 0
+      end
+    end
+
+    context 'without the redesigned Manage view, which shows the bin' do
+      before { SettingsService.new.deactivate_feature!('project_backoffice_redesign') }
+
+      example_request 'Delete several survey responses at once', document: false do
+        assert_status 200
+        expect(Idea.with_deleted.where(id: ids)).to be_empty
+      end
+    end
+
+    describe 'with voting options' do
+      let(:voting_project) { create(:single_phase_budgeting_project) }
+      let(:options) { create_list(:idea, 2, project: voting_project, phases: voting_project.phases) }
+      let(:ids) { options.map(&:id) }
+
+      example_request 'Delete several voting options at once, which skip the bin', document: false do
+        assert_status 200
+        expect(Idea.with_deleted.where(id: ids)).to be_empty
       end
     end
 

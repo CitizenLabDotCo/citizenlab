@@ -65,6 +65,9 @@ const IdeaOverview = ({
   const locale = useLocale();
   const { attributes } = idea;
   const isProposals = type === 'ProjectProposals';
+  // An input in the bin can only be read or restored. Its comments and
+  // updates are gone with it until then.
+  const isDeleted = !!attributes.restorable_until;
   // Where the input is, while the phase shows its inputs on a map.
   const mapIsOn = (
     listedPhase?.attributes.available_views ?? [
@@ -112,61 +115,67 @@ const IdeaOverview = ({
               </span>
             )}
           </div>
-          <QuickActions idea={idea} onEdit={onEdit} onDeleted={onDeleted} />
+          {!isDeleted && (
+            <QuickActions idea={idea} onEdit={onEdit} onDeleted={onDeleted} />
+          )}
         </div>
       </div>
 
       <CommonGroundReactions phase={listedPhase} ideaId={idea.id} />
 
-      <Divider />
+      {!isDeleted && (
+        <>
+          <Divider />
 
-      <div className={styles.properties}>
-        <StatusProperty idea={idea} type={type} />
-        <AssigneeProperty idea={idea} />
-        <TagsProperty idea={idea} source="people" />
-        {attributes.channel && (
-          <PropertyRow label={formatMessage(messages.filterSource)}>
-            <span className={styles.source}>
-              <ChannelLabel channel={attributes.channel} />
-            </span>
-          </PropertyRow>
-        )}
-        <FlagProperty idea={idea} onDeleted={onDeleted} />
-        <TagsProperty idea={idea} source="ai" />
-        {showsLocation && (
-          <PropertyRow label={formatMessage(messages.locationRow)}>
-            <span className={styles.location}>
-              {attributes.location_description}
-            </span>
-          </PropertyRow>
-        )}
-        {showPhases && <PhasesProperty idea={idea} />}
-        <VotingDetails idea={idea} phase={listedPhase} />
-      </div>
+          <div className={styles.properties}>
+            <StatusProperty idea={idea} type={type} />
+            <AssigneeProperty idea={idea} />
+            <TagsProperty idea={idea} source="people" />
+            {attributes.channel && (
+              <PropertyRow label={formatMessage(messages.filterSource)}>
+                <span className={styles.source}>
+                  <ChannelLabel channel={attributes.channel} />
+                </span>
+              </PropertyRow>
+            )}
+            <FlagProperty idea={idea} onDeleted={onDeleted} />
+            <TagsProperty idea={idea} source="ai" />
+            {showsLocation && (
+              <PropertyRow label={formatMessage(messages.locationRow)}>
+                <span className={styles.location}>
+                  {attributes.location_description}
+                </span>
+              </PropertyRow>
+            )}
+            {showPhases && <PhasesProperty idea={idea} />}
+            <VotingDetails idea={idea} phase={listedPhase} />
+          </div>
 
-      <Divider />
+          <Divider />
 
-      {/* Shared feedback and comment components; their 'panel' variant is the side-panel look. */}
-      <OfficialFeedback postId={idea.id} permissionToPost variant="panel" />
-      <CommentsVariantContext.Provider value="panel">
-        <CommentsSection
-          postId={idea.id}
-          allowAnonymousParticipation={
-            listedPhase?.attributes.allow_anonymous_participation
-          }
-          showInternalComments
-          panelHeader={
-            summaryPhaseId && (
-              <CommentsSummary
-                phaseId={summaryPhaseId}
-                ideaId={idea.id}
-                commentsCount={attributes.comments_count}
-              />
-            )
-          }
-        />
-      </CommentsVariantContext.Provider>
-      <IdeaOfficialFeedbackModal ideaId={idea.id} variant="panel" />
+          {/* Shared feedback and comment components; their 'panel' variant is the side-panel look. */}
+          <OfficialFeedback postId={idea.id} permissionToPost variant="panel" />
+          <CommentsVariantContext.Provider value="panel">
+            <CommentsSection
+              postId={idea.id}
+              allowAnonymousParticipation={
+                listedPhase?.attributes.allow_anonymous_participation
+              }
+              showInternalComments
+              panelHeader={
+                summaryPhaseId && (
+                  <CommentsSummary
+                    phaseId={summaryPhaseId}
+                    ideaId={idea.id}
+                    commentsCount={attributes.comments_count}
+                  />
+                )
+              }
+            />
+          </CommentsVariantContext.Provider>
+          <IdeaOfficialFeedbackModal ideaId={idea.id} variant="panel" />
+        </>
+      )}
     </div>
   );
 };

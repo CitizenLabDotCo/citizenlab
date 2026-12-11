@@ -1260,6 +1260,41 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyOrRemovePhase',
     defaultMessage: 'Copy to or remove from phase',
   },
+  binExplanation: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.binExplanation',
+    defaultMessage:
+      '{count, plural, one {It moves to Deleted with its comments and reactions. You can restore it there for 30 days.} other {They move to Deleted with their comments and reactions. You can restore them there for 30 days.}}',
+  },
+  binVotingNote: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.binVotingNote',
+    defaultMessage:
+      'Any that are also in a voting phase are deleted permanently, with their votes.',
+  },
+  movedToDeleted: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.movedToDeleted',
+    defaultMessage: '{terms} moved to Deleted',
+  },
+  restoredTerms: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.restoredTerms',
+    defaultMessage: '{terms} restored',
+  },
+  restoreTermsFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.restoreTermsFailed',
+    defaultMessage: 'Could not restore {terms}. Please try again.',
+  },
+  deleteTermsPermanentlyTitle: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTermsPermanentlyTitle',
+    defaultMessage: 'Delete {terms} permanently?',
+  },
+  deleteTermsPermanentlyExplanation: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTermsPermanentlyExplanation',
+    defaultMessage:
+      '{count, plural, one {It will be deleted with its comments, reactions and official updates. It cannot be restored.} other {They will be deleted with their comments, reactions and official updates. They cannot be restored.}}',
+  },
+  deletedTermsPermanently: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deletedTermsPermanently',
+    defaultMessage: '{terms} deleted permanently',
+  },
   loadingMore: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.loadingMore',
     defaultMessage: 'Loading more',

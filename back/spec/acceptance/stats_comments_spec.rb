@@ -636,4 +636,31 @@ resource 'Stats - Comments' do
       end
     end
   end
+
+  describe 'leaving out the inputs in the bin' do
+    before do
+      admin_header_token
+      @project = create(:single_phase_ideation_project)
+      topic = create(:input_topic, project: @project)
+      kept = create(:idea, project: @project, input_topics: [topic])
+      binned = create(:idea, project: @project, input_topics: [topic])
+      create(:comment, idea: kept)
+      create_list(:comment, 2, idea: binned)
+      binned.move_to_bin!(create(:admin))
+    end
+
+    get 'web_api/v1/stats/comments_by_topic' do
+      example_request 'Comments by topic leaves out comments on inputs in the bin', document: false do
+        assert_status 200
+        expect(json_response.dig(:data, :attributes, :series, :comments).values).to eq [1]
+      end
+    end
+
+    get 'web_api/v1/stats/comments_by_project' do
+      example_request 'Comments by project leaves out comments on inputs in the bin', document: false do
+        assert_status 200
+        expect(json_response.dig(:data, :attributes, :series, :comments).stringify_keys).to eq({ @project.id => 1 })
+      end
+    end
+  end
 end
