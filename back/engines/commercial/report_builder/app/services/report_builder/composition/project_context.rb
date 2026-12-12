@@ -24,16 +24,30 @@ module ReportBuilder
       # INPUT_TYPES in the demographics widget's settings.
       CHARTABLE_FIELD_TYPES = %w[select number].freeze
 
+      MAX_PHASE_DESCRIPTION_CHARS = 2500
+
+      MAX_EVENTS = 20
+
+      # Methods whose answers are not in the reporting data.
+      METHODS_WITHOUT_DATA = %w[survey document_annotation].freeze
+
       # @param phase [Phase, nil] the one phase the report is about, when it is a
       #   phase report. A project report covers every phase and passes nil.
-      def initialize(project, locale:, phase: nil)
+      # @param today [Date] the day the report is written, in the platform's time zone.
+      def initialize(project, locale:, phase: nil, today: AppConfiguration.timezone.today)
         @project = project
         @locale = locale
         @phase = phase
+        @today = today
       end
+
+      attr_reader :today
 
       def to_prompt_text
         <<~TEXT
+          Today: #{@today.iso8601}. This is the date the report is generated on. Anything
+          dated before it has already happened.
+
           Project: #{localize(@project.title_multiloc)}
           #{scope_line}
           Project period: #{project_period}
@@ -42,6 +56,22 @@ module ReportBuilder
 
           Project description (verbatim from the platform, may be empty):
           #{description.presence || '(none)'}
+
+          ## What the organisation has already published
+
+          Read this before you write a finding, a gap or a next step. A result, a
+          decision or an update that is published here has happened. These texts were
+          written at the time: a date in them that lies before today has passed, even
+          where the text still speaks of it as coming.
+
+          Phase descriptions, as residents see them on the project page:
+          #{phase_description_lines.presence || '(none)'}
+
+          Official replies to ideas and proposals:
+          #{official_feedback_lines}
+
+          Events:
+          #{event_lines.presence || '(none)'}
 
           ## Ids you may use
 
@@ -60,6 +90,10 @@ module ReportBuilder
           Registration fields you may chart (customFieldId):
           #{demographic_field_lines.presence || '(none — leave the demographics widget out)'}
         TEXT
+      end
+
+      def phase_titles
+        phases.map { |phase| localize(phase.title_multiloc) }.compact_blank
       end
 
       # The id values each widget prop may carry, for the validator to enforce.
@@ -111,7 +145,7 @@ module ReportBuilder
       def description
         text = localize(ContentBuilder::BuildableDescriptionService.new.description_multiloc(@project))
         text = localize(@project.description_preview_multiloc) if text.blank?
-        ActionController::Base.helpers.strip_tags(text).squish
+        plain_text(text)
       end
 
       def phase_period(phase)
@@ -140,8 +174,77 @@ module ReportBuilder
         phases.map do |phase|
           marker = phase.id == @phase&.id ? ' <- the phase this report is about' : ''
           "- #{localize(phase.title_multiloc)} (#{phase.participation_method}), " \
-            "#{phase_period(phase)} — phaseId: #{phase.id}#{marker}"
+            "#{phase_period(phase)}, #{phase_state(phase)}#{data_note(phase)}#{voting_note(phase)} — " \
+            "phaseId: #{phase.id}#{marker}"
         end.join("\n")
+      end
+
+      def phase_state(phase)
+        return 'no dates set' if phase.start_at.blank?
+        return 'not started yet' if phase.start_at.to_date > @today
+        return 'finished' if phase.end_at && phase.end_at.to_date < @today
+
+        'running now'
+      end
+
+      def data_note(phase)
+        return '' unless METHODS_WITHOUT_DATA.include?(phase.participation_method)
+
+        ', its answers are held outside the platform and are not in the reporting data'
+      end
+
+      # The rules of a vote are not in the reporting data.
+      def voting_note(phase)
+        return '' unless phase.participation_method == 'voting'
+
+        rules = {
+          'budgeting' => "each voter spends a budget of up to #{phase.voting_max_total}",
+          'multiple_voting' => "each voter has up to #{phase.voting_max_total || 'any number of'} votes" \
+                               "#{", at most #{phase.voting_max_votes_per_idea} on one option" if phase.voting_max_votes_per_idea}",
+          'single_voting' => "each voter picks options, one vote each#{", up to #{phase.voting_max_total}" if phase.voting_max_total}"
+        }[phase.voting_method]
+
+        rules ? ", #{rules}" : ''
+      end
+
+      def phase_description_lines
+        phases.filter_map do |phase|
+          text = plain_text(localize(phase.description_multiloc))
+          next if text.blank?
+
+          "- #{localize(phase.title_multiloc)}: #{text.truncate(MAX_PHASE_DESCRIPTION_CHARS)}"
+        end.join("\n")
+      end
+
+      def official_feedback_lines
+        inputs = @project.ideas.published.where(creation_phase_id: [nil, *proposal_phase_ids])
+        total = inputs.count
+        return '(the project has no ideas or proposals)' if total.zero?
+
+        answered = inputs.where('official_feedbacks_count > 0').count
+        statuses = inputs.joins(:idea_status).group('idea_statuses.title_multiloc').count
+          .map { |title, count| "#{localize(title)}: #{count}" }
+
+        <<~TEXT.strip
+          #{answered} of #{total} ideas and proposals have a written official reply. Their texts are in reporting_official_feedbacks: read them before you describe how the organisation responded.
+          Ideas and proposals by status: #{statuses.join(', ').presence || '(no statuses set)'}
+        TEXT
+      end
+
+      def proposal_phase_ids
+        phases.select { |phase| phase.participation_method == 'proposals' }.map(&:id)
+      end
+
+      def event_lines
+        @project.events.first(MAX_EVENTS).map do |event|
+          state = event.start_at.to_date > @today ? 'not held yet' : 'already held'
+          "- #{localize(event.title_multiloc)}, #{event.start_at.to_date.iso8601}, #{state}, " \
+            "#{event.attendees_count} registered on the platform"
+        end.join("\n")
+      end
+
+      def plain_text(html)
+        ActionController::Base.helpers.strip_tags(html.to_s).squish
       end
 
       # Survey questions per phase, only the types the widget knows how to chart.
@@ -162,10 +265,19 @@ module ReportBuilder
       def survey_question_lines
         survey_questions.flat_map do |phase, fields|
           fields.map do |field|
-            "- #{localize(field.title_multiloc)} (#{field.input_type}) — " \
+            "- #{localize(field.title_multiloc)} (#{field.input_type}#{answer_note(field)}) — " \
               "questionId: #{field.id}, phaseId: #{phase.id}"
           end
         end.join("\n")
+      end
+
+      def answer_note(field)
+        case field.input_type
+        when 'multiselect', 'multiselect_image' then ', a respondent can pick several options'
+        when 'linear_scale', 'rating', 'sentiment_linear_scale', 'matrix_linear_scale'
+          field.maximum ? ", scale 1 to #{field.maximum}" : ''
+        else ''
+        end
       end
 
       def demographic_fields

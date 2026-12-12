@@ -56,6 +56,85 @@ describe ReportBuilder::Composition::ProjectContext do
       .to include 'A park for everyone.'
   end
 
+  describe 'what the report is held to' do
+    subject(:text) { described_class.new(project, locale: 'en', today: Date.new(2026, 2, 10)).to_prompt_text }
+
+    it 'gives the day the report is written on' do
+      expect(text).to include 'Today: 2026-02-10.'
+    end
+
+    it 'says of each phase whether it is over, running or still to come' do
+      create(:phase, project: project, title_multiloc: { 'en' => 'Decide' }, start_at: '2026-03-02', end_at: nil)
+
+      expect(text).to match(/Collect ideas .*2026-02-01, finished/)
+      expect(text).to match(/Vote .*2026-03-01, running now/)
+      expect(text).to match(/Decide .*ongoing, not started yet/)
+    end
+
+    it 'says which phases have their answers outside the platform' do
+      create(:typeform_survey_phase, project: project, title_multiloc: { 'en' => 'Street survey' },
+        start_at: '2026-03-02', end_at: '2026-03-20')
+
+      expect(text).to match(/Street survey .*held outside the platform/)
+      expect(text).not_to match(/Collect ideas .*held outside the platform/)
+    end
+
+    it 'gives the rules of a vote, which the votes themselves do not show' do
+      create(:multiple_voting_phase, project: project, title_multiloc: { 'en' => 'Residents vote' },
+        start_at: '2026-03-02', end_at: '2026-03-20', voting_max_total: 10, voting_max_votes_per_idea: 5)
+
+      expect(text).to match(/Residents vote .*each voter has up to 10 votes, at most 5 on one option/)
+    end
+
+    it 'gives each phase description as residents read it, without markup' do
+      second_phase.update!(description_multiloc: { 'en' => '<p>The council <b>chose</b> the sunken option.</p>' })
+
+      expect(text).to include '- Vote: The council chose the sunken option.'
+    end
+
+    it 'cuts a phase description that is a page of its own' do
+      second_phase.update!(description_multiloc: { 'en' => "<p>#{'word ' * 2000}</p>" })
+
+      expect(text.lines.grep(/\A- Vote: /).first.size).to be < 2600
+    end
+
+    it 'counts the ideas with an official reply, and by status' do
+      status = create(:idea_status, title_multiloc: { 'en' => 'Declined' })
+      answered = create(:idea, project: project, phases: [first_phase], idea_status: status)
+      create(:idea, project: project, phases: [first_phase], idea_status: status)
+      create(:official_feedback, idea: answered)
+
+      expect(text).to include('1 of 2 ideas and proposals have a written official reply', 'Declined: 2')
+    end
+
+    it 'does not count survey responses as ideas awaiting a reply' do
+      survey_phase = create(:native_survey_phase, project: project, start_at: '2026-03-02', end_at: '2026-03-20')
+      create(:idea_status_proposed)
+      create(:native_survey_response, project: project, creation_phase: survey_phase)
+
+      expect(text).to include '(the project has no ideas or proposals)'
+    end
+
+    it 'lists the events with whether they were held' do
+      create(:event, project: project, title_multiloc: { 'en' => 'Walk-in evening' },
+        start_at: '2026-01-20 18:00', end_at: '2026-01-20 20:00')
+
+      expect(text).to include '- Walk-in evening, 2026-01-20, already held, 0 registered on the platform'
+    end
+
+    it 'says how a question is answered where a chart would otherwise guess' do
+      survey_phase = create(:native_survey_phase, project: project, start_at: '2026-03-02', end_at: '2026-03-20')
+      form = create(:custom_form, participation_context: survey_phase)
+      create(:custom_field_multiselect, resource: form, title_multiloc: { 'en' => 'What would help?' })
+      create(:custom_field_linear_scale, resource: form, title_multiloc: { 'en' => 'How safe?' }, maximum: 7)
+
+      expect(text).to include(
+        'What would help? (multiselect, a respondent can pick several options)',
+        'How safe? (linear_scale, scale 1 to 7)'
+      )
+    end
+  end
+
   describe 'the ids a chart may point at' do
     it 'gives the project and every phase id, so a chart can be bound to them' do
       text = described_class.new(project, locale: 'en').to_prompt_text

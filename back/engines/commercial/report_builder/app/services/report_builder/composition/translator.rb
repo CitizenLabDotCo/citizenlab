@@ -146,6 +146,10 @@ module ReportBuilder
           - Leave anything inside {curly braces} exactly as it is: it is a placeholder.
           - Keep the punctuation each text ends with.
           - Do not add or drop sentences, and leave proper names alone.
+          - Text between quotation marks that quotes what a participant wrote stays
+            word for word in the language it is in. Put your translation after it, in
+            brackets and without quotation marks: (translation: ...). Where a quote
+            already has such a translation after it, translate only that.
 
           The texts are a JSON object of id to text:
 

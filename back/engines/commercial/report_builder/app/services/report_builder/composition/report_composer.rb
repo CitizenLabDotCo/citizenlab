@@ -118,6 +118,7 @@ module ReportBuilder
       def compose(resume: false)
         start_turn
         history = resume ? restore_checkpoint : []
+        claims.show(history)
         nudge = resume_nudge
         if history.any? && @stage == REVIEW_STAGE
           @stopped_because = 'done'
@@ -166,18 +167,14 @@ module ReportBuilder
 
       def review(layout)
         keeping(layout) do
-          next layout if checker.nil?
-
-          outcome = checker.check(checker.layout_target(layout))
-          # A renderer that is down has said nothing about the report, so there is nothing
-          # to repair and a repair conversation is paid rounds spent on no information.
-          next layout if !outcome[:error] || outcome[:unavailable]
+          problems = [render_problems(layout), unnamed_phases(layout)].compact
+          next layout if problems.empty?
 
           @stage = REVIEW_STAGE
           review_loop(layout, [{ role: 'user', content: [{ text: <<~TEXT }] }])
-            I rendered the report you just wrote. Some checks failed:
+            I checked the report you just wrote.
 
-            #{outcome[:text]}
+            #{problems.join("\n\n")}
 
             Fix what is actually broken with patch_layout and stop. If a failure is not
             worth fixing, say so and stop — do not rewrite the report.
@@ -200,6 +197,9 @@ module ReportBuilder
         # Charts already in the report stay placeable; the model keeps what it keeps.
         # So do charts an earlier run wrote but never placed — this turn continues it.
         @authored_blocks |= block_ids_in(current_layout) | blocks_from_earlier_runs
+        claims.show(history)
+        # Only what this turn adds is checked.
+        [instruction, *ReportText.texts(@layout)].each { |text| claims.accept(text) }
 
         messages = history + [{ role: 'user', content: [{ text: revision_turn(instruction, history.empty?) }] }]
         result = run_loop(messages, allow_answer_only: true)
@@ -212,6 +212,34 @@ module ReportBuilder
       end
 
       private
+
+      # A renderer that is down has said nothing about the report, so there is nothing
+      # to repair and a repair conversation is paid rounds spent on no information.
+      def render_problems(layout)
+        return nil if checker.nil?
+
+        outcome = checker.check(checker.layout_target(layout))
+        return nil if !outcome[:error] || outcome[:unavailable]
+
+        "I rendered the report. Some checks failed:\n\n#{outcome[:text]}"
+      end
+
+      # Only a whole-project report owes every phase a mention.
+      def unnamed_phases(layout)
+        return nil if @phase
+
+        written = ReportText.texts(layout).join(' ').downcase
+        missing = context.phase_titles.reject { |title| written.include?(title.downcase) }
+        return nil if missing.empty?
+
+        <<~TEXT.strip
+          These phases are not named anywhere in the report: #{missing.join('; ')}.
+          Every phase gets at least one sentence under its own name: what it was, when
+          it ran and what came out of it, or that its results are not on the platform.
+          Add that sentence where it belongs. If a phase is covered under another
+          name, use the name it has on the platform.
+        TEXT
+      end
 
       # Separate from the render that opens it, so a resumed run can re-enter the
       # review without rendering again.
@@ -526,7 +554,9 @@ module ReportBuilder
         sample = result.rows.first(SAMPLE_ROWS)
         note = result.rows.size > SAMPLE_ROWS ? " (showing the first #{SAMPLE_ROWS})" : ''
 
-        { text: "#{result.rows.size} row(s)#{note}.\ncolumns: #{result.columns.join(', ')}\n#{sample.to_json}" }
+        text = "#{result.rows.size} row(s)#{note}.\ncolumns: #{result.columns.join(', ')}\n#{sample.to_json}"
+        claims.see(text)
+        { text: text }
       rescue McpServer::ReportingQueryRunner::Rejected => e
         { error: true, text: e.message }
       rescue ActiveRecord::StatementInvalid => e
@@ -550,7 +580,8 @@ module ReportBuilder
         )
         @authored_blocks << result.block_id
 
-        { text: "Stored. Place it with #{placement(result)}." }
+        notes = claims.notes(ReportText.strings(input['messages']))
+        { text: ["Stored. Place it with #{placement(result)}.", *notes].join("\n\n") }
       rescue ChartBlockWriter::Rejected => e
         { error: true, text: e.message }
       end
@@ -640,7 +671,9 @@ module ReportBuilder
       # size within one reply: the model writes a section at a time instead of
       # re-emitting every node it has already written each time it adds one.
       def patch_layout(input)
-        nodes = (input['nodes'] || {}).deep_stringify_keys
+        nodes = patch_nodes(input['nodes'])
+        return { error: true, text: UNREADABLE_NODES } if nodes.nil?
+
         graph = Craftjs::LayoutPatcher.patch(
           @layout, nodes: nodes, delete_node_ids: input['delete_node_ids']
         )
@@ -653,11 +686,34 @@ module ReportBuilder
         missing = missing_versions(nodes)
         return { error: true, text: missing } if missing
 
+        written = ReportText.texts(nodes)
+        invented = claims.refusal(written)
+        return { error: true, text: invented } if invented
+
         @layout = graph
         @patched_node_ids.merge(nodes.keys)
-        { patched: true, text: "Patched. The report now reads:\n#{Craftjs::LayoutSummary.text(@layout)}" }
+        {
+          patched: true,
+          text: ["Patched. The report now reads:\n#{Craftjs::LayoutSummary.text(@layout)}", *claims.notes(written)]
+            .join("\n\n")
+        }
       rescue Craftjs::LayoutPatcher::PatchError => e
         { error: true, text: e.message }
+      end
+
+      UNREADABLE_NODES = <<~TEXT.squish
+        Nothing was changed. nodes arrived as text that is not valid JSON, most likely
+        because of a bare double quotation mark inside a text. Send nodes as an object
+        of node id to node, a section at a time rather than the whole report, and
+        write the quotation marks around a quote as “ and ”.
+      TEXT
+
+      # A model sometimes sends the object as the JSON text of it.
+      def patch_nodes(nodes)
+        nodes = JSON.parse(nodes) if nodes.is_a?(String)
+        (nodes || {}).deep_stringify_keys if nodes.nil? || nodes.is_a?(Hash)
+      rescue JSON::ParserError
+        nil
       end
 
       # The validator pins blockId to the charts of this run; the version number is
@@ -678,6 +734,10 @@ module ReportBuilder
         return nil if problems.empty?
 
         "Nothing was changed.\n#{problems.join("\n")}"
+      end
+
+      def claims
+        @claims ||= ClaimChecks.new(@project, context.to_prompt_text, locale: @locale)
       end
 
       def client
@@ -782,7 +842,7 @@ module ReportBuilder
       # and anything that changes belongs after the cached prefix, not in it.
       def revision_turn(instruction, first_turn)
         <<~SECTION
-          #{first_turn ? "## Project context\n\n#{context.to_prompt_text}\n" : ''}
+          #{first_turn ? "## Project context\n\n#{context.to_prompt_text}\n" : "Today: #{context.today.iso8601}.\n"}
           ## You are editing an existing report
 
           The admin is talking to you about the report below. Do what they ask and nothing
@@ -798,6 +858,21 @@ module ReportBuilder
             Explore with run_reporting_sql_query if you need to know what the data holds.
           - If they only asked a question, answer it in one or two sentences and call no
             tools at all.
+          - A change of tone, length or wording is theirs to ask for, however unusual:
+            make it, and keep every fact and figure as it is. Text they give you goes
+            in as they wrote it.
+          - How the report looks is theirs to decide too. When they name a colour for
+            the charts, by name or by code, use exactly that colour in every chart
+            they mean, with edit_source, even though you would have kept the
+            organisation's own. Say so once if a colour will be hard to read in
+            print, and still make the change.
+          - Talk about the report, never about how it is built: no code, no names of
+            components, settings or tokens in a reply. If part of what they ask for
+            cannot be changed here, say which part in their words, and do the rest.
+          - When they ask for something this chat cannot do, say what you can do
+            instead in their terms. For a report written again from the start, they
+            can generate a new report from the project. Never mention sessions,
+            instructions, skills or tools.
           - Always finish with one or two plain sentences saying what you changed. No
             markdown, no lists, no code.
 

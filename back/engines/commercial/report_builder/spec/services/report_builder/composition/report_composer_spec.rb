@@ -61,7 +61,8 @@ describe ReportBuilder::Composition::ReportComposer do
       }
     TSX
   end
-  let!(:phase) { create(:phase, project: project) }
+  # text_layout names this phase, so the report is not reviewed for leaving it out.
+  let!(:phase) { create(:phase, project: project, title_multiloc: { 'en' => 'The project' }) }
   let(:client) { instance_double(Aws::BedrockRuntime::Client) }
   let(:composer) { described_class.new(project, locale: 'en', client: client) }
   # Checking mints a data token, which BlockChecker only does for an author who may
@@ -392,6 +393,17 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(tool_results.first[:status]).to eq 'error'
         expect(tool_results.first[:content].first[:text]).to include 'no-network'
         expect(tool_results.first[:content].first[:text]).to include 'line 2'
+      end
+
+      it 'hands back a caption that claims a share in words' do
+        captioned = authored.merge('messages' => { 'en' => { 'total' => 'The majority visit at least once a week.' } })
+        stub_converse(tool_call('author_chart_block', captioned), write_layout(text_layout, id: 'tu_2'), done)
+
+        composer.compose
+
+        expect(tool_results.first[:content].first[:text]).to include(
+          'Stored.', "state a quantity in words:\n- The majority visit at least once a week."
+        )
       end
 
       context 'when the chart reads an admin-only view' do
@@ -742,6 +754,28 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(checking_composer.compose.keys).to include 'textnode09'
       end
 
+      it 'asks for the phases the report never names, in a whole-project report' do
+        create(:phase, project: project, title_multiloc: { 'en' => 'Council decision' },
+          start_at: phase.end_at + 1.day, end_at: phase.end_at + 30.days)
+        stub_converse(write_layout(text_layout), done, done('Named under another title.'))
+
+        composer.compose
+
+        asked = sent_messages.last.first[:content].first[:text]
+        expect(asked).to include 'not named anywhere in the report: Council decision.'
+        expect(asked).not_to include 'I rendered the report'
+      end
+
+      it 'does not ask a phase report for the other phases' do
+        create(:phase, project: project, title_multiloc: { 'en' => 'Council decision' },
+          start_at: phase.end_at + 1.day, end_at: phase.end_at + 30.days)
+        stub_converse(write_layout(text_layout), done)
+
+        described_class.new(project, locale: 'en', client: client, phase: phase).compose
+
+        expect(client).to have_received(:converse).twice
+      end
+
       # A renderer that is down reports a failed check like any other, but it has said
       # nothing about the report, so there is nothing for the model to repair.
       it 'does not open a repair conversation when the renderer is down' do
@@ -801,7 +835,7 @@ describe ReportBuilder::Composition::ReportComposer do
 
         texts = checking_composer.transcript.flat_map { |m| m[:content] }.filter_map { |c| c[:text] }
         expect(texts.first).to include 'Generate the report.'
-        expect(texts).to include a_string_including('I rendered the report you just wrote')
+        expect(texts).to include a_string_including('I checked the report you just wrote')
         expect(texts.last).to eq 'That is as good as it gets.'
       end
 
@@ -1181,6 +1215,26 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(layout.dig('textnode02', 'props', 'text')).to eq('en' => 'Old too.', 'nl-NL' => 'Also by hand.')
       end
 
+      it 'lets the admin add words of their own, and keep the quotes the report already has' do
+        standing = layout_with(
+          'textnode01' => node('TextMultiloc', { 'text' => { 'en' => '<p>“A line the report held before this turn.”</p>' } })
+        )
+        patch = {
+          'textnode01' => node('TextMultiloc', { 'text' => { 'en' => <<~HTML } })
+            <p>“A line the report held before this turn.”</p>
+            <p>“We thank everyone who took the time to answer.”</p>
+          HTML
+        }
+        stub_converse(tool_call('patch_layout', { 'nodes' => patch }), done('Added.'))
+
+        result = composer.revise(
+          current_layout: standing, history: history,
+          instruction: 'Add this from the mayor: "We thank everyone who took the time to answer."'
+        )
+
+        expect(result[:layout].dig('textnode01', 'props', 'text', 'en')).to include 'We thank everyone'
+      end
+
       it 'continues the conversation it was given, with the report and the request in the new turn' do
         stub_converse(done('It shows weekly participants.'))
 
@@ -1193,6 +1247,8 @@ describe ReportBuilder::Composition::ReportComposer do
         expect(sent.last[:content].first[:text]).to include 'what does chart 1 show?'
         expect(sent.last[:content].first[:text]).to include 'textnode01'
         expect(sent.last[:content].first[:text]).not_to include 'Project context'
+        expect(sent.last[:content].first[:text]).to include "Today: #{AppConfiguration.timezone.today.iso8601}."
+        expect(sent.last[:content].first[:text]).to include 'use exactly that colour in every chart'
       end
 
       it 'introduces the project when there is no conversation to continue' do
@@ -1267,6 +1323,87 @@ describe ReportBuilder::Composition::ReportComposer do
     end
 
     describe 'patch_layout' do
+      def texts_patch(html)
+        layout_with('textnode01' => node('TextMultiloc', { 'text' => { 'en' => "<h2>The project</h2>#{html}" } }))
+      end
+
+      it 'reads nodes sent as the JSON text of the object' do
+        stub_converse(tool_call('patch_layout', { 'nodes' => text_layout.to_json }), done)
+
+        expect(composer.compose).to eq text_layout
+      end
+
+      it 'refuses nodes that are no object, and says so' do
+        stub_converse(
+          tool_call('patch_layout', { 'nodes' => 'the summary, shorter' }), write_layout(text_layout, id: 'tu_2'), done
+        )
+
+        composer.compose
+
+        expect(tool_results.first[:content].first[:text]).to include 'not valid JSON'
+      end
+
+      it 'refuses a quote that is not in the project word for word, and keeps nothing of the patch' do
+        create(:idea, project: project, body_multiloc: { 'en' => 'The courts at Lakeridge are rarely busy.' })
+        invented = texts_patch('<p>“The courts at Lakeridge are always completely full”</p>')
+        stub_converse(write_layout(invented), write_layout(text_layout, id: 'tu_2'), done)
+
+        expect(composer.compose).to eq text_layout
+        expect(tool_results.first[:status]).to eq 'error'
+        expect(tool_results.first[:content].first[:text])
+          .to include('Nothing was changed', 'The courts at Lakeridge are always completely full')
+      end
+
+      it 'takes a quote that is in the project' do
+        create(:idea, project: project, body_multiloc: { 'en' => 'The courts at Lakeridge are rarely busy.' })
+        quoted = texts_patch('<p>“The courts at Lakeridge are rarely busy.”</p>')
+        stub_converse(write_layout(quoted), done)
+
+        expect(composer.compose).to eq quoted
+      end
+
+      it 'names the figures it wrote without having seen them, and still takes the patch' do
+        figures = texts_patch('<p>In all 1,472 votes were cast, by 66% of visitors.</p>')
+        stub_converse(write_layout(figures), done)
+
+        expect(composer.compose).to eq figures
+        expect(tool_results.first[:status]).to eq 'success'
+        expect(tool_results.first[:content].first[:text]).to include('in no query result', '1,472, 66%')
+      end
+
+      it 'names a column name that reached the prose' do
+        stub_converse(write_layout(texts_patch('<p>Voters are counted from online_voters_count.</p>')), done)
+
+        composer.compose
+
+        expect(tool_results.first[:content].first[:text])
+          .to include('names from the data model: online_voters_count')
+      end
+
+      it 'hands back the sentences that claim a share or a cause in words' do
+        loose = texts_patch('<p>Most respondents visit weekly. The peak reflects an on-site session.</p>')
+        stub_converse(write_layout(loose), done)
+
+        composer.compose
+
+        expect(tool_results.first[:content].first[:text]).to include(
+          "state a quantity in words:\n- Most respondents visit weekly.",
+          "came about:\n- The peak reflects an on-site session."
+        )
+      end
+
+      it 'says nothing about a figure a query returned' do
+        stub_converse(
+          tool_call('run_reporting_sql_query', { 'query' => 'SELECT 1472 AS votes, 66.3 AS share' }),
+          write_layout(texts_patch('<p>In all 1,472 votes were cast, by 66% of visitors.</p>')),
+          done
+        )
+
+        composer.compose
+
+        expect(tool_results.last[:content].first[:text]).not_to include 'in no query result'
+      end
+
       it 'refuses a chart node pointing at a block that was never authored' do
         chart_layout = layout_with(
           'chartnode1' => node('CustomBlock', { 'blockId' => SecureRandom.uuid, 'version' => 1 })

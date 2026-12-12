@@ -13,6 +13,7 @@ import Tabs from 'components/UI/Tabs';
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
 
 import ConfigSchemaForm from '../ConfigSchemaForm';
+import isMultiloc from '../isMultiloc';
 import messages from '../messages';
 
 import catalogueValues from './catalogueValues';
@@ -64,10 +65,14 @@ const Settings = () => {
   // Tab names become DOM ids, so they carry the block they belong to.
   const tabName = (value: string) => `${value}-${blockId}`;
 
+  const values = catalogueValues(schema, catalogue, config ?? {});
+  // The title the chart shows, so the panel and the chart carry one name.
+  const chartTitle = isMultiloc(values.title) ? localize(values.title) : '';
+
   return (
     <Box>
       <Title variant="h3" mt="0">
-        {localize(block_title_multiloc)}
+        {chartTitle || localize(block_title_multiloc)}
       </Title>
 
       {hasData && (
@@ -99,7 +104,7 @@ const Settings = () => {
           {hasFields && schema ? (
             <ConfigSchemaForm
               schema={schema}
-              values={catalogueValues(schema, catalogue, config ?? {})}
+              values={values}
               onChange={(name, value) => {
                 setProp((props: NodeProps) => {
                   props.config = { ...(props.config ?? {}), [name]: value };
