@@ -2,7 +2,7 @@
 # gemspec files) from the project. This enables us to optimize Docker layer caching by
 # installing all the dependencies before copying the remaining project files to the
 # Docker image in the later stages.
-FROM alpine:3.17.2 AS dependency_files
+FROM alpine:3.17.10 AS dependency_files
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 
 WORKDIR /app
