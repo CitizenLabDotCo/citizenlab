@@ -9539,6 +9539,11 @@
     "verified_at": "2026-10-28T14:58:12.335665Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.volunteerCount": {
+    "state": "verified",
+    "verified_at": "2026-12-14T10:40:58.685715Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.addVotingOption": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:03.749333Z",
