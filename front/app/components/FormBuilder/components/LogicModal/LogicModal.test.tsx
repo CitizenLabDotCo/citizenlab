@@ -204,6 +204,25 @@ describe('LogicModal', () => {
       ).toHaveAttribute('aria-selected', 'true');
     });
 
+    it('opens on Go to for a number question, which can jump', () => {
+      const withNumber = [
+        ...form([]).slice(0, 3),
+        makeCustomField({ id: 'age', input_type: 'number' }),
+        ...form([]).slice(3),
+      ];
+      render(
+        <Harness
+          initial={withNumber}
+          target={{ pageId: 'p1', questionId: 'age' }}
+        />
+      );
+
+      expect(screen.getByRole('tab', { name: 'Go to (0)' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
+    });
+
     it('adds a condition to a question that has an earlier one', async () => {
       const user = userEvent.setup();
       render(<Harness initial={form([])} target={{ pageId: 'p1' }} />);
