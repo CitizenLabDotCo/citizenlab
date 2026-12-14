@@ -5,8 +5,14 @@ import useInvalidateAutoTags from 'api/phase_auto_tags/useInvalidateAutoTags';
 
 import { useIntl } from 'utils/cl-intl';
 
-import { isNameTaken } from './analysisErrors';
+import { isNameTaken, isNoAnalysis } from './analysisErrors';
 import messages from './messages';
+
+const errorMessage = (error: unknown) => {
+  if (isNameTaken(error)) return messages.tagNameTaken;
+  if (isNoAnalysis(error)) return messages.noAnalysis2;
+  return messages.tagChangeFailed;
+};
 
 // The "Add tag" field of By label: a tag of the phase's main analysis, as in
 // the AI analysis's auto-tagging dialog.
@@ -33,13 +39,7 @@ const useAddAutoTag = (
       invalidateAutoTags();
       onAdded(tag.data.id);
     } catch (addError) {
-      setError(
-        formatMessage(
-          isNameTaken(addError)
-            ? messages.tagNameTaken
-            : messages.tagChangeFailed
-        )
-      );
+      setError(formatMessage(errorMessage(addError)));
     }
   };
 

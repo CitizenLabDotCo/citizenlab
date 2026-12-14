@@ -5,6 +5,7 @@ import Spinner from 'design-system/Spinner';
 import useIdeas from 'api/ideas/useIdeas';
 import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
 import useInputTopics from 'api/input_topics/useInputTopics';
+import usePhaseAutoTags from 'api/phase_auto_tags/usePhaseAutoTags';
 import { IPhaseData } from 'api/phases/types';
 import usePhases from 'api/phases/usePhases';
 import { IProjectData } from 'api/projects/types';
@@ -182,8 +183,9 @@ const InputManager = ({ project, phase }: Props) => {
     isProposals
   );
   // Once AI tagged inputs of the phase, their auto tags show from the start.
-  const hasAutoTags = Object.values(counts?.byAutoTag ?? {}).some(
-    (count) => count > 0
+  const { data: phaseAutoTags } = usePhaseAutoTags({ phaseId: phase.id });
+  const hasAutoTags = (phaseAutoTags?.data ?? []).some(
+    (tag) => tag.attributes.total_count > 0
   );
   const initial = hasAutoTags
     ? orderColumns([...phaseColumns, 'autoTags'])

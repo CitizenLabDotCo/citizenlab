@@ -90,6 +90,11 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.cancel',
     defaultMessage: 'Cancel',
   },
+  noAnalysis2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noAnalysis2',
+    defaultMessage:
+      'Auto-tag needs a question with written answers to read. This phase has none.',
+  },
   launchFailed: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.launchFailed',
     defaultMessage: 'Auto-tagging could not start. Try again.',

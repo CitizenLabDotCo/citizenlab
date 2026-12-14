@@ -18,6 +18,7 @@ import inputTermMessages from 'containers/Admin/projects/project/inputTerm/messa
 
 import { useIntl } from 'utils/cl-intl';
 
+import { isNoAnalysis } from './analysisErrors';
 import styles from './AutoTag.module.css';
 import messages from './messages';
 import {
@@ -63,7 +64,7 @@ const AutoTagModal = ({
   const [method, setMethod] = useState<MethodChoice>('nlp_topic');
   const [step, setStep] = useState<'method' | 'tags'>('method');
   const [tagIds, setTagIds] = useState<string[]>([]);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<'noAnalysis' | 'launch'>();
   const analysis = useEnsureAnalysis(phaseId, analysisId);
   const { mutateAsync: launchAutoTagging, isPending: isLaunching } =
     useLaunchAnalysisAutotagging();
@@ -92,7 +93,7 @@ const AutoTagModal = ({
     pickable.length > 0 && pickable.every((tag) => tagIds.includes(tag.id));
 
   const launch = async () => {
-    setFailed(false);
+    setFailure(undefined);
     try {
       const id = await analysis.ensure();
       await launchAutoTagging({
@@ -101,8 +102,8 @@ const AutoTagModal = ({
         tagsIds: needsTags(method) ? tagIds : undefined,
       });
       onClose();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailure(isNoAnalysis(error) ? 'noAnalysis' : 'launch');
     }
   };
 
@@ -111,8 +112,12 @@ const AutoTagModal = ({
       isPicked ? [...ids, id] : ids.filter((other) => other !== id)
     );
 
-  const errorBanner = failed && (
-    <Banner tone="error">{formatMessage(messages.launchFailed)}</Banner>
+  const errorBanner = failure && (
+    <Banner tone="error">
+      {formatMessage(
+        failure === 'noAnalysis' ? messages.noAnalysis2 : messages.launchFailed
+      )}
+    </Banner>
   );
 
   const methodStep = (
