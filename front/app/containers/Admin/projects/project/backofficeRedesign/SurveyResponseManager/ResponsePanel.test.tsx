@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { ideaData } from 'api/ideas/__mocks__/_mockServer';
-import { IIdeaData } from 'api/ideas/types';
+import { IIdeaData, SpamReason } from 'api/ideas/types';
 
 import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
@@ -14,7 +14,12 @@ jest.mock('api/ideas/useIdeaById', () => () => ({
   isPlaceholderData: false,
 }));
 
-jest.mock('../InputManager/SidePanel/LikelySpamBanner', () => () => null);
+const mockDismissSpam = jest.fn();
+jest.mock('api/spam_checks/useDismissSpam', () => () => ({
+  mutate: mockDismissSpam,
+  isPending: false,
+}));
+
 jest.mock('../InputManager/SidePanel/AutoTagsProperty', () => () => null);
 jest.mock('./AnswerHistory', () => () => null);
 jest.mock('./ResponseAnswers', () => () => null);
@@ -25,7 +30,7 @@ const onlineResponse: IIdeaData = {
   attributes: { ...ideaData[0].attributes, channel: 'online' },
 };
 
-const renderPanel = () =>
+const renderPanel = (onDelete = jest.fn()) =>
   render(
     <ResponsePanel
       responseId={mockResponse.id}
@@ -34,9 +39,18 @@ const renderPanel = () =>
       context="Survey"
       navigation={undefined}
       onClose={jest.fn()}
-      onDelete={jest.fn()}
+      onDelete={onDelete}
     />
   );
+
+const flagged = (spamReasons: SpamReason[]): IIdeaData => ({
+  ...onlineResponse,
+  attributes: {
+    ...onlineResponse.attributes,
+    likely_spam: true,
+    spam_reasons: spamReasons,
+  },
+});
 
 describe('ResponsePanel', () => {
   it('opens the answer form of a response submitted online', async () => {
@@ -49,5 +63,33 @@ describe('ResponsePanel', () => {
     await userEvent.click(editButton);
 
     expect(screen.getByText('Answer form')).toBeInTheDocument();
+  });
+
+  it('shows a likely spam response as a flag, which can be marked as not a problem', async () => {
+    mockResponse = flagged(['gibberish']);
+    renderPanel();
+
+    expect(screen.getByText('Flag')).toBeInTheDocument();
+    expect(screen.getByText('Likely spam')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Not a problem' })
+    );
+
+    expect(mockDismissSpam).toHaveBeenCalledWith([mockResponse.id]);
+  });
+
+  it('deletes a duplicate response through the delete dialog', async () => {
+    const onDelete = jest.fn();
+    mockResponse = flagged(['duplicate']);
+    renderPanel(onDelete);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Delete duplicate' })
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Delete/ }));
+
+    expect(onDelete).toHaveBeenCalledWith(mockResponse.id);
   });
 });

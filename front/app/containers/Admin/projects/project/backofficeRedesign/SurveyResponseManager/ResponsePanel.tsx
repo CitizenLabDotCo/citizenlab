@@ -11,7 +11,7 @@ import { useIntl } from 'utils/cl-intl';
 
 import inputManagerMessages from '../InputManager/messages';
 import AutoTagsProperty from '../InputManager/SidePanel/AutoTagsProperty';
-import LikelySpamBanner from '../InputManager/SidePanel/LikelySpamBanner';
+import FlagProperty from '../InputManager/SidePanel/FlagProperty';
 import PanelHeader, {
   PanelNavigation,
 } from '../InputManager/SidePanel/PanelHeader';
@@ -94,8 +94,11 @@ const ResponsePanel = ({
                 onPress={() => setDeleteDialogOpen(true)}
               />
             </div>
-            <LikelySpamBanner idea={response.data} />
             <div className={styles.tagRows}>
+              <FlagProperty
+                idea={response.data}
+                onDeleteDuplicate={() => setDeleteDialogOpen(true)}
+              />
               <AutoTagsProperty ideaId={response.data.id} phaseId={phaseId} />
             </div>
             <ResponseAnswers response={response.data} questions={questions} />

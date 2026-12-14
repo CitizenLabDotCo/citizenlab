@@ -22,12 +22,15 @@ import styles from './SidePanel.module.css';
 
 interface Props {
   idea: IIdeaData;
-  onDeleted: () => void;
+  onDeleted?: () => void;
+  // Deletes a duplicate the caller's way, e.g. a survey response with its
+  // undo, instead of confirming here.
+  onDeleteDuplicate?: () => void;
 }
 
 // What the spam check flagged on the input, with what to do about it: keep
 // it, or delete a duplicate. The tooltip says why it was flagged.
-const FlagProperty = ({ idea, onDeleted }: Props) => {
+const FlagProperty = ({ idea, onDeleted, onDeleteDuplicate }: Props) => {
   const { formatMessage } = useIntl();
   const { inputTerm } = useInputTermLabels();
   const reasons = useLikelySpamReasons(idea);
@@ -49,7 +52,7 @@ const FlagProperty = ({ idea, onDeleted }: Props) => {
     deleteIdea(idea.id, {
       onSuccess: () => {
         setIsConfirming(false);
-        onDeleted();
+        onDeleted?.();
       },
     });
 
@@ -74,7 +77,7 @@ const FlagProperty = ({ idea, onDeleted }: Props) => {
         {isDuplicate && (
           <Button
             variant="textDanger"
-            onPress={() => setIsConfirming(true)}
+            onPress={onDeleteDuplicate ?? (() => setIsConfirming(true))}
           >
             {formatMessage(messages.deleteDuplicate)}
           </Button>

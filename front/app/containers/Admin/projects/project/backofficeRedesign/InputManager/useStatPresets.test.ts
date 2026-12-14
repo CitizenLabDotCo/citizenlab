@@ -55,7 +55,6 @@ describe('useStatPresets', () => {
       ['newInputs', 'New ideas', 4],
       ['newComments', 'New comments', 9],
       ['contentWarnings', 'Content warnings', 2],
-      ['likelySpam', 'Likely spam', 1],
     ]);
   });
 

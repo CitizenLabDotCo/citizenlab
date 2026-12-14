@@ -11,12 +11,7 @@ import { PhaseCounts } from './usePhaseCounts';
 
 export type PresetFilter = Pick<
   Partial<ManagerFilters>,
-  | 'statuses'
-  | 'assignees'
-  | 'reply'
-  | 'recent'
-  | 'contentWarnings'
-  | 'likelySpam'
+  'statuses' | 'assignees' | 'reply' | 'recent' | 'contentWarnings'
 >;
 
 export interface StatPreset {
@@ -37,10 +32,9 @@ export const isOnlyFilter = (filters: ManagerFilters, filter: PresetFilter) =>
     !!filter.recent ||
     !!filter.statuses?.length ||
     !!filter.assignees?.length ||
-    !!filter.contentWarnings ||
-    !!filter.likelySpam) &&
+    !!filter.contentWarnings) &&
   !!filters.contentWarnings === !!filter.contentWarnings &&
-  !!filters.likelySpam === !!filter.likelySpam &&
+  !filters.likelySpam &&
   filters.reply === filter.reply &&
   filters.recent === filter.recent &&
   sameValues(filters.statuses, filter.statuses ?? []) &&
@@ -131,15 +125,6 @@ const useStatPresets = ({
       label: formatMessage(messages.contentWarnings),
       value: counts.contentWarnings,
       filter: { contentWarnings: true },
-    });
-  }
-
-  if (counts.likelySpam !== undefined) {
-    presets.push({
-      key: 'likelySpam',
-      label: formatMessage(messages.likelySpam),
-      value: counts.likelySpam,
-      filter: { likelySpam: true },
     });
   }
 
