@@ -2044,6 +2044,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.retryListLoad": "Tekrar dene",
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratch": "Sıfırdan başla",
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratchDescription": "Blok blok oluşturduğunuz boş bir rapor.",
+  "app.containers.Admin.projects.project.backofficeRedesign.SectionPages.openedShare": "% {percent} açıldı",
   "app.containers.Admin.projects.project.backofficeRedesign.SectionPages.sentTo": "{count, plural, one {# alıcıya gönderildi} other {# alıcıya gönderildi}}",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.cause": "Neden",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.earlier": "Daha önce",
