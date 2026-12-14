@@ -3,6 +3,7 @@
 require 'admin_api/engine'
 require 'admin_api/service_tokens'
 require 'admin_api/compass_link'
+require 'admin_api/community_monitor_survey'
 require 'graphql'
 
 module AdminApi

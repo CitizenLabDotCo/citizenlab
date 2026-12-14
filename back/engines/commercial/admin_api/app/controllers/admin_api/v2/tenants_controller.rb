@@ -6,13 +6,10 @@ module AdminApi
     # its link. The answer has only these fields and a boolean per feature:
     # tenant settings hold customer secrets.
     class TenantsController < BaseController
+      before_action { verify_tenant_in_path(params[:id]) }
+
       # GET /admin_api/v2/tenants/:id
       def show
-        # The same answer as a refusal of the tenant rule: it hides which tenants exist.
-        unless params[:id] == tenant.id
-          return refuse(:forbidden, 'tenant_not_linked', 'the tenant id in the path is not the tenant of the token')
-        end
-
         configuration = AppConfiguration.instance
         render json: {
           tenant: {

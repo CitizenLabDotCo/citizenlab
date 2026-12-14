@@ -73,6 +73,15 @@ module AdminApi
         nil
       end
 
+      # For a route below `tenants/:id`: the id in the path must be the tenant of
+      # the token. The same answer as a refusal of the tenant rule: it hides
+      # which tenants exist.
+      def verify_tenant_in_path(id)
+        return if id == tenant.id
+
+        refuse(:forbidden, 'tenant_not_linked', 'the tenant id in the path is not the tenant of the token')
+      end
+
       # LogActivityJob reads the channel. Rails resets `Current` after the request.
       def set_activity_channel
         Current.activity_channel = ACTIVITY_CHANNEL
