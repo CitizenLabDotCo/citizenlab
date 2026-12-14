@@ -123,7 +123,6 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
       analysis: %w[
         Analysis::AdditionalCustomField
         Analysis::Analysis
-        Analysis::AutoTagRun
         Analysis::BackgroundTask
         Analysis::Chat
         Analysis::CommentsSummary

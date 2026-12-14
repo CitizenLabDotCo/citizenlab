@@ -181,55 +181,26 @@ describe IdeasFinder do
     it 'returns the correct records' do
       expect(result_record_ids).to match_array expected_record_ids
     end
-
-    context 'with internal tags' do
-      let(:internal_child) { create(:input_topic, project: project, parent: input_topic1, internal: true) }
-      let!(:idea4) { create(:idea, project: project, input_topics: [internal_child]) }
-
-      it 'leaves them out for a resident, also as children of a public tag' do
-        options[:current_user] = create(:user)
-        expect(result_record_ids).to contain_exactly(idea1.id, idea2.id)
-
-        params[:input_topics] = [internal_child.id]
-        expect(described_class.new(params, **options).find_records).to be_empty
-      end
-
-      it 'uses them for a moderator of the project' do
-        options[:current_user] = create(:project_moderator, projects: [project])
-        expect(result_record_ids).to contain_exactly(idea1.id, idea2.id, idea4.id)
-      end
-    end
   end
 
   describe '#without_input_topics_condition' do
     let(:project) { create(:project) }
-    let(:public_topic) { create(:input_topic, project:) }
-    let(:internal_topic) { create(:input_topic, project:, internal: true) }
+    let(:topic) { create(:input_topic, project:) }
     let!(:untagged) { create(:idea, project:) }
-    let!(:publicly_tagged) { create(:idea, project:, input_topics: [public_topic]) }
-    let!(:internally_tagged) { create(:idea, project:, input_topics: [internal_topic]) }
-    let!(:auto_tagged) { create(:idea, project:) }
+    let!(:tagged) { create(:idea, project:, input_topics: [topic]) }
 
     before do
-      IdeasInputTopic.create!(idea: auto_tagged, input_topic: public_topic, auto_tagging_method: 'nlp_topic')
       params[:projects] = [project.id]
       params[:without_input_topics] = 'true'
     end
 
-    it 'lists the inputs without any tag for a moderator of the project' do
-      options[:current_user] = create(:project_moderator, projects: [project])
+    it 'lists the inputs without any tag' do
       expect(result_record_ids).to contain_exactly(untagged.id)
     end
 
-    it 'counts only the tags a resident sees' do
-      options[:current_user] = create(:user)
-      expect(result_record_ids).to contain_exactly(untagged.id, internally_tagged.id, auto_tagged.id)
-    end
-
     it 'does not filter when false' do
-      options[:current_user] = create(:project_moderator, projects: [project])
       params[:without_input_topics] = 'false'
-      expect(result_record_ids.size).to eq 4
+      expect(result_record_ids).to contain_exactly(untagged.id, tagged.id)
     end
   end
 

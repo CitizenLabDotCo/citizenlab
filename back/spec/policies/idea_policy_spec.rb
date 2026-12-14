@@ -371,7 +371,6 @@ describe IdeaPolicy do
         is_expected.not_to permit(:answer_edits)
         is_expected.not_to permit(:create_manual_response)
         is_expected.not_to permit(:dismiss_spam)
-        is_expected.not_to permit(:update_tags)
         is_expected.not_to permit(:destroy)
         is_expected.not_to permit(:index_xlsx)
 
@@ -391,7 +390,6 @@ describe IdeaPolicy do
         is_expected.not_to permit(:answer_edits)
         is_expected.not_to permit(:create_manual_response)
         is_expected.not_to permit(:dismiss_spam)
-        is_expected.not_to permit(:update_tags)
         is_expected.not_to permit(:destroy)
         is_expected.not_to permit(:index_xlsx)
 
@@ -410,7 +408,6 @@ describe IdeaPolicy do
         is_expected.not_to permit(:answer_edits)
         is_expected.not_to permit(:create_manual_response)
         is_expected.not_to permit(:dismiss_spam)
-        is_expected.not_to permit(:update_tags)
         is_expected.not_to permit(:destroy)
         is_expected.not_to permit(:index_xlsx)
 
@@ -452,7 +449,6 @@ describe IdeaPolicy do
         is_expected.to permit(:answer_edits)
         is_expected.to permit(:create_manual_response)
         is_expected.to permit(:dismiss_spam)
-        is_expected.to permit(:update_tags)
         is_expected.to permit(:destroy)
         is_expected.to permit(:index_xlsx)
 
@@ -469,7 +465,6 @@ describe IdeaPolicy do
         is_expected.to permit(:answer_edits)
         is_expected.to permit(:create_manual_response)
         is_expected.to permit(:dismiss_spam)
-        is_expected.to permit(:update_tags)
         is_expected.to permit(:destroy)
         is_expected.to permit(:index_xlsx)
 
@@ -486,7 +481,6 @@ describe IdeaPolicy do
         is_expected.not_to permit(:answer_edits)
         is_expected.not_to permit(:create_manual_response)
         is_expected.not_to permit(:dismiss_spam)
-        is_expected.not_to permit(:update_tags)
         is_expected.not_to permit(:destroy)
         is_expected.to permit(:index_xlsx)
 

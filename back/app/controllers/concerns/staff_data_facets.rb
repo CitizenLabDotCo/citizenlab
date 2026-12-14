@@ -8,7 +8,7 @@ module StaffDataFacets
   private
 
   def staff_data_facets
-    [*channel_facets, *likely_spam_facets, *tag_source_facets, *new_comments_facets]
+    [*channel_facets, *likely_spam_facets, *new_comments_facets]
   end
 
   # Manage's "New comments": the comments posted since a time. Comments are
@@ -16,17 +16,6 @@ module StaffDataFacets
   def new_comments_facets
     since = params[:commented_after]
     since.present? ? [[Facets::NewComments.new(since), :commented_after]] : []
-  end
-
-  # Per tag, the inputs tagged by hand and the ones Auto-tag tagged, for the
-  # Tags and Auto tags filters.
-  def tag_source_facets
-    taggings = policy_scope(IdeasInputTopic)
-    topics = policy_scope(InputTopic)
-    [
-      [Facets::IdeaInputTopic.new(key: 'input_topic_id_by_people', topics:, taggings: taggings.manual), :input_topics_by_people],
-      [Facets::IdeaInputTopic.new(key: 'input_topic_id_by_ai', topics:, taggings: taggings.auto), :input_topics_by_ai]
-    ].select { |_facet, filter| moderates_ideas_without_filter?(filter) }
   end
 
   def channel_facets
