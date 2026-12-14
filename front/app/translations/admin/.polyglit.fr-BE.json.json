@@ -9514,6 +9514,11 @@
     "verified_at": "2026-12-14T10:42:26.182329Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.signedUpColumn": {
+    "state": "verified",
+    "verified_at": "2026-12-14T10:43:20.774329Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.volunteerColumn": {
     "state": "verified",
     "verified_at": "2026-12-14T10:42:45.712907Z",
