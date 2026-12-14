@@ -214,11 +214,7 @@ const FormattingToolbar = ({
     >
       {!compactToolbar && !limitedTextFormatting && (
         <MenuTrigger>
-          <RichTextToolbarButton
-            icon="heading-14"
-            aria-label={headingLabels[active.heading]}
-            hasMenu
-          />
+          <RichTextToolbarButton text={headingLabels[active.heading]} hasMenu />
           <Menu
             selectionMode="single"
             selectedKeys={new Set([active.heading])}
@@ -256,7 +252,7 @@ const FormattingToolbar = ({
       )}
       {!compactToolbar && !noLinks && withCTAButton && (
         <RichTextToolbarButton
-          icon="mouse-pointer-click-14"
+          icon="rectangle-horizontal-14"
           aria-label={formatMessage(quillMessages.customLink)}
           onPress={addCTAButton}
         />

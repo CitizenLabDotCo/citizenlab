@@ -509,22 +509,6 @@ export const icons = defineIcons({
       </>
     ),
   },
-  'heading-14': {
-    size: 14,
-    height: 14,
-    viewBox: '0 0 24 24',
-    paths: (
-      <>
-        <path
-          d="M6 12h12M6 20V4M18 20V4"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          stroke="currentColor"
-        />
-      </>
-    ),
-  },
   'image-14': {
     size: 14,
     height: 14,
@@ -772,22 +756,6 @@ export const icons = defineIcons({
       </>
     ),
   },
-  'mouse-pointer-click-14': {
-    size: 14,
-    height: 14,
-    viewBox: '0 0 24 24',
-    paths: (
-      <>
-        <path
-          d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          stroke="currentColor"
-        />
-      </>
-    ),
-  },
   'nav-messaging-16': {
     size: 16,
     height: 16,
@@ -876,6 +844,26 @@ export const icons = defineIcons({
         <path
           d="M3.33334 7.99998H8.00001M8.00001 7.99998H12.6667M8.00001 7.99998V3.33331M8.00001 7.99998V12.6666"
           strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  'rectangle-horizontal-14': {
+    size: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <rect
+          x="2"
+          y="6"
+          width="20"
+          height="12"
+          rx="2"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
           stroke="currentColor"

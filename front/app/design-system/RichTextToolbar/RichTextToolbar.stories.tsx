@@ -73,11 +73,7 @@ export const AllTools: Story = {
     <div style={{ width: 442 }}>
       <RichTextToolbar aria-label="Formatting">
         <MenuTrigger>
-          <RichTextToolbarButton
-            icon="heading-14"
-            aria-label="Normal text"
-            hasMenu
-          />
+          <RichTextToolbarButton text="Normal" hasMenu />
           <Menu selectionMode="single" selectedKeys={new Set(['normal'])}>
             <MenuItem id="title">Title</MenuItem>
             <MenuItem id="subtitle">Subtitle</MenuItem>
@@ -96,7 +92,7 @@ export const AllTools: Story = {
         />
         <RichTextToolbarButton icon="link-14" aria-label="Add link" />
         <RichTextToolbarButton
-          icon="mouse-pointer-click-14"
+          icon="rectangle-horizontal-14"
           aria-label="Add button"
         />
         <MenuTrigger>
@@ -141,11 +137,7 @@ export const TextButtonVariants: Story = {
         isSelected={false}
       />
       <RichTextToolbarButton text="1." aria-label="Ordered list" isSelected />
-      <RichTextToolbarButton
-        icon="heading-14"
-        aria-label="Normal text"
-        hasMenu
-      />
+      <RichTextToolbarButton text="Normal" hasMenu />
     </div>
   ),
 };
@@ -213,11 +205,7 @@ export const WithLanguageFullToolbar: Story = {
             end={<LanguageCount languages={languages} hasText />}
           >
             <MenuTrigger>
-              <RichTextToolbarButton
-                icon="heading-14"
-                aria-label="Normal text"
-                hasMenu
-              />
+              <RichTextToolbarButton text="Normal" hasMenu />
               <Menu selectionMode="single" selectedKeys={new Set(['normal'])}>
                 <MenuItem id="title">Title</MenuItem>
                 <MenuItem id="subtitle">Subtitle</MenuItem>
@@ -236,7 +224,7 @@ export const WithLanguageFullToolbar: Story = {
             />
             <RichTextToolbarButton icon="link-14" aria-label="Add link" />
             <RichTextToolbarButton
-              icon="mouse-pointer-click-14"
+              icon="rectangle-horizontal-14"
               aria-label="Add button"
             />
             <MenuTrigger>
