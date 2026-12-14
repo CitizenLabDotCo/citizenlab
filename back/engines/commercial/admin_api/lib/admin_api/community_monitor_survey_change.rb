@@ -105,9 +105,12 @@ module AdminApi
     end
 
     def category_error(question)
-      return (saved_field(question['id']) ? nil : 'blank') unless question.key?('category')
+      saved = saved_field(question['id'])
+      return (saved ? nil : 'blank') unless question.key?('category')
+      return 'inclusion' unless CustomField::QUESTION_CATEGORIES.include?(question['category'])
 
-      'inclusion' unless CustomField::QUESTION_CATEGORIES.include?(question['category'])
+      # The category follows the page of a question: see #place_of.
+      'cannot_change' if saved && saved.question_category != question['category']
     end
 
     def saved_field(id)
@@ -162,7 +165,6 @@ module AdminApi
 
     def changes(question, saved)
       changes = question.slice('enabled')
-      changes['question_category'] = question['category'] if question.key?('category')
       changes['title_multiloc'] = saved['title_multiloc'].merge(question['title_multiloc']) if question.key?('title_multiloc')
       changes
     end
@@ -181,12 +183,33 @@ module AdminApi
       }.with_indifferent_access
     end
 
-    # The end of the page of the category; without that page, before the end page.
+    # The form builder takes the category of a question from the key of its
+    # page, on each save. So a new question goes to the end of the page of its
+    # category, and gets that page when the survey has none.
     def place_of(list, category)
-      page = list.index { |field| [field['code'], field['key']].include?("page_#{category}") }
-      return list.size - 1 unless page
+      page = page_of(list, category) || add_page(list, category)
+      list.each_index.find { |index| index > page && list[index]['input_type'] == 'page' }
+    end
 
-      list.each_index.find { |index| index > page && list[index]['input_type'] == 'page' } || (list.size - 1)
+    def page_of(list, category)
+      return list.index { |field| field['key'] == "page_#{category}" } unless category == 'other'
+
+      last = list[0...-1].rindex { |field| field['input_type'] == 'page' }
+      last unless category_page?(list[last])
+    end
+
+    def category_page?(field)
+      CustomField::QUESTION_CATEGORIES.any? { |category| field['key'] == "page_#{category}" }
+    end
+
+    # @return [Integer] the place of the new page, before the end page
+    def add_page(list, category)
+      default = @current.default_fields.find { |field| field.key == "page_#{category}" }
+      title = MultilocService.new.i18n_to_multiloc("custom_fields.community_monitor.question_categories.#{category}")
+      page = { id: SecureRandom.uuid, input_type: 'page', page_layout: 'default', title_multiloc: title }
+      page.merge!(default.attributes.slice('code', 'key', 'title_multiloc').symbolize_keys) if default
+      list.insert(list.size - 1, page.with_indifferent_access)
+      list.size - 2
     end
   end
 end

@@ -33,11 +33,13 @@ module AdminApi
       IdeaCustomFieldsService.new(form).all_fields.select { |field| field.input_type == QUESTION_TYPE }
     end
 
-    # The questions that each Community Monitor starts with, not saved.
+    # The fields that each Community Monitor starts with, not saved.
+    def default_fields
+      @default_fields ||= @phase.pmethod.default_fields(CustomForm.new(participation_context: @phase))
+    end
+
     def default_questions
-      @default_questions ||= @phase.pmethod
-        .default_fields(CustomForm.new(participation_context: @phase))
-        .select { |field| field.input_type == QUESTION_TYPE }
+      default_fields.select { |field| field.input_type == QUESTION_TYPE }
     end
 
     private

@@ -27,8 +27,10 @@ module AdminApi
         survey.respond_to?(:to_unsafe_h) ? survey.to_unsafe_h : {}
       end
 
+      # Not the address of the person in `act`: an activity is kept and published.
       def asked_by
-        { caller: service_token.issuer, subject: service_token.subject, act: service_token.claims['act'] }
+        act = service_token.claims['act']
+        { caller: service_token.issuer, subject: service_token.subject, actor: act.is_a?(Hash) ? act['type'] : nil }
       end
     end
   end

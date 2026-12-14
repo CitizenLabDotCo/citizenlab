@@ -48,17 +48,28 @@ describe AdminApi::V2::CommunityMonitorSurveysController, '#update' do
       expect(response.parsed_body['survey']['fields_last_updated_at']).to eq form.reload.fields_last_updated_at.utc.iso8601
     end
 
-    it 'goes before the end page for the category `other`, and when an admin removed the page' do
-      form.custom_fields.find_by(key: 'page_service_delivery').destroy!
+    # The form builder takes the category of a question from its page.
+    it 'gets a page of its own for the category `other`, which the next one shares' do
       other_id = SecureRandom.uuid
 
-      push [
-        { id: new_id, title_multiloc: { en: 'Support for care' }, category: 'other' },
-        { id: other_id, title_multiloc: { en: 'Street lights' }, category: 'service_delivery' }
-      ]
+      push [{ id: new_id, title_multiloc: { en: 'Support for care' }, category: 'other' }]
+      push [{ id: other_id, title_multiloc: { en: 'Street lights' }, category: 'other' }]
 
       expect(response).to have_http_status(:ok)
-      expect(keys.last(3)).to eq [CustomField.find(new_id).key, CustomField.find(other_id).key, 'form_end']
+      page, first, second, form_end = form.custom_fields.reload.order(:ordering).last(4)
+      expect(page).to have_attributes(input_type: 'page', key: nil, title_multiloc: include('en' => 'Other'))
+      expect([first.id, second.id, form_end.key]).to eq [new_id, other_id, 'form_end']
+      expect(form.custom_fields.where(input_type: 'page').count).to eq 5
+    end
+
+    it 'gets the page of its category back when an admin removed it' do
+      form.custom_fields.find_by(key: 'page_service_delivery').destroy!
+
+      push [{ id: new_id, title_multiloc: { en: 'Street lights' }, category: 'service_delivery' }]
+
+      expect(response).to have_http_status(:ok)
+      expect(keys.last(3)).to eq ['page_service_delivery', CustomField.find(new_id).key, 'form_end']
+      expect(form.custom_fields.find_by(key: 'page_service_delivery').code).to eq 'page_service_delivery'
     end
 
     it 'is not added twice when the request is sent again' do
@@ -83,12 +94,19 @@ describe AdminApi::V2::CommunityMonitorSurveysController, '#update' do
       )
     end
 
-    it 'is switched off and on again, and gets another category' do
-      push [{ id: safety.id, enabled: false, category: 'other' }]
-      expect(safety.reload).to have_attributes(enabled: false, question_category: 'other')
+    it 'is switched off and on again' do
+      push [{ id: safety.id, enabled: false, category: 'quality_of_life' }]
+      expect(safety.reload.enabled).to be false
 
       push [{ id: safety.id, enabled: true }]
       expect(safety.reload.enabled).to be true
+    end
+
+    it 'keeps its category: the category follows the page of a question' do
+      push [{ id: safety.id, category: 'service_delivery' }]
+
+      expect_invalid('0' => { 'category' => [{ 'error' => 'cannot_change' }] })
+      expect(safety.reload.question_category).to eq 'quality_of_life'
     end
   end
 
@@ -119,13 +137,15 @@ describe AdminApi::V2::CommunityMonitorSurveysController, '#update' do
     end
   end
 
-  it 'logs the change of the form with the caller and no user' do
+  it 'logs the change of the form with the caller, no user and no address of a person' do
     expect { push [{ id: safety.id, enabled: false }] }
       .to have_enqueued_job(LogActivityJob).with(
         form, 'changed', nil, anything,
         hash_including(
           channel: 'admin_api',
-          payload: hash_including(save_type: 'manual', caller: 'compass:test', subject: compass_host, act: act)
+          payload: { save_type: 'manual', caller: 'compass:test', subject: compass_host, actor: 'user' }.merge(
+            pages: 4, fields: 11, params_size: nil, form_opened_at: nil, form_updated_at: anything
+          )
         )
       )
   end
