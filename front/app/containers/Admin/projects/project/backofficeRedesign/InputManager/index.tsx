@@ -62,6 +62,7 @@ import usePhaseCounts from './usePhaseCounts';
 import usePickerOptions from './usePickerOptions';
 import useSelection from './useSelection';
 import useStatPresets, { isOnlyFilter } from './useStatPresets';
+import { hasAutoTaggedInputs } from './utils';
 import 'design-system/tokens.css';
 
 const ManagedInputsMap = lazy(() => import('./ManagedInputsMap'));
@@ -178,8 +179,9 @@ const InputManager = ({ project, phase }: Props) => {
   );
   // Once AI tagged inputs of the phase, their auto tags show from the start.
   const { data: phaseAutoTags } = usePhaseAutoTags({ phaseId: phase.id });
-  const hasAutoTags = (phaseAutoTags?.data ?? []).some(
-    (tag) => tag.attributes.total_count > 0
+  const hasAutoTags = hasAutoTaggedInputs(
+    phaseAutoTags?.data ?? [],
+    counts?.byAutoTag
   );
   const initial = hasAutoTags
     ? orderColumns([...phaseColumns, 'autoTags'])
