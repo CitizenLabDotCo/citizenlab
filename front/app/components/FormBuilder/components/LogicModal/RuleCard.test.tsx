@@ -1,10 +1,10 @@
 import React from 'react';
 
+import Menu, { MenuItem } from 'design-system/Menu';
+
 import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
-import Menu, { MenuItem } from '../../Menu';
-
-import RuleCard from '.';
+import RuleCard from './RuleCard';
 
 describe('RuleCard', () => {
   it('opens its body from the header and its actions from the menu', async () => {

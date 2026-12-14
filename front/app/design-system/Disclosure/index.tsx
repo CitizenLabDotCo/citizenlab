@@ -34,7 +34,15 @@ type DisclosureHeaderProps = SharedProps & {
   isExpanded?: boolean;
   onExpandedChange?: (isExpanded: boolean) => void;
   isDisabled?: boolean;
+  // Before the title, inside the toggle: an Icon, a number.
+  leading?: ReactNode;
+  // Next to the toggle rather than in it, such as an IconButton that opens a
+  // Menu.
+  actions?: ReactNode;
+  // Marks the card the person is working on: selected border, tinted header.
+  isHighlighted?: boolean;
   children?: ReactNode;
+  'data-cy'?: string;
 };
 
 type ButtonHeaderProps = SharedProps & {
@@ -101,15 +109,25 @@ const DisclosureCard = ({
   children,
   isDisabled = false,
   tooltip,
+  leading,
+  actions,
+  isHighlighted = false,
+  'data-cy': dataCy,
   ...content
 }: DisclosureHeaderProps) => {
   const trigger = (
     <AriaButton slot="trigger" className={styles.trigger}>
+      {leading && <span className={styles.leading}>{leading}</span>}
       <HeaderContent {...content} />
       <span className={styles.iconBox}>
         <Icon name="chevron-down-16" className={styles.chevron} />
       </span>
     </AriaButton>
+  );
+  const heading = (
+    <Heading level={4} className={styles.heading}>
+      {tooltip ? <Tooltip content={tooltip}>{trigger}</Tooltip> : trigger}
+    </Heading>
   );
   return (
     <AriaDisclosure
@@ -117,10 +135,17 @@ const DisclosureCard = ({
       isExpanded={isExpanded}
       onExpandedChange={onExpandedChange}
       isDisabled={isDisabled}
+      data-highlighted={isHighlighted || undefined}
+      data-cy={dataCy}
     >
-      <Heading level={4} className={styles.heading}>
-        {tooltip ? <Tooltip content={tooltip}>{trigger}</Tooltip> : trigger}
-      </Heading>
+      {actions ? (
+        <div className={styles.headerRow}>
+          {heading}
+          <div className={styles.rowActions}>{actions}</div>
+        </div>
+      ) : (
+        heading
+      )}
       <DisclosurePanel className={styles.panel}>
         <div className={styles.panelContent}>
           <InCardContext.Provider value>{children}</InCardContext.Provider>
