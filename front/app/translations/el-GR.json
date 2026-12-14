@@ -578,6 +578,7 @@
   "app.components.ProjectCard.reaction": "Αντίδραση",
   "app.components.ProjectCard.readTheReport": "Διαβάστε την έκθεση",
   "app.components.ProjectCard.reviewDocument": "Επανεξέταση του εγγράφου",
+  "app.components.ProjectCard.submitAnIssue1": "Υποβολή ζητήματος",
   "app.components.ProjectCard.submitYourComment": "Υποβάλετε το σχόλιό σας",
   "app.components.ProjectCard.submitYourIdea": "Υποβάλετε την ιδέα σας",
   "app.components.ProjectCard.submitYourInitiative": "Υποβάλετε την πρωτοβουλία σας",

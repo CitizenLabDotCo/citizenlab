@@ -116,6 +116,7 @@ pl-PL:
           title: Jaka jest twoja inicjatywa?
         issue:
           title: Jaka jest Twoja sprawa ?
+          title1: Czego dotyczy zgłoszenie?
         observation:
           title: Jaka jest Twoja obserwacja?
         option:

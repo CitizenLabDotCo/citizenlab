@@ -578,6 +578,7 @@
   "app.components.ProjectCard.reaction": "Reazione",
   "app.components.ProjectCard.readTheReport": "Leggi il report",
   "app.components.ProjectCard.reviewDocument": "Esamina il documento",
+  "app.components.ProjectCard.submitAnIssue1": "Invia una segnalazione",
   "app.components.ProjectCard.submitYourComment": "Invia il tuo commento",
   "app.components.ProjectCard.submitYourIdea": "Invia la tua idea",
   "app.components.ProjectCard.submitYourInitiative": "Invia la tua iniziativa",

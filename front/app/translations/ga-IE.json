@@ -578,6 +578,7 @@
   "app.components.ProjectCard.reaction": "Imoibriú",
   "app.components.ProjectCard.readTheReport": "Léigh an tuarascáil",
   "app.components.ProjectCard.reviewDocument": "Athbhreithnigh an doiciméad",
+  "app.components.ProjectCard.submitAnIssue1": "Cuir isteach saincheist",
   "app.components.ProjectCard.submitYourComment": "Cuir isteach do thuairim",
   "app.components.ProjectCard.submitYourIdea": "Cuir isteach do smaoineamh",
   "app.components.ProjectCard.submitYourInitiative": "Cuir isteach do thionscnamh",

@@ -578,6 +578,7 @@
   "app.components.ProjectCard.reaction": "رد فعل",
   "app.components.ProjectCard.readTheReport": "اقرأ التقرير",
   "app.components.ProjectCard.reviewDocument": "راجع المستند",
+  "app.components.ProjectCard.submitAnIssue1": "تقديم مشكلة",
   "app.components.ProjectCard.submitYourComment": "أرسل تعليقك",
   "app.components.ProjectCard.submitYourIdea": "قُم بتقديم فكرة ",
   "app.components.ProjectCard.submitYourInitiative": "أرسل مبادرتك",

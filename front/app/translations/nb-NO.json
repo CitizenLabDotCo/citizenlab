@@ -578,6 +578,7 @@
   "app.components.ProjectCard.reaction": "Reaksjon",
   "app.components.ProjectCard.readTheReport": "Les rapporten",
   "app.components.ProjectCard.reviewDocument": "Gå gjennom dokumentet",
+  "app.components.ProjectCard.submitAnIssue1": "Send inn en sak",
   "app.components.ProjectCard.submitYourComment": "Send inn din kommentar",
   "app.components.ProjectCard.submitYourIdea": "Send inn ideen din",
   "app.components.ProjectCard.submitYourInitiative": "Send inn initiativet ditt",

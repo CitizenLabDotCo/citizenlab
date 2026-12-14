@@ -578,6 +578,7 @@
   "app.components.ProjectCard.reaction": "Reakcija",
   "app.components.ProjectCard.readTheReport": "Lasiet ziņojumu",
   "app.components.ProjectCard.reviewDocument": "Dokumenta pārskatīšana",
+  "app.components.ProjectCard.submitAnIssue1": "Iesniegt ziņojumu",
   "app.components.ProjectCard.submitYourComment": "Iesniedziet savu komentāru",
   "app.components.ProjectCard.submitYourIdea": "Iesniegt savu ideju",
   "app.components.ProjectCard.submitYourInitiative": "Iesniedziet savu iniciatīvu",

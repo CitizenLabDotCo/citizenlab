@@ -578,6 +578,7 @@
   "app.components.ProjectCard.reaction": "Reakció",
   "app.components.ProjectCard.readTheReport": "Olvassa el a jelentést",
   "app.components.ProjectCard.reviewDocument": "Tekintse át a dokumentumot",
+  "app.components.ProjectCard.submitAnIssue1": "Bejelentés beküldése",
   "app.components.ProjectCard.submitYourComment": "Küldd el a megjegyzésed",
   "app.components.ProjectCard.submitYourIdea": "Küldje be ötletét",
   "app.components.ProjectCard.submitYourInitiative": "Nyújtsa be kezdeményezését",
