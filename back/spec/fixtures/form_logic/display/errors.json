@@ -1,0 +1,564 @@
+{
+  "description": "Which display conditions are wrong: run by FormLogic::Validator (on save) and displayConditionError (in the builder). `expected` is the builder's error: `source` (a question that doesn't come before the field, or an operator it doesn't support), `answers` (no answers listed), or null.",
+  "cases": [
+    {
+      "description": "accepts a condition on a question on an earlier page",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-a"
+              ]
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": null
+    },
+    {
+      "description": "accepts a condition on an earlier question on the same page",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": null
+    },
+    {
+      "description": "accepts is-not-answered on a required question",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "absent"
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": null
+    },
+    {
+      "description": "accepts a page condition on a question before the page",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-b"
+              ]
+            }
+          }
+        }
+      ],
+      "field": "p2",
+      "expected": null
+    },
+    {
+      "description": "rejects a condition on a question after the field",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "present"
+            }
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        }
+      ],
+      "field": "t",
+      "expected": "source"
+    },
+    {
+      "description": "rejects a condition on the field itself",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ],
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "field": "q",
+      "expected": "source"
+    },
+    {
+      "description": "rejects a page condition on a question on that page",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "p2",
+          "input_type": "page",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "present"
+            }
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        }
+      ],
+      "field": "p2",
+      "expected": "source"
+    },
+    {
+      "description": "rejects a condition on a disabled question",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ],
+          "enabled": false
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "source"
+    },
+    {
+      "description": "rejects a condition on a page",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "p1",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "source"
+    },
+    {
+      "description": "rejects a condition on a question that is not in the form",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "gone",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "source"
+    },
+    {
+      "description": "rejects an operator the question doesn't support",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "contains_any",
+              "value": [
+                "q-a"
+              ]
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "source"
+    },
+    {
+      "description": "rejects any condition on a checkbox",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "c",
+          "input_type": "checkbox"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "c",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "source"
+    },
+    {
+      "description": "rejects a group with one wrong part",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "any": [
+                {
+                  "field": "q",
+                  "op": "present"
+                },
+                {
+                  "field": "gone",
+                  "op": "present"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "source"
+    },
+    {
+      "description": "rejects an answer list that is empty",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            },
+            {
+              "id": "q-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "q",
+              "op": "one_of",
+              "value": []
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "answers"
+    },
+    {
+      "description": "rejects an operator that needs answers without any",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "multiselect",
+          "options": [
+            {
+              "id": "m-a",
+              "key": "a"
+            },
+            {
+              "id": "m-b",
+              "key": "b"
+            },
+            {
+              "id": "m-c",
+              "key": "c"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "op": "contains_all"
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "answers"
+    }
+  ]
+}

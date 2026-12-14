@@ -17,6 +17,7 @@ import { useIntl } from 'utils/cl-intl';
 
 import LogicIcon from '../LogicIcon';
 import messages from '../messages';
+import ShownForSomeAnswers from '../ShownForSomeAnswers';
 
 type FormResultsPageProps = {
   result: ResultUngrouped;
@@ -41,6 +42,7 @@ const FormResultsPage = ({
     hidden,
     customFieldId,
     logic,
+    shownForSomeAnswers,
   } = result;
 
   const questionTitle = localize(question);
@@ -68,6 +70,11 @@ const FormResultsPage = ({
       <Title variant="h3" mt="12px" mb="12px">
         {pageTitle}
       </Title>
+      {shownForSomeAnswers && (
+        <Box mb="12px">
+          <ShownForSomeAnswers type="page" />
+        </Box>
+      )}
 
       <Box display="flex" width="40%">
         <Tooltip

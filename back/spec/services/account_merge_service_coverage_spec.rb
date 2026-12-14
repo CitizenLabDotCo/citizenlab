@@ -18,6 +18,7 @@ describe 'AccountMergeService coverage' do # rubocop:disable RSpec/DescribeClass
     {
       'admin_publications.scheduled_by_id' => admin_reason,
       'ai_assistant_conversations.user_id' => admin_reason,
+      'ai_assistant_messages.author_id' => admin_reason,
       'ai_assistant_tool_calls.decided_by_id' => admin_reason,
       'content_builder_custom_blocks.created_by_id' => admin_reason,
       'email_bans.banned_by_id' => admin_reason,
@@ -36,6 +37,7 @@ describe 'AccountMergeService coverage' do # rubocop:disable RSpec/DescribeClass
       'project_reviews.requester_id' => admin_reason,
       'project_reviews.reviewer_id' => admin_reason,
       'projects.default_assignee_id' => admin_reason,
+      'report_builder_edits.user_id' => admin_reason,
       'report_builder_reports.owner_id' => admin_reason,
 
       'confirmations.user_id' => "codes proving the source's own addresses, deleted with it",

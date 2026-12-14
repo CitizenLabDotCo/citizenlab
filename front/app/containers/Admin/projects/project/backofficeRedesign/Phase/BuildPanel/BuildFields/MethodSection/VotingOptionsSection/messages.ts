@@ -6,8 +6,8 @@ export default defineMessages({
     defaultMessage: 'Options to vote on',
   },
   addVotingOption: {
-    id: 'app.containers.Admin.projects.project.addVotingOption',
-    defaultMessage: 'Add input',
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.addVotingOption',
+    defaultMessage: 'Add an option',
   },
   importVotingOptions: {
     id: 'app.containers.Admin.projects.project.importVotingOptions',
@@ -27,7 +27,7 @@ export default defineMessages({
     defaultMessage: 'Phase',
   },
   nInputsToLink: {
-    id: 'app.containers.Admin.projects.project.nInputsToLink',
+    id: 'app.containers.Admin.projects.project.nInputsToLink2',
     defaultMessage:
       '{count, plural, =0 {All inputs of this phase are already options} one {# input will be added} other {# inputs will be added}}',
   },
@@ -39,12 +39,12 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.linkInputs',
     defaultMessage: 'Import',
   },
+  nOptions: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.nOptions',
+    defaultMessage: '{count, plural, one {# option} other {# options}}',
+  },
   createForm: {
     id: 'app.containers.Admin.projects.project.createForm',
     defaultMessage: 'Create form',
-  },
-  nVotingOptions: {
-    id: 'app.containers.Admin.projects.project.nVotingOptions',
-    defaultMessage: '{count, plural, one {# option} other {# options}}',
   },
 });

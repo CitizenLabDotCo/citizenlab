@@ -24,6 +24,10 @@ import { customerAnalyticsEvents, trackEventByName } from 'utils/analytics';
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { getMethodConfig } from 'utils/configs/participationMethodConfig';
 import eventEmitter from 'utils/eventEmitter';
+import {
+  clearFullFormHandOff,
+  readFullFormHandOff,
+} from 'utils/fullFormHandOff';
 import { useSearch } from 'utils/router';
 
 import IdeasNewMeta from '../IdeasNewMeta';
@@ -48,6 +52,11 @@ const IdeasNewIdeationForm = ({
   const { data: phase } = phaseQuery;
   const isSmallerThanPhone = useBreakpoint('phone');
   const [usingMapView, setUsingMapView] = useState(false);
+  const [handOff] = useState(() => readFullFormHandOff(phaseId));
+  // Read once: opening the form again later starts empty.
+  useEffect(() => {
+    if (handOff) clearFullFormHandOff();
+  }, [handOff]);
   const searchParams = useSearch({
     from: '/$locale/projects/$slug/ideas/new/$phaseId',
   });
@@ -147,6 +156,7 @@ const IdeasNewIdeationForm = ({
                       projectId={project.data.id}
                       phaseId={phaseId}
                       participationMethod={participationMethod}
+                      initialValues={handOff}
                     />
                   </Suspense>
                 </Box>

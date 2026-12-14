@@ -73,13 +73,14 @@ RSpec.describe Insights::IdeationPhaseInsightsService do
     end
 
     it 'adds user custom field values as expected' do
-      create(:custom_field_answer, answerable: user1, key: 'field_1', value: 'value_1u')
-      create(:custom_field_answer, answerable: user1, key: 'field_2', value: 'value_2u')
+      field1, field2, field3, field4 = %w[field_1 field_2 field_3 field_4].map { |key| create(:custom_field, key: key) }
+      create(:custom_field_answer, answerable: user1, custom_field: field1, value: 'value_1u')
+      create(:custom_field_answer, answerable: user1, custom_field: field2, value: 'value_2u')
 
       prefix = UserFieldsInFormService.prefix
-      create(:custom_field_answer, answerable: idea2, key: "#{prefix}field_1", value: 'value_1i')
-      create(:custom_field_answer, answerable: idea2, key: 'field_3', value: 'value_3i')
-      create(:custom_field_answer, answerable: idea2, key: "#{prefix}field_4", value: 'value_4i')
+      create(:custom_field_answer, answerable: idea2, key: "#{prefix}field_1", custom_field: field1, value: 'value_1i')
+      create(:custom_field_answer, answerable: idea2, custom_field: field3, value: 'value_3i')
+      create(:custom_field_answer, answerable: idea2, key: "#{prefix}field_4", custom_field: field4, value: 'value_4i')
 
       participations_posting_idea = service.send(:participations_posting_idea)
       idea2_participation = participations_posting_idea.find { |p| p[:item_id] == idea2.id }
@@ -212,6 +213,29 @@ RSpec.describe Insights::IdeationPhaseInsightsService do
         commenting_idea: service.send(:participations_commenting_idea),
         reacting_idea: service.send(:participations_reacting_idea)
       })
+    end
+  end
+
+  describe '#call' do
+    let(:admin) { create(:admin) }
+
+    before do
+      admin_idea = create(:idea, phases: [phase], created_at: 10.days.ago, published_at: 10.days.ago, author: admin)
+      create(:reaction, reactable: admin_idea, created_at: 10.days.ago, user: admin, mode: 'up')
+    end
+
+    it 'reports no excluded participations when admins and moderators are included' do
+      result = service.call
+
+      expect(result[:excluded_admin_and_moderator_participations]).to eq(0)
+      expect(result[:metrics]['ideation']).to include(ideas_posted: 5, reactions: 4)
+    end
+
+    it 'counts the participations it leaves out of the metrics' do
+      result = described_class.new(phase, exclude_admins_and_moderators: true).call
+
+      expect(result[:excluded_admin_and_moderator_participations]).to eq(2)
+      expect(result[:metrics]['ideation']).to include(ideas_posted: 4, reactions: 3)
     end
   end
 

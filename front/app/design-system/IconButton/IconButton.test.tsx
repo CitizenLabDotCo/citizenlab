@@ -20,6 +20,21 @@ it('renders a named link when given an href', () => {
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });
 
+it('opens a link in a new tab when given a target', () => {
+  render(
+    <IconButton
+      icon="eye-16"
+      aria-label="View page"
+      href="/pages/about"
+      target="_blank"
+    />
+  );
+
+  const link = screen.getByRole('link', { name: 'View page' });
+  expect(link).toHaveAttribute('target', '_blank');
+  expect(link).toHaveAttribute('rel', 'noreferrer');
+});
+
 it('stays a button when a disabled reason replaces the link', () => {
   render(
     <IconButton

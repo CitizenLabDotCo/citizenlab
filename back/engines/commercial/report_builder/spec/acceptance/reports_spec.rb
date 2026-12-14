@@ -144,7 +144,8 @@ resource 'Reports' do
           relationships: {
             layout: { data: { id: layout.id, type: 'content_builder_layout' } },
             owner: { data: { id: report.owner_id, type: 'user' } },
-            phase: { data: nil }
+            phase: { data: nil },
+            project: { data: nil }
           }
         )
 
@@ -186,6 +187,106 @@ resource 'Reports' do
     end
   end
 
+  get 'web_api/v1/reports/:id/edits' do
+    with_options scope: :page do
+      parameter :number, 'Page number'
+      parameter :size, 'Number of entries per page'
+    end
+
+    let_it_be(:project) { create(:project) }
+    let_it_be(:report) { create(:report, project: project) }
+    let_it_be(:editor) { create(:admin, first_name: 'Iva', last_name: 'Novak') }
+    let(:id) { report.id }
+
+    describe 'when authorized' do
+      before { admin_header_token }
+
+      example 'Get the version history of a report' do
+        by_hand = travel_to(Time.zone.parse('2026-12-07 14:02')) do
+          create(:report_edit, report: report, user: editor)
+        end
+        travel_to(Time.zone.parse('2026-12-07 14:09')) { by_hand.touch }
+        by_ai = travel_to(Time.zone.parse('2026-12-07 16:20')) do
+          create(:report_edit, report: report, user: editor, source: 'ai', kind: 'generation')
+        end
+        create(:report_edit, user: editor)
+
+        travel_to(Time.zone.parse('2026-12-08 10:00')) { do_request }
+
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [by_ai.id, by_hand.id]
+        expect(response_data.last).to match(
+          id: by_hand.id,
+          type: 'report_edit',
+          attributes: {
+            source: 'human',
+            kind: 'content',
+            started_at: by_hand.created_at.iso8601(3),
+            ended_at: (by_hand.created_at + 7.minutes).iso8601(3),
+            user_name: 'Iva Novak'
+          },
+          relationships: { user: { data: { id: editor.id, type: 'user' } } }
+        )
+        expect(response_data.first[:attributes]).to include(source: 'ai', kind: 'generation', user_name: 'Iva Novak')
+      end
+
+      example 'Get the version history page by page', document: false do
+        oldest, middle, newest = [3, 2, 1].map do |days|
+          travel_to(days.days.ago) { create(:report_edit, report: report, user: editor) }
+        end
+
+        do_request(page: { number: 1, size: 2 })
+
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [newest.id, middle.id]
+        expect(json_response_body[:links][:next]).to be_present
+
+        do_request(page: { number: 2, size: 2 })
+
+        expect(response_data.pluck(:id)).to eq [oldest.id]
+        expect(json_response_body[:links][:next]).to be_nil
+      end
+
+      example 'Get an entry that is years old', document: false do
+        travel_to(2.years.ago) { create(:report_edit, report: report, user: editor) }
+
+        do_request
+
+        assert_status 200
+        expect(response_data.size).to eq 1
+      end
+
+      example 'Get an entry whose user was deleted', document: false do
+        create(:report_edit, report: report, user: nil)
+
+        do_request
+
+        assert_status 200
+        expect(response_data.sole[:attributes]).to include(user_name: nil)
+        expect(response_data.sole.dig(:relationships, :user, :data)).to be_nil
+      end
+    end
+
+    include_examples 'not authorized to visitors'
+    include_examples 'not authorized to normal users'
+
+    example 'Get it as a moderator of the project', document: false do
+      header_token_for create(:project_moderator, projects: [project])
+
+      do_request
+
+      assert_status 200
+    end
+
+    example '[error] Get it as a moderator of another project', document: false do
+      header_token_for create(:project_moderator, projects: [create(:project)])
+
+      do_request
+
+      assert_status 401
+    end
+  end
+
   post 'web_api/v1/reports/:id/copy' do
     route_description <<~DESC
       Copy a report by ID. The owner of the new report will be the current user.
@@ -219,11 +320,25 @@ resource 'Reports' do
       context 'when the report is about a whole project' do
         let!(:report) { create(:report, project: create(:project)) }
 
-        example 'Copy the report without the project association', document: false do
+        example 'Copy the report as another report about the project', document: false do
           do_request
           assert_status 201
 
-          expect(ReportBuilder::Report.find(response_data[:id]).project_id).to be_nil
+          copy = ReportBuilder::Report.find(response_data[:id])
+          expect(copy.project_id).to eq report.project_id
+          expect(copy.scope_project_ids).to eq report.scope_project_ids
+          expect(report.project.reports).to eq [report, copy]
+        end
+
+        example 'Copy an admin\'s project report as a moderator of the project', document: false do
+          moderator = create(:project_moderator, projects: [report.project])
+          header_token_for moderator
+
+          do_request
+          assert_status 201
+          expect(ReportBuilder::Report.find(response_data[:id])).to have_attributes(
+            project_id: report.project_id, owner_id: moderator.id
+          )
         end
       end
 
@@ -377,7 +492,8 @@ resource 'Reports' do
           relationships: {
             layout: { data: { id: be_a(String), type: 'content_builder_layout' } },
             owner: { data: { id: be_a(String), type: 'user' } },
-            phase: { data: nil }
+            phase: { data: nil },
+            project: { data: nil }
           }
         )
 
@@ -402,6 +518,17 @@ resource 'Reports' do
 
           report = ReportBuilder::Report.find(response_data[:id])
           expect(report.phase_id).to eq(@phase.id)
+        end
+
+        context 'when the phase already has a report' do
+          let!(:existing) { create(:report, phase: @phase) }
+
+          example_request 'returns the report the phase already has' do
+            assert_status 200
+
+            expect(response_data[:id]).to eq existing.id
+            expect(@phase.reload.reports.count).to eq 1
+          end
         end
       end
 
@@ -464,6 +591,7 @@ resource 'Reports' do
         example_request 'Update the name of a report by id' do
           assert_status 200
           expect(report.reload.name).to eq(name)
+          expect(report.edits.sole).to have_attributes(source: 'human', kind: 'details')
         end
 
         example '[error] Update a report that do not exist' do
@@ -659,7 +787,7 @@ resource 'Reports' do
           relationships: hash_including(
             owner: { data: { id: current_user.id, type: 'user' } },
             project: { data: { id: phase.project_id, type: 'project' } },
-            context: { data: { id: phase.id, type: 'phase' } }
+            context: { data: { id: report.id, type: 'report' } }
           )
         )
       end
@@ -667,7 +795,7 @@ resource 'Reports' do
       example '[error] Generate a report while a run is already in progress', :active_job_que_adapter do
         create(
           :jobs_tracker,
-          context: phase,
+          context: report,
           root_job_type: ReportBuilder::GenerateReportJob.name,
           project: phase.project
         )
@@ -679,13 +807,51 @@ resource 'Reports' do
         expect(json_response_body.dig(:errors, :base).first[:error]).to eq 'generation_in_progress'
       end
 
+      example '[error] Generate a report while a killed run waits in the queue', :active_job_que_adapter, document: false do
+        create(
+          :jobs_tracker,
+          context: report,
+          root_job_type: ReportBuilder::GenerateReportJob.name,
+          project: phase.project,
+          updated_at: 2.hours.ago
+        )
+
+        expect { do_request }
+          .not_to change { QueJob.by_job_class(ReportBuilder::GenerateReportJob).count }
+
+        assert_status 409
+      end
+
+      example '[error] Generate a report while a chat turn is running', :active_job_que_adapter do
+        report.chat!(locale: 'en').update!(status: 'running', turn_started_at: Time.current)
+
+        expect { do_request }
+          .not_to change { QueJob.by_job_class(ReportBuilder::GenerateReportJob).count }
+
+        assert_status 409
+      end
+
       example 'Generate the report of a whole project', :active_job_que_adapter do
         project_report = create(:report, project: create(:project))
 
         do_request(id: project_report.id)
 
         assert_status 202
-        expect(response_data.dig(:relationships, :context, :data, :type)).to eq 'project'
+        expect(response_data[:relationships]).to include(
+          context: { data: { id: project_report.id, type: 'report' } },
+          project: { data: { id: project_report.project_id, type: 'project' } }
+        )
+      end
+
+      example 'Generate a report while another report of the project is being generated', :active_job_que_adapter, document: false do
+        project = create(:project)
+        running, other = create_list(:report, 2, project: project)
+        create(:jobs_tracker, context: running, root_job_type: ReportBuilder::GenerateReportJob.name, project: project)
+
+        expect { do_request(id: other.id) }
+          .to change { QueJob.by_job_class(ReportBuilder::GenerateReportJob).count }.by(1)
+
+        assert_status 202
       end
 
       example '[error] Generate a report about neither a phase nor a project' do
@@ -695,6 +861,27 @@ resource 'Reports' do
 
       example '[error] Generate a report with the feature deactivated', document: false do
         SettingsService.new.deactivate_feature!('llm_reporting')
+
+        do_request
+        assert_status 401
+      end
+    end
+
+    # A run reads the reported project's rows only, so its moderators may start one.
+    describe 'when the user moderates a project' do
+      example 'Generate a report as a moderator of its project', :active_job_que_adapter, document: false do
+        moderator = create(:project_moderator, projects: [phase.project])
+        header_token_for moderator
+
+        expect { do_request }
+          .to change { QueJob.by_job_class(ReportBuilder::GenerateReportJob).count }.by(1)
+
+        assert_status 202
+        expect(response_data.dig(:relationships, :owner, :data, :id)).to eq moderator.id
+      end
+
+      example '[error] Generate a report as a moderator of another project', document: false do
+        header_token_for create(:project_moderator, projects: [create(:project)])
 
         do_request
         assert_status 401
@@ -713,7 +900,7 @@ resource 'Reports' do
     DESC
 
     let_it_be(:phase) { create(:phase) }
-    let_it_be(:report) { create(:report, phase: phase) }
+    let_it_be(:report, reload: true) { create(:report, phase: phase) }
     let(:id) { report.id }
 
     before { SettingsService.new.activate_feature!('llm_reporting') }
@@ -724,7 +911,7 @@ resource 'Reports' do
       before { header_token_for current_user }
 
       example 'Stop the run in progress' do
-        run = create(:generation_transcript, report: report, stopped_because: nil)
+        run = create(:report_run, report: report, stopped_because: nil)
 
         do_request
 
@@ -734,14 +921,32 @@ resource 'Reports' do
       end
 
       example 'Asking twice changes nothing', document: false do
-        run = create(:generation_transcript, report: report, stopped_because: nil, cancel_requested_at: 1.minute.ago)
+        run = create(:report_run, report: report, stopped_because: nil, cancel_requested_at: 1.minute.ago)
 
         expect { do_request }.not_to change { run.reload.cancel_requested_at }
         assert_status 202
       end
 
+      example '[error] Nothing is running, once a lost run is given up on', document: false do
+        create(:report_run, report: report, stopped_because: nil, updated_at: 2.hours.ago)
+
+        do_request
+
+        assert_status 404
+      end
+
+      example 'Stop a run whose killed job waits in the queue', document: false do
+        run = create(:report_run, report: report, stopped_because: nil, updated_at: 2.hours.ago)
+        create(:jobs_tracker, context: report, root_job_type: ReportBuilder::GenerateReportJob.name)
+
+        do_request
+
+        assert_status 202
+        expect(run.reload.cancel_requested_at).to be_present
+      end
+
       example '[error] Nothing is running' do
-        create(:generation_transcript, report: report, stopped_because: 'done')
+        create(:report_run, report: report, stopped_because: 'done')
 
         do_request
 
@@ -757,7 +962,7 @@ resource 'Reports' do
   get 'web_api/v1/reports/:id/chat' do
     route_description 'The conversation in which an admin asks for changes to the report.'
 
-    let_it_be(:report) { create(:report, phase: create(:phase)) }
+    let_it_be(:report, reload: true) { create(:report, phase: create(:phase)) }
     let(:id) { report.id }
 
     before { SettingsService.new.activate_feature!('llm_reporting') }
@@ -771,24 +976,70 @@ resource 'Reports' do
       end
 
       example 'Read the report chat' do
-        create(:report_chat, report: report, transcript: [
-          { 'role' => 'user', 'text' => 'shorter please', 'at' => Time.current.iso8601 },
-          { 'role' => 'assistant', 'text' => 'Done.', 'at' => Time.current.iso8601 }
-        ])
+        run = create(:report_run, report: report, kind: 'revision', applied_at: Time.current)
+        report.chat!(locale: 'en').messages.create!(role: 'user', content: 'shorter please', replayed: false)
+        run.append_message!(role: 'user', content: 'shorter please. The report reads:', displayed: false)
+        run.append_message!(role: 'assistant', content: 'Done.', replayed: false)
 
         do_request
         assert_status 200
-        expect(response_data[:attributes][:turns].map { |turn| turn[:role] }).to eq %w[user assistant]
+        expect(response_data[:attributes][:turns].map { |turn| turn.slice(:role, :text) }).to eq [
+          { role: 'user', text: 'shorter please' },
+          { role: 'assistant', text: 'Done.' }
+        ]
+        expect(response_data[:attributes][:turns].last[:changed_layout]).to be true
         expect(response_data[:attributes][:pending]).to be false
       end
 
+      example 'An answer from a run that saved nothing did not change the layout', document: false do
+        run = create(:report_run, report: report, kind: 'revision')
+        run.append_message!(role: 'assistant', content: 'It shows weekly participants.', replayed: false)
+
+        do_request
+        expect(response_data[:attributes][:turns].last[:changed_layout]).to be false
+      end
+
       example 'A turn the model still owes an answer to is pending', document: false do
-        create(:report_chat, report: report, transcript: [
-          { 'role' => 'user', 'text' => 'shorter please', 'at' => Time.current.iso8601 }
-        ])
+        chat = report.chat!(locale: 'en')
+        chat.messages.create!(role: 'user', content: 'shorter please', replayed: false)
+        chat.update!(status: 'running', turn_started_at: Time.current)
 
         do_request
         expect(response_data[:attributes][:pending]).to be true
+      end
+
+      example 'A turn whose job never came back is answered as failed', document: false do
+        chat = report.chat!(locale: 'en')
+        chat.messages.create!(role: 'user', content: 'shorter please', replayed: false)
+        chat.update!(status: 'running', turn_started_at: 2.hours.ago)
+
+        do_request
+        expect(response_data[:attributes][:pending]).to be false
+        expect(response_data[:attributes][:turns].last).to include(
+          role: 'assistant', text: ReportBuilder::Report::FAILED_TURN_REPLY
+        )
+      end
+    end
+
+    describe 'when the user moderates a project' do
+      before do
+        run = create(:report_run, report: report, kind: 'revision')
+        run.append_message!(role: 'user', content: 'shorter please', author: create(:admin))
+      end
+
+      example 'Read what an admin asked as a moderator of the reported project', document: false do
+        header_token_for create(:project_moderator, projects: [report.phase.project])
+
+        do_request
+        assert_status 200
+        expect(response_data[:attributes][:turns].pluck(:text)).to eq ['shorter please']
+      end
+
+      example '[error] Read the report chat as a moderator of another project', document: false do
+        header_token_for create(:project_moderator, projects: [create(:project)])
+
+        do_request
+        assert_status 401
       end
     end
 
@@ -805,14 +1056,16 @@ resource 'Reports' do
     parameter :message, 'What to change about the report.', required: true
     parameter :craftjs_json, 'The layout as it stands in the editor, unsaved edits included.', required: false
 
-    let_it_be(:report) { create(:report, phase: create(:phase)) }
+    let_it_be(:report, reload: true) { create(:report, phase: create(:phase)) }
     let(:id) { report.id }
     let(:message) { 'Make the summary shorter.' }
 
     before { SettingsService.new.activate_feature!('llm_reporting') }
 
     describe 'when authorized' do
-      before { admin_header_token }
+      let(:current_user) { create(:admin) }
+
+      before { header_token_for current_user }
 
       example 'Ask for a change', :active_job_que_adapter do
         expect { do_request }
@@ -821,6 +1074,27 @@ resource 'Reports' do
         assert_status 201
         expect(response_data[:attributes][:turns].last).to include(role: 'user', text: message)
         expect(response_data[:attributes][:pending]).to be true
+        # The model gets the admin's words inside a prompt the run writes itself.
+        # A report's chat is shared, so who asked is only recorded on the message.
+        expect(report.chat.messages.sole).to have_attributes(
+          content: message, displayed: true, replayed: false, author_id: current_user.id
+        )
+      end
+
+      # Two runs would write the same layout at once, and both are paid model calls.
+      example '[error] Ask for a change while the report is being generated', :active_job_que_adapter do
+        create(
+          :jobs_tracker,
+          context: report,
+          root_job_type: ReportBuilder::GenerateReportJob.name,
+          project: report.phase.project
+        )
+
+        expect { do_request }
+          .not_to change { QueJob.by_job_class(ReportBuilder::ReviseReportJob).count }
+
+        assert_status 409
+        expect(report.chat.messages).to be_empty
       end
 
       example 'The unsaved editor layout is what gets revised', :active_job_que_adapter, document: false do
@@ -835,17 +1109,82 @@ resource 'Reports' do
         expect(enqueued.args.to_json).to include 'only-in-the-editor'
       end
 
+      # Otherwise an admin reading the platform in another language gets a chart
+      # written in theirs, in the middle of a report written in one language.
+      example 'The turn is written in the report\'s language, not the reader\'s', :active_job_que_adapter,
+        document: false do
+        report.chat!(locale: 'en')
+        current_user.update!(locale: 'nl-NL')
+
+        do_request
+        assert_status 201
+
+        enqueued = QueJob.by_job_class(ReportBuilder::ReviseReportJob).last
+        expect(enqueued.args.to_json).to include '"locale":"en"'
+      end
+
+      example '[error] Ask while a turn is running', :active_job_que_adapter do
+        report.chat!(locale: 'en').update!(status: 'running', turn_started_at: Time.current)
+
+        expect { do_request }
+          .not_to change { QueJob.by_job_class(ReportBuilder::ReviseReportJob).count }
+
+        assert_status 409
+        expect(json_response_body.dig(:errors, :base).first[:error]).to eq 'conversation_busy'
+        expect(report.chat.messages).to be_empty
+      end
+
+      example 'Ask again after a turn failed', :active_job_que_adapter, document: false do
+        report.chat!(locale: 'en').update!(status: 'failed', last_error_code: 'turn_failed')
+
+        do_request
+        assert_status 201
+        expect(report.chat.reload).to have_attributes(status: 'running', last_error_code: nil)
+      end
+
       example '[error] Ask for nothing', :active_job_que_adapter do
         expect { do_request(message: '  ') }
           .not_to change { QueJob.by_job_class(ReportBuilder::ReviseReportJob).count }
 
         assert_status 422
+        expect(json_response_body.dig(:errors, :message).first[:error]).to eq 'blank'
+      end
+
+      example '[error] Ask for too much at once', :active_job_que_adapter, document: false do
+        expect { do_request(message: 'a' * (AIAssistant::Message::MAX_CONTENT_LENGTH + 1)) }
+          .not_to change { QueJob.by_job_class(ReportBuilder::ReviseReportJob).count }
+
+        assert_status 422
+        expect(json_response_body.dig(:errors, :message).first[:error]).to eq 'too_long'
       end
 
       example '[error] Ask for a change with the feature deactivated', document: false do
         SettingsService.new.deactivate_feature!('llm_reporting')
 
         do_request
+        assert_status 401
+      end
+    end
+
+    # The chat belongs to the report, not to whoever started it.
+    describe 'when the user moderates a project' do
+      example 'Carry on an admin\'s conversation as a moderator of the reported project', :active_job_que_adapter, document: false do
+        report.chat!(locale: 'en').messages.create!(role: 'user', content: 'shorter please', author: create(:admin))
+        moderator = create(:project_moderator, projects: [report.phase.project])
+        header_token_for moderator
+
+        expect { do_request }
+          .to change { QueJob.by_job_class(ReportBuilder::ReviseReportJob).count }.by(1)
+
+        assert_status 201
+        expect(response_data[:attributes][:turns].pluck(:text)).to eq ['shorter please', message]
+        expect(report.chat.messages.order(:position).last.author_id).to eq moderator.id
+      end
+
+      example '[error] Ask for a change as a moderator of another project', document: false do
+        header_token_for create(:project_moderator, projects: [create(:project)])
+
+        expect { do_request }.not_to change(AIAssistant::Message, :count)
         assert_status 401
       end
     end

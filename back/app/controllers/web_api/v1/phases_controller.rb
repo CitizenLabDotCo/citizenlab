@@ -22,7 +22,7 @@ class WebApi::V1::PhasesController < ApplicationController
     else @phases.on_timeline # default
     end
     @phases = paginate @phases
-    @phases = @phases.includes(:report, :custom_form, :manual_voters_last_updated_by, permissions: [:groups], project: :admin_publication)
+    @phases = @phases.includes(:reports, :custom_form, :manual_voters_last_updated_by, permissions: [:groups], project: :admin_publication)
 
     render json: linked_json(
       @phases,

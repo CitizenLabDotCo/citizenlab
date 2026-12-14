@@ -17,7 +17,13 @@ class McpServer::Tools::FormFieldsSchemaBuilder
     @field_schema ||= {
       type: 'object',
       properties: {
-        **id_properties,
+        id: {
+          type: 'string',
+          description: <<~DESC.squish
+            UUID. Identifies the field to update. A new field is created with the id it's given:
+            generate a new lowercase UUID to reference it from logic rules (e.g. a new page), or omit it.
+          DESC
+        },
         **field_properties,
         options: { type: 'array', items: option_schema },
         matrix_statements: { type: 'array', items: matrix_statement_schema }
@@ -82,14 +88,9 @@ class McpServer::Tools::FormFieldsSchemaBuilder
     {
       id: {
         type: 'string',
-        description: 'UUID. Identifies the record to update; omit for new records.'
-      },
-      temp_id: {
-        type: 'string',
-        writeOnly: true,
         description: <<~DESC.squish
-          Handle to reference new records from logic rules before they have an id.
-          Remapped to real IDs on save.
+          UUID. Identifies the record to update. A new record is created with the id it's
+          given: generate a new lowercase UUID to reference it from logic, or omit it.
         DESC
       }
     }
@@ -130,7 +131,7 @@ class McpServer::Tools::FormFieldsSchemaBuilder
 
           - native_survey: page, number, linear_scale, rating, text, multiline_text,
             select, multiselect, multiselect_image, file_upload, shapefile_upload,
-            point, line, polygon, multipoint, ranking, matrix_linear_scale,
+            line, polygon, multipoint, ranking, matrix_linear_scale,
             sentiment_linear_scale
           - ideation: page, number, linear_scale, rating, text, multiline_text,
             select, multiselect, multiselect_image, ranking, sentiment_linear_scale,
@@ -140,6 +141,10 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           The types text_multiloc, html_multiloc, image_files, files, topic_ids, and
           cosponsor_ids are reserved for built-in fields (identified by a non-null
           `code`) and cannot be used for new fields.
+
+          Existing native_survey fields can still have the type point. Echo it back
+          unchanged, but use multipoint with select_count_enabled true and
+          maximum_select_count 1 for a new single-location question.
         DESC
         enum: %w[
           page number linear_scale rating text multiline_text select multiselect
@@ -170,18 +175,61 @@ class McpServer::Tools::FormFieldsSchemaBuilder
         type: 'boolean',
         description: 'Whether the field appears on the printed PDF version of the form.'
       },
+      answers_visible_to: {
+        type: 'string',
+        enum: CustomField.answers_visible_tos.keys,
+        description: <<~DESC.squish
+          Who can see the answers: `public` or `moderators` (default). Can only be set
+          on custom questions of an ideation form.
+        DESC
+      },
       logic: {
         type: 'object',
         description: <<~DESC.squish
-          Branching logic. Native survey only. 
-          
-          Shape on selection fields:
-          { "rules": [{ "if": "<option_id|temp_id|'any_other_answer'|'no_answer'>", "goto_page_id": "<page_id|temp_id>" }] }. 
-          
-          Shape on pages: 
-          { "next_page_id": "<page_id|temp_id>" }. 
-       
-          Temp IDs are remapped to real IDs on save.
+          Branching logic and display conditions. Native survey only. To keep a field's logic,
+          leave `logic` out or send back what `get_form_fields` returned: a field sent with
+          other logic, or `{}`, loses its own.
+
+          Shape on pages:
+          { "display": <condition>, "jumps": [{ "when": <condition>, "goto": "<page_id>|end" }],
+          "next": "<page_id>|end" }. Shape on questions: { "display": <condition> }. Every key
+          is optional.
+
+          The jumps run in order and the first one whose condition matches decides the next page;
+          if none matches, `next` does; without `next`, the following page comes next. A jump
+          starts from a question on the page itself, to a later page.
+
+          `display` shows the question or page only to respondents whose answers match it.
+          A hidden question is never required and its answer isn't saved; a hidden page is
+          skipped with its questions, and its jumps and `next` don't count. The condition uses
+          a question before the field (for a page, a question on an earlier page); the end page
+          can't have one. It is only saved when the platform has the advanced survey logic
+          feature; otherwise it is dropped on save. One condition, in one of the forms the form
+          builder shows: select `one_of` or `none_of` (answered, but not with any of these; never
+          matches an unanswered question) with a list of option ids; multiselect
+          and multiselect_image `contains_any`, `contains_all` or `none_of` (answered, but
+          none of these ticked) with a list of option ids;
+          linear_scale, rating and sentiment_linear_scale `one_of` or `none_of` with a list of
+          numbers from 1 to `maximum`; any question but a checkbox `present` (answered) or `absent` (not
+          answered), without a value.
+
+          A jump's condition is one { "field": "<question_id>", "op": "<operator>", "value": ... }, in
+          one of the forms the form builder shows. Select: `one_of` with a list of exactly one
+          option id (that answer), or `none_of` with a list of option ids (any other answer).
+          Linear_scale, rating and sentiment_linear_scale: `eq` with a number from 1 to
+          `maximum` (that answer), or
+          `none_of` with a list of such numbers (any other answer). Any of them: `present` (any
+          answer) or `absent` (no answer), without a value. Jumps on sentiment_linear_scale are
+          only saved with the advanced survey logic feature; otherwise they are dropped on save.
+          Older multiselect questions that
+          already have jumps keep supporting them, with `contains_any` (one option) and
+          `contains_other_than` in place of `one_of` and `none_of`; other multiselects can't
+          have jumps. Groups (`all`, `any`, `not`) and other operators are refused.
+
+          A new page or option is referenced by the id it's created with. Options that no
+          longer exist, values off the scale and a jump on `absent` for a required question are
+          dropped on save, and so is a jump on a question that isn't on the jump's page (for
+          instance after the question moved to another page).
         DESC
       },
 
@@ -205,7 +253,7 @@ class McpServer::Tools::FormFieldsSchemaBuilder
 
       # Select / multiselect family
       dropdown_layout: { type: 'boolean', description: 'Only for select / multiselect. Render as a dropdown rather than radio buttons / checkboxes.' },
-      select_count_enabled: { type: 'boolean', description: 'Only for multiselect / multiselect_image. Enable min/max select-count enforcement.' },
+      select_count_enabled: { type: 'boolean', description: 'Only for multiselect / multiselect_image / multipoint. Enable min/max select-count enforcement.' },
       minimum_select_count: { type: %w[integer null] },
       maximum_select_count: { type: %w[integer null] },
 

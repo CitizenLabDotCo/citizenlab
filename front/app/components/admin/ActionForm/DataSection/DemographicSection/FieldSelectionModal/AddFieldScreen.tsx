@@ -68,9 +68,7 @@ export const AddFieldScreen = ({
     title_multiloc: validateMultiloc(
       formatMessage(messages.missingTitleLocaleError)
     ),
-    description_multiloc: validateMultiloc(
-      formatMessage(messages.missingDescriptionLocaleError)
-    ),
+    description_multiloc: object(),
   });
 
   const methods = useForm<FormValues>({

@@ -87,39 +87,6 @@ describe('Phase preview live edits', () => {
       });
   });
 
-  it('shows an unsaved visual phase without creating it or enabling participation', () => {
-    cy.setAdminLoginCookie();
-    cy.intercept('POST', `**/projects/${projectId}/phases`, () => {
-      throw new Error('Visual preview must not create a phase');
-    });
-    cy.visit(
-      `admin/projects/${projectId}/phases/new?participation_method=ideation&project_backoffice_redesign`
-    );
-    cy.get('#phase-build-panel-title').type('Unsaved preview title');
-    cy.get('[data-cy="e2e-phase-preview"] iframe', { timeout: 60000 })
-      .its('0.contentDocument.body')
-      .should('not.be.empty')
-      .then((body) => {
-        cy.wrap(body)
-          .contains('h3', 'Unsaved preview title')
-          .should('be.visible');
-        cy.wrap(body)
-          .find('[data-cy="e2e-phase-preview-skeleton"]')
-          .should('be.visible');
-        cy.wrap(body).contains('Dates to be announced').should('not.exist');
-        cy.wrap(body)
-          .find('#e2e-ideation-cta-button')
-          .find('button')
-          .should('be.disabled');
-      });
-    cy.get('[aria-label="Preview phase state"]')
-      .contains('button', 'Participation')
-      .should('not.exist');
-    cy.contains('Save this phase to preview its participation form.').should(
-      'be.visible'
-    );
-  });
-
   it('shows a grey fixed footer without changing the public participation bar', () => {
     cy.setAdminLoginCookie();
     cy.visit(

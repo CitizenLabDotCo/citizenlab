@@ -14,7 +14,9 @@ interface Props {
 const ManageLayout = ({ side, children }: Props) => (
   <div className={styles.layout}>
     <div className={styles.side}>{side}</div>
-    <div className={styles.main}>{children}</div>
+    <div className={`${styles.main} intercom-product-tour-manage-list`}>
+      {children}
+    </div>
   </div>
 );
 

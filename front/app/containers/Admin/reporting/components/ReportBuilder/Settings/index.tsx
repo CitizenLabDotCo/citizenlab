@@ -4,13 +4,17 @@ import { useEditor, ROOT_NODE, SerializedNodes } from '@craftjs/core';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
+import { useReportContext } from 'containers/Admin/reporting/context/ReportContext';
+
 import SettingsWrapper from 'components/admin/ContentBuilder/Settings';
 
+import useSaveReport from '../../../hooks/useSaveReport';
 import ChatPanel from '../ChatPanel';
 import { WIDGET_TITLES } from '../Widgets';
 
 interface Props {
   reportId: string;
+  saved: boolean;
   setSaved: (savedNodes: SerializedNodes) => void;
 }
 
@@ -29,15 +33,24 @@ const useHasWidgetSelected = () =>
     };
   }).selected;
 
-const ReportBuilderSettings = ({ reportId, setSaved }: Props) => {
+// The chat is only for a report about a whole project. A phase report is written
+// by hand, so the rail stays the widget settings there.
+const ReportBuilderSettings = ({ reportId, saved, setSaved }: Props) => {
   const hasWidgetSelected = useHasWidgetSelected();
   const llmReportingEnabled = useFeatureFlag({ name: 'llm_reporting' });
+  const { phaseId } = useReportContext();
+  const { save, isPending } = useSaveReport(reportId, setSaved);
 
-  if (hasWidgetSelected || !llmReportingEnabled) {
-    return <SettingsWrapper titles={WIDGET_TITLES} />;
+  const handleClose = () => {
+    if (saved || isPending) return;
+    save();
+  };
+
+  if (hasWidgetSelected || !llmReportingEnabled || phaseId) {
+    return <SettingsWrapper titles={WIDGET_TITLES} onClose={handleClose} />;
   }
 
-  return <ChatPanel reportId={reportId} setSaved={setSaved} />;
+  return <ChatPanel reportId={reportId} />;
 };
 
 export default ReportBuilderSettings;

@@ -11,7 +11,8 @@
 #    `sync`: `cp` re-uploads every file, refreshing its date, so the bucket
 #    lifecycle rule (expire 60 days after upload) only removes files no
 #    recent release uses. `sync` also lists the whole folder first.
-# 3. Upload index.html last: the switch to the new release.
+# 3. Upload the custom block SDK shim, which keeps its name across releases.
+# 4. Upload index.html last: the switch to the new release.
 set -euo pipefail
 
 bucket=$1
@@ -27,5 +28,6 @@ if [ "$twemoji_key_count" = "0" ]; then
 fi
 
 aws "$@" s3 cp build/assets/ "s3://${bucket}/assets/" --recursive --acl public-read --cache-control "public, max-age=31536000, immutable"
+aws "$@" s3 cp build/custom-block-sdk/ "s3://${bucket}/custom-block-sdk/" --recursive --acl public-read --cache-control "public, max-age=300"
 aws "$@" s3 cp build/index.html "s3://${bucket}/index.html" --acl public-read --cache-control no-cache
 aws "$@" s3 cp .well-known/security.txt "s3://${bucket}/.well-known/security.txt" --acl public-read --content-type text/plain --cache-control "public, max-age=2592000"

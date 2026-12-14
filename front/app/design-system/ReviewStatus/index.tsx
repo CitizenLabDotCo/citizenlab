@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { FormattedMessage } from 'utils/cl-intl';
+import { useIntl } from 'utils/cl-intl';
 
 import Icon from '../Icon';
 
@@ -12,18 +12,20 @@ type Props = {
   status: 'toReview' | 'toSet' | 'reviewed';
 };
 
+// A narrow Setting card hides the word and keeps the icon (Figma: Show label
+// off); the title then names the status on hover.
 const ReviewStatus = ({ status }: Props) => {
+  const { formatMessage } = useIntl();
   const isReviewed = status === 'reviewed';
+  const label = formatMessage(messages[status]);
 
   return (
-    <span className={`${styles.reviewStatus} ${styles[status]}`}>
+    <span className={`${styles.reviewStatus} ${styles[status]}`} title={label}>
       <Icon
         name={isReviewed ? 'circle-check-filled-16' : 'circle-dashed-14'}
         className={styles.icon}
       />
-      <span>
-        <FormattedMessage {...messages[status]} />
-      </span>
+      <span data-status-label>{label}</span>
     </span>
   );
 };

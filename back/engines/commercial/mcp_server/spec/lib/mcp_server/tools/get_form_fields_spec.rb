@@ -29,6 +29,15 @@ describe McpServer::Tools::GetFormFields do
       field_codes = response.structured_content[:fields].pluck(:code)
       expect(field_codes).to include('title_multiloc', 'body_multiloc')
 
+      title_field = response.structured_content[:fields].find { |field| field[:code] == 'title_multiloc' }
+      expect(title_field).to include(
+        key: 'title_multiloc',
+        input_type: 'text_multiloc',
+        required: true,
+        enabled: true,
+        answers_visible_to: 'public'
+      )
+
       title_multiloc_locks = response.structured_content.dig(:constraints, :title_multiloc, :locks)
       expect(title_multiloc_locks).to be_present
     end

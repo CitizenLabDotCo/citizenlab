@@ -1,4 +1,5 @@
 .timeline {
+  composes: reveal from '../../../../../design-system/Skeleton/Skeleton.module.css';
   padding: var(--gv-space-18) var(--gv-space-8) var(--gv-space-24);
 }
 
@@ -24,4 +25,10 @@
 
 .divider {
   margin: var(--gv-space-12) var(--gv-space-10) var(--gv-space-8);
+}
+
+/* Below the ghost timeline the library leaves more room above Events. */
+.dividerEmpty {
+  composes: divider;
+  margin-bottom: var(--gv-space-18);
 }

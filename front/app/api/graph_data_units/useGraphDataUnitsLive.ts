@@ -8,14 +8,24 @@ import fetcher, { BaseResponseData } from 'utils/cl-react-query/fetcher';
 import graphDataUnitKeys from './keys';
 import { ParametersLive, Options } from './requestTypes';
 
-const fetchGraphDataUnitsLive = <Response extends BaseResponseData>(
+const fetchGraphDataUnitsLive = async <Response extends BaseResponseData>(
   queryParams: ParametersLive
 ) => {
-  return fetcher<Response>({
+  const response = await fetcher<Response>({
     path: `/reports/graph_data_units/live`,
     action: 'get',
     queryParams,
   });
+
+  // A back end that does not know the name yet (the front end can be released
+  // a few minutes before the back end) answers with null attributes. Throwing
+  // keeps the null out of the cache, so the query is fetched again on the next
+  // mount or window focus.
+  if ('attributes' in response.data && response.data.attributes === null) {
+    throw new Error(`Unknown graph data unit: ${queryParams.resolved_name}`);
+  }
+
+  return response;
 };
 
 const useGraphDataUnitsLive = <Response extends BaseResponseData>(

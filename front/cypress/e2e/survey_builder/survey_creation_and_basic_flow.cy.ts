@@ -1,7 +1,11 @@
 import { randomString, randomEmail } from '../../support/commands';
 
-const waitForCustomFormFields = () => {
+// Before navigating, so a fast page load can't send the request unseen.
+const interceptCustomFormFields = () => {
   cy.intercept('**/phases/**/custom_fields**').as('customFields');
+};
+
+const waitForCustomFormFields = () => {
   cy.wait('@customFields', { timeout: 10000 });
   cy.wait(1000);
 };
@@ -32,6 +36,7 @@ describe('Survey Builder - Creation and Basic Flow', () => {
   });
 
   it('can create survey, save survey, and user can respond to survey', () => {
+    interceptCustomFormFields();
     cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form`);
     cy.dataCy('e2e-edit-survey-form').click();
     waitForCustomFormFields();
@@ -93,6 +98,7 @@ describe('Survey Builder - Creation and Basic Flow', () => {
   });
 
   it('deletes a field when the delete button is clicked', () => {
+    interceptCustomFormFields();
     cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form/edit`);
     waitForCustomFormFields();
 
@@ -128,6 +134,7 @@ describe('Survey Builder - Creation and Basic Flow', () => {
   it('navigates to live project in a new tab when view project button in content builder is clicked', () => {
     const projectUrl = `/en/projects/${projectSlug}/surveys/new/${phaseId}`;
 
+    interceptCustomFormFields();
     cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form`);
     cy.dataCy('e2e-edit-survey-form').click();
     waitForCustomFormFields();
@@ -153,6 +160,7 @@ describe('Survey Builder - Creation and Basic Flow', () => {
   });
 
   it('allows admins to fill in surveys as many times as they want when permissions are set to registered users', () => {
+    interceptCustomFormFields();
     cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form`);
     cy.dataCy('e2e-edit-survey-form').click();
     waitForCustomFormFields();
@@ -199,6 +207,7 @@ describe('Survey Builder - Creation and Basic Flow', () => {
     const email = randomEmail();
     const password = randomString();
 
+    interceptCustomFormFields();
     cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form`);
     cy.dataCy('e2e-edit-survey-form').click();
     waitForCustomFormFields();

@@ -238,6 +238,38 @@ describe ParticipantsService do
     end
   end
 
+  describe 'distinct_participants_count' do
+    before_all do
+      Analytics::PopulateDimensionsService.populate_types
+    end
+
+    let(:projects) { create_list(:project, 2) }
+
+    it 'counts someone active in two of the projects once' do
+      participant = create(:user)
+      create(:idea, project: projects.first, author: participant)
+      create(:idea, project: projects.last, author: participant)
+      create(:idea, project: projects.last)
+
+      expect(service.distinct_participants_count(Project.where(id: projects))).to eq 2
+    end
+
+    it 'counts an anonymous author once per project' do
+      author = create(:user)
+      create(:idea, project: projects.first, author: author, anonymous: true)
+      create(:idea, project: projects.last, author: author, anonymous: true)
+
+      expect(service.distinct_participants_count(Project.where(id: projects))).to eq 2
+    end
+
+    it 'ignores projects outside the set' do
+      create(:idea, project: projects.first)
+      create(:idea)
+
+      expect(service.distinct_participants_count(Project.where(id: projects))).to eq 1
+    end
+  end
+
   describe 'projects_participants' do
     it 'returns participants of a given project at any time' do
       project = create(:single_phase_budgeting_project)

@@ -1,6 +1,14 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  orderByAgreement: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.orderByAgreement',
+    defaultMessage: 'Order by agreement',
+  },
+  addedByParticipants: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.addedByParticipants',
+    defaultMessage: 'Added by participants',
+  },
   agree: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.agree',
     defaultMessage: 'Agree',
@@ -26,17 +34,13 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.reactions',
     defaultMessage: 'Reactions',
   },
-  participants: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.participants',
-    defaultMessage: 'Participants',
-  },
   addStatement: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.addStatement',
     defaultMessage: 'Add new statement',
   },
-  importInputs: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.importInputs',
-    defaultMessage: 'Import inputs',
+  importStatements: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.importStatements',
+    defaultMessage: 'Import statements',
   },
   statementCount: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.statementCount',
@@ -54,10 +58,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.agreeColumn',
     defaultMessage: 'Agree',
   },
-  selectAllOnPage: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.selectAllOnPage',
-    defaultMessage: 'Select all statements on this page',
-  },
   selectStatement: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.selectStatement',
     defaultMessage: 'Select this statement',
@@ -69,14 +69,6 @@ export default defineMessages({
   saveStatement: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.saveStatement',
     defaultMessage: 'Save',
-  },
-  statementNoun: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.statementNoun',
-    defaultMessage: 'statement',
-  },
-  statementsNoun: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.statementsNoun',
-    defaultMessage: 'statements',
   },
   agreementFilter: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.agreementFilter',
@@ -93,5 +85,15 @@ export default defineMessages({
   mostlyDisagree: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.mostlyDisagree',
     defaultMessage: 'Mostly disagree',
+  },
+  manageEmpty: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmpty',
+    defaultMessage:
+      'Once the project is live, you can review and manage reactions here',
+  },
+  manageEmptyLive: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmptyLive',
+    defaultMessage:
+      'When residents react, you can review and manage reactions here',
   },
 });

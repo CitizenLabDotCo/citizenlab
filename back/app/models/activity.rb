@@ -30,8 +30,8 @@
 #
 class Activity < ApplicationRecord
   # Activity origin: 'mcp' for MCP-originated, 'ai_assistant' for tools run by the in-app
-  # AI assistant, nil for the web/API path.
-  CHANNELS = %w[mcp ai_assistant].freeze
+  # AI assistant, 'admin_api' for calls to /admin_api/v2, nil for the web/API path.
+  CHANNELS = %w[mcp ai_assistant admin_api].freeze
 
   MANAGEMENT_FILTERS = [
     { item_type: 'Idea', actions: %w[created changed deleted] },

@@ -1,50 +1,47 @@
 import React from 'react';
 
-import { SupportedLocale } from 'typings';
-
-import { IFlatCustomFieldWithIndex } from 'api/custom_fields/types';
-
 import { SectionField } from 'components/admin/Section';
-import InputMultilocWithLocaleSwitcher from 'components/HookForm/InputMultilocWithLocaleSwitcher';
-import QuillMultilocWithLocaleSwitcher from 'components/HookForm/QuillMultilocWithLocaleSwitcher';
 
 import { FormattedMessage } from 'utils/cl-intl';
+
+import { FieldEditor } from '../fieldEditor';
+import SettingInputMultiloc from '../inputs/SettingInputMultiloc';
+import SettingQuillMultiloc from '../inputs/SettingQuillMultiloc';
 
 import messages from './messages';
 
 type Props = {
-  field: IFlatCustomFieldWithIndex;
-  locale: SupportedLocale;
+  editor: FieldEditor;
 };
 
-const FieldGroupSettings = ({ field, locale }: Props) => {
-  // TODO: Fix this the next time the file is edited.
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  const lockedAttributes = field?.constraints?.locks?.attributes || [];
-  const handleKeyDown = (event: React.KeyboardEvent<Element>) => {
-    // We want to prevent the form builder from being closed when enter is pressed
-    if (event.key === 'Enter') {
-      event.preventDefault();
-    }
-  };
+const FieldGroupSettings = ({ editor }: Props) => {
+  const { field, update, touch, error } = editor;
+  const lockedAttributes = field.constraints?.locks?.attributes ?? [];
 
   return (
     <>
       {!lockedAttributes.includes('title_multiloc') && (
         <SectionField>
-          <InputMultilocWithLocaleSwitcher
-            initiallySelectedLocale={locale}
+          <SettingInputMultiloc
             id="e2e-field-group-title-multiloc"
-            name={`customFields.${field.index}.title_multiloc`}
+            valueMultiloc={field.title_multiloc}
+            onChange={(title_multiloc) => update({ title_multiloc })}
+            onBlur={() => touch('title_multiloc')}
             label={<FormattedMessage {...messages.titleLabel} />}
-            onKeyDown={handleKeyDown}
+            error={error('title_multiloc')}
+            fieldName="title_multiloc"
           />
         </SectionField>
       )}
       <SectionField data-cy="e2e-field-group-description-multiloc">
-        <QuillMultilocWithLocaleSwitcher
-          name={`customFields.${field.index}.description_multiloc`}
+        <SettingQuillMultiloc
+          id="description_multiloc"
+          valueMultiloc={field.description_multiloc}
+          onChange={(description_multiloc) => update({ description_multiloc })}
+          onBlur={() => touch('description_multiloc')}
           label={<FormattedMessage {...messages.descriptionLabel} />}
+          error={error('description_multiloc')}
+          fieldName="description_multiloc"
         />
       </SectionField>
     </>

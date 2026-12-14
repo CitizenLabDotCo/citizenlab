@@ -3,7 +3,8 @@
 # Mechanical patch/validate/save core shared by the layout-editing MCP tools, mixed into each
 # tool's Runner with `include McpServer::LayoutPatchable`. The per-tool differences — lookup,
 # authorization and the guard passes — stay in each tool, as does the widget catalogue: a host
-# Runner must implement #widget_specs, #root_type and #widget_reference(widgets).
+# Runner must implement #widget_specs, #root_type and #widget_reference(widgets). The one guard
+# pass every tool shares, protect_themed_widgets!, lives here.
 module McpServer::LayoutPatchable
   # Invalid patch: the message is returned to the client and nothing is saved.
   PatchError = Class.new(StandardError)
@@ -52,6 +53,23 @@ module McpServer::LayoutPatchable
   rescue KeyError => e
     raise PatchError, "The stored layout is inconsistent around a deleted node (#{e.message}). " \
                       'Fix it by sending corrected nodes.'
+  end
+
+  # Themed widgets render on every platform, but adding one is behind the
+  # 'themed_widgets' feature, here as in the builder toolbox. One already stored may be
+  # re-sent or deleted, but with the feature off none is created — also not by reusing
+  # the id of some other existing node.
+  def protect_themed_widgets!(stored)
+    patch_nodes.each do |id, node|
+      widget = resolved_name(node)
+      next unless ContentBuilder::Craftjs::ThemedWidgetSpecs::SPECS.key?(widget)
+      next if stored[id].is_a?(Hash) && resolved_name(stored[id]) == widget
+      next if AppConfiguration.instance.feature_activated?('themed_widgets')
+
+      raise PatchError, "node #{id}: #{widget} requires the 'themed_widgets' feature, which is not " \
+                        "enabled on this platform. A #{widget} already on the page can still be " \
+                        'moved (re-send it under its own id) or deleted.'
+    end
   end
 
   # Validates the merged graph against the host tool's widget rules; raises PatchError with

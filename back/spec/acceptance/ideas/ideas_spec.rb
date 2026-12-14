@@ -238,7 +238,22 @@ resource 'Ideas' do
         parameter :feedback_needed, 'Filter out ideas that need feedback', required: false
         parameter :filter_trending, 'Filter out truly trending ideas', required: false
 
+        parameter :content_warnings, 'Filter to inputs with active inappropriate-content flags in moderatable projects', required: false
+        parameter :added_by_participants, 'Filter to inputs from resident accounts in moderatable projects', required: false
+
         let(:projects) { [@project.id] }
+
+        example 'Counts flagged inputs in the requested phase' do
+          header_token_for create(:project_moderator, projects: [@project])
+          create(:inappropriate_content_flag, flaggable: @i1)
+          create(:inappropriate_content_flag, flaggable: @i2, deleted_at: Time.current)
+          create(:inappropriate_content_flag, flaggable: create(:idea))
+
+          do_request(phase: @project.phases.first.id, content_warnings: true)
+
+          assert_status 200
+          expect(json_parse(response_body).dig(:data, :attributes, :total)).to eq 1
+        end
 
         example_request 'List idea counts per filter option' do
           assert_status 200
@@ -281,11 +296,11 @@ resource 'Ideas' do
             public_field = create(:custom_field_select, :with_options, resource: form, answers_visible_to: 'public', show_as_filter: true)
             private_field = create(:custom_field_select, :with_options, resource: form)
             disabled_field = create(:custom_field_select, :with_options, resource: form, answers_visible_to: 'public', show_as_filter: true, enabled: false)
-            create(:custom_field_answer, answerable: @i1, key: public_field.key, value: 'option1')
-            create(:custom_field_answer, answerable: @i2, key: public_field.key, value: 'option1')
-            create(:custom_field_answer, answerable: @i3, key: public_field.key, value: 'option2')
-            create(:custom_field_answer, answerable: @i4, key: private_field.key, value: 'option1')
-            create(:custom_field_answer, answerable: @i4, key: disabled_field.key, value: 'option1')
+            create(:custom_field_answer, answerable: @i1, custom_field: public_field, value: 'option1')
+            create(:custom_field_answer, answerable: @i2, custom_field: public_field, value: 'option1')
+            create(:custom_field_answer, answerable: @i3, custom_field: public_field, value: 'option2')
+            create(:custom_field_answer, answerable: @i4, custom_field: private_field, value: 'option1')
+            create(:custom_field_answer, answerable: @i4, custom_field: disabled_field, value: 'option1')
 
             do_request
 
@@ -297,14 +312,14 @@ resource 'Ideas' do
           example 'Answer counts ignore the filter on their own question, not the one on other questions' do
             multiselect = create(:custom_field_multiselect, :with_options, resource: form, answers_visible_to: 'public', show_as_filter: true)
             select = create(:custom_field_select, :with_options, resource: form, answers_visible_to: 'public', show_as_filter: true)
-            create(:custom_field_answer, answerable: @i1, key: multiselect.key, value: %w[option1 option2])
-            create(:custom_field_answer, answerable: @i2, key: multiselect.key, value: ['option1'])
-            create(:custom_field_answer, answerable: @i3, key: multiselect.key, value: ['option1'])
-            create(:custom_field_answer, answerable: @i4, key: multiselect.key, value: ['option2'])
-            create(:custom_field_answer, answerable: @i1, key: select.key, value: 'option1')
-            create(:custom_field_answer, answerable: @i2, key: select.key, value: 'option1')
-            create(:custom_field_answer, answerable: @i3, key: select.key, value: 'option2')
-            create(:custom_field_answer, answerable: @i4, key: select.key, value: 'option2')
+            create(:custom_field_answer, answerable: @i1, custom_field: multiselect, value: %w[option1 option2])
+            create(:custom_field_answer, answerable: @i2, custom_field: multiselect, value: ['option1'])
+            create(:custom_field_answer, answerable: @i3, custom_field: multiselect, value: ['option1'])
+            create(:custom_field_answer, answerable: @i4, custom_field: multiselect, value: ['option2'])
+            create(:custom_field_answer, answerable: @i1, custom_field: select, value: 'option1')
+            create(:custom_field_answer, answerable: @i2, custom_field: select, value: 'option1')
+            create(:custom_field_answer, answerable: @i3, custom_field: select, value: 'option2')
+            create(:custom_field_answer, answerable: @i4, custom_field: select, value: 'option2')
 
             do_request custom_field_answers: { multiselect.id => ['option1'] }
 
@@ -405,7 +420,7 @@ resource 'Ideas' do
       let!(:text_field) { create(:custom_field_text, key: extra_field_key, required: true, resource: form) }
       let!(:idea) do
         create(:native_survey_response, project: project, author: @user, custom_field_answers: [
-          build(:custom_field_answer, key: extra_field_key, value: extra_field_answer)
+          build(:custom_field_answer, custom_field: text_field, value: extra_field_answer)
         ])
       end
       let!(:id) { idea.id }
@@ -420,6 +435,18 @@ resource 'Ideas' do
 
         question_answer = flat_values[1][1]
         expect(question_answer).to eq extra_field_answer
+      end
+
+      example 'Export one idea by id leaves out the participant location and device', document: false do
+        SettingsService.new.activate_feature!('participation_location_tracking')
+        SettingsService.new.activate_feature!('participation_device_tracking')
+        project.update!(track_participation_location: true, track_participation_device: true)
+        create(:participation_location, trackable: idea, city: 'Brussels')
+        create(:participation_device, trackable: idea)
+
+        do_request
+        headers = RubyXL::Parser.parse_buffer(response_body).worksheets[0][0].cells.map(&:value)
+        expect(headers).not_to include('Participant city', 'Participant device ID')
       end
 
       describe 'Errors' do
@@ -494,12 +521,13 @@ resource 'Ideas' do
 
       context 'idea authored by user' do
         let!(:idea) do
+          field = phase.custom_form.custom_fields.find_by!(key: 'field')
           create(
             :native_survey_response,
             project: phase.project,
             author: @user, publication_status:
             'draft',
-            custom_field_answers: [build(:custom_field_answer, key: 'field', value: 'value')]
+            custom_field_answers: [build(:custom_field_answer, custom_field: field, value: 'value')]
           )
         end
 

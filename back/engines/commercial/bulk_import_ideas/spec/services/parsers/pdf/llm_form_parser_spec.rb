@@ -90,11 +90,96 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
       expect(result[:fields]).to eq({ 'postcode' => 'SE17 1AA' })
     end
 
-    it 're-raises non-grammar BadRequestError' do
+    context 'when the provider rejects the schema' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:error_message) do
+        [
+          [<<~MESSAGE.squish],
+            The model returned the following errors: compilation exceeded limits: Schema is too complex
+            for compilation. Try reducing the number of tools or simplifying tool schemas.
+          MESSAGE
+          ['schema is too complex'],
+          ['The grammar is too large'],
+          ['Grammar  is too large']
+        ]
+      end
+
+      with_them do
+        it 'still returns the answers' do
+          allow(llm_instance).to receive(:chat) do |_message, **kwargs|
+            raise RubyLLM::BadRequestError.new(nil, error_message) if kwargs[:response_schema]
+
+            json_response
+          end
+
+          result = parser.parse_idea('mock_uploader', 1)
+
+          expect(result[:fields]).to eq({ 'postcode' => 'SE17 1AA' })
+        end
+      end
+    end
+
+    it 'reports a parsing timeout when the signature expires during the retry' do
+      allow(Files::File).to receive(:new).and_return(instance_double(Files::File))
+      allow(llm_instance).to receive(:chat) do |_message, **kwargs|
+        raise RubyLLM::BadRequestError.new(nil, 'Schema is too complex') if kwargs[:response_schema]
+
+        raise RubyLLM::ForbiddenError.new(nil, 'Signature expired')
+      end
+      uploader = instance_double(BulkImportIdeas::IdeaImportFileUploader, url: 'https://example.com/scan.pdf')
+
+      expect { parser.parse_idea(uploader, 1) }.to raise_error(
+        an_instance_of(BulkImportIdeas::Error).and(having_attributes(key: 'bulk_import_pdf_parsing_timeout'))
+      )
+    end
+
+    it 're-raises a BadRequestError that is not a schema rejection' do
       allow(llm_instance).to receive(:chat)
         .and_raise(RubyLLM::BadRequestError.new(nil, 'invalid request'))
 
       expect { parser.parse_idea('mock_uploader', 1) }.to raise_error(RubyLLM::BadRequestError, 'invalid request')
+    end
+
+    context 'when the LLM answers with the response schema' do
+      let!(:number_field) { create(:custom_field_number, resource: custom_form, key: 'age') }
+      let!(:blank_number_field) { create(:custom_field_number, resource: custom_form, key: 'children') }
+      let!(:scale_field) { create(:custom_field_linear_scale, resource: custom_form, key: 'pool') }
+      let!(:blank_scale_field) { create(:custom_field_linear_scale, resource: custom_form, key: 'park') }
+      let!(:checkbox_field) { create(:custom_field_checkbox, resource: custom_form, key: 'agree') }
+      let!(:missing_checkbox_field) { create(:custom_field_checkbox, resource: custom_form, key: 'subscribe') }
+      let!(:matrix_field) { create(:custom_field_matrix_linear_scale, resource: custom_form, key: 'agreement') }
+      let!(:multiselect_field) { create(:custom_field_multiselect, :with_options, resource: custom_form, key: 'languages') }
+      let(:schema_response) do
+        {
+          'question_1' => '',
+          'question_2' => 42,
+          'question_3' => -1,
+          'question_4' => '3',
+          'question_5' => '',
+          'question_6' => 'checked',
+          'question_7' => '_NOT_FOUND_',
+          'question_8' => { 'question_8.1' => 2, 'question_8.2' => 0 },
+          'question_9' => ['English']
+        }
+      end
+
+      it 'maps the answered questions from a single call' do
+        allow(llm_instance).to receive(:chat).and_return(schema_response)
+
+        result = parser.parse_idea('mock_uploader', 1)
+
+        expect(result[:fields]).to eq(
+          {
+            'age' => 42,
+            'pool' => '3',
+            'agree' => 'checked',
+            'agreement' => { 'send_more_animals_to_space' => 2 },
+            'languages' => ['English']
+          }
+        )
+        expect(llm_instance).to have_received(:chat).with(anything, response_schema: kind_of(Hash)).once
+      end
     end
 
     context 'when the LLM returns a string response' do
@@ -135,6 +220,262 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::LLMFormParser do
           result = parser.parse_idea('mock_uploader', 1)
 
           expect(result).to eq({ pdf_pages: [1], fields: {} })
+        end
+      end
+
+      context 'with an answer to a text question' do
+        using RSpec::Parameterized::TableSyntax
+
+        let(:json_response) { { 'question_1' => answer }.to_json }
+
+        where(:answer, :expected) do
+          'SE17 1AA'                | { 'postcode' => 'SE17 1AA' }
+          17                        | { 'postcode' => 17 }
+          3.5                       | { 'postcode' => 3.5 }
+          %w[SE17 1AA]             | { 'postcode' => "SE17\n1AA" }
+          %w[SE17 _NOT_FOUND_]     | { 'postcode' => 'SE17' }
+          ['_NOT_FOUND_']           | {}
+          []                        | {}
+          ['SE17', 1]               | {}
+          [['SE17']]                | {}
+          { en: 'SE17 1AA' }        | {}
+          true                      | {}
+          false                     | {}
+        end
+
+        with_them do
+          it 'keeps it only as text, a number or lines of text' do
+            result = parser.parse_idea('mock_uploader', 1)
+
+            expect(result[:fields]).to eq(expected)
+          end
+        end
+      end
+
+      context 'with answers to selection and ranking questions' do
+        let!(:select_field) { create(:custom_field_select, :with_options, resource: custom_form, key: 'council') }
+        let!(:multiselect_field) { create(:custom_field_multiselect, :with_options, resource: custom_form, key: 'languages') }
+        let!(:ranking_field) { create(:custom_field_ranking, :with_options, resource: custom_form, key: 'transport') }
+        let(:json_response) { answers.to_json }
+
+        context 'when options are chosen' do
+          let(:answers) do
+            {
+              'question_2' => ['Youth council'],
+              'question_3' => %w[English French],
+              'question_4' => ['By bike', 'By train']
+            }
+          end
+
+          it 'keeps the lists unchanged' do
+            result = parser.parse_idea('mock_uploader', 1)
+
+            expect(result[:fields]).to eq(
+              {
+                'council' => ['Youth council'],
+                'languages' => %w[English French],
+                'transport' => ['By bike', 'By train']
+              }
+            )
+          end
+        end
+
+        context 'when nothing is chosen' do
+          let(:answers) { { 'question_2' => [], 'question_3' => [], 'question_4' => [] } }
+
+          it 'returns no answers' do
+            result = parser.parse_idea('mock_uploader', 1)
+
+            expect(result[:fields]).to eq({})
+          end
+        end
+      end
+
+      context 'with an answer to a checkbox question' do
+        using RSpec::Parameterized::TableSyntax
+
+        let!(:checkbox_field) { create(:custom_field_checkbox, resource: custom_form, key: 'agree') }
+        let(:json_response) { { 'question_2' => answer }.to_json }
+
+        where(:answer, :expected) do
+          'checked'   | { 'agree' => 'checked' }
+          'Checked'   | { 'agree' => 'checked' }
+          'x'         | { 'agree' => 'checked' }
+          'X'         | { 'agree' => 'checked' }
+          'true'      | { 'agree' => 'checked' }
+          'yes'       | { 'agree' => 'checked' }
+          ' checked ' | { 'agree' => 'checked' }
+          'Oui'       | { 'agree' => 'checked' }
+          'ja'        | { 'agree' => 'checked' }
+          true        | { 'agree' => 'checked' }
+          1           | { 'agree' => 'checked' }
+          ''          | {}
+          'unchecked' | {}
+          'No'        | {}
+          'false'     | {}
+          false       | {}
+          0           | {}
+          ['checked'] | {}
+          # rubocop:disable Lint/BinaryOperatorWithIdenticalOperands
+          {}          | {}
+          # rubocop:enable Lint/BinaryOperatorWithIdenticalOperands
+        end
+
+        with_them do
+          it 'keeps it only when the box is ticked' do
+            result = parser.parse_idea('mock_uploader', 1)
+
+            expect(result[:fields]).to eq(expected)
+          end
+        end
+      end
+
+      context 'with an answer to a number question' do
+        using RSpec::Parameterized::TableSyntax
+
+        let!(:number_field) { create(:custom_field_number, resource: custom_form, key: 'age') }
+        let(:json_response) { { 'question_2' => answer }.to_json }
+
+        where(:answer, :expected) do
+          3            | { 'age' => 3 }
+          '3'          | { 'age' => '3' }
+          0            | { 'age' => 0 }
+          3.5          | { 'age' => 3.5 }
+          '42 years'   | { 'age' => '42' }
+          '€50'        | { 'age' => '50' }
+          '1 000'      | { 'age' => '1000' }
+          -1           | {}
+          '-1'         | {}
+          'N/A'        | {}
+          ''           | {}
+          true         | {}
+          [3]          | {}
+          { age: 3 }   | {}
+        end
+
+        with_them do
+          it 'keeps it only when it is a number' do
+            result = parser.parse_idea('mock_uploader', 1)
+
+            expect(result[:fields]).to eq(expected)
+          end
+        end
+      end
+
+      context 'with an answer to a linear scale question' do
+        using RSpec::Parameterized::TableSyntax
+
+        let!(:scale_field) { create(:custom_field_linear_scale, resource: custom_form, key: 'pool', maximum: 5) }
+        let(:json_response) { { 'question_2' => answer }.to_json }
+
+        where(:answer, :expected) do
+          3     | { 'pool' => 3 }
+          '3'   | { 'pool' => '3' }
+          '5'   | { 'pool' => '5' }
+          '4 - Agree' | { 'pool' => '4' }
+          0     | {}
+          6     | {}
+          '6'   | {}
+          '6 - Strongly agree' | {}
+          3.5   | {}
+          '-1'  | {}
+          'N/A' | {}
+          [3]   | {}
+        end
+
+        with_them do
+          it 'keeps it only when it is a point on the scale' do
+            result = parser.parse_idea('mock_uploader', 1)
+
+            expect(result[:fields]).to eq(expected)
+          end
+        end
+      end
+
+      context 'with answers to a matrix question' do
+        using RSpec::Parameterized::TableSyntax
+
+        let!(:matrix_field) { create(:custom_field_matrix_linear_scale, resource: custom_form, key: 'agreement') }
+        let(:json_response) { { 'question_2' => { 'question_2.1' => answer, 'question_2.2' => 4 } }.to_json }
+
+        where(:answer, :expected) do
+          2             | { 'send_more_animals_to_space' => 2, 'ride_bicycles_more_often' => 4 }
+          '2'           | { 'send_more_animals_to_space' => 2, 'ride_bicycles_more_often' => 4 }
+          0             | { 'ride_bicycles_more_often' => 4 }
+          -1            | { 'ride_bicycles_more_often' => 4 }
+          6             | { 'ride_bicycles_more_often' => 4 }
+          '_NOT_FOUND_' | { 'ride_bicycles_more_often' => 4 }
+          'N/A'         | { 'ride_bicycles_more_often' => 4 }
+          [2]           | { 'ride_bicycles_more_often' => 4 }
+        end
+
+        with_them do
+          it 'keeps only the columns of the matrix, as integers' do
+            result = parser.parse_idea('mock_uploader', 1)
+
+            expect(result[:fields]).to eq({ 'agreement' => expected })
+          end
+        end
+      end
+
+      context 'with personal data' do
+        subject(:parser) { described_class.new(phase, 'en', personal_data_enabled: true) }
+
+        let(:permission_label) { I18n.t('form_builder.pdf_export.permission', locale: 'en') }
+        let(:email_label) { I18n.t('form_builder.pdf_export.email_address', locale: 'en') }
+
+        context 'with an answer to the consent box' do
+          using RSpec::Parameterized::TableSyntax
+
+          let(:json_response) { { consent: answer }.to_json }
+
+          where(:answer, :consented) do
+            'checked'     | true
+            # rubocop:disable Lint/BinaryOperatorWithIdenticalOperands
+            true          | true
+            # rubocop:enable Lint/BinaryOperatorWithIdenticalOperands
+            'Checked'     | true
+            ' x '         | true
+            'oui'         | true
+            1             | true
+            ''            | false
+            'unchecked'   | false
+            'No'          | false
+            'false'       | false
+            # rubocop:disable Lint/BinaryOperatorWithIdenticalOperands
+            false         | false
+            # rubocop:enable Lint/BinaryOperatorWithIdenticalOperands
+            ['checked']   | false
+            '_NOT_FOUND_' | false
+          end
+
+          with_them do
+            it 'gives consent only when the box is ticked' do
+              result = parser.parse_idea('mock_uploader', 1)
+
+              expect(result[:fields]).to eq(consented ? { permission_label => 'checked' } : {})
+            end
+          end
+        end
+
+        context 'with an email address' do
+          let(:json_response) { '{"email": "jo@example.com"}' }
+
+          it 'keeps it' do
+            result = parser.parse_idea('mock_uploader', 1)
+
+            expect(result[:fields]).to eq({ email_label => 'jo@example.com' })
+          end
+        end
+
+        context 'with personal details that are not text' do
+          let(:json_response) { '{"first_name": 1, "last_name": ["Smith"], "email": {"address": "jo@example.com"}}' }
+
+          it 'ignores them' do
+            result = parser.parse_idea('mock_uploader', 1)
+
+            expect(result[:fields]).to eq({})
+          end
         end
       end
 

@@ -142,6 +142,66 @@ describe ProjectCopyService do
       end
     end
 
+    it 'copies the survey logic' do
+      project = create(:single_phase_native_survey_project, title_multiloc: { en: 'with logic' })
+      form = create(:custom_form, participation_context: project.phases.first)
+      page1 = create(:custom_field_page, resource: form)
+      select_field = create(:custom_field_select, :with_options, resource: form)
+      page2 = create(:custom_field_page, resource: form)
+      create(:custom_field_form_end_page, resource: form)
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')], 'next' => page2.id })
+      store_field_logic(page2, { 'display' => { 'field' => select_field.id, 'op' => 'present' } })
+
+      template = service.export project, local_copy: true
+      copied_project = service.import(template, local_copy: true)
+
+      copied_form = copied_project.phases.first.custom_form
+      copied_page1, copied_select, copied_page2 = copied_form.custom_fields.to_a
+      expect(copied_page1.logic).to eq({ 'jumps' => [jump(copied_select, :one_of, [copied_select.options.first.id], goto: 'end')], 'next' => copied_page2.id })
+      expect(copied_page2.logic).to eq({ 'display' => { 'field' => copied_select.id, 'op' => 'present' } })
+      expect(FormLogicJump.where(form_id: copied_form.id).count).to eq(2)
+      expect(FormLogicFieldRule.where(form_id: copied_form.id).count).to eq(1)
+    end
+
+    describe 'point fields' do
+      let(:project) { create(:single_phase_native_survey_project) }
+      let(:form) { create(:custom_form, participation_context: project.phases.first) }
+      let!(:point_field) { create(:custom_field_point, resource: form, map_config: create(:map_config, zoom_level: 17)) }
+
+      it 'turns a point field into a multipoint field limited to one location when the ideas are not copied' do
+        copied_project = service.import(service.export(project, local_copy: true), local_copy: true)
+
+        copied_field = copied_project.phases.first.custom_form.custom_fields.first
+        expect(copied_field).to have_attributes(
+          input_type: 'multipoint',
+          select_count_enabled: true,
+          maximum_select_count: 1,
+          minimum_select_count: nil,
+          title_multiloc: point_field.title_multiloc
+        )
+        expect(copied_field.map_config.zoom_level).to eq 17
+      end
+
+      it 'keeps a point field and its answers when the ideas are copied' do
+        create(:idea_status_proposed)
+        location = { 'type' => 'Point', 'coordinates' => [4.35, 50.85] }
+        create(:idea, project: project, phases: project.phases, creation_phase: project.phases.first, custom_field_answers: [build(:custom_field_answer, key: point_field.key, value: location, custom_field: point_field)])
+
+        template = service.export project, include_ideas: true
+
+        tenant = create(:tenant)
+        tenant.switch do
+          configure_platform_locales ['en']
+          create(:idea_status_proposed)
+          service.import template
+
+          copied_field = CustomField.find_by!(key: point_field.key)
+          expect(copied_field.input_type).to eq 'point'
+          expect(Idea.first.answer_for_key(copied_field.key)&.value).to eq location
+        end
+      end
+    end
+
     it 'successfully exports custom field text images' do
       description_multiloc = { 'en' => '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />' }
       field = create(:custom_field, :for_custom_form, description_multiloc: description_multiloc)
@@ -486,9 +546,9 @@ describe ProjectCopyService do
       gender_field = create(:custom_field_gender, :with_options)
       birthyear_field = create(:custom_field_birthyear)
       author = create(:user, custom_field_answers: [
-        build(:custom_field_answer, key: 'gender', value: 'female', custom_field: gender_field),
-        build(:custom_field_answer, key: 'birthyear', value: 1984, custom_field: birthyear_field),
-        build(:custom_field_answer, key: 'postal_code', value: '1000')
+        build(:custom_field_answer, custom_field: gender_field, value: 'female'),
+        build(:custom_field_answer, custom_field: birthyear_field, value: 1984),
+        build(:custom_field_answer, custom_field: create(:custom_field, key: 'postal_code'), value: '1000')
       ])
       idea = create(:idea, author: author)
 

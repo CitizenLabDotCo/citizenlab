@@ -137,6 +137,26 @@ describe IdeasFinder do
     it 'returns the correct records' do
       expect(result_record_ids).to match_array expected_record_ids
     end
+
+    context 'when inputs belong to several phases' do
+      let(:project) { create(:project_with_phases) }
+      let(:phase) { project.phases.first }
+      let(:other_phase) { project.phases.second }
+      let(:phase_id) { phase.id }
+      let!(:in_both_phases) { create(:idea, project: project, phases: [phase, other_phase]) }
+      let!(:in_phase) { create(:idea, project: project, phases: [phase]) }
+
+      before { create(:idea, project: project, phases: [other_phase]) }
+
+      it 'returns each input of the phase once and leaves out the others' do
+        expect(result_record_ids).to contain_exactly(in_both_phases.id, in_phase.id)
+      end
+
+      it 'combines with filters on other conditions' do
+        params[:ideas] = [in_both_phases.id]
+        expect(result_record_ids).to eq [in_both_phases.id]
+      end
+    end
   end
 
   describe '#agreements_condition' do
@@ -189,12 +209,12 @@ describe IdeasFinder do
     let!(:idea3) { create(:idea, project: project) }
 
     before do
-      create(:custom_field_answer, answerable: idea1, key: select_field.key, value: 'option1')
-      create(:custom_field_answer, answerable: idea2, key: select_field.key, value: 'option1')
-      create(:custom_field_answer, answerable: idea3, key: select_field.key, value: 'option2')
-      create(:custom_field_answer, answerable: idea1, key: multiselect_field.key, value: %w[option1 option2])
-      create(:custom_field_answer, answerable: idea2, key: multiselect_field.key, value: %w[option1])
-      create(:custom_field_answer, answerable: idea3, key: private_field.key, value: 'option1')
+      create(:custom_field_answer, answerable: idea1, custom_field: select_field, value: 'option1')
+      create(:custom_field_answer, answerable: idea2, custom_field: select_field, value: 'option1')
+      create(:custom_field_answer, answerable: idea3, custom_field: select_field, value: 'option2')
+      create(:custom_field_answer, answerable: idea1, custom_field: multiselect_field, value: %w[option1 option2])
+      create(:custom_field_answer, answerable: idea2, custom_field: multiselect_field, value: %w[option1])
+      create(:custom_field_answer, answerable: idea3, custom_field: private_field, value: 'option1')
     end
 
     it 'returns the ideas with one of the given answers' do
@@ -221,7 +241,7 @@ describe IdeasFinder do
       hidden_project = create(:private_admins_project)
       hidden_form = create(:custom_form, participation_context: hidden_project)
       hidden_field = create(:custom_field_select, :with_options, resource: hidden_form, answers_visible_to: 'public')
-      create(:custom_field_answer, answerable: create(:idea, project: hidden_project), key: hidden_field.key, value: 'option1')
+      create(:custom_field_answer, answerable: create(:idea, project: hidden_project), custom_field: hidden_field, value: 'option1')
 
       params[:custom_field_answers] = { hidden_field.id => %w[option1] }
       expect(result_record_ids).to match_array Idea.ids
@@ -327,6 +347,38 @@ describe IdeasFinder do
 
     it 'returns the correct records' do
       expect(result_record_ids).to match_array expected_record_ids
+    end
+  end
+
+  describe '#added_by_participants_condition' do
+    let(:project) { create(:project) }
+    let(:moderator) { create(:project_moderator, projects: [project]) }
+    let(:options) { { current_user: moderator } }
+    let!(:participant_input) { create(:idea, project: project) }
+    let!(:anonymous_input) { create(:idea, project: project, anonymous: true) }
+    let!(:deleted_author_input) { create(:idea, project: project).tap { |idea| idea.update_column(:author_id, nil) } }
+    let!(:admin_input) { create(:idea, project: project, author: create(:admin)) }
+    let!(:moderator_input) { create(:idea, project: project, author: moderator) }
+
+    before do
+      params[:added_by_participants] = true
+      create(:idea)
+    end
+
+    it 'returns the inputs of participants, including those without an author' do
+      expect(result_record_ids).to contain_exactly(participant_input.id, anonymous_input.id, deleted_author_input.id)
+    end
+
+    it 'leaves out the inputs of admins and moderators' do
+      expect(result_record_ids).not_to include(admin_input.id, moderator_input.id)
+    end
+
+    context 'without a current user' do
+      let(:options) { {} }
+
+      it 'returns no records' do
+        expect(result_record_ids).to be_empty
+      end
     end
   end
 

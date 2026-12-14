@@ -1,7 +1,5 @@
 import moment from 'moment';
 
-import { Query } from 'api/analytics/types';
-
 import { StatCardData } from '../../../../../../components/admin/GraphCards/StatCard/useStatCard/typings';
 
 import { InvitationsCardLabels, invitationsConfig } from './config';
@@ -140,135 +138,39 @@ describe('Invitations card data parsing', () => {
     expect(data).toEqual(expectedCardData);
   });
 
-  it('Creates the correct invitations query with default filters', () => {
-    const expectedQuery: Query = {
-      query: [
-        {
-          fact: 'registration',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {},
-        },
-        {
-          fact: 'registration',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_date_invited.date': {
-              from: '2022-10-01',
-              to: '2022-10-31',
-            },
-          },
-        },
-        {
-          fact: 'registration',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_user.invite_status': 'pending',
-          },
-        },
-        {
-          fact: 'registration',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_user.invite_status': 'accepted',
-          },
-        },
-        {
-          fact: 'registration',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_user.invite_status': 'accepted',
-            'dimension_date_accepted.date': {
-              from: '2022-10-01',
-              to: '2022-10-31',
-            },
-          },
-        },
-      ],
-    };
-
-    const query = invitationsConfig.queryHandler({
+  it('Compares with the last 30 days by default', () => {
+    const params = invitationsConfig.queryHandler({
       projectId: undefined,
       startAtMoment: null,
       endAtMoment: null,
       resolution: 'month',
     });
 
-    expect(query).toEqual(expectedQuery);
+    expect(params).toEqual({
+      resolved_name: 'InvitationsWidget',
+      props: {
+        compare_start_at: '2022-10-01',
+        compare_end_at: '2022-10-31',
+      },
+    });
   });
 
-  it('Creates the correct invitations query when date & project filters applied', () => {
-    const expectedQuery: Query = {
-      query: [
-        {
-          fact: 'registration',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_date_invited.date': {
-              from: '2020-10-31',
-              to: '2021-10-31',
-            },
-          },
-        },
-        {
-          fact: 'registration',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_date_invited.date': {
-              from: '2022-10-24',
-              to: '2022-10-31',
-            },
-          },
-        },
-        {
-          fact: 'registration',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_user.invite_status': 'accepted',
-            'dimension_date_accepted.date': {
-              from: '2020-10-31',
-              to: '2021-10-31',
-            },
-          },
-        },
-        {
-          fact: 'registration',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_user.invite_status': 'accepted',
-            'dimension_date_accepted.date': {
-              from: '2022-10-24',
-              to: '2022-10-31',
-            },
-          },
-        },
-      ],
-    };
-
-    const query = invitationsConfig.queryHandler({
+  it('Passes the date filters as props, and never the project', () => {
+    const params = invitationsConfig.queryHandler({
       projectId: 'PROJECT_ID',
       startAtMoment: moment().set('year', 2020),
       endAtMoment: moment().set('year', 2021),
       resolution: 'week',
     });
 
-    expect(query).toEqual(expectedQuery);
+    expect(params).toEqual({
+      resolved_name: 'InvitationsWidget',
+      props: {
+        start_at: '2020-10-31',
+        end_at: '2021-10-31',
+        compare_start_at: '2022-10-24',
+        compare_end_at: '2022-10-31',
+      },
+    });
   });
 });

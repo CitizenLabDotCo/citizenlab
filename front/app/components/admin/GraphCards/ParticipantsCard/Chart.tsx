@@ -25,7 +25,11 @@ type Props = Dates &
     yaxis?: YAxisProps;
     showParticipants?: boolean;
     showVisitors?: boolean;
+    showLegend?: boolean;
     isAnimationActive?: boolean;
+    // What the participants line counts, when a method names them otherwise.
+    participantsLabel?: string;
+    emptyContainerContent?: React.ReactNode;
   };
 
 const getLineConfig = (
@@ -55,7 +59,10 @@ const Chart = ({
   ariaDescribedBy,
   showParticipants = true,
   showVisitors = false,
+  showLegend = true,
   isAnimationActive,
+  participantsLabel,
+  emptyContainerContent,
 }: Props & AccessibilityProps) => {
   const { formatMessage } = useIntl();
 
@@ -69,10 +76,15 @@ const Chart = ({
     [startAtMoment, endAtMoment, resolution]
   );
 
+  const labels: Record<SeriesKey, string> = {
+    participants: participantsLabel ?? formatMessage(SERIES.participants.label),
+    visitors: formatMessage(SERIES.visitors.label),
+  };
+
   const legendItems: LegendItem[] = series.map((key) => ({
     icon: 'circle',
     color: SERIES[key].color,
-    label: formatMessage(SERIES[key].label),
+    label: labels[key],
   }));
 
   const formatTick = (date: string) => {
@@ -106,12 +118,17 @@ const Chart = ({
       grid={{ vertical: true }}
       xaxis={{ tickFormatter: formatTick }}
       yaxis={yaxis}
-      tooltip={noData ? undefined : renderTooltip(resolution, series)}
-      legend={{
-        marginTop: 16,
-        items: legendItems,
-      }}
+      tooltip={noData ? undefined : renderTooltip(resolution, series, labels)}
+      legend={
+        showLegend
+          ? {
+              marginTop: 16,
+              items: legendItems,
+            }
+          : undefined
+      }
       innerRef={noData ? undefined : innerRef}
+      emptyContainerContent={emptyContainerContent}
       {...accessibilityProps}
     />
   );

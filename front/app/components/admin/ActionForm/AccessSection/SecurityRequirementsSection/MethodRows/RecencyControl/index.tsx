@@ -5,15 +5,22 @@
 //   null -> confirm once, ever
 //
 // Collapsed by default (a text link); clicking it reveals a compact dropdown.
-import React from 'react';
+import React, { useContext } from 'react';
 
 import { Box, Text, Select } from '@citizenlab/cl2-component-library';
 
+import { ListBoxOption } from 'design-system/ListBox';
+import DsSelect from 'design-system/Select';
+import UnstyledButton from 'design-system/UnstyledButton';
+
 import { useIntl } from 'utils/cl-intl';
 
+import DesignSystemContext from '../../../../DesignSystemContext';
 import { linkStyle } from '../../../shared';
 
 import messages from './messages';
+import styles from './RecencyControl.module.css';
+import 'design-system/tokens.css';
 
 // Default recency to require when an admin first switches it on, in days.
 const DEFAULT_EXPIRY_DAYS = 30;
@@ -30,9 +37,27 @@ interface Props {
 const RecencyControl = ({ expiry, verb, onChange }: Props) => {
   const { formatMessage } = useIntl();
   const isVerify = verb === 'Re-verify';
+  const designSystem = useContext(DesignSystemContext);
 
   // Collapsed: no recency required yet — offer a compact opt-in link.
   if (expiry === null) {
+    const optIn = formatMessage(
+      isVerify
+        ? messages.requireRecentVerification
+        : messages.requireRecentConfirmation
+    );
+
+    if (designSystem) {
+      return (
+        <UnstyledButton
+          className={styles.link}
+          onPress={() => onChange(DEFAULT_EXPIRY_DAYS)}
+        >
+          {optIn}
+        </UnstyledButton>
+      );
+    }
+
     return (
       <Text
         as="span"
@@ -43,11 +68,7 @@ const RecencyControl = ({ expiry, verb, onChange }: Props) => {
         tabIndex={0}
         onClick={() => onChange(DEFAULT_EXPIRY_DAYS)}
       >
-        {formatMessage(
-          isVerify
-            ? messages.requireRecentVerification
-            : messages.requireRecentConfirmation
-        )}
+        {optIn}
       </Text>
     );
   }
@@ -69,12 +90,38 @@ const RecencyControl = ({ expiry, verb, onChange }: Props) => {
     });
   }
 
+  const recencyLabel = formatMessage(
+    isVerify ? messages.reverifyLabel : messages.reconfirmLabel
+  );
+
+  if (designSystem) {
+    return (
+      <div className={styles.row}>
+        <span className={styles.label}>{recencyLabel}</span>
+        <DsSelect
+          aria-label={recencyLabel}
+          size={32}
+          items={options.map(({ value, label }) => ({ id: value, label }))}
+          value={String(expiry)}
+          onChange={(value) => {
+            if (value !== null) onChange(Number(value));
+          }}
+        >
+          {(option) => (
+            <ListBoxOption id={option.id}>{option.label}</ListBoxOption>
+          )}
+        </DsSelect>
+        <UnstyledButton className={styles.link} onPress={() => onChange(null)}>
+          {formatMessage(messages.remove)}
+        </UnstyledButton>
+      </div>
+    );
+  }
+
   return (
     <Box display="flex" alignItems="center" gap="6px" flexWrap="wrap">
       <Text as="span" m="0" fontSize="xs" color="coolGrey700">
-        {formatMessage(
-          isVerify ? messages.reverifyLabel : messages.reconfirmLabel
-        )}
+        {recencyLabel}
       </Text>
       <Box width="170px">
         <Select

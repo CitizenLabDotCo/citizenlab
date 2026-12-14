@@ -58,9 +58,9 @@ resource 'Graph data units' do
 
     # With the current implementation, registration_completed_at is used to filter users by startAt/endAt.
     # But the participation date can be used instead in the future (Idea#created_at).
-    participant = create(:user, custom_field_answers: [build(:custom_field_answer, key: 'gender', value: @gender)], registration_completed_at: filtered_date)
+    participant = create(:user, custom_field_answers: [build(:custom_field_answer, custom_field: @custom_field, value: @gender)], registration_completed_at: filtered_date)
     create(:idea, project: project, created_at: filtered_date, author: participant)
-    _not_returned_idea = create(:idea, project: create(:project), created_at: filtered_date, author: create(:user, custom_field_answers: [build(:custom_field_answer, key: 'gender', value: @gender)]))
+    _not_returned_idea = create(:idea, project: create(:project), created_at: filtered_date, author: create(:user, custom_field_answers: [build(:custom_field_answer, custom_field: @custom_field, value: @gender)]))
   end
 
   def expected_series
@@ -141,6 +141,34 @@ resource 'Graph data units' do
       example 'returns 401 (Unauthorized)', document: false do
         do_request
         assert_status 401
+      end
+    end
+
+    describe 'when a moderator sends their own id to a query that does not filter on it' do
+      let(:own_phase) { create(:phase, project: project, start_at: 10.days.from_now, end_at: 20.days.from_now) }
+
+      before { header_token_for create(:project_moderator, projects: [project]) }
+
+      using RSpec::Parameterized::TableSyntax
+
+      where(:resolved_name, :refused_id) do
+        'FirstSessionDateWidget' | :project_id
+        'FirstSessionDateWidget' | :phase_id
+        'InvitationsWidget'      | :project_id
+        'InvitationsWidget'      | :phase_id
+        'ProjectStatusWidget'    | :phase_id
+        'EventsStatsWidget'      | :phase_id
+        'InputStatusWidget'      | :phase_id
+        'EmailDeliveriesWidget'  | :phase_id
+      end
+
+      with_them do
+        let(:props) { { refused_id => refused_id == :project_id ? project.id : own_phase.id } }
+
+        example 'returns 401 (Unauthorized)', document: false do
+          do_request
+          assert_status 401
+        end
       end
     end
 

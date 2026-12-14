@@ -4,7 +4,13 @@
 
 .actions {
   composes: ringInside from '../focus.module.css';
+  /* Stays at the right edge while a wide table scrolls, so a column can
+     always be added or removed. */
+  position: sticky;
+  right: 0;
+  z-index: 1;
   padding: 0;
+  background: var(--gv-surface-panel);
   vertical-align: middle;
 }
 

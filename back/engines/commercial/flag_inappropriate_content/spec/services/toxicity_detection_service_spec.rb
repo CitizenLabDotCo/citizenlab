@@ -4,6 +4,11 @@ require 'rails_helper'
 
 describe FlagInappropriateContent::ToxicityDetectionService do
   let(:service) { described_class.new }
+  let(:llm) { instance_double(Analysis::LLM::ClaudeHaiku45) }
+
+  before do
+    allow(Analysis::LLM::ClaudeHaiku45).to receive_messages(configured?: true, new: llm)
+  end
 
   describe 'flag_toxicity!' do
     before do
@@ -53,13 +58,9 @@ describe FlagInappropriateContent::ToxicityDetectionService do
   end
 
   describe 'check_toxicity' do
-    let(:llm) { instance_double(Analysis::LLM::ClaudeHaiku45) }
-
     before do
       SettingsService.new.activate_feature! 'moderation'
       SettingsService.new.activate_feature! 'flag_inappropriate_content'
-      stub_const('ENV', ENV.to_h.merge('AWS_TOXICITY_DETECTION_REGION' => 'eu-central-1'))
-      allow(Analysis::LLM::ClaudeHaiku45).to receive(:new).and_return(llm)
     end
 
     it 'classifies the serialized input with project context and the default categories' do
@@ -143,6 +144,42 @@ describe FlagInappropriateContent::ToxicityDetectionService do
 
       expect(idea).not_to be_changed
       expect(idea.body_multiloc).to eq({ 'en' => html })
+    end
+  end
+
+  context 'when the selected model is not configured' do
+    before do
+      SettingsService.new.activate_feature! 'moderation'
+      SettingsService.new.activate_feature! 'flag_inappropriate_content'
+      allow(Analysis::LLM::ClaudeHaiku45).to receive(:configured?).and_return(false)
+      allow(ErrorReporter).to receive(:report_msg)
+    end
+
+    it 'does not check the input and reports it' do
+      comment = create(:comment)
+
+      expect(service.check_toxicity(comment)).to be_nil
+      expect(Analysis::LLM::ClaudeHaiku45).not_to have_received(:new)
+      expect(ErrorReporter).to have_received(:report_msg)
+        .with('Toxicity detection skipped: the selected model is not configured', extra: { family: 'aws_anthropic' })
+        .once
+    end
+
+    it 'leaves an existing flag as it is and reports it once' do
+      comment = create(:comment)
+      flag = create(:inappropriate_content_flag, flaggable: comment, toxicity_label: 'insult')
+
+      expect(service.flag_toxicity!(comment)).to be_nil
+      expect(flag.reload.toxicity_label).to eq 'insult'
+      expect(ErrorReporter).to have_received(:report_msg).once
+    end
+
+    it 'reports nothing while moderation is off' do
+      SettingsService.new.deactivate_feature! 'flag_inappropriate_content'
+
+      service.flag_toxicity!(create(:comment))
+
+      expect(ErrorReporter).not_to have_received(:report_msg)
     end
   end
 

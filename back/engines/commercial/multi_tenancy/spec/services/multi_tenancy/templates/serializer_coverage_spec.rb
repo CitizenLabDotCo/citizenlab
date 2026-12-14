@@ -41,10 +41,6 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
         custom_field_option_id
       ], # domicile CustomFieldOption is deliberately skipped in TenantSerializer
 
-      'CustomField' => %w[
-        logic
-      ], # Logic cannot be easily serialized
-
       'CustomForm' => %w[
         fields_last_updated_at
       ], # bookkeeping timestamp; the form's print settings are serialized
@@ -82,6 +78,7 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
         block_end_at
         confirmation_required
         early_access_opt_ins
+        early_access_prompts
         email_bounce_reason
         email_bounced_at
         email_confirmed_at
@@ -118,11 +115,12 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
         Analytics::DimensionType
       ],
 
-      # The AI assistant's chats with individual admins — per-user runtime data, never
-      # templated or copied.
+      # Chats with the model: the AI assistant's with individual admins, and each
+      # report's. Runtime data, never templated or copied.
       ai_assistant: %w[
         AIAssistant::Conversation
         AIAssistant::Message
+        AIAssistant::Run
         AIAssistant::ToolCall
       ],
 
@@ -152,11 +150,14 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
       tracking_and_caches: %w[
         Activity
         IdeaExposure
+        IdeaSource
         ImpactTracking::Pageview
         ImpactTracking::Salt
         ImpactTracking::Session
         MachineTranslations::MachineTranslation
+        ParticipationDevice
         ParticipationLocation
+        ReportBuilder::Edit
         ReportBuilder::PublishedGraphDataUnit
         Webhooks::Delivery
         Webhooks::Subscription
@@ -229,15 +230,13 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
         UserCustomFields::Representativeness::RefDistribution
       ],
 
-      # AI-authored page builder blocks, the answers they cached and the record of
-      # the runs that wrote them. All of it stays in the tenant that made it: the
-      # feature is behind the `llm_reporting` flag and has no template story yet.
+      # AI-authored page builder blocks and the answers they cached. All of it stays
+      # in the tenant that made it: the feature is behind the `llm_reporting` flag and
+      # has no template story yet.
       llm_reporting: %w[
         ContentBuilder::CustomBlock
         ContentBuilder::CustomBlockVersion
         ContentBuilder::QuerySnapshot
-        ReportBuilder::GenerationTranscript
-        ReportBuilder::ReportChat
       ],
 
       # Files engine — Preview/Transcript are derived artifacts (generated from the file),

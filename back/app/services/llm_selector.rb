@@ -23,6 +23,11 @@ class LLMSelector
       key: 'aws_anthropic',
       name: 'AWS Bedrock Anthropic Claude',
       description: 'Anthropic Claude models via AWS Bedrock'
+    ),
+    LLMFamily.new(
+      key: 'mistral',
+      name: 'Mistral',
+      description: 'Mistral models via the Mistral API'
     )
   ]
 
@@ -34,14 +39,17 @@ class LLMSelector
     ::Analysis::LLM::ClaudeSonnet46,
     ::Analysis::LLM::ClaudeOpus46,
     ::Analysis::LLM::Gemini3Pro,
-    ::Analysis::LLM::Gemini3Flash
+    ::Analysis::LLM::Gemini3Flash,
+    ::Analysis::LLM::MistralSmall4,
+    ::Analysis::LLM::MistralSmall4High,
+    ::Analysis::LLM::MistralLarge4Low
   ]
 
   USE_CASES = [
     LLMUseCase.new(
       key: 'sensemaking_auto_tagging',
       description: 'Automatic tagging of content in sensemaking',
-      supported_models: [::Analysis::LLM::GPT4oMini, ::Analysis::LLM::ClaudeHaiku45, ::Analysis::LLM::Gemini3Flash],
+      supported_models: [::Analysis::LLM::GPT4oMini, ::Analysis::LLM::ClaudeHaiku45, ::Analysis::LLM::Gemini3Flash, ::Analysis::LLM::MistralSmall4],
       default_model: ::Analysis::LLM::GPT4oMini
     ),
     LLMUseCase.new(
@@ -53,32 +61,32 @@ class LLMSelector
     LLMUseCase.new(
       key: 'sensemaking_comments_summarization',
       description: 'Summarization of the comments on one input in sensemaking',
-      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeOpus46, ::Analysis::LLM::Gemini3Pro],
+      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeOpus46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4Low],
       default_model: ::Analysis::LLM::GPT54
     ),
     LLMUseCase.new(
       key: 'wise_voice_detection',
       description: 'Detection of authors with special knowledge (wise voices) in inputs and comments',
-      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Pro],
+      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4Low],
       default_model: ::Analysis::LLM::GPT54
     ),
     LLMUseCase.new(
       key: 'authoring_assistance_custom_prompt',
       description: 'Answer to a custom prompt in the authoring assistance for an input',
-      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Pro],
+      supported_models: [::Analysis::LLM::GPT54, ::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4Low],
       default_model: ::Analysis::LLM::GPT54
     ),
     LLMUseCase.new(
       key: 'toxicity_detection',
       description: 'Detection of toxic content',
-      supported_models: [::Analysis::LLM::ClaudeHaiku45, ::Analysis::LLM::GPT4oMini, ::Analysis::LLM::Gemini3Flash],
+      supported_models: [::Analysis::LLM::ClaudeHaiku45, ::Analysis::LLM::GPT4oMini, ::Analysis::LLM::Gemini3Flash, ::Analysis::LLM::MistralSmall4],
       default_model: ::Analysis::LLM::ClaudeHaiku45
     ),
     LLMUseCase.new(
       key: 'field_pii_detection',
       description: 'Detect which form fields collect personal data (PII)',
       # Only models whose chat honours response_schema (see Analysis::LLM::RubyLLM).
-      supported_models: [::Analysis::LLM::ClaudeHaiku45, ::Analysis::LLM::Gemini3Flash],
+      supported_models: [::Analysis::LLM::ClaudeHaiku45, ::Analysis::LLM::Gemini3Flash, ::Analysis::LLM::MistralSmall4],
       default_model: ::Analysis::LLM::ClaudeHaiku45
     ),
     LLMUseCase.new(
@@ -90,13 +98,14 @@ class LLMSelector
     LLMUseCase.new(
       key: 'idea_feed_live_topic_model',
       description: 'Automatically manage the tags in the Idea Feed constantly.',
-      supported_models: [::Analysis::LLM::ClaudeOpus46, ::Analysis::LLM::Gemini3Pro],
+      supported_models: [::Analysis::LLM::ClaudeOpus46, ::Analysis::LLM::Gemini3Pro, ::Analysis::LLM::MistralLarge4Low],
       default_model: ::Analysis::LLM::ClaudeOpus46
     ),
     LLMUseCase.new(
       key: 'idea_feed_live_classification',
       description: 'Classify ideas into existing topics in the Idea Feed constantly.',
-      supported_models: [::Analysis::LLM::ClaudeHaiku45, ::Analysis::LLM::Gemini3Flash],
+      # We use Mistral Small 4 with reasoning here; otherwise, it misses topics on short ideas.
+      supported_models: [::Analysis::LLM::ClaudeHaiku45, ::Analysis::LLM::Gemini3Flash, ::Analysis::LLM::MistralSmall4High],
       default_model: ::Analysis::LLM::ClaudeHaiku45
     ),
     LLMUseCase.new(
@@ -110,7 +119,7 @@ class LLMSelector
     LLMUseCase.new(
       key: 'form_sync',
       description: 'Extract handwritten survey responses from scanned PDF forms',
-      supported_models: [::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Flash],
+      supported_models: [::Analysis::LLM::ClaudeSonnet46, ::Analysis::LLM::Gemini3Flash, ::Analysis::LLM::MistralLarge4Low],
       default_model: ::Analysis::LLM::ClaudeSonnet46
     ),
     LLMUseCase.new(

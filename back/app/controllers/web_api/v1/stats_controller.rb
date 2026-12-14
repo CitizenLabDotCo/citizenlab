@@ -4,8 +4,6 @@ class WebApi::V1::StatsController < ApplicationController
   before_action :do_authorize, :parse_time_boundaries
   skip_before_action :authenticate_user
 
-  @@stats_service = StatsService.new
-
   private
 
   def parse_time_boundaries

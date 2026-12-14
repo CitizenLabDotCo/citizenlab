@@ -23,12 +23,12 @@ const Panel = ({
 const renderButton = (dirty: boolean, save: () => Promise<void>) => (
   <PageSaveProvider>
     <Panel dirty={dirty} save={save} />
-    <SaveChangesButton label="Save" />
+    <SaveChangesButton label="Save" backHref="/en/admin/projects/p1" />
   </PageSaveProvider>
 );
 
 describe('SaveChangesButton', () => {
-  it('shows a disabled saved state until the next edit', async () => {
+  it('shows the check, then leads back to the project until the next edit', async () => {
     let dirty = true;
     const save = jest.fn(async () => {
       dirty = false;
@@ -39,7 +39,14 @@ describe('SaveChangesButton', () => {
     rerender(renderButton(dirty, save));
 
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Saved' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Saved' })).toBeInTheDocument()
+    );
+    await waitFor(
+      () =>
+        expect(
+          screen.getByRole('link', { name: 'Back to project' })
+        ).toHaveAttribute('href', '/en/admin/projects/p1'),
+      { timeout: 2000 }
     );
 
     rerender(renderButton(true, save));

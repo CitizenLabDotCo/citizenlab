@@ -29,10 +29,16 @@
   cursor: pointer;
 }
 
+/* A row that can't open its email keeps its colours (on rows read as on) and
+   just loses the chevron. */
 .edit[data-disabled],
 .edit[aria-disabled='true'] {
-  opacity: var(--gv-opacity-disabled);
   cursor: default;
+}
+
+.edit[data-disabled] .chevron,
+.edit[aria-disabled='true'] .chevron {
+  visibility: hidden;
 }
 
 .content {
@@ -45,10 +51,6 @@
 .chevron {
   flex-shrink: 0;
   color: var(--gv-icon-secondary);
-}
-
-.off[data-disabled] {
-  opacity: 1;
 }
 
 .off .title {

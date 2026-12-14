@@ -26,10 +26,12 @@ import OutletsProvider from 'containers/OutletsProvider';
 import 'utils/locale';
 
 import { queryClient } from 'utils/cl-react-query/queryClient';
+import { captureLanding } from 'utils/ideaSource';
 import {
   isPhasePreviewFrame,
   phasePreviewReady,
 } from 'utils/phasePreview/runtime';
+import { announcePaintedToPreviewParent } from 'utils/previewFrame/painted';
 import { RouterProvider } from 'utils/router';
 import {
   installStaleBuildReload,
@@ -79,7 +81,12 @@ const Root = () => {
           </LanguageProvider>
         </HelmetProvider>
       </OutletsProvider>
-      {!isPhasePreviewFrame() && <ReactQueryDevtools initialIsOpen={false} />}
+      {!isPhasePreviewFrame() && (
+        <ReactQueryDevtools
+          initialIsOpen={false}
+          buttonPosition="bottom-left"
+        />
+      )}
     </QueryClientProvider>
   );
 };
@@ -87,6 +94,7 @@ const Root = () => {
 const mountApplication = () => {
   const container = document.getElementById('app');
   const root = createRoot(container!);
+  captureLanding();
   try {
     if (!isPhasePreviewFrame()) modules.beforeMountApplication();
   } finally {
@@ -99,6 +107,7 @@ const mountApplication = () => {
             <Root />
           </StrictMode>
         );
+    announcePaintedToPreviewParent();
   }
 };
 

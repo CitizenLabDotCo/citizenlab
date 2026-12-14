@@ -60,11 +60,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     @template['models']['project']                       = yml_projects new_slug: new_slug, new_publication_status: new_publication_status, new_title_multiloc: new_title_multiloc, space_id: space_id, shift_timestamps: shift_timestamps
     @template['models']['project_image']                 = yml_project_images shift_timestamps: shift_timestamps
     @template['models']['phase']                         = yml_phases timeline_start_at: timeline_start_at, shift_timestamps: shift_timestamps
-    @template['models']['custom_form']                   = yml_custom_forms shift_timestamps: shift_timestamps
-    @template['models']['custom_field']                  = yml_custom_fields shift_timestamps: shift_timestamps
-    @template['models']['custom_field_option']           = yml_custom_field_options shift_timestamps: shift_timestamps
-    @template['models']['custom_field_option_image']     = yml_custom_field_option_images shift_timestamps: shift_timestamps
-    @template['models']['custom_field_matrix_statement'] = yml_custom_field_statements shift_timestamps: shift_timestamps
+    export_custom_forms(shift_timestamps)
     @template['models']['permission']                    = yml_permissions shift_timestamps: shift_timestamps
     @template['models']['polls/question']                = yml_poll_questions shift_timestamps: shift_timestamps
     @template['models']['polls/option']                  = yml_poll_options shift_timestamps: shift_timestamps
@@ -250,6 +246,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
           }
         end
       }
+      yml_custom_field.merge!(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES) if field.point? && !@include_ideas
       store_ref yml_custom_field, field.id, :custom_field
       yml_custom_field
     end
@@ -300,6 +297,89 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     end
   end
 
+  # The project's forms, with their fields and logic.
+  def export_custom_forms(shift_timestamps)
+    @template['models']['custom_form']                   = yml_custom_forms shift_timestamps: shift_timestamps
+    @template['models']['custom_field']                  = yml_custom_fields shift_timestamps: shift_timestamps
+    @template['models']['custom_field_option']           = yml_custom_field_options shift_timestamps: shift_timestamps
+    @template['models']['custom_field_option_image']     = yml_custom_field_option_images shift_timestamps: shift_timestamps
+    @template['models']['custom_field_matrix_statement'] = yml_custom_field_statements shift_timestamps: shift_timestamps
+    @template['models']['form_logic_jump']               = yml_form_logic_jumps shift_timestamps: shift_timestamps
+    @template['models']['form_logic_field_rule']         = yml_form_logic_field_rules shift_timestamps: shift_timestamps
+    @template['models']['form_logic_condition']          = yml_form_logic_conditions shift_timestamps: shift_timestamps
+    @template['models']['form_logic_condition_option']   = yml_form_logic_condition_options shift_timestamps: shift_timestamps
+  end
+
+  def yml_form_logic_jumps(shift_timestamps: 0)
+    FormLogicJump.where(form_id: copied_custom_form_ids).map do |jump|
+      yml_jump = {
+        'form_ref' => lookup_ref(jump.form_id, :custom_form),
+        'page_ref' => lookup_ref(jump.page_id, :custom_field),
+        'position' => jump.position,
+        'match' => jump.match,
+        'target_page_ref' => lookup_ref(jump.target_page_id, :custom_field),
+        'target_end' => jump.target_end,
+        'created_at' => shift_timestamp(jump.created_at, shift_timestamps)&.iso8601,
+        'updated_at' => shift_timestamp(jump.updated_at, shift_timestamps)&.iso8601
+      }
+      store_ref yml_jump, jump.id, :form_logic_jump
+      yml_jump
+    end
+  end
+
+  def yml_form_logic_field_rules(shift_timestamps: 0)
+    FormLogicFieldRule.where(form_id: copied_custom_form_ids).map do |rule|
+      yml_rule = {
+        'form_ref' => lookup_ref(rule.form_id, :custom_form),
+        'field_ref' => lookup_ref(rule.field_id, :custom_field),
+        'action' => rule.action,
+        'match' => rule.match,
+        'created_at' => shift_timestamp(rule.created_at, shift_timestamps)&.iso8601,
+        'updated_at' => shift_timestamp(rule.updated_at, shift_timestamps)&.iso8601
+      }
+      store_ref yml_rule, rule.id, :form_logic_field_rule
+      yml_rule
+    end
+  end
+
+  def yml_form_logic_conditions(shift_timestamps: 0)
+    copied_logic_conditions.map do |condition|
+      yml_condition = {
+        'jump_ref' => lookup_ref(condition.jump_id, :form_logic_jump),
+        'field_rule_ref' => lookup_ref(condition.field_rule_id, :form_logic_field_rule),
+        'position' => condition.position,
+        'operator' => condition.operator,
+        'source_field_ref' => lookup_ref(condition.source_field_id, :custom_field),
+        'value' => condition.value,
+        'created_at' => shift_timestamp(condition.created_at, shift_timestamps)&.iso8601,
+        'updated_at' => shift_timestamp(condition.updated_at, shift_timestamps)&.iso8601
+      }
+      store_ref yml_condition, condition.id, :form_logic_condition
+      yml_condition
+    end
+  end
+
+  def yml_form_logic_condition_options(shift_timestamps: 0)
+    FormLogicConditionOption.where(condition: copied_logic_conditions).map do |link|
+      {
+        'condition_ref' => lookup_ref(link.condition_id, :form_logic_condition),
+        'option_ref' => lookup_ref(link.option_id, :custom_field_option),
+        'created_at' => shift_timestamp(link.created_at, shift_timestamps)&.iso8601,
+        'updated_at' => shift_timestamp(link.updated_at, shift_timestamps)&.iso8601
+      }
+    end
+  end
+
+  def copied_logic_conditions
+    FormLogicCondition
+      .where(jump_id: FormLogicJump.where(form_id: copied_custom_form_ids).select(:id))
+      .or(FormLogicCondition.where(field_rule_id: FormLogicFieldRule.where(form_id: copied_custom_form_ids).select(:id)))
+  end
+
+  def copied_custom_form_ids
+    ([@project.custom_form_id] + @project.phases.map(&:custom_form_id)).compact
+  end
+
   def yml_projects(shift_timestamps: 0, new_slug: nil, new_title_multiloc: nil, new_publication_status: nil, space_id: nil)
     yml_project = {
       'title_multiloc' => new_title_multiloc || @project.title_multiloc,
@@ -325,6 +405,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
       'internal_role' => @project.internal_role,
       'listed' => @project.listed,
       'track_participation_location' => @project.track_participation_location,
+      'track_participation_device' => @project.track_participation_device,
       # Set as given: nil puts the copy at the root, outside any space.
       'space_id' => space_id
     }

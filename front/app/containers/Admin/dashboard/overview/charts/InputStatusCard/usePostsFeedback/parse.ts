@@ -1,5 +1,10 @@
 import { capitalize } from 'lodash-es';
 
+import {
+  FeedbackRow,
+  StatusRow,
+} from 'api/graph_data_units/responseTypes/InputStatusWidget';
+
 import { Localize } from 'hooks/useLocalize';
 
 import { LegendItem } from 'components/admin/Graphs/_components/Legend/typings';
@@ -9,7 +14,7 @@ import { get } from 'utils/helperUtils';
 import { sum, roundPercentage, roundPercentages } from 'utils/math';
 
 import { Translations } from './translations';
-import { FeedbackRow, StatusRow, StackedBarsRow } from './typings';
+import { StackedBarsRow } from './typings';
 
 export const parsePieData = (feedbackRow: FeedbackRow) => {
   const {

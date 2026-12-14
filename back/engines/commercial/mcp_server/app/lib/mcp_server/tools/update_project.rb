@@ -39,6 +39,8 @@ class McpServer::Tools::UpdateProject < McpServer::BaseTool
   end
 
   class Runner < McpServer::BaseTool::Runner
+    include McpServer::ProjectFeatureGuard
+
     def run
       project = Project.find_by(id: params[:project_id])
       return not_found_error('Project', params[:project_id]) unless project
@@ -51,7 +53,7 @@ class McpServer::Tools::UpdateProject < McpServer::BaseTool
       end
 
       prior_project = Project.find(project.id)
-      attributes = params.except(:project_id)
+      attributes = without_inactive_tracking_settings(params.except(:project_id))
       # A null remote_<uploader>_url is a no-op on assignment; clear_uploaders! below
       # turns it into a removal.
       project.assign_attributes(merge_multilocs(project, attributes))

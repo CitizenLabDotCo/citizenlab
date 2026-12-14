@@ -1,0 +1,345 @@
+{
+  "description": "What counts as answered: `present` and `absent`.",
+  "cases": [
+    {
+      "description": "missing is not present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "missing is absent",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "absent"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "null is not present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": null},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": null}}
+    },
+    {
+      "description": "null is absent",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "absent"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": null},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": null}}
+    },
+    {
+      "description": "an empty string is not present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ""},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ""}}
+    },
+    {
+      "description": "an empty string is absent",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "absent"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ""},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ""}}
+    },
+    {
+      "description": "an empty list is not present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": []},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": []}}
+    },
+    {
+      "description": "an empty list is absent",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "absent"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": []},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": []}}
+    },
+    {
+      "description": "an empty object is not present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": {}},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": {}}}
+    },
+    {
+      "description": "an empty object is absent",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "absent"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": {}},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": {}}}
+    },
+    {
+      "description": "a space is present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": " "},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": " "}}
+    },
+    {
+      "description": "a space is not absent",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "absent"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": " "},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": " "}}
+    },
+    {
+      "description": "zero is present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": 0},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": 0}}
+    },
+    {
+      "description": "zero is not absent",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "absent"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": 0},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": 0}}
+    },
+    {
+      "description": "false is present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": false},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": false}}
+    },
+    {
+      "description": "false is not absent",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "absent"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": false},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": false}}
+    },
+    {
+      "description": "the string 0 is present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": "0"},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "0"}}
+    },
+    {
+      "description": "a list with an empty string is present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": [""]},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": [""]}}
+    },
+    {
+      "description": "an object with an empty value is present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": {"en": ""}},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": {"en": ""}}}
+    },
+    {
+      "description": "a non-empty list is present",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "present"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"q": ["a"]},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ["a"]}}
+    }
+  ]
+}

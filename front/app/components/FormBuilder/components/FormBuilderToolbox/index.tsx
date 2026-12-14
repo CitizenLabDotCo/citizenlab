@@ -3,6 +3,8 @@ import React from 'react';
 import { Box, Title, colors } from '@citizenlab/cl2-component-library';
 import { get } from 'lodash-es';
 
+import { IFlatCustomField } from 'api/custom_fields/types';
+
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 
@@ -20,10 +22,14 @@ import LayoutFields from './LayoutFields';
 import ToolboxItem from './ToolboxItem';
 
 interface FormBuilderToolboxProps {
+  fields: IFlatCustomField[];
   builderConfig: ResolvedFormBuilderConfig;
 }
 
-const FormBuilderToolbox = ({ builderConfig }: FormBuilderToolboxProps) => {
+const FormBuilderToolbox = ({
+  fields,
+  builderConfig,
+}: FormBuilderToolboxProps) => {
   const isFormMappingEnabled = useFeatureFlag({
     name: 'form_mapping',
   });
@@ -58,7 +64,7 @@ const FormBuilderToolbox = ({ builderConfig }: FormBuilderToolboxProps) => {
       <Box overflowY="auto" w="100%" display="inline">
         <LayoutFields builderConfig={builderConfig} />
         {builderConfig.displayBuiltInFields && (
-          <BuiltInFields builderConfig={builderConfig} />
+          <BuiltInFields fields={fields} builderConfig={builderConfig} />
         )}
         <Box display="flex" alignItems="center" ml="16px" mt="16px">
           <Title
@@ -185,7 +191,7 @@ const FormBuilderToolbox = ({ builderConfig }: FormBuilderToolboxProps) => {
           />
         </Drop>
         <Box>
-          {builderConfig.toolboxFieldsToInclude.includes('point') && ( // We want to show the mapping section
+          {builderConfig.toolboxFieldsToInclude.includes('multipoint') && ( // We want to show the mapping section
             <>
               <Title
                 ml="16px"
@@ -199,18 +205,18 @@ const FormBuilderToolbox = ({ builderConfig }: FormBuilderToolboxProps) => {
                 {formatMessage(messages.mapping)}
               </Title>
               <Drop id="toolbox_mapping" type={fieldAreaDNDType}>
-                <ToolboxItem
-                  dragIndex={0}
-                  icon="dropPin"
-                  label={formatMessage(messages.dropPin)}
-                  data-cy="e2e-point-field"
-                  fieldsToInclude={builderConfig.toolboxFieldsToInclude}
-                  inputType="point"
-                  disabled={!isFormMappingEnabled}
-                  disabledTooltipMessage={messages.mappingNotInCurrentLicense}
-                  dragId="toolbox_point"
-                />
                 <>
+                  <ToolboxItem
+                    dragIndex={0}
+                    icon="dropPin"
+                    label={formatMessage(messages.dropMultiplePins)}
+                    data-cy="e2e-multipoint-field"
+                    fieldsToInclude={builderConfig.toolboxFieldsToInclude}
+                    inputType="multipoint"
+                    disabled={!isFormMappingEnabled}
+                    disabledTooltipMessage={messages.mappingNotInCurrentLicense}
+                    dragId="toolbox_multipoint"
+                  />
                   <ToolboxItem
                     dragIndex={1}
                     icon="drawRoute"
@@ -235,17 +241,6 @@ const FormBuilderToolbox = ({ builderConfig }: FormBuilderToolboxProps) => {
                   />
                   <ToolboxItem
                     dragIndex={3}
-                    icon="dropPin"
-                    label={formatMessage(messages.dropMultiplePins)}
-                    data-cy="e2e-multipoint-field"
-                    fieldsToInclude={builderConfig.toolboxFieldsToInclude}
-                    inputType="multipoint"
-                    disabled={!isFormMappingEnabled}
-                    disabledTooltipMessage={messages.mappingNotInCurrentLicense}
-                    dragId="toolbox_multipoint"
-                  />
-                  <ToolboxItem
-                    dragIndex={4}
                     icon="upload-file"
                     label={formatMessage(messages.shapefileUpload)}
                     data-cy="e2e-file-shapefile-field"

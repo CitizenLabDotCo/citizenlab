@@ -37,6 +37,24 @@ RSpec.describe AppConfiguration do
     end
   end
 
+  describe '#private_attributes_in_export?' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:setting, :expected) do
+      nil   | true
+      true  | true
+      false | false
+    end
+
+    with_them do
+      it 'is on unless the setting is turned off' do
+        config = described_class.instance
+        config.settings['core']['private_attributes_in_export'] = setting
+        expect(config.private_attributes_in_export?).to be expected
+      end
+    end
+  end
+
   describe '.timezone' do
     before do
       app_config = described_class.instance

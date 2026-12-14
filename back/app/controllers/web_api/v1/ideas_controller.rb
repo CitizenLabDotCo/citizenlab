@@ -186,14 +186,15 @@ class WebApi::V1::IdeasController < ApplicationController
       )
     end
 
-    validate_custom_field_values!(input, form, custom_field_values) if published
-    CustomFieldValuesTransitionService.new.assign(input, custom_field_values)
+    validate_custom_field_values!(input, form, custom_field_values)
+    CustomFieldValuesTransitionService.new.assign!(input, custom_field_values)
 
     ActiveRecord::Base.transaction do
       save_or_raise!(input, **save_options)
       update_file_upload_fields input, form, custom_field_values
       sidefx.after_create(input, current_user, phase)
       write_everyone_tracking_cookie input
+      record_source input
 
       permission = Permissions::PermissionInheritanceService.new.find(phase, 'posting_idea')
       generate_claim_token = permission && permission.permitted_by == 'everyone' && permission.user_data_collection != 'anonymous' && current_user.nil?
@@ -264,22 +265,23 @@ class WebApi::V1::IdeasController < ApplicationController
       false
     end
 
+    transition_service = CustomFieldValuesTransitionService.new
+    changed_values = transition_service.changed_values(input, custom_field_values)
+
     ActiveRecord::Base.transaction do # Assigning relationships cause database changes
       input.assign_attributes(update_params)
-      CustomFieldValuesTransitionService.new.assign(input, custom_field_values)
+      transition_service.assign!(input, custom_field_values)
       sidefx.before_update(input, current_user)
       assign_deferred_relationship_ids(input, phase_ids, cosponsor_ids)
 
       authorize(input)
+      validate_custom_field_values!(input, input.custom_form, changed_values)
       validate_update!(input)
       verify_profanity input
     end
 
     save_options = {}
-    if params.dig(:idea, :publication_status) == 'published'
-      save_options[:context] = :publication
-      validate_custom_field_values!(input, input.custom_form, custom_field_values)
-    end
+    save_options[:context] = :publication if params.dig(:idea, :publication_status) == 'published'
 
     ActiveRecord::Base.transaction do
       save_or_raise!(input, **save_options)
@@ -762,6 +764,15 @@ class WebApi::V1::IdeasController < ApplicationController
       input.creation_phase,
       input.request
     ).write_everyone_tracking_cookie(cookies, input.author_hash)
+  end
+
+  # Only the survey form sends a source. A response made any other way (an import, an
+  # admin screen, another API client) sends none and gets no row.
+  def record_source(input)
+    source = params[:source]
+    return if !source.is_a?(ActionController::Parameters) || !phase.pmethod.supports_survey_form?
+
+    IdeaSource.record(input, source.permit(:entry_point, :referrer_domain))
   end
 end
 

@@ -13,6 +13,7 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
 import { SupportedLocale, CLError, RHFErrors, Multiloc } from 'typings';
+import { v4 as uuidv4 } from 'uuid';
 
 import { IOptionsType } from 'api/custom_fields/types';
 
@@ -21,11 +22,10 @@ import SortableRow from 'components/admin/ResourceList/SortableRow';
 import { SectionField } from 'components/admin/Section';
 import Error, { TFieldName } from 'components/UI/Error';
 
-import { isNilOrError, generateTempId } from 'utils/helperUtils';
+import { isNilOrError } from 'utils/helperUtils';
 
 export type Option = {
   id?: string;
-  temp_id?: string;
   title_multiloc: Multiloc;
 };
 
@@ -85,8 +85,8 @@ const OptionList = ({
   }: HandleOptionChangeProps) => {
     const updatedOptions = cloneDeep(options);
     updatedOptions[index].title_multiloc[selectedLocale] = value;
-    if (!updatedOptions[index].id && !updatedOptions[index].temp_id) {
-      updatedOptions[index].temp_id = generateTempId();
+    if (!updatedOptions[index].id) {
+      updatedOptions[index].id = uuidv4();
     }
     setValue(name, updatedOptions);
   };
@@ -103,7 +103,7 @@ const OptionList = ({
   const handleAddOption = (value: Array<Option>, name: string) => {
     const newValues = value;
     newValues.push({
-      temp_id: generateTempId(),
+      id: uuidv4(),
       title_multiloc: {},
     });
     setValue(name, newValues);
@@ -176,7 +176,7 @@ const OptionList = ({
                   <DndProvider backend={HTML5Backend}>
                     <List key={options?.length}>
                       {options?.map((option: Option, index: number) => {
-                        const optionId = option.id || option.temp_id;
+                        const optionId = option.id;
                         if (!isNilOrError(optionId)) {
                           return (
                             <Box key={optionId}>

@@ -9,10 +9,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.publishButtonLive',
     defaultMessage: 'Live',
   },
-  publishStateDraft: {
-    id: 'app.containers.Admin.projects.project.publishStateDraft',
-    defaultMessage: 'Not published yet',
-  },
   publishStateScheduled: {
     id: 'app.containers.Admin.projects.project.publishStateScheduled',
     defaultMessage: 'Scheduled',
@@ -20,10 +16,6 @@ export default defineMessages({
   publishStateScheduledAt: {
     id: 'app.containers.Admin.projects.project.publishStateScheduledAt',
     defaultMessage: 'Scheduled for {date} at {time}',
-  },
-  publishStatePublished: {
-    id: 'app.containers.Admin.projects.project.publishStatePublished',
-    defaultMessage: 'Published',
   },
   publishStateArchived: {
     id: 'app.containers.Admin.projects.project.publishStateArchived',
@@ -117,5 +109,25 @@ export default defineMessages({
   publishMissingConfirm: {
     id: 'app.containers.Admin.projects.project.publishMissingConfirm',
     defaultMessage: 'Publish',
+  },
+  scheduleWhen: {
+    id: 'app.containers.Admin.projects.project.scheduleWhen',
+    defaultMessage: 'When should this go live?',
+  },
+  scheduleDate: {
+    id: 'app.containers.Admin.projects.project.scheduleDate',
+    defaultMessage: 'Date',
+  },
+  scheduleTime: {
+    id: 'app.containers.Admin.projects.project.scheduleTime',
+    defaultMessage: 'Time',
+  },
+  scheduleInPast: {
+    id: 'app.containers.Admin.projects.project.scheduleInPast',
+    defaultMessage: 'Choose a time in the future',
+  },
+  scheduleCancel: {
+    id: 'app.containers.Admin.projects.project.scheduleCancel',
+    defaultMessage: 'Cancel schedule',
   },
 });

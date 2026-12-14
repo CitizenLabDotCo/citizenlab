@@ -42,6 +42,12 @@ class UserPolicy < ApplicationPolicy
       IntercomMessengerTokenService.new.configured?
   end
 
+  def userjot_identity?
+    active_admin_or_moderator? &&
+      AppConfiguration.instance.feature_activated?('userjot') &&
+      UserjotIdentityService.new.configured?
+  end
+
   def index_xlsx?
     active_admin?
   end
@@ -135,6 +141,10 @@ class UserPolicy < ApplicationPolicy
 
   def own_early_access?
     !!user && admin? && record.id == user.id
+  end
+
+  def decline_early_access?
+    own_early_access?
   end
 
   def permitted_attributes_for_create

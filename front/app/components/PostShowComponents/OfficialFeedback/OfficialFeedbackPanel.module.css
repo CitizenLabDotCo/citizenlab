@@ -1,7 +1,7 @@
 /* The panel look of the official feedback (variant 'panel'). */
 
 .feed {
-  margin-top: var(--gv-space-16);
+  margin-bottom: var(--gv-space-8);
 }
 
 .loadMore {
@@ -42,22 +42,16 @@
   font-style: italic;
 }
 
-.footer {
-  composes: small from '../../../design-system/typography.module.css';
-  display: flex;
-  flex-direction: column;
-  color: var(--gv-text-secondary);
-}
-
-.author {
-  composes: smallStrong from '../../../design-system/typography.module.css';
-  color: var(--gv-text-primary);
-}
-
 .form {
   display: flex;
   flex-direction: column;
   gap: var(--gv-space-8);
+}
+
+/* Inside the language frame the text area lets the frame's background and
+   rounded border show, instead of painting square white corners over them. */
+.form .framedText {
+  background: transparent;
 }
 
 .editForm {
@@ -67,9 +61,12 @@
   background: var(--gv-surface-sunken);
 }
 
-.localeRow {
-  display: flex;
-  justify-content: flex-end;
+/* "Official update · The project team" above the text. */
+.postHead {
+  composes: small from '../../../design-system/typography.module.css';
+  margin: 0;
+  padding-right: var(--gv-space-28);
+  color: var(--gv-text-secondary);
 }
 
 .formActions {

@@ -1,0 +1,506 @@
+{
+  "description": "Jumps: the first matching jump wins, otherwise the page default.",
+  "cases": [
+    {
+      "description": "a matching jump is taken",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {
+        "path": ["p1", "p3", "p4"],
+        "visible_ids": ["q", "q3", "q4"],
+        "required_ids": [],
+        "answers": {"q": "red"}
+      }
+    },
+    {
+      "description": "an unmatched jump falls through to the following page",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "blue"},
+      "expected": {
+        "path": ["p1", "p2", "p3", "p4"],
+        "visible_ids": ["q", "q2", "q3", "q4"],
+        "required_ids": [],
+        "answers": {"q": "blue"}
+      }
+    },
+    {
+      "description": "an unmatched jump falls through to next",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p3"}],
+              "next": "p4"
+            }
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "blue"},
+      "expected": {"path": ["p1", "p4"], "visible_ids": ["q", "q4"], "required_ids": [], "answers": {"q": "blue"}}
+    },
+    {
+      "description": "a matching jump beats next",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p3"}],
+              "next": "p4"
+            }
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {
+        "path": ["p1", "p3", "p4"],
+        "visible_ids": ["q", "q3", "q4"],
+        "required_ids": [],
+        "answers": {"q": "red"}
+      }
+    },
+    {
+      "description": "the first match wins even if a later match goes farther",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p2"},
+                {"when": {"field": "q", "op": "present"}, "goto": "p4"}
+              ]
+            }
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {
+        "path": ["p1", "p2", "p3", "p4"],
+        "visible_ids": ["q", "q2", "q3", "q4"],
+        "required_ids": [],
+        "answers": {"q": "red"}
+      }
+    },
+    {
+      "description": "the first match wins even if it goes farther than a later match",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {"when": {"field": "q", "op": "present"}, "goto": "p4"},
+                {"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p2"}
+              ]
+            }
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1", "p4"], "visible_ids": ["q", "q4"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "any other answer: present after the explicit cases",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p2"},
+                {"when": {"field": "q", "op": "present"}, "goto": "p3"}
+              ]
+            }
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "green"},
+      "expected": {
+        "path": ["p1", "p3", "p4"],
+        "visible_ids": ["q", "q3", "q4"],
+        "required_ids": [],
+        "answers": {"q": "green"}
+      }
+    },
+    {
+      "description": "no answer: absent can end the form",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "absent"}, "goto": "end"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1"], "visible_ids": ["q"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "no answer: an empty string counts as no answer",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "absent"}, "goto": "end"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": ""},
+      "expected": {"path": ["p1"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": ""}}
+    },
+    {
+      "description": "a jump to end stops the walk",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "end"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "a matching jump to an unknown page ends the walk",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "nope"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "a matching jump to the same page ends the walk",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p1"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "a matching jump to an unknown page does not fall through to later jumps",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "nope"},
+                {"when": {"field": "q", "op": "present"}, "goto": "p3"}
+              ]
+            }
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "a matching jump without a target goes to the next page",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"jumps": [{"when": {"field": "q", "op": "present"}}]}},
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q", "q2", "q3"], "required_ids": [], "answers": {"q": "red"}}
+    },
+    {
+      "description": "an empty jumps list behaves like no jumps",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"jumps": []}},
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {"q": "red"},
+      "expected": {
+        "path": ["p1", "p2", "p3", "p4"],
+        "visible_ids": ["q", "q2", "q3", "q4"],
+        "required_ids": [],
+        "answers": {"q": "red"}
+      }
+    },
+    {
+      "description": "null jumps behave like no jumps",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "q3", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "q4", "input_type": "text"}
+        ]
+      },
+      "answers": {},
+      "expected": {
+        "path": ["p1", "p2", "p3", "p4"],
+        "visible_ids": ["q", "q2", "q3", "q4"],
+        "required_ids": [],
+        "answers": {}
+      }
+    },
+    {
+      "description": "a jump can use a question from an earlier page",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "a", "input_type": "text"},
+          {
+            "id": "p2",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "a", "op": "eq", "value": 1}, "goto": "p4"}]}
+          },
+          {"id": "b", "input_type": "text"},
+          {"id": "p3", "input_type": "page"},
+          {"id": "p4", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": 1},
+      "expected": {"path": ["p1", "p2", "p4"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"a": 1}}
+    },
+    {
+      "description": "a jump on a question from a later page sees no answer yet",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "b", "op": "absent"}, "goto": "p3"}]}
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"b": "filled"},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["a"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "jumps on every page chain together",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "a", "op": "eq", "value": "x"}, "goto": "p3"}]}
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {
+            "id": "p3",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "b", "op": "eq", "value": "y"}, "goto": "p5"}]}
+          },
+          {"id": "b", "input_type": "text"},
+          {"id": "p4", "input_type": "page"},
+          {"id": "p5", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": "x", "b": "y"},
+      "expected": {
+        "path": ["p1", "p3", "p5"],
+        "visible_ids": ["a", "b"],
+        "required_ids": [],
+        "answers": {"a": "x", "b": "y"}
+      }
+    },
+    {
+      "description": "a jump on a page that is skipped is never applied",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"next": "p3"}},
+          {"id": "a", "input_type": "text"},
+          {
+            "id": "p2",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "a", "op": "present"}, "goto": "end"}]}
+          },
+          {"id": "b", "input_type": "text"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": 1},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["a"], "required_ids": [], "answers": {"a": 1}}
+    },
+    {
+      "description": "a jump on a page without questions can still use earlier answers",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "a", "input_type": "text"},
+          {
+            "id": "p2",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "a", "op": "eq", "value": 2}, "goto": "end"}]}
+          },
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": 2},
+      "expected": {"path": ["p1", "p2"], "visible_ids": ["a"], "required_ids": [], "answers": {"a": 2}}
+    },
+    {
+      "description": "a jump on the last page is ignored",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "a", "input_type": "text"},
+          {
+            "id": "p2",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "b", "op": "present"}, "goto": "p1"}]}
+          },
+          {"id": "b", "input_type": "text"}
+        ]
+      },
+      "answers": {"b": 1},
+      "expected": {"path": ["p1", "p2"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"b": 1}}
+    }
+  ]
+}

@@ -296,11 +296,11 @@ class Rack::Attack
     end
   end
 
-  # AI assistant turns (a new message, or a decision on a proposed change), which run LLM
-  # calls.
+  # AI assistant turns (a new message, a decision on a proposed change, or answers to the
+  # assistant's questions), which run LLM calls.
   AI_ASSISTANT_TURN_PATH = Regexp.union(
     %r{\A/web_api/v1/ai_assistant_conversations/[^/]+/messages(\.[^/]+)?\z},
-    %r{\A/web_api/v1/ai_assistant_tool_calls/[^/]+/(approve|reject)(\.[^/]+)?\z}
+    %r{\A/web_api/v1/ai_assistant_tool_calls/[^/]+/(approve|reject|answer)(\.[^/]+)?\z}
   )
 
   throttle('ai_assistant_turns/user', limit: 60, period: 1.hour) do |req|
@@ -316,6 +316,19 @@ class Rack::Attack
     if %r{\A/web_api/v1/phases/[^/]+/inputs/similar\z}.match?(req.path) && req.post?
       req.remote_ip
     end
+  end
+
+  # Report chat turns. Each one can be dozens of paid model rounds. A report runs one
+  # turn at a time, so this bounds an admin working across many reports. Keyed on the
+  # user first; the IP limit is looser, since an office shares one.
+  REPORT_CHAT_TURN = %r{\A/web_api/v1/reports/[^/]+/chat(\.[^/]+)?\z}
+
+  throttle('report_chat/user', limit: 30, period: 1.hour) do |req|
+    USER_ID_FROM_JWT.call(req) if REPORT_CHAT_TURN.match?(req.path) && req.post?
+  end
+
+  throttle('report_chat/ip', limit: 60, period: 1.hour) do |req|
+    req.remote_ip if REPORT_CHAT_TURN.match?(req.path) && req.post?
   end
 
   # OAuth Dynamic Client Registration by IP.

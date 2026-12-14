@@ -9,6 +9,30 @@
   background: var(--gv-surface-panel-subtle);
 }
 
+/* A translated editor: 40 high like the field above it, the picker 4 from the
+   first tool. The picker and the count keep the first row; only the tools wrap. */
+.toolbar[data-with-start] {
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: var(--gv-size-40);
+  padding: 0 var(--gv-space-8) 0 0;
+}
+
+.toolbar[data-with-start] > :first-child {
+  align-self: stretch;
+  margin-right: var(--gv-space-4);
+}
+
+.tools {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-2);
+  min-width: 0;
+  padding: var(--gv-space-6) 0;
+}
+
 .button {
   composes: button from '../reset.module.css';
   composes: ringOutside from '../focus.module.css';

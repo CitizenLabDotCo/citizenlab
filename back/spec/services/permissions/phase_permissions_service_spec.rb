@@ -7,6 +7,14 @@ describe Permissions::PhasePermissionsService do
   let(:current_phase_attrs) { {} }
   let(:user) { create(:user) }
 
+  it 'denies poll and external survey responses while submissions are paused' do
+    poll = create(:poll_phase, :ongoing, submission_enabled: false)
+    survey = create(:google_survey_phase, :ongoing, submission_enabled: false)
+
+    expect(described_class.new(poll, user).denied_reason_for_action('taking_poll')).to eq 'posting_disabled'
+    expect(described_class.new(survey, user).denied_reason_for_action('taking_survey')).to eq 'posting_disabled'
+  end
+
   # Reasons that apply to every action, so they are only asserted once here.
   describe 'context denied reasons' do
     context 'when the project is archived' do
@@ -212,7 +220,8 @@ describe Permissions::PhasePermissionsService do
       end
 
       context 'for a verified user' do
-        let(:user) { create(:user, verified: true, custom_field_answers: [build(:custom_field_answer, key: 'birthyear', value: 2008)]) }
+        let(:birthyear) { create(:custom_field_birthyear) }
+        let(:user) { create(:user, verified: true, custom_field_answers: [build(:custom_field_answer, custom_field: birthyear, value: 2008)]) }
 
         it 'returns nil' do
           permission = project.phases.first.permissions.find_by(action: 'posting_idea')
@@ -223,7 +232,6 @@ describe Permissions::PhasePermissionsService do
 
         it 'returns `user_not_in_group` when not permitted' do
           permission = project.phases.first.permissions.find_by(action: 'posting_idea')
-          birthyear = create(:custom_field_birthyear)
           verified_members = create(
             :smart_group,
             rules: [
@@ -811,7 +819,7 @@ describe Permissions::PhasePermissionsService do
         :areas,
         :input_topics,
         :content_builder_layouts,
-        phases: [:report, { permissions: [:groups] }], # :permissions
+        phases: [:reports, { permissions: [:groups] }], # :permissions
         admin_publication: [:children]
       )
 
@@ -845,7 +853,7 @@ describe Permissions::PhasePermissionsService do
         :areas,
         :input_topics,
         :content_builder_layouts,
-        phases: [:report, { permissions: [:groups] }], # :permissions
+        phases: [:reports, { permissions: [:groups] }], # :permissions
         admin_publication: [:children]
       )
 
