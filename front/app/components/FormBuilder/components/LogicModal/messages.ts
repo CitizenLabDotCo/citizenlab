@@ -34,9 +34,9 @@ export default defineMessages({
     defaultMessage: 'Add rule',
   },
   noJumpSources: {
-    id: 'app.components.formBuilder.logicModal.noJumpSources',
+    id: 'app.components.formBuilder.logicModal.noJumpSources2',
     defaultMessage:
-      'Add a single choice, linear scale or rating question to this page first',
+      'Add a single choice, linear scale, rating, sentiment scale or number question to this page first',
   },
   noJumpTargets: {
     id: 'app.components.formBuilder.logicModal.noJumpTargets',
