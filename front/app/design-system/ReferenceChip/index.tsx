@@ -1,4 +1,4 @@
-import React, { ReactNode, useRef, useState } from 'react';
+import React, { ReactNode, useId, useRef, useState } from 'react';
 
 import { mergeProps, useFocusWithin, useHover, useKeyboard } from 'react-aria';
 import { Popover } from 'react-aria-components';
@@ -51,9 +51,14 @@ const ReferenceChip = ({
   // across renders without causing one.
   const timer = useRef<number>();
   const [isOpen, setIsOpen] = useState(false);
+  // Escape closes the card until focus or the pointer leaves the chip, so
+  // the chip keeping or getting back focus does not open it again.
+  const [isDismissed, setIsDismissed] = useState(false);
+  const cardId = useId();
 
   const openLater = (open: boolean) => {
     window.clearTimeout(timer.current);
+    if (open && isDismissed) return;
     timer.current = window.setTimeout(
       () => setIsOpen(open),
       open ? TOOLTIP_DELAY : CLOSE_DELAY
@@ -67,21 +72,69 @@ const ReferenceChip = ({
     close();
     onPress();
   };
+  const chipButton = () => chipRef.current?.querySelector('button');
+  const dismiss = () => {
+    close();
+    setIsDismissed(true);
+  };
 
-  const { hoverProps } = useHover({ onHoverChange: openLater });
+  const { hoverProps } = useHover({
+    onHoverChange: (isHovered) => {
+      if (!isHovered) setIsDismissed(false);
+      openLater(isHovered);
+    },
+  });
   const { focusWithinProps } = useFocusWithin({
-    onFocusWithinChange: openLater,
+    onFocusWithinChange: (isFocused) => {
+      if (!isFocused) setIsDismissed(false);
+      openLater(isFocused);
+    },
   });
   const { keyboardProps } = useKeyboard({
     onKeyDown: (event) => {
-      if (event.key === 'Escape') close();
-      else event.continuePropagation();
+      const openButton = document
+        .getElementById(cardId)
+        ?.querySelector('button');
+      if (event.key === 'Escape' && isOpen) {
+        dismiss();
+      } else if (
+        event.key === 'Tab' &&
+        !event.shiftKey &&
+        isOpen &&
+        openButton
+      ) {
+        // On to the card's Open, which sits apart from the page.
+        event.preventDefault();
+        openButton.focus();
+      } else {
+        event.continuePropagation();
+      }
     },
   });
-  // On the card, the pointer keeps it open.
+  // On the card, the pointer or focus keeps it open. Tab out of the card goes
+  // on after the chip, as React Aria's popover does.
   const { hoverProps: cardHoverProps } = useHover({
     onHoverStart: () => window.clearTimeout(timer.current),
     onHoverEnd: () => openLater(false),
+  });
+  const { focusWithinProps: cardFocusProps } = useFocusWithin({
+    onFocusWithinChange: (isFocused) =>
+      isFocused ? window.clearTimeout(timer.current) : openLater(false),
+  });
+  const { keyboardProps: cardKeyboardProps } = useKeyboard({
+    onKeyDown: (event) => {
+      const chip = chipButton();
+      if (!chip) {
+        event.continuePropagation();
+      } else if (event.key === 'Escape') {
+        // Back on the chip first, then closed, so its focus does not open
+        // the card again.
+        chip.focus();
+        dismiss();
+      } else {
+        event.continuePropagation();
+      }
+    },
   });
 
   if (deletedReason) {
@@ -108,6 +161,8 @@ const ReferenceChip = ({
       <UnstyledButton
         className={styles.chip}
         aria-label={ariaLabel}
+        // What the card says, as the tooltip it replaced did.
+        aria-describedby={isOpen ? cardId : undefined}
         onPress={open}
       >
         {children}
@@ -121,7 +176,11 @@ const ReferenceChip = ({
         offset={6}
         className={`${surfaces.dropdown} ${styles.card}`}
       >
-        <div className={styles.cardBody} {...cardHoverProps}>
+        <div
+          id={cardId}
+          className={styles.cardBody}
+          {...mergeProps(cardHoverProps, cardFocusProps, cardKeyboardProps)}
+        >
           {preview}
           <div className={styles.cardActions}>
             <Button size={28} onPress={open}>

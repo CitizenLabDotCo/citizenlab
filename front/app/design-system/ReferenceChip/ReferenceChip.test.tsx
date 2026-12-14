@@ -122,4 +122,93 @@ describe('ReferenceChip', () => {
     await userEvent.click(chip);
     expect(onPress).not.toHaveBeenCalled();
   });
+
+  describe('with the keyboard', () => {
+    const renderBetween = (onKeyDown = jest.fn()) => {
+      render(
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+        <div onKeyDown={onKeyDown}>
+          <ReferenceChip
+            aria-label="Open source 1"
+            preview={preview}
+            openLabel="Open"
+            onPress={jest.fn()}
+          >
+            {1}
+          </ReferenceChip>
+          <button>Next</button>
+        </div>
+      );
+      return onKeyDown;
+    };
+    const wait = () =>
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it('describes the chip by its card while the card shows', async () => {
+      renderBetween();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+      await user.tab();
+      wait();
+
+      expect(
+        screen.getByRole('button', { name: 'Open source 1' })
+      ).toHaveAccessibleDescription(/Benches by the river/);
+    });
+
+    it("tabs to the card's Open, then on past the chip, closing the card", async () => {
+      renderBetween();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+      await user.tab();
+      wait();
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus();
+
+      await user.tab();
+      wait();
+      expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+      expect(
+        screen.queryByText('Benches by the river')
+      ).not.toBeInTheDocument();
+    });
+
+    it('closes the card on Escape from its Open, back on the chip', async () => {
+      renderBetween();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+      await user.tab();
+      wait();
+      await user.tab();
+      await user.keyboard('{Escape}');
+      wait();
+
+      expect(
+        screen.getByRole('button', { name: 'Open source 1' })
+      ).toHaveFocus();
+      expect(
+        screen.queryByText('Benches by the river')
+      ).not.toBeInTheDocument();
+    });
+
+    it('lets Escape through while the card is closed', async () => {
+      const onKeyDown = renderBetween();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+      await user.tab();
+      wait();
+      await user.keyboard('{Escape}');
+      expect(onKeyDown).not.toHaveBeenCalled();
+
+      await user.keyboard('{Escape}');
+      expect(onKeyDown).toHaveBeenCalledWith(
+        expect.objectContaining({ key: 'Escape' })
+      );
+    });
+  });
 });
