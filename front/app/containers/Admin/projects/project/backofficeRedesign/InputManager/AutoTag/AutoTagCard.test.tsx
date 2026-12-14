@@ -80,4 +80,10 @@ describe('AutoTagCard', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/auto tag/)).not.toBeInTheDocument();
   });
+
+  it('draws its star in the grey of the cards beside it, not in purple', () => {
+    const { container } = renderCard(undefined, 0);
+
+    expect(container.querySelector('.aiIcon')).not.toBeInTheDocument();
+  });
 });

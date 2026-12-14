@@ -83,8 +83,9 @@ const AutoTagCard = ({
           </Badge>
         ) : undefined
       }
+      // The star in the grey of the cards beside it: here it marks the
+      // kind of action, it isn't the assistant acting.
       actionIcon={isLocked ? 'lock-16' : 'sparkle-16'}
-      actionTone={isLocked ? undefined : 'ai'}
       onPress={onOpen}
       disabledReason={disabledReason}
       notice={notice}
