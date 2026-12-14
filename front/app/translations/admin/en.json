@@ -5107,6 +5107,8 @@
   "app.containers.admin.content_builder.html_block.code_tooltip_link_text": "support article",
   "app.containers.admin.content_builder.html_block.code_tooltip_link_url": "https://support.govocal.com/en/articles/527598-customizing-project-descriptions-with-the-content-builder#h_bdf731893f",
   "app.containers.admin.content_builder.html_block.label": "HTML block",
+  "app.containers.admin.content_builder.html_block.variables_hint": "To show one of the platform's live figures in the text, write its variable, such as {example}. The support article lists them all.",
+  "app.containers.admin.content_builder.html_block.variables_off": "Impact stats are switched off on this platform, so the variables in this block show nothing.",
   "app.containers.admin.ideaStatuses.all.addIdeaStatus": "Add status",
   "app.containers.admin.ideaStatuses.all.defaultStatusDeleteButtonTooltip2": "Default statuses cannot be deleted.",
   "app.containers.admin.ideaStatuses.all.deleteButtonLabel": "Delete",
