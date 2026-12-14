@@ -37,6 +37,14 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(page.reload.title_multiloc).to eq({ 'en' => 'Changed' })
     end
 
+    it 'adds the given payload to the activity of the form' do
+      service = described_class.new(custom_form, user, custom_fields: custom_fields_params, form_save_type: 'manual', activity_payload: { caller: 'compass:test' })
+
+      expect { service.update_all }.to have_enqueued_job(LogActivityJob).with(
+        custom_form, 'changed', user, anything, hash_including(payload: hash_including(save_type: 'manual', caller: 'compass:test'))
+      )
+    end
+
     it 'locks the form row, so concurrent saves of the form run one after the other' do
       opened_at = custom_form.fields_last_updated_at.iso8601
       expect(custom_form).to receive(:lock!).and_call_original
@@ -220,7 +228,8 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       )
     end
 
-    it 'drops the jumps of a stored question that is moved to another page' do
+    # The builder moves the jumps with the question; this is for a save that doesn't.
+    it 'drops the stored jumps of a question moved to another page when the save keeps them on the old page' do
       option = select.options.first
       store_field_logic(page1, { 'jumps' => [jump(select, :one_of, [option.id], goto: page3)] })
 

@@ -9,6 +9,26 @@
   border-bottom: var(--gv-border-width-1) solid var(--gv-border-subtle);
 }
 
+/* With actions, the bar draws the line under the tabs and the actions alike. */
+.tabBar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gv-space-16);
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-subtle);
+}
+
+.tabBar > .tabList {
+  border-bottom: 0;
+}
+
+.tabActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--gv-space-8);
+  padding-bottom: var(--gv-space-8);
+}
+
 .tab {
   composes: ui from '../typography.module.css';
   position: relative;

@@ -64,13 +64,31 @@ module AdminApi
       end
 
       def allowed_by_caller_rule?(candidate)
-        rule = CALLER_RULES[service_token.issuer.partition(':').first]
+        rule = CALLER_RULES[caller_kind]
         rule.nil? || rule.allows?(service_token, candidate)
+      end
+
+      def caller_kind
+        service_token.issuer.partition(':').first
       end
 
       def deny_tenant(reason)
         @tenant_refusal = reason
         nil
+      end
+
+      # The same answer as a refusal of the tenant rule: it hides which tenants exist.
+      def verify_tenant_in_path(id)
+        return if id == tenant.id
+
+        refuse(:forbidden, 'tenant_not_linked', 'the tenant id in the path is not the tenant of the token')
+      end
+
+      # The same answer as a refusal of the tenant rule.
+      def verify_caller_kind(kind)
+        return if caller_kind == kind
+
+        refuse(:forbidden, 'tenant_not_linked', "the caller is not of the kind #{kind}")
       end
 
       # LogActivityJob reads the channel. Rails resets `Current` after the request.

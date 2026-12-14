@@ -458,7 +458,7 @@ describe AdminApi::V2::BaseController do
       expect(response.headers['Cache-Control']).to eq 'no-store'
     end
 
-    it 'has no route `link`, no list of tenants and no route below a tenant' do
+    it 'has no route `link`, no list of tenants and no settings of a tenant' do
       ['/admin_api/v2/link', '/admin_api/v2/tenants', "#{path}/settings"].each do |old_path|
         get old_path, headers: { 'Authorization' => "Bearer #{token}" }
 

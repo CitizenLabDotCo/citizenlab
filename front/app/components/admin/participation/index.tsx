@@ -5,6 +5,12 @@ import { ITab } from 'typings';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 
+import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
+
+import Audience from 'containers/Admin/projects/project/backofficeRedesign/Audience';
+import RedesignedDemographics from 'containers/Admin/projects/project/backofficeRedesign/Audience/Demographics';
+import Participants from 'containers/Admin/projects/project/backofficeRedesign/Audience/Participants';
+import RedesignedTraffic from 'containers/Admin/projects/project/backofficeRedesign/Audience/Traffic';
 import ProjectTraffic from 'containers/Admin/projects/project/traffic';
 
 import NavigationTabs, { Tab } from 'components/admin/NavigationTabs';
@@ -23,6 +29,7 @@ const ProjectParticipation = () => {
   const { pathname } = useLocation();
   const { formatMessage } = useIntl();
   const { data: appConfiguration } = useAppConfiguration();
+  const redesigned = useProjectBackofficeRedesign();
 
   const basePath = `/admin/projects/${projectId}/audience`;
 
@@ -58,6 +65,29 @@ const ProjectParticipation = () => {
   const activeTab =
     tabs.find((tab) => isTopBarNavActive(basePath, pathname, tab.url)) ||
     tabs[0];
+
+  if (redesigned) {
+    // Keyed by project, so a selection or date range does not carry over to
+    // the next project.
+    const contentOf = (name: string) => {
+      if (name === 'participants') {
+        return <Participants key={projectId} projectId={projectId} />;
+      }
+
+      return name === 'demographics' ? (
+        <RedesignedDemographics key={projectId} projectId={projectId} />
+      ) : (
+        <RedesignedTraffic key={projectId} projectId={projectId} />
+      );
+    };
+
+    return (
+      <Audience
+        tabs={tabs.map((tab) => ({ ...tab, content: contentOf(tab.name) }))}
+        activeTab={{ ...activeTab, content: contentOf(activeTab.name) }}
+      />
+    );
+  }
 
   return (
     <Box p="8px 24px 24px 24px">

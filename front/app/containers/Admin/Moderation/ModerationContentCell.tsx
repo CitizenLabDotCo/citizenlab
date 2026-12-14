@@ -52,13 +52,19 @@ const ReadMoreButton = styled.button`
 
 interface Props {
   contentTitle: Multiloc | null;
-  contentBody: Multiloc;
+  contentBody: Multiloc | null;
   className?: string;
 }
 
 const ModerationContentCell = memo<Props>(
-  ({ contentTitle, contentBody, className }) => {
-    const contentBodyLocales = Object.keys(contentBody) as SupportedLocale[];
+  ({ contentTitle, contentBody: contentBodyOrNull, className }) => {
+    // Records created without a body can have a NULL body.
+    const contentBody = contentBodyOrNull ?? {};
+    const bodyLocales = Object.keys(contentBody) as SupportedLocale[];
+    const contentBodyLocales =
+      bodyLocales.length > 0
+        ? bodyLocales
+        : (Object.keys(contentTitle ?? {}) as SupportedLocale[]);
 
     const [selectedLocale, setSelectedLocale] = useState(contentBodyLocales[0]);
     const [expanded, setExpanded] = useState(false);

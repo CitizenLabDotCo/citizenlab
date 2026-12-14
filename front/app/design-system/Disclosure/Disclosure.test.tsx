@@ -129,3 +129,26 @@ it('keeps its actions out of the toggle and marks a highlighted card', async () 
   await user.click(toggle);
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
 });
+
+it('marks a danger button header and still runs its action', async () => {
+  const user = userEvent.setup();
+  const onPress = jest.fn();
+
+  render(
+    <Disclosure
+      header="button"
+      title="Delete survey results"
+      actionIcon="trash-2-16"
+      tone="danger"
+      onPress={onPress}
+      data-cy="delete-results"
+    />
+  );
+
+  const trigger = screen.getByRole('button', { name: 'Delete survey results' });
+  expect(trigger).toHaveAttribute('data-tone', 'danger');
+  expect(trigger).toHaveAttribute('data-cy', 'delete-results');
+
+  await user.click(trigger);
+  expect(onPress).toHaveBeenCalledTimes(1);
+});

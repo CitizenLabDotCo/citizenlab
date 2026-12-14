@@ -83,6 +83,12 @@ export const HeaderButton: Story = {
         status={<ReviewStatus status="reviewed" />}
         summary={<Badge tone="selected">4 tags</Badge>}
       />
+      <Disclosure
+        header="button"
+        title="Delete survey results"
+        actionIcon="trash-2-16"
+        tone="danger"
+      />
     </Column>
   ),
 };
