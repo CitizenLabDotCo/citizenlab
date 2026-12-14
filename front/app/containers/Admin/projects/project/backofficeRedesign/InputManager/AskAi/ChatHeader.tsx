@@ -22,11 +22,13 @@ interface Props {
   askAi: AskAi;
   // The chat on screen; undefined while it has no question.
   chat: IPhaseChatData | undefined;
+  // The name of a new chat whose first question failed: the question.
+  unsavedName?: string;
 }
 
 // The panel header: the chat's name with its options, then the panel's
 // minimise, full size and close.
-const ChatHeader = ({ askAi, chat }: Props) => {
+const ChatHeader = ({ askAi, chat, unsavedName }: Props) => {
   const { formatMessage } = useIntl();
   const { state, dispatch } = askAi;
   const [isRenaming, setIsRenaming] = useState(false);
@@ -59,7 +61,9 @@ const ChatHeader = ({ askAi, chat }: Props) => {
         />
       ) : (
         <h2 className={styles.chatName}>
-          {chat?.attributes.name ?? formatMessage(messages.newChat)}
+          {chat?.attributes.name ??
+            unsavedName ??
+            formatMessage(messages.newChat)}
         </h2>
       )}
       {chat && !isRenaming && (

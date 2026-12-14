@@ -21,3 +21,10 @@ const errorCode = (error: unknown) => {
 };
 
 export default errorCode;
+
+// A question refused for what it would read: said under the composer, with
+// the question kept there to send again.
+export const isRefusal = (code: string | undefined) =>
+  code === 'no_inputs' ||
+  code === 'too_many_inputs' ||
+  code === 'files_too_large';

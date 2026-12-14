@@ -21,14 +21,14 @@ import styles from './AskAi.module.css';
 import ChatHeader from './ChatHeader';
 import CitedInputPane from './CitedInputPane';
 import ComposerFiles from './ComposerFiles';
-import errorCode from './errorCode';
+import errorCode, { isRefusal } from './errorCode';
+import FailedTurn from './FailedTurn';
 import isConnectionError from './isConnectionError';
 import messages from './messages';
 import { ACCEPTED_EXTENSIONS } from './questionFiles';
 import QuestionTurn from './QuestionTurn';
 import { nextScope, scopeFilters, ScopeSources } from './scope';
 import ScopeMenu from './ScopeMenu';
-import StatusLine from './StatusLine';
 import suggestionsFor from './suggestions';
 import { AskAi } from './useAskAi';
 import useNouns from './useNouns';
@@ -161,6 +161,11 @@ const AskAiPanel = ({
 
   const askWith = (variables: Parameters<typeof ask.mutate>[0]) =>
     ask.mutate(variables, {
+      // A question that fails shows in the thread, so the composer is
+      // free again; one refused for its scope stays to be sent again.
+      onError: (error) => {
+        if (!isRefusal(errorCode(error))) setDraft('');
+      },
       onSuccess: (asked) => {
         setDraft('');
         questionFiles.clear();
@@ -174,24 +179,27 @@ const AskAiPanel = ({
     askWith({ phaseId, question, chatId, filters, fileIds });
   };
 
-  // A request that failed before AI could answer, said in the thread. The
-  // question stays in the composer.
+  // A request that failed before AI could answer, said in the thread under
+  // the question it asked.
   const askedWith = ask.variables;
   const regeneratedWith = regenerate.variables;
-  const askFailed =
-    ask.isError &&
-    askCode !== 'no_inputs' &&
-    askCode !== 'too_many_inputs' &&
-    askCode !== 'files_too_large';
+  const askFailed = ask.isError && !isRefusal(askCode);
   const failure =
     askFailed && askedWith
-      ? { error: ask.error, retry: () => askWith(askedWith) }
+      ? {
+          error: ask.error,
+          question: askedWith.question,
+          retry: () => askWith(askedWith),
+        }
       : regenerate.isError && regeneratedWith
       ? {
           error: regenerate.error,
+          question: undefined,
           retry: () => regenerate.mutate(regeneratedWith),
         }
       : undefined;
+  // A failed first question names the new chat until one is made.
+  const unsavedName = chatId ? undefined : failure?.question;
 
   const pane = citation && (
     <CitedInputPane
@@ -361,21 +369,21 @@ const AskAiPanel = ({
               />
             ))}
             {failure && (
-              <div className={styles.answerBlock}>
-                <p className={styles.answer}>
-                  {formatMessage(
-                    isConnectionError(failure.error)
-                      ? messages.connectionLost
-                      : messages.answerFailed
-                  )}
-                </p>
-                <StatusLine
-                  action={{
-                    label: formatMessage(messages.tryAgain),
-                    onPress: failure.retry,
-                  }}
-                />
-              </div>
+              <FailedTurn
+                question={failure.question}
+                contextNote={
+                  checked &&
+                  formatMessage(
+                    allCount !== undefined && checked.inputs_count >= allCount
+                      ? messages.addedAllToContext
+                      : messages.addedToContext,
+                    { countLabel: countLabel(checked.inputs_count) }
+                  )
+                }
+                nouns={nouns}
+                isConnectionLost={isConnectionError(failure.error)}
+                onRetry={failure.retry}
+              />
             )}
           </div>
         </div>
@@ -400,7 +408,7 @@ const AskAiPanel = ({
           onChange={setWidth}
         />
       )}
-      <ChatHeader askAi={askAi} chat={currentChat} />
+      <ChatHeader askAi={askAi} chat={currentChat} unsavedName={unsavedName} />
       {showsPaneOnly ? (
         pane
       ) : (
