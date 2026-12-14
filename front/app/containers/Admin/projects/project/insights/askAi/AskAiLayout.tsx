@@ -27,7 +27,7 @@ interface Props {
 // Insights in Manage's frame: the side column, the dashboard and, for the
 // methods whose Manage has it, the same Ask AI strip and chat. The chats
 // open in a phase are shared with Manage.
-const AskAiLayout = ({ phase, side, children }: Props) => {
+const PhaseAskAiLayout = ({ phase, side, children }: Props) => {
   const { formatMessage } = useIntl();
   const askAi = useAskAi(phase.id);
   const aiPlan = useAiPlan();
@@ -90,5 +90,11 @@ const AskAiLayout = ({ phase, side, children }: Props) => {
     </ManageLayout>
   );
 };
+
+// Another phase starts again from its own saved chats, as Manage does, so the
+// open chat of the phase before is neither shown nor saved as this phase's.
+const AskAiLayout = (props: Props) => (
+  <PhaseAskAiLayout key={props.phase.id} {...props} />
+);
 
 export default AskAiLayout;

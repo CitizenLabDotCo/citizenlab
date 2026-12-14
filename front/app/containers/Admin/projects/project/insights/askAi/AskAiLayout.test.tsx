@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import { phasesData } from 'api/phases/__mocks__/_mockServer';
 import { IPhaseData, ParticipationMethod } from 'api/phases/types';
+
+import useAskAi from 'containers/Admin/projects/project/backofficeRedesign/InputManager/AskAi/useAskAi';
 
 import { render, screen } from 'utils/testUtils/rtl';
 
@@ -123,5 +125,33 @@ describe('AskAiLayout', () => {
       'Available once this phase has ideas'
     );
     expect(screen.queryByTestId('chat')).not.toBeInTheDocument();
+  });
+
+  it('starts the Ask AI state again in another phase', () => {
+    // Like the real hook, the state is read once, when the layout mounts.
+    const readFor: string[] = [];
+    jest.mocked(useAskAi).mockImplementation((phaseId: string) => {
+      const [readPhaseId] = useState(phaseId);
+      readFor.push(readPhaseId);
+      return {
+        state: { visibility: 'closed', isExpanded: false },
+        dispatch: mockDispatch,
+        width: 380,
+      } as unknown as ReturnType<typeof useAskAi>;
+    });
+    const phaseB = { ...phase('ideation'), id: 'phase-b' };
+    const { rerender } = render(
+      <AskAiLayout phase={phase('ideation')} side={null}>
+        {() => null}
+      </AskAiLayout>
+    );
+
+    rerender(
+      <AskAiLayout phase={phaseB} side={null}>
+        {() => null}
+      </AskAiLayout>
+    );
+
+    expect(readFor.at(-1)).toBe('phase-b');
   });
 });
