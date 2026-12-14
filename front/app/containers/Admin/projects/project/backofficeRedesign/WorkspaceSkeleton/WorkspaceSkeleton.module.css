@@ -66,6 +66,20 @@
   margin-bottom: var(--gv-space-12);
 }
 
+/* The idea list's toolbar: 4 between buttons, 10 around a divider. */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-4);
+}
+
+.toolbarDivider {
+  width: var(--gv-border-width-1);
+  height: var(--gv-size-20);
+  margin: 0 var(--gv-space-6);
+  background: var(--gv-border-divider);
+}
+
 .stat {
   display: flex;
   flex-direction: column;

@@ -230,7 +230,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   );
 
   if (phaseTotal === undefined && !isFiltered && !isError) {
-    return <ManageSkeleton />;
+    return <ManageSkeleton listsInputs />;
   }
 
   if (phaseTotal === 0 && !isFiltered) {

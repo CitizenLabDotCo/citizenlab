@@ -246,7 +246,7 @@ const InputManager = ({ project, phase }: Props) => {
   // "no results" before switching to its empty view. Counts that failed get
   // their own error in the side column, so the list still shows.
   if (!counts && !hasFilters && !isError && !countsFailed) {
-    return <ManageSkeleton />;
+    return <ManageSkeleton listsInputs />;
   }
 
   // AI reads the inputs, so it waits for the first one.

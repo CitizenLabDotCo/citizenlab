@@ -215,11 +215,15 @@ const ProjectWorkspace = ({
     </div>
   );
 
-  // A page loading inside the workspace shows the shapes of that view.
+  // A page loading inside the workspace shows the shapes of that view. Manage
+  // lists ideas or responses, except for volunteering and Common Ground.
+  const listsInputs =
+    !pathname.endsWith('/volunteering') &&
+    phase?.attributes.participation_method !== 'common_ground';
   const viewSkeleton = showPanels ? (
     <StageSkeleton />
   ) : activeView === 'manage' ? (
-    <ManageSkeleton />
+    <ManageSkeleton listsInputs={listsInputs} />
   ) : activeView === 'insights' ? (
     <InsightsSkeleton />
   ) : undefined;

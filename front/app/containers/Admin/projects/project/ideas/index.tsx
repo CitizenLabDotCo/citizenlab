@@ -53,7 +53,7 @@ const AdminProjectIdeas = () => {
     phase?.data.attributes.participation_method === 'native_survey';
 
   if (isBackofficeRedesignEnabled && (!project || !phase)) {
-    return <ManageSkeleton />;
+    return <ManageSkeleton listsInputs />;
   }
 
   if (project === undefined) {
