@@ -13929,9 +13929,34 @@
     "verified_at": "2026-12-14T07:37:03.641471Z",
     "verified_by": "Adrien"
   },
+  "app.designSystem.MethodIllustration.agree": {
+    "state": "verified",
+    "verified_at": "2026-12-14T08:26:18.689088Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.disagree": {
+    "state": "verified",
+    "verified_at": "2026-12-14T08:26:18.689088Z",
+    "verified_by": "Adrien"
+  },
   "app.designSystem.MethodIllustration.fiveDaysAgo": {
     "state": "verified",
     "verified_at": "2026-12-14T08:21:47.360345Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.informationDates": {
+    "state": "verified",
+    "verified_at": "2026-12-14T08:26:18.689088Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.proposalDaysLeft": {
+    "state": "verified",
+    "verified_at": "2026-12-14T08:26:18.689088Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.statementCount": {
+    "state": "verified",
+    "verified_at": "2026-12-14T08:26:18.689088Z",
     "verified_by": "Adrien"
   },
   "app.designSystem.MethodIllustration.surveyPage": {
@@ -13942,6 +13967,16 @@
   "app.designSystem.MethodIllustration.twoDaysAgo": {
     "state": "verified",
     "verified_at": "2026-12-14T08:21:47.360345Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.volunteeringCount": {
+    "state": "verified",
+    "verified_at": "2026-12-14T08:26:18.689088Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.votingCrossing": {
+    "state": "verified",
+    "verified_at": "2026-12-14T08:26:18.689088Z",
     "verified_by": "Adrien"
   },
   "app.errors.after_end_at": {
