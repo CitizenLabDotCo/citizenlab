@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 
 import AiLoader from 'design-system/AiLoader';
 import Badge from 'design-system/Badge';
@@ -15,37 +15,33 @@ import { RUN_NAMES } from './methods';
 interface Props {
   // The latest auto-tagging of the phase's main analysis.
   task: AutoTaggingTask | undefined;
-  // The tags listed in the card.
-  tagsCount: number;
-  isExpanded: boolean;
-  onExpandedChange: (isExpanded: boolean) => void;
+  // The auto tags of the phase.
+  autoTagsCount: number;
   // Opens the Auto-tag modal.
   onOpen: () => void;
+  // What Auto-tag does, on hover.
+  tooltip?: string;
   // Why Auto-tag can't start, and how to make it possible.
   disabledReason?: string;
   // The plan lacks auto-tagging.
   isLocked?: boolean;
-  // The tag list, shown while the card is open.
-  children: ReactNode;
 }
 
 /**
- * The tags: the card opens their list, on every plan. Auto-tag starts from
- * the list. The card shows how a run is going, and a run that failed says so
- * under the header.
+ * Auto-tag: the card opens the Auto-tag modal, and once auto tags exist it
+ * counts them. It shows how a run is going, and a run that failed says so
+ * under the header. The tags themselves are managed in their own card.
  */
 const AutoTagCard = ({
   task,
-  tagsCount,
-  isExpanded,
-  onExpandedChange,
+  autoTagsCount,
   onOpen,
+  tooltip,
   disabledReason,
   isLocked = false,
-  children,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const title = formatMessage(messages.tagsCardTitle);
+  const title = formatMessage(messages.autoTag);
   const method = task?.attributes.auto_tagging_method;
 
   // Nothing to launch while a run runs.
@@ -66,46 +62,34 @@ const AutoTagCard = ({
   }
 
   const canRun = !isLocked && !disabledReason;
+  const hasFailed = task?.attributes.state === 'failed';
   const notice =
-    canRun && task?.attributes.state === 'failed' ? (
+    canRun && hasFailed ? (
       <InlineStatus
         message={formatMessage(messages.runFailed)}
         action={{ label: formatMessage(messages.tryAgain), onPress: onOpen }}
       />
     ) : undefined;
 
-  // No tags yet: the card is the way to Auto-tag.
-  if (tagsCount === 0) {
-    return (
-      <Disclosure
-        header="button"
-        title={title}
-        actionIcon={isLocked ? 'lock-16' : 'sparkle-16'}
-        actionTone={isLocked ? undefined : 'ai'}
-        onPress={onOpen}
-        disabledReason={disabledReason}
-        notice={notice}
-      />
-    );
-  }
-
   return (
     <Disclosure
+      header="button"
       title={title}
+      tooltip={tooltip}
       summary={
-        <Badge
-          icon={task?.attributes.state === 'succeeded' ? 'check-14' : undefined}
-        >
-          {formatMessage(messages.tagsCount, { count: tagsCount })}
-        </Badge>
+        autoTagsCount > 0 ? (
+          <Badge icon={hasFailed ? undefined : 'check-14'}>
+            {formatMessage(messages.autoTagsCount, { count: autoTagsCount })}
+          </Badge>
+        ) : undefined
       }
-      keepSummary
+      actionIcon={isLocked ? 'lock-16' : 'sparkle-16'}
+      actionTone={isLocked ? undefined : 'ai'}
+      onPress={onOpen}
+      disabledReason={disabledReason}
       notice={notice}
-      isExpanded={isExpanded}
-      onExpandedChange={onExpandedChange}
-    >
-      {children}
-    </Disclosure>
+      wholeSummary
+    />
   );
 };
 

@@ -209,6 +209,19 @@ export default defineMessages({
       other {{count, plural, one {Add the input to this tag} other {Add the # inputs to this tag}}}
     }`,
   },
+  autoTagsCount: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTagsCount',
+    defaultMessage: '{count, plural, one {# auto tag} other {# auto tags}}',
+  },
+  autoTagCardTip: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTagCardTip',
+    defaultMessage:
+      'Tags {nouns} with the AI. Participants do not see these tags',
+  },
+  manageTags: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.manageTags',
+    defaultMessage: 'Manage tags',
+  },
   howToWorkWithAi: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.howToWorkWithAi',
     defaultMessage: 'How to work with AI',

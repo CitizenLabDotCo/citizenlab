@@ -170,6 +170,11 @@
     max-width: 96px;
   }
 
+  .card[data-whole-summary] .summary {
+    flex-shrink: 0;
+    max-width: none;
+  }
+
   .header:has(> .summary) > .slot [data-status-label],
   .trigger:has(> .summary) > .slot [data-status-label] {
     position: absolute;

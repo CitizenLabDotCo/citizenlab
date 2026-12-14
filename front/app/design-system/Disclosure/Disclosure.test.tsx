@@ -103,3 +103,27 @@ it('keeps its notice under the header while closed', () => {
     'false'
   );
 });
+
+it("keeps a button card's summary whole when asked", () => {
+  const { container } = render(
+    <>
+      <Disclosure
+        header="button"
+        title="Auto-tag"
+        actionIcon="sparkle-16"
+        summary="19 auto tags"
+        wholeSummary
+      />
+      <Disclosure
+        header="button"
+        title="Attachments"
+        actionIcon="plus-16"
+        summary="2 files"
+      />
+    </>
+  );
+
+  const cards = container.querySelectorAll('[data-whole-summary]');
+  expect(cards).toHaveLength(1);
+  expect(cards[0]).toHaveTextContent('19 auto tags');
+});

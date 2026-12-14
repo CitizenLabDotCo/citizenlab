@@ -97,6 +97,13 @@ export const HeaderButton: Story = {
         status={<ReviewStatus status="reviewed" />}
         summary={<Badge tone="selected">4 tags</Badge>}
       />
+      <Disclosure
+        header="button"
+        title="Auto-tag"
+        actionIcon="sparkle-16"
+        summary={<Badge icon="check-14">19 auto tags</Badge>}
+        wholeSummary
+      />
     </Column>
   ),
 };

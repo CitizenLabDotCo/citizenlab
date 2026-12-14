@@ -59,6 +59,9 @@ type ButtonHeaderProps = SharedProps &
     // Looks disabled but stays focusable; the tooltip says how to enable it.
     disabledReason?: ReactNode;
     isPending?: boolean;
+    // A narrow card shows its summary whole, beside a short title: e.g. a
+    // count with a check. Otherwise it is cut past 96 px.
+    wholeSummary?: boolean;
   };
 
 type MenuHeaderProps = SharedProps & {
@@ -154,6 +157,7 @@ const ButtonCard = ({
   isDisabled = false,
   disabledReason,
   isPending = false,
+  wholeSummary = false,
   tooltip,
   notice,
   ...content
@@ -186,6 +190,7 @@ const ButtonCard = ({
     <div
       className={styles.card}
       data-disabled={isDisabled || hasReason || undefined}
+      data-whole-summary={wholeSummary || undefined}
     >
       {tooltipContent ? (
         <Tooltip content={tooltipContent}>{trigger}</Tooltip>

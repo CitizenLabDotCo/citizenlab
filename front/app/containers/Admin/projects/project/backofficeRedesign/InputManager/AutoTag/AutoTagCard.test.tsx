@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { render, screen } from 'utils/testUtils/rtl';
+import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
 import AutoTagCard from './AutoTagCard';
 import { AutoTaggingTask } from './autoTaggingTask';
@@ -22,17 +22,13 @@ const taskWith = (state: AutoTaggingTask['attributes']['state']) =>
     },
   } satisfies AutoTaggingTask);
 
-const renderCard = (task: AutoTaggingTask | undefined, tagsCount = 7) =>
+const renderCard = (
+  task: AutoTaggingTask | undefined,
+  autoTagsCount = 7,
+  onOpen = jest.fn()
+) =>
   render(
-    <AutoTagCard
-      task={task}
-      tagsCount={tagsCount}
-      isExpanded={false}
-      onExpandedChange={jest.fn()}
-      onOpen={jest.fn()}
-    >
-      <div />
-    </AutoTagCard>
+    <AutoTagCard task={task} autoTagsCount={autoTagsCount} onOpen={onOpen} />
   );
 
 describe('AutoTagCard', () => {
@@ -59,10 +55,29 @@ describe('AutoTagCard', () => {
     ).toBeInTheDocument();
   });
 
-  it('counts the tags once a run is done', () => {
+  it('counts the auto tags once a run is done, with a check', () => {
     renderCard(taskWith('succeeded'), 3);
 
-    expect(screen.getByText('3 tags')).toBeInTheDocument();
+    expect(screen.getByText('3 auto tags')).toBeInTheDocument();
     expect(screen.queryByText(/Tagging/)).not.toBeInTheDocument();
+  });
+
+  it('opens Auto-tag from the card', async () => {
+    const user = userEvent.setup();
+    const onOpen = jest.fn();
+    renderCard(taskWith('succeeded'), 3, onOpen);
+
+    await user.click(screen.getByRole('button', { name: /Auto-tag/ }));
+
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no count before any auto tag', () => {
+    renderCard(undefined, 0);
+
+    expect(
+      screen.getByRole('button', { name: 'Auto-tag' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/auto tag/)).not.toBeInTheDocument();
   });
 });

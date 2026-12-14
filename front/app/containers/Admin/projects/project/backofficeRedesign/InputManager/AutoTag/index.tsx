@@ -3,7 +3,8 @@ import React, { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import ActionStatus from 'design-system/ActionStatus';
-import Button from 'design-system/Button';
+import Badge from 'design-system/Badge';
+import Disclosure from 'design-system/Disclosure';
 import IconButton from 'design-system/IconButton';
 
 import useAnalysisBackgroundTasks from 'api/analysis_background_tasks/useAnalysisBackgroundTasks';
@@ -21,6 +22,7 @@ import { IPhaseData } from 'api/phases/types';
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useOnQueryFetched from 'hooks/useOnQueryFetched';
 
+import inputTermMessages from 'containers/Admin/projects/project/inputTerm/messages';
 import InputTopicModal from 'containers/Admin/projects/project/topics/InputTopicModal';
 
 import { useIntl } from 'utils/cl-intl';
@@ -67,9 +69,10 @@ interface Props {
 }
 
 /**
- * The side column's Tags card: the project's tags, as in the phase's tag
- * settings; the auto tags of the phase's main analysis; and Auto-tag, the AI
- * analysis's auto-tagging.
+ * The side column's tag cards. Auto-tag, the AI analysis's auto-tagging,
+ * opens its modal. Manage tags lists the project's tags, as in the phase's
+ * tag settings, and the auto tags of the phase's main analysis, to rename,
+ * delete, add and filter by.
  */
 const AutoTag = ({
   phase,
@@ -144,98 +147,104 @@ const AutoTag = ({
     }
   });
 
+  const shownAutoTagsCount = autoTags.filter(
+    (tag) => tag.id !== pendingAutoTagDelete.pending?.id
+  ).length;
   const shownTagsCount =
     (projectTags?.tags ?? []).filter(
       (tag) => tag.id !== pendingTagDelete.pending?.id
-    ).length +
-    autoTags.filter((tag) => tag.id !== pendingAutoTagDelete.pending?.id)
-      .length;
+    ).length + shownAutoTagsCount;
 
   return (
     <>
       <AutoTagCard
         task={task}
-        tagsCount={shownTagsCount}
-        isExpanded={isExpanded}
-        onExpandedChange={setIsExpanded}
+        autoTagsCount={shownAutoTagsCount}
         onOpen={() => setOpened(true)}
+        tooltip={formatMessage(messages.autoTagCardTip, {
+          nouns: formatMessage(inputTermMessages.plural, { term: inputTerm }),
+        })}
         disabledReason={disabledReason}
         isLocked={isLocked}
-      >
-        <div className={styles.tagListCard} ref={tagListRef}>
-          {addInputs.feedback && (
-            <ActionStatus
-              state={addInputs.feedback.state}
-              message={addInputs.feedback.message}
-              onDismiss={addInputs.dismiss}
-            />
-          )}
-          {projectTags && (
-            <TagList
-              projectId={projectId}
-              topics={projectTags.tags}
-              counts={projectTags.counts}
-              total={allCount}
-              inputTerm={inputTerm}
-              filters={filters}
-              setFilters={setFilters}
-              addCount={
-                selectedIds.length > 0 ? selectedIds.length : listedCount ?? 0
-              }
-              onAddInputs={addInputs.add}
-              onEdit={setEditing}
-              onDelete={(tag) => {
-                // The list can't stay filtered by a tag that is gone.
-                if (filters.topics.includes(tag.id)) {
-                  setFilters({
-                    topics: filters.topics.filter((id) => id !== tag.id),
-                  });
+      />
+      {shownTagsCount > 0 && (
+        <Disclosure
+          title={formatMessage(messages.manageTags)}
+          summary={
+            <Badge>
+              {formatMessage(messages.tagsCount, { count: shownTagsCount })}
+            </Badge>
+          }
+          keepSummary
+          isExpanded={isExpanded}
+          onExpandedChange={setIsExpanded}
+        >
+          <div className={styles.tagListCard} ref={tagListRef}>
+            {addInputs.feedback && (
+              <ActionStatus
+                state={addInputs.feedback.state}
+                message={addInputs.feedback.message}
+                onDismiss={addInputs.dismiss}
+              />
+            )}
+            {projectTags && (
+              <TagList
+                projectId={projectId}
+                topics={projectTags.tags}
+                counts={projectTags.counts}
+                total={allCount}
+                inputTerm={inputTerm}
+                filters={filters}
+                setFilters={setFilters}
+                addCount={
+                  selectedIds.length > 0 ? selectedIds.length : listedCount ?? 0
                 }
-                pendingTagDelete.remove(tag);
-              }}
-              pendingDelete={pendingTagDelete.pending}
-              onUndoDelete={pendingTagDelete.undo}
-            />
-          )}
-          {autoTags.length > 0 && (
-            <AutoTagList
-              tags={autoTags}
-              counts={autoTagCounts}
-              inputTerm={inputTerm}
-              filters={filters}
-              setFilters={setFilters}
-              onRename={setRenaming}
-              onDelete={(tag) => {
-                if (filters.autoTags.includes(tag.id)) {
-                  setFilters({
-                    autoTags: filters.autoTags.filter((id) => id !== tag.id),
-                  });
-                }
-                pendingAutoTagDelete.remove(tag);
-              }}
-              pendingDelete={pendingAutoTagDelete.pending}
-              onUndoDelete={pendingAutoTagDelete.undo}
-            />
-          )}
-          <div className={styles.tagListFooter}>
-            <Button
-              variant="secondary"
-              size={32}
-              icon="sparkle-16"
-              onPress={() => setOpened(true)}
-              disabledReason={disabledReason}
-            >
-              {formatMessage(messages.autoTag)}
-            </Button>
-            <IconButton
-              icon="info-16"
-              aria-label={formatMessage(messages.howToWorkWithAi)}
-              href={formatMessage(messages.aiSupportArticleLink)}
-              target="_blank"
-            />
+                onAddInputs={addInputs.add}
+                onEdit={setEditing}
+                onDelete={(tag) => {
+                  // The list can't stay filtered by a tag that is gone.
+                  if (filters.topics.includes(tag.id)) {
+                    setFilters({
+                      topics: filters.topics.filter((id) => id !== tag.id),
+                    });
+                  }
+                  pendingTagDelete.remove(tag);
+                }}
+                pendingDelete={pendingTagDelete.pending}
+                onUndoDelete={pendingTagDelete.undo}
+              />
+            )}
+            {autoTags.length > 0 && (
+              <AutoTagList
+                tags={autoTags}
+                counts={autoTagCounts}
+                inputTerm={inputTerm}
+                filters={filters}
+                setFilters={setFilters}
+                onRename={setRenaming}
+                onDelete={(tag) => {
+                  if (filters.autoTags.includes(tag.id)) {
+                    setFilters({
+                      autoTags: filters.autoTags.filter((id) => id !== tag.id),
+                    });
+                  }
+                  pendingAutoTagDelete.remove(tag);
+                }}
+                pendingDelete={pendingAutoTagDelete.pending}
+                onUndoDelete={pendingAutoTagDelete.undo}
+              />
+            )}
+            <div className={styles.tagListFooter}>
+              <IconButton
+                icon="info-16"
+                aria-label={formatMessage(messages.howToWorkWithAi)}
+                href={formatMessage(messages.aiSupportArticleLink)}
+                target="_blank"
+              />
+            </div>
           </div>
-        </div>
-      </AutoTagCard>
+        </Disclosure>
+      )}
       {opened && (
         <AutoTagModal
           phaseId={phase.id}
