@@ -60,6 +60,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.ideation.readSome',
     defaultMessage: 'Read {count} of {countLabel} · Updated {time}',
   },
+  justNowInSentence: {
+    id: 'app.containers.Admin.projects.project.insights.ideation.justNowInSentence',
+    defaultMessage: 'just now',
+  },
   readAll: {
     id: 'app.containers.Admin.projects.project.insights.ideation.readAll',
     defaultMessage: 'Read all {countLabel} · Updated {time}',

@@ -10,6 +10,7 @@ import useInputTermLabels from 'containers/Admin/projects/project/backofficeRede
 
 import { useIntl } from 'utils/cl-intl';
 
+import messages from './messages';
 import { readLineMessage } from './readLine';
 
 interface Props {
@@ -32,7 +33,7 @@ const SummaryReadLine = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const { termCount } = useInputTermLabels();
-  const { time, fullTime } = useAnswerTime(generatedAt);
+  const { time, isJustNow, fullTime } = useAnswerTime(generatedAt);
   // The scope of Manage's own count, so the count is shared with it.
   const { data: counts } = useIdeasFilterCounts(
     participationMethod === 'proposals'
@@ -50,7 +51,8 @@ const SummaryReadLine = ({
         {formatMessage(readLineMessage(readCount, total), {
           count: readCount,
           countLabel: termCount(total),
-          time,
+          // Inside the sentence: "Updated just now".
+          time: isJustNow ? formatMessage(messages.justNowInSentence) : time,
         })}
       </TooltipTarget>
     </Tooltip>

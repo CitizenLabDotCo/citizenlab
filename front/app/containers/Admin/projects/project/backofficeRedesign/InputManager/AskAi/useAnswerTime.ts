@@ -22,12 +22,12 @@ const useAnswerTime = (createdAt: string) => {
   }, []);
 
   const time = Date.parse(createdAt);
+  const ago = now - time < MINUTE ? undefined : timeAgo(time, locale);
 
   return {
-    time:
-      now - time < MINUTE
-        ? formatMessage(messages.justNow)
-        : timeAgo(time, locale) ?? formatMessage(messages.justNow),
+    time: ago ?? formatMessage(messages.justNow),
+    // For a sentence that puts the time in lower case.
+    isJustNow: ago === undefined,
     fullTime: formatDate(time, {
       day: 'numeric',
       month: 'short',

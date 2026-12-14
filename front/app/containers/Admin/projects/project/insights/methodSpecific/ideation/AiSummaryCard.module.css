@@ -4,11 +4,9 @@
   min-height: 212px;
 }
 
+/* The whole summary shows, so the read line and Explore follow it. */
 .body {
   flex: 1;
-  min-height: 0;
-  max-height: 240px;
-  overflow-y: auto;
 }
 
 /* The summary text comes from the analysis screen, which sets its own type. */

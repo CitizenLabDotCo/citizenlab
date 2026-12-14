@@ -44,6 +44,7 @@ import AiSummaryCard from './AiSummaryCard';
 import styles from './AiSummaryCard.module.css';
 import messages from './messages';
 import SummaryReadLine from './SummaryReadLine';
+import SummaryText from './SummaryText';
 
 const MIN_INPUTS_FOR_SUMMARY = 10;
 
@@ -58,7 +59,7 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
   const redesigned = useProjectBackofficeRedesign() && !isPdfRenderMode;
   const { projectId } = useParams({ strict: false }) as { projectId: string };
   const { data: phase } = usePhase(phaseId);
-  const { backToList } = useListInsightsNavigation(phase?.data);
+  const { backToList, showInList } = useListInsightsNavigation(phase?.data);
   const { termCount } = useInputTermLabels();
   const [automaticSummaryCreated, setAutomaticSummaryCreated] = useState(false);
   const [analysisCreationAttempted, setAnalysisCreationAttempted] =
@@ -344,14 +345,28 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
           }
           onExplore={backToList}
         >
-          <InsightBody
-            text={summary ?? null}
-            filters={filters}
-            analysisId={analysisId}
-            projectId={projectId}
-            phaseId={phaseId}
-            backgroundTaskId={backgroundTaskId}
-          />
+          {summary && phase && showInList ? (
+            <SummaryText
+              summary={summary}
+              analysisId={analysisId}
+              projectId={projectId}
+              phaseId={phaseId}
+              backgroundTaskId={backgroundTaskId}
+              inputTerm={phase.data.attributes.input_term}
+              onOpenInput={(inputId) =>
+                showInList({ selected_idea_id: inputId })
+              }
+            />
+          ) : (
+            <InsightBody
+              text={summary ?? null}
+              filters={filters}
+              analysisId={analysisId}
+              projectId={projectId}
+              phaseId={phaseId}
+              backgroundTaskId={backgroundTaskId}
+            />
+          )}
         </AiSummaryCard>
       </WordExportableInsight>
     );
