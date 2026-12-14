@@ -12,7 +12,6 @@ resource 'Ideas' do
       parameter :size, 'Number of ideas per page'
     end
     parameter :input_topics, 'Filter by topics (OR)', required: false
-    parameter :without_input_topics, 'Filter to inputs without any tag', required: false
     parameter :projects, 'Filter by projects (OR)', required: false
     parameter :phase, 'Filter by project phase', required: false
     parameter :basket_id, 'Filter by basket', required: false

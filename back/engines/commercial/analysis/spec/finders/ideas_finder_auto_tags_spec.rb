@@ -9,7 +9,7 @@ describe IdeasFinder do
     let(:other_tag) { create(:tag) }
     let!(:tagged) { create(:idea, project:) }
     let!(:other_tagged) { create(:idea, project:) }
-    let!(:untagged) { create(:idea, project:) }
+    let!(:without_tag) { create(:idea, project:) }
     let(:params) { { auto_tags: [tag.id] } }
 
     before do
@@ -36,7 +36,7 @@ describe IdeasFinder do
 
     it 'does not filter without tags' do
       params[:auto_tags] = []
-      expect(find_ids(create(:user))).to contain_exactly(tagged.id, other_tagged.id, untagged.id)
+      expect(find_ids(create(:user))).to contain_exactly(tagged.id, other_tagged.id, without_tag.id)
     end
   end
 end

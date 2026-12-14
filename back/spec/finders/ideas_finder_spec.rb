@@ -183,27 +183,6 @@ describe IdeasFinder do
     end
   end
 
-  describe '#without_input_topics_condition' do
-    let(:project) { create(:project) }
-    let(:topic) { create(:input_topic, project:) }
-    let!(:untagged) { create(:idea, project:) }
-    let!(:tagged) { create(:idea, project:, input_topics: [topic]) }
-
-    before do
-      params[:projects] = [project.id]
-      params[:without_input_topics] = 'true'
-    end
-
-    it 'lists the inputs without any tag' do
-      expect(result_record_ids).to contain_exactly(untagged.id)
-    end
-
-    it 'does not filter when false' do
-      params[:without_input_topics] = 'false'
-      expect(result_record_ids).to contain_exactly(untagged.id, tagged.id)
-    end
-  end
-
   describe '#phase_condition' do
     let(:phase_id) { Phase.pick(:id) }
     let(:expected_record_ids) { Idea.includes(:ideas_phases).where(ideas_phases: { phase_id: phase_id }).pluck(:id) }

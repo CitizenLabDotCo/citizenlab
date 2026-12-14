@@ -73,13 +73,6 @@ class IdeasFinder < ApplicationFinder
     scope(:with_some_input_topics, input_topics)
   end
 
-  # The inputs without any tag.
-  def without_input_topics_condition(value)
-    return if !Utils.to_bool(value)
-
-    where.not(id: IdeasInputTopic.select(:idea_id))
-  end
-
   def phase_condition(phase)
     return if phase.blank?
 
