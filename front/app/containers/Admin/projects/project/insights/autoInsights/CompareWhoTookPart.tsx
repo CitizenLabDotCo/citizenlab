@@ -35,6 +35,8 @@ const MIN_CELL_WIDTH = 64;
 interface Props {
   phase: IPhaseData;
   comparison: Comparison;
+  // Shows a chat beside the dashboard; none without questions in the plan.
+  openChat: ((chatId: string) => void) | undefined;
 }
 
 /**
@@ -42,13 +44,13 @@ interface Props {
  * columns: how much more or less than average each group posts, likes,
  * dislikes or takes part in each tag.
  */
-const CompareWhoTookPart = ({ phase, comparison }: Props) => {
+const CompareWhoTookPart = ({ phase, comparison, openChat }: Props) => {
   const { formatMessage, formatNumber } = useIntl();
   const localize = useLocalize();
   const { capitalizedTerms, inputTerm } = useInputTermLabels();
   const { open, close } = useCompareParams();
   const { sentence } = useFindingText();
-  const chat = useSummarizeInChat(phase);
+  const chat = useSummarizeInChat(phase, openChat);
   const { data: autoInsights } = usePhaseAutoInsights(phase.id);
   const customFields = autoInsights?.data.attributes.custom_fields ?? [];
   const units = autoInsights?.data.attributes.units ?? [];

@@ -25,8 +25,6 @@ import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 import projectFilesMessages from 'containers/Admin/projects/project/files/components/messages';
 import useInputResponseExport from 'containers/Admin/projects/project/inputResponseExport/useInputResponseExport';
 
-import PageBreakBox from 'components/admin/ContentBuilder/Widgets/PageBreakBox';
-
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
 import Navigate from 'utils/cl-router/Navigate';
@@ -35,21 +33,17 @@ import { useParams } from 'utils/router';
 
 import { getAnalysisScope } from '../../_shared/components/AnalysisBanner/utils';
 import ListFilters from '../backofficeRedesign/ListInsights/ListFilters';
-import useListInsightsNavigation from '../backofficeRedesign/ListInsights/useListInsightsNavigation';
 import InsightsSkeleton from '../backofficeRedesign/WorkspaceSkeleton/InsightsSkeleton';
 
-import AutoInsightsCard from './autoInsights/AutoInsightsCard';
+import AskAiLayout from './askAi/AskAiLayout';
 import CompareWhoTookPart from './autoInsights/CompareWhoTookPart';
 import useCompareParams from './autoInsights/useCompareParams';
-import DemographicsSection from './demographics/DemographicsSection';
+import Dashboard from './Dashboard';
 import getExportFilename from './getExportFilename';
 import styles from './Insights.module.css';
 import messages from './messages';
-import MethodSpecificInsights from './methodSpecific/MethodSpecificInsights';
 import SurveyActions from './methodSpecific/nativeSurvey/SurveyActions';
 import PollExportAction from './methodSpecific/poll/PollExportAction';
-import ParticipantsTimeline from './ParticipantsTimeline';
-import ParticipationMetrics from './participationMetrics/ParticipationMetrics';
 import InsightsPdfContent from './pdf/InsightsPdfContent';
 import { PdfExportProvider, usePdfExportContext } from './pdf/PdfExportContext';
 import PdfRenderModeProvider from './pdf/PdfRenderModeProvider';
@@ -97,7 +91,6 @@ const InsightsContent = () => {
   };
   const { data: phase } = usePhase(phaseId);
   const redesigned = useProjectBackofficeRedesign();
-  const { backToList } = useListInsightsNavigation(phase?.data);
   const { formatMessage } = useIntl();
   const [dropdownOpened, setDropdownOpened] = useState(false);
   const inputResponseExport = useInputResponseExport({ projectId, phaseId });
@@ -348,14 +341,6 @@ const InsightsContent = () => {
     <SurveyActions phase={phase.data} />
   ) : (
     <div className={styles.panelActions}>
-      {supportsAiAnalysis && backToList && (
-        <Disclosure
-          header="button"
-          title={formatMessage(messages.aiInManage)}
-          actionIcon="sparkle-16"
-          onPress={backToList}
-        />
-      )}
       {participationMethod === 'poll' && (
         <PollExportAction phase={phase.data} />
       )}
@@ -398,35 +383,6 @@ const InsightsContent = () => {
   // redesigned ideation Manage has.
   const hasAutoInsights = redesigned && participationMethod === 'ideation';
 
-  const dashboard = (
-    <Box
-      display="flex"
-      flexDirection="column"
-      gap={redesigned ? '14px' : '16px'}
-      pt="16px"
-    >
-      <PageBreakBox>
-        <ParticipationMetrics phase={phase.data} />
-      </PageBreakBox>
-
-      <PageBreakBox>
-        <ParticipantsTimeline phase={phase.data} />
-      </PageBreakBox>
-
-      {!redesigned && <DemographicsSection phase={phase.data} />}
-
-      <PageBreakBox>
-        <MethodSpecificInsights
-          phaseId={phase.data.id}
-          participationMethod={phase.data.attributes.participation_method}
-        />
-      </PageBreakBox>
-
-      {hasAutoInsights && <AutoInsightsCard phase={phase.data} />}
-
-      {redesigned && <DemographicsSection phase={phase.data} />}
-    </Box>
-  );
   const header = (
     <Box
       display="flex"
@@ -454,28 +410,35 @@ const InsightsContent = () => {
           role="region"
           aria-label="Phase Insights"
         >
-          <div className={styles.panelLayout}>
-            <div className={styles.sideColumn}>
+          <AskAiLayout
+            phase={phase.data}
+            side={
               <RecommendedActions phase={phase.data}>
                 {panelActions}
               </RecommendedActions>
-            </div>
-            <div
-              className={`${styles.dashboardPanel} intercom-product-tour-insights-dashboard`}
-            >
-              {hasAutoInsights && comparison ? (
-                <CompareWhoTookPart
-                  phase={phase.data}
-                  comparison={comparison}
-                />
-              ) : (
-                <>
-                  <ListFilters phase={phase.data} />
-                  {dashboard}
-                </>
-              )}
-            </div>
-          </div>
+            }
+          >
+            {(openChat) => (
+              <div className="intercom-product-tour-insights-dashboard">
+                {hasAutoInsights && comparison ? (
+                  <CompareWhoTookPart
+                    phase={phase.data}
+                    comparison={comparison}
+                    openChat={openChat}
+                  />
+                ) : (
+                  <>
+                    <ListFilters phase={phase.data} />
+                    <Dashboard
+                      phase={phase.data}
+                      hasAutoInsights={hasAutoInsights}
+                      openChat={openChat}
+                    />
+                  </>
+                )}
+              </div>
+            )}
+          </AskAiLayout>
         </div>
       ) : (
         <Box
@@ -487,7 +450,7 @@ const InsightsContent = () => {
           aria-label="Phase Insights"
         >
           {header}
-          {dashboard}
+          <Dashboard phase={phase.data} hasAutoInsights={false} />
         </Box>
       )}
 

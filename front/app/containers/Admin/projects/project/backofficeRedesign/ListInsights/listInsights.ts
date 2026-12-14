@@ -15,6 +15,22 @@ export const listFilterSearch = (search: string) => {
   return query ? `?${query}` : '';
 };
 
+// Params of the page that any list keeps: the redesign preview.
+const KEPT_PARAMS = ['project_backoffice_redesign'];
+
+/** A search string for the list with the given params, and the kept ones. */
+export const listSearch = (search: string, params: Record<string, string>) => {
+  const current = new URLSearchParams(search);
+  const next = new URLSearchParams(params);
+  KEPT_PARAMS.forEach((key) => {
+    const value = current.get(key);
+    if (value !== null) next.set(key, value);
+  });
+  const query = next.toString();
+
+  return query ? `?${query}` : '';
+};
+
 /** Whether any filter narrows the list, the phase filter included. */
 export const hasListFilters = (
   filters: ManagerFilters,

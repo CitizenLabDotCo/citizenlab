@@ -5,6 +5,7 @@ import {
   activeFilterLabels,
   hasListFilters,
   listFilterSearch,
+  listSearch,
   responseResultsFilters,
 } from './listInsights';
 
@@ -33,6 +34,20 @@ const category = (overrides: Partial<FilterCategory>): FilterCategory => ({
   toggle: jest.fn(),
   clear: jest.fn(),
   ...overrides,
+});
+
+describe('listSearch', () => {
+  it('has only the given params, and keeps the redesign preview', () => {
+    expect(
+      listSearch('?status=s1&project_backoffice_redesign=', {
+        selected_idea_id: 'idea-1',
+      })
+    ).toBe('?selected_idea_id=idea-1&project_backoffice_redesign=');
+  });
+
+  it('is empty without params', () => {
+    expect(listSearch('?status=s1', {})).toBe('');
+  });
 });
 
 describe('listFilterSearch', () => {

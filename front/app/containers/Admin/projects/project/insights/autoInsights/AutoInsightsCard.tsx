@@ -29,13 +29,15 @@ const FIRST_FINDINGS = 6;
 
 interface Props {
   phase: IPhaseData;
+  // Shows a chat beside the dashboard; none without questions in the plan.
+  openChat: ((chatId: string) => void) | undefined;
 }
 
 /**
  * The groups of people that post or like an auto tag clearly more or less
  * than average. Counted, not written by AI.
  */
-const AutoInsightsCard = ({ phase }: Props) => {
+const AutoInsightsCard = ({ phase, openChat }: Props) => {
   const { formatMessage } = useIntl();
   const hasAnalysis = useFeatureFlag({ name: 'analysis' });
   const hasAutoInsights = useFeatureFlag({ name: 'auto_insights' });
@@ -43,7 +45,7 @@ const AutoInsightsCard = ({ phase }: Props) => {
   const { data } = usePhaseAutoInsights(phase.id, { enabled: isInPlan });
   const { open } = useCompareParams();
   const { sentence, basis } = useFindingText();
-  const chat = useSummarizeInChat(phase);
+  const chat = useSummarizeInChat(phase, openChat);
   const [showsAll, setShowsAll] = useState(false);
 
   const title = formatMessage(messages.autoInsights);

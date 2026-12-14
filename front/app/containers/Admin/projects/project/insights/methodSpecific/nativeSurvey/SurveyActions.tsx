@@ -34,7 +34,6 @@ import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
 import { offlineImports } from 'containers/Admin/projects/project/backofficeRedesign/InputManager/channels';
 import PaperFormImport from 'containers/Admin/projects/project/backofficeRedesign/InputManager/SideColumn/PaperFormImport';
-import useListInsightsNavigation from 'containers/Admin/projects/project/backofficeRedesign/ListInsights/useListInsightsNavigation';
 import projectFilesMessages from 'containers/Admin/projects/project/files/components/messages';
 import useInputResponseExport from 'containers/Admin/projects/project/inputResponseExport/useInputResponseExport';
 
@@ -67,7 +66,6 @@ const SurveyActions = ({ phase }: Props) => {
   const router = useRouter();
   const projectId = phase.relationships.project.data.id;
   const phaseId = phase.id;
-  const { backToList } = useListInsightsNavigation(phase);
   const {
     openPdfExportModal,
     openXlsxExportModal,
@@ -356,11 +354,6 @@ const SurveyActions = ({ phase }: Props) => {
               </MenuItem>
             </Menu>
           </MenuTrigger>
-          {backToList && (
-            <DsButton icon="sparkle-16" onPress={backToList}>
-              {formatMessage(messages.aiInManage)}
-            </DsButton>
-          )}
           <MenuTrigger>
             <DsButton icon="download-16" hasMenu isPending={isAnyDownloading}>
               {formatMessage(messages.downloadInsights)}

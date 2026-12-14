@@ -1,16 +1,9 @@
 import { useState } from 'react';
 
-import { router } from 'routes';
-
-import useAuthUser from 'api/me/useAuthUser';
 import useAskPhaseQuestion from 'api/phase_questions/useAskPhaseQuestion';
 import { IPhaseData } from 'api/phases/types';
 
-import useLocale from 'hooks/useLocale';
-
 import askAiMessages from 'containers/Admin/projects/project/backofficeRedesign/InputManager/AskAi/messages';
-import { openChatIn } from 'containers/Admin/projects/project/backofficeRedesign/InputManager/AskAi/openChatsStorage';
-import useAiPlan from 'containers/Admin/projects/project/backofficeRedesign/InputManager/AskAi/useAiPlan';
 import useInputTermLabels from 'containers/Admin/projects/project/backofficeRedesign/InputManager/useInputTermLabels';
 
 import { useIntl } from 'utils/cl-intl';
@@ -25,20 +18,21 @@ interface Group {
 }
 
 /**
- * Asks the chat to summarize the ideas behind a finding, then opens that chat
- * in Manage, where the chat lives.
+ * Asks a new chat to summarize the ideas behind a finding, then shows that
+ * chat beside the dashboard. Without a chat to show it in (no questions in
+ * the plan), there is nothing to summarize with.
  */
-const useSummarizeInChat = (phase: IPhaseData) => {
+const useSummarizeInChat = (
+  phase: IPhaseData,
+  openChat: ((chatId: string) => void) | undefined
+) => {
   const { formatMessage } = useIntl();
-  const locale = useLocale();
-  const { data: authUser } = useAuthUser();
-  const { hasQuestions } = useAiPlan();
   const { termCount } = useInputTermLabels();
   const ask = useAskPhaseQuestion();
   const [lastGroup, setLastGroup] = useState<Group>();
   const projectId = phase.relationships.project.data.id;
 
-  const summarize = (group: Group) => {
+  const summarize = (show: (chatId: string) => void) => (group: Group) => {
     const { finding, ideaIds } = group;
     setLastGroup(group);
     ask.mutate(
@@ -59,28 +53,25 @@ const useSummarizeInChat = (phase: IPhaseData) => {
       {
         onSuccess: (question) => {
           const chatId = question.data.relationships.chat.data?.id;
-          if (!chatId) return;
-
-          openChatIn(authUser?.data.id, phase.id, chatId);
-          router.navigate({
-            to: '/$locale/admin/projects/$projectId/phases/$phaseId/ideas',
-            params: { locale, projectId, phaseId: phase.id },
-          });
+          if (chatId) show(chatId);
         },
       }
     );
   };
 
   return {
-    summarize: hasQuestions ? summarize : undefined,
+    summarize: openChat && summarize(openChat),
     // Why the chat can't summarize, and how to make it possible.
-    disabledReason: hasQuestions
+    disabledReason: openChat
       ? undefined
       : formatMessage(askAiMessages.questionsLocked),
-    // The group being summarized, until its chat opens.
+    // The group being summarized, until its chat shows.
     pendingKey: ask.isPending ? lastGroup?.key : undefined,
     // Asking failed before the chat could answer: try the same group again.
-    retry: ask.isError && lastGroup ? () => summarize(lastGroup) : undefined,
+    retry:
+      openChat && ask.isError && lastGroup
+        ? () => summarize(openChat)(lastGroup)
+        : undefined,
   };
 };
 
