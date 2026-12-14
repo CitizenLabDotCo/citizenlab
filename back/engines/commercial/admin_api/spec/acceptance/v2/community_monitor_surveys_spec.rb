@@ -45,4 +45,31 @@ resource 'V2 Community Monitor survey', admin_api: true do
       expect(json_response_body).to eq(error: { code: 'tenant_not_linked' })
     end
   end
+
+  patch 'admin_api/v2/tenants/:tenant_id/community_monitor/survey' do
+    header 'Content-Type', 'application/json'
+
+    parameter :fields_last_updated_at, 'The time of the last change, as the read gave it', scope: :survey, required: true
+    parameter :questions, 'The questions to add (a new id) or to change. A question that is not named stays as it is', scope: :survey, required: true
+
+    let(:form) { create(:community_monitor_project).phases.first.pmethod.create_default_form! }
+    let(:fields_last_updated_at) { form.fields_last_updated_at.utc.iso8601 }
+    let(:questions) { [{ id: SecureRandom.uuid, title_multiloc: { en: 'Support for people who need care' }, category: 'other' }] }
+    let(:raw_post) { params.to_json }
+
+    example 'Add a question to the Community Monitor survey', document: false do
+      do_request
+
+      assert_status 200
+      expect(json_response_body.dig(:survey, :questions).size).to eq 12
+      expect(json_response_body.dig(:survey, :questions).last).to include(id: questions.first[:id], standard: false, category: 'other')
+    end
+
+    example '[error] The survey changed since the given time', document: false do
+      do_request(survey: { fields_last_updated_at: 1.day.ago.utc.iso8601, questions: questions })
+
+      assert_status 409
+      expect(json_response_body).to eq(error: { code: 'stale' })
+    end
+  end
 end

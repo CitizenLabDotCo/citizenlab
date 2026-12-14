@@ -5,6 +5,7 @@ require 'admin_api/service_tokens'
 require 'admin_api/compass_link'
 require 'admin_api/community_monitor_scores'
 require 'admin_api/community_monitor_survey'
+require 'admin_api/community_monitor_survey_change'
 require 'graphql'
 
 module AdminApi
