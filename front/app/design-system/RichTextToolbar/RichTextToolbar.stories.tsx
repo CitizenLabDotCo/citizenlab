@@ -73,7 +73,11 @@ export const AllTools: Story = {
     <div style={{ width: 442 }}>
       <RichTextToolbar aria-label="Formatting">
         <MenuTrigger>
-          <RichTextToolbarButton text="Normal" hasMenu />
+          <RichTextToolbarButton
+            icon="heading-14"
+            aria-label="Normal text"
+            hasMenu
+          />
           <Menu selectionMode="single" selectedKeys={new Set(['normal'])}>
             <MenuItem id="title">Title</MenuItem>
             <MenuItem id="subtitle">Subtitle</MenuItem>
@@ -91,9 +95,16 @@ export const AllTools: Story = {
           isSelected={false}
         />
         <RichTextToolbarButton icon="link-14" aria-label="Add link" />
-        <RichTextToolbarButton text="Add button" />
+        <RichTextToolbarButton
+          icon="mouse-pointer-click-14"
+          aria-label="Add button"
+        />
         <MenuTrigger>
-          <RichTextToolbarButton text="Align left" hasMenu />
+          <RichTextToolbarButton
+            icon="align-left-14"
+            aria-label="Align left"
+            hasMenu
+          />
           <Menu selectionMode="single" selectedKeys={new Set(['left'])}>
             <MenuItem id="left">Align left</MenuItem>
             <MenuItem id="center">Center text</MenuItem>
@@ -101,7 +112,7 @@ export const AllTools: Story = {
           </Menu>
         </MenuTrigger>
         <RichTextToolbarButton
-          text="1."
+          icon="list-ordered-14"
           aria-label="Ordered list"
           isSelected={false}
         />
@@ -112,7 +123,10 @@ export const AllTools: Story = {
         />
         <RichTextToolbarButton icon="image-14" aria-label="Upload image" />
         <RichTextToolbarButton icon="square-play-14" aria-label="Add video" />
-        <RichTextToolbarButton text="Tx" aria-label="Remove formatting" />
+        <RichTextToolbarButton
+          icon="remove-formatting-14"
+          aria-label="Remove formatting"
+        />
       </RichTextToolbar>
     </div>
   ),
@@ -127,7 +141,11 @@ export const TextButtonVariants: Story = {
         isSelected={false}
       />
       <RichTextToolbarButton text="1." aria-label="Ordered list" isSelected />
-      <RichTextToolbarButton text="Normal" hasMenu />
+      <RichTextToolbarButton
+        icon="heading-14"
+        aria-label="Normal text"
+        hasMenu
+      />
     </div>
   ),
 };
@@ -195,7 +213,11 @@ export const WithLanguageFullToolbar: Story = {
             end={<LanguageCount languages={languages} hasText />}
           >
             <MenuTrigger>
-              <RichTextToolbarButton text="Normal" hasMenu />
+              <RichTextToolbarButton
+                icon="heading-14"
+                aria-label="Normal text"
+                hasMenu
+              />
               <Menu selectionMode="single" selectedKeys={new Set(['normal'])}>
                 <MenuItem id="title">Title</MenuItem>
                 <MenuItem id="subtitle">Subtitle</MenuItem>
@@ -213,9 +235,16 @@ export const WithLanguageFullToolbar: Story = {
               isSelected={false}
             />
             <RichTextToolbarButton icon="link-14" aria-label="Add link" />
-            <RichTextToolbarButton text="Add button" />
+            <RichTextToolbarButton
+              icon="mouse-pointer-click-14"
+              aria-label="Add button"
+            />
             <MenuTrigger>
-              <RichTextToolbarButton text="Align left" hasMenu />
+              <RichTextToolbarButton
+                icon="align-left-14"
+                aria-label="Align left"
+                hasMenu
+              />
               <Menu selectionMode="single" selectedKeys={new Set(['left'])}>
                 <MenuItem id="left">Align left</MenuItem>
                 <MenuItem id="center">Center text</MenuItem>
@@ -223,7 +252,7 @@ export const WithLanguageFullToolbar: Story = {
               </Menu>
             </MenuTrigger>
             <RichTextToolbarButton
-              text="1."
+              icon="list-ordered-14"
               aria-label="Ordered list"
               isSelected={false}
             />
@@ -237,7 +266,10 @@ export const WithLanguageFullToolbar: Story = {
               icon="square-play-14"
               aria-label="Add video"
             />
-            <RichTextToolbarButton text="Tx" aria-label="Remove formatting" />
+            <RichTextToolbarButton
+              icon="remove-formatting-14"
+              aria-label="Remove formatting"
+            />
           </RichTextToolbar>
         </div>
       ))}

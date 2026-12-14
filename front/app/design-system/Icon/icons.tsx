@@ -15,6 +15,54 @@ const defineIcons = <T extends Record<string, IconDefinition>>(icons: T) =>
   icons;
 
 export const icons = defineIcons({
+  'align-center-14': {
+    size: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M21 6H3M17 12H7M19 18H5"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  'align-left-14': {
+    size: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M21 6H3M15 12H3M17 18H3"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  'align-right-14': {
+    size: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M21 6H3M21 12H9M21 18H7"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
   'arrow-down-12': {
     size: 12,
     height: 12,
@@ -461,6 +509,22 @@ export const icons = defineIcons({
       </>
     ),
   },
+  'heading-14': {
+    size: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M6 12h12M6 20V4M18 20V4"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
   'image-14': {
     size: 14,
     height: 14,
@@ -565,6 +629,22 @@ export const icons = defineIcons({
         <path
           d="M1.75 2.91669H1.75583M1.75 7.00002H1.75583M1.75 11.0834H1.75583M4.66667 2.91669H12.25M4.66667 7.00002H12.25M4.66667 11.0834H12.25"
           strokeWidth="1.02083"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  'list-ordered-14': {
+    size: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M10 12h11M10 18h11M10 6h11M4 10h2M4 6h1v4M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
           stroke="currentColor"
@@ -692,6 +772,22 @@ export const icons = defineIcons({
       </>
     ),
   },
+  'mouse-pointer-click-14': {
+    size: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
   'nav-messaging-16': {
     size: 16,
     height: 16,
@@ -780,6 +876,22 @@ export const icons = defineIcons({
         <path
           d="M3.33334 7.99998H8.00001M8.00001 7.99998H12.6667M8.00001 7.99998V3.33331M8.00001 7.99998V12.6666"
           strokeWidth="1.16667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  'remove-formatting-14': {
+    size: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    paths: (
+      <>
+        <path
+          d="M4 7V4h16v3M5 20h6M13 4 8 20M15 15l5 5M20 15l-5 5"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
           stroke="currentColor"
