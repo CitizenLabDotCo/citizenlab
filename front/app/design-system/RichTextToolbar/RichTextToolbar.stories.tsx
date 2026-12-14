@@ -21,9 +21,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const languages: TranslationLanguage[] = [
-  { id: 'en', name: 'English', done: true },
-  { id: 'nl-BE', name: 'Nederlands (België)', done: false },
-  { id: 'fr-BE', name: 'Français (Belgique)', done: false },
+  { id: 'en', name: 'English', code: 'en', done: true },
+  { id: 'nl-BE', name: 'Nederlands (België)', code: 'nl-BE', done: false },
+  { id: 'fr-BE', name: 'Français (Belgique)', code: 'fr-BE', done: false },
 ];
 
 export const Default: Story = {
