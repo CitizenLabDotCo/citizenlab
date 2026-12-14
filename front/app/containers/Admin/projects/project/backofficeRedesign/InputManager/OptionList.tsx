@@ -30,8 +30,8 @@ interface Props {
   search?: { label: string; placeholder: string };
   // Counts read as text, e.g. "14 ideas"; a count of 0 is left out.
   formatCount?: (count: number) => string;
-  // A submenu that opens to the start, as its parent did.
-  placement?: 'start top';
+  // A submenu that opens on the side its parent menu opened to.
+  placement?: 'parent side';
 }
 
 // The menu of a MenuTrigger, SubmenuTrigger or FilterChip.

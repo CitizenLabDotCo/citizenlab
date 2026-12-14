@@ -38,8 +38,8 @@ const FilterMenu = ({ categories }: Props) => {
   const main = listed.filter((category) => !category.isSecondary);
   const secondary = listed.filter((category) => category.isSecondary);
 
-  // In the Tags group, the options open on the side the group opened to:
-  // the filter button sits at the list's end.
+  // In the Tags group, the options open on the side the group opened to, so
+  // they never cover the first menu.
   const submenu = (category: FilterCategory, inGroup = false) => {
     // Greyed out, without a chevron: its tooltip says how to turn it on.
     if (category.disabledReason) {
@@ -74,7 +74,7 @@ const FilterMenu = ({ categories }: Props) => {
           emptyLabel={category.emptyLabel}
           search={category.search}
           formatCount={termCount}
-          placement={inGroup ? 'start top' : undefined}
+          placement={inGroup ? 'parent side' : undefined}
         />
       </SubmenuTrigger>
     );
