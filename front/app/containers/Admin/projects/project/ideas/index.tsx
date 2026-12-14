@@ -52,6 +52,7 @@ const AdminProjectIdeas = () => {
   const isNativeSurvey =
     phase?.data.attributes.participation_method === 'native_survey';
 
+  // Before the phase loads, its method is unknown: most phases list inputs.
   if (isBackofficeRedesignEnabled && (!project || !phase)) {
     return <ManageSkeleton listsInputs />;
   }

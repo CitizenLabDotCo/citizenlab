@@ -36,6 +36,7 @@ import ProjectSetupPanel from './ProjectSetupPanel';
 import ProjectTimeline from './ProjectTimeline';
 import styles from './ProjectWorkspace.module.css';
 import InsightsSkeleton from './WorkspaceSkeleton/InsightsSkeleton';
+import listsInputs from './WorkspaceSkeleton/listsInputs';
 import ManageSkeleton from './WorkspaceSkeleton/ManageSkeleton';
 import PhasePanelSkeleton from './WorkspaceSkeleton/PhasePanelSkeleton';
 import StageSkeleton from './WorkspaceSkeleton/StageSkeleton';
@@ -215,15 +216,16 @@ const ProjectWorkspace = ({
     </div>
   );
 
-  // A page loading inside the workspace shows the shapes of that view. Manage
-  // lists ideas or responses, except for volunteering and Common Ground.
-  const listsInputs =
-    !pathname.endsWith('/volunteering') &&
-    phase?.attributes.participation_method !== 'common_ground';
+  // A page loading inside the workspace shows the shapes of that view.
   const viewSkeleton = showPanels ? (
     <StageSkeleton />
   ) : activeView === 'manage' ? (
-    <ManageSkeleton listsInputs={listsInputs} />
+    <ManageSkeleton
+      listsInputs={listsInputs(
+        pathname,
+        phase?.attributes.participation_method
+      )}
+    />
   ) : activeView === 'insights' ? (
     <InsightsSkeleton />
   ) : undefined;
