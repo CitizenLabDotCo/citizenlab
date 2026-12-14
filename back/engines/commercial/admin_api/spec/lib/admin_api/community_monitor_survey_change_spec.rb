@@ -54,6 +54,14 @@ describe AdminApi::CommunityMonitorSurveyChange do
     expect(CustomField.find(new_id).linear_scale_label_5_multiloc).to be_present
   end
 
+  it 'adds a question to a survey that has only its end page' do
+    form.custom_fields.where.not(key: 'form_end').destroy_all
+
+    change([new_question.merge(category: 'other')]).call
+
+    expect(keys).to eq ['page_other', CustomField.find(new_id).key, 'form_end']
+  end
+
   it 'refuses with `no_survey` without a phase' do
     expect { change([new_question], phase: nil).call }
       .to raise_error(described_class::Refused) { |error| expect(error.code).to eq 'no_survey' }

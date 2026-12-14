@@ -53,13 +53,14 @@ describe AdminApi::V2::CommunityMonitorSurveysController, '#update' do
       other_id = SecureRandom.uuid
 
       push [{ id: new_id, title_multiloc: { en: 'Support for care' }, category: 'other' }]
+      create(:custom_field_page, resource: form, key: nil).insert_at(form.custom_fields.count - 1)
       push [{ id: other_id, title_multiloc: { en: 'Street lights' }, category: 'other' }]
 
       expect(response).to have_http_status(:ok)
-      page, first, second, form_end = form.custom_fields.reload.order(:ordering).last(4)
-      expect(page).to have_attributes(input_type: 'page', key: nil, title_multiloc: include('en' => 'Other'))
-      expect([first.id, second.id, form_end.key]).to eq [new_id, other_id, 'form_end']
-      expect(form.custom_fields.where(input_type: 'page').count).to eq 5
+      page, first, second, admin_page, form_end = form.custom_fields.reload.order(:ordering).last(5)
+      expect(page).to have_attributes(input_type: 'page', key: 'page_other', title_multiloc: include('en' => 'Other'))
+      expect([first.id, second.id, admin_page.input_type, form_end.key]).to eq [new_id, other_id, 'page', 'form_end']
+      expect(form.custom_fields.where(key: 'page_other').count).to eq 1
     end
 
     it 'gets the page of its category back when an admin removed it' do
@@ -157,6 +158,13 @@ describe AdminApi::V2::CommunityMonitorSurveysController, '#update' do
       expect(response).to have_http_status(:conflict)
       expect(response.parsed_body).to eq('error' => { 'code' => 'stale' })
       expect(safety.reload.enabled).to be true
+    end
+
+    it 'says `stale`, not `invalid`, for a request that was made for an older survey' do
+      push [{ id: safety.id, category: 'service_delivery' }], changed_at: 1.day.ago.utc.iso8601
+
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body).to eq('error' => { 'code' => 'stale' })
     end
 
     it 'refuses while there is no survey' do

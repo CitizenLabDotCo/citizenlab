@@ -38,6 +38,9 @@ module AdminApi
       ActiveRecord::Base.transaction do
         form.lock!
         @fields = IdeaCustomFieldsService.new(form).all_fields
+        # Before the checks: they compare the request with the survey as it is now.
+        raise Refused, 'stale' if changed_at && form.fields_last_updated_at.to_i > changed_at.to_i
+
         validate!
         save!
       end
@@ -188,25 +191,18 @@ module AdminApi
     # category, and gets that page when the survey has none.
     def place_of(list, category)
       page = page_of(list, category) || add_page(list, category)
-      list.each_index.find { |index| index > page && list[index]['input_type'] == 'page' }
+      list.each_index.find { |index| index > page && list[index]['input_type'] == 'page' } || (list.size - 1)
     end
 
     def page_of(list, category)
-      return list.index { |field| field['key'] == "page_#{category}" } unless category == 'other'
-
-      last = list[0...-1].rindex { |field| field['input_type'] == 'page' }
-      last unless category_page?(list[last])
-    end
-
-    def category_page?(field)
-      CustomField::QUESTION_CATEGORIES.any? { |category| field['key'] == "page_#{category}" }
+      list.index { |field| field['key'] == "page_#{category}" }
     end
 
     # @return [Integer] the place of the new page, before the end page
     def add_page(list, category)
       default = @current.default_fields.find { |field| field.key == "page_#{category}" }
       title = MultilocService.new.i18n_to_multiloc("custom_fields.community_monitor.question_categories.#{category}")
-      page = { id: SecureRandom.uuid, input_type: 'page', page_layout: 'default', title_multiloc: title }
+      page = { id: SecureRandom.uuid, key: "page_#{category}", input_type: 'page', page_layout: 'default', title_multiloc: title }
       page.merge!(default.attributes.slice('code', 'key', 'title_multiloc').symbolize_keys) if default
       list.insert(list.size - 1, page.with_indifferent_access)
       list.size - 2
