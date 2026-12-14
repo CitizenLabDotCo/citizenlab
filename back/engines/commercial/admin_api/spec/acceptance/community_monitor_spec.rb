@@ -28,7 +28,6 @@ resource 'Community monitor', admin_api: true do
 
       expect(status).to eq 200
       expect(json_parse(response_body)).to eq(
-        open: true,
         survey_path: "/projects/community-monitor/surveys/new/#{phase.id}",
         question: {
           id: second_question.id,
@@ -50,11 +49,21 @@ resource 'Community monitor', admin_api: true do
       expect(json_parse(response_body).dig(:question, :id)).to eq first_question.id
     end
 
-    example 'Get no question from a monitor that takes no responses' do
+    example 'Get the path but no question from a monitor that takes no responses' do
       phase.update!(submission_enabled: false)
       do_request
 
-      expect(json_parse(response_body)).to eq(open: false, survey_path: nil, question: nil)
+      expect(json_parse(response_body)).to eq(
+        survey_path: "/projects/community-monitor/surveys/new/#{phase.id}",
+        question: nil
+      )
+    end
+
+    example 'Get nothing from a platform whose monitor is switched off' do
+      SettingsService.new.deactivate_feature! 'community_monitor'
+      do_request
+
+      expect(json_parse(response_body)).to eq(survey_path: nil, question: nil)
     end
   end
 end

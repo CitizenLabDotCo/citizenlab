@@ -5,12 +5,10 @@ module AdminApi
     # What the widget service needs to show one question of the monitor on another website.
     def widget_question
       monitor = CommunityMonitorService.new
-      open = monitor.open_to_visitors?
-      question = find_question(monitor.widget_questions) if open
+      question = find_question(monitor.widget_questions) if monitor.open_to_visitors?
 
       render json: {
-        open: open,
-        survey_path: open ? survey_path(monitor) : nil,
+        survey_path: monitor.phase && survey_path(monitor),
         question: question && WidgetQuestionSerializer.new(question).as_json
       }
     end
