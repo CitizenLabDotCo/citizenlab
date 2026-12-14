@@ -16,14 +16,21 @@ RSpec.describe FormLogic::Store do
   let!(:end_page) { create(:custom_field_form_end_page, resource: form) }
 
   def rows
-    FormLogicRule.where(form_id: form.id).includes(conditions: :condition_options).order(:jump_from_page_id, :field_id, :position).map do |rule|
+    jumps = FormLogicJump.where(form_id: form.id).includes(conditions: :condition_options).order(:page_id, :position).map do |jump|
       {
-        owner: rule.jump_from_page_id || rule.field_id, action: rule.action, position: rule.position, match: rule.match,
-        target: rule.target_end ? :end : rule.target_page_id,
-        conditions: rule.conditions.map do |condition|
-          [condition.source_field_id, condition.operator, condition.value, condition.condition_options.map(&:option_id).sort].compact
-        end
+        owner: jump.page_id, action: 'jump', position: jump.position, match: jump.match,
+        target: jump.target_end ? :end : jump.target_page_id, conditions: row_conditions(jump)
       }
+    end
+    field_rules = FormLogicFieldRule.where(form_id: form.id).includes(conditions: :condition_options).order(:field_id, :action).map do |rule|
+      { owner: rule.field_id, action: rule.action, match: rule.match, conditions: row_conditions(rule) }
+    end
+    jumps + field_rules
+  end
+
+  def row_conditions(rule)
+    rule.conditions.map do |condition|
+      [condition.source_field_id, condition.operator, condition.value, condition.condition_options.map(&:option_id).sort].compact
     end
   end
 
@@ -98,33 +105,56 @@ RSpec.describe FormLogic::Store do
       described_class.write!(form, fields, page1.id => { 'next' => end_page.id })
       expect(described_class.read(form)).to eq(page1.id => { 'next' => 'end' })
 
-      FormLogicRule.where(form_id: form.id).update_all(target_end: false, target_page_id: end_page.id)
+      FormLogicJump.where(form_id: form.id).update_all(target_end: false, target_page_id: end_page.id)
       expect(described_class.read(form)).to eq(page1.id => { 'next' => 'end' })
+    end
+  end
+
+  describe '.any?' do
+    let(:fields) { form.custom_fields.order(:ordering).to_a }
+
+    it 'is false without logic, and true with only a jump or only a field rule' do
+      expect(described_class.any?(form)).to be false
+
+      described_class.write!(form, fields, page1.id => { 'next' => page3.id })
+      expect(described_class.any?(form)).to be true
+
+      described_class.write!(form, fields, satisfied.id => { 'display' => { 'field' => often.id, 'op' => 'present' } })
+      expect(described_class.any?(form)).to be true
     end
   end
 
   describe '.write! and .read' do
     let(:fields) { form.custom_fields.order(:ordering).to_a }
 
-    it 'round-trips display and required_if rules with all, any and several rules' do
+    it 'round-trips display and required_if rules as one rule per action' do
       logic = {
         satisfied.id => {
-          'display' => { 'any' => [
-            { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id, monthly.id] }, { 'field' => often.id, 'op' => 'present' }] },
-            { 'field' => often.id, 'op' => 'absent' }
-          ] },
+          'display' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id, monthly.id] }, { 'field' => often.id, 'op' => 'present' }] },
           'required_if' => { 'any' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [daily.id] }, { 'field' => often.id, 'op' => 'absent' }] }
         }
       }
 
       described_class.write!(form, fields, logic)
 
-      expect(rows.map { |row| row.slice(:action, :position, :match) }).to contain_exactly(
-        { action: 'display', position: 0, match: 'all' },
-        { action: 'display', position: 1, match: 'all' },
-        { action: 'required_if', position: 0, match: 'any' }
+      expect(rows.map { |row| row.slice(:action, :match) }).to contain_exactly(
+        { action: 'display', match: 'all' },
+        { action: 'required_if', match: 'any' }
       )
       expect(described_class.read(form)).to eq(logic)
+    end
+
+    it 'refuses a group in a group, which one rule per action cannot hold' do
+      logic = {
+        satisfied.id => {
+          'display' => { 'any' => [
+            { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }, { 'field' => often.id, 'op' => 'present' }] },
+            { 'field' => often.id, 'op' => 'absent' }
+          ] }
+        }
+      }
+
+      expect { described_class.write!(form, fields, logic) }.to raise_error(described_class::UnsupportedLogic)
     end
 
     it 'round-trips a page display rule next to the page jumps, owned by the page as a field' do
@@ -143,7 +173,7 @@ RSpec.describe FormLogic::Store do
         { owner: page3.id, action: 'jump', match: 'all' },
         { owner: page3.id, action: 'display', match: 'any' }
       )
-      expect(FormLogicRule.find_by(action: 'display')).to have_attributes(jump_from_page_id: nil, field_id: page3.id)
+      expect(FormLogicFieldRule.sole).to have_attributes(field_id: page3.id, action: 'display')
       expect(described_class.read(form)).to eq(logic)
     end
 
@@ -262,7 +292,7 @@ RSpec.describe FormLogic::Store do
 
       form.destroy!
 
-      expect(FormLogicRule.count + FormLogicCondition.count + FormLogicConditionOption.count).to eq(0)
+      expect(FormLogicJump.count + FormLogicFieldRule.count + FormLogicCondition.count + FormLogicConditionOption.count).to eq(0)
     end
   end
 end

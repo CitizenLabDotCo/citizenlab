@@ -4560,7 +4560,6 @@
   "app.containers.AdminPage.groups.permissions.groupDeletionConfirmation": "هل تريد حذف هذه المجموعة من المشروع بالتأكيد؟",
   "app.containers.AdminPage.groups.permissions.groupsMultipleSelectPlaceholder": "تحديد مجموعة واحدة أو أكثر",
   "app.containers.AdminPage.groups.permissions.members": "{count, plural, =0 {لا يوجد أعضاء} one {عضو واحد} other {{count} من الأعضاء}}",
-  "app.containers.AdminPage.groups.permissions.missingDescriptionLocaleError": "يرجى ملء الوصف بجميع اللغات",
   "app.containers.AdminPage.groups.permissions.missingTitleLocaleError": "يرجى ملء العنوان بجميع اللغات",
   "app.containers.AdminPage.groups.permissions.noActionsCanBeTakenInThisPhase": "لا يتم عرض أي شيء، لأنه لا توجد إجراءات يمكن للمستخدم اتخاذها في هذه المرحلة.",
   "app.containers.AdminPage.groups.permissions.onlyAdminsCreateQuestion": "يمكن للمسؤولين فقط إنشاء سؤال جديد.",

@@ -155,7 +155,7 @@ module Surveys
 
       return @survey_has_logic if defined?(@survey_has_logic)
 
-      @survey_has_logic = @form.persisted? && FormLogicRule.exists?(form_id: @form.id)
+      @survey_has_logic = @form.persisted? && FormLogic::Store.any?(@form)
     end
 
     # Build a hash of field IDs to an array of input IDs that will have actually seen field based on logic

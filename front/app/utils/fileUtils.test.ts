@@ -18,9 +18,7 @@ describe('convertUrlToUploadFile', () => {
   });
 
   it('returns null without fetching or reporting an error when there is no url', async () => {
-    const result = await convertUrlToUploadFile(
-      undefined as unknown as string
-    );
+    const result = await convertUrlToUploadFile(undefined as unknown as string);
 
     expect(result).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();

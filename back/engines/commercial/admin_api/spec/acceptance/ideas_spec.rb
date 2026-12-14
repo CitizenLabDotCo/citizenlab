@@ -80,6 +80,55 @@ resource 'Idea', admin_api: true do
       expect(idea_with_image[:idea_images]).to be_present
       expect(idea_with_image[:idea_images].first[:versions]).to be_a(Hash)
     end
+
+    describe 'dislikes_enabled' do
+      def dislikes_enabled_for(idea)
+        do_request(projects: [idea.project_id])
+        expect(status).to eq 200
+        json_parse(response_body)[:ideas].find { |i| i[:id] == idea.id }[:dislikes_enabled]
+      end
+
+      example 'is false for proposals, which cannot be disliked' do
+        proposal = create(:proposal)
+        expect(dislikes_enabled_for(proposal)).to be false
+      end
+
+      context 'for ideas in an active ideation phase' do
+        where(:reacting_dislike_enabled) { [true, false] }
+
+        with_them do
+          example 'follows the phase setting' do
+            phase = create(:phase, :ongoing, reacting_dislike_enabled: reacting_dislike_enabled)
+            idea = create(:idea, project: phase.project, phases: [phase])
+            expect(dislikes_enabled_for(idea)).to be reacting_dislike_enabled
+          end
+        end
+      end
+
+      example 'uses the latest ended phase once no phase is active' do
+        project = create(:project)
+        create(:phase, project: project, start_at: 20.days.ago, end_at: 15.days.ago, reacting_dislike_enabled: false)
+        create(:phase, project: project, start_at: 10.days.ago, end_at: 5.days.ago, reacting_dislike_enabled: true)
+        idea = create(:idea, project: project, phases: project.phases)
+        expect(dislikes_enabled_for(idea)).to be true
+      end
+
+      example 'ignores phases that have not started yet' do
+        project = create(:project)
+        create(:phase, project: project, start_at: 20.days.ago, end_at: 15.days.ago, reacting_dislike_enabled: true)
+        create(:phase, project: project, start_at: 5.days.from_now, end_at: 10.days.from_now, reacting_dislike_enabled: false)
+        idea = create(:idea, project: project, phases: project.phases)
+        expect(dislikes_enabled_for(idea)).to be true
+      end
+
+      example 'ignores later phases without reactions, such as voting' do
+        project = create(:project)
+        create(:phase, project: project, start_at: 20.days.ago, end_at: 15.days.ago, reacting_dislike_enabled: true)
+        create(:single_voting_phase, project: project, start_at: 10.days.ago, end_at: 5.days.ago)
+        idea = create(:idea, project: project, phases: project.phases)
+        expect(dislikes_enabled_for(idea)).to be true
+      end
+    end
   end
 
   get 'admin_api/ideas/:idea_id' do
