@@ -2051,7 +2051,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.volunteers": "Freiwillige",
   "app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.addVotingOption": "Option hinzufügen",
   "app.containers.Admin.projects.project.backofficeRedesign.VotingOptionsSection.nOptions": "{count, plural, one {# Option} other {# Optionen}}",
-  "app.containers.Admin.projects.project.beforeYouPublish": "Bevor Sie veröffentlichen",
+  "app.containers.Admin.projects.project.beforeYouPublish": "Vor der Veröffentlichung",
   "app.containers.Admin.projects.project.buildView": "Erstellen",
   "app.containers.Admin.projects.project.cancelDemographics": "Abbrechen",
   "app.containers.Admin.projects.project.causeCancel": "Abbrechen",
