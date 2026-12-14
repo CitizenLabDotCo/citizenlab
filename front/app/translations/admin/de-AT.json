@@ -2730,7 +2730,7 @@
   "app.containers.Admin.projects.project.setupCards.areaTooltip3": "Bürger*innen können Projekte auf der Seite „Alle Projekte“ nach Gebiet filtern. Wählen Sie aus, wo dieses Projekt gilt.",
   "app.containers.Admin.projects.project.setupCards.generalTooltip": "Der Projektname sowie der Space und der Ordner, zu denen es gehört",
   "app.containers.Admin.projects.project.setupCards.homepageCardTooltip": "Wird überall dort angezeigt, wo das Projekt aufgelistet ist: Homepage, Ordner, Spaces und Seiten",
-  "app.containers.Admin.projects.project.setupCards.methodsTitle": "Beteiligungslizenz",
+  "app.containers.Admin.projects.project.setupCards.methodsTitle": "Beteiligung planen",
   "app.containers.Admin.projects.project.setupCards.methodsTooltip": "Die Arten der Teilnahme, nacheinander",
   "app.containers.Admin.projects.project.setupCards.projectCardTitle": "Projektkarte festlegen",
   "app.containers.Admin.projects.project.setupCards.projectPageTooltip": "Die Seite, die Teilnehmende sehen, wenn sie das Projekt öffnen",
