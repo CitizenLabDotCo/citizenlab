@@ -169,6 +169,7 @@ const AutoTag = ({
         isLocked={isLocked}
       />
       {showsManageTags({
+        isRunning,
         shownCount: shownTagsCount,
         hasPendingDelete:
           !!pendingTagDelete.pending || !!pendingAutoTagDelete.pending,
