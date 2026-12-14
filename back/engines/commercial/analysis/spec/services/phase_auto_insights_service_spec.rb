@@ -8,17 +8,17 @@ describe Analysis::PhaseAutoInsightsService do
   let!(:gender) { create(:custom_field_gender, :with_options) }
   let(:project) { create(:single_phase_ideation_project) }
   let(:phase) { project.phases.first }
-  let!(:cycling) { create(:input_topic, project:, internal: true, title_multiloc: { 'en' => 'Cycling' }) }
-  let!(:safety) { create(:input_topic, project:, internal: true, title_multiloc: { 'en' => 'Safety' }) }
-  let!(:parking) { create(:input_topic, project:, title_multiloc: { 'en' => 'Parking' }) }
+  let(:analysis) { Analysis::MainAnalysisFinder.new(phase).find_or_create(create(:admin)) }
+  let!(:cycling) { create(:tag, analysis:, tag_type: 'nlp_topic', name: 'Cycling') }
+  let!(:safety) { create(:tag, analysis:, tag_type: 'custom', name: 'Safety') }
 
   # 20 men post about cycling and 20 women about safety: each group posts
   # clearly more than average about its own tag, and clearly less about the
   # other.
   let!(:men) { Array.new(20) { user_answering('male') } }
   let!(:women) { Array.new(20) { user_answering('female') } }
-  let!(:cycling_ideas) { men.map { |man| create(:idea, project:, phases: [phase], author: man, input_topics: [cycling]) } }
-  let!(:safety_ideas) { women.map { |woman| create(:idea, project:, phases: [phase], author: woman, input_topics: [safety]) } }
+  let!(:cycling_ideas) { men.map { |man| tagged_idea(man, cycling) } }
+  let!(:safety_ideas) { women.map { |woman| tagged_idea(woman, safety) } }
 
   let(:male) { service.bins(gender).find { |bin| bin.custom_field_option.key == 'male' } }
   let(:female) { service.bins(gender).find { |bin| bin.custom_field_option.key == 'female' } }
@@ -27,18 +27,28 @@ describe Analysis::PhaseAutoInsightsService do
     create(:user, custom_field_answers: [build(:custom_field_answer, custom_field: gender, value: gender_key)])
   end
 
+  def tagged_idea(author, tag)
+    create(:idea, project:, phases: [phase], author:).tap { |idea| create(:tagging, tag:, input: idea) }
+  end
+
   def cell(cells, tag, bin)
     cells.find { |item| item.row == tag && item.column == bin }
   end
 
   describe '#tags' do
-    it 'is the auto tags of the project, not the public tags' do
+    it "is the tags of the phase's main analysis, not the project tags" do
+      create(:input_topic, project:)
       expect(service.tags).to eq [cycling, safety]
     end
 
-    it 'includes the children of an auto tag' do
-      child = create(:input_topic, project:, parent: cycling)
-      expect(service.tags).to eq [cycling, child, safety]
+    it 'leaves out the example tags of a new analysis' do
+      expect(analysis.tags.where(tag_type: 'onboarding_example')).to be_present
+      expect(service.tags).to eq [cycling, safety]
+    end
+
+    it 'leaves out the tags of an analysis of one question' do
+      create(:tag, analysis: create(:analysis, project:))
+      expect(service.tags).to eq [cycling, safety]
     end
   end
 
@@ -107,9 +117,12 @@ describe Analysis::PhaseAutoInsightsService do
       expect(findings.map { |finding| (1 - finding.lift).abs }).to eq(findings.map { |finding| (1 - finding.lift).abs }.sort.reverse)
     end
 
-    it 'finds nothing without auto tags' do
-      InputTopic.where(id: [cycling, safety]).update_all(internal: false)
-      expect(service.findings).to eq []
+    it 'finds nothing without a main analysis' do
+      other_phase = create(:single_phase_ideation_project).phases.first
+      other_service = described_class.new(other_phase, Idea.where(project:))
+
+      expect(other_service.tags).to eq []
+      expect(other_service.findings).to eq []
     end
   end
 

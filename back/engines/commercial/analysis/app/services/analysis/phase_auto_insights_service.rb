@@ -1,20 +1,20 @@
 # frozen_string_literal: true
 
 module Analysis
-  # The auto-insights of a phase's Insights. For each auto tag of the project
+  # The auto-insights of a phase's Insights. For each auto tag of the phase
   # and each answer to a demographic question of the phase, it counts the
   # ideas, likes, dislikes or participants that people with that answer give
   # the ideas with that tag, and compares the count with the average. The
   # statistics are those of the AI analysis heatmap (see HeatmapStatistics),
-  # with the project's auto tags as rows instead of analysis tags, counted over
-  # the given ideas: the phase's ideas as Manage lists them.
+  # with the tags of the phase's main analysis as rows (see PhaseAutoTags),
+  # counted over the given ideas: the phase's ideas as Manage lists them.
   class PhaseAutoInsightsService
     include HeatmapStatistics
 
     MIN_PARTICIPANTS = 30
     MAX_P_VALUE = 0.05
 
-    # `row` is an auto tag (InputTopic), `column` a CustomFieldBin. `idea_ids`
+    # `row` is an auto tag (Tag), `column` a CustomFieldBin. `idea_ids`
     # are the ideas behind the count: the ideas with the tag that the people
     # in the bin posted, liked, disliked or took part in.
     class Cell
@@ -52,10 +52,9 @@ module Analysis
       @participants_count ||= ParticipantsService.new.project_participants_count(@phase.project)
     end
 
-    # The project's auto tags: its internal tags and their children, in the
-    # order of the tag list.
+    # The phase's auto tags; none when the phase has no main analysis.
     def tags
-      @tags ||= @phase.project.input_topics.where.not(id: InputTopic.publicly_visible).order(:lft).to_a
+      @tags ||= PhaseAutoTags.new(@phase).tags.to_a
     end
 
     # The demographic questions of the phase that answers can be grouped by.
@@ -185,8 +184,8 @@ module Analysis
     end
 
     def tag_ids_by_idea
-      @tag_ids_by_idea ||= IdeasInputTopic.where(idea_id: @ideas.select(:id), input_topic_id: tags.map(&:id))
-        .pluck(:idea_id, :input_topic_id)
+      @tag_ids_by_idea ||= Tagging.where(input_id: @ideas.select(:id), tag_id: tags.map(&:id))
+        .pluck(:input_id, :tag_id)
         .group_by(&:first)
         .transform_values { |pairs| pairs.map(&:last) }
     end

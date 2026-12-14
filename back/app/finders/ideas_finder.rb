@@ -219,3 +219,4 @@ end
 IdeasFinder.include(IdeaAssignment::Extensions::IdeasFinder)
 IdeasFinder.include(BulkImportIdeas::Extensions::IdeasFinder)
 IdeasFinder.include(FlagInappropriateContent::Extensions::IdeasFinder)
+IdeasFinder.include(Analysis::Extensions::IdeasFinder)

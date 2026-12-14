@@ -32,7 +32,7 @@ class Analysis::WebApi::V1::PhaseAutoInsightsSerializer < WebApi::V1::BaseSerial
         lift: cell.lift.to_f,
         p_value: cell.p_value.to_f,
         idea_ids: cell.idea_ids,
-        tag: { id: cell.row.id, title_multiloc: cell.row.title_multiloc },
+        tag: { id: cell.row.id, name: cell.row.name },
         bin: { id: cell.column.id, answer_multiloc: generator.answer_multiloc(cell.column) },
         custom_field: { id: cell.column.custom_field.id, title_multiloc: cell.column.custom_field.title_multiloc }
       }
