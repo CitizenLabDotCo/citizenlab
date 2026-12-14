@@ -9249,6 +9249,11 @@
     "verified_at": "2026-12-14T14:10:18.293914Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.agreeColumn": {
+    "state": "verified",
+    "verified_at": "2026-12-14T14:35:24.696728Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.agreementFilter": {
     "state": "verified",
     "verified_at": "2026-12-14T14:10:18.293914Z",
@@ -9287,6 +9292,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.notSeenYet": {
     "state": "verified",
     "verified_at": "2026-12-14T14:26:19.488312Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.orderByAgreement": {
+    "state": "verified",
+    "verified_at": "2026-12-14T14:35:24.696728Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.reactions": {

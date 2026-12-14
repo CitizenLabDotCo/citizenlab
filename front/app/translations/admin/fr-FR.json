@@ -1833,7 +1833,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.addStatement": "Ajouter une nouvelle affirmation",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.addedByParticipants": "Ajoutées par les participants",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.agree": "D'accord",
-  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.agreeColumn": "% d'accord",
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.agreeColumn": "Accord",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.agreementFilter": "Accord",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.disagree": "Pas d'accord",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.divided": "Avis partagés",
