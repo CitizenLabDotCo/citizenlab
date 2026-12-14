@@ -207,7 +207,7 @@ class AccountMergeService
   # hash pointing at the deleted account. update_columns, not update!: an old record
   # need not still pass today's validations and a merge must not fail on one.
   def move_and_rehash!(model, fk, source, target)
-    records = model.where(fk => source.id).to_a
+    records = rows(model).where(fk => source.id).to_a
     now = Time.zone.now
 
     records.each do |record|
@@ -219,6 +219,11 @@ class AccountMergeService
     end
 
     records.size
+  end
+
+  # Ideas in the bin are the person's too, and their default scope hides them.
+  def rows(model)
+    model == Idea ? Idea.with_deleted : model.all
   end
 
   def assignment_for(model, fk, target)
@@ -284,7 +289,7 @@ class AccountMergeService
       model = resolve_model(move[:model])
       next unless model
 
-      count = model.where(move[:fk] => source.id).count
+      count = rows(model).where(move[:fk] => source.id).count
       "#{move[:model]}=#{count}" if count.positive?
     end
 

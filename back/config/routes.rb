@@ -98,6 +98,10 @@ Rails.application.routes.draw do
         get :as_markers, on: :collection, action: 'index_idea_markers'
         get :filter_counts, on: :collection
         delete :bulk_destroy, on: :collection
+        post :restore, on: :member, to: 'deleted_ideas#restore'
+        post :bulk_restore, on: :collection, to: 'deleted_ideas#bulk_restore'
+        delete :destroy_permanently, on: :member, to: 'deleted_ideas#destroy'
+        delete :bulk_destroy_permanently, on: :collection, to: 'deleted_ideas#bulk_destroy'
         patch 'spam_checks/dismiss', on: :collection, to: 'spam_checks#dismiss'
         patch 'bulk_tags', on: :collection, to: 'idea_tags#bulk_update'
         get 'draft/:phase_id', on: :collection, to: 'ideas#draft_by_phase'

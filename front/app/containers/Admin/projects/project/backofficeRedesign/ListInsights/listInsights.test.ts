@@ -128,7 +128,7 @@ describe('activeFilterLabels', () => {
     expect(
       activeFilterLabels([
         category({
-          key: 'recent',
+          key: 'deleted',
           label: 'Likely spam',
           options: [{ value: 'flagged', label: 'Likely spam' }],
           selected: ['flagged'],

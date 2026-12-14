@@ -40,6 +40,8 @@
 #  weglot_data                     :jsonb            not null
 #  channel                         :string           default("online"), not null
 #  edited_by_manager_at            :datetime
+#  deleted_at                      :datetime
+#  deleted_by_id                   :uuid
 #
 # Indexes
 #
@@ -47,6 +49,7 @@
 #  index_ideas_on_author_id                        (author_id)
 #  index_ideas_on_body_multiloc                    (body_multiloc) USING gin
 #  index_ideas_on_creation_phase_id                (creation_phase_id)
+#  index_ideas_on_deleted_by_id                    (deleted_by_id)
 #  index_ideas_on_idea_status_id                   (idea_status_id)
 #  index_ideas_on_location_point                   (location_point) USING gist
 #  index_ideas_on_manual_votes_last_updated_by_id  (manual_votes_last_updated_by_id)
@@ -60,6 +63,7 @@
 #  fk_rails_...  (assignee_id => users.id)
 #  fk_rails_...  (author_id => users.id)
 #  fk_rails_...  (creation_phase_id => phases.id)
+#  fk_rails_...  (deleted_by_id => users.id) ON DELETE => nullify
 #  fk_rails_...  (idea_status_id => idea_statuses.id)
 #  fk_rails_...  (manual_votes_last_updated_by_id => users.id)
 #  fk_rails_...  (project_id => projects.id)
@@ -91,24 +95,41 @@ class Idea < ApplicationRecord
 
   slug from: proc { |idea| idea&.participation_method_on_creation&.generate_slug(idea) }
 
+  # Days an input deleted by a manager waits in the bin, where managers can
+  # restore it, before it is deleted for good.
+  BIN_DAYS = 30
+
+  # Inputs in the bin are gone for everyone and everything, except the bin
+  # itself and the paths that delete them for good: see `with_deleted`.
+  default_scope { where(deleted_at: nil) }
+
   belongs_to :author, class_name: 'User', optional: true
   belongs_to :project, touch: true
   belongs_to :creation_phase, class_name: 'Phase', optional: true
   belongs_to :idea_status, optional: true
+  belongs_to :deleted_by, class_name: 'User', optional: true
 
-  counter_culture :idea_status, touch: true
+  # The counts leave out the inputs in the bin. Moving one in or out changes the
+  # column name, which makes counter_culture move it between the counts.
+  counter_culture(
+    :idea_status,
+    column_name: proc { |idea| idea.deleted_at ? nil : 'ideas_count' },
+    column_names: { ['ideas.deleted_at IS NULL'] => 'ideas_count' },
+    touch: true
+  )
   counter_culture(
     :project,
-    column_name: proc { |idea| idea.publication_status == 'published' ? 'ideas_count' : nil },
+    column_name: proc { |idea| idea.publication_status == 'published' && !idea.deleted_at ? 'ideas_count' : nil },
     column_names: {
-      ['ideas.publication_status = ?', 'published'] => 'ideas_count'
+      ['ideas.publication_status = ? AND ideas.deleted_at IS NULL', 'published'] => 'ideas_count'
     },
     touch: true
   )
 
+  # The comments of an input in the bin leave the project count with it.
   counter_culture(
     :project,
-    column_name: 'comments_count',
+    column_name: proc { |idea| idea.deleted_at ? nil : 'comments_count' },
     delta_magnitude: proc { |idea| idea.comments_count }
   )
 
@@ -229,6 +250,10 @@ class Idea < ApplicationRecord
     ).pluck(:id)
     where(id: taggings.where(input_topic_id: input_topic_ids).select(:idea_id))
   end)
+
+  scope :with_deleted, -> { unscope(where: :deleted_at) }
+  scope :deleted, -> { with_deleted.where.not(deleted_at: nil) }
+  scope :bin_expired, -> { deleted.where(deleted_at: ..BIN_DAYS.days.ago) }
 
   scope :in_phase, (proc do |phase_id|
     joins(:ideas_phases)
@@ -445,6 +470,34 @@ class Idea < ApplicationRecord
     publication_status == 'published'
   end
 
+  def deleted?
+    deleted_at.present?
+  end
+
+  # Survey responses, ideas and proposals go to the bin. An input in a voting
+  # phase doesn't: the votes and baskets that refer to it would keep counting.
+  # Drafts and the inputs of other methods are deleted at once.
+  def binnable?
+    pmethod = participation_method_on_creation
+    return true if pmethod.instance_of?(ParticipationMethod::NativeSurvey)
+    return false if !submitted_or_published? || phases.any? { |phase| phase.participation_method == 'voting' }
+
+    pmethod.instance_of?(ParticipationMethod::Ideation) || pmethod.instance_of?(ParticipationMethod::Proposals)
+  end
+
+  def restorable_until
+    deleted_at && (deleted_at + BIN_DAYS.days)
+  end
+
+  # Skips validation: an old response need not pass today's form to be moved.
+  def move_to_bin!(user)
+    change_bin_state!(deleted_at: Time.zone.now, deleted_by: user)
+  end
+
+  def restore!
+    change_bin_state!(deleted_at: nil, deleted_by: nil)
+  end
+
   def score
     likes_count - dislikes_count
   end
@@ -461,6 +514,15 @@ class Idea < ApplicationRecord
 
   def sanitize_body_multiloc
     self.body_multiloc = SanitizationService.new.sanitize_body_multiloc(body_multiloc, BODY_SANITIZE_FEATURES)
+  end
+
+  # The phase counts are kept on ideas_phases, which the move doesn't touch.
+  def change_bin_state!(attributes)
+    transaction do
+      assign_attributes(attributes)
+      save!(validate: false)
+      Phase.update_counters(phase_ids, ideas_count: deleted? ? -1 : 1) if phase_ids.any?
+    end
   end
 
   def rehash_participation_devices

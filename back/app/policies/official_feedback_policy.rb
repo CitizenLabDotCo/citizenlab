@@ -9,8 +9,9 @@ class OfficialFeedbackPolicy < ApplicationPolicy
     user&.active? && UserRoleService.new.can_moderate?(record, user)
   end
 
+  # An idea in the bin doesn't load, nor does its feedback.
   def show?
-    policy_for(record.idea).show?
+    record.idea.present? && policy_for(record.idea).show?
   end
 
   def update?

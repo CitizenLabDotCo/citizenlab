@@ -26,7 +26,13 @@
 class IdeasPhase < ApplicationRecord
   belongs_to :idea, touch: true
   belongs_to :phase, touch: true
-  counter_culture :phase, column_name: :ideas_count
+  # Inputs in the bin leave the count. Their idea doesn't load through the
+  # default scope, unless it is the one being deleted for good.
+  counter_culture(
+    :phase,
+    column_name: proc { |ideas_phase| ideas_phase.idea && !ideas_phase.idea.deleted_at ? 'ideas_count' : nil },
+    column_names: { ['ideas_phases.idea_id IN (SELECT id FROM ideas WHERE deleted_at IS NULL)'] => 'ideas_count' }
+  )
 
   validates :idea, :phase, presence: true
   validates :phase_id, uniqueness: { scope: :idea_id }

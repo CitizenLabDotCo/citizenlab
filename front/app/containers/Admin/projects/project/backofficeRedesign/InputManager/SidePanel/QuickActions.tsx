@@ -11,6 +11,7 @@ import warningModalMessages from 'components/WarningModal/messages';
 import { useIntl } from 'utils/cl-intl';
 
 import messages from '../messages';
+import useBin from '../useBin';
 import useInputTermLabels from '../useInputTermLabels';
 
 import styles from './SidePanel.module.css';
@@ -24,6 +25,7 @@ interface Props {
 const QuickActions = ({ idea, onEdit, onDeleted }: Props) => {
   const { formatMessage } = useIntl();
   const { inputTerm } = useInputTermLabels();
+  const { canBin, binExplanation } = useBin();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const { mutate: deleteIdea, isPending } = useDeleteIdea();
 
@@ -66,7 +68,9 @@ const QuickActions = ({ idea, onEdit, onDeleted }: Props) => {
         confirmLabel={formatMessage(warningModalMessages.confirm)}
         onConfirm={handleDelete}
       >
-        {formatMessage(messages.deleteTermExplanation, { inputTerm })}
+        {canBin
+          ? binExplanation(1)
+          : formatMessage(messages.deleteTermExplanation, { inputTerm })}
       </AlertDialog>
     </div>
   );

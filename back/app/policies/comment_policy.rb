@@ -28,8 +28,9 @@ class CommentPolicy < ApplicationPolicy
     show?
   end
 
+  # An idea in the bin doesn't load, nor do its comments.
   def show?
-    policy_for(record.idea).show?
+    record.idea.present? && policy_for(record.idea).show?
   end
 
   def update?

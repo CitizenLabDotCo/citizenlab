@@ -18,6 +18,7 @@ import LikelySpamMark from '../InputManager/LikelySpamMark';
 import inputManagerMessages from '../InputManager/messages';
 
 import { answerText } from './answers';
+import { daysLeft } from './bin';
 import messages from './messages';
 import relativeDay from './relativeDay';
 import styles from './SurveyResponseManager.module.css';
@@ -47,7 +48,8 @@ const ResponseRow = ({
   const locale = useLocale();
   const labels = useAnswerLabels();
   const respondent = useRespondentName(response);
-  const { published_at, channel, edited_by_manager_at } = response.attributes;
+  const { published_at, channel, edited_by_manager_at, restorable_until } =
+    response.attributes;
 
   return (
     <Row
@@ -104,6 +106,13 @@ const ResponseRow = ({
           </span>
           {edited_by_manager_at && (
             <Badge use="note">{formatMessage(messages.edited)}</Badge>
+          )}
+          {restorable_until && (
+            <Badge use="note">
+              {formatMessage(messages.daysLeft, {
+                days: daysLeft(restorable_until),
+              })}
+            </Badge>
           )}
         </span>
       </Cell>

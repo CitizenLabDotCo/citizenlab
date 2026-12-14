@@ -72,11 +72,14 @@ class Comment < ApplicationRecord
     },
     touch: true
   )
+  # The comments of an input in the bin are out of the project count. Its idea
+  # doesn't load through the default scope, unless it is the one being deleted
+  # for good.
   counter_culture(
     %i[idea project],
-    column_name: proc { |model| model.published? ? 'comments_count' : nil },
+    column_name: proc { |model| model.published? && model.idea && !model.idea.deleted_at ? 'comments_count' : nil },
     column_names: {
-      ['comments.publication_status = ?', 'published'] => 'comments_count'
+      ['comments.publication_status = ? AND ideas.deleted_at IS NULL', 'published'] => 'comments_count'
     },
     touch: true
   )
