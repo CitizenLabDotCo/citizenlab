@@ -9199,6 +9199,16 @@
     "verified_at": "2026-12-14T07:37:04.056811Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.searchStatements": {
+    "state": "verified",
+    "verified_at": "2026-12-14T13:02:42.595698Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.selectStatement": {
+    "state": "verified",
+    "verified_at": "2026-12-14T13:02:42.595698Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.statementColumn": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",
@@ -9504,6 +9514,11 @@
     "verified_at": "2026-12-14T10:42:26.182329Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.earlier": {
+    "state": "verified",
+    "verified_at": "2026-12-14T13:02:42.595698Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.emailColumn": {
     "state": "verified",
     "verified_at": "2026-12-14T10:42:45.712907Z",
@@ -9512,6 +9527,21 @@
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.exportVolunteers": {
     "state": "verified",
     "verified_at": "2026-12-14T10:49:18.900532Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.manageEmpty": {
+    "state": "verified",
+    "verified_at": "2026-12-14T13:02:42.595698Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.manageEmptyLive": {
+    "state": "verified",
+    "verified_at": "2026-12-14T13:02:42.595698Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.noMatchingVolunteers": {
+    "state": "verified",
+    "verified_at": "2026-12-14T13:02:42.595698Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.searchVolunteers": {
