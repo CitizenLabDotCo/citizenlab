@@ -41,6 +41,8 @@ type ButtonHeaderProps = SharedProps & {
   header: 'button';
   tooltip?: ReactNode;
   actionIcon: IconName;
+  // Danger colours only the icon (Figma Action card, Tone=Danger).
+  tone?: 'danger';
   onPress?: (e: PressEvent) => void;
   isDisabled?: boolean;
   // Looks disabled but stays focusable, and its tooltip says how to enable it.
@@ -132,6 +134,7 @@ const DisclosureCard = ({
 
 const ButtonCard = ({
   actionIcon,
+  tone,
   onPress,
   isDisabled = false,
   disabledReason,
@@ -146,6 +149,7 @@ const ButtonCard = ({
       isDisabled={isDisabled && !hasReason}
       aria-disabled={hasReason ? true : undefined}
       data-reason={hasReason || undefined}
+      data-tone={tone}
       isPending={isPending}
       onPress={hasReason ? undefined : onPress}
     >
