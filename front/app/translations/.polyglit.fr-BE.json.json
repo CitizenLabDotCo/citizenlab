@@ -13939,14 +13939,49 @@
     "verified_at": "2026-12-14T08:26:18.837313Z",
     "verified_by": "Adrien"
   },
+  "app.designSystem.MethodIllustration.documentComment": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.documentText": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.documentTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
+    "verified_by": "Adrien"
+  },
   "app.designSystem.MethodIllustration.fiveDaysAgo": {
     "state": "verified",
     "verified_at": "2026-12-14T08:21:47.615001Z",
     "verified_by": "Adrien"
   },
+  "app.designSystem.MethodIllustration.ideaPotholes": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.ideaShade": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
+    "verified_by": "Adrien"
+  },
   "app.designSystem.MethodIllustration.informationDates": {
     "state": "verified",
     "verified_at": "2026-12-14T08:26:18.837313Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.informationText": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.informationTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
     "verified_by": "Adrien"
   },
   "app.designSystem.MethodIllustration.pollNo": {
@@ -13969,6 +14004,16 @@
     "verified_at": "2026-12-14T09:06:27.369784Z",
     "verified_by": "Adrien"
   },
+  "app.designSystem.MethodIllustration.proposalTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.statement": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
+    "verified_by": "Adrien"
+  },
   "app.designSystem.MethodIllustration.statementCount": {
     "state": "verified",
     "verified_at": "2026-12-14T08:26:18.837313Z",
@@ -13979,9 +14024,19 @@
     "verified_at": "2026-12-14T08:21:47.615001Z",
     "verified_by": "Adrien"
   },
+  "app.designSystem.MethodIllustration.surveyQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
+    "verified_by": "Adrien"
+  },
   "app.designSystem.MethodIllustration.twoDaysAgo": {
     "state": "verified",
     "verified_at": "2026-12-14T08:21:47.615001Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.unsure": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
     "verified_by": "Adrien"
   },
   "app.designSystem.MethodIllustration.volunteeringCount": {
@@ -13997,6 +14052,11 @@
   "app.designSystem.MethodIllustration.votingCrossingResult": {
     "state": "verified",
     "verified_at": "2026-12-14T09:06:27.369784Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.votingTrees": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.264357Z",
     "verified_by": "Adrien"
   },
   "app.designSystem.MethodIllustration.votingTreesResult": {

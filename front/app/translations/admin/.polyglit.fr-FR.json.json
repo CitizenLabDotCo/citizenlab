@@ -21789,6 +21789,11 @@
     "verified_at": "2026-04-13T08:02:27.724541Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.AdminPage.phase.methodPicker.proposalsAndPetitionsTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.081186Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.phase.methodPicker.proposalsDescription": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -21813,6 +21818,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.phase.methodPicker.runsAlongsideOtherPhases": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:31:26.081186Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.phase.methodPicker.survey1": {
     "state": "verified",
