@@ -45,12 +45,12 @@ foreign key (`FormLogic::Store`):
 
 | Table | Holds |
 |---|---|
-| `form_logic_rules` | One rule: its owner (`jump_from_page_id` for a jump, `field_id` for display/required_if, also for a page's display; see `FormLogicRule`), `action`, `position`, `match` (all/any), and for a jump `target_page_id` or `target_end` |
-| `form_logic_conditions` | The rule's conditions: `operator`, `source_field_id`, `value` (literals only) |
+| `form_logic_jumps` | A jump of a page: `page_id`, `position`, `match` (all/any), `target_page_id` or `target_end` |
+| `form_logic_field_rules` | The `display` of a page or question, or the `required_if` of a question: `field_id`, `action`, `match` (all/any). One per field and action |
+| `form_logic_conditions` | The conditions of a jump (`jump_id`) or a field rule (`field_rule_id`): `operator`, `source_field_id`, `value` (literals only) |
 | `form_logic_condition_options` | The options in a condition's list |
 
-Conditions are flat: one level of all/any per rule. Display and required_if rules on one question
-combine with OR. A page's jumps run in `position` order and the first match wins; a jump without
+Conditions are flat: one level of all/any per jump or field rule. A page's jumps run in `position` order and the first match wins; a jump without
 conditions is the page default. "Any other answer" is stored as what the engine runs: `none_of` /
 `contains_other_than` with the options or values that have their own rule.
 
@@ -86,6 +86,9 @@ now: the `Validator` only lets a single condition or one `all`/`any` list of sin
 through, for every caller (builder, API, MCP). Supporting more means changing storage, the form
 builder and that check together, so that what the builder can create and what saving accepts
 always match.
+
+A page's jumps only use questions on that page, and go to a later page. Saving drops a jump on a
+question that is on another page (`Pruner`), for instance after the question moved.
 
 `display` shows a question or a page only when its condition matches; its source must come
 before it. A hidden page is skipped with its questions: its jumps and `next` don't count, and the
