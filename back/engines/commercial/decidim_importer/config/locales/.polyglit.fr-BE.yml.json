@@ -13,5 +13,10 @@
     "state": "verified",
     "verified_at": "2026-10-26T13:30:56.621740Z",
     "verified_by": "Adrien"
+  },
+  "decidim_importer.untitled_folder": {
+    "state": "verified",
+    "verified_at": "2026-12-14T07:37:04.280471Z",
+    "verified_by": "Adrien"
   }
 }
