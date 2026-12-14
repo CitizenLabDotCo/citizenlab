@@ -13929,6 +13929,21 @@
     "verified_at": "2026-12-14T07:37:03.960457Z",
     "verified_by": "Adrien"
   },
+  "app.designSystem.MethodIllustration.fiveDaysAgo": {
+    "state": "verified",
+    "verified_at": "2026-12-14T08:21:47.615001Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.surveyPage": {
+    "state": "verified",
+    "verified_at": "2026-12-14T08:21:47.615001Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.twoDaysAgo": {
+    "state": "verified",
+    "verified_at": "2026-12-14T08:21:47.615001Z",
+    "verified_by": "Adrien"
+  },
   "app.errors.after_end_at": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.653533Z",
