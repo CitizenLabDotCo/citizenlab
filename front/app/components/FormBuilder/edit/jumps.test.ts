@@ -136,6 +136,15 @@ describe('leafFor', () => {
 });
 
 describe('newJump', () => {
+  it('uses the preferred question when it can carry a jump', () => {
+    expect(newJump(form(), 'p1', 'scale')?.when).toEqual({
+      field: 'scale',
+      op: 'eq',
+      value: 1,
+    });
+    expect(newJump(form(), 'p1', 'text')?.when).toMatchObject({ field: 'q1' });
+  });
+
   it('uses the first question and goes to the page after the next one', () => {
     expect(newJump(form(), 'p1')).toEqual(
       jump({ field: 'q1', op: 'one_of', value: ['q1-a'] }, 'p3')

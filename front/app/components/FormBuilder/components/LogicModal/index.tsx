@@ -84,7 +84,7 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
 
   if (!page) return null;
 
-  const added = newJump(fields, page.id);
+  const added = newJump(fields, page.id, target.questionId);
 
   const changeJumps = (changed: Jump[], cards: JumpCard[]) => {
     onFieldsChange((fields) => setJumps(fields, page.id, changed));

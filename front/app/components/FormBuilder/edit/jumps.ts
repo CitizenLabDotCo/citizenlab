@@ -115,11 +115,16 @@ const defaultTarget = (fields: IFlatCustomField[], pageId: string) => {
 
 // A new rule on the first question that can have one, with its first operator
 // and answer; undefined when no question on the page can have one.
+// A new rule uses the preferred question when it can carry a jump, otherwise
+// the page's first question that can.
 export const newJump = (
   fields: IFlatCustomField[],
-  pageId: string
+  pageId: string,
+  preferredQuestionId?: string
 ): Jump | undefined => {
-  const source = jumpSources(fields, pageId).at(0);
+  const sources = jumpSources(fields, pageId);
+  const source =
+    sources.find(({ id }) => id === preferredQuestionId) ?? sources.at(0);
   const target = defaultTarget(fields, pageId);
   if (!source || !target) return undefined;
   return {
