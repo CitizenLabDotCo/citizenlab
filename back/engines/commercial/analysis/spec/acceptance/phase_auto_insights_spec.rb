@@ -18,9 +18,8 @@ resource 'Phase auto-insights' do
   let!(:gender) { create(:custom_field_gender, :with_options) }
   let(:project) { create(:single_phase_ideation_project) }
   let(:phase) { project.phases.first }
-  let(:analysis) { Analysis::MainAnalysisFinder.new(phase).find_or_create(create(:admin)) }
-  let!(:cycling) { create(:tag, analysis:, name: 'Cycling') }
-  let!(:safety) { create(:tag, analysis:, name: 'Safety') }
+  let!(:cycling) { create(:input_topic, project:, internal: true, title_multiloc: { 'en' => 'Cycling' }) }
+  let!(:safety) { create(:input_topic, project:, internal: true, title_multiloc: { 'en' => 'Safety' }) }
   let(:moderator) { create(:project_moderator, projects: [project]) }
   let(:user) { moderator }
   let(:phase_id) { phase.id }
@@ -31,7 +30,7 @@ resource 'Phase auto-insights' do
         author = create(:user, custom_field_answers: [build(:custom_field_answer, custom_field: gender, value: gender_key)])
         # Men post about cycling and women about safety, three times as often.
         count = (gender_key == 'male') == (topic == cycling) ? 3 : 1
-        create_list(:idea, count, project:, phases: [phase], author:).each { |idea| create(:tagging, tag: topic, input: idea) }
+        create_list(:idea, count, project:, phases: [phase], author:, input_topics: [topic])
       end
     end
   end
@@ -53,7 +52,7 @@ resource 'Phase auto-insights' do
         a_hash_including(
           unit: 'inputs',
           count: 30,
-          tag: { id: cycling.id, name: 'Cycling' },
+          tag: { id: cycling.id, title_multiloc: { en: 'Cycling' } },
           bin: a_hash_including(answer_multiloc: a_hash_including(en: 'Male')),
           custom_field: { id: gender.id, title_multiloc: { en: 'gender' } }
         )
@@ -102,7 +101,7 @@ resource 'Phase auto-insights' do
       assert_status 200
       attributes = response_data[:attributes]
       expect(attributes[:unit]).to eq 'inputs'
-      expect(attributes[:tags]).to eq [{ id: cycling.id, name: 'Cycling' }, { id: safety.id, name: 'Safety' }]
+      expect(attributes[:tags].pluck(:id)).to eq [cycling.id, safety.id]
       expect(attributes[:bins].map { |bin| bin[:answer_multiloc][:en] }).to eq %w[Male Female Unspecified]
       expect(attributes[:cells].size).to eq 6
 

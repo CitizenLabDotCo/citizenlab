@@ -129,6 +129,11 @@ class IdeaPolicy < ApplicationPolicy
     active? && UserRoleService.new.can_moderate_project?(record.project, user)
   end
 
+  # Tags are staff data too, on survey responses as well as on ideas.
+  def update_tags?
+    active? && UserRoleService.new.can_moderate_project?(record.project, user)
+  end
+
   # Managers can add a survey response they received offline, e.g. on paper.
   def create_manual_response?
     return false if !active?

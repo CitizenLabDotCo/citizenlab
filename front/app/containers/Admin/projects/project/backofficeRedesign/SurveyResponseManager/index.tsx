@@ -7,6 +7,7 @@ import IconButton from 'design-system/IconButton';
 
 import useCustomFields from 'api/custom_fields/useCustomFields';
 import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
+import useInputTopics from 'api/input_topics/useInputTopics';
 import { IPhaseData } from 'api/phases/types';
 import { IProjectData } from 'api/projects/types';
 import { downloadSurveyResults } from 'api/survey_results/utils';
@@ -21,6 +22,7 @@ import AskAiStrip from '../InputManager/AskAi/AskAiStrip';
 import askAiMessages from '../InputManager/AskAi/messages';
 import useAiPlan from '../InputManager/AskAi/useAiPlan';
 import useAskAi from '../InputManager/AskAi/useAskAi';
+import useTopTag from '../InputManager/AskAi/useTopTag';
 import AutoTag from '../InputManager/AutoTag';
 import autoTagMessages from '../InputManager/AutoTag/messages';
 import useBatchFeedback from '../InputManager/BatchBar/useBatchFeedback';
@@ -32,11 +34,11 @@ import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
 import OfflineFormsButton from '../InputManager/SideColumn/OfflineFormsButton';
-import useAutoTagLabels from '../InputManager/useAutoTagLabels';
 import useListedIdeas from '../InputManager/useListedIdeas';
 import useListNavigation from '../InputManager/useListNavigation';
 import useManagerParams from '../InputManager/useManagerParams';
 import useSelection from '../InputManager/useSelection';
+import useTagOptions from '../InputManager/useTagOptions';
 import { useFoldTimeline } from '../ParticipationPanelContext';
 import EmptyState from '../Phase/EmptyState';
 import ListLoadError from '../Phase/ListLoadError';
@@ -94,7 +96,10 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     ...scope,
     search: searchTerm,
     channels: filters.channels,
-    auto_tags: filters.autoTags,
+    input_topics: filters.topics,
+    input_topics_by_people: filters.tags,
+    input_topics_by_ai: filters.autoTags,
+    without_input_topics: filters.untagged || undefined,
     likely_spam: filters.likelySpam || undefined,
     ideas: filters.ids.length > 0 ? filters.ids : undefined,
   };
@@ -117,7 +122,18 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const [chosenColumns, setChosenColumns] = useState<string[] | null>(null);
   const [addOpened, setAddOpened] = useState(false);
   const aiPlan = useAiPlan();
+  const { data: topics } = useInputTopics(project.id);
+  const projectTags = topics?.data ?? [];
+  const { data: untaggedCounts } = useIdeasFilterCounts(
+    { ...scope, without_input_topics: true },
+    projectTags.length > 0
+  );
+  const untaggedCount = untaggedCounts?.data.attributes.total;
   const askAi = useAskAi(phase.id);
+  const topTag = useTopTag(
+    project.id,
+    phaseCounts?.data.attributes.input_topic_id
+  );
   const foldTimeline = useFoldTimeline();
   const reviewQueue = useReviewQueue(phase);
   const reviewView = reviewQueue.isOpen && (
@@ -147,15 +163,11 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const listedResponses = (responses ?? []).filter(
     (response) => !pendingDelete.hiddenIds.has(response.id)
   );
-  const autoTagLabels = useAutoTagLabels(
-    phase.id,
-    listedResponses.map((response) => response.id),
-    { enabled: columns.includes('autoTags') }
-  );
   const phaseTotal = phaseCounts?.data.attributes.total;
   const filteredTotal = filteredCounts?.data.attributes.total;
+  const tagOptions = useTagOptions(project.id);
   const categories = useResponseFilterCategories({
-    phaseId: phase.id,
+    tagOptions,
     filters,
     setFilters,
     counts: filteredCounts?.data.attributes,
@@ -163,7 +175,10 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const isFiltered =
     !!searchTerm ||
     filters.channels.length > 0 ||
+    filters.topics.length > 0 ||
+    filters.tags.length > 0 ||
     filters.autoTags.length > 0 ||
+    !!filters.untagged ||
     !!filters.likelySpam ||
     filters.ids.length > 0;
 
@@ -194,7 +209,10 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   };
 
   const responseStats = (
-    <ResponseStats total={phaseTotal} queue={reviewQueue} />
+    <ResponseStats
+      total={phaseTotal}
+      queue={reviewQueue}
+    />
   );
 
   const navigation = useListNavigation({
@@ -264,13 +282,26 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
               phase={phase}
               projectId={project.id}
               inputTerm="response"
-              autoTagCounts={phaseCounts?.data.attributes.auto_tag_id}
+              tags={projectTags}
+              tagCounts={phaseCounts?.data.attributes.input_topic_id}
+              tagSourceCounts={
+                phaseCounts?.data.attributes.input_topic_id_by_people && {
+                  people: phaseCounts.data.attributes.input_topic_id_by_people,
+                  ai: phaseCounts.data.attributes.input_topic_id_by_ai ?? {},
+                }
+              }
+              untaggedCount={untaggedCount}
               filters={filters}
               setFilters={setFilters}
               selectedIds={selectedIds}
               listFilters={filterParameters}
+              allFilters={scope}
               listedCount={filteredTotal}
               allCount={phaseTotal}
+              isFiltered={isFiltered}
+              countLabel={(count) =>
+                formatMessage(messages.responseCount, { count })
+              }
               disabledReason={
                 aiPlan.hasAutoTag
                   ? undefined
@@ -303,6 +334,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             }
             inputTerm="response"
             canAsk={aiPlan.hasQuestions}
+            topTag={topTag}
             renderInput={(responseId) => (
               <CitedResponse
                 responseId={responseId}
@@ -353,12 +385,17 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
           />
         ) : selectedIds.length > 0 ? (
           <ResponseBatchBar
+            projectId={project.id}
             responseIds={selectedIds}
             onClear={selection.clear}
             onDelete={deleteResponses}
             canMarkNotSpam={canMarkNotSpam}
             onFeedback={setFeedback}
             selectAllFailed={selection.selectAllFailed}
+            onTagsChanged={(responseIds) => {
+              // Changed tags can take responses off a list filtered on tags.
+              if (filters.topics.length > 0) selection.deselect(responseIds);
+            }}
           />
         ) : (
           <span className={styles.count}>
@@ -447,13 +484,11 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             onOpen={openPanel}
             onLoadMore={loadMore}
             isLoadingMore={isLoadingMore}
-            autoTagLabels={autoTagLabels}
           />
         </div>
       )}
       <ResponsePanel
         responseId={selectedIdeaId}
-        phaseId={phase.id}
         questions={panelQuestions(fields ?? [])}
         context={localize(phase.attributes.title_multiloc)}
         navigation={navigation}

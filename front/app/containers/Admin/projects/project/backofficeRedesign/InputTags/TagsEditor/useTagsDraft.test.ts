@@ -36,6 +36,7 @@ const makeTopic = (id: string, parentId?: string): IInputTopicData => ({
     description_multiloc: {},
     full_title_multiloc: { en: id },
     icon: null,
+    internal: false,
     parent_icon: null,
     depth: parentId ? 1 : 0,
     lft: 0,
@@ -131,8 +132,24 @@ describe('useTagsDraft', () => {
       id: 'b',
       title_multiloc: { en: 'B' },
       description_multiloc: {},
+      internal: false,
       icon: '🌳',
     });
+  });
+
+  it('saves a change of visibility, and adds tags with the default one', async () => {
+    const { result } = renderHook(() => useTagsDraft('project', true));
+
+    act(() => result.current.setInternal('b', true));
+    act(() => result.current.addTag(values('c')));
+
+    expect(await save(result)).toBe(true);
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'b', internal: true })
+    );
+    expect(mockAdd).toHaveBeenCalledWith(
+      expect.objectContaining({ title_multiloc: { en: 'c' }, internal: true })
+    );
   });
 
   it('creates a new tag before the new subtags under it', async () => {

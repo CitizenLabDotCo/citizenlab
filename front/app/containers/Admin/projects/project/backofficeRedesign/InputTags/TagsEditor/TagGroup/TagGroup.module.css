@@ -5,3 +5,9 @@
     var(--gv-space-8) + 15px + var(--gv-space-12) + var(--gv-size-16)
   );
 }
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+}

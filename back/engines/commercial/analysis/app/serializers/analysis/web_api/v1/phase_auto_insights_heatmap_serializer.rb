@@ -12,7 +12,7 @@ class Analysis::WebApi::V1::PhaseAutoInsightsHeatmapSerializer < WebApi::V1::Bas
   end
 
   attribute :tags do |_phase, params|
-    params[:tags].map { |tag| { id: tag.id, name: tag.name } }
+    params[:tags].map { |tag| { id: tag.id, title_multiloc: tag.title_multiloc } }
   end
 
   attribute :bins do |_phase, params|

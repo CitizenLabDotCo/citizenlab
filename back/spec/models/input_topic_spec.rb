@@ -14,6 +14,23 @@ RSpec.describe InputTopic do
   it_behaves_like 'a plain text multiloc', factory: :input_topic
   it_behaves_like 'a decoration-only description', factory: :input_topic
 
+  describe 'visibility' do
+    let(:public_topic) { create(:input_topic) }
+    let(:internal_topic) { create(:input_topic, internal: true) }
+    let!(:public_child) { create(:input_topic, project: public_topic.project, parent: public_topic) }
+    let!(:child_of_internal) { create(:input_topic, project: internal_topic.project, parent: internal_topic) }
+
+    it 'is public by default' do
+      expect(build(:input_topic).internal).to be false
+    end
+
+    it 'hides internal topics and the children of internal topics' do
+      expect(described_class.publicly_visible).to contain_exactly(public_topic, public_child)
+      expect([public_topic, public_child].map(&:publicly_visible?)).to eq [true, true]
+      expect([internal_topic, child_of_internal].map(&:publicly_visible?)).to eq [false, false]
+    end
+  end
+
   describe 'icon' do
     it 'accepts a single emoji' do
       expect(build(:input_topic, icon: '🚲')).to be_valid

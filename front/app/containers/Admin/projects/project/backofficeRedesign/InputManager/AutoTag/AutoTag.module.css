@@ -81,19 +81,6 @@
     calc(var(--gv-space-8) + var(--gv-size-16) + var(--gv-space-8));
 }
 
-/* The auto tags, under the project's tags. */
-.autoTags {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gv-space-4);
-}
-
-.listHeading {
-  composes: ui from '../../../../../../../design-system/typography.module.css';
-  margin: 0;
-  color: var(--gv-text-secondary);
-}
-
 .tagListFooter {
   display: flex;
   align-items: center;

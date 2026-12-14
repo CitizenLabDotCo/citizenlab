@@ -148,6 +148,15 @@ export default defineMessages({
     defaultMessage:
       "These questions can't be typed in here, so they stay unanswered. To include them, import the scanned form instead of typing it in.",
   },
+  removeTag: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.removeTag',
+    defaultMessage: 'Remove tag',
+  },
+  noProjectTags: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.noProjectTags',
+    defaultMessage:
+      'This project has no tags yet. Add them under Response tags in the Build view of this phase.',
+  },
   questionColumn: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.questionColumn',
     defaultMessage: 'Q{number} · {title}',

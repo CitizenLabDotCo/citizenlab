@@ -8,6 +8,7 @@ export const mockInputTopic: IInputTopicData = {
     description_multiloc: {},
     full_title_multiloc: { en: 'Mobility' },
     icon: null,
+    internal: false,
     parent_icon: null,
     depth: 0,
     lft: 1,

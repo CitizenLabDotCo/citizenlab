@@ -10,7 +10,8 @@ import { DRAFT_ID_PREFIX, getParentId } from './utils';
 
 // Tag changes stay in this draft until the settings modal is saved. The draft
 // has the same shape as the API data, so the tag list renders either one.
-const useTagsDraft = (projectId: string) => {
+// `newTagsInternal`: whether tags added here start as internal.
+const useTagsDraft = (projectId: string, newTagsInternal = false) => {
   const { data: inputTopics } = useInputTopics(projectId);
   const saveDraft = useSaveTagsDraft(projectId);
 
@@ -41,6 +42,7 @@ const useTagsDraft = (projectId: string) => {
         description_multiloc: values.description_multiloc,
         full_title_multiloc: values.title_multiloc,
         icon: values.icon ?? null,
+        internal: newTagsInternal,
         parent_icon: null,
         depth: parentId ? 1 : 0,
         lft: 0,
@@ -71,6 +73,15 @@ const useTagsDraft = (projectId: string) => {
                   values.icon === undefined ? tag.attributes.icon : values.icon,
               },
             }
+          : tag
+      )
+    );
+
+  const setInternal = (id: string, internal: boolean) =>
+    change((current) =>
+      current.map((tag) =>
+        tag.id === id
+          ? { ...tag, attributes: { ...tag.attributes, internal } }
           : tag
       )
     );
@@ -121,6 +132,7 @@ const useTagsDraft = (projectId: string) => {
     dirty: draft !== null,
     addTag,
     updateTag,
+    setInternal,
     removeTags,
     deletedCount: deleted?.count ?? 0,
     undoDelete,

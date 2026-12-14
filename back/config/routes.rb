@@ -99,6 +99,7 @@ Rails.application.routes.draw do
         get :filter_counts, on: :collection
         delete :bulk_destroy, on: :collection
         patch 'spam_checks/dismiss', on: :collection, to: 'spam_checks#dismiss'
+        patch 'bulk_tags', on: :collection, to: 'idea_tags#bulk_update'
         get 'draft/:phase_id', on: :collection, to: 'ideas#draft_by_phase'
 
         resources :official_feedback, shallow: true
