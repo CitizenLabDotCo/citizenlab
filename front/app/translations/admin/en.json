@@ -5136,7 +5136,7 @@
   "app.containers.admin.content_builder.html_block.variables_scope_platform": "The whole platform, on any page.",
   "app.containers.admin.content_builder.html_block.variables_scope_project": "One project, on any page. The id is the long code in the address of the project's admin pages.",
   "app.containers.admin.content_builder.html_block.variables_scope_space": "One space, on any page. The id is the long code in the address of the space's admin pages.",
-  "app.containers.admin.content_builder.html_block.variables_scopes_intro": "Write the scope between gv: and the figure's name, followed by a dot. Without a scope, the figure is the whole platform's.",
+  "app.containers.admin.content_builder.html_block.variables_scopes_intro_2": "Write the scope between {prefix} and the figure's name, followed by a dot. Without a scope, the figure is the whole platform's.",
   "app.containers.admin.content_builder.html_block.variables_scopes_title": "What the figures count",
   "app.containers.admin.content_builder.html_block.variables_title": "Live figures in the HTML block",
   "app.containers.admin.ideaStatuses.all.addIdeaStatus": "Add status",
