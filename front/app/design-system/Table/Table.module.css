@@ -60,6 +60,14 @@
   z-index: 3;
 }
 
+/* Scrolled sideways: a hairline on the last pinned column, over what scrolls
+   under it. A shadow, so the column keeps its width. */
+.scrollArea[data-scrolled-x]:not([data-selectable]) tr > :first-child,
+.scrollArea[data-scrolled-x][data-selectable] tr > :nth-child(2) {
+  box-shadow: inset calc(-1 * var(--gv-border-width-1)) 0 0
+    var(--gv-border-divider);
+}
+
 /* Pinned cells cover what scrolls under them. Kept weak, so a row's hover
    and selected colours still win. */
 :where(.scrollArea thead th),

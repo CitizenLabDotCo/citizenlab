@@ -84,7 +84,7 @@ const HeaderRow = ({
         isRowHeader
         defaultWidth="1fr"
         // Stays readable when the other columns scroll under it.
-        minWidth={240}
+        minWidth={280}
         sortDirection={sortDirectionOf('title')}
         showChevron={false}
         sortAction={sortAction(

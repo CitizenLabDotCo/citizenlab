@@ -94,6 +94,21 @@ describe('Table scroll area', () => {
     expect(scrollArea()).toHaveAttribute('data-selectable', 'true');
   });
 
+  it('marks the end of the pinned columns once scrolled sideways, without rendering again', () => {
+    render(<LongList />);
+    const rendersBefore = renders;
+    expect(scrollArea()).not.toHaveAttribute('data-scrolled-x');
+
+    scrollArea().scrollLeft = 40;
+    fireEvent.scroll(scrollArea());
+    expect(scrollArea()).toHaveAttribute('data-scrolled-x');
+
+    scrollArea().scrollLeft = 0;
+    fireEvent.scroll(scrollArea());
+    expect(scrollArea()).not.toHaveAttribute('data-scrolled-x');
+    expect(renders).toBe(rendersBefore);
+  });
+
   it('asks for more rows once scrolled near the end', () => {
     const onNearEnd = jest.fn();
     render(<LongList onNearEnd={onNearEnd} />);

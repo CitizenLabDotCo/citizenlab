@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 
 import {
   Key,
@@ -70,6 +70,20 @@ const Table = ({
   rowLayout = 'line',
 }: TableProps) => {
   const [reported, setReported] = useState<Selection | null>(null);
+  const scrollRef = scrollArea?.ref;
+
+  // Once scrolled sideways, a hairline marks where the pinned columns end.
+  // Set on the element, so scrolling doesn't render the rows again.
+  useEffect(() => {
+    const area = scrollRef?.current;
+    if (!area) return;
+
+    const mark = () =>
+      area.toggleAttribute('data-scrolled-x', area.scrollLeft > 0);
+    mark();
+    area.addEventListener('scroll', mark, { passive: true });
+    return () => area.removeEventListener('scroll', mark);
+  }, [scrollRef]);
   const keys = new Set(selection?.selectedKeys);
   // Shift-click ranges start from an anchor that React Aria keeps on the
   // selection it reported, so hand that one back while the keys still match.
