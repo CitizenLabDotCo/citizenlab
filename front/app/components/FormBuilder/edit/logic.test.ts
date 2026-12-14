@@ -1,5 +1,6 @@
 import { IFlatCustomField } from 'api/custom_fields/types';
 
+import { Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import {
@@ -316,6 +317,30 @@ describe('tidyLogic', () => {
       jumps: [
         { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
       ],
+    });
+  });
+
+  it('moves all rules of a number question that moved, in their order', () => {
+    const under18: Jump = {
+      when: { field: 'age', op: 'lt', value: 18 },
+      goto: 'p3',
+    };
+    const answered: Jump = {
+      when: { field: 'age', op: 'present' },
+      goto: 'end',
+    };
+    const other: Jump = { when: { field: 'q2', op: 'absent' }, goto: 'p3' };
+    const [p1, q1, scale, p2, q2, ...rest] = form({
+      jumps: [under18, answered],
+    });
+    const age = makeCustomField({ id: 'age', input_type: 'number' });
+    const p2WithJump = { ...p2, logic: { jumps: [other] } };
+
+    const result = tidyLogic([p1, q1, scale, p2WithJump, q2, age, ...rest]);
+
+    expect(logicOf(result, 'p1')).toEqual({});
+    expect(logicOf(result, 'p2')).toEqual({
+      jumps: [other, under18, answered],
     });
   });
 

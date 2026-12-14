@@ -9,7 +9,10 @@ import Select from 'design-system/Select';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { isLeaf } from 'components/FormBuilder/displayConditions';
+import {
+  comparesNumber,
+  isLeaf,
+} from 'components/FormBuilder/displayConditions';
 import {
   jumpError,
   jumpOperators,
@@ -68,13 +71,15 @@ const JumpRule = ({
   onDelete,
 }: Props) => {
   const { formatMessage, formatList } = useIntl();
-  const { pageLabel, conditionSummary } = useLogicLabels(fields);
+  const { pageLabel, conditionSummary, comparisonLabel } =
+    useLogicLabels(fields);
   const { when } = jump;
   const targetId = jumpTarget(fields, jump);
   const target = targets.find(({ id }) => id === targetId);
   const error = jumpError(fields, page.id, jump);
 
-  const operatorLabel = (op: Operator) => {
+  const operatorLabel = (op: Operator, source: IFlatCustomField) => {
+    if (comparesNumber(op, source)) return comparisonLabel(op) ?? op;
     switch (op) {
       case 'contains_any':
         return formatMessage(messages.includes);

@@ -2,8 +2,11 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { supportsJumps } from 'components/FormBuilder/components/FormBuilderSettings/LogicSettings/supportsJumps';
 import {
+  NUMBER_OPERATORS,
   isLeaf,
   isMultipleChoice,
+  isNumber,
+  isNumberQuestion,
   isScale,
   sourceValues,
   takesValues,
@@ -67,6 +70,9 @@ export const jumpOperators = (source: IFlatCustomField): Operator[] => {
     return ['contains_any', 'contains_other_than', ...answered];
   }
   if (isScale(source)) return ['eq', 'none_of', ...answered];
+  // Number rules can overlap; the first matching rule wins, and an "is
+  // answered" rule after them covers any other answer.
+  if (isNumberQuestion(source)) return [...NUMBER_OPERATORS, ...answered];
   return ['one_of', 'none_of', ...answered];
 };
 
@@ -75,9 +81,12 @@ export const takesSeveralValues = (op: Operator) =>
   op === 'none_of' || op === 'contains_other_than';
 
 // The condition for a question and operator, with the first answer when the
-// operator needs answers, so it is complete right away.
+// operator needs answers, so it is complete right away. A comparison on a
+// number question starts without a number: there is no sensible default.
 export const leafFor = (source: IFlatCustomField, op: Operator): Leaf => {
-  if (!takesValues(op)) return { field: source.id, op };
+  if (!takesValues(op) || isNumberQuestion(source)) {
+    return { field: source.id, op };
+  }
   const first = sourceValues(source).at(0)?.value;
   if (first === undefined) return { field: source.id, op, value: [] };
   return { field: source.id, op, value: op === 'eq' ? first : [first] };
@@ -94,8 +103,11 @@ export const leafValues = (leaf: Leaf): (string | number)[] => {
   );
 };
 
+// Operators that compare the answer with a single value rather than a list.
+const SINGLE_VALUE_OPERATORS: Operator[] = ['eq', 'gt', 'gte', 'lt', 'lte'];
+
 export const withValues = (leaf: Leaf, values: (string | number)[]): Leaf =>
-  leaf.op === 'eq'
+  SINGLE_VALUE_OPERATORS.includes(leaf.op)
     ? { ...leaf, value: values.at(0) }
     : { ...leaf, value: values };
 
@@ -139,9 +151,25 @@ export const jumpTarget = (fields: IFlatCustomField[], jump: Jump) =>
 export const usesQuestion = (jump: Jump, questionId: string) =>
   isLeaf(jump.when) && jump.when.field === questionId;
 
+// Numbers that tell whether two number conditions can both match: if any
+// number matches both, so does one of these. The answers matching a
+// comparison run from or to its value, so two of them share either a value,
+// the middle between their values, or a number beyond both.
+const numbersToTry = (conditions: Leaf[]): number[] => {
+  const values = conditions.map(({ value }) => value).filter(isNumber);
+  if (values.length === 0) return [0];
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  return [...values, (min + max) / 2, min - 1, max + 1];
+};
+
 // What a respondent can answer to a question, enough to find two conditions
 // that both match: no answer, each answer, and for multiple choice each pair.
-const possibleAnswers = (source: IFlatCustomField): unknown[] => {
+const possibleAnswers = (
+  source: IFlatCustomField,
+  conditions: Leaf[]
+): unknown[] => {
+  if (isNumberQuestion(source)) return [undefined, ...numbersToTry(conditions)];
   const values = sourceValues(source).map(({ value }) => value);
   if (!isMultipleChoice(source)) return [undefined, ...values];
   const pairs = values.flatMap((a, i) =>
@@ -156,7 +184,7 @@ const overlap = (fields: IFlatCustomField[], a: Leaf, b: Leaf) => {
   if (a.field !== b.field) return true;
   const source = fields.find((field) => field.id === a.field);
   if (!source) return false;
-  return possibleAnswers(source).some((answer) => {
+  return possibleAnswers(source, [a, b]).some((answer) => {
     const answers: Answers = { [a.field]: answer };
     return matches(a, answers) && matches(b, answers);
   });

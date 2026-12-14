@@ -140,6 +140,34 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.is',
     defaultMessage: 'is',
   },
+  isLessThan: {
+    id: 'app.components.formBuilder.logicModal.isLessThan',
+    defaultMessage: 'is less than',
+  },
+  isAtMost: {
+    id: 'app.components.formBuilder.logicModal.isAtMost',
+    defaultMessage: 'is at most',
+  },
+  isMoreThan: {
+    id: 'app.components.formBuilder.logicModal.isMoreThan',
+    defaultMessage: 'is more than',
+  },
+  isAtLeast: {
+    id: 'app.components.formBuilder.logicModal.isAtLeast',
+    defaultMessage: 'is at least',
+  },
+  isEqualTo: {
+    id: 'app.components.formBuilder.logicModal.isEqualTo',
+    defaultMessage: 'is equal to',
+  },
+  number: {
+    id: 'app.components.formBuilder.logicModal.number',
+    defaultMessage: 'Number',
+  },
+  numberError: {
+    id: 'app.components.formBuilder.logicModal.numberError',
+    defaultMessage: 'Enter a number',
+  },
   isAnsweredButNot: {
     id: 'app.components.formBuilder.logicModal.isAnsweredButNot',
     defaultMessage: 'is answered, but not with',

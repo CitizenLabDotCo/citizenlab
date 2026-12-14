@@ -2,6 +2,7 @@ import React from 'react';
 
 import MultiSelect from 'design-system/__pending/MultiSelect';
 import { ListBoxOption } from 'design-system/ListBox';
+import NumberField from 'design-system/NumberField';
 import Select from 'design-system/Select';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
@@ -9,6 +10,8 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import useLocalize from 'hooks/useLocalize';
 
 import {
+  comparesNumber,
+  isNumber,
   sourceValues,
   takesValues,
 } from 'components/FormBuilder/displayConditions';
@@ -73,6 +76,12 @@ const ConditionFields = ({
     );
   };
 
+  // Without a number, the condition has no value (saving refuses it).
+  const onNumberChange = (number: number) => {
+    const { value: _, ...withoutValue } = leaf;
+    onChange(Number.isNaN(number) ? withoutValue : withValues(leaf, [number]));
+  };
+
   const valueOptions = values.map(({ id, label }) => (
     <ListBoxOption key={id} id={id}>
       {label}
@@ -120,7 +129,21 @@ const ConditionFields = ({
             </div>
             {takesValues(leaf.op) && (
               <div className={styles.grow}>
-                {takesSeveralValues(leaf.op) ? (
+                {comparesNumber(leaf.op, source) ? (
+                  <NumberField
+                    aria-label={formatMessage(messages.number)}
+                    size={32}
+                    hideStepButtons
+                    value={isNumber(leaf.value) ? leaf.value : NaN}
+                    onChange={onNumberChange}
+                    isInvalid={!!answersError}
+                    errorMessage={
+                      answersError
+                        ? formatMessage(messages.numberError)
+                        : undefined
+                    }
+                  />
+                ) : takesSeveralValues(leaf.op) ? (
                   <MultiSelect
                     aria-label={formatMessage(messages.answers)}
                     size={32}
