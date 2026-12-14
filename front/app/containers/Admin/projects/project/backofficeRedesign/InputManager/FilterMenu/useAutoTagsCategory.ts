@@ -17,6 +17,7 @@ interface Props {
 }
 
 // The Auto tags filter. It lists only the tags on inputs, unless picked.
+// Before Auto-tag made any tag, it is greyed out and says how to start.
 const useAutoTagsCategory = ({
   options,
   selected,
@@ -31,13 +32,17 @@ const useAutoTagsCategory = ({
   return {
     key: 'autoTags',
     label: formatMessage(autoTagMessages.autoTags),
-    icon: 'tag-16',
+    icon: 'sparkle-16',
     options: used,
     search: {
       label: formatMessage(messages.filterOptions),
       placeholder: formatMessage(messages.filterOptionsPlaceholder),
     },
     emptyLabel: formatMessage(messages.noAutoTagsYet),
+    disabledReason:
+      options.length === 0
+        ? formatMessage(messages.autoTagsFilterBeforeRun)
+        : undefined,
     selected,
     multiple: true,
     isActive: selected.length > 0,

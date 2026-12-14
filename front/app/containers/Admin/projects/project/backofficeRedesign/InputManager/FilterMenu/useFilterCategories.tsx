@@ -62,6 +62,8 @@ export interface FilterCategory {
   isSecondary?: boolean;
   /** Set elsewhere, such as from the Tags card: only its chip shows. */
   inMenu?: false;
+  /** Greys the filter out in the menu, without its options; says why. */
+  disabledReason?: string;
   isActive: boolean;
   toggle: (value: string) => void;
   clear: () => void;
@@ -200,8 +202,9 @@ const useFilterCategories = ({
       },
       clear: () => setFilters({ reply: undefined }),
     },
+    // In the menu, under Tags, beside the project's tags.
+    autoTagsCategory,
     ...(flagsCategory ? [{ ...flagsCategory, isSecondary: true }] : []),
-    { ...autoTagsCategory, isSecondary: true },
   ];
 
   // Set by the New stats; only its chip shows.

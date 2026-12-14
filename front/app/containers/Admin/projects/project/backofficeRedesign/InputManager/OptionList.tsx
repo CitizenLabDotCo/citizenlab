@@ -30,6 +30,8 @@ interface Props {
   search?: { label: string; placeholder: string };
   // Counts read as text, e.g. "14 ideas"; a count of 0 is left out.
   formatCount?: (count: number) => string;
+  // A submenu that opens to the start, as its parent did.
+  placement?: 'start top';
 }
 
 // The menu of a MenuTrigger, SubmenuTrigger or FilterChip.
@@ -43,9 +45,11 @@ const OptionList = ({
   emptyLabel,
   search,
   formatCount,
+  placement,
 }: Props) => (
   <Menu
     aria-label={ariaLabel}
+    placement={placement}
     emptyState={emptyLabel}
     search={search}
     selectionMode={selectionMode}

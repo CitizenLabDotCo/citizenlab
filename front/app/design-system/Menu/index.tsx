@@ -37,7 +37,9 @@ type MenuProps = {
   disabledKeys?: Iterable<Key>;
   onAction?: (key: Key) => void;
   // A top-level menu opens below, start-aligned; a submenu opens to the end.
-  placement?: 'bottom end';
+  // `start top`: a submenu that opens to the start, on the side its parent
+  // menu opened to, e.g. the third level of a menu at the window's end.
+  placement?: 'bottom end' | 'start top';
   // One grey line instead of the items when there are none, e.g. "No auto tags yet".
   emptyState?: string;
   // 220: a toolbar's menu of filters. 360: a list of records, such as

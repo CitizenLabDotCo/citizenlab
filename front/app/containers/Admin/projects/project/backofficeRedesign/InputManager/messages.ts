@@ -1272,6 +1272,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterOptionsPlaceholder',
     defaultMessage: 'Filter…',
   },
+  autoTagsFilterBeforeRun: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.autoTagsFilterBeforeRun',
+    defaultMessage: 'Run Auto-tag in the side panel to filter by auto tags',
+  },
   noAutoTagsYet: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noAutoTagsYet',
     defaultMessage: 'No auto tags yet',
