@@ -22,7 +22,9 @@ import { isNoAnalysis } from './analysisErrors';
 import styles from './AutoTag.module.css';
 import messages from './messages';
 import {
+  AutoTagPlan,
   availableMethods,
+  isMethodAllowed,
   MAX_EXAMPLE_TAGS,
   METHOD_COPY,
   MethodChoice,
@@ -40,8 +42,10 @@ interface Props {
   analysisId: string | null;
   // The tags of the main analysis.
   autoTags: IAutoTagData[];
-  // The project has tags that Platform tags can copy.
-  hasProjectTags: boolean;
+  // What the plan allows; each method is gated as in the AI analysis.
+  plan: AutoTagPlan;
+  // Called once a run started.
+  onLaunched: () => void;
   onClose: () => void;
 }
 
@@ -56,12 +60,15 @@ const AutoTagModal = ({
   inputTerm,
   analysisId,
   autoTags,
-  hasProjectTags,
+  plan,
+  onLaunched,
   onClose,
 }: Props) => {
   const { formatMessage } = useIntl();
   const methodLabelId = useId();
-  const [method, setMethod] = useState<MethodChoice>('nlp_topic');
+  const [method, setMethod] = useState<MethodChoice>(
+    isMethodAllowed('nlp_topic', plan) ? 'nlp_topic' : 'label_classification'
+  );
   const [step, setStep] = useState<'method' | 'tags'>('method');
   const [tagIds, setTagIds] = useState<string[]>([]);
   const [failure, setFailure] = useState<'noAnalysis' | 'launch'>();
@@ -101,6 +108,7 @@ const AutoTagModal = ({
         autoTaggingMethod: method,
         tagsIds: needsTags(method) ? tagIds : undefined,
       });
+      onLaunched();
       onClose();
     } catch (error) {
       setFailure(isNoAnalysis(error) ? 'noAnalysis' : 'launch');
@@ -145,9 +153,9 @@ const AutoTagModal = ({
               value={option}
               description={formatMessage(description, { nouns, noun })}
               disabledReason={
-                option === 'platform_topic' && !hasProjectTags
-                  ? formatMessage(messages.platformNoTags)
-                  : undefined
+                isMethodAllowed(option, plan)
+                  ? undefined
+                  : formatMessage(messages.methodNotInPlan)
               }
             >
               {name}

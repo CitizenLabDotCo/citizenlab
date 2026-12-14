@@ -1,4 +1,4 @@
-import { availableMethods, needsTags } from './methods';
+import { availableMethods, isMethodAllowed, needsTags } from './methods';
 
 describe('availableMethods', () => {
   it('lists the methods in the order of the AI analysis dialog', () => {
@@ -30,5 +30,27 @@ describe('needsTags', () => {
     expect(needsTags('few_shot_classification')).toBe(true);
     expect(needsTags('nlp_topic')).toBe(false);
     expect(needsTags('platform_topic')).toBe(false);
+  });
+});
+
+describe('isMethodAllowed', () => {
+  const analysisOnly = { analysis: true, advancedAutotagging: false };
+
+  it('allows By label with AI analysis alone', () => {
+    expect(isMethodAllowed('label_classification', analysisOnly)).toBe(true);
+  });
+
+  it('needs advanced auto-tagging for every other method', () => {
+    expect(isMethodAllowed('nlp_topic', analysisOnly)).toBe(false);
+    expect(isMethodAllowed('few_shot_classification', analysisOnly)).toBe(
+      false
+    );
+    expect(isMethodAllowed('platform_topic', analysisOnly)).toBe(false);
+    expect(
+      isMethodAllowed('sentiment', {
+        analysis: true,
+        advancedAutotagging: true,
+      })
+    ).toBe(true);
   });
 });

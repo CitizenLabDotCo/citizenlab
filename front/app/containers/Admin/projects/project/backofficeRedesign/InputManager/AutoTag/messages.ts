@@ -265,10 +265,6 @@ export default defineMessages({
     defaultMessage:
       'Assign the existing platform tags that the author picked when posting',
   },
-  platformNoTags: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.platformNoTags',
-    defaultMessage: 'This project has no tags yet',
-  },
   sentimentDescription2: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.sentimentDescription2',
     defaultMessage:

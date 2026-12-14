@@ -91,3 +91,14 @@ export const availableMethods = (
     'language',
   ];
 };
+
+// What the plan allows, as `useFeatureFlag` with `onlyCheckAllowed`.
+export interface AutoTagPlan {
+  analysis: boolean;
+  advancedAutotagging: boolean;
+}
+
+// As in the AI analysis's auto-tagging: By label needs AI analysis, every
+// other method advanced auto-tagging.
+export const isMethodAllowed = (method: MethodChoice, plan: AutoTagPlan) =>
+  method === 'label_classification' ? plan.analysis : plan.advancedAutotagging;

@@ -1,18 +1,16 @@
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
-// The AI features of the plan, as the backend checks them. Questions and
-// auto-tagging each need AI analysis too.
+// The AI features of the plan. Questions need AI analysis too. Auto-tag opens
+// with AI analysis, as the AI analysis's auto-tagging does; its methods are
+// then gated one by one (`isMethodAllowed`).
 const useAiPlan = () => {
   const hasAnalysis = useFeatureFlag({ name: 'analysis' });
   const askAQuestionEnabled = useFeatureFlag({ name: 'ask_a_question' });
-  const advancedAutotaggingEnabled = useFeatureFlag({
-    name: 'advanced_autotagging',
-  });
 
   return {
     hasAnalysis,
     hasQuestions: hasAnalysis && askAQuestionEnabled,
-    hasAutoTag: hasAnalysis && advancedAutotaggingEnabled,
+    hasAutoTag: hasAnalysis,
   };
 };
 

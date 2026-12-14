@@ -18,6 +18,7 @@ import useInvalidateAutoTags from 'api/phase_auto_tags/useInvalidateAutoTags';
 import usePhaseAutoTags from 'api/phase_auto_tags/usePhaseAutoTags';
 import { IPhaseData } from 'api/phases/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
 import useOnQueryFetched from 'hooks/useOnQueryFetched';
 
 import InputTopicModal from 'containers/Admin/projects/project/topics/InputTopicModal';
@@ -87,6 +88,13 @@ const AutoTag = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const queryClient = useQueryClient();
+  const plan = {
+    analysis: useFeatureFlag({ name: 'analysis', onlyCheckAllowed: true }),
+    advancedAutotagging: useFeatureFlag({
+      name: 'advanced_autotagging',
+      onlyCheckAllowed: true,
+    }),
+  };
   const [opened, setOpened] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [editing, setEditing] = useState<IInputTopicData | null>(null);
@@ -122,6 +130,8 @@ const AutoTag = ({
 
   // A run fills the auto tags as it goes, polled by the background tasks.
   // Once it ends, the counts and the lists filtered by auto tag refresh too.
+  // Watched from its launch, so a run done before the first poll counts, and
+  // from a poll that finds one running, such as after a reload.
   if (isRunning && !isWatchingRun) setIsWatchingRun(true);
   useOnQueryFetched(backgroundTasks, () => {
     if (!isWatchingRun) return;
@@ -233,7 +243,8 @@ const AutoTag = ({
           inputTerm={inputTerm}
           analysisId={analysisId}
           autoTags={autoTags}
-          hasProjectTags={(projectTags?.tags.length ?? 0) > 0}
+          plan={plan}
+          onLaunched={() => setIsWatchingRun(true)}
           onClose={() => setOpened(false)}
         />
       )}
