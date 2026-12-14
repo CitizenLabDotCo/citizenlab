@@ -138,7 +138,7 @@ module Surveys
     end
 
     def supports_question_logic?(input_type)
-      %w[select multiselect linear_scale multiselect_image rating].include? input_type
+      %w[select multiselect linear_scale multiselect_image rating sentiment_linear_scale].include? input_type
     end
 
     def supports_page_logic?(input_type)

@@ -870,6 +870,24 @@ resource 'Users' do
           expect(json_response[:data].map { |u| u.dig(:attributes, :last_name) }).to eq sorted_last_names
         end
 
+        example 'List all users sorted by email', document: false do
+          %w[Bednar Cole Hagenes].each { |l| create(:user, last_name: l) }
+
+          do_request sort: 'email'
+
+          assert_status 200
+          expect(response_data.map { |u| u.dig(:attributes, :email) }).to eq User.order(:email).pluck(:email)
+        end
+
+        example 'List all users sorted by -email', document: false do
+          %w[Bednar Cole Hagenes].each { |l| create(:user, last_name: l) }
+
+          do_request sort: '-email'
+
+          assert_status 200
+          expect(response_data.map { |u| u.dig(:attributes, :email) }).to eq User.order(email: :desc).pluck(:email)
+        end
+
         example 'List all users sorted by last_active_at' do
           %w[Bednar Cole Hagenes MacGyver Oberbrunner].each { |l| create(:user, last_name: l) }
           User.all.each_with_index do |user, i|
@@ -2623,6 +2641,27 @@ resource 'Users' do
         project = create(:project)
         @user.update!(roles: [{ type: 'project_moderator', project_id: project.id }])
         header_token_for @user # role change invalidates the earlier token; re-authenticate
+      end
+
+      get 'web_api/v1/users' do
+        parameter :sort, 'Sort users', required: false
+
+        using RSpec::Parameterized::TableSyntax
+
+        where(:sort_param) { [['email'], ['-email']] }
+
+        with_them do
+          let(:sort) { sort_param }
+
+          example 'List users sorted by email without permission to view private attributes', document: false do
+            create_list(:user, 2)
+
+            do_request
+
+            assert_status 200
+            expect(response_data).not_to be_empty
+          end
+        end
       end
 
       get 'web_api/v1/users/me/ping' do

@@ -13,6 +13,7 @@ interface LogicIconProps {
   logicFilterId: string | null;
   fieldLogic?: ResultLogic;
   type: 'page' | 'option';
+  ml?: string;
 }
 
 const LogicIcon = ({
@@ -20,6 +21,7 @@ const LogicIcon = ({
   logicFilterId,
   fieldLogic,
   type,
+  ml = '12px',
 }: LogicIconProps) => {
   const { formatMessage } = useIntl();
 
@@ -52,7 +54,7 @@ const LogicIcon = ({
       <Button
         p="4px"
         m="0"
-        ml="12px"
+        ml={ml}
         icon="logic"
         bgColor={
           logicConfig.filterLogicIds.includes(logicFilterId)

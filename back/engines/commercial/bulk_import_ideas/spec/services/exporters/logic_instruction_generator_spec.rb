@@ -227,6 +227,34 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       end
     end
 
+    context 'jumps on a sentiment question' do
+      let!(:sentiment_field) do
+        create(:custom_field_sentiment_linear_scale, resource: custom_form, title_multiloc: { 'en' => 'How do you feel?' }).tap do |field|
+          field.insert_at(select_field.ordering + 1)
+        end
+      end
+
+      before do
+        store_logic(custom_form, page1.id => { 'jumps' => [
+          jump(sentiment_field, :eq, 1, goto: 'end'),
+          jump(sentiment_field, :eq, 5, goto: page2)
+        ] })
+      end
+
+      it 'describes a jump on a value by its number, which the printed question asks for' do
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+
+        instructions = fields.find { |f| f[:id] == sentiment_field.id }[:logic_instructions]
+        expect(instructions.split('<br>')).to eq [
+          '<em>If you answered <strong>1</strong> for Question 2, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you answered <strong>5</strong> for Question 2, go to <strong>Section B</strong> next.</em>'
+        ]
+      end
+    end
+
     context 'jumps to a later page' do
       let!(:page3) { create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Third page' }).tap { |page| page.insert_at(end_page.ordering) } }
 

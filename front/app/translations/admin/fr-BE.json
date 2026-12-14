@@ -1851,7 +1851,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.selectStatement": "Sélectionner cette déclaration",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.statementColumn": "Affirmation",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.statementCount": "{count, plural, one {# affirmation} other {# affirmations}}",
-  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.statements": "Déclarations",
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.statements": "Affirmations",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.unsure": "Incertain",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundSection.importStatementsDescription": "Créer un nouvel ensemble de déclarations à partir d'un projet passé",
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundSection.noOfStatementsToImport": "{count, plural, =0 {0 déclaration} one {1 déclaration} other {# déclarations}} seront importées depuis le projet et la phase sélectionnés. L'importation s'effectue en arrière-plan et les déclarations apparaîtront dans Gérer une fois l'opération terminée.",

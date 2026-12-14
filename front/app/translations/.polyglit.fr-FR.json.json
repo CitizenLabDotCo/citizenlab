@@ -1474,6 +1474,11 @@
     "verified_at": "2026-03-18T11:50:36.510849Z",
     "verified_by": "Admin"
   },
+  "app.components.FileRepositorySelectAndUpload.viewFile": {
+    "state": "verified",
+    "verified_at": "2026-12-14T07:37:03.641471Z",
+    "verified_by": "Adrien"
+  },
   "app.components.FileUploader.a11y_file": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.510849Z",
@@ -2808,6 +2813,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.510849Z",
     "verified_by": "Admin"
+  },
+  "app.components.PostShowComponents.OfficialFeedback.panelPostHead": {
+    "state": "verified",
+    "verified_at": "2026-12-14T07:37:03.641471Z",
+    "verified_by": "Adrien"
   },
   "app.components.ProjectArchivedIndicator.archivedProject": {
     "state": "verified",
@@ -5438,6 +5448,16 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.510849Z",
     "verified_by": "Admin"
+  },
+  "app.components.formBuilder.displayCondition.operatorLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-14T07:37:03.641471Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.formBuilder.displayCondition.questionLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-14T07:37:03.641471Z",
+    "verified_by": "Adrien"
   },
   "app.components.formBuilder.done": {
     "state": "verified",
@@ -8099,6 +8119,11 @@
     "verified_at": "2026-03-18T11:50:36.510849Z",
     "verified_by": "Admin"
   },
+  "app.containers.Comments.commentsTab": {
+    "state": "verified",
+    "verified_at": "2026-12-14T07:37:03.641471Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Comments.completeProfileLinkText": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.510849Z",
@@ -8118,6 +8143,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.510849Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Comments.deleteCommentTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-14T07:37:03.641471Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Comments.deleteReasonDescriptionError": {
     "state": "verified",
@@ -13893,6 +13923,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.510849Z",
     "verified_by": "Admin"
+  },
+  "app.designSystem.AlertDialog.cancel": {
+    "state": "verified",
+    "verified_at": "2026-12-14T07:37:03.641471Z",
+    "verified_by": "Adrien"
   },
   "app.errors.after_end_at": {
     "state": "verified",

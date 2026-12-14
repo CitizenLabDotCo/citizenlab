@@ -48,6 +48,7 @@ const OPERATORS_BY_TYPE: Partial<Record<ICustomFieldInputType, Operator[]>> = {
   multiselect_image: MULTIPLE_CHOICE_OPERATORS,
   linear_scale: SCALE_OPERATORS,
   rating: SCALE_OPERATORS,
+  sentiment_linear_scale: SCALE_OPERATORS,
   page: [],
   // An unticked checkbox is answered with false.
   checkbox: [],
@@ -94,7 +95,9 @@ export const isMultipleChoice = (field: IFlatCustomField) =>
   field.input_type === 'multiselect_image';
 
 const isScale = (field: IFlatCustomField) =>
-  field.input_type === 'linear_scale' || field.input_type === 'rating';
+  field.input_type === 'linear_scale' ||
+  field.input_type === 'rating' ||
+  field.input_type === 'sentiment_linear_scale';
 
 export const optionValue = (option: IOptionsType) => option.id;
 

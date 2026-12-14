@@ -49,6 +49,18 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       end
     end
 
+    describe 'sentiment fields' do
+      it 'returns where each answer leads' do
+        store_field_logic(mid_page_field2, { 'jumps' => [jump(sentiment_linear_scale_field, :eq, 1, goto: last_page_field)] })
+
+        results = generator.generate_results[:results]
+
+        expect(results[result_index(sentiment_linear_scale_field)][:logic]).to eq({
+          answer: { 1 => { id: "#{sentiment_linear_scale_field.id}_1", nextPageNumber: 4, numQuestionsSkipped: 0 } }
+        })
+      end
+    end
+
     describe 'linear scale fields' do
       it 'returns correct response numbers based on linear scale and page logic - example 1' do
         store_field_logic(mid_page_field1, { 'next' => last_page_field.id })

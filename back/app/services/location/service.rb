@@ -4,8 +4,8 @@ class Location::Service
   OK_STATUSES = %w[OK ZERO_RESULTS]
 
   def autocomplete(input, language)
-    response = http_get("https://maps.googleapis.com/maps/api/place/autocomplete/json?input=#{CGI.escape(input)}&key=#{api_key}&language=#{language}")
-    { results: response['predictions'].pluck('description') }
+    response = http_get('https://maps.googleapis.com/maps/api/place/autocomplete/json', input: input, language: language)
+    { results: Array(response['predictions']).pluck('description') }
   end
 
   def geocode(address, language)
@@ -15,25 +15,42 @@ class Location::Service
       split_coordinates = address.split(',')
       location = { lat: split_coordinates[0].to_f, lng: split_coordinates[1].to_f }
     else
-      response = http_get("https://maps.googleapis.com/maps/api/geocode/json?address=#{CGI.escape(address)}&key=#{api_key}&language=#{language}")
-      location = response['results'].first['geometry']['location']
+      response = http_get('https://maps.googleapis.com/maps/api/geocode/json', address: address, language: language)
+      location = first_result(response)&.dig('geometry', 'location')
     end
     { location: location }
   end
 
   def reverse_geocode(lat, lng, language)
-    response = http_get("https://maps.googleapis.com/maps/api/geocode/json?latlng=#{lat},#{lng}&key=#{api_key}&language=#{language}")
-    { formatted_address: response['results'].first['formatted_address'] }
+    response = http_get('https://maps.googleapis.com/maps/api/geocode/json', latlng: "#{lat},#{lng}", language: language)
+    { formatted_address: first_result(response)&.dig('formatted_address') }
   end
 
   private
 
-  def http_get(url)
-    HTTParty.get(url).tap do |response|
-      if !response.success? || OK_STATUSES.exclude?(response['status'])
-        ErrorReporter.report(GoogleMapsApiError.new, extra: { url: url, response: response })
-      end
+  # Google's error responses and ZERO_RESULTS have no (or empty) results.
+  def first_result(response)
+    Array(response['results']).first
+  end
+
+  # Always returns a Hash: an empty or non-JSON body from Google is treated as an empty response.
+  def http_get(url, params)
+    query = params.merge(language: params[:language].to_s.presence).compact
+    response = HTTParty.get(url, query: query.merge(key: api_key))
+    body = parse_body(response)
+
+    if !response.success? || OK_STATUSES.exclude?(body['status'])
+      ErrorReporter.report(GoogleMapsApiError.new, extra: { url: url, query: query, response: response.body.to_s.first(1000) })
     end
+
+    body
+  end
+
+  def parse_body(response)
+    parsed = response.parsed_response
+    parsed.is_a?(Hash) ? parsed : {}
+  rescue JSON::ParserError
+    {}
   end
 
   def api_key

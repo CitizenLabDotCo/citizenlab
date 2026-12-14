@@ -120,6 +120,13 @@
       "absent"
     ],
     "sentiment_linear_scale": [
+      "eq",
+      "one_of",
+      "none_of",
+      "gt",
+      "gte",
+      "lt",
+      "lte",
       "present",
       "absent"
     ],

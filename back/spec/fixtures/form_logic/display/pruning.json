@@ -369,6 +369,43 @@
       }
     },
     {
+      "description": "drops a sentiment value above the maximum from a list",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "s",
+          "input_type": "sentiment_linear_scale",
+          "maximum": 5
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "s",
+              "op": "none_of",
+              "value": [
+                5,
+                6
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "field": "s",
+          "op": "none_of",
+          "value": [
+            5
+          ]
+        }
+      }
+    },
+    {
       "description": "drops a condition on a question that is not in the form",
       "fields": [
         {
