@@ -303,34 +303,49 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     @template['models']['custom_field_option']           = yml_custom_field_options shift_timestamps: shift_timestamps
     @template['models']['custom_field_option_image']     = yml_custom_field_option_images shift_timestamps: shift_timestamps
     @template['models']['custom_field_matrix_statement'] = yml_custom_field_statements shift_timestamps: shift_timestamps
-    @template['models']['form_logic_rule']               = yml_form_logic_rules shift_timestamps: shift_timestamps
+    @template['models']['form_logic_jump']               = yml_form_logic_jumps shift_timestamps: shift_timestamps
+    @template['models']['form_logic_field_rule']         = yml_form_logic_field_rules shift_timestamps: shift_timestamps
     @template['models']['form_logic_condition']          = yml_form_logic_conditions shift_timestamps: shift_timestamps
     @template['models']['form_logic_condition_option']   = yml_form_logic_condition_options shift_timestamps: shift_timestamps
   end
 
-  def yml_form_logic_rules(shift_timestamps: 0)
-    FormLogicRule.where(form_id: copied_custom_form_ids).map do |rule|
+  def yml_form_logic_jumps(shift_timestamps: 0)
+    FormLogicJump.where(form_id: copied_custom_form_ids).map do |jump|
+      yml_jump = {
+        'form_ref' => lookup_ref(jump.form_id, :custom_form),
+        'page_ref' => lookup_ref(jump.page_id, :custom_field),
+        'position' => jump.position,
+        'match' => jump.match,
+        'target_page_ref' => lookup_ref(jump.target_page_id, :custom_field),
+        'target_end' => jump.target_end,
+        'created_at' => shift_timestamp(jump.created_at, shift_timestamps)&.iso8601,
+        'updated_at' => shift_timestamp(jump.updated_at, shift_timestamps)&.iso8601
+      }
+      store_ref yml_jump, jump.id, :form_logic_jump
+      yml_jump
+    end
+  end
+
+  def yml_form_logic_field_rules(shift_timestamps: 0)
+    FormLogicFieldRule.where(form_id: copied_custom_form_ids).map do |rule|
       yml_rule = {
         'form_ref' => lookup_ref(rule.form_id, :custom_form),
-        'jump_from_page_ref' => lookup_ref(rule.jump_from_page_id, :custom_field),
         'field_ref' => lookup_ref(rule.field_id, :custom_field),
         'action' => rule.action,
-        'position' => rule.position,
         'match' => rule.match,
-        'target_page_ref' => lookup_ref(rule.target_page_id, :custom_field),
-        'target_end' => rule.target_end,
         'created_at' => shift_timestamp(rule.created_at, shift_timestamps)&.iso8601,
         'updated_at' => shift_timestamp(rule.updated_at, shift_timestamps)&.iso8601
       }
-      store_ref yml_rule, rule.id, :form_logic_rule
+      store_ref yml_rule, rule.id, :form_logic_field_rule
       yml_rule
     end
   end
 
   def yml_form_logic_conditions(shift_timestamps: 0)
-    FormLogicCondition.joins(:rule).where(rule: { form_id: copied_custom_form_ids }).map do |condition|
+    copied_logic_conditions.map do |condition|
       yml_condition = {
-        'rule_ref' => lookup_ref(condition.rule_id, :form_logic_rule),
+        'jump_ref' => lookup_ref(condition.jump_id, :form_logic_jump),
+        'field_rule_ref' => lookup_ref(condition.field_rule_id, :form_logic_field_rule),
         'position' => condition.position,
         'operator' => condition.operator,
         'source_field_ref' => lookup_ref(condition.source_field_id, :custom_field),
@@ -344,7 +359,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
   end
 
   def yml_form_logic_condition_options(shift_timestamps: 0)
-    FormLogicConditionOption.joins(condition: :rule).where(rule: { form_id: copied_custom_form_ids }).map do |link|
+    FormLogicConditionOption.where(condition: copied_logic_conditions).map do |link|
       {
         'condition_ref' => lookup_ref(link.condition_id, :form_logic_condition),
         'option_ref' => lookup_ref(link.option_id, :custom_field_option),
@@ -352,6 +367,12 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'updated_at' => shift_timestamp(link.updated_at, shift_timestamps)&.iso8601
       }
     end
+  end
+
+  def copied_logic_conditions
+    FormLogicCondition
+      .where(jump_id: FormLogicJump.where(form_id: copied_custom_form_ids).select(:id))
+      .or(FormLogicCondition.where(field_rule_id: FormLogicFieldRule.where(form_id: copied_custom_form_ids).select(:id)))
   end
 
   def copied_custom_form_ids

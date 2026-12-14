@@ -615,7 +615,7 @@ resource 'Idea Custom Fields' do
           '3': [{ error: 'unsupported_condition', path: 'display' }],
           '4': [{ error: 'unsupported_condition', path: 'display.any.1' }, { error: 'unsupported_condition', path: 'display' }]
         })
-        expect(FormLogicRule.where(form: custom_form)).to be_empty
+        expect(logic_rows(custom_form)).to be_empty
       end
 
       example '[error] Rejects a comparison on a scale', document: false do
