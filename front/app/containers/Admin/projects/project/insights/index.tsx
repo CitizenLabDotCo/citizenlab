@@ -344,7 +344,7 @@ const InsightsContent = () => {
       {supportsAiAnalysis && (
         <Disclosure
           header="button"
-          title={formatMessage(messages.aiAnalysisSummary)}
+          title={formatMessage(messages.aiAnalysis)}
           actionIcon="sparkles-16"
           onPress={handleGoToAnalysis}
           isPending={isCreatingAnalysis}

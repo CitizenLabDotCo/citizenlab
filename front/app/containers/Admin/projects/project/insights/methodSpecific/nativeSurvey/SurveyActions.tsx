@@ -9,12 +9,11 @@ import {
   Text,
   Badge,
 } from '@citizenlab/cl2-component-library';
-import { useRouter } from '@tanstack/react-router';
 import { stringify } from 'qs';
 
 import AlertDialog from 'design-system/AlertDialog';
 import DsBadge from 'design-system/Badge';
-import DsButton from 'design-system/Button';
+import Disclosure from 'design-system/Disclosure';
 import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
 import DsModal from 'design-system/Modal';
 import DsSpinner from 'design-system/Spinner';
@@ -29,7 +28,6 @@ import useProjectById from 'api/projects/useProjectById';
 import useFormSubmissionCount from 'api/submission_count/useSubmissionCount';
 import useDeleteSurveyResults from 'api/survey_results/useDeleteSurveyResults';
 
-import useLocale from 'hooks/useLocale';
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
 import PaperFormImport from 'containers/Admin/projects/project/backofficeRedesign/InputManager/SideColumn/PaperFormImport';
@@ -62,8 +60,6 @@ interface Props {
 const SurveyActions = ({ phase }: Props) => {
   const redesigned = useProjectBackofficeRedesign();
   const { formatMessage } = useIntl();
-  const locale = useLocale();
-  const router = useRouter();
   const projectId = phase.relationships.project.data.id;
   const phaseId = phase.id;
   const {
@@ -294,22 +290,20 @@ const SurveyActions = ({ phase }: Props) => {
           {isAnyDownloading && (
             <DsSpinner aria-label={formatMessage(messages.downloadInsights)} />
           )}
-          <DsButton
-            variant="quiet"
-            href={
-              router.buildLocation({
-                to: '/$locale/projects/$slug/surveys/new/$phaseId',
-                params: { locale, slug: project.data.attributes.slug, phaseId },
-              }).href
-            }
-            target="_blank"
-          >
-            {formatMessage(messages.newSubmission)}
-          </DsButton>
+          <Disclosure
+            header="button"
+            title={formatMessage(messages.aiAnalysis)}
+            actionIcon="sparkles-16"
+            onPress={goToAnalysis}
+            isPending={isAddLoading || isUpdateLoading}
+          />
           {/* The same Paper forms / Spreadsheet window as Manage's import. */}
-          <DsButton icon="upload-16" onPress={() => setImportOpened(true)}>
-            {formatMessage(messages.importPaperForm)}
-          </DsButton>
+          <Disclosure
+            header="button"
+            title={formatMessage(messages.importPaperForm)}
+            actionIcon="upload-16"
+            onPress={() => setImportOpened(true)}
+          />
           <DsModal
             isOpen={importOpened}
             onOpenChange={setImportOpened}
@@ -323,13 +317,11 @@ const SurveyActions = ({ phase }: Props) => {
             />
           </DsModal>
           <MenuTrigger>
-            <DsButton
-              icon="download-16"
-              hasMenu
-              data-cy="e2e-survey-export-button"
-            >
-              {formatMessage(messages.exportButton)}
-            </DsButton>
+            <Disclosure
+              header="button"
+              title={formatMessage(messages.exportButton)}
+              actionIcon="chevron-down-16"
+            />
             <Menu aria-label={formatMessage(messages.exportButton)}>
               <MenuItem
                 icon="download-16"
@@ -347,17 +339,13 @@ const SurveyActions = ({ phase }: Props) => {
               </MenuItem>
             </Menu>
           </MenuTrigger>
-          <DsButton
-            icon="sparkles-16"
-            onPress={goToAnalysis}
-            isPending={isAddLoading || isUpdateLoading}
-          >
-            {formatMessage(messages.aiAnalysisSummary)}
-          </DsButton>
           <MenuTrigger>
-            <DsButton icon="download-16" hasMenu isPending={isAnyDownloading}>
-              {formatMessage(messages.downloadInsights)}
-            </DsButton>
+            <Disclosure
+              header="button"
+              title={formatMessage(messages.downloadInsights)}
+              actionIcon="download-16"
+              isPending={isAnyDownloading}
+            />
             <Menu aria-label={formatMessage(messages.downloadInsights)}>
               <MenuItem icon="download-16" onAction={downloadInsightsPdf}>
                 {formatMessage(messages.downloadInsightsPdf)}
@@ -376,14 +364,13 @@ const SurveyActions = ({ phase }: Props) => {
             </Menu>
           </MenuTrigger>
           {haveSubmissionsComeIn && (
-            <DsButton
-              variant="quiet"
-              icon="trash-2-16"
+            <Disclosure
+              header="button"
+              title={formatMessage(messages.deleteSurveyResults)}
+              actionIcon="trash-2-16"
+              tone="danger"
               onPress={openDeleteModal}
-              data-cy="e2e-delete-survey-results"
-            >
-              {formatMessage(messages.deleteSurveyResults)}
-            </DsButton>
+            />
           )}
           {exportStatusText && (
             <p className={styles.status}>{exportStatusText}</p>
