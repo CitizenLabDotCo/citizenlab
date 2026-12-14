@@ -9504,9 +9504,19 @@
     "verified_at": "2026-12-14T10:42:26.182329Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.emailColumn": {
+    "state": "verified",
+    "verified_at": "2026-12-14T10:42:45.712907Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.searchVolunteers": {
     "state": "verified",
     "verified_at": "2026-12-14T10:42:26.182329Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.volunteerColumn": {
+    "state": "verified",
+    "verified_at": "2026-12-14T10:42:45.712907Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.volunteerCount": {
