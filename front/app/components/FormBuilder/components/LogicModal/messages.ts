@@ -29,14 +29,6 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.showAndHideTab2',
     defaultMessage: 'Show and hide',
   },
-  highlightQuestion: {
-    id: 'app.components.formBuilder.logicModal.highlightQuestion',
-    defaultMessage: 'Highlight question',
-  },
-  noHighlight: {
-    id: 'app.components.formBuilder.logicModal.noHighlight',
-    defaultMessage: 'None',
-  },
   addRule: {
     id: 'app.components.formBuilder.logicModal.addRule',
     defaultMessage: 'Add rule',

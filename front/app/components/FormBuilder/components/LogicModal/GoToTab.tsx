@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { flushSync } from 'react-dom';
+
 import { ListBoxOption } from 'design-system/ListBox';
 import Select from 'design-system/Select';
 
@@ -28,15 +30,32 @@ import useLogicLabels from './useLogicLabels';
 
 const NEXT_PAGE = 'next-page';
 
+// A rule's card: the key keeps it the same element when the rule moves, so it
+// can slide to its new place.
+export type JumpCard = { key: number; isExpanded: boolean };
+
+// Runs the change as a view transition where the browser has them, so cards
+// visibly slide to their new places.
+const withTransition = (change: () => void) => {
+  const reduceMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+  if (reduceMotion || !('startViewTransition' in document)) {
+    change();
+    return;
+  }
+  document.startViewTransition(() => flushSync(change));
+};
+
 type Props = {
   fields: IFlatCustomField[];
   page: IFlatCustomField;
   jumps: Jump[];
-  // Whether each rule is open, in the order of the rules.
-  expanded: boolean[];
+  // One per rule, in the order of the rules.
+  cards: JumpCard[];
   highlightedId: string | undefined;
-  onChange: (jumps: Jump[], expanded: boolean[]) => void;
-  onExpandedChange: (expanded: boolean[]) => void;
+  onChange: (jumps: Jump[], cards: JumpCard[]) => void;
+  onCardsChange: (cards: JumpCard[]) => void;
   onPageChange: (page: IFlatCustomField) => void;
 };
 
@@ -44,10 +63,10 @@ const GoToTab = ({
   fields,
   page,
   jumps,
-  expanded,
+  cards,
   highlightedId,
   onChange,
-  onExpandedChange,
+  onCardsChange,
   onPageChange,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -58,7 +77,9 @@ const GoToTab = ({
   const next = pageNext(fields, page);
 
   const move = (from: number, to: number) =>
-    onChange(moveJump(jumps, from, to), moveJump(expanded, from, to));
+    withTransition(() =>
+      onChange(moveJump(jumps, from, to), moveJump(cards, from, to))
+    );
 
   return (
     <div className={styles.tabContent}>
@@ -66,45 +87,58 @@ const GoToTab = ({
         <>
           <p className={styles.hint}>{formatMessage(messages.rulesHint)}</p>
           <div className={styles.rules}>
-            {jumps.map((jump, index) => (
-              <JumpRule
-                // Rules have no ids; their place is what identifies them.
-                key={index}
-                fields={fields}
-                page={page}
-                jump={jump}
-                rank={index + 1}
-                isFirst={index === 0}
-                isLast={index === jumps.length - 1}
-                sources={sources}
-                targets={targets}
-                runsFirst={conflicts[index].map((earlier) => earlier + 1)}
-                isExpanded={expanded[index] ?? false}
-                onExpandedChange={(open) =>
-                  onExpandedChange(
-                    jumps.map((_, i) => (i === index ? open : !!expanded[i]))
-                  )
-                }
-                isHighlighted={
-                  !!highlightedId && usesQuestion(jump, highlightedId)
-                }
-                onChange={(changed) =>
-                  onChange(
-                    jumps.map((other, i) => (i === index ? changed : other)),
-                    expanded
-                  )
-                }
-                onMoveUp={() => move(index, index - 1)}
-                onMoveDown={() => move(index, index + 1)}
-                onRunFirst={() => move(index, Math.min(...conflicts[index]))}
-                onDelete={() =>
-                  onChange(
-                    jumps.filter((_, i) => i !== index),
-                    expanded.filter((_, i) => i !== index)
-                  )
-                }
-              />
-            ))}
+            {jumps.map((jump, index) => {
+              const card = cards.at(index);
+              const key = card ? card.key : `rule-${index}`;
+              return (
+                <div
+                  key={key}
+                  style={{ viewTransitionName: `logic-rule-${key}` }}
+                >
+                  <JumpRule
+                    fields={fields}
+                    page={page}
+                    jump={jump}
+                    rank={index + 1}
+                    isFirst={index === 0}
+                    isLast={index === jumps.length - 1}
+                    sources={sources}
+                    targets={targets}
+                    runsFirst={conflicts[index].map((earlier) => earlier + 1)}
+                    isExpanded={card?.isExpanded ?? false}
+                    onExpandedChange={(isExpanded) =>
+                      onCardsChange(
+                        cards.map((other, i) =>
+                          i === index ? { ...other, isExpanded } : other
+                        )
+                      )
+                    }
+                    isHighlighted={
+                      !!highlightedId && usesQuestion(jump, highlightedId)
+                    }
+                    onChange={(changed) =>
+                      onChange(
+                        jumps.map((other, i) =>
+                          i === index ? changed : other
+                        ),
+                        cards
+                      )
+                    }
+                    onMoveUp={() => move(index, index - 1)}
+                    onMoveDown={() => move(index, index + 1)}
+                    onRunFirst={() =>
+                      move(index, Math.min(...conflicts[index]))
+                    }
+                    onDelete={() =>
+                      onChange(
+                        jumps.filter((_, i) => i !== index),
+                        cards.filter((_, i) => i !== index)
+                      )
+                    }
+                  />
+                </div>
+              );
+            })}
           </div>
         </>
       ) : (

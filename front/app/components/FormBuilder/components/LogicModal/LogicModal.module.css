@@ -6,12 +6,6 @@
   margin-block-end: var(--gv-space-12);
 }
 
-.highlightRow {
-  display: flex;
-  justify-content: flex-end;
-  margin-block-end: var(--gv-space-12);
-}
-
 .tabContent {
   display: flex;
   flex-direction: column;

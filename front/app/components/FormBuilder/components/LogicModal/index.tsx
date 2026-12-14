@@ -1,19 +1,15 @@
 import React, { useState } from 'react';
 
 import Button from 'design-system/Button';
-import { ListBoxOption } from 'design-system/ListBox';
 import Modal from 'design-system/Modal';
 import SegmentedTabs, {
   SegmentedTab,
   SegmentedTabList,
 } from 'design-system/SegmentedTabs';
-import Select from 'design-system/Select';
 import { TabPanel } from 'design-system/Tabs';
 import { Key } from 'design-system/types';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
-
-import useLocalize from 'hooks/useLocalize';
 
 import {
   displayOperators,
@@ -33,7 +29,7 @@ import { useIntl } from 'utils/cl-intl';
 import { Jump, Leaf } from 'utils/formLogic/types';
 
 import AddConditionMenu from './AddConditionMenu';
-import GoToTab from './GoToTab';
+import GoToTab, { JumpCard } from './GoToTab';
 import styles from './LogicModal.module.css';
 import messages from './messages';
 import ShowHideTab from './ShowHideTab';
@@ -41,8 +37,6 @@ import useLogicLabels from './useLogicLabels';
 
 // The page the modal shows, and the question it was opened from.
 export type LogicModalTarget = { pageId: string; questionId?: string };
-
-const NO_HIGHLIGHT = 'none';
 
 type Props = {
   fields: IFlatCustomField[];
@@ -58,7 +52,6 @@ type Props = {
 // about it are open and highlighted; the others are closed.
 const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
   const { formatMessage } = useIntl();
-  const localize = useLocalize();
   const { pageLabel } = useLogicLabels(fields);
   const page = fields.find(({ id }) => id === target.pageId);
   const jumps = page ? jumpsOf(page) : [];
@@ -66,6 +59,7 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
   const onPage = page ? [page, ...questions] : [];
   const shown = onPage.filter(({ logic }) => logic.display);
 
+  const highlightedId = target.questionId;
   const openFor = (questionId: string | undefined) =>
     jumps.map((jump) => !!questionId && usesQuestion(jump, questionId));
   const shownFor = (questionId: string | undefined) =>
@@ -81,9 +75,8 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
     const hasDisplay = id ? shownFor(id).length > 0 : shown.length > 0;
     return !hasJumps && hasDisplay ? 'showHide' : 'goTo';
   });
-  const [highlightedId, setHighlightedId] = useState(target.questionId);
-  const [expandedJumps, setExpandedJumps] = useState(() =>
-    openFor(target.questionId)
+  const [jumpCards, setJumpCards] = useState<JumpCard[]>(() =>
+    openFor(target.questionId).map((isExpanded, key) => ({ key, isExpanded }))
   );
   const [expandedDisplays, setExpandedDisplays] = useState(() =>
     shownFor(target.questionId)
@@ -93,9 +86,9 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
 
   const added = newJump(fields, page.id);
 
-  const changeJumps = (changed: Jump[], expanded: boolean[]) => {
+  const changeJumps = (changed: Jump[], cards: JumpCard[]) => {
     onFieldsChange((fields) => setJumps(fields, page.id, changed));
-    setExpandedJumps(expanded);
+    setJumpCards(cards);
   };
 
   const changeDisplay = (fieldId: string, display: Leaf | undefined) =>
@@ -113,12 +106,6 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
     if (!source || !op) return;
     changeDisplay(field.id, leafFor(source, op));
     setExpandedDisplays([...expandedDisplays, field.id]);
-  };
-
-  const highlight = (questionId: string | undefined) => {
-    setHighlightedId(questionId);
-    setExpandedJumps(openFor(questionId));
-    setExpandedDisplays(shownFor(questionId));
   };
 
   return (
@@ -150,7 +137,13 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
                 added &&
                 changeJumps(
                   [...jumps, added],
-                  [...jumps.map((_, i) => !!expandedJumps[i]), true]
+                  [
+                    ...jumpCards,
+                    {
+                      key: Math.max(-1, ...jumpCards.map(({ key }) => key)) + 1,
+                      isExpanded: true,
+                    },
+                  ]
                 )
               }
               disabledReason={
@@ -175,41 +168,15 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
             />
           )}
         </div>
-        {questions.length > 0 && (
-          <div className={styles.highlightRow}>
-            <Select
-              layout="pill"
-              label={formatMessage(messages.highlightQuestion)}
-              value={highlightedId ?? NO_HIGHLIGHT}
-              onChange={(key) =>
-                highlight(
-                  typeof key === 'string' && key !== NO_HIGHLIGHT
-                    ? key
-                    : undefined
-                )
-              }
-              data-cy="e2e-logic-highlight"
-            >
-              <ListBoxOption id={NO_HIGHLIGHT}>
-                {formatMessage(messages.noHighlight)}
-              </ListBoxOption>
-              {questions.map((question) => (
-                <ListBoxOption key={question.id} id={question.id}>
-                  {localize(question.title_multiloc)}
-                </ListBoxOption>
-              ))}
-            </Select>
-          </div>
-        )}
         <TabPanel id="goTo">
           <GoToTab
             fields={fields}
             page={page}
             jumps={jumps}
-            expanded={expandedJumps}
+            cards={jumpCards}
             highlightedId={highlightedId}
             onChange={changeJumps}
-            onExpandedChange={setExpandedJumps}
+            onCardsChange={setJumpCards}
             onPageChange={(changed) =>
               onFieldsChange((fields) =>
                 fields.map((field) =>
