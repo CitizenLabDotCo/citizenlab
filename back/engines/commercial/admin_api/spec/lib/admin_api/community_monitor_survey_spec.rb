@@ -63,7 +63,7 @@ describe AdminApi::CommunityMonitorSurvey do
     end
 
     it 'saves no field when it reads the default keys' do
-      expect { survey.to_h }.not_to(change { CustomField.count })
+      expect { survey.to_h }.not_to change(CustomField, :count)
     end
   end
 end
