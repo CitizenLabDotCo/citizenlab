@@ -1,0 +1,70 @@
+/* The project sections outside the timeline (events, emails), laid out as
+   one card of rows, as in the prototype. */
+.page {
+  padding: var(--gv-space-16) var(--gv-space-24) var(--gv-space-24);
+}
+
+.card {
+  composes: panel from '../../../../../../design-system/surfaces.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+  padding: var(--gv-space-20);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gv-space-16);
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+  max-width: 640px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-16);
+  padding: var(--gv-space-12) 0;
+  border-top: var(--gv-border-width-1) solid var(--gv-border-subtle);
+}
+
+.rowMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-8);
+}
+
+.count {
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+}
