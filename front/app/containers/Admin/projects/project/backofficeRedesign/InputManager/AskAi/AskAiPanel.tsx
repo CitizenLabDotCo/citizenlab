@@ -22,6 +22,7 @@ import ChatHeader from './ChatHeader';
 import CitedInputPane from './CitedInputPane';
 import ComposerFiles from './ComposerFiles';
 import errorCode, { isRefusal } from './errorCode';
+import { failedHere } from './failedHere';
 import FailedTurn from './FailedTurn';
 import isConnectionError from './isConnectionError';
 import messages from './messages';
@@ -183,21 +184,29 @@ const AskAiPanel = ({
   // the question it asked.
   const askedWith = ask.variables;
   const regeneratedWith = regenerate.variables;
-  const askFailed = ask.isError && !isRefusal(askCode);
-  const failure =
-    askFailed && askedWith
-      ? {
-          error: ask.error,
-          question: askedWith.question,
-          retry: () => askWith(askedWith),
-        }
-      : regenerate.isError && regeneratedWith
-      ? {
-          error: regenerate.error,
-          question: undefined,
-          retry: () => regenerate.mutate(regeneratedWith),
-        }
-      : undefined;
+  const here = { chatId, questionIds: turns.map((turn) => turn.id) };
+  const askFailed =
+    ask.isError &&
+    !isRefusal(askCode) &&
+    !!askedWith &&
+    failedHere({ askedIn: askedWith.chatId }, here);
+  const regenerateFailed =
+    regenerate.isError &&
+    !!regeneratedWith &&
+    failedHere({ questionId: regeneratedWith.id }, here);
+  const failure = askFailed
+    ? {
+        error: ask.error,
+        question: askedWith.question,
+        retry: () => askWith(askedWith),
+      }
+    : regenerateFailed
+    ? {
+        error: regenerate.error,
+        question: undefined,
+        retry: () => regenerate.mutate(regeneratedWith),
+      }
+    : undefined;
   // A failed first question names the new chat until one is made.
   const unsavedName = chatId ? undefined : failure?.question;
 
