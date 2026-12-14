@@ -4,7 +4,7 @@ import useLocalize from 'hooks/useLocalize';
 
 import { Option } from './OptionList';
 
-// The project's tags, which managers put on ideas and survey responses alike.
+// The project's tags, as options to pick.
 const useTagOptions = (projectId: string): Option[] => {
   const localize = useLocalize();
   const { data: topics } = useInputTopics(projectId);
