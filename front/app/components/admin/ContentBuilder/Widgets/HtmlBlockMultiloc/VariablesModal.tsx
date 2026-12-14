@@ -3,6 +3,8 @@ import React from 'react';
 import { Box, Text, useBreakpoint } from '@citizenlab/cl2-component-library';
 import { MessageDescriptor } from 'react-intl';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
 import Modal from 'components/UI/Modal';
 
 import { useIntl } from 'utils/cl-intl';
@@ -43,11 +45,13 @@ const SCOPES = [
     code: '{{gv:folder:<id>.participants}}',
     description: messages.variablesScopeFolder,
   },
-  {
-    code: '{{gv:space:<id>.participants}}',
-    description: messages.variablesScopeSpace,
-  },
 ];
+
+// Offered only with the spaces feature on: the endpoint finds no space without it.
+const SPACE_SCOPE = {
+  code: '{{gv:space:<id>.participants}}',
+  description: messages.variablesScopeSpace,
+};
 
 const NOTES = [
   messages.variablesNoteVisible,
@@ -65,6 +69,8 @@ interface Props {
 const VariablesModal = ({ opened, close }: Props) => {
   const { formatMessage } = useIntl();
   const isSmallerThanPhone = useBreakpoint('phone');
+  const spacesEnabled = useFeatureFlag({ name: 'spaces' });
+  const scopes = spacesEnabled ? [...SCOPES, SPACE_SCOPE] : SCOPES;
 
   return (
     <Modal
@@ -95,7 +101,7 @@ const VariablesModal = ({ opened, close }: Props) => {
           {formatMessage(messages.variablesScopesIntro)}
         </Text>
         <Box mb="24px">
-          {SCOPES.map(({ code, description }) => (
+          {scopes.map(({ code, description }) => (
             <CodeRow
               key={code}
               code={code}
