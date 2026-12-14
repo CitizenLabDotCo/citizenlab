@@ -153,11 +153,7 @@ const ResponseTable = ({
             defaultWidth={TAG_COLUMN_WIDTH}
             showChevron={false}
           >
-            {formatMessage(
-              column === 'autoTags'
-                ? autoTagMessages.autoTags
-                : inputManagerMessages.tagsColumn
-            )}
+            {formatMessage(autoTagMessages.autoTags)}
           </ColumnHeader>
         ))}
         {shownQuestions.map((question) => (

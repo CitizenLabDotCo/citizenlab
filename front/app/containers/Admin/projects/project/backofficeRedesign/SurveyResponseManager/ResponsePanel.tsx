@@ -93,7 +93,6 @@ const ResponsePanel = ({
             </div>
             <LikelySpamBanner idea={response.data} />
             <div className={styles.tagRows}>
-              <TagsProperty idea={response.data} source="people" />
               <TagsProperty idea={response.data} source="ai" />
             </div>
             <ResponseAnswers response={response.data} questions={questions} />

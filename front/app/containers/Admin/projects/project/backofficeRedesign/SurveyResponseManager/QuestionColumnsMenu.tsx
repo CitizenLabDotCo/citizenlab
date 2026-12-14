@@ -22,7 +22,7 @@ interface Props {
 }
 
 // The input manager's columns menu lists fixed columns; a survey's columns are
-// its tags and its questions, so they are picked here and kept in the form's
+// its auto tags and its questions, so they are picked here and kept in the form's
 // order.
 const QuestionColumnsMenu = ({
   questions,
@@ -57,10 +57,6 @@ const QuestionColumnsMenu = ({
           {
             value: 'autoTags',
             label: formatMessage(autoTagMessages.autoTags),
-          },
-          {
-            value: 'tags',
-            label: formatMessage(inputManagerMessages.tagsColumn),
           },
           ...questions.map((question) => ({
             value: question.key,

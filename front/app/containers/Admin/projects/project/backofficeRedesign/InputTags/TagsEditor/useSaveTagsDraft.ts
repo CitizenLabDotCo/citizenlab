@@ -66,7 +66,7 @@ const useSaveTagsDraft = (projectId: string) => {
         const savedTag = savedById.get(tag.id);
         if (!savedTag || !hasChanged(savedTag, tag)) return [];
 
-        const { title_multiloc, description_multiloc, icon, internal, depth } =
+        const { title_multiloc, description_multiloc, icon, depth } =
           tag.attributes;
         return [
           attempt(() =>
@@ -75,7 +75,6 @@ const useSaveTagsDraft = (projectId: string) => {
               id: tag.id,
               title_multiloc,
               description_multiloc,
-              internal,
               ...(depth === 0 ? { icon } : {}),
             })
           ),
@@ -96,14 +95,12 @@ const useSaveTagsDraft = (projectId: string) => {
         continue;
       }
 
-      const { title_multiloc, description_multiloc, icon, internal } =
-        tag.attributes;
+      const { title_multiloc, description_multiloc, icon } = tag.attributes;
       await attempt(async () => {
         const { data } = await addInputTopic({
           projectId,
           title_multiloc,
           description_multiloc,
-          internal,
           icon: parentId ? undefined : icon,
           parent_id: parentId && realId(parentId),
         });

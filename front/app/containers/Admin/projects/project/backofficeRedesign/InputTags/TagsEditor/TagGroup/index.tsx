@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 
-import Badge from 'design-system/Badge';
 import Button from 'design-system/Button';
 import { TagListRow } from 'design-system/TagList';
 
@@ -31,7 +30,6 @@ interface Props {
   canAddSubtopics: boolean;
   deleteDisabledReason?: string;
   onAddSubtopic: () => void;
-  onToggleInternal: (topic: IInputTopicData) => void;
   onEdit: (topic: IInputTopicData) => void;
   onDelete: (topic: IInputTopicData) => void;
 }
@@ -45,7 +43,6 @@ const TagGroup = ({
   canAddSubtopics,
   deleteDisabledReason,
   onAddSubtopic,
-  onToggleInternal,
   onEdit,
   onDelete,
 }: Props) => {
@@ -61,25 +58,15 @@ const TagGroup = ({
   const tagName = localize(topic.attributes.title_multiloc);
   const collapsible = canAddSubtopics || subtopics.length > 0;
   const subtopicsId = `tag-subtopics-${topic.id}`;
-  const internal = topic.attributes.internal;
-  const internalBadge = (
-    <Badge use="note">{formatMessage(tagsSectionMessages.internalTag)}</Badge>
-  );
 
   return (
     <div>
       <TagListRow
         title={<T value={topic.attributes.title_multiloc} />}
         meta={
-          (internal || subtopics.length > 0) && (
-            <span className={styles.meta}>
-              {internal && internalBadge}
-              {subtopics.length > 0 &&
-                formatMessage(messages.subtagCount, {
-                  count: subtopics.length,
-                })}
-            </span>
-          )
+          subtopics.length > 0
+            ? formatMessage(messages.subtagCount, { count: subtopics.length })
+            : undefined
         }
         isSelected={isSelected}
         onSelectionChange={onSelectionChange}
@@ -97,9 +84,7 @@ const TagGroup = ({
         }
         actions={
           <TagActions
-            internal={internal}
             deleteDisabledReason={deleteDisabledReason}
-            onToggleInternal={() => onToggleInternal(topic)}
             onEdit={() => onEdit(topic)}
             onDelete={() => onDelete(topic)}
           />
@@ -112,16 +97,8 @@ const TagGroup = ({
               key={subtopic.id}
               isNested
               title={<T value={subtopic.attributes.title_multiloc} />}
-              meta={(internal || subtopic.attributes.internal) && internalBadge}
               actions={
                 <TagActions
-                  internal={internal || subtopic.attributes.internal}
-                  internalDisabledReason={
-                    internal
-                      ? formatMessage(tagsSectionMessages.parentTagInternal)
-                      : undefined
-                  }
-                  onToggleInternal={() => onToggleInternal(subtopic)}
                   onEdit={() => onEdit(subtopic)}
                   onDelete={() => onDelete(subtopic)}
                 />

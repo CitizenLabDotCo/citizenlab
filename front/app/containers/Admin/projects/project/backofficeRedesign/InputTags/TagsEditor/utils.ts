@@ -18,5 +18,4 @@ export const hasChanged = (saved: IInputTopicData, draft: IInputTopicData) =>
     saved.attributes.description_multiloc,
     draft.attributes.description_multiloc
   ) ||
-  saved.attributes.icon !== draft.attributes.icon ||
-  saved.attributes.internal !== draft.attributes.internal;
+  saved.attributes.icon !== draft.attributes.icon;

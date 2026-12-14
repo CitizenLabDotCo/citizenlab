@@ -19,17 +19,6 @@ export interface IIdeasFilterCounts {
       input_topic_id: {
         [key: string]: number;
       };
-      /** The public tags, without their auto tags: the tags as residents see them. */
-      public_input_topic_id: {
-        [key: string]: number;
-      };
-      /** Per tag, the inputs tagged by hand and the ones Auto-tag tagged. Only sent to moderators of every counted input. */
-      input_topic_id_by_people?: {
-        [key: string]: number;
-      };
-      input_topic_id_by_ai?: {
-        [key: string]: number;
-      };
       assignee_id?: {
         [key: string]: number;
       };

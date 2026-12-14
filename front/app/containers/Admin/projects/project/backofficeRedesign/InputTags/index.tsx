@@ -38,14 +38,10 @@ interface Props {
   phase?: IPhaseData;
   inputTerm: InputTerm;
 }
-const InputTags = ({ project, phase, inputTerm: phaseInputTerm }: Props) => {
+const InputTags = ({ project, phase, inputTerm }: Props) => {
   const { formatMessage } = useIntl();
-  // Survey respondents don't tag their responses: managers do, in Manage.
-  const survey = phase?.attributes.participation_method === 'native_survey';
-  const inputTerm = survey ? 'response' : phaseInputTerm;
   const localize = useLocalize();
-  // Response tags are for managers only, so new ones start as internal.
-  const draft = useTagsDraft(project.id, survey);
+  const draft = useTagsDraft(project.id);
   usePublishDraftTagCount(
     draft.dirty && draft.tags ? getSiblings(draft.tags).length : undefined
   );
@@ -102,11 +98,7 @@ const InputTags = ({ project, phase, inputTerm: phaseInputTerm }: Props) => {
         </Text>
       </div>
       <p className={styles.intro}>
-        {survey ? (
-          <FormattedMessage {...messages.surveyTagsIntro} />
-        ) : (
-          <FormattedMessage {...messages.tagsIntro} values={{ inputTerm }} />
-        )}
+        <FormattedMessage {...messages.tagsIntro} values={{ inputTerm }} />
         {canAccessTopicsSettings && (
           <>
             {' '}
@@ -137,7 +129,7 @@ const InputTags = ({ project, phase, inputTerm: phaseInputTerm }: Props) => {
           </Banner>
         </div>
       )}
-      {perspectivesActive && !survey && (
+      {perspectivesActive && (
         <PerspectivesSection
           enabled={perspectives}
           onChange={setPerspectives}

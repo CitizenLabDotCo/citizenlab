@@ -230,7 +230,6 @@ export class PreviewSession {
                 idea_status_id: {},
                 area_id: {},
                 input_topic_id: {},
-                public_input_topic_id: {},
                 total: 0,
               },
             },

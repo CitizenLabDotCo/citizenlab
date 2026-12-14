@@ -30,7 +30,6 @@ const renderTopicFilterBox = () =>
         idea_status_id: {},
         area_id: {},
         input_topic_id: { topic1: 3 },
-        public_input_topic_id: { topic1: 3 },
         total: 3,
       }}
       onChange={jest.fn()}
