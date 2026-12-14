@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Box, colors } from '@citizenlab/cl2-component-library';
+import { Box, Text, colors } from '@citizenlab/cl2-component-library';
 import { useNode } from '@craftjs/core';
 import styled from 'styled-components';
 import { Multiloc } from 'typings';
@@ -17,6 +17,7 @@ import {
   PROJECT_PAGE_BUILDER_PATH,
 } from 'components/admin/ContentBuilder/constants';
 import TextAreaMultilocWithLocaleSwitcher from 'components/UI/TextAreaMultilocWithLocaleSwitcher';
+import Warning from 'components/UI/Warning';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import { useLocation } from 'utils/router';
@@ -94,6 +95,8 @@ const HtmlBlockMultiloc = ({ html }: Props) => {
 
 const HtmlBlockMultilocSettings = () => {
   const { formatMessage } = useIntl();
+  const localize = useLocalize();
+  const impactStatsEnabled = useFeatureFlag({ name: 'impact_stats' });
   const {
     actions: { setProp },
     html,
@@ -130,6 +133,16 @@ const HtmlBlockMultilocSettings = () => {
           setProp((props: Props) => (props.html = value));
         }}
       />
+      <Text mt="8px" mb="0px" color="textSecondary" fontSize="s">
+        {formatMessage(messages.htmlBlockVariablesHint, {
+          example: '{{gv:participants}}',
+        })}
+      </Text>
+      {!impactStatsEnabled && hasVariables(localize(html)) && (
+        <Box mt="12px" data-cy="e2e-html-block-variables-off">
+          <Warning>{formatMessage(messages.htmlBlockVariablesOff)}</Warning>
+        </Box>
+      )}
     </StyledBox>
   );
 };

@@ -18,6 +18,16 @@ export default defineMessages({
     id: 'app.containers.admin.content_builder.html_block.code_tooltip_link_text',
     defaultMessage: 'support article',
   },
+  htmlBlockVariablesHint: {
+    id: 'app.containers.admin.content_builder.html_block.variables_hint',
+    defaultMessage:
+      "To show one of the platform's live figures in the text, write its variable, such as {example}. The support article lists them all.",
+  },
+  htmlBlockVariablesOff: {
+    id: 'app.containers.admin.content_builder.html_block.variables_off',
+    defaultMessage:
+      'Impact stats are switched off on this platform, so the variables in this block show nothing.',
+  },
   htmlBlockCodeTooltipLinkUrl: {
     id: 'app.containers.admin.content_builder.html_block.code_tooltip_link_url',
     defaultMessage:
