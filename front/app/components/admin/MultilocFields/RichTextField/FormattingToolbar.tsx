@@ -202,6 +202,7 @@ const FormattingToolbar = ({
       aria-label={formatMessage(messages.formatting)}
       start={start}
       end={end}
+      stacked={!compactToolbar && !limitedTextFormatting}
     >
       {!compactToolbar && !limitedTextFormatting && (
         <MenuTrigger>

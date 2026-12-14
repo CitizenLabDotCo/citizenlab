@@ -23,6 +23,44 @@
   margin-right: var(--gv-space-4);
 }
 
+/* The full set of tools in a translated editor (Figma Translated editor · full
+   toolbar): the picker and the count in a 36 row, the tools in a 36 row under it. */
+.toolbar[data-stacked] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.languageRow {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--gv-size-36);
+  padding: 0 var(--gv-space-8) 0 0;
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-subtle);
+}
+
+.languageRow > :first-child {
+  align-self: stretch;
+}
+
+.languageEnd {
+  margin-left: auto;
+}
+
+.stackedTools {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-2);
+  min-height: var(--gv-size-36);
+  padding: 0 var(--gv-space-8);
+}
+
 .tools {
   display: flex;
   flex: 1;
