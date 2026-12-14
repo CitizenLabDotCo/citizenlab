@@ -126,6 +126,41 @@ describe('usePrefetchSummaries', () => {
     );
   });
 
+  it('converts markdown in the AI summary to HTML instead of keeping raw asterisks', async () => {
+    server.use(
+      http.get(apiPath, () =>
+        HttpResponse.json(
+          {
+            data: {
+              ...summaryData,
+              attributes: {
+                ...summaryData.attributes,
+                summary:
+                  'Residents want **more ponds** in the park.\nThey also ask for *better lighting*.',
+              },
+            },
+          },
+          { status: 200 }
+        )
+      )
+    );
+    mockAnalyses([buildAnalysis('a1', 'q1', 'sum-1')]);
+
+    const { result } = renderHook(
+      () => usePrefetchSummaries({ phaseId: 'ph1' }),
+      {
+        wrapper: createQueryClientWrapper(),
+      }
+    );
+
+    await waitFor(() => expect(result.current.summaries.q1).toBeDefined());
+
+    const html = result.current.summaries.q1;
+    expect(html).not.toContain('*');
+    expect(html).toMatch(/<(strong|b)>more ponds<\/(strong|b)>/);
+    expect(html).toMatch(/<(em|i)>better lighting<\/(em|i)>/);
+  });
+
   it('is ready immediately when there are no relevant analyses', () => {
     mockAnalyses([]);
 
