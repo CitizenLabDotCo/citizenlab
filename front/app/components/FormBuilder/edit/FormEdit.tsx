@@ -402,6 +402,10 @@ const FormEdit = ({
       position="fixed"
       bgColor={colors.background}
       h="100vh"
+      // The builder sits in the modal portal, which React Aria never treats
+      // as outside a popover. Clicks must pass through it, or a popover in the
+      // logic modal stays open when clicking next to it.
+      style={logicPage ? { pointerEvents: 'none' } : undefined}
       data-cy="e2e-survey-form-builder"
     >
       <HelmetIntl title={messages.helmetTitle} />
