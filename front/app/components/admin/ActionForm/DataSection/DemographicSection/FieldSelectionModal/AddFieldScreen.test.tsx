@@ -29,7 +29,8 @@ describe('<AddFieldScreen />', () => {
         defaultValues={{
           input_type: 'text',
           title_multiloc: { en: 'House number' },
-          options: [],        }}
+          options: [],
+        }}
       />
     );
 
