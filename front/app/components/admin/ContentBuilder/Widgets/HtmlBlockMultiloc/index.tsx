@@ -5,6 +5,10 @@ import { useNode } from '@craftjs/core';
 import styled from 'styled-components';
 import { Multiloc } from 'typings';
 
+import { ImpactStatsScope } from 'api/impact_stats/types';
+import useImpactStats from 'api/impact_stats/useImpactStats';
+
+import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocalize from 'hooks/useLocalize';
 
 import {
@@ -18,6 +22,7 @@ import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import { useLocation } from 'utils/router';
 
 import messages from './messages';
+import { fillVariables, hasVariables } from './variables';
 
 interface Props {
   html?: Multiloc;
@@ -45,9 +50,20 @@ const StyledBox = styled(Box)`
   }
 `;
 
+// The variables always show the whole platform's figures, whatever page the block is on.
+const PLATFORM: ImpactStatsScope = { scope_type: 'platform' };
+
 const HtmlBlockMultiloc = ({ html }: Props) => {
   const localize = useLocalize();
+  const { formatNumber } = useIntl();
   const { pathname } = useLocation();
+  const impactStatsEnabled = useFeatureFlag({ name: 'impact_stats' });
+  const localizedHtml = localize(html);
+  // The block renders at once: a variable stays empty until its figure arrives.
+  const { data: figures } = useImpactStats({
+    scope: PLATFORM,
+    enabled: impactStatsEnabled && hasVariables(localizedHtml),
+  });
   // The homepage builder is matched by its whole admin section, which is wider than
   // HOMEPAGE_BUILDER_PATH. Narrowing it would change where the block is editable.
   const enabled =
@@ -63,7 +79,15 @@ const HtmlBlockMultiloc = ({ html }: Props) => {
       maxWidth={BUILDER_CONTENT_MAX_WIDTH}
       margin="0 auto"
     >
-      <div dangerouslySetInnerHTML={{ __html: localize(html) }} />
+      <div
+        dangerouslySetInnerHTML={{
+          __html: fillVariables(
+            localizedHtml,
+            impactStatsEnabled ? figures?.data.attributes : undefined,
+            formatNumber
+          ),
+        }}
+      />
     </ContentWrapper>
   );
 };
