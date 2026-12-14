@@ -11,7 +11,7 @@ import { useIntl } from 'utils/cl-intl';
 import AnswerActions from './AnswerActions';
 import AnswerText from './AnswerText';
 import styles from './AskAi.module.css';
-import { citedIds, parseAnswer } from './citations';
+import { citedIds } from './citations';
 import Disclaimer from './Disclaimer';
 import messages from './messages';
 import Sources from './Sources';
@@ -130,14 +130,16 @@ const QuestionTurn = ({
       {status === 'succeeded' && answer && !isRetrying && (
         <div className={styles.answerBlock}>
           <AnswerText
-            parts={parseAnswer(answer)}
-            quotes={quotes}
-            citedIds={cited}
-            deletedIds={deleted_input_ids}
-            deletedReason={deletedReason}
-            noun={noun}
-            openInputId={openInputId}
-            onOpenCitation={openCitation}
+            answer={answer}
+            citations={{
+              citedIds: cited,
+              quotes,
+              deletedIds: deleted_input_ids,
+              deletedReason,
+              noun,
+              openInputId,
+              onOpenCitation: openCitation,
+            }}
           />
           <Sources
             citedIds={cited}

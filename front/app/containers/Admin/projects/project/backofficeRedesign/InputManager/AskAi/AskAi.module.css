@@ -308,6 +308,29 @@
   white-space: pre-wrap;
 }
 
+/* An answer's paragraphs and lists, a line apart as in a message. */
+.answerText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+}
+
+.answerHeading {
+  composes: uiStrong from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-primary);
+}
+
+.answerList {
+  composes: ui from '../../../../../../../design-system/typography.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+  margin: 0;
+  padding-inline-start: var(--gv-space-20);
+  color: var(--gv-text-body);
+}
+
 .citationPreview {
   display: flex;
   flex-direction: column;
