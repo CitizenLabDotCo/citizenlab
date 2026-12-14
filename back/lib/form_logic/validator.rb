@@ -135,6 +135,8 @@ module FormLogic
     def value_error(source, operator, value)
       return value.nil? ? nil : [:invalid_value, value] if VALUELESS_OPERATORS.include?(operator)
       return list_error(source, value) if OPTION_OPERATORS.include?(operator)
+      # Any number a respondent can type: negative, zero or with decimals.
+      return Conditions.number?(value) ? nil : [:invalid_value, value] if source.input_type == 'number'
 
       [:invalid_value, value] unless scale_value?(source, value)
     end

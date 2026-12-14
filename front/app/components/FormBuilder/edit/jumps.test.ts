@@ -14,6 +14,7 @@ import {
   moveJump,
   newJump,
   setJumps,
+  withValues,
 } from './jumps';
 
 const page = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
@@ -53,6 +54,8 @@ const form = (jumps: Jump[] = []) => [
 ];
 
 const jump = (when: Jump['when'], goto: string): Jump => ({ when, goto });
+
+const age = makeCustomField({ id: 'age', input_type: 'number' });
 
 describe('jumpSources', () => {
   it('includes sentiment questions', () => {
@@ -105,6 +108,15 @@ describe('jumpOperators', () => {
       'present',
       'absent',
     ]);
+    expect(jumpOperators(age)).toEqual([
+      'lt',
+      'lte',
+      'gt',
+      'gte',
+      'eq',
+      'present',
+      'absent',
+    ]);
   });
 
   it('leaves out "is not answered" for a required question', () => {
@@ -131,6 +143,19 @@ describe('leafFor', () => {
     expect(leafFor(choice('q1'), 'absent')).toEqual({
       field: 'q1',
       op: 'absent',
+    });
+  });
+});
+
+describe('leafFor and withValues on a number question', () => {
+  it('starts a comparison without a number, and stores one number', () => {
+    const leaf = leafFor(age, 'gte');
+
+    expect(leaf).toEqual({ field: 'age', op: 'gte' });
+    expect(withValues(leaf, [18.5])).toEqual({
+      field: 'age',
+      op: 'gte',
+      value: 18.5,
     });
   });
 });
@@ -229,7 +254,54 @@ describe('jumpConflicts', () => {
   });
 });
 
+describe('jumpConflicts on a number question', () => {
+  const fields = [page('p1'), age, page('p2'), page('p3')];
+  const conflictsOf = (jumps: Jump[]) => jumpConflicts(fields, jumps);
+
+  it('reports comparisons that some answers match both of', () => {
+    expect(
+      conflictsOf([
+        jump({ field: 'age', op: 'lt', value: 18 }, 'p2'),
+        jump({ field: 'age', op: 'lt', value: 65 }, 'p3'),
+        jump({ field: 'age', op: 'gt', value: 17 }, 'p3'),
+        jump({ field: 'age', op: 'present' }, 'p3'),
+      ])
+    ).toEqual([[], [0], [0], [0]]);
+  });
+
+  it('ignores comparisons no answer matches both of', () => {
+    expect(
+      conflictsOf([
+        jump({ field: 'age', op: 'lt', value: 18 }, 'p2'),
+        jump({ field: 'age', op: 'gte', value: 18 }, 'p3'),
+        jump({ field: 'age', op: 'eq', value: 10.5 }, 'p3'),
+        jump({ field: 'age', op: 'absent' }, 'p3'),
+      ])
+    ).toEqual([[], [], [0], []]);
+  });
+
+  it('finds an overlap between two close values', () => {
+    expect(
+      conflictsOf([
+        jump({ field: 'age', op: 'gt', value: 17.99 }, 'p2'),
+        jump({ field: 'age', op: 'lt', value: 18 }, 'p3'),
+      ])
+    ).toEqual([[], [0]]);
+  });
+});
+
 describe('jumpError', () => {
+  it('reports a comparison without a number', () => {
+    const fields = [page('p1'), age, page('p2')];
+
+    expect(
+      jumpError(fields, 'p1', jump({ field: 'age', op: 'lt' }, 'p2'))
+    ).toEqual('answers');
+    expect(
+      jumpError(fields, 'p1', jump({ field: 'age', op: 'lt', value: 0 }, 'p2'))
+    ).toBeUndefined();
+  });
+
   it('reports a target that is not after the page', () => {
     expect(
       jumpError(form(), 'p2', jump({ field: 'q2', op: 'present' }, 'p1'))

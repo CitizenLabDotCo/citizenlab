@@ -88,7 +88,11 @@ const FormResultQuestionValue = ({
 
     case 'number': {
       return numberResponses ? (
-        <NumberQuestion numberResponses={numberResponses} />
+        <NumberQuestion
+          numberResponses={numberResponses}
+          result={result}
+          logicConfig={logicConfig}
+        />
       ) : null;
     }
     case 'point': {

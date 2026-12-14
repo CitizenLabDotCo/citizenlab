@@ -1,3 +1,4 @@
+import { addJump, closeLogicModal, openLogicModal } from './logicModal';
 import { createSurveyProject } from './utils';
 
 describe('Survey question logic', () => {
@@ -34,18 +35,14 @@ describe('Survey question logic', () => {
     cy.dataCy('e2e-field-row').should('have.length', 5);
 
     // Set the logic of the question before the new pages are saved
-    cy.dataCy('e2e-field-row').eq(1).click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    // Two options, any other answer and no answer
-    cy.dataCy('e2e-add-rule-button').should('have.length', 4);
+    openLogicModal(() => cy.dataCy('e2e-field-row').eq(1));
 
-    // First option goes straight to the ending
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').first().find('select').select('Ending');
+    // First option goes straight to the ending (a new rule starts on it)
+    addJump({ goTo: 'Ending' });
 
     // No answer goes to page 3
-    cy.dataCy('e2e-add-rule-button').eq(2).click();
-    cy.dataCy('e2e-rule-input-select').eq(1).find('select').select('Page 3');
+    addJump({ operator: 'is not answered', goTo: 'Page 3' });
+    closeLogicModal();
 
     cy.intercept(
       'PATCH',

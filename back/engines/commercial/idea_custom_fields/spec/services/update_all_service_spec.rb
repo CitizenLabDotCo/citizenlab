@@ -334,6 +334,35 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(text.reload.logic).to eq('display' => condition)
     end
 
+    it 'saves a display condition and jumps comparing a number question' do
+      number = create(:custom_field_number, resource: custom_form)
+      condition = { 'field' => number.id, 'op' => 'gte', 'value' => 18.5 }
+      jumps = [{ 'when' => { 'field' => number.id, 'op' => 'eq', 'value' => 0 }, 'goto' => 'end' }]
+
+      result = save([params(page1, { jumps: jumps }), select_params, params(number), params(text, { display: condition }), params(page2), params(end_page)])
+
+      expect(result).to be_success
+      expect(page1.reload.logic).to eq('jumps' => jumps)
+      expect(text.reload.logic).to eq('display' => condition)
+    end
+
+    it 'refuses a comparison on a scale question, which the builder only offers for number questions' do
+      scale = create(:custom_field_linear_scale, resource: custom_form, maximum: 5)
+
+      result = save([
+        params(page1), select_params, params(scale).merge(maximum: 5),
+        params(text, { display: { field: scale.id, op: 'gte', value: 3 } }),
+        params(page2, { display: { field: scale.id, op: 'eq', value: 3 } }),
+        params(end_page)
+      ])
+
+      expect(result.errors).to include(
+        '3' => { logic: [{ error: :unsupported_operator, path: 'display', value: 'gte' }] },
+        '4' => { logic: [{ error: :unsupported_operator, path: 'display', value: 'eq' }] }
+      )
+      expect(logic_rows(custom_form)).to be_empty
+    end
+
     it 'refuses display conditions the builder cannot show, and saves nothing' do
       result = save([
         params(page1), select_params,

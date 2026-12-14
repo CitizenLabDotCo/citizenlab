@@ -34,9 +34,9 @@ export default defineMessages({
     defaultMessage: 'Add rule',
   },
   noJumpSources: {
-    id: 'app.components.formBuilder.logicModal.noJumpSources',
+    id: 'app.components.formBuilder.logicModal.noJumpSources2',
     defaultMessage:
-      'Add a single choice, linear scale or rating question to this page first',
+      'Add a single choice, linear scale, rating, sentiment scale or number question to this page first',
   },
   noJumpTargets: {
     id: 'app.components.formBuilder.logicModal.noJumpTargets',
@@ -139,6 +139,34 @@ export default defineMessages({
   is: {
     id: 'app.components.formBuilder.logicModal.is',
     defaultMessage: 'is',
+  },
+  isLessThan: {
+    id: 'app.components.formBuilder.logicModal.isLessThan',
+    defaultMessage: 'is less than',
+  },
+  isAtMost: {
+    id: 'app.components.formBuilder.logicModal.isAtMost',
+    defaultMessage: 'is at most',
+  },
+  isMoreThan: {
+    id: 'app.components.formBuilder.logicModal.isMoreThan',
+    defaultMessage: 'is more than',
+  },
+  isAtLeast: {
+    id: 'app.components.formBuilder.logicModal.isAtLeast',
+    defaultMessage: 'is at least',
+  },
+  isEqualTo: {
+    id: 'app.components.formBuilder.logicModal.isEqualTo',
+    defaultMessage: 'is equal to',
+  },
+  number: {
+    id: 'app.components.formBuilder.logicModal.number',
+    defaultMessage: 'Number',
+  },
+  numberError: {
+    id: 'app.components.formBuilder.logicModal.numberError',
+    defaultMessage: 'Enter a number',
   },
   isAnsweredButNot: {
     id: 'app.components.formBuilder.logicModal.isAnsweredButNot',

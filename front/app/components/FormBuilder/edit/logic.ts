@@ -261,16 +261,54 @@ export const followNewQuestionId = (
   });
 };
 
+// Moves the question's jumps to its page, after the page's own, in the order
+// they had. Number rules can overlap, so their order decides which one wins.
+const moveJumpsInOrder = (
+  fields: IFlatCustomField[],
+  questionId: string,
+  page: IFlatCustomField
+): IFlatCustomField[] => {
+  const moved = fields
+    .filter((field) => isPage(field) && field.id !== page.id)
+    .flatMap((field) =>
+      pageJumps(field).filter((jump) => isLeafOn(jump, questionId))
+    );
+  return fields.map((field) => {
+    if (!isPage(field)) return field;
+    if (field.id === page.id) {
+      return {
+        ...field,
+        logic: withJumps(field.logic, [...pageJumps(field), ...moved]),
+      };
+    }
+    const jumps = pageJumps(field);
+    const kept = jumps.filter((jump) => !isLeafOn(jump, questionId));
+    return kept.length === jumps.length
+      ? field
+      : { ...field, logic: withJumps(field.logic, kept) };
+  });
+};
+
 // Moves the rules of questions that were moved to another page to that page.
 export const tidyLogic = (fields: IFlatCustomField[]): IFlatCustomField[] =>
   fields
     .filter((field) => !isPage(field))
     .reduce((result, question) => {
       const page = pageOf(result, question.id);
+      if (!page) return result;
+      if (question.input_type === 'number') {
+        const misplaced = result.some(
+          (field) =>
+            isPage(field) &&
+            field.id !== page.id &&
+            pageJumps(field).some((jump) => isLeafOn(jump, question.id))
+        );
+        return misplaced ? moveJumpsInOrder(result, question.id, page) : result;
+      }
       const misplaced = result.some(
         (field) =>
           isPage(field) &&
-          field.id !== page?.id &&
+          field.id !== page.id &&
           pageJumps(field).some((jump) => isRuleOf(jump, question.id))
       );
       return misplaced

@@ -14,6 +14,13 @@ import {
   visitSurvey,
   visitSurveyBuilder,
 } from './logicUtils';
+import {
+  addJump,
+  closeLogicModal,
+  jumpRule,
+  logicModal,
+  openLogicModalFor,
+} from './logicModal';
 
 describe('Survey logic in the builder', () => {
   let projectId: string | undefined;
@@ -49,15 +56,13 @@ describe('Survey logic in the builder', () => {
       visitSurveyBuilder(survey);
       cy.dataCy('e2e-field-row').should('have.length', 5);
 
-      ratingRow().click();
-      cy.dataCy('e2e-form-builder-logic-tab').click();
-      cy.dataCy('e2e-add-rule-button').first().click();
-      cy.dataCy('e2e-rule-input-select').find('select').select('Ending');
+      ratingRow().find('[data-cy="e2e-show-logic"]').should('not.exist');
+      openLogicModalFor(ratingTitle);
+      addJump({ answer: '1', goTo: 'Ending' });
+      jumpRule(0).should('contain', 'Go to Ending');
+      closeLogicModal();
 
-      ratingRow()
-        .find('[data-cy="e2e-field-rule-display"]')
-        .contains('Ending')
-        .should('exist');
+      ratingRow().find('[data-cy="e2e-show-logic"]').should('exist');
 
       cy.intercept(
         'PATCH',
@@ -91,13 +96,12 @@ describe('Survey logic in the builder', () => {
 
       cy.reload();
       cy.dataCy('e2e-field-row').should('have.length', 5);
-      ratingRow()
-        .find('[data-cy="e2e-field-rule-display"]')
-        .contains('Ending')
-        .should('exist');
-      ratingRow().click();
-      cy.dataCy('e2e-form-builder-logic-tab').click();
-      cy.dataCy('e2e-rule-input-select').should('have.length', 1);
+      ratingRow().find('[data-cy="e2e-show-logic"]').click();
+      logicModal()
+        .find('[data-cy="e2e-logic-jump-rule"]')
+        .should('have.length', 1)
+        .and('contain', 'Go to Ending');
+      closeLogicModal();
 
       cy.apiGetSurveyFields(survey.phaseId).then((response) => {
         expect(
@@ -128,18 +132,10 @@ describe('Survey logic in the builder', () => {
       const goodVisit = fieldByTitle(survey.fields, 'Good visit');
       visitSurveyBuilder(survey);
 
-      cy.contains('[data-cy="e2e-field-row"]', sentimentTitle).click();
-      cy.dataCy('e2e-form-builder-logic-tab').click();
-      // One rule per point (1 to 5), then "any other answer" and "no answer".
-      cy.dataCy('e2e-add-rule-button').should('have.length', 7);
-      cy.dataCy('e2e-add-rule-button').last().click();
-      cy.dataCy('e2e-rule-input-select').find('select').select('Ending');
-      // The "no answer" button is gone, so the fifth one is still point 5.
-      cy.dataCy('e2e-add-rule-button').eq(4).click();
-      cy.dataCy('e2e-rule-input-select')
-        .first()
-        .find('select')
-        .select(goodVisit.id);
+      openLogicModalFor(sentimentTitle);
+      addJump({ answer: '5', goTo: 'Page 3: Good visit' });
+      addJump({ operator: 'is not answered', goTo: 'Ending' });
+      closeLogicModal();
 
       cy.intercept(
         'PATCH',

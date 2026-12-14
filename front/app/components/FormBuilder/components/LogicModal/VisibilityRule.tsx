@@ -7,6 +7,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import useLocalize from 'hooks/useLocalize';
 
 import {
+  comparesNumber,
   displayConditionError,
   displayOperators,
   displaySources,
@@ -47,13 +48,14 @@ const VisibilityRule = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const { conditionSummary } = useLogicLabels(fields);
+  const { conditionSummary, comparisonLabel } = useLogicLabels(fields);
   const { display } = field.logic;
   const isPage = field.input_type === 'page';
   const sources = displaySources(field, fields);
   const error = displayConditionError(field, fields);
 
   const operatorLabel = (op: Operator, source: IFlatCustomField) => {
+    if (comparesNumber(op, source)) return comparisonLabel(op) ?? op;
     switch (op) {
       case 'none_of':
         return formatMessage(

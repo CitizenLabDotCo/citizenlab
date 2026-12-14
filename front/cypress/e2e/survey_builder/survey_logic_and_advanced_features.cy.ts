@@ -1,5 +1,15 @@
 import { randomString } from '../../support/commands';
 
+import {
+  addJump,
+  addJumpRule,
+  closeLogicModal,
+  jumpRule,
+  logicModal,
+  openLogicModalFor,
+  setPageNext,
+} from './logicModal';
+
 const waitForCustomFormFields = () => {
   cy.intercept('**/phases/**/custom_fields**').as('customFields');
   cy.wait('@customFields', { timeout: 10000 });
@@ -76,24 +86,16 @@ describe('Survey Builder - Logic and Advanced Features', () => {
 
     // Add logic to the multiple choice question
     cy.contains(multipleChoiceChooseOneTitle).should('exist');
-    cy.contains(multipleChoiceChooseOneTitle).click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').should('exist');
+    openLogicModalFor(multipleChoiceChooseOneTitle);
     // Add rule to go to survey end
-    cy.dataCy('e2e-rule-input-select').get('select').select(4);
+    addJump({ answer: chooseOneOption1, goTo: 'Ending' });
     // Add rule to go to page 3
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').get('select').eq(1).select(3);
+    addJump({ answer: chooseOneOption2, goTo: `Page 3: ${page3Title}` });
 
-    // Check to see that the rules are added to the field row
-    cy.dataCy('e2e-field-rule-display')
-      .contains(chooseOneOption1)
-      .should('exist');
-    cy.dataCy('e2e-field-rule-display')
-      .contains(chooseOneOption2)
-      .should('exist');
-    cy.dataCy('e2e-field-rule-display').contains('Ending').should('exist');
+    // Check to see that the rules are in the modal
+    jumpRule(0).should('contain', chooseOneOption1).and('contain', 'Ending');
+    jumpRule(1).should('contain', chooseOneOption2).and('contain', page3Title);
+    closeLogicModal();
 
     // Save the survey
     cy.get('form').submit();
@@ -191,37 +193,32 @@ describe('Survey Builder - Logic and Advanced Features', () => {
 
     // Add logic to the first single choice question
     cy.contains(firstSingleChoiceTitle).should('exist');
-    cy.contains(firstSingleChoiceTitle).click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').should('exist');
+    openLogicModalFor(firstSingleChoiceTitle);
     // Add rule to go to page 4
-    cy.dataCy('e2e-rule-input-select').get('select').select(4);
+    addJump({ answer: firstLogicQnOption1, goTo: `Page 4: ${page4Title}` });
     // Add rule to go to page 2
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').get('select').eq(1).select(2);
+    addJump({ answer: firstLogicQnOption2, goTo: `Page 2: ${page2Title}` });
+    closeLogicModal();
 
     // Add logic to the second single choice question
     cy.contains(secondSingleChoiceTitle).should('exist');
-    cy.contains(secondSingleChoiceTitle).click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').should('exist');
+    openLogicModalFor(secondSingleChoiceTitle);
     // Add rule to go to survey end
-    cy.dataCy('e2e-rule-input-select').get('select').select(5);
+    addJump({ answer: secondLogicQnOption1, goTo: 'Ending' });
     // Add rule to go to page 3
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').get('select').eq(1).select(3);
+    addJump({ answer: secondLogicQnOption2, goTo: `Page 3: ${page3Title}` });
+    jumpRule(0)
+      .should('contain', secondLogicQnOption1)
+      .and('contain', 'Ending');
+    closeLogicModal();
 
-    // Check to see that the rules are added to the field row
-    cy.dataCy('e2e-field-rule-display')
-      .contains(firstLogicQnOption1)
+    // Both questions show their logic on the canvas
+    cy.contains('[data-cy="e2e-field-row"]', firstSingleChoiceTitle)
+      .find('[data-cy="e2e-show-logic"]')
       .should('exist');
-    cy.dataCy('e2e-field-rule-display').contains('Ending').should('exist');
-    cy.dataCy('e2e-field-rule-display')
-      .contains(firstLogicQnOption2)
+    cy.contains('[data-cy="e2e-field-row"]', secondSingleChoiceTitle)
+      .find('[data-cy="e2e-show-logic"]')
       .should('exist');
-    cy.dataCy('e2e-field-rule-display').contains('Ending').should('exist');
 
     // Save the survey
     cy.get('form').submit();
@@ -325,36 +322,17 @@ describe('Survey Builder - Logic and Advanced Features', () => {
 
     // Add logic to the multiple choice question
     cy.contains(multipleChoiceChooseOneTitle).should('exist');
-    cy.contains(multipleChoiceChooseOneTitle).click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').should('exist');
+    openLogicModalFor(multipleChoiceChooseOneTitle);
+    addJumpRule();
 
-    // Does not allow selecting current and previous pages
-    cy.dataCy('e2e-rule-input-select')
-      .get('select')
-      .contains('Page 1')
-      .should('be.disabled');
-    cy.dataCy('e2e-rule-input-select')
-      .get('select')
-      .contains(page2Title)
-      .should('be.disabled');
-    cy.dataCy('e2e-rule-input-select')
-      .get('select')
-      .contains(page3Title)
-      .should('be.enabled');
-    cy.dataCy('e2e-rule-input-select')
-      .get('select')
-      .contains('Ending')
-      .should('be.enabled');
+    // Only offers the pages after the current one
+    jumpRule(0).find('[data-cy="e2e-logic-jump-target"] button').click();
+    cy.get('[role="option"]').should('have.length', 2);
+    cy.contains('[role="option"]', page3Title).should('exist');
+    cy.contains('[role="option"]', 'Ending').click();
 
-    cy.dataCy('e2e-rule-input-select').get('select').select(4);
-
-    // Check to see that the rules are added to the field row
-    cy.dataCy('e2e-field-rule-display')
-      .contains(chooseOneOption1)
-      .should('exist');
-    cy.dataCy('e2e-field-rule-display').contains('Ending').should('exist');
+    jumpRule(0).should('contain', chooseOneOption1).and('contain', 'Ending');
+    closeLogicModal();
 
     // Save the survey
     cy.get('form').submit();
@@ -444,11 +422,9 @@ describe('Survey Builder - Logic and Advanced Features', () => {
 
     // Add page logic to page 2 to go to survey end
     cy.contains(page2Title).should('exist');
-    cy.contains(page2Title).click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    cy.dataCy('e2e-add-rule-button').click();
-    cy.dataCy('e2e-rule-input-select').should('exist');
-    cy.dataCy('e2e-rule-input-select').get('select').select(5);
+    openLogicModalFor(page2Title);
+    setPageNext('Ending');
+    closeLogicModal();
 
     // Save the survey
     cy.get('form').submit();
@@ -540,20 +516,14 @@ describe('Survey Builder - Logic and Advanced Features', () => {
 
     // Add logic to the multiple choice question
     cy.contains(multipleChoiceChooseOneTitle).should('exist');
-    cy.contains(multipleChoiceChooseOneTitle).click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').should('exist');
-    // Add rule to go to survey end
-    cy.dataCy('e2e-rule-input-select').get('select').select(4);
+    openLogicModalFor(multipleChoiceChooseOneTitle);
+    // Add rule to go to page 4
+    addJump({ answer: chooseOneOption1, goTo: `Page 4: ${page4Title}` });
 
-    // Add page logic to page 2 to go to page 3
-    cy.contains(page2Title).should('exist');
-    cy.contains(page2Title).click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    cy.dataCy('e2e-add-rule-button').click();
-    cy.dataCy('e2e-rule-input-select').should('exist');
-    cy.dataCy('e2e-rule-input-select').get('select').select(3);
+    // Otherwise, page 2 goes to page 3
+    setPageNext(`Page 3: ${page3Title}`);
+    logicModal().should('contain', 'Otherwise, go to');
+    closeLogicModal();
 
     // Save the survey
     cy.get('form').submit();
