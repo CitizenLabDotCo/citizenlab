@@ -36,6 +36,7 @@ import AutoTagList from './AutoTagList';
 import AutoTagModal from './AutoTagModal';
 import messages from './messages';
 import RenameTagModal from './RenameTagModal';
+import showsManageTags from './showsManageTags';
 import TagList from './TagList';
 import useAddInputsToTag from './useAddInputsToTag';
 import usePendingTagDelete from './usePendingTagDelete';
@@ -167,7 +168,11 @@ const AutoTag = ({
         disabledReason={disabledReason}
         isLocked={isLocked}
       />
-      {shownTagsCount > 0 && (
+      {showsManageTags({
+        shownCount: shownTagsCount,
+        hasPendingDelete:
+          !!pendingTagDelete.pending || !!pendingAutoTagDelete.pending,
+      }) && (
         <Disclosure
           title={formatMessage(messages.manageTags)}
           summary={
