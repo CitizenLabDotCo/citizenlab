@@ -3,7 +3,7 @@ import {
   ImpactStatsCount,
 } from 'api/impact_stats/types';
 
-type Variable = ImpactStatsCount | 'inputs_accepted';
+export type Variable = ImpactStatsCount | 'inputs_accepted';
 
 // The Impact stats figures an admin can show in an HTML block, as {{gv:<name>}}. A Record,
 // so a count added to the endpoint's type but not here does not compile.
@@ -31,6 +31,8 @@ const VARIABLE = /\{\{\s*gv:([a-z_]+)\s*\}\}/g;
 
 const isVariable = (name: string): name is Variable =>
   Object.prototype.hasOwnProperty.call(VARIABLES, name);
+
+export const VARIABLE_NAMES = Object.keys(VARIABLES).filter(isVariable);
 
 export const hasVariables = (html: string) =>
   Array.from(html.matchAll(VARIABLE)).some(([, name]) => isVariable(name));

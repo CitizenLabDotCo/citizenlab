@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-import { Box, Text, colors } from '@citizenlab/cl2-component-library';
+import { Box, Button, Text, colors } from '@citizenlab/cl2-component-library';
 import { useNode } from '@craftjs/core';
 import styled from 'styled-components';
 import { Multiloc } from 'typings';
@@ -24,6 +24,7 @@ import { useLocation } from 'utils/router';
 
 import messages from './messages';
 import { fillVariables, hasVariables } from './variables';
+import VariablesModal from './VariablesModal';
 
 interface Props {
   html?: Multiloc;
@@ -97,6 +98,7 @@ const HtmlBlockMultilocSettings = () => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const impactStatsEnabled = useFeatureFlag({ name: 'impact_stats' });
+  const [variablesModalOpened, setVariablesModalOpened] = useState(false);
   const {
     actions: { setProp },
     html,
@@ -134,10 +136,24 @@ const HtmlBlockMultilocSettings = () => {
         }}
       />
       <Text mt="8px" mb="0px" color="textSecondary" fontSize="s">
-        {formatMessage(messages.htmlBlockVariablesHint, {
+        {formatMessage(messages.htmlBlockVariablesHint2, {
           example: '{{gv:participants}}',
         })}
       </Text>
+      <Button
+        buttonStyle="text"
+        textDecoration="underline"
+        padding="0px"
+        mt="4px"
+        onClick={() => setVariablesModalOpened(true)}
+        data-cy="e2e-html-block-variables-link"
+      >
+        {formatMessage(messages.htmlBlockVariablesLink)}
+      </Button>
+      <VariablesModal
+        opened={variablesModalOpened}
+        close={() => setVariablesModalOpened(false)}
+      />
       {!impactStatsEnabled && hasVariables(localize(html)) && (
         <Box mt="12px" data-cy="e2e-html-block-variables-off">
           <Warning>{formatMessage(messages.htmlBlockVariablesOff)}</Warning>

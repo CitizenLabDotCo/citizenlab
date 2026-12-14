@@ -18,10 +18,102 @@ export default defineMessages({
     id: 'app.containers.admin.content_builder.html_block.code_tooltip_link_text',
     defaultMessage: 'support article',
   },
-  htmlBlockVariablesHint: {
-    id: 'app.containers.admin.content_builder.html_block.variables_hint',
+  htmlBlockVariablesHint2: {
+    id: 'app.containers.admin.content_builder.html_block.variables_hint_2',
     defaultMessage:
-      "To show one of the platform's live figures in the text, write its variable, such as {example}. The support article lists them all.",
+      "To show one of the platform's live figures in the text, write its variable, such as {example}.",
+  },
+  htmlBlockVariablesLink: {
+    id: 'app.containers.admin.content_builder.html_block.variables_link',
+    defaultMessage: 'See all variables',
+  },
+  variablesTitle: {
+    id: 'app.containers.admin.content_builder.html_block.variables_title',
+    defaultMessage: 'Live figures in the HTML block',
+  },
+  variablesIntro: {
+    id: 'app.containers.admin.content_builder.html_block.variables_intro',
+    defaultMessage:
+      "Write a variable anywhere in the text of your HTML to show one of the platform's live figures in its place. For example: {example}",
+  },
+  variablesNoteScope: {
+    id: 'app.containers.admin.content_builder.html_block.variables_note_scope',
+    defaultMessage:
+      'The figures count the whole platform, whatever page the block is on, and only the projects every visitor can see in the project lists.',
+  },
+  variablesNoteFreshness: {
+    id: 'app.containers.admin.content_builder.html_block.variables_note_freshness',
+    defaultMessage:
+      "They are counted again every few minutes, and shown in the visitor's language format.",
+  },
+  variablesNoteTextOnly: {
+    id: 'app.containers.admin.content_builder.html_block.variables_note_text_only',
+    defaultMessage:
+      'Use them in text only, not inside links, image addresses or styles.',
+  },
+  variablesNoteTypo: {
+    id: 'app.containers.admin.content_builder.html_block.variables_note_typo',
+    defaultMessage:
+      'A misspelled variable is shown as you typed it, so check the page after saving.',
+  },
+  variablesNoteOff: {
+    id: 'app.containers.admin.content_builder.html_block.variables_note_off',
+    defaultMessage:
+      'If Impact stats are switched off for the platform, the variables show nothing.',
+  },
+  variableParticipants: {
+    id: 'app.containers.admin.content_builder.html_block.variable_participants',
+    defaultMessage:
+      'People who took part in a project. Admins and managers are included.',
+  },
+  variableIdeas: {
+    id: 'app.containers.admin.content_builder.html_block.variable_ideas',
+    defaultMessage: 'Published ideas and Common Ground statements.',
+  },
+  variableProposals: {
+    id: 'app.containers.admin.content_builder.html_block.variable_proposals',
+    defaultMessage: 'Published proposals.',
+  },
+  variableSurveyResponses: {
+    id: 'app.containers.admin.content_builder.html_block.variable_survey_responses',
+    defaultMessage: 'Survey responses.',
+  },
+  variableComments: {
+    id: 'app.containers.admin.content_builder.html_block.variable_comments',
+    defaultMessage: 'Published comments.',
+  },
+  variableOnlineVotes: {
+    id: 'app.containers.admin.content_builder.html_block.variable_online_votes',
+    defaultMessage:
+      'Votes cast on the platform, in voting phases that have ended.',
+  },
+  variableOfflineVotes: {
+    id: 'app.containers.admin.content_builder.html_block.variable_offline_votes',
+    defaultMessage: 'Votes added by hand by managers, in all voting phases.',
+  },
+  variableEventsHeld: {
+    id: 'app.containers.admin.content_builder.html_block.variable_events_held',
+    defaultMessage: 'Events that have ended.',
+  },
+  variableEventRegistrations: {
+    id: 'app.containers.admin.content_builder.html_block.variable_event_registrations',
+    defaultMessage: 'Registrations for events.',
+  },
+  variableProjectsOpen: {
+    id: 'app.containers.admin.content_builder.html_block.variable_projects_open',
+    defaultMessage: 'Published projects that are not finished.',
+  },
+  variableProjectsFinished: {
+    id: 'app.containers.admin.content_builder.html_block.variable_projects_finished',
+    defaultMessage: 'Projects that are finished or archived.',
+  },
+  variableInputsAccepted: {
+    id: 'app.containers.admin.content_builder.html_block.variable_inputs_accepted',
+    defaultMessage: 'Ideas and proposals with the status Accepted.',
+  },
+  variableInputsWithOfficialResponse: {
+    id: 'app.containers.admin.content_builder.html_block.variable_inputs_with_official_response',
+    defaultMessage: 'Ideas and proposals with an official response.',
   },
   htmlBlockVariablesOff: {
     id: 'app.containers.admin.content_builder.html_block.variables_off',

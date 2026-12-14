@@ -1,0 +1,95 @@
+import React from 'react';
+
+import {
+  Box,
+  Text,
+  colors,
+  useBreakpoint,
+} from '@citizenlab/cl2-component-library';
+import { MessageDescriptor } from 'react-intl';
+
+import Modal from 'components/UI/Modal';
+
+import { useIntl } from 'utils/cl-intl';
+
+import messages from './messages';
+import { Variable, VARIABLE_NAMES } from './variables';
+
+// A Record, so a variable added to the list but not described here does not compile.
+const DESCRIPTIONS: Record<Variable, MessageDescriptor> = {
+  participants: messages.variableParticipants,
+  ideas: messages.variableIdeas,
+  proposals: messages.variableProposals,
+  survey_responses: messages.variableSurveyResponses,
+  comments: messages.variableComments,
+  online_votes: messages.variableOnlineVotes,
+  offline_votes: messages.variableOfflineVotes,
+  events_held: messages.variableEventsHeld,
+  event_registrations: messages.variableEventRegistrations,
+  projects_open: messages.variableProjectsOpen,
+  projects_finished: messages.variableProjectsFinished,
+  inputs_accepted: messages.variableInputsAccepted,
+  inputs_with_official_response: messages.variableInputsWithOfficialResponse,
+};
+
+const NOTES = [
+  messages.variablesNoteScope,
+  messages.variablesNoteFreshness,
+  messages.variablesNoteTextOnly,
+  messages.variablesNoteTypo,
+  messages.variablesNoteOff,
+];
+
+interface Props {
+  opened: boolean;
+  close: () => void;
+}
+
+const VariablesModal = ({ opened, close }: Props) => {
+  const { formatMessage } = useIntl();
+  const isSmallerThanPhone = useBreakpoint('phone');
+
+  return (
+    <Modal
+      opened={opened}
+      close={close}
+      header={formatMessage(messages.variablesTitle)}
+    >
+      <Box
+        data-cy="e2e-html-block-variables-modal"
+        p={isSmallerThanPhone ? '16px' : '32px'}
+      >
+        <Text mt="0px">
+          {formatMessage(messages.variablesIntro, {
+            example: '<p>Over {{gv:participants}} people took part</p>',
+          })}
+        </Text>
+        <Box as="ul" pl="20px" mb="24px">
+          {NOTES.map((note) => (
+            <Text as="li" key={note.id} my="4px" fontSize="s">
+              {formatMessage(note)}
+            </Text>
+          ))}
+        </Box>
+        {VARIABLE_NAMES.map((name) => (
+          <Box
+            key={name}
+            display="flex"
+            gap="16px"
+            py="8px"
+            borderTop={`1px solid ${colors.divider}`}
+          >
+            <Box flex="0 0 45%">
+              <code>{`{{gv:${name}}}`}</code>
+            </Box>
+            <Text m="0px" fontSize="s" color="textSecondary">
+              {formatMessage(DESCRIPTIONS[name])}
+            </Text>
+          </Box>
+        ))}
+      </Box>
+    </Modal>
+  );
+};
+
+export default VariablesModal;

@@ -188,5 +188,10 @@ describe('HtmlBlock component with Impact stats variables', () => {
     cy.visit(`/admin/project-page-builder/projects/${projectId}`);
     cy.get('.e2e-html-block').click();
     cy.get('[data-cy="e2e-html-block-variables-off"]').should('be.visible');
+
+    cy.get('[data-cy="e2e-html-block-variables-link"]').click();
+    cy.get('[data-cy="e2e-html-block-variables-modal"]')
+      .should('be.visible')
+      .and('contain.text', '{{gv:inputs_with_official_response}}');
   });
 });
