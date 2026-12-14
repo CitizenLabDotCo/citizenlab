@@ -94,7 +94,7 @@ describe MultiTenancy::Templates::TenantDeserializer do
       expect(ProjectFolders::Folder.count).to eq 1
     end
 
-    it 'applies renamed attributes still present in templates serialized before their rename' do
+    it 'splits the form_logic_rule records of templates serialized before form_logic_rules was split' do
       yml = <<~YAML
         ---
         models:
@@ -117,18 +117,62 @@ describe MultiTenancy::Templates::TenantDeserializer do
             page_layout: default
             title_multiloc:
               en: Page 1
+          - &4
+            resource_type: CustomForm
+            resource_ref: *2
+            key: question
+            input_type: text
+            title_multiloc:
+              en: Question
+          - &5
+            resource_type: CustomForm
+            resource_ref: *2
+            key: page2
+            input_type: page
+            page_layout: default
+            title_multiloc:
+              en: Page 2
           form_logic_rule:
-          - form_ref: *2
-            page_ref: *3
+          - &6
+            form_ref: *2
+            jump_from_page_ref: *3
             action: jump
             position: 0
             match: all
             target_end: true
+          - &7
+            form_ref: *2
+            page_ref: *3
+            action: jump
+            position: 1
+            match: all
+            target_end: true
+          - &8
+            form_ref: *2
+            field_ref: *5
+            action: display
+            position: 0
+            match: any
+            target_end: false
+          form_logic_condition:
+          - rule_ref: *6
+            position: 0
+            operator: present
+            source_field_ref: *4
+          - rule_ref: *8
+            position: 0
+            operator: absent
+            source_field_ref: *4
       YAML
 
       service.deserialize(YAML.load(yml, aliases: true))
 
-      expect(FormLogicRule.sole.jump_from_page).to eq CustomField.find_by(key: 'page1')
+      page1 = CustomField.find_by(key: 'page1')
+      question = CustomField.find_by(key: 'question')
+      expect(FormLogicJump.order(:position).map { |jump| [jump.page, jump.position, jump.conditions.map(&:source_field)] })
+        .to eq([[page1, 0, [question]], [page1, 1, []]])
+      expect(FormLogicFieldRule.sole).to have_attributes(field: CustomField.find_by(key: 'page2'), action: 'display', match: 'any')
+      expect(FormLogicFieldRule.sole.conditions.map(&:operator)).to eq(['absent'])
     end
 
     it 'resolves translation keys in the text props of layout nodes' do

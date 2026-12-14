@@ -15199,6 +15199,11 @@
     "verified_at": "2026-11-13T12:43:59.241371Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.setupCards.methodsTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-14T14:29:08.987593Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.setupCards.methodsTooltip": {
     "state": "verified",
     "verified_at": "2026-11-13T12:43:59.241371Z",

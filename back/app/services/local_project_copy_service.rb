@@ -6,7 +6,10 @@ class LocalProjectCopyService < ProjectCopyService
   # than this would push the request past the 30s request timeout.
   SLUG_LOCK_TIMEOUT = 10.seconds
 
-  def copy(source_project, dest_folder: source_project.folder)
+  def copy(source_project, dest_folder: source_project.folder, dest_space: dest_folder ? dest_folder.space : source_project.space)
+    # The copy is saved in the folder's space, whatever space is given.
+    raise ArgumentError, 'dest_space must be the space of dest_folder' if dest_folder && dest_folder.space != dest_space
+
     new_title_multiloc = add_suffix_to_title(source_project.title_multiloc)
 
     # The copy's slug is picked from its title when the project is saved, but
@@ -16,20 +19,21 @@ class LocalProjectCopyService < ProjectCopyService
     # database, so the name includes the tenant: slugs only clash within one.
     lock_name = "project_slug/#{Apartment::Tenant.current}/#{base_slug(new_title_multiloc)}"
     CitizenLab::LockManager.with_transaction_lock(lock_name, timeout: SLUG_LOCK_TIMEOUT) do
-      copy_project(source_project, dest_folder, new_title_multiloc)
+      copy_project(source_project, dest_folder, dest_space, new_title_multiloc)
     end
   end
 
   private
 
-  def copy_project(source_project, dest_folder, new_title_multiloc)
+  def copy_project(source_project, dest_folder, dest_space, new_title_multiloc)
     options = {
       local_copy: true,
       include_ideas: false,
       anonymize_users: false,
       new_title_multiloc: new_title_multiloc,
       timeline_start_at: Time.now.to_s,
-      new_publication_status: 'draft'
+      new_publication_status: 'draft',
+      space_id: dest_space&.id
     }
 
     template = export(source_project, **options)

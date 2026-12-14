@@ -74,7 +74,9 @@ it('shows the new dates after the phase changes on a translated page', () => {
 it('renders a one-day phase as a single date', () => {
   jest.mocked(usePhasePreview).mockReturnValue(undefined);
   mockDates = { start_at: '2026-01-01', end_at: '2026-01-01' };
-  render(<PhaseTitle phaseId="phase-1" phaseNumber={1} descriptionHasContent />);
+  render(
+    <PhaseTitle phaseId="phase-1" phaseNumber={1} descriptionHasContent />
+  );
 
   const dateLine = screen.getByText('January 1, 2026');
   expect(dateLine.childNodes).toHaveLength(1);
@@ -83,7 +85,9 @@ it('renders a one-day phase as a single date', () => {
 it('renders a phase without an end date as one text node', () => {
   jest.mocked(usePhasePreview).mockReturnValue(undefined);
   mockDates = { start_at: '2026-01-01', end_at: null };
-  render(<PhaseTitle phaseId="phase-1" phaseNumber={1} descriptionHasContent />);
+  render(
+    <PhaseTitle phaseId="phase-1" phaseNumber={1} descriptionHasContent />
+  );
 
   const dateLine = screen.getByText(/January 1, 2026/);
   expect(dateLine.childNodes).toHaveLength(1);

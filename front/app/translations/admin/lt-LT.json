@@ -4560,7 +4560,6 @@
   "app.containers.AdminPage.groups.permissions.groupDeletionConfirmation": "Ar tikrai norite pašalinti šią grupę iš projekto?",
   "app.containers.AdminPage.groups.permissions.groupsMultipleSelectPlaceholder": "Pasirinkite vieną ar daugiau grupių",
   "app.containers.AdminPage.groups.permissions.members": "{count, plural, =0 {narių nėra} one {1 narys} other {{count} nariai}}",
-  "app.containers.AdminPage.groups.permissions.missingDescriptionLocaleError": "Užpildykite aprašymą visomis kalbomis",
   "app.containers.AdminPage.groups.permissions.missingTitleLocaleError": "Užpildykite pavadinimą visomis kalbomis",
   "app.containers.AdminPage.groups.permissions.noActionsCanBeTakenInThisPhase": "Nieko nerodoma, nes šiame etape vartotojas negali atlikti jokių veiksmų.",
   "app.containers.AdminPage.groups.permissions.onlyAdminsCreateQuestion": "Tik administratoriai gali sukurti naują klausimą.",
