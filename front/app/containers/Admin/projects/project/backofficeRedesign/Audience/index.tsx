@@ -3,13 +3,12 @@ import React, { ReactNode } from 'react';
 import Button from 'design-system/Button';
 import Tabs, { Tab, TabList, TabPanel } from 'design-system/Tabs';
 
-import useAuthUser from 'api/me/useAuthUser';
-
 import usersMessages from 'containers/Admin/users/messages';
 
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
-import { isAdmin } from 'utils/permissions/roles';
+import { usePermission } from 'utils/permissions';
+import { useLocation } from 'utils/router';
 
 import { useOptionalParticipationPanel } from '../ParticipationPanelContext';
 
@@ -30,8 +29,14 @@ interface Props {
 
 const Audience = ({ tabs, activeTab }: Props) => {
   const { formatMessage } = useIntl();
-  const { data: authUser } = useAuthUser();
+  const { searchStr } = useLocation();
   const panel = useOptionalParticipationPanel();
+  // Same links, and same rule, as the platform Users page: both pages are
+  // for admins only.
+  const canManageUsers = usePermission({
+    item: { type: 'route', path: '/admin/users' },
+    action: 'access',
+  });
 
   return (
     <div
@@ -42,33 +47,34 @@ const Audience = ({ tabs, activeTab }: Props) => {
         selectedKey={activeTab.name}
         onSelectionChange={(key) => {
           const tab = tabs.find((item) => item.name === key);
-          if (tab) clHistory.push(tab.url);
+          // Keeps the query, so a preview flag in the URL survives the switch.
+          if (tab) clHistory.push({ pathname: tab.url, search: searchStr });
         }}
       >
-        <div className={styles.header}>
-          <TabList>
-            {tabs.map((tab) => (
-              <Tab key={tab.name} id={tab.name}>
-                {tab.label}
-              </Tab>
-            ))}
-          </TabList>
-          {/* Same links, and same admins-only rule, as the platform Users page. */}
-          {isAdmin(authUser) && (
-            <div className={styles.actions}>
-              <Button size={32} icon="shield-16" href="/admin/users/seats">
-                {formatMessage(usersMessages.seatsOverview)}
-              </Button>
-              <Button
-                size={32}
-                icon="file-chart-column-16"
-                href="/admin/dashboard/users"
-              >
-                {formatMessage(usersMessages.userInsights)}
-              </Button>
-            </div>
-          )}
-        </div>
+        <TabList
+          actions={
+            canManageUsers && (
+              <>
+                <Button size={32} icon="shield-16" href="/admin/users/seats">
+                  {formatMessage(usersMessages.seatsOverview)}
+                </Button>
+                <Button
+                  size={32}
+                  icon="file-chart-column-16"
+                  href="/admin/dashboard/users"
+                >
+                  {formatMessage(usersMessages.userInsights)}
+                </Button>
+              </>
+            )
+          }
+        >
+          {tabs.map((tab) => (
+            <Tab key={tab.name} id={tab.name}>
+              {tab.label}
+            </Tab>
+          ))}
+        </TabList>
         <TabPanel id={activeTab.name} className={styles.tabPanel}>
           {activeTab.content}
         </TabPanel>

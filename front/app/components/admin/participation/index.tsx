@@ -67,15 +67,17 @@ const ProjectParticipation = () => {
     tabs[0];
 
   if (redesigned) {
+    // Keyed by project, so a selection or date range does not carry over to
+    // the next project.
     const contentOf = (name: string) => {
       if (name === 'participants') {
-        return <Participants projectId={projectId} />;
+        return <Participants key={projectId} projectId={projectId} />;
       }
 
       return name === 'demographics' ? (
-        <RedesignedDemographics projectId={projectId} />
+        <RedesignedDemographics key={projectId} projectId={projectId} />
       ) : (
-        <RedesignedTraffic projectId={projectId} />
+        <RedesignedTraffic key={projectId} projectId={projectId} />
       );
     };
 

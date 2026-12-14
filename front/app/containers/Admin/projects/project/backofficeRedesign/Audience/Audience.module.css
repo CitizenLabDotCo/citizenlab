@@ -5,27 +5,6 @@
   padding: var(--gv-space-16) var(--gv-space-24) var(--gv-space-24);
 }
 
-/* The tabs and the two platform links share one row, as in the prototype. */
-.header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--gv-space-16);
-  border-bottom: var(--gv-border-width-1) solid var(--gv-border-subtle);
-}
-
-/* The header row draws the line, so the tab list's own line would double it. */
-.header > [role='tablist'] {
-  border-bottom: 0;
-}
-
-.actions {
-  display: flex;
-  flex-shrink: 0;
-  gap: var(--gv-space-8);
-  padding-bottom: var(--gv-space-8);
-}
-
 .panel {
   composes: panel from '../../../../../../design-system/surfaces.module.css';
   padding: var(--gv-space-20);
@@ -60,8 +39,21 @@
   min-width: 0;
 }
 
+/* Long emails end in an ellipsis instead of running into the next column. */
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .date {
   white-space: nowrap;
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .tabPanel {

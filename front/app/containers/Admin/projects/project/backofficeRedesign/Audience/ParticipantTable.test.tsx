@@ -8,8 +8,8 @@ import ParticipantTable from './ParticipantTable';
 
 // The role and options cells pull in auth and mutations that say nothing about
 // the table itself.
-jest.mock('components/admin/UsersTable/UserRole', () => () => null);
-jest.mock('components/admin/UsersTable/ActionsMenu', () => () => null);
+jest.mock('./ParticipantRole', () => () => null);
+jest.mock('./ParticipantActions', () => () => null);
 
 const makeParticipant = (id: string, firstName: string, lastName: string) => ({
   ...makeUser({

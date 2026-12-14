@@ -16,6 +16,9 @@ import styles from './Audience.module.css';
 import messages from './messages';
 
 const RESOLUTIONS: IResolution[] = ['day', 'week', 'month'];
+const isResolution = (key: unknown): key is IResolution =>
+  RESOLUTIONS.some((resolution) => resolution === key);
+
 const RESOLUTION_LABELS = {
   day: resolutionMessages.resolutionday,
   week: resolutionMessages.resolutionweek,
@@ -63,9 +66,7 @@ const PeriodControls = ({
             selectedKeys={[resolution]}
             onSelectionChange={(keys) => {
               const [key] = [...keys];
-              if (RESOLUTIONS.includes(key as IResolution)) {
-                onResolutionChange(key as IResolution);
-              }
+              if (isResolution(key)) onResolutionChange(key);
             }}
           >
             {RESOLUTIONS.map((key) => (

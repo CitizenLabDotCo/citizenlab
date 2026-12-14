@@ -14,7 +14,7 @@ import Table, {
 } from 'design-system/Table';
 import Text from 'design-system/Text';
 
-import { IQueryParameters, IUserData } from 'api/users/types';
+import { IUserData, Sort } from 'api/users/types';
 
 import useLocale from 'hooks/useLocale';
 
@@ -22,9 +22,7 @@ import RegistrationStatus from 'containers/Admin/users/_shared/UserManager/Users
 import usersMessages from 'containers/Admin/users/messages';
 
 import participationMessages from 'components/admin/participation/messages';
-import ActionsMenu from 'components/admin/UsersTable/ActionsMenu';
 import userTableMessages from 'components/admin/UsersTable/messages';
-import UserRole from 'components/admin/UsersTable/UserRole';
 
 import { useIntl } from 'utils/cl-intl';
 import { timeAgo } from 'utils/dateUtils';
@@ -32,9 +30,9 @@ import { getFullName } from 'utils/textUtils';
 
 import styles from './Audience.module.css';
 import messages from './messages';
+import ParticipantActions from './ParticipantActions';
+import ParticipantRole from './ParticipantRole';
 import 'design-system/tokens.css';
-
-type Sort = IQueryParameters['sort'];
 
 interface Props {
   users: IUserData[];
@@ -55,11 +53,24 @@ const initialsOf = (name: string) =>
     .join('')
     .toUpperCase();
 
-// The API sorts ascending by the field and descending with a leading minus.
-const directionOf = (sort: Sort, field: string) =>
-  sort === field
+type SortField = 'last_name' | 'last_active_at' | 'registration_completed_at';
+
+const SORTS: Record<SortField, Record<'ascending' | 'descending', Sort>> = {
+  last_name: { ascending: 'last_name', descending: '-last_name' },
+  last_active_at: {
+    ascending: 'last_active_at',
+    descending: '-last_active_at',
+  },
+  registration_completed_at: {
+    ascending: 'registration_completed_at',
+    descending: '-registration_completed_at',
+  },
+};
+
+const directionOf = (sort: Sort | undefined, field: SortField) =>
+  sort === SORTS[field].ascending
     ? 'ascending'
-    : sort === `-${field}`
+    : sort === SORTS[field].descending
     ? 'descending'
     : undefined;
 
@@ -82,12 +93,10 @@ const ParticipantTable = ({
       new Set(keys === 'all' ? pageIds : [...keys].map(String))
     );
 
-  const sortMenu = (field: string, columnType: 'text' | 'date') => (
+  const sortMenu = (field: SortField, columnType: 'text' | 'date') => (
     <ColumnMenu
       columnType={columnType}
-      onSortChange={(direction) =>
-        onSort((direction === 'ascending' ? field : `-${field}`) as Sort)
-      }
+      onSortChange={(direction) => onSort(SORTS[field][direction])}
     />
   );
 
@@ -112,7 +121,7 @@ const ParticipantTable = ({
           >
             {formatMessage(usersMessages.name)}
           </ColumnHeader>
-          <ColumnHeader id="role" showChevron={false}>
+          <ColumnHeader id="role" defaultWidth={150} showChevron={false}>
             {formatMessage(usersMessages.role)}
           </ColumnHeader>
           <ColumnHeader
@@ -172,14 +181,16 @@ const ParticipantTable = ({
                           {name}
                         </Text>
                       )}
-                      <Text as="span" variant="small" tone="secondary">
-                        {user.attributes.email}
-                      </Text>
+                      <span className={styles.truncate}>
+                        <Text as="span" variant="small" tone="secondary">
+                          {user.attributes.email}
+                        </Text>
+                      </span>
                     </span>
                   </span>
                 </Cell>
                 <Cell>
-                  <UserRole user={user} />
+                  <ParticipantRole user={user} />
                 </Cell>
                 <Cell tone="secondary">
                   <span className={styles.date}>
@@ -192,7 +203,7 @@ const ParticipantTable = ({
                   </span>
                 </Cell>
                 <Cell>
-                  <ActionsMenu user={user} />
+                  <ParticipantActions user={user} />
                 </Cell>
               </Row>
             );

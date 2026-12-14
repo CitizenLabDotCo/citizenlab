@@ -9,8 +9,7 @@ import Text from 'design-system/Text';
 
 import useAddMembership from 'api/group_memberships/useAddMembership';
 import useGroups from 'api/groups/useGroups';
-import useAuthUser from 'api/me/useAuthUser';
-import { IQueryParameters } from 'api/users/types';
+import { Sort } from 'api/users/types';
 import useUsers from 'api/users/useUsers';
 
 import useLocalize from 'hooks/useLocalize';
@@ -22,7 +21,7 @@ import participationMessages from 'components/admin/participation/messages';
 
 import { useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
-import { isAdmin } from 'utils/permissions/roles';
+import { usePermission } from 'utils/permissions';
 import { requestBlob } from 'utils/requestBlob';
 
 import SearchToggle from '../InputManager/SearchToggle';
@@ -44,16 +43,13 @@ const Participants = ({ projectId }: Props) => {
   const localize = useLocalize();
 
   const [search, setSearch] = useState<string>();
-  const [sort, setSort] = useState<IQueryParameters['sort']>(
-    '-registration_completed_at'
-  );
+  const [sort, setSort] = useState<Sort>('-registration_completed_at');
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isExporting, setIsExporting] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [addError, setAddError] = useState(false);
 
-  const { data: authUser } = useAuthUser();
   const { data: manualGroups } = useGroups({ membershipType: 'manual' });
   const { mutateAsync: addMembership } = useAddMembership();
   const { data: users, isPlaceholderData: isChangingList } = useUsers({
@@ -63,7 +59,11 @@ const Participants = ({ projectId }: Props) => {
     pageNumber: page,
   });
 
-  const authUserIsAdmin = isAdmin(authUser);
+  // Manual groups are managed on the platform Users page.
+  const canManageUsers = usePermission({
+    item: { type: 'route', path: '/admin/users' },
+    action: 'access',
+  });
 
   // Selection is per page: a new search, sort or page starts it again.
   const changeSearch = (term: string | null) => {
@@ -72,7 +72,7 @@ const Participants = ({ projectId }: Props) => {
     setSelectedIds(new Set());
   };
 
-  const changeSort = (next: IQueryParameters['sort']) => {
+  const changeSort = (next: Sort) => {
     setSort(next);
     setPage(1);
     setSelectedIds(new Set());
@@ -157,7 +157,7 @@ const Participants = ({ projectId }: Props) => {
             onChange={changeSearch}
             resultCount={users.data.length}
           />
-          {hasSelection && authUserIsAdmin && manualGroups && (
+          {hasSelection && canManageUsers && manualGroups && (
             <MenuTrigger>
               <Button icon="users-16" hasMenu isPending={isAdding}>
                 {formatMessage(messages.addToGroup)}

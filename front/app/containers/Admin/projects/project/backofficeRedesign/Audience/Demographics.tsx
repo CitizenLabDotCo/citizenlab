@@ -36,8 +36,11 @@ const Demographics = ({ projectId }: Props) => {
 
   const { data: phases } = usePhases(projectId);
   const { data: userFields } = useUserCustomFields({ inputTypes: INPUT_TYPES });
-  const startAtMoment = startAt ? moment(startAt) : null;
-  const endAtMoment = endAt ? moment(endAt) : null;
+  const startAtMoment = useMemo(
+    () => (startAt ? moment(startAt) : null),
+    [startAt]
+  );
+  const endAtMoment = useMemo(() => (endAt ? moment(endAt) : null), [endAt]);
   const { timeSeries, currentResolution } = useParticipants({
     projectId,
     startAtMoment,
@@ -61,9 +64,7 @@ const Demographics = ({ projectId }: Props) => {
             'month'
           )
         : null,
-    // The moments are rebuilt each render; the dates they come from are stable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [participation, startAt, endAt]
+    [participation, startAtMoment, endAtMoment]
   );
 
   const hasIdeationPhase = phases?.data.some(

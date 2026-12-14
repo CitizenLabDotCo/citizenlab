@@ -101,11 +101,13 @@ it('marks a danger button header and still runs its action', async () => {
       actionIcon="trash-2-16"
       tone="danger"
       onPress={onPress}
+      data-cy="delete-results"
     />
   );
 
   const trigger = screen.getByRole('button', { name: 'Delete survey results' });
   expect(trigger).toHaveAttribute('data-tone', 'danger');
+  expect(trigger).toHaveAttribute('data-cy', 'delete-results');
 
   await user.click(trigger);
   expect(onPress).toHaveBeenCalledTimes(1);

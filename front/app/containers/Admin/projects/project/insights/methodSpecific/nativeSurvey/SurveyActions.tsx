@@ -321,6 +321,7 @@ const SurveyActions = ({ phase }: Props) => {
               header="button"
               title={formatMessage(messages.exportButton)}
               actionIcon="chevron-down-16"
+              data-cy="e2e-survey-export-button"
             />
             <Menu aria-label={formatMessage(messages.exportButton)}>
               <MenuItem
@@ -370,6 +371,7 @@ const SurveyActions = ({ phase }: Props) => {
               actionIcon="trash-2-16"
               tone="danger"
               onPress={openDeleteModal}
+              data-cy="e2e-delete-survey-results"
             />
           )}
           {exportStatusText && (
