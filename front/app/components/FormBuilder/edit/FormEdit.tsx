@@ -403,9 +403,17 @@ const FormEdit = ({
       bgColor={colors.background}
       h="100vh"
       // The builder sits in the modal portal, which React Aria never treats
-      // as outside a popover. Clicks must pass through it, or a popover in the
-      // logic modal stays open when clicking next to it.
-      style={logicPage ? { pointerEvents: 'none' } : undefined}
+      // as outside a popover, so it is inert while the logic modal is open:
+      // otherwise a popover in the modal stays open when clicking next to it.
+      // React 18 has no `inert` prop, so the attribute is set directly.
+      ref={(element: HTMLElement | null) => {
+        if (!element) return;
+        if (logicPage) {
+          element.setAttribute('inert', '');
+        } else {
+          element.removeAttribute('inert');
+        }
+      }}
       data-cy="e2e-survey-form-builder"
     >
       <HelmetIntl title={messages.helmetTitle} />
