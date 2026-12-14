@@ -1177,7 +1177,7 @@
   "app.components.formBuilder.logicModal.needsEarlierQuestion": "Needs an earlier question",
   "app.components.formBuilder.logicModal.nextPage": "Next page",
   "app.components.formBuilder.logicModal.noConditions": "Everyone sees this page and all its questions",
-  "app.components.formBuilder.logicModal.noJumpSources": "Add a single choice, linear scale or rating question to this page first",
+  "app.components.formBuilder.logicModal.noJumpSources2": "Add a single choice, linear scale, rating, sentiment scale or number question to this page first",
   "app.components.formBuilder.logicModal.noJumpTargets": "There is no page after this one to go to",
   "app.components.formBuilder.logicModal.noRules": "No rules on this page yet",
   "app.components.formBuilder.logicModal.number": "Number",
