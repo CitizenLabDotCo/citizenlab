@@ -5,6 +5,11 @@ import { ITab } from 'typings';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 
+import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
+
+import Audience from 'containers/Admin/projects/project/backofficeRedesign/Audience';
+import audienceStyles from 'containers/Admin/projects/project/backofficeRedesign/Audience/Audience.module.css';
+import Participants from 'containers/Admin/projects/project/backofficeRedesign/Audience/Participants';
 import ProjectTraffic from 'containers/Admin/projects/project/traffic';
 
 import NavigationTabs, { Tab } from 'components/admin/NavigationTabs';
@@ -23,6 +28,7 @@ const ProjectParticipation = () => {
   const { pathname } = useLocation();
   const { formatMessage } = useIntl();
   const { data: appConfiguration } = useAppConfiguration();
+  const redesigned = useProjectBackofficeRedesign();
 
   const basePath = `/admin/projects/${projectId}/audience`;
 
@@ -58,6 +64,27 @@ const ProjectParticipation = () => {
   const activeTab =
     tabs.find((tab) => isTopBarNavActive(basePath, pathname, tab.url)) ||
     tabs[0];
+
+  if (redesigned) {
+    const contentOf = (name: string) => {
+      if (name === 'participants') {
+        return <Participants projectId={projectId} />;
+      }
+
+      return (
+        <div className={audienceStyles.panel}>
+          {name === 'demographics' ? <Demographics /> : <ProjectTraffic />}
+        </div>
+      );
+    };
+
+    return (
+      <Audience
+        tabs={tabs.map((tab) => ({ ...tab, content: contentOf(tab.name) }))}
+        activeTab={{ ...activeTab, content: contentOf(activeTab.name) }}
+      />
+    );
+  }
 
   return (
     <Box p="8px 24px 24px 24px">

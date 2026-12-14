@@ -72,3 +72,7 @@ export const useParticipationPanel = () => {
   }
   return panel;
 };
+
+// For views that can also render outside the project workspace.
+export const useOptionalParticipationPanel = () =>
+  useContext(ParticipationPanelContext);

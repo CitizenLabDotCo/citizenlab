@@ -1,0 +1,75 @@
+.audience {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+  padding: var(--gv-space-16) var(--gv-space-24) var(--gv-space-24);
+}
+
+/* The tabs and the two platform links share one row, as in the prototype. */
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gv-space-16);
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-subtle);
+}
+
+/* The header row draws the line, so the tab list's own line would double it. */
+.header > [role='tablist'] {
+  border-bottom: 0;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--gv-space-8);
+  padding-bottom: var(--gv-space-8);
+}
+
+.panel {
+  composes: panel from '../../../../../../design-system/surfaces.module.css';
+  padding: var(--gv-space-20);
+}
+
+.toolbar {
+  composes: toolbar from '../_shared/listManager.module.css';
+}
+
+.display {
+  composes: display from '../_shared/listManager.module.css';
+}
+
+.pagination {
+  composes: pagination from '../_shared/listManager.module.css';
+}
+
+.dimmed {
+  composes: dimmed from '../_shared/listManager.module.css';
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  min-width: 0;
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.tabPanel {
+  margin-top: var(--gv-space-16);
+}
+
+/* Room for the button that opens the collapsed Participation panel: its 8 px
+   inset, its 32 px size and the same 8 px again before the tabs. */
+.audience[data-panel-collapsed] {
+  padding-left: calc(var(--gv-space-8) + var(--gv-size-32) + var(--gv-space-8));
+}
