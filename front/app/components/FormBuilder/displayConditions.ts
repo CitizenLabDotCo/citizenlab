@@ -64,7 +64,7 @@ export const logicOperators = (inputType: ICustomFieldInputType) =>
 // saving accepts must always match. To offer one, add it here and to
 // FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS on the backend in the same
 // change (the shared parity fixture fails until both match).
-export type DisplayOperator =
+type DisplayOperator =
   | 'one_of'
   | 'none_of'
   | 'contains_any'
@@ -118,9 +118,9 @@ export const isScale = (field: IFlatCustomField) =>
   field.input_type === 'rating' ||
   field.input_type === 'sentiment_linear_scale';
 
-export const optionValue = (option: IOptionsType) => option.id;
+const optionValue = (option: IOptionsType) => option.id;
 
-export type DisplayValue = { value: string | number; option?: IOptionsType };
+type DisplayValue = { value: string | number; option?: IOptionsType };
 
 // The answers a condition on this question can list.
 export const sourceValues = (source: IFlatCustomField): DisplayValue[] => {
