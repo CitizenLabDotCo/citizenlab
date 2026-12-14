@@ -62,8 +62,10 @@
   background: var(--heatmap-below-hovered);
 }
 
-/* Selected: the cell a finding opened, outlined 2 px in text/primary. */
-.selected {
+/* Selected: the cell a finding opened, outlined 2 px in text/primary.
+   Doubled to win over the focus ring's reset, which removes the outline
+   until the cell has keyboard focus. */
+.selected.selected {
   outline: var(--gv-border-width-2) solid var(--gv-text-primary);
   outline-offset: calc(-1 * var(--gv-border-width-2));
 }

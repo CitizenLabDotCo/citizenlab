@@ -32,6 +32,12 @@ const AUTO_TAGS = 'autoTags';
 // Fits a count over a change such as "+122%".
 const MIN_CELL_WIDTH = 64;
 
+// The cell a finding opened may sit far down or across the grid: it comes
+// into view once, when it is drawn. A stable function, so React calls it
+// only when the cell attaches, not on every render.
+const scrollIntoView = (cell: HTMLTableCellElement | null) =>
+  cell?.scrollIntoView({ block: 'center', inline: 'nearest' });
+
 interface Props {
   phase: IPhaseData;
   comparison: Comparison;
@@ -119,8 +125,13 @@ const CompareWhoTookPart = ({ phase, comparison, openChat }: Props) => {
                   });
                   const { summarize } = chat;
 
+                  const isSelected = comparison.cell === key;
+
                   return (
-                    <td key={bin.id}>
+                    <td
+                      key={bin.id}
+                      ref={isSelected ? scrollIntoView : undefined}
+                    >
                       <HeatmapCell
                         count={cell.count}
                         change={
@@ -133,7 +144,7 @@ const CompareWhoTookPart = ({ phase, comparison, openChat }: Props) => {
                             : undefined
                         }
                         level={heatmapLevel(cell)}
-                        isSelected={comparison.cell === key}
+                        isSelected={isSelected}
                         aria-label={text}
                         onPress={
                           summarize && cell.count > 0
