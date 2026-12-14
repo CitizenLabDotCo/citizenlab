@@ -13954,6 +13954,21 @@
     "verified_at": "2026-12-14T07:37:03.960457Z",
     "verified_by": "Adrien"
   },
+  "app.designSystem.DropZone.browse": {
+    "state": "verified",
+    "verified_at": "2026-12-14T10:08:21.738329Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.DropZone.dropOrBrowse": {
+    "state": "verified",
+    "verified_at": "2026-12-14T10:08:21.738329Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.DropZone.dropToUpload": {
+    "state": "verified",
+    "verified_at": "2026-12-14T10:08:21.738329Z",
+    "verified_by": "Adrien"
+  },
   "app.designSystem.MethodIllustration.agree": {
     "state": "verified",
     "verified_at": "2026-12-14T08:26:18.837313Z",
