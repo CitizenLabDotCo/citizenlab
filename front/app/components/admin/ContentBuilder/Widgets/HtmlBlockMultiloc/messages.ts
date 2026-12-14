@@ -46,9 +46,9 @@ export default defineMessages({
     defaultMessage: 'What the figures count',
   },
   variablesScopesIntro: {
-    id: 'app.containers.admin.content_builder.html_block.variables_scopes_intro',
+    id: 'app.containers.admin.content_builder.html_block.variables_scopes_intro_2',
     defaultMessage:
-      "Write the scope between gv: and the figure's name, followed by a dot. Without a scope, the figure is the whole platform's.",
+      "Write the scope between {prefix} and the figure's name, followed by a dot. Without a scope, the figure is the whole platform's.",
   },
   variablesScopePlatform: {
     id: 'app.containers.admin.content_builder.html_block.variables_scope_platform',

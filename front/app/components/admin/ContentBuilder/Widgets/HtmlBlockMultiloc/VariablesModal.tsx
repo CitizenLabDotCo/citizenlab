@@ -98,7 +98,7 @@ const VariablesModal = ({ opened, close }: Props) => {
           {formatMessage(messages.variablesScopesTitle)}
         </Text>
         <Text mt="0px" fontSize="s">
-          {formatMessage(messages.variablesScopesIntro)}
+          {formatMessage(messages.variablesScopesIntro, { prefix: 'gv:' })}
         </Text>
         <Box mb="24px">
           {scopes.map(({ code, description }) => (
