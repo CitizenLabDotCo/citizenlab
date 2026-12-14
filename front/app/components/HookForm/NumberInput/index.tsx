@@ -5,11 +5,11 @@ import {
   InputProps,
   Box,
 } from '@citizenlab/cl2-component-library';
-import { get } from 'lodash-es';
 import { Controller, useFormContext } from 'react-hook-form';
-import { CLError, RHFErrors } from 'typings';
 
-import Error, { TFieldName } from 'components/UI/Error';
+import FieldErrors from 'components/HookForm/FieldErrors';
+import useFieldErrors from 'components/HookForm/FieldErrors/useFieldErrors';
+import { TFieldName } from 'components/UI/Error';
 
 // The number a respondent typed, or undefined when the field is empty or holds
 // no number yet (a number input reports '' for "-" or "1e").
@@ -19,9 +19,11 @@ export const parseNumber = (text: string): number | undefined => {
   return Number.isFinite(number) ? number : undefined;
 };
 
-// Answers are numbers, but older form state may still hold the typed text.
+// Answers are numbers, but an imported answer may still be text.
 const asNumber = (value: unknown) => {
-  if (typeof value === 'number') return value;
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : undefined;
+  }
   return typeof value === 'string' ? parseNumber(value) : undefined;
 };
 
@@ -74,16 +76,8 @@ const NumberInput = ({
   scrollErrorIntoView,
   ...rest
 }: Props) => {
-  const {
-    formState: { errors: formContextErrors },
-    control,
-  } = useFormContext();
-
-  const errors = get(formContextErrors, name) as RHFErrors;
-  const validationError = errors?.message;
-  const apiError = errors?.error && ([errors] as CLError[]);
-  const ariaDescribedBy =
-    validationError || apiError ? `${name}-error` : undefined;
+  const { control } = useFormContext();
+  const { errorId } = useFieldErrors(name);
 
   return (
     <Box width="100%">
@@ -101,31 +95,16 @@ const NumberInput = ({
               field.ref(el);
             }}
             ariaInvalid={!!fieldState.error}
-            ariaDescribedBy={ariaDescribedBy}
+            ariaDescribedBy={errorId}
             {...rest}
           />
         )}
       />
-      {validationError && (
-        <Error
-          id={`${name}-error`}
-          marginTop="8px"
-          marginBottom="8px"
-          text={validationError}
-          scrollIntoView={scrollErrorIntoView}
-          liveRegion={false}
-        />
-      )}
-      {apiError && (
-        <Error
-          id={`${name}-error`}
-          fieldName={fieldName || (name as TFieldName)}
-          apiErrors={apiError}
-          marginTop="8px"
-          marginBottom="8px"
-          scrollIntoView={scrollErrorIntoView}
-        />
-      )}
+      <FieldErrors
+        name={name}
+        fieldName={fieldName}
+        scrollErrorIntoView={scrollErrorIntoView}
+      />
     </Box>
   );
 };

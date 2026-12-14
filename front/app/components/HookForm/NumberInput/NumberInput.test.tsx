@@ -64,6 +64,11 @@ describe('NumberInput', () => {
     act(() => form.setValue('age', null));
     await waitFor(() => expect(input().value).toBe(''));
   });
+
+  it('shows an answer that is not a finite number as empty', () => {
+    render(<Form defaultValues={{ age: NaN }} />);
+    expect(input().value).toBe('');
+  });
 });
 
 describe('parseNumber', () => {
