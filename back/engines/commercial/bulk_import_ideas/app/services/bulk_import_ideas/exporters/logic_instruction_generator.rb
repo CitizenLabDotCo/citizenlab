@@ -137,11 +137,13 @@ module BulkImportIdeas::Exporters
       label && "<em>#{logic_t("logic_if_#{operator}_go_to", **params, section: label)}</em>"
     end
 
-    # 18, 18.5 and 18.0 print as 18, 18.5 and 18.
+    # Written as the form's language writes numbers, without a zero decimal part: 18.0 prints as
+    # 18, and 1250.5 as 1,250.5 in English and 1.250,5 in Dutch.
     def number_label(value)
-      return value.to_s unless value.is_a?(Float)
+      return if value.nil?
 
-      value == value.to_i ? value.to_i.to_s : value.to_s
+      value = value.to_i if value.is_a?(Float) && value == value.to_i
+      ActiveSupport::NumberHelper.number_to_delimited(value, locale: @locale)
     end
 
     def jumps_using_only(page, question_id)

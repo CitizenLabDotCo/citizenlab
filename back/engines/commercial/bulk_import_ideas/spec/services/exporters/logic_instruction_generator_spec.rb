@@ -400,10 +400,10 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
     let(:red) { select_field.options.first }
     let(:blue) { select_field.options.second }
 
-    def display_instruction(field, condition)
+    def display_instruction(field, condition, locale: 'en')
       store_field_logic(field, { 'display' => condition })
       fields = build_field_hashes_from(IdeaCustomFieldsService.new(custom_form).printable_fields)
-      described_class.new(IdeaCustomFieldsService.new(custom_form).printable_fields, all_fields, 'en').attach_display_instructions(fields)
+      described_class.new(IdeaCustomFieldsService.new(custom_form).printable_fields, all_fields, locale).attach_display_instructions(fields)
       fields.find { |f| f[:id] == field.id }[:display_instruction]
     end
 
@@ -466,6 +466,15 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         .to eq '<em>Only answer this question if your answer to Question 2 was less than <strong>18</strong>.</em>'
       expect(display_instruction(page2, { 'field' => number.id, 'op' => 'gte', 'value' => 2.5 }))
         .to eq '<em>Only fill in this section if your answer to Question 2 was <strong>2.5</strong> or more.</em>'
+    end
+
+    it "writes the number of a comparison as the form's language does" do
+      number = create(:custom_field_number, resource: custom_form)
+      number.insert_at(2)
+      condition = { 'field' => number.id, 'op' => 'gt', 'value' => 1250.5 }
+
+      expect(display_instruction(text_field, condition)).to include '<strong>1,250.5</strong>'
+      expect(display_instruction(text_field, condition, locale: 'nl-BE')).to include '<strong>1.250,5</strong>'
     end
 
     it 'leaves out conditions the form builder does not make' do
