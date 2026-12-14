@@ -78,7 +78,12 @@ const AutoTagCard = ({
       tooltip={tooltip}
       summary={
         autoTagsCount > 0 ? (
-          <Badge icon={hasFailed ? undefined : 'check-14'}>
+          // The check marks Auto-tag's done state: a run that succeeded.
+          <Badge
+            icon={
+              task?.attributes.state === 'succeeded' ? 'check-14' : undefined
+            }
+          >
             {formatMessage(messages.autoTagsCount, { count: autoTagsCount })}
           </Badge>
         ) : undefined

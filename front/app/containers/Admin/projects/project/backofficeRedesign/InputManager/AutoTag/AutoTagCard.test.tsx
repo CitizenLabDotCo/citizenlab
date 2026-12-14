@@ -58,7 +58,8 @@ describe('AutoTagCard', () => {
   it('counts the auto tags once a run is done, with a check', () => {
     renderCard(taskWith('succeeded'), 3);
 
-    expect(screen.getByText('3 auto tags')).toBeInTheDocument();
+    const count = screen.getByText('3 auto tags');
+    expect(count.parentElement?.querySelector('svg')).toBeInTheDocument();
     expect(screen.queryByText(/Tagging/)).not.toBeInTheDocument();
   });
 
@@ -85,5 +86,12 @@ describe('AutoTagCard', () => {
     const { container } = renderCard(undefined, 0);
 
     expect(container.querySelector('.aiIcon')).not.toBeInTheDocument();
+  });
+
+  it('counts auto tags without a check when no run succeeded', () => {
+    renderCard(undefined, 3);
+
+    const count = screen.getByText('3 auto tags');
+    expect(count.parentElement?.querySelector('svg')).not.toBeInTheDocument();
   });
 });
