@@ -43,49 +43,55 @@ const AnswerInline = ({ text, citations }: Props) => {
     onOpenCitation,
   } = citations;
 
+  const chip = (inputId: string) => {
+    const number = citedIds.indexOf(inputId) + 1;
+    return (
+      <ReferenceChip
+        aria-label={formatMessage(messages.openCitation2, { noun, number })}
+        preview={
+          <CitationPreview
+            inputId={inputId}
+            number={number}
+            quote={quotes[inputId]}
+          />
+        }
+        openLabel={formatMessage(messages.openCitedInput)}
+        isCurrent={inputId === openInputId}
+        deletedReason={deletedIds.includes(inputId) ? deletedReason : undefined}
+        onPress={() => onOpenCitation(inputId)}
+      >
+        {number}
+      </ReferenceChip>
+    );
+  };
+
+  // Strong text first, so stressed words that hold a citation stay strong
+  // around its chip.
+  const withCitations = (words: string, key: string) =>
+    parseAnswer(words).map((part, partIndex) =>
+      part.kind === 'text' ? (
+        <React.Fragment key={`${key}-${partIndex}`}>{part.text}</React.Fragment>
+      ) : (
+        part.ids.map((inputId, idIndex) => (
+          <React.Fragment key={`${key}-${partIndex}-${inputId}`}>
+            {/* Chips side by side read as "1 2", a space apart. */}
+            {idIndex > 0 && ' '}
+            {chip(inputId)}
+          </React.Fragment>
+        ))
+      )
+    );
+
   return (
     <>
-      {parseAnswer(text).map((part, partIndex) =>
-        part.kind === 'text'
-          ? inlineParts(part.text).map(({ text: words, isStrong }, index) =>
-              isStrong ? (
-                <strong key={`${partIndex}-${index}`}>{words}</strong>
-              ) : (
-                <React.Fragment key={`${partIndex}-${index}`}>
-                  {words}
-                </React.Fragment>
-              )
-            )
-          : part.ids.map((inputId, idIndex) => {
-              const number = citedIds.indexOf(inputId) + 1;
-              return (
-                <React.Fragment key={`${partIndex}-${inputId}`}>
-                  {/* Chips side by side read as "1 2", a space apart. */}
-                  {idIndex > 0 && ' '}
-                  <ReferenceChip
-                    aria-label={formatMessage(messages.openCitation2, {
-                      noun,
-                      number,
-                    })}
-                    preview={
-                      <CitationPreview
-                        inputId={inputId}
-                        number={number}
-                        quote={quotes[inputId]}
-                      />
-                    }
-                    openLabel={formatMessage(messages.openCitedInput)}
-                    isCurrent={inputId === openInputId}
-                    deletedReason={
-                      deletedIds.includes(inputId) ? deletedReason : undefined
-                    }
-                    onPress={() => onOpenCitation(inputId)}
-                  >
-                    {number}
-                  </ReferenceChip>
-                </React.Fragment>
-              );
-            })
+      {inlineParts(text).map(({ text: words, isStrong }, index) =>
+        isStrong ? (
+          <strong key={index}>{withCitations(words, `${index}`)}</strong>
+        ) : (
+          <React.Fragment key={index}>
+            {withCitations(words, `${index}`)}
+          </React.Fragment>
+        )
       )}
     </>
   );

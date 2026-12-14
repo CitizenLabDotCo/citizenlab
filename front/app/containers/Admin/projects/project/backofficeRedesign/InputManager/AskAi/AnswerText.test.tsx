@@ -57,4 +57,20 @@ describe('AnswerText', () => {
 
     expect(container.querySelectorAll('p')).toHaveLength(2);
   });
+
+  it('keeps stressed words strong around the citation they hold', () => {
+    const { container } = render(
+      <AnswerText
+        answer={`**Benches by the river [${a}]** are wanted`}
+        citations={citations}
+      />
+    );
+
+    expect(container).not.toHaveTextContent('**');
+    const strong = container.querySelector('strong');
+    expect(strong).toHaveTextContent('Benches by the river 1');
+    expect(
+      strong?.querySelector('[aria-label="Open the idea behind this (1)"]')
+    ).toBeInTheDocument();
+  });
 });
