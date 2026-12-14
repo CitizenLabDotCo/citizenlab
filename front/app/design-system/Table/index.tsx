@@ -29,6 +29,9 @@ type TableSelection = SelectionLabels & {
   selectedKeys: Iterable<Key>;
   // 'all' means every rendered row.
   onSelectionChange: (keys: Selection) => void;
+  // A row that isn't ticked shows its box only on hover or focus, even while
+  // other rows are ticked. By default every box shows once a row is ticked.
+  boxesOnHover?: boolean;
 };
 
 type TableProps = {
@@ -93,6 +96,7 @@ const Table = ({
         keyboardNavigationBehavior={keyboardNavigationBehavior}
         selectionMode={selection ? 'multiple' : undefined}
         selectionBehavior="toggle"
+        data-boxes-on-hover={selection?.boxesOnHover || undefined}
         selectedKeys={selection ? selectedKeys : undefined}
         onSelectionChange={(next) => {
           setReported(next);

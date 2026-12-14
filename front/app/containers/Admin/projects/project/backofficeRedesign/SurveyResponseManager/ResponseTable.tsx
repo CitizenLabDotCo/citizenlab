@@ -126,6 +126,7 @@ const ResponseTable = ({
         selectRow: formatMessage(inputManagerMessages.selectTerm, {
           inputTerm: 'response',
         }),
+        boxesOnHover: true,
       }}
     >
       <TableHeader

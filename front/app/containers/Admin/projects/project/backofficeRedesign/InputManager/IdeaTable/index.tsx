@@ -102,6 +102,7 @@ const IdeaTable = ({
           count: total ?? ideas.length,
         }),
         selectRow: formatMessage(messages.selectTerm, { inputTerm }),
+        boxesOnHover: true,
       }}
     >
       <HeaderRow

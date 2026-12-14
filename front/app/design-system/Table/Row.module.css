@@ -76,7 +76,8 @@
 }
 
 /* A row's box shows on hover, on focus or once checked. While any row is
-   checked, every box shows, so the rest can be added. */
+   checked, every box shows, so the rest can be added, unless the table asks
+   for boxes on hover only. */
 .selectionCell > * {
   opacity: 0;
   transition-property: opacity;
@@ -88,7 +89,11 @@
 .row[data-focus-visible] > .selectionCell > *,
 .row[data-selected] > .selectionCell > *,
 .selectionCell > :has([data-focus-visible]),
-tbody:has(> .row[data-selected]) > .row > .selectionCell > * {
+table:not([data-boxes-on-hover])
+  > tbody:has(> .row[data-selected])
+  > .row
+  > .selectionCell
+  > * {
   opacity: 1;
 }
 
