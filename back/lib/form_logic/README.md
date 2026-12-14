@@ -87,6 +87,9 @@ through, for every caller (builder, API, MCP). Supporting more means changing st
 builder and that check together, so that what the builder can create and what saving accepts
 always match.
 
+A page's jumps only use questions on that page, and go to a later page. Saving drops a jump on a
+question that is on another page (`Pruner`), for instance after the question moved.
+
 `display` shows a question or a page only when its condition matches; its source must come
 before it. A hidden page is skipped with its questions: its jumps and `next` don't count, and the
 walk goes on with the page after it.

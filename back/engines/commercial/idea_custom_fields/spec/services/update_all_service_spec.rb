@@ -220,7 +220,8 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       )
     end
 
-    it 'drops the jumps of a stored question that is moved to another page' do
+    # The builder moves the jumps with the question; this is for a save that doesn't.
+    it 'drops the stored jumps of a question moved to another page when the save keeps them on the old page' do
       option = select.options.first
       store_field_logic(page1, { 'jumps' => [jump(select, :one_of, [option.id], goto: page3)] })
 
