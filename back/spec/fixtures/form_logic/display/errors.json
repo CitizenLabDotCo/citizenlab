@@ -559,6 +559,137 @@
       ],
       "field": "t",
       "expected": "answers"
+    },
+    {
+      "description": "accepts a number question compared with a decimal",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "n",
+          "input_type": "number"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "n",
+              "op": "gte",
+              "value": 18.5
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": null
+    },
+    {
+      "description": "accepts a number question compared with a negative number",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "n",
+          "input_type": "number"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "n",
+              "op": "lt",
+              "value": -3
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": null
+    },
+    {
+      "description": "rejects a comparison on a number question without a number",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "n",
+          "input_type": "number"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "n",
+              "op": "gt"
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "answers"
+    },
+    {
+      "description": "rejects a comparison on a number question with a number as text",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "n",
+          "input_type": "number"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "n",
+              "op": "eq",
+              "value": "18"
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "answers"
+    },
+    {
+      "description": "rejects a comparison on a number question with a list",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "n",
+          "input_type": "number"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "n",
+              "op": "lt",
+              "value": [
+                18
+              ]
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "answers"
     }
   ]
 }

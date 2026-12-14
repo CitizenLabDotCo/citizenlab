@@ -328,5 +328,23 @@ RSpec.describe FormLogic::Validator do
 
       expect(errors_for(page_jump(leaf('score', 'gt', 50)))).to eq({})
     end
+
+    it 'accepts any number for a number question, and only a number' do
+      fields[3] = question('score', 'number')
+      logic = { 'p1' => { 'jumps' => [
+        { 'when' => leaf('score', 'lt', -2.5), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'gte', 0), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'eq', 1_000_000), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'gt', '18'), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'lte'), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'one_of', [18]), 'goto' => 'p3' }
+      ] } }
+
+      expect(errors_for(logic)['p1']).to eq([
+        { error: :invalid_value, path: 'jumps.3.when', value: '18' },
+        { error: :invalid_value, path: 'jumps.4.when', value: nil },
+        { error: :operator_not_supported, path: 'jumps.5.when', value: 'one_of' }
+      ])
+    end
   end
 end
