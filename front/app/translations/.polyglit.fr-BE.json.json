@@ -13944,6 +13944,11 @@
     "verified_at": "2026-12-14T09:31:26.264357Z",
     "verified_by": "Adrien"
   },
+  "app.designSystem.MethodIllustration.documentHighlight": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:33:40.753932Z",
+    "verified_by": "Adrien"
+  },
   "app.designSystem.MethodIllustration.documentText": {
     "state": "verified",
     "verified_at": "2026-12-14T09:31:26.264357Z",
