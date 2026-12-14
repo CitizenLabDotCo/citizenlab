@@ -186,6 +186,24 @@ describe('LogicModal', () => {
       expect(card).toHaveAttribute('data-highlighted');
     });
 
+    it('opens on Show and hide for a question that cannot jump', () => {
+      const withText = [
+        ...form([]).slice(0, 3),
+        makeCustomField({ id: 'notes', input_type: 'text' }),
+        ...form([]).slice(3),
+      ];
+      render(
+        <Harness
+          initial={withText}
+          target={{ pageId: 'p1', questionId: 'notes' }}
+        />
+      );
+
+      expect(
+        screen.getByRole('tab', { name: 'Show and hide (0)' })
+      ).toHaveAttribute('aria-selected', 'true');
+    });
+
     it('adds a condition to a question that has an earlier one', async () => {
       const user = userEvent.setup();
       render(<Harness initial={form([])} target={{ pageId: 'p1' }} />);

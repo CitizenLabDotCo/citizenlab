@@ -65,10 +65,13 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
   const shownFor = (questionId: string | undefined) =>
     shown.filter(({ id }) => id === questionId).map(({ id }) => id);
 
-  // Starts on Show and hide only when that is all the logic there is about
-  // what it was opened from.
+  // Starts on Show and hide for a question that can't carry a jump, or when
+  // that is all the logic there is about what it was opened from.
   const [tab, setTab] = useState<Key>(() => {
     const id = target.questionId;
+    const canJump =
+      !id || jumpSources(fields, target.pageId).some((q) => q.id === id);
+    if (!canJump) return 'showHide';
     const hasJumps = id
       ? openFor(id).some(Boolean)
       : jumps.length > 0 || !!page?.logic.next;
