@@ -40,6 +40,14 @@ describe('answerBlocks', () => {
     ]);
   });
 
+  it('starts a new list after a line of text between items', () => {
+    expect(answerBlocks('- Benches\nIn short, seats.\n- Trees')).toEqual([
+      { kind: 'list', ordered: false, items: ['Benches'] },
+      { kind: 'paragraph', text: 'In short, seats.' },
+      { kind: 'list', ordered: false, items: ['Trees'] },
+    ]);
+  });
+
   it('adds an indented line to the item above it', () => {
     expect(answerBlocks('- Benches\n  by the river')).toEqual([
       { kind: 'list', ordered: false, items: ['Benches by the river'] },

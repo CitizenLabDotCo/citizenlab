@@ -35,9 +35,11 @@ export const answerBlocks = (answer: string): AnswerBlock[] => {
       endParagraph();
       const item = bullet ? bullet[1] : numbered?.[2] ?? '';
       const ordered = !bullet;
-      // Blank lines between items keep one list; text between them ends it.
-      if (last?.kind === 'list' && last.ordered === ordered) {
-        last.items.push(item);
+      // Blank lines between items keep one list; text between them ends it,
+      // as the paragraph it makes is now the last block.
+      const previous = blocks.at(-1);
+      if (previous?.kind === 'list' && previous.ordered === ordered) {
+        previous.items.push(item);
       } else if (numbered) {
         blocks.push({
           kind: 'list',
