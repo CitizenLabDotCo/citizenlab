@@ -9279,6 +9279,16 @@
     "verified_at": "2026-12-14T14:10:18.293914Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmpty": {
+    "state": "verified",
+    "verified_at": "2026-12-14T14:43:01.045229Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.manageEmptyLive": {
+    "state": "verified",
+    "verified_at": "2026-12-14T14:43:01.045229Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.mostlyAgree": {
     "state": "verified",
     "verified_at": "2026-12-14T14:10:18.293914Z",
