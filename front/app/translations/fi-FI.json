@@ -578,7 +578,6 @@
   "app.components.ProjectCard.reaction": "Katso kommentit",
   "app.components.ProjectCard.readTheReport": "Lue raportti",
   "app.components.ProjectCard.reviewDocument": "Tarkista asiakirja",
-  "app.components.ProjectCard.submitAnIssue": "Lähetä kommentti",
   "app.components.ProjectCard.submitYourComment": "Lähetä kommenttisi",
   "app.components.ProjectCard.submitYourIdea": "Lähetä ideasi",
   "app.components.ProjectCard.submitYourInitiative": "Lähetä aloitteesi",
