@@ -36,3 +36,41 @@
   color: var(--gv-text-tertiary);
   cursor: default;
 }
+
+/* The card under the chip: 320 wide (no size token), the dropdown surface.
+   The quote rule's yellow has no token yet (token gap, as in the AI style). */
+.card {
+  --passage-mark: #f2d45c;
+  width: 320px;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  padding: var(--gv-space-12);
+}
+
+.title {
+  composes: uiStrong from '../typography.module.css';
+  margin: 0 0 var(--gv-space-2);
+  color: var(--gv-text-primary);
+}
+
+.meta {
+  composes: small from '../typography.module.css';
+  margin: 0 0 var(--gv-space-8);
+  color: var(--gv-text-tertiary);
+}
+
+/* The quoted words, with a yellow rule as in Tali's card. */
+.passage {
+  composes: ui from '../typography.module.css';
+  margin: 0 0 var(--gv-space-12);
+  padding-inline-start: var(--gv-space-8);
+  border-inline-start: var(--gv-border-width-2) solid var(--passage-mark);
+  color: var(--gv-text-secondary);
+}
+
+.cardActions {
+  display: flex;
+}

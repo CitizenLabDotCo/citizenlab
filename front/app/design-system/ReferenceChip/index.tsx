@@ -1,18 +1,31 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useRef, useState } from 'react';
 
-import Tooltip from '../Tooltip';
+import { mergeProps, useFocusWithin, useHover, useKeyboard } from 'react-aria';
+import { Popover } from 'react-aria-components';
+
+import Button from '../Button';
+import surfaces from '../surfaces.module.css';
+import { TOOLTIP_DELAY } from '../Tooltip';
 import UnstyledButton from '../UnstyledButton';
 
 import styles from './ReferenceChip.module.css';
 import '../tokens.css';
+
+export { default as ReferencePreview } from './ReferencePreview';
+
+// Time to move the pointer from the chip onto its card.
+const CLOSE_DELAY = 200;
 
 type Props = {
   // The source's number in the answer.
   children: number;
   // What a press does, e.g. "Open source 2".
   'aria-label': string;
-  // Shown on hover and focus, e.g. the source's title.
-  tooltip: ReactNode;
+  // What the source is, in a card under the chip on hover and focus: a
+  // ReferencePreview.
+  preview: ReactNode;
+  // The card's button, which does what a press on the chip does.
+  openLabel: string;
   onPress: () => void;
   // The source open on screen.
   isCurrent?: boolean;
@@ -25,11 +38,52 @@ type Props = {
 const ReferenceChip = ({
   children,
   'aria-label': ariaLabel,
-  tooltip,
+  preview,
+  openLabel,
   onPress,
   isCurrent = false,
   deletedReason,
 }: Props) => {
+  // The card is placed against the chip.
+  const chipRef = useRef<HTMLSpanElement>(null);
+  // The card opens and closes a moment after the pointer moves, so it
+  // survives the way from the chip to the card. The pending change lives
+  // across renders without causing one.
+  const timer = useRef<number>();
+  const [isOpen, setIsOpen] = useState(false);
+
+  const openLater = (open: boolean) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(
+      () => setIsOpen(open),
+      open ? TOOLTIP_DELAY : CLOSE_DELAY
+    );
+  };
+  const close = () => {
+    window.clearTimeout(timer.current);
+    setIsOpen(false);
+  };
+  const open = () => {
+    close();
+    onPress();
+  };
+
+  const { hoverProps } = useHover({ onHoverChange: openLater });
+  const { focusWithinProps } = useFocusWithin({
+    onFocusWithinChange: openLater,
+  });
+  const { keyboardProps } = useKeyboard({
+    onKeyDown: (event) => {
+      if (event.key === 'Escape') close();
+      else event.continuePropagation();
+    },
+  });
+  // On the card, the pointer keeps it open.
+  const { hoverProps: cardHoverProps } = useHover({
+    onHoverStart: () => window.clearTimeout(timer.current),
+    onHoverEnd: () => openLater(false),
+  });
+
   if (deletedReason) {
     return (
       <span className={styles.wrapper} data-deleted>
@@ -45,16 +99,37 @@ const ReferenceChip = ({
   }
 
   return (
-    <span className={styles.wrapper} data-current={isCurrent || undefined}>
-      <Tooltip content={tooltip}>
-        <UnstyledButton
-          className={styles.chip}
-          aria-label={ariaLabel}
-          onPress={onPress}
-        >
-          {children}
-        </UnstyledButton>
-      </Tooltip>
+    <span
+      ref={chipRef}
+      className={styles.wrapper}
+      data-current={isCurrent || undefined}
+      {...mergeProps(hoverProps, focusWithinProps, keyboardProps)}
+    >
+      <UnstyledButton
+        className={styles.chip}
+        aria-label={ariaLabel}
+        onPress={open}
+      >
+        {children}
+      </UnstyledButton>
+      <Popover
+        triggerRef={chipRef}
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        isNonModal
+        placement="bottom end"
+        offset={6}
+        className={`${surfaces.dropdown} ${styles.card}`}
+      >
+        <div className={styles.cardBody} {...cardHoverProps}>
+          {preview}
+          <div className={styles.cardActions}>
+            <Button size={28} onPress={open}>
+              {openLabel}
+            </Button>
+          </div>
+        </div>
+      </Popover>
     </span>
   );
 };

@@ -67,14 +67,14 @@ const AnswerInline = ({ text, citations }: Props) => {
                       noun,
                       number,
                     })}
-                    tooltip={
+                    preview={
                       <CitationPreview
                         inputId={inputId}
                         number={number}
                         quote={quotes[inputId]}
-                        noun={noun}
                       />
                     }
+                    openLabel={formatMessage(messages.openCitedInput)}
                     isCurrent={inputId === openInputId}
                     deletedReason={
                       deletedIds.includes(inputId) ? deletedReason : undefined

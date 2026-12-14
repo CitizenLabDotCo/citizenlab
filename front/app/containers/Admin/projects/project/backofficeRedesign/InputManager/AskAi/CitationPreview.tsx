@@ -1,8 +1,13 @@
 import React from 'react';
 
+import { ReferencePreview } from 'design-system/ReferenceChip';
+
+import useIdeaById from 'api/ideas/useIdeaById';
+
 import { useIntl } from 'utils/cl-intl';
 
-import styles from './AskAi.module.css';
+import { CHANNEL_LABELS } from '../channels';
+
 import messages from './messages';
 import useCitedInputTitle from './useCitedInputTitle';
 
@@ -11,26 +16,27 @@ interface Props {
   number: number;
   // The words the answer quotes from the input.
   quote: string | undefined;
-  noun: string;
 }
 
-// What a citation's tooltip says: the cited input and the passage the answer
-// quotes, or else what a press does.
-// The tooltip only renders while open, so the input loads on hover.
-const CitationPreview = ({ inputId, number, quote, noun }: Props) => {
+// What a citation's card says: the cited input, who sent it and how, and
+// the passage the answer quotes. The card only renders while open, so the
+// input loads on hover.
+const CitationPreview = ({ inputId, number, quote }: Props) => {
   const { formatMessage } = useIntl();
   const title = useCitedInputTitle(inputId, number);
+  const { data: input } = useIdeaById(inputId);
+  const attributes = input?.data.attributes;
+  const meta =
+    attributes &&
+    [
+      attributes.author_name ?? formatMessage(messages.anonymousAuthor),
+      formatMessage(messages.likesCount, { count: attributes.likes_count }),
+      attributes.channel && formatMessage(CHANNEL_LABELS[attributes.channel]),
+    ]
+      .filter(Boolean)
+      .join(' · ');
 
-  return (
-    <span className={styles.citationPreview}>
-      {title && <span className={styles.citationTitle}>{title}</span>}
-      <span>
-        {quote
-          ? formatMessage(messages.quotedPassage, { quote })
-          : formatMessage(messages.openThisInput2, { noun })}
-      </span>
-    </span>
-  );
+  return <ReferencePreview title={title} meta={meta} passage={quote} />;
 };
 
 export default CitationPreview;

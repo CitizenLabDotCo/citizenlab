@@ -1,4 +1,6 @@
-import ReferenceChip from '.';
+import React from 'react';
+
+import ReferenceChip, { ReferencePreview } from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -8,7 +10,14 @@ const meta = {
   args: {
     children: 2,
     'aria-label': 'Open source 2',
-    tooltip: 'Widen the pavement on Riverside Park',
+    preview: (
+      <ReferencePreview
+        title="Widen the pavement on Riverside Park"
+        meta="Luc V. · 94 likes · Online"
+        passage="With prams, wheelchairs and shop terraces there is simply not enough room."
+      />
+    ),
+    openLabel: 'Open',
     onPress: () => {},
   },
 } satisfies Meta<typeof ReferenceChip>;

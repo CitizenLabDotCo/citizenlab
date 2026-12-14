@@ -378,10 +378,6 @@ export default defineMessages({
       other {Manage this input}
     }`,
   },
-  quotedPassage: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.quotedPassage',
-    defaultMessage: '“{quote}”',
-  },
   anonymousAuthor: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.anonymousAuthor',
     defaultMessage: 'Anonymous',
@@ -489,13 +485,14 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.addedAllToContext',
     defaultMessage: 'All {countLabel} added to context',
   },
+  // The button in a citation's card.
+  openCitedInput: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.openCitedInput',
+    defaultMessage: 'Open',
+  },
   openCitation2: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.openCitation2',
     defaultMessage: 'Open the {noun} behind this ({number})',
-  },
-  openThisInput2: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.openThisInput2',
-    defaultMessage: 'Open this {noun}',
   },
   disclaimerDetails: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.disclaimerDetails',

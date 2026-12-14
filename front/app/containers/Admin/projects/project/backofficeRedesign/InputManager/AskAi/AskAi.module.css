@@ -331,16 +331,6 @@
   color: var(--gv-text-body);
 }
 
-.citationPreview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gv-space-2);
-}
-
-.citationTitle {
-  composes: uiStrong from '../../../../../../../design-system/typography.module.css';
-}
-
 .sources {
   display: flex;
   flex-direction: column;
