@@ -5,6 +5,7 @@ PATH
       active_model_serializers (~> 0.10.7)
       analytics
       graphql (~> 2.3)
+      idea_custom_fields
       kaminari (~> 1.2)
       multi_tenancy
       rails (~> 7.2)
