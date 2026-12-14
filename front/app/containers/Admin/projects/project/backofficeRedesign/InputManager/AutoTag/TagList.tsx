@@ -26,7 +26,6 @@ interface Props {
   // Inputs of the phase per tag.
   counts: Record<string, number> | undefined;
   total: number | undefined;
-  untaggedCount: number | undefined;
   inputTerm: string;
   filters: ManagerFilters;
   setFilters: SetFilters;
@@ -48,7 +47,6 @@ const TagList = ({
   topics,
   counts,
   total,
-  untaggedCount,
   inputTerm,
   filters,
   setFilters,
@@ -69,7 +67,7 @@ const TagList = ({
   const largest = Math.max(1, ...sorted.map(countOf));
 
   const showTag = (id: string, isCurrent: boolean) =>
-    setFilters({ untagged: false, topics: isCurrent ? [] : [id] });
+    setFilters({ topics: isCurrent ? [] : [id] });
 
   return (
     <>
@@ -81,16 +79,8 @@ const TagList = ({
         <TagFilterRow
           label={formatMessage(messages.allInputsRow, { inputTerm })}
           count={total ?? 0}
-          isCurrent={!filters.untagged && selected.length === 0}
-          onPress={() => setFilters({ untagged: false, topics: [] })}
-        />
-        <TagFilterRow
-          label={formatMessage(messages.untaggedRow, { inputTerm })}
-          count={untaggedCount ?? 0}
-          isCurrent={!!filters.untagged}
-          onPress={() =>
-            setFilters({ untagged: !filters.untagged, topics: [] })
-          }
+          isCurrent={selected.length === 0}
+          onPress={() => setFilters({ topics: [] })}
         />
         {sorted.map((tag) => {
           const name = localize(tag.attributes.full_title_multiloc);
@@ -123,10 +113,7 @@ const TagList = ({
                 isSelected,
                 label: formatMessage(messages.addTagToFilter, { tag: name }),
                 onChange: () =>
-                  setFilters({
-                    untagged: false,
-                    topics: toggled(selected, tag.id),
-                  }),
+                  setFilters({ topics: toggled(selected, tag.id) }),
               }}
               actions={
                 <TagRowMenu

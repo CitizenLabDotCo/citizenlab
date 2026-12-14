@@ -296,8 +296,6 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   author?: string;
   search?: string;
   input_topics?: string[];
-  /** Only inputs without any tag. */
-  without_input_topics?: boolean;
   /** Only inputs with one of these tags of the phase's main analysis. Moderators only. */
   auto_tags?: string[];
   idea_status?: FilterValue;

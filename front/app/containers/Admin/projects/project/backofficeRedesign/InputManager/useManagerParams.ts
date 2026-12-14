@@ -29,8 +29,6 @@ export interface ManagerFilters {
   topics: string[];
   /** Tags of the phase's main analysis. */
   autoTags: string[];
-  /** Only inputs without tags. */
-  untagged?: boolean;
   channels: IdeaChannel[];
   reply?: ReplyFilter;
   /** Only the inputs posted or commented on this week, as the New stats. */
@@ -55,7 +53,6 @@ const NO_REPLACED_FILTERS = {
   status: undefined,
   assignee: undefined,
   topics: undefined,
-  untagged: undefined,
   auto_tags: undefined,
   channel: undefined,
   feedback_needed: undefined,
@@ -83,7 +80,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       assignees: list(search.assignee),
       topics: list(search.topics),
       autoTags: list(search.auto_tags),
-      untagged: search.untagged === true,
       channels: list(search.channel).filter(isChannel),
       reply:
         search.feedback_needed === true
@@ -112,7 +108,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       assignee: filters.assignees,
       input_topics: filters.topics,
       auto_tags: filters.autoTags,
-      without_input_topics: filters.untagged || undefined,
       channels: filters.channels,
       feedback_needed: filters.reply === 'awaiting' || undefined,
       official_feedback: filters.reply === 'replied' || undefined,
@@ -144,9 +139,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       if ('topics' in changes) updates.topics = joined(changes.topics ?? []);
       if ('autoTags' in changes) {
         updates.auto_tags = joined(changes.autoTags ?? []);
-      }
-      if ('untagged' in changes) {
-        updates.untagged = changes.untagged ? 'true' : undefined;
       }
       if ('channels' in changes) {
         updates.channel = joined(changes.channels ?? []);

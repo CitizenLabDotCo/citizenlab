@@ -41,9 +41,8 @@ type Filters = IIdeaQueryParameters<string | string[]>;
 // The project's tags, on the inputs of methods that have them.
 interface ProjectTags {
   tags: IInputTopicData[];
-  // Inputs of the phase per tag, and those without a tag.
+  // Inputs of the phase per tag.
   counts: Record<string, number> | undefined;
-  untaggedCount: number | undefined;
 }
 
 interface Props {
@@ -152,7 +151,6 @@ const AutoTag = ({
               topics={projectTags.tags}
               counts={projectTags.counts}
               total={allCount}
-              untaggedCount={projectTags.untaggedCount}
               inputTerm={inputTerm}
               filters={filters}
               setFilters={setFilters}

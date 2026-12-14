@@ -30,7 +30,6 @@ import { toggled } from '../utils';
 import useAutoTagsCategory from './useAutoTagsCategory';
 import useChannelCategory from './useChannelCategory';
 import useFlagsCategory from './useFlagsCategory';
-import useTagListCategory from './useTagListCategory';
 
 export type FilterCategoryKey =
   | 'phase'
@@ -39,7 +38,6 @@ export type FilterCategoryKey =
   | 'assignee'
   | 'tags'
   | 'autoTags'
-  | 'tagList'
   | 'reply'
   | 'recent'
   | 'signedUp'
@@ -106,11 +104,6 @@ const useFilterCategories = ({
     selected: filters.autoTags,
     onChange: (autoTags) => setFilters({ autoTags }),
     counts: counts?.byAutoTag,
-  });
-  const tagListCategory = useTagListCategory({
-    filters,
-    setFilters,
-    inputTerm: phase.attributes.input_term,
   });
   const flagsCategory = useFlagsCategory({
     filters,
@@ -179,8 +172,7 @@ const useFilterCategories = ({
       selected: filters.topics,
       multiple: true,
       isActive: filters.topics.length > 0,
-      toggle: (value) =>
-        setFilters({ untagged: false, topics: toggled(filters.topics, value) }),
+      toggle: (value) => setFilters({ topics: toggled(filters.topics, value) }),
       clear: () => setFilters({ topics: [] }),
     },
     {
@@ -210,7 +202,6 @@ const useFilterCategories = ({
     },
     ...(flagsCategory ? [{ ...flagsCategory, isSecondary: true }] : []),
     { ...autoTagsCategory, isSecondary: true },
-    tagListCategory,
   ];
 
   // Set by the New stats; only its chip shows.

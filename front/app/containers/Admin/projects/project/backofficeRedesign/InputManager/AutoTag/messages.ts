@@ -178,28 +178,6 @@ export default defineMessages({
       other {All inputs}
     }`,
   },
-  untaggedRow: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.untaggedRow',
-    defaultMessage: `{inputTerm, select,
-      idea {Ideas without tags}
-      option {Options without tags}
-      project {Projects without tags}
-      question {Questions without tags}
-      issue {Issues without tags}
-      contribution {Contributions without tags}
-      proposal {Proposals without tags}
-      initiative {Initiatives without tags}
-      petition {Petitions without tags}
-      comment {Comments without tags}
-      response {Responses without tags}
-      suggestion {Suggestions without tags}
-      topic {Topics without tags}
-      post {Posts without tags}
-      story {Stories without tags}
-      observation {Observations without tags}
-      other {Inputs without tags}
-    }`,
-  },
   addInputsToTag: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.addInputsToTag',
     defaultMessage: `{inputTerm, select,

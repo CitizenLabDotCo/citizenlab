@@ -143,12 +143,6 @@ const InputManager = ({ project, phase }: Props) => {
   const aiPlan = useAiPlan();
   const { data: topics } = useInputTopics(project.id);
   const projectTags = topics?.data ?? [];
-  const hasTags = projectTags.length > 0;
-  const { data: untaggedCounts } = useIdeasFilterCounts(
-    { ...scope, without_input_topics: true },
-    hasTags
-  );
-  const untaggedCount = untaggedCounts?.data.attributes.total;
   const askAi = useAskAi(phase.id);
   const topTag = useTopTag(project.id, counts?.byTopic);
   const foldTimeline = useFoldTimeline();
@@ -216,7 +210,7 @@ const InputManager = ({ project, phase }: Props) => {
   const filteredOn: Record<BatchAttribute, boolean> = {
     status: filters.statuses.length > 0 || filters.reply === 'awaiting',
     assignee: filters.assignees.length > 0,
-    tags: filters.topics.length > 0 || !!filters.untagged,
+    tags: filters.topics.length > 0,
     phases: false,
   };
 
@@ -299,7 +293,6 @@ const InputManager = ({ project, phase }: Props) => {
                 projectTags={{
                   tags: projectTags,
                   counts: counts?.byTopic,
-                  untaggedCount,
                 }}
                 autoTagCounts={counts?.byAutoTag}
                 filters={filters}

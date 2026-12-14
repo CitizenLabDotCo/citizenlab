@@ -26,7 +26,6 @@ export const hasListFilters = (
   filters.assignees.length > 0 ||
   filters.topics.length > 0 ||
   filters.autoTags.length > 0 ||
-  !!filters.untagged ||
   filters.channels.length > 0 ||
   !!filters.reply ||
   !!filters.recent ||
