@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { Box, Spinner } from '@citizenlab/cl2-component-library';
 
@@ -17,12 +17,13 @@ import useOnQuerySuccess from 'hooks/useOnQuerySuccess';
 import { customerAnalyticsEvents, trackEventByName } from 'utils/analytics';
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { getIdeaSource } from 'utils/ideaSource';
+import { useSearch } from 'utils/router';
 
 import { FormValues } from '../Page/types';
 import { convertCustomFieldsToNestedPages } from '../util';
 
 import SurveyPage from './SurveyPage';
-import { getInitialData } from './utils';
+import { getInitialData, parseAnswerParams } from './utils';
 
 const SurveyForm = ({
   projectId,
@@ -46,6 +47,23 @@ const SurveyForm = ({
   // is a no-op), so we accumulate their values here and feed them back as
   // defaultValues on each remount.
   const [accumulatedValues, setAccumulatedValues] = useState<FormValues>({});
+
+  const searchParams = useSearch({ strict: false });
+  // Read once, because the parameters are taken out of the address right after.
+  const [answerParams] = useState(() => ({
+    fieldId: searchParams.answer_field_id,
+    value: searchParams.answer_value,
+  }));
+
+  // A copied address would otherwise give its next reader the same answer.
+  useEffect(() => {
+    if (answerParams.fieldId || answerParams.value) {
+      updateSearchParams({
+        answer_field_id: undefined,
+        answer_value: undefined,
+      });
+    }
+  }, [answerParams]);
 
   const { data: authUser } = useAuthUser();
   const { data: phase } = usePhase(phaseId);
@@ -146,6 +164,11 @@ const SurveyForm = ({
   };
 
   const initialFormData = getInitialData(draftIdea, authUser, phase);
+  const answer = parseAnswerParams(
+    customFields,
+    answerParams.fieldId,
+    answerParams.value
+  );
 
   // The options of a select question are part of this response, so a question
   // with thousands of them keeps the whole form waiting.
@@ -177,7 +200,13 @@ const SurveyForm = ({
             setAccumulatedValues((prev) => ({ ...prev, ...values }))
           }
           phase={phase.data}
-          defaultValues={{ ...initialFormData, ...accumulatedValues }}
+          defaultValues={{
+            ...initialFormData,
+            // The face clicked in the popup or the widget is the resident's latest
+            // choice, so it shows even when a draft holds an earlier one.
+            ...(answer && { [answer.field.key]: answer.value }),
+            ...accumulatedValues,
+          }}
         />
       )}
     </Box>

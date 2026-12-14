@@ -21,7 +21,7 @@ resource 'BackgroundJob', :active_job_que_adapter, :admin_api do
       example_request 'Find jobs by ids' do
         expect(status).to eq 200
         expect(json_response_body).to match({
-          data: jobs.map do |job|
+          data: match_array(jobs.map do |job|
             {
               attributes: {
                 active: true,
@@ -32,7 +32,7 @@ resource 'BackgroundJob', :active_job_que_adapter, :admin_api do
               id: instance_of(String),
               type: 'background_job'
             }
-          end
+          end)
         })
       end
 

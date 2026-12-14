@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { trackEventByName } from 'utils/analytics';
+import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { render, screen, userEvent, waitFor } from 'utils/testUtils/rtl';
 
 import { SEARCHABLE_OPTION_COUNT } from '../constants';
@@ -44,7 +45,7 @@ jest.mock('utils/analytics', () => ({
 
 // No server-side draft for anonymous users — intermediate page submits no-op
 let mockDraftIdeaQuery: {
-  data?: { data: { id?: string } };
+  data?: { data: { id?: string; attributes?: Record<string, unknown> } };
   isLoading: boolean;
   isSuccess: boolean;
   isPlaceholderData: boolean;
@@ -179,9 +180,14 @@ jest.mock(
   () => () => mockCustomFieldsQuery
 );
 
+let mockSearch: Record<string, string> = {};
 jest.mock('utils/router', () => ({
   useLocation: () => ({ pathname: '/projects/my-project/survey' }),
-  useSearch: () => ({}),
+  useSearch: () => mockSearch,
+}));
+
+jest.mock('utils/cl-router/updateSearchParams', () => ({
+  updateSearchParams: jest.fn(),
 }));
 
 jest.mock('utils/permissions/rules/projectPermissions', () => ({
@@ -458,5 +464,98 @@ describe('SurveyForm — survey_started', () => {
       'survey_started',
       expect.objectContaining({ resumed: true })
     );
+  });
+});
+
+describe('SurveyForm — an answer carried by the link', () => {
+  const noDraft = {
+    data: undefined,
+    isLoading: false,
+    isSuccess: true,
+    isPlaceholderData: false,
+    dataUpdatedAt: 1,
+  };
+
+  beforeEach(() => {
+    mockAddIdea.mockClear();
+    jest.mocked(updateSearchParams).mockClear();
+    mockDraftIdeaQuery = noDraft;
+    mockCustomFieldsQuery = {
+      data: [
+        customFields[0],
+        { ...customFields[1], input_type: 'sentiment_linear_scale' },
+        ...customFields.slice(2),
+      ],
+      isLoading: false,
+    };
+    mockSearch = { answer_field_id: 'q1', answer_value: '4' };
+  });
+
+  afterEach(() => {
+    mockSearch = {};
+  });
+
+  it('opens with that answer selected and sends it', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+
+    expect(
+      await screen.findByRole('button', { name: '4 out of 5', pressed: true })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+    await user.type(
+      await screen.findByLabelText(/Question Two/i),
+      'page-2-answer'
+    );
+    await user.click(screen.getByRole('button', { name: /submit/i }));
+
+    await waitFor(() => expect(mockAddIdea).toHaveBeenCalledTimes(1));
+    expect(mockAddIdea).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestBody: expect.objectContaining({ question_one: 4 }),
+      })
+    );
+  });
+
+  it('shows that answer over an earlier one in a saved draft', async () => {
+    mockDraftIdeaQuery = {
+      ...noDraft,
+      data: { data: { id: 'draft-1', attributes: { question_one: 2 } } },
+    };
+
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+
+    expect(
+      await screen.findByRole('button', { name: '4 out of 5', pressed: true })
+    ).toBeInTheDocument();
+  });
+
+  it('takes the answer out of the address', () => {
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+
+    expect(updateSearchParams).toHaveBeenCalledWith({
+      answer_field_id: undefined,
+      answer_value: undefined,
+    });
   });
 });
