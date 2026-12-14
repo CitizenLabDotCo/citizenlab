@@ -15,6 +15,7 @@ import {
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
+import { hasLogic } from 'components/FormBuilder/edit/jumps';
 import {
   FieldValidationErrors,
   ServerFieldErrors,
@@ -97,8 +98,8 @@ const FormBuilderSettings = ({
       : supportsJumps(field, fields, { advancedLogic: false });
 
   const showTabbedSettings = getShowTabbedSettings();
-  const hasLogic = showTabbedSettings && builderConfig.isLogicEnabled;
-  const showTabs = hasLogic && !displayConditionsEnabled;
+  const canHaveLogic = showTabbedSettings && builderConfig.isLogicEnabled;
+  const showTabs = canHaveLogic && !displayConditionsEnabled;
 
   return (
     <Box
@@ -141,9 +142,12 @@ const FormBuilderSettings = ({
           </Box>
         </Box>
       )}
-      {hasLogic && displayConditionsEnabled && (
+      {canHaveLogic && displayConditionsEnabled && (
         <Box display="flex" mb="24px">
-          <ShowLogicButton onClick={onOpenLogic} />
+          <ShowLogicButton
+            hasLogic={hasLogic(fields, field)}
+            onClick={onOpenLogic}
+          />
         </Box>
       )}
       {showTabs && (

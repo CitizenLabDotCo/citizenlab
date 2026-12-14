@@ -222,6 +222,7 @@ export const FormField = memo(
                     action={
                       opensLogic && (
                         <ShowLogicButton
+                          hasLogic
                           onClick={() => actions.onOpenLogic(field.id)}
                         />
                       )

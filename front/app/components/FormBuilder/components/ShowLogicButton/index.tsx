@@ -16,11 +16,13 @@ const Container = styled.div`
 `;
 
 type Props = {
+  // Without logic yet, the button offers to add some.
+  hasLogic: boolean;
   onClick: () => void;
 };
 
 // Opens the logic modal, from a row on the canvas or the settings panel.
-const ShowLogicButton = ({ onClick }: Props) => {
+const ShowLogicButton = ({ hasLogic, onClick }: Props) => {
   const { formatMessage } = useIntl();
 
   return (
@@ -43,7 +45,7 @@ const ShowLogicButton = ({ onClick }: Props) => {
         }}
         data-cy="e2e-show-logic"
       >
-        {formatMessage(messages.showLogic)}
+        {formatMessage(hasLogic ? messages.showLogic : messages.addLogic)}
       </Button>
     </Container>
   );

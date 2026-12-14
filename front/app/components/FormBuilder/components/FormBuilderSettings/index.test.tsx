@@ -194,16 +194,27 @@ describe('FormBuilderSettings logic with advanced survey logic', () => {
 
       expect(screen.queryByText('Logic')).not.toBeInTheDocument();
       expect(screen.getByText('Content settings')).toBeInTheDocument();
-      await userEvent.click(screen.getByRole('button', { name: 'Show logic' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Add logic' }));
       expect(onOpenLogic).toHaveBeenCalled();
     }
   );
+
+  it('shows the logic of a field that has some', () => {
+    const page = makeField('page', {
+      logic: { display: { field: 'q0', op: 'present' } },
+    });
+    renderSettings(page, builderConfig, 'content', [page]);
+
+    expect(
+      screen.getByRole('button', { name: 'Show logic' })
+    ).toBeInTheDocument();
+  });
 
   it('has no logic for the end page', () => {
     renderSettings(makeField('page', { key: 'form_end' }));
 
     expect(
-      screen.queryByRole('button', { name: 'Show logic' })
+      screen.queryByRole('button', { name: /logic/ })
     ).not.toBeInTheDocument();
   });
 });
