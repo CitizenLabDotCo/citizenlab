@@ -73,3 +73,49 @@
 .audience[data-panel-collapsed] {
   padding-left: calc(var(--gv-space-8) + var(--gv-size-32) + var(--gv-space-8));
 }
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}
+
+.period {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gv-space-12);
+}
+
+/* The Insights demographic cards sit two to a row, as in the prototype. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gv-space-16);
+}
+
+.chart {
+  height: 280px;
+}
+
+.resolution {
+  margin-left: auto;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gv-space-16);
+}
+
+/* Sources, language and devices side by side, as in the prototype. */
+.triple {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gv-space-16);
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}

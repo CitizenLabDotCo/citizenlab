@@ -8,8 +8,9 @@ import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
 import Audience from 'containers/Admin/projects/project/backofficeRedesign/Audience';
-import audienceStyles from 'containers/Admin/projects/project/backofficeRedesign/Audience/Audience.module.css';
+import RedesignedDemographics from 'containers/Admin/projects/project/backofficeRedesign/Audience/Demographics';
 import Participants from 'containers/Admin/projects/project/backofficeRedesign/Audience/Participants';
+import RedesignedTraffic from 'containers/Admin/projects/project/backofficeRedesign/Audience/Traffic';
 import ProjectTraffic from 'containers/Admin/projects/project/traffic';
 
 import NavigationTabs, { Tab } from 'components/admin/NavigationTabs';
@@ -71,10 +72,10 @@ const ProjectParticipation = () => {
         return <Participants projectId={projectId} />;
       }
 
-      return (
-        <div className={audienceStyles.panel}>
-          {name === 'demographics' ? <Demographics /> : <ProjectTraffic />}
-        </div>
+      return name === 'demographics' ? (
+        <RedesignedDemographics projectId={projectId} />
+      ) : (
+        <RedesignedTraffic projectId={projectId} />
       );
     };
 

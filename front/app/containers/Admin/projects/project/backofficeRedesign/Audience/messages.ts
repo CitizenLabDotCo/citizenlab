@@ -29,4 +29,8 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Audience.noSearchResults',
     defaultMessage: 'No participants match your search.',
   },
+  resolution: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Audience.resolution',
+    defaultMessage: 'Show by',
+  },
 });
