@@ -75,8 +75,8 @@ const COLUMN_ORDER: ColumnKey[] = [
   'status',
   'assignee',
   'channel',
-  'autoTags',
   'tags',
+  'autoTags',
   'totalVotes',
   'totalPicks',
   'votes',
@@ -98,8 +98,8 @@ const GENERAL_COLUMNS: ColumnKey[] = [
   'status',
   'assignee',
   'channel',
-  'autoTags',
   'tags',
+  'autoTags',
   'likes',
   'dislikes',
   'comments',
@@ -123,10 +123,22 @@ const VOTING_COLUMNS: Record<string, ColumnKey[]> = {
 export const orderColumns = (columns: ColumnKey[]) =>
   COLUMN_ORDER.filter((column) => columns.includes(column));
 
+interface ColumnOptions {
+  isProposals: boolean;
+  // The project has tags, which participants pick when they post.
+  hasTags: boolean;
+  // The AI tagged inputs of the phase.
+  hasAutoTags: boolean;
+}
+
 export const getColumns = (
   phase: IPhaseData | undefined,
-  isProposals: boolean
+  { isProposals, hasTags, hasAutoTags }: ColumnOptions
 ): { available: ColumnKey[]; initial: ColumnKey[] } => {
+  // Once AI tagged inputs of the phase, their auto tags show from the start.
+  const withAutoTags = (columns: ColumnKey[]) =>
+    orderColumns(hasAutoTags ? [...columns, 'autoTags'] : columns);
+
   if (isProposals) {
     const available = orderColumns([
       ...GENERAL_COLUMNS.filter((column) => column !== 'dislikes'),
@@ -135,19 +147,35 @@ export const getColumns = (
     ]);
     return {
       available,
-      initial: ['support', 'status', 'channel', 'comments', 'timeLeft'],
+      initial: withAutoTags([
+        'support',
+        'status',
+        'channel',
+        'comments',
+        'timeLeft',
+      ]),
     };
   }
 
   const votingMethod = phase?.attributes.voting_method;
   const votingColumns = votingMethod ? VOTING_COLUMNS[votingMethod] : [];
 
-  return {
-    available: orderColumns([...GENERAL_COLUMNS, ...votingColumns]),
-    initial: votingMethod
-      ? votingColumns.filter(
+  if (votingMethod) {
+    return {
+      available: orderColumns([...GENERAL_COLUMNS, ...votingColumns]),
+      initial: withAutoTags(
+        votingColumns.filter(
           (column) => column !== 'budget' && column !== 'participants'
         )
-      : ['status', 'channel'],
+      ),
+    };
+  }
+
+  // Ideas show the tags their authors picked, beside the auto tags.
+  return {
+    available: orderColumns(GENERAL_COLUMNS),
+    initial: withAutoTags(
+      hasTags ? ['status', 'channel', 'tags'] : ['status', 'channel']
+    ),
   };
 };

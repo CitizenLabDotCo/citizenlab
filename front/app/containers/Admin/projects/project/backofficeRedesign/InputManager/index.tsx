@@ -38,7 +38,7 @@ import useTopTag from './AskAi/useTopTag';
 import AutoTag from './AutoTag';
 import autoTagMessages from './AutoTag/messages';
 import { BatchAttribute } from './BatchBar/useBatchActions';
-import { ColumnKey, getColumns, orderColumns } from './columns';
+import { ColumnKey, getColumns } from './columns';
 import EditInputModal from './EditInputModal';
 import EmptyState from './EmptyState';
 import FilterChips from './FilterMenu/FilterChips';
@@ -173,19 +173,15 @@ const InputManager = ({ project, phase }: Props) => {
     listedPhaseId === phase.id
       ? phase
       : phases?.data.find((item) => item.id === listedPhaseId);
-  const { available, initial: phaseColumns } = getColumns(
-    listedPhase,
-    isProposals
-  );
-  // Once AI tagged inputs of the phase, their auto tags show from the start.
   const { data: phaseAutoTags } = usePhaseAutoTags({ phaseId: phase.id });
-  const hasAutoTags = hasAutoTaggedInputs(
-    phaseAutoTags?.data ?? [],
-    counts?.byAutoTag
-  );
-  const initial = hasAutoTags
-    ? orderColumns([...phaseColumns, 'autoTags'])
-    : phaseColumns;
+  const { available, initial } = getColumns(listedPhase, {
+    isProposals,
+    hasTags: projectTags.length > 0,
+    hasAutoTags: hasAutoTaggedInputs(
+      phaseAutoTags?.data ?? [],
+      counts?.byAutoTag
+    ),
+  });
   const listedVotingMethod = listedPhase?.attributes.voting_method;
   const { data: leaders, isPlaceholderData: isChangingLeader } = useIdeas(
     {
