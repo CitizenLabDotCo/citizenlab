@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module AdminApi
-  # The Community Monitor survey as `/admin_api/v2` gives it: the sentiment
-  # questions in the order of the survey, with fixed attributes only.
+  # The Community Monitor survey as `/admin_api/v2` gives it: only the
+  # sentiment questions, with fixed attributes.
   class CommunityMonitorSurvey
     QUESTION_TYPE = 'sentiment_linear_scale'
 
@@ -10,10 +10,8 @@ module AdminApi
       @phase = phase
     end
 
-    # @return [Hash, nil] nil when there is no survey: the monitor is off, has
-    #   no phase, or its form has no saved field. A form with no saved field
-    #   gets its default fields with a new id on each read, so it has no
-    #   question that a caller can keep.
+    # @return [Hash, nil] nil without a saved form: its default fields get a
+    #   new id on each read, so a caller cannot keep them.
     def to_h
       return nil unless saved?
 
@@ -48,7 +46,6 @@ module AdminApi
       }
     end
 
-    # The keys of the questions that each Community Monitor starts with.
     def standard_keys
       @standard_keys ||= @phase.pmethod
         .default_fields(CustomForm.new(participation_context: @phase))

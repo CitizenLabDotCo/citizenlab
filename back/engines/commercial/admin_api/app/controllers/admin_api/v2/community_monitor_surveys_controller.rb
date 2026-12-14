@@ -2,8 +2,6 @@
 
 module AdminApi
   module V2
-    # The Community Monitor survey of the tenant of the token, for a linked
-    # service that connects its own data to the questions.
     class CommunityMonitorSurveysController < BaseController
       before_action { verify_caller_kind('compass') }
       before_action { verify_tenant_in_path(params[:tenant_id]) }
