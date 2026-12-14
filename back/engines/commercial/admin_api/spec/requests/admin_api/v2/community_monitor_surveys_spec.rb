@@ -82,6 +82,16 @@ describe AdminApi::V2::CommunityMonitorSurveysController do
       expect(response.parsed_body).to eq('error' => { 'code' => 'tenant_not_linked' })
     end
 
+    it 'refuses a caller that is not a Compass caller' do
+      other = add_service_caller(name: 'otherservice:test', key_id: 'other-1')
+
+      get "/admin_api/v2/tenants/#{tenant.id}/community_monitor/survey",
+        headers: { 'Authorization' => "Bearer #{service_token(other, tenant: tenant.id)}" }
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.parsed_body).to eq('error' => { 'code' => 'tenant_not_linked' })
+    end
+
     it 'refuses a call without a token' do
       get "/admin_api/v2/tenants/#{tenant.id}/community_monitor/survey"
 
