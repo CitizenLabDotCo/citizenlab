@@ -7,13 +7,13 @@ import Button from 'design-system/Button';
 import IconButton from 'design-system/IconButton';
 
 import useAnalysisBackgroundTasks from 'api/analysis_background_tasks/useAnalysisBackgroundTasks';
-import useDeleteAnalysisTag from 'api/analysis_tags/useDeleteAnalysisTag';
 import { IIdeaQueryParameters } from 'api/ideas/types';
 import { IInputTopicData } from 'api/input_topics/types';
 import useDeleteInputTopic from 'api/input_topics/useDeleteInputTopic';
 import useUpdateInputTopic from 'api/input_topics/useUpdateInputTopic';
 import phaseAutoTagsKeys from 'api/phase_auto_tags/keys';
 import { IAutoTagData } from 'api/phase_auto_tags/types';
+import useDeleteAutoTag from 'api/phase_auto_tags/useDeleteAutoTag';
 import useInvalidateAutoTags from 'api/phase_auto_tags/useInvalidateAutoTags';
 import usePhaseAutoTags from 'api/phase_auto_tags/usePhaseAutoTags';
 import { IPhaseData } from 'api/phases/types';
@@ -110,7 +110,7 @@ const AutoTag = ({
 
   const { mutate: deleteTopic } = useDeleteInputTopic();
   const { mutateAsync: updateTopic } = useUpdateInputTopic();
-  const { mutate: deleteAutoTag } = useDeleteAnalysisTag();
+  const { mutate: deleteAutoTag } = useDeleteAutoTag();
   const invalidateAutoTags = useInvalidateAutoTags();
   // Focus goes back here when the status of an "Add inputs" goes.
   const tagListRef = useRef<HTMLDivElement>(null);
@@ -123,9 +123,9 @@ const AutoTag = ({
   const pendingTagDelete = usePendingTagDelete((id, keepalive) =>
     deleteTopic({ projectId, id, keepalive })
   );
-  const pendingAutoTagDelete = usePendingTagDelete((id) => {
+  const pendingAutoTagDelete = usePendingTagDelete((id, keepalive) => {
     if (!analysisId) return;
-    deleteAutoTag({ analysisId, id }, { onSuccess: invalidateAutoTags });
+    deleteAutoTag({ analysisId, id, keepalive });
   });
 
   // A run fills the auto tags as it goes, polled by the background tasks.
