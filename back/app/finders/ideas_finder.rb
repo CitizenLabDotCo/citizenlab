@@ -61,7 +61,7 @@ class IdeasFinder < ApplicationFinder
     return if input_topics.blank?
 
     @records.includes(:input_topics)
-    scope(:with_some_input_topics_and_children, input_topics)
+    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings)
   end
   alias input_topic_condition input_topics_condition
 
@@ -70,7 +70,39 @@ class IdeasFinder < ApplicationFinder
     return if input_topics.blank?
 
     @records.includes(:input_topics)
-    scope(:with_some_input_topics, input_topics)
+    scope(:with_some_input_topics, visible_input_topics.where(id: input_topics), visible_taggings)
+  end
+
+  # The inputs without any tag the user may see.
+  def without_input_topics_condition(value)
+    return if !Utils.to_bool(value)
+
+    where.not(id: visible_taggings.where(input_topic: visible_input_topics).select(:idea_id))
+  end
+
+  # Filtering on an internal tag would give away which ideas have it.
+  def visible_input_topics
+    InputTopicPolicy::Scope.new(current_user, InputTopic).resolve
+  end
+
+  # The inputs with one of these tags, or one of their subtags, set by hand
+  # rather than by Auto-tag.
+  def input_topics_by_people_condition(input_topics)
+    return if input_topics.blank?
+
+    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings.manual)
+  end
+
+  # The inputs with one of these tags, or one of their subtags, set by Auto-tag.
+  def input_topics_by_ai_condition(input_topics)
+    return if input_topics.blank?
+
+    scope(:with_some_input_topics_and_children, input_topics, visible_input_topics, visible_taggings.auto)
+  end
+
+  # Nor on an auto tag, which only moderators see.
+  def visible_taggings
+    IdeasInputTopicPolicy::Scope.new(current_user, IdeasInputTopic).resolve
   end
 
   def phase_condition(phase)
@@ -212,4 +244,3 @@ end
 IdeasFinder.include(IdeaAssignment::Extensions::IdeasFinder)
 IdeasFinder.include(BulkImportIdeas::Extensions::IdeasFinder)
 IdeasFinder.include(FlagInappropriateContent::Extensions::IdeasFinder)
-IdeasFinder.include(Analysis::Extensions::IdeasFinder)

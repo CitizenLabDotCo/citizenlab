@@ -1,26 +1,34 @@
-import { availableMethods, isMethodAllowed, needsTags } from './methods';
+import messages from './messages';
+import {
+  availableMethods,
+  launchErrorMessage,
+  needsTags,
+  runMethod,
+} from './methods';
 
 describe('availableMethods', () => {
-  it('lists the methods in the order of the AI analysis dialog', () => {
+  it('lists the methods in the order of the prototype', () => {
     expect(availableMethods('ideation')).toEqual([
       'nlp_topic',
       'label_classification',
       'few_shot_classification',
-      'platform_topic',
+      'platform_tags',
       'sentiment',
       'controversial',
       'language',
     ]);
   });
 
-  it('offers Platform tags and Controversial only where the inputs have them', () => {
-    expect(availableMethods('native_survey')).toEqual([
-      'nlp_topic',
-      'label_classification',
-      'few_shot_classification',
-      'sentiment',
-      'language',
-    ]);
+  it('offers controversial only where inputs get likes and dislikes', () => {
+    expect(availableMethods('ideation')).toContain('controversial');
+    expect(availableMethods('native_survey')).not.toContain('controversial');
+  });
+});
+
+describe('runMethod', () => {
+  it('runs Platform tags as By label', () => {
+    expect(runMethod('platform_tags')).toBe('label_classification');
+    expect(runMethod('sentiment')).toBe('sentiment');
   });
 });
 
@@ -29,28 +37,29 @@ describe('needsTags', () => {
     expect(needsTags('label_classification')).toBe(true);
     expect(needsTags('few_shot_classification')).toBe(true);
     expect(needsTags('nlp_topic')).toBe(false);
-    expect(needsTags('platform_topic')).toBe(false);
+    expect(needsTags('platform_tags')).toBe(false);
   });
 });
 
-describe('isMethodAllowed', () => {
-  const analysisOnly = { analysis: true, advancedAutotagging: false };
-
-  it('allows By label with AI analysis alone', () => {
-    expect(isMethodAllowed('label_classification', analysisOnly)).toBe(true);
+describe('launchErrorMessage', () => {
+  it('reads the error code on any field', () => {
+    expect(
+      launchErrorMessage({ errors: { base: [{ error: 'already_running' }] } })
+    ).toBe(messages.alreadyRunning);
+    expect(
+      launchErrorMessage({ errors: { topic_ids: [{ error: 'no_examples' }] } })
+    ).toBe(messages.noExamples);
+    expect(
+      launchErrorMessage({ errors: { topic_ids: [{ error: 'name_taken' }] } })
+    ).toBe(messages.nameTakenByOtherMethod);
   });
 
-  it('needs advanced auto-tagging for every other method', () => {
-    expect(isMethodAllowed('nlp_topic', analysisOnly)).toBe(false);
-    expect(isMethodAllowed('few_shot_classification', analysisOnly)).toBe(
-      false
+  it('falls back to a general message', () => {
+    expect(launchErrorMessage(new Error('offline'))).toBe(
+      messages.launchFailed
     );
-    expect(isMethodAllowed('platform_topic', analysisOnly)).toBe(false);
-    expect(
-      isMethodAllowed('sentiment', {
-        analysis: true,
-        advancedAutotagging: true,
-      })
-    ).toBe(true);
+    expect(launchErrorMessage({ errors: { base: [{ error: 'odd' }] } })).toBe(
+      messages.launchFailed
+    );
   });
 });

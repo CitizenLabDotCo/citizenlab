@@ -16,6 +16,7 @@ const renderFilter = (inputCount: number) =>
         idea_status_id: {},
         area_id: {},
         input_topic_id: { topic1: inputCount },
+        public_input_topic_id: { topic1: inputCount },
         total: inputCount,
       }}
     />

@@ -16,7 +16,6 @@ import { capitalize, getFullName } from 'utils/textUtils';
 
 import messages from '../messages';
 import { Option } from '../OptionList';
-import useAutoTagOptions from '../useAutoTagOptions';
 import {
   ALL_PHASES,
   isReplyFilter,
@@ -27,9 +26,10 @@ import { PhaseCounts } from '../usePhaseCounts';
 import usePickerOptions from '../usePickerOptions';
 import { toggled } from '../utils';
 
-import useAutoTagsCategory from './useAutoTagsCategory';
 import useChannelCategory from './useChannelCategory';
 import useFlagsCategory from './useFlagsCategory';
+import useTagListCategory from './useTagListCategory';
+import useTagsCategory from './useTagsCategory';
 
 export type FilterCategoryKey =
   | 'phase'
@@ -38,6 +38,7 @@ export type FilterCategoryKey =
   | 'assignee'
   | 'tags'
   | 'autoTags'
+  | 'tagList'
   | 'reply'
   | 'recent'
   | 'signedUp'
@@ -98,12 +99,25 @@ const useFilterCategories = ({
     onChange: (channels) => setFilters({ channels }),
     counts: counts?.byChannel,
   });
-  const autoTagOptions = useAutoTagOptions(phase.id);
-  const autoTagsCategory = useAutoTagsCategory({
-    options: autoTagOptions,
+  const tagsCategory = useTagsCategory({
+    source: 'people',
+    options: tagOptions,
+    selected: filters.tags,
+    onChange: (tags) => setFilters({ tags }),
+    counts: counts?.byTopicSource?.people,
+  });
+  const autoTagsCategory = useTagsCategory({
+    source: 'ai',
+    options: tagOptions,
     selected: filters.autoTags,
     onChange: (autoTags) => setFilters({ autoTags }),
-    counts: counts?.byAutoTag,
+    counts: counts?.byTopicSource?.ai,
+  });
+  const tagListCategory = useTagListCategory({
+    options: tagOptions,
+    filters,
+    setFilters,
+    inputTerm: phase.attributes.input_term,
   });
   const flagsCategory = useFlagsCategory({
     filters,
@@ -161,20 +175,7 @@ const useFilterCategories = ({
         setFilters({ assignees: toggled(filters.assignees, value) }),
       clear: () => setFilters({ assignees: [] }),
     },
-    {
-      key: 'tags',
-      label: formatMessage(messages.filterTags),
-      icon: 'tag-16',
-      options: tagOptions.map((option) => ({
-        ...option,
-        count: counts?.byTopic[option.value] ?? 0,
-      })),
-      selected: filters.topics,
-      multiple: true,
-      isActive: filters.topics.length > 0,
-      toggle: (value) => setFilters({ topics: toggled(filters.topics, value) }),
-      clear: () => setFilters({ topics: [] }),
-    },
+    tagsCategory,
     {
       key: 'reply',
       label: formatMessage(messages.filterReply),
@@ -202,6 +203,7 @@ const useFilterCategories = ({
     },
     ...(flagsCategory ? [{ ...flagsCategory, isSecondary: true }] : []),
     { ...autoTagsCategory, isSecondary: true },
+    tagListCategory,
   ];
 
   // Set by the New stats; only its chip shows.

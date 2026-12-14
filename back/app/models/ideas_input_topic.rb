@@ -4,11 +4,12 @@
 #
 # Table name: ideas_input_topics
 #
-#  id             :uuid             not null, primary key
-#  idea_id        :uuid             not null
-#  input_topic_id :uuid             not null
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
+#  id                  :uuid             not null, primary key
+#  idea_id             :uuid             not null
+#  input_topic_id      :uuid             not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  auto_tagging_method :string
 #
 # Indexes
 #
@@ -26,6 +27,13 @@ class IdeasInputTopic < ApplicationRecord
   belongs_to :input_topic
 
   validates :input_topic_id, uniqueness: { scope: :idea_id }
+
+  scope :auto, -> { where.not(auto_tagging_method: nil) }
+  scope :manual, -> { where(auto_tagging_method: nil) }
+
+  def auto?
+    auto_tagging_method.present?
+  end
 
   after_create :enfore_clean_topic_hierarchy
 

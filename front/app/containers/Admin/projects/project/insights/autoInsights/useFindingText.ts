@@ -15,7 +15,7 @@ export interface FindingParts {
   unit: AutoInsightsUnit;
   count: number;
   lift: number;
-  tag: string;
+  tag: Multiloc;
   answer: Multiloc;
   question: Multiloc;
 }
@@ -33,7 +33,7 @@ const useFindingText = () => {
     formatMessage(messages.finding, {
       unit,
       terms: capitalizedTerms,
-      tag,
+      tag: localize(tag),
       answer: localize(answer),
       question: localize(question),
       percent: Math.round(Math.abs(changeFromAverage(lift)) * 100),

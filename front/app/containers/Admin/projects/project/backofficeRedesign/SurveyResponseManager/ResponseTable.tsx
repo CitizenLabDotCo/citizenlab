@@ -51,8 +51,6 @@ interface Props {
   onOpen: (responseId: string) => void;
   onLoadMore: () => void;
   isLoadingMore: boolean;
-  // The names of each response's auto tags, by response id.
-  autoTagLabels: Map<string, string[]>;
 }
 
 const ResponseTable = ({
@@ -71,7 +69,6 @@ const ResponseTable = ({
   onOpen,
   onLoadMore,
   isLoadingMore,
-  autoTagLabels,
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
@@ -156,7 +153,11 @@ const ResponseTable = ({
             defaultWidth={TAG_COLUMN_WIDTH}
             showChevron={false}
           >
-            {formatMessage(autoTagMessages.autoTags)}
+            {formatMessage(
+              column === 'autoTags'
+                ? autoTagMessages.autoTags
+                : inputManagerMessages.tagsColumn
+            )}
           </ColumnHeader>
         ))}
         {shownQuestions.map((question) => (
@@ -194,7 +195,6 @@ const ResponseTable = ({
             response={response}
             columns={shownQuestions}
             tagColumns={shownTagColumns}
-            autoTags={autoTagLabels.get(response.id) ?? []}
             active={response.id === openResponseId}
             onOpen={() => onOpen(response.id)}
           />

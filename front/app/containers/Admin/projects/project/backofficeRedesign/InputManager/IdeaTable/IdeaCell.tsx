@@ -23,7 +23,6 @@ import { capitalize } from 'utils/textUtils';
 import ChannelLabel from '../ChannelLabel';
 import { ColumnKey, COLUMNS } from '../columns';
 import messages from '../messages';
-import { topicIds } from '../utils';
 
 import AssigneeMark from './AssigneeMark';
 import TagChips from './TagChips';
@@ -32,20 +31,10 @@ interface Props {
   column: ColumnKey;
   idea: IIdeaData;
   status: IIdeaStatusData | undefined;
-  // Project tag names by tag id, and auto tag names by input id.
-  tagLabels: Map<string, string>;
-  autoTagLabels: Map<string, string[]>;
   leadingVoteCount?: number;
 }
 
-const IdeaCell = ({
-  column,
-  idea,
-  status,
-  tagLabels,
-  autoTagLabels,
-  leadingVoteCount,
-}: Props) => {
+const IdeaCell = ({ column, idea, status, leadingVoteCount }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const locale = useLocale();
@@ -91,11 +80,8 @@ const IdeaCell = ({
       <Cell>
         <TagChips
           label={formatMessage(COLUMNS[column].label)}
-          labels={
-            column === 'autoTags'
-              ? autoTagLabels.get(idea.id) ?? []
-              : topicIds(idea).flatMap((id) => tagLabels.get(id) ?? [])
-          }
+          idea={idea}
+          source={column === 'autoTags' ? 'ai' : 'people'}
         />
       </Cell>
     );
@@ -117,7 +103,11 @@ const IdeaCell = ({
   const values: Record<
     Exclude<
       ColumnKey,
-      'totalVotes' | 'totalPicks' | 'channel' | 'tags' | 'autoTags'
+      | 'totalVotes'
+      | 'totalPicks'
+      | 'channel'
+      | 'tags'
+      | 'autoTags'
     >,
     ReactNode
   > = {

@@ -12,6 +12,7 @@ const NO_FILTERS: ManagerFilters = {
   statuses: [],
   assignees: [],
   topics: [],
+  tags: [],
   autoTags: [],
   channels: [],
   phase: 'phase-1',
@@ -80,6 +81,7 @@ describe('responseResultsFilters', () => {
         {
           ...NO_FILTERS,
           channels: ['paper', 'phone'],
+          topics: ['safety'],
           autoTags: ['parks'],
           likelySpam: true,
           ids: ['response-1'],
@@ -89,7 +91,9 @@ describe('responseResultsFilters', () => {
     ).toEqual({
       search: 'bench',
       channels: ['paper', 'phone'],
-      auto_tags: ['parks'],
+      input_topics: ['safety'],
+      input_topics_by_people: undefined,
+      input_topics_by_ai: ['parks'],
       likely_spam: true,
       ideas: ['response-1'],
     });
@@ -101,7 +105,9 @@ describe('responseResultsFilters', () => {
     ).toEqual({
       search: undefined,
       channels: ['paper'],
-      auto_tags: undefined,
+      input_topics: undefined,
+      input_topics_by_people: undefined,
+      input_topics_by_ai: undefined,
       likely_spam: undefined,
       ideas: undefined,
     });

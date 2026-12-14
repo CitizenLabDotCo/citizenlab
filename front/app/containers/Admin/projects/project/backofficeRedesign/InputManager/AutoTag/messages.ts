@@ -1,27 +1,6 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  progress2: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.progress2',
-    defaultMessage: '{method} · Tagging…',
-  },
-  runFailed: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.runFailed',
-    defaultMessage: 'Auto-tag stopped. The tags made so far are kept.',
-  },
-  platformName: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.platformName',
-    defaultMessage: 'Platform tags',
-  },
-  noOwnTags2: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noOwnTags2',
-    defaultMessage:
-      'You have no tags of your own yet. Go back, add a tag in Tags: By label, then add it by hand to at least 3 {nouns} under Auto tags in their side panel.',
-  },
-  addAutoTag: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.addAutoTag',
-    defaultMessage: 'Add auto tag',
-  },
   autoTag: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTag',
     defaultMessage: 'Auto-tag',
@@ -34,6 +13,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagsCount',
     defaultMessage: '{count, plural, one {# tag} other {# tags}}',
   },
+  progress: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.progress',
+    defaultMessage: '{method} · Tagging {count}…',
+  },
   nlpTopicName: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nlpTopicName',
     defaultMessage: 'Fully automated',
@@ -45,6 +28,10 @@ export default defineMessages({
   exampleName: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.exampleName',
     defaultMessage: 'By example',
+  },
+  noActiveFilters: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noActiveFilters',
+    defaultMessage: 'No active filters',
   },
   howToTag: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.howToTag',
@@ -90,10 +77,27 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.cancel',
     defaultMessage: 'Cancel',
   },
-  noAnalysis2: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noAnalysis2',
+  alreadyRunning: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.alreadyRunning',
+    defaultMessage: 'Auto-tagging is already running. Wait until it is done.',
+  },
+  noExamples: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noExamples',
     defaultMessage:
-      'Auto-tag needs a question with written answers to read. This phase has none.',
+      'Tag a few inputs yourself with each picked tag first, as examples.',
+  },
+  nameTakenByOtherMethod: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nameTakenByOtherMethod',
+    defaultMessage:
+      'One of the picked tags has the same name as a tag Auto-tag made with another method, so By label and By example cannot use it.',
+  },
+  noInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noInputs',
+    defaultMessage: 'There are no inputs to tag.',
+  },
+  noAnalysis: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noAnalysis',
+    defaultMessage: 'The form has no question the computer can read.',
   },
   launchFailed: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.launchFailed',
@@ -102,15 +106,6 @@ export default defineMessages({
   autoTags: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTags',
     defaultMessage: 'Auto tags',
-  },
-  addInputsFailed: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.addInputsFailed',
-    defaultMessage: 'Could not add the tag. Please try again.',
-  },
-  methodNotInPlan: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.methodNotInPlan',
-    defaultMessage:
-      'This method is not in your plan. Ask your Government Success Manager to add it.',
   },
   autoTagLocked: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTagLocked',
@@ -187,6 +182,94 @@ export default defineMessages({
       other {All inputs}
     }`,
   },
+  untaggedRow: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.untaggedRow',
+    defaultMessage: `{inputTerm, select,
+      idea {Ideas without tags}
+      option {Options without tags}
+      project {Projects without tags}
+      question {Questions without tags}
+      issue {Issues without tags}
+      contribution {Contributions without tags}
+      proposal {Proposals without tags}
+      initiative {Initiatives without tags}
+      petition {Petitions without tags}
+      comment {Comments without tags}
+      response {Responses without tags}
+      suggestion {Suggestions without tags}
+      topic {Topics without tags}
+      post {Posts without tags}
+      story {Stories without tags}
+      observation {Observations without tags}
+      other {Inputs without tags}
+    }`,
+  },
+  untaggedCount: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.untaggedCount',
+    defaultMessage: `{inputTerm, select,
+      idea {{count, plural, one {# idea without tags} other {# ideas without tags}}}
+      option {{count, plural, one {# option without tags} other {# options without tags}}}
+      project {{count, plural, one {# project without tags} other {# projects without tags}}}
+      question {{count, plural, one {# question without tags} other {# questions without tags}}}
+      issue {{count, plural, one {# issue without tags} other {# issues without tags}}}
+      contribution {{count, plural, one {# contribution without tags} other {# contributions without tags}}}
+      proposal {{count, plural, one {# proposal without tags} other {# proposals without tags}}}
+      initiative {{count, plural, one {# initiative without tags} other {# initiatives without tags}}}
+      petition {{count, plural, one {# petition without tags} other {# petitions without tags}}}
+      comment {{count, plural, one {# comment without tags} other {# comments without tags}}}
+      response {{count, plural, one {# response without tags} other {# responses without tags}}}
+      suggestion {{count, plural, one {# suggestion without tags} other {# suggestions without tags}}}
+      topic {{count, plural, one {# topic without tags} other {# topics without tags}}}
+      post {{count, plural, one {# post without tags} other {# posts without tags}}}
+      story {{count, plural, one {# story without tags} other {# stories without tags}}}
+      observation {{count, plural, one {# observation without tags} other {# observations without tags}}}
+      other {{count, plural, one {# input without tags} other {# inputs without tags}}}
+    }`,
+  },
+  tagNewInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagNewInputs',
+    defaultMessage: `{inputTerm, select,
+      idea {Tag new ideas}
+      option {Tag new options}
+      project {Tag new projects}
+      question {Tag new questions}
+      issue {Tag new issues}
+      contribution {Tag new contributions}
+      proposal {Tag new proposals}
+      initiative {Tag new initiatives}
+      petition {Tag new petitions}
+      comment {Tag new comments}
+      response {Tag new responses}
+      suggestion {Tag new suggestions}
+      topic {Tag new topics}
+      post {Tag new posts}
+      story {Tag new stories}
+      observation {Tag new observations}
+      other {Tag new inputs}
+    }`,
+  },
+  runStopped: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.runStopped',
+    defaultMessage: `{inputTerm, select,
+      idea {Auto-tag stopped after {done} of {total, plural, one {# idea} other {# ideas}}. The tags made so far are kept.}
+      option {Auto-tag stopped after {done} of {total, plural, one {# option} other {# options}}. The tags made so far are kept.}
+      project {Auto-tag stopped after {done} of {total, plural, one {# project} other {# projects}}. The tags made so far are kept.}
+      question {Auto-tag stopped after {done} of {total, plural, one {# question} other {# questions}}. The tags made so far are kept.}
+      issue {Auto-tag stopped after {done} of {total, plural, one {# issue} other {# issues}}. The tags made so far are kept.}
+      contribution {Auto-tag stopped after {done} of {total, plural, one {# contribution} other {# contributions}}. The tags made so far are kept.}
+      proposal {Auto-tag stopped after {done} of {total, plural, one {# proposal} other {# proposals}}. The tags made so far are kept.}
+      initiative {Auto-tag stopped after {done} of {total, plural, one {# initiative} other {# initiatives}}. The tags made so far are kept.}
+      petition {Auto-tag stopped after {done} of {total, plural, one {# petition} other {# petitions}}. The tags made so far are kept.}
+      comment {Auto-tag stopped after {done} of {total, plural, one {# comment} other {# comments}}. The tags made so far are kept.}
+      response {Auto-tag stopped after {done} of {total, plural, one {# response} other {# responses}}. The tags made so far are kept.}
+      suggestion {Auto-tag stopped after {done} of {total, plural, one {# suggestion} other {# suggestions}}. The tags made so far are kept.}
+      topic {Auto-tag stopped after {done} of {total, plural, one {# topic} other {# topics}}. The tags made so far are kept.}
+      post {Auto-tag stopped after {done} of {total, plural, one {# post} other {# posts}}. The tags made so far are kept.}
+      story {Auto-tag stopped after {done} of {total, plural, one {# story} other {# stories}}. The tags made so far are kept.}
+      observation {Auto-tag stopped after {done} of {total, plural, one {# observation} other {# observations}}. The tags made so far are kept.}
+      other {Auto-tag stopped after {done} of {total, plural, one {# input} other {# inputs}}. The tags made so far are kept.}
+    }`,
+  },
   addInputsToTag: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.addInputsToTag',
     defaultMessage: `{inputTerm, select,
@@ -222,10 +305,38 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagsList',
     defaultMessage: 'Tags',
   },
+  showToResidents: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.showToResidents',
+    defaultMessage: 'Show to residents',
+  },
+  hideFromResidents: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.hideFromResidents',
+    defaultMessage: 'Hide from residents',
+  },
   modalDescription2: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.modalDescription2',
     defaultMessage:
       'Auto-tags are automatically derived by the computer. You can change or remove them at all times.',
+  },
+  whatToTag2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.whatToTag2',
+    defaultMessage: 'What {nouns} do you want to tag?',
+  },
+  allInputs2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.allInputs2',
+    defaultMessage: 'All {nouns} ({count})',
+  },
+  filteredInputs3: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.filteredInputs3',
+    defaultMessage: 'Use current filters ({count})',
+  },
+  selectedInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.selectedInputs',
+    defaultMessage: 'Selected {nouns} ({count})',
+  },
+  noFiltersReason: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noFiltersReason',
+    defaultMessage: 'Filter the list first to tag only a part of the {nouns}',
   },
   nlpTopicDescription2: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.nlpTopicDescription2',
@@ -264,6 +375,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.platformDescription',
     defaultMessage:
       'Assign the existing platform tags that the author picked when posting',
+  },
+  platformNoTags: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.platformNoTags',
+    defaultMessage: 'This project has no tags yet',
   },
   sentimentDescription2: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.sentimentDescription2',
@@ -311,6 +426,11 @@ export default defineMessages({
   tooFewExamples: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tooFewExamples',
     defaultMessage: 'Add this tag to at least 3 {nouns} by hand first',
+  },
+  noOwnTags: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.noOwnTags',
+    defaultMessage:
+      'You have no tags of your own yet. Go back, add a tag in the Tags card and assign it to 3 {nouns}.',
   },
   pickATag: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.pickATag',

@@ -2,8 +2,15 @@
 
 class InputTopicPolicy < ApplicationPolicy
   class Scope < ApplicationPolicy::Scope
+    # Everyone sees the public tags; moderators also see their projects' internal ones.
     def resolve
-      scope.all
+      return scope.all if active? && admin?
+
+      public_tags = scope.publicly_visible
+      return public_tags if !active?
+
+      moderated_projects = UserRoleService.new.moderatable_projects(user)
+      public_tags.or(scope.where(project: moderated_projects))
     end
   end
 
@@ -24,13 +31,14 @@ class InputTopicPolicy < ApplicationPolicy
   end
 
   def show?
-    true
+    record.publicly_visible? || can_moderate?(record.project)
   end
 
   def permitted_attributes_for_create
     [
       :icon,
       :parent_id,
+      :internal,
       { title_multiloc: CL2_SUPPORTED_LOCALES },
       { description_multiloc: CL2_SUPPORTED_LOCALES }
     ]

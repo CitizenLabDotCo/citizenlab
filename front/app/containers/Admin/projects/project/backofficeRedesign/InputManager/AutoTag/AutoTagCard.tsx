@@ -6,17 +6,21 @@ import Disclosure from 'design-system/Disclosure';
 import InlineStatus from 'design-system/InlineStatus';
 import ProgressBar from 'design-system/ProgressBar';
 
+import { IAutoTagRunData, isRunning } from 'api/auto_tag_runs/types';
+
 import { useIntl } from 'utils/cl-intl';
 
-import { AutoTaggingTask, isActive } from './autoTaggingTask';
 import messages from './messages';
 import { RUN_NAMES } from './methods';
 
 interface Props {
-  // The latest auto-tagging of the phase's main analysis.
-  task: AutoTaggingTask | undefined;
-  // The tags listed in the card.
+  run: IAutoTagRunData | null | undefined;
+  countLabel: (count: number) => string;
+  inputTerm: string;
+  // The project's tags.
   tagsCount: number;
+  // Inputs of the phase without a tag.
+  untaggedCount: number | undefined;
   isExpanded: boolean;
   onExpandedChange: (isExpanded: boolean) => void;
   // Opens the Auto-tag modal.
@@ -30,13 +34,16 @@ interface Props {
 }
 
 /**
- * The tags: the card opens their list, on every plan. Auto-tag starts from
- * the list. The card shows how a run is going, and a run that failed says so
- * under the header.
+ * The project's tags: the card opens their list, on every plan. Auto-tag
+ * starts from the list. The card shows how a run is going, and a run that
+ * stopped, or inputs without tags, say so under the header.
  */
 const AutoTagCard = ({
-  task,
+  run,
+  countLabel,
+  inputTerm,
   tagsCount,
+  untaggedCount,
   isExpanded,
   onExpandedChange,
   onOpen,
@@ -46,33 +53,46 @@ const AutoTagCard = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const title = formatMessage(messages.tagsCardTitle);
-  const method = task?.attributes.auto_tagging_method;
 
-  // Nothing to launch while a run runs.
-  if (task && isActive(task)) {
+  // No second run while one runs: the server has no lock.
+  if (run && isRunning(run)) {
     return (
       <Disclosure header="static" title={title} actions={<AiLoader />}>
         <ProgressBar
-          label={formatMessage(messages.progress2, {
-            method:
-              method && method !== 'custom'
-                ? formatMessage(RUN_NAMES[method])
-                : formatMessage(messages.autoTag),
+          label={formatMessage(messages.progress, {
+            method: formatMessage(
+              RUN_NAMES[run.attributes.auto_tagging_method]
+            ),
+            count: countLabel(run.attributes.inputs_count),
           })}
-          value={task.attributes.progress ?? 0}
+          value={run.attributes.progress ?? 0}
         />
       </Disclosure>
     );
   }
 
   const canRun = !isLocked && !disabledReason;
-  const notice =
-    canRun && task?.attributes.state === 'failed' ? (
-      <InlineStatus
-        message={formatMessage(messages.runFailed)}
-        action={{ label: formatMessage(messages.tryAgain), onPress: onOpen }}
-      />
-    ) : undefined;
+  const notice = !canRun ? undefined : run?.attributes.status === 'failed' ? (
+    <InlineStatus
+      message={formatMessage(messages.runStopped, {
+        inputTerm,
+        done: run.attributes.done_count ?? 0,
+        total: run.attributes.inputs_count,
+      })}
+      action={{ label: formatMessage(messages.tryAgain), onPress: onOpen }}
+    />
+  ) : tagsCount > 0 && !!untaggedCount ? (
+    <InlineStatus
+      message={formatMessage(messages.untaggedCount, {
+        inputTerm,
+        count: untaggedCount,
+      })}
+      action={{
+        label: formatMessage(messages.tagNewInputs, { inputTerm }),
+        onPress: onOpen,
+      }}
+    />
+  ) : undefined;
 
   // No tags yet: the card is the way to Auto-tag.
   if (tagsCount === 0) {
@@ -84,7 +104,6 @@ const AutoTagCard = ({
         actionTone={isLocked ? undefined : 'ai'}
         onPress={onOpen}
         disabledReason={disabledReason}
-        notice={notice}
       />
     );
   }
@@ -94,7 +113,7 @@ const AutoTagCard = ({
       title={title}
       summary={
         <Badge
-          icon={task?.attributes.state === 'succeeded' ? 'check-14' : undefined}
+          icon={run?.attributes.status === 'succeeded' ? 'check-14' : undefined}
         >
           {formatMessage(messages.tagsCount, { count: tagsCount })}
         </Badge>

@@ -528,7 +528,10 @@ const phasesSearchSchema = yup.object({
   search: yup.string().optional(),
   status: yup.string().optional(),
   topics: yup.string().optional(),
-  // Comma-separated ids of tags of the phase's main analysis.
+  // Only inputs without tags.
+  untagged: yup.boolean().optional(),
+  // Comma-separated tag ids, set by hand (tags) or by Auto-tag (auto_tags).
+  tags: yup.string().optional(),
   auto_tags: yup.string().optional(),
   channel: yup.string().optional(),
   assignee: yup.string().optional(),

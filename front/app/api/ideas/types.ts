@@ -131,6 +131,9 @@ export interface IIdeaData {
     edited_by_manager_at?: string | null;
     /** Only sent to moderators of the input's project. */
     likely_spam?: boolean;
+    /** The tags of `input_topics` that AI put on the input. Only sent to
+     * moderators of the input's project. */
+    auto_topic_ids?: string[];
     /** The reasons it is likely spam that no manager dismissed. Only sent to
      * moderators of the input's project. */
     spam_reasons?: SpamReason[];
@@ -296,8 +299,12 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   author?: string;
   search?: string;
   input_topics?: string[];
-  /** Only inputs with one of these tags of the phase's main analysis. Moderators only. */
-  auto_tags?: string[];
+  /** Only inputs without any tag. */
+  without_input_topics?: boolean;
+  /** Only inputs with one of these tags (or a subtag) set by hand, not by Auto-tag. */
+  input_topics_by_people?: string[];
+  /** Only inputs with one of these tags (or a subtag) set by Auto-tag. Moderators only. */
+  input_topics_by_ai?: string[];
   idea_status?: FilterValue;
   custom_field_answers?: Record<string, string[]>;
   publication_status?: IdeaPublicationStatus;

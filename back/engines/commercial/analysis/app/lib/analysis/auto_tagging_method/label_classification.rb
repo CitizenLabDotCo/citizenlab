@@ -14,6 +14,7 @@ module Analysis
       # We exclude the inputs that are already assigned to any of the target tags
       inputs_associated_with_target_tags = Tagging.where(tag_id: task.tags_ids).select(:input_id)
       inputs = filtered_inputs.where.not(id: inputs_associated_with_target_tags)
+      done!(filtered_inputs.where(id: inputs_associated_with_target_tags).pluck(:id))
 
       total_inputs = inputs.size
       processed_inputs = 0

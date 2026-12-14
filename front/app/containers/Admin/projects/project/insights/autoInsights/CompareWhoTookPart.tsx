@@ -100,7 +100,7 @@ const CompareWhoTookPart = ({ phase, comparison }: Props) => {
             {tags.map((tag) => (
               <tr key={tag.id}>
                 <th scope="row" className={styles.tag}>
-                  {tag.name}
+                  {localize(tag.title_multiloc)}
                 </th>
                 {bins.map((bin) => {
                   const key = cellKey(tag.id, bin.id);
@@ -111,7 +111,7 @@ const CompareWhoTookPart = ({ phase, comparison }: Props) => {
                     unit,
                     count: cell.count,
                     lift: cell.lift,
-                    tag: tag.name,
+                    tag: tag.title_multiloc,
                     answer: bin.answer_multiloc,
                     question: custom_field.title_multiloc,
                   });

@@ -93,8 +93,13 @@ module Export
       end
 
       # The participant's own download: what we recorded about them is for
-      # managers' exports only.
+      # managers' exports only, and it leaves out the internal tags and the auto tags.
       def generate_input_sheet(workbook, input)
+        manual_topic_ids = input.ideas_input_topics.manual.select(:input_topic_id)
+        ActiveRecord::Associations::Preloader.new(
+          records: [input], associations: :input_topics, scope: InputTopic.publicly_visible.where(id: manual_topic_ids)
+        ).call
+
         generate_sheet(workbook, [input], input.creation_phase, redacted_field_keys: ParticipationLocation::EXPORT_COLUMNS.keys + ParticipationDevice::EXPORT_COLUMNS.keys)
       end
 

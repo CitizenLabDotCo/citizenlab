@@ -85,6 +85,33 @@ resource 'InputTopics' do
       expect(response_data.dig(1, :id)).to eq @input_topics[2].id # 2 ideas
       expect(response_data.dig(2, :id)).to eq @input_topics[0].id # 3 ideas
     end
+
+    context 'with internal topics' do
+      let(:public_parent) { @input_topics[0] }
+      let!(:internal_topic) { create(:input_topic, project: project, internal: true) }
+      let!(:child_of_internal) { create(:input_topic, project: project, parent: internal_topic) }
+      let!(:internal_child) { create(:input_topic, project: project, parent: public_parent, internal: true) }
+
+      example 'List only the public topics to a resident', document: false do
+        header_token_for create(:user)
+        do_request
+
+        assert_status(200)
+        expect(response_data.pluck(:id)).to match_array @input_topics.map(&:id)
+        parent_data = response_data.find { |topic| topic[:id] == public_parent.id }
+        expect(parent_data.dig(:attributes, :children_count)).to eq 0
+        expect(parent_data.dig(:relationships, :children, :data)).to eq []
+      end
+
+      example 'List the internal topics too to a moderator of the project', document: false do
+        header_token_for create(:project_moderator, projects: [project])
+        do_request
+
+        assert_status(200)
+        expect(response_data.pluck(:id)).to include(internal_topic.id, child_of_internal.id, internal_child.id)
+        expect(response_data.find { |topic| topic[:id] == internal_topic.id }.dig(:attributes, :internal)).to be true
+      end
+    end
   end
 
   # Shallow route - no project_id needed
@@ -96,6 +123,22 @@ resource 'InputTopics' do
       assert_status(200)
       expect(response_data[:id]).to eq id
       expect(response_data.dig(:relationships, :project, :data, :id)).to eq project.id
+    end
+
+    context 'when the topic is internal' do
+      let(:input_topic) { create(:input_topic, project: project, internal: true) }
+
+      example '[error] Get an internal topic as a resident', document: false do
+        header_token_for create(:user)
+        do_request
+        assert_status(401)
+      end
+
+      example 'Get an internal topic as a moderator of the project', document: false do
+        header_token_for create(:project_moderator, projects: [project])
+        do_request
+        assert_status(200)
+      end
     end
   end
 
@@ -145,6 +188,7 @@ resource 'InputTopics' do
         parameter :title_multiloc, 'The title of the input topic, as a multiloc string'
         parameter :description_multiloc, 'The description of the input topic, as a multiloc string'
         parameter :icon, 'A single emoji'
+        parameter :internal, 'Whether only the moderators of the project see the topic. Children of an internal topic are hidden from others too.'
       end
       ValidationErrorHelper.new.error_fields(self, InputTopic)
 
@@ -152,11 +196,13 @@ resource 'InputTopics' do
       let(:id) { input_topic.id }
       let(:title_multiloc) { { 'en' => 'Updated title' } }
       let(:description_multiloc) { { 'en' => 'Updated description' } }
+      let(:internal) { true }
 
       example_request 'Update an input topic' do
         assert_status(200)
         expect(response_data.dig(:attributes, :title_multiloc).stringify_keys).to match title_multiloc
         expect(response_data.dig(:attributes, :description_multiloc).stringify_keys).to match description_multiloc
+        expect(response_data.dig(:attributes, :internal)).to be true
       end
     end
 

@@ -6,14 +6,16 @@ class WebApi::V1::InputTopicsController < ApplicationController
   skip_before_action :authenticate_user, only: %i[index show]
 
   def index
-    input_topics = policy_scope(InputTopic, policy_scope_class: InputTopicPolicy::Scope)
-      .where(project: @project)
+    visible_topics = policy_scope(InputTopic, policy_scope_class: InputTopicPolicy::Scope)
+    input_topics = visible_topics.where(project: @project)
 
     input_topics = input_topics.where(parent_id: params[:parent_id]) if params.key?(:parent_id)
     input_topics = input_topics.where(depth: params[:depth]) if params.key?(:depth)
 
-    # Get filtered ideas for ideas_count sorting
-    filter_ideas = policy_scope(Idea).where(project: @project)
+    # Get filtered ideas for ideas_count sorting. The tags of survey responses
+    # are staff data, so they don't count: the order would give them away.
+    filter_ideas = policy_scope(Idea).where(project: @project).publicly_visible
+    counted_taggings = policy_scope(IdeasInputTopic)
 
     input_topics =
       case params[:sort]
@@ -21,9 +23,9 @@ class WebApi::V1::InputTopicsController < ApplicationController
         # Return tree structure - roots first, ordered by lft
         input_topics.order(:lft)
       when 'ideas_count'
-        input_topics.order_ideas_count(filter_ideas)
+        input_topics.order_ideas_count(filter_ideas, counted_topics: visible_topics, counted_taggings:)
       when '-ideas_count'
-        input_topics.order_ideas_count(filter_ideas, direction: :desc)
+        input_topics.order_ideas_count(filter_ideas, direction: :desc, counted_topics: visible_topics, counted_taggings:)
       else
         raise ApiError.new(:unsupported_sort_parameter, status: 400)
       end

@@ -16,6 +16,7 @@ module Analysis
         .each.with_index do |input, _i|
         score = controversy_score(input)
         find_or_create_tagging!(input_id: input.id, tag_id: tag.id) if score > THRESHOLD
+        done!(input.id)
       end
     rescue StandardError => e
       raise AutoTaggingFailedError, e

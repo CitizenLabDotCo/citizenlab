@@ -34,7 +34,8 @@ class SideFxInputTopicService
   private
 
   # When deleting a subtopic, reassign its ideas to the parent topic
-  # but only if the idea has no sibling subtopics assigned
+  # but only if the idea has no sibling subtopics assigned. The parent tagging
+  # keeps whether Auto-tag set the subtopic's.
   def reassign_subtopic_ideas_to_parent(input_topic)
     parent_topic = input_topic.parent
     return if parent_topic.blank?
@@ -48,7 +49,11 @@ class SideFxInputTopicService
 
       # Assign to parent topic if not already assigned
       unless idea.input_topics.exists?(id: parent_topic.id)
-        idea.ideas_input_topics.create!(input_topic: parent_topic)
+        # The subtopic's tagging goes first: while it is there, a tagging on its
+        # parent removes itself (IdeasInputTopic#enfore_clean_topic_hierarchy).
+        tagging = idea.ideas_input_topics.find_by(input_topic: input_topic)
+        tagging.destroy!
+        idea.ideas_input_topics.create!(input_topic: parent_topic, auto_tagging_method: tagging.auto_tagging_method)
       end
     end
   end

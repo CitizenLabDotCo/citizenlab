@@ -58,6 +58,11 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.inputTagsSaveFailed',
     defaultMessage: 'The tags could not be saved. Please try again.',
   },
+  surveyTagsIntro: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputTags.surveyTagsIntro',
+    defaultMessage:
+      'Create and manage the tags that managers use to sort the responses in this project. Respondents never see them.',
+  },
   back: {
     id: 'app.containers.Admin.projects.project.backFromInputTags',
     defaultMessage: 'Back to phase setup',

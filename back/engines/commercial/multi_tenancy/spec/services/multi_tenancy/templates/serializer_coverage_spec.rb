@@ -129,6 +129,7 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
       analysis: %w[
         Analysis::AdditionalCustomField
         Analysis::Analysis
+        Analysis::AutoTagRun
         Analysis::BackgroundTask
         Analysis::Chat
         Analysis::CommentsSummary

@@ -10,6 +10,7 @@ import { IUpdatedPhaseProperties, ParticipationMethod } from 'api/phases/types';
 import AttachmentsCard from 'containers/Admin/projects/_shared/components/AttachmentsCard';
 import PanelHeading from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelHeading';
 import usePhaseFileAttachments from 'containers/Admin/projects/_shared/usePhaseFileAttachments';
+import InputTagsCard from 'containers/Admin/projects/project/backofficeRedesign/InputTags/InputTagsCard';
 import { PhaseDates as Dates } from 'containers/Admin/projects/project/phaseSetup/components/PhaseDatePicker';
 import { isSurveyMethod } from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/components/SurveyMethodChoices';
 import phaseSetupMessages from 'containers/Admin/projects/project/phaseSetup/messages';
@@ -175,6 +176,13 @@ const BuildFields = ({
               onAddQuestions={() => setSurveySetupOpened(true)}
             />
           )}
+
+          {/* Managers tag a survey's responses with the project's tags. */}
+          {surveyOptionsShown &&
+            participationMethod === 'native_survey' &&
+            phaseId && (
+              <InputTagsCard projectId={projectId} inputTerm="response" />
+            )}
 
           <MethodSection
             projectId={projectId}

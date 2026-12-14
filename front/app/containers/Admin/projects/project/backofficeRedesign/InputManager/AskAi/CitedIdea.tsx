@@ -4,6 +4,7 @@ import { SourcePassage, SourceProperties } from 'design-system/SourceViewer';
 import Spinner from 'design-system/Spinner';
 
 import useIdeaById from 'api/ideas/useIdeaById';
+import useInputTopics from 'api/input_topics/useInputTopics';
 import useUserById from 'api/users/useUserById';
 
 import useLocale from 'hooks/useLocale';
@@ -18,8 +19,8 @@ import { getFullName, htmlToPlainText } from 'utils/textUtils';
 import autoTagMessages from '../AutoTag/messages';
 import ChannelLabel from '../ChannelLabel';
 import managerMessages from '../messages';
-import useAutoTagLabels from '../useAutoTagLabels';
 import usePickerOptions from '../usePickerOptions';
+import { autoTopicIds } from '../utils';
 
 import styles from './AskAi.module.css';
 import messages from './messages';
@@ -27,8 +28,6 @@ import messages from './messages';
 interface Props {
   ideaId: string;
   projectId: string;
-  // The phase whose main analysis holds the auto tags.
-  phaseId: string;
   type: ManagerType;
   // The words the answer quotes from the idea, marked in its text.
   quote: string | undefined;
@@ -36,13 +35,13 @@ interface Props {
 
 // An idea an answer cites, to read next to the answer: what it says, and
 // where it is in the manager's work.
-const CitedIdea = ({ ideaId, projectId, phaseId, type, quote }: Props) => {
+const CitedIdea = ({ ideaId, projectId, type, quote }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const locale = useLocale();
   const { data: idea } = useIdeaById(ideaId);
   const { statusOptions } = usePickerOptions(type, projectId);
-  const autoTags = useAutoTagLabels(phaseId, [ideaId]).get(ideaId) ?? [];
+  const { data: topics } = useInputTopics(projectId);
   const { data: assignee } = useUserById(
     idea?.data.relationships.assignee?.data?.id
   );
@@ -51,6 +50,10 @@ const CitedIdea = ({ ideaId, projectId, phaseId, type, quote }: Props) => {
 
   const { attributes, relationships } = idea.data;
   const statusId = relationships.idea_status.data?.id;
+  const autoTagIds = autoTopicIds(idea.data);
+  const autoTags = (topics?.data ?? [])
+    .filter((topic) => autoTagIds.includes(topic.id))
+    .map((topic) => localize(topic.attributes.title_multiloc));
   const meta = [
     attributes.author_name ?? formatMessage(messages.anonymousAuthor),
     attributes.published_at &&
@@ -92,7 +95,10 @@ const CitedIdea = ({ ideaId, projectId, phaseId, type, quote }: Props) => {
           {
             label: formatMessage(autoTagMessages.autoTags),
             value: autoTags.length > 0 ? autoTags.join(', ') : null,
-            emptyLabel: formatMessage(autoTagMessages.noAutoTags),
+            emptyLabel:
+              autoTagIds.length === 0
+                ? formatMessage(autoTagMessages.noAutoTags)
+                : undefined,
           },
         ]}
       />
