@@ -7,10 +7,11 @@ import { IProjectData } from 'api/projects/types';
 import { trackUrlChange } from 'utils/analytics';
 import { updateSearchParamsSilently } from 'utils/cl-router/updateSearchParamsSilently';
 
-// Puts the publication status the project had when the page opened in the
-// URL, so Intercom can show a different product tour for each status.
-// Publishing while the page stays open leaves the URL as it was, so no tour
-// pops up right after the click.
+// Puts the project's publication status in the URL, so Intercom can show a
+// different product tour for each status. The URL always holds the current
+// status, so a reload or a Back never shows an old one. Intercom is only asked
+// to check it for the status the page opened with: after publishing, the new
+// status waits for the next visit, so no tour pops up right after the click.
 const useStatusInUrl = (project: IProjectData) => {
   const router = useRouter();
   const { publication_status } = project.attributes;
@@ -27,19 +28,21 @@ const useStatusInUrl = (project: IProjectData) => {
     const projectPage = `/projects/${opened.projectId}/project-page`;
 
     const setStatus = () => {
-      if (!window.location.pathname.endsWith(projectPage)) return;
+      // The router keeps a trailing slash, so both forms are this page.
+      const pathname = window.location.pathname.replace(/\/$/, '');
+      if (!pathname.endsWith(projectPage)) return;
 
       const changed = updateSearchParamsSilently({
-        project_status: opened.status,
+        project_status: publication_status,
       });
-      if (changed) trackUrlChange();
+      if (changed && publication_status === opened.status) trackUrlChange();
     };
 
     setStatus();
     // The router drops the param on each navigation, such as its redirect
     // to this page or a change to another search param.
     return router.subscribe('onResolved', setStatus);
-  }, [opened, router]);
+  }, [opened, publication_status, router]);
 };
 
 export default useStatusInUrl;

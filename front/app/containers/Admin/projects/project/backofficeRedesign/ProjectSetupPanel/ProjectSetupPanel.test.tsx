@@ -129,14 +129,38 @@ describe('ProjectSetupPanel status in the URL', () => {
     expect(resolvedListeners.size).toBe(0);
   });
 
-  it('keeps the URL when the project is published while the page is open', () => {
+  it('updates the URL without telling the support widget when the project is published while the page is open', () => {
     const { rerender } = render(
       <ProjectSetupPanel project={project('p1', 'draft')} />
     );
     rerender(<ProjectSetupPanel project={project('p1', 'published')} />);
 
-    expect(status()).toBe('draft');
+    expect(status()).toBe('published');
     expect(trackUrlChange).toHaveBeenCalledTimes(1);
+
+    routerNavigates('/en/admin/projects/p1/project-page?groups_failed=1');
+
+    expect(status()).toBe('published');
+    expect(trackUrlChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('replaces an old status in the URL, e.g. after a reload', () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/en/admin/projects/p1/project-page?project_status=draft'
+    );
+    render(<ProjectSetupPanel project={project('p1', 'published')} />);
+
+    expect(status()).toBe('published');
+    expect(trackUrlChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('accepts the project page with a trailing slash', () => {
+    window.history.replaceState(null, '', '/en/admin/projects/p1/project-page/');
+    render(<ProjectSetupPanel project={project('p1', 'draft')} />);
+
+    expect(status()).toBe('draft');
   });
 
   it('updates the URL when another project opens', () => {
