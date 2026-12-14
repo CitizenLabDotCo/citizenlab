@@ -17,6 +17,9 @@ import useEvents from 'api/events/useEvents';
 import { exportEventAttendees } from 'api/events/util';
 
 import useLocalize from 'hooks/useLocalize';
+import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
+
+import ProjectEvents from 'containers/Admin/projects/project/backofficeRedesign/SectionPages/ProjectEvents';
 
 import attendanceMessages from 'components/admin/EventAttendance/messages';
 import { List, Row, HeadRow } from 'components/admin/ResourceList';
@@ -43,7 +46,7 @@ const StyledList = styled(List)`
   margin-top: 30px;
 `;
 
-const AdminProjectEventsIndex = () => {
+const LegacyProjectEvents = () => {
   const { projectId } = useParams({
     from: '/$locale/admin/projects/$projectId/events',
   });
@@ -210,6 +213,19 @@ const AdminProjectEventsIndex = () => {
         </ListWrapper>
       </Box>
     </Box>
+  );
+};
+
+const AdminProjectEventsIndex = () => {
+  const { projectId } = useParams({
+    from: '/$locale/admin/projects/$projectId/events',
+  });
+  const redesigned = useProjectBackofficeRedesign();
+
+  return redesigned ? (
+    <ProjectEvents projectId={projectId} />
+  ) : (
+    <LegacyProjectEvents />
   );
 };
 
