@@ -118,6 +118,7 @@ const AddToSpaceModal = ({ spaceId, addableNodes, opened, onClose }: Props) => {
               onChange={(option) => {
                 setNodeType(option.value);
                 setSelectedId(null);
+                setErrorMessage(null);
               }}
             />
           </Box>
@@ -131,7 +132,10 @@ const AddToSpaceModal = ({ spaceId, addableNodes, opened, onClose }: Props) => {
                   ? messages.projectsPlaceholder
                   : messages.foldersPlaceholder
               )}
-              onChange={(option) => setSelectedId(option.value ?? null)}
+              onChange={(option) => {
+                setSelectedId(option.value ?? null);
+                setErrorMessage(null);
+              }}
               disabled={candidateOptions.length === 0}
             />
           </Box>

@@ -47,6 +47,11 @@ const addableNodes = [
     title_multiloc: { en: 'Root project' },
   },
   {
+    id: 'other-project',
+    type: 'project',
+    title_multiloc: { en: 'Other project' },
+  },
+  {
     id: 'root-folder',
     type: 'folder',
     title_multiloc: { en: 'Root folder' },
@@ -123,6 +128,32 @@ describe('AddToSpaceModal', () => {
 
     expect(screen.getByText(FOLDER_RULE_TEXT)).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('clears the error when another item is selected', async () => {
+    mockOutcome = { error: folderRuleError };
+    await addRootProject();
+    expect(screen.getByText(FOLDER_RULE_TEXT)).toBeInTheDocument();
+
+    await userEvent.selectOptions(
+      screen.getAllByTestId('select')[1],
+      'Other project'
+    );
+
+    expect(screen.queryByText(FOLDER_RULE_TEXT)).not.toBeInTheDocument();
+  });
+
+  it('clears the error when the type is changed', async () => {
+    mockOutcome = { error: folderRuleError };
+    await addRootProject();
+    expect(screen.getByText(FOLDER_RULE_TEXT)).toBeInTheDocument();
+
+    await userEvent.selectOptions(
+      screen.getAllByTestId('select')[0],
+      'Folder'
+    );
+
+    expect(screen.queryByText(FOLDER_RULE_TEXT)).not.toBeInTheDocument();
   });
 
   it('shows a generic message for any other error', async () => {
