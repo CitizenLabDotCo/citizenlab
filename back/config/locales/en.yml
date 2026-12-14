@@ -227,7 +227,7 @@ en:
         project:
           title: What is your project?
         issue:
-          title: What is your comment?
+          title1: What is your issue?
         option:
           title: What is your option?
         proposal:

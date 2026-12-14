@@ -100,6 +100,8 @@ class CustomField < ApplicationRecord
   PAGE_LAYOUTS = %w[default map].freeze
   QUESTION_CATEGORIES = %w[quality_of_life service_delivery governance_and_trust other].freeze
   LINEAR_SCALE_MAX_RANGE = (2..11)
+  # An English value edited in place is not re-translated, so a reworded title gets a new key.
+  MAIN_CONTENT_TITLE_KEYS = { 'issue' => 'title1' }.freeze
 
   validates :resource_type, presence: true, inclusion: { in: FIELDABLE_TYPES }
   validates(
@@ -317,7 +319,8 @@ class CustomField < ApplicationRecord
   # Special behaviour for the title page
   def title_multiloc
     if code == 'title_page'
-      key = "custom_forms.categories.main_content.#{input_term}.title"
+      leaf = MAIN_CONTENT_TITLE_KEYS.fetch(input_term, 'title')
+      key = "custom_forms.categories.main_content.#{input_term}.#{leaf}"
       MultilocService.new.i18n_to_multiloc key
     else
       super
