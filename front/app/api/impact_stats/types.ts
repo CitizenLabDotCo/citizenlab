@@ -1,11 +1,5 @@
 import { InputStatusCode } from 'api/idea_statuses/types';
 
-import { Keys } from 'utils/cl-react-query/types';
-
-import impactStatsKeys from './keys';
-
-export type ImpactStatsKeys = Keys<typeof impactStatsKeys>;
-
 export type ImpactStatsScope =
   | { scope_type: 'platform' }
   | { scope_type: 'project' | 'folder' | 'space'; scope_id: string };

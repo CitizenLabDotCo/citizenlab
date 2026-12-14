@@ -1,11 +1,22 @@
 import { useQueries } from '@tanstack/react-query';
 
+import fetcher from 'utils/cl-react-query/fetcher';
 import { NO_PLACEHOLDER_DATA } from 'utils/cl-react-query/queryClient';
 
 import impactStatsKeys from './keys';
-import { IImpactStatsAttributes, ImpactStatsScope } from './types';
-import { fetchImpactStats } from './useImpactStats';
+import {
+  IImpactStats,
+  IImpactStatsAttributes,
+  ImpactStatsScope,
+} from './types';
 import { getRefetchDelay } from './utils';
+
+const fetchImpactStats = (scope: ImpactStatsScope) =>
+  fetcher<IImpactStats>({
+    path: '/impact_stats',
+    action: 'get',
+    queryParams: scope,
+  });
 
 // The figures of several scopes at once, in the order of the scopes asked for. A scope whose
 // figures are loading, failed or not found gives undefined. No placeholder: the figures of
