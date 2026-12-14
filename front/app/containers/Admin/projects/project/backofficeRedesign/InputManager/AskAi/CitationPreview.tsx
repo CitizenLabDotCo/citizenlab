@@ -30,7 +30,9 @@ const CitationPreview = ({ inputId, number, quote }: Props) => {
     attributes &&
     [
       attributes.author_name ?? formatMessage(messages.anonymousAuthor),
-      formatMessage(messages.likesCount, { count: attributes.likes_count }),
+      // Survey responses are not public, so they have no likes.
+      attributes.supports_public_visibility &&
+        formatMessage(messages.likesCount, { count: attributes.likes_count }),
       attributes.channel && formatMessage(CHANNEL_LABELS[attributes.channel]),
     ]
       .filter(Boolean)
