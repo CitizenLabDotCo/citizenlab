@@ -125,10 +125,27 @@ describe('HtmlBlock component with Impact stats variables', () => {
     });
   };
 
+  // Folder description layouts store their root as a plain div.
+  const folderLayout = (html: string) => ({
+    ROOT: node({
+      type: 'div',
+      nodes: ['HTML'],
+      isCanvas: true,
+      displayName: 'div',
+    }),
+    HTML: node({
+      type: { resolvedName: 'HtmlBlockMultiloc' },
+      props: { html: { en: html } },
+      parent: 'ROOT',
+      displayName: 'HtmlBlockMultiloc',
+    }),
+  });
+
   const textBefore = randomString();
   const textAfter = randomString();
   let projectId = '';
   let projectSlug = '';
+  let folderId: string | undefined;
 
   beforeEach(() => {
     cy.apiCreateProject({
@@ -141,37 +158,90 @@ describe('HtmlBlock component with Impact stats variables', () => {
       cy.apiUpdateProjectPageLayout(
         projectId,
         htmlBlockLayout(
-          `<p>${textBefore} {{gv:participants}} {{gv:unknown_figure}} ${textAfter}</p>`
+          `<p>${textBefore} {{gv:participants}} {{gv:page.participants}} {{gv:project:${projectId}.ideas}} {{gv:unknown_figure}} ${textAfter}</p>`
         )
       );
     });
-    cy.intercept('GET', '**/web_api/v1/impact_stats*', {
-      body: {
-        data: {
-          type: 'impact_stats',
-          attributes: {
-            participants: 42,
-            inputs_by_status: {},
-            calculated_at: '2026-12-14T10:00:00.000Z',
-            refreshing: false,
+    // This project gets its own figures, so the text shows which scope each variable asked
+    // for, and that it named the right project.
+    cy.intercept('GET', '**/web_api/v1/impact_stats*', (request) => {
+      const forProject =
+        request.query.scope_type === 'project' &&
+        request.query.scope_id === projectId;
+      request.reply({
+        body: {
+          data: {
+            type: 'impact_stats',
+            attributes: {
+              participants: forProject ? 7 : 42,
+              ideas: forProject ? 5 : 99,
+              inputs_by_status: {},
+              calculated_at: '2026-12-14T10:00:00.000Z',
+              refreshing: false,
+            },
           },
         },
-      },
+      });
     }).as('impactStats');
   });
 
   afterEach(() => {
     cy.apiRemoveProject(projectId);
+    if (folderId) {
+      cy.apiRemoveFolder(folderId);
+      folderId = undefined;
+    }
   });
 
-  it('shows the figure in place of its variable', () => {
+  it("shows the platform's, the page's and a named project's figures", () => {
     stubImpactStatsFeature(true);
     cy.visit(`/projects/${projectSlug}`);
 
     cy.get('.e2e-html-block').should(
       'contain.text',
-      `${textBefore} 42 {{gv:unknown_figure}} ${textAfter}`
+      `${textBefore} 42 7 5 {{gv:unknown_figure}} ${textAfter}`
     );
+  });
+
+  it("shows the folder's figures on its page", () => {
+    stubImpactStatsFeature(true);
+    cy.apiCreateFolder({ title: randomString() }).then((response) => {
+      const id = response.body.data.id;
+      folderId = id;
+      cy.intercept('GET', '**/web_api/v1/impact_stats*', (request) => {
+        if (
+          request.query.scope_type !== 'folder' ||
+          request.query.scope_id !== id
+        ) {
+          return;
+        }
+        request.reply({
+          body: {
+            data: {
+              type: 'impact_stats',
+              attributes: {
+                participants: 3,
+                inputs_by_status: {},
+                calculated_at: '2026-12-14T10:00:00.000Z',
+                refreshing: false,
+              },
+            },
+          },
+        });
+      });
+      cy.apiUpdateFolderLayout(
+        id,
+        folderLayout(
+          `<p>${textBefore} {{gv:page.participants}} ${textAfter}</p>`
+        )
+      );
+      cy.visit(`/folders/${response.body.data.attributes.slug}`);
+
+      cy.get('.e2e-html-block').should(
+        'contain.text',
+        `${textBefore} 3 ${textAfter}`
+      );
+    });
   });
 
   it('still shows the block, without the figure, when Impact stats are off', () => {
@@ -190,8 +260,13 @@ describe('HtmlBlock component with Impact stats variables', () => {
     cy.get('[data-cy="e2e-html-block-variables-off"]').should('be.visible');
 
     cy.get('[data-cy="e2e-html-block-variables-link"]').click();
+    // The modal's content is taller than its scroll area, so check a line inside it.
     cy.get('[data-cy="e2e-html-block-variables-modal"]')
-      .should('be.visible')
-      .and('contain.text', '{{gv:inputs_with_official_response}}');
+      .contains('{{gv:page.participants}}')
+      .should('be.visible');
+    cy.get('[data-cy="e2e-html-block-variables-modal"]').should(
+      'contain.text',
+      '{{gv:inputs_with_official_response}}'
+    );
   });
 });

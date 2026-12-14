@@ -36,10 +36,51 @@ export default defineMessages({
     defaultMessage:
       "Write a variable anywhere in the text of your HTML to show one of the platform's live figures in its place. For example: {example}",
   },
-  variablesNoteScope: {
-    id: 'app.containers.admin.content_builder.html_block.variables_note_scope',
+  variablesNoteVisible: {
+    id: 'app.containers.admin.content_builder.html_block.variables_note_visible',
     defaultMessage:
-      'The figures count the whole platform, whatever page the block is on, and only the projects every visitor can see in the project lists.',
+      'Only projects every visitor can see are counted. A variable for a draft project, or for one not everyone can see, shows nothing.',
+  },
+  variablesScopesTitle: {
+    id: 'app.containers.admin.content_builder.html_block.variables_scopes_title',
+    defaultMessage: 'What the figures count',
+  },
+  variablesScopesIntro: {
+    id: 'app.containers.admin.content_builder.html_block.variables_scopes_intro',
+    defaultMessage:
+      "Write the scope between gv: and the figure's name, followed by a dot. Without a scope, the figure is the whole platform's.",
+  },
+  variablesScopePlatform: {
+    id: 'app.containers.admin.content_builder.html_block.variables_scope_platform',
+    defaultMessage: 'The whole platform, on any page.',
+  },
+  variablesScopePage: {
+    id: 'app.containers.admin.content_builder.html_block.variables_scope_page',
+    defaultMessage:
+      "The project or folder this page belongs to: a project's description page, one of its own pages, or a folder's description page. On other pages, such as the homepage, it shows nothing.",
+  },
+  variablesScopeProject: {
+    id: 'app.containers.admin.content_builder.html_block.variables_scope_project',
+    defaultMessage:
+      "One project, on any page. The id is the long code in the address of the project's admin pages.",
+  },
+  variablesScopeFolder: {
+    id: 'app.containers.admin.content_builder.html_block.variables_scope_folder',
+    defaultMessage:
+      "One folder, on any page. The id is the long code in the address of the folder's admin pages.",
+  },
+  variablesScopeSpace: {
+    id: 'app.containers.admin.content_builder.html_block.variables_scope_space',
+    defaultMessage:
+      "One space, on any page. The id is the long code in the address of the space's admin pages.",
+  },
+  variablesFiguresTitle: {
+    id: 'app.containers.admin.content_builder.html_block.variables_figures_title',
+    defaultMessage: 'Figures',
+  },
+  variablesFiguresIntro: {
+    id: 'app.containers.admin.content_builder.html_block.variables_figures_intro',
+    defaultMessage: 'Each figure can be written with any of the scopes above.',
   },
   variablesNoteFreshness: {
     id: 'app.containers.admin.content_builder.html_block.variables_note_freshness',

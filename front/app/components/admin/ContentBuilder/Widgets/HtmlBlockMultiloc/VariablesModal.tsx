@@ -1,17 +1,13 @@
 import React from 'react';
 
-import {
-  Box,
-  Text,
-  colors,
-  useBreakpoint,
-} from '@citizenlab/cl2-component-library';
+import { Box, Text, useBreakpoint } from '@citizenlab/cl2-component-library';
 import { MessageDescriptor } from 'react-intl';
 
 import Modal from 'components/UI/Modal';
 
 import { useIntl } from 'utils/cl-intl';
 
+import CodeRow from './CodeRow';
 import messages from './messages';
 import { Variable, VARIABLE_NAMES } from './variables';
 
@@ -32,8 +28,29 @@ const DESCRIPTIONS: Record<Variable, MessageDescriptor> = {
   inputs_with_official_response: messages.variableInputsWithOfficialResponse,
 };
 
+// The same figure in each scope, as the admin would write it.
+const SCOPES = [
+  { code: '{{gv:participants}}', description: messages.variablesScopePlatform },
+  {
+    code: '{{gv:page.participants}}',
+    description: messages.variablesScopePage,
+  },
+  {
+    code: '{{gv:project:<id>.participants}}',
+    description: messages.variablesScopeProject,
+  },
+  {
+    code: '{{gv:folder:<id>.participants}}',
+    description: messages.variablesScopeFolder,
+  },
+  {
+    code: '{{gv:space:<id>.participants}}',
+    description: messages.variablesScopeSpace,
+  },
+];
+
 const NOTES = [
-  messages.variablesNoteScope,
+  messages.variablesNoteVisible,
   messages.variablesNoteFreshness,
   messages.variablesNoteTextOnly,
   messages.variablesNoteTypo,
@@ -71,21 +88,33 @@ const VariablesModal = ({ opened, close }: Props) => {
             </Text>
           ))}
         </Box>
+        <Text fontWeight="bold" mb="4px">
+          {formatMessage(messages.variablesScopesTitle)}
+        </Text>
+        <Text mt="0px" fontSize="s">
+          {formatMessage(messages.variablesScopesIntro)}
+        </Text>
+        <Box mb="24px">
+          {SCOPES.map(({ code, description }) => (
+            <CodeRow
+              key={code}
+              code={code}
+              description={formatMessage(description)}
+            />
+          ))}
+        </Box>
+        <Text fontWeight="bold" mb="4px">
+          {formatMessage(messages.variablesFiguresTitle)}
+        </Text>
+        <Text mt="0px" fontSize="s">
+          {formatMessage(messages.variablesFiguresIntro)}
+        </Text>
         {VARIABLE_NAMES.map((name) => (
-          <Box
+          <CodeRow
             key={name}
-            display="flex"
-            gap="16px"
-            py="8px"
-            borderTop={`1px solid ${colors.divider}`}
-          >
-            <Box flex="0 0 45%">
-              <code>{`{{gv:${name}}}`}</code>
-            </Box>
-            <Text m="0px" fontSize="s" color="textSecondary">
-              {formatMessage(DESCRIPTIONS[name])}
-            </Text>
-          </Box>
+            code={`{{gv:${name}}}`}
+            description={formatMessage(DESCRIPTIONS[name])}
+          />
         ))}
       </Box>
     </Modal>

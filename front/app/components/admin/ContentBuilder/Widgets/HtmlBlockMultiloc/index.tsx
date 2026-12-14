@@ -5,8 +5,7 @@ import { useNode } from '@craftjs/core';
 import styled from 'styled-components';
 import { Multiloc } from 'typings';
 
-import { ImpactStatsScope } from 'api/impact_stats/types';
-import useImpactStats from 'api/impact_stats/useImpactStats';
+import useImpactStatsForScopes from 'api/impact_stats/useImpactStatsForScopes';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocalize from 'hooks/useLocalize';
@@ -23,7 +22,14 @@ import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import { useLocation } from 'utils/router';
 
 import messages from './messages';
-import { fillVariables, hasVariables } from './variables';
+import usePageScope from './usePageScope';
+import {
+  ScopeRef,
+  fillVariables,
+  hasVariables,
+  toImpactStatsScope,
+  variableScopeRefs,
+} from './variables';
 import VariablesModal from './VariablesModal';
 
 interface Props {
@@ -52,20 +58,30 @@ const StyledBox = styled(Box)`
   }
 `;
 
-// The variables always show the whole platform's figures, whatever page the block is on.
-const PLATFORM: ImpactStatsScope = { scope_type: 'platform' };
-
 const HtmlBlockMultiloc = ({ html }: Props) => {
   const localize = useLocalize();
   const { formatNumber } = useIntl();
   const { pathname } = useLocation();
   const impactStatsEnabled = useFeatureFlag({ name: 'impact_stats' });
+  const pageScope = usePageScope();
   const localizedHtml = localize(html);
-  // The block renders at once: a variable stays empty until its figure arrives.
-  const { data: figures } = useImpactStats({
-    scope: PLATFORM,
-    enabled: impactStatsEnabled && hasVariables(localizedHtml),
+  // One request per scope the variables name. A scope with nothing to ask for (a "page."
+  // variable on a page with no project or folder) is left out, so its variables stay empty.
+  const targets = variableScopeRefs(localizedHtml).flatMap((ref) => {
+    const scope = toImpactStatsScope(ref, pageScope);
+    return scope ? [{ ref, scope }] : [];
   });
+  // The block renders at once: a variable stays empty until its figures arrive.
+  const figures = useImpactStatsForScopes({
+    scopes: targets.map(({ scope }) => scope),
+    enabled: impactStatsEnabled,
+  });
+  const figuresFor = (ref: ScopeRef) => {
+    // Figures fetched before the feature was switched off stay in the query cache.
+    if (!impactStatsEnabled) return undefined;
+    const index = targets.findIndex((target) => target.ref === ref);
+    return index === -1 ? undefined : figures[index];
+  };
   // The homepage builder is matched by its whole admin section, which is wider than
   // HOMEPAGE_BUILDER_PATH. Narrowing it would change where the block is editable.
   const enabled =
@@ -83,11 +99,7 @@ const HtmlBlockMultiloc = ({ html }: Props) => {
     >
       <div
         dangerouslySetInnerHTML={{
-          __html: fillVariables(
-            localizedHtml,
-            impactStatsEnabled ? figures?.data.attributes : undefined,
-            formatNumber
-          ),
+          __html: fillVariables(localizedHtml, figuresFor, formatNumber),
         }}
       />
     </ContentWrapper>

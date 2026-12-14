@@ -1,12 +1,13 @@
 import {
   IImpactStatsAttributes,
   ImpactStatsCount,
+  ImpactStatsScope,
 } from 'api/impact_stats/types';
 
 export type Variable = ImpactStatsCount | 'inputs_accepted';
 
-// The Impact stats figures an admin can show in an HTML block, as {{gv:<name>}}. A Record,
-// so a count added to the endpoint's type but not here does not compile.
+// The Impact stats figures an admin can show in an HTML block. A Record, so a count added to
+// the endpoint's type but not here does not compile.
 const VARIABLES: Record<Variable, (figures: IImpactStatsAttributes) => number> =
   {
     participants: (figures) => figures.participants,
@@ -26,26 +27,69 @@ const VARIABLES: Record<Variable, (figures: IImpactStatsAttributes) => number> =
     inputs_accepted: (figures) => figures.inputs_by_status.accepted ?? 0,
   };
 
+// What a variable counts, as written before its figure's name:
+// - nothing: the whole platform, {{gv:participants}};
+// - "page.": the project or folder whose page the block is on, {{gv:page.participants}};
+// - "project:<id>.", "folder:<id>." or "space:<id>.": that one, on any page.
 // \s also matches the non-breaking space the sanitiser leaves for &nbsp;.
-const VARIABLE = /\{\{\s*gv:([a-z_]+)\s*\}\}/g;
+const VARIABLE =
+  /\{\{\s*gv:(?:(page|(?:project|folder|space):[0-9a-f-]{36})\.)?([a-z_]+)\s*\}\}/g;
+
+// The scope as written: 'platform', 'page', or 'project:<id>' and its kin.
+export type ScopeRef = string;
+
+const PLATFORM_REF = 'platform';
 
 const isVariable = (name: string): name is Variable =>
   Object.prototype.hasOwnProperty.call(VARIABLES, name);
 
 export const VARIABLE_NAMES = Object.keys(VARIABLES).filter(isVariable);
 
-export const hasVariables = (html: string) =>
-  Array.from(html.matchAll(VARIABLE)).some(([, name]) => isVariable(name));
+const toRef = (written: string | undefined): ScopeRef =>
+  written ?? PLATFORM_REF;
 
-// Puts each figure in place of its variable. Without figures (the feature is off, or they
-// are loading or failed) a variable shows nothing, so the rest of the block still reads.
-// An unknown name is left as typed, so the admin sees the typo.
+// The scopes the block's known variables ask for, each once.
+export const variableScopeRefs = (html: string): ScopeRef[] => [
+  ...new Set(
+    Array.from(html.matchAll(VARIABLE))
+      .filter(([, , name]) => isVariable(name))
+      .map(([, written]) => toRef(written))
+  ),
+];
+
+export const hasVariables = (html: string) =>
+  variableScopeRefs(html).length > 0;
+
+// The scope to ask the endpoint for. A "page." variable on a page that is not a project's
+// or a folder's has none, and shows nothing.
+export const toImpactStatsScope = (
+  ref: ScopeRef,
+  pageScope: ImpactStatsScope | undefined
+): ImpactStatsScope | undefined => {
+  if (ref === PLATFORM_REF) return { scope_type: 'platform' };
+  if (ref === 'page') return pageScope;
+
+  const [type, id] = ref.split(':');
+  if (type === 'project' || type === 'folder' || type === 'space') {
+    return { scope_type: type, scope_id: id };
+  }
+  return undefined;
+};
+
+// Puts each figure in place of its variable. Without figures for its scope (the feature is
+// off, they are loading or failed, or the scope is not found) a variable shows nothing, so
+// the rest of the block still reads. An unknown name is left as typed, so the admin sees the
+// typo.
 export const fillVariables = (
   html: string,
-  figures: IImpactStatsAttributes | undefined,
+  figuresFor: (ref: ScopeRef) => IImpactStatsAttributes | undefined,
   formatNumber: (value: number) => string
 ) =>
-  html.replace(VARIABLE, (variable, name: string) => {
-    if (!isVariable(name)) return variable;
-    return figures ? formatNumber(VARIABLES[name](figures)) : '';
-  });
+  html.replace(
+    VARIABLE,
+    (variable, written: string | undefined, name: string) => {
+      if (!isVariable(name)) return variable;
+      const figures = figuresFor(toRef(written));
+      return figures ? formatNumber(VARIABLES[name](figures)) : '';
+    }
+  );

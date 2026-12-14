@@ -7,7 +7,7 @@ import impactStatsKeys from './keys';
 import { IImpactStats, ImpactStatsKeys, ImpactStatsScope } from './types';
 import { getRefetchDelay } from './utils';
 
-const fetchImpactStats = (scope: ImpactStatsScope) =>
+export const fetchImpactStats = (scope: ImpactStatsScope) =>
   fetcher<IImpactStats>({
     path: '/impact_stats',
     action: 'get',
