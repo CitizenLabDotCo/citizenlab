@@ -82,12 +82,6 @@ describe('AutoTagCard', () => {
     expect(screen.queryByText(/auto tag/)).not.toBeInTheDocument();
   });
 
-  it('draws its star in the grey of the cards beside it, not in purple', () => {
-    const { container } = renderCard(undefined, 0);
-
-    expect(container.querySelector('.aiIcon')).not.toBeInTheDocument();
-  });
-
   it('counts auto tags without a check when no run succeeded', () => {
     renderCard(undefined, 3);
 

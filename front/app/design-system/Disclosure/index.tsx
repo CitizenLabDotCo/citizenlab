@@ -52,8 +52,6 @@ type ButtonHeaderProps = SharedProps &
     header: 'button';
     tooltip?: ReactNode;
     actionIcon: IconName;
-    // `ai`: the icon in the assistant's ink, for an action AI takes.
-    actionTone?: 'ai';
     onPress?: (e: PressEvent) => void;
     isDisabled?: boolean;
     // Looks disabled but stays focusable; the tooltip says how to enable it.
@@ -152,7 +150,6 @@ const DisclosureCard = ({
 
 const ButtonCard = ({
   actionIcon,
-  actionTone,
   onPress,
   isDisabled = false,
   disabledReason,
@@ -174,14 +171,7 @@ const ButtonCard = ({
     >
       <HeaderContent {...content} />
       <span className={styles.iconBox}>
-        {isPending ? (
-          <SpinnerGraphic />
-        ) : (
-          <Icon
-            name={actionIcon}
-            className={actionTone === 'ai' ? styles.aiIcon : undefined}
-          />
-        )}
+        {isPending ? <SpinnerGraphic /> : <Icon name={actionIcon} />}
       </span>
     </AriaButton>
   );

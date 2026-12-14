@@ -26,10 +26,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTag',
     defaultMessage: 'Auto-tag',
   },
-  tagsCardTitle: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagsCardTitle',
-    defaultMessage: 'Tags',
-  },
   tagsCount: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagsCount',
     defaultMessage: '{count, plural, one {# tag} other {# tags}}',

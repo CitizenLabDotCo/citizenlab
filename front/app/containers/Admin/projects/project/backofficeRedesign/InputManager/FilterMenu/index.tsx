@@ -83,11 +83,7 @@ const FilterMenu = ({ categories }: Props) => {
   const tagsLabel = formatMessage(messages.filterTags);
   const tagsGroup = (
     <SubmenuTrigger key="tagsGroup">
-      <MenuItem
-        id="tagsGroup"
-        icon="tag-16"
-        data-cy="e2e-manage-filter-tagsGroup"
-      >
+      <MenuItem id="tagsGroup" icon="tag-16">
         {tagsLabel}
       </MenuItem>
       <Menu aria-label={tagsLabel}>

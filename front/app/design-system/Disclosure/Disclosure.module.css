@@ -273,15 +273,3 @@
   transition-duration: var(--gv-motion-duration-medium);
   transition-delay: var(--gv-motion-duration-instant);
 }
-
-/* The assistant's star keeps its ink on hover. No DS token yet: AI ink as
-   the AI style declares it. Disabled, it turns grey like the other icons. */
-.aiIcon {
-  --ai-ink: #7350de;
-  color: var(--ai-ink);
-}
-
-.trigger[data-reason] .aiIcon,
-.trigger[data-disabled] .aiIcon {
-  color: var(--gv-icon-disabled);
-}

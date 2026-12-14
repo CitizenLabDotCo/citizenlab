@@ -80,12 +80,6 @@ export const HeaderButton: Story = {
       />
       <Disclosure
         header="button"
-        title="Tags"
-        actionIcon="sparkle-16"
-        actionTone="ai"
-      />
-      <Disclosure
-        header="button"
         title="Use a previous survey"
         actionIcon="chevron-right-16"
         disabledReason="Delete the questions to use a previous survey"
