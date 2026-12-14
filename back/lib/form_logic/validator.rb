@@ -56,7 +56,8 @@ module FormLogic
         next @errors << error(:invalid_logic, path) unless jump.is_a?(Hash)
 
         (jump.keys - JUMP_KEYS).each { |key| @errors << error(:unknown_key, "#{path}.#{key}") }
-        validate_condition(jump['when'], "#{path}.when", last_position_on(page))
+        # A page's jumps only use the questions on that page.
+        validate_condition(jump['when'], "#{path}.when", last_position_on(page), earliest: @position[page.id] + 1)
         validate_target(page, jump['goto'], "#{path}.goto")
       end
     end
@@ -81,16 +82,16 @@ module FormLogic
       @errors << error(:target_not_forward, path, target) if @page_position[target] <= @page_position[page.id]
     end
 
-    # latest: the last form position a source may have.
+    # latest: the last form position a source may have; earliest: the first one, for a jump.
     # Not supported for now: `not` and a group in a group. Only a single condition or one list of
     # them joined by `all` or `any` is saved, which is what a stored rule holds. The engine can
     # walk the rest, but supporting it means changing storage and the form builder together with
     # this check: what the builder can create and what saving accepts must always match.
-    def validate_condition(condition, path, latest, in_group: false)
+    def validate_condition(condition, path, latest, earliest: nil, in_group: false)
       return @errors << error(:invalid_condition, path) unless condition.is_a?(Hash)
 
       groups = condition.keys & GROUP_KEYS
-      return validate_leaf(condition, path, latest) if groups.empty?
+      return validate_leaf(condition, path, latest, earliest) if groups.empty?
       return @errors << error(:invalid_condition, path) if condition.size > 1
 
       group = groups.first
@@ -100,16 +101,16 @@ module FormLogic
       return @errors << error(:invalid_condition, "#{path}.#{group}") unless parts.is_a?(Array)
       return @errors << error(:empty_group, "#{path}.#{group}") if parts.empty?
 
-      parts.each_with_index { |part, index| validate_condition(part, "#{path}.#{group}.#{index}", latest, in_group: true) }
+      parts.each_with_index { |part, index| validate_condition(part, "#{path}.#{group}.#{index}", latest, earliest:, in_group: true) }
     end
 
-    def validate_leaf(leaf, path, latest)
+    def validate_leaf(leaf, path, latest, earliest)
       return @errors << error(:invalid_condition, path) unless (leaf.keys - LEAF_KEYS).empty?
 
       operator = leaf['op']
       return @errors << error(:unknown_operator, path, operator) unless Conditions::OPERATORS.include?(operator)
 
-      source_error = source_error(leaf['field'], latest)
+      source_error = source_error(leaf['field'], latest, earliest)
       return @errors << error(source_error, path, leaf['field']) if source_error
 
       source = @fields.find { |field| field.id == leaf['field'] }
@@ -119,13 +120,15 @@ module FormLogic
       @errors << error(code, path, value) if code
     end
 
-    def source_error(field_id, latest)
+    def source_error(field_id, latest, earliest)
       field = @all_fields.find { |f| f.id == field_id }
       return :unknown_field unless field
       return :source_is_page if field.page?
       return :source_disabled unless field.enabled
 
-      :source_after_target if @position[field_id] > latest
+      return :source_after_target if @position[field_id] > latest
+
+      :source_not_on_page if earliest && @position[field_id] < earliest
     end
 
     # Returns [code, value] or nil.
