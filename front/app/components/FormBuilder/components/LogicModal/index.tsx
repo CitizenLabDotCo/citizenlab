@@ -114,7 +114,7 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
   return (
     <Modal
       title={formatMessage(messages.titleForPage, { page: pageLabel(page) })}
-      size={760}
+      size={866}
       height="hug"
       isOpen
       onOpenChange={(isOpen) => !isOpen && onClose()}
