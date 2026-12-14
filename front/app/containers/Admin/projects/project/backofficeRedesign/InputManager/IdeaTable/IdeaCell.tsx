@@ -91,6 +91,7 @@ const IdeaCell = ({
       <Cell>
         <TagChips
           label={formatMessage(COLUMNS[column].label)}
+          tone={column === 'autoTags' ? 'ai' : 'neutral'}
           labels={
             column === 'autoTags'
               ? autoTagLabels.get(idea.id) ?? []

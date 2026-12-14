@@ -33,6 +33,12 @@ export const AllVariants: Story = {
       ))}
       <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
         <Badge use="note">Idea</Badge>
+        <Badge use="note" tone="ai">
+          Cycling
+        </Badge>
+        <Badge use="note" tone="ai" hasStar={false}>
+          +2
+        </Badge>
         <Badge use="ai">Recommended</Badge>
       </div>
     </div>

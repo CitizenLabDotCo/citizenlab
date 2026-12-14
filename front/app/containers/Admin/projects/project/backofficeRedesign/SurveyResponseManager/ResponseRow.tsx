@@ -74,6 +74,7 @@ const ResponseRow = ({
           <TagChips
             label={formatMessage(autoTagMessages.autoTags)}
             labels={autoTags}
+            tone="ai"
           />
         </Cell>
       ))}

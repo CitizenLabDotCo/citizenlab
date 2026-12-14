@@ -74,3 +74,28 @@
   height: 12px;
   color: var(--ai-ink);
 }
+
+/* Proposed Tone = AI: what the assistant wrote, such as an auto tag in a list
+   cell. The assistant's colours have no tokens yet, so they stay local, named
+   as in the AI style of the revamp. */
+.aiTone {
+  --ai-chip: #eee7ff;
+  --ai-line: #d5c7ff;
+  --ai-chip-ink: #413b4f;
+  --ai-ink: #7350de;
+  background: var(--ai-chip);
+  border-color: var(--ai-line);
+  color: var(--ai-chip-ink);
+}
+
+/* The star takes 2 px of the start padding: 0 8 0 6. */
+.note.aiTone:has(> .toneStar) {
+  padding-inline-start: var(--gv-space-6);
+}
+
+.toneStar {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--ai-ink);
+}

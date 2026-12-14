@@ -1,23 +1,52 @@
+/* One line of tags: whole chips, then "+N". The cell's width is what the
+   chips fit in. */
 .tags {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--gv-space-4);
+  width: 100%;
+  min-width: 0;
+}
+
+.tag,
+.more {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* A first tag longer than the cell: cut with "…". */
+.cutTag {
+  display: inline-flex;
+  flex-shrink: 1;
+  min-width: 0;
+  border-radius: var(--gv-radius-full);
+}
+
+.cutTag > span {
+  display: inline-flex;
   min-width: 0;
   max-width: 100%;
 }
 
-/* One line: the tags share the width, long names end in "…", and the rest
-   show as "+N". */
-.tagList {
+/* Every chip at its natural width, out of sight, to measure. */
+.measure {
+  position: absolute;
+  inset: 0;
   display: flex;
-  align-items: center;
-  gap: var(--gv-space-4);
-  min-width: 0;
   overflow: hidden;
+  gap: var(--gv-space-4);
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.more {
+.measure > * {
+  display: inline-flex;
   flex-shrink: 0;
+}
+
+.measure > * > * {
+  max-width: none;
 }
 
 /* One line, cut with "…"; the side panel shows the rest. */
