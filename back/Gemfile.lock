@@ -3,6 +3,7 @@ PATH
   specs:
     admin_api (0.1.0)
       active_model_serializers (~> 0.10.7)
+      analytics
       graphql (~> 2.3)
       kaminari (~> 1.2)
       multi_tenancy

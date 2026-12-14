@@ -38,6 +38,7 @@ AdminApi::Engine.routes.draw do
   namespace :v2 do
     resources :tenants, only: [:show] do
       resource :community_monitor_survey, only: [:show], path: 'community_monitor/survey'
+      resources :community_monitor_scores, only: [:index], path: 'community_monitor/scores'
     end
 
     # A catch-all, so that each 404 of `/admin_api/v2` has `Cache-Control: no-store`.
