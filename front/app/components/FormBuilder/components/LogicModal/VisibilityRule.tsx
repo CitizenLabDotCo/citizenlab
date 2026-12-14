@@ -1,6 +1,5 @@
 import React from 'react';
 
-import RuleCard from 'design-system/__pending/RuleCard';
 import Menu, { MenuItem } from 'design-system/Menu';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
@@ -23,6 +22,7 @@ import { Leaf, Operator } from 'utils/formLogic/types';
 import ConditionFields from './ConditionFields';
 import styles from './LogicModal.module.css';
 import messages from './messages';
+import RuleCard from './RuleCard';
 import useLogicLabels from './useLogicLabels';
 
 type Props = {

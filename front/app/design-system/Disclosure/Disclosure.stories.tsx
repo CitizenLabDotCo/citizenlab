@@ -1,8 +1,9 @@
 import React, { ReactNode } from 'react';
 
 import Badge from '../Badge';
+import Icon from '../Icon';
 import IconButton from '../IconButton';
-import Menu, { MenuItem } from '../Menu';
+import Menu, { MenuItem, MenuTrigger } from '../Menu';
 import ReviewStatus from '../ReviewStatus';
 
 import Disclosure from '.';
@@ -179,4 +180,42 @@ export const HeaderMenu: Story = {
       }
     />
   ),
+};
+
+// A leading icon or number, actions next to the toggle, and a highlighted card.
+export const LeadingAndActions: Story = {
+  render: () => {
+    const actions = (
+      <MenuTrigger>
+        <IconButton icon="more-horizontal-16" aria-label="Rule actions" />
+        <Menu aria-label="Rule actions">
+          <MenuItem id="up">Move up</MenuItem>
+          <MenuItem id="delete" variant="danger">
+            Delete
+          </MenuItem>
+        </Menu>
+      </MenuTrigger>
+    );
+    return (
+      <Column>
+        <Disclosure
+          title="Go to Page 3: Your neighbourhood"
+          description="If Do you live here? is Yes"
+          leading={<Icon name="arrow-right-16" />}
+          actions={actions}
+        >
+          <Body />
+        </Disclosure>
+        <Disclosure
+          title="Go to Ending"
+          description="If Do you live here? is not answered"
+          leading={<Icon name="arrow-right-16" />}
+          actions={actions}
+          isHighlighted
+        >
+          <Body />
+        </Disclosure>
+      </Column>
+    );
+  },
 };

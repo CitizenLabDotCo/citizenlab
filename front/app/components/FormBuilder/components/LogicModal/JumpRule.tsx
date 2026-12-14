@@ -1,6 +1,5 @@
 import React from 'react';
 
-import RuleCard from 'design-system/__pending/RuleCard';
 import Banner from 'design-system/Banner';
 import Button from 'design-system/Button';
 import { ListBoxOption } from 'design-system/ListBox';
@@ -25,6 +24,7 @@ import { Jump, Operator } from 'utils/formLogic/types';
 import ConditionFields from './ConditionFields';
 import styles from './LogicModal.module.css';
 import messages from './messages';
+import RuleCard from './RuleCard';
 import useLogicLabels from './useLogicLabels';
 
 type Props = {

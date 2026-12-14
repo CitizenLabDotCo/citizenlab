@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { ListBoxOption } from '../../ListBox';
 import { Key } from '../../types';
 
-
 import MultiSelect from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
