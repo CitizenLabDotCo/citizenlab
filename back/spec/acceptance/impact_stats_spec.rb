@@ -7,8 +7,8 @@ require 'rspec_api_documentation/dsl'
 # cache.
 resource 'Impact stats', :clear_cache do
   explanation <<~DESC
-    Counts for the Impact stats widget, shown to any visitor. They count only projects any
-    visitor can see. Only available with the impact_stats feature on, which it is by
+    Counts for the Impact stats widget and the variables in HTML blocks, shown to any
+    visitor. They count only projects any visitor can see. Only available with the impact_stats feature on, which it is by
     default.
 
     The figures are usually at most five minutes old. While another request is
