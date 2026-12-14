@@ -23,8 +23,9 @@ import validateLocale from 'utils/yup/validateLocale';
 import { IDEA_IMPORT_FILE_MAX_SIZE_MB } from './constants';
 import LocalePicker from './LocalePicker';
 import messages from './messages';
+import PanelImportExcelModal from './PanelImportExcelModal';
 
-interface FormValues {
+export interface ExcelImportValues {
   locale: SupportedLocale;
   file: Record<string, any>;
 }
@@ -36,6 +37,8 @@ interface Props {
   onClose: () => void;
   /** Called once the file is uploaded, after the modal closes. */
   onUploaded?: () => void;
+  // Panel: the new back office's design-system modal.
+  variant?: 'panel';
 }
 
 const ImportExcelModal = ({
@@ -44,6 +47,7 @@ const ImportExcelModal = ({
   open,
   onClose,
   onUploaded,
+  variant,
 }: Props) => {
   const { formatMessage } = useIntl();
   const { mutateAsync: addOfflineIdeas, isPending } = useAddOfflineIdeasAsync();
@@ -71,13 +75,13 @@ const ImportExcelModal = ({
     file: mixed().required(formatMessage(messages.pleaseUploadFile)),
   });
 
-  const methods = useForm<FormValues>({
+  const methods = useForm<ExcelImportValues>({
     mode: 'onBlur',
     defaultValues,
     resolver: yupResolver(schema),
   });
 
-  const submitFile = async ({ file, locale }: FormValues) => {
+  const submitFile = async ({ file, locale }: ExcelImportValues) => {
     if (!phaseId) return;
 
     try {
@@ -96,6 +100,22 @@ const ImportExcelModal = ({
       handleHookFormSubmissionError(e, methods.setError);
     }
   };
+
+  if (variant === 'panel') {
+    return (
+      <PanelImportExcelModal
+        phaseId={phaseId}
+        open={open}
+        onClose={() => {
+          methods.reset();
+          onClose();
+        }}
+        methods={methods}
+        onSubmit={submitFile}
+        isPending={isPending}
+      />
+    );
+  }
 
   return (
     <Modal

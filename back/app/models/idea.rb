@@ -70,6 +70,7 @@ class Idea < ApplicationRecord
   include Files::FileAttachable
   include ClaimableParticipation
   include LocationTrackableParticipation
+  include DeviceTrackableParticipation
   include Answerable
   extend OrderAsSpecified
 
@@ -77,8 +78,9 @@ class Idea < ApplicationRecord
   SUBMISSION_STATUSES = %w[submitted published].freeze
 
   # `SanitizationService` features allowed in the body, shared with anything that re-sanitizes a
-  # stored body (e.g. machine translations).
-  BODY_SANITIZE_FEATURES = %i[title alignment list decoration link image video].freeze
+  # stored body (e.g. machine translations). The idea editor offers no button, but many stored ideas
+  # written by admins hold one.
+  BODY_SANITIZE_FEATURES = %i[title alignment list decoration link button image video].freeze
 
   attr_accessor :request # Non persisted attribute to store request to be used by EveryoneTrackingService
 
@@ -112,6 +114,7 @@ class Idea < ApplicationRecord
 
   # Must appear before before_destroy
   after_update :fix_comments_count_on_projects
+  after_update :rehash_participation_devices, if: :saved_change_to_project_id?
 
   belongs_to :assignee, class_name: 'User', optional: true
   belongs_to :manual_votes_last_updated_by, class_name: 'User', optional: true
@@ -153,6 +156,7 @@ class Idea < ApplicationRecord
   has_many :related_ideas, through: :idea_relations
 
   has_many :idea_exposures, dependent: :destroy
+  has_one :idea_source, dependent: :destroy
   has_one :wise_voice_flag, as: :flaggable, class_name: 'WiseVoiceFlag', dependent: :destroy
 
   accepts_nested_attributes_for :text_images, :idea_images, :idea_files
@@ -445,6 +449,12 @@ class Idea < ApplicationRecord
 
   def sanitize_body_multiloc
     self.body_multiloc = SanitizationService.new.sanitize_body_multiloc(body_multiloc, BODY_SANITIZE_FEATURES)
+  end
+
+  def rehash_participation_devices
+    ParticipationDevice.rehash_for_moved_idea(self)
+    # The rehash writes to the database directly, so a loaded device is stale.
+    association(:participation_device).reset
   end
 
   def fix_comments_count_on_projects

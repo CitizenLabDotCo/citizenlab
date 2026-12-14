@@ -113,7 +113,10 @@ class Phase < ApplicationRecord
   before_destroy :remove_notifications # Must occur before has_many :notifications (see https://github.com/rails/rails/issues/5205)
   has_many :notifications, dependent: :nullify
 
-  SETUP_REVIEW_CARDS = %w[input_term demographics form survey_method survey_placement voting_method views sorting].freeze
+  SETUP_REVIEW_CARDS = %w[
+    input_term demographics form survey_method survey_placement voting_method views sorting
+    participant_actions proposal_requirements tags
+  ].freeze
 
   validate :validate_reviewed_setup_cards
 
@@ -545,7 +548,7 @@ class Phase < ApplicationRecord
     service = SanitizationService.new
     multiloc = service.sanitize_multiloc(
       multiloc,
-      %i[title alignment list decoration link image video]
+      %i[title alignment list decoration link button image video]
     )
     multiloc = service.remove_multiloc_empty_trailing_tags(multiloc)
     service.linkify_multiloc(multiloc)

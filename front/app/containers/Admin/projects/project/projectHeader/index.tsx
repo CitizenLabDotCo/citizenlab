@@ -128,6 +128,7 @@ const ProjectHeader = ({ projectId }: Props) => {
               className="intercom-product-tour-project-view-link"
             />
             <GenerateReportButton
+              key={project.data.id}
               projectId={project.data.id}
               reportId={project.data.relationships.report?.data?.id}
             />

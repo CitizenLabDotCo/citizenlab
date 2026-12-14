@@ -264,6 +264,11 @@ class AppConfiguration < ApplicationRecord
     lifecycle_stage == 'churned'
   end
 
+  # On unless explicitly turned off.
+  def private_attributes_in_export?
+    settings.dig('core', 'private_attributes_in_export') != false
+  end
+
   private
 
   def base_public_settings

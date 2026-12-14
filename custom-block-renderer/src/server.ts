@@ -19,13 +19,14 @@ const MAX_BODY_BYTES = 4 * 1024 * 1024;
 // request that never returns.
 const MAX_QUEUED_RENDERS = Number(process.env.MAX_QUEUED_RENDERS ?? 12);
 
-const pool = new RenderPool();
-let queuedRenders = 0;
-
 const server = Fastify({
   logger: { level: process.env.LOG_LEVEL ?? "info" },
   bodyLimit: MAX_BODY_BYTES,
 });
+
+const pool = new RenderPool(server.log);
+let queuedRenders = 0;
+let shuttingDown = false;
 
 // Rails is the only caller, over the internal network. The header is what stops
 // anything else that reaches the port from compiling arbitrary TypeScript here.
@@ -44,7 +45,19 @@ server.addHook("onRequest", async (request, reply) => {
   }
 });
 
-server.get("/health", async () => ({ status: "ok" }));
+// A connection kept alive past its last answer would hold the shutdown open until
+// it timed out.
+server.addHook("onSend", async (_request, reply) => {
+  if (shuttingDown) reply.header("connection", "close");
+});
+
+// ECS replaces the task when this fails, which is the only way out once Chromium has
+// died or every slot is stuck.
+server.get("/health", async (_request, reply) =>
+  pool.healthy
+    ? { status: "ok" }
+    : reply.code(503).send({ status: "unable_to_render" })
+);
 
 // The one description of the SDK. Rails puts it in the system prompt, so the model is
 // told about exactly the module the typechecker holds its blocks to.
@@ -119,11 +132,28 @@ const start = async () => {
   }
 };
 
-const shutdown = () => {
-  Promise.allSettled([server.close(), pool.stop()]).then(
-    () => process.exit(0),
-    () => process.exit(1)
-  );
+// ECS stops a task on every deploy and scale-in. The browser is closed only once the
+// renders in flight have answered: closed under them, they would report a block
+// that was fine as broken, and the model would rewrite it. New connections are
+// refused in the meantime, and Rails retries those on another task.
+const shutdown = async () => {
+  if (shuttingDown) return;
+  shuttingDown = true;
+
+  let exitCode = 0;
+  try {
+    await server.close();
+  } catch (error) {
+    server.log.error({ err: error }, "The server did not close cleanly.");
+    exitCode = 1;
+  }
+  try {
+    await pool.stop();
+  } catch (error) {
+    server.log.error({ err: error }, "The browser did not close cleanly.");
+    exitCode = 1;
+  }
+  process.exit(exitCode);
 };
 
 process.on("SIGTERM", shutdown);

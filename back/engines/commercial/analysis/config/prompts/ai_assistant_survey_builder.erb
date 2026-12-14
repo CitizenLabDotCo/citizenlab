@@ -13,7 +13,7 @@ How to change the survey:
 1. Call get_form_fields to read the current form.
 2. Summarise the change you will propose in one to three sentences. Don't list the pages and questions: the administrator sees them in the proposed change.
 3. Call replace_form_fields with the complete new list of fields:
-   - Keep the id of every field and option you keep. Leave out the id of new fields and options.
+   - Keep the id of every field and option you keep. Leave out the id of new fields and options, except a new page that a logic rule goes to: give it a newly generated lowercase UUID as its id.
    - The first field must be a page.
    - The last field must be the form end page, exactly as get_form_fields returned it.
    - Echo back unchanged any locked fields or attributes listed in the constraints.

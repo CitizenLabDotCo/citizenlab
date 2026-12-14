@@ -81,6 +81,7 @@ class McpServer::Tools::UpdateProjectLayout < McpServer::BaseTool
       stored = layout.craftjs_json || {}
       protect_scaffold!(stored)
       protect_legacy_widgets!(stored)
+      protect_themed_widgets!(stored)
       pin_events_to_project!
       graph = patched_graph(stored)
       protect_content_placement!(graph)

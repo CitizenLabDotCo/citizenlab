@@ -11,4 +11,13 @@ RSpec.describe Analytics::FactPost do
       expect { described_class.find(idea.id) }.not_to raise_error
     end
   end
+
+  it 'leaves out survey responses' do
+    create(:dimension_type)
+    create(:idea_status_proposed)
+    idea = create(:idea)
+    create(:native_survey_response)
+
+    expect(described_class.pluck(:id)).to eq [idea.id]
+  end
 end

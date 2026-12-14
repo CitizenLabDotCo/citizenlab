@@ -37,6 +37,11 @@ export default defineMessages({
     defaultMessage:
       'There was an error copying this project, please try again later.',
   },
+  copyProjectInProgressError: {
+    id: 'app.containers.Admin.projects.all.copyProjectInProgressError',
+    defaultMessage:
+      'Another copy with the same title is still being made. Please try again in a moment.',
+  },
   deleteProjectButtonFull: {
     id: 'app.containers.Admin.projects.all.deleteProjectButtonFull',
     defaultMessage: 'Delete project',
@@ -61,5 +66,13 @@ export default defineMessages({
   editButtonLabel: {
     id: 'app.containers.AdminPage.ProjectEdit.editButtonLabel',
     defaultMessage: 'Edit',
+  },
+  saveChanges: {
+    id: 'app.containers.AdminPage.ProjectEdit.saveAccessChanges',
+    defaultMessage: 'Save changes',
+  },
+  saveFailed: {
+    id: 'app.containers.AdminPage.ProjectEdit.accessSaveFailed',
+    defaultMessage: 'The changes could not be saved. Please try again.',
   },
 });

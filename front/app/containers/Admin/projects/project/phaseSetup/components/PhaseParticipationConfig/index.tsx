@@ -24,6 +24,7 @@ import {
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
+import phaseActionMessages from 'containers/Admin/projects/_shared/components/phaseActionMessages';
 import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelGroup';
 import PanelHeading from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelHeading';
 import projectMessages from 'containers/Admin/projects/project/general/messages';
@@ -39,6 +40,7 @@ import { anyIsDefined } from 'utils/helperUtils';
 
 import { ValidationErrors } from '../../typings';
 
+import useParticipantActionsSummary from './components/inputs/_shared/useParticipantActionsSummary';
 import UserActions from './components/inputs/_shared/UserActions';
 import IdeationInputs from './components/inputs/IdeationInputs';
 import NativeSurveyInputs from './components/inputs/NativeSurveyInputs';
@@ -53,7 +55,6 @@ import useSurveyProviders from './useSurveyProviders';
 import { defaultConfigForMethod } from './utils/participationMethodConfigs';
 
 interface Props {
-  moderationAction?: ReactNode;
   surveyPlacement?: ReactNode;
   phase?: IPhase;
   formData: IUpdatedPhaseProperties;
@@ -76,7 +77,6 @@ const MAX_VOTES_PER_VOTING_METHOD: Record<VotingMethod, number> = {
 };
 
 const PhaseParticipationConfig = ({
-  moderationAction,
   surveyPlacement,
   phase,
   formData,
@@ -131,6 +131,12 @@ const PhaseParticipationConfig = ({
   ) => {
     updateFormData({
       document_annotation_embed_url,
+    });
+  };
+
+  const toggleResponseCollection = () => {
+    updateFormData({
+      submission_enabled: formData.submission_enabled === false,
     });
   };
 
@@ -418,6 +424,11 @@ const PhaseParticipationConfig = ({
   const showSurveys =
     surveys_enabled && anyIsDefined(...Object.values(surveyProviders));
 
+  const commonGroundSummary = useParticipantActionsSummary({
+    adding_statements: submission_enabled,
+    voting: true,
+  });
+
   if (!participation_method) {
     // Type check, should in practice always be defined
     return null;
@@ -441,10 +452,11 @@ const PhaseParticipationConfig = ({
       showReactingToggle={false}
       phaseId={panelPhaseId}
       layout={layout}
+      participationMethod="common_ground"
       accessOnlyActions={[
         {
           action: 'reacting_idea',
-          label: messages.votingOnInputsAction,
+          label: phaseActionMessages.votingOnInputs,
         },
       ]}
     />
@@ -494,6 +506,8 @@ const PhaseParticipationConfig = ({
               </Box>
               <PanelGroup
                 label={formatMessage(messages.participantActionsGroup)}
+                reviewKey="participant_actions"
+                summary={commonGroundSummary}
               >
                 {commonGroundActions}
               </PanelGroup>
@@ -539,7 +553,6 @@ const PhaseParticipationConfig = ({
 
         {participation_method === 'ideation' && (
           <IdeationInputs
-            moderationAction={moderationAction}
             input_term={input_term}
             handleInputTermChange={handleInputTermChange}
             submission_enabled={submission_enabled}
@@ -594,7 +607,6 @@ const PhaseParticipationConfig = ({
 
         {participation_method === 'proposals' && (
           <ProposalsInputs
-            moderationAction={moderationAction}
             input_term={input_term}
             handleInputTermChange={handleInputTermChange}
             submission_enabled={submission_enabled}
@@ -644,6 +656,8 @@ const PhaseParticipationConfig = ({
 
         {participation_method === 'poll' && (
           <PollInputs
+            responsesEnabled={submission_enabled !== false}
+            onToggleResponses={toggleResponseCollection}
             poll_anonymous={poll_anonymous}
             apiErrors={apiErrors}
             togglePollAnonymous={togglePollAnonymous}
@@ -707,6 +721,8 @@ const PhaseParticipationConfig = ({
         )}
         {participation_method === 'survey' && (
           <SurveyInputs
+            responsesEnabled={submission_enabled !== false}
+            onToggleResponses={toggleResponseCollection}
             survey_service={survey_service}
             survey_embed_url={survey_embed_url}
             apiErrors={apiErrors}

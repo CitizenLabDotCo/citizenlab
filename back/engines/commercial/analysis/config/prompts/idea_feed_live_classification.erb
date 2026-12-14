@@ -6,7 +6,7 @@ Your goal is to classify the contribution into one or more of the following topi
 
 <topics>
   <% topics.map.with_index do |topic, i|%>
-    <topic id=<%= i+1 %>">
+    <topic id="<%= i+1 %>">
       <title><%= multiloc_service.t(topic.title_multiloc) %></title>
       <description><%= multiloc_service.t(topic.description_multiloc) %></description>
       <subtopics>

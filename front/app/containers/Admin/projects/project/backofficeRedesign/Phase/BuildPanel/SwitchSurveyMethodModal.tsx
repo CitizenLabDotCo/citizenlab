@@ -27,6 +27,8 @@ interface Props {
   phase: IPhaseData;
   method: SurveyMethod | null;
   onClose: () => void;
+  // The phase as saved with its new method.
+  onSwitched: (saved: IPhaseData) => void;
 }
 
 interface FormValues {
@@ -34,7 +36,12 @@ interface FormValues {
   survey_embed_url: string;
 }
 
-const SwitchSurveyMethodModal = ({ phase, method, onClose }: Props) => {
+const SwitchSurveyMethodModal = ({
+  phase,
+  method,
+  onClose,
+  onSwitched,
+}: Props) => {
   const { formatMessage } = useIntl();
   const queryClient = useQueryClient();
   const newPhaseDefaults = useNewPhaseDefaults();
@@ -81,7 +88,7 @@ const SwitchSurveyMethodModal = ({ phase, method, onClose }: Props) => {
     } = newPhaseDefaults(method);
 
     try {
-      await updatePhase({
+      const saved = await updatePhase({
         phaseId: phase.id,
         ...defaults,
         native_survey_title_multiloc:
@@ -95,6 +102,7 @@ const SwitchSurveyMethodModal = ({ phase, method, onClose }: Props) => {
           survey_embed_url,
         }),
       });
+      onSwitched(saved.data);
     } catch {
       // The modal shows the errors from the mutation's state.
       return;

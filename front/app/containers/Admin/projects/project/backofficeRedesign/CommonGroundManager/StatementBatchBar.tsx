@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 
 import AlertDialog from 'design-system/AlertDialog';
-import Button from 'design-system/Button';
+import IconButton from 'design-system/IconButton';
 import SelectionBar from 'design-system/SelectionBar';
+import Text from 'design-system/Text';
 
 import { IIdeaData } from 'api/ideas/types';
 
@@ -10,39 +11,33 @@ import warningModalMessages from 'components/WarningModal/messages';
 
 import { useIntl } from 'utils/cl-intl';
 
-import BatchFailureAlert from '../InputManager/BatchBar/BatchFailureAlert';
-import SelectAllButton from '../InputManager/BatchBar/SelectAllButton';
 import useBatchActions from '../InputManager/BatchBar/useBatchActions';
+import { BatchFeedback } from '../InputManager/BatchBar/useBatchFeedback';
 import managerMessages from '../InputManager/messages';
 
-import messages from './messages';
 import 'design-system/tokens.css';
 
 interface Props {
   ideas: IIdeaData[];
-  total: number | undefined;
-  onEdit: (ideaId: string) => void;
   onClear: () => void;
+  onFeedback: (feedback: BatchFeedback) => void;
   onDeleted: (ideaIds: string[]) => void;
-  onSelectAll: () => void;
-  isSelectingAll: boolean;
   selectAllFailed: boolean;
 }
 
 const StatementBatchBar = ({
   ideas,
-  total,
-  onEdit,
   onClear,
+  onFeedback,
   onDeleted,
-  onSelectAll,
-  isSelectingAll,
   selectAllFailed,
 }: Props) => {
   const { formatMessage } = useIntl();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const { deleteAll, isDeleting, failure } = useBatchActions({
+  const { deleteAll, isDeleting } = useBatchActions({
     ideas,
+    inputTerm: 'statement',
+    onFeedback,
     onDeleted: (ideaIds) => {
       setDeleteModalOpen(false);
       onDeleted(ideaIds);
@@ -50,49 +45,29 @@ const StatementBatchBar = ({
   });
 
   const isSingle = ideas.length === 1;
-  const statementCount = (count: number) =>
-    formatMessage(messages.statementCount, { count });
-  const term = formatMessage(messages.statementNoun);
-  const terms = formatMessage(messages.statementsNoun);
 
   return (
     <>
       <SelectionBar count={ideas.length} onClearSelection={onClear}>
-        {total !== undefined && ideas.length < total && (
-          <SelectAllButton
-            label={formatMessage(managerMessages.selectAllTerms, {
-              termCount: statementCount(total),
-            })}
-            processing={isSelectingAll}
-            failed={selectAllFailed}
-            onClick={onSelectAll}
-          />
+        {selectAllFailed && (
+          <Text as="span" variant="small" tone="danger" role="alert">
+            {formatMessage(managerMessages.selectAllFailed)}
+          </Text>
         )}
 
-        {isSingle && (
-          <Button
-            size={28}
-            icon="square-pen-16"
-            onPress={() => onEdit(ideas[0].id)}
-          >
-            {formatMessage(managerMessages.edit)}
-          </Button>
-        )}
-
-        <Button
-          variant="danger"
-          size={28}
+        <IconButton
+          variant="bordered"
           icon="trash-2-16"
+          aria-label={
+            isSingle
+              ? formatMessage(managerMessages.delete)
+              : formatMessage(managerMessages.deleteTerms, {
+                  inputTerm: 'statement',
+                  count: ideas.length,
+                })
+          }
           onPress={() => setDeleteModalOpen(true)}
-        >
-          {isSingle
-            ? formatMessage(managerMessages.delete)
-            : formatMessage(managerMessages.deleteTerms, {
-                termCount: statementCount(ideas.length),
-              })}
-        </Button>
-
-        <BatchFailureAlert failure={failure} />
+        />
       </SelectionBar>
 
       <AlertDialog
@@ -101,17 +76,24 @@ const StatementBatchBar = ({
         isPending={isDeleting}
         title={
           isSingle
-            ? formatMessage(managerMessages.deleteTermTitle, { term })
-            : formatMessage(managerMessages.deleteTermsTitle2, {
-                termCount: statementCount(ideas.length),
+            ? formatMessage(managerMessages.deleteTermTitle, {
+                inputTerm: 'statement',
+              })
+            : formatMessage(managerMessages.deleteTermsTitle3, {
+                inputTerm: 'statement',
+                count: ideas.length,
               })
         }
         confirmLabel={formatMessage(warningModalMessages.confirm)}
         onConfirm={deleteAll}
       >
         {isSingle
-          ? formatMessage(managerMessages.deleteTermExplanation, { term })
-          : formatMessage(managerMessages.deleteTermsExplanation, { terms })}
+          ? formatMessage(managerMessages.deleteTermExplanation, {
+              inputTerm: 'statement',
+            })
+          : formatMessage(managerMessages.deleteTermsExplanation, {
+              inputTerm: 'statement',
+            })}
       </AlertDialog>
     </>
   );

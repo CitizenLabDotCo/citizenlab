@@ -149,6 +149,15 @@ export default defineMessages({
     defaultMessage:
       'The phase before this survey has no end date, and it cannot end on the start date of this survey. Change the dates and try again.',
   },
+  movedToSpotlight: {
+    id: 'app.containers.Admin.projects.PhasePlacement.movedToSpotlight',
+    defaultMessage:
+      'Moves to its own section of the project page. Keeps its dates{count, plural, =0 {} one { and its # response} other { and its # responses}}.',
+  },
+  movedToTimeline: {
+    id: 'app.containers.Admin.projects.PhasePlacement.movedToTimeline',
+    defaultMessage: 'Goes into the timeline on its own dates, {dates}.',
+  },
   confirmButton: {
     id: 'app.containers.AdminPage.ProjectTimeline.moveConfirmButton',
     defaultMessage: 'Move the survey',

@@ -215,6 +215,10 @@ export default defineMessages({
     id: 'app.components.formBuilder.invalidLogicBadgeMessage',
     defaultMessage: 'Invalid logic',
   },
+  conditional: {
+    id: 'app.components.formBuilder.conditional',
+    defaultMessage: 'Shown for some answers',
+  },
   required: {
     id: 'app.components.formBuilder.required',
     defaultMessage: 'Required',
@@ -343,6 +347,10 @@ export default defineMessages({
   lastPage: {
     id: 'app.components.formBuilder.lastPage',
     defaultMessage: 'Ending',
+  },
+  pageNotInForm: {
+    id: 'app.components.formBuilder.pageNotInForm',
+    defaultMessage: 'Page no longer exists',
   },
   veryBad: {
     id: 'app.components.formBuilder.veryBad',

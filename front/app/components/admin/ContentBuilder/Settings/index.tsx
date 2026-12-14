@@ -11,9 +11,10 @@ import eventEmitter from 'utils/eventEmitter';
 
 interface Props {
   titles: Record<string, MessageDescriptor>;
+  onClose?: () => void;
 }
 
-const SettingsWrapper = ({ titles }: Props) => {
+const SettingsWrapper = ({ titles, onClose }: Props) => {
   const { actions, selectedNode, isEnabled } = useEditor((state, query) => {
     const currentNodeId: string = query.getEvent('selected').last();
     let selectedNode: SelectedNode | undefined;
@@ -42,6 +43,7 @@ const SettingsWrapper = ({ titles }: Props) => {
 
   const closeSettings = () => {
     actions.selectNode();
+    onClose?.();
   };
 
   const showSettings =

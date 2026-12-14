@@ -5,9 +5,12 @@ import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
 
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
+import LanguageButtonContext from 'components/admin/MultilocFields/LanguageButtonContext';
 import Button from 'components/UI/ButtonWithLink';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
+import { removeSearchParams } from 'utils/cl-router/removeSearchParams';
+import { useSearch } from 'utils/router';
 
 import messages from './messages';
 import NewProjectModal, { NewProjectMode } from './NewProjectModal';
@@ -16,7 +19,10 @@ import 'design-system/tokens.css';
 const NewProjectButton = () => {
   const { formatMessage } = useIntl();
   const redesignEnabled = useProjectBackofficeRedesign();
-  const [mode, setMode] = useState<NewProjectMode | null>(null);
+  const { new_project: requestedMode } = useSearch({ strict: false });
+  const [mode, setMode] = useState<NewProjectMode | null>(
+    requestedMode ?? null
+  );
 
   if (!redesignEnabled) {
     return (
@@ -55,7 +61,15 @@ const NewProjectButton = () => {
         </Menu>
       </MenuTrigger>
 
-      <NewProjectModal mode={mode} onClose={() => setMode(null)} />
+      <LanguageButtonContext.Provider value>
+        <NewProjectModal
+          mode={mode}
+          onClose={() => {
+            setMode(null);
+            if (requestedMode) removeSearchParams(['new_project']);
+          }}
+        />
+      </LanguageButtonContext.Provider>
     </div>
   );
 };

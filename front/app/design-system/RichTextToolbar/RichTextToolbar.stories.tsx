@@ -1,6 +1,11 @@
 import React from 'react';
 
 import Menu, { MenuItem, MenuTrigger } from '../Menu';
+import {
+  LanguageCount,
+  LanguagePicker,
+  TranslationLanguage,
+} from '../TranslatedField';
 
 import RichTextToolbar, { RichTextToolbarButton } from '.';
 
@@ -14,6 +19,12 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const languages: TranslationLanguage[] = [
+  { id: 'en', name: 'English', done: true },
+  { id: 'nl-BE', name: 'Nederlands (België)', done: false },
+  { id: 'fr-BE', name: 'Français (Belgique)', done: false },
+];
 
 export const Default: Story = {
   render: () => (
@@ -117,6 +128,47 @@ export const TextButtonVariants: Story = {
       />
       <RichTextToolbarButton text="1." aria-label="Ordered list" isSelected />
       <RichTextToolbarButton text="Normal" hasMenu />
+    </div>
+  ),
+};
+
+// A translated editor: the language picker opens the toolbar and the count of
+// languages done closes it. Only the tools wrap when the row is too narrow.
+export const WithLanguage: Story = {
+  render: () => (
+    <div style={{ width: 442 }}>
+      <RichTextToolbar
+        aria-label="Formatting"
+        start={
+          <LanguagePicker
+            variant="toolbar"
+            aria-label="Description"
+            languages={languages}
+            selectedLanguage="nl-BE"
+            onLanguageChange={() => undefined}
+          />
+        }
+        end={<LanguageCount languages={languages} hasText />}
+      >
+        <RichTextToolbarButton
+          icon="bold-14"
+          aria-label="Bold"
+          isSelected={false}
+        />
+        <RichTextToolbarButton
+          icon="italic-14"
+          aria-label="Italic"
+          isSelected={false}
+        />
+        <RichTextToolbarButton icon="link-14" aria-label="Link" />
+        <RichTextToolbarButton
+          icon="list-14"
+          aria-label="List"
+          isSelected={false}
+        />
+        <RichTextToolbarButton icon="image-14" aria-label="Image" />
+        <RichTextToolbarButton icon="square-play-14" aria-label="Video" />
+      </RichTextToolbar>
     </div>
   ),
 };

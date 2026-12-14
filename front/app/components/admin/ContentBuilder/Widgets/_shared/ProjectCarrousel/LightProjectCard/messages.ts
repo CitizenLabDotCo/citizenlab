@@ -10,8 +10,9 @@ export default defineMessages({
     defaultMessage: 'Starting in {weeks} weeks',
   },
   startingInXDays: {
-    id: 'app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays',
-    defaultMessage: 'Starting in {days} days',
+    id: 'app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1',
+    defaultMessage:
+      '{days, plural, =0 {Starting in less than one day} one {Starting in # day} other {Starting in # days}}',
   },
   xWeeksAgo: {
     id: 'app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.xWeeksAgo',

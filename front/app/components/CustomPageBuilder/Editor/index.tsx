@@ -26,6 +26,7 @@ import Published from 'components/admin/ContentBuilder/Widgets/Published';
 import Selection from 'components/admin/ContentBuilder/Widgets/Selection';
 import Spotlight from 'components/admin/ContentBuilder/Widgets/Spotlight';
 import TextMultiloc from 'components/admin/ContentBuilder/Widgets/TextMultiloc';
+import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
 import ThreeColumn from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
 import TwoColumn from 'components/admin/ContentBuilder/Widgets/TwoColumn';
 import VideoEmbed from 'components/admin/ContentBuilder/Widgets/VideoEmbed';
@@ -64,6 +65,7 @@ const Editor = ({ onNodesChange, isPreview, children }: EditorProps) => {
           ProjectsByFilter,
           AccordionMultiloc,
           WhiteSpace,
+          ThemedDivider,
           InfoWithAccordions,
           AboutBox,
           // Bridge widget: resolvable so derived layouts render, absent from the toolbox.

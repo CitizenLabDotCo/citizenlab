@@ -404,6 +404,10 @@ module MultiTenancy
               enabled: false,
               allowed: false
             },
+            participation_device_tracking: {
+              enabled: false,
+              allowed: false
+            },
             spaces: {
               enabled: false,
               allowed: false
@@ -449,9 +453,18 @@ module MultiTenancy
               enabled: true,
               allowed: true
             },
+            advanced_survey_logic: {
+              enabled: true,
+              allowed: true
+            },
             userjot: {
               enabled: true,
               allowed: true
+            },
+            themed_widgets: {
+              enabled: true,
+              allowed: true,
+              widget_theme: 'friendly'
             }
           })
         )

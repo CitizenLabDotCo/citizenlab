@@ -23,7 +23,7 @@
 #  index_report_builder_reports_on_name_tsvector  (name_tsvector) USING gin
 #  index_report_builder_reports_on_owner_id       (owner_id)
 #  index_report_builder_reports_on_phase_id       (phase_id)
-#  index_report_builder_reports_on_project_id     (project_id) UNIQUE
+#  index_report_builder_reports_on_project_id     (project_id)
 #
 # Foreign Keys
 #
@@ -41,12 +41,17 @@ module ReportBuilder
     # never both.
     belongs_to :project, optional: true
     has_many :published_graph_data_units, dependent: :destroy
-    has_one :chat, class_name: 'ReportBuilder::ReportChat', dependent: :destroy, inverse_of: :report
-    # delete_all, not destroy: a transcript holds a run's whole message history and
-    # has no callbacks, so loading every one of them to delete them one at a time
-    # buys nothing. The foreign key cascades anyway.
-    has_many :generation_transcripts, class_name: 'ReportBuilder::GenerationTranscript',
-      dependent: :delete_all, inverse_of: :report
+    has_many :edits, dependent: :delete_all
+    has_many :jobs_trackers, class_name: '::Jobs::Tracker', as: :context, dependent: :destroy
+    # The conversation in which the model wrote and revised the report. One per report,
+    # shared by everyone who may edit it, so it has no owner. Its runs are
+    # AIAssistant::Run rows.
+    #
+    # delete, not destroy: a conversation holds every message of every run, and the
+    # foreign keys take its messages, tool calls and runs with it. Loading them all
+    # to delete them one at a time buys nothing.
+    has_one :chat, -> { where(surface_key: CHAT_SURFACE_KEY) },
+      class_name: '::AIAssistant::Conversation', as: :subject, dependent: :delete
 
     # The "your report is ready" notification points at the report, so deleting one
     # would otherwise be refused by the foreign key. Nullifying is tried first and
@@ -66,11 +71,23 @@ module ReportBuilder
 
     scope :global, -> { where(phase_id: nil) }
 
-    # How long an unfinished run is believed to be still running — both for listing
-    # a report and for refusing to start a second run. Past that the report is listed
-    # and a new run allowed even with the tracker still open, so a worker that died
-    # without completing its tracker cannot hide a report for good.
-    GENERATION_ASSUMED_STALE_AFTER = 1.hour
+    CHAT_SURFACE_KEY = 'report_builder'
+    # A run that wrote the whole report, as opposed to a chat turn that changed it.
+    GENERATION_KIND = 'generation'
+    REVISION_KIND = 'revision'
+
+    # How long a run may go without updating its row before it can be given up on.
+    # A run in progress updates it every round. One whose job was killed, or waits
+    # for a retry, does not, so past this it is lost only if no job is left in the
+    # queue to continue it.
+    RUN_ASSUMED_LOST_AFTER = 90.minutes
+
+    FAILED_TURN_REPLY = 'Something went wrong on my side. Please try again.'
+
+    # How long a queued job with no update is believed to be coming back. Past it
+    # the report is listed, a new run is allowed and the run is failed, so a row que
+    # never picks up again cannot hide or block a report for good.
+    JOB_ASSUMED_STUCK_AFTER = 3.hours
 
     # The reports the admin's report overview may show — the scope the index endpoint
     # starts from. Everything qualifies but one case: a report about a whole project
@@ -95,13 +112,22 @@ module ReportBuilder
             SELECT 1 FROM jobs_trackers
             WHERE jobs_trackers.root_job_type = :job
               AND jobs_trackers.completed_at IS NULL
-              AND jobs_trackers.created_at > :since
-              AND jobs_trackers.context_type = 'Project'
-              AND jobs_trackers.context_id = report_builder_reports.project_id
+              AND jobs_trackers.updated_at > :since
+              AND jobs_trackers.context_type = 'ReportBuilder::Report'
+              AND jobs_trackers.context_id = report_builder_reports.id
+              AND EXISTS (
+                SELECT 1 FROM public.que_jobs
+                WHERE que_jobs.finished_at IS NULL
+                  AND que_jobs.expired_at IS NULL
+                  AND (
+                    que_jobs.id = jobs_trackers.root_job_id
+                    OR que_jobs.data @> jsonb_build_object('root_job_id', jobs_trackers.root_job_id)
+                  )
+              )
           )
         SQL
         job: ReportBuilder::GenerateReportJob.name,
-        since: GENERATION_ASSUMED_STALE_AFTER.ago
+        since: JOB_ASSUMED_STUCK_AFTER.ago
       )
     }
     pg_search_scope :search_name, against: :name_tsvector, using: {
@@ -109,8 +135,6 @@ module ReportBuilder
     }
 
     validates :name, uniqueness: true, allow_nil: true
-    validates :phase_id, uniqueness: true, unless: :supports_multiple_phase_reports?, allow_nil: true
-    validates :project_id, uniqueness: true, allow_nil: true
     validates :project_id, absence: true, if: :phase?
     validates :visible, inclusion: { in: [false], unless: :phase? }
     validates :year, numericality: { in: 2024..2050 }, allow_nil: true
@@ -137,26 +161,83 @@ module ReportBuilder
       [reported_project.id] if reported_project
     end
 
+    # @param locale [String] only used when the chat does not exist yet.
+    def chat!(locale:)
+      chat || create_chat!(locale: locale)
+    rescue ActiveRecord::RecordNotUnique
+      # Another request created it first: there is one chat per report.
+      reload_chat
+    end
+
+    def runs
+      ::AIAssistant::Run.where(
+        conversation_id: ::AIAssistant::Conversation.where(subject: self, surface_key: CHAT_SURFACE_KEY).select(:id)
+      )
+    end
+
+    # Is the chat still waiting on this turn? A job that sat in the queue can wake up
+    # to find its turn given up on (see #recover_lost_runs!) and a newer question in
+    # its place.
+    def current_chat_turn?(turn_id)
+      return false unless chat&.running?
+
+      latest_question&.id == turn_id
+    end
+
+    # Ends the chat turn the model still owes an answer to, telling the admin it
+    # failed so they can ask again.
+    def fail_chat_turn!(error_code)
+      return if chat.nil?
+
+      chat.with_lock do
+        next unless chat.running?
+
+        # The panel's answer, not the model's: no run wrote it, and the model never
+        # hears it. It is the admin's because their question is what went unanswered.
+        chat.messages.create!(
+          role: 'assistant', content: FAILED_TURN_REPLY, replayed: false,
+          author_id: latest_question&.author_id
+        )
+        chat.fail_turn!(error_code)
+      end
+    end
+
+    # A worker that dies without failing its job leaves a run that never stops, and
+    # a chat that waits for it forever: the admin could neither ask again nor stop it.
+    #
+    # A quiet run is not lost while a job is queued to continue it: failing it would
+    # let a second generation start beside it.
+    def recover_lost_runs!
+      quiet = runs.running.where(updated_at: ...RUN_ASSUMED_LOST_AFTER.ago).to_a
+      lost = quiet.reject { |run| run.updated_at > JOB_ASSUMED_STUCK_AFTER.ago && job_left_for?(run) }
+      lost.each do |run|
+        failed = ::AIAssistant::Run.running.where(id: run.id).update_all(stopped_because: 'failed', updated_at: Time.current)
+        # As a job: this method runs on every poll of the chat panel.
+        ReportBuilder::DiscardOrphanedRunWorkJob.perform_later(run.id) if failed == 1
+      end
+
+      turn_started_at = chat&.running? && chat.turn_started_at
+      fail_chat_turn!('turn_timed_out') if turn_started_at && turn_started_at < RUN_ASSUMED_LOST_AFTER.ago
+    end
+
     # The run that wrote what the report holds now, if a model wrote it. A run that
     # stopped without saving is not it, however it stopped: what the report holds is
     # still the work of the last run that did save.
     def last_generation
-      generation_transcripts.generations.with_saved_report.newest_first.first
+      runs.where(kind: GENERATION_KIND).applied.newest_first.first
     end
 
     # The tracker of the generation still running for this report, if any — the
     # same question the listable scope asks in SQL, for a single report. Failed
     # jobs complete their tracker (with job_errors), so they don't block a new run.
+    #
+    # Running means its job is still in the queue, which includes a killed job
+    # waiting to be run again.
     def running_generation_tracker
-      ::Jobs::Tracker
-        .where(
-          context: phase || project,
-          root_job_type: ReportBuilder::GenerateReportJob.name,
-          completed_at: nil
-        )
-        .where(created_at: GENERATION_ASSUMED_STALE_AFTER.ago..)
+      open_trackers(ReportBuilder::GenerateReportJob)
+        .where(updated_at: JOB_ASSUMED_STUCK_AFTER.ago..)
         .order(created_at: :desc)
-        .first
+        .find(&:live?)
     end
 
     def public?
@@ -165,14 +246,25 @@ module ReportBuilder
 
     private
 
+    def open_trackers(job_class)
+      ::Jobs::Tracker.where(context: self, root_job_type: job_class.name, completed_at: nil)
+    end
+
+    def job_left_for?(run)
+      job_class = run.kind == GENERATION_KIND ? ReportBuilder::GenerateReportJob : ReportBuilder::ReviseReportJob
+      open_trackers(job_class).any?(&:live?)
+    end
+
+    # The last question an admin asked: the turn the chat is on, and whose author a
+    # run of it belongs to.
+    def latest_question
+      chat.messages.where(role: 'user').displayed.order(:position).last
+    end
+
     def remove_notifications
       notifications.each do |notification|
         notification.destroy! unless notification.update(report: nil)
       end
-    end
-
-    def supports_multiple_phase_reports?
-      phase&.pmethod&.supports_multiple_phase_reports?
     end
   end
 end

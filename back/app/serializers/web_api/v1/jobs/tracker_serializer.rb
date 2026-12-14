@@ -23,6 +23,8 @@ class WebApi::V1::Jobs::TrackerSerializer < WebApi::V1::BaseSerializer
       WebApi::V1::PhaseSerializer
     when Project
       WebApi::V1::ProjectSerializer
+    when ReportBuilder::Report
+      ReportBuilder::WebApi::V1::ReportSerializer
     else
       serializer_for(record.class.name)
     end

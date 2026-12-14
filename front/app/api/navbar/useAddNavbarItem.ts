@@ -49,12 +49,13 @@ const useAddNavbarItem = () => {
   const queryClient = useQueryClient();
   return useMutation<INavbarItemResponse, CLErrors, IItemNotInNavbar>({
     mutationFn: addNavbarItem,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: navbarKeys.all() });
-      queryClient.invalidateQueries({
-        queryKey: customPagesKeys.lists(),
-      });
-    },
+    // Returning the refetch keeps the mutation pending until the menu has
+    // reloaded, so callers can't add again against a stale item count.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: navbarKeys.all() }),
+        queryClient.invalidateQueries({ queryKey: customPagesKeys.lists() }),
+      ]),
   });
 };
 

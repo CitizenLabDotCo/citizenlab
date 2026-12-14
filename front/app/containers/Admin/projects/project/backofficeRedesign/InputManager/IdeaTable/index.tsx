@@ -9,6 +9,7 @@ import { IIdeaData, Sort } from 'api/ideas/types';
 import { useIntl } from 'utils/cl-intl';
 
 import { ColumnKey } from '../columns';
+import headerSelectionHandler from '../headerSelection';
 import messages from '../messages';
 import useInputTermLabels from '../useInputTermLabels';
 
@@ -23,11 +24,17 @@ interface Props {
   availableColumns: ColumnKey[];
   onChangeColumns: (columns: ColumnKey[]) => void;
   sort: Sort;
+  showVoteThumbnails: boolean;
+  leadingVoteCount?: number;
   onSort: (sort: Sort) => void;
   statuses: IIdeaStatusData[];
   tagLabels: Map<string, string>;
   selectedIds: Set<string>;
   onSelectOnPage: (ideaIds: Set<string>) => void;
+  /** How many inputs match the current filters, on every page. */
+  total: number | undefined;
+  onSelectAll: () => void;
+  onClearSelection: () => void;
   openIdeaId: string | undefined;
   onOpen: (ideaId: string) => void;
   currentPage: number;
@@ -41,11 +48,16 @@ const IdeaTable = ({
   availableColumns,
   onChangeColumns,
   sort,
+  showVoteThumbnails,
+  leadingVoteCount,
   onSort,
   statuses,
   tagLabels,
   selectedIds,
   onSelectOnPage,
+  total,
+  onSelectAll,
+  onClearSelection,
   openIdeaId,
   onOpen,
   currentPage,
@@ -53,8 +65,15 @@ const IdeaTable = ({
   onChangePage,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const { capitalizedTerms, term, terms } = useInputTermLabels();
+  const { capitalizedTerms, inputTerm } = useInputTermLabels();
   const pageIds = ideas.map((idea) => idea.id);
+  const handleSelection = headerSelectionHandler({
+    pageIds,
+    selectedIds,
+    onSelectOnPage,
+    onSelectAll,
+    onClearSelection,
+  });
 
   return (
     <div>
@@ -63,12 +82,12 @@ const IdeaTable = ({
         keyboardNavigationBehavior="tab"
         selection={{
           selectedKeys: pageIds.filter((id) => selectedIds.has(id)),
-          onSelectionChange: (keys) =>
-            onSelectOnPage(
-              new Set(keys === 'all' ? pageIds : [...keys].map(String))
-            ),
-          selectAll: formatMessage(messages.selectAllOnPage, { terms }),
-          selectRow: formatMessage(messages.selectTerm, { term }),
+          onSelectionChange: handleSelection,
+          selectAll: formatMessage(messages.selectAllTerms, {
+            inputTerm,
+            count: total ?? ideas.length,
+          }),
+          selectRow: formatMessage(messages.selectTerm, { inputTerm }),
         }}
       >
         <HeaderRow
@@ -85,6 +104,8 @@ const IdeaTable = ({
               idea={idea}
               columns={columns}
               statuses={statuses}
+              showVoteThumbnail={showVoteThumbnails}
+              leadingVoteCount={leadingVoteCount}
               tagLabels={tagLabels}
               active={idea.id === openIdeaId}
               onOpen={() => onOpen(idea.id)}

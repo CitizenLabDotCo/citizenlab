@@ -1,12 +1,8 @@
-import moment, { Moment } from 'moment';
+import moment from 'moment';
 
-import { Query, QuerySchema } from 'api/analytics/types';
+import { EventsParams } from 'api/graph_data_units/requestTypes';
 
 import { formatCountValue } from 'components/admin/GraphCards/_utils/parse';
-import {
-  getDateFilter,
-  getProjectFilter,
-} from 'components/admin/GraphCards/_utils/query';
 
 import { underscoreCase } from '../../../../../../components/admin/GraphCards/StatCard/useStatCard/parse';
 import {
@@ -67,63 +63,31 @@ export const eventsConfig: StatCardConfig = {
     return cardData;
   },
 
-  // Analytics API query
+  // Named query and its props. Within a date range the back end leaves out the
+  // upcoming count.
   queryHandler: ({
     projectId,
     startAtMoment,
     endAtMoment,
-  }: StatCardProps): Query => {
-    const queryBase = (
-      startMoment: Moment | null | undefined,
-      endMoment: Moment | null,
-      dateType: 'start' | 'end' | 'created'
-    ): QuerySchema => {
-      const querySchema: QuerySchema = {
-        fact: 'event',
-        aggregations: {
-          all: 'count',
-        },
-      };
+  }: StatCardProps): EventsParams => {
+    const startAt = startAtMoment?.local().format('YYYY-MM-DD');
+    const endAt = endAtMoment?.local().format('YYYY-MM-DD');
 
-      const filters = {
-        ...getDateFilter(`dimension_date_${dateType}`, startMoment, endMoment),
-        ...getProjectFilter('dimension_project', projectId),
-      };
-      if (Object.keys(filters).length !== 0) {
-        querySchema.filters = filters;
-      }
+    const today = moment().format('YYYY-MM-DD');
+    const wayPast = moment().set('year', 2010).format('YYYY-MM-DD');
+    const wayForward = moment().set('year', 2030).format('YYYY-MM-DD');
 
-      return querySchema;
-    };
-
-    const queryTotal: QuerySchema = queryBase(
-      startAtMoment,
-      endAtMoment,
-      'created'
-    );
-
-    const todayMoment = moment();
-    const wayPastMoment = moment().set('year', 2010);
-    const wayForwardMoment = moment().set('year', 2030);
-
-    const queryUpcoming: QuerySchema = queryBase(
-      todayMoment,
-      wayForwardMoment,
-      'start'
-    );
-    const queryCompleted: QuerySchema = queryBase(
-      startAtMoment ? startAtMoment : wayPastMoment,
-      endAtMoment ? endAtMoment : todayMoment,
-      'end'
-    );
-
-    // Remove the upcoming query if there are start and end date filters
-    let returnQuery = [queryTotal, queryUpcoming, queryCompleted];
-    if (startAtMoment && endAtMoment) {
-      returnQuery = [queryTotal, queryCompleted];
-    }
     return {
-      query: returnQuery,
+      resolved_name: 'EventsStatsWidget',
+      props: {
+        project_id: projectId,
+        start_at: startAt,
+        end_at: endAt,
+        upcoming_start_at: today,
+        upcoming_end_at: wayForward,
+        completed_start_at: startAt ?? wayPast,
+        completed_end_at: endAt ?? today,
+      },
     };
   },
 };

@@ -1,0 +1,7 @@
+# The skills of the AI features, which bin/setup-llm-skills copies from the private skills
+# repo, at this commit of it, into vendor/llm_skills, in development and in CI.
+# The script reads it without a YAML parser: keep the ref quoted and one `  - name` line per skill.
+ref: '6a3cd8a7998629989a46005f109da985d539ecec'
+skills:
+  - govocal-project-setup-in-app
+  - project-report-in-app

@@ -1,40 +1,29 @@
 import React from 'react';
 
-import {
-  Box,
-  IconTooltip,
-  Toggle as ToggleComponent,
-} from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
+import { Box, IconTooltip, Toggle } from '@citizenlab/cl2-component-library';
 
 import { LIST_LAYOUT_MAX_OPTIONS } from 'components/CustomFieldsForm/constants';
 import { isDropdownLayoutForced } from 'components/CustomFieldsForm/util';
-import Toggle from 'components/HookForm/Toggle';
 import Warning from 'components/UI/Warning';
 
 import { useIntl } from 'utils/cl-intl';
+
+import { FieldEditor } from '../fieldEditor';
+import SettingToggle from '../inputs/SettingToggle';
 
 import messages from './messages';
 
 const inputTypesNoDropdown = ['multiselect_image', 'ranking'];
 
 type Props = {
-  inputType: string;
-  randomizeName: string;
-  dropdownLayoutName: string;
-  selectOptionsName: string;
+  editor: FieldEditor;
 };
 
-const OptionsSettings = ({
-  inputType,
-  randomizeName,
-  dropdownLayoutName,
-  selectOptionsName,
-}: Props) => {
+const OptionsSettings = ({ editor: { field, update, error } }: Props) => {
   const { formatMessage } = useIntl();
-  const { watch } = useFormContext();
 
-  const optionCount = watch(selectOptionsName)?.length ?? 0;
+  const inputType = field.input_type;
+  const optionCount = field.options?.length ?? 0;
   const dropdownForced = isDropdownLayoutForced(inputType, optionCount);
 
   const dropdownLabel = (
@@ -52,8 +41,11 @@ const OptionsSettings = ({
   return (
     <>
       <Box mb="24px">
-        <Toggle
-          name={randomizeName}
+        <SettingToggle
+          id="random_option_ordering"
+          checked={!!field.random_option_ordering}
+          onChange={(checked) => update({ random_option_ordering: checked })}
+          error={error('random_option_ordering')}
           label={
             <Box display="flex">
               {formatMessage(messages.randomize)}
@@ -71,11 +63,11 @@ const OptionsSettings = ({
         <Box mb="24px">
           {dropdownForced ? (
             <>
-              {/* Saving sets `dropdown_layout`, but the form value is still
-                  whatever the admin last picked, so a form-bound toggle would
-                  misreport how the question renders. */}
-              <ToggleComponent
-                id={dropdownLayoutName}
+              {/* Saving sets `dropdown_layout`, but the field still holds
+                  whatever the admin last picked, so a toggle showing that
+                  would misreport how the question renders. */}
+              <Toggle
+                id="dropdown_layout"
                 checked
                 disabled
                 label={dropdownLabel}
@@ -90,7 +82,13 @@ const OptionsSettings = ({
               </Box>
             </>
           ) : (
-            <Toggle name={dropdownLayoutName} label={dropdownLabel} />
+            <SettingToggle
+              id="dropdown_layout"
+              checked={!!field.dropdown_layout}
+              onChange={(checked) => update({ dropdown_layout: checked })}
+              label={dropdownLabel}
+              error={error('dropdown_layout')}
+            />
           )}
         </Box>
       )}

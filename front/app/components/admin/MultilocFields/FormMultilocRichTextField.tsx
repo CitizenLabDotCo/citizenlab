@@ -17,6 +17,7 @@ interface Props {
   noLinks?: boolean;
   noAlign?: boolean;
   limitedTextFormatting?: boolean;
+  compactToolbar?: boolean;
 }
 
 // A MultilocRichTextField bound to the surrounding react-hook-form form.
@@ -30,6 +31,7 @@ const FormMultilocRichTextField = ({
   noLinks,
   noAlign,
   limitedTextFormatting,
+  compactToolbar,
 }: Props) => {
   const { control, emptyMultiloc, errorMessage } = useFormMultilocField(name);
 
@@ -54,6 +56,7 @@ const FormMultilocRichTextField = ({
           noLinks={noLinks}
           noAlign={noAlign}
           limitedTextFormatting={limitedTextFormatting}
+          compactToolbar={compactToolbar}
         />
       )}
     />

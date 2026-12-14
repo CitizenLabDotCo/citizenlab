@@ -10,22 +10,17 @@ import { isReportGenerationInProgress } from './util';
 
 export const REPORT_GENERATION_JOB_TYPE = 'ReportBuilder::GenerateReportJob';
 
-// A run is tracked against what the report is about: the phase for a phase report,
-// the project for a project report. Callers poll by whichever they have.
-export type GenerationContext = {
-  type: 'Phase' | 'Project';
-  id: string;
-};
+// A project or a phase can have several reports, and a run on one of them is not a
+// run on the others.
+const REPORT_CONTEXT_TYPE = 'ReportBuilder::Report';
 
-const fetchReportGenerationJobs = (
-  context: GenerationContext
-): Promise<IJobs> =>
+const fetchReportGenerationJobs = (reportId?: string): Promise<IJobs> =>
   fetcher<IJobs>({
     path: '/jobs',
     action: 'get',
     queryParams: {
-      context_type: context.type,
-      context_id: context.id,
+      context_type: REPORT_CONTEXT_TYPE,
+      context_id: reportId,
       root_job_type: REPORT_GENERATION_JOB_TYPE,
     },
   });
@@ -35,13 +30,13 @@ const fetchReportGenerationJobs = (
 // generate mutation invalidates the query. Because the progress lives on the server,
 // reloading the page picks up an ongoing run.
 const useReportGenerationJob = (
-  context: GenerationContext,
+  reportId: string | undefined,
   { enabled }: { enabled: boolean }
 ) =>
   useQuery<IJobs, CLErrors>({
-    queryKey: reportGenerationKeys.list(context),
-    queryFn: () => fetchReportGenerationJobs(context),
-    enabled,
+    queryKey: reportGenerationKeys.list({ reportId }),
+    queryFn: () => fetchReportGenerationJobs(reportId),
+    enabled: enabled && !!reportId,
     refetchInterval: ({ state }) => {
       const data = state.data;
       if (!data || data.data.length === 0) return false;

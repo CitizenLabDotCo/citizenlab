@@ -14,16 +14,28 @@
 #  output_tokens   :integer
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
+#  displayed       :boolean          default(TRUE), not null
+#  replayed        :boolean          default(TRUE), not null
+#  author_id       :uuid
+#  run_id          :uuid
 #
 # Indexes
 #
+#  index_ai_assistant_messages_on_author_id                     (author_id)
 #  index_ai_assistant_messages_on_conversation_id_and_position  (conversation_id,position) UNIQUE
+#  index_ai_assistant_messages_on_run_id                        (run_id)
 #
 # Foreign Keys
 #
+#  fk_rails_...  (author_id => users.id) ON DELETE => nullify
 #  fk_rails_...  (conversation_id => ai_assistant_conversations.id) ON DELETE => cascade
+#  fk_rails_...  (run_id => ai_assistant_runs.id) ON DELETE => nullify
 #
 module AIAssistant
+  # One message of a conversation. Most are both shown in the chat and sent back to the
+  # model on the next turn. The report builder splits the two: the chat shows what the
+  # admin typed and the closing reply, while the model is sent the full prompts and
+  # every step of the run.
   class Message < ApplicationRecord
     ROLES = %w[user assistant].freeze
     MAX_CONTENT_LENGTH = 5000
@@ -38,14 +50,25 @@ module AIAssistant
     # Touches the conversation, so a running turn shows its progress.
     belongs_to :conversation, class_name: 'AIAssistant::Conversation', inverse_of: :messages, touch: true
     has_many :tool_calls, -> { order(:created_at, :id) }, class_name: 'AIAssistant::ToolCall', dependent: :destroy, inverse_of: :message
+    # Who it belongs to: the person who typed it, or the one whose run wrote it. A
+    # shared conversation has no owner to ask, and a version history of what the model
+    # wrote has to name someone.
+    belongs_to :author, class_name: 'User', optional: true
+    # The run that wrote it, if a run did. Nil for what a person typed.
+    belongs_to :run, class_name: 'AIAssistant::Run', optional: true, inverse_of: :messages
 
     enum :role, ROLES.index_by(&:itself)
 
-    validates :content, length: { maximum: MAX_CONTENT_LENGTH }, if: :user?
+    scope :displayed, -> { where(displayed: true) }
+    scope :replayed, -> { where(replayed: true) }
+
+    # Only text a person typed. A prompt the app writes carries context and can be much longer.
+    validates :content, length: { maximum: MAX_CONTENT_LENGTH }, if: -> { user? && displayed? }
     validates :file_ids, length: { maximum: MAX_FILES }
     validate :content_or_files_present, if: :user?
     validate :files_usable, on: :create, if: -> { file_ids.present? }
     validate :conversation_files_within_limit, on: :create, if: -> { file_ids.present? }
+    validate :validate_has_an_audience
 
     before_validation :assign_position, on: :create
 
@@ -54,6 +77,14 @@ module AIAssistant
     end
 
     private
+
+    # The database says the same thing, so this is here to answer with a field error
+    # rather than a constraint violation.
+    def validate_has_an_audience
+      return if displayed? || replayed?
+
+      errors.add :base, :no_audience, message: 'a message must be displayed, replayed or both'
+    end
 
     def assign_position
       self.position ||= (conversation.messages.maximum(:position) || 0) + 1

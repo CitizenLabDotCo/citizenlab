@@ -68,6 +68,11 @@ RSpec.describe ParticipationLocationService do
       }
     end
 
+    before do
+      Current.web_request = true
+      Current.request_user_id = idea.author_id
+    end
+
     context 'when tracking is enabled' do
       before { SettingsService.new.activate_feature!('participation_location_tracking') }
 
@@ -85,6 +90,12 @@ RSpec.describe ParticipationLocationService do
           country_code: 'US',
           country_name: 'United States'
         )
+      end
+
+      it 'does not create a record for an anonymous idea' do
+        anonymous_idea = create(:idea, project: project, anonymous: true)
+
+        expect { described_class.track(anonymous_idea, location_attrs) }.not_to change(ParticipationLocation, :count)
       end
 
       it 'does not create a record for nil attrs' do
@@ -120,6 +131,57 @@ RSpec.describe ParticipationLocationService do
         expect { described_class.track(idea, location_attrs) }
           .not_to change(ParticipationLocation, :count)
       end
+    end
+  end
+
+  describe '.enabled_for? and .exported_for?' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:feature, :project_tracks, :private_attributes, :enabled, :exported) do
+      true  | true  | true  | true  | true
+      true  | true  | false | true  | false
+      false | true  | true  | false | false
+      true  | false | true  | false | false
+    end
+
+    with_them do
+      it 'depend on the feature, the project setting and, for exports, private attributes' do
+        if feature
+          SettingsService.new.activate_feature!('participation_location_tracking')
+        else
+          SettingsService.new.deactivate_feature!('participation_location_tracking')
+        end
+        config = AppConfiguration.instance
+        config.settings['core']['private_attributes_in_export'] = private_attributes
+        config.save!
+        project = create(:project, track_participation_location: project_tracks)
+
+        expect(described_class.enabled_for?(project)).to be enabled
+        expect(described_class.exported_for?(project)).to be exported
+      end
+    end
+
+    it 'are false without a project' do
+      SettingsService.new.activate_feature!('participation_location_tracking')
+      expect(described_class.enabled_for?(nil)).to be false
+      expect(described_class.exported_for?(nil)).to be false
+    end
+  end
+
+  describe '.exported_project_ids' do
+    it 'keeps only the projects whose exports include location' do
+      SettingsService.new.activate_feature!('participation_location_tracking')
+      tracked = create(:project, track_participation_location: true)
+      untracked = create(:project)
+
+      expect(described_class.exported_project_ids([tracked.id, untracked.id])).to eq [tracked.id]
+    end
+
+    it 'skips the query when the platform does not export location' do
+      tracked = create(:project, track_participation_location: true)
+
+      expect(Project).not_to receive(:where)
+      expect(described_class.exported_project_ids([tracked.id])).to eq []
     end
   end
 end

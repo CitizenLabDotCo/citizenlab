@@ -3,16 +3,17 @@ import React from 'react';
 import { CLErrors } from 'typings';
 
 import { RequiredMarker } from 'design-system/Field';
-import Link from 'design-system/Link';
 import TextField from 'design-system/TextField';
 
 import configMessages from 'containers/Admin/projects/project/phaseSetup/components/PhaseParticipationConfig/messages';
 
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
 
-import { FormattedMessage, useIntl } from 'utils/cl-intl';
+import { useIntl } from 'utils/cl-intl';
 
 import PanelField from '../PanelField';
+
+import KonveioUrlHelp from './KonveioUrlHelp';
 
 interface Props {
   value: string | null | undefined;
@@ -30,22 +31,8 @@ const DocumentUrlCard = ({ value, errors, onChange }: Props) => {
   return (
     <PanelField
       label={label}
-      labelTooltip={
-        <FormattedMessage
-          {...configMessages.konveioSupport}
-          values={{
-            supportArticleLink: (
-              <Link
-                href={formatMessage(configMessages.konveioSupportPageURL2)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {formatMessage(configMessages.konveioSupportArticle)}
-              </Link>
-            ),
-          }}
-        />
-      }
+      spacedBody
+      labelTooltip={<KonveioUrlHelp />}
       action={(!value || apiErrors) && <RequiredMarker />}
     >
       <TextField

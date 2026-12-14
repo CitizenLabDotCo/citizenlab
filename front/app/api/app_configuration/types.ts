@@ -1,4 +1,4 @@
-import { ImageSizes, Multiloc, SupportedLocale, UploadFile } from 'typings';
+import { ImageSizes, Multiloc, SupportedLocale } from 'typings';
 
 import { TCategory } from 'components/ConsentManager/destinations';
 
@@ -200,6 +200,7 @@ export interface IAppConfigurationSettings {
   live_auto_input_topics?: AppConfigurationFeature;
   workshops?: AppConfigurationFeature;
   participation_location_tracking?: AppConfigurationFeature;
+  participation_device_tracking?: AppConfigurationFeature;
   spaces?: AppConfigurationFeature;
   project_scheduling?: AppConfigurationFeature;
   draft_phase_description?: AppConfigurationFeature;
@@ -211,7 +212,11 @@ export interface IAppConfigurationSettings {
   configurable_dropdown?: AppConfigurationFeature;
   llm_reporting?: AppConfigurationFeature;
   ai_assistant?: AppConfigurationFeature;
+  advanced_survey_logic?: AppConfigurationFeature;
   userjot?: AppConfigurationFeature;
+  themed_widgets?: AppConfigurationFeature & {
+    widget_theme: 'friendly' | 'calm' | 'civic';
+  };
 }
 
 export type TAppConfigurationSettingCore = keyof IAppConfigurationSettingsCore;
@@ -461,7 +466,8 @@ export interface IUpdatedAppConfigurationProperties {
       IAppConfigurationSettings[P]
     >;
   }>;
-  logo?: UploadFile;
+  // A base64 data URL to upload, or null to remove the logo.
+  logo?: string | null;
   favicon?: string;
   style?: IAppConfigurationStyle;
 }

@@ -13,7 +13,6 @@ export type StatementAttributes = {
   ordering: number;
   created_at: string;
   updated_at: string;
-  temp_id?: string;
 };
 
 export interface IFormCustomFieldStatementData {

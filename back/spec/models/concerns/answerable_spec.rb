@@ -27,4 +27,23 @@ RSpec.describe Answerable do
       expect { preloaded.answer_for_key('pet') }.not_to exceed_query_limit(0)
     end
   end
+
+  describe '#answer_values_by_key' do
+    let(:user) { create(:user) }
+
+    it 'returns the value of every answer by key' do
+      pet_field = create(:custom_field, key: 'pet')
+      create(:custom_field_answer, answerable: user, custom_field: pet_field, value: 'other')
+      create(:custom_field_answer, answerable: user, key: 'pet_other', custom_field: pet_field, value: 'A ferret')
+
+      expect(user.reload.answer_values_by_key).to eq('pet' => 'other', 'pet_other' => 'A ferret')
+    end
+
+    it 'leaves out answers marked for destruction, like answer_for_key' do
+      create(:custom_field_answer, answerable: user, custom_field: create(:custom_field, key: 'pet'), value: 'other')
+      user.reload.custom_field_answers.to_a.first.mark_for_destruction
+
+      expect(user.answer_values_by_key).to eq({})
+    end
+  end
 end

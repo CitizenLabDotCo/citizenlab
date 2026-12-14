@@ -1,0 +1,349 @@
+import { IFlatCustomField } from 'api/custom_fields/types';
+
+import { makeCustomField } from 'utils/testUtils/customFields';
+
+import {
+  followNewQuestionId,
+  hasLogicTargeting,
+  isTargetAfter,
+  pageNext,
+  questionRules,
+  removeLogicTargeting,
+  setQuestionRules,
+  tidyLogic,
+  withPageNext,
+} from './logic';
+
+const page = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
+  makeCustomField({ id, input_type: 'page', ...attributes });
+
+const select = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
+  makeCustomField({
+    id,
+    input_type: 'select',
+    options: [
+      { id: `${id}-a`, title_multiloc: {} },
+      { id: `${id}-b`, title_multiloc: {} },
+    ],
+    ...attributes,
+  });
+
+const form = (pageLogic: IFlatCustomField['logic'] = {}) => [
+  page('p1', { logic: pageLogic }),
+  select('q1'),
+  makeCustomField({ id: 'scale', input_type: 'linear_scale', maximum: 5 }),
+  page('p2'),
+  select('q2'),
+  page('p3'),
+  page('the-end', { key: 'form_end' }),
+];
+
+const logicOf = (fields: IFlatCustomField[], id: string) =>
+  fields.find((field) => field.id === id)?.logic;
+
+describe('questionRules', () => {
+  it('shows the jumps of a question as rules, the end as the end page', () => {
+    const fields = form({
+      jumps: [
+        { when: { field: 'q1', op: 'none_of', value: ['q1-a'] }, goto: 'end' },
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
+        { when: { field: 'scale', op: 'eq', value: 2 }, goto: 'p2' },
+        { when: { field: 'q1', op: 'absent' }, goto: 'p2' },
+      ],
+    });
+
+    expect(questionRules(fields, 'q1')).toEqual([
+      { if: 'any_other_answer', goto: 'the-end' },
+      { if: 'q1-a', goto: 'p3' },
+      { if: 'no_answer', goto: 'p2' },
+    ]);
+    expect(questionRules(fields, 'scale')).toEqual([{ if: 2, goto: 'p2' }]);
+  });
+
+  it('leaves out jumps it cannot show as one rule', () => {
+    const fields = form({
+      jumps: [
+        {
+          when: {
+            all: [
+              { field: 'q1', op: 'one_of', value: ['q1-a'] },
+              { field: 'scale', op: 'eq', value: 2 },
+            ],
+          },
+          goto: 'p3',
+        },
+        {
+          when: { field: 'q1', op: 'one_of', value: ['q1-a', 'q1-b'] },
+          goto: 'p3',
+        },
+      ],
+    });
+
+    expect(questionRules(fields, 'q1')).toEqual([]);
+  });
+
+  it('keeps only the first jump of an answer, the one that matches', () => {
+    const fields = form({
+      jumps: [
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+      ],
+    });
+
+    expect(questionRules(fields, 'q1')).toEqual([{ if: 'q1-a', goto: 'p3' }]);
+  });
+});
+
+describe('setQuestionRules', () => {
+  it('stores the rules on the page, farthest target first', () => {
+    const result = setQuestionRules(form(), 'q1', [
+      { if: 'q1-a', goto: 'p2' },
+      { if: 'no_answer', goto: 'p3' },
+      { if: 'any_other_answer', goto: 'the-end' },
+    ]);
+
+    expect(logicOf(result, 'p1')).toEqual({
+      jumps: [
+        { when: { field: 'q1', op: 'none_of', value: ['q1-a'] }, goto: 'end' },
+        { when: { field: 'q1', op: 'absent' }, goto: 'p3' },
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+      ],
+    });
+    expect(questionRules(result, 'q1')).toEqual([
+      { if: 'any_other_answer', goto: 'the-end' },
+      { if: 'no_answer', goto: 'p3' },
+      { if: 'q1-a', goto: 'p2' },
+    ]);
+  });
+
+  it('matches any answer with any other answer when no answer has a rule', () => {
+    const result = setQuestionRules(form(), 'q1', [
+      { if: 'any_other_answer', goto: 'p3' },
+    ]);
+
+    expect(logicOf(result, 'p1')).toEqual({
+      jumps: [{ when: { field: 'q1', op: 'present' }, goto: 'p3' }],
+    });
+  });
+
+  it('uses the operators of multiple choice and scales', () => {
+    const fields = [
+      page('p1'),
+      select('multi', { input_type: 'multiselect' }),
+      makeCustomField({ id: 'scale', input_type: 'linear_scale' }),
+      page('p2'),
+    ];
+
+    const withMulti = setQuestionRules(fields, 'multi', [
+      { if: 'multi-a', goto: 'p2' },
+      { if: 'any_other_answer', goto: 'p2' },
+    ]);
+    const result = setQuestionRules(withMulti, 'scale', [
+      { if: 3, goto: 'p2' },
+      { if: 'any_other_answer', goto: 'p2' },
+    ]);
+
+    expect(logicOf(result, 'p1')?.jumps?.map((jump) => jump.when)).toEqual([
+      { field: 'multi', op: 'contains_any', value: ['multi-a'] },
+      { field: 'multi', op: 'contains_other_than', value: ['multi-a'] },
+      { field: 'scale', op: 'eq', value: 3 },
+      { field: 'scale', op: 'none_of', value: [3] },
+    ]);
+  });
+
+  it('keeps the jumps of other questions and those it cannot show', () => {
+    const combined = {
+      when: { any: [{ field: 'q1', op: 'absent' as const }] },
+      goto: 'p2',
+    };
+    const scaleJump = {
+      when: { field: 'scale', op: 'eq' as const, value: 1 },
+      goto: 'p3',
+    };
+    const fields = form({
+      jumps: [
+        combined,
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+        scaleJump,
+      ],
+      next: 'p3',
+    });
+
+    const result = setQuestionRules(fields, 'q1', []);
+
+    expect(logicOf(result, 'p1')).toEqual({
+      jumps: [combined, scaleJump],
+      next: 'p3',
+    });
+  });
+
+  it('removes the jumps key when no jumps are left', () => {
+    const fields = setQuestionRules(form(), 'q1', [{ if: 'q1-a', goto: 'p2' }]);
+
+    expect(logicOf(setQuestionRules(fields, 'q1', []), 'p1')).toEqual({});
+  });
+
+  it('leaves the pages without the question untouched', () => {
+    const fields = form();
+
+    const result = setQuestionRules(fields, 'q1', [{ if: 'q1-a', goto: 'p2' }]);
+
+    expect(result[3]).toBe(fields[3]);
+  });
+});
+
+describe('followNewQuestionId', () => {
+  const switchType = (
+    fields: IFlatCustomField[],
+    oldId: string,
+    newId: string,
+    input_type: IFlatCustomField['input_type']
+  ) =>
+    followNewQuestionId(
+      fields,
+      fields.map((field) =>
+        field.id === oldId ? { ...field, id: newId, input_type } : field
+      ),
+      oldId,
+      newId
+    );
+
+  it('rebuilds the rules of a multiple choice question that becomes single choice', () => {
+    const fields = form({
+      jumps: [
+        {
+          when: { field: 'q1', op: 'contains_any', value: ['q1-a'] },
+          goto: 'p3',
+        },
+        {
+          when: { field: 'q1', op: 'contains_other_than', value: ['q1-a'] },
+          goto: 'p2',
+        },
+      ],
+    }).map((field) =>
+      field.id === 'q1'
+        ? { ...field, input_type: 'multiselect' as const }
+        : field
+    );
+
+    const result = switchType(fields, 'q1', 'new-q1', 'select');
+
+    expect(logicOf(result, 'p1')).toEqual({
+      jumps: [
+        {
+          when: { field: 'new-q1', op: 'one_of', value: ['q1-a'] },
+          goto: 'p3',
+        },
+        {
+          when: { field: 'new-q1', op: 'none_of', value: ['q1-a'] },
+          goto: 'p2',
+        },
+      ],
+    });
+  });
+
+  it('drops the rules of a question that becomes multiple choice', () => {
+    const scaleJump = {
+      when: { field: 'scale', op: 'eq' as const, value: 2 },
+      goto: 'p2',
+    };
+    const fields = form({
+      jumps: [
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
+        scaleJump,
+      ],
+    });
+
+    const result = switchType(fields, 'q1', 'new-q1', 'multiselect');
+
+    expect(logicOf(result, 'p1')).toEqual({ jumps: [scaleJump] });
+  });
+});
+
+describe('tidyLogic', () => {
+  it('moves the rules of a question that moved to another page', () => {
+    const fields = setQuestionRules(form(), 'q1', [{ if: 'q1-a', goto: 'p3' }]);
+    const [p1, q1, scale, p2, q2, ...rest] = fields;
+
+    const result = tidyLogic([p1, scale, p2, q1, q2, ...rest]);
+
+    expect(logicOf(result, 'p1')).toEqual({});
+    expect(logicOf(result, 'p2')).toEqual({
+      jumps: [
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
+      ],
+    });
+  });
+
+  it('returns the fields as they are when nothing moved', () => {
+    const fields = setQuestionRules(form(), 'q1', [{ if: 'q1-a', goto: 'p3' }]);
+
+    expect(tidyLogic(fields)).toBe(fields);
+  });
+});
+
+describe('next page', () => {
+  it('shows the end as the end page and stores the end page as the end', () => {
+    const fields = form({ next: 'end' });
+
+    expect(pageNext(fields, fields[0])).toBe('the-end');
+    expect(withPageNext(fields, fields[0], 'the-end')).toEqual({
+      next: 'end',
+    });
+    expect(withPageNext(fields, fields[0], 'p3')).toEqual({ next: 'p3' });
+    expect(withPageNext(fields, fields[0], undefined)).toEqual({});
+  });
+});
+
+describe('logic targeting a page', () => {
+  const makeFields = () =>
+    form({
+      jumps: [
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+        { when: { field: 'q1', op: 'one_of', value: ['q1-b'] }, goto: 'p3' },
+      ],
+      next: 'p3',
+    });
+
+  it('finds jumps and next pages that go to a page', () => {
+    const fields = makeFields();
+
+    expect(hasLogicTargeting(fields, fields[3])).toBe(true);
+    expect(hasLogicTargeting(fields, fields[5])).toBe(true);
+    expect(hasLogicTargeting(fields, fields[6])).toBe(false);
+  });
+
+  it('removes only the logic that goes to the page', () => {
+    const fields = makeFields();
+
+    const result = removeLogicTargeting(fields, fields[5]);
+
+    expect(result[0].logic).toEqual({
+      jumps: [
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+      ],
+    });
+    expect(hasLogicTargeting(result, result[5])).toBe(false);
+    expect(result[3]).toBe(fields[3]);
+  });
+
+  it('leaves fields without logic to the page untouched', () => {
+    const fields = makeFields();
+
+    const result = removeLogicTargeting(fields, fields[6]);
+
+    result.forEach((field, index) => expect(field).toBe(fields[index]));
+  });
+});
+
+describe('isTargetAfter', () => {
+  it('accepts later pages and the end, and nothing at all', () => {
+    const fields = form();
+
+    expect(isTargetAfter(fields, 'q1', 'p2')).toBe(true);
+    expect(isTargetAfter(fields, 'q1', 'end')).toBe(true);
+    expect(isTargetAfter(fields, 'q1', undefined)).toBe(true);
+    expect(isTargetAfter(fields, 'q2', 'p2')).toBe(false);
+    expect(isTargetAfter(fields, 'q1', 'unknown')).toBe(false);
+  });
+});

@@ -27,6 +27,37 @@ describe AIAssistant::Message do
     expect(build(:ai_assistant_message, conversation:, role: 'assistant', content: long_content)).to be_valid
   end
 
+  # A prompt the app writes carries the whole subject, and nobody typed it.
+  it 'does not limit the length of a user message only the model is sent' do
+    long_content = 'a' * (described_class::MAX_CONTENT_LENGTH + 1)
+
+    expect(build(:ai_assistant_message, conversation:, content: long_content, displayed: false)).to be_valid
+  end
+
+  it 'is shown in the chat, sent to the model, or both' do
+    expect(build(:ai_assistant_message, conversation:)).to have_attributes(displayed: true, replayed: true)
+    expect(build(:ai_assistant_message, conversation:, replayed: false)).to be_valid
+    expect(build(:ai_assistant_message, conversation:, displayed: false, replayed: false)).not_to be_valid
+  end
+
+  # The validation answers with a field error; the constraint is what makes the state
+  # unreachable, including for a write that skips validation. Such a write also skips
+  # the callback that numbers the message, so the position is given here.
+  it 'refuses a message with no audience at the database too' do
+    message = build(:ai_assistant_message, conversation:, position: 1, displayed: false, replayed: false)
+
+    expect { message.save!(validate: false) }.to raise_error(ActiveRecord::StatementInvalid, /message_has_an_audience/)
+  end
+
+  it 'lists what each reader is sent' do
+    shown = create(:ai_assistant_message, conversation:, replayed: false)
+    replayed = create(:ai_assistant_message, conversation:, displayed: false)
+    both = create(:ai_assistant_message, conversation:)
+
+    expect(conversation.messages.displayed).to eq [shown, both]
+    expect(conversation.messages.replayed).to eq [replayed, both]
+  end
+
   describe 'files', :active_job_que_adapter do
     let(:file) { create(:file, ai_processing_allowed: true, projects: [conversation.subject.project]) }
 

@@ -75,6 +75,9 @@ module MultiTenancy
           ),
           CustomFieldOptionImage => serialize_records(CustomFieldOptionImage),
           CustomFieldMatrixStatement => serialize_records(CustomFieldMatrixStatement),
+          FormLogicRule => serialize_records(FormLogicRule),
+          FormLogicCondition => serialize_records(FormLogicCondition),
+          FormLogicConditionOption => serialize_records(FormLogicConditionOption),
 
           # Custom maps
           CustomMaps::Layer => serialize_records(CustomMaps::Layer),

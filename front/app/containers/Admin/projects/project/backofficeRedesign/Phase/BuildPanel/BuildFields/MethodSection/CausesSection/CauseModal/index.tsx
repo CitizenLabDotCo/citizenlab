@@ -76,21 +76,23 @@ const CauseModal = ({ cause, onSubmit, onClose }: Props) => {
       <FormProvider {...methods}>
         <form className={styles.form} onSubmit={submit}>
           <Feedback />
-          <FormMultilocTextField
-            name="title_multiloc"
-            label={formatMessage(volunteeringMessages.causeTitleLabel)}
-            placeholder={formatMessage(messages.causeTitlePlaceholder)}
-          />
-          <FormMultilocRichTextField
-            name="description_multiloc"
-            noVideos
-            limitedTextFormatting
-            label={formatMessage(volunteeringMessages.causeDescriptionLabel)}
-            aria-label={formatMessage(
-              volunteeringMessages.causeDescriptionLabel
-            )}
-            placeholder={formatMessage(messages.causeDescriptionPlaceholder)}
-          />
+          <div className={styles.languageFields}>
+            <FormMultilocTextField
+              name="title_multiloc"
+              label={formatMessage(volunteeringMessages.causeTitleLabel)}
+              placeholder={formatMessage(messages.causeTitlePlaceholder)}
+            />
+            <FormMultilocRichTextField
+              name="description_multiloc"
+              noVideos
+              limitedTextFormatting
+              label={formatMessage(volunteeringMessages.causeDescriptionLabel)}
+              aria-label={formatMessage(
+                volunteeringMessages.causeDescriptionLabel
+              )}
+              placeholder={formatMessage(messages.causeDescriptionPlaceholder)}
+            />
+          </div>
           <CauseImageField />
         </form>
       </FormProvider>

@@ -1,4 +1,4 @@
-const SDK_URL = 'https://cdn.userjot.com/sdk/v2/uj.js';
+const SDK_URL = 'https://cdn.userjot.com/sdk/v3/uj.js';
 
 export interface UserjotIdentity {
   id: string;

@@ -1,0 +1,31 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}
+
+.body p {
+  margin: 0;
+}
+
+/* One consequence per line, bulleted inside the info banner. */
+.notices {
+  margin: 0;
+  padding-left: var(--gv-space-16);
+}
+
+.dates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.dateRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+}

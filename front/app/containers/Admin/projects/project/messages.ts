@@ -353,6 +353,72 @@ export default defineMessages({
     id: 'app.containers.AdminPage.ProjectEdit.listViewTitle',
     defaultMessage: 'List view',
   },
+  methodListViewDescription: {
+    id: 'app.containers.AdminPage.ProjectEdit.methodListViewDescription2',
+    defaultMessage: `{inputTerm, select,
+      idea {Ideas appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      option {Options appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      project {Projects appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      question {Questions appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      issue {Issues appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      contribution {Contributions appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      proposal {Proposals appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      initiative {Initiatives appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      petition {Petitions appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      comment {Comments appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      response {Responses appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      suggestion {Suggestions appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      topic {Topics appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      post {Posts appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      story {Stories appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      observation {Observations appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+      other {Inputs appear in a scrollable feed, sorted by trending, reactions, comments, date, or activity. Best for: smaller consultations.}
+    }`,
+  },
+  methodMapViewDescription: {
+    id: 'app.containers.AdminPage.ProjectEdit.methodMapViewDescription2',
+    defaultMessage: `{inputTerm, select,
+      idea {Displays ideas as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      option {Displays options as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      project {Displays projects as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      question {Displays questions as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      issue {Displays issues as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      contribution {Displays contributions as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      proposal {Displays proposals as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      initiative {Displays initiatives as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      petition {Displays petitions as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      comment {Displays comments as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      response {Displays responses as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      suggestion {Displays suggestions as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      topic {Displays topics as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      post {Displays posts as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      story {Displays stories as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      observation {Displays observations as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+      other {Displays inputs as pins on a map. Make sure you add a location field to the {inputFormLink}. Best for: location-based consultations, urban planning, infrastructure feedback.}
+    }`,
+  },
+  methodFormLink: {
+    id: 'app.containers.AdminPage.ProjectEdit.methodFormLink2',
+    defaultMessage: `{inputTerm, select,
+      idea {Idea form}
+      option {Option form}
+      project {Project form}
+      question {Question form}
+      issue {Issue form}
+      contribution {Contribution form}
+      proposal {Proposal form}
+      initiative {Initiative form}
+      petition {Petition form}
+      comment {Comment form}
+      response {Response form}
+      suggestion {Suggestion form}
+      topic {Topic form}
+      post {Post form}
+      story {Story form}
+      observation {Observation form}
+      other {Input form}
+    }`,
+  },
   listViewDescription: {
     id: 'app.containers.AdminPage.ProjectEdit.listViewDescription1',
     defaultMessage:
@@ -745,6 +811,10 @@ export default defineMessages({
     id: 'app.components.app.containers.AdminPage.ProjectEdit.betaTooltip',
     defaultMessage:
       "This participation method is in beta. We're gradually rolling it out to gather feedback and improve the experience.",
+  },
+  editMap: {
+    id: 'app.containers.AdminPage.ProjectEdit.editMap',
+    defaultMessage: 'Edit map',
   },
   configureMap: {
     id: 'app.containers.AdminPage.ProjectEdit.configureMap',

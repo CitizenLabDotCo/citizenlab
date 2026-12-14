@@ -1,13 +1,19 @@
 import React from 'react';
 
 import { Box, colors } from '@citizenlab/cl2-component-library';
-import { get } from 'lodash-es';
-import { useFormContext } from 'react-hook-form';
 
-import { IFlatCustomFieldWithIndex } from 'api/custom_fields/types';
+import { LogicType, IFlatCustomField } from 'api/custom_fields/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 
+import {
+  ANY_OTHER_ANSWER,
+  NO_ANSWER,
+  QuestionRule,
+  questionRules,
+  setQuestionRules,
+} from 'components/FormBuilder/edit/logic';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 import Warning from 'components/UI/Warning';
 
@@ -15,48 +21,68 @@ import { useIntl, FormattedMessage } from 'utils/cl-intl';
 import { isNilOrError } from 'utils/helperUtils';
 
 import messages from '../../messages';
+import { FieldEditor } from '../fieldEditor';
 
+import DisplayConditionInput from './DisplayConditionInput';
 import { PageRuleInput } from './PageRuleInput';
-import { QuestionRuleInput } from './QuestionRuleInput';
+import { Answer, QuestionRuleInput } from './QuestionRuleInput';
+import { supportsJumps } from './supportsJumps';
 
 type LogicSettingsProps = {
-  field: IFlatCustomFieldWithIndex;
+  editor: FieldEditor;
+  fields: IFlatCustomField[];
+  onFieldsChange: (
+    update: (fields: IFlatCustomField[]) => IFlatCustomField[]
+  ) => void;
   builderConfig: ResolvedFormBuilderConfig | undefined;
 };
 
-export type AnswersType =
-  | {
-      key: string | number;
-      label: string | undefined;
-    }[]
-  | undefined;
-
-const LogicSettings = ({ field, builderConfig }: LogicSettingsProps) => {
+const LogicSettings = ({
+  editor,
+  fields,
+  onFieldsChange,
+  builderConfig,
+}: LogicSettingsProps) => {
   const { formatMessage } = useIntl();
-  const {
-    watch,
-    formState: { errors: formContextErrors },
-  } = useFormContext();
   const locale = useLocale();
-  const selectOptions = watch(`customFields.${field.index}.options`);
-  const linearScaleMaximum = watch(`customFields.${field.index}.maximum`);
-  const fieldRequired = watch(`customFields.${field.index}.required`);
-  const error = get(formContextErrors, `customFields.${field.index}.logic`);
-  const validationError = error?.message as string | undefined;
+  const { field } = editor;
+  const selectOptions = field.options;
+  const linearScaleMaximum = field.maximum ?? 0;
+  const fieldRequired = field.required;
+  const validationError = editor.error('logic')?.message;
+  const onLogicChange = (logic: LogicType) => {
+    editor.update({ logic });
+    editor.touch('logic');
+  };
+  const rules = questionRules(fields, field.id);
+  const onRulesChange = (rules: QuestionRule[]) => {
+    onFieldsChange((fields) => setQuestionRules(fields, field.id, rules));
+    editor.touch('logic');
+  };
+
+  const displayConditionsEnabled = useFeatureFlag({
+    name: 'advanced_survey_logic',
+  });
+  const jumps = supportsJumps(field, fields, {
+    advancedLogic: displayConditionsEnabled,
+  });
 
   // For Select Field
-  let answers: AnswersType = selectOptions
-    ? selectOptions
-        .filter((selectOption) =>
-          selectOption.title_multiloc[locale]?.toString()
-        )
-        .map((option) => ({
-          key: option.id || option.temp_id,
-          label: option.title_multiloc[locale]?.toString(),
-        }))
-    : undefined;
-  // For Linear Scale and Rating Fields
-  if (['linear_scale', 'rating'].includes(field.input_type)) {
+  let answers: Answer[] | undefined =
+    jumps && selectOptions
+      ? selectOptions.flatMap((option) => {
+          const key = option.id;
+          const label = option.title_multiloc[locale]?.toString();
+          return key && label ? [{ key, label }] : [];
+        })
+      : undefined;
+  // For scale fields
+  if (
+    jumps &&
+    ['linear_scale', 'rating', 'sentiment_linear_scale'].includes(
+      field.input_type
+    )
+  ) {
     const linearScaleOptionArray = Array.from(
       { length: linearScaleMaximum },
       (_, i) => i + 1
@@ -70,12 +96,12 @@ const LogicSettings = ({ field, builderConfig }: LogicSettingsProps) => {
   // Add options for 'any_other_answer' and 'no_answer'
   if (answers) {
     answers.push({
-      key: 'any_other_answer',
+      key: ANY_OTHER_ANSWER,
       label: formatMessage(messages.logicPanelAnyOtherAnswer),
     });
     if (!fieldRequired) {
       answers.push({
-        key: 'no_answer',
+        key: NO_ANSWER,
         label: formatMessage(messages.logicPanelNoAnswer),
       });
     }
@@ -83,6 +109,14 @@ const LogicSettings = ({ field, builderConfig }: LogicSettingsProps) => {
 
   return (
     <>
+      {displayConditionsEnabled && builderConfig?.isLogicEnabled && (
+        <DisplayConditionInput
+          field={field}
+          fields={fields}
+          onLogicChange={onLogicChange}
+          validationError={validationError}
+        />
+      )}
       {field.input_type === 'page' ? (
         <>
           <Box mb="24px">
@@ -109,25 +143,36 @@ const LogicSettings = ({ field, builderConfig }: LogicSettingsProps) => {
                 </Warning>
               )}
           </Box>
-          <PageRuleInput field={field} validationError={validationError} />
+          <PageRuleInput
+            field={field}
+            fields={fields}
+            onLogicChange={onLogicChange}
+            validationError={validationError}
+          />
         </>
       ) : (
         <>
-          {['multiselect', 'multiselect_image'].includes(field.input_type) && (
-            <Box mb="24px">
-              {builderConfig &&
-                !isNilOrError(builderConfig.supportArticleLink) && (
-                  <Warning>
-                    <FormattedMessage {...messages.multipleChoiceHelperText} />
-                  </Warning>
-                )}
-            </Box>
-          )}
+          {['multiselect', 'multiselect_image'].includes(field.input_type) &&
+            answers && (
+              <Box mb="24px">
+                {builderConfig &&
+                  !isNilOrError(builderConfig.supportArticleLink) && (
+                    <Warning>
+                      <FormattedMessage
+                        {...messages.multipleChoiceHelperText}
+                      />
+                    </Warning>
+                  )}
+              </Box>
+            )}
           {answers &&
-            answers.map((answer, i) => (
-              <Box key={i}>
+            answers.map((answer) => (
+              <Box key={answer.key}>
                 <QuestionRuleInput
                   field={field}
+                  fields={fields}
+                  rules={rules}
+                  onRulesChange={onRulesChange}
                   validationError={validationError}
                   answer={answer}
                 />

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import useProjectReview from 'api/project_reviews/useProjectReview';
 import { IProjectData } from 'api/projects/types';
 
@@ -32,8 +33,9 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
   const { formatMessage, formatDate } = useIntl();
   const participationPanel = useParticipationPanel();
   const projectId = project.id;
-  const { readiness } = useSetupReadiness(project);
+  const { readiness, isLoading } = useSetupReadiness(project);
   const [methodModalOpened, setMethodModalOpened] = useState(false);
+  const { data: appConfiguration } = useAppConfiguration();
 
   const isProjectReviewEnabled = useFeatureFlag({ name: 'project_review' });
   const { data: projectReview } = useProjectReview(projectId);
@@ -52,7 +54,7 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
     !project.attributes.first_published_at;
 
   const getTitle = () => {
-    if (!allReady) return formatMessage(messages.beforeYouPublish);
+    if (!allReady || isLoading) return formatMessage(messages.beforeYouPublish);
     return formatMessage(
       needsReview ? messages.readyForReview : messages.readyToPublish
     );
@@ -61,11 +63,12 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
   const { scheduled_at } = project.attributes;
 
   return (
-    <div>
+    <div className="intercom-product-tour-project-setup-checklist">
       <PanelHeading
         title={getTitle()}
         meta={
-          allReady
+          // Until everything is loaded, the count would start low and jump.
+          allReady || isLoading
             ? undefined
             : formatMessage(messages.itemsReady, {
                 ready: SETUP_ITEMS.length - missingCount,
@@ -76,7 +79,10 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
       {scheduled_at && (
         <p className={styles.scheduled}>
           {formatMessage(messages.scheduledToPublish, {
+            // In the platform's time zone, like the Schedule modal.
             date: formatDate(scheduled_at, {
+              timeZone:
+                appConfiguration?.data.attributes.settings.core.timezone,
               day: 'numeric',
               month: 'long',
               hour: 'numeric',
@@ -89,14 +95,15 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
       <div className={styles.cards}>
         <SetupCards
           project={project}
-          readiness={readiness}
+          readiness={isLoading ? undefined : readiness}
           onOpenSettings={onOpenSettings}
         />
         <SetupCard
           id="e2e-setup-card-methods"
+          className="intercom-product-tour-project-plan-participation"
           tooltip={formatMessage(setupCardMessages.methodsTooltip)}
           title={formatMessage(setupCardMessages.methodsTitle)}
-          ready={readiness.methods}
+          ready={isLoading ? undefined : readiness.methods}
           behaviour={
             participationPanel.collapsed
               ? {
@@ -109,10 +116,8 @@ const BeforeYouPublish = ({ project, onOpenSettings }: Props) => {
                 }
               : {
                   kind: 'action',
-                  icon: 'plus-16',
-                  actionLabel: formatMessage(
-                    projectPageMessages.newParticipationMethod
-                  ),
+                  icon: 'chevron-right-16',
+                  actionLabel: formatMessage(projectPageMessages.addPhase),
                   onClick: () => setMethodModalOpened(true),
                 }
           }

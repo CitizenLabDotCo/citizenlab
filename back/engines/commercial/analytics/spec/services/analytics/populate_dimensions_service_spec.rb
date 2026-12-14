@@ -20,8 +20,8 @@ describe Analytics::PopulateDimensionsService do
       expect(Analytics::DimensionDate.count).to be >= 180
     end
 
-    it 'has 20 dimension types' do
-      expect(Analytics::DimensionType.count).to eq(16)
+    it 'has every listed dimension type once' do
+      expect(Analytics::DimensionType.count).to eq(described_class.types.size)
     end
 
     it 'does not add any extra types if it is run again' do
@@ -45,6 +45,30 @@ describe Analytics::PopulateDimensionsService do
       input_date = Analytics::DimensionDate.order(:date).first.date - 5.days
       create(:idea, created_at: input_date)
       expect { described_class.run }.to change(Analytics::DimensionDate, :count).by(10)
+    end
+  end
+
+  describe '.populate_types' do
+    before { described_class.populate_types }
+
+    it 'does not copy the types without a parent when a stored type is no longer in the list' do
+      Analytics::DimensionType.create!(name: 'follower', parent: 'topic')
+
+      expect { 2.times { described_class.populate_types } }.not_to change(Analytics::DimensionType, :count)
+    end
+
+    it 'adds only the types that are missing' do
+      Analytics::DimensionType.where(name: 'basket').delete_all
+
+      expect { described_class.populate_types }.to change(Analytics::DimensionType, :count).by(1)
+      expect(Analytics::DimensionType.where(name: 'basket', parent: nil).count).to eq 1
+    end
+
+    # The unique index would skip stored types anyway, so the count alone cannot show this.
+    it 'inserts nothing when no type is missing' do
+      expect(Analytics::DimensionType).not_to receive(:insert_all)
+
+      described_class.populate_types
     end
   end
 end

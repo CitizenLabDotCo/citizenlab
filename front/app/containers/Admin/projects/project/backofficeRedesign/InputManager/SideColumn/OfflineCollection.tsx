@@ -15,10 +15,10 @@ import { useIntl } from 'utils/cl-intl';
 import { useLocation } from 'utils/router';
 
 import messages from '../messages';
-import useInputTermLabels from '../useInputTermLabels';
 
 import Card from './Card';
 import OfflineFormsButton from './OfflineFormsButton';
+import styles from './SideColumn.module.css';
 import 'design-system/tokens.css';
 
 interface Props {
@@ -31,31 +31,36 @@ interface Props {
 const OfflineCollection = ({ phase, children, fillHeight = true }: Props) => {
   const { formatMessage } = useIntl();
   const { pathname } = useLocation();
-  const { term, terms } = useInputTermLabels();
+  const { input_term: inputTerm } = phase.attributes;
   const [addOpened, setAddOpened] = useState(false);
   const { mutateAsync: addIdea } = useAddIdea();
   const { data: project } = useProjectById(phase.relationships.project.data.id);
-  const addLabel = formatMessage(messages.newTerm, { term });
+  const addLabel = formatMessage(messages.addInput, { inputTerm });
 
   return (
     <Card fillHeight={fillHeight}>
-      <Disclosure
-        header="button"
-        title={addLabel}
-        actionIcon="plus-16"
-        onPress={() => {
-          trackEventByName(tracks.clickNewIdea.name, {
-            pathnameFrom: pathname,
-          });
-          setAddOpened(true);
-        }}
-      />
-      <OfflineFormsButton
-        participationMethod={phase.attributes.participation_method}
-        label={formatMessage(messages.importPaperTerms, { terms })}
-        cardIcon="upload-16"
-      />
-      {children}
+      {/* Only the actions, so the product tour does not light up the whole column. */}
+      <div className={`${styles.actions} intercom-product-tour-manage-actions`}>
+        <Disclosure
+          header="button"
+          title={addLabel}
+          actionIcon="plus-16"
+          onPress={() => {
+            trackEventByName(tracks.clickNewIdea.name, {
+              pathnameFrom: pathname,
+            });
+            setAddOpened(true);
+          }}
+        />
+        <OfflineFormsButton
+          projectId={phase.relationships.project.data.id}
+          phaseId={phase.id}
+          participationMethod={phase.attributes.participation_method}
+          label={formatMessage(messages.importPaperForm)}
+          cardIcon="upload-16"
+        />
+        {children}
+      </div>
       {addOpened && (
         <AddInputModal
           phaseId={phase.id}

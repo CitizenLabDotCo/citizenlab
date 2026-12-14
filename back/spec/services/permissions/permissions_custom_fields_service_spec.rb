@@ -13,6 +13,41 @@ describe Permissions::PermissionsCustomFieldsService do
     AppConfiguration.instance.save!
   end
 
+  describe '#replace_questions!' do
+    let(:permission) { create(:permission, permitted_by: 'users', custom_fields_behavior: 'custom') }
+    let(:admin) { create(:admin) }
+
+    it 'removes omitted questions without changing the identity of retained rows' do
+      retained = create(:permissions_custom_field, permission: permission, custom_field: @domicile_field, required: false)
+      create(:permissions_custom_field, permission: permission, custom_field: @gender_field)
+      permission.with_lock do
+        service.replace_questions!(permission, [{ id: @domicile_field.id, required: true }], admin)
+      end
+      expect(permission.permissions_custom_fields.reload.pluck(:id, :required)).to eq [[retained.id, true]]
+    end
+
+    it 'preserves a stored question required by a smart group when it is omitted' do
+      group = create(:smart_group, rules: [
+        { ruleType: 'custom_field_select', customFieldId: @gender_field.id, predicate: 'is_empty' }
+      ])
+      permission.groups << group
+      stored = create(:permissions_custom_field, permission: permission, custom_field: @gender_field, required: true)
+
+      permission.with_lock { service.replace_questions!(permission, [], admin) }
+
+      expect(stored.reload.required).to be true
+      effective = service.fields_for_permission(permission.reload).sole
+      expect([effective.custom_field_id, effective.lock, effective.required]).to eq [@gender_field.id, 'group', false]
+    end
+
+    it 'rejects duplicate fields before changing existing questions' do
+      row = create(:permissions_custom_field, permission: permission, custom_field: @gender_field)
+      question = { id: @domicile_field.id, required: true }
+      expect { service.replace_questions!(permission, [question, question], admin) }.to raise_error(ApiError)
+      expect(permission.permissions_custom_fields.reload).to contain_exactly(row)
+    end
+  end
+
   describe '#fields_for_permission' do
     context "custom_fields_behavior is 'global'" do
       it 'returns non-persisted default fields when permitted_by "users"' do

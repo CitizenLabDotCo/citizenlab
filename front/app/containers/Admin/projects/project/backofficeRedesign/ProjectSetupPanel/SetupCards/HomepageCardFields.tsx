@@ -4,7 +4,6 @@ import { Multiloc, UploadFile } from 'typings';
 
 import Banner from 'design-system/Banner';
 import DropZone from 'design-system/DropZone';
-import TextArea from 'design-system/TextArea';
 
 import useProjectImages, {
   CARD_IMAGE_ASPECT_RATIO_HEIGHT,
@@ -12,18 +11,17 @@ import useProjectImages, {
 } from 'api/project_images/useProjectImages';
 import { IProjectData } from 'api/projects/types';
 
-import ImageCropModal from 'containers/Admin/projects/project/backofficeRedesign/Event/ImageCropModal';
-import ImageFileRow from 'containers/Admin/projects/project/backofficeRedesign/Event/ImageFileRow';
+import ImageCropModal from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/images/ImageCropModal';
+import ImageFileRow from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/images/ImageFileRow';
 import {
   isImageTooLarge,
   MAX_IMAGE_FILE_SIZE_MB,
   toUploadFile,
-} from 'containers/Admin/projects/project/backofficeRedesign/Event/imageUpload';
+} from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/images/imageUpload';
 import eventMessages from 'containers/Admin/projects/project/backofficeRedesign/Event/messages';
 
-import LocaleSwitcher from 'components/admin/MultilocFields/LocaleSwitcher';
+import MultilocTextArea from 'components/admin/MultilocFields/MultilocTextArea';
 import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
-import useSelectedLocale from 'components/admin/MultilocFields/useSelectedLocale';
 import imagesDropzoneMessages from 'components/UI/ImagesDropzone/messages';
 
 import { useIntl } from 'utils/cl-intl';
@@ -52,11 +50,6 @@ const HomepageCardFields = ({ project }: Props) => {
   const [savedAltText, setSavedAltText] = useState<Multiloc | null>(null);
   const [cropOpened, setCropOpened] = useState(false);
   const [imageTooLarge, setImageTooLarge] = useState(false);
-  const {
-    locales,
-    selectedLocale: descriptionLocale,
-    setSelectedLocale: setDescriptionLocale,
-  } = useSelectedLocale();
 
   const loadRemoteCardImage = useCallback(async () => {
     setSavedImage(null);
@@ -120,8 +113,6 @@ const HomepageCardFields = ({ project }: Props) => {
     }
   };
 
-  if (!descriptionLocale) return null;
-
   const altText = imageChanges.altText ?? savedAltText;
   const description = values.description_preview_multiloc;
 
@@ -179,30 +170,16 @@ const HomepageCardFields = ({ project }: Props) => {
         />
       </div>
 
-      <div className={`${styles.field} ${styles.multiloc}`}>
-        {locales.length > 1 && (
-          <div className={styles.localeSwitch}>
-            <LocaleSwitcher
-              aria-label={formatMessage(messages.homepageCardDescription)}
-              locales={locales}
-              selectedLocale={descriptionLocale}
-              onChange={setDescriptionLocale}
-              valueMultiloc={description}
-            />
-          </div>
-        )}
-        <TextArea
+      <div className={styles.field}>
+        <MultilocTextArea
           id="homepage-card-description"
           label={formatMessage(messages.homepageCardDescription)}
           placeholder={formatMessage(
             messages.homepageCardDescriptionPlaceholder
           )}
-          value={description[descriptionLocale] ?? ''}
-          onChange={(value) =>
-            changeProject('description_preview_multiloc', {
-              ...description,
-              [descriptionLocale]: value,
-            })
+          valueMultiloc={description}
+          onChange={(description) =>
+            changeProject('description_preview_multiloc', description)
           }
         />
       </div>

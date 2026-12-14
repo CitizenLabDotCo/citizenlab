@@ -57,9 +57,56 @@ export default defineMessages({
     id: 'app.containers.AdminPage.SettingsPage.brandingDescription',
     defaultMessage: 'Add your logo and set the platform colors.',
   },
+  brandingDescriptionWithWidgetTheme: {
+    id: 'app.containers.AdminPage.SettingsPage.brandingDescriptionWithWidgetTheme',
+    defaultMessage:
+      'Add your logo, set the platform colors and choose a theme for themed widgets.',
+  },
   colorsTitle: {
     id: 'app.containers.AdminPage.SettingsPage.colorsTitle',
     defaultMessage: 'Colors',
+  },
+  secondaryColorThemedWidgetsHint: {
+    id: 'app.containers.AdminPage.SettingsPage.secondaryColorThemedWidgetsHint',
+    defaultMessage: 'Themed widgets also use this color, as their accent.',
+  },
+  widgetThemeTitle: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeTitle',
+    defaultMessage: 'Theme',
+  },
+  widgetThemeDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeDescription',
+    defaultMessage:
+      'Choose a theme for all the themed widgets on your platform. Existing themed widgets on your pages change with it.',
+  },
+  widgetThemeCustomFontNote: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeCustomFontNote',
+    defaultMessage:
+      "Your platform's custom font replaces the theme's own font.",
+  },
+  widgetThemeFriendly: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeFriendly',
+    defaultMessage: 'Friendly',
+  },
+  widgetThemeFriendlyDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeFriendlyDescription',
+    defaultMessage: 'Rounded shapes, soft tints and a warm tone.',
+  },
+  widgetThemeCalm: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeCalm',
+    defaultMessage: 'Calm',
+  },
+  widgetThemeCalmDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeCalmDescription',
+    defaultMessage: 'Quiet headings, thin lines and soft, muted tones.',
+  },
+  widgetThemeCivic: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeCivic',
+    defaultMessage: 'Civic',
+  },
+  widgetThemeCivicDescription: {
+    id: 'app.containers.AdminPage.SettingsPage.widgetThemeCivicDescription',
+    defaultMessage: 'Serif headings, strong lines and one confident accent.',
   },
 
   homePageCustomizableDescription: {

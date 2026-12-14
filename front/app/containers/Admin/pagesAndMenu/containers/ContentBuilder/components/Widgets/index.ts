@@ -50,6 +50,9 @@ import Selection, {
 import Spotlight, {
   spotlightTitle,
 } from 'components/admin/ContentBuilder/Widgets/Spotlight';
+import ThemedDivider, {
+  themedDividerTitle,
+} from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
 import ThreeColumn, {
   threeColumnTitle,
 } from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
@@ -97,6 +100,7 @@ export const WIDGETS = {
   Selection,
   Spotlight,
   EventsList,
+  ThemedDivider,
 
   // Homepage builder widgets
   Areas,
@@ -144,6 +148,7 @@ export const WIDGET_TITLES: Record<WidgetName, MessageDescriptor> = {
   Selection: selectionTitle,
   Spotlight: spotlightTitle,
   EventsList: eventsListTitle,
+  ThemedDivider: themedDividerTitle,
 
   // Homepage builder widgets
   Areas: areasTitle,

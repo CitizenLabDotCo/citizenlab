@@ -11,8 +11,7 @@ interface Props {
   pageSize: number;
   lastPage: number;
   total: number | undefined;
-  onOpen: (ideaId: string) => void;
-  onChangePage: (page: number) => void;
+  onOpen: (ideaId: string, page?: number) => void;
 }
 
 const usePanelNavigation = ({
@@ -24,7 +23,6 @@ const usePanelNavigation = ({
   lastPage,
   total,
   onOpen,
-  onChangePage,
 }: Props): PanelNavigation | undefined => {
   const index = pageIdeas.findIndex((idea) => idea.id === openIdeaId);
   const needsPreviousPage = index === 0 && page > 1;
@@ -60,16 +58,10 @@ const usePanelNavigation = ({
     position: (page - 1) * pageSize + index + 1,
     total,
     onPrevious: previous
-      ? () => {
-          if (isFirstOnPage) onChangePage(page - 1);
-          onOpen(previous.id);
-        }
+      ? () => onOpen(previous.id, isFirstOnPage ? page - 1 : undefined)
       : undefined,
     onNext: next
-      ? () => {
-          if (isLastOnPage) onChangePage(page + 1);
-          onOpen(next.id);
-        }
+      ? () => onOpen(next.id, isLastOnPage ? page + 1 : undefined)
       : undefined,
   };
 };

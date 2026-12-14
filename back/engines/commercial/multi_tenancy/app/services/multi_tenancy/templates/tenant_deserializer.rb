@@ -76,7 +76,15 @@ module MultiTenancy
         'Project' => %w[description_multiloc],
         'ProjectFolders::Folder' => %w[description_multiloc],
         'User' => %w[custom_field_values gender birthyear domicile],
-        'Idea' => %w[custom_field_values]
+        'Idea' => %w[custom_field_values],
+        # Its ids point to the source's records. The logic is copied as FormLogicRule rows.
+        'CustomField' => %w[logic]
+      }.freeze
+
+      # Attributes that were renamed in the schema, old name => new name, for templates
+      # serialized before the rename.
+      RENAMED_ATTRIBUTES = {
+        'FormLogicRule' => { 'page_ref' => 'jump_from_page_ref' }
       }.freeze
 
       def initialize(save_temp_remote_urls: false)
@@ -321,7 +329,7 @@ module MultiTenancy
         removed_attributes = REMOVED_ATTRIBUTES[model_class&.name] || []
 
         new_attributes = {}
-        attributes.each do |field_name, field_value|
+        rename_template_attributes(attributes, model_class).each do |field_name, field_value|
           next if removed_attributes.include?(field_name)
 
           if multiloc?(field_name)
@@ -367,6 +375,11 @@ module MultiTenancy
         restore_craftjs_json_texts!(new_attributes, locales)
 
         new_attributes
+      end
+
+      def rename_template_attributes(attributes, model_class)
+        renames = RENAMED_ATTRIBUTES[model_class&.name]
+        renames ? attributes.transform_keys { |name| renames.fetch(name, name) } : attributes
       end
 
       # Required to make templates tests work in which case file storage is used

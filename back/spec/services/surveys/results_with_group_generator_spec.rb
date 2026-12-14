@@ -623,12 +623,10 @@ RSpec.describe Surveys::ResultsWithGroupGenerator do
 
       context 'when logic is in the form' do
         it 'groups select by gender user field and returns the correct counts' do
-          linear_scale_field.update!(logic: {
-            rules: [
-              { if: 2, goto_page_id: mid_page_field2.id },
-              { if: 'no_answer', goto_page_id: last_page_field.id }
-            ]
-          })
+          store_field_logic(page_field, { 'jumps' => [
+            jump(linear_scale_field, :eq, 2, goto: mid_page_field2),
+            jump(linear_scale_field, :absent, goto: last_page_field)
+          ] })
 
           generator = described_class.new(survey_phase,
             group_mode: 'user_field',
