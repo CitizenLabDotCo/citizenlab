@@ -14,6 +14,7 @@ RSpec.describe InputTypeStrategy::Base do
       'linear_scale' => scale,
       'rating' => scale,
       'sentiment_linear_scale' => scale,
+      'number' => %w[eq gt gte lt lte present absent],
       'page' => [],
       'checkbox' => []
     }
