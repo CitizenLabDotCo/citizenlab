@@ -2044,7 +2044,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.manageEmptyLive": "Lorsque les résidents se portent volontaires, vous pouvez examiner et gérer les volontaires ici",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.noMatchingVolunteers": "Aucun bénévole ne correspond à ces filtres.",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.searchVolunteers": "Rechercher des bénévoles",
-  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.signedUpColumn": "Inscrit",
+  "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.signedUpColumn": "Inscription",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.thisWeek": "Cette semaine",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.volunteerColumn": "Bénévole",
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.volunteerCount": "{count, plural, one {# bénévole} other {# bénévoles}}",
