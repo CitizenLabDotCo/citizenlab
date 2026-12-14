@@ -4,10 +4,14 @@ import {
   endPage,
   fieldByTitle,
   firstPage,
+  goToPreviousPage,
   page,
+  pickSentiment,
   ratingQuestion,
   SavedLogic,
+  sentimentQuestion,
   textQuestion,
+  visitSurvey,
   visitSurveyBuilder,
 } from './logicUtils';
 
@@ -100,6 +104,77 @@ describe('Survey logic in the builder', () => {
           fieldByTitle(response.body, 'Page one').attributes.logic.jumps
         ).to.have.length(1);
       });
+    });
+  });
+
+  it('adds jumps on a sentiment question, and the survey follows them', () => {
+    const sentimentTitle = 'How was your visit?';
+
+    createSurveyWithFields(
+      [
+        firstPage(),
+        sentimentQuestion({ title: sentimentTitle }),
+        page('Bad visit'),
+        textQuestion('What went wrong?'),
+        page('Good visit'),
+        textQuestion('What did you like?'),
+        endPage(),
+      ],
+      (id) => {
+        projectId = id;
+      }
+    ).then((survey) => {
+      const visit = fieldByTitle(survey.fields, sentimentTitle);
+      const goodVisit = fieldByTitle(survey.fields, 'Good visit');
+      visitSurveyBuilder(survey);
+
+      cy.contains('[data-cy="e2e-field-row"]', sentimentTitle).click();
+      cy.dataCy('e2e-form-builder-logic-tab').click();
+      // One rule per point (1 to 5), then "any other answer" and "no answer".
+      cy.dataCy('e2e-add-rule-button').should('have.length', 7);
+      cy.dataCy('e2e-add-rule-button').last().click();
+      cy.dataCy('e2e-rule-input-select').find('select').select('Ending');
+      // The "no answer" button is gone, so the fifth one is still point 5.
+      cy.dataCy('e2e-add-rule-button').eq(4).click();
+      cy.dataCy('e2e-rule-input-select')
+        .first()
+        .find('select')
+        .select(goodVisit.id);
+
+      cy.intercept(
+        'PATCH',
+        `/web_api/v1/phases/${survey.phaseId}/custom_fields/update_all`
+      ).as('updateAll');
+      cy.get('form').submit();
+      cy.wait('@updateAll').its('response.statusCode').should('eq', 200);
+
+      cy.apiGetSurveyFields(survey.phaseId).then((response) => {
+        const body: CustomFieldsResponse = response.body;
+        expect(
+          fieldByTitle(body, 'Page one').attributes.logic.jumps
+        ).to.have.deep.members([
+          { when: { field: visit.id, op: 'eq', value: 5 }, goto: goodVisit.id },
+          { when: { field: visit.id, op: 'absent' }, goto: 'end' },
+        ]);
+      });
+
+      visitSurvey(survey);
+      // No answer: the survey ends here.
+      cy.dataCy('e2e-submit-form').should('exist');
+      cy.dataCy('e2e-next-page').should('not.exist');
+
+      pickSentiment(5);
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-3').should('exist');
+      cy.contains('What did you like?').should('exist');
+
+      // A point without a rule goes to the next page.
+      goToPreviousPage();
+      cy.dataCy('e2e-page-number-1').should('exist');
+      pickSentiment(1);
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-2').should('exist');
+      cy.contains('What went wrong?').should('exist');
     });
   });
 });

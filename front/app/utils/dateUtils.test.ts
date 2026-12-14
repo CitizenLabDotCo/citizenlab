@@ -11,6 +11,7 @@ import {
   convertToTimeZoneISO,
   getGmtOffset,
   getDateInTimezone,
+  getTimezoneLabel,
 } from './dateUtils';
 
 // test date is 1AM June 15 2020 UTC time (Z)
@@ -433,6 +434,35 @@ describe('America/Vancouver, UTC-7 all year from November 2026', () => {
   it('reads a winter UTC time back as the same wall-clock time', () => {
     expect(getDateInTimezone('2026-12-08T19:00:00Z', timeZone)).toEqual(
       new Date(2026, 11, 8, 12, 0)
+    );
+  });
+});
+
+describe('getTimezoneLabel', () => {
+  const winter = '2026-12-08T20:00:00Z';
+
+  it.each([
+    ['America/Vancouver', 'PT'],
+    ['America/Edmonton', 'MT'],
+    ['America/Yellowknife', 'MT'],
+    ['America/Inuvik', 'MT'],
+    ['America/Winnipeg', 'CT'],
+  ])(
+    'labels %s as %s instead of the tz database abbreviation',
+    (zone, label) => {
+      expect(getTimezoneLabel(moment.tz(winter, zone))).toEqual(label);
+    }
+  );
+
+  it('uses the same label in summer, before the 2026 change', () => {
+    expect(
+      getTimezoneLabel(moment.tz('2026-07-08T20:00:00Z', 'America/Vancouver'))
+    ).toEqual('PT');
+  });
+
+  it('keeps the tz database abbreviation for other zones', () => {
+    expect(getTimezoneLabel(moment.tz(winter, 'America/New_York'))).toEqual(
+      'EST'
     );
   });
 });

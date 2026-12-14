@@ -60,9 +60,11 @@ const LogicSettings = ({
     editor.touch('logic');
   };
 
-  const jumps = supportsJumps(field, fields);
   const displayConditionsEnabled = useFeatureFlag({
     name: 'advanced_survey_logic',
+  });
+  const jumps = supportsJumps(field, fields, {
+    advancedLogic: displayConditionsEnabled,
   });
 
   // For Select Field
@@ -74,8 +76,13 @@ const LogicSettings = ({
           return key && label ? [{ key, label }] : [];
         })
       : undefined;
-  // For Linear Scale and Rating Fields
-  if (jumps && ['linear_scale', 'rating'].includes(field.input_type)) {
+  // For scale fields
+  if (
+    jumps &&
+    ['linear_scale', 'rating', 'sentiment_linear_scale'].includes(
+      field.input_type
+    )
+  ) {
     const linearScaleOptionArray = Array.from(
       { length: linearScaleMaximum },
       (_, i) => i + 1

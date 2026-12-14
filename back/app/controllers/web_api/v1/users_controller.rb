@@ -426,10 +426,11 @@ class WebApi::V1::UsersController < ApplicationController
       @users.order(last_name: :asc)
     when '-last_name'
       @users.order(last_name: :desc)
+    # Sorting by email would reveal private data, so without permission the sort is ignored.
     when 'email'
-      @users.order(email: :asc) if view_private_attributes?
+      view_private_attributes? ? @users.order(email: :asc) : @users
     when '-email'
-      @users.order(email: :desc) if view_private_attributes?
+      view_private_attributes? ? @users.order(email: :desc) : @users
     when 'role'
       @users.order_role(:asc)
     when '-role'
