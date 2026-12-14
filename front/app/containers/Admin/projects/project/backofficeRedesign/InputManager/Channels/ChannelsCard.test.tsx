@@ -20,7 +20,7 @@ const phaseWith = (channels: IPhaseData['attributes']['channels']) => ({
 });
 
 const openCard = () =>
-  userEvent.click(screen.getByRole('button', { name: /Sources/ }));
+  userEvent.click(screen.getByRole('button', { name: /Channels/ }));
 
 describe('ChannelsCard', () => {
   beforeEach(() => mockUpdatePhase.mockClear());
@@ -54,7 +54,7 @@ describe('ChannelsCard', () => {
       channels: ['paper', 'email', 'whatsapp'],
     });
 
-    await userEvent.click(screen.getByRole('switch', { name: /Paper/ }));
+    await userEvent.click(screen.getByRole('switch', { name: /Paper form/ }));
     expect(mockUpdatePhase).toHaveBeenLastCalledWith({
       phaseId: phasesData[0].id,
       channels: ['email'],

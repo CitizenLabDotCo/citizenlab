@@ -1,9 +1,9 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  title2: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.Channels.title2',
-    defaultMessage: 'Sources',
+  title3: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.Channels.title3',
+    defaultMessage: 'Channels',
   },
   summary: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.Channels.summary',

@@ -4,7 +4,8 @@ import { Switch as AriaSwitch } from 'react-aria-components';
 
 import ReasonTooltip from '../disabledReason/ReasonTooltip';
 import useAriaDisabledInput from '../disabledReason/useAriaDisabledInput';
-import { SwitchTrack } from '../Switch';
+import Icon, { IconName } from '../Icon';
+import { SwitchTrack, SwitchTone } from '../Switch';
 
 import styles from './SwitchRow.module.css';
 import '../tokens.css';
@@ -17,6 +18,9 @@ type PopoverSwitchRowProps = {
   onChange?: (isSelected: boolean) => void;
   // Looks disabled but stays focusable so the tooltip can say why; it can't be toggled.
   disabledReason?: ReactNode;
+  // Before the label, on its first line.
+  icon?: IconName;
+  tone?: SwitchTone;
 };
 
 // A label and a switch in one row, for a Popover + Dialog that holds other controls too.
@@ -26,6 +30,8 @@ const PopoverSwitchRow = ({
   isSelected,
   onChange,
   disabledReason,
+  icon,
+  tone,
 }: PopoverSwitchRowProps) => {
   const hasReason = !!disabledReason;
   const reasonId = useId();
@@ -41,6 +47,7 @@ const PopoverSwitchRow = ({
         styles.row,
         description ? styles.described : undefined,
         hasReason ? styles.withReason : undefined,
+        icon ? styles.withIcon : undefined,
       ]
         .filter(Boolean)
         .join(' ')}
@@ -52,6 +59,7 @@ const PopoverSwitchRow = ({
     >
       {({ isSelected, isHovered, isFocusVisible }) => (
         <>
+          {icon && <Icon name={icon} className={styles.icon} />}
           {description ? (
             <span className={styles.text}>
               <span>{children}</span>
@@ -64,6 +72,7 @@ const PopoverSwitchRow = ({
             size={28}
             isSelected={isSelected}
             isDisabled={hasReason}
+            tone={tone}
           />
           {hasReason && (
             <>

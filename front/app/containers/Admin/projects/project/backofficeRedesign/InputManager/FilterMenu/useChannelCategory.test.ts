@@ -25,7 +25,7 @@ describe('useChannelCategory', () => {
     ]);
     expect(options[0]).toMatchObject({ label: 'Online', count: 12 });
     expect(options[1]).toMatchObject({
-      label: 'Paper',
+      label: 'Paper form',
       icon: 'file-text-14',
       count: 3,
     });
@@ -35,10 +35,16 @@ describe('useChannelCategory', () => {
 
   it('leaves the counts out when there are none', () => {
     const { result } = renderHook(() =>
-      useChannelCategory({ selected: [], onChange: jest.fn(), counts: undefined })
+      useChannelCategory({
+        selected: [],
+        onChange: jest.fn(),
+        counts: undefined,
+      })
     );
 
-    expect(result.current.options.every((option) => option.count === undefined)).toBe(true);
+    expect(
+      result.current.options.every((option) => option.count === undefined)
+    ).toBe(true);
   });
 
   it('adds and removes a channel, ignoring unknown values', () => {

@@ -9,7 +9,7 @@ import useUpdatePhase from 'api/phases/useUpdatePhase';
 
 import { MessageDescriptor, useIntl } from 'utils/cl-intl';
 
-import { CHANNEL_LABELS, isChannelOn } from '../channels';
+import { CHANNEL_ICONS, CHANNEL_LABELS, isChannelOn } from '../channels';
 
 import messages from './messages';
 
@@ -48,7 +48,7 @@ const ChannelsCard = ({ phase }: Props) => {
 
   return (
     <Disclosure
-      title={formatMessage(messages.title2)}
+      title={formatMessage(messages.title3)}
       summary={
         <Badge>
           {formatMessage(messages.summary, {
@@ -61,6 +61,8 @@ const ChannelsCard = ({ phase }: Props) => {
     >
       <PopoverSwitchRow
         isSelected
+        icon={CHANNEL_ICONS.online}
+        tone="selection"
         description={formatMessage(messages.onlineSetup)}
         disabledReason={formatMessage(messages.onlineAlwaysOn)}
       >
@@ -69,6 +71,8 @@ const ChannelsCard = ({ phase }: Props) => {
       {phaseChannels.map((channel) => (
         <PopoverSwitchRow
           key={channel}
+          icon={CHANNEL_ICONS[channel]}
+          tone="selection"
           isSelected={channels.includes(channel)}
           onChange={(isOn) => toggle(channel, isOn)}
           description={formatMessage(SETUP_LINES[channel])}

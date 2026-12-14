@@ -41,7 +41,7 @@ export const hasOfflineImport = (phase: IPhaseData) => {
 
 export const CHANNEL_LABELS: Record<IdeaChannel, MessageDescriptor> = {
   online: messages.channelOnline,
-  paper: messages.channelPaper,
+  paper: messages.channelPaper2,
   spreadsheet: messages.channelSpreadsheet,
   email: messages.channelEmail,
   whatsapp: messages.channelWhatsapp,

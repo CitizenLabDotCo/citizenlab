@@ -1109,9 +1109,9 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelOnline',
     defaultMessage: 'Online',
   },
-  channelPaper: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelPaper',
-    defaultMessage: 'Paper',
+  channelPaper2: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelPaper2',
+    defaultMessage: 'Paper form',
   },
   channelSpreadsheet: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.channelSpreadsheet',

@@ -65,6 +65,12 @@
   --switch-on-pressed: var(--gv-component-switch-surface-on-panel-pressed);
 }
 
+/* After the sizes, so it wins over their on colour. */
+.selection {
+  --switch-on: var(--gv-component-checkbox-surface-checked);
+  --switch-on-pressed: var(--gv-component-checkbox-surface-checked);
+}
+
 .thumb {
   flex-shrink: 0;
   width: var(--switch-thumb);
