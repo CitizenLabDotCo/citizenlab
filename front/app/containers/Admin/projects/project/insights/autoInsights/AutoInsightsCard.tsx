@@ -110,7 +110,7 @@ const AutoInsightsCard = ({ phase }: Props) => {
             unit: finding.unit,
             count: finding.count,
             lift: finding.lift,
-            tag: finding.tag.title_multiloc,
+            tag: finding.tag.name,
             answer: finding.bin.answer_multiloc,
             question: finding.custom_field.title_multiloc,
           });

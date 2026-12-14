@@ -15,7 +15,7 @@ jest.mock('api/ideas/useIdeaById', () => () => ({
 }));
 
 jest.mock('../InputManager/SidePanel/LikelySpamBanner', () => () => null);
-jest.mock('../InputManager/SidePanel/TagsProperty', () => () => null);
+jest.mock('../InputManager/SidePanel/AutoTagsProperty', () => () => null);
 jest.mock('./AnswerHistory', () => () => null);
 jest.mock('./ResponseAnswers', () => () => null);
 jest.mock('./ResponseAnswerForm', () => () => <div>Answer form</div>);
@@ -29,6 +29,7 @@ const renderPanel = () =>
   render(
     <ResponsePanel
       responseId={mockResponse.id}
+      phaseId="phase"
       questions={[]}
       context="Survey"
       navigation={undefined}

@@ -1,15 +1,14 @@
 import { IIdeasFilterCounts } from 'api/ideas_filter_counts/types';
 
+import useAutoTagsCategory from '../InputManager/FilterMenu/useAutoTagsCategory';
 import useChannelCategory from '../InputManager/FilterMenu/useChannelCategory';
 import { FilterCategory } from '../InputManager/FilterMenu/useFilterCategories';
 import useFlagsCategory from '../InputManager/FilterMenu/useFlagsCategory';
-import useTagListCategory from '../InputManager/FilterMenu/useTagListCategory';
-import useTagsCategory from '../InputManager/FilterMenu/useTagsCategory';
-import { Option } from '../InputManager/OptionList';
+import useAutoTagOptions from '../InputManager/useAutoTagOptions';
 import { ManagerFilters, SetFilters } from '../InputManager/useManagerParams';
 
 interface Props {
-  tagOptions: Option[];
+  phaseId: string;
   filters: ManagerFilters;
   setFilters: SetFilters;
   /** Left out where no counts are shown. */
@@ -18,7 +17,7 @@ interface Props {
 
 // The filters of a survey's responses, in the response list and in Insights.
 const useResponseFilterCategories = ({
-  tagOptions,
+  phaseId,
   filters,
   setFilters,
   counts,
@@ -29,25 +28,12 @@ const useResponseFilterCategories = ({
     onChange: (channels) => setFilters({ channels }),
     counts: counts?.channel,
   });
-  const tagsCategory = useTagsCategory({
-    source: 'people',
-    options: tagOptions,
-    selected: filters.tags,
-    onChange: (tags) => setFilters({ tags }),
-    counts: counts?.input_topic_id_by_people,
-  });
-  const autoTagsCategory = useTagsCategory({
-    source: 'ai',
-    options: tagOptions,
+  const autoTagOptions = useAutoTagOptions(phaseId);
+  const autoTagsCategory = useAutoTagsCategory({
+    options: autoTagOptions,
     selected: filters.autoTags,
     onChange: (autoTags) => setFilters({ autoTags }),
-    counts: counts?.input_topic_id_by_ai,
-  });
-  const tagListCategory = useTagListCategory({
-    options: tagOptions,
-    filters,
-    setFilters,
-    inputTerm: 'response',
+    counts: counts?.auto_tag_id,
   });
   const flagsCategory = useFlagsCategory({
     filters,
@@ -57,10 +43,8 @@ const useResponseFilterCategories = ({
 
   return [
     channelCategory,
-    tagsCategory,
     ...(flagsCategory ? [{ ...flagsCategory, isSecondary: true }] : []),
     { ...autoTagsCategory, isSecondary: true },
-    tagListCategory,
   ];
 };
 

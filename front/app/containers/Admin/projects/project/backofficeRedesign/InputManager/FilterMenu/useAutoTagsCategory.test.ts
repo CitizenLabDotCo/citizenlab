@@ -1,6 +1,6 @@
 import { renderHook } from 'utils/testUtils/rtl';
 
-import useTagsCategory from './useTagsCategory';
+import useAutoTagsCategory from './useAutoTagsCategory';
 
 const options = [
   { value: 'parking', label: 'Parking' },
@@ -8,11 +8,10 @@ const options = [
   { value: 'trees', label: 'Trees' },
 ];
 
-describe('useTagsCategory', () => {
-  it('lists only the tags its source used, with their counts', () => {
+describe('useAutoTagsCategory', () => {
+  it('lists only the auto tags on inputs, with their counts', () => {
     const { result } = renderHook(() =>
-      useTagsCategory({
-        source: 'ai',
+      useAutoTagsCategory({
         options,
         selected: [],
         onChange: jest.fn(),
@@ -31,8 +30,7 @@ describe('useTagsCategory', () => {
   it('keeps a picked tag listed and adds or removes tags', () => {
     const onChange = jest.fn();
     const { result } = renderHook(() =>
-      useTagsCategory({
-        source: 'people',
+      useAutoTagsCategory({
         options,
         selected: ['trees'],
         onChange,
@@ -40,7 +38,6 @@ describe('useTagsCategory', () => {
       })
     );
 
-    expect(result.current.key).toBe('tags');
     expect(result.current.options.map((option) => option.value)).toEqual([
       'parking',
       'trees',

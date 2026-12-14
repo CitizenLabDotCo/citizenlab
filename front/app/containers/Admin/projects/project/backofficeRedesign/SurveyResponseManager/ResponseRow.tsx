@@ -15,7 +15,6 @@ import ChannelLabel from '../InputManager/ChannelLabel';
 import RowTitleButton from '../InputManager/IdeaTable/RowTitleButton';
 import TagChips from '../InputManager/IdeaTable/TagChips';
 import LikelySpamMark from '../InputManager/LikelySpamMark';
-import inputManagerMessages from '../InputManager/messages';
 
 import { answerText } from './answers';
 import messages from './messages';
@@ -31,6 +30,8 @@ interface Props {
   response: IIdeaData;
   columns: IFlatCustomField[];
   tagColumns: TagColumn[];
+  // The names of its auto tags.
+  autoTags: string[];
   active: boolean;
   onOpen: () => void;
 }
@@ -40,6 +41,7 @@ const ResponseRow = ({
   response,
   columns,
   tagColumns,
+  autoTags,
   active,
   onOpen,
 }: Props) => {
@@ -70,13 +72,8 @@ const ResponseRow = ({
       {tagColumns.map((column) => (
         <Cell key={column}>
           <TagChips
-            label={formatMessage(
-              column === 'autoTags'
-                ? autoTagMessages.autoTags
-                : inputManagerMessages.tagsColumn
-            )}
-            idea={response}
-            source={column === 'autoTags' ? 'ai' : 'people'}
+            label={formatMessage(autoTagMessages.autoTags)}
+            labels={autoTags}
           />
         </Cell>
       ))}

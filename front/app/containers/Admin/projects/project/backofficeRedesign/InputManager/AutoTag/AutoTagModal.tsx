@@ -10,12 +10,9 @@ import RadioGroup, { Radio } from 'design-system/RadioGroup';
 import Tooltip, { TooltipTarget } from 'design-system/Tooltip';
 import TooltipMark from 'design-system/Tooltip/TooltipMark';
 
-import useStartAutoTagRun from 'api/auto_tag_runs/useStartAutoTagRun';
-import { IIdeaQueryParameters } from 'api/ideas/types';
-import { IInputTopicData } from 'api/input_topics/types';
+import useLaunchAnalysisAutotagging from 'api/analysis_background_tasks/useLaunchAnalysisAutotagging';
+import { IAutoTagData } from 'api/phase_auto_tags/types';
 import { ParticipationMethod } from 'api/phases/types';
-
-import useLocalize from 'hooks/useLocalize';
 
 import inputTermMessages from 'containers/Admin/projects/project/inputTerm/messages';
 
@@ -25,161 +22,103 @@ import styles from './AutoTag.module.css';
 import messages from './messages';
 import {
   availableMethods,
-  launchErrorMessage,
+  MAX_EXAMPLE_TAGS,
   METHOD_COPY,
   MethodChoice,
   MIN_EXAMPLES,
   needsTags,
-  runMethod,
 } from './methods';
-import useAddTag from './useAddTag';
-
-type Filters = IIdeaQueryParameters<string | string[]>;
-type Scope = 'selected' | 'all' | 'filtered';
-
-// Per tag, the inputs tagged by hand and those Auto-tag tagged.
-export interface TagSourceCounts {
-  people: Record<string, number>;
-  ai: Record<string, number>;
-}
+import useAddAutoTag from './useAddAutoTag';
+import useEnsureAnalysis from './useEnsureAnalysis';
 
 interface Props {
   phaseId: string;
-  projectId: string;
   participationMethod: ParticipationMethod;
   inputTerm: string;
-  // The parameters of the listed inputs, and of all the phase's inputs.
-  listFilters: Filters;
-  allFilters: Filters;
-  listedCount: number | undefined;
-  allCount: number | undefined;
-  isFiltered: boolean;
-  // The rows ticked in the list.
-  selectedIds: string[];
-  // The project's tags, and per tag the inputs tagged by hand or by Auto-tag.
-  tags: IInputTopicData[];
-  sourceCounts: TagSourceCounts | undefined;
+  // The phase's main analysis; null until the first run makes it.
+  analysisId: string | null;
+  // The tags of the main analysis.
+  autoTags: IAutoTagData[];
+  // The project has tags that Platform tags can copy.
+  hasProjectTags: boolean;
   onClose: () => void;
 }
 
-/** Picks which inputs to auto-tag, and how; By label and By example then pick
- * the tags to fill. The tags apply without a review. */
+/**
+ * The AI analysis's auto-tagging, opened from Manage: it tags all the inputs
+ * of the phase's main analysis. By label and By example then pick the tags to
+ * fill.
+ */
 const AutoTagModal = ({
   phaseId,
-  projectId,
   participationMethod,
   inputTerm,
-  listFilters,
-  allFilters,
-  listedCount,
-  allCount,
-  isFiltered,
-  selectedIds,
-  tags,
-  sourceCounts,
+  analysisId,
+  autoTags,
+  hasProjectTags,
   onClose,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const localize = useLocalize();
-  const scopeLabelId = useId();
   const methodLabelId = useId();
-  const [scope, setScope] = useState<Scope>(
-    selectedIds.length > 0 ? 'selected' : 'all'
-  );
   const [method, setMethod] = useState<MethodChoice>('nlp_topic');
   const [step, setStep] = useState<'method' | 'tags'>('method');
-  const [topicIds, setTopicIds] = useState<string[]>([]);
-  const { mutate: start, isPending, error } = useStartAutoTagRun();
-  const newTag = useAddTag(projectId, tags, (tag) =>
-    setTopicIds((ids) => [...ids, tag.id])
+  const [tagIds, setTagIds] = useState<string[]>([]);
+  const [failed, setFailed] = useState(false);
+  const analysis = useEnsureAnalysis(phaseId, analysisId);
+  const { mutateAsync: launchAutoTagging, isPending: isLaunching } =
+    useLaunchAnalysisAutotagging();
+  const newTag = useAddAutoTag(analysis.ensure, (id) =>
+    setTagIds((ids) => [...ids, id])
   );
 
   const nouns = formatMessage(inputTermMessages.plural, { term: inputTerm });
   const noun = formatMessage(inputTermMessages.singular, { term: inputTerm });
   const methods = availableMethods(participationMethod);
   const isExample = method === 'few_shot_classification';
-  const examplesOf = (tag: IInputTopicData) =>
-    sourceCounts?.people[tag.id] ?? 0;
-  const canPick = (tag: IInputTopicData) =>
-    !isExample || examplesOf(tag) >= MIN_EXAMPLES;
-  const pickable = tags.filter(canPick);
+  const isPending = isLaunching || analysis.isPending;
+  // As in the AI analysis, the tags to fill are the ones people made.
+  const ownTags = autoTags.filter(
+    (tag) => tag.attributes.tag_type === 'custom'
+  );
+  const hasExamples = (tag: IAutoTagData) =>
+    !isExample || tag.attributes.total_count >= MIN_EXAMPLES;
+  const isFull = isExample && tagIds.length >= MAX_EXAMPLE_TAGS;
+  const canPick = (tag: IAutoTagData) =>
+    hasExamples(tag) && (!isFull || tagIds.includes(tag.id));
+  const pickable = ownTags
+    .filter(hasExamples)
+    .slice(0, isExample ? MAX_EXAMPLE_TAGS : undefined);
   const allPicked =
-    pickable.length > 0 && pickable.every((tag) => topicIds.includes(tag.id));
+    pickable.length > 0 && pickable.every((tag) => tagIds.includes(tag.id));
 
-  const filters =
-    scope === 'selected'
-      ? { ...listFilters, ideas: selectedIds }
-      : scope === 'filtered'
-      ? listFilters
-      : allFilters;
-
-  const launch = () =>
-    start(
-      {
-        phaseId,
-        autoTaggingMethod: runMethod(method),
-        topicIds:
-          method === 'platform_tags'
-            ? tags.map((tag) => tag.id)
-            : needsTags(method)
-            ? topicIds
-            : [],
-        filters,
-      },
-      { onSuccess: onClose }
-    );
+  const launch = async () => {
+    setFailed(false);
+    try {
+      const id = await analysis.ensure();
+      await launchAutoTagging({
+        analysisId: id,
+        autoTaggingMethod: method,
+        tagsIds: needsTags(method) ? tagIds : undefined,
+      });
+      onClose();
+    } catch {
+      setFailed(true);
+    }
+  };
 
   const togglePick = (id: string, isPicked: boolean) =>
-    setTopicIds((ids) =>
+    setTagIds((ids) =>
       isPicked ? [...ids, id] : ids.filter((other) => other !== id)
     );
 
-  const errorBanner = error && (
-    <Banner tone="error">{formatMessage(launchErrorMessage(error))}</Banner>
+  const errorBanner = failed && (
+    <Banner tone="error">{formatMessage(messages.launchFailed)}</Banner>
   );
 
   const methodStep = (
     <>
       {errorBanner}
       <p className={styles.note}>{formatMessage(messages.modalDescription2)}</p>
-      <p id={scopeLabelId} className={styles.section}>
-        {formatMessage(messages.whatToTag2, { nouns })}
-      </p>
-      <RadioGroup
-        aria-labelledby={scopeLabelId}
-        orientation="horizontal"
-        size="large"
-        value={scope}
-        onChange={(value) =>
-          setScope(value === 'selected' || value === 'filtered' ? value : 'all')
-        }
-      >
-        {selectedIds.length > 0 && (
-          <Radio value="selected">
-            {formatMessage(messages.selectedInputs, {
-              nouns,
-              count: selectedIds.length,
-            })}
-          </Radio>
-        )}
-        <Radio value="all">
-          {formatMessage(messages.allInputs2, { nouns, count: allCount ?? 0 })}
-        </Radio>
-        <Radio
-          value="filtered"
-          disabledReason={
-            isFiltered
-              ? undefined
-              : formatMessage(messages.noFiltersReason, { nouns })
-          }
-        >
-          {isFiltered
-            ? formatMessage(messages.filteredInputs3, {
-                count: listedCount ?? 0,
-              })
-            : formatMessage(messages.noActiveFilters)}
-        </Radio>
-      </RadioGroup>
       <p id={methodLabelId} className={styles.section}>
         {formatMessage(messages.howToTag)}
       </p>
@@ -201,7 +140,7 @@ const AutoTagModal = ({
               value={option}
               description={formatMessage(description, { nouns, noun })}
               disabledReason={
-                option === 'platform_tags' && tags.length === 0
+                option === 'platform_topic' && !hasProjectTags
                   ? formatMessage(messages.platformNoTags)
                   : undefined
               }
@@ -245,24 +184,24 @@ const AutoTagModal = ({
           { nouns }
         )}
       </p>
-      {tags.length > 0 && (
+      {ownTags.length > 0 && (
         <div className={styles.picks}>
           <Checkbox
             isSelected={allPicked}
             isDisabled={pickable.length === 0}
             onChange={(isSelected) =>
-              setTopicIds(isSelected ? pickable.map((tag) => tag.id) : [])
+              setTagIds(isSelected ? pickable.map((tag) => tag.id) : [])
             }
           >
             <span className={styles.pickLabel}>
               {formatMessage(messages.selectAll)}
             </span>
           </Checkbox>
-          {tags.map((tag) => {
-            const name = localize(tag.attributes.full_title_multiloc);
+          {ownTags.map((tag) => {
+            const { name, total_count } = tag.attributes;
             const box = (
               <Checkbox
-                isSelected={topicIds.includes(tag.id)}
+                isSelected={tagIds.includes(tag.id)}
                 isDisabled={!canPick(tag)}
                 onChange={(isSelected) => togglePick(tag.id, isSelected)}
               >
@@ -270,13 +209,13 @@ const AutoTagModal = ({
                   {isExample
                     ? formatMessage(messages.tagWithCount, {
                         name,
-                        count: examplesOf(tag),
+                        count: total_count,
                       })
                     : name}
                 </span>
               </Checkbox>
             );
-            return canPick(tag) ? (
+            return hasExamples(tag) ? (
               <React.Fragment key={tag.id}>{box}</React.Fragment>
             ) : (
               <Tooltip
@@ -292,9 +231,9 @@ const AutoTagModal = ({
         </div>
       )}
       {isExample ? (
-        tags.length === 0 && (
+        ownTags.length === 0 && (
           <p className={styles.note}>
-            {formatMessage(messages.noOwnTags, { nouns })}
+            {formatMessage(messages.noOwnTags2, { nouns })}
           </p>
         )
       ) : (
@@ -333,7 +272,7 @@ const AutoTagModal = ({
               onPress: launch,
               isPending,
               disabledReason:
-                step === 'tags' && topicIds.length === 0
+                step === 'tags' && tagIds.length === 0
                   ? formatMessage(messages.pickATag)
                   : undefined,
               variant: 'ai',

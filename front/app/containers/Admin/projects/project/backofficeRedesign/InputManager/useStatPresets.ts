@@ -46,7 +46,6 @@ export const isOnlyFilter = (filters: ManagerFilters, filter: PresetFilter) =>
   sameValues(filters.statuses, filter.statuses ?? []) &&
   sameValues(filters.assignees, filter.assignees ?? []) &&
   filters.topics.length === 0 &&
-  filters.tags.length === 0 &&
   filters.autoTags.length === 0 &&
   !filters.untagged &&
   filters.channels.length === 0 &&

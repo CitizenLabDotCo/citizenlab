@@ -10,7 +10,6 @@ import { useIntl } from 'utils/cl-intl';
 import askAiMessages from '../InputManager/AskAi/messages';
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
 import useManagerParams from '../InputManager/useManagerParams';
-import useTagOptions from '../InputManager/useTagOptions';
 import useResponseFilterCategories from '../SurveyResponseManager/useResponseFilterCategories';
 
 import BackToListButton from './BackToListButton';
@@ -31,9 +30,8 @@ const ResponseFilters = ({ phase }: Props) => {
   const { filters, searchTerm, setFilters, setSearchTerm, clearFilters } =
     useManagerParams(phase.id);
   const resultsFilters = responseResultsFilters(filters, searchTerm);
-  const tagOptions = useTagOptions(phase.relationships.project.data.id);
   const categories = useResponseFilterCategories({
-    tagOptions,
+    phaseId: phase.id,
     filters,
     setFilters,
   });

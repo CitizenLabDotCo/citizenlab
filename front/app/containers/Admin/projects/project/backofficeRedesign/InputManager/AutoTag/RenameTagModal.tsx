@@ -3,66 +3,51 @@ import React, { useState } from 'react';
 import Modal from 'design-system/Modal';
 import TextField from 'design-system/TextField';
 
-import { IInputTopicData } from 'api/input_topics/types';
-import useUpdateInputTopic from 'api/input_topics/useUpdateInputTopic';
-
-import useLocale from 'hooks/useLocale';
-import useLocalize from 'hooks/useLocalize';
+import useUpdateAnalysisTag from 'api/analysis_tags/useUpdateAnalysisTag';
+import useInvalidateAutoTags from 'api/phase_auto_tags/useInvalidateAutoTags';
 
 import { useIntl } from 'utils/cl-intl';
 
+import { isNameTaken } from './analysisErrors';
 import messages from './messages';
-import { isTagNameTaken } from './tagNames';
 
 interface Props {
-  projectId: string;
-  tag: IInputTopicData;
-  // The project's tags, whose names a tag can't take.
-  topics: IInputTopicData[];
+  analysisId: string;
+  tag: { id: string; name: string };
   onClose: () => void;
 }
 
 const FORM_ID = 'rename-auto-tag';
 
 /**
- * Renames a tag in the language it shows in. The other languages keep their
- * names, so a public tag's translations stay. A taken name keeps the modal
+ * Renames an auto tag, as the AI analysis does. A taken name keeps the modal
  * open and says so.
  */
-const RenameTagModal = ({ projectId, tag, topics, onClose }: Props) => {
+const RenameTagModal = ({ analysisId, tag, onClose }: Props) => {
   const { formatMessage } = useIntl();
-  const localize = useLocalize();
-  const locale = useLocale();
-  const titles = tag.attributes.title_multiloc;
-  const shownName = localize(titles);
-  const [name, setName] = useState(shownName);
-  // The language whose name shows: the reader's, else the one shown instead.
-  const renamedLocale =
-    locale in titles
-      ? locale
-      : Object.keys(titles).find((key) => titles[key] === shownName) ?? locale;
+  const [name, setName] = useState(tag.name);
   const [error, setError] = useState<string>();
-  const { mutate: update, isPending } = useUpdateInputTopic();
+  const { mutate: update, isPending } = useUpdateAnalysisTag();
+  const invalidateAutoTags = useInvalidateAutoTags();
 
-  const save = () => {
-    const trimmed = name.trim();
-    if (isTagNameTaken(trimmed, topics, tag.id)) {
-      setError(formatMessage(messages.tagNameTaken));
-      return;
-    }
-
+  const save = () =>
     update(
+      { analysisId, id: tag.id, name: name.trim() },
       {
-        projectId,
-        id: tag.id,
-        title_multiloc: { ...titles, [renamedLocale]: trimmed },
-      },
-      {
-        onSuccess: onClose,
-        onError: () => setError(formatMessage(messages.tagChangeFailed)),
+        onSuccess: () => {
+          invalidateAutoTags();
+          onClose();
+        },
+        onError: (updateError) =>
+          setError(
+            formatMessage(
+              isNameTaken(updateError)
+                ? messages.tagNameTaken
+                : messages.tagChangeFailed
+            )
+          ),
       }
     );
-  };
 
   return (
     <Modal

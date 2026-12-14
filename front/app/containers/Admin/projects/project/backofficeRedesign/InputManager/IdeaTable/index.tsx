@@ -27,6 +27,9 @@ interface Props {
   leadingVoteCount?: number;
   onSort: (sort: Sort) => void;
   statuses: IIdeaStatusData[];
+  // Project tag names by tag id, and auto tag names by input id.
+  tagLabels: Map<string, string>;
+  autoTagLabels: Map<string, string[]>;
   selectedIds: Set<string>;
   onSelectShown: (shownIds: string[], tickedIds: Set<string>) => void;
   /** How many inputs match the current filters, loaded or not. */
@@ -50,6 +53,8 @@ const IdeaTable = ({
   leadingVoteCount,
   onSort,
   statuses,
+  tagLabels,
+  autoTagLabels,
   selectedIds,
   onSelectShown,
   total,
@@ -114,6 +119,8 @@ const IdeaTable = ({
             idea={idea}
             columns={columns}
             statuses={statuses}
+            tagLabels={tagLabels}
+            autoTagLabels={autoTagLabels}
             leadingVoteCount={leadingVoteCount}
             active={idea.id === openIdeaId}
             onOpen={() => onOpen(idea.id)}

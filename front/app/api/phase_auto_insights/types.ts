@@ -10,9 +10,10 @@ export type PhaseAutoInsightsKeys = Keys<typeof phaseAutoInsightsKeys>;
 // the people who take part.
 export type AutoInsightsUnit = 'inputs' | 'likes' | 'dislikes' | 'participants';
 
+// A tag of the phase's main analysis.
 export interface AutoInsightsTag {
   id: string;
-  title_multiloc: Multiloc;
+  name: string;
 }
 
 // One answer to a demographic question, or a range of answers ("18 to 24").

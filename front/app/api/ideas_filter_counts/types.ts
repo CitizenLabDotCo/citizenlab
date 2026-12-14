@@ -22,6 +22,10 @@ export interface IIdeasFilterCounts {
       assignee_id?: {
         [key: string]: number;
       };
+      /** Per tag of the phase's main analysis. Only sent to moderators. */
+      auto_tag_id?: {
+        [tagId: string]: number;
+      };
       /** Only sent to moderators of every counted input. */
       channel?: {
         [channel: string]: number;

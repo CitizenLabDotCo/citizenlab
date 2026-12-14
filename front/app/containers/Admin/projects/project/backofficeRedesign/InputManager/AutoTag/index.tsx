@@ -1,43 +1,62 @@
 import React, { useState } from 'react';
 
-import useAutoTagRun from 'api/auto_tag_runs/useAutoTagRun';
-import useUpdateIdeaTags from 'api/idea_tags/useUpdateIdeaTags';
-import fetchAllIdeas from 'api/ideas/fetchAllIdeas';
+import { useQueryClient } from '@tanstack/react-query';
+
+import Button from 'design-system/Button';
+import IconButton from 'design-system/IconButton';
+
+import useAnalysisBackgroundTasks from 'api/analysis_background_tasks/useAnalysisBackgroundTasks';
+import useDeleteAnalysisTag from 'api/analysis_tags/useDeleteAnalysisTag';
 import { IIdeaQueryParameters } from 'api/ideas/types';
 import { IInputTopicData } from 'api/input_topics/types';
 import useDeleteInputTopic from 'api/input_topics/useDeleteInputTopic';
-import useInputTopics from 'api/input_topics/useInputTopics';
 import useUpdateInputTopic from 'api/input_topics/useUpdateInputTopic';
+import phaseAutoTagsKeys from 'api/phase_auto_tags/keys';
+import { IAutoTagData } from 'api/phase_auto_tags/types';
+import useInvalidateAutoTags from 'api/phase_auto_tags/useInvalidateAutoTags';
+import usePhaseAutoTags from 'api/phase_auto_tags/usePhaseAutoTags';
 import { IPhaseData } from 'api/phases/types';
+
+import useOnQueryFetched from 'hooks/useOnQueryFetched';
+
+import InputTopicModal from 'containers/Admin/projects/project/topics/InputTopicModal';
+
+import { useIntl } from 'utils/cl-intl';
 
 import { ManagerFilters, SetFilters } from '../useManagerParams';
 
+import styles from './AutoTag.module.css';
 import AutoTagCard from './AutoTagCard';
-import AutoTagModal, { TagSourceCounts } from './AutoTagModal';
+import { isActive, latestAutoTagging } from './autoTaggingTask';
+import AutoTagList from './AutoTagList';
+import AutoTagModal from './AutoTagModal';
+import messages from './messages';
 import RenameTagModal from './RenameTagModal';
 import TagList from './TagList';
+import useAddInputsToTag from './useAddInputsToTag';
 import usePendingTagDelete from './usePendingTagDelete';
 
 type Filters = IIdeaQueryParameters<string | string[]>;
+
+// The project's tags, on the inputs of methods that have them.
+interface ProjectTags {
+  tags: IInputTopicData[];
+  // Inputs of the phase per tag, and those without a tag.
+  counts: Record<string, number> | undefined;
+  untaggedCount: number | undefined;
+}
 
 interface Props {
   phase: IPhaseData;
   projectId: string;
   // The phase's input term; surveys count responses.
   inputTerm: string;
+  projectTags?: ProjectTags;
+  // Inputs of the phase per auto tag.
+  autoTagCounts: Record<string, number> | undefined;
   listFilters: Filters;
-  allFilters: Filters;
   listedCount: number | undefined;
   allCount: number | undefined;
-  isFiltered: boolean;
-  countLabel: (count: number) => string;
-  // The project's tags.
-  tags: IInputTopicData[];
-  // Inputs of the phase per tag, per tag those tagged by hand or by
-  // Auto-tag, and those without a tag.
-  tagCounts: Record<string, number> | undefined;
-  tagSourceCounts: TagSourceCounts | undefined;
-  untaggedCount: number | undefined;
   filters: ManagerFilters;
   setFilters: SetFilters;
   selectedIds: string[];
@@ -46,121 +65,179 @@ interface Props {
   isLocked?: boolean;
 }
 
-/** The side column's Auto-tag card, its tag list and its modals. */
+/**
+ * The side column's Tags card: the project's tags, as in the phase's tag
+ * settings; the auto tags of the phase's main analysis; and Auto-tag, the AI
+ * analysis's auto-tagging.
+ */
 const AutoTag = ({
   phase,
   projectId,
   inputTerm,
-  tags,
-  tagCounts,
-  tagSourceCounts,
-  untaggedCount,
+  projectTags,
+  autoTagCounts,
+  listFilters,
+  listedCount,
+  allCount,
   filters,
   setFilters,
   selectedIds,
   disabledReason,
   isLocked,
-  ...modalProps
 }: Props) => {
+  const { formatMessage } = useIntl();
+  const queryClient = useQueryClient();
   const [opened, setOpened] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [renaming, setRenaming] = useState<IInputTopicData | null>(null);
-  const { data: run } = useAutoTagRun(phase.id, { enabled: !isLocked });
-  const { data: topics } = useInputTopics(projectId);
+  const [editing, setEditing] = useState<IInputTopicData | null>(null);
+  const [renaming, setRenaming] = useState<IAutoTagData | null>(null);
+  const [isWatchingRun, setIsWatchingRun] = useState(false);
+
+  const { data: phaseAutoTags } = usePhaseAutoTags({ phaseId: phase.id });
+  const analysisId = phaseAutoTags?.meta.analysis_id ?? null;
+  const autoTags = phaseAutoTags?.data ?? [];
+  const backgroundTasks = useAnalysisBackgroundTasks(analysisId ?? undefined);
+  const task = latestAutoTagging(backgroundTasks.data);
+  const isRunning = !!task && isActive(task);
+
   const { mutate: deleteTopic } = useDeleteInputTopic();
-  const { mutate: updateTags } = useUpdateIdeaTags();
-  const { mutate: updateTopic } = useUpdateInputTopic();
-  const pendingDelete = usePendingTagDelete((id, keepalive) =>
+  const { mutateAsync: updateTopic } = useUpdateInputTopic();
+  const { mutate: deleteAutoTag } = useDeleteAnalysisTag();
+  const invalidateAutoTags = useInvalidateAutoTags();
+  const addInputsToTag = useAddInputsToTag(listFilters, selectedIds);
+  const pendingTagDelete = usePendingTagDelete((id, keepalive) =>
     deleteTopic({ projectId, id, keepalive })
   );
-  const tagsCount = tags.filter(
-    (tag) => tag.id !== pendingDelete.pending?.id
-  ).length;
+  const pendingAutoTagDelete = usePendingTagDelete((id) => {
+    if (!analysisId) return;
+    deleteAutoTag({ analysisId, id }, { onSuccess: invalidateAutoTags });
+  });
 
-  // The list can't stay filtered by a tag that is gone.
-  const dropFromFilter = (id: string) => {
-    if (filters.topics.includes(id)) {
-      setFilters({ topics: filters.topics.filter((topic) => topic !== id) });
+  // A run fills the auto tags as it goes, polled by the background tasks.
+  // Once it ends, the counts and the lists filtered by auto tag refresh too.
+  if (isRunning && !isWatchingRun) setIsWatchingRun(true);
+  useOnQueryFetched(backgroundTasks, () => {
+    if (!isWatchingRun) return;
+
+    if (isRunning) {
+      queryClient.invalidateQueries({ queryKey: phaseAutoTagsKeys.all() });
+    } else {
+      setIsWatchingRun(false);
+      invalidateAutoTags();
     }
-  };
+  });
 
-  const addInputs = async (tag: IInputTopicData) => {
-    const ideaIds =
-      selectedIds.length > 0
-        ? selectedIds
-        : (await fetchAllIdeas(modalProps.listFilters)).map((idea) => idea.id);
-    updateTags({ ideaIds, addTagIds: [tag.id] });
-  };
+  const shownTagsCount =
+    (projectTags?.tags ?? []).filter(
+      (tag) => tag.id !== pendingTagDelete.pending?.id
+    ).length +
+    autoTags.filter((tag) => tag.id !== pendingAutoTagDelete.pending?.id)
+      .length;
 
   return (
     <>
       <AutoTagCard
-        run={run?.data}
-        countLabel={modalProps.countLabel}
-        inputTerm={inputTerm}
-        tagsCount={tagsCount}
-        untaggedCount={untaggedCount}
+        task={task}
+        tagsCount={shownTagsCount}
         isExpanded={isExpanded}
         onExpandedChange={setIsExpanded}
         onOpen={() => setOpened(true)}
         disabledReason={disabledReason}
         isLocked={isLocked}
       >
-        <TagList
-          projectId={projectId}
-          topics={tags}
-          counts={tagCounts}
-          total={modalProps.allCount}
-          untaggedCount={untaggedCount}
-          inputTerm={inputTerm}
-          filters={filters}
-          setFilters={setFilters}
-          addCount={
-            selectedIds.length > 0
-              ? selectedIds.length
-              : modalProps.listedCount ?? 0
-          }
-          onAddInputs={addInputs}
-          onRename={setRenaming}
-          onToggleVisibility={(tag) =>
-            updateTopic({
-              projectId,
-              id: tag.id,
-              internal: !tag.attributes.internal,
-            })
-          }
-          onDelete={(tag) => {
-            dropFromFilter(tag.id);
-            pendingDelete.remove(tag);
-          }}
-          pendingDelete={pendingDelete.pending}
-          onUndoDelete={pendingDelete.undo}
-          onAutoTag={() => setOpened(true)}
-          autoTagDisabledReason={disabledReason}
-        />
+        <div className={styles.tagListCard}>
+          {projectTags && (
+            <TagList
+              projectId={projectId}
+              topics={projectTags.tags}
+              counts={projectTags.counts}
+              total={allCount}
+              untaggedCount={projectTags.untaggedCount}
+              inputTerm={inputTerm}
+              filters={filters}
+              setFilters={setFilters}
+              addCount={
+                selectedIds.length > 0 ? selectedIds.length : listedCount ?? 0
+              }
+              onAddInputs={(tag) => addInputsToTag(tag.id)}
+              onEdit={setEditing}
+              onDelete={(tag) => {
+                // The list can't stay filtered by a tag that is gone.
+                if (filters.topics.includes(tag.id)) {
+                  setFilters({
+                    topics: filters.topics.filter((id) => id !== tag.id),
+                  });
+                }
+                pendingTagDelete.remove(tag);
+              }}
+              pendingDelete={pendingTagDelete.pending}
+              onUndoDelete={pendingTagDelete.undo}
+            />
+          )}
+          {autoTags.length > 0 && (
+            <AutoTagList
+              tags={autoTags}
+              counts={autoTagCounts}
+              inputTerm={inputTerm}
+              filters={filters}
+              setFilters={setFilters}
+              onRename={setRenaming}
+              onDelete={(tag) => {
+                if (filters.autoTags.includes(tag.id)) {
+                  setFilters({
+                    autoTags: filters.autoTags.filter((id) => id !== tag.id),
+                  });
+                }
+                pendingAutoTagDelete.remove(tag);
+              }}
+              pendingDelete={pendingAutoTagDelete.pending}
+              onUndoDelete={pendingAutoTagDelete.undo}
+            />
+          )}
+          <div className={styles.tagListFooter}>
+            <Button
+              variant="secondary"
+              size={32}
+              icon="sparkle-16"
+              onPress={() => setOpened(true)}
+              disabledReason={disabledReason}
+            >
+              {formatMessage(messages.autoTag)}
+            </Button>
+            <IconButton
+              icon="info-16"
+              aria-label={formatMessage(messages.howToWorkWithAi)}
+              href={formatMessage(messages.aiSupportArticleLink)}
+              target="_blank"
+            />
+          </div>
+        </div>
       </AutoTagCard>
       {opened && (
         <AutoTagModal
           phaseId={phase.id}
-          projectId={projectId}
           participationMethod={phase.attributes.participation_method}
           inputTerm={inputTerm}
-          listFilters={modalProps.listFilters}
-          allFilters={modalProps.allFilters}
-          listedCount={modalProps.listedCount}
-          allCount={modalProps.allCount}
-          isFiltered={modalProps.isFiltered}
-          selectedIds={selectedIds}
-          tags={tags}
-          sourceCounts={tagSourceCounts}
+          analysisId={analysisId}
+          autoTags={autoTags}
+          hasProjectTags={(projectTags?.tags.length ?? 0) > 0}
           onClose={() => setOpened(false)}
         />
       )}
-      {renaming && (
+      <InputTopicModal
+        topic={editing}
+        opened={!!editing}
+        close={() => setEditing(null)}
+        onSubmit={async (values) => {
+          if (!editing) return;
+          await updateTopic({ projectId, id: editing.id, ...values });
+        }}
+        variant="panel"
+      />
+      {renaming && analysisId && (
         <RenameTagModal
-          projectId={projectId}
-          tag={renaming}
-          topics={topics?.data ?? []}
+          analysisId={analysisId}
+          tag={{ id: renaming.id, name: renaming.attributes.name }}
           onClose={() => setRenaming(null)}
         />
       )}

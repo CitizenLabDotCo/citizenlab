@@ -52,6 +52,7 @@ import NoMatchingInputs from './NoMatchingInputs';
 import SideColumn from './SideColumn';
 import VotingOptionActions from './SideColumn/VotingOptionActions';
 import SidePanel from './SidePanel';
+import useAutoTagLabels from './useAutoTagLabels';
 import useInputTermLabels from './useInputTermLabels';
 import useListedIdeas from './useListedIdeas';
 import useListNavigation from './useListNavigation';
@@ -137,7 +138,7 @@ const InputManager = ({ project, phase }: Props) => {
     failed: countsFailed,
     retry: retryCounts,
   } = usePhaseCounts(scope);
-  const { statuses } = usePickerOptions(type, project.id);
+  const { statuses, tagOptions } = usePickerOptions(type, project.id);
   const aiPlan = useAiPlan();
   const { data: topics } = useInputTopics(project.id);
   const projectTags = topics?.data ?? [];
@@ -181,7 +182,7 @@ const InputManager = ({ project, phase }: Props) => {
     isProposals
   );
   // Once AI tagged inputs of the phase, their auto tags show from the start.
-  const hasAutoTags = Object.values(counts?.byTopicSource?.ai ?? {}).some(
+  const hasAutoTags = Object.values(counts?.byAutoTag ?? {}).some(
     (count) => count > 0
   );
   const initial = hasAutoTags
@@ -237,6 +238,11 @@ const InputManager = ({ project, phase }: Props) => {
     !!searchTerm ||
     filters.ids.length > 0;
   const listBody = getListBody(counts?.total, hasFilters, listedIdeas.length);
+  const autoTagLabels = useAutoTagLabels(
+    phase.id,
+    listedIdeas.map((idea) => idea.id),
+    { enabled: (chosenColumns ?? initial).includes('autoTags') }
+  );
 
   // Without the counts, an empty phase would first show the full list with
   // "no results" before switching to its empty view. Counts that failed get
@@ -288,19 +294,18 @@ const InputManager = ({ project, phase }: Props) => {
                 phase={phase}
                 projectId={project.id}
                 inputTerm={inputTerm}
-                tags={projectTags}
-                tagCounts={counts?.byTopic}
-                tagSourceCounts={counts?.byTopicSource}
-                untaggedCount={untaggedCount}
+                projectTags={{
+                  tags: projectTags,
+                  counts: counts?.byTopic,
+                  untaggedCount,
+                }}
+                autoTagCounts={counts?.byAutoTag}
                 filters={filters}
                 setFilters={setFilters}
                 selectedIds={selection.selectedIds}
                 listFilters={filterParameters}
-                allFilters={scope}
                 listedCount={filteredTotal}
                 allCount={counts?.total}
-                isFiltered={hasFilters}
-                countLabel={termCount}
                 disabledReason={
                   aiPlan.hasAutoTag
                     ? noInputsReason
@@ -343,6 +348,7 @@ const InputManager = ({ project, phase }: Props) => {
               <CitedIdea
                 ideaId={ideaId}
                 projectId={project.id}
+                phaseId={phase.id}
                 type={type}
                 quote={quote}
               />
@@ -455,6 +461,12 @@ const InputManager = ({ project, phase }: Props) => {
               leadingVoteCount={leadingVoteCount}
               onSort={setSort}
               statuses={statuses}
+              tagLabels={
+                new Map(
+                  tagOptions.map((option) => [option.value, option.label])
+                )
+              }
+              autoTagLabels={autoTagLabels}
               selectedIds={new Set(selection.selectedIds)}
               onSelectShown={selection.selectShown}
               total={filteredTotal}

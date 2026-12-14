@@ -8,19 +8,16 @@ import { toggled } from '../utils';
 import { FilterCategory } from './useFilterCategories';
 
 interface Props {
-  source: 'people' | 'ai';
-  /** The project's tags. */
+  /** The tags of the phase's main analysis. */
   options: Option[];
   selected: string[];
   onChange: (selected: string[]) => void;
-  /** Inputs per tag set by this source, a parent counting its subtags. */
+  /** Inputs per auto tag. */
   counts: Record<string, number> | undefined;
 }
 
-// The Tags filter (tags a resident or manager set) and the Auto tags filter
-// (tags AI set). Each lists only the tags its source used, unless picked.
-const useTagsCategory = ({
-  source,
+// The Auto tags filter. It lists only the tags on inputs, unless picked.
+const useAutoTagsCategory = ({
   options,
   selected,
   onChange,
@@ -30,25 +27,17 @@ const useTagsCategory = ({
   const used = options
     .map((option) => ({ ...option, count: counts?.[option.value] ?? 0 }))
     .filter((option) => option.count > 0 || selected.includes(option.value));
-  const label = formatMessage(
-    source === 'ai' ? autoTagMessages.autoTags : messages.filterTags
-  );
 
   return {
-    key: source === 'ai' ? 'autoTags' : 'tags',
-    label,
+    key: 'autoTags',
+    label: formatMessage(autoTagMessages.autoTags),
     icon: 'tag-16',
-    // As drawn: the tags people set show the tag icon, the auto tags none.
-    options:
-      source === 'ai'
-        ? used
-        : used.map((option) => ({ ...option, icon: 'tag-16' })),
+    options: used,
     search: {
       label: formatMessage(messages.filterOptions),
       placeholder: formatMessage(messages.filterOptionsPlaceholder),
     },
-    emptyLabel:
-      source === 'ai' ? formatMessage(messages.noAutoTagsYet) : undefined,
+    emptyLabel: formatMessage(messages.noAutoTagsYet),
     selected,
     multiple: true,
     isActive: selected.length > 0,
@@ -57,4 +46,4 @@ const useTagsCategory = ({
   };
 };
 
-export default useTagsCategory;
+export default useAutoTagsCategory;

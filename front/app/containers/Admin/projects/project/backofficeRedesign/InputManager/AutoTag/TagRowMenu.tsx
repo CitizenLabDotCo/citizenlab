@@ -8,26 +8,15 @@ import { useIntl } from 'utils/cl-intl';
 import messages from './messages';
 
 interface Props {
-  // The ticked rows, else the listed inputs.
-  addCount: number;
   inputTerm: string;
-  isInternal: boolean;
-  onAddInputs: () => void;
+  // Adds the ticked rows, else the listed inputs. Project tags only.
+  addInputs?: { count: number; onAdd: () => void };
   onRename: () => void;
-  onToggleVisibility: () => void;
   onDelete: () => void;
 }
 
 // What a manager can do with one tag.
-const TagRowMenu = ({
-  addCount,
-  inputTerm,
-  isInternal,
-  onAddInputs,
-  onRename,
-  onToggleVisibility,
-  onDelete,
-}: Props) => {
+const TagRowMenu = ({ inputTerm, addInputs, onRename, onDelete }: Props) => {
   const { formatMessage } = useIntl();
 
   return (
@@ -37,25 +26,16 @@ const TagRowMenu = ({
         aria-label={formatMessage(messages.tagActions)}
       />
       <Menu aria-label={formatMessage(messages.tagActions)}>
-        {addCount > 0 && (
-          <MenuItem id="add" icon="plus-16" onAction={onAddInputs}>
+        {addInputs && addInputs.count > 0 && (
+          <MenuItem id="add" icon="plus-16" onAction={addInputs.onAdd}>
             {formatMessage(messages.addInputsToTag, {
               inputTerm,
-              count: addCount,
+              count: addInputs.count,
             })}
           </MenuItem>
         )}
         <MenuItem id="rename" icon="pencil-14" onAction={onRename}>
           {formatMessage(messages.renameTag)}
-        </MenuItem>
-        <MenuItem
-          id="visibility"
-          icon={isInternal ? 'eye-16' : 'eye-off-16'}
-          onAction={onToggleVisibility}
-        >
-          {formatMessage(
-            isInternal ? messages.showToResidents : messages.hideFromResidents
-          )}
         </MenuItem>
         <MenuItem
           id="delete"

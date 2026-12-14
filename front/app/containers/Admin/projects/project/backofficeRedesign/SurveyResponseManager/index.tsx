@@ -32,6 +32,7 @@ import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
 import OfflineFormsButton from '../InputManager/SideColumn/OfflineFormsButton';
+import useAutoTagLabels from '../InputManager/useAutoTagLabels';
 import useListedIdeas from '../InputManager/useListedIdeas';
 import useListNavigation from '../InputManager/useListNavigation';
 import useManagerParams from '../InputManager/useManagerParams';
@@ -146,6 +147,11 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   const listedResponses = (responses ?? []).filter(
     (response) => !pendingDelete.hiddenIds.has(response.id)
   );
+  const autoTagLabels = useAutoTagLabels(
+    phase.id,
+    listedResponses.map((response) => response.id),
+    { enabled: columns.includes('autoTags') }
+  );
   const phaseTotal = phaseCounts?.data.attributes.total;
   const filteredTotal = filteredCounts?.data.attributes.total;
   const categories = useResponseFilterCategories({
@@ -188,10 +194,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   };
 
   const responseStats = (
-    <ResponseStats
-      total={phaseTotal}
-      queue={reviewQueue}
-    />
+    <ResponseStats total={phaseTotal} queue={reviewQueue} />
   );
 
   const navigation = useListNavigation({
@@ -261,26 +264,13 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
               phase={phase}
               projectId={project.id}
               inputTerm="response"
-              tags={projectTags}
-              tagCounts={phaseCounts?.data.attributes.input_topic_id}
-              tagSourceCounts={
-                phaseCounts?.data.attributes.input_topic_id_by_people && {
-                  people: phaseCounts.data.attributes.input_topic_id_by_people,
-                  ai: phaseCounts.data.attributes.input_topic_id_by_ai ?? {},
-                }
-              }
-              untaggedCount={untaggedCount}
+              autoTagCounts={phaseCounts?.data.attributes.auto_tag_id}
               filters={filters}
               setFilters={setFilters}
               selectedIds={selectedIds}
               listFilters={filterParameters}
-              allFilters={scope}
               listedCount={filteredTotal}
               allCount={phaseTotal}
-              isFiltered={isFiltered}
-              countLabel={(count) =>
-                formatMessage(messages.responseCount, { count })
-              }
               disabledReason={
                 aiPlan.hasAutoTag
                   ? undefined
@@ -457,11 +447,13 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             onOpen={openPanel}
             onLoadMore={loadMore}
             isLoadingMore={isLoadingMore}
+            autoTagLabels={autoTagLabels}
           />
         </div>
       )}
       <ResponsePanel
         responseId={selectedIdeaId}
+        phaseId={phase.id}
         questions={panelQuestions(fields ?? [])}
         context={localize(phase.attributes.title_multiloc)}
         navigation={navigation}

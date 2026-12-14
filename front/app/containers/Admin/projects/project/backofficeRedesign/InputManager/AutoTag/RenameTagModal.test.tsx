@@ -1,49 +1,54 @@
 import React from 'react';
 
-import { IInputTopicData } from 'api/input_topics/types';
-
 import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
 import RenameTagModal from './RenameTagModal';
 
 const mockUpdate = jest.fn();
-jest.mock('api/input_topics/useUpdateInputTopic', () => () => ({
+jest.mock('api/analysis_tags/useUpdateAnalysisTag', () => () => ({
   mutate: mockUpdate,
   isPending: false,
 }));
+jest.mock('api/phase_auto_tags/useInvalidateAutoTags', () => () => jest.fn());
 
-const tag = {
-  id: 'parks',
-  type: 'input_topic',
-  attributes: {
-    title_multiloc: { en: 'Parks', 'nl-BE': 'Parken' },
-    full_title_multiloc: { en: 'Parks', 'nl-BE': 'Parken' },
-  },
-} as unknown as IInputTopicData; // A fixture: only the fields the modal reads.
+const renderModal = () =>
+  render(
+    <RenameTagModal
+      analysisId="analysis"
+      tag={{ id: 'parks', name: 'Parks' }}
+      onClose={jest.fn()}
+    />
+  );
+
+const rename = async (name: string) => {
+  const field = screen.getByRole('textbox', { name: 'Tag name' });
+  await userEvent.clear(field);
+  await userEvent.type(field, name);
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+};
 
 describe('RenameTagModal', () => {
-  it('renames the shown language and keeps the other translations', async () => {
-    render(
-      <RenameTagModal
-        projectId="project"
-        tag={tag}
-        topics={[tag]}
-        onClose={jest.fn()}
-      />
-    );
+  beforeEach(() => mockUpdate.mockReset());
 
-    const field = screen.getByRole('textbox', { name: 'Tag name' });
-    await userEvent.clear(field);
-    await userEvent.type(field, 'Green spaces');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  it('renames the auto tag in its analysis', async () => {
+    renderModal();
+    await rename('Green spaces');
 
     expect(mockUpdate).toHaveBeenCalledWith(
-      {
-        projectId: 'project',
-        id: 'parks',
-        title_multiloc: { en: 'Green spaces', 'nl-BE': 'Parken' },
-      },
+      { analysisId: 'analysis', id: 'parks', name: 'Green spaces' },
       expect.anything()
     );
+  });
+
+  it('says so when the name is taken', async () => {
+    mockUpdate.mockImplementation((_variables, { onError }) =>
+      onError({ errors: { name: [{ error: 'taken' }] } })
+    );
+    renderModal();
+    await rename('Trees');
+
+    expect(
+      await screen.findByText('A tag with this name already exists')
+    ).toBeInTheDocument();
   });
 });

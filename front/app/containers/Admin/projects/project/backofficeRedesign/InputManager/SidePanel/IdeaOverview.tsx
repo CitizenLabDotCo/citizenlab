@@ -24,6 +24,7 @@ import messages from '../messages';
 
 import AssigneeProperty from './AssigneeProperty';
 import AuthorName from './AuthorName';
+import AutoTagsProperty from './AutoTagsProperty';
 import CommentsSummary from './CommentsSummary';
 import CommonGroundReactions from './CommonGroundReactions';
 import FlagProperty from './FlagProperty';
@@ -123,7 +124,7 @@ const IdeaOverview = ({
       <div className={styles.properties}>
         <StatusProperty idea={idea} type={type} />
         <AssigneeProperty idea={idea} />
-        <TagsProperty idea={idea} source="people" />
+        <TagsProperty idea={idea} type={type} />
         {attributes.channel && (
           <PropertyRow label={formatMessage(messages.filterSource)}>
             <span className={styles.source}>
@@ -132,7 +133,9 @@ const IdeaOverview = ({
           </PropertyRow>
         )}
         <FlagProperty idea={idea} onDeleted={onDeleted} />
-        <TagsProperty idea={idea} source="ai" />
+        {summaryPhaseId && (
+          <AutoTagsProperty ideaId={idea.id} phaseId={summaryPhaseId} />
+        )}
         {showsLocation && (
           <PropertyRow label={formatMessage(messages.locationRow)}>
             <span className={styles.location}>

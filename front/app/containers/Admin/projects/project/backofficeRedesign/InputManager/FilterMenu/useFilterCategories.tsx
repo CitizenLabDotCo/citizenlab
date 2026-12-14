@@ -16,6 +16,7 @@ import { capitalize, getFullName } from 'utils/textUtils';
 
 import messages from '../messages';
 import { Option } from '../OptionList';
+import useAutoTagOptions from '../useAutoTagOptions';
 import {
   ALL_PHASES,
   isReplyFilter,
@@ -26,10 +27,10 @@ import { PhaseCounts } from '../usePhaseCounts';
 import usePickerOptions from '../usePickerOptions';
 import { toggled } from '../utils';
 
+import useAutoTagsCategory from './useAutoTagsCategory';
 import useChannelCategory from './useChannelCategory';
 import useFlagsCategory from './useFlagsCategory';
 import useTagListCategory from './useTagListCategory';
-import useTagsCategory from './useTagsCategory';
 
 export type FilterCategoryKey =
   | 'phase'
@@ -99,22 +100,14 @@ const useFilterCategories = ({
     onChange: (channels) => setFilters({ channels }),
     counts: counts?.byChannel,
   });
-  const tagsCategory = useTagsCategory({
-    source: 'people',
-    options: tagOptions,
-    selected: filters.tags,
-    onChange: (tags) => setFilters({ tags }),
-    counts: counts?.byTopicSource?.people,
-  });
-  const autoTagsCategory = useTagsCategory({
-    source: 'ai',
-    options: tagOptions,
+  const autoTagOptions = useAutoTagOptions(phase.id);
+  const autoTagsCategory = useAutoTagsCategory({
+    options: autoTagOptions,
     selected: filters.autoTags,
     onChange: (autoTags) => setFilters({ autoTags }),
-    counts: counts?.byTopicSource?.ai,
+    counts: counts?.byAutoTag,
   });
   const tagListCategory = useTagListCategory({
-    options: tagOptions,
     filters,
     setFilters,
     inputTerm: phase.attributes.input_term,
@@ -175,7 +168,21 @@ const useFilterCategories = ({
         setFilters({ assignees: toggled(filters.assignees, value) }),
       clear: () => setFilters({ assignees: [] }),
     },
-    tagsCategory,
+    {
+      key: 'tags',
+      label: formatMessage(messages.filterTags),
+      icon: 'tag-16',
+      options: tagOptions.map((option) => ({
+        ...option,
+        count: counts?.byTopic[option.value] ?? 0,
+      })),
+      selected: filters.topics,
+      multiple: true,
+      isActive: filters.topics.length > 0,
+      toggle: (value) =>
+        setFilters({ untagged: false, topics: toggled(filters.topics, value) }),
+      clear: () => setFilters({ topics: [] }),
+    },
     {
       key: 'reply',
       label: formatMessage(messages.filterReply),

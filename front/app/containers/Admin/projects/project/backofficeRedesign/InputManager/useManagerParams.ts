@@ -26,11 +26,8 @@ const isRecentFilter = (value: unknown): value is RecentFilter =>
 export interface ManagerFilters {
   statuses: string[];
   assignees: string[];
-  /** Tags set by anyone, as the Tags card filters. */
   topics: string[];
-  /** Tags set by hand. */
-  tags: string[];
-  /** Tags set by Auto-tag. */
+  /** Tags of the phase's main analysis. */
   autoTags: string[];
   /** Only inputs without tags. */
   untagged?: boolean;
@@ -59,7 +56,6 @@ const NO_REPLACED_FILTERS = {
   assignee: undefined,
   topics: undefined,
   untagged: undefined,
-  tags: undefined,
   auto_tags: undefined,
   channel: undefined,
   feedback_needed: undefined,
@@ -86,7 +82,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       statuses: list(search.status),
       assignees: list(search.assignee),
       topics: list(search.topics),
-      tags: list(search.tags),
       autoTags: list(search.auto_tags),
       untagged: search.untagged === true,
       channels: list(search.channel).filter(isChannel),
@@ -116,8 +111,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       idea_status: filters.statuses,
       assignee: filters.assignees,
       input_topics: filters.topics,
-      input_topics_by_people: filters.tags,
-      input_topics_by_ai: filters.autoTags,
+      auto_tags: filters.autoTags,
       without_input_topics: filters.untagged || undefined,
       channels: filters.channels,
       feedback_needed: filters.reply === 'awaiting' || undefined,
@@ -148,7 +142,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         updates.assignee = joined(changes.assignees ?? []);
       }
       if ('topics' in changes) updates.topics = joined(changes.topics ?? []);
-      if ('tags' in changes) updates.tags = joined(changes.tags ?? []);
       if ('autoTags' in changes) {
         updates.auto_tags = joined(changes.autoTags ?? []);
       }

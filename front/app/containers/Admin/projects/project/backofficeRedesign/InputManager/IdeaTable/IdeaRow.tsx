@@ -21,6 +21,8 @@ interface Props {
   idea: IIdeaData;
   columns: ColumnKey[];
   statuses: IIdeaStatusData[];
+  tagLabels: Map<string, string>;
+  autoTagLabels: Map<string, string[]>;
   active: boolean;
   leadingVoteCount?: number;
   onOpen: () => void;
@@ -31,6 +33,8 @@ const IdeaRow = ({
   idea,
   columns,
   statuses,
+  tagLabels,
+  autoTagLabels,
   active,
   leadingVoteCount,
   onOpen,
@@ -72,6 +76,8 @@ const IdeaRow = ({
           column={column}
           idea={idea}
           status={status}
+          tagLabels={tagLabels}
+          autoTagLabels={autoTagLabels}
           leadingVoteCount={leadingVoteCount}
         />
       ))}

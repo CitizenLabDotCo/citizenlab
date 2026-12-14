@@ -1,13 +1,14 @@
-import { AutoTaggingMethod } from 'api/auto_tag_runs/types';
+import { AutoTaggingMethod } from 'api/analysis_background_tasks/types';
 import { ParticipationMethod } from 'api/phases/types';
 
 import { MessageDescriptor } from 'utils/cl-intl';
+import { getMethodConfig } from 'utils/configs/participationMethodConfig';
 
 import messages from './messages';
 
-// The choices of the Auto-tag dialog. Platform tags classifies the inputs into
-// the project's own tags: By label, with every tag of the project.
-export type MethodChoice = AutoTaggingMethod | 'platform_tags';
+// The methods the Auto-tag dialog offers: those of the AI analysis's
+// auto-tagging dialog.
+export type MethodChoice = Exclude<AutoTaggingMethod, 'custom'>;
 
 interface MethodCopy {
   title: MessageDescriptor;
@@ -32,7 +33,7 @@ export const METHOD_COPY: Record<MethodChoice, MethodCopy> = {
     description: messages.exampleDescription2,
     tip: messages.exampleTip,
   },
-  platform_tags: {
+  platform_topic: {
     title: messages.platformTitle,
     description: messages.platformDescription,
   },
@@ -52,10 +53,11 @@ export const METHOD_COPY: Record<MethodChoice, MethodCopy> = {
 
 // A run's method in the line under its progress: the dialog's title without
 // what it makes ("Tags: Fully automated" runs as "Fully automated").
-export const RUN_NAMES: Record<AutoTaggingMethod, MessageDescriptor> = {
+export const RUN_NAMES: Record<MethodChoice, MessageDescriptor> = {
   nlp_topic: messages.nlpTopicName,
   label_classification: messages.labelName,
   few_shot_classification: messages.exampleName,
+  platform_topic: messages.platformName,
   sentiment: messages.sentimentTitle,
   controversial: messages.controversialTitle,
   language: messages.languageTitle,
@@ -66,59 +68,26 @@ export const RUN_NAMES: Record<AutoTaggingMethod, MessageDescriptor> = {
 export const needsTags = (method: MethodChoice) =>
   method === 'label_classification' || method === 'few_shot_classification';
 
-// The method a choice runs.
-export const runMethod = (method: MethodChoice): AutoTaggingMethod =>
-  method === 'platform_tags' ? 'label_classification' : method;
-
-// By example learns from inputs a person tagged: a tag needs at least these.
+// By example learns from inputs a person tagged: a tag needs at least these,
+// and the dialog takes at most MAX_EXAMPLE_TAGS tags.
 export const MIN_EXAMPLES = 3;
+export const MAX_EXAMPLE_TAGS = 10;
 
-// Controversial reads likes and dislikes, which only these inputs get.
+// Platform tags copies the tags authors picked, which only methods with a
+// tags question have. Controversial reads likes and dislikes.
 export const availableMethods = (
   participationMethod: ParticipationMethod
 ): MethodChoice[] => {
-  const withReactions = ['ideation', 'proposals'].includes(participationMethod);
+  const { supportsTopicsCustomField, supportsReactions } =
+    getMethodConfig(participationMethod);
+
   return [
     'nlp_topic',
     'label_classification',
     'few_shot_classification',
-    'platform_tags',
+    ...(supportsTopicsCustomField ? (['platform_topic'] as const) : []),
     'sentiment',
-    ...(withReactions ? (['controversial'] as const) : []),
+    ...(supportsReactions ? (['controversial'] as const) : []),
     'language',
   ];
-};
-
-const ERROR_MESSAGES: Record<string, MessageDescriptor> = {
-  already_running: messages.alreadyRunning,
-  no_examples: messages.noExamples,
-  name_taken: messages.nameTakenByOtherMethod,
-  no_inputs: messages.noInputs,
-  no_analysis: messages.noAnalysis,
-};
-
-// The first error code of a refused launch, whatever field it is on. A
-// network failure has no error body.
-export const launchErrorMessage = (error: unknown): MessageDescriptor => {
-  if (typeof error !== 'object' || error === null || !('errors' in error)) {
-    return messages.launchFailed;
-  }
-  const { errors } = error;
-  if (typeof errors !== 'object' || errors === null) {
-    return messages.launchFailed;
-  }
-  const codes = Object.values(errors).flatMap((details: unknown) =>
-    Array.isArray(details)
-      ? details.flatMap((detail: unknown) =>
-          typeof detail === 'object' &&
-          detail !== null &&
-          'error' in detail &&
-          typeof detail.error === 'string'
-            ? [detail.error]
-            : []
-        )
-      : []
-  );
-  const known = codes.find((code) => code in ERROR_MESSAGES);
-  return known ? ERROR_MESSAGES[known] : messages.launchFailed;
 };

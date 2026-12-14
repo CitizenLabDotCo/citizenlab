@@ -1,34 +1,26 @@
-import messages from './messages';
-import {
-  availableMethods,
-  launchErrorMessage,
-  needsTags,
-  runMethod,
-} from './methods';
+import { availableMethods, needsTags } from './methods';
 
 describe('availableMethods', () => {
-  it('lists the methods in the order of the prototype', () => {
+  it('lists the methods in the order of the AI analysis dialog', () => {
     expect(availableMethods('ideation')).toEqual([
       'nlp_topic',
       'label_classification',
       'few_shot_classification',
-      'platform_tags',
+      'platform_topic',
       'sentiment',
       'controversial',
       'language',
     ]);
   });
 
-  it('offers controversial only where inputs get likes and dislikes', () => {
-    expect(availableMethods('ideation')).toContain('controversial');
-    expect(availableMethods('native_survey')).not.toContain('controversial');
-  });
-});
-
-describe('runMethod', () => {
-  it('runs Platform tags as By label', () => {
-    expect(runMethod('platform_tags')).toBe('label_classification');
-    expect(runMethod('sentiment')).toBe('sentiment');
+  it('offers Platform tags and Controversial only where the inputs have them', () => {
+    expect(availableMethods('native_survey')).toEqual([
+      'nlp_topic',
+      'label_classification',
+      'few_shot_classification',
+      'sentiment',
+      'language',
+    ]);
   });
 });
 
@@ -37,29 +29,6 @@ describe('needsTags', () => {
     expect(needsTags('label_classification')).toBe(true);
     expect(needsTags('few_shot_classification')).toBe(true);
     expect(needsTags('nlp_topic')).toBe(false);
-    expect(needsTags('platform_tags')).toBe(false);
-  });
-});
-
-describe('launchErrorMessage', () => {
-  it('reads the error code on any field', () => {
-    expect(
-      launchErrorMessage({ errors: { base: [{ error: 'already_running' }] } })
-    ).toBe(messages.alreadyRunning);
-    expect(
-      launchErrorMessage({ errors: { topic_ids: [{ error: 'no_examples' }] } })
-    ).toBe(messages.noExamples);
-    expect(
-      launchErrorMessage({ errors: { topic_ids: [{ error: 'name_taken' }] } })
-    ).toBe(messages.nameTakenByOtherMethod);
-  });
-
-  it('falls back to a general message', () => {
-    expect(launchErrorMessage(new Error('offline'))).toBe(
-      messages.launchFailed
-    );
-    expect(launchErrorMessage({ errors: { base: [{ error: 'odd' }] } })).toBe(
-      messages.launchFailed
-    );
+    expect(needsTags('platform_topic')).toBe(false);
   });
 });

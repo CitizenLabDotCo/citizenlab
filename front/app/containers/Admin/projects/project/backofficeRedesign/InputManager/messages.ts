@@ -1264,10 +1264,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.loadingMore',
     defaultMessage: 'Loading more',
   },
-  filterTag: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterTag',
-    defaultMessage: 'Tag',
-  },
   filterOptions: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterOptions',
     defaultMessage: 'Filter options',

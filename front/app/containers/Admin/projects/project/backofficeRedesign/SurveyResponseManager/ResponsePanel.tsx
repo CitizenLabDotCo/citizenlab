@@ -10,11 +10,11 @@ import useIdeaById from 'api/ideas/useIdeaById';
 import { useIntl } from 'utils/cl-intl';
 
 import inputManagerMessages from '../InputManager/messages';
+import AutoTagsProperty from '../InputManager/SidePanel/AutoTagsProperty';
 import LikelySpamBanner from '../InputManager/SidePanel/LikelySpamBanner';
 import PanelHeader, {
   PanelNavigation,
 } from '../InputManager/SidePanel/PanelHeader';
-import TagsProperty from '../InputManager/SidePanel/TagsProperty';
 
 import AnswerHistory from './AnswerHistory';
 import DeleteResponsesDialog from './DeleteResponsesDialog';
@@ -26,6 +26,8 @@ import 'design-system/tokens.css';
 
 interface Props {
   responseId: string | undefined;
+  // The survey phase, whose main analysis holds the auto tags.
+  phaseId: string;
   questions: IFlatCustomField[];
   context: string;
   navigation: PanelNavigation | undefined;
@@ -35,6 +37,7 @@ interface Props {
 
 const ResponsePanel = ({
   responseId,
+  phaseId,
   questions,
   context,
   navigation,
@@ -93,7 +96,7 @@ const ResponsePanel = ({
             </div>
             <LikelySpamBanner idea={response.data} />
             <div className={styles.tagRows}>
-              <TagsProperty idea={response.data} source="ai" />
+              <AutoTagsProperty ideaId={response.data.id} phaseId={phaseId} />
             </div>
             <ResponseAnswers response={response.data} questions={questions} />
             <AnswerHistory response={response.data} questions={questions} />

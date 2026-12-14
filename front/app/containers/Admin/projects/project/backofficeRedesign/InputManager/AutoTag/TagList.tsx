@@ -1,7 +1,5 @@
 import React from 'react';
 
-import Button from 'design-system/Button';
-import IconButton from 'design-system/IconButton';
 import InlineStatus from 'design-system/InlineStatus';
 import NewTagField from 'design-system/NewTagField';
 import TagFilterRow from 'design-system/TagFilterRow';
@@ -13,7 +11,6 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 
 import { ManagerFilters, SetFilters } from '../useManagerParams';
-import { isInternal } from '../useTagOptions';
 import { toggled } from '../utils';
 
 import styles from './AutoTag.module.css';
@@ -24,7 +21,7 @@ import { PendingDelete } from './usePendingTagDelete';
 
 interface Props {
   projectId: string;
-  // The project's tags, listed here, whose names a new tag can't take.
+  // The project's tags.
   topics: IInputTopicData[];
   // Inputs of the phase per tag.
   counts: Record<string, number> | undefined;
@@ -36,19 +33,15 @@ interface Props {
   // What "Add the N ideas to this tag" adds: the ticked rows, else the list.
   addCount: number;
   onAddInputs: (tag: IInputTopicData) => void;
-  onRename: (tag: IInputTopicData) => void;
-  onToggleVisibility: (tag: IInputTopicData) => void;
+  onEdit: (tag: IInputTopicData) => void;
   onDelete: (tag: PendingDelete) => void;
   pendingDelete: PendingDelete | null;
   onUndoDelete: () => void;
-  onAutoTag: () => void;
-  // Why Auto-tag can't start, such as a plan without it.
-  autoTagDisabledReason?: string;
 }
 
 /**
- * The open Tags card: the phase's inputs by tag, most used first. A row
- * filters the list by it, in step with its filter chip.
+ * The project's tags in the open Tags card: the phase's inputs by tag, most
+ * used first. A row filters the list by it, in step with the Tags filter.
  */
 const TagList = ({
   projectId,
@@ -61,30 +54,25 @@ const TagList = ({
   setFilters,
   addCount,
   onAddInputs,
-  onRename,
-  onToggleVisibility,
+  onEdit,
   onDelete,
   pendingDelete,
   onUndoDelete,
-  onAutoTag,
-  autoTagDisabledReason,
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const newTag = useAddTag(projectId, topics);
+  const newTag = useAddTag(projectId);
 
   const selected = filters.topics;
   const countOf = (tag: IInputTopicData) => counts?.[tag.id] ?? 0;
   const sorted = [...topics].sort((a, b) => countOf(b) - countOf(a));
   const largest = Math.max(1, ...sorted.map(countOf));
-  const nameOf = (tag: IInputTopicData) =>
-    localize(tag.attributes.full_title_multiloc);
 
   const showTag = (id: string, isCurrent: boolean) =>
     setFilters({ untagged: false, topics: isCurrent ? [] : [id] });
 
   return (
-    <div className={styles.tagListCard}>
+    <>
       <div
         className={styles.tagRows}
         role="group"
@@ -105,8 +93,7 @@ const TagList = ({
           }
         />
         {sorted.map((tag) => {
-          const name = nameOf(tag);
-          const internal = isInternal(tag, topics);
+          const name = localize(tag.attributes.full_title_multiloc);
 
           if (pendingDelete?.id === tag.id) {
             return (
@@ -143,12 +130,12 @@ const TagList = ({
               }}
               actions={
                 <TagRowMenu
-                  addCount={addCount}
                   inputTerm={inputTerm}
-                  isInternal={internal}
-                  onAddInputs={() => onAddInputs(tag)}
-                  onRename={() => onRename(tag)}
-                  onToggleVisibility={() => onToggleVisibility(tag)}
+                  addInputs={{
+                    count: addCount,
+                    onAdd: () => onAddInputs(tag),
+                  }}
+                  onRename={() => onEdit(tag)}
                   onDelete={() => onDelete({ id: tag.id, name })}
                 />
               }
@@ -164,24 +151,7 @@ const TagList = ({
         errorMessage={newTag.error}
         isPending={newTag.isPending}
       />
-      <div className={styles.tagListFooter}>
-        <Button
-          variant="secondary"
-          size={32}
-          icon="sparkle-16"
-          onPress={onAutoTag}
-          disabledReason={autoTagDisabledReason}
-        >
-          {formatMessage(messages.autoTag)}
-        </Button>
-        <IconButton
-          icon="info-16"
-          aria-label={formatMessage(messages.howToWorkWithAi)}
-          href={formatMessage(messages.aiSupportArticleLink)}
-          target="_blank"
-        />
-      </div>
-    </div>
+    </>
   );
 };
 

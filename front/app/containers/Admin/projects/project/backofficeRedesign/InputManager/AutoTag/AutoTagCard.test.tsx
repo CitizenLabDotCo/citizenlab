@@ -1,33 +1,32 @@
 import React from 'react';
 
-import { AutoTagRunStatus, IAutoTagRunData } from 'api/auto_tag_runs/types';
-
 import { render, screen } from 'utils/testUtils/rtl';
 
 import AutoTagCard from './AutoTagCard';
+import { AutoTaggingTask } from './autoTaggingTask';
 
-const runWith = (status: AutoTagRunStatus): IAutoTagRunData => ({
-  id: 'run',
-  type: 'auto_tag_run',
-  attributes: {
-    status,
-    auto_tagging_method: 'nlp_topic',
-    inputs_count: 124,
-    tags_count: null,
-    done_count: status === 'failed' ? 40 : null,
-    progress: status === 'in_progress' ? 0.4 : null,
-    created_at: '2026-12-09T10:00:00Z',
-  },
-});
+const taskWith = (state: AutoTaggingTask['attributes']['state']) =>
+  ({
+    id: 'task',
+    type: 'background_task',
+    attributes: {
+      type: 'auto_tagging_task',
+      auto_tagging_method: 'nlp_topic',
+      state,
+      progress: state === 'in_progress' ? 0.4 : null,
+      created_at: '2026-12-09T10:00:00Z',
+      updated_at: '2026-12-09T10:00:00Z',
+      started_at: null,
+      ended_at: null,
+      failure_reason: null,
+    },
+  } satisfies AutoTaggingTask);
 
-const renderCard = (run: IAutoTagRunData, tagsCount = 7) =>
+const renderCard = (task: AutoTaggingTask | undefined, tagsCount = 7) =>
   render(
     <AutoTagCard
-      run={run}
-      countLabel={(count) => `${count} ideas`}
-      inputTerm="idea"
+      task={task}
       tagsCount={tagsCount}
-      untaggedCount={0}
       isExpanded={false}
       onExpandedChange={jest.fn()}
       onOpen={jest.fn()}
@@ -37,24 +36,33 @@ const renderCard = (run: IAutoTagRunData, tagsCount = 7) =>
   );
 
 describe('AutoTagCard', () => {
-  it('names a running method without what it makes', () => {
-    renderCard(runWith('in_progress'));
+  it('shows the running method without what it makes', () => {
+    renderCard(taskWith('in_progress'));
 
-    expect(
-      screen.getByText('Fully automated · Tagging 124 ideas…')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Fully automated · Tagging…')).toBeInTheDocument();
   });
 
-  it('says where a failed run stopped, with Try again', () => {
-    renderCard(runWith('failed'));
+  it('counts a queued run as running', () => {
+    renderCard(taskWith('queued'));
+
+    expect(screen.getByText('Fully automated · Tagging…')).toBeInTheDocument();
+  });
+
+  it('says a failed run stopped, with Try again', () => {
+    renderCard(taskWith('failed'));
 
     expect(
-      screen.getByText(
-        'Auto-tag stopped after 40 of 124 ideas. The tags made so far are kept.'
-      )
+      screen.getByText('Auto-tag stopped. The tags made so far are kept.')
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Try again' })
     ).toBeInTheDocument();
+  });
+
+  it('counts the tags once a run is done', () => {
+    renderCard(taskWith('succeeded'), 3);
+
+    expect(screen.getByText('3 tags')).toBeInTheDocument();
+    expect(screen.queryByText(/Tagging/)).not.toBeInTheDocument();
   });
 });
