@@ -13994,6 +13994,11 @@
     "verified_at": "2026-12-14T08:30:14.498837Z",
     "verified_by": "Adrien"
   },
+  "app.designSystem.MethodIllustration.pollNotSure": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:52:43.248618Z",
+    "verified_by": "Adrien"
+  },
   "app.designSystem.MethodIllustration.pollQuestion": {
     "state": "verified",
     "verified_at": "2026-12-14T09:38:25.447622Z",
@@ -14052,6 +14057,11 @@
   "app.designSystem.MethodIllustration.volunteeringCount": {
     "state": "verified",
     "verified_at": "2026-12-14T08:26:18.837313Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.volunteeringTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:52:43.248618Z",
     "verified_by": "Adrien"
   },
   "app.designSystem.MethodIllustration.votingCrossing": {
