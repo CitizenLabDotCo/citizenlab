@@ -13964,6 +13964,11 @@
     "verified_at": "2026-12-14T08:26:18.837313Z",
     "verified_by": "Adrien"
   },
+  "app.designSystem.MethodIllustration.proposalStatus": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:06:27.369784Z",
+    "verified_by": "Adrien"
+  },
   "app.designSystem.MethodIllustration.statementCount": {
     "state": "verified",
     "verified_at": "2026-12-14T08:26:18.837313Z",
@@ -13987,6 +13992,16 @@
   "app.designSystem.MethodIllustration.votingCrossing": {
     "state": "verified",
     "verified_at": "2026-12-14T08:26:18.837313Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.votingCrossingResult": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:06:27.369784Z",
+    "verified_by": "Adrien"
+  },
+  "app.designSystem.MethodIllustration.votingTreesResult": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:06:27.369784Z",
     "verified_by": "Adrien"
   },
   "app.errors.after_end_at": {
