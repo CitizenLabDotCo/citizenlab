@@ -9259,6 +9259,11 @@
     "verified_at": "2026-12-14T14:10:18.293914Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.divided": {
+    "state": "verified",
+    "verified_at": "2026-12-14T14:26:19.488312Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.editStatement": {
     "state": "verified",
     "verified_at": "2026-12-14T14:10:18.293914Z",
@@ -9277,6 +9282,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.mostlyDisagree": {
     "state": "verified",
     "verified_at": "2026-12-14T14:10:18.293914Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.notSeenYet": {
+    "state": "verified",
+    "verified_at": "2026-12-14T14:26:19.488312Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.CommonGroundManager.reactions": {
