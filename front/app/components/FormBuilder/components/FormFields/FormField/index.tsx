@@ -29,6 +29,7 @@ import { MessageDescriptor, useIntl } from 'utils/cl-intl';
 import { useParams } from 'utils/router';
 
 import { FlexibleRow } from '../../FlexibleRow';
+import ShowLogicButton from '../../ShowLogicButton';
 import { FieldActions } from '../types';
 import { getFieldBackgroundColor } from '../utils';
 
@@ -44,6 +45,13 @@ const FormFieldsContainer = styled(Box)`
     cursor: pointer;
     background: ${rgba(colors.tealLight, 0.2)};
   }
+`;
+
+const BadgeButton = styled.button`
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 `;
 
 const MAPPING_INPUT_TYPES: ICustomFieldInputType[] = [
@@ -70,6 +78,11 @@ type Props = {
   hasErrors: boolean;
   fieldNumber?: number;
   conflictMessage?: MessageDescriptor;
+  // With advanced logic: an earlier rule of the page wins for some answers of
+  // a later one.
+  hasOverlappingRules: boolean;
+  // With advanced logic: the row has logic, shown in the logic modal.
+  opensLogic: boolean;
   // Only given when the row shows logic.
   logicContext?: LogicContext;
   // The only page besides the end page, which can't be deleted.
@@ -87,6 +100,8 @@ export const FormField = memo(
     hasErrors,
     fieldNumber,
     conflictMessage,
+    hasOverlappingRules,
+    opensLogic,
     logicContext,
     isOnlyPage,
     hasLinkedLogic,
@@ -204,6 +219,14 @@ export const FormField = memo(
                     hasErrors={hasErrors}
                     field={field}
                     fieldNumber={fieldNumber}
+                    action={
+                      opensLogic && (
+                        <ShowLogicButton
+                          hasLogic
+                          onClick={() => actions.onOpenLogic(field.id)}
+                        />
+                      )
+                    }
                   />
                 </Box>
               </Box>
@@ -223,6 +246,25 @@ export const FormField = memo(
                         {formatMessage(messages.conflictingLogic)}
                       </Badge>
                     </Box>
+                  </Tooltip>
+                )}
+                {hasOverlappingRules && (
+                  <Tooltip
+                    content={formatMessage(messages.overlappingRulesTooltip)}
+                    theme="dark"
+                  >
+                    <BadgeButton
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        actions.onOpenLogic(field.id);
+                      }}
+                      data-cy="e2e-overlapping-rules"
+                    >
+                      <Badge color={colors.orange500} className="inverse">
+                        {formatMessage(messages.overlappingRules)}
+                      </Badge>
+                    </BadgeButton>
                   </Tooltip>
                 )}
                 <IconsAndBadges

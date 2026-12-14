@@ -10,6 +10,7 @@ import {
   questionRules,
   removeLogicTargeting,
   setQuestionRules,
+  sortJumpsFarthestFirst,
   tidyLogic,
   withPageNext,
 } from './logic';
@@ -95,7 +96,7 @@ describe('questionRules', () => {
 });
 
 describe('setQuestionRules', () => {
-  it('stores the rules on the page, farthest target first', () => {
+  it('stores the rules on the page, in their order', () => {
     const result = setQuestionRules(form(), 'q1', [
       { if: 'q1-a', goto: 'p2' },
       { if: 'no_answer', goto: 'p3' },
@@ -104,16 +105,40 @@ describe('setQuestionRules', () => {
 
     expect(logicOf(result, 'p1')).toEqual({
       jumps: [
-        { when: { field: 'q1', op: 'none_of', value: ['q1-a'] }, goto: 'end' },
-        { when: { field: 'q1', op: 'absent' }, goto: 'p3' },
         { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+        { when: { field: 'q1', op: 'absent' }, goto: 'p3' },
+        { when: { field: 'q1', op: 'none_of', value: ['q1-a'] }, goto: 'end' },
       ],
     });
     expect(questionRules(result, 'q1')).toEqual([
-      { if: 'any_other_answer', goto: 'the-end' },
-      { if: 'no_answer', goto: 'p3' },
       { if: 'q1-a', goto: 'p2' },
+      { if: 'no_answer', goto: 'p3' },
+      { if: 'any_other_answer', goto: 'the-end' },
     ]);
+  });
+
+  it("puts the rules where the question's first rule was", () => {
+    const scaleJump = {
+      when: { field: 'scale', op: 'eq' as const, value: 2 },
+      goto: 'p3',
+    };
+    const fields = form({
+      jumps: [
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+        scaleJump,
+      ],
+    });
+
+    const result = setQuestionRules(fields, 'q1', [
+      { if: 'q1-b', goto: 'the-end' },
+    ]);
+
+    expect(logicOf(result, 'p1')).toEqual({
+      jumps: [
+        { when: { field: 'q1', op: 'one_of', value: ['q1-b'] }, goto: 'end' },
+        scaleJump,
+      ],
+    });
   });
 
   it('matches any answer with any other answer when no answer has a rule', () => {
@@ -192,6 +217,26 @@ describe('setQuestionRules', () => {
   });
 });
 
+describe('sortJumpsFarthestFirst', () => {
+  it("orders each page's rules farthest target first", () => {
+    const fields = form({
+      jumps: [
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+        { when: { field: 'q1', op: 'absent' }, goto: 'end' },
+        { when: { field: 'scale', op: 'eq', value: 2 }, goto: 'p3' },
+      ],
+    });
+
+    expect(logicOf(sortJumpsFarthestFirst(fields), 'p1')).toEqual({
+      jumps: [
+        { when: { field: 'q1', op: 'absent' }, goto: 'end' },
+        { when: { field: 'scale', op: 'eq', value: 2 }, goto: 'p3' },
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+      ],
+    });
+  });
+});
+
 describe('followNewQuestionId', () => {
   const switchType = (
     fields: IFlatCustomField[],
@@ -200,7 +245,6 @@ describe('followNewQuestionId', () => {
     input_type: IFlatCustomField['input_type']
   ) =>
     followNewQuestionId(
-      fields,
       fields.map((field) =>
         field.id === oldId ? { ...field, id: newId, input_type } : field
       ),

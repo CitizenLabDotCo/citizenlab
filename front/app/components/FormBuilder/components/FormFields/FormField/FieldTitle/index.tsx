@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 
 import {
   Box,
@@ -20,9 +20,11 @@ interface Props {
   hasErrors: boolean;
   field: IFlatCustomField;
   fieldNumber?: number;
+  // Shown under the label, lined up with its start.
+  action?: ReactNode;
 }
 
-const FieldTitle = ({ hasErrors, field, fieldNumber }: Props) => {
+const FieldTitle = ({ hasErrors, field, fieldNumber, action }: Props) => {
   const { formatMessage } = useIntl();
 
   let rowTitle = messages.question;
@@ -61,43 +63,46 @@ const FieldTitle = ({ hasErrors, field, fieldNumber }: Props) => {
           pb="4px"
         />
       </Box>
-      <Box display="flex" flexWrap="wrap">
-        <Text
-          as="span"
-          color={titleColor}
-          fontSize="base"
-          mt="auto"
-          mb="auto"
-          fontWeight="bold"
-          mr="12px"
-        >
-          <>
-            <FormattedMessage {...rowTitle} />
-            {field.key === 'form_end' ? '' : ` ${fieldNumber}`}
-          </>
-        </Text>
-        <Text
-          as="span"
-          fontSize="base"
-          my="8px"
-          color="grey800"
-          textOverflow="ellipsis"
-          overflow="hidden"
-        >
-          <Box display="flex" alignItems="center">
-            <T value={field.title_multiloc} />
-            {lockMessage && (
-              <IconTooltip
-                placement="top-start"
-                iconColor={colors.coolGrey500}
-                iconSize="16px"
-                ml="4px"
-                icon="lock"
-                content={lockMessage}
-              />
-            )}
-          </Box>
-        </Text>
+      <Box display="flex" flexDirection="column">
+        <Box display="flex" flexWrap="wrap">
+          <Text
+            as="span"
+            color={titleColor}
+            fontSize="base"
+            mt="auto"
+            mb="auto"
+            fontWeight="bold"
+            mr="12px"
+          >
+            <>
+              <FormattedMessage {...rowTitle} />
+              {field.key === 'form_end' ? '' : ` ${fieldNumber}`}
+            </>
+          </Text>
+          <Text
+            as="span"
+            fontSize="base"
+            my="8px"
+            color="grey800"
+            textOverflow="ellipsis"
+            overflow="hidden"
+          >
+            <Box display="flex" alignItems="center">
+              <T value={field.title_multiloc} />
+              {lockMessage && (
+                <IconTooltip
+                  placement="top-start"
+                  iconColor={colors.coolGrey500}
+                  iconSize="16px"
+                  ml="4px"
+                  icon="lock"
+                  content={lockMessage}
+                />
+              )}
+            </Box>
+          </Text>
+        </Box>
+        {action && <Box mb="8px">{action}</Box>}
       </Box>
     </Box>
   );

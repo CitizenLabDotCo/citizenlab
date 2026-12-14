@@ -94,7 +94,7 @@ export const isMultipleChoice = (field: IFlatCustomField) =>
   field.input_type === 'multiselect' ||
   field.input_type === 'multiselect_image';
 
-const isScale = (field: IFlatCustomField) =>
+export const isScale = (field: IFlatCustomField) =>
   field.input_type === 'linear_scale' ||
   field.input_type === 'rating' ||
   field.input_type === 'sentiment_linear_scale';

@@ -157,7 +157,11 @@ describe('ProjectSetupPanel status in the URL', () => {
   });
 
   it('accepts the project page with a trailing slash', () => {
-    window.history.replaceState(null, '', '/en/admin/projects/p1/project-page/');
+    window.history.replaceState(
+      null,
+      '',
+      '/en/admin/projects/p1/project-page/'
+    );
     render(<ProjectSetupPanel project={project('p1', 'draft')} />);
 
     expect(status()).toBe('draft');
