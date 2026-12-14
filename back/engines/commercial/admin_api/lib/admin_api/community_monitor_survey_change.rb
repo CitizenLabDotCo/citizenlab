@@ -9,7 +9,9 @@ module AdminApi
   class CommunityMonitorSurveyChange
     ATTRIBUTES = %w[id title_multiloc category enabled].freeze
     ECHOED = %w[id code key input_type title_multiloc description_multiloc required enabled].freeze
-    SCALE_LABELS = (1..5).map { |step| "linear_scale_label_#{step}_multiloc" }.freeze
+    # What a new question takes from a question of the survey, so that it asks
+    # in the same way.
+    COPIED = %w[maximum ask_follow_up] + (1..5).map { |step| "linear_scale_label_#{step}_multiloc" }
 
     class Refused < StandardError
       attr_reader :code, :details
@@ -96,7 +98,8 @@ module AdminApi
       title = question['title_multiloc']
       return (saved_field(question['id']) ? nil : 'blank') unless question.key?('title_multiloc')
       return 'invalid' unless title.is_a?(Hash) && title.values.all?(String)
-      return 'blank' if title.values.all?(&:blank?)
+      # A blank text would replace the stored text of its language.
+      return 'blank' if title.empty? || title.values.any?(&:blank?)
 
       'invalid_locale' if (title.keys - AppConfiguration.instance.settings('core', 'locales')).any?
     end
@@ -112,9 +115,13 @@ module AdminApi
     end
 
     def save!
+      list = all_fields
+      missing = @fields.map(&:id) - list.pluck('id')
+      raise "would delete the fields #{missing.join(', ')}" if missing.any?
+
       result = IdeaCustomFields::UpdateAllService.new(
         form, nil,
-        custom_fields: (list = all_fields),
+        custom_fields: list,
         fields_last_updated_at: @survey['fields_last_updated_at'],
         form_save_type: 'manual',
         activity_payload: @activity_payload
@@ -162,6 +169,7 @@ module AdminApi
 
     def new_question(question)
       template = @fields.find { |field| field.input_type == CommunityMonitorSurvey::QUESTION_TYPE }
+      template ||= @current.default_questions.first
       {
         id: question['id'],
         input_type: CommunityMonitorSurvey::QUESTION_TYPE,
@@ -169,9 +177,7 @@ module AdminApi
         question_category: question['category'],
         enabled: question.fetch('enabled', true),
         required: false,
-        maximum: 5,
-        ask_follow_up: true,
-        **(template ? template.attributes.slice(*SCALE_LABELS) : {})
+        **template.attributes.slice(*COPIED)
       }.with_indifferent_access
     end
 

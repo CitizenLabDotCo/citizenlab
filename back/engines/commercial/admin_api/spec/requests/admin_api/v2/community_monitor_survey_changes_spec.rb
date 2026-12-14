@@ -111,8 +111,9 @@ describe AdminApi::V2::CommunityMonitorSurveysController, '#update' do
       [{ id: 'not-an-id' }],
       []
     ].each do |questions|
-      change questions
+      push questions
 
+      expect(response.status).to be_in([200, 422])
       expect(form.custom_fields.reload.pluck(:id)).to include(*field_ids)
       expect(CustomFieldAnswer.count).to eq answers
     end
@@ -168,7 +169,8 @@ describe AdminApi::V2::CommunityMonitorSurveysController, '#update' do
         { id: SecureRandom.uuid, title_multiloc: { en: 'A' }, category: 'traffic' },
         { id: SecureRandom.uuid, title_multiloc: { 'xx' => 'A' }, category: 'other' },
         { id: SecureRandom.uuid, title_multiloc: { en: 'A' }, category: 'other', required: true },
-        { id: SecureRandom.uuid, title_multiloc: { en: 'A' }, category: 'other', enabled: 'no' }
+        { id: SecureRandom.uuid, title_multiloc: { en: 'A' }, category: 'other', enabled: 'no' },
+        { id: form.custom_fields.find_by(key: 'place_to_live').id, title_multiloc: { en: 'A good place', 'fr-FR': '' } }
       ]
 
       expect_invalid(
@@ -179,7 +181,8 @@ describe AdminApi::V2::CommunityMonitorSurveysController, '#update' do
         '5' => { 'category' => [{ 'error' => 'inclusion' }] },
         '6' => { 'title_multiloc' => [{ 'error' => 'invalid_locale' }] },
         '7' => { 'base' => [{ 'error' => 'unknown_attribute', 'value' => 'required' }] },
-        '8' => { 'enabled' => [{ 'error' => 'invalid' }] }
+        '8' => { 'enabled' => [{ 'error' => 'invalid' }] },
+        '9' => { 'title_multiloc' => [{ 'error' => 'blank' }] }
       )
       expect(safety.reload.enabled).to be true
     end
