@@ -4560,7 +4560,6 @@
   "app.containers.AdminPage.groups.permissions.groupDeletionConfirmation": "Er du sikker på at du vil fjerne denne gruppen fra prosjektet?",
   "app.containers.AdminPage.groups.permissions.groupsMultipleSelectPlaceholder": "Velg en eller flere grupper",
   "app.containers.AdminPage.groups.permissions.members": "{count, plural, =0 {Ingen medlemmer} one {1 medlem} other {{count} medlemmer}}",
-  "app.containers.AdminPage.groups.permissions.missingDescriptionLocaleError": "Vennligst fyll ut beskrivelsen på alle språk",
   "app.containers.AdminPage.groups.permissions.missingTitleLocaleError": "Vennligst fyll inn tittelen på alle språk",
   "app.containers.AdminPage.groups.permissions.noActionsCanBeTakenInThisPhase": "Ingenting vises, fordi det ikke er noen handlinger brukeren kan utføre i denne fasen.",
   "app.containers.AdminPage.groups.permissions.onlyAdminsCreateQuestion": "Bare administratorer kan opprette et nytt spørsmål.",

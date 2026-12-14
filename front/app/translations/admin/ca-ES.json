@@ -4560,7 +4560,6 @@
   "app.containers.AdminPage.groups.permissions.groupDeletionConfirmation": "Esteu segur que voleu eliminar aquest grup del projecte?",
   "app.containers.AdminPage.groups.permissions.groupsMultipleSelectPlaceholder": "Seleccioneu un o més grups",
   "app.containers.AdminPage.groups.permissions.members": "{count, plural, =0 {Sense membres} one {1 membre} other {{count} membres}}",
-  "app.containers.AdminPage.groups.permissions.missingDescriptionLocaleError": "Emplena la descripció en tots els idiomes",
   "app.containers.AdminPage.groups.permissions.missingTitleLocaleError": "Emplena el títol en tots els idiomes",
   "app.containers.AdminPage.groups.permissions.noActionsCanBeTakenInThisPhase": "No es mostra res perquè no hi ha accions que l'usuari pugui realitzar en aquesta fase.",
   "app.containers.AdminPage.groups.permissions.onlyAdminsCreateQuestion": "Només els administradors poden crear una pregunta nova.",
