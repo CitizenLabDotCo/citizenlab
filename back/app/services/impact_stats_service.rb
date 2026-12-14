@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The figures the Impact stats widget and the HTML block variables show to any visitor.
+# The figures that widgets and the HTML block variables show to any visitor.
 # FIGURES is the full list of what may be shown: only counts, and only over the projects
 # any visitor may see, so adding a figure here makes it public on every platform that has
 # not switched impact_stats off (it is on by default).

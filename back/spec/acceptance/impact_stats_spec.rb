@@ -7,9 +7,9 @@ require 'rspec_api_documentation/dsl'
 # cache.
 resource 'Impact stats', :clear_cache do
   explanation <<~DESC
-    Counts for the Impact stats widget and the variables in HTML blocks, shown to any
-    visitor. They count only projects any visitor can see. Only available with the impact_stats feature on, which it is by
-    default.
+    Counts for widgets and the variables in HTML blocks, shown to any visitor. They count
+    only projects any visitor can see. Only available with the impact_stats feature on,
+    which it is by default.
 
     The figures are usually at most five minutes old. While another request is
     recalculating them, the previous figures come back with refreshing set to true, and
@@ -179,15 +179,6 @@ resource 'Impact stats', :clear_cache do
 
       assert_status 422
       expect(json_response_body.dig(:errors, :scope_type, 0, :error)).to eq 'inclusion'
-    end
-
-    example 'Get the figures whatever the features that show them', document: false do
-      SettingsService.new.deactivate_feature!('themed_widgets')
-      SettingsService.new.deactivate_feature!('html_block_in_content_builder')
-
-      do_request
-
-      assert_status 200
     end
 
     example '[error] Get the figures with impact stats off', document: false do

@@ -108,7 +108,6 @@ const HtmlBlockMultiloc = ({ html }: Props) => {
 
 const HtmlBlockMultilocSettings = () => {
   const { formatMessage } = useIntl();
-  const localize = useLocalize();
   const impactStatsEnabled = useFeatureFlag({ name: 'impact_stats' });
   const [variablesModalOpened, setVariablesModalOpened] = useState(false);
   const {
@@ -117,6 +116,10 @@ const HtmlBlockMultilocSettings = () => {
   } = useNode((node) => ({
     html: node.data.props.html,
   }));
+  // Every language's HTML, not only the admin's own: a variable can be in one tab only.
+  const hasVariablesInAnyLocale = Object.values<string | undefined>(
+    html ?? {}
+  ).some((value) => !!value && hasVariables(value));
 
   return (
     <StyledBox background={colors.white} marginBottom="20px">
@@ -166,7 +169,7 @@ const HtmlBlockMultilocSettings = () => {
         opened={variablesModalOpened}
         close={() => setVariablesModalOpened(false)}
       />
-      {!impactStatsEnabled && hasVariables(localize(html)) && (
+      {!impactStatsEnabled && hasVariablesInAnyLocale && (
         <Box mt="12px" data-cy="e2e-html-block-variables-off">
           <Warning>{formatMessage(messages.htmlBlockVariablesOff)}</Warning>
         </Box>

@@ -125,8 +125,8 @@ describe('HtmlBlock component with Impact stats variables', () => {
     });
   };
 
-  // Folder description layouts store their root as a plain div.
-  const folderLayout = (html: string) => ({
+  // Folder description and custom page layouts store their root as a plain div.
+  const divLayout = (html: string) => ({
     ROOT: node({
       type: 'div',
       nodes: ['HTML'],
@@ -146,6 +146,7 @@ describe('HtmlBlock component with Impact stats variables', () => {
   let projectId = '';
   let projectSlug = '';
   let folderId: string | undefined;
+  let pageId: string | undefined;
 
   beforeEach(() => {
     cy.apiCreateProject({
@@ -186,6 +187,10 @@ describe('HtmlBlock component with Impact stats variables', () => {
   });
 
   afterEach(() => {
+    if (pageId) {
+      cy.apiRemoveCustomPage(pageId);
+      pageId = undefined;
+    }
     cy.apiRemoveProject(projectId);
     if (folderId) {
       cy.apiRemoveFolder(folderId);
@@ -201,6 +206,24 @@ describe('HtmlBlock component with Impact stats variables', () => {
       'contain.text',
       `${textBefore} 42 7 5 {{gv:unknown_figure}} ${textAfter}`
     );
+  });
+
+  it("shows the project's figures on its own page, opened by the page's address alone", () => {
+    stubImpactStatsFeature(true);
+    cy.apiCreateCustomPage(randomString(), projectId).then((response) => {
+      const id = response.body.data.id;
+      pageId = id;
+      cy.apiUpdateCustomPageLayout(
+        id,
+        divLayout(`<p>${textBefore} {{gv:page.participants}} ${textAfter}</p>`)
+      );
+      cy.visit(`/pages/${response.body.data.attributes.slug}`);
+
+      cy.get('.e2e-html-block').should(
+        'contain.text',
+        `${textBefore} 7 ${textAfter}`
+      );
+    });
   });
 
   it("shows the folder's figures on its page", () => {
@@ -231,9 +254,7 @@ describe('HtmlBlock component with Impact stats variables', () => {
       });
       cy.apiUpdateFolderLayout(
         id,
-        folderLayout(
-          `<p>${textBefore} {{gv:page.participants}} ${textAfter}</p>`
-        )
+        divLayout(`<p>${textBefore} {{gv:page.participants}} ${textAfter}</p>`)
       );
       cy.visit(`/folders/${response.body.data.attributes.slug}`);
 
@@ -252,7 +273,6 @@ describe('HtmlBlock component with Impact stats variables', () => {
       .should('contain.text', textBefore)
       .and('contain.text', textAfter)
       .and('not.contain.text', '{{gv:participants}}');
-    cy.get('@impactStats.all').should('have.length', 0);
 
     cy.setAdminLoginCookie();
     cy.visit(`/admin/project-page-builder/projects/${projectId}`);
@@ -268,5 +288,7 @@ describe('HtmlBlock component with Impact stats variables', () => {
       'contain.text',
       '{{gv:inputs_with_official_response}}'
     );
+    // Checked last, so a request made late on either page is caught too.
+    cy.get('@impactStats.all').should('have.length', 0);
   });
 });
