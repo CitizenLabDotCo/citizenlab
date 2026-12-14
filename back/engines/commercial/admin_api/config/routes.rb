@@ -36,7 +36,11 @@ AdminApi::Engine.routes.draw do
 
   # For other Go Vocal services, with a service token (see AdminApi::V2::BaseController).
   namespace :v2 do
-    resources :tenants, only: [:show]
+    resources :tenants, only: [:show] do
+      resource :community_monitor_survey, only: [:show], path: 'community_monitor/survey'
+      patch 'community_monitor/survey', to: 'community_monitor_surveys#update'
+      resources :community_monitor_scores, only: [:index], path: 'community_monitor/scores'
+    end
 
     # A catch-all, so that each 404 of `/admin_api/v2` has `Cache-Control: no-store`.
     not_found = lambda do |_env|
