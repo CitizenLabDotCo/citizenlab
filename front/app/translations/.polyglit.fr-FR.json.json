@@ -13994,6 +13994,11 @@
     "verified_at": "2026-12-14T08:30:14.350138Z",
     "verified_by": "Adrien"
   },
+  "app.designSystem.MethodIllustration.pollQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-14T09:38:25.310875Z",
+    "verified_by": "Adrien"
+  },
   "app.designSystem.MethodIllustration.pollYes": {
     "state": "verified",
     "verified_at": "2026-12-14T08:30:14.350138Z",
