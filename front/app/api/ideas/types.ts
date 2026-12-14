@@ -77,6 +77,16 @@ export const ideaChannels = [
 
 export type IdeaChannel = (typeof ideaChannels)[number];
 
+// Who set a tag on an input: the resident posting it, a manager, or AI.
+export const taggingSources = ['resident', 'manager', 'ai'] as const;
+
+export type TaggingSource = (typeof taggingSources)[number];
+
+// What Auto-tag's sentiment method found out about an input.
+export const ideaSentiments = ['positive', 'negative', 'neutral'] as const;
+
+export type IdeaSentiment = (typeof ideaSentiments)[number];
+
 // Why an input is likely spam: the same text as an earlier input, one of many
 // inputs sent within minutes, random letters, or mostly links.
 export const spamReasons = [
@@ -126,6 +136,12 @@ export interface IIdeaData {
     internal_comments_count: number;
     /** Only sent to moderators of the input's project. */
     channel?: IdeaChannel;
+    /** What Auto-tag found out about the input; null until it ran the
+     * method. Only sent to moderators of the input's project. */
+    sentiment?: IdeaSentiment | null;
+    /** A two-letter language code. */
+    language?: string | null;
+    controversial?: boolean | null;
     /** When a manager last changed a survey response's answers. Only sent to
      * moderators of the input's project. */
     edited_by_manager_at?: string | null;
@@ -134,6 +150,8 @@ export interface IIdeaData {
     /** The tags of `input_topics` that AI put on the input. Only sent to
      * moderators of the input's project. */
     auto_topic_ids?: string[];
+    /** Who set each tag, by tag id. Only sent to moderators. */
+    topic_sources?: Record<string, TaggingSource>;
     /** The reasons it is likely spam that no manager dismissed. Only sent to
      * moderators of the input's project. */
     spam_reasons?: SpamReason[];
@@ -299,11 +317,12 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   author?: string;
   search?: string;
   input_topics?: string[];
+  /** Only inputs without internal tags, which hold the auto tags. Ignored for those who can't see them. */
   /** Only inputs without any tag. */
   without_input_topics?: boolean;
-  /** Only inputs with one of these tags (or a subtag) set by hand, not by Auto-tag. */
+  /** Only inputs with one of these tags (or a subtag) set by a resident or a manager. */
   input_topics_by_people?: string[];
-  /** Only inputs with one of these tags (or a subtag) set by Auto-tag. Moderators only. */
+  /** Only inputs with one of these tags (or a subtag) set by AI. Moderators only. */
   input_topics_by_ai?: string[];
   idea_status?: FilterValue;
   custom_field_answers?: Record<string, string[]>;
@@ -319,6 +338,9 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   commented_after?: string;
   imported?: boolean;
   channels?: IdeaChannel[];
+  sentiments?: IdeaSentiment[];
+  languages?: string[];
+  controversial?: boolean;
   likely_spam?: boolean;
   filter_can_moderate?: boolean;
   basket_id?: string;

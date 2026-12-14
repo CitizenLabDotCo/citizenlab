@@ -20,6 +20,8 @@ import FormattedBudget from 'utils/currency/FormattedBudget';
 import { timeAgo } from 'utils/dateUtils';
 import { capitalize } from 'utils/textUtils';
 
+import { AiAttributeColumn, isAiAttributeColumn } from '../aiAttributes';
+import AiAttributeValue from '../AiAttributeValue';
 import ChannelLabel from '../ChannelLabel';
 import { ColumnKey, COLUMNS } from '../columns';
 import messages from '../messages';
@@ -75,6 +77,14 @@ const IdeaCell = ({ column, idea, status, leadingVoteCount }: Props) => {
     );
   }
 
+  if (isAiAttributeColumn(column)) {
+    return (
+      <Cell tone="secondary">
+        <AiAttributeValue column={column} idea={idea} />
+      </Cell>
+    );
+  }
+
   if (column === 'tags' || column === 'autoTags') {
     return (
       <Cell>
@@ -108,6 +118,7 @@ const IdeaCell = ({ column, idea, status, leadingVoteCount }: Props) => {
       | 'channel'
       | 'tags'
       | 'autoTags'
+      | AiAttributeColumn
     >,
     ReactNode
   > = {

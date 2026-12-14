@@ -1260,6 +1260,38 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyOrRemovePhase',
     defaultMessage: 'Copy to or remove from phase',
   },
+  sentimentColumn: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.sentimentColumn',
+    defaultMessage: 'Sentiment',
+  },
+  sentimentPositive: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.sentimentPositive',
+    defaultMessage: 'Positive',
+  },
+  sentimentNegative: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.sentimentNegative',
+    defaultMessage: 'Negative',
+  },
+  sentimentNeutral: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.sentimentNeutral',
+    defaultMessage: 'Neutral',
+  },
+  languageColumn: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.languageColumn',
+    defaultMessage: 'Language',
+  },
+  controversialColumn: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.controversialColumn',
+    defaultMessage: 'Controversial',
+  },
+  noSentimentYet: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSentimentYet',
+    defaultMessage: 'Run Auto-tag with Sentiment to fill this',
+  },
+  noLanguageYet: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noLanguageYet',
+    defaultMessage: 'Run Auto-tag with Language to fill this',
+  },
   loadingMore: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.loadingMore',
     defaultMessage: 'Loading more',

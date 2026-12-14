@@ -41,6 +41,7 @@ ALTER TABLE IF EXISTS ONLY public.impact_tracking_pageviews DROP CONSTRAINT IF E
 ALTER TABLE IF EXISTS ONLY public.project_folders_images DROP CONSTRAINT IF EXISTS fk_rails_dcbc962cfe;
 ALTER TABLE IF EXISTS ONLY public.analysis_summaries DROP CONSTRAINT IF EXISTS fk_rails_dbd13460f0;
 ALTER TABLE IF EXISTS ONLY public.projects_global_topics DROP CONSTRAINT IF EXISTS fk_rails_db7813bfef;
+ALTER TABLE IF EXISTS ONLY public.analysis_moved_taggings DROP CONSTRAINT IF EXISTS fk_rails_da824572eb;
 ALTER TABLE IF EXISTS ONLY public.ideas_input_topics DROP CONSTRAINT IF EXISTS fk_rails_d68de6da88;
 ALTER TABLE IF EXISTS ONLY public.groups_projects DROP CONSTRAINT IF EXISTS fk_rails_d6353758d5;
 ALTER TABLE IF EXISTS ONLY public.idea_answer_edits DROP CONSTRAINT IF EXISTS fk_rails_d5c9e53973;
@@ -61,6 +62,7 @@ ALTER TABLE IF EXISTS ONLY public.invites_imports DROP CONSTRAINT IF EXISTS fk_r
 ALTER TABLE IF EXISTS ONLY public.custom_field_matrix_statements DROP CONSTRAINT IF EXISTS fk_rails_c379cdcd80;
 ALTER TABLE IF EXISTS ONLY public.idea_images DROP CONSTRAINT IF EXISTS fk_rails_c349bb4ac3;
 ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_c32c787647;
+ALTER TABLE IF EXISTS ONLY public.analysis_moved_taggings DROP CONSTRAINT IF EXISTS fk_rails_c105b9c56a;
 ALTER TABLE IF EXISTS ONLY public.jobs_trackers DROP CONSTRAINT IF EXISTS fk_rails_bede8fb214;
 ALTER TABLE IF EXISTS ONLY public.analysis_background_tasks DROP CONSTRAINT IF EXISTS fk_rails_bde9116e72;
 ALTER TABLE IF EXISTS ONLY public.ideas_phases DROP CONSTRAINT IF EXISTS fk_rails_bd36415a82;
@@ -142,6 +144,7 @@ ALTER TABLE IF EXISTS ONLY public.ai_assistant_conversations DROP CONSTRAINT IF 
 ALTER TABLE IF EXISTS ONLY public.content_builder_custom_block_versions DROP CONSTRAINT IF EXISTS fk_rails_6cbdf54e32;
 ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_6c9ab6d4f8;
 ALTER TABLE IF EXISTS ONLY public.report_builder_edits DROP CONSTRAINT IF EXISTS fk_rails_6c9178fba9;
+ALTER TABLE IF EXISTS ONLY public.analysis_moved_taggings DROP CONSTRAINT IF EXISTS fk_rails_6a32d6f1c4;
 ALTER TABLE IF EXISTS ONLY public.report_builder_reports DROP CONSTRAINT IF EXISTS fk_rails_6988c9886e;
 ALTER TABLE IF EXISTS ONLY public.idea_imports DROP CONSTRAINT IF EXISTS fk_rails_67f00886f9;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_67be9591a3;
@@ -193,6 +196,7 @@ ALTER TABLE IF EXISTS ONLY public.idea_import_files DROP CONSTRAINT IF EXISTS fk
 ALTER TABLE IF EXISTS ONLY public.project_images DROP CONSTRAINT IF EXISTS fk_rails_2119c24213;
 ALTER TABLE IF EXISTS ONLY public.areas_static_pages DROP CONSTRAINT IF EXISTS fk_rails_1fc601f42c;
 ALTER TABLE IF EXISTS ONLY public.input_topics DROP CONSTRAINT IF EXISTS fk_rails_1843964cdc;
+ALTER TABLE IF EXISTS ONLY public.analysis_moved_taggings DROP CONSTRAINT IF EXISTS fk_rails_18025af8e7;
 ALTER TABLE IF EXISTS ONLY public.analysis_analyses DROP CONSTRAINT IF EXISTS fk_rails_16b3d1e637;
 ALTER TABLE IF EXISTS ONLY public.spam_reports DROP CONSTRAINT IF EXISTS fk_rails_121f3a2011;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_111fe5fcc3;
@@ -543,6 +547,10 @@ DROP INDEX IF EXISTS public.index_analysis_taggings_on_input_id;
 DROP INDEX IF EXISTS public.index_analysis_summaries_on_background_task_id;
 DROP INDEX IF EXISTS public.index_analysis_questions_on_chat_id;
 DROP INDEX IF EXISTS public.index_analysis_questions_on_background_task_id;
+DROP INDEX IF EXISTS public.index_analysis_moved_taggings_on_tag_id;
+DROP INDEX IF EXISTS public.index_analysis_moved_taggings_on_ideas_input_topic_id;
+DROP INDEX IF EXISTS public.index_analysis_moved_taggings_on_custom_field_id;
+DROP INDEX IF EXISTS public.index_analysis_moved_taggings_on_analysis_id;
 DROP INDEX IF EXISTS public.index_analysis_insights_on_insightable;
 DROP INDEX IF EXISTS public.index_analysis_insights_on_analysis_id;
 DROP INDEX IF EXISTS public.index_analysis_heatmap_cells_uniqueness;
@@ -741,6 +749,7 @@ ALTER TABLE IF EXISTS ONLY public.analysis_tags DROP CONSTRAINT IF EXISTS analys
 ALTER TABLE IF EXISTS ONLY public.analysis_taggings DROP CONSTRAINT IF EXISTS analysis_taggings_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_summaries DROP CONSTRAINT IF EXISTS analysis_summaries_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_questions DROP CONSTRAINT IF EXISTS analysis_questions_pkey;
+ALTER TABLE IF EXISTS ONLY public.analysis_moved_taggings DROP CONSTRAINT IF EXISTS analysis_moved_taggings_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_insights DROP CONSTRAINT IF EXISTS analysis_insights_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_heatmap_cells DROP CONSTRAINT IF EXISTS analysis_heatmap_cells_pkey;
 ALTER TABLE IF EXISTS ONLY public.analysis_comments_summaries DROP CONSTRAINT IF EXISTS analysis_comments_summaries_pkey;
@@ -943,6 +952,7 @@ DROP TABLE IF EXISTS public.analysis_tags;
 DROP TABLE IF EXISTS public.analysis_taggings;
 DROP TABLE IF EXISTS public.analysis_summaries;
 DROP TABLE IF EXISTS public.analysis_questions;
+DROP TABLE IF EXISTS public.analysis_moved_taggings;
 DROP TABLE IF EXISTS public.analysis_insights;
 DROP TABLE IF EXISTS public.analysis_heatmap_cells;
 DROP TABLE IF EXISTS public.analysis_comments_summaries;
@@ -1532,6 +1542,22 @@ CREATE TABLE public.analysis_insights (
 
 
 --
+-- Name: analysis_moved_taggings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.analysis_moved_taggings (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    ideas_input_topic_id uuid NOT NULL,
+    tag_id uuid,
+    analysis_id uuid,
+    custom_field_id uuid,
+    input_topic_created boolean DEFAULT false NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
 -- Name: analysis_questions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1984,7 +2010,10 @@ CREATE TABLE public.ideas (
     neutral_reactions_count integer DEFAULT 0 NOT NULL,
     weglot_data jsonb DEFAULT '{}'::jsonb NOT NULL,
     channel character varying DEFAULT 'online'::character varying NOT NULL,
-    edited_by_manager_at timestamp(6) without time zone
+    edited_by_manager_at timestamp(6) without time zone,
+    sentiment character varying,
+    language character varying,
+    controversial boolean
 );
 
 
@@ -3348,7 +3377,8 @@ CREATE TABLE public.ideas_input_topics (
     input_topic_id uuid NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    auto_tagging_method character varying
+    auto_tagging_method character varying,
+    source character varying DEFAULT 'manager'::character varying NOT NULL
 );
 
 
@@ -6023,6 +6053,14 @@ ALTER TABLE ONLY public.analysis_insights
 
 
 --
+-- Name: analysis_moved_taggings analysis_moved_taggings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_moved_taggings
+    ADD CONSTRAINT analysis_moved_taggings_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: analysis_questions analysis_questions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7556,6 +7594,34 @@ CREATE INDEX index_analysis_insights_on_analysis_id ON public.analysis_insights 
 --
 
 CREATE INDEX index_analysis_insights_on_insightable ON public.analysis_insights USING btree (insightable_type, insightable_id);
+
+
+--
+-- Name: index_analysis_moved_taggings_on_analysis_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_analysis_moved_taggings_on_analysis_id ON public.analysis_moved_taggings USING btree (analysis_id);
+
+
+--
+-- Name: index_analysis_moved_taggings_on_custom_field_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_analysis_moved_taggings_on_custom_field_id ON public.analysis_moved_taggings USING btree (custom_field_id);
+
+
+--
+-- Name: index_analysis_moved_taggings_on_ideas_input_topic_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_analysis_moved_taggings_on_ideas_input_topic_id ON public.analysis_moved_taggings USING btree (ideas_input_topic_id);
+
+
+--
+-- Name: index_analysis_moved_taggings_on_tag_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_analysis_moved_taggings_on_tag_id ON public.analysis_moved_taggings USING btree (tag_id);
 
 
 --
@@ -10022,6 +10088,14 @@ ALTER TABLE ONLY public.analysis_analyses
 
 
 --
+-- Name: analysis_moved_taggings fk_rails_18025af8e7; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_moved_taggings
+    ADD CONSTRAINT fk_rails_18025af8e7 FOREIGN KEY (ideas_input_topic_id) REFERENCES public.ideas_input_topics(id) ON DELETE CASCADE;
+
+
+--
 -- Name: input_topics fk_rails_1843964cdc; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10427,6 +10501,14 @@ ALTER TABLE ONLY public.idea_imports
 
 ALTER TABLE ONLY public.report_builder_reports
     ADD CONSTRAINT fk_rails_6988c9886e FOREIGN KEY (phase_id) REFERENCES public.phases(id);
+
+
+--
+-- Name: analysis_moved_taggings fk_rails_6a32d6f1c4; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_moved_taggings
+    ADD CONSTRAINT fk_rails_6a32d6f1c4 FOREIGN KEY (analysis_id) REFERENCES public.analysis_analyses(id) ON DELETE SET NULL;
 
 
 --
@@ -11078,6 +11160,14 @@ ALTER TABLE ONLY public.jobs_trackers
 
 
 --
+-- Name: analysis_moved_taggings fk_rails_c105b9c56a; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_moved_taggings
+    ADD CONSTRAINT fk_rails_c105b9c56a FOREIGN KEY (custom_field_id) REFERENCES public.custom_fields(id) ON DELETE SET NULL;
+
+
+--
 -- Name: ideas fk_rails_c32c787647; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11235,6 +11325,14 @@ ALTER TABLE ONLY public.groups_projects
 
 ALTER TABLE ONLY public.ideas_input_topics
     ADD CONSTRAINT fk_rails_d68de6da88 FOREIGN KEY (input_topic_id) REFERENCES public.input_topics(id);
+
+
+--
+-- Name: analysis_moved_taggings fk_rails_da824572eb; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_moved_taggings
+    ADD CONSTRAINT fk_rails_da824572eb FOREIGN KEY (tag_id) REFERENCES public.analysis_tags(id) ON DELETE SET NULL;
 
 
 --
@@ -11502,6 +11600,9 @@ SET search_path TO public,shared_extensions;
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261210120000'),
 ('20261209160000'),
+('20261209140000'),
+('20261209130000'),
+('20261209120100'),
 ('20261208150100'),
 ('20261208135900'),
 ('20261208130100'),

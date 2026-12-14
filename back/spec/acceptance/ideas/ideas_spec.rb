@@ -269,6 +269,33 @@ resource 'Ideas' do
           end
         end
 
+        describe 'counts of what Auto-tag found' do
+          before do
+            @i1.update_columns(sentiment: 'positive', language: 'nl', controversial: true)
+            @i2.update_columns(sentiment: 'negative', language: 'nl', controversial: false)
+          end
+
+          example 'Count inputs per sentiment, language and controversial for a moderator' do
+            header_token_for create(:project_moderator, projects: [@project])
+
+            do_request(sentiments: %w[positive])
+
+            assert_status 200
+            json_attributes = json_parse(response_body).dig(:data, :attributes)
+            expect(json_attributes[:sentiment]).to eq({ positive: 1, negative: 1 })
+            expect(json_attributes[:language]).to eq({ nl: 1 })
+            expect(json_attributes[:controversial].transform_keys(&:to_s)).to eq('true' => 1)
+            expect(json_attributes[:total]).to eq 1
+          end
+
+          example 'Leave them out for a resident', document: false do
+            do_request
+
+            assert_status 200
+            expect(json_parse(response_body).dig(:data, :attributes).keys).not_to include(:sentiment, :language, :controversial)
+          end
+        end
+
         example 'Counts flagged inputs in the requested phase' do
           header_token_for create(:project_moderator, projects: [@project])
           create(:inappropriate_content_flag, flaggable: @i1)

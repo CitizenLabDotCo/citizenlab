@@ -21,6 +21,8 @@ type AlertDialogProps = {
   confirmDataCy?: string;
   // For what is hardest to undo: the action stays off until this word is typed.
   confirmationWord?: string;
+  // Why the action failed, under the text; the dialog stays open to try again.
+  errorMessage?: ReactNode;
 };
 
 // Only for a destructive action that cannot be undone. Focus starts on Cancel.
@@ -35,6 +37,7 @@ const AlertDialog = ({
   confirmId,
   confirmDataCy,
   confirmationWord,
+  errorMessage,
 }: AlertDialogProps) => (
   <ModalOverlay
     isOpen={isOpen}
@@ -50,6 +53,7 @@ const AlertDialog = ({
         confirmId={confirmId}
         confirmDataCy={confirmDataCy}
         confirmationWord={confirmationWord}
+        errorMessage={errorMessage}
       >
         {children}
       </AlertDialogLayout>

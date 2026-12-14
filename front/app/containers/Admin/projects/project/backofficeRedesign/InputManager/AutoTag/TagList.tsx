@@ -22,12 +22,18 @@ import TagRowMenu from './TagRowMenu';
 import useAddTag from './useAddTag';
 import { PendingDelete } from './usePendingTagDelete';
 
+export interface TagSourceCounts {
+  people: Record<string, number>;
+  ai: Record<string, number>;
+}
+
 interface Props {
   projectId: string;
   // The project's tags, listed here, whose names a new tag can't take.
   topics: IInputTopicData[];
-  // Inputs of the phase per tag.
+  // Inputs of the phase per tag, and per tag those a person or AI tagged.
   counts: Record<string, number> | undefined;
+  sourceCounts: TagSourceCounts | undefined;
   total: number | undefined;
   untaggedCount: number | undefined;
   inputTerm: string;
@@ -38,6 +44,7 @@ interface Props {
   onAddInputs: (tag: IInputTopicData) => void;
   onRename: (tag: IInputTopicData) => void;
   onToggleVisibility: (tag: IInputTopicData) => void;
+  onMerge: (tag: IInputTopicData, intoId: string) => void;
   onDelete: (tag: PendingDelete) => void;
   pendingDelete: PendingDelete | null;
   onUndoDelete: () => void;
@@ -47,13 +54,15 @@ interface Props {
 }
 
 /**
- * The open Tags card: the phase's inputs by tag, most used first. A row
- * filters the list by it, in step with its filter chip.
+ * The open Tags card: the phase's inputs by tag, most used first. On hover a
+ * tag says whether residents see it and how many inputs people and AI tagged.
+ * A row filters the list by it, in step with its filter chip.
  */
 const TagList = ({
   projectId,
   topics,
   counts,
+  sourceCounts,
   total,
   untaggedCount,
   inputTerm,
@@ -63,6 +72,7 @@ const TagList = ({
   onAddInputs,
   onRename,
   onToggleVisibility,
+  onMerge,
   onDelete,
   pendingDelete,
   onUndoDelete,
@@ -82,6 +92,14 @@ const TagList = ({
 
   const showTag = (id: string, isCurrent: boolean) =>
     setFilters({ untagged: false, topics: isCurrent ? [] : [id] });
+
+  // A tag with subtags can't be merged: they would lose their place.
+  const mergeTargets = (tag: IInputTopicData) =>
+    tag.attributes.children_count > 0
+      ? undefined
+      : sorted
+          .filter((other) => other.id !== tag.id)
+          .map((other) => ({ id: other.id, name: nameOf(other) }));
 
   return (
     <div className={styles.tagListCard}>
@@ -131,6 +149,15 @@ const TagList = ({
               count={countOf(tag)}
               share={countOf(tag) / largest}
               isCurrent={isCurrent}
+              labelTooltip={formatMessage(
+                internal
+                  ? messages.internalTagSourceCounts
+                  : messages.shownTagSourceCounts,
+                {
+                  people: sourceCounts?.people[tag.id] ?? 0,
+                  ai: sourceCounts?.ai[tag.id] ?? 0,
+                }
+              )}
               onPress={() => showTag(tag.id, isCurrent)}
               filterCheck={{
                 isSelected,
@@ -146,9 +173,11 @@ const TagList = ({
                   addCount={addCount}
                   inputTerm={inputTerm}
                   isInternal={internal}
+                  mergeTargets={mergeTargets(tag)}
                   onAddInputs={() => onAddInputs(tag)}
                   onRename={() => onRename(tag)}
                   onToggleVisibility={() => onToggleVisibility(tag)}
+                  onMerge={(intoId) => onMerge(tag, intoId)}
                   onDelete={() => onDelete({ id: tag.id, name })}
                 />
               }

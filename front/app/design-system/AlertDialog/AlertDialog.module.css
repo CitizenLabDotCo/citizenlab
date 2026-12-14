@@ -6,3 +6,9 @@
 .confirmation {
   margin-top: var(--gv-space-16);
 }
+
+.error {
+  composes: ui from '../typography.module.css';
+  margin-top: var(--gv-space-8);
+  color: var(--gv-text-danger);
+}

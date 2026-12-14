@@ -27,6 +27,7 @@ import useReviewQueue from '../ReviewQueue/useReviewQueue';
 import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
 import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
+import { isAiAttributeColumn } from './aiAttributes';
 import AskAiPanel from './AskAi/AskAiPanel';
 import AskAiStrip from './AskAi/AskAiStrip';
 import CitedIdea from './AskAi/CitedIdea';
@@ -170,6 +171,7 @@ const InputManager = ({ project, phase }: Props) => {
     filters,
     setFilters,
     counts,
+    hasAiAnalysis: aiPlan.hasAnalysis,
   });
 
   const listedPhase =
@@ -201,6 +203,10 @@ const InputManager = ({ project, phase }: Props) => {
     ? undefined
     : leaders?.data[0]?.attributes.total_votes;
   const [chosenColumns, setChosenColumns] = useState<ColumnKey[] | null>(null);
+  // What Auto-tag finds out comes with AI analysis.
+  const shownColumns = available.filter(
+    (column) => !isAiAttributeColumn(column) || aiPlan.hasAnalysis
+  );
 
   const [editingIdeaId, setEditingIdeaId] = useState<string>();
 
@@ -258,7 +264,7 @@ const InputManager = ({ project, phase }: Props) => {
   // text keeps its room.
   const columns = (chosenColumns ?? initial).filter(
     (column) =>
-      available.includes(column) && !(showsAskAi && column === 'autoTags')
+      shownColumns.includes(column) && !(showsAskAi && column === 'autoTags')
   );
 
   return (
@@ -449,7 +455,7 @@ const InputManager = ({ project, phase }: Props) => {
             <IdeaTable
               ideas={listedIdeas}
               columns={columns}
-              availableColumns={available}
+              availableColumns={shownColumns}
               onChangeColumns={setChosenColumns}
               sort={sort}
               leadingVoteCount={leadingVoteCount}

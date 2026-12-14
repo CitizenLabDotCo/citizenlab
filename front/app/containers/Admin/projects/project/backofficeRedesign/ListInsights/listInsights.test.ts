@@ -15,6 +15,8 @@ const NO_FILTERS: ManagerFilters = {
   tags: [],
   autoTags: [],
   channels: [],
+  sentiments: [],
+  languages: [],
   phase: 'phase-1',
   ids: [],
 };
@@ -61,6 +63,8 @@ describe('hasListFilters', () => {
     ['a status', { statuses: ['proposed'] }, undefined],
     ['a reply filter', { reply: 'awaiting' }, undefined],
     ['an auto tag', { autoTags: ['cycling'] }, undefined],
+    ['a sentiment', { sentiments: ['positive'] }, undefined],
+    ['controversial', { controversial: true }, undefined],
     ['all phases', { phase: undefined }, undefined],
     ['a search', {}, 'bench'],
   ])('is true for %s', (_name, filters, searchTerm) => {
@@ -81,6 +85,9 @@ describe('responseResultsFilters', () => {
         {
           ...NO_FILTERS,
           channels: ['paper', 'phone'],
+          sentiments: ['negative'],
+          languages: ['nl'],
+          controversial: true,
           topics: ['safety'],
           autoTags: ['parks'],
           likelySpam: true,
@@ -91,6 +98,9 @@ describe('responseResultsFilters', () => {
     ).toEqual({
       search: 'bench',
       channels: ['paper', 'phone'],
+      sentiments: ['negative'],
+      languages: ['nl'],
+      controversial: true,
       input_topics: ['safety'],
       input_topics_by_people: undefined,
       input_topics_by_ai: ['parks'],
@@ -105,6 +115,9 @@ describe('responseResultsFilters', () => {
     ).toEqual({
       search: undefined,
       channels: ['paper'],
+      sentiments: undefined,
+      languages: undefined,
+      controversial: undefined,
       input_topics: undefined,
       input_topics_by_people: undefined,
       input_topics_by_ai: undefined,
