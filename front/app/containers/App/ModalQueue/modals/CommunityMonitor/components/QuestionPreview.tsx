@@ -41,6 +41,7 @@ const QuestionPreview = ({
   const firstSentimentLinearScale = customFields?.find(
     (field) => field.input_type === 'sentiment_linear_scale'
   );
+  const fieldId = firstSentimentLinearScale?.id;
 
   // Extract the first sentiment question from the UI Schema
   const fieldValue = methods.watch(firstSentimentLinearScale?.key || '');
@@ -65,12 +66,15 @@ const QuestionPreview = ({
 
       // Redirect to full survey page. Pass go_back so leaving the survey
       // returns the user here rather than to the (non-public) project page.
-      clHistory.push(`${surveyPath}?go_back=true`);
+      // The survey opens with the face clicked here already selected.
+      clHistory.push(
+        `${surveyPath}?go_back=true&answer_field_id=${fieldId}&answer_value=${fieldValue}`
+      );
     };
     if (fieldValue && !hasRedirected.current) {
       redirectToFullSurvey();
     }
-  }, [fieldValue, onClose, projectSlug, phaseId]);
+  }, [fieldValue, fieldId, onClose, projectSlug, phaseId]);
 
   if (!customFields) {
     return <Spinner />;
