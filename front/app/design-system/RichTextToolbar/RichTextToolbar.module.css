@@ -79,19 +79,19 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--gv-size-28);
-  height: 24px;
+  width: var(--gv-size-32);
+  height: var(--gv-size-28);
   border-radius: var(--gv-radius-6);
   cursor: pointer;
   transition: background-color var(--gv-motion-duration-fast)
     var(--gv-motion-easing-standard);
 }
 
-/* A text button (no icon drawn yet, or a menu trigger) grows with its text; 28 stays the minimum. */
+/* A text button (no icon drawn yet, or a menu trigger) grows with its text; 32 stays the minimum. */
 .withText {
   gap: var(--gv-space-2);
   width: auto;
-  min-width: var(--gv-size-28);
+  min-width: var(--gv-size-32);
   padding: 0 var(--gv-space-6);
 }
 
@@ -110,6 +110,9 @@
   /* A global svg { fill: currentColor } rule overrides the Icon's fill="none". */
   fill: none;
   flex-shrink: 0;
+  /* Drawn at 14; shown at 16 so the tools are easy to see and hit. The strokes scale with them. */
+  width: var(--gv-size-16);
+  height: var(--gv-size-16);
   color: var(--gv-icon-secondary);
 }
 
