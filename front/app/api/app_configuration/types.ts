@@ -217,6 +217,7 @@ export interface IAppConfigurationSettings {
   themed_widgets?: AppConfigurationFeature & {
     widget_theme: 'friendly' | 'calm' | 'civic';
   };
+  impact_stats?: AppConfigurationFeature;
 }
 
 export type TAppConfigurationSettingCore = keyof IAppConfigurationSettingsCore;

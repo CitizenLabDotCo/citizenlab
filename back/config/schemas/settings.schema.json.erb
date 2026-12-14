@@ -1700,6 +1700,18 @@
             "admin_writable": true
           }
         }
+      },
+
+      "impact_stats": {
+        "type": "object",
+        "title": "Impact stats",
+        "description": "Makes the platform's Impact stats figures (counts of participants, inputs, comments, votes, events and projects, over the projects any visitor can see) public, for the Impact stats widget and the variables in HTML blocks. When off, both show no figures.",
+        "additionalProperties": false,
+        "required": ["allowed", "enabled"],
+        "properties": {
+          "allowed": { "type": "boolean", "default": true },
+          "enabled": { "type": "boolean", "default": true }
+        }
       }
     },
   "dependencies": {
