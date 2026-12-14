@@ -2,6 +2,8 @@ import React from 'react';
 
 import { fireEvent, render, screen } from 'utils/testUtils/rtl';
 
+import { blockRange } from './useVirtualRows';
+
 import Table, {
   Cell,
   ColumnHeader,
@@ -13,6 +15,9 @@ import Table, {
 
 const ids = Array.from({ length: 300 }, (_, index) => `input-${index}`);
 
+// How often the list has rendered, to tell a scroll that changes nothing.
+let renders = 0;
+
 const LongList = ({
   onNearEnd = () => {},
   activeId,
@@ -22,6 +27,7 @@ const LongList = ({
   activeId?: string;
   allSelected?: 'all' | 'some' | 'none';
 }) => {
+  renders++;
   const { indexes, scrollArea } = useVirtualRows({
     ids,
     onNearEnd,
@@ -101,6 +107,19 @@ describe('Table scroll area', () => {
     expect(shownRows()).not.toContain('0');
   });
 
+  it('does not render the list again for a scroll within the rendered rows', () => {
+    render(<LongList />);
+    const shownBefore = shownRows();
+    const rendersBefore = renders;
+
+    // Two rows down: still inside the first block of rows.
+    scrollArea().scrollTop = 74;
+    fireEvent.scroll(scrollArea());
+
+    expect(renders).toBe(rendersBefore);
+    expect(shownRows()).toEqual(shownBefore);
+  });
+
   it('brings the active row into view', () => {
     const scrollTo = jest.fn();
     Element.prototype.scrollTo = scrollTo;
@@ -120,5 +139,29 @@ describe('Table scroll area', () => {
     expect(
       screen.getByRole('checkbox', { name: 'Select all inputs' })
     ).toHaveProperty('indeterminate', true);
+  });
+});
+
+describe('blockRange', () => {
+  it('widens the rows in view and around them to whole blocks of ten', () => {
+    const rows = blockRange({
+      startIndex: 12,
+      endIndex: 25,
+      overscan: 10,
+      count: 153,
+    });
+
+    expect(rows[0]).toBe(0);
+    expect(rows.at(-1)).toBe(39);
+  });
+
+  it('keeps the same rows for small scrolls, and stops at the last row', () => {
+    const range = { endIndex: 140, overscan: 10, count: 153 };
+
+    expect(blockRange({ ...range, startIndex: 122 })).toEqual(
+      blockRange({ ...range, startIndex: 124 })
+    );
+    expect(blockRange({ ...range, startIndex: 122 }).at(-1)).toBe(152);
+    expect(blockRange({ ...range, startIndex: 0, count: 0 })).toEqual([]);
   });
 });

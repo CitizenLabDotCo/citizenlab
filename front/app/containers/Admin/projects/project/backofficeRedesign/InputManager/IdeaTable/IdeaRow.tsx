@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 
 import { Cell, Row } from 'design-system/Table';
 
@@ -25,7 +25,7 @@ interface Props {
   autoTagLabels: Map<string, string[]>;
   active: boolean;
   leadingVoteCount?: number;
-  onOpen: () => void;
+  onOpen: (ideaId: string) => void;
 }
 
 const IdeaRow = ({
@@ -48,6 +48,7 @@ const IdeaRow = ({
   const imageId = relationships.idea_images.data?.[0]?.id;
   const { data: image } = useIdeaImage(idea.id, imageId);
   const thumbnail = image?.data.attributes.versions.small;
+  const open = () => onOpen(idea.id);
 
   return (
     <Row
@@ -55,7 +56,7 @@ const IdeaRow = ({
       index={index}
       textValue={title}
       isActive={active}
-      onAction={onOpen}
+      onAction={open}
       data-cy={`e2e-idea-row-${idea.id}`}
     >
       <Cell>
@@ -66,7 +67,7 @@ const IdeaRow = ({
           </span>
         )}
         <span className={styles.titleLine}>
-          <RowTitleButton title={title} onOpen={onOpen} wraps />
+          <RowTitleButton title={title} onOpen={open} wraps />
           <LikelySpamMark idea={idea} />
         </span>
       </Cell>
@@ -85,4 +86,6 @@ const IdeaRow = ({
   );
 };
 
-export default IdeaRow;
+// A scroll step renders the table again for the rows it brings into view.
+// Rows whose props are unchanged skip that render.
+export default memo(IdeaRow);

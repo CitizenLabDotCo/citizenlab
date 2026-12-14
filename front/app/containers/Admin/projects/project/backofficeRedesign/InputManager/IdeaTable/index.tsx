@@ -123,7 +123,7 @@ const IdeaTable = ({
             autoTagLabels={autoTagLabels}
             leadingVoteCount={leadingVoteCount}
             active={idea.id === openIdeaId}
-            onOpen={() => onOpen(idea.id)}
+            onOpen={onOpen}
           />
         ))}
       </TableBody>

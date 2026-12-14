@@ -1,11 +1,27 @@
-import { RefObject, useEffect, useRef } from 'react';
+import {
+  RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
-import { useVirtualizer } from '@tanstack/react-virtual';
+import {
+  elementScroll,
+  observeElementOffset,
+  observeElementRect,
+  Range,
+  Virtualizer,
+  VirtualizerOptions,
+} from '@tanstack/react-virtual';
 
 // The header row is Size 32; a row is a Size 36 cell and its hairline.
 const HEADER_HEIGHT = 32;
 const ROW_HEIGHT = 37;
 const OVERSCAN = 10;
+// Rows are rendered in blocks of this many.
+const BLOCK = 10;
 
 export type VirtualRows = {
   // Where each rendered row sits in `ids`.
@@ -30,8 +46,45 @@ interface Params {
   activeId?: string;
 }
 
+// The rows to render: those in view and `overscan` more on each side, widened
+// to whole blocks. React Aria renders every row of the table again when its
+// rows change, so the set should change every few hundred pixels of scrolling,
+// not at every row.
+export const blockRange = ({
+  startIndex,
+  endIndex,
+  overscan,
+  count,
+}: Range) => {
+  if (count === 0) return [];
+
+  const start = Math.max(
+    0,
+    Math.floor((startIndex - overscan) / BLOCK) * BLOCK
+  );
+  const end = Math.min(
+    count - 1,
+    Math.ceil((endIndex + overscan + 1) / BLOCK) * BLOCK - 1
+  );
+  return Array.from({ length: end - start + 1 }, (_, index) => start + index);
+};
+
+// What the table shows: the rendered rows and the room around them.
+const shownRows = (virtualizer: Virtualizer<HTMLDivElement, Element>) => {
+  const items = virtualizer.getVirtualItems();
+  const first = items.at(0);
+  const last = items.at(-1);
+  const before = first ? first.start - HEADER_HEIGHT : 0;
+  const after = last ? virtualizer.getTotalSize() - last.end : 0;
+  return `${first?.index}:${last?.index}:${before}:${after}`;
+};
+
 // Renders only the rows in and around the view of a Table with a `scrollArea`,
 // so long lists stay fast. Rows are measured as they render.
+//
+// Unlike `useVirtualizer`, which renders again at every step of a scroll, this
+// renders again only when the rows to show change. Every render of the table
+// renders all its rows again in React Aria, which made scrolling stutter.
 const useVirtualRows = ({
   ids,
   onNearEnd,
@@ -39,16 +92,37 @@ const useVirtualRows = ({
   activeId,
 }: Params): VirtualRows => {
   const ref = useRef<HTMLDivElement>(null);
-  const virtualizer = useVirtualizer({
+  const [{ listeners, subscribe }] = useState(() => {
+    const listeners = new Set<() => void>();
+    const subscribe = (listener: () => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    };
+    return { listeners, subscribe };
+  });
+  const options: VirtualizerOptions<HTMLDivElement, Element> = {
     count: ids.length,
     getScrollElement: () => ref.current,
     getItemKey: (index) => ids[index],
     estimateSize: () => ROW_HEIGHT,
+    scrollToFn: elementScroll,
+    observeElementRect,
+    observeElementOffset,
     paddingStart: HEADER_HEIGHT,
     // Keeps a row scrolled into view clear of the pinned header.
     scrollPaddingStart: HEADER_HEIGHT,
     overscan: OVERSCAN,
-  });
+    rangeExtractor: blockRange,
+    onChange: () => listeners.forEach((listener) => listener()),
+  };
+  const [virtualizer] = useState(() => new Virtualizer(options));
+  virtualizer.setOptions(options);
+  useSyncExternalStore(subscribe, () => shownRows(virtualizer));
+
+  // The scroll area is a DOM element: the virtualizer watches its size and
+  // scrolling, and its rows' sizes, as `useVirtualizer` does.
+  useEffect(() => virtualizer._didMount(), [virtualizer]);
+  useLayoutEffect(() => virtualizer._willUpdate());
 
   const items = virtualizer.getVirtualItems();
   const first = items.at(0);
