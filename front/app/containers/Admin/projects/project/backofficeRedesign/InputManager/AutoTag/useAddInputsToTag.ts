@@ -1,51 +1,85 @@
+import { RefObject } from 'react';
+
 import { useQueryClient } from '@tanstack/react-query';
 
 import fetchAllIdeas from 'api/ideas/fetchAllIdeas';
-import { IIdea, IIdeaQueryParameters } from 'api/ideas/types';
-import { invalidateAfterIdeaUpdate, updateIdea } from 'api/ideas/useUpdateIdea';
+import { IIdeaQueryParameters } from 'api/ideas/types';
 
-import { inGroupsOf } from 'utils/helperUtils';
+import { useIntl } from 'utils/cl-intl';
 
+import updateIdeas from '../BatchBar/updateIdeas';
+import useBatchFeedback from '../BatchBar/useBatchFeedback';
+import managerMessages from '../messages';
 import { topicIds } from '../utils';
 
-// As the batch bar: a few inputs at a time.
-const GROUP_SIZE = 10;
+import messages from './messages';
 
 /**
- * Puts a project tag on the ticked inputs, else on all the listed ones, the
- * way the batch bar does: an update of each input's tags.
+ * Puts a project tag on the ticked inputs, else on all the listed ones, as the
+ * batch bar adds a tag, and says how it went in the Tags card.
  */
-const useAddInputsToTag = (
-  listFilters: IIdeaQueryParameters<string | string[]>,
-  selectedIds: string[]
-) => {
+const useAddInputsToTag = ({
+  listFilters,
+  selectedIds,
+  inputTerm,
+  container,
+}: {
+  listFilters: IIdeaQueryParameters<string | string[]>;
+  selectedIds: string[];
+  inputTerm: string;
+  // Gets focus back when the status goes.
+  container: RefObject<HTMLElement>;
+}) => {
+  const { formatMessage } = useIntl();
   const queryClient = useQueryClient();
+  const { feedback, setFeedback, dismiss } = useBatchFeedback(container);
 
-  return async (tagId: string) => {
-    const ideas = await fetchAllIdeas(
-      selectedIds.length > 0
-        ? { ...listFilters, ideas: selectedIds }
-        : listFilters
-    );
-    const targets = ideas.filter((idea) => !topicIds(idea).includes(tagId));
-    const updated: IIdea[] = [];
+  const add = async (tag: { id: string; label: string }) => {
+    setFeedback({
+      state: 'busy',
+      message: formatMessage(managerMessages.batchTagAdding, {
+        tag: tag.label,
+      }),
+    });
 
-    for (const group of inGroupsOf(targets, GROUP_SIZE)) {
-      const results = await Promise.allSettled(
-        group.map((idea) =>
-          updateIdea({
-            id: idea.id,
-            requestBody: { topic_ids: [...topicIds(idea), tagId] },
-          })
-        )
+    try {
+      const ideas = await fetchAllIdeas(
+        selectedIds.length > 0
+          ? { ...listFilters, ideas: selectedIds }
+          : listFilters
       );
-      results.forEach((result) => {
-        if (result.status === 'fulfilled') updated.push(result.value);
+      const targets = ideas.filter((idea) => !topicIds(idea).includes(tag.id));
+      const updated = await updateIdeas(queryClient, targets, (idea) => ({
+        topic_ids: [...topicIds(idea), tag.id],
+      }));
+
+      setFeedback(
+        updated.length < targets.length
+          ? {
+              state: 'failed',
+              message: formatMessage(managerMessages.batchUpdateFailed, {
+                failed: targets.length - updated.length,
+                total: targets.length,
+              }),
+            }
+          : {
+              state: 'done',
+              message: formatMessage(managerMessages.batchTagAddedDone, {
+                tag: tag.label,
+                inputTerm,
+                count: updated.length,
+              }),
+            }
+      );
+    } catch {
+      setFeedback({
+        state: 'failed',
+        message: formatMessage(messages.addInputsFailed),
       });
     }
-
-    if (updated.length > 0) invalidateAfterIdeaUpdate(queryClient, updated);
   };
+
+  return { add, feedback, dismiss };
 };
 
 export default useAddInputsToTag;

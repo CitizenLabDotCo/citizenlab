@@ -31,7 +31,7 @@ interface Props {
   setFilters: SetFilters;
   // What "Add the N ideas to this tag" adds: the ticked rows, else the list.
   addCount: number;
-  onAddInputs: (tag: IInputTopicData) => void;
+  onAddInputs: (tag: { id: string; label: string }) => void;
   onEdit: (tag: IInputTopicData) => void;
   onDelete: (tag: PendingDelete) => void;
   pendingDelete: PendingDelete | null;
@@ -120,7 +120,7 @@ const TagList = ({
                   inputTerm={inputTerm}
                   addInputs={{
                     count: addCount,
-                    onAdd: () => onAddInputs(tag),
+                    onAdd: () => onAddInputs({ id: tag.id, label: name }),
                   }}
                   onRename={() => onEdit(tag)}
                   onDelete={() => onDelete({ id: tag.id, name })}

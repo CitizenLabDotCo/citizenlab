@@ -6,12 +6,11 @@ import { Multiloc } from 'typings';
 import ideaOfficialFeedbackKeys from 'api/idea_official_feedback/keys';
 import { addIdeaOfficialFeedback } from 'api/idea_official_feedback/useAddIdeaOfficialFeedback';
 import ideasKeys from 'api/ideas/keys';
-import { IIdea, IIdeaData, IIdeaUpdate } from 'api/ideas/types';
+import { IIdeaData, IIdeaUpdate } from 'api/ideas/types';
 import {
   deleteIdeas,
   invalidateAfterIdeaDelete,
 } from 'api/ideas/useDeleteIdea';
-import { invalidateAfterIdeaUpdate, updateIdea } from 'api/ideas/useUpdateIdea';
 import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
 
 import tracks from 'components/admin/PostManager/tracks';
@@ -24,6 +23,7 @@ import { inGroupsOf } from 'utils/helperUtils';
 import messages from '../messages';
 import { phaseIds, topicIds } from '../utils';
 
+import updateIdeas from './updateIdeas';
 import { BatchFeedback } from './useBatchFeedback';
 
 // A selection can span every page, too many requests to send at once.
@@ -74,27 +74,14 @@ const useBatchActions = ({
       message: formatMessage(message, { failed, total }),
     });
 
-  // The requests go out without their mutation hooks, so the cache refreshes
-  // once for the whole batch rather than after every input.
   const updateEach = async (
     targets: IIdeaData[],
     attribute: BatchAttribute,
     requestBody: (idea: IIdeaData) => IIdeaUpdate,
     copy: Copy
   ) => {
-    const updated: IIdea[] = [];
     onFeedback({ state: 'busy', message: copy.busy });
-
-    for (const group of inGroupsOf(targets, GROUP_SIZE)) {
-      const results = await Promise.allSettled(
-        group.map((idea) =>
-          updateIdea({ id: idea.id, requestBody: requestBody(idea) })
-        )
-      );
-      results.forEach((result) => {
-        if (result.status === 'fulfilled') updated.push(result.value);
-      });
-    }
+    const updated = await updateIdeas(queryClient, targets, requestBody);
 
     if (updated.length < targets.length) {
       reportFailure(
@@ -107,7 +94,6 @@ const useBatchActions = ({
     }
     if (updated.length === 0) return;
 
-    invalidateAfterIdeaUpdate(queryClient, updated);
     onUpdated?.(
       updated.map((idea) => idea.data),
       attribute

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 
+import ActionStatus from 'design-system/ActionStatus';
 import Button from 'design-system/Button';
 import IconButton from 'design-system/IconButton';
 
@@ -103,7 +104,14 @@ const AutoTag = ({
   const { mutateAsync: updateTopic } = useUpdateInputTopic();
   const { mutate: deleteAutoTag } = useDeleteAnalysisTag();
   const invalidateAutoTags = useInvalidateAutoTags();
-  const addInputsToTag = useAddInputsToTag(listFilters, selectedIds);
+  // Focus goes back here when the status of an "Add inputs" goes.
+  const tagListRef = useRef<HTMLDivElement>(null);
+  const addInputs = useAddInputsToTag({
+    listFilters,
+    selectedIds,
+    inputTerm,
+    container: tagListRef,
+  });
   const pendingTagDelete = usePendingTagDelete((id, keepalive) =>
     deleteTopic({ projectId, id, keepalive })
   );
@@ -144,7 +152,14 @@ const AutoTag = ({
         disabledReason={disabledReason}
         isLocked={isLocked}
       >
-        <div className={styles.tagListCard}>
+        <div className={styles.tagListCard} ref={tagListRef}>
+          {addInputs.feedback && (
+            <ActionStatus
+              state={addInputs.feedback.state}
+              message={addInputs.feedback.message}
+              onDismiss={addInputs.dismiss}
+            />
+          )}
           {projectTags && (
             <TagList
               projectId={projectId}
@@ -157,7 +172,7 @@ const AutoTag = ({
               addCount={
                 selectedIds.length > 0 ? selectedIds.length : listedCount ?? 0
               }
-              onAddInputs={(tag) => addInputsToTag(tag.id)}
+              onAddInputs={addInputs.add}
               onEdit={setEditing}
               onDelete={(tag) => {
                 // The list can't stay filtered by a tag that is gone.

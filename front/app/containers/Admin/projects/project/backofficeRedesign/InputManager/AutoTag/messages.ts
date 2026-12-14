@@ -103,6 +103,15 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTags',
     defaultMessage: 'Auto tags',
   },
+  addInputsFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.addInputsFailed',
+    defaultMessage: 'Could not add the tag. Please try again.',
+  },
+  methodNotInPlan: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.methodNotInPlan',
+    defaultMessage:
+      'This method is not in your plan. Ask your Government Success Manager to add it.',
+  },
   autoTagLocked: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.autoTagLocked',
     defaultMessage:
