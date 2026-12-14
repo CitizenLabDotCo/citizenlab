@@ -5,7 +5,7 @@ module AdminApi
     def index
       ideas = ::IdeaPolicy::Scope.new(nil, Idea)
         .resolve
-        .includes(:idea_images)
+        .includes(:idea_images, :phases, :creation_phase)
         .published
 
       ideas = sort_ideas(ideas)
