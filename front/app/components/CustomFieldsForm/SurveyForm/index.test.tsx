@@ -750,6 +750,35 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
     }
   });
 
+  // The date picker's only control is a button.
+  it('focuses the picker of a required date question', async () => {
+    const user = userEvent.setup();
+    mockCustomFieldsQuery = {
+      data: [
+        customFields[0],
+        { ...customFields[1], input_type: 'date' },
+        ...customFields.slice(2),
+      ],
+      isLoading: false,
+    };
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+    const picker = await waitFor(() => {
+      const button = document.querySelector('.e2e-date-single-picker-input');
+      expect(button).toBeInTheDocument();
+      return button;
+    });
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+
+    await waitFor(() => expect(picker).toHaveFocus());
+  });
+
   it('still moves on when the selection is within the maximum', async () => {
     const user = userEvent.setup();
     renderWithImageQuestion({ maximum: 2 });

@@ -1,6 +1,8 @@
 import React from 'react';
 
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm, FormProvider } from 'react-hook-form';
+import { array, object } from 'yup';
 
 import { render, screen, fireEvent, waitFor } from 'utils/testUtils/rtl';
 
@@ -37,7 +39,44 @@ const Form = ({
   );
 };
 
+// An admin can lower the maximum after answers were saved, which locks the
+// options the respondent didn't pick.
+const OverLimitForm = () => {
+  const methods = useForm({
+    defaultValues: { multiSelect: ['2', '3'] },
+    resolver: yupResolver(object({ multiSelect: array().max(1, 'Too many') })),
+  });
+
+  return (
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(onSubmit)}>
+        <CheckboxMultiSelect
+          name="multiSelect"
+          title="multiSelect"
+          options={[
+            { label: 'Option 1', value: '1' },
+            { label: 'Option 2', value: '2' },
+            { label: 'Option 3', value: '3' },
+          ]}
+          maxSelections={1}
+        />
+        <button type="submit">Submit</button>
+      </form>
+    </FormProvider>
+  );
+};
+
 describe('CheckboxMultiSelect', () => {
+  it('focuses the first option that can take focus when invalid', async () => {
+    render(<OverLimitForm />);
+    const checkboxes = screen.getAllByRole('checkbox');
+    expect(checkboxes[0]).toBeDisabled();
+
+    fireEvent.click(screen.getByText(/submit/i));
+
+    await waitFor(() => expect(checkboxes[1]).toHaveFocus());
+  });
+
   beforeEach(() => onSubmit.mockClear());
 
   it('toggles options', async () => {

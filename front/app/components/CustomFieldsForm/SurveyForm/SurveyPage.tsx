@@ -67,6 +67,10 @@ type QuestionTarget = {
 // disabled.
 const FOCUSABLE =
   'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]):not(:disabled)';
+// Some questions have only a button as their control, like the date picker.
+// Elsewhere a button is secondary, like the one that enlarges an image
+// option, so it is only used when the question has no other control.
+const FALLBACK_FOCUSABLE = 'button:not(:disabled)';
 
 // Takes the respondent to a question: focuses its control and scrolls its
 // error into view, or the question itself when it shows no error. The
@@ -80,7 +84,8 @@ const goToQuestion = ({ questionId, controlName }: QuestionTarget) => {
   const control =
     (controlName &&
       questionEl.querySelector<HTMLElement>(`[name="${controlName}"]`)) ||
-    questionEl.querySelector<HTMLElement>(FOCUSABLE);
+    questionEl.querySelector<HTMLElement>(FOCUSABLE) ||
+    questionEl.querySelector<HTMLElement>(FALLBACK_FOCUSABLE);
   control?.focus({ preventScroll: true });
 
   const errorEl = questionEl.querySelector('[data-testid="error-message"]');
@@ -341,8 +346,7 @@ const SurveyPage = ({
   // long image grid) would stay out of sight without this. The errors aren't
   // rendered yet when the submit fails, so the scroll waits for the render
   // that shows them.
-  const invalidTargetRef = useRef<QuestionTarget>();
-  const { submitCount } = methods.formState;
+  const [invalidTarget, setInvalidTarget] = useState<QuestionTarget>();
 
   const handleInvalidSubmit = (errors: FieldErrors<FormValues>) => {
     // Select questions also validate the text of their 'Other' option.
@@ -351,12 +355,12 @@ const SurveyPage = ({
     );
     if (!firstInvalid) return;
 
-    invalidTargetRef.current = {
+    setInvalidTarget({
       questionId: firstInvalid.id,
       // When only the 'Other' text is wrong, that box is what needs filling.
       controlName:
         firstInvalid.key in errors ? undefined : `${firstInvalid.key}_other`,
-    };
+    });
   };
 
   // Each new error scrolls itself into view when it mounts, and the last one
@@ -364,12 +368,10 @@ const SurveyPage = ({
   // ends on the first invalid question. Effects alone aren't enough: in
   // development, Strict Mode runs the errors' effects again after this one.
   useEffect(() => {
-    const target = invalidTargetRef.current;
-    if (!target) return;
-    invalidTargetRef.current = undefined;
-    const frame = requestAnimationFrame(() => goToQuestion(target));
+    if (!invalidTarget) return;
+    const frame = requestAnimationFrame(() => goToQuestion(invalidTarget));
     return () => cancelAnimationFrame(frame);
-  }, [submitCount]);
+  }, [invalidTarget]);
 
   const handleNextAndSubmit = () => {
     pageRef.current?.scrollTo(0, 0);

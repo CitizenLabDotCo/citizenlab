@@ -25,15 +25,15 @@ interface Props extends Omit<SelectProps, 'onChange'> {
   'aria-required'?: boolean;
 }
 
-const StyledBox = styled(Box)<{ selected: boolean; disabled?: boolean }>`
+const StyledBox = styled(Box)<{ selected: boolean; $disabled?: boolean }>`
   cursor: pointer;
   &:hover {
     box-shadow: 0 0 0 1px
       ${({ selected }) => (selected ? 'undefined' : colors.borderDark)};
   }
 
-  ${({ disabled }) =>
-    disabled &&
+  ${({ $disabled }) =>
+    $disabled &&
     `
     background-color: ${colors.grey100};
 
@@ -80,6 +80,15 @@ const CheckboxMultiSelect = ({
         name={name}
         control={control}
         render={({ field: { ref }, fieldState }) => {
+          const isOptionDisabled = (value?: string) =>
+            disabled || isOptionLocked(checkedOptions, value, maxSelections);
+          // The form focuses this option when the question is invalid. Past a
+          // lowered maximum, the first option can be locked, and a disabled
+          // checkbox can't take focus.
+          const focusTarget =
+            options.find((option) => !isOptionDisabled(option.value)) ??
+            options[0];
+
           return (
             <Box
               display="block"
@@ -90,10 +99,8 @@ const CheckboxMultiSelect = ({
               aria-invalid={fieldState.error ? true : undefined}
               aria-describedby={ariaDescribedBy}
             >
-              {options.map((option, index) => {
-                const optionDisabled =
-                  disabled ||
-                  isOptionLocked(checkedOptions, option.value, maxSelections);
+              {options.map((option) => {
+                const optionDisabled = isOptionDisabled(option.value);
 
                 return (
                   <StyledBox
@@ -114,7 +121,7 @@ const CheckboxMultiSelect = ({
                     key={option.value}
                     borderRadius="3px"
                     selected={checkedOptions.includes(option.value)}
-                    disabled={optionDisabled}
+                    $disabled={optionDisabled}
                   >
                     <CheckboxWithLabel
                       size="20px"
@@ -129,7 +136,11 @@ const CheckboxMultiSelect = ({
                       checked={checkedOptions.includes(option.value)}
                       usePrimaryBorder={false}
                       disabled={optionDisabled}
-                      setRef={index === 0 ? (el) => ref(el) : undefined}
+                      setRef={
+                        option.value === focusTarget.value
+                          ? (el) => ref(el)
+                          : undefined
+                      }
                       ariaInvalid={!!fieldState.error}
                       ariaDescribedBy={ariaDescribedBy}
                       onChange={() => {
