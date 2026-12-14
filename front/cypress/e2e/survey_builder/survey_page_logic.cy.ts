@@ -1,4 +1,13 @@
+import {
+  closeLogicModal,
+  logicModal,
+  openLogicModal,
+  pageNextShows,
+  setPageNext,
+} from './logicModal';
 import { createSurveyProject } from './utils';
+
+const firstPageRow = () => cy.dataCy('e2e-field-row').first();
 
 describe('Survey page logic', () => {
   let projectId: string | undefined;
@@ -23,12 +32,6 @@ describe('Survey page logic', () => {
       );
       cy.dataCy('e2e-field-row').should('have.length', 3);
 
-      // Make sure first page references "Ending"
-      cy.dataCy('e2e-field-row')
-        .first()
-        .find('[data-cy="e2e-field-rule-display"]')
-        .contains('Ending');
-
       // Add a new page
       cy.wait(1000);
       cy.addItemToFormBuilder('#toolbox_page');
@@ -37,17 +40,12 @@ describe('Survey page logic', () => {
   });
 
   it('correctly adds new page', () => {
-    // Make sure first page references "Page 2"
-    cy.dataCy('e2e-field-row')
-      .first()
-      .find('[data-cy="e2e-field-rule-display"]')
-      .contains('Page 2');
-
-    // Make sure second page references "Ending"
-    cy.dataCy('e2e-field-row')
-      .eq(2) // eq(1) is the question on the first page
-      .find('[data-cy="e2e-field-rule-display"]')
-      .contains('Ending');
+    // The first page goes on to the next page, and can go to the new one
+    openLogicModal(firstPageRow);
+    pageNextShows('Next page');
+    logicModal().find('[data-cy="e2e-logic-otherwise"] button').click();
+    cy.contains('[role="option"]', 'Page 2').should('exist');
+    cy.contains('[role="option"]', 'Ending').should('exist');
   });
 
   it('correctly updates page logic when removing pages', () => {
@@ -55,41 +53,33 @@ describe('Survey page logic', () => {
     cy.wait(1000);
     cy.addItemToFormBuilder('#toolbox_page');
 
-    // Make sure first page references page 2
-    cy.dataCy('e2e-field-row')
-      .first()
-      .find('[data-cy="e2e-field-rule-display"]')
-      .contains('Page 2');
+    cy.dataCy('e2e-field-row').should('have.length', 5);
 
     // Point first page to third page
-    cy.dataCy('e2e-field-row').first().click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    cy.dataCy('e2e-add-rule-button').click();
-    cy.dataCy('e2e-rule-input-select').find('select').select('Page 3');
+    openLogicModal(firstPageRow);
+    setPageNext('Page 3');
+    pageNextShows('Page 3');
+    closeLogicModal();
 
-    // Confirm first page references third page
+    // Delete third page, and the logic that goes to it
     cy.dataCy('e2e-field-row')
-      .first()
-      .find('[data-cy="e2e-field-rule-display"]')
-      .contains('Page 3');
+      .eq(3)
+      .find('[data-cy="e2e-more-field-actions"]')
+      .click();
+    cy.get('.e2e-more-actions-list').contains('button', 'Delete').click();
+    cy.dataCy('e2e-confirm-delete-page-and-logic').click();
+    cy.dataCy('e2e-field-row').should('have.length', 4);
 
-    // Delete third page
-    cy.dataCy('e2e-more-field-actions').first().click();
-    cy.get('.e2e-more-actions-list').find('button').first().click();
-
-    // Make sure first page now references page 2 again
-    cy.dataCy('e2e-field-row')
-      .first()
-      .find('[data-cy="e2e-field-rule-display"]')
-      .contains('Page 2');
+    // The first page goes on to the next page again
+    openLogicModal(firstPageRow);
+    pageNextShows('Next page');
   });
 
   it('works when filling out survey', () => {
     // Point first page to ending
-    cy.dataCy('e2e-field-row').first().click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    cy.dataCy('e2e-add-rule-button').click();
-    cy.dataCy('e2e-rule-input-select').find('select').select('Ending');
+    openLogicModal(firstPageRow);
+    setPageNext('Ending');
+    closeLogicModal();
 
     // Save
     cy.get('form').submit();
