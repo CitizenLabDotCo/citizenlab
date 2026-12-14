@@ -15,7 +15,7 @@ module IdeaCustomFields
 
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
 
-    def initialize(custom_form, current_user, custom_fields:, fields_last_updated_at: nil, form_save_type: nil, form_opened_at: nil, params_size: nil)
+    def initialize(custom_form, current_user, custom_fields:, fields_last_updated_at: nil, form_save_type: nil, form_opened_at: nil, params_size: nil, activity_payload: {})
       @custom_form = custom_form
       @current_user = current_user
       @custom_fields_from_params = custom_fields || []
@@ -23,6 +23,7 @@ module IdeaCustomFields
       @form_save_type = form_save_type
       @form_opened_at = form_opened_at
       @params_size = params_size
+      @activity_payload = activity_payload
       @errors = {}
       @logic_params = {}
       @page_count = 0
@@ -466,7 +467,7 @@ module IdeaCustomFields
         params_size: @params_size,
         form_opened_at: @form_opened_at&.to_datetime,
         form_updated_at: @custom_form.updated_at&.to_datetime
-      }
+      }.merge(@activity_payload)
       SideFxCustomFormService.new.after_update(@custom_form, @current_user, activity_payload)
     end
 

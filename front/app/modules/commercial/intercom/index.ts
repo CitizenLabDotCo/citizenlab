@@ -14,6 +14,7 @@ import {
   events$,
   initializeFor,
   pageChanges$,
+  urlChanges$,
   shutdownFor,
   tenantInfo,
 } from 'utils/analytics';
@@ -45,6 +46,9 @@ interface IIntercomToken {
     attributes: { token: string };
   };
 }
+
+// Boot reads the URL itself, so URL changes before boot need no update.
+let booted = false;
 
 const fetchIntercomToken = async () => {
   try {
@@ -131,12 +135,23 @@ const configuration: ModuleConfiguration = {
             ...tenantInfo(tenant.data),
           },
         });
+        booted = true;
       }
     });
 
     shutdownFor('intercom').subscribe(() => {
       if (window.Intercom) {
         window.Intercom('shutdown');
+        booted = false;
+      }
+    });
+
+    // Makes Intercom check its URL rules (e.g. product tours) again.
+    urlChanges$.subscribe(() => {
+      if (booted && window.Intercom) {
+        window.Intercom('update', {
+          last_request_at: new Date().getTime() / 1000,
+        });
       }
     });
 

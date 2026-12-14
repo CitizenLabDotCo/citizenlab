@@ -22,6 +22,7 @@ import ProjectSettingsModal from './ProjectSettingsModal';
 import styles from './ProjectSetupPanel.module.css';
 import SaveError from './SaveError';
 import { SetupDraftProvider } from './SetupDraftContext';
+import useStatusInUrl from './useStatusInUrl';
 import 'design-system/tokens.css';
 
 interface Props {
@@ -41,6 +42,7 @@ const ProjectSetupPanel = ({ project }: Props) => {
   };
 
   const stage = getPanelStage(project);
+  useStatusInUrl(project);
 
   return (
     // Discarding changes bumps the revision, which resets the draft.

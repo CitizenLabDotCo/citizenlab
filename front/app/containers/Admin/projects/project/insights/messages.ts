@@ -33,10 +33,6 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.downloadInsights',
     defaultMessage: 'Download insights',
   },
-  aiAnalysisSummary: {
-    id: 'app.containers.Admin.projects.project.insights.aiAnalysisSummary',
-    defaultMessage: 'Get an AI analysis summary',
-  },
 
   insights: {
     id: 'app.containers.Admin.projects.project.insights',

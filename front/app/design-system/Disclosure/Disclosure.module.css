@@ -263,6 +263,11 @@
   color: var(--gv-icon-tertiary);
 }
 
+/* There is no danger icon token; the danger text token is the same red. */
+.trigger[data-tone='danger'] .iconBox {
+  color: var(--gv-text-danger);
+}
+
 .chevron {
   transition-property: transform;
   transition-duration: var(--gv-motion-duration-medium);
