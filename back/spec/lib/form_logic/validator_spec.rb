@@ -58,8 +58,16 @@ RSpec.describe FormLogic::Validator do
     expect(errors_for(logic)).to eq({})
   end
 
-  it 'accepts a jump on a question from an earlier page' do
-    expect(errors_for(page_jump(leaf('colour', 'present'), 'the-end', on: 'p2'))).to eq({})
+  it 'rejects a jump on a question from an earlier page' do
+    expect(errors_for(page_jump(leaf('colour', 'present'), 'the-end', on: 'p2'))).to eq(
+      'p2' => [{ error: :source_not_on_page, path: 'jumps.0.when', value: 'colour' }]
+    )
+  end
+
+  it 'rejects a jump with one of its conditions on a question from an earlier page' do
+    logic = page_jump({ 'any' => [leaf('later', 'present'), leaf('colour', 'present')] }, 'the-end', on: 'p2')
+
+    expect(errors_for(logic)).to eq('p2' => [{ error: :source_not_on_page, path: 'jumps.0.when.any.1', value: 'colour' }])
   end
 
   describe 'shape' do

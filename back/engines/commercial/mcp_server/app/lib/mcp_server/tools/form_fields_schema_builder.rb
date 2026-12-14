@@ -197,7 +197,7 @@ class McpServer::Tools::FormFieldsSchemaBuilder
 
           The jumps run in order and the first one whose condition matches decides the next page;
           if none matches, `next` does; without `next`, the following page comes next. A jump
-          starts from a question on the page or before it, to a later page.
+          starts from a question on the page itself, to a later page.
 
           `display` shows the question or page only to respondents whose answers match it.
           A hidden question is never required and its answer isn't saved; a hidden page is
@@ -228,7 +228,8 @@ class McpServer::Tools::FormFieldsSchemaBuilder
 
           A new page or option is referenced by the id it's created with. Options that no
           longer exist, values off the scale and a jump on `absent` for a required question are
-          dropped on save.
+          dropped on save, and so is a jump on a question that isn't on the jump's page (for
+          instance after the question moved to another page).
         DESC
       },
 
