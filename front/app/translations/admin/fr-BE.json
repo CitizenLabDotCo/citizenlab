@@ -4617,7 +4617,7 @@
   "app.containers.AdminPage.phase.methodPicker.quickPoll1": "Sondage rapide",
   "app.containers.AdminPage.phase.methodPicker.quickPollDescription1": "Créez un court questionnaire à choix multiples.",
   "app.containers.AdminPage.phase.methodPicker.reportingDescription1": "Partagez des informations avec les utilisateurs à l'aide de rapports détaillés qui présentent les résultats des autres phases.",
-  "app.containers.AdminPage.phase.methodPicker.runsAlongsideOtherPhases": "Se déroule en parallèle d'autres phases",
+  "app.containers.AdminPage.phase.methodPicker.runsAlongsideOtherPhases": "En parallèle d'autres phases",
   "app.containers.AdminPage.phase.methodPicker.survey1": "Enquête",
   "app.containers.AdminPage.phase.methodPicker.surveyDescription1": "Composez une enquête (avec réponses privées) en utilisant une gamme variée de types de questions pour approfondir votre compréhension des opinions et des attentes de vos utilisateurs.",
   "app.containers.AdminPage.phase.methodPicker.surveyOptions1": "Options de l'enquête",
