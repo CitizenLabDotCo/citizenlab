@@ -8,7 +8,6 @@ module AdminApi
       @phase = phase
     end
 
-    # @return [Array<Hash>]
     def to_a
       return [] unless @phase
 
@@ -16,6 +15,7 @@ module AdminApi
         {
           question_id: question_id,
           period: "#{year}-Q#{quarter}",
+          # A float, as the dashboard: a decimal rounds some averages the other way.
           average: (answer_sum.to_f / answer_count).round(1),
           answers: answer_count
         }
