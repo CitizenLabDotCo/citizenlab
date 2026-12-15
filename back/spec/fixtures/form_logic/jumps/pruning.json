@@ -1191,7 +1191,7 @@
       }
     },
     {
-      "description": "drops a whole group using a question on another page when saving; the builder keeps it until saving",
+      "description": "drops a group using questions on different pages right away, as no page can hold it",
       "fields": [
         {
           "id": "p1",
@@ -1254,22 +1254,78 @@
       ],
       "expected": {
         "p1": []
+      }
+    },
+    {
+      "description": "drops a group on one question on another page when saving; the builder keeps it, so moving the question doesn't lose it before saving moves it",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "any": [
+                    {
+                      "field": "q",
+                      "op": "one_of",
+                      "value": [
+                        "q-a"
+                      ]
+                    },
+                    {
+                      "field": "q",
+                      "op": "absent"
+                    }
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
       },
       "builder_expected": {
         "p1": [
           {
             "when": {
-              "all": [
+              "any": [
                 {
                   "field": "q",
-                  "op": "present"
-                },
-                {
-                  "field": "r",
                   "op": "one_of",
                   "value": [
-                    "r-a"
+                    "q-a"
                   ]
+                },
+                {
+                  "field": "q",
+                  "op": "absent"
                 }
               ]
             },

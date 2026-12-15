@@ -160,6 +160,98 @@ describe('LogicModal', () => {
     expect(gotos()).toEqual(['end', 'p2']);
   });
 
+  describe('a rule on several conditions', () => {
+    const p1Jumps = () => {
+      const p1 = latest.find(({ id }) => id === 'p1');
+      return p1 ? jumpsOf(p1) : [];
+    };
+
+    it('adds a condition, makes any of them enough, and removes one', async () => {
+      const user = userEvent.setup();
+      render(
+        <Harness
+          initial={form([carYes])}
+          target={{ pageId: 'p1', questionId: 'car' }}
+        />
+      );
+
+      await user.click(
+        screen.getByRole('button', { name: 'Add another condition' })
+      );
+      expect(p1Jumps()[0].when).toEqual({
+        all: [carYes.when, { field: 'car', op: 'one_of', value: ['car-yes'] }],
+      });
+      expect(screen.getByText('And')).toBeInTheDocument();
+
+      await user.click(
+        screen.getByRole('button', { name: /Which conditions must be true/ })
+      );
+      await user.click(
+        await screen.findByRole('option', {
+          name: 'At least one condition must be true',
+        })
+      );
+      expect(p1Jumps()[0].when).toEqual({
+        any: [carYes.when, { field: 'car', op: 'one_of', value: ['car-yes'] }],
+      });
+      expect(screen.getByText('Or')).toBeInTheDocument();
+
+      await user.click(
+        screen.getAllByRole('button', { name: 'Remove condition' })[1]
+      );
+      expect(p1Jumps()[0].when).toEqual(carYes.when);
+      expect(
+        screen.queryByRole('button', { name: 'Remove condition' })
+      ).not.toBeInTheDocument();
+    });
+
+    it('sums up a rule by its first condition and how many more it has', () => {
+      const both: Jump = {
+        when: { all: [carYes.when, bikeYes.when] },
+        goto: 'p3',
+      };
+      render(<Harness initial={form([both])} target={{ pageId: 'p1' }} />);
+
+      expect(
+        screen.getByText('If Do you own a car? is Yes, and 1 more condition')
+      ).toBeInTheDocument();
+    });
+
+    it('allows no more than 20 conditions', () => {
+      const many: Jump = {
+        when: { all: Array.from({ length: 20 }, () => carYes.when) },
+        goto: 'p3',
+      };
+      render(
+        <Harness
+          initial={form([many])}
+          target={{ pageId: 'p1', questionId: 'car' }}
+        />
+      );
+
+      expect(
+        screen.getByRole('button', { name: 'Add another condition' })
+      ).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('says which rule runs first when their conditions can match together', () => {
+      const both: Jump = {
+        when: { all: [carYes.when, bikeYes.when] },
+        goto: 'end',
+      };
+      render(
+        <Harness
+          initial={form([carYes, both])}
+          target={{ pageId: 'p1', questionId: 'car' }}
+        />
+      );
+
+      expect(
+        screen.getByText('Rule 1 runs first when both apply.')
+      ).toBeInTheDocument();
+    });
+  });
+
   describe('on a matrix question', () => {
     const matrix = makeCustomField({
       id: 'matrix',
@@ -291,6 +383,22 @@ describe('LogicModal', () => {
         op: 'one_of',
         value: ['car-yes'],
       });
+    });
+
+    it('shows a question only when all of several conditions are true', async () => {
+      const user = userEvent.setup();
+      render(
+        <Harness
+          initial={shownWhenCar(form([]))}
+          target={{ pageId: 'p1', questionId: 'bike' }}
+        />
+      );
+
+      await user.click(
+        screen.getByRole('button', { name: 'Add another condition' })
+      );
+
+      expect(display('bike')).toEqual({ all: [carIsYes, carIsYes] });
     });
 
     it('deletes a condition', async () => {

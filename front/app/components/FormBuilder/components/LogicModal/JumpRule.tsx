@@ -13,16 +13,16 @@ import {
   jumpError,
   jumpOperators,
   jumpTarget,
+  lacksAnswers,
   leafFor,
   takesSeveralValues,
 } from 'components/FormBuilder/edit/jumps';
 import { storedTarget } from 'components/FormBuilder/edit/logic';
 
 import { useIntl } from 'utils/cl-intl';
-import { isLeaf } from 'utils/formLogic/conditions';
 import { Jump, Operator } from 'utils/formLogic/types';
 
-import ConditionFields from './ConditionFields';
+import ConditionList from './ConditionList';
 import styles from './LogicModal.module.css';
 import messages from './messages';
 import RuleCard from './RuleCard';
@@ -69,8 +69,7 @@ const JumpRule = ({
   onDelete,
 }: Props) => {
   const { formatMessage, formatList } = useIntl();
-  const { pageLabel, conditionSummary, comparisonLabel } =
-    useLogicLabels(fields);
+  const { pageLabel, ruleSummary, comparisonLabel } = useLogicLabels(fields);
   const { when } = jump;
   const targetId = jumpTarget(fields, jump);
   const target = targets.find(({ id }) => id === targetId);
@@ -101,11 +100,7 @@ const JumpRule = ({
       })}
       icon="arrow-right-16"
       rank={rank}
-      summary={
-        isLeaf(when)
-          ? conditionSummary(when, sources, operatorLabel)
-          : undefined
-      }
+      summary={ruleSummary(when, sources, operatorLabel)}
       isExpanded={isExpanded}
       onExpandedChange={onExpandedChange}
       isHighlighted={isHighlighted}
@@ -129,22 +124,20 @@ const JumpRule = ({
       }
       data-cy="e2e-logic-jump-rule"
     >
-      {isLeaf(when) && (
-        <ConditionFields
-          leaf={when}
-          sources={sources}
-          operators={jumpOperators}
-          operatorLabel={operatorLabel}
-          takesSeveralValues={takesSeveralValues}
-          leafFor={leafFor}
-          onChange={(leaf) => onChange({ ...jump, when: leaf })}
-          answersError={
-            error === 'answers'
-              ? formatMessage(messages.answersError)
-              : undefined
-          }
-        />
-      )}
+      <ConditionList
+        condition={when}
+        sources={sources}
+        operators={jumpOperators}
+        operatorLabel={operatorLabel}
+        takesSeveralValues={takesSeveralValues}
+        leafFor={leafFor}
+        onChange={(condition) => onChange({ ...jump, when: condition })}
+        errorsFor={(leaf) => ({
+          answersError: lacksAnswers(leaf)
+            ? formatMessage(messages.answersError)
+            : undefined,
+        })}
+      />
       <div className={styles.thenRow}>
         <span className={styles.rowLabel}>{formatMessage(messages.then)}</span>
         <div className={styles.grow}>

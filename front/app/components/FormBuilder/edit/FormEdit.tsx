@@ -394,7 +394,8 @@ const FormEdit = ({
       createField,
     });
     if (!dropped) return;
-    setFields(dropped.fields);
+    // A jump on questions that no longer share its page goes right away.
+    setFields(pruneLogic(dropped.fields));
     if (dropped.selectId) select(dropped.selectId);
   };
 

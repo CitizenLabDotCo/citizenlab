@@ -204,6 +204,48 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.addCondition',
     defaultMessage: 'Add condition',
   },
+  addAnotherCondition: {
+    id: 'app.components.formBuilder.logicModal.addAnotherCondition',
+    defaultMessage: 'Add another condition',
+  },
+  and: {
+    id: 'app.components.formBuilder.logicModal.and',
+    defaultMessage: 'And',
+  },
+  or: {
+    id: 'app.components.formBuilder.logicModal.or',
+    defaultMessage: 'Or',
+  },
+  match: {
+    id: 'app.components.formBuilder.logicModal.match',
+    defaultMessage: 'Which conditions must be true',
+  },
+  matchAll: {
+    id: 'app.components.formBuilder.logicModal.matchAll',
+    defaultMessage: 'All conditions must be true',
+  },
+  matchAny: {
+    id: 'app.components.formBuilder.logicModal.matchAny',
+    defaultMessage: 'At least one condition must be true',
+  },
+  removeCondition: {
+    id: 'app.components.formBuilder.logicModal.removeCondition',
+    defaultMessage: 'Remove condition',
+  },
+  maxConditions: {
+    id: 'app.components.formBuilder.logicModal.maxConditions',
+    defaultMessage: 'A rule can have up to {max} conditions',
+  },
+  summaryAndMore: {
+    id: 'app.components.formBuilder.logicModal.summaryAndMore',
+    defaultMessage:
+      '{condition}, and {count, plural, one {# more condition} other {# more conditions}}',
+  },
+  summaryOrMore: {
+    id: 'app.components.formBuilder.logicModal.summaryOrMore',
+    defaultMessage:
+      '{condition}, or {count, plural, one {# more condition} other {# more conditions}}',
+  },
   thisPage: {
     id: 'app.components.formBuilder.logicModal.thisPage',
     defaultMessage: 'This page',

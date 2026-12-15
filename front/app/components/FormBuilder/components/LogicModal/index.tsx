@@ -26,7 +26,7 @@ import {
 } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
-import { Jump, Leaf } from 'utils/formLogic/types';
+import { Condition, Jump } from 'utils/formLogic/types';
 
 import AddConditionMenu from './AddConditionMenu';
 import GoToTab, { JumpCard } from './GoToTab';
@@ -94,7 +94,7 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
     setJumpCards(cards);
   };
 
-  const changeDisplay = (fieldId: string, display: Leaf | undefined) =>
+  const changeDisplay = (fieldId: string, display: Condition | undefined) =>
     onFieldsChange((fields) =>
       fields.map((field) => {
         if (field.id !== fieldId) return field;

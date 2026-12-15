@@ -8,7 +8,7 @@ import useLocalize from 'hooks/useLocalize';
 
 import {
   comparesNumber,
-  displayConditionError,
+  displayLeafError,
   displayOperators,
   displaySources,
   isMultipleChoice,
@@ -17,10 +17,9 @@ import {
 import { leafFor } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
-import { isLeaf } from 'utils/formLogic/conditions';
-import { Leaf, Operator } from 'utils/formLogic/types';
+import { Condition, Operator } from 'utils/formLogic/types';
 
-import ConditionFields from './ConditionFields';
+import ConditionList from './ConditionList';
 import styles from './LogicModal.module.css';
 import messages from './messages';
 import RuleCard from './RuleCard';
@@ -33,7 +32,7 @@ type Props = {
   isExpanded: boolean;
   onExpandedChange: (isExpanded: boolean) => void;
   isHighlighted: boolean;
-  onChange: (display: Leaf) => void;
+  onChange: (display: Condition) => void;
   onDelete: () => void;
 };
 
@@ -48,11 +47,10 @@ const VisibilityRule = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const { conditionSummary, comparisonLabel } = useLogicLabels(fields);
+  const { ruleSummary, comparisonLabel } = useLogicLabels(fields);
   const { display } = field.logic;
   const isPage = field.input_type === 'page';
   const sources = displaySources(field, fields);
-  const error = displayConditionError(field, fields);
 
   const operatorLabel = (op: Operator, source: IFlatCustomField) => {
     if (comparesNumber(op, source)) return comparisonLabel(op) ?? op;
@@ -86,11 +84,7 @@ const VisibilityRule = ({
             })
       }
       icon="eye-16"
-      summary={
-        isLeaf(display)
-          ? conditionSummary(display, sources, operatorLabel)
-          : undefined
-      }
+      summary={display && ruleSummary(display, sources, operatorLabel)}
       isExpanded={isExpanded}
       onExpandedChange={onExpandedChange}
       isHighlighted={isHighlighted}
@@ -104,25 +98,28 @@ const VisibilityRule = ({
       }
       data-cy="e2e-logic-display-rule"
     >
-      {isLeaf(display) && (
-        <ConditionFields
-          leaf={display}
+      {display && (
+        <ConditionList
+          condition={display}
           sources={sources}
           operators={displayOperators}
           operatorLabel={operatorLabel}
           takesSeveralValues={takesValues}
           leafFor={leafFor}
           onChange={onChange}
-          questionError={
-            error === 'source'
-              ? formatMessage(messages.questionError)
-              : undefined
-          }
-          answersError={
-            error === 'answers'
-              ? formatMessage(messages.answersError)
-              : undefined
-          }
+          errorsFor={(leaf) => {
+            const error = displayLeafError(leaf, sources);
+            return {
+              questionError:
+                error === 'source'
+                  ? formatMessage(messages.questionError)
+                  : undefined,
+              answersError:
+                error === 'answers'
+                  ? formatMessage(messages.answersError)
+                  : undefined,
+            };
+          }}
         />
       )}
       {!isPage && field.required && (

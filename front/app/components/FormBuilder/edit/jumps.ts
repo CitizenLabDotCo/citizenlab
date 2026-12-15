@@ -12,15 +12,21 @@ import {
   takesValues,
 } from 'components/FormBuilder/displayConditions';
 
-import { isLeaf, usesOnly } from 'utils/formLogic/conditions';
-import { Answers, Jump, Leaf, Operator } from 'utils/formLogic/types';
+import { isLeaf, leaves } from 'utils/formLogic/conditions';
+import {
+  Answers,
+  Condition,
+  Jump,
+  Leaf,
+  Operator,
+} from 'utils/formLogic/types';
 import { matches } from 'utils/formLogic/walkSurvey';
 
 import { pageOf, shownTarget, storedTarget } from './logic';
 
 // A page's jumps as the logic modal shows them: an ordered list of rules,
-// each one condition on a question of the page and a target page. The first
-// rule that matches wins. The operators are those saving accepts for a jump
+// each one condition, or all or any of several, on questions of the page, and
+// a target page. The first rule that matches wins. The operators are those saving accepts for a jump
 // (IdeaCustomFields::UpdateAllService::BUILDER_OPERATORS).
 
 const isPage = (field: IFlatCustomField) => field.input_type === 'page';
@@ -161,48 +167,80 @@ export const jumpTarget = (fields: IFlatCustomField[], jump: Jump) =>
   shownTarget(fields, jump.goto);
 
 export const usesQuestion = (jump: Jump, questionId: string) =>
-  usesOnly(jump.when, questionId);
+  leaves(jump.when).some(({ field }) => field === questionId);
 
-// Numbers that tell whether two number conditions can both match: if any
-// number matches both, so does one of these. The answers matching a
-// comparison run from or to its value, so two of them share either a value,
-// the middle between their values, or a number beyond both.
+// Numbers that tell whether number conditions can all match: if any number
+// matches them all, so does one of these. The answers matching a comparison
+// run from or to its value, so the numbers matching them all include a
+// value, the middle between two neighbouring values, or a number beyond all.
 const numbersToTry = (conditions: Leaf[]): number[] => {
-  const values = conditions.map(({ value }) => value).filter(isNumber);
+  const values = [
+    ...new Set(conditions.map(({ value }) => value).filter(isNumber)),
+  ].sort((a, b) => a - b);
   if (values.length === 0) return [0];
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  return [...values, (min + max) / 2, min - 1, max + 1];
+  const middles = values.slice(1).map((value, i) => (values[i] + value) / 2);
+  return [...values, ...middles, values[0] - 1, values[values.length - 1] + 1];
 };
 
-// What a respondent can answer to a question, enough to find two conditions
-// that both match: no answer, each answer, and for multiple choice each pair.
+// Above this many answers to combine, a multiple choice question is assumed
+// to match: trying every combination would take too long.
+const MAX_COMBINED_ANSWERS = 10;
+
+const combinations = <T>(items: T[]): T[][] =>
+  items.reduce<T[][]>(
+    (result, item) => [...result, ...result.map((some) => [...some, item])],
+    [[]]
+  );
+
+// What a respondent can answer to a question, enough to find out whether some
+// answer matches all the conditions: no answer and each answer, and for
+// multiple choice each combination of the answers the conditions name, with
+// or without one they don't name. Undefined when there are too many.
 const possibleAnswers = (
   source: IFlatCustomField,
   conditions: Leaf[]
-): unknown[] => {
+): unknown[] | undefined => {
   if (isNumberQuestion(source)) return [undefined, ...numbersToTry(conditions)];
   const values = sourceValues(source).map(({ value }) => value);
   if (!isMultipleChoice(source)) return [undefined, ...values];
-  const pairs = values.flatMap((a, i) =>
-    values.slice(i + 1).map((b) => [a, b])
+  const named = values.filter((value) =>
+    conditions.some((condition) => leafValues(condition).includes(value))
   );
-  return [[], ...values.map((value) => [value]), ...pairs];
+  const other = values.find((value) => !named.includes(value));
+  const pool = other === undefined ? named : [...named, other];
+  return pool.length > MAX_COMBINED_ANSWERS ? undefined : combinations(pool);
 };
 
-// Whether one respondent can match both conditions. Conditions on different
-// questions, or different statements of a matrix, always can.
-const overlap = (fields: IFlatCustomField[], a: Leaf, b: Leaf) => {
-  if (a.field !== b.field || a.statement !== b.statement) return true;
-  const source = fields.find((field) => field.id === a.field);
-  if (!source) return false;
-  const { statement } = a;
-  return possibleAnswers(source, [a, b]).some((answer) => {
-    const answers: Answers = {
-      [a.field]: statement === undefined ? answer : { [statement]: answer },
-    };
-    return matches(a, answers) && matches(b, answers);
+// Whether one respondent can match all the conditions. Conditions on
+// different questions, or different statements of a matrix, don't affect
+// each other.
+const canAllMatch = (fields: IFlatCustomField[], conditions: Leaf[]) => {
+  const byQuestion = new Map<string, Leaf[]>();
+  conditions.forEach((condition) => {
+    const key = `${condition.field}:${condition.statement ?? ''}`;
+    byQuestion.set(key, [...(byQuestion.get(key) ?? []), condition]);
   });
+  return [...byQuestion.values()].every((group) => {
+    const { field, statement } = group[0];
+    const source = fields.find(({ id }) => id === field);
+    if (!source) return false;
+    const answers = possibleAnswers(source, group);
+    if (!answers) return true;
+    return answers.some((answer) => {
+      const answered: Answers = {
+        [field]: statement === undefined ? answer : { [statement]: answer },
+      };
+      return group.every((condition) => matches(condition, answered));
+    });
+  });
+};
+
+// The ways a condition can match, each a list of conditions that must all
+// match: one for a single condition or "all", one per condition for "any".
+const alternatives = (condition: Condition): Leaf[][] => {
+  if ('all' in condition) return [condition.all.filter(isLeaf)];
+  if ('any' in condition) return condition.any.filter(isLeaf).map((c) => [c]);
+  return isLeaf(condition) ? [[condition]] : [];
 };
 
 // For each rule, the earlier rules that also match some respondents it
@@ -212,14 +250,14 @@ export const jumpConflicts = (
   jumps: Jump[]
 ): number[][] =>
   jumps.map((jump, index) => {
-    const { when } = jump;
-    if (!isLeaf(when)) return [];
+    const ways = alternatives(jump.when);
     return jumps
       .slice(0, index)
       .flatMap((earlier, earlierIndex) =>
-        isLeaf(earlier.when) &&
         earlier.goto !== jump.goto &&
-        overlap(fields, earlier.when, when)
+        alternatives(earlier.when).some((earlierWay) =>
+          ways.some((way) => canAllMatch(fields, [...earlierWay, ...way]))
+        )
           ? [earlierIndex]
           : []
       );
@@ -228,7 +266,7 @@ export const jumpConflicts = (
 export type JumpError = 'target' | 'answers';
 
 // What is wrong with a jump the modal can show: a target that isn't after the
-// page, or an operator that needs answers without any.
+// page, or a condition whose operator needs answers without any.
 export const jumpError = (
   fields: IFlatCustomField[],
   pageId: string,
@@ -241,12 +279,12 @@ export const jumpError = (
   if (!after) {
     return 'target';
   }
-  const { when } = jump;
-  if (isLeaf(when) && takesValues(when.op) && leafValues(when).length === 0) {
-    return 'answers';
-  }
-  return undefined;
+  return leaves(jump.when).some(lacksAnswers) ? 'answers' : undefined;
 };
+
+// Whether the condition's operator needs answers and it has none.
+export const lacksAnswers = (leaf: Leaf) =>
+  takesValues(leaf.op) && leafValues(leaf).length === 0;
 
 // Whether the page or question has logic to show: for a page its rules, a
 // page to go to or its condition; for a question the rules that use it or its
