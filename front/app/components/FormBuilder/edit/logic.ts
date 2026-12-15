@@ -1,12 +1,7 @@
 import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
-import {
-  Condition,
-  Jump,
-  Leaf,
-  Operator,
-  PageTarget,
-} from 'utils/formLogic/types';
+import { isLeaf } from 'utils/formLogic/conditions';
+import { Condition, Jump, Operator, PageTarget } from 'utils/formLogic/types';
 
 // The builder shows a page's jumps as rules of the questions they depend on:
 // "if <answer> go to <page>". A rule's target is a page id; the end of the
@@ -25,13 +20,6 @@ const END: PageTarget = 'end';
 const MULTIPLE_CHOICE_TYPES = ['multiselect', 'multiselect_image'];
 
 const isPage = (field: IFlatCustomField) => field.input_type === 'page';
-
-const isLeaf = (condition: Condition): condition is Leaf =>
-  typeof condition === 'object' &&
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  condition !== null &&
-  'op' in condition &&
-  typeof condition.field === 'string';
 
 const pageJumps = (page: IFlatCustomField): Jump[] =>
   Array.isArray(page.logic.jumps) ? page.logic.jumps : [];
