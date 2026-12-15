@@ -14,6 +14,7 @@ import { timeAgo } from 'utils/dateUtils';
 import { answerText, followUpText } from './answers';
 import messages from './messages';
 import styles from './SurveyResponseManager.module.css';
+import TypedInBy from './TypedInBy';
 import useAnswerLabels from './useAnswerLabels';
 import useRespondentName from './useRespondentName';
 
@@ -42,6 +43,7 @@ const ResponseAnswers = ({ response, questions }: Props) => {
           </Text>
         )}
       </div>
+      <TypedInBy response={response} />
       <dl className={styles.answers}>
         {questions.map((question) => {
           const answer = answerText(question, response, labels);

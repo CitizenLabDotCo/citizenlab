@@ -232,6 +232,10 @@ export interface IIdeaData {
     manual_votes_last_updated_by?: {
       data: IRelationship | null;
     };
+    /** The manager who typed in a response received offline. Moderators only. */
+    typed_in_by?: {
+      data: IRelationship | null;
+    };
   };
 }
 

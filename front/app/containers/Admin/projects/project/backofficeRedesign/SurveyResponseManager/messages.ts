@@ -113,6 +113,10 @@ export default defineMessages({
     defaultMessage:
       '{name} changed {count, plural, one {# answer} other {# answers}}',
   },
+  typedInBy: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.typedInBy',
+    defaultMessage: 'Typed in by {name}',
+  },
   deletedUser: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.deletedUser',
     defaultMessage: 'A deleted user',
