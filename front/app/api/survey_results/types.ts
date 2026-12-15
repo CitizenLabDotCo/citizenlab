@@ -93,8 +93,6 @@ export interface MatrixLinearScaleAnswer {
 }
 
 export type MatrixLinearScaleResult = {
-  // The statement's id, which conditions name; only when the survey has logic.
-  id?: string;
   question: Multiloc;
   questionResponseCount: number;
   answers: MatrixLinearScaleAnswer[];
