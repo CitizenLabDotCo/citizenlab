@@ -13039,6 +13039,11 @@
     "verified_at": "2026-12-14T18:03:23.573958Z",
     "verified_by": "Luuc"
   },
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T21:00:52.592276Z",
+    "verified_by": "Luuc"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": {
     "state": "verified",
     "verified_at": "2026-07-20T21:19:29.190865Z",
@@ -13299,6 +13304,11 @@
     "verified_at": "2026-12-14T18:03:23.573958Z",
     "verified_by": "Luuc"
   },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesPdfDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T21:00:52.592276Z",
+    "verified_by": "Luuc"
+  },
   "app.containers.Admin.projects.project.insights.exportAllResponsesXlsx": {
     "state": "verified",
     "verified_at": "2026-12-14T18:03:23.573958Z",
@@ -13307,6 +13317,11 @@
   "app.containers.Admin.projects.project.insights.exportAllResponsesXlsxDescription": {
     "state": "verified",
     "verified_at": "2026-12-14T18:03:23.573958Z",
+    "verified_by": "Luuc"
+  },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesXlsxDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T21:00:52.592276Z",
     "verified_by": "Luuc"
   },
   "app.containers.Admin.projects.project.insights.exportButton": {
