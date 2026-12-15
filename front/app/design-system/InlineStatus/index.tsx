@@ -7,7 +7,7 @@ import '../tokens.css';
 
 type Props = {
   message: string;
-  // The one thing to do about it, such as Try again or Undo.
+  // The one thing to do about it, such as Try again.
   action?: { label: string; onPress: () => void };
 };
 
