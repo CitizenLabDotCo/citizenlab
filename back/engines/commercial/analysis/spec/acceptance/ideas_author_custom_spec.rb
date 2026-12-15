@@ -123,6 +123,17 @@ resource 'Ideas' do
       expect(attributes[:total]).to eq 0
     end
 
+    example 'Leave out the demographic counts for a moderator of another project, also with an author filter', document: false do
+      header_token_for create(:project_moderator, projects: [other_project])
+
+      do_request(projects: project_ids, gender_param => ['female'], "author_custom_#{birthyear.id}_from" => '1900')
+
+      assert_status 200
+      attributes = json_response_body.dig(:data, :attributes)
+      expect(attributes).not_to have_key(:author_custom_field_answers)
+      expect(attributes[:total]).to eq 0
+    end
+
     example 'Leave out the demographic counts when they would include inputs of other projects', document: false do
       header_token_for moderator
 

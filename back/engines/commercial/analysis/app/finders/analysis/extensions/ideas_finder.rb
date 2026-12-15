@@ -36,10 +36,13 @@ module Analysis
         end
       end
 
-      # Matched as the AI analysis matches them (Analysis::InputsFinder), with
-      # two differences: nil ("No answer") is combined with the other values
-      # as "or", and a domicile option is read through CustomFieldOption#answer_key,
-      # which also finds the "Somewhere else" answers.
+      # Matched with the AI analysis's matching code (AnswerableFilter), as
+      # Analysis::InputsFinder does, but not identically: nil ("No answer") is
+      # combined with the other values as "or"; a domicile option is read
+      # through CustomFieldOption#answer_key, which also finds the "Somewhere
+      # else" answers; exact number values are only read for the year of birth;
+      # and values this finder can't apply set no filter instead of raising
+      # (see author_custom_filters).
       def authors_answering(field, predicate, value)
         authors = ::AnswerableFilter.new(field, ::User.all)
         return predicate == 'from' ? authors.gteq(value) : authors.lteq(value) if predicate
@@ -66,6 +69,7 @@ module Analysis
           next if !match
 
           field_id, predicate = match.captures
+          field_id = field_id.downcase # Ids are stored in lower case.
           value = predicate ? count_bound(value) : author_answer_values(value)
           [field_id, predicate, value] if !value.nil?
         end
@@ -90,8 +94,15 @@ module Analysis
         return AUTHOR_RANGE_INPUT_TYPES.include?(field.input_type) if predicate
         return false if AUTHOR_ANSWER_INPUT_TYPES.exclude?(field.input_type)
 
-        # A number answer is compared as an integer, so other values would fail.
-        field.input_type != 'number' || value.compact.all? { |answer| answer.match?(/\A-?\d+\z/) }
+        return true if field.input_type != 'number'
+
+        # Exact number answers are compared as integers, which fails on any
+        # stored decimal answer. Only the year of birth is integer-only, so
+        # other number fields only take "No answer" and the _from / _to bounds.
+        answers = value.compact
+        return true if answers.empty?
+
+        field.code == 'birthyear' && answers.all? { |answer| answer.match?(/\A-?\d+\z/) }
       end
     end
   end

@@ -68,6 +68,7 @@ describe IdeasFinder do
         ->(t) { { "author_custom_#{t.birthyear.id}_from" => '1980', "author_custom_#{t.birthyear.id}_to" => '2000' } } | %i[by_woman by_man]
         ->(t) { { "author_custom_#{t.birthyear.id}" => [''] } }                                   | %i[by_no_answers]
         ->(t) { { "author_custom_#{t.birthyear.id}" => ['2000'] } }                               | %i[by_man]
+        ->(t) { { "author_custom_#{t.gender.id.upcase}" => ['female'] } }                         | %i[by_woman]
         ->(t) { { "author_custom_#{t.gender.id}" => ['female'], "author_custom_#{t.birthyear.id}_from" => 1990 } } | %i[]
       end
 
@@ -100,6 +101,29 @@ describe IdeasFinder do
         it 'lists every input' do
           expect(find(params.call(self))).to match_array(ideas(:by_woman, :by_man, :by_no_answers, :anonymous))
         end
+      end
+    end
+
+    describe 'a number field other than the year of birth' do
+      let_it_be(:household) { create(:custom_field_number, key: 'household') }
+      let_it_be(:by_decimal_answer) do
+        author = create(:user, custom_field_answers: [build(:custom_field_answer, custom_field: household, value: 2.5)])
+        create(:idea, project:, author:)
+      end
+
+      it 'ignores exact values, as they are compared as integers and a decimal answer would fail' do
+        records = find("author_custom_#{household.id}" => ['2'])
+
+        expect(records.to_a).to match_array(ideas(:by_woman, :by_man, :by_no_answers, :anonymous, :by_decimal_answer))
+      end
+
+      it 'filters on bounds and on "No answer"' do
+        expect(find("author_custom_#{household.id}_from" => '2').to_a).to eq [by_decimal_answer]
+        expect(find("author_custom_#{household.id}" => ['']).to_a).to match_array(ideas(:by_woman, :by_man, :by_no_answers))
+      end
+
+      it 'still filters the year of birth on exact values' do
+        expect(find("author_custom_#{birthyear.id}" => ['2000']).to_a).to eq [by_man]
       end
     end
 
