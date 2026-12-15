@@ -48,7 +48,7 @@ import styles from './Insights.module.css';
 import messages from './messages';
 import MethodSpecificInsights from './methodSpecific/MethodSpecificInsights';
 import SurveyActions from './methodSpecific/nativeSurvey/SurveyActions';
-import PollExportAction from './methodSpecific/poll/PollExportAction';
+import usePollResponsesExport from './methodSpecific/poll/usePollResponsesExport';
 import ParticipantsTimeline from './ParticipantsTimeline';
 import ParticipationMetrics from './participationMetrics/ParticipationMetrics';
 import InsightsPdfContent from './pdf/InsightsPdfContent';
@@ -101,6 +101,7 @@ const InsightsContent = () => {
   const { formatMessage } = useIntl();
   const [dropdownOpened, setDropdownOpened] = useState(false);
   useRefreshParticipationData(phaseId, redesigned);
+  const pollResponsesExport = usePollResponsesExport(phase?.data);
 
   const {
     downloadPdf,
@@ -224,6 +225,7 @@ const InsightsContent = () => {
   }
 
   const isNativeSurvey = participationMethod === 'native_survey';
+  const isPoll = participationMethod === 'poll';
   const showInputResponseExport =
     !!participationMethod &&
     INPUT_RESPONSE_EXPORT_METHODS.includes(participationMethod);
@@ -378,15 +380,12 @@ const InsightsContent = () => {
           isPending={isCreatingAnalysis}
         />
       )}
-      {participationMethod === 'poll' && (
-        <PollExportAction phase={phase.data} />
-      )}
       <MenuTrigger>
         <Disclosure
           header="button"
           title={formatMessage(messages.exportButton)}
           actionIcon="download-16"
-          isPending={isDownloading}
+          isPending={isDownloading || pollResponsesExport.isExporting}
           isDisabled={!allComponentsReady && !isDownloading}
         />
         <Menu aria-label={formatMessage(messages.exportButton)}>
@@ -417,7 +416,7 @@ const InsightsContent = () => {
               {formatMessage(messages.exportResultsSummaryWord)}
             </MenuItem>
           </MenuSection>
-          {showInputResponseExport && (
+          {(showInputResponseExport || isPoll) && (
             <>
               <MenuSeparator />
               <MenuSection
@@ -425,22 +424,28 @@ const InsightsContent = () => {
               >
                 <MenuItem
                   icon="download-16"
-                  onAction={inputResponseExport.openXlsxExportModal}
+                  onAction={
+                    isPoll
+                      ? pollResponsesExport.exportResponses
+                      : inputResponseExport.openXlsxExportModal
+                  }
                   description={formatMessage(
                     messages.exportAllResponsesXlsxDescription
                   )}
                 >
                   {formatMessage(messages.exportAllResponsesXlsx)}
                 </MenuItem>
-                <MenuItem
-                  icon="download-16"
-                  onAction={inputResponseExport.openPdfExportModal}
-                  description={formatMessage(
-                    messages.exportAllResponsesPdfDescription
-                  )}
-                >
-                  {formatMessage(messages.exportAllResponsesPdf)}
-                </MenuItem>
+                {showInputResponseExport && (
+                  <MenuItem
+                    icon="download-16"
+                    onAction={inputResponseExport.openPdfExportModal}
+                    description={formatMessage(
+                      messages.exportAllResponsesPdfDescription
+                    )}
+                  >
+                    {formatMessage(messages.exportAllResponsesPdf)}
+                  </MenuItem>
+                )}
               </MenuSection>
             </>
           )}
