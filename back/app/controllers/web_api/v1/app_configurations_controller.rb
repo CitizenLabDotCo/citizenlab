@@ -10,7 +10,7 @@ class WebApi::V1::AppConfigurationsController < ApplicationController
   def update
     # This admin sees these features as on whatever the tenant says, so a change based on
     # what they see could silently switch the feature off for everyone else.
-    overridden = config_params.fetch(:settings, {}).keys & Current.early_access_overrides.to_a
+    overridden = settings_params.keys & Current.early_access_overrides.to_a
     if overridden.any?
       app_configuration.errors.add(:settings, 'early_access_override', value: overridden)
       render json: { errors: app_configuration.errors.details }, status: :unprocessable_entity
@@ -20,7 +20,7 @@ class WebApi::V1::AppConfigurationsController < ApplicationController
     # Checked before update_configuration!, which already deletes the logo and favicon
     # files when asked to.
     settings = app_configuration.settings
-    changed = SettingsService.new.changed_settings(settings, settings.deep_merge(config_params.fetch(:settings, {}).to_h))
+    changed = SettingsService.new.changed_settings(settings, settings.deep_merge(settings_params))
     forbidden = policy(app_configuration).forbidden_settings(changed)
     if forbidden.any?
       app_configuration.errors.add(:settings, 'not_permitted', value: forbidden)
@@ -57,6 +57,12 @@ class WebApi::V1::AppConfigurationsController < ApplicationController
 
   def app_configuration
     @app_configuration ||= authorize AppConfiguration.instance
+  end
+
+  # Not config_params.fetch(:settings, {}): the default comes back as unpermitted
+  # parameters, so a request without settings (e.g. only a favicon) would raise.
+  def settings_params
+    @settings_params ||= config_params[:settings].to_h
   end
 
   def config_params

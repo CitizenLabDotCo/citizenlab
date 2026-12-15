@@ -257,4 +257,25 @@ resource 'AppConfigurations' do
       end
     end
   end
+
+  # Declares only the image parameters, so the request carries no settings at all.
+  patch 'web_api/v1/app_configuration' do
+    with_options scope: :app_configuration do
+      parameter :logo, 'Base64 encoded logo'
+      parameter :favicon, 'Base64 encoded favicon'
+    end
+
+    describe 'uploading a single image' do
+      where(image: %w[favicon logo])
+
+      with_them do
+        example 'An admin uploads only this image', document: false do
+          do_request(app_configuration: { image => png_image_as_base64("#{image}.png") })
+
+          assert_status 200
+          expect(AppConfiguration.instance.reload.public_send(:"#{image}_url")).to be_present
+        end
+      end
+    end
+  end
 end
