@@ -27,6 +27,7 @@ import '../tokens.css';
 export { MenuTrigger, SubmenuTrigger } from 'react-aria-components';
 export { default as MenuItem } from './MenuItem';
 export { default as MenuSeparator } from './MenuSeparator';
+export { default as SubmenuDialog } from './SubmenuDialog';
 
 type MenuProps = {
   // MenuItem, MenuSeparator and SubmenuTrigger.

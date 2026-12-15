@@ -3,8 +3,9 @@ import React from 'react';
 import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
 import Button from '../Button';
+import NumberField from '../NumberField';
 
-import Menu, { MenuItem, MenuTrigger } from '.';
+import Menu, { MenuItem, MenuTrigger, SubmenuDialog, SubmenuTrigger } from '.';
 
 describe('MenuItem with a disabled reason', () => {
   it('ignores its action and keeps the menu open', async () => {
@@ -77,5 +78,39 @@ describe('Menu with a search field', () => {
     expect(
       screen.queryByRole('menuitem', { name: 'Cycling' })
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('SubmenuDialog', () => {
+  it('opens its fields beside the item, and keeps the menu open while typing', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    render(
+      <MenuTrigger>
+        <Button hasMenu>Filter</Button>
+        <Menu aria-label="Filter">
+          <SubmenuTrigger>
+            <MenuItem id="reactions">Number of reactions</MenuItem>
+            <SubmenuDialog aria-label="Number of reactions">
+              <NumberField label="Number" hideStepButtons onChange={onChange} />
+            </SubmenuDialog>
+          </SubmenuTrigger>
+        </Menu>
+      </MenuTrigger>
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Filter' }));
+    const item = screen.getByRole('menuitem', { name: 'Number of reactions' });
+    expect(item).toHaveAttribute('aria-haspopup');
+
+    await user.click(item);
+    await user.type(screen.getByRole('textbox', { name: 'Number' }), '4');
+    await user.keyboard('{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith(4);
+    expect(
+      screen.getByRole('dialog', { name: 'Number of reactions' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('menu', { name: 'Filter' })).toBeInTheDocument();
   });
 });

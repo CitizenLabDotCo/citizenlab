@@ -3,9 +3,18 @@ import React from 'react';
 import { Menu as AriaMenu } from 'react-aria-components';
 
 import Button from '../Button';
+import { ListBoxOption } from '../ListBox';
+import NumberField from '../NumberField';
+import Select from '../Select';
 import surfaces from '../surfaces.module.css';
 
-import Menu, { MenuItem, MenuSeparator, MenuTrigger, SubmenuTrigger } from '.';
+import Menu, {
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  SubmenuDialog,
+  SubmenuTrigger,
+} from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -86,6 +95,34 @@ export const WithSubmenu: Story = {
         <MenuItem icon="x-16" variant="danger">
           Clear filters
         </MenuItem>
+      </Menu>
+    </MenuTrigger>
+  ),
+};
+
+// A submenu of fields instead of items, as the number filters of a list.
+export const WithSubmenuDialog: Story = {
+  args: { children: null },
+  render: () => (
+    <MenuTrigger defaultOpen>
+      <Button hasMenu icon="funnel-16">
+        Filter
+      </Button>
+      <Menu aria-label="Filter" width={220}>
+        <SubmenuTrigger>
+          <MenuItem icon="circle-dashed-1-16">Status</MenuItem>
+          <Facet />
+        </SubmenuTrigger>
+        <SubmenuTrigger>
+          <MenuItem icon="thumbs-up-16">Number of reactions</MenuItem>
+          <SubmenuDialog aria-label="Number of reactions">
+            <Select label="Show ideas" size={32}>
+              <ListBoxOption id="above">Above</ListBoxOption>
+              <ListBoxOption id="below">Below</ListBoxOption>
+            </Select>
+            <NumberField label="Number" size={32} hideStepButtons />
+          </SubmenuDialog>
+        </SubmenuTrigger>
       </Menu>
     </MenuTrigger>
   ),

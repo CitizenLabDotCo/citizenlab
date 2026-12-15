@@ -88,6 +88,16 @@
   white-space: nowrap;
 }
 
+/* A submenu of fields, such as a select and a number. */
+.dialog {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+  padding: var(--gv-space-8);
+  outline: none;
+}
+
 .empty {
   composes: ui from '../typography.module.css';
   margin: 0;
