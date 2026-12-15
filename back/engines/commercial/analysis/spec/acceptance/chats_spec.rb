@@ -102,8 +102,9 @@ resource 'Chats' do
   delete 'web_api/v1/chats/:id' do
     let(:chat) { create(:analysis_chat, phase:, user: moderator) }
     let(:id) { chat.id }
+    let(:file) { create(:global_file, uploader: chat.user) }
 
-    before { ask(chat) }
+    before { ask(chat).update!(attached_files: [file]) }
 
     example 'Delete a chat' do
       expect { do_request }
@@ -113,6 +114,7 @@ resource 'Chats' do
 
       assert_status 200
       expect(Analysis::Chat.find_by(id: chat.id)).to be_nil
+      expect(Files::File.exists?(file.id)).to be false
     end
 
     context 'when the chat is someone else\'s' do
