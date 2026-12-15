@@ -28,6 +28,7 @@ const combine = (
     assignee_id,
     channel,
     likely_spam,
+    author_custom_field_answers,
   } = counts.data.attributes;
   const byAssignee = assignee_id && {
     ...assignee_id,
@@ -41,6 +42,7 @@ const combine = (
     byAutoTag: auto_tag_id,
     byAssignee,
     byChannel: channel,
+    byAuthorAnswer: author_custom_field_answers,
     awaiting: awaiting.data.attributes.total,
     contentWarnings: warnings?.data.attributes.total,
     likelySpam: likely_spam,

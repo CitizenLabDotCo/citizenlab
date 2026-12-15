@@ -21,6 +21,7 @@ const counts: PhaseCounts = {
   byAutoTag: undefined,
   byAssignee: undefined,
   byChannel: undefined,
+  byAuthorAnswer: undefined,
   awaiting: 3,
   replied: 1,
   newInputs: 4,
@@ -36,6 +37,8 @@ const NO_FILTERS = {
   topics: [],
   autoTags: [],
   channels: [],
+  gender: [],
+  domicile: [],
   ids: [],
 };
 
@@ -78,6 +81,9 @@ describe('useStatPresets', () => {
     { inputDate: 'last_30_days' as const },
     { reactions: { comparison: 'above' as const, count: 5 } },
     { comments: { comparison: 'below' as const, count: 3 } },
+    { gender: ['female'] },
+    { domicile: ['outside'] },
+    { birthyear: { from: 1960 } },
   ])('is not the only filter beside %o', (extra) => {
     expect(
       isOnlyFilter(

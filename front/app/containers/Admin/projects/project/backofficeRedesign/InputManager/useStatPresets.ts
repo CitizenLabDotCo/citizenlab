@@ -45,6 +45,9 @@ export const isOnlyFilter = (filters: ManagerFilters, filter: PresetFilter) =>
   !filters.inputDate &&
   !filters.reactions &&
   !filters.comments &&
+  filters.gender.length === 0 &&
+  filters.domicile.length === 0 &&
+  !filters.birthyear &&
   filters.ids.length === 0;
 
 interface Props {

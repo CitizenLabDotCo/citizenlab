@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 
 import {
+  IdeaAuthorParameters,
   IdeaChannel,
   ideaSortValues,
   IIdeaQueryParameters,
@@ -10,6 +11,12 @@ import {
 import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { useSearch } from 'utils/router';
 
+import {
+  AuthorFilters,
+  authorParams,
+  birthyearRangeParams,
+  parseBirthyearRange,
+} from './authorFilters';
 import { isChannel } from './channels';
 import {
   countFilterParams,
@@ -23,6 +30,7 @@ import {
   publishedSince,
 } from './inputDate';
 import { recentSince } from './recent';
+import useAuthorFields from './useAuthorFields';
 import useSelectedIdea from './useSelectedIdea';
 
 export type ReplyFilter = 'awaiting' | 'replied';
@@ -34,7 +42,7 @@ export const isReplyFilter = (value: unknown): value is ReplyFilter =>
 const isRecentFilter = (value: unknown): value is RecentFilter =>
   value === 'ideas' || value === 'comments';
 
-export interface ManagerFilters {
+export interface ManagerFilters extends AuthorFilters {
   statuses: string[];
   assignees: string[];
   topics: string[];
@@ -60,6 +68,8 @@ export type SetFilters = (
   options?: { replace?: boolean }
 ) => void;
 
+type ListParameters = IIdeaQueryParameters<string[]> & IdeaAuthorParameters;
+
 export const DEFAULT_SORT: Sort = 'new';
 export const ALL_PHASES = 'all';
 
@@ -79,6 +89,10 @@ const NO_REPLACED_FILTERS = {
   reactions_below: undefined,
   comments_above: undefined,
   comments_below: undefined,
+  gender: undefined,
+  domicile: undefined,
+  birthyear_from: undefined,
+  birthyear_to: undefined,
   phase: undefined,
   ids: undefined,
 };
@@ -118,6 +132,12 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         search.reactions_below
       ),
       comments: parseCountFilter(search.comments_above, search.comments_below),
+      gender: list(search.gender),
+      domicile: list(search.domicile),
+      birthyear: parseBirthyearRange(
+        search.birthyear_from,
+        search.birthyear_to
+      ),
       phase: search.phase === ALL_PHASES ? undefined : search.phase || phaseId,
       ids: list(search.ids),
     }),
@@ -129,8 +149,12 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
     ideaSortValues.find((value) => value === search.sort) ?? defaultSort;
   const searchTerm = search.search;
   const { selectedIdeaId, setSelectedIdeaId } = useSelectedIdea();
+  const authorFields = useAuthorFields();
+  const genderId = authorFields.gender?.id;
+  const domicileId = authorFields.domicile?.id;
+  const birthyearId = authorFields.birthyear?.id;
 
-  const queryParameters: IIdeaQueryParameters<string[]> = useMemo(() => {
+  const queryParameters: ListParameters = useMemo(() => {
     const reactions = countRange(filters.reactions);
     const comments = countRange(filters.comments);
 
@@ -152,12 +176,16 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       reactions_to: reactions.to,
       comments_from: comments.from,
       comments_to: comments.to,
+      ...authorParams(
+        { gender: genderId, domicile: domicileId, birthyear: birthyearId },
+        filters
+      ),
       phase: filters.phase,
       ideas: filters.ids.length > 0 ? filters.ids : undefined,
       search: searchTerm,
       sort,
     };
-  }, [filters, searchTerm, sort]);
+  }, [filters, searchTerm, sort, genderId, domicileId, birthyearId]);
 
   const setFilters: SetFilters = useCallback(
     (changes, { replace = false } = {}) => {
@@ -200,6 +228,15 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         const { above, below } = countFilterParams(changes.comments);
         updates.comments_above = above;
         updates.comments_below = below;
+      }
+      if ('gender' in changes) updates.gender = joined(changes.gender ?? []);
+      if ('domicile' in changes) {
+        updates.domicile = joined(changes.domicile ?? []);
+      }
+      if ('birthyear' in changes) {
+        const { from, to } = birthyearRangeParams(changes.birthyear);
+        updates.birthyear_from = from;
+        updates.birthyear_to = to;
       }
       if ('ids' in changes) updates.ids = joined(changes.ids ?? []);
       if ('phase' in changes) {

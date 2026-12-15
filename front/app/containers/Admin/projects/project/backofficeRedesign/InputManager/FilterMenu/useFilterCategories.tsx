@@ -27,6 +27,7 @@ import { PhaseCounts } from '../usePhaseCounts';
 import usePickerOptions from '../usePickerOptions';
 import { toggled } from '../utils';
 
+import useAuthorCategories from './useAuthorCategories';
 import useAutoTagsCategory from './useAutoTagsCategory';
 import useChannelCategory from './useChannelCategory';
 import useCountCategory from './useCountCategory';
@@ -46,6 +47,9 @@ export type FilterCategoryKey =
   | 'cause'
   | 'agreement'
   | 'flags'
+  | 'gender'
+  | 'domicile'
+  | 'birthyear'
   | 'inputDate'
   | 'reactions'
   | 'comments';
@@ -122,6 +126,12 @@ const useFilterCategories = ({
     setFilters,
     contentWarningsCount: counts?.contentWarnings,
     likelySpamCount: counts?.likelySpam,
+  });
+  const authorCategories = useAuthorCategories({
+    projectId,
+    filters,
+    setFilters,
+    counts: counts?.byAuthorAnswer,
   });
   const inputDateCategory = useInputDateCategory({
     selected: filters.inputDate,
@@ -234,6 +244,7 @@ const useFilterCategories = ({
     // In the menu, under Tags, beside the project's tags.
     autoTagsCategory,
     ...(flagsCategory ? [{ ...flagsCategory, isSecondary: true }] : []),
+    ...authorCategories.map((category) => ({ ...category, isSecondary: true })),
     { ...inputDateCategory, isSecondary: true },
     { ...reactionsCategory, isSecondary: true },
     { ...commentsCategory, isSecondary: true },

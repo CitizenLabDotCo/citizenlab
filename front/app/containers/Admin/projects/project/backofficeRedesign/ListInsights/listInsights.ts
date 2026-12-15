@@ -50,6 +50,9 @@ export const hasListFilters = (
   !!filters.inputDate ||
   !!filters.reactions ||
   !!filters.comments ||
+  filters.gender.length > 0 ||
+  filters.domicile.length > 0 ||
+  !!filters.birthyear ||
   filters.ids.length > 0 ||
   filters.phase !== phaseId;
 

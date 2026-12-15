@@ -545,6 +545,12 @@ const phasesSearchSchema = yup.object({
   reactions_below: yup.number().integer().min(1).optional(),
   comments_above: yup.number().integer().min(0).optional(),
   comments_below: yup.number().integer().min(1).optional(),
+  // Comma-separated option keys of the author's gender and place of residence.
+  gender: yup.string().optional(),
+  domicile: yup.string().optional(),
+  // The authors born in these years, both included.
+  birthyear_from: yup.number().integer().optional(),
+  birthyear_to: yup.number().integer().optional(),
   phase: yup.string().optional(),
   // Comma-separated input ids: the inputs an AI answer cites.
   ids: yup.string().optional(),

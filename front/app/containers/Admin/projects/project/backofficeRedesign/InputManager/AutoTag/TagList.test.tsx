@@ -30,6 +30,8 @@ const filters: ManagerFilters = {
   topics: [],
   autoTags: [],
   channels: [],
+  gender: [],
+  domicile: [],
   ids: [],
 };
 

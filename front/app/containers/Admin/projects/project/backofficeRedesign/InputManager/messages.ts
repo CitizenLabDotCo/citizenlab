@@ -235,6 +235,34 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterPhase',
     defaultMessage: 'Phase',
   },
+  filterGender: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterGender',
+    defaultMessage: 'Gender',
+  },
+  filterDomicile: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterDomicile',
+    defaultMessage: 'Place of residence',
+  },
+  filterBirthyear: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterBirthyear',
+    defaultMessage: 'Year of birth',
+  },
+  birthyearFrom: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.birthyearFrom',
+    defaultMessage: 'From',
+  },
+  birthyearTo: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.birthyearTo',
+    defaultMessage: 'To',
+  },
+  anyBirthyear: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.anyBirthyear',
+    defaultMessage: 'Any',
+  },
+  birthyearRange: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.birthyearRange',
+    defaultMessage: '{from} to {to}',
+  },
   filterInputDate: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterInputDate',
     defaultMessage: 'Input date',

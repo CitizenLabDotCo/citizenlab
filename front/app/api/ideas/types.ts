@@ -342,6 +342,21 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   survey_responses?: boolean;
 }
 
+/**
+ * Filters on the author's answer to a registration field, keyed
+ * `author_custom_<field id>`: option keys (`null` for no answer), or
+ * `_from` / `_to` bounds for a number. Moderators only: anyone else gets an
+ * empty list. Kept apart from IIdeaQueryParameters, as an index signature
+ * there would stop other parameter types from fitting it.
+ */
+export type IdeaAuthorParameters = {
+  [key: `author_custom_${string}`]:
+    | string
+    | number
+    | (string | null)[]
+    | undefined;
+};
+
 export interface IIdeaApprovals {
   data: {
     type: 'idea_approvals';

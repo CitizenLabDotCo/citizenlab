@@ -2,6 +2,7 @@ import React from 'react';
 
 import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
+import BirthyearFilterForm from './BirthyearFilterForm';
 import CountFilterForm from './CountFilterForm';
 import { FilterCategory } from './useFilterCategories';
 
@@ -138,6 +139,61 @@ describe('FilterMenu', () => {
       screen.getByRole('dialog', { name: 'Number of comments' })
     ).toBeInTheDocument();
     expect(screen.getByRole('menu', { name: 'Filter' })).toBeInTheDocument();
+  });
+});
+
+describe('BirthyearFilterForm', () => {
+  it('picks a range in the menu, which stays open', async () => {
+    const onChange = jest.fn();
+    const user = await openFilter([
+      category({
+        key: 'birthyear',
+        label: 'Year of birth',
+        icon: 'user-16',
+        isSecondary: true,
+        content: <BirthyearFilterForm range={undefined} onChange={onChange} />,
+      }),
+    ]);
+
+    await user.click(screen.getByRole('menuitem', { name: 'Year of birth' }));
+    await user.click(screen.getByRole('button', { name: /From/ }));
+    await user.click(screen.getByRole('option', { name: '1960' }));
+
+    expect(onChange).toHaveBeenLastCalledWith({ from: 1960, to: undefined });
+    expect(
+      screen.getByRole('dialog', { name: 'Year of birth' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('menu', { name: 'Filter' })).toBeInTheDocument();
+  });
+
+  it('never lets the range end before it starts', async () => {
+    const user = userEvent.setup();
+    render(
+      <BirthyearFilterForm
+        range={{ from: 1960, to: 1980 }}
+        onChange={jest.fn()}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /To/ }));
+    const years = screen
+      .getAllByRole('option')
+      .map((option) => option.textContent);
+
+    expect(years[0]).toBe('Any');
+    expect(years).toContain('1960');
+    expect(years).not.toContain('1959');
+  });
+
+  it('clears the filter when both bounds are Any', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    render(<BirthyearFilterForm range={{ from: 1960 }} onChange={onChange} />);
+
+    await user.click(screen.getByRole('button', { name: /From/ }));
+    await user.click(screen.getByRole('option', { name: 'Any' }));
+
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
   });
 });
 

@@ -34,6 +34,16 @@ export interface IIdeasFilterCounts {
       likely_spam?: number;
       /** The comments posted since `commented_after`, when it is set. */
       new_comments?: number;
+      /**
+       * Inputs per answer of their author to the gender and domicile
+       * registration fields, by field id and option key; `_blank` is no
+       * answer. Only sent to moderators of every counted input.
+       */
+      author_custom_field_answers?: {
+        [fieldId: string]: {
+          [optionKey: string]: number;
+        };
+      };
       custom_field_answers?: {
         [fieldId: string]: {
           [optionKey: string]: number;

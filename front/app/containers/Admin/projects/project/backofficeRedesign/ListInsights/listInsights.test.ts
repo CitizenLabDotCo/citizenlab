@@ -15,6 +15,8 @@ const NO_FILTERS: ManagerFilters = {
   topics: [],
   autoTags: [],
   channels: [],
+  gender: [],
+  domicile: [],
   phase: 'phase-1',
   ids: [],
 };
@@ -86,6 +88,9 @@ describe('hasListFilters', () => {
       { comments: { comparison: 'below', count: 2 } },
       undefined,
     ],
+    ['a gender', { gender: ['female'] }, undefined],
+    ['a place of residence', { domicile: ['outside'] }, undefined],
+    ['a year of birth', { birthyear: { to: 1980 } }, undefined],
     ['all phases', { phase: undefined }, undefined],
     ['a search', {}, 'bench'],
   ])('is true for %s', (_name, filters, searchTerm) => {
