@@ -17,6 +17,7 @@ module AdminApi
 
       {
         fields_last_updated_at: form.fields_last_updated_at.utc.iso8601,
+        accepting_submissions: @phase.submission_enabled,
         questions: questions.map { |question| question_hash(question) }
       }
     end

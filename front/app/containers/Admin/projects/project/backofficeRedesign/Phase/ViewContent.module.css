@@ -22,3 +22,10 @@
   flex-grow: 1;
   height: auto;
 }
+
+.sideActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-10);
+  padding: var(--gv-space-18);
+}

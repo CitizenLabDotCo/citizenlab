@@ -5849,6 +5849,26 @@
     "verified_at": "2026-03-18T11:50:36.653533Z",
     "verified_by": "Admin"
   },
+  "app.components.formBuilder.logicModal.number": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:19:18.264073Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.formBuilder.logicModal.operator": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:19:18.264073Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.formBuilder.logicModal.pageTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:19:18.264073Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.formBuilder.logicModal.question": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:19:18.264073Z",
+    "verified_by": "Adrien"
+  },
   "app.components.formBuilder.logicNoAnswer2": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.653533Z",
