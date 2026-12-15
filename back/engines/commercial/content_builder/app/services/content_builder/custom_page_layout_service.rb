@@ -30,6 +30,22 @@ module ContentBuilder
     EVENTS_ID = 'CUSTOM_PAGE_EVENTS'
     BOTTOM_INFO_ID = 'CUSTOM_PAGE_BOTTOM_INFO'
 
+    # The `type` a custom page's ROOT node carries.
+    ROOT_TYPE = { 'resolvedName' => 'CustomPageRoot' }.freeze
+
+    # The region holding all page content; its `nodes` array is the top-level order.
+    BODY_WIDGET = 'CustomPageBody'
+
+    # The fixed regions: every custom page has exactly one of each, and the builder never lets an
+    # admin add, move or delete them. The title and banner are not part of it: they are body
+    # content an admin can move.
+    SCAFFOLD_WIDGETS = ['CustomPageRoot', BODY_WIDGET].freeze
+
+    # Whether a node is part of the fixed scaffold; nil (an id absent from the graph) is not.
+    def self.scaffold?(node)
+      !node.nil? && SCAFFOLD_WIDGETS.include?(Craftjs::Query.resolved_name(node))
+    end
+
     # Namespace for the banner image's code (see #banner_image). Arbitrary, but must not change:
     # a different namespace derives a different code for every page and copies every image again.
     BANNER_IMAGE_NAMESPACE = '3f1c7b2e-6a4d-4e8b-9c5f-2d7a8e1b4c60'

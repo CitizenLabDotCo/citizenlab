@@ -3,18 +3,19 @@
 module ContentBuilder
   module Craftjs
     # The widget conventions enforced by Validator: linkedNodes 'slots', prop 'enums',
-    # and which props are 'multilocs'. 'slots' are declared in visual (left-to-right)
+    # which props are 'multilocs', and which must be 'lists' (the front end reads them with
+    # no default, so a missing one crashes the page). 'slots' are declared in visual (left-to-right)
     # order — Query relies on this because jsonb does not preserve key order.
     #
-    # The LLM-facing documentation of these widgets lives in McpServer::LayoutWidgets;
-    # a spec there keeps the two in sync. The rules live here so consumers outside the
-    # mcp_server engine can use them.
+    # The LLM-facing documentation of these widgets lives in McpServer::LayoutWidgets (project
+    # pages) and McpServer::CustomPageWidgets; specs there keep the docs in sync. The rules live
+    # here so consumers outside the mcp_server engine can use them.
     #
     # The allowlist covers the project page and custom page toolboxes, both page scaffolds,
-    # and node types found in existing graphs. ExtraSurveysWidget and PageLink sit behind
-    # feature flags, but those gate rendering or the FE toolbox, never whether a stored graph
-    # may hold the node. The '' enum entries exist because the FE writes empty strings as
-    # prop defaults.
+    # and node types found in existing graphs. ExtraSurveysWidget, PageLink, the themed widgets
+    # and most custom page widgets sit behind feature flags. Those gate rendering, the FE toolbox
+    # or creating one through MCP, never whether a stored graph may hold the node. The ''
+    # enum entries exist because the FE writes empty strings as prop defaults.
     module WidgetSpecs
       # Node types kept only for graphs that already contain them: editable and
       # deletable in place, but never newly created.
@@ -28,6 +29,13 @@ module ContentBuilder
         ProjectsByFilter Spotlight Selection CustomPages Published OpenToParticipation FinishedOrArchived
         FollowedItems Areas CommunityMonitorCTA CallToAction VideoEmbed
         CustomPageRoot CustomPageBanner CustomPageTitle CustomPageBody
+      ].freeze
+
+      # Project page widgets and scaffold that the custom page builder does not resolve, so
+      # anything validating a custom page layout works from CUSTOM_PAGE_SPECS.
+      PROJECT_PAGE_WIDGETS = %w[
+        PhasesWidget ExtraSurveysWidget EventsWidget ProjectDescriptionSection
+        ProjectPageRoot ProjectBanner ProjectTitle ProjectPageBody
       ].freeze
 
       SPECS = {
@@ -88,8 +96,8 @@ module ContentBuilder
           'multilocs' => %w[titleMultiloc descriptionMultiloc buttonTextMultiloc],
           'enums' => { 'publicationType' => %w[project folder] }
         },
-        'Selection' => { 'multilocs' => %w[titleMultiloc] },
-        'CustomPages' => { 'multilocs' => %w[titleMultiloc] },
+        'Selection' => { 'multilocs' => %w[titleMultiloc], 'lists' => %w[adminPublicationIds] },
+        'CustomPages' => { 'multilocs' => %w[titleMultiloc], 'lists' => %w[customPages] },
         'Published' => { 'multilocs' => %w[titleMultiloc] },
         'OpenToParticipation' => { 'multilocs' => %w[titleMultiloc] },
         'FinishedOrArchived' => {
@@ -118,9 +126,10 @@ module ContentBuilder
             'ctaType' => %w[customized_button no_button]
           }
         }
-      }.freeze
+      }.merge(ThemedWidgetSpecs::SPECS).freeze
 
       PROJECT_PAGE_SPECS = SPECS.except(*CUSTOM_PAGE_WIDGETS).freeze
+      CUSTOM_PAGE_SPECS = SPECS.except(*PROJECT_PAGE_WIDGETS).freeze
       # Homepage widget rules live in HomepageWidgetSpecs (keeps this module within length limits).
     end
   end

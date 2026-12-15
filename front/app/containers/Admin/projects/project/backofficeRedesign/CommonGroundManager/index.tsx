@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import Banner from 'design-system/Banner';
-import Spinner from 'design-system/Spinner';
 
 import commonGroundResultsKeys from 'api/common_ground/keys/commonGroundResultsKeys';
 import useCommonGroundResults from 'api/common_ground/useCommonGroundResults';
@@ -17,23 +16,28 @@ import { IProjectData } from 'api/projects/types';
 import useLocalize from 'hooks/useLocalize';
 
 import inputManagerMessages from 'components/admin/PostManager/CommonGroundInputManager/messages';
-import NoInputsDisplay from 'components/admin/PostManager/CommonGroundInputManager/NoInputsDisplay';
+import { UNASSIGNED } from 'components/admin/PostManager/useAssigneeOptions';
 
-import { FormattedMessage } from 'utils/cl-intl';
+import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
+import inputStatsMessages from '../InputManager/messages';
 import NoMatches from '../InputManager/NoMatches';
 import SidePanel from '../InputManager/SidePanel';
 import usePanelNavigation from '../InputManager/usePanelNavigation';
+import useSelectedIdea from '../InputManager/useSelectedIdea';
 import useSelection from '../InputManager/useSelection';
 import ImportInputsModal from '../Phase/BuildPanel/BuildFields/MethodSection/CommonGroundSection/ImportInputsModal';
 import ListLoadError from '../Phase/ListLoadError';
 import ManageLayout from '../Phase/ManageLayout';
+import ListRowsSkeleton from '../WorkspaceSkeleton/ListRowsSkeleton';
+import ManageSkeleton from '../WorkspaceSkeleton/ManageSkeleton';
 
 import AddStatementModal from './AddStatementModal';
-import styles from './CommonGroundManager.module.css';
 import EditStatementModal from './EditStatementModal';
+import EmptyList from './EmptyList';
+import messages from './messages';
 import StatementSideColumn from './StatementSideColumn';
 import StatementTable from './StatementTable';
 import StatementToolbar from './StatementToolbar';
@@ -48,11 +52,22 @@ interface Props {
 }
 
 const CommonGroundManager = ({ project, phase }: Props) => {
+  const { formatMessage } = useIntl();
   const localize = useLocalize();
   const queryClient = useQueryClient();
-  const [page, setPage] = useState(1);
+  const [agreeSort, setAgreeSort] = useState<
+    'new' | 'agree_percent' | '-agree_percent'
+  >('agree_percent');
+  const [participantFilter, setParticipantFilter] = useState(false);
+  const [warningFilter, setWarningFilter] = useState(false);
+  const [unassignedFilter, setUnassignedFilter] = useState(false);
   const [search, setSearch] = useState<string>();
-  const [previewId, setPreviewId] = useState<string | null>(null);
+  const {
+    page,
+    setPage,
+    selectedIdeaId: previewId,
+    setSelectedIdeaId: setPreviewId,
+  } = useSelectedIdea();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [importOpened, setImportOpened] = useState(false);
   const [addOpened, setAddOpened] = useState(false);
@@ -65,16 +80,32 @@ const CommonGroundManager = ({ project, phase }: Props) => {
     phase: phase.id,
     transitive: false,
   };
+  const filteredScope = {
+    ...scope,
+    search,
+    added_by_participants: participantFilter || undefined,
+    content_warnings: warningFilter || undefined,
+    assignee: unassignedFilter ? [UNASSIGNED] : undefined,
+  };
   const { category: agreementCategory, agreements } = useAgreementFilter({
     statements,
-    searched: search ? { ...scope, search } : undefined,
+    filtered:
+      search || participantFilter || warningFilter || unassignedFilter
+        ? filteredScope
+        : undefined,
     onChange: () => setPage(1),
   });
 
-  const listed = { ...scope, search, agreements };
+  const listed = { ...filteredScope, agreements };
+  const agreeSortDirection = {
+    new: undefined,
+    agree_percent: 'descending',
+    '-agree_percent': 'ascending',
+  } as const;
+
   const listParameters = {
     ...listed,
-    sort: 'new' as const,
+    sort: agreeSort,
     'page[size]': PAGE_SIZE,
   };
   const {
@@ -86,8 +117,27 @@ const CommonGroundManager = ({ project, phase }: Props) => {
     ...listParameters,
     'page[number]': page,
   });
-  const { data: allCounts } = useIdeasFilterCounts(scope);
-  const { data: listedCounts } = useIdeasFilterCounts(listed);
+  const totalQuery = useIdeasFilterCounts(scope);
+  const participantsQuery = useIdeasFilterCounts({
+    ...scope,
+    added_by_participants: true,
+  });
+  const warningsQuery = useIdeasFilterCounts({
+    ...scope,
+    content_warnings: true,
+  });
+  const listedQuery = useIdeasFilterCounts(listed);
+  // Failed until a retry is under way, so the banner goes while it loads.
+  const failedCounts = [
+    totalQuery,
+    participantsQuery,
+    warningsQuery,
+    listedQuery,
+  ].filter((query) => query.isError && !query.isFetching);
+  const totals = totalQuery.data?.data.attributes;
+  const unassigned =
+    totals?.assignee_id &&
+    totals.total - Object.values(totals.assignee_id).reduce((a, b) => a + b, 0);
   const { data: importJob } = useJobInProgressByPhase(phase.id);
 
   const { progress: importedCount, total: totalToImport } =
@@ -98,9 +148,9 @@ const CommonGroundManager = ({ project, phase }: Props) => {
   const resultsById = new Map(
     statements.map((statement) => [statement.id, statement])
   );
-  const listedTotal = listedCounts?.data.attributes.total;
+  const listedTotal = listedQuery.data?.data.attributes.total;
   const pageIdeas = ideas?.data ?? [];
-  const phaseTotal = allCounts?.data.attributes.total;
+  const phaseTotal = totals?.total;
   const lastPage = (ideas && getPageNumberFromUrl(ideas.links.last)) || 1;
   const selection = useSelection(pageIdeas, listed);
   const editingIdea = [...pageIdeas, ...selection.selectedIdeas].find(
@@ -116,7 +166,6 @@ const CommonGroundManager = ({ project, phase }: Props) => {
     lastPage,
     total: listedTotal,
     onOpen: setPreviewId,
-    onChangePage: setPage,
   });
 
   const changeSearch = (term: string | null) => {
@@ -126,6 +175,9 @@ const CommonGroundManager = ({ project, phase }: Props) => {
 
   const clearFilters = () => {
     agreementCategory.clear();
+    setParticipantFilter(false);
+    setWarningFilter(false);
+    setUnassignedFilter(false);
     changeSearch(null);
   };
 
@@ -137,100 +189,21 @@ const CommonGroundManager = ({ project, phase }: Props) => {
 
   const refreshAfterDelete = () => {
     // The current page may be gone after the delete.
-    setPage(1);
+    setPreviewId(undefined, 1);
     refreshResults();
   };
 
-  return (
-    <ManageLayout
-      side={
-        <StatementSideColumn
-          projectId={project.id}
-          stats={stats}
-          phaseTotal={phaseTotal}
-          selectedIds={selection.selectedIds}
-          onAdd={() => setAddOpened(true)}
-          onImport={() => setImportOpened(true)}
-        />
-      }
-    >
-      {isImporting && (
-        <Banner tone="info">
-          <FormattedMessage
-            {...inputManagerMessages.inputImportProgress}
-            values={{ importedCount, totalCount: totalToImport }}
-          />
-        </Banner>
-      )}
-      <StatementToolbar
-        selectedIdeas={selection.selectedIdeas}
-        listedTotal={listedTotal}
-        onEdit={setEditingId}
-        onClearSelection={selection.clear}
-        onDeleted={(ideaIds) => {
-          selection.deselect(ideaIds);
-          refreshAfterDelete();
-        }}
-        onSelectAll={selection.selectAll}
-        isSelectingAll={selection.isSelectingAll}
-        selectAllFailed={selection.selectAllFailed}
-        search={search}
-        onSearch={changeSearch}
-        agreementCategory={agreementCategory}
-        onClearFilters={clearFilters}
+  const importBanner = isImporting && (
+    <Banner tone="info">
+      <FormattedMessage
+        {...inputManagerMessages.inputImportProgress}
+        values={{ importedCount, totalCount: totalToImport }}
       />
-      <FilterChips categories={[agreementCategory]} onClearAll={clearFilters} />
+    </Banner>
+  );
 
-      {isError && <ListLoadError onRetry={() => refetch()} />}
-      {!ideas && !isError && (
-        <div className={styles.loading}>
-          <Spinner />
-        </div>
-      )}
-      {ideas && phaseTotal === 0 && (
-        <NoInputsDisplay
-          isJobInProgress={isImporting}
-          importedCount={importedCount}
-          totalInputsToBeImported={totalToImport}
-          project={project}
-          phaseId={phase.id}
-          setShowPastInputsModal={setImportOpened}
-        />
-      )}
-      {ideas && pageIdeas.length === 0 && !!phaseTotal && (
-        <NoMatches onClearFilters={clearFilters} />
-      )}
-      {pageIdeas.length > 0 && (
-        <StatementTable
-          ideas={pageIdeas}
-          showModeration={phase.attributes.submission_enabled}
-          resultsById={resultsById}
-          selectedIds={new Set(selection.selectedIds)}
-          openId={previewId}
-          dimmed={isChangingList}
-          currentPage={page}
-          lastPage={lastPage}
-          onSelectOnPage={selection.selectOnPage}
-          onOpen={setPreviewId}
-          onChangePage={setPage}
-        />
-      )}
-
-      <SidePanel
-        ideaId={previewId ?? undefined}
-        type="ProjectIdeas"
-        context={localize(phase.attributes.title_multiloc)}
-        listedPhase={phase}
-        navigation={navigation}
-        onEdit={setEditingId}
-        onDeleted={() => {
-          setPreviewId(null);
-          selection.clear();
-          refreshAfterDelete();
-        }}
-        onClose={() => setPreviewId(null)}
-        isEditing={!!editingIdea}
-      />
+  const modals = (
+    <>
       {editingIdea && (
         <EditStatementModal
           idea={editingIdea}
@@ -256,6 +229,151 @@ const CommonGroundManager = ({ project, phase }: Props) => {
           onClose={() => setImportOpened(false)}
         />
       )}
+    </>
+  );
+
+  // Wait for the counts, so the stats and the list arrive together.
+  if (phaseTotal === undefined && !totalQuery.isError && !isError) {
+    return <ManageSkeleton />;
+  }
+
+  // Nothing in the phase yet: the library drops the stats, but admins still
+  // need a way to add the first statements.
+  if (phaseTotal === 0) {
+    return (
+      <ManageLayout
+        side={
+          <StatementSideColumn
+            projectId={project.id}
+            stats={undefined}
+            filters={[]}
+            selectedIds={[]}
+            onAdd={() => setAddOpened(true)}
+            onImport={() => setImportOpened(true)}
+          />
+        }
+      >
+        {importBanner}
+        <EmptyList isLive={project.attributes.publication_status !== 'draft'} />
+        {modals}
+      </ManageLayout>
+    );
+  }
+
+  return (
+    <ManageLayout
+      side={
+        <StatementSideColumn
+          projectId={project.id}
+          stats={stats}
+          filters={[
+            {
+              label: messages.addedByParticipants,
+              value: participantsQuery.data?.data.attributes.total,
+              active: participantFilter,
+              toggle: () => {
+                setParticipantFilter(!participantFilter);
+                setPage(1);
+              },
+            },
+            {
+              label: inputStatsMessages.unassigned,
+              value: unassigned,
+              active: unassignedFilter,
+              toggle: () => {
+                setUnassignedFilter(!unassignedFilter);
+                setPage(1);
+              },
+            },
+            {
+              label: inputStatsMessages.contentWarnings,
+              value: warningsQuery.data?.data.attributes.total,
+              active: warningFilter,
+              toggle: () => {
+                setWarningFilter(!warningFilter);
+                setPage(1);
+              },
+            },
+          ]}
+          selectedIds={selection.selectedIds}
+          onAdd={() => setAddOpened(true)}
+          onImport={() => setImportOpened(true)}
+        />
+      }
+    >
+      {importBanner}
+      {failedCounts.length > 0 && (
+        <ListLoadError
+          message={formatMessage(inputStatsMessages.countsLoadFailed)}
+          onRetry={() => {
+            failedCounts.forEach((query) =>
+              query.refetch({ cancelRefetch: false })
+            );
+          }}
+        />
+      )}
+      <StatementToolbar
+        selectedIdeas={selection.selectedIdeas}
+        listedTotal={listedTotal}
+        onClearSelection={selection.clear}
+        onDeleted={(ideaIds) => {
+          selection.deselect(ideaIds);
+          refreshAfterDelete();
+        }}
+        selectAllFailed={selection.selectAllFailed}
+        search={search}
+        onSearch={changeSearch}
+        agreementCategory={agreementCategory}
+        onClearFilters={clearFilters}
+      />
+      <FilterChips categories={[agreementCategory]} onClearAll={clearFilters} />
+
+      {isError && <ListLoadError onRetry={() => refetch()} />}
+      {!ideas && !isError && <ListRowsSkeleton />}
+      {ideas && pageIdeas.length === 0 && phaseTotal !== 0 && (
+        <NoMatches onClearFilters={clearFilters} hasSearch={!!search} />
+      )}
+      {pageIdeas.length > 0 && (
+        <StatementTable
+          ideas={pageIdeas}
+          agreeSortDirection={agreeSortDirection[agreeSort]}
+          onSortByAgree={() => {
+            setAgreeSort(
+              agreeSort === 'agree_percent' ? '-agree_percent' : 'agree_percent'
+            );
+            setPage(1);
+          }}
+          showModeration={phase.attributes.submission_enabled}
+          resultsById={resultsById}
+          selectedIds={new Set(selection.selectedIds)}
+          openId={previewId ?? null}
+          dimmed={isChangingList}
+          currentPage={page}
+          lastPage={lastPage}
+          onSelectOnPage={selection.selectOnPage}
+          total={listedTotal}
+          onSelectAll={selection.selectAll}
+          onClearSelection={selection.clear}
+          onOpen={setPreviewId}
+          onChangePage={setPage}
+        />
+      )}
+
+      <SidePanel
+        ideaId={previewId ?? undefined}
+        type="ProjectIdeas"
+        context={localize(phase.attributes.title_multiloc)}
+        listedPhase={phase}
+        navigation={navigation}
+        onEdit={setEditingId}
+        onDeleted={() => {
+          selection.clear();
+          refreshAfterDelete();
+        }}
+        onClose={() => setPreviewId(undefined)}
+        isEditing={!!editingIdea}
+      />
+      {modals}
     </ManageLayout>
   );
 };

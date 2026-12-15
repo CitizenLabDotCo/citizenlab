@@ -33,6 +33,7 @@ import {
 } from 'components/ProjectPageBuilder/projectAttributeDrafts';
 import ProjectPageBuilderToolbox from 'components/ProjectPageBuilder/Toolbox';
 import ProjectPageBuilderTopBar from 'components/ProjectPageBuilder/TopBar';
+import UnsavedChangesGuard from 'components/ProjectPageBuilder/UnsavedChangesGuard';
 
 import { type TypedLinkProps } from 'utils/cl-router/Link';
 import { convertUrlToUploadFile } from 'utils/fileUtils';
@@ -183,6 +184,12 @@ const ProjectPageBuilderPage = ({
             onSave={handleSave}
             isSaving={isSaving}
             saveError={saveError}
+          />
+          <UnsavedChangesGuard
+            onSave={handleSave}
+            isSaving={isSaving}
+            hasError={hasError}
+            hasPendingState={imageUploading}
           />
           <Box
             mt={`${stylingConsts.menuHeight}px`}

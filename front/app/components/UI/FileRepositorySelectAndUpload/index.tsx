@@ -148,7 +148,7 @@ const FileRepositorySelectAndUpload = ({
       <Error fieldName="file" apiErrors={apiErrors?.file} />
 
       {variant === 'panel' ? (
-        <div className={panelStyles.list}>
+        <ul className={panelStyles.list}>
           {fileAttachments?.map((fileAttachment, index) => (
             <PanelFileAttachmentDisplay
               key={fileAttachment.id}
@@ -160,7 +160,7 @@ const FileRepositorySelectAndUpload = ({
               disabled={disabled}
             />
           ))}
-        </div>
+        </ul>
       ) : (
         <List
           key={fileAttachments?.length}

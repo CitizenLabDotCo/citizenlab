@@ -29,6 +29,19 @@ RSpec.describe ParticipationMethod::Poll do
         participation_method.assign_defaults_for_phase
       end.not_to change(phase, :ideas_order)
     end
+
+    it 'enables submissions that were left disabled' do
+      phase = create(:poll_phase)
+      phase.update_column(:submission_enabled, false)
+      described_class.new(phase).assign_defaults_for_phase
+      expect(phase.submission_enabled).to be true
+    end
+
+    it 'keeps submissions disabled when they are disabled in the same change' do
+      phase.submission_enabled = false
+      participation_method.assign_defaults_for_phase
+      expect(phase.submission_enabled).to be false
+    end
   end
 
   describe '#generate_slug' do
@@ -115,7 +128,6 @@ RSpec.describe ParticipationMethod::Poll do
   its(:follow_idea_on_idea_submission?) { is_expected.to be false }
   its(:supports_custom_field_categories?) { is_expected.to be false }
   its(:user_fields_in_form_enabled?) { is_expected.to be false }
-  its(:supports_multiple_phase_reports?) { is_expected.to be false }
   its(:add_autoreaction_to_inputs?) { is_expected.to be(false) }
   its(:everyone_tracking_enabled?) { is_expected.to be false }
 

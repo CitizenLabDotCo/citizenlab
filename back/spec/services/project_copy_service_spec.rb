@@ -142,23 +142,64 @@ describe ProjectCopyService do
       end
     end
 
-    it 'drops survey logic when copying a project (currently existing bug, B10)' do
+    it 'copies the survey logic' do
       project = create(:single_phase_native_survey_project, title_multiloc: { en: 'with logic' })
       form = create(:custom_form, participation_context: project.phases.first)
       page1 = create(:custom_field_page, resource: form)
       select_field = create(:custom_field_select, :with_options, resource: form)
       page2 = create(:custom_field_page, resource: form)
-      form_end = create(:custom_field_form_end_page, resource: form)
-      select_field.update!(logic: { rules: [{ if: select_field.options.first.id, goto_page_id: form_end.id }] })
-      page1.update!(logic: { next_page_id: page2.id })
+      create(:custom_field_form_end_page, resource: form)
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')], 'next' => page2.id })
+      store_field_logic(page2, { 'display' => { 'field' => select_field.id, 'op' => 'present' } })
 
       template = service.export project, local_copy: true
-      expect(template['models']['custom_field']).to all(satisfy { |field| !field.key?('logic') })
-
       copied_project = service.import(template, local_copy: true)
-      copied_fields = copied_project.phases.first.custom_form.custom_fields
-      expect(copied_fields.size).to eq 4
-      expect(copied_fields.map(&:logic)).to all(eq({}))
+
+      copied_form = copied_project.phases.first.custom_form
+      copied_page1, copied_select, copied_page2 = copied_form.custom_fields.to_a
+      expect(copied_page1.logic).to eq({ 'jumps' => [jump(copied_select, :one_of, [copied_select.options.first.id], goto: 'end')], 'next' => copied_page2.id })
+      expect(copied_page2.logic).to eq({ 'display' => { 'field' => copied_select.id, 'op' => 'present' } })
+      expect(FormLogicJump.where(form_id: copied_form.id).count).to eq(2)
+      expect(FormLogicFieldRule.where(form_id: copied_form.id).count).to eq(1)
+    end
+
+    describe 'point fields' do
+      let(:project) { create(:single_phase_native_survey_project) }
+      let(:form) { create(:custom_form, participation_context: project.phases.first) }
+      let!(:point_field) { create(:custom_field_point, resource: form, map_config: create(:map_config, zoom_level: 17)) }
+
+      it 'turns a point field into a multipoint field limited to one location when the ideas are not copied' do
+        copied_project = service.import(service.export(project, local_copy: true), local_copy: true)
+
+        copied_field = copied_project.phases.first.custom_form.custom_fields.first
+        expect(copied_field).to have_attributes(
+          input_type: 'multipoint',
+          select_count_enabled: true,
+          maximum_select_count: 1,
+          minimum_select_count: nil,
+          title_multiloc: point_field.title_multiloc
+        )
+        expect(copied_field.map_config.zoom_level).to eq 17
+      end
+
+      it 'keeps a point field and its answers when the ideas are copied' do
+        create(:idea_status_proposed)
+        location = { 'type' => 'Point', 'coordinates' => [4.35, 50.85] }
+        create(:idea, project: project, phases: project.phases, creation_phase: project.phases.first, custom_field_answers: [build(:custom_field_answer, key: point_field.key, value: location, custom_field: point_field)])
+
+        template = service.export project, include_ideas: true
+
+        tenant = create(:tenant)
+        tenant.switch do
+          configure_platform_locales ['en']
+          create(:idea_status_proposed)
+          service.import template
+
+          copied_field = CustomField.find_by!(key: point_field.key)
+          expect(copied_field.input_type).to eq 'point'
+          expect(Idea.first.answer_for_key(copied_field.key)&.value).to eq location
+        end
+      end
     end
 
     it 'successfully exports custom field text images' do
@@ -708,22 +749,27 @@ describe ProjectCopyService do
     end
 
     context 'when project is in a space' do
-      it 'copies the space_id if copying locally' do
-        space = create(:space)
-        project = create(:project, space:)
-        template = service.export project, local_copy: true
+      it 'sets the given space_id' do
+        project = create(:project, space: create(:space))
+        dest_space = create(:space)
+        template = service.export project, local_copy: true, space_id: dest_space.id
         copied_project = service.import template, local_copy: true
 
-        expect(copied_project.space_id).to eq space.id
+        expect(copied_project.space_id).to eq dest_space.id
       end
 
-      it 'does not copy the space_id if not copying locally' do
-        space = create(:space)
-        project = create(:project, space:)
-        template = service.export project, local_copy: false
-        copied_project = service.import template, local_copy: false
+      context 'when no space_id is given' do
+        where(:local_copy) { [true, false] }
 
-        expect(copied_project.space_id).to be_nil
+        with_them do
+          it 'does not copy the space_id' do
+            project = create(:project, space: create(:space))
+            template = service.export project, local_copy: local_copy
+            copied_project = service.import template, local_copy: local_copy
+
+            expect(copied_project.space_id).to be_nil
+          end
+        end
       end
     end
 

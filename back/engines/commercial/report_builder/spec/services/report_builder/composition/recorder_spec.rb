@@ -51,6 +51,29 @@ describe ReportBuilder::Composition::Recorder do
     ]
   end
 
+  # A run killed mid-round is replayed from these rows, and a call without a result
+  # reads as one that never ran.
+  it 'fills a result in as soon as its tool returns, before the round is over' do
+    recorder.record(assistant(tool_use('tu_1', 'author_chart_block'), tool_use('tu_2', 'check')))
+
+    recorder.record_tool_result('tu_1', { text: 'Stored.' })
+
+    calls = run.messages.sole.tool_calls
+    expect(calls.map { |c| [c.tool_use_id, c.status, c.result] }).to eq [
+      ['tu_1', 'auto_executed', 'Stored.'],
+      ['tu_2', 'pending', nil]
+    ]
+  end
+
+  it 'reports a result that cannot be written instead of ending the run' do
+    recorder.record(assistant(tool_use('tu_1', 'check')))
+    allow_any_instance_of(AIAssistant::ToolCall).to receive(:update!).and_raise(ActiveRecord::RecordInvalid)
+    allow(ErrorReporter).to receive(:report)
+
+    expect { recorder.record_tool_result('tu_1', { text: 'ok' }) }.not_to raise_error
+    expect(ErrorReporter).to have_received(:report)
+  end
+
   # A screenshot costs thousands of tokens to replay and shows a version of the chart
   # that has since been fixed, so it is not kept at all.
   it 'does not store screenshots' do

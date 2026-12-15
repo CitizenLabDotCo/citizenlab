@@ -44,6 +44,8 @@ type BaseResult = {
   customFieldId: string;
   required: boolean;
   hidden: boolean;
+  // Only respondents whose answers matched its display condition saw it.
+  shownForSomeAnswers?: true;
   totalResponseCount: number;
   totalPickCount: number;
   questionResponseCount: number;
@@ -70,6 +72,9 @@ export type OptionLogic = ResultLogic & {
   id?: string;
   nextPageNumber?: number;
   numQuestionsSkipped?: number;
+  // For a number question, each jump with its condition.
+  op?: 'eq' | 'gt' | 'gte' | 'lt' | 'lte' | 'present' | 'absent';
+  value?: number;
 };
 
 export interface MatrixLinearScaleAnswer {

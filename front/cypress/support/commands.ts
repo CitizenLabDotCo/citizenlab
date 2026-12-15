@@ -221,6 +221,8 @@ declare global {
       apiGetHomepageLayout: typeof apiGetHomepageLayout;
       apiUpdateHomepageLayout: typeof apiUpdateHomepageLayout;
       apiUpdateProjectPageLayout: typeof apiUpdateProjectPageLayout;
+      apiUpdateCustomPageLayout: typeof apiUpdateCustomPageLayout;
+      apiUpdateFolderLayout: typeof apiUpdateFolderLayout;
       apiCreateArea: typeof apiCreateArea;
       apiRemoveArea: typeof apiRemoveArea;
       apiSetProjectAreas: typeof apiSetProjectAreas;
@@ -294,25 +296,6 @@ export function randomPhoneNumber() {
   const national = `4${operatorDigit}${subscriberDigits}`;
 
   return { national, e164: `+32${national}` };
-}
-
-// Picks today in the redesigned phase date picker, then closes its calendar.
-export function pickTodayInPhaseDatePicker() {
-  cy.get('.e2e-date-phase-picker-input button').first().click();
-  // The calendar opens on the month the previous phase ends in. When that is
-  // last month, today only shows there as a disabled day of the next month.
-  const today =
-    '[role="dialog"] [role="grid"] [data-today]:not([data-outside-month])';
-  cy.get('[role="dialog"] [role="grid"]').then(($grid) => {
-    if ($grid.find('[data-today]:not([data-outside-month])').length === 0) {
-      cy.get('[role="dialog"] button[aria-label="Next"]').click();
-    }
-  });
-  cy.get(today).click();
-  // The pressed day keeps focus, so Escape reaches the calendar popover.
-  // Typing into the dialog instead would first click it, pressing another day.
-  cy.focused().should('have.attr', 'role', 'button').type('{esc}');
-  cy.get('[role="dialog"] [role="grid"]').should('not.exist');
 }
 
 function unregisterServiceWorkers() {
@@ -2166,6 +2149,52 @@ function apiUpdateProjectPageLayout(
   });
 }
 
+function apiUpdateCustomPageLayout(
+  customPageId: string,
+  craftjs_json: Record<string, unknown>
+) {
+  return cy.apiLogin('admin@govocal.com', 'democracy2.0').then((response) => {
+    const adminJwt = response.body.jwt;
+
+    return requestAs(adminJwt, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      method: 'POST',
+      url: `web_api/v1/static_pages/${customPageId}/content_builder_layouts/custom_page/upsert`,
+      body: {
+        content_builder_layout: {
+          enabled: true,
+          craftjs_json,
+        },
+      },
+    });
+  });
+}
+
+function apiUpdateFolderLayout(
+  folderId: string,
+  craftjs_json: Record<string, unknown>
+) {
+  return cy.apiLogin('admin@govocal.com', 'democracy2.0').then((response) => {
+    const adminJwt = response.body.jwt;
+
+    return requestAs(adminJwt, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      method: 'POST',
+      url: `web_api/v1/project_folders/${folderId}/content_builder_layouts/project_folder_description/upsert`,
+      body: {
+        content_builder_layout: {
+          enabled: true,
+          craftjs_json,
+        },
+      },
+    });
+  });
+}
+
 function apiCreateSmartGroup(groupName: string, rules: TRule[]) {
   return cy.apiLogin('admin@govocal.com', 'democracy2.0').then((response) => {
     const adminJwt = response.body.jwt;
@@ -2227,7 +2256,6 @@ const createBaseCustomField =
       input_type === 'page' ? {} : { en: `Question: ${input_type}` },
     description_multiloc: {},
     enabled: true,
-    id: randomString(),
     key: input_type === 'page' ? 'page_1' : randomString(),
     page_layout: input_type === 'page' ? 'default' : undefined,
     logic: {},
@@ -2247,7 +2275,6 @@ const createBaseCustomField =
 const getOptions = (input_type: string, imageId?: string, optionCount = 2) => {
   if (['select', 'multiselect', 'multiselect_image'].indexOf(input_type) > -1) {
     return Array.from({ length: optionCount }, (_, index) => ({
-      temp_id: `TEMP-ID-${randomString()}`,
       title_multiloc: { en: `${input_type}: Option ${index + 1}` },
       ...(imageId ? { image_id: imageId } : {}),
     }));
@@ -2275,7 +2302,6 @@ function apiCreateSurveyQuestions(
         custom_fields: [
           ...inputTypes.map(createBaseCustomField(imageId, optionCount)),
           {
-            id: randomString(),
             input_type: 'page',
             logic: {},
             required: false,
@@ -2817,6 +2843,8 @@ Cypress.Commands.add(
 Cypress.Commands.add('apiGetHomepageLayout', apiGetHomepageLayout);
 Cypress.Commands.add('apiUpdateHomepageLayout', apiUpdateHomepageLayout);
 Cypress.Commands.add('apiUpdateProjectPageLayout', apiUpdateProjectPageLayout);
+Cypress.Commands.add('apiUpdateCustomPageLayout', apiUpdateCustomPageLayout);
+Cypress.Commands.add('apiUpdateFolderLayout', apiUpdateFolderLayout);
 Cypress.Commands.add('apiCreateArea', apiCreateArea);
 Cypress.Commands.add('apiRemoveArea', apiRemoveArea);
 Cypress.Commands.add('apiSetProjectAreas', apiSetProjectAreas);

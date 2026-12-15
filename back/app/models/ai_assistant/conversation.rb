@@ -45,6 +45,7 @@ module AIAssistant
 
     has_many :messages, -> { order(:position) }, class_name: 'AIAssistant::Message', dependent: :destroy, inverse_of: :conversation
     has_many :tool_calls, through: :messages
+    has_many :runs, class_name: 'AIAssistant::Run', dependent: :delete_all, inverse_of: :conversation
 
     enum :status, STATUSES.index_by(&:itself)
 
@@ -59,8 +60,8 @@ module AIAssistant
       end
     end
 
-    # Calls still pending when a turn ends never ran: the tool-call limit or a stopped
-    # worker cut the turn off before their tool did.
+    # Calls still pending when a turn ends never ran: an error or a stopped worker cut
+    # the turn off before their tool did.
     def close_cut_off_tool_calls!
       tool_calls.pending.find_each { |tool_call| tool_call.update!(status: 'failed') }
     end
@@ -69,10 +70,19 @@ module AIAssistant
     # was lost, a decision whose request died, or calls awaiting the user nobody decided on.
     def recover_if_stuck!
       if running?
-        fail_turn!('turn_timed_out') if updated_at < TURN_TIMEOUT.ago
+        if updated_at < TURN_TIMEOUT.ago
+          fail_running_runs!
+          fail_turn!('turn_timed_out')
+        end
       elsif awaiting_user?
         recover_stuck_decisions!
       end
+    end
+
+    # A run whose job was killed never records why it stopped. The report builder's chat
+    # fails its lost runs itself, see ReportBuilder::Report#recover_lost_runs!.
+    def fail_running_runs!
+      runs.running.update_all(stopped_because: 'failed', updated_at: Time.current)
     end
 
     # These calls can no longer be decided on: the model will see them as expired.

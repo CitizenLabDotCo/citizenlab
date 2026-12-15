@@ -41,6 +41,21 @@ export function getWeglotLanguages(): string[] {
 }
 
 /**
+ * The language Weglot currently shows the page in, or null before Weglot has
+ * loaded and initialized.
+ */
+export function getWeglotCurrentLanguage(): string | null {
+  try {
+    return window.Weglot?.getCurrentLang() ?? null;
+  } catch {
+    // Same as getWeglotLanguages: no documented contract before initialize()
+    // completes, and every matrix question reads this, so a throw here would
+    // take the survey form down with it.
+    return null;
+  }
+}
+
+/**
  * A language's name in that same language: 'pl' -> 'polski', 'de' -> 'Deutsch'.
  * Capitalisation comes from CLDR and follows each language's own orthography,
  * so names are deliberately left as that language writes them rather than

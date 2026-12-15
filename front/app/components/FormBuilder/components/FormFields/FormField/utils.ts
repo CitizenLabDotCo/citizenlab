@@ -1,4 +1,11 @@
 import { MessageDescriptor } from 'react-intl';
+import { Multiloc } from 'typings';
+import { v4 as uuidv4 } from 'uuid';
+
+import {
+  IFlatCreateCustomField,
+  IFlatCustomField,
+} from 'api/custom_fields/types';
 
 import { Conflict, LogicConflictType } from 'components/FormBuilder/edit/utils';
 
@@ -60,3 +67,63 @@ export function getConflictMessageKey(
   // No conflicts found
   return undefined;
 }
+
+const addCopyNoun = (titleMultiloc: Multiloc, copyNoun: string) => {
+  const copiedTitleMultiloc: Multiloc = {};
+  Object.keys(titleMultiloc).forEach((locale) => {
+    const title = titleMultiloc[locale];
+    copiedTitleMultiloc[locale] = title !== '' ? `${title} (${copyNoun})` : '';
+  });
+  return copiedTitleMultiloc;
+};
+
+// New 'point' questions can no longer be created, so a copy turns one into
+// the multipoint question that behaves the same.
+const POINT_AS_MULTIPOINT: Partial<IFlatCreateCustomField> = {
+  input_type: 'multipoint',
+  select_count_enabled: true,
+  maximum_select_count: 1,
+  minimum_select_count: undefined,
+};
+
+// A new, unsaved question with the same settings. It starts without logic, and
+// its options and statements are new too. The map config of a mapping question
+// isn't copied here: duplicating it is a request.
+export const buildFieldCopy = (
+  field: IFlatCustomField,
+  copyNoun: string
+): IFlatCreateCustomField => {
+  const {
+    id: _id,
+    logic: _logic,
+    key: _key,
+    code: _code,
+    title_multiloc,
+    options,
+    matrix_statements,
+    ...rest
+  } = field;
+
+  const copiedOptions = (options ?? []).map(({ id: _optionId, ...option }) => ({
+    ...option,
+    id: uuidv4(),
+  }));
+  const copiedStatements = (matrix_statements ?? []).map(
+    ({ id: _statementId, ...statement }) => ({
+      ...statement,
+      id: uuidv4(),
+    })
+  );
+
+  return {
+    ...rest,
+    id: uuidv4(),
+    logic: {},
+    title_multiloc: addCopyNoun(title_multiloc, copyNoun),
+    ...(copiedOptions.length > 0 ? { options: copiedOptions } : {}),
+    ...(copiedStatements.length > 0
+      ? { matrix_statements: copiedStatements }
+      : {}),
+    ...(field.input_type === 'point' ? POINT_AS_MULTIPOINT : {}),
+  };
+};

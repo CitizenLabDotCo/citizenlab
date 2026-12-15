@@ -3,8 +3,8 @@
 module FormLogic
   # The attributes of a custom field the engine needs, so the engine runs the same on
   # records, on in-memory fields (such as the injected user fields page) and on fixtures.
-  Field = Struct.new(:id, :key, :input_type, :required, :enabled, :maximum, :options, :logic, keyword_init: true) do
-    def self.from_custom_field(custom_field)
+  Field = Struct.new(:id, :key, :input_type, :required, :enabled, :maximum, :options, :logic, :form_id, keyword_init: true) do
+    def self.from_custom_field(custom_field, logic: custom_field.logic)
       new(
         id: custom_field.id,
         key: custom_field.key,
@@ -13,20 +13,22 @@ module FormLogic
         enabled: custom_field.enabled? != false,
         maximum: custom_field.maximum,
         options: custom_field.options.map { |option| Option.new(id: option.id, key: option.answer_key) },
-        logic: custom_field.logic || {}
+        logic: logic || {},
+        form_id: custom_field.resource_type == 'CustomForm' ? custom_field.resource_id : nil
       )
     end
 
     def self.from_h(attributes)
       new(
         id: attributes.fetch('id'),
-        key: attributes.fetch('key'),
+        key: attributes['key'],
         input_type: attributes.fetch('input_type'),
         required: attributes['required'] == true,
         enabled: attributes['enabled'] != false,
         maximum: attributes['maximum'],
         options: (attributes['options'] || []).map { |option| Option.new(id: option.fetch('id'), key: option.fetch('key')) },
-        logic: attributes['logic'] || {}
+        logic: attributes['logic'] || {},
+        form_id: attributes['form_id']
       )
     end
 

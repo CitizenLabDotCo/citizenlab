@@ -13,17 +13,25 @@ import useUpdateProject from 'api/projects/useUpdateProject';
 import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocalize from 'hooks/useLocalize';
 
+import topicsMessages from 'containers/Admin/projects/project/topics/messages';
+
 import { useRegisterPageSaver } from 'components/admin/PageSaveContext';
 
-import { useIntl } from 'utils/cl-intl';
+import { FormattedMessage, useIntl } from 'utils/cl-intl';
+import Link from 'utils/cl-router/Link';
 import { removeSearchParams } from 'utils/cl-router/removeSearchParams';
+import { usePermission } from 'utils/permissions';
 
 import styles from './InputTags.module.css';
 import messages from './messages';
 import PerspectivesSection from './PerspectivesSection';
+import { usePublishDraftTagCount } from './TagCountContext';
 import TagsEditor from './TagsEditor';
 import useTagsDraft from './TagsEditor/useTagsDraft';
+import { getSiblings } from './TagsEditor/utils';
 import 'design-system/tokens.css';
+
+const TOPICS_SETTINGS_PATH = '/admin/settings/topics/input';
 
 interface Props {
   project: IProjectData;
@@ -34,6 +42,13 @@ const InputTags = ({ project, phase, inputTerm }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const draft = useTagsDraft(project.id);
+  usePublishDraftTagCount(
+    draft.dirty && draft.tags ? getSiblings(draft.tags).length : undefined
+  );
+  const canAccessTopicsSettings = usePermission({
+    action: 'access',
+    item: { type: 'route', path: TOPICS_SETTINGS_PATH },
+  });
   const { data: phases } = usePhases(project.id, 'all');
   const perspectivesActive = useFeatureFlag({ name: 'live_auto_input_topics' });
   const { mutateAsync: updateProject } = useUpdateProject();
@@ -82,6 +97,26 @@ const InputTags = ({ project, phase, inputTerm }: Props) => {
           {formatMessage(messages.tagsTitle, { inputTerm })}
         </Text>
       </div>
+      <p className={styles.intro}>
+        <FormattedMessage {...messages.tagsIntro} values={{ inputTerm }} />
+        {canAccessTopicsSettings && (
+          <>
+            {' '}
+            <FormattedMessage
+              {...topicsMessages.defaultInputTopicsInfo}
+              values={{
+                settingsLink: (
+                  <Link to={TOPICS_SETTINGS_PATH}>
+                    <FormattedMessage
+                      {...topicsMessages.defaultInputTopicsSettings}
+                    />
+                  </Link>
+                ),
+              }}
+            />
+          </>
+        )}
+      </p>
       {others.length > 0 && (
         <div role="note">
           <Banner tone="neutral">

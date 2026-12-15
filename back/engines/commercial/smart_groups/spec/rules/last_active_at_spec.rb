@@ -21,12 +21,16 @@ describe SmartGroups::Rules::LastActiveAt do
 
   describe 'filter' do
     context 'on last active date' do
+      # The filter casts timestamps to dates in UTC while Time.zone follows the
+      # tenant timezone, so near midnight both can fall on different dates.
+      before { travel_to(Time.zone.parse('2024-06-15 12:00')) }
+
       let!(:users) do
         users = create_list(:user, 5)
-        users[0].last_active_at = Time.now
-        users[1].last_active_at = (Time.now - 25.hours)
-        users[2].last_active_at = (Time.now + 25.hours)
-        users[3].last_active_at = (Time.now - 1.year)
+        users[0].last_active_at = Time.zone.now
+        users[1].last_active_at = 25.hours.ago
+        users[2].last_active_at = 25.hours.from_now
+        users[3].last_active_at = 1.year.ago
         users[4].last_active_at = nil
         users.each(&:save!)
       end

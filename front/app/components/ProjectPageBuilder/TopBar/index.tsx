@@ -1,12 +1,13 @@
 import React from 'react';
 
 import { Box, Text, Title, colors } from '@citizenlab/cl2-component-library';
-import { useEditor, SerializedNodes } from '@craftjs/core';
+import { SerializedNodes } from '@craftjs/core';
+import { router } from 'routes';
 import { Multiloc, SupportedLocale } from 'typings';
 
+import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
 
-import { findNodeIdByName } from 'components/admin/ContentBuilder/resolvedName';
 import { SaveError } from 'components/admin/ContentBuilder/saveError';
 import Container from 'components/admin/ContentBuilder/TopBar/Container';
 import GoBackButton from 'components/admin/ContentBuilder/TopBar/GoBackButton';
@@ -17,10 +18,11 @@ import SaveErrorMessage from 'components/admin/ContentBuilder/TopBar/SaveErrorMe
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 
 import { FormattedMessage } from 'utils/cl-intl';
-import clHistory from 'utils/cl-router/history';
 import { type TypedLinkProps } from 'utils/cl-router/Link';
+import { setPathnameLocale } from 'utils/setPathnameLocale';
 
 import messages from '../messages';
+import useSaveProjectPage from '../useSaveProjectPage';
 
 type Props = {
   hasPendingState?: boolean;
@@ -51,34 +53,17 @@ const ProjectPageBuilderTopBar = ({
   isSaving,
   saveError,
 }: Props) => {
-  const { query, actions } = useEditor();
+  const locale = useLocale();
   const localize = useLocalize();
 
   const disableSave = !!hasError || !!hasPendingState;
 
+  // Through the router, so the unsaved-changes guard can stop it.
   const goBack = () => {
-    clHistory.push(backPath);
+    router.history.push(setPathnameLocale(backPath, locale));
   };
 
-  const handleSave = async () => {
-    const nodes = query.getSerializedNodes();
-    const saved = await onSave(nodes);
-    if (!saved) return;
-
-    const titleNodeId = findNodeIdByName(nodes, 'ProjectTitle');
-    if (titleNodeId) {
-      actions.history.ignore().setProp(titleNodeId, (props) => {
-        props.title = undefined;
-      });
-    }
-    const bannerNodeId = findNodeIdByName(nodes, 'ProjectBanner');
-    if (bannerNodeId) {
-      actions.history.ignore().setProp(bannerNodeId, (props) => {
-        props.image = {};
-        props.alt = {};
-      });
-    }
-  };
+  const handleSave = useSaveProjectPage(onSave);
 
   const handleTogglePreview = () => {
     setPreviewEnabled((previewEnabled) => !previewEnabled);

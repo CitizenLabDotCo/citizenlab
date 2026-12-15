@@ -26,7 +26,7 @@ const districts = [
   { id: 'lakeshore', name: 'Lakeshore' },
 ];
 
-const DistrictsField = () => {
+const DistrictsField = ({ kind }: { kind?: 'tags' | 'groups' }) => {
   const [selected, setSelected] = useState<Set<Key>>(
     new Set(['harbour', 'old-town'])
   );
@@ -45,6 +45,7 @@ const DistrictsField = () => {
           <DialogTrigger defaultOpen>
             <TagAdd>Add tag</TagAdd>
             <TagPicker
+              kind={kind}
               aria-label="Districts"
               items={districts}
               selectedKeys={selected}
@@ -72,4 +73,10 @@ export const Default: Story = {
     children: () => null,
   },
   render: () => <DistrictsField />,
+};
+
+// Figma Group picker: the same picker, with group wording.
+export const Groups: Story = {
+  args: Default.args,
+  render: () => <DistrictsField kind="groups" />,
 };

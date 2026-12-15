@@ -21,8 +21,13 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.importingStatements',
     defaultMessage: 'Importing {done}/{total}',
   },
-  nStatements: {
-    id: 'app.containers.Admin.projects.project.nStatements',
-    defaultMessage: '{count, plural, one {# statement} other {# statements}}',
+  importStatementsDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundSection.importStatementsDescription',
+    defaultMessage: 'Create a new set of statements from a past project',
+  },
+  noOfStatementsToImport: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.CommonGroundSection.noOfStatementsToImport',
+    defaultMessage:
+      '{count, plural, =0 {0 statements} one {1 statement} other {# statements}} will be imported from the selected project and phase. The import runs in the background, and the statements appear in Manage once it is complete.',
   },
 });

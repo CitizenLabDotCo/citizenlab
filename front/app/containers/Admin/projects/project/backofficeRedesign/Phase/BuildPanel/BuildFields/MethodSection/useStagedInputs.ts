@@ -17,6 +17,7 @@ export interface InputValues {
   body_multiloc?: Multiloc;
   author_id?: string | null;
   anonymous?: boolean;
+  idea_images_attributes?: { image: string }[];
 }
 
 interface StagedImport {

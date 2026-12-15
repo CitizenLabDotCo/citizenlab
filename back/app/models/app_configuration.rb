@@ -61,7 +61,7 @@ class AppConfiguration < ApplicationRecord
       end
 
       settings_schema['properties'].each_value do |feature|
-        feature['properties']['early_access_upgrade'] = EARLY_ACCESS_UPGRADE_SCHEMA if feature['early_access'] == 'internal'
+        feature['properties']['early_access_upgrade'] = EARLY_ACCESS_UPGRADE_SCHEMA if feature['early_access']
       end
 
       settings_schema.with_indifferent_access
@@ -86,7 +86,8 @@ class AppConfiguration < ApplicationRecord
     EARLY_ACCESS_TIERS = %w[general internal].freeze
 
     # Lets Admin HQ offer an internal early access feature to the admins of one platform,
-    # as if its tier were general. Only added to features whose tier is internal.
+    # as if its tier were general. Added to every early access feature: on a general one it
+    # changes nothing, but a value saved while the feature was internal must stay valid.
     EARLY_ACCESS_UPGRADE_SCHEMA = {
       'type' => 'boolean',
       'default' => false,
@@ -262,6 +263,11 @@ class AppConfiguration < ApplicationRecord
 
   def churned?
     lifecycle_stage == 'churned'
+  end
+
+  # On unless explicitly turned off.
+  def private_attributes_in_export?
+    settings.dig('core', 'private_attributes_in_export') != false
   end
 
   private

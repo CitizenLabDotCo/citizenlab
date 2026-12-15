@@ -62,6 +62,19 @@ RSpec.describe ContentBuilder::Craftjs::VisibleTextualMultilocs do
         expect(service.extract).to include({ 'en' => '<h3>accordianA title</h3>' })
       end
 
+      context 'with an accordion saved without a title' do
+        let(:json) do
+          {
+            'ROOT' => craftjs_root(%w[ACC]),
+            'ACC' => craftjs_node('AccordionMultiloc', parent: 'ROOT', props: { 'text' => { 'en' => '<p>Answer</p>' } })
+          }
+        end
+
+        it 'extracts only its text' do
+          expect(service.extract).to eq([{ 'en' => '<p>Answer</p>' }])
+        end
+      end
+
       # HtmlBlockMultiloc keeps its body in `html`, not `text`.
       context 'with an HTML block' do
         let(:json) do

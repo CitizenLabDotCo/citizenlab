@@ -288,10 +288,6 @@ module ParticipationMethod
       false
     end
 
-    def supports_multiple_phase_reports?
-      false
-    end
-
     # Whether to add a reaction to inputs when they are submitted.
     # See +Idea::SUBMISSION_STATUSES+ for what it means for an input to be considered
     # submitted.

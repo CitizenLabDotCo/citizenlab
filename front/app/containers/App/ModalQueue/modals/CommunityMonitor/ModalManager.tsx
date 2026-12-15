@@ -9,6 +9,7 @@ import { getPhaseActionDescriptor } from 'api/phases/utils';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
+import { notePopupShown } from 'utils/ideaSource';
 import { isAdmin, isModerator } from 'utils/permissions/roles';
 import { useLocation } from 'utils/router';
 
@@ -87,6 +88,7 @@ const CommunityMonitorModalManager = () => {
   // Display the modal if it should be shown
   useEffect(() => {
     if (shouldShowModal()) {
+      notePopupShown('popup_on_visit');
       queueModal('community-monitor');
     }
   }, [shouldShowModal, queueModal]);
@@ -94,9 +96,14 @@ const CommunityMonitorModalManager = () => {
   // Listen for any action that triggers the community monitor modal
   useEffect(() => {
     const subscription = triggerCommunityMonitorModal$.subscribe((event) => {
-      event.eventValue['preview']
-        ? queueModal('community-monitor') // If the admin is triggering a preview, we open the modal directly
-        : shouldShowModal(true) && queueModal('community-monitor'); // Otherwise, we check first if we should show it
+      if (event.eventValue['preview']) {
+        // If the admin is triggering a preview, we open the modal directly
+        queueModal('community-monitor');
+      } else if (shouldShowModal(true)) {
+        // Otherwise, we check first if we should show it
+        notePopupShown('popup_after_action');
+        queueModal('community-monitor');
+      }
     });
 
     return () => subscription.unsubscribe();

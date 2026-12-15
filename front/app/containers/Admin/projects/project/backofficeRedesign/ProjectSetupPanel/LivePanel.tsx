@@ -1,9 +1,12 @@
 import React from 'react';
 
+import { router } from 'routes';
+
 import { IProjectData } from 'api/projects/types';
 
+import useLocale from 'hooks/useLocale';
+
 import { useIntl } from 'utils/cl-intl';
-import clHistory from 'utils/cl-router/history';
 
 import backofficeRedesignMessages from '../messages';
 
@@ -20,6 +23,7 @@ interface Props {
 
 const LivePanel = ({ project }: Props) => {
   const { formatMessage } = useIntl();
+  const locale = useLocale();
   const projectId = project.id;
 
   const collecting = project.attributes.participation_status === 'active';
@@ -33,21 +37,29 @@ const LivePanel = ({ project }: Props) => {
             : backofficeRedesignMessages.participation
         )}
       />
-      <ParticipantsGraph project={project} />
+      <div className="intercom-product-tour-project-participants">
+        <ParticipantsGraph project={project} />
+      </div>
       <PanelDivider />
-      <PanelHeading title={formatMessage(messages.nextActions)} />
+      <div className="intercom-product-tour-project-next-actions">
+        <PanelHeading title={formatMessage(messages.nextActions)} />
 
-      <div className={styles.actions}>
-        <SetupCard
-          id="e2e-next-action-message-participants"
-          title={formatMessage(messages.actionMessageParticipants)}
-          behaviour={{
-            kind: 'action',
-            icon: 'chevron-right-16',
-            onClick: () =>
-              clHistory.push(`/admin/projects/${projectId}/messaging`),
-          }}
-        />
+        <div className={styles.actions}>
+          <SetupCard
+            id="e2e-next-action-message-participants"
+            title={formatMessage(messages.actionMessageParticipants)}
+            behaviour={{
+              kind: 'action',
+              icon: 'chevron-right-16',
+              // Through the router, so the guard can ask about unsaved changes.
+              onClick: () =>
+                router.navigate({
+                  to: '/$locale/admin/projects/$projectId/messaging',
+                  params: { locale, projectId },
+                }),
+            }}
+          />
+        </div>
       </div>
     </div>
   );

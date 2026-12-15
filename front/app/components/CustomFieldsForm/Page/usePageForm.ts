@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm } from 'react-hook-form';
+import { FieldValues, useForm } from 'react-hook-form';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
@@ -17,24 +17,36 @@ const usePageForm = ({
   pageQuestions,
   defaultValues,
   otherTextOptional,
+  getVisibleQuestions,
 }: {
   pageQuestions: IFlatCustomField[];
   defaultValues?: FormValues;
   otherTextOptional?: boolean;
+  // Survey logic can hide questions of the page, depending on the answers.
+  // Hidden questions are not validated, so they are never required.
+  getVisibleQuestions?: (values: FieldValues) => IFlatCustomField[];
 }) => {
   const [showFormFeedback, setShowFormFeedback] = useState(false);
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const schema = generateYupValidationSchema({
-    pageQuestions,
-    formatMessage,
-    localize,
-    otherTextOptional,
-  });
+  const schemaFor = (questions: IFlatCustomField[]) =>
+    generateYupValidationSchema({
+      pageQuestions: questions,
+      formatMessage,
+      localize,
+      otherTextOptional,
+    });
 
-  const methods = useForm({
+  const methods = useForm<FieldValues>({
     mode: 'onBlur',
-    resolver: yupResolver(schema),
+    resolver: getVisibleQuestions
+      ? (values, context, options) =>
+          yupResolver(schemaFor(getVisibleQuestions(values)))(
+            values,
+            context,
+            options
+          )
+      : yupResolver(schemaFor(pageQuestions)),
     defaultValues,
     shouldFocusError: true,
   });

@@ -605,11 +605,18 @@ describe 'Rack::Attack' do
       end
     end
 
-    it 'counts authenticate requests per IP, whatever their path suffix' do
-      %w[/api/v2/authenticate /api/v2/authenticate.json /api/v2/authenticate/].each do |path|
-        expect(discriminator('req/ip', path)).to eq('1.2.3.4')
-        expect(discriminator('public_api/client', path)).to be_nil
+    it 'counts authenticate requests per IP, whatever their path suffix or token' do
+      %w[/api/v1/authenticate /api/v2/authenticate /api/v2/authenticate.json /api/v2/authenticate/].each do |path|
+        [nil, api_token].each do |token|
+          expect(discriminator('req/ip', path, token: token)).to eq('1.2.3.4')
+          expect(discriminator('public_api/client', path, token: token)).to be_nil
+        end
       end
+    end
+
+    it 'also counts requests with an API client token per IP, against a higher limit' do
+      expect(discriminator('public_api/client/ip', '/api/v2/ideas', token: api_token)).to eq('1.2.3.4')
+      expect(discriminator('public_api/client/ip', '/api/v2/ideas')).to be_nil
     end
 
     it 'only uses API client tokens on the public API' do
@@ -848,6 +855,7 @@ describe 'Rack::Attack' do
   describe 'AI assistant turns' do
     let(:message_path) { "/web_api/v1/ai_assistant_conversations/#{SecureRandom.uuid}/messages" }
     let(:approve_path) { "/web_api/v1/ai_assistant_tool_calls/#{SecureRandom.uuid}/approve" }
+    let(:answer_path) { "/web_api/v1/ai_assistant_tool_calls/#{SecureRandom.uuid}/answer" }
     let(:params) { '{ "ai_assistant_message": { "content": "Hello" } }' }
 
     it 'limits messages and decisions for the same user to 60 in an hour' do
@@ -868,6 +876,9 @@ describe 'Rack::Attack' do
 
         post(approve_path, headers: json_headers(ip: '1.2.3.4'))
         expect(status).to eq(429) # Too many requests
+
+        post(answer_path, headers: json_headers(ip: '1.2.3.4'))
+        expect(status).to eq(429)
       end
     end
 

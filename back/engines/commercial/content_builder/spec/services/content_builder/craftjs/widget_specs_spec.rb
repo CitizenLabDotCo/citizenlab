@@ -4,7 +4,8 @@ require 'rails_helper'
 
 describe ContentBuilder::Craftjs::WidgetSpecs do
   # Spelled out rather than derived from each other: PROJECT_PAGE_SPECS is SPECS minus
-  # CUSTOM_PAGE_WIDGETS by definition, so comparing the three would pass whatever the lists held.
+  # CUSTOM_PAGE_WIDGETS by definition (and CUSTOM_PAGE_SPECS is SPECS minus PROJECT_PAGE_WIDGETS),
+  # so comparing them would pass whatever the lists held.
   describe 'CUSTOM_PAGE_WIDGETS' do
     it 'lists the custom page widgets and scaffold the project page builder does not resolve' do
       expect(described_class::CUSTOM_PAGE_WIDGETS).to match_array(
@@ -81,6 +82,50 @@ describe ContentBuilder::Craftjs::WidgetSpecs do
         ProjectBanner
         ProjectTitle
         ProjectPageBody
+        ThemedDivider
+      ])
+    end
+  end
+
+  describe 'CUSTOM_PAGE_SPECS' do
+    # As for PROJECT_PAGE_SPECS: a widget the custom page builder does not resolve takes the page down.
+    it 'holds every widget a custom page resolves and none of the project page ones' do
+      expect(described_class::CUSTOM_PAGE_SPECS.keys).to match_array(%w[
+        TextMultiloc
+        ButtonMultiloc
+        ImageMultiloc
+        PageLink
+        IframeMultiloc
+        AccordionMultiloc
+        WhiteSpace
+        AboutBox
+        FileAttachment
+        TwoColumn
+        ThreeColumn
+        HtmlBlockMultiloc
+        EventsList
+        Container
+        Box
+        ImageTextCards
+        InfoWithAccordions
+        RichTextMultiloc
+        ProjectsByFilter
+        Spotlight
+        Selection
+        CustomPages
+        Published
+        OpenToParticipation
+        FinishedOrArchived
+        FollowedItems
+        Areas
+        CommunityMonitorCTA
+        CallToAction
+        VideoEmbed
+        CustomPageRoot
+        CustomPageBody
+        CustomPageTitle
+        CustomPageBanner
+        ThemedDivider
       ])
     end
   end

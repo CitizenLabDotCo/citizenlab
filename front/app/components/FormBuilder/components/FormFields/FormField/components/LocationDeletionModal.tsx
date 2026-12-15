@@ -10,41 +10,36 @@ import messages from './messages';
 
 type Props = {
   opened: boolean;
-  setModalOpen: (open: boolean) => void;
-  onDelete: (fieldIndex: number) => void;
-  index: number;
+  close: () => void;
+  onDelete: () => void;
   returnFocusRef?: React.RefObject<HTMLElement> | undefined;
 };
 
 const LocationDeletionModal = ({
   opened,
-  setModalOpen,
+  close,
   returnFocusRef,
   onDelete,
-  index,
 }: Props) => {
   const { formatMessage } = useIntl();
   return (
     <Modal
       opened={opened}
-      close={() => setModalOpen(false)}
+      close={close}
       returnFocusRef={returnFocusRef}
       width={520}
       header={formatMessage(messages.confirmDeletion)}
       footer={
         <Box display="flex" justifyContent="flex-end" gap="8px" width="100%">
-          <Button
-            buttonStyle="secondary-outlined"
-            onClick={() => setModalOpen(false)}
-          >
+          <Button buttonStyle="secondary-outlined" onClick={close}>
             {formatMessage(messages.cancel)}
           </Button>
           <Button
             data-cy="e2e-confirm-delete-location-field"
             buttonStyle="delete"
             onClick={() => {
-              onDelete(index);
-              setModalOpen(false);
+              close();
+              onDelete();
             }}
           >
             {formatMessage(messages.delete)}

@@ -1,7 +1,5 @@
 import moment from 'moment';
 
-import { Query } from 'api/analytics/types';
-
 import { StatCardData } from '../../../../../../components/admin/GraphCards/StatCard/useStatCard/typings';
 
 import { EventsCardLabels, eventsConfig } from './config';
@@ -80,91 +78,44 @@ describe('Events card data parsing', () => {
     expect(data).toEqual(expectedCardData);
   });
 
-  it('Creates the correct events query when date & project filters applied', () => {
-    const expectedQuery: Query = {
-      query: [
-        {
-          fact: 'event',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_date_created.date': {
-              from: '2020-10-31',
-              to: '2021-10-31',
-            },
-            'dimension_project.id': 'PROJECT_ID',
-          },
-        },
-        {
-          fact: 'event',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_date_end.date': {
-              from: '2020-10-31',
-              to: '2021-10-31',
-            },
-            'dimension_project.id': 'PROJECT_ID',
-          },
-        },
-      ],
-    };
-
-    const query = eventsConfig.queryHandler({
+  it('Passes the date and project filters as props, and completed events follow the date filters', () => {
+    const params = eventsConfig.queryHandler({
       projectId: 'PROJECT_ID',
       startAtMoment: moment().set('year', 2020),
       endAtMoment: moment().set('year', 2021),
       resolution: 'week',
     });
 
-    expect(query).toEqual(expectedQuery);
+    expect(params).toEqual({
+      resolved_name: 'EventsStatsWidget',
+      props: {
+        project_id: 'PROJECT_ID',
+        start_at: '2020-10-31',
+        end_at: '2021-10-31',
+        upcoming_start_at: '2022-10-31',
+        upcoming_end_at: '2030-10-31',
+        completed_start_at: '2020-10-31',
+        completed_end_at: '2021-10-31',
+      },
+    });
   });
 
-  it('Creates the correct events query with default filters', () => {
-    const expectedQuery: Query = {
-      query: [
-        {
-          fact: 'event',
-          aggregations: {
-            all: 'count',
-          },
-        },
-        {
-          fact: 'event',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_date_start.date': {
-              from: '2022-10-31',
-              to: '2030-10-31',
-            },
-          },
-        },
-        {
-          fact: 'event',
-          aggregations: {
-            all: 'count',
-          },
-          filters: {
-            'dimension_date_end.date': {
-              from: '2010-10-31',
-              to: '2022-10-31',
-            },
-          },
-        },
-      ],
-    };
-
-    const query = eventsConfig.queryHandler({
+  it('Counts upcoming events from today to 2030 and completed events from 2010 to today by default', () => {
+    const params = eventsConfig.queryHandler({
       projectId: undefined,
       startAtMoment: null,
       endAtMoment: null,
       resolution: 'month',
     });
 
-    expect(query).toEqual(expectedQuery);
+    expect(params).toEqual({
+      resolved_name: 'EventsStatsWidget',
+      props: {
+        upcoming_start_at: '2022-10-31',
+        upcoming_end_at: '2030-10-31',
+        completed_start_at: '2010-10-31',
+        completed_end_at: '2022-10-31',
+      },
+    });
   });
 });

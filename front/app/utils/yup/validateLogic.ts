@@ -1,103 +1,97 @@
-import { object, array } from 'yup';
+import { mixed, TestContext } from 'yup';
 
-import { IFlatCustomField, QuestionRuleType } from 'api/custom_fields/types';
+import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { isNilOrError } from 'utils/helperUtils';
+import {
+  DisplayConditionError,
+  displayConditionError,
+} from 'components/FormBuilder/displayConditions';
+import { jumpError, jumpsOf } from 'components/FormBuilder/edit/jumps';
+import {
+  QuestionRule,
+  isTargetAfter,
+  pageNext,
+  questionRules,
+} from 'components/FormBuilder/edit/logic';
 
 export const isRuleValid = (
-  rule: QuestionRuleType | undefined,
+  rule: QuestionRule | undefined,
   fieldBeingValidatedId: string,
   fields: IFlatCustomField[]
-) => {
-  if (rule === undefined) {
-    return true;
-  }
-
-  const indexOfTargetPage = fields.findIndex(function (field) {
-    return (
-      field.id === rule.goto_page_id || field.temp_id === rule.goto_page_id
-    );
-  });
-  const indexOfSourceField = fields.findIndex(function (field) {
-    return (
-      field.id === fieldBeingValidatedId ||
-      field.temp_id === fieldBeingValidatedId
-    );
-  });
-  return indexOfTargetPage > indexOfSourceField;
-};
+) => !rule || isTargetAfter(fields, fieldBeingValidatedId, rule.goto);
 
 export const isPageRuleValid = (
   fields: IFlatCustomField[],
   sourcePageId: string,
   nextPageId?: string
-) => {
-  if (!nextPageId) {
-    return true;
-  }
-  const indexOfTargetPage = fields.findIndex(
-    (field) => field.id === nextPageId || field.temp_id === nextPageId
-  );
-  const indexOfSourceField = fields.findIndex(
-    (field) => field.id === sourcePageId || field.temp_id === sourcePageId
-  );
-  return indexOfTargetPage > indexOfSourceField;
-};
+) => isTargetAfter(fields, sourcePageId, nextPageId);
 
-const validateLogic = (message: string) => {
-  return object({
-    rules: array(object()),
-  }).when('input_type', ([input_type], schema) => {
-    if (
-      [
-        'multiselect',
-        'multiselect_image',
-        'select',
-        'linear_scale',
-        'rating',
-      ].includes(input_type)
-    ) {
-      return schema.test(
-        'rules reference prior pages',
-        message,
-        (value, obj) => {
-          // Extract current state of customFields
-          const fields = obj.from?.[2].value.customFields;
+const QUESTION_TYPES_WITH_RULES = [
+  'multiselect',
+  'multiselect_image',
+  'select',
+  'linear_scale',
+  'rating',
+  'sentiment_linear_scale',
+];
 
-          // TODO: Fix this the next time the file is edited.
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-          if (!isNilOrError(obj) && value && fields) {
-            // TODO: Fix this the next time the file is edited.
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-            return (value.rules || []).every((rule) =>
-              isRuleValid(rule as any, obj.parent.id, fields)
-            );
-          }
-          return true;
-        }
+const formFields = (context: TestContext): IFlatCustomField[] | undefined =>
+  context.from?.find((ancestor) => ancestor.value?.customFields)?.value
+    .customFields;
+
+// A display condition must use earlier questions and list answers; rules and
+// the next page must go to a page after the field. With advanced logic, the
+// logic modal edits a page's jumps directly, so each must also list answers
+// when its operator needs them.
+//
+// displayMessages is null when advanced logic is switched off for the
+// platform (see createValidationSchema): display conditions are then not
+// checked at all.
+const validateLogic = (
+  message: string,
+  displayMessages: Record<DisplayConditionError, string> | null
+) =>
+  mixed()
+    .test('display condition', (_value, context) => {
+      if (!displayMessages) return true;
+
+      const fields = formFields(context);
+      const field: IFlatCustomField | undefined = context.parent;
+      const error = fields && field && displayConditionError(field, fields);
+      return error
+        ? context.createError({ message: displayMessages[error] })
+        : true;
+    })
+    .test('page jumps', (_value, context) => {
+      if (!displayMessages) return true;
+
+      const fields = formFields(context);
+      const field: IFlatCustomField | undefined = context.parent;
+      if (!fields || field?.input_type !== 'page') return true;
+
+      const errors = jumpsOf(field).map((jump) =>
+        jumpError(fields, field.id, jump)
       );
-    } else if (input_type === 'page') {
-      return schema.test(
-        'rules reference prior pages',
-        message,
-        (value, obj) => {
-          const fields = obj.from?.[2].value.customFields;
+      if (errors.includes('target')) return context.createError({ message });
+      if (errors.includes('answers')) {
+        return context.createError({ message: displayMessages.answers });
+      }
+      return true;
+    })
+    .test('rules reference prior pages', message, (_value, context) => {
+      const fields = formFields(context);
+      const field: IFlatCustomField | undefined = context.parent;
+      if (!fields || !field) return true;
 
-          // TODO: Fix this the next time the file is edited.
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-          if (!isNilOrError(obj) && (value as any)?.next_page_id && fields) {
-            return isPageRuleValid(
-              fields,
-              obj.parent.id,
-              (value as any).next_page_id
-            );
-          }
-          return true;
-        }
-      );
-    }
-    return schema;
-  });
-};
+      if (field.input_type === 'page') {
+        return isPageRuleValid(fields, field.id, pageNext(fields, field));
+      }
+      if (QUESTION_TYPES_WITH_RULES.includes(field.input_type)) {
+        return questionRules(fields, field.id).every((rule) =>
+          isRuleValid(rule, field.id, fields)
+        );
+      }
+      return true;
+    });
 
 export default validateLogic;

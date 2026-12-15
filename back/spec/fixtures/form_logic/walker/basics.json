@@ -1,30 +1,27 @@
 {
   "description": "Programs without logic: every page in order, required flags, which answers are kept.",
-  "programs": {
+  "forms": {
     "three": {
-      "pages": [
-        {"id": "p1", "fields": ["q1"]},
-        {"id": "p2", "fields": ["q2"]},
-        {"id": "p3", "fields": ["q3"]}
-      ],
-      "fields": {"q1": {"required": true}, "q2": {}, "q3": {"required": false}}
+      "fields": [
+        {"id": "p1", "input_type": "page"},
+        {"id": "q1", "input_type": "text", "required": true},
+        {"id": "p2", "input_type": "page"},
+        {"id": "q2", "input_type": "text"},
+        {"id": "p3", "input_type": "page"},
+        {"id": "q3", "input_type": "text", "required": false}
+      ]
     }
   },
   "cases": [
     {
       "description": "walks every page in order",
-      "program": "three",
+      "form": "three",
       "answers": {},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q1", "q2", "q3"],
-        "required_ids": ["q1"],
-        "answers": {}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q1", "q2", "q3"], "required_ids": ["q1"], "answers": {}}
     },
     {
       "description": "keeps answers to visible questions",
-      "program": "three",
+      "form": "three",
       "answers": {"q1": "a", "q3": 4},
       "expected": {
         "path": ["p1", "p2", "p3"],
@@ -35,7 +32,7 @@
     },
     {
       "description": "drops answers to ids that are on no page",
-      "program": "three",
+      "form": "three",
       "answers": {"q1": "a", "u_gender": "f", "other": 1},
       "expected": {
         "path": ["p1", "p2", "p3"],
@@ -46,7 +43,7 @@
     },
     {
       "description": "keeps a null answer as null",
-      "program": "three",
+      "form": "three",
       "answers": {"q2": null},
       "expected": {
         "path": ["p1", "p2", "p3"],
@@ -57,7 +54,7 @@
     },
     {
       "description": "keeps empty answers as they are",
-      "program": "three",
+      "form": "three",
       "answers": {"q1": "", "q2": [], "q3": {}},
       "expected": {
         "path": ["p1", "p2", "p3"],
@@ -68,51 +65,70 @@
     },
     {
       "description": "an empty program has no path",
-      "program": {"pages": []},
+      "form": {"fields": []},
       "answers": {"q1": "a"},
       "expected": {"path": [], "visible_ids": [], "required_ids": [], "answers": {}}
     },
     {
       "description": "a program without fields settings makes nothing required",
-      "program": {"pages": [{"id": "p1", "fields": ["q1"]}]},
+      "form": {"fields": [{"id": "p1", "input_type": "page"}, {"id": "q1", "input_type": "text"}]},
       "answers": {"q1": 1},
       "expected": {"path": ["p1"], "visible_ids": ["q1"], "required_ids": [], "answers": {"q1": 1}}
     },
     {
       "description": "fields settings may be null",
-      "program": {"pages": [{"id": "p1", "fields": ["q1"]}], "fields": null},
+      "form": {"fields": [{"id": "p1", "input_type": "page"}, {"id": "q1", "input_type": "text"}]},
       "answers": {},
       "expected": {"path": ["p1"], "visible_ids": ["q1"], "required_ids": [], "answers": {}}
     },
     {
       "description": "a page without a fields list has no questions",
-      "program": {"pages": [{"id": "p1"}, {"id": "p2", "fields": ["q2"]}]},
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"}
+        ]
+      },
       "answers": {"q2": "x"},
       "expected": {"path": ["p1", "p2"], "visible_ids": ["q2"], "required_ids": [], "answers": {"q2": "x"}}
     },
     {
       "description": "a page with a null fields list has no questions",
-      "program": {"pages": [{"id": "p1", "fields": null}, {"id": "p2", "fields": ["q2"]}]},
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q2", "input_type": "text"}
+        ]
+      },
       "answers": {},
       "expected": {"path": ["p1", "p2"], "visible_ids": ["q2"], "required_ids": [], "answers": {}}
     },
     {
       "description": "only true makes a question required",
-      "program": {
-        "pages": [{"id": "p1", "fields": ["a", "b", "c", "d"]}],
-        "fields": {
-          "a": {"required": true},
-          "b": {"required": "true"},
-          "c": {"required": 1},
-          "d": {"required": null}
-        }
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "a", "input_type": "text", "required": true},
+          {"id": "b", "input_type": "text", "required": "true"},
+          {"id": "c", "input_type": "text", "required": 1},
+          {"id": "d", "input_type": "text", "required": null}
+        ]
       },
       "answers": {},
       "expected": {"path": ["p1"], "visible_ids": ["a", "b", "c", "d"], "required_ids": ["a"], "answers": {}}
     },
     {
       "description": "questions keep their page order",
-      "program": {"pages": [{"id": "p1", "fields": ["z", "a", "m"]}]},
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "z", "input_type": "text"},
+          {"id": "a", "input_type": "text"},
+          {"id": "m", "input_type": "text"}
+        ]
+      },
       "answers": {"a": 1, "z": 2, "m": 3},
       "expected": {
         "path": ["p1"],
@@ -123,21 +139,20 @@
     },
     {
       "description": "a question listed on two pages is visited twice",
-      "program": {
-        "pages": [{"id": "p1", "fields": ["q"]}, {"id": "p2", "fields": ["q"]}],
-        "fields": {"q": {"required": true}}
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page"},
+          {"id": "q", "input_type": "text", "required": true},
+          {"id": "p2", "input_type": "page"},
+          {"id": "q", "input_type": "text", "required": true}
+        ]
       },
       "answers": {"q": 1},
-      "expected": {
-        "path": ["p1", "p2"],
-        "visible_ids": ["q", "q"],
-        "required_ids": ["q", "q"],
-        "answers": {"q": 1}
-      }
+      "expected": {"path": ["p1", "p2"], "visible_ids": ["q", "q"], "required_ids": ["q", "q"], "answers": {"q": 1}}
     },
     {
       "description": "a page that has a question with the same id as a page is fine",
-      "program": {"pages": [{"id": "p1", "fields": ["p1"]}]},
+      "form": {"fields": [{"id": "p1", "input_type": "page"}, {"id": "p1", "input_type": "text"}]},
       "answers": {"p1": "x"},
       "expected": {"path": ["p1"], "visible_ids": ["p1"], "required_ids": [], "answers": {"p1": "x"}}
     }

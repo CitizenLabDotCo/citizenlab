@@ -33,10 +33,10 @@ namespace :cl2_back do
           options&.each { |option| translate_project.process_model(option, locales) }
         end
 
-        report = phase&.report
-        layout = report&.layout
-        translate_project.process_layout(layout, locales) if layout
-        translate_project.process_data_units(report) if report
+        phase.reports.each do |report|
+          translate_project.process_layout(report.layout, locales) if report.layout
+          translate_project.process_data_units(report)
+        end
       end
 
       puts "\n--- end ---\n\n"

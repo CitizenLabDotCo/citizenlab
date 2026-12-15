@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import useAnalytics from 'api/analytics/useAnalytics';
+import useGraphDataUnitsLive from 'api/graph_data_units/useGraphDataUnitsLive';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -19,15 +19,16 @@ export default function useStatCard({
   const { formatMessage } = useIntl();
   const [currentResolution, setCurrentResolution] = useState(resolution);
 
-  const { data: analytics } = useAnalytics<SingleCountResponse>(
+  const { data } = useGraphDataUnitsLive<SingleCountResponse>(
     queryHandler({
       projectId,
       startAtMoment,
       endAtMoment,
       resolution,
     }),
-    () => setCurrentResolution(resolution)
+    { onSuccess: () => setCurrentResolution(resolution) }
   );
+  const responseData = data?.data.attributes;
 
   const formattedLabels = formatLabels(
     messages,
@@ -36,8 +37,7 @@ export default function useStatCard({
   );
 
   const cardData =
-    analytics &&
-    dataParser(analytics.data.attributes, formattedLabels, projectId);
+    responseData && dataParser(responseData, formattedLabels, projectId);
 
   const xlsxData = cardData && parseExcelData(cardData);
 

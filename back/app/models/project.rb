@@ -28,6 +28,7 @@
 #  live_auto_input_topics_enabled :boolean          default(FALSE), not null
 #  space_id                       :uuid
 #  completed_setup_steps          :jsonb            not null
+#  track_participation_device     :boolean          default(FALSE), not null
 #
 # Indexes
 #
@@ -78,9 +79,9 @@ class Project < ApplicationRecord
 
   has_many :phases, -> { ordered }, dependent: :destroy
   has_many :events, -> { order(:start_at) }, dependent: :destroy
-  # project_images should always store one record, but in practice it's different (maybe because of a bug)
-  # https://citizenlabco.slack.com/archives/C015M14HYSF/p1674228018666059
-  has_many :project_images, -> { order(:ordering) }, dependent: :destroy
+  # A project has one card image: creating a ProjectImage removes the others. Newest first, so a
+  # project that still has older duplicates shows its latest image.
+  has_many :project_images, -> { order(created_at: :desc, id: :desc) }, dependent: :destroy
   has_many :project_files, -> { order(:ordering) }, dependent: :destroy
   has_many :pulse_checks, as: :subject, dependent: :nullify
   has_many :followers, as: :followable, dependent: :destroy

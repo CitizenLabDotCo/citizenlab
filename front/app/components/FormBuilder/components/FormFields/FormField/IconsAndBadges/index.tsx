@@ -63,6 +63,21 @@ const IconsAndBadges = ({ field, displayBuiltInFields }: Props) => {
           </Badge>
         </Box>
       )}
+      {field.logic.display && (
+        <Box mt="auto" mb="auto" ml="12px" data-cy="e2e-conditional-badge">
+          <Badge className="inverse" color={colors.teal100}>
+            <Text
+              color="teal700"
+              py="0px"
+              my="0px"
+              fontSize="xs"
+              fontWeight="bold"
+            >
+              <FormattedMessage {...messages.conditional} />
+            </Text>
+          </Badge>
+        </Box>
+      )}
       {!isFieldGrouping && (
         <Box my="auto" ml="12px">
           {' '}

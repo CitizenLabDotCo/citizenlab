@@ -147,7 +147,7 @@ class WebApi::V1::AdminPublicationsController < ApplicationController
     admin_publications.includes(
       {
         publication: [
-          { phases: [:report, :custom_form, { permissions: [:groups], project: :admin_publication }] },
+          { phases: [:reports, :custom_form, { permissions: [:groups], project: :admin_publication }] },
           :admin_publication,
           :images,
           :project_images,

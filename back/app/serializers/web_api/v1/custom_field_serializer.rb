@@ -2,7 +2,13 @@
 
 class WebApi::V1::CustomFieldSerializer < WebApi::V1::BaseSerializer
   attributes :key, :input_type, :title_multiloc, :required, :ordering,
-    :enabled, :code, :created_at, :updated_at, :logic, :random_option_ordering, :include_in_printed_form, :answers_visible_to, :show_as_filter
+    :enabled, :code, :created_at, :updated_at, :random_option_ordering, :include_in_printed_form, :answers_visible_to, :show_as_filter
+
+  # Respondents get no rules on questions they are not shown.
+  attribute :logic do |field, params|
+    question_ids = params[:logic_question_ids]
+    question_ids ? FormLogic::ReferenceWalker.keep_questions(field.logic, question_ids) : field.logic
+  end
 
   attribute :description_multiloc do |field|
     TextImageService.new.render_data_images_multiloc field.description_multiloc, field: :description_multiloc, imageable: field

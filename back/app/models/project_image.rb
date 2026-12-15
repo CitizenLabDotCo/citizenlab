@@ -24,9 +24,11 @@ class ProjectImage < ApplicationRecord
   attr_accessor :skip_image_presence
 
   include PlainTextMultiloc
+  include SingleImagePerOwner
 
   mount_base64_uploader :image, ProjectImageUploader
   belongs_to :project
+  replaces_other_images_of :project
 
   # Alt text is read out by a screen reader and rendered into an `alt` attribute, so markup in it is
   # never wanted - it is inert there, but it is also nonsense to hear.

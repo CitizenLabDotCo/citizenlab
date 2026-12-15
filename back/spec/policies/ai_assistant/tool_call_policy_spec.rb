@@ -14,6 +14,7 @@ describe AIAssistant::ToolCallPolicy do
 
     it { is_expected.to permit(:approve) }
     it { is_expected.to permit(:reject) }
+    it { is_expected.to permit(:answer) }
   end
 
   context 'for another super admin' do
@@ -21,6 +22,7 @@ describe AIAssistant::ToolCallPolicy do
 
     it { is_expected.not_to permit(:approve) }
     it { is_expected.not_to permit(:reject) }
+    it { is_expected.not_to permit(:answer) }
   end
 
   context 'for an admin who is not a super admin' do
@@ -29,6 +31,7 @@ describe AIAssistant::ToolCallPolicy do
 
     it { is_expected.not_to permit(:approve) }
     it { is_expected.not_to permit(:reject) }
+    it { is_expected.not_to permit(:answer) }
   end
 
   context 'for a visitor' do
@@ -36,5 +39,6 @@ describe AIAssistant::ToolCallPolicy do
 
     it { is_expected.not_to permit(:approve) }
     it { is_expected.not_to permit(:reject) }
+    it { is_expected.not_to permit(:answer) }
   end
 end

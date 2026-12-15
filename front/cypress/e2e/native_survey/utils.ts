@@ -70,9 +70,7 @@ const custom_fields = [
   },
   {
     input_type: 'select',
-    logic: {
-      rules: [],
-    },
+    logic: {},
     required: false,
     enabled: true,
     title_multiloc: {

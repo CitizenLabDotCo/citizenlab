@@ -13,6 +13,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.savedLabel',
     defaultMessage: 'Saved',
   },
+  backToProject: {
+    id: 'app.containers.Admin.projects.project.backToProjectAfterSave',
+    defaultMessage: 'Back to project',
+  },
   save: {
     id: 'app.containers.Admin.projects.project.saveProjectSetup',
     defaultMessage: 'Save',

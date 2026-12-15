@@ -3,20 +3,6 @@
 class WebApi::V1::StatsReactionsController < WebApi::V1::StatsController
   @@multiloc_service = MultilocService.new
 
-  def reactions_count
-    reactions = policy_scope(Reaction, policy_scope_class: StatReactionPolicy::Scope)
-    count = apply_exclude_admins_and_moderators_filter(reactions, :user_id)
-      .where(reactable_type: 'Idea')
-      .where(created_at: @start_at..@end_at)
-      .group(:mode)
-      .count
-    render json: {
-      up: count['up'],
-      down: count['down'],
-      total: (count['up'] || 0) + (count['down'] || 0)
-    }
-  end
-
   def reactions_by_topic_serie(limit = nil)
     reactions = policy_scope(Reaction, policy_scope_class: StatReactionPolicy::Scope)
       .where(reactable_type: 'Idea')

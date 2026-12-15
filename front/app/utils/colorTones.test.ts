@@ -1,0 +1,85 @@
+import { contrastRatio, generateTones, pickLabelColor } from './colorTones';
+
+// The expected tones come from running the script of the "Branding colors" design on
+// these colours, so a difference means the port no longer matches the design.
+const DESIGN_TONES: Record<string, [string, string, string]> = {
+  '#4008ce': ['#f1f3ff', '#d8ddfe', '#1e1c55'],
+  '#a24908': ['#fef0e9', '#fed6c2', '#411901'],
+  '#0a5159': ['#e9f6f8', '#c8e6eb', '#002d32'],
+  '#008292': ['#e4f8fb', '#bce9f1', '#022c33'],
+  '#0f4033': ['#ecf6f2', '#cee6dd', '#012e23'],
+  '#6b8f00': ['#eef8e0', '#d4e9b3', '#1f2c02'],
+  '#1d4ed8': ['#eef4fe', '#d1e0ff', '#0c2156'],
+  '#2563eb': ['#eef4ff', '#d0e0ff', '#0a2256'],
+  '#c8102e': ['#ffefee', '#fdd5d2', '#4c060e'],
+  '#14284b': ['#eef4fe', '#d3e1f8', '#112548'],
+  '#777777': ['#f3f3f3', '#dfdfdf', '#262626'],
+  '#000000': ['#f3f3f3', '#dfdfdf', '#000000'],
+  '#ffffff': ['#f3f3f3', '#dfdfdf', '#262626'],
+};
+
+// Label colours from the same script: on the colour itself, and on its Deep tone.
+const DESIGN_LABELS: Record<string, [string, string]> = {
+  '#4008ce': ['#f1f3ff', '#f1f3ff'],
+  '#0a5159': ['#eaf6f8', '#eaf6f8'],
+  '#008292': ['#000000', '#e6f7fb'],
+  '#6b8f00': ['#161e08', '#eef7e2'],
+  '#14284b': ['#eef4fd', '#eef4fd'],
+  '#777777': ['#060606', '#f3f3f3'],
+  '#ffffff': ['#1b1b1b', '#f3f3f3'],
+};
+
+describe('generateTones', () => {
+  it.each(Object.entries(DESIGN_TONES))(
+    'matches the design for %s',
+    (hex, [pale, soft, deep]) => {
+      expect(generateTones(hex)).toEqual({ pale, soft, exact: hex, deep });
+    }
+  );
+
+  it('gives the exact tone in lower case, like the generated ones', () => {
+    expect(generateTones('#4008CE')?.exact).toBe('#4008ce');
+    expect(generateTones('#4008CE')?.deep).toBe('#1e1c55');
+  });
+
+  it('reads a three-digit colour as its six-digit form', () => {
+    expect(generateTones('#333')).toEqual(generateTones('#333333'));
+  });
+
+  it.each([null, '', '#abcd', 'red', '#4008ce00'])(
+    'returns null for %p',
+    (value) => {
+      expect(generateTones(value)).toBeNull();
+    }
+  );
+});
+
+describe('pickLabelColor', () => {
+  it.each(Object.entries(DESIGN_LABELS))(
+    'matches the design for %s',
+    (hex, [onExact, onDeep]) => {
+      const deep = DESIGN_TONES[hex][2];
+      expect(pickLabelColor(hex, hex)).toBe(onExact);
+      expect(pickLabelColor(deep, hex)).toBe(onDeep);
+    }
+  );
+
+  it('reaches 4.5:1 whenever a tint can', () => {
+    ['#4008ce', '#c8102e', '#1d4ed8', '#0f4033'].forEach((hex) => {
+      expect(
+        contrastRatio(pickLabelColor(hex, hex), hex)
+      ).toBeGreaterThanOrEqual(4.5);
+    });
+  });
+});
+
+describe('contrastRatio', () => {
+  it('is the same both ways round', () => {
+    expect(contrastRatio('#ffffff', '#000000')).toBeCloseTo(21);
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21);
+  });
+
+  it('is 1 for the same colour', () => {
+    expect(contrastRatio('#4008ce', '#4008ce')).toBe(1);
+  });
+});

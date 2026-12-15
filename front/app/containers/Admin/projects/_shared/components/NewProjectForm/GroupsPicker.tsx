@@ -68,6 +68,8 @@ const GroupsPicker = ({ groupIds, showError, onChange }: Props) => {
               {chooseGroupsLabel}
             </TagAdd>
             <TagPicker
+              kind="groups"
+              shouldFlip={false}
               aria-label={chooseGroupsLabel}
               items={options}
               selectedKeys={new Set(groupIds)}

@@ -1,10 +1,3 @@
-.loading {
-  display: flex;
-  flex-grow: 1;
-  align-items: center;
-  justify-content: center;
-}
-
 .panel {
   composes: panel from '../../../../../../design-system/surfaces.module.css';
   min-height: 0;
@@ -30,6 +23,9 @@
   height: auto;
 }
 
-.note {
+.sideActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-10);
   padding: var(--gv-space-18);
 }

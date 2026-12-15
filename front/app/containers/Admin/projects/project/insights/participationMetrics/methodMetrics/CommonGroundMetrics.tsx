@@ -18,7 +18,7 @@ const CommonGroundMetrics = ({ metrics, showChange }: Props) => {
   return (
     <>
       <MetricCard
-        label={formatMessage(messages.ideasPosted)}
+        label={formatMessage(messages.statementsPosted)}
         value={metrics.ideas_posted}
         icon="blank-paper"
         change={
@@ -26,7 +26,7 @@ const CommonGroundMetrics = ({ metrics, showChange }: Props) => {
         }
       />
       <MetricCard
-        label={formatMessage(messages.associatedIdeas)}
+        label={formatMessage(messages.statements)}
         value={metrics.associated_ideas}
         icon="sidebar-folder"
       />

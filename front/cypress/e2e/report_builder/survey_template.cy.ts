@@ -50,7 +50,7 @@ describe('Survey template', () => {
             'multiselect',
             'linear_scale',
             'multiselect_image',
-            'point',
+            'multipoint',
           ],
           questionImage.body.data.id
         );
@@ -69,7 +69,7 @@ describe('Survey template', () => {
         const multiSelectField = fields[2];
         const linearScaleField = fields[3];
         const multiselectImageField = fields[4];
-        const pointField = fields[5];
+        const multipointField = fields[5];
 
         const getAnswerKeys = (field: ICustomFieldResponse) => {
           return field.relationships.options.data.map((option) => {
@@ -109,9 +109,9 @@ describe('Survey template', () => {
                 [multiselectImageField.attributes.key]: [
                   multiselectImageAnswerKeys[0],
                 ],
-                [pointField.attributes.key]: {
-                  type: 'Point',
-                  coordinates: [4.349371842575076, 50.85428103529364],
+                [multipointField.attributes.key]: {
+                  type: 'MultiPoint',
+                  coordinates: [[4.349371842575076, 50.85428103529364]],
                 },
               },
             });
@@ -169,7 +169,7 @@ describe('Survey template', () => {
         .contains('Question: multiselect_image');
       cy.get('.e2e-survey-question-widget-title')
         .eq(4)
-        .contains('Question: point');
+        .contains('Question: multipoint');
 
       // Ensure correct values
       cy.get('.e2e-survey-question-ungrouped-bars')
@@ -221,7 +221,7 @@ describe('Survey template', () => {
         .contains('Question: multiselect_image');
       cy.get('.e2e-survey-question-widget-title')
         .eq(4)
-        .contains('Question: point');
+        .contains('Question: multipoint');
 
       // Ensure correct values
       cy.get('.e2e-survey-question-ungrouped-bars')

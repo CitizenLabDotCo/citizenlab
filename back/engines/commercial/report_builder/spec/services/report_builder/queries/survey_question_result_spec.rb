@@ -226,7 +226,7 @@ RSpec.describe ReportBuilder::Queries::SurveyQuestionResult do
 
     before do
       create(:idea_status_proposed)
-      select_field.update!(logic: { rules: [{ if: select_field.options.find_by(key: 'option1').id, goto_page_id: form_end.id }] })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.find_by(key: 'option1').id], goto: 'end')] })
       [{ 'select_field' => 'option1', 'text_field' => 'stored but skipped' }, { 'select_field' => 'option2', 'text_field' => 'seen' }].each do |answers|
         create(
           :native_survey_response,

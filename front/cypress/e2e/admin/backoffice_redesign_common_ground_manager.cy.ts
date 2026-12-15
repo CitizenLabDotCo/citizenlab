@@ -1,14 +1,12 @@
-import { format, subDays, subMonths } from 'date-fns';
+import { format, subMonths } from 'date-fns';
 
 import { randomEmail, randomString } from '../../support/commands';
 
 describe('Redesigned Common Ground manager', () => {
   let projectId: string;
   let phaseId: string;
-  let sourcePhaseId: string;
   let userId: string | undefined;
   const projectTitle = randomString();
-  const sourcePhaseTitle = randomString();
   const firstTitle = randomString();
   const secondTitle = randomString();
 
@@ -22,17 +20,6 @@ describe('Redesigned Common Ground manager', () => {
     })
       .then((project) => {
         projectId = project.body.data.id;
-        return cy.apiCreatePhase({
-          projectId,
-          title: sourcePhaseTitle,
-          startAt: format(subMonths(new Date(), 2), 'dd/MM/yyyy'),
-          endAt: format(subDays(subMonths(new Date(), 1), 1), 'dd/MM/yyyy'),
-          participationMethod: 'ideation',
-          canPost: true,
-        });
-      })
-      .then((phase) => {
-        sourcePhaseId = phase.body.data.id;
         return cy.apiCreatePhase({
           projectId,
           title: randomString(),
@@ -99,6 +86,33 @@ describe('Redesigned Common Ground manager', () => {
       });
   });
 
+  it('keeps statements visible and retries failed counts', () => {
+    let unavailable = true;
+    cy.intercept('GET', '**/ideas/filter_counts*', (request) => {
+      if (unavailable) request.reply({ statusCode: 503, body: {} });
+      else request.continue();
+    });
+    cy.apiCreateIdea({
+      phaseId,
+      ideaTitle: firstTitle,
+      ideaContent: randomString(30),
+    }).then(({ body }) => {
+      cy.visit(
+        `admin/projects/${projectId}/phases/${phaseId}/ideas?project_backoffice_redesign`
+      );
+      cy.get(`[data-cy="e2e-statement-row-${body.data.id}"]`).should(
+        'be.visible'
+      );
+      cy.contains('Could not load these counts.')
+        .should('be.visible')
+        .then(() => {
+          unavailable = false;
+        });
+      cy.contains('button', 'Try again').click();
+      cy.contains('Could not load these counts.').should('not.exist');
+    });
+  });
+
   it('opens a statement from its title button', () => {
     cy.apiCreateIdea({
       phaseId,
@@ -133,16 +147,6 @@ describe('Redesigned Common Ground manager', () => {
   });
 
   it('refreshes the empty state and counts after importing statements', () => {
-    [firstTitle, secondTitle].forEach((title) => {
-      cy.then(() =>
-        cy.apiCreateIdea({
-          phaseId: sourcePhaseId,
-          ideaTitle: title,
-          ideaContent: randomString(30),
-        })
-      );
-    });
-
     // The e2e back end runs no background job worker, so the copy job is
     // stubbed: the test creates the copies itself, then reports the job done.
     const importJob = {
@@ -150,12 +154,8 @@ describe('Redesigned Common Ground manager', () => {
       type: 'job',
       attributes: { progress: 0, total: 2, error_count: 0, errors: [] },
     };
-    let runningJobs: (typeof importJob)[] = [];
-    cy.intercept('POST', `**/phases/${phaseId}/inputs/copy`, (request) => {
-      if (request.body.dry_run) return;
-      runningJobs = [importJob];
-      request.reply({ data: importJob });
-    });
+    // The import starts from Build; Manage follows the running job.
+    let runningJobs = [importJob];
     cy.intercept({ method: 'GET', pathname: '/web_api/v1/jobs' }, (request) => {
       request.reply({ data: runningJobs });
     });
@@ -165,21 +165,9 @@ describe('Redesigned Common Ground manager', () => {
         `admin/projects/${projectId}/phases/${phaseId}/ideas?project_backoffice_redesign`
       );
     });
-    cy.contains('No inputs yet').should('be.visible');
-    cy.contains('0 statements').should('be.visible');
-    cy.contains('button', 'Import inputs').click();
-    // The project and phase options open in popovers outside the dialog.
-    cy.get('[role="dialog"] [role="combobox"]').first().type(projectTitle);
-    cy.contains('[role="option"]', projectTitle).click();
-    cy.get('[data-cy="e2e-import-phase-select"] button').click();
-    cy.contains('[role="option"]', sourcePhaseTitle).click();
-    // The option list is a dialog too until it has closed.
-    cy.get('[role="listbox"]').should('not.exist');
-    cy.get('[role="dialog"]').within(() => {
-      cy.contains('2 inputs will be imported').should('be.visible');
-      cy.contains('button', 'Import inputs').click();
-    });
-
+    cy.contains(
+      'When residents react, you can review and manage reactions here'
+    ).should('be.visible');
     cy.contains('0 out of 2 inputs have been imported').should('be.visible');
     [firstTitle, secondTitle].forEach((title) => {
       cy.then(() =>
@@ -195,7 +183,9 @@ describe('Redesigned Common Ground manager', () => {
     });
 
     cy.contains('2 statements').should('be.visible');
-    cy.contains('No inputs yet').should('not.exist');
+    cy.contains(
+      'When residents react, you can review and manage reactions here'
+    ).should('not.exist');
     cy.contains('[data-cy^="e2e-statement-row-"]', firstTitle).should(
       'be.visible'
     );

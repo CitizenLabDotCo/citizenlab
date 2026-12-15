@@ -88,6 +88,19 @@ describe LLMSelector do
       selected_model = service.llm_class_for_use_case('test_use_case', app_configuration)
       expect(selected_model).to eq(mock_model_b)
     end
+
+    it 'raises an error when the configured family has no model for the use case' do
+      family = described_class::LLMFamily.new(key: 'fake_family', name: 'Fake family', description: 'Test family')
+      stub_const('LLMSelector::FAMILIES', [*described_class::FAMILIES, family])
+      use_case = described_class::USE_CASES.first
+
+      app_configuration = instance_double(AppConfiguration)
+      allow(app_configuration).to receive(:settings).with('core', 'ai_providers', use_case.key).and_return(family.key)
+
+      expect do
+        service.llm_class_for_use_case(use_case.key, app_configuration)
+      end.to raise_error(RuntimeError, "Configured family fake_family for use case #{use_case.key} has no supported models")
+    end
   end
 
   describe '#clean_ai_providers!' do

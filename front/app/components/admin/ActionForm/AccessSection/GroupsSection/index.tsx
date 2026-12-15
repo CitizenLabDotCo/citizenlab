@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 
 import {
   Box,
@@ -7,6 +7,7 @@ import {
   fontSizes,
 } from '@citizenlab/cl2-component-library';
 import { isEqual } from 'lodash-es';
+import { Multiloc } from 'typings';
 
 import useGroups from 'api/groups/useGroups';
 import { IPermissionData } from 'api/permissions/types';
@@ -17,12 +18,15 @@ import MultipleSelect from 'components/UI/MultipleSelect';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
 
+import DesignSystemContext from '../../DesignSystemContext';
 import { getGroupIds } from '../../logic';
 import actionFormMessages from '../../messages';
 import { Changes } from '../../types';
 import { Expander } from '../../ui';
 
 import ErrorMessageModal from './ErrorMessageModal';
+import ErrorMessageStepContext from './ErrorMessageStepContext';
+import GroupsField from './GroupsField';
 import messages from './messages';
 
 interface Props {
@@ -35,6 +39,8 @@ const GroupsSection = ({ permission, onChange }: Props) => {
   const { data: groups } = useGroups({});
   const [errorMessageOpen, setErrorMessageOpen] = useState(false);
   const { formatMessage } = useIntl();
+  const designSystem = useContext(DesignSystemContext);
+  const showErrorMessageStep = useContext(ErrorMessageStepContext);
 
   const savedMultiloc =
     permission.attributes.access_denied_explanation_multiloc;
@@ -55,17 +61,54 @@ const GroupsSection = ({ permission, onChange }: Props) => {
   // The message is saved once, on close. Saving per keystroke patches the
   // permission on every character, and the refetch that follows overwrites
   // whatever was typed while it was in flight.
-  const closeErrorMessage = () => {
-    setErrorMessageOpen(false);
-    if (!isEqual(draftMultiloc, savedMultiloc)) {
-      onChange({ access_denied_explanation_multiloc: draftMultiloc });
+  const saveErrorMessage = (valueMultiloc: Multiloc) => {
+    if (!isEqual(valueMultiloc, savedMultiloc)) {
+      onChange({ access_denied_explanation_multiloc: valueMultiloc });
     }
   };
+
+  const closeErrorMessage = () => {
+    setErrorMessageOpen(false);
+    saveErrorMessage(draftMultiloc);
+  };
+
+  if (designSystem) {
+    return (
+      <>
+        <Expander
+          icon="group"
+          panelIcon="users-16"
+          title={formatMessage(messages.limitToGroups)}
+          summary={summary}
+        >
+          <GroupsField
+            groupIds={getGroupIds(permission)}
+            onChange={(groupIds) => onChange({ group_ids: groupIds })}
+            onCustomizeErrorMessage={() =>
+              showErrorMessageStep
+                ? showErrorMessageStep(savedMultiloc, saveErrorMessage)
+                : openErrorMessage()
+            }
+          />
+        </Expander>
+
+        {!showErrorMessageStep && (
+          <ErrorMessageModal
+            opened={errorMessageOpen}
+            valueMultiloc={draftMultiloc}
+            onClose={closeErrorMessage}
+            onChange={setDraftMultiloc}
+          />
+        )}
+      </>
+    );
+  }
 
   return (
     <>
       <Expander
         icon="group"
+        panelIcon="users-16"
         title={formatMessage(messages.limitToGroups)}
         summary={summary}
       >

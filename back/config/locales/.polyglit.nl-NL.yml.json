@@ -324,6 +324,11 @@
     "verified_at": "2026-03-18T11:49:32.439428Z",
     "verified_by": "Admin"
   },
+  "custom_forms.categories.main_content.issue.title1": {
+    "state": "verified",
+    "verified_at": "2026-12-14T17:58:06.789076Z",
+    "verified_by": "Luuc"
+  },
   "custom_forms.categories.main_content.observation.title": {
     "state": "verified",
     "verified_at": "2026-07-01T08:21:13.782335Z",
@@ -554,6 +559,16 @@
     "verified_at": "2026-04-20T15:48:47.492281Z",
     "verified_by": "Luuc"
   },
+  "form_builder.pdf_export.logic_if_not_answered_end": {
+    "state": "verified",
+    "verified_at": "2026-12-04T12:37:48.527759Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_if_not_answered_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-04T12:37:48.527759Z",
+    "verified_by": "Luuc"
+  },
   "form_builder.pdf_export.logic_no_further_questions": {
     "state": "verified",
     "verified_at": "2026-04-20T15:48:47.492281Z",
@@ -562,6 +577,116 @@
   "form_builder.pdf_export.logic_section": {
     "state": "verified",
     "verified_at": "2026-04-20T15:48:47.492281Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_question_if_absent": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_question_if_answered_option": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_question_if_answered_other_than_option": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_question_if_contains_all": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_question_if_contains_any": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_question_if_none_of": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_question_if_one_of": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_question_if_present": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_question_if_ticked_none_of": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_question_if_ticked_option": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_question_if_ticked_other_than_option": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_section_if_absent": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_section_if_answered_option": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_section_if_answered_other_than_option": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_section_if_contains_all": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_section_if_contains_any": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_section_if_none_of": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_section_if_one_of": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_section_if_present": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_section_if_ticked_none_of": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_section_if_ticked_option": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "form_builder.pdf_export.logic_show_section_if_ticked_other_than_option": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
     "verified_by": "Luuc"
   },
   "form_builder.pdf_export.matrix_print_description": {
@@ -1549,6 +1674,51 @@
     "verified_at": "2026-03-18T11:49:32.439428Z",
     "verified_by": "Admin"
   },
+  "xlsx_export.column_headers.participation_device_browser": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "xlsx_export.column_headers.participation_device_hash": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "xlsx_export.column_headers.participation_device_os": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "xlsx_export.column_headers.participation_device_type": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "xlsx_export.column_headers.participation_location_city": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "xlsx_export.column_headers.participation_location_country": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "xlsx_export.column_headers.participation_location_latitude": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "xlsx_export.column_headers.participation_location_longitude": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
+  "xlsx_export.column_headers.participation_location_region": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
+  },
   "xlsx_export.column_headers.picks": {
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.439428Z",
@@ -1598,5 +1768,10 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.439428Z",
     "verified_by": "Admin"
+  },
+  "xlsx_export.no_phase_sheet": {
+    "state": "verified",
+    "verified_at": "2026-12-14T18:06:48.128243Z",
+    "verified_by": "Luuc"
   }
 }

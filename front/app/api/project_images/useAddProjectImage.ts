@@ -1,10 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { CLErrors } from 'typings';
 
 import fetcher from 'utils/cl-react-query/fetcher';
 
-import projectImagesKeys from './keys';
 import { IProjectImage, AddProjectImageObject } from './types';
+import { invalidateOnCRUD } from './utils';
 
 const addProjectImage = async ({
   projectId,
@@ -17,15 +17,10 @@ const addProjectImage = async ({
   });
 
 const useAddProjectImage = () => {
-  const queryClient = useQueryClient();
   return useMutation<IProjectImage, CLErrors, AddProjectImageObject>({
     mutationFn: addProjectImage,
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: projectImagesKeys.list({
-          projectId: variables.projectId,
-        }),
-      });
+      invalidateOnCRUD(variables.projectId);
     },
   });
 };

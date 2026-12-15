@@ -54,13 +54,14 @@ const setFieldLogic = (logic: LogicType[]) => {
   };
 };
 
-const renderModal = () =>
+const renderModal = (variant?: 'panel') =>
   render(
     <PDFExportModal
       phaseId="phase-1"
       open
       formType="survey"
       onClose={() => undefined}
+      variant={variant}
     />
   );
 
@@ -69,9 +70,12 @@ describe('PDFExportModal form logic option', () => {
     jest.mocked(saveSurveyAsPDF).mockClear();
   });
 
-  it.each([
-    ['a question has rules', [{}, { rules: [{ if: 1, goto_page_id: 'p' }] }]],
-    ['a page has a default next page', [{ next_page_id: 'p' }, {}]],
+  it.each<[string, LogicType[]]>([
+    [
+      'a page has jumps',
+      [{}, { jumps: [{ when: { field: 'q', op: 'absent' }, goto: 'p' }] }],
+    ],
+    ['a page has a default next page', [{ next: 'p' }, {}]],
   ])(
     'offers the logic option, checked, and exports with logic when %s',
     async (_, logic: LogicType[]) => {
@@ -95,8 +99,8 @@ describe('PDFExportModal form logic option', () => {
     }
   );
 
-  it('does not offer the logic option when every rules list is empty', async () => {
-    setFieldLogic([{}, { rules: [] }]);
+  it('does not offer the logic option when every jumps list is empty', async () => {
+    setFieldLogic([{}, { jumps: [] }]);
     renderModal();
 
     await userEvent.click(
@@ -109,6 +113,26 @@ describe('PDFExportModal form logic option', () => {
     await waitFor(() =>
       expect(saveSurveyAsPDF).toHaveBeenCalledWith(
         expect.objectContaining({ include_logic: false })
+      )
+    );
+  });
+
+  it('offers the logic option in the new back office version too', async () => {
+    setFieldLogic([{ next: 'p' }, {}]);
+    renderModal('panel');
+
+    const checkbox = await screen.findByRole('checkbox', {
+      name: /Include form logic/,
+    });
+    await waitFor(() => expect(checkbox).toBeChecked());
+
+    await userEvent.click(
+      screen.getByRole('button', { name: /Download PDF form/ })
+    );
+
+    await waitFor(() =>
+      expect(saveSurveyAsPDF).toHaveBeenCalledWith(
+        expect.objectContaining({ include_logic: true })
       )
     );
   });

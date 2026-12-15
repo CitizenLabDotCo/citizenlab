@@ -1,9 +1,7 @@
-import React, { useEffect, useState, FormEvent } from 'react';
+import React, { FormEvent } from 'react';
 
 import { Button } from '@citizenlab/cl2-component-library';
 import { useTheme } from 'styled-components';
-
-import { IPhaseData } from 'api/phases/types';
 
 import ParticipationCTAContent from 'components/ParticipationCTABars/ParticipationCTAContent';
 import {
@@ -18,12 +16,8 @@ import messages from '../messages';
 
 const PollCTABar = ({ phases, project }: CTABarProps) => {
   const theme = useTheme();
-  const [currentPhase, setCurrentPhase] = useState<IPhaseData | undefined>();
+  const currentPhase = getCTAPhase(phases);
   const scrollToPhaseElement = useScrollToCurrentPhaseElement(project, phases);
-
-  useEffect(() => {
-    setCurrentPhase(getCTAPhase(phases));
-  }, [phases]);
 
   const handlePollClick = (event: FormEvent) => {
     event.preventDefault();

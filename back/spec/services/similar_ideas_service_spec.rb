@@ -106,6 +106,68 @@ describe SimilarIdeasService do
       expect(idea.embeddings_similarities.pluck(:embedded_attributes)).to match_array %w[title body]
       expect(idea.embeddings_similarities.pluck(:embedding)).to contain_exactly(embedding, embedding)
     end
+
+    context 'when the title multiloc is empty' do
+      let(:idea) do
+        create(:idea, title_multiloc: { 'en' => 'Pizza' }, body_multiloc: { 'en' => 'Pizza with cheese' }).tap do |idea|
+          idea.update_columns(title_multiloc: {})
+        end
+      end
+
+      before do
+        # Like the real model client, which cannot embed a missing text.
+        allow_any_instance_of(CohereMultilingualEmbeddings).to receive(:embedding) do |_client, text|
+          raise NoMethodError, "undefined method '[]' for nil" if text.nil?
+
+          embeddings['moon']
+        end
+      end
+
+      it 'skips the title and still embeds the body' do
+        idea # Load idea to start from correct EmbeddingsSimilarity.count
+        expect { service.upsert_embeddings! }.not_to raise_error
+        expect(idea.embeddings_similarities.pluck(:embedded_attributes)).to eq %w[body]
+      end
+    end
+  end
+
+  describe 'upsert_embeddings! with texts that cannot be resolved' do
+    before do
+      allow_any_instance_of(CohereMultilingualEmbeddings).to receive(:embedding) do |_client, text|
+        raise NoMethodError, "undefined method '[]' for nil" if text.nil?
+
+        embeddings['moon']
+      end
+    end
+
+    it 'skips the body when the body multiloc is empty' do
+      idea = create(:idea, title_multiloc: { 'en' => 'Pizza' })
+      idea.update_columns(body_multiloc: {})
+      expect { described_class.new(idea).upsert_embeddings! }.not_to raise_error
+      expect(idea.embeddings_similarities.pluck(:embedded_attributes)).to eq %w[title]
+    end
+
+    it 'skips the title when its only value is nil' do
+      idea = create(:idea, title_multiloc: { 'en' => 'Pizza' }, body_multiloc: { 'en' => 'Pizza with cheese' })
+      idea.update_columns(title_multiloc: { 'en' => nil })
+      expect { described_class.new(idea).upsert_embeddings! }.not_to raise_error
+      expect(idea.embeddings_similarities.pluck(:embedded_attributes)).to eq %w[body]
+    end
+
+    it 'skips the title when its value is blank' do
+      idea = create(:idea, title_multiloc: { 'en' => 'Pizza' }, body_multiloc: { 'en' => 'Pizza with cheese' })
+      idea.update_columns(title_multiloc: { 'en' => '' })
+      expect { described_class.new(idea).upsert_embeddings! }.not_to raise_error
+      expect(idea.embeddings_similarities.pluck(:embedded_attributes)).to eq %w[body]
+    end
+  end
+
+  describe 'similar_ideas with a multiloc that resolves to no text', :clear_cache do
+    it 'returns no ideas instead of raising' do
+      idea = create(:idea, title_multiloc: { 'en' => 'Pizza' })
+      idea.update_columns(title_multiloc: { 'en' => nil })
+      expect(described_class.new(idea).similar_ideas(title_threshold: 1.0)).to be_empty
+    end
   end
 
   describe 'embedding caching', :clear_cache do

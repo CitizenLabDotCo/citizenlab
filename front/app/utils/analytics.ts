@@ -40,6 +40,7 @@ interface ICustomPageChange {
 export const events$ = new Subject<IEvent>();
 export const pageChanges$ = new Subject<ICustomPageChange>();
 export const virtualPageViews$ = new Subject<string>();
+export const urlChanges$ = new Subject<void>();
 
 const destinationConsentChanged$ = eventEmitter
   .observeEvent<ISavedDestinations[]>('destinationConsentChanged')
@@ -137,6 +138,12 @@ export function trackPage(path: string, properties = {}) {
  * survey form pages, SSO clicks). */
 export function trackVirtualPageView(path: string) {
   virtualPageViews$.next(path);
+}
+
+/** Tracks a URL change that is not a page view, such as a search param set
+ * for the support widget's URL rules. */
+export function trackUrlChange() {
+  urlChanges$.next();
 }
 
 type Properties = Record<string, string | number | boolean | undefined | null>;

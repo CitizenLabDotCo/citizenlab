@@ -132,6 +132,20 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
       end
     end
 
+    context 'with a display condition' do
+      let(:service) { described_class.new phase, 'en', false, include_logic: true }
+      let!(:parsed_html) do
+        store_field_logic(multiline_field, { 'display' => { 'field' => text_field.id, 'op' => 'present' } })
+        Nokogiri::HTML(service.export)
+      end
+
+      it 'prints it under the title of the question' do
+        instruction = parsed_html.css("div##{multiline_field.id} div.display-instruction").text.squish
+        expect(instruction).to eq 'Only answer this question if you answered Question 1.'
+        expect(parsed_html.css("div##{text_field.id} div.display-instruction")).to be_empty
+      end
+    end
+
     context 'questions' do
       let!(:titles) { parsed_html.css('div#questions div.question h3').map(&:text) }
 

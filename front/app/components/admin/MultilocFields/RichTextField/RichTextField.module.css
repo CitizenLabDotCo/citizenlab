@@ -1,3 +1,9 @@
+/* The editor measures itself, so a narrow one shows the language code in its
+   toolbar (see the design-system LanguagePicker). */
+.field {
+  container-type: inline-size;
+}
+
 /* createQuill puts an inline border on its container, so only !important removes it. */
 .field :global(.ql-container.ql-snow) {
   border: none !important;

@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 
 import { Toggle } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 
-import { IFlatCustomFieldWithIndex } from 'api/custom_fields/types';
 import { supportsPublicAnswers } from 'api/custom_fields/util';
 import useSubmissionsCount from 'api/submission_count/useSubmissionCount';
 
@@ -13,29 +11,31 @@ import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 import { useIntl } from 'utils/cl-intl';
 import { useParams } from 'utils/router';
 
+import { FieldEditor } from '../fieldEditor';
+
 import ConfirmPublicAnswersModal from './ConfirmPublicAnswersModal';
 import messages from './messages';
 
 type Props = {
-  field: IFlatCustomFieldWithIndex;
+  editor: FieldEditor;
   builderConfig: ResolvedFormBuilderConfig;
 };
 
-const AnswerVisibilityToggle = ({ field, builderConfig }: Props) => {
-  const { watch, setValue } = useFormContext();
+const AnswerVisibilityToggle = ({
+  editor: { field, update },
+  builderConfig,
+}: Props) => {
   const { formatMessage } = useIntl();
   const { phaseId } = useParams({ strict: false });
   const { data: submissionCount } = useSubmissionsCount({ phaseId });
   const [confirming, setConfirming] = useState(false);
 
-  const name = `customFields.${field.index}.answers_visible_to`;
-  const inputType = watch(`customFields.${field.index}.input_type`);
-  const isPublic = watch(name) === 'public';
+  const isPublic = field.answers_visible_to === 'public';
 
   if (
     !builderConfig.isParticipationPublic ||
     field.code ||
-    !supportsPublicAnswers(inputType)
+    !supportsPublicAnswers(field.input_type)
   ) {
     return null;
   }
@@ -43,12 +43,12 @@ const AnswerVisibilityToggle = ({ field, builderConfig }: Props) => {
   const totalSubmissions = submissionCount?.data.attributes.totalSubmissions;
 
   const setVisibility = (value: 'public' | 'moderators') => {
-    setValue(name, value, { shouldDirty: true });
-    if (value === 'moderators') {
-      setValue(`customFields.${field.index}.show_as_filter`, false, {
-        shouldDirty: true,
-      });
-    }
+    // Only public answers can be used as a filter.
+    update(
+      value === 'moderators'
+        ? { answers_visible_to: value, show_as_filter: false }
+        : { answers_visible_to: value }
+    );
   };
 
   const handleChange = () => {
@@ -64,7 +64,7 @@ const AnswerVisibilityToggle = ({ field, builderConfig }: Props) => {
   return (
     <SectionField id="e2e-public-answers-toggle">
       <Toggle
-        id={name}
+        id="answers_visible_to"
         checked={isPublic}
         onChange={handleChange}
         label={formatMessage(messages.publicAnswers)}

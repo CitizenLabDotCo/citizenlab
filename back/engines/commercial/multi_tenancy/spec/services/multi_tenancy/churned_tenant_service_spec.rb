@@ -117,15 +117,19 @@ RSpec.describe MultiTenancy::ChurnedTenantService do
 
     let(:params) { { pii_retention_period: 5 } }
 
-    where(:churn_datetime, :expired) do
-      Time.zone.today | false
-      (Time.zone.today - 5.days) | false
-      (Time.zone.today - 6.days) | true
+    before { travel_to(Time.zone.parse('2024-06-15 12:00')) }
+
+    # Dates are computed inside the example: the `where` table is evaluated at
+    # load time, when Time.zone is still UTC instead of the tenant timezone.
+    where(:days_ago, :expired) do
+      0 | false
+      5 | false
+      6 | true
     end
 
     with_them do
       specify do
-        expect(service.send(:pii_expired?, churn_datetime)).to eq(expired)
+        expect(service.send(:pii_expired?, Time.zone.today - days_ago)).to eq(expired)
       end
     end
   end

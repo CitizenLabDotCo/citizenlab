@@ -22,6 +22,7 @@ import ProjectSettingsModal from './ProjectSettingsModal';
 import styles from './ProjectSetupPanel.module.css';
 import SaveError from './SaveError';
 import { SetupDraftProvider } from './SetupDraftContext';
+import useStatusInUrl from './useStatusInUrl';
 import 'design-system/tokens.css';
 
 interface Props {
@@ -41,12 +42,15 @@ const ProjectSetupPanel = ({ project }: Props) => {
   };
 
   const stage = getPanelStage(project);
+  useStatusInUrl(project);
 
   return (
     // Discarding changes bumps the revision, which resets the draft.
     <SetupDraftProvider key={pageSave?.revision} project={project}>
       <div className={styles.panel}>
-        <div className={styles.header}>
+        <div
+          className={`${styles.header} intercom-product-tour-project-setup-header`}
+        >
           <Text as="h2" variant="uiStrong" tone="primary">
             {formatMessage(messages.projectSetupPanel)}
           </Text>
