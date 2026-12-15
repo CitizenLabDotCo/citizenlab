@@ -2317,7 +2317,6 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "رپورٹ کا عنوان",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "تمام منتخب کریں",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# صفحہ} other {# صفحات}} · {responses, plural, one {# جواب} other {# جوابات}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "یہ ایک PDF کے لیے بہت بڑا ہے: آپ کو ایک ZIP فائل ملے گی جس میں ہر ایک میں 100 جواب دہندگان کی کئی PDFs ہوں گی۔",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "یہ ایک PDF کے لیے بہت بڑا ہے: آپ کو ایک ZIP فائل ملے گی جس میں کئی PDF فائلیں ہوں گی، جن میں سے ہر ایک تقریباً 500 صفحات کی ہوگی۔",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "جوابات ایکسل میں ایکسپورٹ کریں",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "زوم ان",

@@ -2317,7 +2317,6 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "Nalunaarusiap qulequtaa",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Tamaasa toqqakkit",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# qupperneq} other {# quppernerit}} · {responses, plural, one {# akissut} other {# akissutit}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "PDF-imut ataatsimut angivallaarpoq: ZIP-filimik PDF-inik arlalinnik imalimmik pissarsissaatit, tamarmik akisimasunik 100-nik imallit.",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "PDF-imut ataatsimut annertuallaarpoq: ZIP-filimik PDF-inik arlalinnik imalimmik, tamarmik 500-it missaannik qupperneqartunik, pissarsissaatit.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Akissutit Excelimut anniguk",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Qanilliguk",

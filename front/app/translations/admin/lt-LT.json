@@ -2317,7 +2317,6 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "Ataskaitos pavadinimas",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Žymėti visus",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# puslapis} other {# puslapiai}} · {responses, plural, one {# atsakymas} other {# atsakymai}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Šis failas per didelis vienam PDF dokumentui: gausite ZIP archyvą su keliais PDF dokumentais, kurių kiekviename bus po 100 respondentų.",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Tai per didelis kiekis vienam PDF failui: gausite ZIP failą su keliais PDF dokumentais, kurių kiekvienas bus maždaug 500 puslapių.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Eksportuoti atsakymus į „Excel“",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Padidinti",

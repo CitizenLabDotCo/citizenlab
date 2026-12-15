@@ -2317,7 +2317,6 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "Τίτλος αναφοράς",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Επιλογή όλων",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# σελίδα} other {# σελίδες}} · {responses, plural, one {# απάντηση} other {# απαντήσεις}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Το μέγεθος είναι πολύ μεγάλο για ένα μόνο PDF: θα λάβετε ένα αρχείο ZIP με αρκετά PDF των 100 συμμετεχόντων το καθένα.",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Αυτό είναι πολύ μεγάλο για ένα PDF: θα λάβετε ένα αρχείο ZIP με αρκετά PDF περίπου 500 σελίδων το καθένα.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Εξαγωγή απαντήσεων σε Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Μεγέθυνση",

@@ -2317,7 +2317,6 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "Rapporttitel",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Vælg alle",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# side} other {# sider}} · {responses, plural, one {# svar} other {# svar}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Dette er for stort til én PDF: du vil modtage en ZIP-fil med flere PDF'er med 100 respondenter i hver.",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Dette er for stort til én PDF: du vil modtage en ZIP-fil med flere PDF'er på ca. 500 sider hver.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Eksporter svar til Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Zoom ind",

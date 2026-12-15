@@ -2317,7 +2317,6 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "عنوان التقرير",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "تحديد الكل",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# صفحة} other {# صفحة}} · {responses, plural, one {# إجابة} other {# إجابة}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "هاد الملف كبير بزاف باش يكون فـ PDF واحد: غادي توصل بملف ZIP فيه بزاف ديال الـ PDFs، كل واحد فيه 100 مشارك.",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "هاد الملف كبير بزاف على ملف PDF واحد: غادي توصل بملف ZIP فيه بزاف ديال ملفات PDF، كل واحد فيه تقريبا 500 صفحة.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "تصدير الردود لـ Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "تكبير",

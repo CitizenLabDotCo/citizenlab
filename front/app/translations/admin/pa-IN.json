@@ -2317,7 +2317,6 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "ਰਿਪੋਰਟ ਦਾ ਸਿਰਲੇਖ",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "ਸਾਰੇ ਚੁਣੋ",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# ਪੰਨਾ} other {# ਪੰਨੇ}} · {responses, plural, one {# ਜਵਾਬ} other {# ਜਵਾਬ}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "ਇਹ ਇੱਕ PDF ਲਈ ਬਹੁਤ ਵੱਡਾ ਹੈ: ਤੁਹਾਨੂੰ 100-100 ਉੱਤਰਦਾਤਾਵਾਂ ਦੀਆਂ ਕਈ PDF ਵਾਲੀ ਇੱਕ ZIP ਫਾਈਲ ਮਿਲੇਗੀ।",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "ਇਹ ਇੱਕ PDF ਲਈ ਬਹੁਤ ਵੱਡਾ ਹੈ: ਤੁਹਾਨੂੰ ਇੱਕ ZIP ਫ਼ਾਈਲ ਮਿਲੇਗੀ ਜਿਸ ਵਿੱਚ ਲਗਭਗ 500 ਪੰਨਿਆਂ ਦੀਆਂ ਕਈ PDF ਹੋਣਗੀਆਂ।",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "ਜਵਾਬਾਂ ਨੂੰ Excel ਵਿੱਚ ਐਕਸਪੋਰਟ ਕਰੋ",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "ਜ਼ੂਮ ਇਨ",

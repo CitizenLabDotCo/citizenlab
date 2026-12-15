@@ -2317,7 +2317,6 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "Teideal na tuairisce",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Roghnaigh gach ceann",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# leathanach} other {# leathanaigh}} · {responses, plural, one {# fhreagra} other {# freagraí}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Tá sé seo ró-mhór le haghaidh PDF amháin: gheobhaidh tú comhad ZIP le roinnt PDFanna de 100 freagróir an ceann.",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Tá sé seo ró-mhór do PDF amháin: gheobhaidh tú comhad ZIP ina mbeidh roinnt PDFanna de thart ar 500 leathanach an ceann.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Easpórtáil freagraí go Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Súmáil isteach",

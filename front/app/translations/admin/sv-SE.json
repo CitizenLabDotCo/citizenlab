@@ -2317,7 +2317,6 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "Rapporttitel",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Markera alla",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# sida} other {# sidor}} · {responses, plural, one {# svar} other {# svar}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Detta är för stort för en PDF: du kommer att få en ZIP-fil med flera PDF-filer med 100 respondenter i varje.",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Detta är för stort för en PDF: du kommer att få en ZIP-fil med flera PDF-filer på cirka 500 sidor vardera.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Exportera svar till Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Zooma in",

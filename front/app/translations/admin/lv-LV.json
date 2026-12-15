@@ -2317,7 +2317,6 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "Ziņojuma virsraksts",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Atlasīt visu",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, zero {# lapu} one {# lapa} other {# lapas}} · {responses, plural, zero {# atbilžu} one {# atbilde} other {# atbildes}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Tas ir pārāk liels vienam PDF failam: jūs saņemsiet ZIP arhīvu ar vairākiem PDF failiem, katrā pa 100 respondentiem.",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Tas ir pārāk liels vienam PDF failam: jūs saņemsiet ZIP failu ar vairākiem PDF failiem, kuros katrā būs aptuveni 500 lappuses.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Eksportēt atbildes uz Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Pietuvināt",

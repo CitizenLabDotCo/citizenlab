@@ -2317,7 +2317,6 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "Naslov izvješća",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Odaberi sve",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# stranica} other {# stranica}} · {responses, plural, one {# odgovor} other {# odgovora}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Ovo je preveliko za jedan PDF: dobit ćete ZIP datoteku s nekoliko PDF-ova od po 100 ispitanika.",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Ovo je preveliko za jedan PDF: dobit ćete ZIP datoteku s nekoliko PDF-ova od po otprilike 500 stranica.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Izvezi odgovore u Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Povećaj",
