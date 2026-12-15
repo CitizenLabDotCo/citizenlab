@@ -163,6 +163,23 @@ describe ProjectCopyService do
       expect(FormLogicFieldRule.where(form_id: copied_form.id).count).to eq(1)
     end
 
+    it 'copies survey logic on matrix statements' do
+      project = create(:single_phase_native_survey_project)
+      form = create(:custom_form, participation_context: project.phases.first)
+      page1 = create(:custom_field_page, resource: form)
+      matrix = create(:custom_field_matrix_linear_scale, resource: form)
+      create(:custom_field_page, resource: form)
+      create(:custom_field_form_end_page, resource: form)
+      store_field_logic(page1, { 'jumps' => [statement_jump(matrix.matrix_statements.last, :eq, 2, goto: 'end')] })
+
+      copied_project = service.import(service.export(project, local_copy: true), local_copy: true)
+
+      copied_page1, copied_matrix = copied_project.phases.first.custom_form.custom_fields.to_a
+      copied_statement = copied_matrix.matrix_statements.find_by!(key: matrix.matrix_statements.last.key)
+      expect(copied_statement.id).not_to eq matrix.matrix_statements.last.id
+      expect(copied_page1.logic).to eq({ 'jumps' => [statement_jump(copied_statement, :eq, 2, goto: 'end')] })
+    end
+
     describe 'point fields' do
       let(:project) { create(:single_phase_native_survey_project) }
       let(:form) { create(:custom_form, participation_context: project.phases.first) }

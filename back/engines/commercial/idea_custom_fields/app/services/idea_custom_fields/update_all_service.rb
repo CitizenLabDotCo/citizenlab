@@ -444,11 +444,11 @@ module IdeaCustomFields
       fields_by_id[leaf['field']]&.input_type
     end
 
-    # Jumps on sentiment and number questions need advanced survey logic; the other
+    # Jumps on sentiment, number and matrix questions need advanced survey logic; the other
     # question types had jumps before that feature existed.
     def supports_jumps?(field)
       return false unless field.supports_logic?
-      return advanced_survey_logic? if %w[sentiment_linear_scale number].include?(field.input_type)
+      return advanced_survey_logic? if %w[sentiment_linear_scale number matrix_linear_scale].include?(field.input_type)
 
       true
     end

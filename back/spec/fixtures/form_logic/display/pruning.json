@@ -708,6 +708,180 @@
           "op": "present"
         }
       }
+    },
+    {
+      "description": "keeps a condition on a matrix statement",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "m-safety",
+              "key": "safety"
+            },
+            {
+              "id": "m-clean",
+              "key": "cleanliness"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "statement": "m-safety",
+              "op": "one_of",
+              "value": [
+                1,
+                2
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "field": "m",
+          "statement": "m-safety",
+          "op": "one_of",
+          "value": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "description": "drops a condition on a deleted matrix statement",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "m-safety",
+              "key": "safety"
+            },
+            {
+              "id": "m-clean",
+              "key": "cleanliness"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "statement": "gone",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": null
+      }
+    },
+    {
+      "description": "drops a condition on a whole matrix, which the builder no longer offers",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "m-safety",
+              "key": "safety"
+            },
+            {
+              "id": "m-clean",
+              "key": "cleanliness"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": null
+      }
+    },
+    {
+      "description": "drops a matrix value above the maximum from a list",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "m-safety",
+              "key": "safety"
+            },
+            {
+              "id": "m-clean",
+              "key": "cleanliness"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "statement": "m-safety",
+              "op": "one_of",
+              "value": [
+                1,
+                7
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "field": "m",
+          "statement": "m-safety",
+          "op": "one_of",
+          "value": [
+            1
+          ]
+        }
+      }
     }
   ]
 }
