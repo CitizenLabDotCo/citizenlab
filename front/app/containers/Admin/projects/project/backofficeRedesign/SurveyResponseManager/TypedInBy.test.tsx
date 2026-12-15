@@ -8,6 +8,9 @@ import { render, screen } from 'utils/testUtils/rtl';
 
 import TypedInBy from './TypedInBy';
 
+const mockUserById = jest.fn();
+jest.mock('api/users/useUserById', () => (id?: string) => mockUserById(id));
+
 const author = makeUser({ first_name: 'Rita', last_name: 'Resident' }, 'author-id');
 const manager = makeUser({ first_name: 'Jane', last_name: 'Doe' }, 'manager-id');
 
@@ -28,6 +31,8 @@ const response = (
 });
 
 describe('TypedInBy', () => {
+  beforeEach(() => mockUserById.mockReturnValue({ data: undefined }));
+
   it('names the manager who typed in the response, from the included users', () => {
     render(
       <TypedInBy
@@ -36,6 +41,7 @@ describe('TypedInBy', () => {
     );
 
     expect(screen.getByText('Typed in by Jane Doe')).toBeInTheDocument();
+    expect(mockUserById).toHaveBeenCalledWith(undefined);
   });
 
   it('shows nothing for a response no manager typed in', () => {
@@ -44,7 +50,15 @@ describe('TypedInBy', () => {
     expect(screen.queryByText(/Typed in by/)).not.toBeInTheDocument();
   });
 
-  it('shows nothing when the response comes without its included users', () => {
+  it('names the manager from the cached user when the response comes without its included users', () => {
+    mockUserById.mockReturnValue({ data: manager });
+    render(<TypedInBy response={response('manager-id', undefined)} />);
+
+    expect(mockUserById).toHaveBeenCalledWith('manager-id');
+    expect(screen.getByText('Typed in by Jane Doe')).toBeInTheDocument();
+  });
+
+  it('shows nothing while that user is not known', () => {
     render(<TypedInBy response={response('manager-id', undefined)} />);
 
     expect(screen.queryByText(/Typed in by/)).not.toBeInTheDocument();
