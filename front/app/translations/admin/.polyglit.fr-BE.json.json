@@ -9374,6 +9374,11 @@
     "verified_at": "2026-10-26T13:27:19.471017Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTerms3": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:06:10.866929Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.edit": {
     "state": "verified",
     "verified_at": "2026-10-28T14:58:12.516324Z",
@@ -9587,6 +9592,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.searchTerms3": {
     "state": "verified",
     "verified_at": "2026-12-15T10:01:21.126986Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.selectAllFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:06:10.866929Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.selectAllTerms3": {
