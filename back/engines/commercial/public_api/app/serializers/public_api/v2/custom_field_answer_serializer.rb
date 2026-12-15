@@ -17,7 +17,8 @@ class PublicApi::V2::CustomFieldAnswerSerializer < PublicApi::V2::BaseSerializer
 
   # The answer as readable text, so consumers can list answers to all question
   # types in one column without joining to the options: option titles in the
-  # requested locale, or the value itself when it is text or a number.
+  # requested locale, or the value itself when it is text or a number (date
+  # answers are stored as YYYY-MM-DD text, so they are labelled too).
   attribute(:value_label) do
     if option_answer?
       chosen_options.map { multiloc_service.t(it.title_multiloc) }.join(', ').presence

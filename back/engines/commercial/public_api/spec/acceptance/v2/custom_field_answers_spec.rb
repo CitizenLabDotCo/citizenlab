@@ -40,7 +40,7 @@ resource 'Custom field answers' do
       object for matrix and file questions. For questions with options, custom_field_option_ids
       holds the chosen options, in the order of the answer (the rank, for ranking questions).
       value_label holds the answer as readable text in the requested locale: the titles of the
-      chosen options, or the value itself for text and number answers.
+      chosen options, or the value itself for text, number and date answers (dates as YYYY-MM-DD).
     DESC
 
     include_context 'common_list_params'
@@ -83,6 +83,19 @@ resource 'Custom field answers' do
       expect(labels[text_answer.id]).to eq 'free text'
       # The _other companion holds free text, not an option key.
       expect(labels[other_answer.id]).to eq 'option1'
+    end
+
+    context 'when answering a date question' do
+      let!(:date_field) { create(:custom_field_date, :for_custom_form) }
+      let!(:date_answer) do
+        create(:custom_field_answer, answerable: create(:idea), custom_field: date_field, key: date_field.key, value: '2026-01-15')
+      end
+
+      example_request 'Labels the answer with its date', document: false do
+        assert_status 200
+        answer = json_response_body[:custom_field_answers].find { it[:id] == date_answer.id }
+        expect(answer[:value_label]).to eq '2026-01-15'
+      end
     end
 
     context 'when answering the domicile question' do
