@@ -53,9 +53,7 @@ Analysis::Engine.routes.draw do
         end
       end
 
-      resources :chats, only: %i[index update destroy] do
-        post :restore, on: :member
-      end
+      resources :chats, only: %i[index update destroy]
     end
   end
 end

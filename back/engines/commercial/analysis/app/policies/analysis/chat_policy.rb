@@ -2,8 +2,8 @@
 
 module Analysis
   # A manager's chats with AI about the inputs of a phase are their own: only
-  # they list, rename, delete or restore them, while they still manage the
-  # project and AI questions are on.
+  # they list, rename or delete them, while they still manage the project and
+  # AI questions are on.
   class ChatPolicy < ApplicationPolicy
     class Scope < ApplicationPolicy::Scope
       def resolve
@@ -19,10 +19,6 @@ module Analysis
     end
 
     def destroy?
-      update?
-    end
-
-    def restore?
       update?
     end
 

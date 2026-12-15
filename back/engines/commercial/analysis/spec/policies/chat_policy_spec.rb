@@ -20,7 +20,6 @@ RSpec.describe Analysis::ChatPolicy do
 
     it { is_expected.to permit(:update) }
     it { is_expected.to permit(:destroy) }
-    it { is_expected.to permit(:restore) }
     it { expect(scope).to include(chat) }
 
     context 'when AI questions are off' do
@@ -43,7 +42,6 @@ RSpec.describe Analysis::ChatPolicy do
 
     it { is_expected.not_to permit(:update) }
     it { is_expected.not_to permit(:destroy) }
-    it { is_expected.not_to permit(:restore) }
     it { expect(scope).not_to include(chat) }
   end
 

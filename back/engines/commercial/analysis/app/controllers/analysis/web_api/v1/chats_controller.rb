@@ -3,8 +3,7 @@
 module Analysis
   module WebApi
     module V1
-      # A manager's own chats with AI, in every phase they manage. A deleted
-      # chat can be restored for Chat::RESTORABLE_FOR.
+      # A manager's own chats with AI, in every phase they manage.
       class ChatsController < ApplicationController
         # Enough to find a recent chat, while the menu stays short.
         MAX_LISTED = 30
@@ -28,17 +27,10 @@ module Analysis
           end
         end
 
+        # Destroys the chat with its questions.
         def destroy
-          @chat.soft_delete!
+          @chat.destroy!
           head :ok
-        end
-
-        def restore
-          @chat = Chat.with_deleted.where.not(deleted_at: nil).find(params[:id])
-          authorize @chat
-          @chat.restore!
-
-          render json: serialize(@chat)
         end
 
         private

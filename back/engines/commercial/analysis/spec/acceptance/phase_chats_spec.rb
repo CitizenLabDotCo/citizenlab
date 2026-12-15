@@ -42,7 +42,6 @@ resource 'Phase chats' do
       ask(create(:analysis_chat, phase:, user: create(:admin)), 'Not mine', created_at: 1.hour.ago)
       ask(create(:analysis_chat, user: moderator), 'Another phase', created_at: 1.hour.ago)
       create(:analysis_chat, phase:, user: moderator)
-      ask(create(:analysis_chat, phase:, user: moderator, deleted_at: 1.minute.ago), 'Deleted', created_at: 1.hour.ago)
     end
 
     example_request 'List the user\'s chats, the latest first' do

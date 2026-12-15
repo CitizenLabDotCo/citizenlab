@@ -4,8 +4,8 @@ require 'rails_helper'
 require 'rspec_api_documentation/dsl'
 
 resource 'Chats' do
-  explanation 'A manager\'s own chats with AI about the inputs of the phases they manage. A deleted chat can be ' \
-              'restored for an hour; then it is destroyed with its questions.'
+  explanation 'A manager\'s own chats with AI about the inputs of the phases they manage. Deleting a chat destroys ' \
+              'it with its questions.'
 
   before do
     header 'Content-Type', 'application/json'
@@ -38,7 +38,6 @@ resource 'Chats' do
     before do
       [chat, other_phase_chat].each { |listed| ask(listed) }
       ask(create(:analysis_chat, phase:, user: create(:admin)))
-      ask(create(:analysis_chat, phase:, user: moderator, deleted_at: 1.minute.ago))
       ask(create(:analysis_chat, user: moderator))
       create(:analysis_chat, phase:, user: moderator)
     end
@@ -107,15 +106,13 @@ resource 'Chats' do
     before { ask(chat) }
 
     example 'Delete a chat' do
-      freeze_time do
-        expect { do_request }
-          .to have_enqueued_job(Analysis::DeleteChatJob).with(chat.id, Time.current.to_i).at(1.hour.from_now)
+      expect { do_request }
+        .to change(Analysis::Chat, :count).by(-1)
+        .and change(Analysis::Question, :count).by(-1)
+        .and not_have_enqueued_job
 
-        assert_status 200
-        expect(Analysis::Chat.find_by(id: chat.id)).to be_nil
-        expect(Analysis::Chat.with_deleted.find(chat.id).deleted_at).to eq Time.current
-        expect(chat.questions.count).to eq 1
-      end
+      assert_status 200
+      expect(Analysis::Chat.find_by(id: chat.id)).to be_nil
     end
 
     context 'when the chat is someone else\'s' do
@@ -123,35 +120,7 @@ resource 'Chats' do
 
       example_request '[error] Delete someone else\'s chat', document: false do
         assert_status 401
-        expect(chat.reload.deleted_at).to be_nil
-      end
-    end
-  end
-
-  post 'web_api/v1/chats/:id/restore' do
-    let(:chat) { create(:analysis_chat, phase:, user: moderator, deleted_at: 1.minute.ago) }
-    let(:id) { chat.id }
-
-    example_request 'Restore a deleted chat' do
-      assert_status 200
-      expect(response_data[:id]).to eq chat.id
-      expect(chat.reload.deleted_at).to be_nil
-    end
-
-    context 'when the chat was not deleted' do
-      let(:chat) { create(:analysis_chat, phase:, user: moderator) }
-
-      example_request '[error] Restore a chat that was not deleted', document: false do
-        assert_status 404
-      end
-    end
-
-    context 'when the chat is someone else\'s' do
-      let(:chat) { create(:analysis_chat, phase:, user: create(:admin), deleted_at: 1.minute.ago) }
-
-      example_request '[error] Restore someone else\'s chat', document: false do
-        assert_status 401
-        expect(chat.reload.deleted_at).not_to be_nil
+        expect(Analysis::Chat.find_by(id: chat.id)).to be_present
       end
     end
   end

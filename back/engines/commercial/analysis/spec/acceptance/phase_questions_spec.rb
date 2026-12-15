@@ -100,7 +100,7 @@ resource 'Phase questions' do
       end
 
       context 'when the chat was deleted' do
-        before { chat.update!(deleted_at: Time.current) }
+        before { chat.destroy! }
 
         example_request '[error] Follow up in a deleted chat', document: false do
           assert_status 404

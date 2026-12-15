@@ -1451,8 +1451,7 @@ CREATE TABLE public.analysis_chats (
     user_id uuid,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    name character varying,
-    deleted_at timestamp(6) without time zone
+    name character varying
 );
 
 
