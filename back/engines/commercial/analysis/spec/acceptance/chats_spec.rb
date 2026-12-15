@@ -56,6 +56,15 @@ resource 'Chats' do
         expect(response_data).to be_empty
       end
     end
+
+    context 'with a moved chat of a phase the user manages' do
+      before { create(:analysis_chat, phase:, user: nil, moved_from_insight: create(:analysis_question).insight) }
+
+      example_request 'List only the user\'s own chats', document: false do
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [other_phase_chat.id, chat.id]
+      end
+    end
   end
 
   patch 'web_api/v1/chats/:id' do
@@ -84,6 +93,15 @@ resource 'Chats' do
       let(:chat) { create(:analysis_chat, phase:, user: create(:admin)) }
 
       example_request '[error] Rename someone else\'s chat', document: false do
+        assert_status 401
+        expect(chat.reload.name).not_to eq 'Trees and benches'
+      end
+    end
+
+    context 'when the chat was moved from the AI analysis screens' do
+      let(:chat) { create(:analysis_chat, phase:, user: nil, moved_from_insight: create(:analysis_question).insight) }
+
+      example_request '[error] Rename a moved chat', document: false do
         assert_status 401
         expect(chat.reload.name).not_to eq 'Trees and benches'
       end
@@ -124,6 +142,19 @@ resource 'Chats' do
         assert_status 401
         expect(Analysis::Chat.find_by(id: chat.id)).to be_present
       end
+    end
+  end
+
+  delete 'web_api/v1/chats/:id' do
+    let(:question) { create(:analysis_question) }
+    let!(:chat) { create(:analysis_chat, phase:, user: nil, moved_from_insight: question.insight, questions: [question]) }
+    let(:id) { chat.id }
+
+    example '[error] Delete a moved chat', document: false do
+      expect { do_request }.not_to change(Analysis::Chat, :count)
+
+      assert_status 401
+      expect(question.reload.chat).to eq chat
     end
   end
 end

@@ -30,4 +30,26 @@ RSpec.describe Analysis::Chat do
     expect(Analysis::Question.exists?(question.id)).to be false
     expect(Files::File.exists?(file.id)).to be false
   end
+
+  describe 'a moved chat' do
+    let(:question) { create(:analysis_question) }
+    let!(:chat) { create(:analysis_chat, user: nil, moved_from_insight: question.insight, questions: [question]) }
+
+    it { expect(chat).to be_moved }
+    it { expect(described_class.moved).to eq [chat] }
+
+    # The question stays one of the AI analysis screens.
+    it 'keeps its question when destroyed, as with its phase' do
+      chat.phase.destroy!
+
+      expect(described_class.exists?(chat.id)).to be false
+      expect(question.reload.chat_id).to be_nil
+    end
+
+    it 'is destroyed with the insight it was moved from' do
+      question.insight.destroy!
+
+      expect(described_class.exists?(chat.id)).to be false
+    end
+  end
 end

@@ -64,4 +64,106 @@ resource 'Phase chats' do
       end
     end
   end
+
+  # The questions and summaries of the AI analysis screens are moved into
+  # read-only chats of the phase the first time its chats are listed.
+  get 'web_api/v1/phases/:phase_id/chats' do
+    let!(:own_chat) { create(:analysis_chat, phase:, user: moderator, name: 'Mine', updated_at: 1.hour.ago) }
+    let!(:old_question) do
+      create(
+        :analysis_question,
+        question: 'What about parking?',
+        answer: 'Parking is a worry [x].',
+        q_and_a_method: 'one_pass_llm',
+        background_task: create(:q_and_a_task, analysis:, state: 'succeeded', ended_at: 2.months.ago),
+        insight_attributes: { analysis:, filters: {}, created_at: 2.months.ago }
+      )
+    end
+    let!(:old_summary) do
+      create(
+        :summary,
+        summary: 'People ask for trees [x].',
+        generated_at: Time.zone.parse('2026-10-01 09:00'),
+        background_task: create(:summarization_task, analysis:, state: 'succeeded', ended_at: 1.month.ago),
+        insight_attributes: { analysis:, filters: { 'search' => 'tree' }, inputs_ids: [create(:idea, project:).id], created_at: 1.month.ago }
+      )
+    end
+
+    before { ask(own_chat, 'Mine', created_at: 1.hour.ago) }
+
+    example 'List the phase\'s moved chats with the user\'s own' do
+      expect { do_request }.to change(Analysis::Chat.moved, :count).from(0).to(2)
+
+      assert_status 200
+      question_chat = Analysis::Chat.find_by!(moved_from_insight: old_question.insight)
+      summary_chat = Analysis::Chat.find_by!(moved_from_insight: old_summary.insight)
+      expect(response_data.pluck(:id)).to eq [own_chat.id, summary_chat.id, question_chat.id]
+
+      expect(response_data[0][:attributes]).to include(moved_from_analysis: false, moved_summary: nil)
+      expect(response_data[2][:attributes]).to include(name: 'What about parking?', moved_from_analysis: true, moved_summary: nil)
+      expect(response_data[1][:attributes]).to include(name: 'Summary', moved_from_analysis: true)
+      expect(response_data[1][:attributes][:moved_summary]).to include(
+        summary: 'People ask for trees [x].', inputs_count: 1, filters: { search: 'tree' }
+      )
+      expect(Time.zone.parse(response_data[1].dig(:attributes, :moved_summary, :generated_at))).to eq Time.zone.parse('2026-10-01 09:00')
+    end
+
+    example 'Move nothing the second time', document: false do
+      do_request
+      expect { do_request }.not_to change(Analysis::Chat, :count)
+
+      assert_status 200
+      expect(response_data.size).to eq 3
+    end
+
+    example 'Move nothing twice when another request moved the insights first', document: false do
+      do_request
+      allow_any_instance_of(Analysis::MoveInsightsToChatsService).to receive(:movable)
+        .and_return(Analysis::Insight.where(id: [old_question.insight.id, old_summary.insight.id]))
+
+      expect { do_request }.not_to change(Analysis::Chat, :count)
+      assert_status 200
+      expect(response_data.size).to eq 3
+    end
+
+    example 'List the chats when moving fails', document: false do
+      allow_any_instance_of(Analysis::MoveInsightsToChatsService).to receive(:move!).and_raise(ActiveRecord::StatementInvalid)
+      expect(ErrorReporter).to receive(:report).with(an_instance_of(ActiveRecord::StatementInvalid), extra: { phase_id: phase.id })
+
+      do_request
+
+      assert_status 200
+      expect(response_data.pluck(:id)).to eq [own_chat.id]
+    end
+
+    context 'for another manager of the project' do
+      let(:user) { create(:project_moderator, projects: [project]) }
+
+      example 'List the moved chats, without the chats of others', document: false do
+        do_request
+
+        assert_status 200
+        expect(response_data.pluck(:id)).to match_array Analysis::Chat.moved.ids
+        expect(response_data.size).to eq 2
+      end
+    end
+
+    context 'for a manager of another project' do
+      let(:user) { create(:project_moderator) }
+
+      example '[error] List the moved chats of a project the user does not manage', document: false do
+        expect { do_request }.not_to change(Analysis::Chat, :count)
+        assert_status 401
+      end
+    end
+
+    context 'for a resident' do
+      let(:user) { create(:user) }
+
+      example '[error] List the moved chats as a resident', document: false do
+        expect { do_request }.not_to change(Analysis::Chat, :count)
+        assert_status 401
+      end
+    end
+  end
 end

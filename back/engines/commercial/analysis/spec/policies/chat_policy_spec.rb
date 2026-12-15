@@ -20,6 +20,8 @@ RSpec.describe Analysis::ChatPolicy do
 
     it { is_expected.to permit(:update) }
     it { is_expected.to permit(:destroy) }
+    it { is_expected.to permit(:ask) }
+    it { is_expected.to permit(:feedback) }
     it { expect(scope).to include(chat) }
 
     context 'when AI questions are off' do
@@ -43,6 +45,30 @@ RSpec.describe Analysis::ChatPolicy do
     it { is_expected.not_to permit(:update) }
     it { is_expected.not_to permit(:destroy) }
     it { expect(scope).not_to include(chat) }
+  end
+
+  context 'for a moved chat' do
+    let(:chat) do
+      create(:analysis_chat, phase: project.phases.first, user: nil, moved_from_insight: create(:analysis_question).insight)
+    end
+
+    context 'for a manager of the project' do
+      let(:user) { moderator }
+
+      it { is_expected.not_to permit(:update) }
+      it { is_expected.not_to permit(:destroy) }
+      it { is_expected.not_to permit(:ask) }
+      it { is_expected.not_to permit(:feedback) }
+      it { expect(scope).not_to include(chat) }
+    end
+
+    context 'for an admin' do
+      let(:user) { create(:admin) }
+
+      it { is_expected.not_to permit(:update) }
+      it { is_expected.not_to permit(:ask) }
+      it { is_expected.not_to permit(:feedback) }
+    end
   end
 
   context 'for a visitor' do

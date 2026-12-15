@@ -623,4 +623,105 @@ resource 'Phase questions' do
       end
     end
   end
+
+  # A question of the AI analysis screens, moved into a read-only chat of the
+  # phase (see Analysis::MoveInsightsToChatsService). Its analysis has a main
+  # field, so it is not the analysis questions are asked on now.
+  context 'with a moved chat' do
+    let(:old_analysis) { create(:analysis, project:) }
+    let!(:old_question) do
+      create(
+        :analysis_question,
+        question: 'What about parking?',
+        answer: "Parking [#{new_idea.id}]",
+        q_and_a_method: 'one_pass_llm',
+        background_task: create(:q_and_a_task, analysis: old_analysis, state: 'succeeded', ended_at: 1.month.ago),
+        insight_attributes: { analysis: old_analysis, filters: {}, inputs_ids: [new_idea.id] }
+      )
+    end
+    let!(:moved_chat) do
+      Analysis::MoveInsightsToChatsService.for_phase(phase).move!
+      Analysis::Chat.moved.sole
+    end
+    let(:id) { old_question.id }
+    let(:user) { create(:project_moderator, projects: [project]) }
+
+    get 'web_api/v1/phases/:phase_id/questions' do
+      parameter :chat_id, 'The chat to list the questions of', required: true
+
+      let(:chat_id) { moved_chat.id }
+
+      example_request 'List the questions of a moved chat, as any manager of the project', document: false do
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [old_question.id]
+        expect(response_data.first[:attributes]).to include(
+          question: 'What about parking?', answer: "Parking [#{new_idea.id}]", status: 'succeeded', quotes: {}
+        )
+        expect(response_data.first.dig(:relationships, :chat, :data, :id)).to eq moved_chat.id
+      end
+
+      context 'for a manager of another project' do
+        let(:user) { create(:project_moderator) }
+
+        example_request '[error] List the questions of a moved chat of another project', document: false do
+          assert_status 401
+        end
+      end
+
+      context 'for a resident' do
+        let(:user) { create(:user) }
+
+        example_request '[error] List the questions of a moved chat as a resident', document: false do
+          assert_status 401
+        end
+      end
+
+      context 'when asked on another phase' do
+        let(:phase_id) { create(:phase, project:, start_at: phase.end_at || 1.year.from_now).id }
+
+        example_request '[error] List the questions of a moved chat of another phase', document: false do
+          assert_status 404
+        end
+      end
+    end
+
+    get 'web_api/v1/phases/:phase_id/questions/:id' do
+      example_request 'Get a question of a moved chat', document: false do
+        assert_status 200
+        expect(response_data[:id]).to eq old_question.id
+      end
+    end
+
+    post 'web_api/v1/phases/:phase_id/questions' do
+      example '[error] Follow up in a moved chat', document: false do
+        expect { do_request(question: 'And bikes?', chat_id: moved_chat.id) }.not_to change(Analysis::Question, :count)
+        assert_status 401
+      end
+    end
+
+    post 'web_api/v1/phases/:phase_id/questions/pre_check' do
+      example '[error] Check a follow-up in a moved chat', document: false do
+        do_request(question: 'And bikes?', chat_id: moved_chat.id)
+        assert_status 401
+      end
+    end
+
+    post 'web_api/v1/phases/:phase_id/questions/:id/regenerate' do
+      example '[error] Answer a question of a moved chat again', document: false do
+        expect { do_request }.not_to have_enqueued_job(Analysis::CitedQuestionJob)
+
+        assert_status 401
+        expect(old_question.reload).to have_attributes(answer: "Parking [#{new_idea.id}]", chat: moved_chat)
+      end
+    end
+
+    patch 'web_api/v1/phases/:phase_id/questions/:id' do
+      example '[error] Give feedback on an answer of a moved chat', document: false do
+        do_request(question: { feedback: 'up' })
+
+        assert_status 401
+        expect(old_question.reload.feedback).to be_nil
+      end
+    end
+  end
 end

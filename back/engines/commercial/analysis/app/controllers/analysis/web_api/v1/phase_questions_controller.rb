@@ -14,18 +14,19 @@ module Analysis
         skip_after_action :verify_policy_scoped, only: %i[index show]
         before_action :set_phase
 
-        # The questions of one of the manager's chats, the oldest first.
+        # The questions of one of the manager's chats, or of a moved chat of
+        # the phase, the oldest first.
         def index
           authorize @phase, policy_class: PhaseQuestionPolicy
-          chat = chats.find(params.require(:chat_id))
-          questions = questions_scope.where(chat:).includes(:background_task, :insight, :attached_files).order(:created_at)
+          chat = readable_chats.find(params.require(:chat_id))
+          questions = readable_questions.where(chat:).includes(:background_task, :insight, :attached_files).order(:created_at)
 
           render json: serialize(questions)
         end
 
         def show
           authorize @phase, policy_class: PhaseQuestionPolicy
-          question = questions_scope.find(params[:id])
+          question = readable_questions.find(params[:id])
 
           render json: serialize(question)
         end
@@ -46,7 +47,7 @@ module Analysis
           text = params[:question].to_s.strip
           return render_error(:no_question) if text.empty? && @files.empty?
 
-          chat = params[:chat_id] && chats.find(params[:chat_id])
+          chat = params[:chat_id] && chat_to_ask_in(params[:chat_id])
           input_ids = scoped_input_ids(chat)
           filters = scoped_filters(chat)
           return render_error(:no_inputs) if input_ids.empty?
@@ -75,7 +76,7 @@ module Analysis
           authorize @phase, policy_class: PhaseQuestionPolicy
           return if !files_found?
 
-          chat = params[:chat_id] && chats.find(params[:chat_id])
+          chat = params[:chat_id] && chat_to_ask_in(params[:chat_id])
           input_ids = scoped_input_ids(chat)
           fits = input_ids.empty? || fits?(chat, input_ids)
 
@@ -98,7 +99,8 @@ module Analysis
         # answer starts without feedback.
         def regenerate
           authorize @phase, policy_class: PhaseQuestionPolicy
-          question = questions_scope.where(chat: chats).find(params[:id])
+          question = readable_questions.where(chat: readable_chats).find(params[:id])
+          authorize question.chat, :ask?
           return render_error(:previous_task_not_yet_finished) if !question.background_task.finished?
 
           if params[:update_inputs].to_s == 'true' && question.listed_filters
@@ -128,7 +130,8 @@ module Analysis
         # Takes a manager's thumbs up or down on the answer, or `null` to undo it.
         def update
           authorize @phase, policy_class: PhaseQuestionPolicy
-          question = questions_scope.find(params[:id])
+          question = readable_questions.find(params[:id])
+          authorize question.chat, :feedback? if question.chat
 
           if question.update(feedback: params.require(:question).permit(:feedback)[:feedback])
             render json: serialize(question)
@@ -145,6 +148,15 @@ module Analysis
 
         def chats
           Chat.where(phase: @phase, user: current_user)
+        end
+
+        def readable_chats
+          chats.or(Chat.where(phase: @phase).moved)
+        end
+
+        # Refuses a moved chat: nobody continues it.
+        def chat_to_ask_in(id)
+          readable_chats.find(id).tap { |chat| authorize chat, :ask? }
         end
 
         def scoped_input_ids(chat)
@@ -188,6 +200,12 @@ module Analysis
         def questions_scope
           analysis = MainAnalysisFinder.new(@phase).find
           Question.joins(:insight).where(insight: { analysis: analysis || Analysis.none })
+        end
+
+        # A moved question can belong to another analysis than the phase's main
+        # one, such as one of a survey question.
+        def readable_questions
+          questions_scope.or(Question.joins(:insight).where(chat: Chat.where(phase: @phase).moved))
         end
 
         def create_question(analysis, chat, input_ids, listed_filters, text, files)

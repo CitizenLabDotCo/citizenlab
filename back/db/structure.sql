@@ -56,6 +56,7 @@ ALTER TABLE IF EXISTS ONLY public.reactions DROP CONSTRAINT IF EXISTS fk_rails_c
 ALTER TABLE IF EXISTS ONLY public.idea_import_files DROP CONSTRAINT IF EXISTS fk_rails_c93392afae;
 ALTER TABLE IF EXISTS ONLY public.email_campaigns_deliveries DROP CONSTRAINT IF EXISTS fk_rails_c87ec11171;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_c76d81b062;
+ALTER TABLE IF EXISTS ONLY public.analysis_chats DROP CONSTRAINT IF EXISTS fk_rails_c6f836c3c7;
 ALTER TABLE IF EXISTS ONLY public.invites_imports DROP CONSTRAINT IF EXISTS fk_rails_c5f42488d1;
 ALTER TABLE IF EXISTS ONLY public.custom_field_matrix_statements DROP CONSTRAINT IF EXISTS fk_rails_c379cdcd80;
 ALTER TABLE IF EXISTS ONLY public.idea_images DROP CONSTRAINT IF EXISTS fk_rails_c349bb4ac3;
@@ -555,6 +556,7 @@ DROP INDEX IF EXISTS public.index_analysis_comments_summaries_on_idea_id;
 DROP INDEX IF EXISTS public.index_analysis_comments_summaries_on_background_task_id;
 DROP INDEX IF EXISTS public.index_analysis_chats_on_user_id;
 DROP INDEX IF EXISTS public.index_analysis_chats_on_phase_id;
+DROP INDEX IF EXISTS public.index_analysis_chats_on_moved_from_insight_id;
 DROP INDEX IF EXISTS public.index_analysis_background_tasks_on_analysis_id;
 DROP INDEX IF EXISTS public.index_analysis_analyses_on_project_id;
 DROP INDEX IF EXISTS public.index_analysis_analyses_on_phase_id;
@@ -1453,7 +1455,8 @@ CREATE TABLE public.analysis_chats (
     user_id uuid,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    name character varying
+    name character varying,
+    moved_from_insight_id uuid
 );
 
 
@@ -7432,6 +7435,13 @@ CREATE INDEX index_analysis_background_tasks_on_analysis_id ON public.analysis_b
 
 
 --
+-- Name: index_analysis_chats_on_moved_from_insight_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_analysis_chats_on_moved_from_insight_id ON public.analysis_chats USING btree (moved_from_insight_id);
+
+
+--
 -- Name: index_analysis_chats_on_phase_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -11075,6 +11085,14 @@ ALTER TABLE ONLY public.invites_imports
 
 
 --
+-- Name: analysis_chats fk_rails_c6f836c3c7; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_chats
+    ADD CONSTRAINT fk_rails_c6f836c3c7 FOREIGN KEY (moved_from_insight_id) REFERENCES public.analysis_insights(id) ON DELETE CASCADE;
+
+
+--
 -- Name: notifications fk_rails_c76d81b062; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11457,6 +11475,7 @@ ALTER TABLE ONLY public.analysis_questions
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215140100'),
 ('20261215120000'),
 ('20261211120000'),
 ('20261210120000'),
