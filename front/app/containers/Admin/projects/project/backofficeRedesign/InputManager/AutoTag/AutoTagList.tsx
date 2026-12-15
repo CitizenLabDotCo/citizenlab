@@ -1,6 +1,5 @@
 import React from 'react';
 
-import InlineStatus from 'design-system/InlineStatus';
 import TagFilterRow from 'design-system/TagFilterRow';
 
 import { IAutoTagData } from 'api/phase_auto_tags/types';
@@ -11,9 +10,9 @@ import { ManagerFilters, SetFilters } from '../useManagerParams';
 import { toggled } from '../utils';
 
 import styles from './AutoTag.module.css';
+import { TagToDelete } from './DeleteTagDialog';
 import messages from './messages';
 import TagRowMenu from './TagRowMenu';
-import { PendingDelete } from './usePendingTagDelete';
 
 interface Props {
   // The tags of the phase's main analysis.
@@ -24,9 +23,7 @@ interface Props {
   filters: ManagerFilters;
   setFilters: SetFilters;
   onRename: (tag: IAutoTagData) => void;
-  onDelete: (tag: PendingDelete) => void;
-  pendingDelete: PendingDelete | null;
-  onUndoDelete: () => void;
+  onDelete: (tag: TagToDelete) => void;
 }
 
 /**
@@ -41,8 +38,6 @@ const AutoTagList = ({
   setFilters,
   onRename,
   onDelete,
-  pendingDelete,
-  onUndoDelete,
 }: Props) => {
   const { formatMessage } = useIntl();
   const label = formatMessage(messages.autoTags);
@@ -58,20 +53,6 @@ const AutoTagList = ({
       <div className={styles.tagRows} role="group" aria-label={label}>
         {sorted.map((tag) => {
           const { name } = tag.attributes;
-
-          if (pendingDelete?.id === tag.id) {
-            return (
-              <div key={tag.id} className={styles.deletedRow}>
-                <InlineStatus
-                  message={formatMessage(messages.tagDeleted, { tag: name })}
-                  action={{
-                    label: formatMessage(messages.undo),
-                    onPress: onUndoDelete,
-                  }}
-                />
-              </div>
-            );
-          }
 
           const isSelected = selected.includes(tag.id);
           const isCurrent = isSelected && selected.length === 1;

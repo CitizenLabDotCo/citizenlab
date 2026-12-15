@@ -47,8 +47,6 @@ const renderList = (setFilters = jest.fn()) =>
       onAddInputs={jest.fn()}
       onEdit={jest.fn()}
       onDelete={jest.fn()}
-      pendingDelete={null}
-      onUndoDelete={jest.fn()}
     />
   );
 

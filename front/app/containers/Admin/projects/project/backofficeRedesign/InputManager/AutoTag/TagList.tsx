@@ -1,6 +1,5 @@
 import React from 'react';
 
-import InlineStatus from 'design-system/InlineStatus';
 import NewTagField from 'design-system/NewTagField';
 import TagFilterRow from 'design-system/TagFilterRow';
 
@@ -14,10 +13,10 @@ import { ManagerFilters, SetFilters } from '../useManagerParams';
 import { toggled } from '../utils';
 
 import styles from './AutoTag.module.css';
+import { TagToDelete } from './DeleteTagDialog';
 import messages from './messages';
 import TagRowMenu from './TagRowMenu';
 import useAddTag from './useAddTag';
-import { PendingDelete } from './usePendingTagDelete';
 
 interface Props {
   projectId: string;
@@ -33,9 +32,7 @@ interface Props {
   addCount: number;
   onAddInputs: (tag: { id: string; label: string }) => void;
   onEdit: (tag: IInputTopicData) => void;
-  onDelete: (tag: PendingDelete) => void;
-  pendingDelete: PendingDelete | null;
-  onUndoDelete: () => void;
+  onDelete: (tag: TagToDelete) => void;
 }
 
 /**
@@ -54,8 +51,6 @@ const TagList = ({
   onAddInputs,
   onEdit,
   onDelete,
-  pendingDelete,
-  onUndoDelete,
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
@@ -84,20 +79,6 @@ const TagList = ({
         />
         {sorted.map((tag) => {
           const name = localize(tag.attributes.full_title_multiloc);
-
-          if (pendingDelete?.id === tag.id) {
-            return (
-              <div key={tag.id} className={styles.deletedRow}>
-                <InlineStatus
-                  message={formatMessage(messages.tagDeleted, { tag: name })}
-                  action={{
-                    label: formatMessage(messages.undo),
-                    onPress: onUndoDelete,
-                  }}
-                />
-              </div>
-            );
-          }
 
           const isSelected = selected.includes(tag.id);
           const isCurrent = isSelected && selected.length === 1;

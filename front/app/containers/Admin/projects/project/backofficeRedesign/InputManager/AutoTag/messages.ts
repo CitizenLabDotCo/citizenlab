@@ -141,13 +141,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagNameTaken',
     defaultMessage: 'A tag with this name already exists',
   },
-  tagDeleted: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.tagDeleted',
-    defaultMessage: 'Tag "{tag}" deleted',
-  },
-  undo: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.undo',
-    defaultMessage: 'Undo',
+  deleteTagExplanation: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.deleteTagExplanation',
+    defaultMessage:
+      'The tag "{tag}" will be deleted and removed from every input that has it. This cannot be undone.',
   },
   addTagToFilter: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AutoTag.addTagToFilter',

@@ -34,12 +34,11 @@ import AutoTagCard from './AutoTagCard';
 import { isActive, latestAutoTagging } from './autoTaggingTask';
 import AutoTagList from './AutoTagList';
 import AutoTagModal from './AutoTagModal';
+import DeleteTagDialog, { TagToDelete } from './DeleteTagDialog';
 import messages from './messages';
 import RenameTagModal from './RenameTagModal';
-import showsManageTags from './showsManageTags';
 import TagList from './TagList';
 import useAddInputsToTag from './useAddInputsToTag';
-import usePendingTagDelete from './usePendingTagDelete';
 
 type Filters = IIdeaQueryParameters<string | string[]>;
 
@@ -103,6 +102,10 @@ const AutoTag = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const [editing, setEditing] = useState<IInputTopicData | null>(null);
   const [renaming, setRenaming] = useState<IAutoTagData | null>(null);
+  // A project tag or an auto tag whose delete waits for confirmation.
+  const [tagToDelete, setTagToDelete] = useState<
+    (TagToDelete & { isAutoTag: boolean }) | null
+  >(null);
   const [isWatchingRun, setIsWatchingRun] = useState(false);
 
   const { data: phaseAutoTags } = usePhaseAutoTags({ phaseId: phase.id });
@@ -124,13 +127,27 @@ const AutoTag = ({
     inputTerm,
     container: tagListRef,
   });
-  const pendingTagDelete = usePendingTagDelete((id, keepalive) =>
-    deleteTopic({ projectId, id, keepalive })
-  );
-  const pendingAutoTagDelete = usePendingTagDelete((id, keepalive) => {
-    if (!analysisId) return;
-    deleteAutoTag({ analysisId, id, keepalive });
-  });
+
+  // The list can't stay filtered by a tag that is gone.
+  const deleteTag = ({
+    id,
+    isAutoTag,
+  }: TagToDelete & { isAutoTag: boolean }) => {
+    if (isAutoTag) {
+      if (filters.autoTags.includes(id)) {
+        setFilters({
+          autoTags: filters.autoTags.filter((tagId) => tagId !== id),
+        });
+      }
+      if (analysisId) deleteAutoTag({ analysisId, id });
+      return;
+    }
+
+    if (filters.topics.includes(id)) {
+      setFilters({ topics: filters.topics.filter((tagId) => tagId !== id) });
+    }
+    deleteTopic({ projectId, id });
+  };
 
   // A run fills the auto tags as it goes, polled by the background tasks.
   // Once it ends, the counts and the lists filtered by auto tag refresh too.
@@ -148,19 +165,13 @@ const AutoTag = ({
     }
   });
 
-  const shownAutoTagsCount = autoTags.filter(
-    (tag) => tag.id !== pendingAutoTagDelete.pending?.id
-  ).length;
-  const shownTagsCount =
-    (projectTags?.tags ?? []).filter(
-      (tag) => tag.id !== pendingTagDelete.pending?.id
-    ).length + shownAutoTagsCount;
+  const tagsCount = (projectTags?.tags.length ?? 0) + autoTags.length;
 
   return (
     <>
       <AutoTagCard
         task={task}
-        autoTagsCount={shownAutoTagsCount}
+        autoTagsCount={autoTags.length}
         onOpen={() => setOpened(true)}
         tooltip={formatMessage(messages.autoTagCardTip, {
           nouns: formatMessage(inputTermMessages.plural, { term: inputTerm }),
@@ -168,17 +179,14 @@ const AutoTag = ({
         disabledReason={disabledReason}
         isLocked={isLocked}
       />
-      {showsManageTags({
-        isRunning,
-        shownCount: shownTagsCount,
-        hasPendingDelete:
-          !!pendingTagDelete.pending || !!pendingAutoTagDelete.pending,
-      }) && (
+      {/* Manage tags shows while there are tags, except during an Auto-tag run,
+          as the tag list always did. */}
+      {!isRunning && tagsCount > 0 && (
         <Disclosure
           title={formatMessage(messages.manageTags)}
           summary={
             <Badge>
-              {formatMessage(messages.tagsCount, { count: shownTagsCount })}
+              {formatMessage(messages.tagsCount, { count: tagsCount })}
             </Badge>
           }
           keepSummary
@@ -207,17 +215,7 @@ const AutoTag = ({
                 }
                 onAddInputs={addInputs.add}
                 onEdit={setEditing}
-                onDelete={(tag) => {
-                  // The list can't stay filtered by a tag that is gone.
-                  if (filters.topics.includes(tag.id)) {
-                    setFilters({
-                      topics: filters.topics.filter((id) => id !== tag.id),
-                    });
-                  }
-                  pendingTagDelete.remove(tag);
-                }}
-                pendingDelete={pendingTagDelete.pending}
-                onUndoDelete={pendingTagDelete.undo}
+                onDelete={(tag) => setTagToDelete({ ...tag, isAutoTag: false })}
               />
             )}
             {autoTags.length > 0 && (
@@ -228,16 +226,7 @@ const AutoTag = ({
                 filters={filters}
                 setFilters={setFilters}
                 onRename={setRenaming}
-                onDelete={(tag) => {
-                  if (filters.autoTags.includes(tag.id)) {
-                    setFilters({
-                      autoTags: filters.autoTags.filter((id) => id !== tag.id),
-                    });
-                  }
-                  pendingAutoTagDelete.remove(tag);
-                }}
-                pendingDelete={pendingAutoTagDelete.pending}
-                onUndoDelete={pendingAutoTagDelete.undo}
+                onDelete={(tag) => setTagToDelete({ ...tag, isAutoTag: true })}
               />
             )}
             <div className={styles.tagListFooter}>
@@ -272,6 +261,13 @@ const AutoTag = ({
           await updateTopic({ projectId, id: editing.id, ...values });
         }}
         variant="panel"
+      />
+      <DeleteTagDialog
+        tag={tagToDelete}
+        onClose={() => setTagToDelete(null)}
+        onConfirm={() => {
+          if (tagToDelete) deleteTag(tagToDelete);
+        }}
       />
       {renaming && analysisId && (
         <RenameTagModal

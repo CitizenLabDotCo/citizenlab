@@ -76,11 +76,6 @@
 }
 
 /* "Tag … deleted" sits where the tag's name was. */
-.deletedRow {
-  padding: var(--gv-space-6) var(--gv-space-8) var(--gv-space-6)
-    calc(var(--gv-space-8) + var(--gv-size-16) + var(--gv-space-8));
-}
-
 /* The auto tags, under the project's tags. */
 .autoTags {
   display: flex;

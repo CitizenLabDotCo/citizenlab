@@ -9,21 +9,17 @@ import { invalidateAutoTags } from './useInvalidateAutoTags';
 type DeleteAutoTagParams = {
   analysisId: string;
   id: string;
-  // Sent as the page closes: the request must outlive it.
-  keepalive?: boolean;
 };
 
-const deleteAutoTag = ({ analysisId, id, keepalive }: DeleteAutoTagParams) =>
+const deleteAutoTag = ({ analysisId, id }: DeleteAutoTagParams) =>
   fetcher({
     path: `/analyses/${analysisId}/tags/${id}`,
     action: 'delete',
-    keepalive,
   });
 
 /**
  * Deletes a tag of the phase's main analysis, through the analysis's tags
- * endpoint. Everything that reads it refreshes here, so it also does when
- * the delete is sent as Manage closes.
+ * endpoint. Everything that reads it refreshes here.
  */
 const useDeleteAutoTag = () => {
   const queryClient = useQueryClient();
