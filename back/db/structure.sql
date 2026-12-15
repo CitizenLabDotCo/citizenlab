@@ -9131,7 +9131,7 @@ CREATE INDEX index_project_folders_images_on_project_folder_id ON public.project
 -- Name: index_project_images_on_project_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX index_project_images_on_project_id ON public.project_images USING btree (project_id);
+CREATE UNIQUE INDEX index_project_images_on_project_id ON public.project_images USING btree (project_id);
 
 
 --
@@ -11192,6 +11192,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215150000'),
 ('20261211120000'),
 ('20261210120000'),
 ('20261209160000'),

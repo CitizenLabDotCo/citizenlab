@@ -414,7 +414,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     [yml_project]
   end
 
-  # Exports the project's card image only: the newest one whose file is still there.
+  # Exports the project's card image, if its file is still there.
   def yml_project_images(shift_timestamps: 0)
     @project.project_images.lazy.filter_map do |p|
       image_url = exportable_image_url(p.image)
