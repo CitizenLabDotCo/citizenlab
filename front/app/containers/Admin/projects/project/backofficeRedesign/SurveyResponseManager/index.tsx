@@ -181,6 +181,13 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
 
     const count = responseIds.length;
     setIsDeleting(true);
+
+    // Closed now, not after the request: by then the manager may have moved
+    // on to another response, whose panel must stay open.
+    if (selectedIdeaId && responseIds.includes(selectedIdeaId)) {
+      setSelectedIdeaId(undefined);
+    }
+
     setFeedback({
       state: 'busy',
       message: formatMessage(inputManagerMessages.batchDeleting, {
@@ -211,9 +218,6 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
       }),
     });
     selection.deselect(responseIds);
-    if (selectedIdeaId && responseIds.includes(selectedIdeaId)) {
-      setSelectedIdeaId(undefined);
-    }
   };
 
   const responseStats = (
