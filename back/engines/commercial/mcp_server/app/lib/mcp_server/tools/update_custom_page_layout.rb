@@ -85,6 +85,7 @@ class McpServer::Tools::UpdateCustomPageLayout < McpServer::BaseTool
       graph = patched_graph(stored)
       protect_content_placement!(graph)
       protect_title!(stored, graph)
+      keep_title_undeletable!(graph)
       validate!(graph)
 
       layout.craftjs_json = graph
@@ -160,6 +161,15 @@ class McpServer::Tools::UpdateCustomPageLayout < McpServer::BaseTool
       return if titles.size <= [stored_titles.size, 1].max
 
       raise PatchError, "A page has one CustomPageTitle; remove the extra: #{(titles - stored_titles).join(', ')}."
+    end
+
+    # The builder offers to delete any node not marked undeletable, and nothing re-adds a deleted
+    # title, so a patch cannot lift the marker.
+    def keep_title_undeletable!(graph)
+      title_ids(graph).each do |id|
+        custom = graph[id]['custom'].is_a?(Hash) ? graph[id]['custom'] : {}
+        graph[id]['custom'] = custom.merge('deletable' => false)
+      end
     end
 
     def title_ids(graph)

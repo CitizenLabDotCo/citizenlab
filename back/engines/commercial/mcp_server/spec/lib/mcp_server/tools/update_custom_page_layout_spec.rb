@@ -114,6 +114,13 @@ describe McpServer::Tools::UpdateCustomPageLayout do
             expect(response.content.first[:text]).to include('one CustomPageTitle')
           end
 
+          it 'keeps the title undeletable in the builder whatever the patch sends' do
+            response = patch(nodes: { title => initial_graph[title].merge('custom' => { 'deletable' => true }) })
+
+            expect(response).not_to be_error
+            expect(layout.reload.craftjs_json.dig(title, 'custom', 'deletable')).to be(false)
+          end
+
           it 'refuses changing the page title through the layout' do
             renamed = initial_graph[title].merge('props' => { 'showTitle' => true, 'title' => { 'en' => 'New name' } })
 
