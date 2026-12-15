@@ -9454,6 +9454,11 @@
     "verified_at": "2026-12-15T12:12:22.718871Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUpdateFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:28:40.367973Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUpdatePostedDone": {
     "state": "verified",
     "verified_at": "2026-12-15T12:23:35.782071Z",
