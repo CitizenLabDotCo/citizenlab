@@ -136,6 +136,23 @@ resource 'Phase chats' do
       expect(response_data.pluck(:id)).to eq [own_chat.id]
     end
 
+    example 'Keep listing the user\'s own chats when there are many moved chats', document: false do
+      stub_const('Analysis::WebApi::V1::ChatsController::MAX_LISTED', 2)
+      newer_summary = create(
+        :summary,
+        summary: 'Newer [x].',
+        background_task: create(:summarization_task, analysis:, state: 'succeeded', ended_at: 1.minute.ago),
+        insight_attributes: { analysis:, filters: {}, created_at: 1.minute.ago }
+      )
+
+      do_request
+
+      assert_status 200
+      newer_chat = Analysis::Chat.find_by!(moved_from_insight: newer_summary.insight)
+      summary_chat = Analysis::Chat.find_by!(moved_from_insight: old_summary.insight)
+      expect(response_data.pluck(:id)).to eq [newer_chat.id, own_chat.id, summary_chat.id]
+    end
+
     context 'for another manager of the project' do
       let(:user) { create(:project_moderator, projects: [project]) }
 

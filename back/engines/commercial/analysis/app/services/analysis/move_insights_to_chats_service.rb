@@ -68,8 +68,13 @@ module Analysis
 
     def answered
       # Ask AI's own questions (`cited_llm`) were never on those screens.
-      questions = Question.where(chat_id: nil).where.not(q_and_a_method: 'cited_llm').where.not(answer: nil).where.not(question: [nil, ''])
-      summaries = Summary.where.not(summary: nil)
+      # Only finished answers: a running job writes its text bit by bit. A
+      # question of only spaces would give the chat no name.
+      questions = Question.where(chat_id: nil).where.not(q_and_a_method: 'cited_llm')
+        .joins(:background_task).where(background_task: { state: 'succeeded' })
+        .where("analysis_questions.answer ~ '\\S'").where("analysis_questions.question ~ '\\S'")
+      summaries = Summary.joins(:background_task).where(background_task: { state: 'succeeded' })
+        .where("analysis_summaries.summary ~ '\\S'")
 
       Insight.where(insightable_type: 'Analysis::Question', insightable_id: questions.select(:id))
         .or(Insight.where(insightable_type: 'Analysis::Summary', insightable_id: summaries.select(:id)))

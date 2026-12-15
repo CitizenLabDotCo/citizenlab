@@ -660,6 +660,15 @@ resource 'Phase questions' do
         expect(response_data.first.dig(:relationships, :chat, :data, :id)).to eq moved_chat.id
       end
 
+      example 'List the questions of a moved chat whose insight kept no inputs', document: false do
+        old_question.insight.update_columns(inputs_ids: nil)
+
+        do_request
+
+        assert_status 200
+        expect(response_data.first[:attributes]).to include(deleted_input_ids: [])
+      end
+
       context 'for a manager of another project' do
         let(:user) { create(:project_moderator) }
 

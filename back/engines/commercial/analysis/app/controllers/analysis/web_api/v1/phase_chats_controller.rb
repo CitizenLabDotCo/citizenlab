@@ -16,9 +16,11 @@ module Analysis
           authorize phase, policy_class: PhaseQuestionPolicy
           move_insights(phase)
 
+          # Each kind has its own limit, so moved chats never push out own ones.
           own = Chat.where(phase:, user: current_user, id: Question.select(:chat_id))
-          chats = own.or(Chat.where(phase:).moved)
-            .includes(phase: :project, moved_from_insight: :insightable).order(updated_at: :desc).limit(ChatsController::MAX_LISTED)
+          moved = Chat.where(phase:).moved
+          ids = [own, moved].flat_map { |chats| chats.order(updated_at: :desc).limit(ChatsController::MAX_LISTED).pluck(:id) }
+          chats = Chat.where(id: ids).includes(phase: :project, moved_from_insight: :insightable).order(updated_at: :desc)
 
           render json: PhaseChatSerializer.new(chats, params: jsonapi_serializer_params).serializable_hash
         end

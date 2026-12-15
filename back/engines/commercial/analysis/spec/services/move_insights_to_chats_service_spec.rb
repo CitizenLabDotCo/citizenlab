@@ -139,6 +139,20 @@ describe Analysis::MoveInsightsToChatsService do
     end
   end
 
+  describe '#move! with unfinished or blank insights' do
+    it 'leaves out answers still being written or failed, and blank questions and summaries' do
+      running = old_question(analysis, answer: 'Mostly')
+      running.background_task.update_columns(state: 'in_progress', ended_at: nil)
+      old_question(analysis).update_columns(question: "  \n ")
+      old_question(analysis, answer: '  ')
+      old_summary(analysis, summary: '').background_task.update_columns(state: 'failed')
+      old_summary(analysis, summary: ' ')
+
+      expect(service.move!).to eq({ questions: 0, summaries: 0, no_phase: [] })
+      expect(Analysis::Chat.count).to eq 0
+    end
+  end
+
   describe '.for_phase' do
     it 'moves only the insights of the analyses of the phase' do
       survey_analysis = create(:survey_analysis, phase: survey)

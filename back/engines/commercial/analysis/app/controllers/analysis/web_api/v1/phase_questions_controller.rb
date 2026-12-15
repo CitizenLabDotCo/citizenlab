@@ -261,7 +261,7 @@ module Analysis
         # Per question, the inputs its answer cites that were deleted since.
         def deleted_input_ids(questions)
           cited_ids = questions.to_h do |question|
-            [question.id, question.answer.scan(CITED_ID).uniq & question.inputs_ids]
+            [question.id, question.answer.to_s.scan(CITED_ID).uniq & (question.inputs_ids || [])]
           end
           existing_ids = Idea.where(id: cited_ids.values.flatten).pluck(:id)
           cited_ids.transform_values { |ids| ids - existing_ids }
