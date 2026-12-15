@@ -101,11 +101,14 @@ describe('conditionAnswer', () => {
     );
   });
 
-  it('gives a multiple choice answer as that option alone', () => {
-    expect(
-      conditionAnswer(result('q', 'multiselect', { multilocs }), 'cat')
-    ).toEqual(['cat-id']);
-  });
+  it.each(['multiselect', 'multiselect_image'] as const)(
+    'gives a %s answer as that option alone',
+    (inputType) => {
+      expect(
+        conditionAnswer(result('q', inputType, { multilocs }), 'cat')
+      ).toEqual(['cat-id']);
+    }
+  );
 
   it('keeps the key of an option without an id', () => {
     expect(conditionAnswer(result('q', 'select', { multilocs }), 'dog')).toBe(

@@ -61,6 +61,16 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       end
     end
 
+    it 'gives a domicile option its id next to its key, the area id or "outside"' do
+      store_field_logic(page_field, { 'next' => last_page_field.id })
+
+      multilocs = generator.send(:get_option_multilocs, domicile_user_custom_field)
+
+      expect(multilocs.transform_values { |multiloc| multiloc[:id] }).to eq(
+        domicile_user_custom_field.options.to_h { |option| [option.answer_key, option.id] }
+      )
+    end
+
     describe 'next page' do
       it 'gives where the page leads by default' do
         store_field_logic(page_field, { 'next' => last_page_field.id })
@@ -381,8 +391,8 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         result('PAGE_1', 'page', logic: { jumps: [to('PAGE_3'), to('PAGE_2'), to('PAGE_4')], next: nil }),
         result('SELECT_1', 'select'),
         result('PAGE_2', 'page', logic: {
-          jumps: [to('PAGE_3'), to('PAGE_4'), to('FORM_END_PAGE')],
-          next: { goto: 'FORM_END_PAGE' }
+          jumps: [to('PAGE_3'), to('PAGE_4'), to('PAGE_5')],
+          next: { goto: 'PAGE_5' }
         }),
         result('TEXT_FIELD_1', 'text'),
         result('LINEAR_SCALE_1', 'linear_scale'),
@@ -392,7 +402,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         result('TEXT_3', 'text'),
         result('PAGE_4', 'page', logic: { jumps: [], next: nil }),
         result('TEXT_4', 'text'),
-        result('FORM_END_PAGE', 'page')
+        result('PAGE_5', 'page')
       ]
     end
 
@@ -416,7 +426,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'adds where the next page leads' do
-      expect(add_logic[2][:logic][:next]).to eq({ goto: 'FORM_END_PAGE', nextPageNumber: 5, numQuestionsSkipped: 3 })
+      expect(add_logic[2][:logic][:next]).to eq({ goto: 'PAGE_5', nextPageNumber: 5, numQuestionsSkipped: 3 })
     end
 
     it "doesn't change its input" do
