@@ -4,9 +4,11 @@
 # what may be shown: only counts, and only over the projects any visitor may see, so
 # adding a figure here makes it public on every platform with themed widgets on.
 #
-# One cached answer serves every caller, so the service takes no user. Participants are
-# counted as on the project description page (ParticipantsService), which includes admins
-# and moderators whatever the statistics setting says.
+# A scope is the whole platform, or one project, folder or space. The cached answers of a
+# scope serve every caller, so the service takes no user. A project or folder a visitor
+# may not see is not found, whoever asks. Participants are counted as on the project
+# description page (ParticipantsService), which includes admins and moderators whatever
+# the statistics setting says.
 #
 # An answer is fresh for five minutes and kept for a day. When it is older than five
 # minutes, one request recalculates it, and any request arriving meanwhile gets the old
@@ -14,7 +16,12 @@
 # gets the old answer too. Only a request that finds no answer at all waits for the
 # calculation with nothing to serve.
 class ImpactStatsService
-  SCOPE_TYPES = %w[platform].freeze
+  SCOPE_TYPES = %w[platform project folder space].freeze
+
+  # What one answer is for. A project counts itself whether listed or not, so it always
+  # has include_unlisted.
+  Target = Struct.new(:type, :record, :include_unlisted)
+  private_constant :Target
 
   FRESH_FOR = 5.minutes
   KEPT_FOR = 1.day
@@ -38,25 +45,29 @@ class ImpactStatsService
     inputs_with_official_response
   ].freeze
 
-  # An unknown scope raises rather than falling back to the platform, so a bad scope is
-  # never answered with platform totals. Only a real true counts the link-only projects:
-  # the value picks the cache key, and any other value must not store the larger total
-  # under the default key.
+  # An unknown scope_type raises rather than falling back to the platform, so a bad one is
+  # never answered with platform totals. For a folder, a space or the platform, only a
+  # real true counts the link-only projects: the value picks the cache key, and any other
+  # value must not store the larger total under the default key.
+  #
+  # The scope is looked up on every call, before the cache is read, so one that a visitor
+  # can no longer see is not found at once, even with an answer saved.
   #
   # Returns the figures, when they were calculated, and whether another request is
   # refreshing them. Refreshing is not stored: it describes this answer, not the saved one.
-  def answer(scope_type:, include_unlisted: false)
+  def answer(scope_type:, scope_id: nil, include_unlisted: false)
     raise ArgumentError, "Unknown scope_type: #{scope_type.inspect}" unless SCOPE_TYPES.include?(scope_type)
 
-    include_unlisted = include_unlisted == true
-    saved = Rails.cache.read(cache_key('saved', scope_type, include_unlisted))
+    include_unlisted = include_unlisted == true || scope_type == 'project'
+    target = Target.new(scope_type, find_scope(scope_type, scope_id), include_unlisted)
+    saved = Rails.cache.read(cache_key('saved', target))
     return saved.merge(refreshing: false) if saved && saved[:calculated_at] > FRESH_FOR.ago
-    return saved.merge(refreshing: true) if saved && !claim_refresh(scope_type, include_unlisted)
+    return saved.merge(refreshing: true) if saved && !claim_refresh(target)
 
     # Taken before calculating, as the queries read the data from that moment on.
     calculated_at = Time.current
     begin
-      figures = calculate(include_unlisted)
+      figures = calculate(target)
     rescue StandardError => e
       raise unless saved
 
@@ -66,44 +77,82 @@ class ImpactStatsService
       return saved.merge(refreshing: false)
     end
     answer = { figures: figures, calculated_at: calculated_at }
-    Rails.cache.write(cache_key('saved', scope_type, include_unlisted), answer, expires_in: KEPT_FOR)
+    Rails.cache.write(cache_key('saved', target), answer, expires_in: KEPT_FOR)
     answer.merge(refreshing: false)
   end
 
   private
 
   # The tenant id keeps platforms apart where the cache store does not (development).
-  def cache_key(kind, scope_type, include_unlisted)
-    projects = include_unlisted ? 'all' : 'listed'
-    "impact_stats/#{kind}/#{AppConfiguration.instance.id}/#{scope_type}/#{projects}"
+  # The ids come from records found, never from the request, so a caller cannot add keys.
+  def cache_key(kind, target)
+    projects = target.include_unlisted ? 'all' : 'listed'
+    scope = [target.type, target.record&.id].compact.join('/')
+    "impact_stats/#{kind}/#{AppConfiguration.instance.id}/#{scope}/#{projects}"
   end
 
   # Only one request may refresh an old answer: unless_exist makes the write fail while
   # another request holds the claim (an atomic add on memcached).
-  def claim_refresh(scope_type, include_unlisted)
-    Rails.cache.write(
-      cache_key('refreshing', scope_type, include_unlisted), true,
-      unless_exist: true, expires_in: REFRESH_CLAIM_FOR
-    )
+  def claim_refresh(target)
+    Rails.cache.write(cache_key('refreshing', target), true, unless_exist: true, expires_in: REFRESH_CLAIM_FOR)
   end
 
-  def calculate(include_unlisted)
-    projects = projects(include_unlisted)
+  def calculate(target)
+    projects = projects(target)
     FIGURES.index_with { |figure| send(figure, projects) }
+  end
+
+  # Raises ActiveRecord::RecordNotFound for a project or folder a visitor may not see and
+  # for a scope that does not exist, so the two get the same answer. A missing id is an
+  # unknown one. Only a single id: find_by with an array would match any of them. Raised
+  # bare, as the 404 body is the error's message, which find would fill with the id and
+  # the visibility query. The project lookup drops the policy scope's preload, which it
+  # does not use.
+  #
+  # A space has no visibility of its own: any space id is found, and its figures count its
+  # visible projects, which a custom page can already list. So it does not go through
+  # SpacePolicy, which is for the people who manage spaces. The spaces feature is checked
+  # on the platform, not per user, as the answer is the same whoever asks.
+  def find_scope(scope_type, scope_id)
+    return if scope_type == 'platform'
+    raise ActiveRecord::RecordNotFound unless scope_id.is_a?(String)
+
+    record =
+      case scope_type
+      when 'project' then visible_projects.except(:includes).find_by(id: scope_id)
+      when 'folder' then ProjectFolders::FolderPolicy::Scope.new(nil, ProjectFolders::Folder).resolve.find_by(id: scope_id)
+      when 'space' then Space.find_by(id: scope_id) if AppConfiguration.instance.feature_activated_on_platform?('spaces')
+      else raise ArgumentError, "Unknown scope_type: #{scope_type.inspect}"
+      end
+    record || raise(ActiveRecord::RecordNotFound)
+  end
+
+  # Link-only projects (unlisted, or published inside a draft folder) open for anyone
+  # with the link but are in no public list. They are left out unless asked for, so by
+  # default the totals match what a visitor can find by browsing. A folder a visitor may
+  # see is not a draft, so for a folder only the unlisted ones drop out.
+  #
+  # A project's space matches its folder's, so a space counts the projects in its folders.
+  def projects(target)
+    projects = visible_projects
+    unless target.include_unlisted
+      projects = ProjectsListedScopeService.new.remove_unlisted_projects(projects.not_in_draft_folder)
+    end
+
+    case target.type
+    when 'platform' then projects
+    when 'project' then projects.where(id: target.record)
+    when 'folder' then projects.where(id: target.record.projects.select(:id))
+    when 'space' then projects.where(space_id: target.record)
+    else raise ArgumentError, "Unknown scope_type: #{target.type.inspect}"
+    end
   end
 
   # What a visitor with no account and no preview link may see. Never built from the
   # caller's policy scope: a preview cookie would put a draft project into the answer
-  # every visitor gets.
-  #
-  # Link-only projects (unlisted, or published inside a draft folder) open for anyone
-  # with the link but are in no public list. They are left out unless asked for, so by
-  # default the totals match what a visitor can find by browsing.
-  def projects(include_unlisted)
-    projects = ProjectPolicy::Scope.new(nil, Project).resolve.not_hidden
-    return projects if include_unlisted
-
-    ProjectsListedScopeService.new.remove_unlisted_projects(projects.not_in_draft_folder)
+  # every visitor gets, and would let a caller find a scope no visitor may see.
+  def visible_projects
+    ProjectPolicy::Scope.new(nil, Project).resolve.not_hidden
   end
 
   def participants(projects)

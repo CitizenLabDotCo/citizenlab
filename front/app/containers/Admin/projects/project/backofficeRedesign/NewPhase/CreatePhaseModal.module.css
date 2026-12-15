@@ -1,0 +1,11 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-20);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+}

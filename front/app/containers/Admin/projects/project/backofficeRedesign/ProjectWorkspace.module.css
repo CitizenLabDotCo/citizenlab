@@ -10,6 +10,12 @@
 }
 
 .columns {
+  /* On wide screens the project's setup and participation panels share 38%
+     of the screen, split as 20 and 18 to keep their proportions. They never
+     get narrower than their base widths, so this starts at about 1660 px. */
+  --setup-width: max(332px, 20vw);
+  --participation-width: max(300px, 18vw);
+
   display: flex;
   flex-grow: 1;
   gap: var(--gv-space-8);
@@ -29,14 +35,19 @@
 
 .setupSlot {
   composes: panel;
-  flex: 0 0 332px;
-  width: 332px;
+  flex: 0 0 var(--setup-width);
+  width: var(--setup-width);
 }
 
 .phaseSlot {
   composes: panel;
   flex: 0 0 480px;
   width: 480px;
+}
+
+.phaseSlot[data-wide] {
+  flex-basis: 560px;
+  width: 560px;
 }
 
 .hidden {
@@ -49,6 +60,12 @@
   width: 300px;
   margin-right: 0;
   overflow-x: hidden;
+}
+
+/* Grows with the setup panel; in a phase it keeps 300 px. */
+.participationSlot:not([data-rail]) {
+  flex-basis: var(--participation-width);
+  width: var(--participation-width);
 }
 
 .participationSlot[data-collapsed] {
@@ -76,6 +93,10 @@
   width: 300px;
   opacity: 1;
   visibility: visible;
+}
+
+.participationSlot:not([data-rail]) .panelContent {
+  width: var(--participation-width);
 }
 
 .panelContent[data-collapsed] {
@@ -135,4 +156,9 @@
   top: var(--gv-space-8);
   left: var(--gv-space-8);
   z-index: 1;
+}
+
+/* The phase settings wait, out of sight, until the fields above have loaded. */
+.settling {
+  visibility: hidden;
 }

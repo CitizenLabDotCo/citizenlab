@@ -7,13 +7,18 @@ import useEarlyAccess from './useEarlyAccess';
 let mockAuthUser: IUser | undefined;
 jest.mock('api/me/useAuthUser', () => () => ({ data: mockAuthUser }));
 
-const buildUser = (offered: OfferedEarlyAccessFeatures, optedIn: string[]) =>
+const buildUser = (
+  offered: OfferedEarlyAccessFeatures,
+  optedIn: string[],
+  promptsDue: string[] = []
+) =>
   ({
     data: {
       id: 'user-id',
       type: 'user',
       attributes: {
         early_access_opt_ins: optedIn,
+        early_access_prompts_due: promptsDue,
         offered_early_access_features: offered,
       },
     },
@@ -33,6 +38,7 @@ describe('useEarlyAccess', () => {
       offered: true,
       tier: 'internal',
       optedIn: true,
+      promptDue: false,
     });
   });
 
@@ -43,6 +49,7 @@ describe('useEarlyAccess', () => {
       offered: true,
       tier: 'internal',
       optedIn: false,
+      promptDue: false,
     });
   });
 
@@ -53,7 +60,24 @@ describe('useEarlyAccess', () => {
       offered: false,
       tier: undefined,
       optedIn: false,
+      promptDue: false,
     });
+  });
+
+  it('reports an invitation that is due for an offered feature', () => {
+    mockAuthUser = buildUser(
+      { project_backoffice_redesign: 'internal' },
+      [],
+      ['project_backoffice_redesign']
+    );
+
+    expect(renderIt().promptDue).toBe(true);
+  });
+
+  it('ignores a due invitation for a feature that is no longer offered', () => {
+    mockAuthUser = buildUser({}, [], ['project_backoffice_redesign']);
+
+    expect(renderIt().promptDue).toBe(false);
   });
 
   it('reports nothing when nobody is signed in', () => {
@@ -63,6 +87,7 @@ describe('useEarlyAccess', () => {
       offered: false,
       tier: undefined,
       optedIn: false,
+      promptDue: false,
     });
   });
 });

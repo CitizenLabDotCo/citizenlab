@@ -2,6 +2,12 @@
   composes: popover from '../collection.module.css';
 }
 
+/* A card's menu (input name, sorting, assignee…): under the card's right edge,
+   at the library's dropdown width. */
+.popover.cardPopover {
+  width: 264px;
+}
+
 /* A submenu is navigation inside the menu: it fades in at once and leaves in the same frame. */
 .popover[data-trigger='SubmenuTrigger'][data-entering] {
   animation: submenu-fade var(--gv-motion-duration-instant)

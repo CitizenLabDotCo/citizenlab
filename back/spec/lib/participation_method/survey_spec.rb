@@ -29,6 +29,19 @@ RSpec.describe ParticipationMethod::Survey do
         participation_method.assign_defaults_for_phase
       end.not_to change(phase, :ideas_order)
     end
+
+    it 'enables submissions that were left disabled' do
+      phase = create(:typeform_survey_phase)
+      phase.update_column(:submission_enabled, false)
+      described_class.new(phase).assign_defaults_for_phase
+      expect(phase.submission_enabled).to be true
+    end
+
+    it 'keeps submissions disabled when they are disabled in the same change' do
+      phase.submission_enabled = false
+      participation_method.assign_defaults_for_phase
+      expect(phase.submission_enabled).to be false
+    end
   end
 
   describe '#generate_slug' do

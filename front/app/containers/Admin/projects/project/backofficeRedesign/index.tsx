@@ -12,25 +12,34 @@ import Spinner from 'design-system/Spinner';
 import { IPhaseData, InputTerm } from 'api/phases/types';
 import { IProjectData } from 'api/projects/types';
 
+import EarlyAccessBanner from 'containers/Admin/projects/_shared/earlyAccess/EarlyAccessBanner';
+
 import { usePageSave } from 'components/admin/PageSaveContext';
+import { usePhasePreviewDraft } from 'components/admin/PhasePreview/DraftContext';
+import PageLoadingFallbackContext from 'components/UI/PageLoading/FallbackContext';
 
 import { removeSearchParams } from 'utils/cl-router/removeSearchParams';
 import { useLocation, useSearch } from 'utils/router';
 
-import FeedbackNotice from '../earlyAccess/FeedbackNotice';
-
 import { sectionFromPathname } from './_shared/sections';
 import WorkspaceHeader from './Header';
 import { HeaderDropdownName } from './Header/HeaderDropdown';
+import { TagCountProvider } from './InputTags/TagCountContext';
 import PanelToggleButton from './PanelToggleButton';
 import { useParticipationPanel } from './ParticipationPanelContext';
 import GoesLiveNote from './Phase/GoesLiveNote';
 import MethodSettings from './Phase/MethodSettings';
+import useFieldsSettled from './Phase/useFieldsSettled';
 import { viewFromPathname, PhaseViewKey } from './Phase/usePhaseViews';
 import ViewContent from './Phase/ViewContent';
 import ProjectSetupPanel from './ProjectSetupPanel';
 import ProjectTimeline from './ProjectTimeline';
 import styles from './ProjectWorkspace.module.css';
+import InsightsSkeleton from './WorkspaceSkeleton/InsightsSkeleton';
+import ManageSkeleton from './WorkspaceSkeleton/ManageSkeleton';
+import PhasePanelSkeleton from './WorkspaceSkeleton/PhasePanelSkeleton';
+import StageSkeleton from './WorkspaceSkeleton/StageSkeleton';
+import TimelineSkeleton from './WorkspaceSkeleton/TimelineSkeleton';
 import 'design-system/tokens.css';
 
 const InputTags = lazy(() => import('./InputTags'));
@@ -51,8 +60,12 @@ interface Draft {
 interface Props {
   project: IProjectData;
   phase?: IPhaseData;
+  // The URL names a phase that has not loaded yet.
+  phasePending?: boolean;
   draft?: Draft;
   sidePanel?: ReactNode;
+  // An event's setup panel is 560 wide; a phase's is 480.
+  wideSidePanel?: boolean;
   withParticipation?: boolean;
   activeView?: PhaseViewKey;
   viewSwitch?: ReactNode;
@@ -62,8 +75,10 @@ interface Props {
 const ProjectWorkspace = ({
   project,
   phase,
+  phasePending = false,
   draft,
   sidePanel,
+  wideSidePanel = false,
   withParticipation = true,
   activeView: providedActiveView,
   viewSwitch,
@@ -76,12 +91,16 @@ const ProjectWorkspace = ({
     null
   );
   const pageSave = usePageSave();
+  // The term as edited, so the tags page and the setup card name the tags alike.
+  const editedInputTerm = usePhasePreviewDraft(phase?.id).input_term;
 
   const section = sectionFromPathname(pathname, project.id);
   const activeView = providedActiveView ?? viewFromPathname(pathname);
 
-  const inPhase = !!(phase || draft);
+  const inPhase = !!(phase || draft || phasePending);
   const workspaceRef = useRef<HTMLDivElement>(null);
+  const fieldsRef = useRef<HTMLDivElement>(null);
+  const fieldsSettled = useFieldsSettled(fieldsRef, phase?.id);
   const wasSaving = useRef(false);
   const saving = pageSave?.saving ?? false;
 
@@ -103,8 +122,7 @@ const ProjectWorkspace = ({
 
   // An open phase email takes the whole width.
   const editingEmail = /\/emails\/[^/]+\/edit$/.test(pathname);
-  // The map configuration does the same, and keeps the phase panel mounted so
-  // a phase that isn't saved yet keeps its edits.
+  // Keep phase fields mounted while the map replaces the settings and preview.
   const editingMap = inPhase && !!map_config;
   const editingTags = inPhase && !!input_tags;
   const [tagsOpened, setTagsOpened] = useState(false);
@@ -131,13 +149,10 @@ const ProjectWorkspace = ({
   const setupSlot = !section && (
     <div className={styles.setupSlot}>{settingsPanel}</div>
   );
-  const showParticipation =
-    withParticipation &&
-    !pending &&
-    (!inPhase || (!editingEmail && !editingMap));
+  const showParticipation = withParticipation && !editingEmail;
   const participationSlot = showParticipation && (
     <div
-      className={styles.participationSlot}
+      className={`${styles.participationSlot} intercom-product-tour-project-participation`}
       data-collapsed={collapsed || undefined}
       data-rail={inPhase || undefined}
       data-animate={animate || undefined}
@@ -148,7 +163,11 @@ const ProjectWorkspace = ({
         data-animate={animate || undefined}
         aria-hidden={collapsed}
       >
-        <ProjectTimeline projectId={project.id} withNewMethod={!draft} />
+        {pending ? (
+          <TimelineSkeleton />
+        ) : (
+          <ProjectTimeline projectId={project.id} withNewMethod={!draft} />
+        )}
       </div>
       {inPhase && collapsed && (
         <div className={styles.railToggle}>
@@ -159,12 +178,23 @@ const ProjectWorkspace = ({
   );
   // A phase has a single panel: its build fields, then its settings.
   const phaseSlot = (
-    <div className={`${styles.phaseSlot} ${showPanels ? '' : styles.hidden}`}>
-      <div className={editingTags ? styles.hidden : undefined}>
-        {sidePanel}
-        {settingsPanel}
-        <GoesLiveNote project={project} />
-      </div>
+    <div
+      className={`${styles.phaseSlot} ${
+        showPanels ? '' : styles.hidden
+      } intercom-product-tour-phase-build`}
+      data-wide={wideSidePanel || undefined}
+    >
+      {phasePending ? (
+        <PhasePanelSkeleton />
+      ) : (
+        <div className={editingTags ? styles.hidden : undefined}>
+          <div ref={fieldsRef}>{sidePanel}</div>
+          <div className={fieldsSettled ? undefined : styles.settling}>
+            {settingsPanel}
+            <GoesLiveNote project={project} />
+          </div>
+        </div>
+      )}
       {tagsOpened && (
         <div className={editingTags ? undefined : styles.hidden}>
           <Suspense fallback={<Spinner />}>
@@ -173,7 +203,10 @@ const ProjectWorkspace = ({
               project={project}
               phase={phase}
               inputTerm={
-                phase?.attributes.input_term ?? draft?.inputTerm ?? 'idea'
+                editedInputTerm ??
+                phase?.attributes.input_term ??
+                draft?.inputTerm ??
+                'idea'
               }
             />
           </Suspense>
@@ -181,6 +214,15 @@ const ProjectWorkspace = ({
       )}
     </div>
   );
+
+  // A page loading inside the workspace shows the shapes of that view.
+  const viewSkeleton = showPanels ? (
+    <StageSkeleton />
+  ) : activeView === 'manage' ? (
+    <ManageSkeleton />
+  ) : activeView === 'insights' ? (
+    <InsightsSkeleton />
+  ) : undefined;
 
   const mainSlot = (
     <div
@@ -200,52 +242,58 @@ const ProjectWorkspace = ({
           </Suspense>
         </div>
       )}
-      {!editingMap && children}
+      {!editingMap && (
+        <PageLoadingFallbackContext.Provider value={viewSkeleton}>
+          {children}
+        </PageLoadingFallbackContext.Provider>
+      )}
     </div>
   );
 
   return (
-    <div ref={workspaceRef} className={styles.workspace}>
-      <FeedbackNotice />
-      <WorkspaceHeader
-        project={project}
-        phase={phase}
-        draftLabel={draft?.label}
-        draftParentLabel={draft?.parentLabel}
-        saveLabel={draft?.saveLabel}
-        activeView={activeView}
-        viewSwitch={viewSwitch}
-        editingMap={editingMap}
-        section={section}
-        openDropdown={openDropdown}
-        onOpenDropdown={setOpenDropdown}
-      />
+    <TagCountProvider>
+      <div ref={workspaceRef} className={styles.workspace}>
+        <EarlyAccessBanner />
+        <WorkspaceHeader
+          project={project}
+          phase={phase}
+          draftLabel={draft?.label}
+          draftParentLabel={draft?.parentLabel}
+          saveLabel={draft?.saveLabel}
+          activeView={activeView}
+          viewSwitch={viewSwitch}
+          editingMap={editingMap}
+          section={section}
+          openDropdown={openDropdown}
+          onOpenDropdown={setOpenDropdown}
+        />
 
-      <div className={styles.columns}>
-        {!inPhase && setupSlot}
+        <div className={styles.columns}>
+          {!inPhase && setupSlot}
 
-        {/* Always in this slot, so moving between the project and a phase
+          {/* Always in this slot, so moving between the project and a phase
               keeps the same panel instead of mounting a new one. */}
-        {participationSlot}
+          {participationSlot}
 
-        {inPhase && phaseSlot}
+          {inPhase && phaseSlot}
 
-        {phase && activeView !== 'build' ? (
-          <ViewContent phase={phase} view={activeView}>
-            {mainSlot}
-          </ViewContent>
-        ) : (
-          <div className={styles.mainColumn}>
-            {mainSlot}
-            {showParticipation && !inPhase && collapsed && (
-              <div className={styles.floatingToggle}>
-                <PanelToggleButton variant="bordered" />
-              </div>
-            )}
-          </div>
-        )}
+          {phase && activeView !== 'build' ? (
+            <ViewContent phase={phase} view={activeView}>
+              {mainSlot}
+            </ViewContent>
+          ) : (
+            <div className={styles.mainColumn}>
+              {mainSlot}
+              {showParticipation && !inPhase && collapsed && (
+                <div className={styles.floatingToggle}>
+                  <PanelToggleButton variant="bordered" />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </TagCountProvider>
   );
 };
 

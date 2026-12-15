@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import Button from 'design-system/Button';
 
@@ -8,6 +8,7 @@ import ChoiceRadio from 'containers/Admin/projects/_shared/components/ChoiceRadi
 import SummaryPill from 'containers/Admin/projects/_shared/components/SummaryPill';
 
 import actionFormMessages from 'components/admin/ActionForm/messages';
+import PDFExportModal from 'components/admin/FormSync/PDFExportModal';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -30,6 +31,7 @@ const NativeSurveyOption = ({
   onAddQuestions,
 }: Props) => {
   const { formatMessage } = useIntl();
+  const [downloadOpened, setDownloadOpened] = useState(false);
   const { data: customFields } = useCustomFields({ projectId, phaseId });
 
   const nQuestions = (customFields ?? []).filter(
@@ -55,13 +57,37 @@ const NativeSurveyOption = ({
         description={description}
       />
       {customFields && (
-        <Button fullWidth variant="secondary" onPress={onAddQuestions}>
-          {formatMessage(
-            hasQuestions
-              ? methodSectionMessages.editSurvey
-              : methodSectionMessages.addQuestions
-          )}
-        </Button>
+        <div className={styles.questionActions}>
+          <Button fullWidth variant="secondary" onPress={onAddQuestions}>
+            {formatMessage(
+              hasQuestions
+                ? methodSectionMessages.editSurvey
+                : methodSectionMessages.addQuestions
+            )}
+          </Button>
+          <Button
+            variant="quiet"
+            icon="download-16"
+            aria-label={formatMessage(methodSectionMessages.downloadForm)}
+            disabledReason={
+              hasQuestions
+                ? undefined
+                : formatMessage(methodSectionMessages.addQuestionsToDownload)
+            }
+            // The download window of the survey, as in Edit survey. It
+            // saves the start and end text and downloads the PDF.
+            onPress={() => setDownloadOpened(true)}
+          />
+        </div>
+      )}
+      {downloadOpened && (
+        <PDFExportModal
+          open
+          formType="survey"
+          onClose={() => setDownloadOpened(false)}
+          phaseId={phaseId}
+          variant="panel"
+        />
       )}
     </div>
   );

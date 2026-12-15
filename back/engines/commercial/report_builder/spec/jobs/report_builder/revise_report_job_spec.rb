@@ -91,6 +91,16 @@ RSpec.describe ReportBuilder::ReviseReportJob do
       expect(job.tracker.reload).to be_completed
     end
 
+    it 'makes sure a renderer runs, so the turn can add charts' do
+      stub_revision({ layout: revised_layout, reply: 'Trimmed the summary.' })
+      starter = instance_double(ContentBuilder::CustomBlocks::RendererStarter, call: true)
+      allow(ContentBuilder::CustomBlocks::RendererStarter).to receive(:new).and_return(starter)
+
+      enqueue_job.perform_now
+
+      expect(starter).to have_received(:call)
+    end
+
     it 'adds the change to the version history as made by the AI for the admin' do
       stub_revision({ layout: revised_layout, reply: 'Trimmed the summary.' })
 

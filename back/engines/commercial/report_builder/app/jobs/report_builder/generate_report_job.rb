@@ -34,6 +34,8 @@ module ReportBuilder
     def run(report, locale:)
       job_tracker = tracker
       run_record = find_or_adopt_run(report, locale, job_tracker)
+      # Outside office hours no renderer runs; without one, no chart can be written.
+      ContentBuilder::CustomBlocks::RendererStarter.new.call
       composer = Composition::ReportComposer.new(
         report.reported_project,
         locale: locale,

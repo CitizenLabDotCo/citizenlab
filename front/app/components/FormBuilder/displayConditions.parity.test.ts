@@ -11,6 +11,7 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 import {
   DISPLAY_OPERATORS,
   DisplayConditionError,
+  NUMBER_OPERATORS,
   displayConditionError,
   logicOperators,
   pruneDisplayConditions,
@@ -70,14 +71,22 @@ const toField = (field: FixtureField) =>
 
 describe('display condition parity with the backend', () => {
   describe('operators.json', () => {
-    const { operators, builder_display_operators } = fixture<{
-      operators: Record<string, Operator[]>;
-      builder_display_operators: Operator[];
-    }>('operators');
+    const { operators, builder_display_operators, builder_number_operators } =
+      fixture<{
+        operators: Record<string, Operator[]>;
+        builder_display_operators: Operator[];
+        builder_number_operators: Operator[];
+      }>('operators');
 
     it('offers exactly the display operators saving accepts', () => {
       expect([...DISPLAY_OPERATORS].sort()).toEqual(
         [...builder_display_operators].sort()
+      );
+    });
+
+    it('offers exactly the number comparisons saving accepts', () => {
+      expect([...NUMBER_OPERATORS].sort()).toEqual(
+        [...builder_number_operators].sort()
       );
     });
 

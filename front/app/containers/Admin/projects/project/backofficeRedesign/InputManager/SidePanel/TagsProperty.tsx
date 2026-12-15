@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 
 import { ListBoxOption } from 'design-system/ListBox';
 import { DialogTrigger } from 'design-system/Popover';
@@ -32,11 +32,25 @@ const TagsProperty = ({ idea, type }: Props) => {
     idea.relationships.project.data.id
   );
   const { mutate: updateIdea } = useUpdateIdea();
-  const selected = topicIds(idea);
+  // The picked tags show straight away. They give way to the saved ones once
+  // the last save is done, or roll back if it fails.
+  const [pendingTagIds, setPendingTagIds] = useState<string[] | null>(null);
+  const lastSave = useRef(0);
+  const selected = pendingTagIds ?? topicIds(idea);
   const label = formatMessage(messages.filterTags);
 
-  const saveTags = (tagIds: string[]) =>
-    updateIdea({ id: idea.id, requestBody: { topic_ids: tagIds } });
+  const saveTags = (tagIds: string[]) => {
+    const save = ++lastSave.current;
+    setPendingTagIds(tagIds);
+    updateIdea(
+      { id: idea.id, requestBody: { topic_ids: tagIds } },
+      {
+        onSettled: () => {
+          if (save === lastSave.current) setPendingTagIds(null);
+        },
+      }
+    );
+  };
 
   const handleRemove = (keys: Set<Key>) =>
     saveTags(selected.filter((id) => !keys.has(id)));

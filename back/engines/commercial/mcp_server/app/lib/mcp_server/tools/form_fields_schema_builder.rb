@@ -197,7 +197,7 @@ class McpServer::Tools::FormFieldsSchemaBuilder
 
           The jumps run in order and the first one whose condition matches decides the next page;
           if none matches, `next` does; without `next`, the following page comes next. A jump
-          starts from a question on the page or before it, to a later page.
+          starts from a question on the page itself, to a later page.
 
           `display` shows the question or page only to respondents whose answers match it.
           A hidden question is never required and its answer isn't saved; a hidden page is
@@ -205,25 +205,34 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           a question before the field (for a page, a question on an earlier page); the end page
           can't have one. It is only saved when the platform has the advanced survey logic
           feature; otherwise it is dropped on save. One condition, in one of the forms the form
-          builder shows: select `one_of` or `none_of` with a list of option ids; multiselect
-          and multiselect_image `contains_any` or `contains_all` with a list of option ids;
-          linear_scale and rating `one_of` or `none_of` with a list of numbers from 1 to
-          `maximum`; any question but a checkbox `present` (answered) or `absent` (not
-          answered), without a value.
+          builder shows: select `one_of` or `none_of` (answered, but not with any of these; never
+          matches an unanswered question) with a list of option ids; multiselect
+          and multiselect_image `contains_any`, `contains_all` or `none_of` (answered, but
+          none of these ticked) with a list of option ids;
+          linear_scale, rating and sentiment_linear_scale `one_of` or `none_of` with a list of
+          numbers from 1 to `maximum`; number `eq`, `gt`, `gte`, `lt` or `lte` with a single
+          number (decimals and negative numbers allowed); any question but a checkbox `present`
+          (answered) or `absent` (not answered), without a value.
 
           A jump's condition is one { "field": "<question_id>", "op": "<operator>", "value": ... }, in
           one of the forms the form builder shows. Select: `one_of` with a list of exactly one
           option id (that answer), or `none_of` with a list of option ids (any other answer).
-          Linear_scale and rating: `eq` with a number from 1 to `maximum` (that answer), or
-          `none_of` with a list of such numbers (any other answer). Any of them: `present` (any
-          answer) or `absent` (no answer), without a value. Older multiselect questions that
+          Linear_scale, rating and sentiment_linear_scale: `eq` with a number from 1 to
+          `maximum` (that answer), or
+          `none_of` with a list of such numbers (any other answer). Number: `eq`, `gt`, `gte`,
+          `lt` or `lte` with a single number; these can overlap, and the first jump in the list
+          that matches wins. Any of them: `present` (any answer) or `absent` (no answer), without
+          a value. Jumps on sentiment_linear_scale and number are only saved with the advanced
+          survey logic feature; otherwise they are dropped on save.
+          Older multiselect questions that
           already have jumps keep supporting them, with `contains_any` (one option) and
           `contains_other_than` in place of `one_of` and `none_of`; other multiselects can't
           have jumps. Groups (`all`, `any`, `not`) and other operators are refused.
 
           A new page or option is referenced by the id it's created with. Options that no
           longer exist, values off the scale and a jump on `absent` for a required question are
-          dropped on save.
+          dropped on save, and so is a jump on a question that isn't on the jump's page (for
+          instance after the question moved to another page).
         DESC
       },
 

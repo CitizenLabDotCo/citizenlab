@@ -34,8 +34,9 @@ export const invalidateAfterIdeaDelete = (
   queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.all() });
   queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.items() });
   queryClient.invalidateQueries({ queryKey: userIdeaCountKeys.items() });
+  // The deleted ideas have no images to refetch; an open view would get a 404.
   ideaIds.forEach((ideaId) =>
-    queryClient.invalidateQueries({
+    queryClient.removeQueries({
       queryKey: ideaImagesKeys.list({ ideaId }),
     })
   );

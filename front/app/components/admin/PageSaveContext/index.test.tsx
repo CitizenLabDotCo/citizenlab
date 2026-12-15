@@ -134,6 +134,33 @@ describe('PageSaveContext', () => {
     expect(result.current?.revision).toBe(1);
   });
 
+  it('answers isDirty from the latest panel changes, for navigation guards', () => {
+    const save = jest.fn().mockResolvedValue(undefined);
+    const { result, rerender, unmount } = renderPanels({
+      build: { dirty: true, save },
+    });
+
+    const isDirty = result.current?.isDirty;
+    expect(isDirty?.()).toBe(true);
+
+    // A guard holding an older context value still sees the saved page.
+    rerender({ build: { dirty: false, save } });
+    expect(isDirty?.()).toBe(false);
+
+    rerender({ build: { dirty: true, save } });
+    act(() => {
+      result.current?.discardAll();
+    });
+    expect(isDirty?.()).toBe(false);
+
+    rerender({ build: { dirty: false, save } });
+    rerender({ build: { dirty: true, save } });
+    expect(isDirty?.()).toBe(true);
+
+    unmount();
+    expect(isDirty?.()).toBe(false);
+  });
+
   it('lets navigation through after leave, until the page has new changes', () => {
     const save = jest.fn().mockResolvedValue(undefined);
     const { result, rerender } = renderPanels({ build: { dirty: true, save } });

@@ -7,25 +7,58 @@ module FormLogic
   #
   # Every operator returns false (never raises) for answers or values of the wrong type, so
   # Ruby and JavaScript cannot disagree on comparisons that one of them would coerce.
+  #
+  # Only `absent` matches a question without an answer (see `present?`); every other operator
+  # needs one. So `none_of` means "answered, but not with any of these", not "anything but
+  # these": an unanswered question doesn't match it. The builder words it that way ("is
+  # answered, but not with"), and a jump's "any other answer" (`none_of`) and "no answer"
+  # (`absent`) never both match. To include unanswered, combine with `absent` in an `any`.
+  #
+  #   present / absent      answered / not answered
+  #   eq                    the answer is this value
+  #   one_of                a single answer in the list
+  #   none_of               an answer without any value of the list: a single answer not in it,
+  #                         or a non-empty list answer (multi-select) of values, none of it
+  #   contains_any          a list answer with at least one of the list
+  #   contains_all          a list answer with every one of the list
+  #   contains_other_than   a list answer with at least one value not in the list
+  #   gt gte lt lte         a number answer compared with the value
   module Conditions
     OPERATORS = %w[present absent eq one_of none_of contains_any contains_all contains_other_than gt gte lt lte].freeze
     NUMERIC_OPERATORS = %w[gt gte lt lte].freeze
     LIST_OPERATORS = %w[one_of none_of contains_any contains_all contains_other_than].freeze
-    # "Any answer except these": with nothing left to except, any answer matches.
+    # "Any answer except these": with nothing left to except, any answer (`present`) matches,
+    # still not an unanswered question.
     EXCLUDING_OPERATORS = %w[none_of contains_other_than].freeze
-    # The operators the form builder offers for a display condition, and so the only ones saving
-    # accepts and the printed form describes. The engine supports more; offering one means adding
+    # The operators the form builder offers for a display condition (plus BUILDER_NUMBER_OPERATORS
+    # on a number question, see builder_display_operator?), and so the only ones saving accepts
+    # and the printed form describes. The engine supports more; offering one means adding
     # it here and to DISPLAY_OPERATORS in front/app/components/FormBuilder/displayConditions.ts
     # (the shared fixture spec/fixtures/form_logic/display/operators.json checks both).
     BUILDER_DISPLAY_OPERATORS = %w[one_of none_of contains_any contains_all present absent].freeze
+    # The comparisons the builder offers only for a number question, in display conditions and
+    # jumps alike. Scales support them too, but the builder picks scale points there instead.
+    # Mirrored by NUMBER_OPERATORS in front/app/components/FormBuilder/displayConditions.ts
+    # (checked by the same fixture).
+    BUILDER_NUMBER_OPERATORS = %w[eq gt gte lt lte].freeze
     # Input types whose answer is a number from 1 to the field's maximum.
-    SCALE_TYPES = %w[linear_scale rating].freeze
+    SCALE_TYPES = %w[linear_scale rating sentiment_linear_scale].freeze
 
     module_function
 
     # The condition an excluding leaf becomes when its list is empty.
     def any_answer(leaf)
       leaf.except('value').merge('op' => 'present')
+    end
+
+    # Whether the builder offers the operator for a display condition on a question of this input
+    # type.
+    def builder_display_operator?(operator, input_type)
+      BUILDER_DISPLAY_OPERATORS.include?(operator) || number_comparison?(operator, input_type)
+    end
+
+    def number_comparison?(operator, input_type)
+      input_type == 'number' && BUILDER_NUMBER_OPERATORS.include?(operator)
     end
 
     def match?(condition, answers)
@@ -61,17 +94,22 @@ module FormLogic
       when 'present' then present?(value)
       when 'absent' then !present?(value)
       when 'eq' then scalar?(expected) && scalar?(value) && value == expected
-      when 'one_of', 'none_of' then choice?(operator, value, expected)
+      when 'one_of' then scalar_list?(expected) && present_scalar?(value) && expected.include?(value)
+      when 'none_of' then none_of?(value, expected)
       when 'contains_any', 'contains_all', 'contains_other_than' then contains?(operator, value, expected)
       when *NUMERIC_OPERATORS then number?(value) && number?(expected) && compare(operator, value, expected)
       else raise InvalidProgram, "Unknown operator #{operator.inspect}"
       end
     end
 
-    def choice?(operator, value, expected)
-      return false unless scalar_list?(expected) && present_scalar?(value)
+    def none_of?(value, expected)
+      return false unless scalar_list?(expected)
 
-      operator == 'one_of' ? expected.include?(value) : expected.exclude?(value)
+      if value.is_a?(Array)
+        present?(value) && scalar_list?(value) && value.none? { |v| expected.include?(v) }
+      else
+        present_scalar?(value) && expected.exclude?(value)
+      end
     end
 
     def contains?(operator, value, expected)

@@ -37,6 +37,7 @@ const SCALE_OPERATORS: Operator[] = [
 const MULTIPLE_CHOICE_OPERATORS: Operator[] = [
   'contains_any',
   'contains_all',
+  'none_of',
   'contains_other_than',
   'present',
   'absent',
@@ -47,6 +48,8 @@ const OPERATORS_BY_TYPE: Partial<Record<ICustomFieldInputType, Operator[]>> = {
   multiselect_image: MULTIPLE_CHOICE_OPERATORS,
   linear_scale: SCALE_OPERATORS,
   rating: SCALE_OPERATORS,
+  sentiment_linear_scale: SCALE_OPERATORS,
+  number: ['eq', 'gt', 'gte', 'lt', 'lte', 'present', 'absent'],
   page: [],
   // An unticked checkbox is answered with false.
   checkbox: [],
@@ -56,12 +59,12 @@ export const logicOperators = (inputType: ICustomFieldInputType) =>
   OPERATORS_BY_TYPE[inputType] ?? ['present', 'absent'];
 
 // The operators the builder offers for a display condition. The engine also
-// supports `eq`, `gt`, `gte`, `lt`, `lte` and `contains_other_than`, but the
-// builder doesn't offer them yet, so saving refuses them too: the builder and
-// what saving accepts must always match. To offer one, add it here and to
+// supports `contains_other_than`, and comparisons on scales, but the builder
+// doesn't offer them yet, so saving refuses them too: the builder and what
+// saving accepts must always match. To offer one, add it here and to
 // FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS on the backend in the same
 // change (the shared parity fixture fails until both match).
-export type DisplayOperator =
+type DisplayOperator =
   | 'one_of'
   | 'none_of'
   | 'contains_any'
@@ -78,22 +81,46 @@ export const DISPLAY_OPERATORS: DisplayOperator[] = [
   'absent',
 ];
 
+// The comparisons the builder offers only for a number question, in display
+// conditions and jumps alike. Scales support them too, but the builder picks
+// scale points there instead. Mirrors
+// FormLogic::Conditions::BUILDER_NUMBER_OPERATORS (same parity fixture).
+export const NUMBER_OPERATORS: Operator[] = ['lt', 'lte', 'gt', 'gte', 'eq'];
+
+export const isNumberQuestion = (field: IFlatCustomField) =>
+  field.input_type === 'number';
+
 // The operators of the source's type that the builder offers.
-const isDisplayOperator = (op: Operator): op is DisplayOperator =>
+const isDisplayOperator = (op: Operator) =>
   DISPLAY_OPERATORS.some((displayOperator) => displayOperator === op);
 
-export const displayOperators = (source: IFlatCustomField) =>
-  logicOperators(source.input_type).filter(isDisplayOperator);
+export const displayOperators = (source: IFlatCustomField): Operator[] =>
+  isNumberQuestion(source)
+    ? [...NUMBER_OPERATORS, 'present', 'absent']
+    : logicOperators(source.input_type).filter(isDisplayOperator);
+
+// Whether the condition compares a number question's answer with one number.
+export const comparesNumber = (op: Operator, source: IFlatCustomField) =>
+  isNumberQuestion(source) && NUMBER_OPERATORS.includes(op);
 
 export const takesValues = (op: Operator) =>
   op !== 'present' && op !== 'absent';
 
-const isScale = (field: IFlatCustomField) =>
-  field.input_type === 'linear_scale' || field.input_type === 'rating';
+export const isNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
 
-export const optionValue = (option: IOptionsType) => option.id;
+export const isMultipleChoice = (field: IFlatCustomField) =>
+  field.input_type === 'multiselect' ||
+  field.input_type === 'multiselect_image';
 
-export type DisplayValue = { value: string | number; option?: IOptionsType };
+export const isScale = (field: IFlatCustomField) =>
+  field.input_type === 'linear_scale' ||
+  field.input_type === 'rating' ||
+  field.input_type === 'sentiment_linear_scale';
+
+const optionValue = (option: IOptionsType) => option.id;
+
+type DisplayValue = { value: string | number; option?: IOptionsType };
 
 // The answers a condition on this question can list.
 export const sourceValues = (source: IFlatCustomField): DisplayValue[] => {
@@ -158,11 +185,12 @@ export const displayConditionError = (
   });
   if (sourceError) return 'source';
 
-  const answersMissing = conditionLeaves.some(
-    (leaf) =>
-      takesValues(leaf.op) &&
-      (!Array.isArray(leaf.value) || leaf.value.length === 0)
-  );
+  const answersMissing = conditionLeaves.some((leaf) => {
+    if (!takesValues(leaf.op)) return false;
+    const source = sources.find(({ id }) => id === leaf.field);
+    if (source && isNumberQuestion(source)) return !isNumber(leaf.value);
+    return !Array.isArray(leaf.value) || leaf.value.length === 0;
+  });
   return answersMissing ? 'answers' : undefined;
 };
 

@@ -689,7 +689,10 @@ module ReportBuilder
           http_open_timeout: HTTP_OPEN_TIMEOUT_SECONDS,
           # A retry re-sends the whole transcript, so a hung request must not be sent
           # three more times behind our back. The job decides whether to try again.
-          retry_limit: 0
+          # retry_limit only counts in the SDK's legacy retry mode and max_attempts only
+          # in the standard one, which became the default; both keep it to one attempt.
+          retry_limit: 0,
+          max_attempts: 1
         )
       end
 

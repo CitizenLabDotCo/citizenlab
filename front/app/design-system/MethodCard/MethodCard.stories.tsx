@@ -68,7 +68,7 @@ const methods = [
   { title: 'Document annotation', description: surveyDescription },
 ];
 
-// The cards as the New participation method modal lays them out.
+// The cards as the Add phase modal lays them out.
 export const Grid: Story = {
   render: () => (
     <div

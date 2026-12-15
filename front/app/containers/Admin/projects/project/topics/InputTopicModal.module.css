@@ -18,11 +18,11 @@
 .emojiField {
   display: flex;
   flex-direction: column;
-  gap: var(--gv-space-8);
+  gap: var(--gv-space-4);
 }
 
 .emojiLabel {
-  composes: label from '../../../../../design-system/Field/Field.module.css';
+  composes: labelInCard from '../../../../../design-system/Field/Field.module.css';
 }
 
 .emojiControl {

@@ -6,11 +6,16 @@ import { questionRules } from 'components/FormBuilder/edit/logic';
 // question or page can have a display condition.
 export const supportsJumps = (
   field: IFlatCustomField,
-  fields: IFlatCustomField[]
+  fields: IFlatCustomField[],
+  { advancedLogic }: { advancedLogic: boolean }
 ) => {
   if (field.input_type === 'page') return field.key !== 'form_end';
   if (['linear_scale', 'select', 'rating'].includes(field.input_type)) {
     return true;
+  }
+  // Newer trigger types; number rules also need the logic modal's rule order.
+  if (['sentiment_linear_scale', 'number'].includes(field.input_type)) {
+    return advancedLogic;
   }
 
   // For backwards compatibility (pre-2026), multiselect and

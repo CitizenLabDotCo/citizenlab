@@ -32,7 +32,8 @@ type BoProps = {
   variant: 'panel';
   title: string;
   subtitle: string;
-  image: string;
+  /** The method's illustration. */
+  art: ReactNode;
   onPress?: (event: PressEvent) => void;
   participation_method: string;
   /** Badges with use="note", shown under the description. */
@@ -70,7 +71,7 @@ const ParticipationMethodChoice = (props: Props) => {
     const {
       title,
       subtitle,
-      image,
+      art,
       onPress,
       participation_method,
       notes,
@@ -83,7 +84,7 @@ const ParticipationMethodChoice = (props: Props) => {
       <MethodCard
         title={title}
         description={subtitle}
-        art={<img className={styles.art} src={image} alt="" />}
+        art={art}
         notes={notes}
         onPress={disabledReason ? undefined : onPress}
       />

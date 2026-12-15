@@ -7,7 +7,8 @@ module IdeaCustomFields
 
     # Saving accepts exactly the logic the form builder can show and edit, also from the API and
     # MCP, so admins never get logic they can't see or change. The engine can run more (groups,
-    # gt/gte/lt/lte, contains_all, several options in one jump); none of it is supported for now.
+    # gt/gte/lt/lte on scales, contains_all, several options in one jump); none of it is supported
+    # for now. Number questions also get FormLogic::Conditions::BUILDER_NUMBER_OPERATORS.
     # To support one, add it to the builder and allow it here in the same change, so the two
     # always match.
     BUILDER_OPERATORS = %w[one_of contains_any eq none_of contains_other_than present absent].freeze
@@ -15,7 +16,7 @@ module IdeaCustomFields
 
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
 
-    def initialize(custom_form, current_user, custom_fields:, fields_last_updated_at: nil, form_save_type: nil, form_opened_at: nil, params_size: nil)
+    def initialize(custom_form, current_user, custom_fields:, fields_last_updated_at: nil, form_save_type: nil, form_opened_at: nil, params_size: nil, activity_payload: {})
       @custom_form = custom_form
       @current_user = current_user
       @custom_fields_from_params = custom_fields || []
@@ -23,6 +24,7 @@ module IdeaCustomFields
       @form_save_type = form_save_type
       @form_opened_at = form_opened_at
       @params_size = params_size
+      @activity_payload = activity_payload
       @errors = {}
       @logic_params = {}
       @page_count = 0
@@ -359,10 +361,10 @@ module IdeaCustomFields
     end
 
     # Whether a question supports logic can change without the jumps changing (a copied multiselect
-    # is no longer a legacy one), and the builder can't show or remove such jumps, so they are
-    # dropped rather than refused.
+    # is no longer a legacy one, advanced survey logic is turned off), and the builder can't show or
+    # remove such jumps, so they are dropped rather than refused.
     def drop_unsupported_jumps(logic, fields)
-      supported = fields.select(&:supports_logic?).to_set(&:id)
+      supported = fields.select { |field| supports_jumps?(field) }.to_set(&:id)
       logic.transform_values do |field_logic|
         next field_logic unless field_logic.is_a?(Hash) && field_logic['jumps'].is_a?(Array)
 
@@ -383,8 +385,8 @@ module IdeaCustomFields
         field = fields_by_id[field_id]
         next unless field && field_logic.is_a?(Hash)
 
-        field_errors = field.page? ? jump_errors(field_logic) : (field_logic.keys - ['display']).map { |key| { error: :unknown_key, path: key } }
-        field_errors += display_errors(field_logic)
+        field_errors = field.page? ? jump_errors(field_logic, fields_by_id) : (field_logic.keys - ['display']).map { |key| { error: :unknown_key, path: key } }
+        field_errors += display_errors(field_logic, fields_by_id)
         # The Validator and the builder checks both refuse a negated condition.
         (errors[field_id] ||= []).concat(field_errors).uniq! if field_errors.any?
       end
@@ -394,14 +396,14 @@ module IdeaCustomFields
     # A jump's condition must be one the builder can show: a single condition with an operator
     # and value the builder offers (see BUILDER_OPERATORS). Malformed conditions are left to
     # FormLogic::Validator.
-    def jump_errors(page_logic)
+    def jump_errors(page_logic, fields_by_id)
       return [] unless page_logic['jumps'].is_a?(Array)
 
       page_logic['jumps'].each_with_index.filter_map do |jump, index|
         leaf = jump.is_a?(Hash) ? jump['when'] : nil
         next unless leaf.is_a?(Hash)
 
-        code, value = builder_error(leaf)
+        code, value = builder_error(leaf, source_type(leaf, fields_by_id))
         next unless code
 
         error = { error: code, path: "jumps.#{index}.when" }
@@ -411,32 +413,52 @@ module IdeaCustomFields
 
     # A display condition must be one the builder can show: a single condition with an operator
     # of its "Show this question/page when" control (FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS).
-    def display_errors(field_logic)
+    def display_errors(field_logic, fields_by_id)
       condition = field_logic['display']
       return [] unless condition.is_a?(Hash)
       return [{ error: :unsupported_condition, path: 'display' }] if condition.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
 
       operator = condition['op']
-      return [] unless FormLogic::Conditions::OPERATORS.include?(operator) && FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS.exclude?(operator)
+      return [] unless FormLogic::Conditions::OPERATORS.include?(operator)
+      return [] if FormLogic::Conditions.builder_display_operator?(operator, source_type(condition, fields_by_id))
 
       [{ error: :unsupported_operator, path: 'display', value: operator }]
     end
 
     # [code, value] or nil.
-    def builder_error(leaf)
+    def builder_error(leaf, input_type)
       return [:unsupported_condition] if leaf.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
 
       operator = leaf['op']
-      return [:unsupported_operator, operator] if FormLogic::Conditions::OPERATORS.include?(operator) && BUILDER_OPERATORS.exclude?(operator)
+      builder_operator = BUILDER_OPERATORS.include?(operator) || FormLogic::Conditions.number_comparison?(operator, input_type)
+      return [:unsupported_operator, operator] if FormLogic::Conditions::OPERATORS.include?(operator) && !builder_operator
 
       values = leaf['value']
       single_option = !values.is_a?(Array) || values.empty? || (values.one? && values.first.is_a?(String))
       [:unsupported_value, values] if SINGLE_OPTION_OPERATORS.include?(operator) && !single_option
     end
 
+    # The input type of the condition's question; nil when it isn't in the form (the Validator
+    # reports that).
+    def source_type(leaf, fields_by_id)
+      fields_by_id[leaf['field']]&.input_type
+    end
+
+    # Jumps on sentiment and number questions need advanced survey logic; the other
+    # question types had jumps before that feature existed.
+    def supports_jumps?(field)
+      return false unless field.supports_logic?
+      return advanced_survey_logic? if %w[sentiment_linear_scale number].include?(field.input_type)
+
+      true
+    end
+
     def display_conditions_allowed?
-      @custom_form.participation_context.pmethod.supports_form_logic? &&
-        AppConfiguration.instance.feature_activated?('advanced_survey_logic')
+      @custom_form.participation_context.pmethod.supports_form_logic? && advanced_survey_logic?
+    end
+
+    def advanced_survey_logic?
+      AppConfiguration.instance.feature_activated?('advanced_survey_logic')
     end
 
     def drop_display(logic)
@@ -454,7 +476,7 @@ module IdeaCustomFields
         params_size: @params_size,
         form_opened_at: @form_opened_at&.to_datetime,
         form_updated_at: @custom_form.updated_at&.to_datetime
-      }
+      }.merge(@activity_payload)
       SideFxCustomFormService.new.after_update(@custom_form, @current_user, activity_payload)
     end
 

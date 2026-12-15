@@ -4,18 +4,14 @@ import { get } from 'lodash-es';
 import { Controller, useFormContext } from 'react-hook-form';
 import { Multiloc } from 'typings';
 
-import TextArea from 'design-system/TextArea';
-
 import useAppConfigurationLocales from 'hooks/useAppConfigurationLocales';
 
-import LocaleSwitcher from 'components/admin/MultilocFields/LocaleSwitcher';
+import MultilocTextArea from 'components/admin/MultilocFields/MultilocTextArea';
 import MultilocTextField from 'components/admin/MultilocFields/MultilocTextField';
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';
-import useSelectedLocale from 'components/admin/MultilocFields/useSelectedLocale';
 
 import { isCLError } from 'utils/errorUtils';
 
-import styles from './IdeaOfficialFeedbackModal.module.css';
 import 'design-system/tokens.css';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -44,7 +40,6 @@ const FormMultilocField = ({ name, label, placeholder, multiline }: Props) => {
     formState: { errors },
   } = useFormContext();
   const apiErrorText = useApiErrorText();
-  const { locales, selectedLocale, setSelectedLocale } = useSelectedLocale();
 
   // Every platform locale starts empty so validation sees every locale.
   const emptyMultiloc: Multiloc = Object.fromEntries(
@@ -64,8 +59,6 @@ const FormMultilocField = ({ name, label, placeholder, multiline }: Props) => {
     );
   };
   const errorMessage = getErrorMessage();
-
-  if (!selectedLocale) return null;
 
   return (
     <Controller
@@ -91,32 +84,16 @@ const FormMultilocField = ({ name, label, placeholder, multiline }: Props) => {
         }
 
         return (
-          <div className={styles.field}>
-            {locales.length > 1 && (
-              <div className={styles.localeRow}>
-                <LocaleSwitcher
-                  aria-label={label}
-                  locales={locales}
-                  selectedLocale={selectedLocale}
-                  onChange={setSelectedLocale}
-                  valueMultiloc={valueMultiloc}
-                />
-              </div>
-            )}
-            <TextArea
-              id={name}
-              label={label}
-              placeholder={placeholder}
-              value={valueMultiloc[selectedLocale] ?? ''}
-              onChange={(value) =>
-                field.onChange({ ...valueMultiloc, [selectedLocale]: value })
-              }
-              onBlur={field.onBlur}
-              inputRef={field.ref}
-              isInvalid={!!errorMessage}
-              errorMessage={errorMessage}
-            />
-          </div>
+          <MultilocTextArea
+            id={name}
+            label={label}
+            placeholder={placeholder}
+            valueMultiloc={valueMultiloc}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            inputRef={field.ref}
+            errorMessage={errorMessage}
+          />
         );
       }}
     />

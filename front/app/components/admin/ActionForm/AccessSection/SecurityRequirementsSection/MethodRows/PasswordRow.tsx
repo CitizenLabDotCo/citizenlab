@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 
 import { Box } from '@citizenlab/cl2-component-library';
 
@@ -8,9 +8,11 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import { useIntl } from 'utils/cl-intl';
 
+import DesignSystemContext from '../../../DesignSystemContext';
 import actionFormMessages from '../../../messages';
 import messages from '../messages';
 
+import RequirementSwitch from './RequirementSwitch';
 import RequirementToggle from './RequirementToggle';
 
 interface Props {
@@ -39,6 +41,20 @@ const PasswordRow = ({ enabled, onChange }: Props) => {
   const hasSMSLogin = smsEnabled && smsLoginEnabled;
 
   const tooltipMessage = getTooltipMessage(hasSSOAuthMethod, hasSMSLogin);
+  const designSystem = useContext(DesignSystemContext);
+
+  if (designSystem) {
+    return (
+      <RequirementSwitch
+        icon="lock-16"
+        label={formatMessage(actionFormMessages.requireUserToSetAPassword3)}
+        description={formatMessage(messages.passwordAvailableDescription)}
+        tooltip={tooltipMessage ? formatMessage(tooltipMessage) : undefined}
+        enabled={enabled}
+        onChange={() => onChange(!enabled)}
+      />
+    );
+  }
 
   return (
     <Box py="12px">

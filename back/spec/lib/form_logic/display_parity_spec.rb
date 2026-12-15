@@ -23,6 +23,10 @@ RSpec.describe FormLogic do
       expect(FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS).to match_array(fixture.call('operators')['builder_display_operators'])
     end
 
+    it 'lets saving accept exactly the number comparisons the builder offers' do
+      expect(FormLogic::Conditions::BUILDER_NUMBER_OPERATORS).to match_array(fixture.call('operators')['builder_number_operators'])
+    end
+
     operators.each do |input_type, expected|
       it "#{input_type} supports #{expected.inspect}" do
         strategy = "InputTypeStrategy::#{input_type.camelize}".constantize.new(nil)

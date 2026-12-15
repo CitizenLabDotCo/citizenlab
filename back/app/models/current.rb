@@ -9,8 +9,8 @@ class Current < ActiveSupport::CurrentAttributes
   # ParticipationTrackingService.
   attribute :web_request, :request_user_id
 
-  # Request origin ('mcp' or 'ai_assistant' during a tool run, else nil). Read by LogActivityJob
-  # and ParticipationTrackingService.
+  # Request origin ('mcp' or 'ai_assistant' during a tool run, 'admin_api' during a call
+  # to /admin_api/v2, else nil). Read by LogActivityJob and ParticipationTrackingService.
   attribute :activity_channel
 
   # Per-request cache of the global 'visiting' permission, which every inherited

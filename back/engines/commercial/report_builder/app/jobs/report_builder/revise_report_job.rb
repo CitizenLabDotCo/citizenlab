@@ -34,6 +34,8 @@ module ReportBuilder
       report.chat.update!(turn_started_at: Time.current)
       tracker.update!(progress: 0, error_count: 0)
       run_record = ::AIAssistant::Run.create!(conversation: report.chat, kind: Report::REVISION_KIND)
+      # See GenerateReportJob.
+      ContentBuilder::CustomBlocks::RendererStarter.new.call
       composer = Composition::ReportComposer.new(
         report.reported_project,
         locale: locale,

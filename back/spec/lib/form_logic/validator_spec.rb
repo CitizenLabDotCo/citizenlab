@@ -58,8 +58,16 @@ RSpec.describe FormLogic::Validator do
     expect(errors_for(logic)).to eq({})
   end
 
-  it 'accepts a jump on a question from an earlier page' do
-    expect(errors_for(page_jump(leaf('colour', 'present'), 'the-end', on: 'p2'))).to eq({})
+  it 'rejects a jump on a question from an earlier page' do
+    expect(errors_for(page_jump(leaf('colour', 'present'), 'the-end', on: 'p2'))).to eq(
+      'p2' => [{ error: :source_not_on_page, path: 'jumps.0.when', value: 'colour' }]
+    )
+  end
+
+  it 'rejects a jump with one of its conditions on a question from an earlier page' do
+    logic = page_jump({ 'any' => [leaf('later', 'present'), leaf('colour', 'present')] }, 'the-end', on: 'p2')
+
+    expect(errors_for(logic)).to eq('p2' => [{ error: :source_not_on_page, path: 'jumps.0.when.any.1', value: 'colour' }])
   end
 
   describe 'shape' do
@@ -305,10 +313,38 @@ RSpec.describe FormLogic::Validator do
       ])
     end
 
+    it 'checks sentiment values against the maximum like other scales' do
+      fields[3] = question('score', 'sentiment_linear_scale', maximum: 5)
+      logic = { 'p1' => { 'jumps' => [
+        { 'when' => leaf('score', 'eq', 5), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'one_of', [1, 6]), 'goto' => 'p3' }
+      ] } }
+
+      expect(errors_for(logic)['p1']).to eq([{ error: :invalid_value, path: 'jumps.1.when', value: 6 }])
+    end
+
     it 'accepts any whole number for a scale without a maximum' do
       fields[3] = question('score', 'linear_scale')
 
       expect(errors_for(page_jump(leaf('score', 'gt', 50)))).to eq({})
+    end
+
+    it 'accepts any number for a number question, and only a number' do
+      fields[3] = question('score', 'number')
+      logic = { 'p1' => { 'jumps' => [
+        { 'when' => leaf('score', 'lt', -2.5), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'gte', 0), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'eq', 1_000_000), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'gt', '18'), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'lte'), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'one_of', [18]), 'goto' => 'p3' }
+      ] } }
+
+      expect(errors_for(logic)['p1']).to eq([
+        { error: :invalid_value, path: 'jumps.3.when', value: '18' },
+        { error: :invalid_value, path: 'jumps.4.when', value: nil },
+        { error: :operator_not_supported, path: 'jumps.5.when', value: 'one_of' }
+      ])
     end
   end
 end

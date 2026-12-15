@@ -17,6 +17,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Event.exportRegistrants',
     defaultMessage: 'Export registrants',
   },
+  exportAllRegistrants: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Event.exportAllRegistrants',
+    defaultMessage: 'All registrants (Excel)',
+  },
   registrantCount: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Event.registrantCount',
     defaultMessage: '{count, plural, one {# registrant} other {# registrants}}',
@@ -61,9 +65,9 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Event.spotsLeft',
     defaultMessage: 'Spots left',
   },
-  remainingSpots: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.Event.remainingSpots',
-    defaultMessage: '{remaining} of {total}',
+  spotsTotal: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.Event.spotsTotal',
+    defaultMessage: 'of {total}',
   },
   registrantsLoadError: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.Event.registrantsLoadError',
@@ -106,6 +110,10 @@ export default defineMessages({
   addEndDate: {
     id: 'app.containers.Admin.projects.project.event.addEndDate',
     defaultMessage: 'Add end date',
+  },
+  eventTimes: {
+    id: 'app.containers.Admin.projects.project.event.eventTimes',
+    defaultMessage: 'Event times',
   },
   removeEndDate: {
     id: 'app.containers.Admin.projects.project.event.removeEndDate',
@@ -151,29 +159,13 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.event.previewEventImage',
     defaultMessage: 'Event image',
   },
-  cropImage: {
-    id: 'app.containers.Admin.projects.project.event.cropImage',
-    defaultMessage: 'Crop image',
-  },
-  done: {
-    id: 'app.containers.Admin.projects.project.event.done',
-    defaultMessage: 'Done',
-  },
   replace: {
     id: 'app.containers.Admin.projects.project.event.replace',
     defaultMessage: 'Replace',
   },
-  replaceImage: {
-    id: 'app.containers.Admin.projects.project.event.replaceImage',
-    defaultMessage: 'Replace image',
-  },
   delete: {
     id: 'app.containers.Admin.projects.project.event.delete',
     defaultMessage: 'Delete',
-  },
-  deleteImage: {
-    id: 'app.containers.Admin.projects.project.event.deleteImage',
-    defaultMessage: 'Delete image',
   },
   altText: {
     id: 'app.containers.Admin.projects.project.event.altText',
@@ -206,5 +198,13 @@ export default defineMessages({
   linkToOnlineEvent: {
     id: 'app.containers.Admin.projects.project.event.linkToOnlineEvent',
     defaultMessage: 'Link to online event',
+  },
+  addEventNameInLanguage: {
+    id: 'app.containers.Admin.projects.project.event.addEventNameInLanguage',
+    defaultMessage: 'Add an event name in {language}',
+  },
+  addDescriptionInLanguage: {
+    id: 'app.containers.Admin.projects.project.event.addDescriptionInLanguage',
+    defaultMessage: 'Add a description in {language}',
   },
 });

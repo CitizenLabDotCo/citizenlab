@@ -586,6 +586,7 @@ describe('SurveyForm with display conditions', () => {
     expect(mockAddIdea).toHaveBeenCalledWith({
       phaseId: 'phase-1',
       requestBody: expect.not.objectContaining({ why: expect.anything() }),
+      source: expect.any(Object),
     });
     expect(mockAddIdea).toHaveBeenCalledWith({
       phaseId: 'phase-1',
@@ -593,6 +594,7 @@ describe('SurveyForm with display conditions', () => {
         choice: 'maybe',
         q_three: 'done',
       }),
+      source: expect.any(Object),
     });
   });
 });

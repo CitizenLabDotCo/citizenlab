@@ -12,7 +12,7 @@ import {
 } from './types';
 import { getPath } from './utils';
 
-const fetchPermissionsPhaseCustomFields = ({
+export const fetchPermissionsPhaseCustomFields = ({
   phaseId,
   action,
 }: IListParameters) => {

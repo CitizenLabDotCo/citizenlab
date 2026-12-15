@@ -185,7 +185,20 @@ it-IT:
       logic_if_answered_go_to: Se hai risposto <strong>%{option}</strong> alla domanda %{question}, passa alla sezione <strong>%{section}</strong>.
       logic_if_not_answered_end: Se non hai risposto alla domanda %{question}, <strong>non</strong> è necessario rispondere ad altre domande.
       logic_if_not_answered_go_to: Se non hai risposto alla domanda %{question}, passa a <strong>%{section}</strong>.
+      logic_if_number_eq_end: Se la tua risposta alla Domanda %{question} era esattamente <strong>%{value}</strong>, <strong>non</strong> è necessario rispondere ad altre domande.
+      logic_if_number_eq_go_to: Se la tua risposta alla Domanda %{question} è stata esattamente <strong>%{value}</strong>, passa alla <strong>%{section}</strong>.
+      logic_if_number_gt_end: Se la tua risposta alla Domanda %{question} è stata superiore a <strong>%{value}</strong>, <strong>non</strong> è necessario rispondere ad altre domande.
+      logic_if_number_gt_go_to: Se la tua risposta alla Domanda %{question} era maggiore di <strong>%{value}</strong>, passa alla sezione <strong>%{section}</strong>.
+      logic_if_number_gte_end: Se la tua risposta alla Domanda %{question} era <strong>%{value}</strong> o superiore, <strong>non</strong> è necessario rispondere ad altre domande.
+      logic_if_number_gte_go_to: Se la tua risposta alla Domanda %{question} era <strong>%{value}</strong> o superiore, passa alla sezione <strong>%{section}</strong>.
+      logic_if_number_lt_end: Se la tua risposta alla Domanda %{question} era minore di <strong>%{value}</strong>, <strong>non</strong> è necessario rispondere ad altre domande.
+      logic_if_number_lt_go_to: Se la tua risposta alla Domanda %{question} è stata inferiore a <strong>%{value}</strong>, passa alla <strong>%{section}</strong>.
+      logic_if_number_lte_end: Se la tua risposta alla Domanda %{question} è stata pari a <strong>%{value}</strong> o inferiore, <strong>non</strong> è necessario rispondere ad altre domande.
+      logic_if_number_lte_go_to: Se la tua risposta alla Domanda %{question} era <strong>%{value}</strong> o inferiore, passa alla sezione <strong>%{section}</strong>.
+      logic_if_number_present_end: Se hai risposto alla Domanda %{question}, <strong>non</strong> è necessario rispondere ad altre domande.
+      logic_if_number_present_go_to: Se hai risposto alla Domanda %{question}, passa alla <strong>%{section}</strong>.
       logic_no_further_questions: In base alle tue risposte, <strong>non</strong> è necessario rispondere ad altre domande.
+      logic_number_first_that_applies: Per la Domanda %{question}, segui solo la prima di queste istruzioni che corrisponde alla tua risposta.
       logic_section: Sezione %{letter}
       logic_show_question_if_absent: Rispondi a questa domanda solo se <strong>non</strong> hai risposto alla Domanda %{question}.
       logic_show_question_if_answered_option: Rispondi a questa domanda solo se hai risposto <strong>%{option}</strong> alla Domanda %{question}.
@@ -193,18 +206,32 @@ it-IT:
       logic_show_question_if_contains_all: 'Rispondi a questa domanda solo se hai selezionato tutte le seguenti opzioni per la Domanda %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Rispondi a questa domanda solo se hai selezionato almeno una di queste opzioni per la Domanda %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Rispondi a questa domanda solo se hai risposto alla Domanda %{question}, ma con nessuna delle seguenti: <strong>%{options}</strong>.'
+      logic_show_question_if_number_eq: Rispondi a questa domanda solo se la tua risposta alla Domanda %{question} era esattamente <strong>%{value}</strong>.
+      logic_show_question_if_number_gt: Rispondi a questa domanda solo se la tua risposta alla Domanda %{question} era maggiore di <strong>%{value}</strong>.
+      logic_show_question_if_number_gte: Rispondi a questa domanda solo se la tua risposta alla Domanda %{question} era <strong>%{value}</strong> o superiore.
+      logic_show_question_if_number_lt: Rispondi a questa domanda solo se la tua risposta alla Domanda %{question} era minore di <strong>%{value}</strong>.
+      logic_show_question_if_number_lte: Rispondi a questa domanda solo se la tua risposta alla Domanda %{question} è stata pari a <strong>%{value}</strong> o inferiore.
       logic_show_question_if_one_of: 'Rispondi a questa domanda solo se la tua risposta alla Domanda %{question} è stata una tra: <strong>%{options}</strong>.'
       logic_show_question_if_present: Rispondi a questa domanda solo se hai risposto alla Domanda %{question}.
+      logic_show_question_if_ticked_none_of: 'Rispondi a questa domanda solo se hai risposto alla Domanda %{question}, ma non hai selezionato nessuno di: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Rispondi a questa domanda solo se hai selezionato <strong>%{option}</strong> per la Domanda %{question}.
+      logic_show_question_if_ticked_other_than_option: Rispondi a questa domanda solo se hai risposto alla Domanda %{question}, ma <strong>non</strong> hai selezionato <strong>%{option}</strong>.
       logic_show_section_if_absent: Compila questa sezione solo se <strong>non</strong> hai risposto alla Domanda %{question}.
       logic_show_section_if_answered_option: Compila questa sezione solo se hai risposto <strong>%{option}</strong> alla Domanda %{question}.
       logic_show_section_if_answered_other_than_option: Compila questa sezione solo se hai risposto alla Domanda %{question}, ma <strong>non</strong> con <strong>%{option}</strong>.
       logic_show_section_if_contains_all: 'Compila questa sezione solo se hai selezionato tutte le seguenti opzioni per la Domanda %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Compila questa sezione solo se hai selezionato almeno una delle seguenti opzioni per la Domanda %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Compila questa sezione solo se hai risposto alla Domanda %{question}, ma con nessuna delle seguenti: <strong>%{options}</strong>.'
+      logic_show_section_if_number_eq: Compila questa sezione solo se la tua risposta alla Domanda %{question} è stata esattamente <strong>%{value}</strong>.
+      logic_show_section_if_number_gt: Compila questa sezione solo se la tua risposta alla Domanda %{question} era maggiore di <strong>%{value}</strong>.
+      logic_show_section_if_number_gte: Compila questa sezione solo se la tua risposta alla Domanda %{question} è stata pari a <strong>%{value}</strong> o superiore.
+      logic_show_section_if_number_lt: Compila questa sezione solo se la tua risposta alla Domanda %{question} era minore di <strong>%{value}</strong>.
+      logic_show_section_if_number_lte: Compila questa sezione solo se la tua risposta alla Domanda %{question} era <strong>%{value}</strong> o inferiore.
       logic_show_section_if_one_of: 'Compila questa sezione solo se la tua risposta alla Domanda %{question} è stata una tra: <strong>%{options}</strong>.'
       logic_show_section_if_present: Compila questa sezione solo se hai risposto alla Domanda %{question}.
+      logic_show_section_if_ticked_none_of: 'Compila questa sezione solo se hai risposto alla Domanda %{question}, ma non hai selezionato nessuno di: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Compila questa sezione solo se hai selezionato <strong>%{option}</strong> per la Domanda %{question}.
+      logic_show_section_if_ticked_other_than_option: Compila questa sezione solo se hai risposto alla Domanda %{question}, ma <strong>non</strong> hai selezionato <strong>%{option}</strong>.
       matrix_print_description: Per ogni riga, segna un'opzione con una croce per indicare la tua preferenza.
       multipoint_print_description: Segna con una X sulla mappa sottostante ogni luogo che desideri aggiungere.
       optional: opzionale

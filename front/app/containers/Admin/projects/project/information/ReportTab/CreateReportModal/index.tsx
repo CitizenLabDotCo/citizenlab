@@ -60,13 +60,17 @@ const CreateReportModal = ({
 }: InnerProps) => {
   const { mutate: createReport, isPending } = useAddReport();
   const { refetch: refetchPhase, isFetching } = usePhase(phaseId);
-  const [template, setTemplate] = useState<Template>('phase');
 
   // phaseId refers to the phase that the report will be in (information phase)
   // templatePhaseId refers to the phase that the report will be based on
   // (e.g. survey/ideation phase)
   const [templatePhaseId, setTemplatePhaseId] = useState<string | undefined>(
     findInitialPhase(phases)
+  );
+
+  // Without a phase to base it on, the report starts from a blank page.
+  const [template, setTemplate] = useState<Template>(
+    templatePhaseId ? 'phase' : 'blank'
   );
 
   const [errorMessage, setErrorMessage] = useState<string | undefined>();

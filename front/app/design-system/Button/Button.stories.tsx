@@ -15,7 +15,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-const variants: ButtonVariant[] = ['primary', 'secondary', 'quiet', 'danger'];
+const variants: ButtonVariant[] = [
+  'primary',
+  'secondary',
+  'quiet',
+  'danger',
+  'quietDanger',
+];
 
 export const AllVariants: Story = {
   render: () => (
@@ -53,4 +59,9 @@ export const AllVariants: Story = {
       )}
     </div>
   ),
+};
+
+// The selection bar's batch actions: tighter, so they fit on one row.
+export const Compact: Story = {
+  args: { size: 28, isCompact: true, icon: 'tag-16', children: 'Tags' },
 };

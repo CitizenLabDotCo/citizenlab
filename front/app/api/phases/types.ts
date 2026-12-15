@@ -42,7 +42,10 @@ export type SetupReviewCard =
   | 'survey_placement'
   | 'voting_method'
   | 'views'
-  | 'sorting';
+  | 'sorting'
+  | 'participant_actions'
+  | 'proposal_requirements'
+  | 'tags';
 
 export interface IPhaseAttributes {
   reviewed_setup_cards?: SetupReviewCard[];

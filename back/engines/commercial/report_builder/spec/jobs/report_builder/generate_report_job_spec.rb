@@ -70,6 +70,15 @@ RSpec.describe ReportBuilder::GenerateReportJob do
       expect(job.tracker).to be_completed
     end
 
+    it 'makes sure a renderer runs, so the report can have charts' do
+      starter = instance_double(ContentBuilder::CustomBlocks::RendererStarter, call: true)
+      allow(ContentBuilder::CustomBlocks::RendererStarter).to receive(:new).and_return(starter)
+
+      enqueue_job.perform_now
+
+      expect(starter).to have_received(:call)
+    end
+
     # The chat holds what admins said to each other. A later generation in another
     # language does not rewrite that, so it does not change the language either.
     it 'leaves the chat in the language it was opened in' do

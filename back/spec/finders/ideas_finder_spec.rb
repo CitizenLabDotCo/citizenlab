@@ -137,6 +137,26 @@ describe IdeasFinder do
     it 'returns the correct records' do
       expect(result_record_ids).to match_array expected_record_ids
     end
+
+    context 'when inputs belong to several phases' do
+      let(:project) { create(:project_with_phases) }
+      let(:phase) { project.phases.first }
+      let(:other_phase) { project.phases.second }
+      let(:phase_id) { phase.id }
+      let!(:in_both_phases) { create(:idea, project: project, phases: [phase, other_phase]) }
+      let!(:in_phase) { create(:idea, project: project, phases: [phase]) }
+
+      before { create(:idea, project: project, phases: [other_phase]) }
+
+      it 'returns each input of the phase once and leaves out the others' do
+        expect(result_record_ids).to contain_exactly(in_both_phases.id, in_phase.id)
+      end
+
+      it 'combines with filters on other conditions' do
+        params[:ideas] = [in_both_phases.id]
+        expect(result_record_ids).to eq [in_both_phases.id]
+      end
+    end
   end
 
   describe '#agreements_condition' do
@@ -327,6 +347,38 @@ describe IdeasFinder do
 
     it 'returns the correct records' do
       expect(result_record_ids).to match_array expected_record_ids
+    end
+  end
+
+  describe '#added_by_participants_condition' do
+    let(:project) { create(:project) }
+    let(:moderator) { create(:project_moderator, projects: [project]) }
+    let(:options) { { current_user: moderator } }
+    let!(:participant_input) { create(:idea, project: project) }
+    let!(:anonymous_input) { create(:idea, project: project, anonymous: true) }
+    let!(:deleted_author_input) { create(:idea, project: project).tap { |idea| idea.update_column(:author_id, nil) } }
+    let!(:admin_input) { create(:idea, project: project, author: create(:admin)) }
+    let!(:moderator_input) { create(:idea, project: project, author: moderator) }
+
+    before do
+      params[:added_by_participants] = true
+      create(:idea)
+    end
+
+    it 'returns the inputs of participants, including those without an author' do
+      expect(result_record_ids).to contain_exactly(participant_input.id, anonymous_input.id, deleted_author_input.id)
+    end
+
+    it 'leaves out the inputs of admins and moderators' do
+      expect(result_record_ids).not_to include(admin_input.id, moderator_input.id)
+    end
+
+    context 'without a current user' do
+      let(:options) { {} }
+
+      it 'returns no records' do
+        expect(result_record_ids).to be_empty
+      end
     end
   end
 

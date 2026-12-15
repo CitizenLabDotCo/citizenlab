@@ -23,11 +23,18 @@ resource 'Impact stats', :clear_cache do
   end
 
   get 'web_api/v1/impact_stats' do
-    parameter :scope_type, 'What to count. Only "platform" for now.', required: true
-    parameter :include_unlisted, 'With "true", also count projects that open by link but are in no public list.'
+    parameter :scope_type, 'What to count: "platform", "project", "folder" or "space".', required: true
+    parameter :scope_id, 'The id of the project, folder or space. Not found (404) for a project or folder a visitor may not see, whoever asks. Any space is found while the spaces feature is on.'
+    parameter :include_unlisted, 'With "true", also count projects that open by link but are in no public list. A project asked for by id always counts.'
 
     let(:scope_type) { 'platform' }
     let!(:project) { create(:project) }
+
+    def preview_link_on
+      settings = AppConfiguration.instance.settings
+      settings['project_preview_link'] = { 'enabled' => true, 'allowed' => true }
+      AppConfiguration.instance.update!(settings: settings)
+    end
 
     before do
       create(:idea, project: project)
@@ -71,9 +78,7 @@ resource 'Impact stats', :clear_cache do
     end
 
     example 'Ignore a preview link, as every visitor gets the same answer', document: false do
-      settings = AppConfiguration.instance.settings
-      settings['project_preview_link'] = { 'enabled' => true, 'allowed' => true }
-      AppConfiguration.instance.update!(settings: settings)
+      preview_link_on
       draft = create(:project, :draft)
       create(:idea, project: draft)
       header('Cookie', "preview_token=#{draft.preview_token}")
@@ -92,6 +97,76 @@ resource 'Impact stats', :clear_cache do
 
       assert_status 200
       expect(response_data[:attributes][:ideas]).to eq 1
+    end
+
+    describe 'one project, folder or space' do
+      let(:draft) { create(:project, :draft) }
+
+      # A listed project outside the folder or space, so its figures differ from the
+      # platform's.
+      before do
+        create(:idea, project: draft)
+        create(:idea, project: create(:project))
+      end
+
+      example 'Get the Impact stats figures of a project' do
+        do_request(scope_type: 'project', scope_id: project.id)
+
+        assert_status 200
+        expect(response_data[:attributes][:ideas]).to eq 1
+      end
+
+      example 'Get the Impact stats figures of a folder' do
+        folder = create(:project_folder, projects: [project])
+
+        do_request(scope_type: 'folder', scope_id: folder.id)
+
+        assert_status 200
+        expect(response_data[:attributes][:ideas]).to eq 1
+      end
+
+      example 'Get the Impact stats figures of a space' do
+        SettingsService.new.activate_feature!('spaces')
+        space = create(:space)
+        project.update!(space: space)
+
+        do_request(scope_type: 'space', scope_id: space.id)
+
+        assert_status 200
+        expect(response_data[:attributes][:ideas]).to eq 1
+      end
+
+      example '[error] Get the figures of a project a visitor may not see' do
+        do_request(scope_type: 'project', scope_id: draft.id)
+
+        assert_status 404
+      end
+
+      example '[error] Give a hidden project and an unknown one the same answer', document: false do
+        do_request(scope_type: 'project', scope_id: draft.id)
+        hidden = [status, response_body]
+        do_request(scope_type: 'project', scope_id: SecureRandom.uuid)
+
+        assert_status 404
+        expect([status, response_body]).to eq hidden
+      end
+
+      example '[error] Get the figures of a draft project with its preview link', document: false do
+        preview_link_on
+        header('Cookie', "preview_token=#{draft.preview_token}")
+
+        do_request(scope_type: 'project', scope_id: draft.id)
+
+        assert_status 404
+      end
+
+      example '[error] Get the figures of a draft project as an admin', document: false do
+        header_token_for(create(:admin))
+
+        do_request(scope_type: 'project', scope_id: draft.id)
+
+        assert_status 404
+      end
     end
 
     example '[error] Get the figures of an unknown scope', document: false do

@@ -8,15 +8,28 @@ import {
   fieldByTitle,
   firstPage,
   LogicSurvey,
+  multiselectQuestion,
   optionByTitle,
   page,
   pickOption,
+  pickSentiment,
   selectQuestion,
+  sentimentQuestion,
   shownWhen,
   textQuestion,
+  toggleOption,
   visitSurvey,
   visitSurveyBuilder,
 } from './logicUtils';
+import {
+  addDisplayAnswers,
+  addDisplayCondition,
+  closeLogicModal,
+  deleteDisplayCondition,
+  displayRule,
+  logicModal,
+  openLogicModalFor,
+} from './logicModal';
 
 // Page 1: Colour and "Why red?", optionally shown only when Colour is
 // answered. Page 2: "More".
@@ -41,10 +54,7 @@ const surveyFields = (withCondition: boolean) => {
 
 const row = (title: string) => cy.contains('[data-cy="e2e-field-row"]', title);
 
-const openLogic = (title: string) => {
-  row(title).click();
-  cy.dataCy('e2e-form-builder-logic-tab').click();
-};
+const NO_CONDITIONS = 'Everyone sees this page and all its questions';
 
 const save = (survey: LogicSurvey) => {
   cy.intercept(
@@ -88,19 +98,20 @@ describe('Survey builder: show/hide conditions', () => {
       const colour = fieldByTitle(survey.fields, 'Colour');
       visitSurveyBuilder(survey);
 
-      openLogic('Why red?');
-      cy.dataCy('e2e-display-condition')
-        .should('contain', 'Show this question when')
-        .and('contain', 'Everyone sees this question.');
       row('Why red?')
         .find('[data-cy="e2e-conditional-badge"]')
         .should('not.exist');
+      // A text question can't jump: the modal opens on Show and hide.
+      openLogicModalFor('Why red?');
+      logicModal().should('contain', NO_CONDITIONS);
 
-      cy.dataCy('e2e-add-display-condition').click();
-      cy.dataCy('e2e-display-condition-question').select(colour.id);
-      cy.dataCy('e2e-display-condition-operator').select('one_of');
-      // The first answer is picked for the new operator.
-      cy.dataCy('e2e-display-condition').should('contain', 'Red');
+      addDisplayCondition('Why red?', {
+        question: 'Colour',
+        operator: 'is one of',
+      });
+      // The first answer is picked for the new condition.
+      displayRule().should('contain', 'If Colour is one of Red');
+      closeLogicModal();
       row('Why red?')
         .find('[data-cy="e2e-conditional-badge"]')
         .should('contain', 'Shown for some answers');
@@ -126,13 +137,13 @@ describe('Survey builder: show/hide conditions', () => {
       const colour = fieldByTitle(survey.fields, 'Colour');
       visitSurveyBuilder(survey);
 
-      openLogic('Second page');
-      cy.dataCy('e2e-display-condition')
-        .should('contain', 'Show this page when')
-        .and('contain', 'Everyone sees this page.');
-      cy.dataCy('e2e-add-display-condition').click();
-      cy.dataCy('e2e-display-condition-question').select(colour.id);
-      cy.dataCy('e2e-display-condition-operator').select('none_of');
+      openLogicModalFor('Second page');
+      addDisplayCondition('This page', {
+        question: 'Colour',
+        operator: 'is answered, but not with',
+      });
+      displayRule().should('contain', 'Show this page').and('contain', 'Red');
+      closeLogicModal();
 
       save(survey);
       savedDisplay(survey, 'Second page').should('deep.equal', {
@@ -152,17 +163,113 @@ describe('Survey builder: show/hide conditions', () => {
     });
   });
 
+  it('sets a condition on a multiple choice question, and the survey follows it', () => {
+    const toppings = multiselectQuestion({
+      title: 'Toppings',
+      options: [
+        { id: uuidv4(), title: 'Cheese' },
+        { id: uuidv4(), title: 'Olives' },
+        { id: uuidv4(), title: 'Basil' },
+      ],
+    });
+    createSurveyWithFields(
+      [
+        firstPage(),
+        toppings,
+        textQuestion('Anything else?'),
+        page('Second page'),
+        textQuestion('More'),
+        endPage(),
+      ],
+      (id) => {
+        projectId = id;
+      }
+    ).then((survey) => {
+      const toppingsField = fieldByTitle(survey.fields, 'Toppings');
+      visitSurveyBuilder(survey);
+
+      openLogicModalFor('Anything else?');
+      addDisplayCondition('Anything else?', {
+        question: 'Toppings',
+        operator: 'is answered, but includes none of',
+      });
+      displayRule().should('contain', 'Cheese');
+      addDisplayAnswers('Olives');
+      displayRule().should('contain', 'Cheese or Olives');
+      closeLogicModal();
+
+      save(survey);
+      savedDisplay(survey, 'Anything else?').should('deep.equal', {
+        field: toppingsField.id,
+        op: 'none_of',
+        value: [
+          optionByTitle(survey.fields, 'Cheese').id,
+          optionByTitle(survey.fields, 'Olives').id,
+        ],
+      });
+
+      visitSurvey(survey);
+      cy.contains('Anything else?').should('not.exist');
+      toggleOption('Basil');
+      cy.contains('Anything else?').should('exist');
+      toggleOption('Olives');
+      cy.contains('Anything else?').should('not.exist');
+    });
+  });
+
+  it('sets a condition on a sentiment question, and the survey follows it', () => {
+    createSurveyWithFields(
+      [
+        firstPage(),
+        sentimentQuestion({ title: 'How was your visit?' }),
+        textQuestion('What went wrong?'),
+        page('Second page'),
+        textQuestion('More'),
+        endPage(),
+      ],
+      (id) => {
+        projectId = id;
+      }
+    ).then((survey) => {
+      const visit = fieldByTitle(survey.fields, 'How was your visit?');
+      visitSurveyBuilder(survey);
+
+      openLogicModalFor('What went wrong?');
+      addDisplayCondition('What went wrong?', {
+        question: 'How was your visit?',
+        operator: 'is one of',
+      });
+      addDisplayAnswers('2');
+      displayRule().should('contain', '1 or 2');
+      closeLogicModal();
+
+      save(survey);
+      savedDisplay(survey, 'What went wrong?').should('deep.equal', {
+        field: visit.id,
+        op: 'one_of',
+        value: [1, 2],
+      });
+
+      visitSurvey(survey);
+      cy.contains('What went wrong?').should('not.exist');
+      pickSentiment(2);
+      cy.contains('What went wrong?').should('exist');
+      pickSentiment(4);
+      cy.contains('What went wrong?').should('not.exist');
+      pickSentiment(1);
+      cy.contains('What went wrong?').should('exist');
+    });
+  });
+
   it('removes a condition', () => {
     create(true).then((survey) => {
       visitSurveyBuilder(survey);
 
       row('Why red?').find('[data-cy="e2e-conditional-badge"]').should('exist');
-      openLogic('Why red?');
-      cy.dataCy('e2e-remove-display-condition').click();
-      cy.dataCy('e2e-display-condition').should(
-        'contain',
-        'Everyone sees this question.'
-      );
+      openLogicModalFor('Why red?');
+      deleteDisplayCondition();
+      logicModal().should('contain', NO_CONDITIONS);
+      closeLogicModal();
       row('Why red?')
         .find('[data-cy="e2e-conditional-badge"]')
         .should('not.exist');

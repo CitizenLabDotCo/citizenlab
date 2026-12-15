@@ -43,11 +43,14 @@ const EventSetup = ({ projectId, form }: Props) => {
     <div className={styles.setup}>
       <h2 className={styles.title}>{formatMessage(messages.eventSetup)}</h2>
 
-      <div className={styles.texts}>
+      <div className={styles.content}>
         <MultilocTextField
           id="event-title"
           aria-label={formatMessage(eventMessages.titleLabel)}
           placeholder={formatMessage(messages.addEventName)}
+          placeholderInLanguage={(language) =>
+            formatMessage(messages.addEventNameInLanguage, { language })
+          }
           valueMultiloc={attributes.title_multiloc}
           onChange={(title_multiloc: Multiloc) =>
             form.updateAttributes({ title_multiloc })
@@ -59,6 +62,9 @@ const EventSetup = ({ projectId, form }: Props) => {
           id="event-description"
           aria-label={formatMessage(eventMessages.descriptionLabel)}
           placeholder={formatMessage(messages.addDescription)}
+          placeholderInLanguage={(language) =>
+            formatMessage(messages.addDescriptionInLanguage, { language })
+          }
           valueMultiloc={attributes.description_multiloc}
           onChange={(description_multiloc: Multiloc) =>
             form.updateAttributes({ description_multiloc })

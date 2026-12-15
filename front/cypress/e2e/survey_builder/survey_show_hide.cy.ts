@@ -7,6 +7,7 @@ import {
   firstPage,
   goToPreviousPage,
   LogicSurvey,
+  multiselectQuestion,
   optionId,
   page,
   pickOption,
@@ -14,6 +15,7 @@ import {
   selectQuestion,
   shownWhen,
   textQuestion,
+  toggleOption,
   visitSurvey,
 } from './logicUtils';
 
@@ -306,6 +308,74 @@ describe('Survey show/hide conditions (respondent form)', () => {
         submit().then((idea) => {
           expect(idea).not.to.have.property(detourKey);
         });
+      });
+    });
+  });
+
+  describe('a multiple choice question', () => {
+    // Page 1: Toppings, "Why cheese?" only when Cheese is among the
+    // toppings. Page 2: only when answered without Cheese. Page 3: everyone.
+    const fields = () => {
+      const toppings = multiselectQuestion({
+        title: 'Toppings',
+        options: options('Cheese', 'Olives', 'Basil'),
+      });
+      const cheese = [optionId(toppings, 'Cheese')];
+      return [
+        firstPage(),
+        toppings,
+        shownWhen(
+          textQuestion('Why cheese?'),
+          toppings,
+          'contains_any',
+          cheese
+        ),
+        shownWhen(page('No cheese page'), toppings, 'none_of', cheese),
+        textQuestion('Why no cheese?'),
+        page('Last page'),
+        textQuestion('Last question'),
+        endPage(),
+      ];
+    };
+
+    it('shows a question while one of its options is ticked', () => {
+      create(fields()).then((survey) => {
+        visitSurvey(survey);
+        cy.contains('Why cheese?').should('not.exist');
+
+        toggleOption('Olives');
+        cy.contains('Why cheese?').should('not.exist');
+        toggleOption('Cheese');
+        cy.contains('Why cheese?').should('exist');
+
+        toggleOption('Cheese');
+        cy.contains('Why cheese?').should('not.exist');
+      });
+    });
+
+    it('shows a page only when answered without the excluded option', () => {
+      create(fields()).then((survey) => {
+        interceptSaves();
+        visitSurvey(survey);
+
+        // Unanswered: "none of" doesn't match.
+        cy.clickInputFormPageButton('e2e-next-page');
+        cy.dataCy('e2e-page-number-3').should('exist');
+        goToPreviousPage();
+        cy.dataCy('e2e-page-number-1').should('exist');
+
+        // Cheese among other toppings: still hidden.
+        toggleOption('Olives');
+        toggleOption('Cheese');
+        cy.clickInputFormPageButton('e2e-next-page');
+        cy.dataCy('e2e-page-number-3').should('exist');
+        goToPreviousPage();
+        cy.dataCy('e2e-page-number-1').should('exist');
+
+        toggleOption('Cheese');
+        cy.clickInputFormPageButton('e2e-next-page');
+        cy.dataCy('e2e-page-number-2').should('exist');
+        cy.contains('Why no cheese?').should('exist');
       });
     });
   });

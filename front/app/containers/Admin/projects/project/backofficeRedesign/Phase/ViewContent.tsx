@@ -1,35 +1,23 @@
 import React, { ReactNode } from 'react';
 
-import Banner from 'design-system/Banner';
-import Spinner from 'design-system/Spinner';
-
+import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 import { PhaseInsightsParticipationMetrics } from 'api/phase_insights/types';
 import usePhaseInsights from 'api/phase_insights/usePhaseInsights';
 import { IPhaseData } from 'api/phases/types';
-
-import projectMessages from 'containers/Admin/projects/project/messages';
+import useProjectById from 'api/projects/useProjectById';
 
 import { useIntl } from 'utils/cl-intl';
 
 import OfflineCollection from '../InputManager/SideColumn/OfflineCollection';
+import InsightsSkeleton from '../WorkspaceSkeleton/InsightsSkeleton';
 
 import EmptyState from './EmptyState';
+import LateParticipationDescription from './LateParticipationDescription';
 import ManageLayout from './ManageLayout';
 import messages from './messages';
 import { PhaseViewKey } from './usePhaseViews';
 import styles from './ViewContent.module.css';
 import 'design-system/tokens.css';
-
-const EMPTY_COPY = {
-  manage: {
-    title: messages.noTermsYet,
-    description: messages.noTermsYetDescription,
-  },
-  insights: {
-    title: messages.noActivityInDateRange,
-    description: messages.insightsDateRange,
-  },
-};
 
 interface Responses {
   metrics?: PhaseInsightsParticipationMetrics;
@@ -42,7 +30,11 @@ const isPhaseEmpty = (
   { metrics }: Responses
 ) => {
   if (view === 'insights') {
-    if (!metrics) return false;
+    // Visitors are all a document's Insights count, so zero visitors is its
+    // dashboard's answer rather than an empty view.
+    if (!metrics || attributes.participation_method === 'document_annotation') {
+      return false;
+    }
 
     const activity = [
       metrics.visitors,
@@ -82,6 +74,28 @@ const isPhaseEmpty = (
   return attributes.ideas_count === 0;
 };
 
+// Admins can add participation after a phase ends (paper forms, offline
+// votes). Insights only counts what falls inside the phase dates, so such a
+// phase looks empty there although it has participation.
+const LATE_PARTICIPATION_METHODS = [
+  'ideation',
+  'proposals',
+  'voting',
+  'native_survey',
+];
+
+const hasParticipationOutsideDates = ({ attributes }: IPhaseData) => {
+  if (!LATE_PARTICIPATION_METHODS.includes(attributes.participation_method)) {
+    return false;
+  }
+
+  if (attributes.participation_method === 'voting') {
+    return attributes.votes_count + attributes.manual_votes_count > 0;
+  }
+
+  return attributes.ideas_count > 0;
+};
+
 interface Props {
   phase: IPhaseData;
   view: Exclude<PhaseViewKey, 'build'>;
@@ -90,6 +104,8 @@ interface Props {
 
 const ViewContent = ({ phase, view, children }: Props) => {
   const { formatMessage } = useIntl();
+  const { data: project } = useProjectById(phase.relationships.project.data.id);
+  const { data: appConfiguration } = useAppConfiguration();
   const { input_term: inputTerm } = phase.attributes;
   const onInsights = view === 'insights';
   const supportsMetrics =
@@ -103,13 +119,7 @@ const ViewContent = ({ phase, view, children }: Props) => {
     supportsMetrics &&
     (insightsQuery.isLoading || insightsQuery.isPlaceholderData);
 
-  if (isPending) {
-    return (
-      <div className={styles.loading}>
-        <Spinner />
-      </div>
-    );
-  }
+  if (isPending) return <InsightsSkeleton />;
 
   const responses = {
     metrics: supportsMetrics
@@ -121,39 +131,80 @@ const ViewContent = ({ phase, view, children }: Props) => {
     return <>{children}</>;
   }
 
-  const copy = EMPTY_COPY[view];
-  const emptyState = (
-    <EmptyState
-      size="large"
-      title={formatMessage(copy.title, { inputTerm })}
-      description={formatMessage(copy.description, { inputTerm })}
-    />
-  );
+  const isDraft = project?.data.attributes.publication_status === 'draft';
 
+  // The library's empty views: the notebook and one sentence on what the view is for.
   if (view === 'manage') {
     return (
       <ManageLayout side={<OfflineCollection phase={phase} />}>
-        {emptyState}
+        <EmptyState
+          size="large"
+          illustrated
+          description={formatMessage(
+            isDraft || !project
+              ? messages.manageEmpty
+              : messages.manageEmptyLive,
+            { inputTerm }
+          )}
+        />
       </ManageLayout>
     );
   }
 
+  const adminsExcluded =
+    !!appConfiguration?.data.attributes.settings.core
+      .exclude_admins_and_moderators_from_statistics;
+  const onlyAdminActivity =
+    (insightsQuery.data?.data.attributes
+      .excluded_admin_and_moderator_participations ?? 0) > 0;
+  // Only a phase with an end date can have participation after it.
+  const lateEndAt =
+    !onlyAdminActivity && hasParticipationOutsideDates(phase)
+      ? phase.attributes.end_at
+      : null;
+
+  const emptyState = onlyAdminActivity ? (
+    <EmptyState
+      size="large"
+      illustrated
+      title={formatMessage(messages.insightsOnlyAdminActivity)}
+      description={formatMessage(messages.insightsLeavesOutAdmins)}
+    />
+  ) : lateEndAt ? (
+    <EmptyState
+      size="large"
+      illustrated
+      title={formatMessage(messages.noParticipationInPhaseDates)}
+      description={
+        <LateParticipationDescription phase={phase} endAt={lateEndAt} />
+      }
+    />
+  ) : isDraft ? (
+    <EmptyState
+      size="large"
+      illustrated
+      description={formatMessage(messages.insightsEmpty)}
+    />
+  ) : (
+    <EmptyState
+      size="large"
+      illustrated
+      title={formatMessage(messages.insightsNoActivity)}
+      description={formatMessage(
+        adminsExcluded
+          ? messages.insightsCountsPhaseDatesWithoutAdmins
+          : messages.insightsCountsPhaseDates
+      )}
+    />
+  );
+
   return (
     <>
-      <div className={styles.main}>{emptyState}</div>
+      {/* The actions column, before the dashboard, shows only the small notebook. */}
       <div className={styles.sidePanel}>
-        <EmptyState
-          size="small"
-          title={formatMessage(messages.noInsightsYet)}
-        />
-        {phase.attributes.participation_method === 'document_annotation' && (
-          <div role="note" className={styles.note}>
-            <Banner tone="neutral">
-              {formatMessage(projectMessages.konveioParticipationDataNotice)}
-            </Banner>
-          </div>
-        )}
+        <EmptyState size="small" illustrated />
       </div>
+      <div className={styles.main}>{emptyState}</div>
     </>
   );
 };
