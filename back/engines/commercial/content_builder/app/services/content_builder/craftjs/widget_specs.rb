@@ -30,6 +30,13 @@ module ContentBuilder
         CustomPageRoot CustomPageBanner CustomPageTitle CustomPageBody
       ].freeze
 
+      # Project page widgets and scaffold that the custom page builder does not resolve, so
+      # anything validating a custom page layout works from CUSTOM_PAGE_SPECS.
+      PROJECT_PAGE_WIDGETS = %w[
+        PhasesWidget ExtraSurveysWidget EventsWidget ProjectDescriptionSection
+        ProjectPageRoot ProjectBanner ProjectTitle ProjectPageBody
+      ].freeze
+
       SPECS = {
         'TextMultiloc' => { 'multilocs' => %w[text] },
         'ButtonMultiloc' => {
@@ -121,6 +128,7 @@ module ContentBuilder
       }.merge(ThemedWidgetSpecs::SPECS).freeze
 
       PROJECT_PAGE_SPECS = SPECS.except(*CUSTOM_PAGE_WIDGETS).freeze
+      CUSTOM_PAGE_SPECS = SPECS.except(*PROJECT_PAGE_WIDGETS).freeze
       # Homepage widget rules live in HomepageWidgetSpecs (keeps this module within length limits).
     end
   end
