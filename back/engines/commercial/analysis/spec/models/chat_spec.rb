@@ -14,4 +14,20 @@ RSpec.describe Analysis::Chat do
     question = create(:analysis_question, chat: create(:analysis_chat))
     expect { question.chat.destroy! }.to change(Analysis::Question, :count).by(-1)
   end
+
+  # An ideation phase's questions belong to the project's analysis, which stays.
+  it 'is destroyed with its phase, with its questions and the files sent with them' do
+    project = create(:project_with_two_future_ideation_phases)
+    phase = project.phases.first
+    chat = create(:analysis_chat, phase:)
+    file = create(:global_file, uploader: chat.user)
+    question = create(:analysis_question, chat:, insight_attributes: { analysis: create(:analysis, project:), filters: {} })
+    question.update!(attached_files: [file])
+
+    phase.destroy!
+
+    expect(described_class.exists?(chat.id)).to be false
+    expect(Analysis::Question.exists?(question.id)).to be false
+    expect(Files::File.exists?(file.id)).to be false
+  end
 end
