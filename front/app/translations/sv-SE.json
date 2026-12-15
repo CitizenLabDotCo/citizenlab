@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} arbetar för närvarande med",
   "app.containers.ProjectFolderShowPage.editFolder": "Redigera mapp",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "En bild laddas fortfarande upp, så dina ändringar kan inte sparas än. Vänta tills uppladdningen är klar, eller förkasta dina ändringar.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Den här sidan innehåller fel, så dina ändringar kan inte sparas. Åtgärda felen först, eller förkasta dina ändringar.",
   "app.containers.ProjectPageBuilder.editableContent": "Redigerbart innehåll",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fast – endast redigerbar",
   "app.containers.ProjectPageBuilder.projectHomepage": "Projektets startsida",

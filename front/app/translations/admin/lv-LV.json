@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Lūdzu, izvēlieties telpu —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "- Tāda pati vieta kā mapē -",
   "app.components.admin.TerminologyConfig.saveButton": "Saglabāt",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Saglabāt izmaiņas",
   "app.components.admin.commonGroundInputManager.title": "Nosaukums",
   "app.components.admin.seatSetSuccess.admin": "Administrators",
   "app.components.admin.seatSetSuccess.allDone": "Viss izdarīts",

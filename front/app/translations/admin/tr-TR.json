@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Lütfen bir alan seçin —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "- Klasörle aynı alan -",
   "app.components.admin.TerminologyConfig.saveButton": "Kaydet",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Değişiklikleri kaydet",
   "app.components.admin.commonGroundInputManager.title": "Başlık",
   "app.components.admin.seatSetSuccess.admin": "Yönetici",
   "app.components.admin.seatSetSuccess.allDone": "Hepsi tamam",

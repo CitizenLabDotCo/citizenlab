@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} فی الحال کام کر رہا ہے۔",
   "app.containers.ProjectFolderShowPage.editFolder": "فولڈر میں ترمیم کریں۔",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "ایک تصویر ابھی اپ لوڈ ہو رہی ہے، اس لیے آپ کی تبدیلیاں ابھی محفوظ نہیں کی جا سکتیں۔ اپ لوڈ مکمل ہونے کا انتظار کریں، یا اپنی تبدیلیاں ختم کر دیں۔",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "اس صفحے پر غلطیاں ہیں، اس لیے آپ کی تبدیلیاں محفوظ نہیں کی جا سکتیں۔ پہلے غلطیاں درست کریں، یا اپنی تبدیلیاں ختم کر دیں۔",
   "app.containers.ProjectPageBuilder.editableContent": "قابلِ ترمیم مواد",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "فکسڈ — صرف قابلِ ترمیم",
   "app.containers.ProjectPageBuilder.projectHomepage": "منصوبے کا ہوم پیج",

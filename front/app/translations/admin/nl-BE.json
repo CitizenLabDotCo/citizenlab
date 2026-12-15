@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Selecteer een ruimte —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— Dezelfde ruimte als map —",
   "app.components.admin.TerminologyConfig.saveButton": "Opslaan",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Wijzigingen opslaan",
   "app.components.admin.commonGroundInputManager.title": "Titel",
   "app.components.admin.seatSetSuccess.admin": "Platformbeheerder",
   "app.components.admin.seatSetSuccess.allDone": "Helemaal klaar",

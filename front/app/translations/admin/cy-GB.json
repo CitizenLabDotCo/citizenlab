@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Dewiswch ofod —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— Yr un lle â'r ffolder —",
   "app.components.admin.TerminologyConfig.saveButton": "Arbed",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Cadw newidiadau",
   "app.components.admin.commonGroundInputManager.title": "Teitl",
   "app.components.admin.seatSetSuccess.admin": "Gweinyddol",
   "app.components.admin.seatSetSuccess.allDone": "Pawb wedi ei wneud",

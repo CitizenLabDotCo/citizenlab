@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} şunlar üzerinde çalışıyor:",
   "app.containers.ProjectFolderShowPage.editFolder": "Klasörü düzenleyin",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Bir görsel hâlâ yükleniyor, bu nedenle değişiklikleriniz henüz kaydedilemiyor. Yüklemenin tamamlanmasını bekleyin veya değişikliklerinizi silin.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Bu sayfada hatalar var, bu nedenle değişiklikleriniz kaydedilemiyor. Önce hataları düzeltin veya değişikliklerinizi silin.",
   "app.containers.ProjectPageBuilder.editableContent": "Düzenlenebilir içerik",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Sabit — sadece düzenlenebilir",
   "app.containers.ProjectPageBuilder.projectHomepage": "Proje ana sayfası",

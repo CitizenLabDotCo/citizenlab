@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} šiuo metu dirba",
   "app.containers.ProjectFolderShowPage.editFolder": "Redaguoti aplanką",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Paveikslėlis vis dar įkeliamas, todėl jūsų pakeitimų dar negalima išsaugoti. Palaukite, kol įkėlimas bus baigtas, arba atmeskite pakeitimus.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Šiame puslapyje yra klaidų, todėl jūsų pakeitimų negalima išsaugoti. Pirmiausia ištaisykite klaidas arba atmeskite pakeitimus.",
   "app.containers.ProjectPageBuilder.editableContent": "Redaguojamas turinys",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fiksuota – tik redaguojama",
   "app.containers.ProjectPageBuilder.projectHomepage": "Projekto pagrindinis puslapis",

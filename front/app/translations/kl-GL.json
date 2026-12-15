@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} maanna una suliarivaa",
   "app.containers.ProjectFolderShowPage.editFolder": "Ilioraavik aaqqissuuguk",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Assiliartaq suli ikkussuunneqarmat allannguutitit suli toqqorneqarsinnaanngillat. Ikkussuunneqarnerata naammassinissaa utaqqiuk, imaluunniit allannguutitit peerukkit.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Quppernermi kukkuneqarpoq, taamaattumik allannguutitit toqqorneqarsinnaanngillat. Kukkunersiuigit siullermik, imaluunniit allannguutitit peerukkit.",
   "app.containers.ProjectPageBuilder.editableContent": "Imaq aaqqissuunneqarsinnaasoq",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Aalajangersimasoq — aaqqissuunneqarsinnaannartoq",
   "app.containers.ProjectPageBuilder.projectHomepage": "Suliniutip saqqaa",

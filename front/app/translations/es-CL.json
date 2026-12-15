@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} está trabajando actualmente en",
   "app.containers.ProjectFolderShowPage.editFolder": "Editar la carpeta",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Todavía se está subiendo una imagen, por lo que aún no se pueden guardar los cambios. Espera a que termine la subida o descarta los cambios.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Esta página tiene errores, por lo que no se pueden guardar los cambios. Corrige primero los errores o descarta los cambios.",
   "app.containers.ProjectPageBuilder.editableContent": "Contenido editable",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fijo — solo editable",
   "app.containers.ProjectPageBuilder.projectHomepage": "Página de inicio del proyecto",

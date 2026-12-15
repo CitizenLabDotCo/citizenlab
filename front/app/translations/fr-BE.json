@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} travaille actuellement sur",
   "app.containers.ProjectFolderShowPage.editFolder": "Modifier le dossier",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Une image est toujours en cours de chargement, vos modifications ne peuvent donc pas encore être enregistrées. Attendez la fin du chargement ou ignorez vos modifications.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Cette page contient des erreurs, vos modifications ne peuvent donc pas être enregistrées. Corrigez d'abord les erreurs ou ignorez vos modifications.",
   "app.containers.ProjectPageBuilder.editableContent": "Contenu modifiable",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fixe — modifiable uniquement",
   "app.containers.ProjectPageBuilder.projectHomepage": "Page d'accueil du projet",

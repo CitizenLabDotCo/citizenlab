@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "Projekte der {orgName}",
   "app.containers.ProjectFolderShowPage.editFolder": "Ordner bearbeiten",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Ein Bild wird noch hochgeladen, daher können Ihre Änderungen noch nicht gespeichert werden. Warten Sie, bis der Upload abgeschlossen ist, oder verwerfen Sie Ihre Änderungen.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Diese Seite enthält Fehler, daher können Ihre Änderungen nicht gespeichert werden. Beheben Sie zuerst die Fehler oder verwerfen Sie Ihre Änderungen.",
   "app.containers.ProjectPageBuilder.editableContent": "Bearbeitbarer Inhalt",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fixiert – nur bearbeitbar",
   "app.containers.ProjectPageBuilder.projectHomepage": "Projekt-Startseite",

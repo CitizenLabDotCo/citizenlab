@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Wielt wgl. e Space aus —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— Selwechte Beräich wéi den Dossier —",
   "app.components.admin.TerminologyConfig.saveButton": "Save",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Ännerunge späicheren",
   "app.components.admin.commonGroundInputManager.title": "Titel",
   "app.components.admin.seatSetSuccess.admin": "Admin",
   "app.components.admin.seatSetSuccess.allDone": "Alles fäerdeg",

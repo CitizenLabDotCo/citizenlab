@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Seleziona uno spazio —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "- Stesso spazio della cartella -",
   "app.components.admin.TerminologyConfig.saveButton": "Salva",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Salva le modifiche",
   "app.components.admin.commonGroundInputManager.title": "Titolo",
   "app.components.admin.seatSetSuccess.admin": "Amministratore",
   "app.components.admin.seatSetSuccess.allDone": "Completato",

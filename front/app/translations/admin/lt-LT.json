@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Pasirinkite erdvę —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "- Ta pati vieta kaip ir aplanke -",
   "app.components.admin.TerminologyConfig.saveButton": "Išsaugoti",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Išsaugoti pakeitimus",
   "app.components.admin.commonGroundInputManager.title": "Pavadinimas",
   "app.components.admin.seatSetSuccess.admin": "Administratorius",
   "app.components.admin.seatSetSuccess.allDone": "Viskas padaryta",

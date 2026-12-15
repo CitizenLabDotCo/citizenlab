@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Vennligst velg et område —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "- Samme plass som mappen -.",
   "app.components.admin.TerminologyConfig.saveButton": "Lagre",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Lagre endringer",
   "app.components.admin.commonGroundInputManager.title": "Tittel",
   "app.components.admin.seatSetSuccess.admin": "Administrator",
   "app.components.admin.seatSetSuccess.allDone": "Alt er gjort",

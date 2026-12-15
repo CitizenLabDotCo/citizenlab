@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Παρακαλώ επιλέξτε έναν χώρο —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— Ίδιος χώρος με τον φάκελο —",
   "app.components.admin.TerminologyConfig.saveButton": "Save",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Αποθήκευση αλλαγών",
   "app.components.admin.commonGroundInputManager.title": "Τίτλος",
   "app.components.admin.seatSetSuccess.admin": "Διαχειριστής",
   "app.components.admin.seatSetSuccess.allDone": "Όλα έτοιμα",

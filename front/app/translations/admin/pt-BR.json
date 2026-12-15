@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Selecione um espaço —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "- Mesmo espaço que a pasta -",
   "app.components.admin.TerminologyConfig.saveButton": "Salvar",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Salvar alterações",
   "app.components.admin.commonGroundInputManager.title": "Título",
   "app.components.admin.seatSetSuccess.admin": "Administradores",
   "app.components.admin.seatSetSuccess.allDone": "Tudo pronto",

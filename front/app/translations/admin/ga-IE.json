@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Roghnaigh spás, le do thoil —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— An spás céanna leis an bhfillteán —",
   "app.components.admin.TerminologyConfig.saveButton": "Sábháil",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Sábháil na hathruithe",
   "app.components.admin.commonGroundInputManager.title": "Teideal",
   "app.components.admin.seatSetSuccess.admin": "Riarthóir",
   "app.components.admin.seatSetSuccess.allDone": "Gach rud déanta",

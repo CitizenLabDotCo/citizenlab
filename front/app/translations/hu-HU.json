@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "A {orgName} jelenleg a következőn dolgozik",
   "app.containers.ProjectFolderShowPage.editFolder": "Mappa szerkesztése",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Egy kép feltöltése még folyamatban van, így a módosításokat még nem lehet elmenteni. Várja meg a feltöltés befejezését, vagy vesse el a módosításokat.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Az oldalon hibák találhatók, így a módosítások nem menthetők. Előbb javítsa ki a hibákat, vagy vesse el a módosításokat.",
   "app.containers.ProjectPageBuilder.editableContent": "Szerkeszthető tartalom",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Rögzített — csak szerkeszthető",
   "app.containers.ProjectPageBuilder.projectHomepage": "Projekt kezdőlapja",

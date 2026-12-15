@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— المرجو اختيار فضاء —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— نفس مساحة المجلد —",
   "app.components.admin.TerminologyConfig.saveButton": "حفظ",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "حفظ التغييرات",
   "app.components.admin.commonGroundInputManager.title": "العنوان",
   "app.components.admin.seatSetSuccess.admin": "مسؤول",
   "app.components.admin.seatSetSuccess.allDone": "تم بنجاح",
