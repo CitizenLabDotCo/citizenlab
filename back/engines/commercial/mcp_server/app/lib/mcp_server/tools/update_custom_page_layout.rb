@@ -181,7 +181,8 @@ class McpServer::Tools::UpdateCustomPageLayout < McpServer::BaseTool
     end
 
     # An events widget showing "the current project" never loads on a page of no project. On a
-    # project's page a new one shows that project's events, as from the toolbox.
+    # project's page a new one shows that project's events, as from the toolbox. An edit that
+    # leaves out the source keeps the stored one, which the widget would otherwise drop for "all".
     def pin_events!(stored, page)
       patch_nodes.each do |id, node|
         next unless resolved_name(node) == ContentBuilder::Craftjs::Nodes::EVENTS_WIDGET_NAME
@@ -192,9 +193,13 @@ class McpServer::Tools::UpdateCustomPageLayout < McpServer::BaseTool
           raise PatchError, "node #{id}: this page belongs to no project, so an EventsList cannot show " \
                             '"currentProject". Use "all" or a filtered source.'
         end
-        next if page.project.nil? || stored_node || props.key?('source')
+        next if props.key?('source')
 
-        node['props'] = PROJECT_EVENTS_PROPS.deep_dup.merge(props)
+        if stored_node
+          node['props'] = (stored_node['props'] || {}).slice('source', 'ids').merge(props)
+        elsif page.project
+          node['props'] = PROJECT_EVENTS_PROPS.deep_dup.merge(props)
+        end
       end
     end
 

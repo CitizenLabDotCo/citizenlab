@@ -269,6 +269,17 @@ describe McpServer::Tools::UpdateCustomPageLayout do
       expect(layout.reload.craftjs_json.dig('EV', 'props')).to include('source' => 'currentProject', 'limit' => 'all')
     end
 
+    it "keeps a stored events list's source when an edit leaves it out" do
+      events = craftjs_node('EventsList', parent: body, props: { 'source' => 'currentProject', 'limit' => 'all' })
+      layout.update!(craftjs_json: initial_graph.merge(body => body_with(%w[T1 EV]), 'EV' => events))
+
+      response = patch(nodes: { 'EV' => events.merge('props' => { 'titleMultiloc' => { 'en' => 'Events' } }) })
+
+      expect(response).not_to be_error
+      expect(layout.reload.craftjs_json.dig('EV', 'props'))
+        .to eq('source' => 'currentProject', 'titleMultiloc' => { 'en' => 'Events' })
+    end
+
     it "accepts a project page's widget" do
       response = patch(nodes: { body => body_with(%w[T1 AB]), 'AB' => craftjs_node('AboutBox', parent: body) })
 
