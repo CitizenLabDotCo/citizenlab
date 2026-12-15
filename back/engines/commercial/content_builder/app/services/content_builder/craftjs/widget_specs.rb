@@ -3,7 +3,8 @@
 module ContentBuilder
   module Craftjs
     # The widget conventions enforced by Validator: linkedNodes 'slots', prop 'enums',
-    # and which props are 'multilocs'. 'slots' are declared in visual (left-to-right)
+    # which props are 'multilocs', and which must be 'lists' (the front end reads them with
+    # no default, so a missing one crashes the page). 'slots' are declared in visual (left-to-right)
     # order — Query relies on this because jsonb does not preserve key order.
     #
     # The LLM-facing documentation of these widgets lives in McpServer::LayoutWidgets (project
@@ -95,8 +96,8 @@ module ContentBuilder
           'multilocs' => %w[titleMultiloc descriptionMultiloc buttonTextMultiloc],
           'enums' => { 'publicationType' => %w[project folder] }
         },
-        'Selection' => { 'multilocs' => %w[titleMultiloc] },
-        'CustomPages' => { 'multilocs' => %w[titleMultiloc] },
+        'Selection' => { 'multilocs' => %w[titleMultiloc], 'lists' => %w[adminPublicationIds] },
+        'CustomPages' => { 'multilocs' => %w[titleMultiloc], 'lists' => %w[customPages] },
         'Published' => { 'multilocs' => %w[titleMultiloc] },
         'OpenToParticipation' => { 'multilocs' => %w[titleMultiloc] },
         'FinishedOrArchived' => {

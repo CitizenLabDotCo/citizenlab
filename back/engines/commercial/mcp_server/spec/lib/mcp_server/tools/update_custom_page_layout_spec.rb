@@ -190,6 +190,16 @@ describe McpServer::Tools::UpdateCustomPageLayout do
           end
         end
 
+        it 'refuses a widget whose list prop is missing, which would crash the page' do
+          pages = craftjs_node('CustomPages', parent: body, props: { 'titleMultiloc' => { 'en' => 'Pages' } })
+
+          response = patch(nodes: { body => body_with(%w[T1 CP]), 'CP' => pages })
+
+          expect(response).to be_error
+          expect(response.content.first[:text]).to include('props.customPages must be a list')
+          expect(layout.reload.craftjs_json).to eq(initial_graph)
+        end
+
         it "refuses a project page's widget" do
           response = patch(nodes: { body => body_with(%w[T1 AB]), 'AB' => craftjs_node('AboutBox', parent: body) })
 

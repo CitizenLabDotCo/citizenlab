@@ -71,6 +71,15 @@ describe McpServer::Tools::UpdateFolderLayout do
     expect(response.content.first[:text]).to include('leave out folderId')
   end
 
+  it 'refuses a Selection without its ids, which would crash the page' do
+    selection = craftjs_node('Selection', parent: 'ROOT', props: { 'titleMultiloc' => { 'en' => 'Picks' } })
+
+    response = patch(nodes: { 'ROOT' => root_with('SEL'), 'SEL' => selection })
+
+    expect(response).to be_error
+    expect(response.content.first[:text]).to include('props.adminPublicationIds must be a list')
+  end
+
   it 'refuses a widget bound to a project' do
     response = patch(nodes: { 'ROOT' => root_with('AB'), 'AB' => craftjs_node('AboutBox', parent: 'ROOT') })
 
