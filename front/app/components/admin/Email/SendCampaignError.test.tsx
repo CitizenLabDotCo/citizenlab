@@ -54,7 +54,7 @@ describe('SendCampaignError', () => {
 
   it('warns that the email may still be sending after a gateway timeout', () => {
     renderError({ error: gatewayTimeout });
-    expect(screen.getByText(stillRunningText)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(stillRunningText);
   });
 
   it('warns that the email may still be sending after a dropped connection', () => {

@@ -5,6 +5,7 @@ import fetcher from 'utils/cl-react-query/fetcher';
 
 import emailCampaignsKeys from './keys';
 import { IEmailCampaign, EmailCampaignsKeys } from './types';
+import { getLastCheckedAt } from './util';
 
 const fetchEmailCampaign = ({ campaignId }: { campaignId: string }) =>
   fetcher<IEmailCampaign>({
@@ -23,7 +24,7 @@ const useEmailCampaign = (
       refetchInterval: ({ state }) =>
         pollUntilSentBy !== undefined &&
         state.data?.data.attributes.deliveries_count === 0 &&
-        state.dataUpdatedAt < pollUntilSentBy
+        getLastCheckedAt(state) < pollUntilSentBy
           ? 10000
           : false,
     }

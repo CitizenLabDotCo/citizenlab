@@ -56,7 +56,8 @@ const SendCampaignError = ({
 
   return (
     <Box mb="8px">
-      <Warning>
+      {/* The warning appears after a delay, so announce it to screen readers. */}
+      <Warning role="status">
         {formatMessage(
           stoppedChecking ? messages.sendUnconfirmed : messages.sendStillRunning
         )}

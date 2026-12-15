@@ -18,8 +18,9 @@ import useEmailCampaign from 'api/campaigns/email/useEmailCampaign';
 import useSendEmailCampaign from 'api/campaigns/email/useSendEmailCampaign';
 import useSendEmailCampaignPreview from 'api/campaigns/email/useSendEmailCampaignPreview';
 import {
-  isEmailCampaignDraft,
+  getLastCheckedAt,
   getSendPollDeadline,
+  isEmailCampaignDraft,
 } from 'api/campaigns/email/util';
 
 import useLocale from 'hooks/useLocale';
@@ -85,12 +86,14 @@ const Show = () => {
     submittedAt: sendSubmittedAt,
   } = useSendEmailCampaign();
   const sendPollDeadline = getSendPollDeadline(apiSendErrors, sendSubmittedAt);
-  // Reading dataUpdatedAt re-renders the page after every poll, so the warning
-  // can change once polling stops.
-  const { data: campaign, dataUpdatedAt: campaignCheckedAt } = useEmailCampaign(
-    campaignId,
-    { pollUntilSentBy: sendPollDeadline }
-  );
+  // Reading the update times re-renders the page after every poll, so the
+  // warning can change once polling stops.
+  const {
+    data: campaign,
+    dataUpdatedAt,
+    errorUpdatedAt,
+  } = useEmailCampaign(campaignId, { pollUntilSentBy: sendPollDeadline });
+  const campaignCheckedAt = getLastCheckedAt({ dataUpdatedAt, errorUpdatedAt });
   const { mutate: sendCampaignPreview, isPending: isSenndingCampaignPreview } =
     useSendEmailCampaignPreview();
   const searchParams = useSearch({

@@ -20,8 +20,9 @@ import useSendEmailCampaign from 'api/campaigns/email/useSendEmailCampaign';
 import useSendEmailCampaignPreview from 'api/campaigns/email/useSendEmailCampaignPreview';
 import useUpdateEmailCampaign from 'api/campaigns/email/useUpdateEmailCampaign';
 import {
-  isEmailCampaignDraft,
+  getLastCheckedAt,
   getSendPollDeadline,
+  isEmailCampaignDraft,
 } from 'api/campaigns/email/util';
 import useProjectById from 'api/projects/useProjectById';
 import useUserById from 'api/users/useUserById';
@@ -86,12 +87,14 @@ const Show = () => {
     submittedAt: sendSubmittedAt,
   } = useSendEmailCampaign();
   const sendPollDeadline = getSendPollDeadline(apiSendErrors, sendSubmittedAt);
-  // Reading dataUpdatedAt re-renders the page after every poll, so the warning
-  // can change once polling stops.
-  const { data: campaign, dataUpdatedAt: campaignCheckedAt } = useEmailCampaign(
-    campaignId,
-    { pollUntilSentBy: sendPollDeadline }
-  );
+  // Reading the update times re-renders the page after every poll, so the
+  // warning can change once polling stops.
+  const {
+    data: campaign,
+    dataUpdatedAt,
+    errorUpdatedAt,
+  } = useEmailCampaign(campaignId, { pollUntilSentBy: sendPollDeadline });
+  const campaignCheckedAt = getLastCheckedAt({ dataUpdatedAt, errorUpdatedAt });
   const { mutate: sendCampaignPreview, isPending: isSendingCampaignPreview } =
     useSendEmailCampaignPreview();
   const { mutate: updateCampaign, isPending: isUpdatingCampaign } =

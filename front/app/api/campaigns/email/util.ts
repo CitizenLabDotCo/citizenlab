@@ -34,6 +34,19 @@ export function getSendPollDeadline(
     : undefined;
 }
 
+// When the campaign was last checked, whether the check worked or failed. A
+// failed check still counts, so polling stops at the deadline even if every
+// check after a timeout fails.
+export function getLastCheckedAt({
+  dataUpdatedAt,
+  errorUpdatedAt,
+}: {
+  dataUpdatedAt: number;
+  errorUpdatedAt: number;
+}) {
+  return Math.max(dataUpdatedAt, errorUpdatedAt);
+}
+
 export function getEmailCampaignsContextPath({
   projectId,
   phaseId,
