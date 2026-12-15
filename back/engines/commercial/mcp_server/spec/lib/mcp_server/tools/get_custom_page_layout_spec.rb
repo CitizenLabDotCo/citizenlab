@@ -36,11 +36,30 @@ describe McpServer::Tools::GetCustomPageLayout do
     end
   end
 
-  it 'says how to create the layout of a page that has none yet' do
-    response = get
+  describe 'a page that has no layout yet' do
+    using RSpec::Parameterized::TableSyntax
 
-    expect(response).to be_error
-    expect(response.content.first[:text]).to include('has no layout yet', 'update_custom_page_layout')
+    where(:stage, :project_status, :hint) do
+      'demo'   | nil         | 'update_custom_page_layout creates it'
+      'active' | 'draft'     | 'update_custom_page_layout creates it'
+      'active' | nil         | 'opens the page in the page builder'
+      'active' | 'published' | 'opens the page in the page builder'
+    end
+
+    with_them do
+      it 'points to the tool only where it may create the layout' do
+        change_lifecycle_stage(stage)
+        if project_status
+          project = create(:project, admin_publication_attributes: { publication_status: project_status })
+          page.update!(project:)
+        end
+
+        response = get
+
+        expect(response).to be_error
+        expect(response.content.first[:text]).to include('has no layout yet', hint)
+      end
+    end
   end
 
   it 'refuses a page that is not built with the content builder' do
