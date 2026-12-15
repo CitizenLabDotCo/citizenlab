@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+import AlertDialog from 'design-system/AlertDialog';
 import Icon from 'design-system/Icon';
 import IconButton from 'design-system/IconButton';
 import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
@@ -32,18 +33,19 @@ const ChatHeader = ({ askAi, chat, unsavedName }: Props) => {
   const { formatMessage } = useIntl();
   const { state, dispatch } = askAi;
   const [isRenaming, setIsRenaming] = useState(false);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const { mutate: renameChat } = useRenameChat();
-  const { mutate: deleteChat } = useDeleteChat();
+  const { mutate: deleteChat, isPending: isDeleting } = useDeleteChat();
   const { isExpanded } = state;
 
-  // The panel shows a new chat that says what was deleted, with Undo.
-  const remove = (deleted: IPhaseChatData) => {
-    dispatch({
-      type: 'deleted',
-      chat: { id: deleted.id, name: deleted.attributes.name },
+  // Confirmed first, then deleted for good; the panel then shows a new chat.
+  const remove = (deleted: IPhaseChatData) =>
+    deleteChat(deleted.id, {
+      onSuccess: () => {
+        setIsConfirmingDelete(false);
+        dispatch({ type: 'deleted', chatId: deleted.id });
+      },
     });
-    deleteChat(deleted.id);
-  };
 
   return (
     <div className={styles.header}>
@@ -80,12 +82,26 @@ const ChatHeader = ({ askAi, chat, unsavedName }: Props) => {
             <MenuItem
               icon="trash-2-16"
               variant="danger"
-              onAction={() => remove(chat)}
+              onAction={() => setIsConfirmingDelete(true)}
             >
               {formatMessage(messages.deleteChat)}
             </MenuItem>
           </Menu>
         </MenuTrigger>
+      )}
+      {chat && (
+        <AlertDialog
+          isOpen={isConfirmingDelete}
+          onOpenChange={setIsConfirmingDelete}
+          isPending={isDeleting}
+          title={formatMessage(messages.deleteChat)}
+          confirmLabel={formatMessage(messages.deleteChat)}
+          onConfirm={() => remove(chat)}
+        >
+          {formatMessage(messages.deleteChatExplanation, {
+            name: chat.attributes.name,
+          })}
+        </AlertDialog>
       )}
       <span className={styles.spacer} />
       <IconButton

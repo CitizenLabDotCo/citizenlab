@@ -8,12 +8,6 @@ export interface OpenCitation {
   quotes: Record<string, string>;
 }
 
-// A chat deleted from the panel, until the next action in the chat.
-export interface DeletedChat {
-  id: string;
-  name: string;
-}
-
 // The chats a manager keeps open in a phase, and the one on screen. Kept in
 // the browser, so the strip looks the same when they come back.
 export interface OpenChats {
@@ -31,7 +25,6 @@ export interface AskAiState extends OpenChats {
   // The scope picked for the next question; null follows the default.
   pickedScope: PickedScope | null;
   citation: OpenCitation | null;
-  deletedChat: DeletedChat | null;
 }
 
 export type AskAiAction =
@@ -44,8 +37,7 @@ export type AskAiAction =
   | { type: 'pressTab'; chatId: string }
   | { type: 'closeTab'; chatId: string }
   | { type: 'asked'; chatId: string }
-  | { type: 'deleted'; chat: DeletedChat }
-  | { type: 'restored'; chatId: string }
+  | { type: 'deleted'; chatId: string }
   | { type: 'pickScope'; scope: PickedScope }
   | {
       type: 'openCitation';
@@ -68,7 +60,6 @@ export const initialAskAiState: AskAiState = {
   isExpanded: false,
   pickedScope: null,
   citation: null,
-  deletedChat: null,
 };
 
 const withTab = (tabs: string[], chatId: string) =>
@@ -100,7 +91,10 @@ const minimise = (state: AskAiState): AskAiState => ({
   visibility: 'minimised',
 });
 
-const reduce = (state: AskAiState, action: AskAiAction): AskAiState => {
+export const askAiReducer = (
+  state: AskAiState,
+  action: AskAiAction
+): AskAiState => {
   switch (action.type) {
     // Ask AI opens the chat as it was left, and minimises an open one.
     case 'pressAskAi':
@@ -143,17 +137,11 @@ const reduce = (state: AskAiState, action: AskAiAction): AskAiState => {
         pickedScope: null,
         tabs: withTab(state.tabs, action.chatId),
       };
-    // The panel goes to a new chat that says what was deleted.
+    // Once deleted, the chat's tab goes and the panel shows a new chat.
     case 'deleted':
       return {
         ...show({ ...state, chatId: undefined }, undefined),
-        tabs: state.tabs.filter((id) => id !== action.chat.id),
-        deletedChat: action.chat,
-      };
-    case 'restored':
-      return {
-        ...show(state, action.chatId),
-        tabs: withTab(state.tabs, action.chatId),
+        tabs: state.tabs.filter((id) => id !== action.chatId),
       };
     case 'pickScope':
       return { ...state, pickedScope: action.scope };
@@ -181,17 +169,6 @@ const reduce = (state: AskAiState, action: AskAiAction): AskAiState => {
     case 'closeCitation':
       return { ...state, citation: null };
   }
-};
-
-export const askAiReducer = (
-  state: AskAiState,
-  action: AskAiAction
-): AskAiState => {
-  const next = reduce(state, action);
-  // "Deleted" and its Undo stay until the next action in the chat.
-  return action.type === 'deleted' || next === state
-    ? next
-    : { ...next, deletedChat: null };
 };
 
 /** Whether an open chat has an answer the user has not seen: one made after they last looked. */

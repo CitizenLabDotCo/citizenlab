@@ -95,27 +95,18 @@ describe('askAiReducer', () => {
     ).toMatchObject({ chatId: 'chat-3', tabs: ['chat-1', 'chat-3'] });
   });
 
-  it('says a chat was deleted until the next action, and brings it back with Undo', () => {
+  it('closes a deleted chat for good and shows a new chat', () => {
     const deleted = askAiReducer(withChat, {
       type: 'deleted',
-      chat: { id: 'chat-1', name: 'Trees' },
+      chatId: 'chat-1',
     });
+
     expect(deleted).toMatchObject({
       visibility: 'open',
       chatId: undefined,
       tabs: [],
-      deletedChat: { id: 'chat-1', name: 'Trees' },
     });
-
-    expect(
-      askAiReducer(deleted, {
-        type: 'pickScope',
-        scope: { scope: 'all', selectedIds: [] },
-      }).deletedChat
-    ).toBeNull();
-    expect(
-      askAiReducer(deleted, { type: 'restored', chatId: 'chat-1' })
-    ).toMatchObject({ chatId: 'chat-1', tabs: ['chat-1'], deletedChat: null });
+    expect(deleted).not.toHaveProperty('deletedChat');
   });
 
   it('notes when the user last saw a chat as it leaves the screen', () => {

@@ -10,7 +10,7 @@ const deleteChat = (id: string) =>
     action: 'delete',
   });
 
-/** Deletes a chat. It can be restored for a while (see useRestoreChat). */
+/** Deletes a chat for good. */
 const useDeleteChat = () => {
   const queryClient = useQueryClient();
 

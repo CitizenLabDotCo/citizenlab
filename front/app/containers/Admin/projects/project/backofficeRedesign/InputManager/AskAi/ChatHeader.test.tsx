@@ -1,0 +1,91 @@
+import React from 'react';
+
+import { IPhaseChatData } from 'api/phase_chats/types';
+
+import { render, screen, userEvent } from 'utils/testUtils/rtl';
+
+import { initialAskAiState } from './askAiState';
+import ChatHeader from './ChatHeader';
+import { AskAi } from './useAskAi';
+
+const mockDeleteChat = jest.fn();
+
+jest.mock('api/phase_chats/useDeleteChat', () => () => ({
+  mutate: mockDeleteChat,
+  isPending: false,
+}));
+jest.mock('api/phase_chats/useRenameChat', () => () => ({ mutate: jest.fn() }));
+
+const chat: IPhaseChatData = {
+  id: 'chat-1',
+  type: 'phase_chat',
+  attributes: {
+    name: 'Trees',
+    updated_at: '2026-12-15T10:00:00Z',
+    phase_title_multiloc: { en: 'Ideas' },
+    project_title_multiloc: { en: 'Parks' },
+    participation_method: 'ideation',
+  },
+  relationships: {
+    phase: { data: { id: 'phase-1', type: 'phase' } },
+    project: { data: { id: 'project-1', type: 'project' } },
+  },
+};
+
+const renderHeader = () => {
+  const dispatch = jest.fn();
+  const askAi = {
+    state: { ...initialAskAiState, visibility: 'open', chatId: chat.id },
+    dispatch,
+    width: 400,
+    setWidth: jest.fn(),
+    userId: 'user-1',
+  } as unknown as AskAi;
+
+  render(<ChatHeader askAi={askAi} chat={chat} />);
+  return { dispatch };
+};
+
+const pressDeleteChat = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(screen.getByRole('button', { name: 'Chat options' }));
+  await user.click(screen.getByRole('menuitem', { name: 'Delete chat' }));
+};
+
+describe('ChatHeader', () => {
+  beforeEach(() => {
+    mockDeleteChat.mockReset();
+  });
+
+  it('deletes a chat for good once the delete is confirmed', async () => {
+    const user = userEvent.setup();
+    mockDeleteChat.mockImplementation((_id, { onSuccess }) => onSuccess());
+    const { dispatch } = renderHeader();
+
+    await pressDeleteChat(user);
+    expect(mockDeleteChat).not.toHaveBeenCalled();
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(
+      'This cannot be undone.'
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Delete chat' }));
+
+    expect(mockDeleteChat).toHaveBeenCalledTimes(1);
+    expect(mockDeleteChat.mock.calls[0][0]).toBe('chat-1');
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'deleted',
+      chatId: 'chat-1',
+    });
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('keeps the chat when the delete is cancelled', async () => {
+    const user = userEvent.setup();
+    const { dispatch } = renderHeader();
+
+    await pressDeleteChat(user);
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(mockDeleteChat).not.toHaveBeenCalled();
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+});

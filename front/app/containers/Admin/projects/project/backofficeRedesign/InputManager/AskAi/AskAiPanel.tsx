@@ -2,12 +2,10 @@ import React, { ReactNode, useEffect, useRef, useState } from 'react';
 
 import ChatComposer from 'design-system/ChatComposer';
 import Icon from 'design-system/Icon';
-import InlineStatus from 'design-system/InlineStatus';
 import ResizeHandle from 'design-system/ResizeHandle';
 import UnstyledButton from 'design-system/UnstyledButton';
 
 import usePhaseChats from 'api/phase_chats/usePhaseChats';
-import useRestoreChat from 'api/phase_chats/useRestoreChat';
 import usePhaseQuestionPreCheck from 'api/phase_question_pre_check/usePhaseQuestionPreCheck';
 import { isPending } from 'api/phase_questions/types';
 import useAskPhaseQuestion from 'api/phase_questions/useAskPhaseQuestion';
@@ -84,7 +82,6 @@ const AskAiPanel = ({
     state.chatId
   );
   const { data: chats } = usePhaseChats(phaseId, { enabled: canAsk });
-  const restoreChat = useRestoreChat();
   const ask = useAskPhaseQuestion();
   const regenerate = useRegeneratePhaseQuestion();
   const [draft, setDraft] = useState('');
@@ -106,7 +103,7 @@ const AskAiPanel = ({
     scopeSources.selectedIds
   );
   const filters = scopeFilters(scope, scopeSources);
-  const { citation, isExpanded, deletedChat } = state;
+  const { citation, isExpanded } = state;
   const showsPaneOnly = !!citation && !isExpanded;
 
   const { data: preCheck } = usePhaseQuestionPreCheck(
@@ -234,22 +231,6 @@ const AskAiPanel = ({
     })
   );
 
-  const deletedLine = deletedChat && (
-    <InlineStatus
-      message={formatMessage(messages.chatDeleted, {
-        name: deletedChat.name,
-      })}
-      action={{
-        label: formatMessage(messages.undo),
-        onPress: () =>
-          restoreChat.mutate(deletedChat.id, {
-            onSuccess: () =>
-              dispatch({ type: 'restored', chatId: deletedChat.id }),
-          }),
-      }}
-    />
-  );
-
   const composer = (place: 'conversation' | 'firstView') => (
     <ChatComposer
       aria-label={formatMessage(messages.questionLabel)}
@@ -306,7 +287,6 @@ const AskAiPanel = ({
   // the panel, over the assistant's soft glow.
   const firstView = (
     <div className={styles.firstView}>
-      {deletedLine}
       <h3 className={styles.emptyTitle}>
         {formatMessage(messages.emptyTitle)}
       </h3>
@@ -340,7 +320,6 @@ const AskAiPanel = ({
       <div className={styles.chat}>
         <div className={styles.body} ref={bodyRef}>
           <div className={styles.thread}>
-            {deletedLine}
             {turns.map((question) => (
               <QuestionTurn
                 key={question.id}

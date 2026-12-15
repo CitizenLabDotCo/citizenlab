@@ -302,13 +302,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.chatName',
     defaultMessage: 'Chat name',
   },
-  chatDeleted: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.chatDeleted',
-    defaultMessage: '"{name}" deleted',
-  },
-  undo: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.undo',
-    defaultMessage: 'Undo',
+  deleteChatExplanation: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.deleteChatExplanation',
+    defaultMessage:
+      'The chat "{name}" and all its answers will be deleted. This cannot be undone.',
   },
   tabAnswering: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.tabAnswering',
