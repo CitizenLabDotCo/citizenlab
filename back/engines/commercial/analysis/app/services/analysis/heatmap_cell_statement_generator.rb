@@ -85,7 +85,7 @@ module Analysis
         if min.nil?
           I18n.t('analysis.cell_statement.range_max', max:)
         elsif max.nil?
-          I18n.t('analysis.cell_statement.range_min_plus', min:)
+          I18n.t('analysis.cell_statement.range_min', min:)
         else
           I18n.t('analysis.cell_statement.range_min_max', min:, max:)
         end

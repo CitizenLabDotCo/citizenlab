@@ -45,10 +45,10 @@ describe Analysis::HeatmapCellStatementGenerator do
       expect(service.answer_multiloc(bin.reload)['en']).to eq '20 to 40'
     end
 
-    it 'names the open-ended last age bin with a plus, not "to Infinity"' do
+    it 'names the open-ended last age bin "or more", not "to Infinity"' do
       bin = create(:age_bin, range: 80...nil)
       expect(bin.reload.range.end).to eq Float::INFINITY
-      expect(service.answer_multiloc(bin)['en']).to eq '80+'
+      expect(service.answer_multiloc(bin)['en']).to eq '80 or more'
     end
   end
 

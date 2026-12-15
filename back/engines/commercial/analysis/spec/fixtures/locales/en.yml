@@ -7,7 +7,7 @@ en:
       percent_more: "%{percent}% more"
       percent_less: "%{percent}% less"
       range_min_max: "%{min} to %{max}"
-      range_min_plus: "%{min}+"
+      range_min: "%{min} or more"
       range_max: "%{max} or less"
       tag_vs_bin:
         inputs: "People who respond '%{answer}' to '%{question}' post %{percent_more_less} in '%{tag}' than average."
