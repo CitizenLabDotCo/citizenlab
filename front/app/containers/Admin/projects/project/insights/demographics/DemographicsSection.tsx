@@ -237,14 +237,28 @@ const DemographicsSection = ({ phase }: Props) => {
     );
   }
 
-  if (fields.length === 0 && redesigned) {
+  // The phase asks no demographic question, as opposed to asking but having
+  // no answers yet. An anonymous phase collects no answers at all.
+  const asksNoQuestions =
+    userDataCollection !== 'anonymous' &&
+    !!response?.data.attributes.demographics &&
+    fields.length === 0;
+  const hasNoAnswers = fields.every((field) =>
+    field.data_points.every((point) => point.count === 0)
+  );
+
+  if (redesigned && (asksNoQuestions || hasNoAnswers)) {
     return (
       <WordExportableInsight exportId="demographics">
         <DashboardCard
           title={formatMessage(messages.demographicsAndAudienceCard)}
         >
           <EmptyState context="card">
-            {formatMessage(messages.noDemographicData)}
+            {formatMessage(
+              asksNoQuestions
+                ? messages.noDemographicQuestions
+                : messages.noDemographicData
+            )}
           </EmptyState>
         </DashboardCard>
       </WordExportableInsight>

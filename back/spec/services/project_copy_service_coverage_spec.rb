@@ -56,8 +56,9 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
       'Idea' => %w[
         assigned_at
         assignee_id
+        edited_by_manager_at
         idea_status_id
-      ], # status/moderation operational state
+      ], # status/moderation operational state, and edit history
 
       'Phase' => %w[reviewed_setup_cards], # copied projects start with no cards reviewed
 
@@ -123,6 +124,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
         Analysis::AdditionalCustomField
         Analysis::Analysis
         Analysis::BackgroundTask
+        Analysis::Chat
         Analysis::CommentsSummary
         Analysis::HeatmapCell
         Analysis::Insight
@@ -156,6 +158,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
       # Activity logs, telemetry and derived caches — runtime data, not content.
       tracking_and_caches: %w[
         Activity
+        IdeaAnswerEdit
         IdeaExposure
         IdeaSource
         ImpactTracking::Pageview
@@ -204,6 +207,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
       # Moderation / spam / content flags — per-tenant runtime moderation state.
       moderation: %w[
         FlagInappropriateContent::InappropriateContentFlag
+        IdeaSpamCheck
         Moderation::ModerationStatus
         SpamReport
         WiseVoiceFlag
@@ -229,6 +233,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
       idea_review: %w[
         IdeaRelation
         IdeaStatus
+        InputReviewItem
         ProjectReview
       ],
 

@@ -1,70 +1,58 @@
+/* Field │ operator │ value │ ×, 28 high, the segments split by hairlines. */
 .chip {
+  composes: ui from '../typography.module.css';
   box-sizing: border-box;
   display: inline-flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: var(--gv-space-6);
+  align-items: stretch;
   height: var(--gv-size-28);
-  padding-right: var(--gv-space-4);
   border: var(--gv-border-width-1) solid var(--gv-border-control);
   border-radius: var(--gv-radius-6);
   background: var(--gv-surface-panel);
-  color: var(--gv-component-filter-text);
-  outline: none;
-  transition-property: background-color;
-  transition-duration: var(--gv-motion-duration-fast);
-  transition-timing-function: var(--gv-motion-easing-standard);
+  color: var(--gv-text-primary);
 }
 
-/* The trigger fills the chip up to the remove button, so the ring goes on the chip. */
-.chip:has(.trigger[data-focus-visible]) {
-  outline: var(--gv-border-width-focus) solid var(--gv-border-focused);
-  outline-offset: var(--gv-focus-ring-offset);
-}
-
-.trigger {
-  composes: button from '../reset.module.css';
-  composes: ui from '../typography.module.css';
+.field,
+.segment {
   display: inline-flex;
   align-items: center;
-  gap: var(--gv-space-6);
-  height: 100%;
-  padding: 0 0 0 var(--gv-space-10);
-  border-radius: var(--gv-radius-6);
-  color: inherit;
+  gap: var(--gv-space-8);
+  padding: 0 var(--gv-space-8);
   white-space: nowrap;
-  cursor: pointer;
-  outline: none;
 }
 
-.preset {
-  cursor: default;
+.segment {
+  border-left: var(--gv-border-width-1) solid var(--gv-border-divider);
 }
 
-.label {
+.operator {
+  color: var(--gv-text-secondary);
+}
+
+.value {
+  display: block;
   max-width: 240px;
   overflow: hidden;
+  line-height: calc(var(--gv-size-28) - 2 * var(--gv-border-width-1));
   text-overflow: ellipsis;
 }
 
 .icon {
   flex-shrink: 0;
+  color: var(--gv-icon-tertiary);
 }
 
 .remove {
   composes: button from '../reset.module.css';
-  composes: ringOutside from '../focus.module.css';
+  composes: ringInside from '../focus.module.css';
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  justify-content: center;
-  width: var(--gv-size-20);
-  height: var(--gv-size-20);
-  border-radius: var(--gv-radius-full);
-  color: inherit;
+  padding: 0 var(--gv-space-8);
+  border-radius: 0 var(--gv-radius-6) var(--gv-radius-6) 0;
   cursor: pointer;
 }
 
-.chip:has([data-hovered]) {
-  background: var(--gv-surface-hovered);
+.remove[data-hovered] .icon {
+  color: var(--gv-icon-primary);
 }

@@ -42,14 +42,18 @@ export const Default: Story = {
 };
 
 // Hovered, Pressed and Focused come from the pointer and the keyboard.
-const states = [{ name: 'Default' }, { name: 'Invalid', isInvalid: true }];
+const states = [
+  { name: 'Default' },
+  { name: 'Invalid', isInvalid: true },
+  { name: 'Disabled', isDisabled: true },
+];
 
 export const AllVariants: Story = {
   args: { label: 'Sorting', children: options },
   render: () => (
     <div style={{ display: 'grid', gap: 24 }}>
       {([36, 32] as const).map((size) =>
-        states.map(({ name, isInvalid }) => (
+        states.map(({ name, isInvalid, isDisabled }) => (
           <div key={`${size}-${name}`} style={{ display: 'flex', gap: 24 }}>
             {[undefined, 'Trending'].map((value) => (
               <div key={value ?? 'placeholder'} style={{ width: 168 }}>
@@ -65,6 +69,7 @@ export const AllVariants: Story = {
                   size={size}
                   value={value}
                   isInvalid={isInvalid}
+                  isDisabled={isDisabled}
                 >
                   {options}
                 </Select>

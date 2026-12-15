@@ -9,7 +9,8 @@ module Surveys
   class ResultsGenerator < FieldVisitorService
     # options_sort_order: 'count' (default) sorts options by count descending, 'original' preserves option order
     # exclude_admins_and_moderators: true leaves out inputs of users with an admin or moderator role
-    def initialize(phase, structure_by_category: false, options_sort_order: 'count', exclude_admins_and_moderators: false)
+    # input_ids: when given, only these inputs are counted
+    def initialize(phase, structure_by_category: false, options_sort_order: 'count', exclude_admins_and_moderators: false, input_ids: nil)
       super()
       @phase = phase
       @options_sort_order = options_sort_order
@@ -19,6 +20,7 @@ module Surveys
       @locales = AppConfiguration.instance.settings('core', 'locales')
       @all_inputs = phase.ideas.supports_survey.published
       @all_inputs = @all_inputs.excluding_admin_and_moderator_authors if exclude_admins_and_moderators
+      @all_inputs = @all_inputs.where(id: input_ids) if input_ids
       @structure_by_category = structure_by_category
     end
 

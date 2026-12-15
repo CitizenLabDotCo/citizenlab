@@ -14,6 +14,7 @@ namespace :cl2back do
         DeleteInvitesJob.perform_later
         CleanupExpiredClaimTokensJob.perform_later
         Export::CleanupExpiredResultsJob.perform_later
+        Analysis::DeleteUnsentQuestionFilesJob.perform_later
       end
     end
   end

@@ -155,6 +155,7 @@ class SideFxIdeaService
     enqueue_wise_voice_detection_job(idea)
     enqueue_topic_classification_job(idea)
     notify_topic_modeling_scheduler(idea)
+    LikelySpamCheckJob.perform_later(idea)
 
     LogActivityJob.set(wait: 20.seconds).perform_later(idea, 'submitted', user_for_activity_on_anonymizable_item(idea, user), idea.submitted_at.to_i)
   end

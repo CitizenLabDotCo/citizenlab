@@ -1,0 +1,123 @@
+/* The assistant's colours have no tokens yet; see the AI style of the revamp. */
+.loader,
+.step {
+  --ai-ink: #7350de;
+  --ai-star: #8460f4;
+  --ai-shine: #c9b8ff;
+}
+
+/* Drawn on a 14 unit grid: dots of 3, the outer ones 5 from the centre. */
+.loader {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: calc(14 * var(--unit));
+  height: calc(14 * var(--unit));
+}
+
+.size14 {
+  --unit: 1px;
+}
+
+.size28 {
+  --unit: 2px;
+}
+
+.dot {
+  position: absolute;
+  top: calc(5.5 * var(--unit));
+  left: calc(5.5 * var(--unit));
+  width: calc(3 * var(--unit));
+  height: calc(3 * var(--unit));
+  border-radius: var(--gv-radius-full);
+  background: var(--ai-star);
+  animation: pulse 2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.north {
+  translate: 0 calc(-5 * var(--unit));
+}
+
+.east {
+  translate: calc(5 * var(--unit)) 0;
+  animation-delay: 0.16s;
+}
+
+.south {
+  translate: 0 calc(5 * var(--unit));
+  animation-delay: 0.32s;
+}
+
+.west {
+  translate: calc(-5 * var(--unit)) 0;
+  animation-delay: 0.48s;
+}
+
+/* The centre grows while the others shrink. */
+.centre {
+  animation-name: grow;
+  animation-delay: 0.3s;
+}
+
+@keyframes pulse {
+  0%,
+  56%,
+  100% {
+    scale: 1;
+  }
+  28% {
+    scale: 0.36;
+  }
+}
+
+@keyframes grow {
+  0%,
+  56%,
+  100% {
+    scale: 1;
+  }
+  28% {
+    scale: 1.4;
+  }
+}
+
+/* A running step: the dots, then its text under a moving light band. */
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  min-width: 0;
+}
+
+.running {
+  composes: ui from '../typography.module.css';
+  background: linear-gradient(
+    90deg,
+    var(--ai-ink) 0%,
+    var(--ai-ink) 35%,
+    var(--ai-shine) 50%,
+    var(--ai-ink) 65%,
+    var(--ai-ink) 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 2.2s linear infinite;
+}
+
+@keyframes shine {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .running {
+    animation: none;
+  }
+}

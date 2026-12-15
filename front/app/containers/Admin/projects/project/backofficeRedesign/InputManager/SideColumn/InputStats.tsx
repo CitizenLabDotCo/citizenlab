@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 
 import StatRow from 'design-system/StatRow';
 
@@ -37,6 +37,8 @@ interface Props {
   statuses: IIdeaStatusData[];
   filters: ManagerFilters;
   setFilters: SetFilters;
+  // A row that does not filter the list, e.g. the count of messages to review.
+  extraRow?: ReactNode;
 }
 
 // The phase total, then what needs attention. A row replaces any filters with
@@ -50,6 +52,7 @@ const InputStats = ({
   statuses,
   filters,
   setFilters,
+  extraRow,
 }: Props) => {
   const { formatMessage } = useIntl();
   const presets = useStatPresets({ type, phase, counts, statuses });
@@ -127,6 +130,7 @@ const InputStats = ({
           <StatRow key={key} label={label} value={value} />
         );
       })}
+      {extraRow}
       {countsError}
     </div>
   );

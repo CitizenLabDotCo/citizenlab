@@ -7,7 +7,7 @@ import '../tokens.css';
 
 type Props = {
   title: string;
-  // Sits before the title, for example the sparkles of an AI summary.
+  // Sits before the title, for example the assistant star of an AI summary.
   icon?: IconName;
   // One line under the title.
   description?: ReactNode;

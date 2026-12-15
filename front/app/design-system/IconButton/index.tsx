@@ -13,11 +13,16 @@ import Tooltip from '../Tooltip';
 import styles from './IconButton.module.css';
 import '../tokens.css';
 
-// Figma only draws Selected on Bordered.
 type VariantProps =
   | {
       variant?: 'ghost';
       isSelected?: undefined;
+    }
+  | {
+      variant?: 'ghost';
+      // A ghost toggle in a row of ghost actions, such as a thumbs up on an answer.
+      isSelected: boolean;
+      href?: never;
     }
   | {
       variant: 'bordered';
@@ -28,6 +33,11 @@ type VariantProps =
       // Setting isSelected makes it a ToggleButton, which can't be a link.
       isSelected: boolean;
       href?: never;
+    }
+  | {
+      // The assistant's round, filled button: Send in a chat.
+      variant: 'ai';
+      isSelected?: undefined;
     };
 
 type ActionProps =
@@ -41,6 +51,7 @@ type ActionProps =
   | {
       // Renders a link instead of a button; navigation goes through the Provider's router.
       href: string;
+      // An outside page, such as a support article, opens in a new tab.
       target?: '_blank';
       onPress?: never;
       'aria-expanded'?: never;
@@ -51,8 +62,13 @@ type IconButtonProps = VariantProps & {
   icon: IconName;
   // Names the button and is the text of its tooltip.
   'aria-label': string;
-  size?: 28 | 24;
-  tone?: 'default' | 'strong';
+  // 32: bordered only, a list toolbar's button (radius 6, quiet border and icon).
+  // 30: ghost, the stepper and close of a floating side panel's head.
+  size?: 32 | 30 | 28 | 24;
+  // Ghost only. Ai: the assistant's star, for an action the assistant takes.
+  tone?: 'default' | 'strong' | 'ai';
+  // A circle instead of radius 8, such as Add files in a chat composer.
+  isRound?: boolean;
   isDisabled?: boolean;
   // Looks disabled but stays focusable; the tooltip shows the reason instead of the aria-label.
   disabledReason?: ReactNode;
@@ -60,12 +76,20 @@ type IconButtonProps = VariantProps & {
   'data-cy'?: string;
 } & ActionProps;
 
+const TONE_CLASSES = {
+  default: '',
+  strong: styles.strong,
+  // Not `.ai`: that is the round variant.
+  ai: styles.assistant,
+};
+
 const IconButton = ({
   icon,
   'aria-label': ariaLabel,
   variant = 'ghost',
   size = 28,
   tone = 'default',
+  isRound = false,
   isSelected,
   isDisabled,
   disabledReason,
@@ -79,11 +103,11 @@ const IconButton = ({
 }: IconButtonProps) => {
   const className = `${styles.iconButton} ${styles[variant]} ${
     styles[`size${size}`]
-  } ${tone === 'strong' ? styles.strong : ''}`;
+  } ${TONE_CLASSES[tone]}${isRound ? ` ${styles.round}` : ''}`;
 
   const hasReason = !!disabledReason;
 
-  const isToggle = variant === 'bordered' && isSelected !== undefined;
+  const isToggle = isSelected !== undefined;
 
   const button = isToggle ? (
     <AriaToggleButton
@@ -99,7 +123,9 @@ const IconButton = ({
       data-cy={dataCy}
     >
       <Icon name={icon} className={styles.icon} />
-      {isSelected && <span className={styles.selectedDot} aria-hidden />}
+      {isSelected && variant === 'bordered' && (
+        <span className={styles.selectedDot} aria-hidden />
+      )}
     </AriaToggleButton>
   ) : href && !hasReason ? (
     <AriaLink

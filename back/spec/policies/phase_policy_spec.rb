@@ -25,6 +25,7 @@ describe PhasePolicy do
       it { is_expected.not_to permit(:delete_inputs) }
       it { is_expected.not_to permit(:show_progress) }
       it { is_expected.not_to permit(:copy_inputs_to_phase) }
+      it { is_expected.not_to permit(:scan_spam) }
 
       it 'indexes the phase' do
         expect(scope.resolve.size).to eq 1
@@ -45,6 +46,7 @@ describe PhasePolicy do
       it { is_expected.not_to permit(:delete_inputs) }
       it { is_expected.to     permit(:show_progress) }
       it { is_expected.not_to permit(:copy_inputs_to_phase) }
+      it { is_expected.not_to permit(:scan_spam) }
 
       it 'indexes the phase' do
         expect(scope.resolve.size).to eq 1
@@ -65,6 +67,7 @@ describe PhasePolicy do
       it { is_expected.to permit(:delete_inputs) }
       it { is_expected.to permit(:show_progress) }
       it { is_expected.to permit(:copy_inputs_to_phase) }
+      it { is_expected.to permit(:scan_spam) }
 
       it 'indexes the phase' do
         expect(scope.resolve.size).to eq 1
@@ -85,6 +88,7 @@ describe PhasePolicy do
       it { is_expected.to permit(:delete_inputs) }
       it { is_expected.to permit(:show_progress) }
       it { is_expected.to permit(:copy_inputs_to_phase) }
+      it { is_expected.to permit(:scan_spam) }
 
       it 'indexes the phase' do
         expect(scope.resolve.size).to eq 1
@@ -108,6 +112,7 @@ describe PhasePolicy do
     it { is_expected.not_to permit(:delete_inputs) }
     it { is_expected.not_to permit(:show_progress) }
     it { is_expected.not_to permit(:copy_inputs_to_phase) }
+    it { is_expected.not_to permit(:scan_spam) }
 
     it 'does not index the phase' do
       expect(scope.resolve.size).to eq 0
@@ -130,6 +135,7 @@ describe PhasePolicy do
     it { is_expected.not_to permit(:delete_inputs) }
     it { is_expected.not_to permit(:show_progress) }
     it { is_expected.not_to permit(:copy_inputs_to_phase) }
+    it { is_expected.not_to permit(:scan_spam) }
 
     it 'does not index the phase' do
       expect(scope.resolve.size).to eq 0
@@ -152,6 +158,7 @@ describe PhasePolicy do
     it { is_expected.not_to permit(:delete_inputs) }
     it { is_expected.to     permit(:show_progress) }
     it { is_expected.not_to permit(:copy_inputs_to_phase) }
+    it { is_expected.not_to permit(:scan_spam) }
 
     it 'indexes the phase' do
       expect(scope.resolve.size).to eq 1

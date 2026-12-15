@@ -1,0 +1,4 @@
+.icon {
+  flex-shrink: 0;
+  color: var(--gv-icon-secondary);
+}

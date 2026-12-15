@@ -204,7 +204,7 @@ const EventManager = ({ event }: Props) => {
             }}
             resultCount={total}
           />
-          <FilterMenu categories={[category]} onClearAll={clearFilters} />
+          <FilterMenu categories={[category]} />
         </div>
       </div>
       <FilterChips categories={[category]} onClearAll={clearFilters} />

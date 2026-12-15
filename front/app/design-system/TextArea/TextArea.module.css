@@ -6,3 +6,13 @@
   overflow: hidden;
   resize: none;
 }
+
+/* Its rows set the least height; it still grows with its text. */
+.textArea.rows {
+  min-height: 0;
+}
+
+/* Over the composed input text style. */
+.textArea.strong {
+  font-weight: var(--gv-font-weight-medium);
+}

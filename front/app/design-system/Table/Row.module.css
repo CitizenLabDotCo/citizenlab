@@ -59,6 +59,15 @@
   text-align: center;
 }
 
+/* A Size 36 box, so the checkbox lines up with the first line of a row
+   that wraps. */
+.selectionBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--gv-size-36);
+}
+
 /* Covers the columns that scroll under the header's pinned add-column slot. */
 .actionsCell {
   position: sticky;
@@ -67,7 +76,8 @@
 }
 
 /* A row's box shows on hover, on focus or once checked. While any row is
-   checked, every box shows, so the rest can be added. */
+   checked, every box shows, so the rest can be added, unless the table asks
+   for boxes on hover only. */
 .selectionCell > * {
   opacity: 0;
   transition-property: opacity;
@@ -78,8 +88,12 @@
 .row[data-hovered] > .selectionCell > *,
 .row[data-focus-visible] > .selectionCell > *,
 .row[data-selected] > .selectionCell > *,
-.selectionCell > [data-focus-visible],
-tbody:has(> .row[data-selected]) > .row > .selectionCell > * {
+.selectionCell > :has([data-focus-visible]),
+table:not([data-boxes-on-hover])
+  > tbody:has(> .row[data-selected])
+  > .row
+  > .selectionCell
+  > * {
   opacity: 1;
 }
 

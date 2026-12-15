@@ -18,6 +18,21 @@ RSpec.describe Analysis::LLM::RubyLLM do
     allow(chat).to receive(:ask).and_return(instance_double(RubyLLM::Message, content: 'answer'))
   end
 
+  describe 'context_window' do
+    it "is the model's own window when RubyLLM knows the model" do
+      allow(chat).to receive(:model).and_return(instance_double(RubyLLM::Model::Info, context_window: 1_000_000))
+
+      expect(service.context_window).to eq 1_000_000
+    end
+
+    it 'falls back to a known window for a model RubyLLM does not know, e.g. Claude on Bedrock' do
+      allow(chat).to receive(:model).and_return(instance_double(RubyLLM::Model::Info, context_window: nil))
+
+      expect(service.context_window).to eq described_class::FALLBACK_CONTEXT_WINDOW
+      expect(service.usable_context_window).to be_positive
+    end
+  end
+
   describe 'chat' do
     context 'text files' do
       it 'passes a markdown file as a path, leaving the gem to inline it' do

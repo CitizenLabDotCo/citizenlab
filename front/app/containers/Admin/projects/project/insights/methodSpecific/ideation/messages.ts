@@ -51,4 +51,21 @@ export default defineMessages({
     defaultMessage:
       'At least {minInputs} inputs are needed to generate an AI summary. Currently there {count, plural, one {is # input} other {are # inputs}}.',
   },
+  notEnoughIdeas: {
+    id: 'app.containers.Admin.projects.project.insights.ideation.notEnoughIdeas',
+    defaultMessage:
+      'The AI summary needs at least {minLabel}. This phase has {count}.',
+  },
+  readSome: {
+    id: 'app.containers.Admin.projects.project.insights.ideation.readSome',
+    defaultMessage: 'Read {count} of {countLabel} · Updated {time}',
+  },
+  justNowInSentence: {
+    id: 'app.containers.Admin.projects.project.insights.ideation.justNowInSentence',
+    defaultMessage: 'just now',
+  },
+  readAll: {
+    id: 'app.containers.Admin.projects.project.insights.ideation.readAll',
+    defaultMessage: 'Read all {countLabel} · Updated {time}',
+  },
 });

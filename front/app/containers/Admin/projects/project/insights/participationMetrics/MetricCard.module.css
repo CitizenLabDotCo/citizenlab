@@ -1,13 +1,29 @@
+/* The dashboard's width decides how the tiles sit, so the chat beside it
+   gets them into two rows. */
+.tilesFrame {
+  container-type: inline-size;
+}
+
+/* One row of equal tiles, as many as there are. */
+.tiles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--gv-space-10);
+}
+
+/* Too narrow for 6 tiles of 140: rows of three. */
+@container (max-width: 900px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+}
+
 .panelMetric {
   /* A grid, so the tile inside fills the cell. */
   display: grid;
-  flex: 0 0 calc((100% - 4 * var(--gv-space-10)) / 5);
   min-width: 0;
-}
-
-/* Four tiles fill the row, as in the poll and volunteering dashboards. */
-.fourTiles > .panelMetric {
-  flex-basis: calc((100% - 3 * var(--gv-space-16)) / 4);
 }
 
 .tooltipText {

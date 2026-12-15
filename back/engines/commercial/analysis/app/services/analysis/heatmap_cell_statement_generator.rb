@@ -24,6 +24,11 @@ module Analysis
       end
     end
 
+    # The answer a bin stands for, such as "18 to 24", in every locale.
+    def answer_multiloc(bin)
+      @multiloc_service.block_to_multiloc { answer(bin) }
+    end
+
     private
 
     def generate_tag_vs_bin(cell, tag:, bin:)
@@ -66,7 +71,11 @@ module Analysis
     end
 
     def bin_to_answer_str(bin)
-      answer = case bin
+      "<span data-type=\"answer\" data-bin-id=\"#{bin.id}\">#{answer(bin)}</span>"
+    end
+
+    def answer(bin)
+      case bin
       when CustomFieldBins::OptionBin
         @multiloc_service.t(bin.custom_field_option.title_multiloc)
       when CustomFieldBins::ValueBin
@@ -82,7 +91,6 @@ module Analysis
       else
         raise "Unsupported bin type for statement generation: #{bin.class}"
       end
-      "<span data-type=\"answer\" data-bin-id=\"#{bin.id}\">#{answer}</span>"
     end
 
     def lift_to_percentage_more_less_str(lift)

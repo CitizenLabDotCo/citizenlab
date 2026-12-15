@@ -13,7 +13,9 @@ interface Props {
 
 const PropertyMenu = ({ label, isPending = false, children }: Props) => (
   <MenuTrigger>
-    <PillButton isPending={isPending}>{label}</PillButton>
+    <PillButton size={22} isPending={isPending}>
+      {label}
+    </PillButton>
     {children}
   </MenuTrigger>
 );

@@ -125,8 +125,8 @@ const WorkspaceHeader = ({
       data-project-workspace-header=""
       className={styles.header}
     >
-      <span className={styles.separator} aria-hidden="true" />
       <div className={styles.crumbBar}>
+        <span className={styles.separator} aria-hidden="true" />
         {inPhase &&
           (editingMap ? (
             <IconButton

@@ -28,36 +28,50 @@ type SharedProps = {
   summary?: ReactNode;
 };
 
-type DisclosureHeaderProps = SharedProps & {
-  header?: 'disclosure';
-  tooltip?: ReactNode;
-  isExpanded?: boolean;
-  onExpandedChange?: (isExpanded: boolean) => void;
-  isDisabled?: boolean;
-  // Before the title, inside the toggle: an Icon, a number.
-  leading?: ReactNode;
-  // Next to the toggle rather than in it, such as an IconButton that opens a
-  // Menu.
-  actions?: ReactNode;
-  // Marks the card the person is working on: selected border, tinted header.
-  isHighlighted?: boolean;
-  children?: ReactNode;
-  'data-cy'?: string;
+// One line under the header that stays when the card is closed: an
+// InlineStatus about the card, such as a run that stopped.
+type NoticeProps = {
+  notice?: ReactNode;
 };
 
-type ButtonHeaderProps = SharedProps & {
-  header: 'button';
-  tooltip?: ReactNode;
-  actionIcon: IconName;
-  // Danger colours only the icon (Figma Action card, Tone=Danger).
-  tone?: 'danger';
-  onPress?: (e: PressEvent) => void;
-  'data-cy'?: string;
-  isDisabled?: boolean;
-  // Looks disabled but stays focusable, and its tooltip says how to enable it.
-  disabledReason?: ReactNode;
-  isPending?: boolean;
-};
+type DisclosureHeaderProps = SharedProps &
+  NoticeProps & {
+    header?: 'disclosure';
+    tooltip?: ReactNode;
+    isExpanded?: boolean;
+    onExpandedChange?: (isExpanded: boolean) => void;
+    isDisabled?: boolean;
+    // The summary stays while the card is expanded, e.g. a count of the
+    // items the card lists.
+    keepSummary?: boolean;
+    // Before the title, inside the toggle: an Icon, a number.
+    leading?: ReactNode;
+    // Next to the toggle rather than in it, such as an IconButton that opens a
+    // Menu.
+    actions?: ReactNode;
+    // Marks the card the person is working on: selected border, tinted header.
+    isHighlighted?: boolean;
+    children?: ReactNode;
+    'data-cy'?: string;
+  };
+
+type ButtonHeaderProps = SharedProps &
+  NoticeProps & {
+    header: 'button';
+    tooltip?: ReactNode;
+    actionIcon: IconName;
+    // Danger colours only the icon (Figma Action card, Tone=Danger).
+    tone?: 'danger';
+    onPress?: (e: PressEvent) => void;
+    'data-cy'?: string;
+    isDisabled?: boolean;
+    // Looks disabled but stays focusable, and its tooltip says how to enable it.
+    disabledReason?: ReactNode;
+    isPending?: boolean;
+    // A narrow card shows its summary whole, beside a short title: e.g. a
+    // count with a check. Otherwise it is cut past 96 px.
+    wholeSummary?: boolean;
+  };
 
 type MenuHeaderProps = SharedProps & {
   header: 'menu';
@@ -111,7 +125,9 @@ const DisclosureCard = ({
   onExpandedChange,
   children,
   isDisabled = false,
+  keepSummary = false,
   tooltip,
+  notice,
   leading,
   actions,
   isHighlighted = false,
@@ -138,6 +154,7 @@ const DisclosureCard = ({
       isExpanded={isExpanded}
       onExpandedChange={onExpandedChange}
       isDisabled={isDisabled}
+      data-keep-summary={keepSummary || undefined}
       data-highlighted={isHighlighted || undefined}
       data-cy={dataCy}
     >
@@ -149,6 +166,7 @@ const DisclosureCard = ({
       ) : (
         heading
       )}
+      {notice && <div className={styles.notice}>{notice}</div>}
       <DisclosurePanel className={styles.panel}>
         <div className={styles.panelContent}>
           <InCardContext.Provider value>{children}</InCardContext.Provider>
@@ -165,7 +183,9 @@ const ButtonCard = ({
   isDisabled = false,
   disabledReason,
   isPending = false,
+  wholeSummary = false,
   tooltip,
+  notice,
   'data-cy': dataCy,
   ...content
 }: ButtonHeaderProps) => {
@@ -192,12 +212,14 @@ const ButtonCard = ({
     <div
       className={styles.card}
       data-disabled={isDisabled || hasReason || undefined}
+      data-whole-summary={wholeSummary || undefined}
     >
       {tooltipContent ? (
         <Tooltip content={tooltipContent}>{trigger}</Tooltip>
       ) : (
         trigger
       )}
+      {notice && <div className={styles.notice}>{notice}</div>}
     </div>
   );
 };

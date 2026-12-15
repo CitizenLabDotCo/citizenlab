@@ -1,0 +1,145 @@
+import React from 'react';
+
+import InlineStatus from 'design-system/InlineStatus';
+import NewTagField from 'design-system/NewTagField';
+import TagFilterRow from 'design-system/TagFilterRow';
+
+import { IInputTopicData } from 'api/input_topics/types';
+
+import useLocalize from 'hooks/useLocalize';
+
+import { useIntl } from 'utils/cl-intl';
+
+import { ManagerFilters, SetFilters } from '../useManagerParams';
+import { toggled } from '../utils';
+
+import styles from './AutoTag.module.css';
+import messages from './messages';
+import TagRowMenu from './TagRowMenu';
+import useAddTag from './useAddTag';
+import { PendingDelete } from './usePendingTagDelete';
+
+interface Props {
+  projectId: string;
+  // The project's tags.
+  topics: IInputTopicData[];
+  // Inputs of the phase per tag.
+  counts: Record<string, number> | undefined;
+  total: number | undefined;
+  inputTerm: string;
+  filters: ManagerFilters;
+  setFilters: SetFilters;
+  // What "Add the N ideas to this tag" adds: the ticked rows, else the list.
+  addCount: number;
+  onAddInputs: (tag: { id: string; label: string }) => void;
+  onEdit: (tag: IInputTopicData) => void;
+  onDelete: (tag: PendingDelete) => void;
+  pendingDelete: PendingDelete | null;
+  onUndoDelete: () => void;
+}
+
+/**
+ * The project's tags in the open Tags card: the phase's inputs by tag, most
+ * used first. A row filters the list by it, in step with the Tags filter.
+ */
+const TagList = ({
+  projectId,
+  topics,
+  counts,
+  total,
+  inputTerm,
+  filters,
+  setFilters,
+  addCount,
+  onAddInputs,
+  onEdit,
+  onDelete,
+  pendingDelete,
+  onUndoDelete,
+}: Props) => {
+  const { formatMessage } = useIntl();
+  const localize = useLocalize();
+  const newTag = useAddTag(projectId);
+
+  const selected = filters.topics;
+  const countOf = (tag: IInputTopicData) => counts?.[tag.id] ?? 0;
+  const sorted = [...topics].sort((a, b) => countOf(b) - countOf(a));
+  const largest = Math.max(1, ...sorted.map(countOf));
+
+  const showTag = (id: string, isCurrent: boolean) =>
+    setFilters({ topics: isCurrent ? [] : [id] });
+
+  return (
+    <>
+      <div
+        className={styles.tagRows}
+        role="group"
+        aria-label={formatMessage(messages.tagsList)}
+      >
+        <TagFilterRow
+          label={formatMessage(messages.allInputsRow, { inputTerm })}
+          count={total ?? 0}
+          isCurrent={selected.length === 0}
+          onPress={() => setFilters({ topics: [] })}
+        />
+        {sorted.map((tag) => {
+          const name = localize(tag.attributes.full_title_multiloc);
+
+          if (pendingDelete?.id === tag.id) {
+            return (
+              <div key={tag.id} className={styles.deletedRow}>
+                <InlineStatus
+                  message={formatMessage(messages.tagDeleted, { tag: name })}
+                  action={{
+                    label: formatMessage(messages.undo),
+                    onPress: onUndoDelete,
+                  }}
+                />
+              </div>
+            );
+          }
+
+          const isSelected = selected.includes(tag.id);
+          const isCurrent = isSelected && selected.length === 1;
+          return (
+            <TagFilterRow
+              key={tag.id}
+              label={name}
+              count={countOf(tag)}
+              share={countOf(tag) / largest}
+              isCurrent={isCurrent}
+              onPress={() => showTag(tag.id, isCurrent)}
+              filterCheck={{
+                isSelected,
+                label: formatMessage(messages.addTagToFilter, { tag: name }),
+                onChange: () =>
+                  setFilters({ topics: toggled(selected, tag.id) }),
+              }}
+              actions={
+                <TagRowMenu
+                  inputTerm={inputTerm}
+                  addInputs={{
+                    count: addCount,
+                    onAdd: () => onAddInputs({ id: tag.id, label: name }),
+                  }}
+                  onRename={() => onEdit(tag)}
+                  onDelete={() => onDelete({ id: tag.id, name })}
+                />
+              }
+            />
+          );
+        })}
+      </div>
+      <NewTagField
+        label={formatMessage(messages.addTag)}
+        value={newTag.name}
+        onChange={newTag.setName}
+        onAdd={newTag.add}
+        errorMessage={newTag.error}
+        isPending={newTag.isPending}
+      />
+    </>
+  );
+};
+
+export default TagList;

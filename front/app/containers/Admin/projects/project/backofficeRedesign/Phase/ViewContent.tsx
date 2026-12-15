@@ -66,6 +66,7 @@ const isPhaseEmpty = (
       'voting',
       'common_ground',
       'volunteering',
+      'native_survey',
     ].includes(attributes.participation_method)
   ) {
     return false;

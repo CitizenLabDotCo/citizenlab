@@ -120,6 +120,12 @@ class Phase < ApplicationRecord
 
   validate :validate_reviewed_setup_cards
 
+  # The channels a manager turns on or off per phase. Online and phone are
+  # always on: the platform, and responses a manager types in.
+  CHANNELS = %w[paper spreadsheet email whatsapp audio sms].freeze
+
+  validate :validate_channels
+
   validates :project, presence: true
   validates :title_multiloc, presence: true, multiloc: { presence: true }
   validates :description_multiloc, multiloc: { presence: false, html: true }
@@ -385,7 +391,15 @@ class Phase < ApplicationRecord
     prescreening_mode
   end
 
+  def channel_enabled?(channel)
+    CHANNELS.exclude?(channel) || channels.include?(channel)
+  end
+
   private
+
+  def validate_channels
+    errors.add(:channels, :invalid) unless channels.is_a?(Array) && (channels - CHANNELS).empty?
+  end
 
   def validate_reviewed_setup_cards
     unless reviewed_setup_cards.is_a?(Array) && (reviewed_setup_cards - SETUP_REVIEW_CARDS).empty?

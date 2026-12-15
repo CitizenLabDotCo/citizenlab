@@ -1,0 +1,35 @@
+/* The action follows the message on the same line and drops under it only
+   when the line is too narrow for both. */
+.inlineStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--gv-space-12);
+  row-gap: var(--gv-space-2);
+  min-width: 0;
+}
+
+.message {
+  composes: ui from '../typography.module.css';
+  margin: 0;
+  min-width: 0;
+  color: var(--gv-text-secondary);
+}
+
+/* A text action: link colour, no fill or border. */
+.action {
+  composes: uiStrong from '../typography.module.css';
+  composes: ringOutside from '../focus.module.css';
+  border-radius: var(--gv-radius-4);
+  color: var(--gv-text-link);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.action[data-hovered] {
+  text-decoration: underline;
+}
+
+.action[data-pressed] {
+  color: var(--gv-text-link-pressed);
+}

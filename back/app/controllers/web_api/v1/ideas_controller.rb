@@ -2,6 +2,7 @@
 
 class WebApi::V1::IdeasController < ApplicationController
   include BlockingProfanity
+  include StaffDataFacets
 
   SIMILARITIES_LIMIT = 5
 
@@ -19,7 +20,7 @@ class WebApi::V1::IdeasController < ApplicationController
     ideas = ideas.includes(
       :idea_images,
       :idea_trending_info,
-      :input_topics,
+      :input_topics, :spam_check,
       :idea_status,
       :manual_votes_last_updated_by,
       {
@@ -315,6 +316,20 @@ class WebApi::V1::IdeasController < ApplicationController
     end
   end
 
+  # All or nothing: when one input can't be found or deleted, none are deleted.
+  def bulk_destroy
+    ids = Array(params.require(:ids)).uniq
+    inputs = Idea.where(id: ids).to_a
+    raise ActiveRecord::RecordNotFound if inputs.size < ids.size
+
+    inputs.each { |input| authorize input, :destroy? }
+
+    destroyed = ActiveRecord::Base.transaction { inputs.map(&:destroy!) }
+    destroyed.each { |input| sidefx.after_destroy(input, current_user) }
+
+    head :ok
+  end
+
   def similar_ideas
     require_feature! 'input_iq'
 
@@ -358,8 +373,9 @@ class WebApi::V1::IdeasController < ApplicationController
 
   private
 
+  # Only the index and its filter counts list survey responses, and only on request.
   def find_ideas(scope: policy_scope(Idea).submitted_or_published, finder_params: params)
-    IdeasFinder.new(finder_params, scope:, current_user:).find_records
+    IdeasFinder.new(finder_params, scope:, current_user:, survey_responses: action_name.in?(%w[index filter_counts]) && params[:survey_responses].to_s == 'true').find_records
   end
 
   # Each facet with the request parameter it answers, as a key or a nested key path.
@@ -367,7 +383,8 @@ class WebApi::V1::IdeasController < ApplicationController
     [
       [Facets::Column.new(:idea_status_id), :idea_status],
       [Facets::IdeaInputTopic.new, :input_topics],
-      *answer_facets
+      *answer_facets,
+      *staff_data_facets
     ]
   end
 
@@ -777,4 +794,5 @@ class WebApi::V1::IdeasController < ApplicationController
 end
 
 WebApi::V1::IdeasController.prepend(IdeaAssignment::Patches::WebApi::V1::IdeasController)
+WebApi::V1::IdeasController.prepend(Analysis::Patches::WebApi::V1::IdeasController)
 WebApi::V1::IdeasController.include(AggressiveCaching::Patches::WebApi::V1::IdeasController)

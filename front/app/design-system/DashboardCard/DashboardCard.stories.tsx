@@ -41,7 +41,7 @@ export const WithIconAndActions: Story = {
   render: () => (
     <DashboardCard
       title="What are people saying?"
-      icon="sparkles-16"
+      icon="sparkle-16"
       actions={
         <IconButton
           icon="download-16"

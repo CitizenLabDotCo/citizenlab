@@ -6,9 +6,11 @@ import { Multiloc } from 'typings';
 import ideaOfficialFeedbackKeys from 'api/idea_official_feedback/keys';
 import { addIdeaOfficialFeedback } from 'api/idea_official_feedback/useAddIdeaOfficialFeedback';
 import ideasKeys from 'api/ideas/keys';
-import { IIdea, IIdeaData, IIdeaUpdate } from 'api/ideas/types';
-import { deleteIdea, invalidateAfterIdeaDelete } from 'api/ideas/useDeleteIdea';
-import { invalidateAfterIdeaUpdate, updateIdea } from 'api/ideas/useUpdateIdea';
+import { IIdeaData, IIdeaUpdate } from 'api/ideas/types';
+import {
+  deleteIdeas,
+  invalidateAfterIdeaDelete,
+} from 'api/ideas/useDeleteIdea';
 import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
 
 import tracks from 'components/admin/PostManager/tracks';
@@ -21,6 +23,7 @@ import { inGroupsOf } from 'utils/helperUtils';
 import messages from '../messages';
 import { phaseIds, topicIds } from '../utils';
 
+import updateIdeas from './updateIdeas';
 import { BatchFeedback } from './useBatchFeedback';
 
 // A selection can span every page, too many requests to send at once.
@@ -71,27 +74,14 @@ const useBatchActions = ({
       message: formatMessage(message, { failed, total }),
     });
 
-  // The requests go out without their mutation hooks, so the cache refreshes
-  // once for the whole batch rather than after every input.
   const updateEach = async (
     targets: IIdeaData[],
     attribute: BatchAttribute,
     requestBody: (idea: IIdeaData) => IIdeaUpdate,
     copy: Copy
   ) => {
-    const updated: IIdea[] = [];
     onFeedback({ state: 'busy', message: copy.busy });
-
-    for (const group of inGroupsOf(targets, GROUP_SIZE)) {
-      const results = await Promise.allSettled(
-        group.map((idea) =>
-          updateIdea({ id: idea.id, requestBody: requestBody(idea) })
-        )
-      );
-      results.forEach((result) => {
-        if (result.status === 'fulfilled') updated.push(result.value);
-      });
-    }
+    const updated = await updateIdeas(queryClient, targets, requestBody);
 
     if (updated.length < targets.length) {
       reportFailure(
@@ -104,7 +94,6 @@ const useBatchActions = ({
     }
     if (updated.length === 0) return;
 
-    invalidateAfterIdeaUpdate(queryClient, updated);
     onUpdated?.(
       updated.map((idea) => idea.data),
       attribute
@@ -314,31 +303,21 @@ const useBatchActions = ({
       }),
     });
 
-    const deletedIds: string[] = [];
+    const ids = ideas.map((idea) => idea.id);
+    let deletedIds: string[] = [];
 
-    for (const group of inGroupsOf(ideas, GROUP_SIZE)) {
-      const results = await Promise.allSettled(
-        group.map((idea) => deleteIdea(idea.id))
-      );
-      results.forEach((result, index) => {
-        if (result.status === 'fulfilled') deletedIds.push(group[index].id);
-      });
-    }
-
-    if (deletedIds.length < ideas.length) {
-      reportFailure(
-        messages.batchDeleteFailed,
-        ideas.length - deletedIds.length,
-        ideas.length
-      );
-    } else {
+    try {
+      await deleteIdeas(ids);
+      deletedIds = ids;
       onFeedback({
         state: 'done',
         message: formatMessage(messages.batchDeletedDone, {
           inputTerm,
-          count: deletedIds.length,
+          count: ids.length,
         }),
       });
+    } catch {
+      reportFailure(messages.batchDeleteFailed, ids.length, ids.length);
     }
 
     invalidateAfterIdeaDelete(queryClient, deletedIds);

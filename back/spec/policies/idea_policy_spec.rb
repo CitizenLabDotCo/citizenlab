@@ -162,6 +162,7 @@ describe IdeaPolicy do
         is_expected.to permit(:by_slug)
         is_expected.to permit(:create)
         is_expected.to permit(:update)
+        is_expected.not_to permit(:update_answers)
         expect(editing_idea_disabled_reason).to be_nil
         is_expected.to permit(:destroy)
         is_expected.to permit(:index_xlsx)
@@ -366,6 +367,10 @@ describe IdeaPolicy do
         is_expected.not_to permit(:show)
         is_expected.not_to permit(:by_slug)
         is_expected.not_to permit(:update)
+        is_expected.not_to permit(:update_answers)
+        is_expected.not_to permit(:answer_edits)
+        is_expected.not_to permit(:create_manual_response)
+        is_expected.not_to permit(:dismiss_spam)
         is_expected.not_to permit(:destroy)
         is_expected.not_to permit(:index_xlsx)
 
@@ -381,6 +386,10 @@ describe IdeaPolicy do
         is_expected.not_to     permit(:by_slug)
         is_expected.not_to permit(:create)
         is_expected.not_to permit(:update)
+        is_expected.not_to permit(:update_answers)
+        is_expected.not_to permit(:answer_edits)
+        is_expected.not_to permit(:create_manual_response)
+        is_expected.not_to permit(:dismiss_spam)
         is_expected.not_to permit(:destroy)
         is_expected.not_to permit(:index_xlsx)
 
@@ -395,6 +404,10 @@ describe IdeaPolicy do
         is_expected.to permit(:show)
         is_expected.to permit(:by_slug)
         is_expected.not_to permit(:update)
+        is_expected.not_to permit(:update_answers)
+        is_expected.not_to permit(:answer_edits)
+        is_expected.not_to permit(:create_manual_response)
+        is_expected.not_to permit(:dismiss_spam)
         is_expected.not_to permit(:destroy)
         is_expected.not_to permit(:index_xlsx)
 
@@ -432,6 +445,10 @@ describe IdeaPolicy do
         is_expected.to permit(:by_slug)
         is_expected.to permit(:create)
         is_expected.not_to permit(:update)
+        is_expected.to permit(:update_answers)
+        is_expected.to permit(:answer_edits)
+        is_expected.to permit(:create_manual_response)
+        is_expected.to permit(:dismiss_spam)
         is_expected.to permit(:destroy)
         is_expected.to permit(:index_xlsx)
 
@@ -444,6 +461,10 @@ describe IdeaPolicy do
         is_expected.to permit(:show)
         is_expected.to permit(:create)
         is_expected.not_to permit(:update)
+        is_expected.to permit(:update_answers)
+        is_expected.to permit(:answer_edits)
+        is_expected.to permit(:create_manual_response)
+        is_expected.to permit(:dismiss_spam)
         is_expected.to permit(:destroy)
         is_expected.to permit(:index_xlsx)
 
@@ -456,6 +477,10 @@ describe IdeaPolicy do
         is_expected.not_to permit(:show)
         is_expected.not_to permit(:create)
         is_expected.not_to permit(:update)
+        is_expected.not_to permit(:update_answers)
+        is_expected.not_to permit(:answer_edits)
+        is_expected.not_to permit(:create_manual_response)
+        is_expected.not_to permit(:dismiss_spam)
         is_expected.not_to permit(:destroy)
         is_expected.to permit(:index_xlsx)
 
@@ -498,6 +523,28 @@ describe IdeaPolicy do
 
       it_behaves_like 'moderator on native survey response outside their scope'
     end
+
+    context 'when the response was typed in from paper' do
+      let(:idea) { create(:native_survey_response, project: project, channel: 'paper') }
+      let(:user) { create(:admin) }
+
+      it do
+        is_expected.to permit(:update_answers)
+        is_expected.to permit(:answer_edits)
+      end
+    end
+  end
+
+  context 'on a community monitor survey response' do
+    let(:user) { create(:admin) }
+    let(:idea) do
+      create(:idea_status_proposed)
+      project = create(:community_monitor_project)
+      create(:native_survey_response, project: project, creation_phase: project.phases.first)
+    end
+
+    it { is_expected.not_to permit(:update_answers) }
+    it { is_expected.not_to permit(:create_manual_response) }
   end
 
   context 'on a draft native survey response' do
@@ -512,6 +559,12 @@ describe IdeaPolicy do
         creation_phase: phase,
         author: user
       )
+    end
+
+    context 'for an admin' do
+      let(:user) { create(:admin) }
+
+      it { is_expected.not_to permit(:update_answers) }
     end
 
     context 'for a visitor when posting requires sign-in' do

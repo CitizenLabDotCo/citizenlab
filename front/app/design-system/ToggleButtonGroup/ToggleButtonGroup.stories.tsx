@@ -31,7 +31,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-const Example = ({ label, ids }: { label: string; ids: string[] }) => {
+const Example = ({
+  label,
+  ids,
+  shape,
+}: {
+  label: string;
+  ids: string[];
+  shape?: 'square';
+}) => {
   const [selectedKeys, setSelectedKeys] = useState<Set<Key>>(new Set([ids[0]]));
 
   return (
@@ -39,6 +47,7 @@ const Example = ({ label, ids }: { label: string; ids: string[] }) => {
       aria-label={label}
       selectedKeys={selectedKeys}
       onSelectionChange={setSelectedKeys}
+      shape={shape}
     >
       {ids.map((id) => (
         <ToggleButton key={id} id={id}>
@@ -54,6 +63,7 @@ export const AllVariants: Story = {
     <div style={{ display: 'grid', gap: 16, justifyItems: 'start' }}>
       <Example label="Layout" ids={['Nested', 'Flat']} />
       <Example label="Option" ids={['One', 'Two', 'Three']} />
+      <Example label="View" ids={['List', 'Map']} shape="square" />
     </div>
   ),
 };

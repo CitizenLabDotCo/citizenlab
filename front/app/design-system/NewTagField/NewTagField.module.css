@@ -1,0 +1,10 @@
+.form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gv-space-8);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+}

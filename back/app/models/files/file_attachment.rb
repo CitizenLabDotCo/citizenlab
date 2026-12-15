@@ -49,25 +49,33 @@ module Files
 
     scope :ordered, -> { order(:position) }
 
-    after_destroy :destroy_orphaned_idea_file
+    after_destroy :destroy_orphaned_file
 
     private
 
-    # Files uploaded by end users (currently, files attached to ideas) are automatically
-    # deleted if their last attachment is removed (in theory, there should only be one
-    # such attachment). This is to maintain the expected behavior that when an idea is
-    # deleted or a file is detached from an idea, the file is also removed from our
-    # storage.
-    def destroy_orphaned_idea_file
-      return unless attachable_type == 'Idea'
+    # Files uploaded by end users (files attached to ideas) and the private files a
+    # manager sends with a question are automatically deleted if their last attachment is
+    # removed (in theory, there should only be one such attachment). This is to maintain
+    # the expected behavior that when an idea or a question is deleted, or a file is
+    # detached from an idea, the file is also removed from our storage.
+    def destroy_orphaned_file
+      return unless attachable_type == 'Idea' || private_question_file?
       return if file.being_destroyed? || file.attachments.reload.present?
 
       file.destroy!
     end
 
+    # A file a manager sends with a question in a chat of the input manager belongs to
+    # no project, so the project's other managers don't see it. Only the manager who
+    # asks the question can attach it.
+    def private_question_file?
+      attachable_type == 'Analysis::Question' && file.files_projects.empty?
+    end
+
     # Prevent files from being attached to resources in other projects.
     def validate_file_belongs_to_project
       return unless file.present? && attachable.present?
+      return if private_question_file? && attachable.chat && file.uploader_id == attachable.chat.user_id
       return unless attachable_type.in?(%w[
         Project
         Phase

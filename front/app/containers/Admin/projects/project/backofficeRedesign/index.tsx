@@ -36,6 +36,7 @@ import ProjectSetupPanel from './ProjectSetupPanel';
 import ProjectTimeline from './ProjectTimeline';
 import styles from './ProjectWorkspace.module.css';
 import InsightsSkeleton from './WorkspaceSkeleton/InsightsSkeleton';
+import listsInputs from './WorkspaceSkeleton/listsInputs';
 import ManageSkeleton from './WorkspaceSkeleton/ManageSkeleton';
 import PhasePanelSkeleton from './WorkspaceSkeleton/PhasePanelSkeleton';
 import StageSkeleton from './WorkspaceSkeleton/StageSkeleton';
@@ -219,7 +220,12 @@ const ProjectWorkspace = ({
   const viewSkeleton = showPanels ? (
     <StageSkeleton />
   ) : activeView === 'manage' ? (
-    <ManageSkeleton />
+    <ManageSkeleton
+      listsInputs={listsInputs(
+        pathname,
+        phase?.attributes.participation_method
+      )}
+    />
   ) : activeView === 'insights' ? (
     <InsightsSkeleton />
   ) : undefined;

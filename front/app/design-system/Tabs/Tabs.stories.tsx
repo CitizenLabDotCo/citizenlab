@@ -19,13 +19,13 @@ type Story = StoryObj<typeof meta>;
 
 const tabs = ['General', 'Access', 'Notifications', 'Emails'];
 
-const TabsDemo = () => {
+const TabsDemo = ({ size }: { size?: 'small' }) => {
   const [selectedKey, setSelectedKey] = useState<Key>('General');
 
   return (
     <div style={{ width: 560 }}>
       <Tabs selectedKey={selectedKey} onSelectionChange={setSelectedKey}>
-        <TabList aria-label="Settings">
+        <TabList aria-label="Settings" size={size}>
           {tabs.map((tab) => (
             <Tab key={tab} id={tab}>
               {tab}
@@ -44,6 +44,10 @@ const TabsDemo = () => {
 
 export const Default: Story = {
   render: () => <TabsDemo />,
+};
+
+export const Small: Story = {
+  render: () => <TabsDemo size="small" />,
 };
 
 export const WithActions: Story = {

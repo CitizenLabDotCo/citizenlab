@@ -27,7 +27,10 @@ interface Props {
   projectId: string;
   phaseId: string;
   formType: FormType;
-  pdfImportSupported: boolean;
+  // Off when the method takes no scans, or the phase's paper form or
+  // spreadsheet channel is off.
+  showScans: boolean;
+  showSpreadsheet: boolean;
 }
 
 // The library's Import paper form body: scans, then a spreadsheet.
@@ -35,7 +38,8 @@ const PaperFormImport = ({
   projectId,
   phaseId,
   formType,
-  pdfImportSupported,
+  showScans,
+  showSpreadsheet,
 }: Props) => {
   const { formatMessage } = useIntl();
   const { inputTerm: phaseInputTerm } = useInputTermLabels();
@@ -64,7 +68,7 @@ const PaperFormImport = ({
 
   return (
     <div className={styles.paperImport}>
-      {pdfImportSupported && (
+      {showScans && (
         <Text variant="ui" tone="secondary">
           <FormattedMessage
             {...managerMessages.noOfflineForm}
@@ -88,7 +92,7 @@ const PaperFormImport = ({
       {/* Figma Import paper form: one setting card per way in, each with an
           import button. */}
       <div className={styles.importCards}>
-        {pdfImportSupported && (
+        {showScans && (
           <Disclosure
             header="static"
             title={formatMessage(managerMessages.paperForms)}
@@ -111,33 +115,35 @@ const PaperFormImport = ({
             }
           />
         )}
-        <Disclosure
-          header="static"
-          title={formatMessage(messages.spreadsheet)}
-          description={formatMessage(managerMessages.spreadsheetDescription, {
-            inputTerm,
-          })}
-          actions={
-            <>
-              <IconButton
-                icon="download-16"
-                aria-label={formatMessage(
-                  managerMessages.downloadExcelTemplate
-                )}
-                onPress={() => downloadExcelTemplate(phaseId)}
-                disabledReason={importerUpsell}
-              />
-              <IconButton
-                icon="upload-16"
-                aria-label={formatMessage(messages.importFile)}
-                href={importerPath}
-                disabledReason={importerUpsell}
-              />
-            </>
-          }
-        />
+        {showSpreadsheet && (
+          <Disclosure
+            header="static"
+            title={formatMessage(messages.spreadsheet)}
+            description={formatMessage(managerMessages.spreadsheetDescription, {
+              inputTerm,
+            })}
+            actions={
+              <>
+                <IconButton
+                  icon="download-16"
+                  aria-label={formatMessage(
+                    managerMessages.downloadExcelTemplate
+                  )}
+                  onPress={() => downloadExcelTemplate(phaseId)}
+                  disabledReason={importerUpsell}
+                />
+                <IconButton
+                  icon="upload-16"
+                  aria-label={formatMessage(messages.importFile)}
+                  href={importerPath}
+                  disabledReason={importerUpsell}
+                />
+              </>
+            }
+          />
+        )}
       </div>
-      {pdfImportSupported && (
+      {showScans && (
         <PDFExportModal
           open={exportOpened}
           formType={formType}

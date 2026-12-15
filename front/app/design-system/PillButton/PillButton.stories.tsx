@@ -18,7 +18,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: (args) => (
     <MenuTrigger>
-      <PillButton isPending={args.isPending}>{args.children}</PillButton>
+      <PillButton isPending={args.isPending} size={args.size}>
+        {args.children}
+      </PillButton>
       <Menu aria-label="Status">
         <MenuItem id="proposed">Proposed</MenuItem>
         <MenuItem id="review">Under review</MenuItem>
@@ -32,4 +34,10 @@ export const Default: Story = {
 export const Pending: Story = {
   ...Default,
   args: { isPending: true },
+};
+
+// A side panel's property rows.
+export const Size22: Story = {
+  ...Default,
+  args: { size: 22 },
 };

@@ -29,6 +29,9 @@ module BulkImportIdeas
   class IdeaImportFile < ApplicationRecord
     self.table_name = 'idea_import_files'
 
+    # The channel of the inputs imported from a file of each type.
+    CHANNELS_BY_IMPORT_TYPE = { 'pdf' => 'paper', 'xlsx' => 'spreadsheet' }.freeze
+
     attr_accessor :filename
 
     mount_base64_file_uploader :file, IdeaImportFileUploader
@@ -40,6 +43,10 @@ module BulkImportIdeas
 
     validates :name, presence: true
     validates :file, presence: true, unless: proc { Current.loading_tenant_template }
+
+    def channel
+      CHANNELS_BY_IMPORT_TYPE.fetch(import_type, 'online')
+    end
 
     # Hack to enable files to be opened on test
     def file_content_url

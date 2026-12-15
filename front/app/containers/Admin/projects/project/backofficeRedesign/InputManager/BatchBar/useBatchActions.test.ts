@@ -16,6 +16,9 @@ jest.mock('@tanstack/react-query', () => ({
   ...jest.requireActual('@tanstack/react-query'),
   useQueryClient: () => ({ invalidateQueries: mockInvalidate }),
 }));
+// The bin and the input term read the phases, which these tests don't need.
+jest.mock('api/phases/usePhase', () => () => ({ data: undefined }));
+jest.mock('api/phases/usePhases', () => () => ({ data: undefined }));
 
 const idea = (id: string): IIdeaData => ({ ...ideaData[0], id });
 

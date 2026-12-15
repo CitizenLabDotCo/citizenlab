@@ -20,3 +20,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const Vertical: Story = {
+  args: { orientation: 'vertical' },
+  decorators: [
+    (Story) => (
+      <div style={{ display: 'flex', alignItems: 'center', height: 32 }}>
+        <Story />
+      </div>
+    ),
+  ],
+};

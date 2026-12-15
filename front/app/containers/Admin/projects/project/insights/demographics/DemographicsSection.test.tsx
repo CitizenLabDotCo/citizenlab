@@ -17,6 +17,9 @@ jest.mock('api/phase_insights/usePhaseInsights', () => ({
 
 const mockPhaseInsights = usePhaseInsights as jest.Mock;
 
+let mockRedesigned = false;
+jest.mock('hooks/useProjectBackofficeRedesign', () => () => mockRedesigned);
+
 const mockInsights = (participants: number | null) =>
   mockPhaseInsights.mockReturnValue({
     data: {
@@ -37,6 +40,10 @@ const buildPhase = (participation_method: ParticipationMethod): IPhaseData => ({
 });
 
 describe('DemographicsSection', () => {
+  afterEach(() => {
+    mockRedesigned = false;
+  });
+
   it('shows the section for a phase with participants', () => {
     mockInsights(30);
     render(<DemographicsSection phase={buildPhase('ideation')} />);
@@ -64,5 +71,23 @@ describe('DemographicsSection', () => {
     render(<DemographicsSection phase={buildPhase('document_annotation')} />);
 
     expect(screen.getByText('Loading demographics...')).toBeInTheDocument();
+  });
+
+  it('says so when the phase asks no demographic question', () => {
+    mockRedesigned = true;
+    mockInsights(30);
+    const phase = buildPhase('ideation');
+    render(
+      <DemographicsSection
+        phase={{
+          ...phase,
+          attributes: { ...phase.attributes, user_data_collection: 'all_data' },
+        }}
+      />
+    );
+
+    expect(
+      screen.getByText('No demographic questions were asked in this project.')
+    ).toBeInTheDocument();
   });
 });

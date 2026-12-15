@@ -72,9 +72,16 @@ const usePhaseViews = (phase: IPhaseData | undefined): PhaseView[] => {
 
   if (!phase) return [];
 
-  const landingTabs = getTabs(phase, featureFlags, formatMessage)
-    .map((tab) => tab.url)
-    .filter(isLandingTab);
+  // Only the redesign lists survey responses, on the ideas route, so the tabs
+  // it shares with the legacy back office don't include it.
+  const responsesTab: PhaseLandingTab[] =
+    phase.attributes.participation_method === 'native_survey' ? ['ideas'] : [];
+  const landingTabs = [
+    ...getTabs(phase, featureFlags, formatMessage)
+      .map((tab) => tab.url)
+      .filter(isLandingTab),
+    ...responsesTab,
+  ];
 
   return VIEW_LABELS.flatMap(({ key, label }) => {
     const tab = landingTabs.find((url) => VIEW_BY_TAB[url] === key);

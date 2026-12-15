@@ -1,0 +1,54 @@
+/* 24 high, radius 6, padding 0 4, no fill until hovered. */
+.chip {
+  composes: ui from '../typography.module.css';
+  composes: ringOutside from '../focus.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gv-space-6);
+  max-width: 100%;
+  min-width: 0;
+  height: var(--gv-size-24);
+  padding: 0 var(--gv-space-4);
+  border-radius: var(--gv-radius-6);
+  color: var(--gv-text-tertiary);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--gv-motion-duration-fast)
+      var(--gv-motion-easing-standard),
+    color var(--gv-motion-duration-fast) var(--gv-motion-easing-standard);
+}
+
+.chip[data-hovered],
+.chip[data-pressed] {
+  background: var(--gv-surface-hovered);
+  color: var(--gv-text-primary);
+}
+
+.icon {
+  flex: none;
+  color: var(--gv-icon-secondary);
+}
+
+.value {
+  flex: none;
+}
+
+/* A long phase name gives way first. */
+.phase {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--gv-text-tertiary);
+}
+
+.chevron {
+  flex: none;
+  color: var(--gv-icon-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+}

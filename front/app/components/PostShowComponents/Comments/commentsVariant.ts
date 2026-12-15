@@ -32,11 +32,13 @@ export const defaultCommentFormFrame = css<{ variant: CommentsVariant }>`
 `;
 
 // MentionsTextArea takes its text style as props. In the panel it uses the
-// design-system UI text style; line height stays a pixel value because the
-// text area computes its minimum height from it.
+// design-system Small text style on an 18 px line, so one line with its
+// padding is 36 high; line height stays a pixel value because the text area
+// computes its minimum height from it.
 export const panelTextAreaStyle = {
   color: 'var(--gv-text-primary)',
-  fontSize: 'var(--gv-font-size-13)',
+  fontSize: 'var(--gv-font-size-12)',
   fontWeight: 'var(--gv-font-weight-regular)',
-  lineHeight: '20px',
+  lineHeight: '18px',
+  padding: '9px 11px',
 };

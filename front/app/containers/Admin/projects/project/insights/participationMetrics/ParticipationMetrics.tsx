@@ -25,6 +25,7 @@ import { useWordSection } from '../word/useWordSection';
 import MethodMetrics from './MethodMetrics';
 import MetricCard from './MetricCard';
 import styles from './MetricCard.module.css';
+import TileRow from './TileRow';
 
 interface Props {
   phase: IPhaseData;
@@ -195,13 +196,15 @@ const ParticipationMetrics = ({ phase }: Props) => {
 
   if (isLoading && redesigned && !isPdfRenderMode) {
     return (
-      <Box display="flex" gap="10px" aria-busy="true">
-        {[0, 1, 2, 3, 4].map((column) => (
-          <div key={column} className={styles.panelMetric}>
-            <Skeleton shape="block" height={102} />
-          </div>
-        ))}
-      </Box>
+      <div className={styles.tilesFrame} aria-busy="true">
+        <div className={styles.tiles}>
+          {[0, 1, 2, 3, 4, 5].map((column) => (
+            <div key={column} className={styles.panelMetric}>
+              <Skeleton shape="block" height={88} />
+            </div>
+          ))}
+        </div>
+      </div>
     );
   }
 
@@ -240,13 +243,7 @@ const ParticipationMetrics = ({ phase }: Props) => {
           {formatMessage(projectMessages.konveioParticipationDataNotice)}
         </Warning>
       )}
-      <Box
-        display="flex"
-        flexWrap="wrap"
-        gap={detailed && !methodTileCountsParticipants ? '10px' : '16px'}
-        w="100%"
-        className={methodTileCountsParticipants ? styles.fourTiles : undefined}
-      >
+      <TileRow isDetailed={detailed}>
         <MetricCard
           label={formatMessage(messages.visitors)}
           value={metrics.visitors}
@@ -314,7 +311,7 @@ const ParticipationMetrics = ({ phase }: Props) => {
             }
           />
         )}
-      </Box>
+      </TileRow>
     </Box>
   );
 };

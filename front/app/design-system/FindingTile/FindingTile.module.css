@@ -1,0 +1,48 @@
+/* Fills its grid cell, so tiles in a row are as high as the highest. */
+.findingTile {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Hairline border/subtle, radius 8, padding 12 44 12 12: the end keeps room
+   for the assistant's button. 44 has no spacing token: 28 + 16. */
+.finding {
+  composes: ringInside from '../focus.module.css';
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+  width: 100%;
+  height: 100%;
+  padding: var(--gv-space-12) calc(var(--gv-size-28) + var(--gv-space-16))
+    var(--gv-space-12) var(--gv-space-12);
+  border: var(--gv-border-width-1) solid var(--gv-border-subtle);
+  border-radius: var(--gv-radius-8);
+  background: var(--gv-surface-panel);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--gv-motion-duration-fast)
+    var(--gv-motion-easing-standard);
+}
+
+.finding[data-hovered] {
+  background: var(--gv-surface-hovered);
+}
+
+.sentence {
+  composes: ui from '../typography.module.css';
+  color: var(--gv-text-primary);
+}
+
+.basis {
+  composes: small from '../typography.module.css';
+  color: var(--gv-text-secondary);
+}
+
+/* 8 from the top and the end, inside the hairline. */
+.summarize {
+  position: absolute;
+  top: calc(var(--gv-space-8) + var(--gv-border-width-1));
+  right: calc(var(--gv-space-8) + var(--gv-border-width-1));
+}

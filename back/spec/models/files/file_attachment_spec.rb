@@ -96,6 +96,38 @@ RSpec.describe Files::FileAttachment do
           expect(attachment).to be_valid
         end
       end
+
+      context 'when a manager sends a file of no project with a question in their chat' do
+        let(:chat) { create(:analysis_chat) }
+        let(:question) { create(:analysis_question, chat:) }
+
+        it 'is valid for a file the manager uploaded' do
+          file = create(:global_file, uploader: chat.user)
+          expect(build(:file_attachment, attachable: question, file:)).to be_valid
+        end
+
+        it 'is invalid for a file someone else uploaded' do
+          file = create(:global_file, uploader: create(:admin))
+          expect(build(:file_attachment, attachable: question, file:)).not_to be_valid
+        end
+
+        it 'is invalid for a question outside a chat' do
+          file = create(:global_file, uploader: chat.user)
+          expect(build(:file_attachment, attachable: create(:analysis_question), file:)).not_to be_valid
+        end
+      end
+    end
+  end
+
+  context 'when attaching a file of no project to a question' do
+    it 'destroys the file when the attachment is destroyed' do
+      chat = create(:analysis_chat)
+      file = create(:global_file, uploader: chat.user)
+      attachment = create(:file_attachment, attachable: create(:analysis_question, chat:), file:)
+
+      attachment.destroy!
+
+      expect { file.reload }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 

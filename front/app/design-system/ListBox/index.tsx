@@ -10,6 +10,7 @@ import {
 } from '../disabledReason/reasonKeys';
 
 import styles from './ListBox.module.css';
+import { ListBoxVariant, ListBoxVariantContext } from './variant';
 import '../tokens.css';
 
 export { default as ListBoxOption } from './ListBoxOption';
@@ -27,6 +28,7 @@ type ListBoxProps<T extends object> = {
   selectedKeys?: Selection;
   onSelectionChange?: (keys: Selection) => void;
   disabledKeys?: Iterable<Key>;
+  variant?: ListBoxVariant;
 };
 
 // Inside Select and ComboBox it takes its selection from them; on its own (the tag picker)
@@ -40,6 +42,7 @@ const ListBox = <T extends object>({
   selectedKeys,
   onSelectionChange,
   disabledKeys,
+  variant = 'default',
 }: ListBoxProps<T>) => {
   // Without its own selectionMode the selection belongs to a Select or ComboBox.
   const ownsSelection = selectionMode !== undefined;
@@ -61,21 +64,27 @@ const ListBox = <T extends object>({
 
   return (
     <ReasonKeysContext.Provider value={reasonKeys}>
-      <AriaListBox
-        items={items}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledBy}
-        selectionMode={selectionMode}
-        selectedKeys={ownsSelection ? currentKeys : undefined}
-        onSelectionChange={ownsSelection ? handleSelectionChange : undefined}
-        disabledKeys={disabledKeys}
-        // Escape closes the picker around a list with its own selection; it
-        // never clears what was picked.
-        escapeKeyBehavior={ownsSelection ? 'none' : undefined}
-        className={styles.listBox}
-      >
-        {children}
-      </AriaListBox>
+      <ListBoxVariantContext.Provider value={variant}>
+        <AriaListBox
+          items={items}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          selectionMode={selectionMode}
+          selectedKeys={ownsSelection ? currentKeys : undefined}
+          onSelectionChange={ownsSelection ? handleSelectionChange : undefined}
+          disabledKeys={disabledKeys}
+          // Escape closes the picker around a list with its own selection; it
+          // never clears what was picked.
+          escapeKeyBehavior={ownsSelection ? 'none' : undefined}
+          className={
+            variant === 'nav'
+              ? `${styles.listBox} ${styles.nav}`
+              : styles.listBox
+          }
+        >
+          {children}
+        </AriaListBox>
+      </ListBoxVariantContext.Provider>
     </ReasonKeysContext.Provider>
   );
 };

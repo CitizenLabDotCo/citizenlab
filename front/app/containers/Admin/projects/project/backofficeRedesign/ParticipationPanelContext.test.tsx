@@ -34,6 +34,7 @@ jest.mock(
   })
 );
 
+let mockInPhase = false;
 jest.mock('api/projects/useProjectById', () => () => ({
   data: {
     data: { attributes: { publication_status: mockPublicationStatus } },
@@ -41,13 +42,14 @@ jest.mock('api/projects/useProjectById', () => () => ({
 }));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <ParticipationPanelProvider projectId="project-1">
+  <ParticipationPanelProvider projectId="project-1" inPhase={mockInPhase}>
     {children}
   </ParticipationPanelProvider>
 );
 
 beforeEach(() => {
   window.innerWidth = COLLAPSED_MAX_WIDTH + 1;
+  mockInPhase = false;
   mockPublicationStatus = 'draft';
 });
 
@@ -79,6 +81,12 @@ it('starts open when the project only has spotlight surveys', () => {
 it('starts open when the project has a timeline phase', () => {
   mockPhases = [phase('on_timeline')];
   expect(renderPanel().collapsed).toBe(false);
+});
+
+it('starts collapsed in a phase, at any width', () => {
+  mockPhases = [phase('on_timeline')];
+  mockInPhase = true;
+  expect(renderPanel().collapsed).toBe(true);
 });
 
 it('starts collapsed in a window up to 1440 px wide', () => {

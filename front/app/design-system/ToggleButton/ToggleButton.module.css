@@ -48,3 +48,20 @@
 .toggleButton[data-pressed] {
   background: var(--gv-surface-muted-hovered);
 }
+
+/* In a square group: 26 high, radius 4, the selected one filled grey. */
+.square {
+  height: var(--gv-size-26);
+  padding: 0 var(--gv-space-10);
+  border-radius: var(--gv-radius-4);
+  color: var(--gv-text-tertiary);
+}
+
+.square[data-selected] {
+  background: var(--gv-surface-control-subtle);
+  font-weight: var(--gv-font-weight-regular);
+}
+
+.square[data-selected]::before {
+  border-color: transparent;
+}

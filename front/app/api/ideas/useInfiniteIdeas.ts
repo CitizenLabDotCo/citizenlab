@@ -9,7 +9,9 @@ import { IIdeas, IIdeaQueryParameters, IdeasKeys } from './types';
 
 const defaultPageSize = 12;
 
-const fetchInfiniteIdeas = (queryParameters: IIdeaQueryParameters) =>
+const fetchInfiniteIdeas = (
+  queryParameters: IIdeaQueryParameters<string | string[]>
+) =>
   fetcher<IIdeas>({
     path: `/ideas`,
     action: 'get',
@@ -20,7 +22,9 @@ const fetchInfiniteIdeas = (queryParameters: IIdeaQueryParameters) =>
     },
   });
 
-const useInfiniteIdeas = (queryParams: IIdeaQueryParameters) => {
+const useInfiniteIdeas = (
+  queryParams: IIdeaQueryParameters<string | string[]>
+) => {
   return useInfiniteQuery<
     IIdeas,
     CLErrors,

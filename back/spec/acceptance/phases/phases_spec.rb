@@ -550,6 +550,7 @@ resource 'Phases' do
       parameter :logic_ids, 'Array of page or option ids to filter the results by logic', required: false
       parameter :year, 'First month to include in the survey results', required: false
       parameter :quarter, 'Last month to include in the survey results', required: false
+      parameter :filters, 'The ideas index parameters the input manager lists the responses with, to count only those responses', required: false
 
       let(:project) { create(:project_with_active_native_survey_phase) }
       let(:active_phase) { project.phases.first }
@@ -625,6 +626,30 @@ resource 'Phases' do
             }
           }
         )
+      end
+
+      context 'with the input manager filters' do
+        let(:filters) { { channels: ['paper'] } }
+
+        before { survey_response2.update!(channel: 'paper') }
+
+        example 'Get the survey results of the responses the input manager lists' do
+          do_request
+          expect(status).to eq 200
+
+          expect(response_data.dig(:attributes, :totalSubmissions)).to eq 1
+          expect(response_data.dig(:attributes, :results, 0, :answers)).to eq [
+            { answer: 'cat', count: 1 },
+            { answer: 'dog', count: 0 },
+            { answer: nil, count: 0 }
+          ]
+        end
+
+        example 'Count only responses of the phase, whatever phase the filters name', document: false do
+          do_request(filters: { channels: ['paper'], phase: SecureRandom.uuid, transitive: 'true' })
+
+          expect(response_data.dig(:attributes, :totalSubmissions)).to eq 1
+        end
       end
     end
 

@@ -1,7 +1,7 @@
 /* The panel look of the official feedback (variant 'panel'). */
 
 .feed {
-  margin-bottom: var(--gv-space-8);
+  margin-bottom: var(--gv-space-10);
 }
 
 .loadMore {
@@ -13,11 +13,11 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--gv-space-8);
-  margin-bottom: var(--gv-space-8);
-  padding: var(--gv-space-12);
+  gap: var(--gv-space-4);
+  margin-bottom: var(--gv-space-10);
+  padding: var(--gv-space-10) var(--gv-space-12);
   border-radius: var(--gv-radius-8);
-  background: var(--gv-surface-sunken);
+  background: var(--gv-surface-panel-subtle);
   color: var(--gv-text-primary);
   white-space: pre-line;
 }
@@ -61,12 +61,16 @@
   background: var(--gv-surface-sunken);
 }
 
-/* "Official update · The project team" above the text. */
+/* "Official update · The project team" above the text, Small on a 20 line. */
 .postHead {
   composes: small from '../../../design-system/typography.module.css';
   margin: 0;
   padding-right: var(--gv-space-28);
   color: var(--gv-text-secondary);
+}
+
+.postHead.postHead {
+  line-height: var(--gv-font-line-height-20);
 }
 
 .formActions {

@@ -33,3 +33,27 @@ export const DisabledWithReason: Story = {
     </div>
   ),
 };
+
+// A list of options that are each on or off, such as the channels a phase
+// takes inputs from: an icon before the label, on in selection blue.
+export const WithIconInList: Story = {
+  render: () => (
+    <div style={{ width: 260, display: 'flex', flexDirection: 'column' }}>
+      <PopoverSwitchRow
+        icon="file-text-14"
+        tone="selection"
+        isSelected
+        description="Download the form, then import the scans"
+      >
+        Paper form
+      </PopoverSwitchRow>
+      <PopoverSwitchRow
+        icon="mail-14"
+        tone="selection"
+        description="Add emails to To review"
+      >
+        Email
+      </PopoverSwitchRow>
+    </div>
+  ),
+};

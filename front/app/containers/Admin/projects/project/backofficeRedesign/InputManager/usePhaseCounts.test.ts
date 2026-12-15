@@ -17,7 +17,8 @@ jest.mock(
         'feedback_needed',
         'official_feedback',
         'content_warnings',
-        'imported',
+        'published_after',
+        'commented_after',
       ].find((key) => key in parameters) ?? 'all';
     return name === mockFailing
       ? { data: undefined, isError: true, refetch: mockRefetch }
@@ -51,11 +52,14 @@ describe('usePhaseCounts', () => {
     expect(mockRefetch).toHaveBeenCalledTimes(1);
   });
 
-  it('does not fail on the optional warnings count', () => {
-    mockFailing = 'content_warnings';
-    const { result } = renderHook(() => usePhaseCounts(scope));
+  it.each(['content_warnings', 'published_after', 'commented_after'])(
+    'does not fail on the optional %s count',
+    (name) => {
+      mockFailing = name;
+      const { result } = renderHook(() => usePhaseCounts(scope));
 
-    expect(result.current.failed).toBe(false);
-    expect(result.current.counts?.total).toBe(2);
-  });
+      expect(result.current.failed).toBe(false);
+      expect(result.current.counts?.total).toBe(2);
+    }
+  );
 });

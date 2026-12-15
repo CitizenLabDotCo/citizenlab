@@ -1,0 +1,21 @@
+.form,
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+/* A fieldset, so a sent update locks both fields at once. */
+.fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.locked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gv-space-12);
+}

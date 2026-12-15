@@ -243,7 +243,7 @@ const ParentCommentForm = ({
   return (
     <Box
       display="flex"
-      gap={isPanel ? 'var(--gv-space-12)' : undefined}
+      gap={isPanel ? 'var(--gv-space-10)' : undefined}
       className={className || ''}
       my="12px"
     >

@@ -72,6 +72,11 @@ module Files
   # [+other+]
   #   A catch-all category for files that don't fit into the specific categories above.
   #
+  # [+ai_question+]
+  #   A file a manager uploads to send with a question to AI in the input manager. It
+  #   belongs to no project and only the LLM reads it (see
+  #   Analysis::PhaseQuestionFilesController).
+  #
   class File < ApplicationRecord
     include PgSearch::Model
 
@@ -84,7 +89,8 @@ module Files
       info_sheet: 'info_sheet',
       policy: 'policy',
       report: 'report',
-      other: 'other'
+      other: 'other',
+      ai_question: 'ai_question'
     }, default: :other, validate: true
 
     belongs_to :uploader, class_name: 'User', optional: true

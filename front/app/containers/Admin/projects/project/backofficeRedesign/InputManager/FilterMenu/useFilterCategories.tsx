@@ -12,31 +12,38 @@ import postManagerMessages from 'components/admin/PostManager/messages';
 import useAssigneeOptions from 'components/admin/PostManager/useAssigneeOptions';
 
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
-import { getFullName } from 'utils/textUtils';
+import { capitalize, getFullName } from 'utils/textUtils';
 
 import messages from '../messages';
 import { Option } from '../OptionList';
+import useAutoTagOptions from '../useAutoTagOptions';
 import {
   ALL_PHASES,
   isReplyFilter,
-  isSourceFilter,
   ManagerFilters,
+  SetFilters,
 } from '../useManagerParams';
 import { PhaseCounts } from '../usePhaseCounts';
 import usePickerOptions from '../usePickerOptions';
 import { toggled } from '../utils';
 
+import useAutoTagsCategory from './useAutoTagsCategory';
+import useChannelCategory from './useChannelCategory';
+import useFlagsCategory from './useFlagsCategory';
+
 export type FilterCategoryKey =
   | 'phase'
-  | 'source'
+  | 'channel'
   | 'status'
   | 'assignee'
   | 'tags'
+  | 'autoTags'
   | 'reply'
+  | 'recent'
   | 'signedUp'
   | 'cause'
   | 'agreement'
-  | 'contentWarnings';
+  | 'flags';
 
 export interface FilterCategory {
   key: FilterCategoryKey;
@@ -45,6 +52,18 @@ export interface FilterCategory {
   options: Option[];
   selected: string[];
   multiple: boolean;
+  /** A filter that is only on or off: its chip shows just its label. */
+  isToggle?: boolean;
+  /** Says why there are no options, in grey. */
+  emptyLabel?: string;
+  /** A field above the options that narrows them. */
+  search?: { label: string; placeholder: string };
+  /** After the line in the Filter menu, with the less used filters. */
+  isSecondary?: boolean;
+  /** Set elsewhere, such as from the Tags card: only its chip shows. */
+  inMenu?: false;
+  /** Greys the filter out in the menu, without its options; says why. */
+  disabledReason?: string;
   isActive: boolean;
   toggle: (value: string) => void;
   clear: () => void;
@@ -55,7 +74,7 @@ interface Props {
   projectId: string;
   phase: IPhaseData;
   filters: ManagerFilters;
-  setFilters: (changes: Partial<ManagerFilters>) => void;
+  setFilters: SetFilters;
   counts: PhaseCounts | undefined;
 }
 
@@ -76,6 +95,24 @@ const useFilterCategories = ({
   );
   const assigneeOptions = useAssigneeOptions(projectId, getFullName);
   const prescreening = usePrescreeningStatusFilter(type);
+  const channelCategory = useChannelCategory({
+    selected: filters.channels,
+    onChange: (channels) => setFilters({ channels }),
+    counts: counts?.byChannel,
+  });
+  const autoTagOptions = useAutoTagOptions(phase.id);
+  const autoTagsCategory = useAutoTagsCategory({
+    options: autoTagOptions,
+    selected: filters.autoTags,
+    onChange: (autoTags) => setFilters({ autoTags }),
+    counts: counts?.byAutoTag,
+  });
+  const flagsCategory = useFlagsCategory({
+    filters,
+    setFilters,
+    contentWarningsCount: counts?.contentWarnings,
+    likelySpamCount: counts?.likelySpam,
+  });
 
   const statusOptions: Option[] = statuses.map((status) => {
     const isPrescreening = status.attributes.code === 'prescreening';
@@ -83,7 +120,7 @@ const useFilterCategories = ({
 
     return {
       value: status.id,
-      label: localize(status.attributes.title_multiloc),
+      label: capitalize(localize(status.attributes.title_multiloc)),
       color: status.attributes.color,
       count: counts?.byStatus[status.id] ?? 0,
       disabled,
@@ -98,35 +135,11 @@ const useFilterCategories = ({
   });
 
   const categories: FilterCategory[] = [
-    {
-      key: 'source',
-      label: formatMessage(messages.filterSource),
-      icon: 'download-16',
-      options: [
-        {
-          value: 'online',
-          label: formatMessage(messages.sourceOnline),
-          count: counts?.online,
-        },
-        {
-          value: 'imported',
-          label: formatMessage(messages.sourceImported),
-          count: counts?.imported,
-        },
-      ],
-      selected: filters.source ? [filters.source] : [],
-      multiple: false,
-      isActive: !!filters.source,
-      toggle: (value) => {
-        if (!isSourceFilter(value)) return;
-        setFilters({ source: value === filters.source ? undefined : value });
-      },
-      clear: () => setFilters({ source: undefined }),
-    },
+    channelCategory,
     {
       key: 'status',
       label: formatMessage(messages.filterStatus),
-      icon: 'status-16',
+      icon: 'circle-check-16',
       options: statusOptions,
       selected: filters.statuses,
       multiple: true,
@@ -167,7 +180,7 @@ const useFilterCategories = ({
     {
       key: 'reply',
       label: formatMessage(messages.filterReply),
-      icon: 'message-square-16',
+      icon: 'message-square-text-16',
       options: [
         {
           value: 'awaiting',
@@ -189,21 +202,32 @@ const useFilterCategories = ({
       },
       clear: () => setFilters({ reply: undefined }),
     },
+    // In the menu, under Tags, beside the project's tags.
+    autoTagsCategory,
+    ...(flagsCategory ? [{ ...flagsCategory, isSecondary: true }] : []),
   ];
 
-  if (counts?.contentWarnings !== undefined || filters.contentWarnings) {
-    const label = formatMessage(messages.contentWarnings);
+  // Set by the New stats; only its chip shows.
+  if (filters.recent) {
+    const label =
+      filters.recent === 'ideas'
+        ? formatMessage(messages.newInputs, {
+            inputTerm: phase.attributes.input_term,
+          })
+        : formatMessage(messages.newComments);
 
     categories.push({
-      key: 'contentWarnings',
+      key: 'recent',
       label,
-      icon: 'info-16',
-      options: [{ value: 'flagged', label, count: counts?.contentWarnings }],
-      selected: filters.contentWarnings ? ['flagged'] : [],
+      icon: 'calendar-16',
+      inMenu: false,
+      options: [{ value: filters.recent, label }],
+      selected: [filters.recent],
       multiple: false,
-      isActive: !!filters.contentWarnings,
-      toggle: () => setFilters({ contentWarnings: !filters.contentWarnings }),
-      clear: () => setFilters({ contentWarnings: false }),
+      isToggle: true,
+      isActive: true,
+      toggle: () => setFilters({ recent: undefined }),
+      clear: () => setFilters({ recent: undefined }),
     });
   }
 
@@ -224,12 +248,13 @@ const useFilterCategories = ({
     selected: [filters.phase ?? ALL_PHASES],
     multiple: false,
     isActive: filters.phase !== phase.id,
+    isSecondary: true,
     toggle: (value) =>
       setFilters({ phase: value === ALL_PHASES ? undefined : value }),
     clear: () => setFilters({ phase: phase.id }),
   };
 
-  return [phaseCategory, ...categories];
+  return [...categories, phaseCategory];
 };
 
 export default useFilterCategories;

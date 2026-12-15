@@ -91,6 +91,44 @@ it('keeps a button header with a disabled reason focusable and inert', async () 
   expect(onPress).not.toHaveBeenCalled();
 });
 
+it('keeps its notice under the header while closed', () => {
+  render(
+    <Disclosure title="Auto-tag" notice={<p>14 ideas without tags</p>}>
+      <p>Tag rows</p>
+    </Disclosure>
+  );
+
+  expect(screen.getByText('14 ideas without tags')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Auto-tag' })).toHaveAttribute(
+    'aria-expanded',
+    'false'
+  );
+});
+
+it("keeps a button card's summary whole when asked", () => {
+  const { container } = render(
+    <>
+      <Disclosure
+        header="button"
+        title="Auto-tag"
+        actionIcon="sparkle-16"
+        summary="19 auto tags"
+        wholeSummary
+      />
+      <Disclosure
+        header="button"
+        title="Attachments"
+        actionIcon="plus-16"
+        summary="2 files"
+      />
+    </>
+  );
+
+  const cards = container.querySelectorAll('[data-whole-summary]');
+  expect(cards).toHaveLength(1);
+  expect(cards[0]).toHaveTextContent('19 auto tags');
+});
+
 it('keeps its actions out of the toggle and marks a highlighted card', async () => {
   const user = userEvent.setup();
   const onAction = jest.fn();

@@ -1,0 +1,5 @@
+.loadingMore {
+  display: flex;
+  justify-content: center;
+  padding: var(--gv-space-16) 0;
+}

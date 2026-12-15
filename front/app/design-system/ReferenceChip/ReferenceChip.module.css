@@ -1,0 +1,76 @@
+.wrapper {
+  display: inline;
+}
+
+/* 16 high, at least 16 wide, Small 12/16. */
+.chip {
+  composes: small from '../typography.module.css';
+  composes: ringOutside from '../focus.module.css';
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--gv-size-16);
+  height: var(--gv-size-16);
+  margin: 0;
+  padding: 0 var(--gv-space-4);
+  border: var(--gv-border-width-1) solid transparent;
+  border-radius: var(--gv-radius-4);
+  background: var(--gv-surface-muted-hovered);
+  color: var(--gv-text-on-muted);
+  vertical-align: 1px;
+}
+
+/* Current: the source on screen, and the look of a hovered chip. */
+.wrapper[data-current] .chip,
+.wrapper:not([data-deleted]) .chip[data-hovered] {
+  background: var(--gv-surface-inverse);
+  color: var(--gv-text-inverse);
+}
+
+/* Deleted: dashed border/default, text/tertiary. It never reacts. */
+.wrapper[data-deleted] .chip {
+  border-style: dashed;
+  border-color: var(--gv-border-default);
+  background: none;
+  color: var(--gv-text-tertiary);
+  cursor: default;
+}
+
+/* The card under the chip: 320 wide (no size token), the dropdown surface.
+   The quote rule's yellow has no token yet (token gap, as in the AI style). */
+.card {
+  --passage-mark: #f2d45c;
+  width: 320px;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  padding: var(--gv-space-12);
+}
+
+.title {
+  composes: uiStrong from '../typography.module.css';
+  margin: 0 0 var(--gv-space-2);
+  color: var(--gv-text-primary);
+}
+
+.meta {
+  composes: small from '../typography.module.css';
+  margin: 0 0 var(--gv-space-8);
+  color: var(--gv-text-tertiary);
+}
+
+/* The quoted words, with a yellow rule as in Tali's card. */
+.passage {
+  composes: ui from '../typography.module.css';
+  margin: 0 0 var(--gv-space-12);
+  padding-inline-start: var(--gv-space-8);
+  border-inline-start: var(--gv-border-width-2) solid var(--passage-mark);
+  color: var(--gv-text-secondary);
+}
+
+.cardActions {
+  display: flex;
+}

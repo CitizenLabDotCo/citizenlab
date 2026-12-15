@@ -5,10 +5,6 @@ export default defineMessages({
     id: 'app.designSystem.FilterBar.removeFilter',
     defaultMessage: 'Remove filter',
   },
-  addFilter: {
-    id: 'app.designSystem.FilterBar.addFilter',
-    defaultMessage: 'Add filter',
-  },
   clear: {
     id: 'app.designSystem.FilterBar.clear',
     defaultMessage: 'Clear',

@@ -66,5 +66,6 @@ const Switch = ({
 };
 
 export { SwitchTrack };
+export type { SwitchTone } from './SwitchTrack';
 
 export default Switch;

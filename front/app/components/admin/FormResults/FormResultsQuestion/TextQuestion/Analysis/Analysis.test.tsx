@@ -35,6 +35,12 @@ jest.mock('utils/router', () => ({
 // Stub the child so this test stays focused on the threshold / info-box logic.
 jest.mock('./AnalysisInsights', () => () => null);
 
+let mockRedesigned = false;
+jest.mock('hooks/useProjectBackofficeRedesign', () => () => mockRedesigned);
+jest.mock('components/admin/AskAiInManageLink', () => () => (
+  <a href="#manage">Ask AI and tag inputs in Manage</a>
+));
+
 const CUSTOM_FIELD_ID = 'cf1';
 const INFO_TEXT =
   /generated automatically once there are more than 10 responses/i;
@@ -74,6 +80,7 @@ const setInsights = (insights: IInsightData[]) =>
 describe('<Analysis /> auto-analysis threshold', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockRedesigned = false;
     setAnalyses([]);
     setInsights([]);
   });
@@ -124,5 +131,16 @@ describe('<Analysis /> auto-analysis threshold', () => {
 
     expect(screen.queryByText(INFO_TEXT)).not.toBeInTheDocument();
     expect(mockAddAnalysis).not.toHaveBeenCalled();
+  });
+
+  it('points to Manage instead of the AI analysis screen in the redesigned back office', () => {
+    mockRedesigned = true;
+
+    render(<Analysis customFieldId={CUSTOM_FIELD_ID} textResponsesCount={5} />);
+
+    expect(
+      screen.getByText('Ask AI and tag inputs in Manage')
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Open AI analysis')).not.toBeInTheDocument();
   });
 });

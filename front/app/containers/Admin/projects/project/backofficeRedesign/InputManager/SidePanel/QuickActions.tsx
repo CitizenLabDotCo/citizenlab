@@ -45,7 +45,7 @@ const QuickActions = ({ idea, onEdit, onDeleted }: Props) => {
       />
       <IconButton
         variant="bordered"
-        icon="eye-16"
+        icon="external-link-16"
         aria-label={formatMessage(messages.viewOnSite)}
         // A button cannot carry a typed route link, and this one opens a new tab.
         onPress={() =>

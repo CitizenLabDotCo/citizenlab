@@ -208,6 +208,7 @@ export interface IAppConfigurationSettings {
   hide_submission_removal_text?: AppConfigurationFeature;
   project_static_pages?: AppConfigurationFeature;
   project_backoffice_redesign?: AppConfigurationFeature;
+  input_review_queue?: AppConfigurationFeature;
   html_block_in_content_builder?: AppConfigurationFeature;
   configurable_dropdown?: AppConfigurationFeature;
   llm_reporting?: AppConfigurationFeature;

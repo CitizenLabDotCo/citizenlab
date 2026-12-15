@@ -10,6 +10,7 @@ module MultiTenancy
           allow_anonymous_participation
           available_views
           baskets_count
+          channels
           commenting_enabled
           description_multiloc
           draft_description_multiloc

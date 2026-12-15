@@ -6,7 +6,7 @@ import styles from './CommentRow.module.css';
 import '../tokens.css';
 
 type Props = {
-  // A 24 px muted Avatar.
+  // A 28 px muted Avatar.
   avatar: ReactNode;
   name: ReactNode;
   // When it was posted, e.g. "2 days ago".

@@ -422,6 +422,17 @@ resource 'Ideas' do
             expect(idea.creation_phase).to be_nil
           end
         end
+
+        describe 'when sending a channel' do
+          parameter :channel, 'Not accepted: inputs posted here came in online', scope: :idea
+
+          let(:channel) { 'paper' }
+
+          example_request 'An input posted here always came in online', document: false do
+            assert_status 201
+            expect(Idea.find(response_data[:id]).channel).to eq 'online'
+          end
+        end
       end
     end
 

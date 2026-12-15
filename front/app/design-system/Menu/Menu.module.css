@@ -8,6 +8,23 @@
   width: 264px;
 }
 
+/* A toolbar's menu of filters. */
+.popover.width220 {
+  width: 220px;
+}
+
+/* A list of records: one line per label and description. */
+.popover.width360 {
+  width: 360px;
+}
+
+.width360 .label,
+.width360 .description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* A submenu is navigation inside the menu: it fades in at once and leaves in the same frame. */
 .popover[data-trigger='SubmenuTrigger'][data-entering] {
   animation: submenu-fade var(--gv-motion-duration-instant)
@@ -21,6 +38,61 @@
 .menu {
   composes: collection from '../collection.module.css';
   padding: var(--gv-space-6);
+}
+
+/* With a search field: the field stays, eight rows of items scroll under it.
+   10 between the field and the first item. */
+.search {
+  padding: var(--gv-space-6) var(--gv-space-6) var(--gv-space-4);
+}
+
+.searchInput {
+  composes: ui from '../typography.module.css';
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--gv-size-32);
+  margin: 0;
+  padding: 0 var(--gv-space-8);
+  border: var(--gv-border-width-1) solid var(--gv-border-divider);
+  border-radius: var(--gv-radius-8);
+  background: var(--gv-surface-panel-subtle);
+  color: var(--gv-text-primary);
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: var(--gv-text-placeholder);
+  opacity: 1;
+}
+
+/* Typed into by keyboard: the field says so. Opened by the pointer, it stays
+   as drawn. */
+.searchInput[data-focus-visible] {
+  border-color: var(--gv-border-control-active);
+}
+
+.searchInput::-webkit-search-cancel-button,
+.searchInput::-webkit-search-decoration {
+  appearance: none;
+}
+
+.searchedMenu {
+  composes: menu;
+  max-height: calc(8 * var(--gv-size-32) + 2 * var(--gv-space-6));
+}
+
+/* One line per option, cut with "…". */
+.searchedMenu .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  composes: ui from '../typography.module.css';
+  margin: 0;
+  padding: var(--gv-space-6) var(--gv-space-8);
+  color: var(--gv-text-tertiary);
 }
 
 .item {

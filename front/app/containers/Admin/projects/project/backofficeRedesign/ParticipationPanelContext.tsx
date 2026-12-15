@@ -23,10 +23,16 @@ const ParticipationPanelContext = createContext<ParticipationPanel | null>(
 
 interface Props {
   projectId: string;
+  // A phase is open: its own panels need the room.
+  inPhase: boolean;
   children: ReactNode;
 }
 
-export const ParticipationPanelProvider = ({ projectId, children }: Props) => {
+export const ParticipationPanelProvider = ({
+  projectId,
+  inPhase,
+  children,
+}: Props) => {
   const { data: phases, isPlaceholderData } = usePhases(projectId, 'all');
   const { data: project } = useProjectById(projectId);
   const { windowWidth } = useWindowSize();
@@ -36,17 +42,19 @@ export const ParticipationPanelProvider = ({ projectId, children }: Props) => {
   }>();
   const chosen = choice?.projectId === projectId ? choice : undefined;
 
-  // Until the admin toggles it, the panel stays closed while the project has
-  // no methods, and opens on its own once the first one is added. Spotlight
-  // surveys count as methods: the panel lists them too. A live project opens
-  // it at any width, since admins then come to follow participation; other
-  // projects keep it closed in windows up to 1440 px wide.
+  // Until the admin toggles it, the panel stays closed in a phase and while
+  // the project has no methods, and opens on its own once the first one is
+  // added. Spotlight surveys count as methods: the panel lists them too. A
+  // live project opens it at any width, since admins then come to follow
+  // participation; other projects keep it closed in windows up to 1440 px
+  // wide.
   // Placeholder data still belongs to the previous project.
   const pending = !chosen && (isPlaceholderData || !phases || !project);
   const isLive = project?.data.attributes.publication_status === 'published';
   const collapsed = chosen
     ? chosen.collapsed
-    : phases?.data.length === 0 ||
+    : inPhase ||
+      phases?.data.length === 0 ||
       (!isLive && windowWidth <= COLLAPSED_MAX_WIDTH);
 
   return (
@@ -61,6 +69,15 @@ export const ParticipationPanelProvider = ({ projectId, children }: Props) => {
       {children}
     </ParticipationPanelContext.Provider>
   );
+};
+
+// Folds the timeline, so a view opening beside the list never makes a fourth
+// panel: Ask AI, an input's side panel or the review view.
+export const useFoldTimeline = () => {
+  const { collapsed, setCollapsed } = useParticipationPanel();
+  return () => {
+    if (!collapsed) setCollapsed(true);
+  };
 };
 
 export const useParticipationPanel = () => {

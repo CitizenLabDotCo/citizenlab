@@ -10,7 +10,7 @@ const meta = {
   title: 'Design system/Data display/CommentRow',
   component: CommentRow,
   args: {
-    avatar: <Avatar size={24} initials="N" tone="muted" />,
+    avatar: <Avatar size={28} initials="N" tone="muted" />,
     name: 'Nadia K.',
     time: 'Today',
     children: 'Not sure about this. The path is already crowded at weekends.',

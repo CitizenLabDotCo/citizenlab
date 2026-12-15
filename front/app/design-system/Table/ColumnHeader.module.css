@@ -53,6 +53,7 @@ span.trigger {
 
 .label {
   composes: small from '../typography.module.css';
+  line-height: var(--gv-font-line-height-18);
   overflow: hidden;
   color: var(--gv-text-secondary);
   text-overflow: ellipsis;

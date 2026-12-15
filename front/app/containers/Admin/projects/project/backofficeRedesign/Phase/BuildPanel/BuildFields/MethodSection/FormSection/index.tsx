@@ -1,7 +1,9 @@
 import React from 'react';
 
 import { InputTerm, ParticipationMethod } from 'api/phases/types';
+import usePhase from 'api/phases/usePhase';
 
+import { hasOfflineImport } from 'containers/Admin/projects/project/backofficeRedesign/InputManager/channels';
 import inputManagerMessages from 'containers/Admin/projects/project/backofficeRedesign/InputManager/messages';
 import OfflineFormsButton from 'containers/Admin/projects/project/backofficeRedesign/InputManager/SideColumn/OfflineFormsButton';
 import InputTagsCard from 'containers/Admin/projects/project/backofficeRedesign/InputTags/InputTagsCard';
@@ -39,6 +41,7 @@ const FormSection = ({
   formInSurveyOptions,
 }: Props) => {
   const { formatMessage } = useIntl();
+  const { data: phase } = usePhase(phaseId);
 
   const formEditor = getMethodConfig(participationMethod).formEditor;
 
@@ -72,24 +75,24 @@ const FormSection = ({
       )}
 
       {!survey && <InputTagsCard projectId={projectId} inputTerm={inputTerm} />}
+      {/* Managers tag a survey's responses with the project's tags. */}
+      {phaseId && participationMethod === 'native_survey' && (
+        <InputTagsCard projectId={projectId} inputTerm="response" />
+      )}
       {phaseId && !survey && (
         <DemographicsCard projectId={projectId} phaseId={phaseId} />
       )}
 
       {/* Survey responses aren't managed in Manage, so their offline forms
           stay here. */}
-      {phaseId && survey && (
+      {phase && survey && hasOfflineImport(phase.data) && (
         <PanelField
           label={formatMessage(inputManagerMessages.offlineCollection)}
           labelTooltip={
             <FormattedMessage {...messages.offlineCollectionTooltip} />
           }
         >
-          <OfflineFormsButton
-            projectId={projectId}
-            phaseId={phaseId}
-            participationMethod={participationMethod}
-          />
+          <OfflineFormsButton phase={phase.data} />
         </PanelField>
       )}
     </>

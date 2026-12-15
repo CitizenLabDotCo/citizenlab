@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { ReactNode, useState } from 'react';
 
 import Banner from 'design-system/Banner';
 import Tabs, { Tab, TabList } from 'design-system/Tabs';
@@ -25,6 +25,8 @@ interface Props {
   allowAnonymousParticipation?: boolean;
   showInternalComments: boolean;
   onUnauthenticatedCommentClick?: () => void;
+  // Content under the comment tabs, such as an AI summary of the comments.
+  panelHeader?: ReactNode;
 }
 
 // The comments of the back office's idea panel.
@@ -34,6 +36,7 @@ const PanelCommentsSection = ({
   allowAnonymousParticipation,
   showInternalComments,
   onUnauthenticatedCommentClick,
+  panelHeader,
 }: Props) => {
   const { formatMessage } = useIntl();
   const isInternalCommentingEnabled = useFeatureFlag({
@@ -71,7 +74,10 @@ const PanelCommentsSection = ({
             setSelectedTab(key === 'internal' ? 'internal' : 'public')
           }
         >
-          <TabList aria-label={formatMessage(messages.commentsTab)}>
+          <TabList
+            aria-label={formatMessage(messages.commentsTab)}
+            size="small"
+          >
             <Tab id="public" data-cy="e2e-comments-tab-public">
               {`${formatMessage(messages.commentsTab)} (${
                 idea.data.attributes.comments_count
@@ -83,6 +89,7 @@ const PanelCommentsSection = ({
               })`}
             </Tab>
           </TabList>
+          {panelHeader}
           {selectedTab === 'public' ? (
             publicComments
           ) : (

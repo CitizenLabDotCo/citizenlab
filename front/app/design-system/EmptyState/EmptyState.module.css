@@ -12,6 +12,13 @@
   padding: var(--gv-space-24) var(--gv-space-8);
 }
 
+.phase {
+  composes: body from '../typography.module.css';
+  /* 96 has no token. */
+  padding: calc(var(--gv-space-104) - var(--gv-space-8)) var(--gv-space-24);
+  color: var(--gv-text-secondary);
+}
+
 .card {
   composes: small from '../typography.module.css';
   min-height: 90px;

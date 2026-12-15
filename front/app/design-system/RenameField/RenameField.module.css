@@ -1,0 +1,24 @@
+/* 28 high, radius 6, hairline: the name in place, a field only while edited. */
+.field {
+  composes: ui from '../typography.module.css';
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: var(--gv-size-28);
+  margin: 0;
+  padding: 0 var(--gv-space-8);
+  border: var(--gv-border-width-1) solid var(--gv-border-control);
+  border-radius: var(--gv-radius-6);
+  background: var(--gv-surface-panel);
+  color: var(--gv-text-primary);
+  outline: none;
+}
+
+.field[data-hovered] {
+  border-color: var(--gv-border-control-hovered);
+}
+
+.field[data-focused] {
+  border-color: var(--gv-border-focused);
+}

@@ -25,6 +25,7 @@ type TableHeaderProps = {
 const TableHeader = ({ children, addColumn }: TableHeaderProps) => {
   const { formatMessage } = useIntl();
   const selectionLabels = useContext(SelectionLabelsContext);
+  const allSelected = selectionLabels?.allSelected;
 
   return (
     <AriaTableHeader className={styles.header}>
@@ -35,7 +36,12 @@ const TableHeader = ({ children, addColumn }: TableHeaderProps) => {
           minWidth={28}
           className={styles.selection}
         >
-          <Checkbox slot="selection" aria-label={selectionLabels.selectAll} />
+          <Checkbox
+            slot="selection"
+            aria-label={selectionLabels.selectAll}
+            isSelected={allSelected && allSelected === 'all'}
+            isIndeterminate={allSelected && allSelected === 'some'}
+          />
         </AriaColumn>
       )}
       {children}

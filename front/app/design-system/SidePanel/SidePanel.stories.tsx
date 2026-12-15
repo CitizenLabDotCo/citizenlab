@@ -60,3 +60,7 @@ const WithTriggerExample = (args: ComponentProps<typeof SidePanel>) => {
 export const WithTrigger: Story = {
   render: (args) => <WithTriggerExample {...args} />,
 };
+
+export const Floating: Story = {
+  args: { variant: 'floating', title: 'Collect ideas' },
+};

@@ -30,9 +30,9 @@ import useDeleteSurveyResults from 'api/survey_results/useDeleteSurveyResults';
 
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
+import { offlineImports } from 'containers/Admin/projects/project/backofficeRedesign/InputManager/channels';
 import PaperFormImport from 'containers/Admin/projects/project/backofficeRedesign/InputManager/SideColumn/PaperFormImport';
 import projectFilesMessages from 'containers/Admin/projects/project/files/components/messages';
-import { isPDFUploadSupported } from 'containers/Admin/projects/project/inputImporter/ReviewSection/utils';
 import useInputResponseExport from 'containers/Admin/projects/project/inputResponseExport/useInputResponseExport';
 
 import DeleteModal from 'components/admin/SurveyDeleteModal/SurveyDeleteModal';
@@ -104,6 +104,7 @@ const SurveyActions = ({ phase }: Props) => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDropdownOpened, setDropdownOpened] = useState(false);
   const [importOpened, setImportOpened] = useState(false);
+  const offlineImport = offlineImports(phase);
 
   if (!project || !submissionCount) {
     return null;
@@ -290,32 +291,31 @@ const SurveyActions = ({ phase }: Props) => {
           {isAnyDownloading && (
             <DsSpinner aria-label={formatMessage(messages.downloadInsights)} />
           )}
-          <Disclosure
-            header="button"
-            title={formatMessage(messages.aiAnalysis)}
-            actionIcon="sparkles-16"
-            onPress={goToAnalysis}
-            isPending={isAddLoading || isUpdateLoading}
-          />
-          {/* The same Paper forms / Spreadsheet window as Manage's import. */}
-          <Disclosure
-            header="button"
-            title={formatMessage(messages.importPaperForm)}
-            actionIcon="upload-16"
-            onPress={() => setImportOpened(true)}
-          />
-          <DsModal
-            isOpen={importOpened}
-            onOpenChange={setImportOpened}
-            title={formatMessage(messages.importPaperForm)}
-          >
-            <PaperFormImport
-              projectId={projectId}
-              phaseId={phaseId}
-              formType="survey"
-              pdfImportSupported={isPDFUploadSupported('native_survey')}
-            />
-          </DsModal>
+          {/* The same Paper forms / Spreadsheet window as Manage's import,
+              as far as the phase's paper form and spreadsheet channels are on. */}
+          {(offlineImport.scans || offlineImport.spreadsheet) && (
+            <>
+              <Disclosure
+                header="button"
+                title={formatMessage(messages.importPaperForm)}
+                actionIcon="upload-16"
+                onPress={() => setImportOpened(true)}
+              />
+              <DsModal
+                isOpen={importOpened}
+                onOpenChange={setImportOpened}
+                title={formatMessage(messages.importPaperForm)}
+              >
+                <PaperFormImport
+                  projectId={projectId}
+                  phaseId={phaseId}
+                  formType="survey"
+                  showScans={offlineImport.scans}
+                  showSpreadsheet={offlineImport.spreadsheet}
+                />
+              </DsModal>
+            </>
+          )}
           <MenuTrigger>
             <Disclosure
               header="button"

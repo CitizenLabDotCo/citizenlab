@@ -15,7 +15,7 @@ const PanelFormAvatar = ({ firstName }: Props) => {
 
   return (
     <span className={styles.formAvatar}>
-      <Avatar size={24} tone="muted" initials={initial} />
+      <Avatar size={28} tone="muted" initials={initial} />
     </span>
   );
 };

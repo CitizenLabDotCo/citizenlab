@@ -5,6 +5,7 @@ import {
   ToggleButtonGroup as AriaToggleButtonGroup,
 } from 'react-aria-components';
 
+import ShapeContext from './ShapeContext';
 import styles from './ToggleButtonGroup.module.css';
 import '../tokens.css';
 
@@ -14,6 +15,9 @@ type ToggleButtonGroupProps = {
   'aria-label': string;
   selectedKeys: Iterable<Key>;
   onSelectionChange: (keys: Set<Key>) => void;
+  // `square`: a white 32-high box with radius 6, as a list toolbar's view
+  // switch; the selected button is filled grey.
+  shape?: 'pill' | 'square';
 };
 
 const ToggleButtonGroup = ({
@@ -21,16 +25,19 @@ const ToggleButtonGroup = ({
   'aria-label': ariaLabel,
   selectedKeys,
   onSelectionChange,
+  shape = 'pill',
 }: ToggleButtonGroupProps) => (
   <AriaToggleButtonGroup
-    className={styles.group}
+    className={
+      shape === 'square' ? `${styles.group} ${styles.square}` : styles.group
+    }
     selectionMode="single"
     disallowEmptySelection
     selectedKeys={selectedKeys}
     onSelectionChange={onSelectionChange}
     aria-label={ariaLabel}
   >
-    {children}
+    <ShapeContext.Provider value={shape}>{children}</ShapeContext.Provider>
   </AriaToggleButtonGroup>
 );
 

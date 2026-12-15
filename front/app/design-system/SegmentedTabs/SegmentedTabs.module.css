@@ -11,7 +11,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  height: var(--gv-size-28);
+  /* 30: the track's 3 px padding makes it 36, as drawn. No size token. */
+  height: calc(var(--gv-size-28) + var(--gv-space-2));
   padding: 0 var(--gv-space-14);
   gap: var(--gv-space-6);
   border-radius: 5px;
@@ -44,6 +45,7 @@
   inset: 0;
   border-radius: inherit;
   background: var(--gv-surface-panel);
+  box-shadow: var(--gv-shadow-raised);
   transition-property: translate, width;
   transition-duration: var(--gv-motion-duration-medium);
   transition-timing-function: var(--gv-motion-easing-move);

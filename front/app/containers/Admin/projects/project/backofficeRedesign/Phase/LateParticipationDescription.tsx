@@ -53,7 +53,7 @@ const LateParticipationDescription = ({ phase, endAt }: Props) => {
     endDate: format(end, 'd MMMM yyyy', { locale: dateLocale }),
   });
 
-  // Surveys have no Manage tab, so there is nowhere to send the reader.
+  // Without a Manage view there is nowhere to send the reader.
   if (!manageView) {
     return (
       <FormattedMessage
@@ -88,7 +88,12 @@ const LateParticipationDescription = ({ phase, endAt }: Props) => {
   ) : (
     <FormattedMessage
       {...messages.insightsCoversInputsInManage}
-      values={{ dateRange, inputTerm, manageLink }}
+      values={{
+        dateRange,
+        // A survey's inputs are its responses, whatever its input term.
+        inputTerm: method === 'native_survey' ? 'response' : inputTerm,
+        manageLink,
+      }}
     />
   );
 };

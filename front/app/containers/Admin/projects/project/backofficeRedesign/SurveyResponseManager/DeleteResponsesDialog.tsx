@@ -1,0 +1,51 @@
+import React from 'react';
+
+import AlertDialog from 'design-system/AlertDialog';
+
+import { useIntl } from 'utils/cl-intl';
+
+import inputManagerMessages from '../InputManager/messages';
+
+import messages from './messages';
+
+interface Props {
+  count: number;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  onConfirm: () => void;
+}
+
+const DeleteResponsesDialog = ({
+  count,
+  isOpen,
+  onOpenChange,
+  onConfirm,
+}: Props) => {
+  const { formatMessage } = useIntl();
+
+  return (
+    <AlertDialog
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      title={
+        count === 1
+          ? formatMessage(inputManagerMessages.deleteTermTitle, {
+              inputTerm: 'response',
+            })
+          : formatMessage(inputManagerMessages.deleteTermsTitle3, {
+              inputTerm: 'response',
+              count,
+            })
+      }
+      confirmLabel={formatMessage(inputManagerMessages.delete)}
+      onConfirm={() => {
+        onConfirm();
+        onOpenChange(false);
+      }}
+    >
+      {formatMessage(messages.deleteResponsesExplanation, { count })}
+    </AlertDialog>
+  );
+};
+
+export default DeleteResponsesDialog;

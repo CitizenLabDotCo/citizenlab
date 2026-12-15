@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { ReactNode, useState } from 'react';
 
 import Disclosure from 'design-system/Disclosure';
 
@@ -10,7 +10,10 @@ import { ManagerType } from 'components/admin/PostManager';
 
 import { useIntl } from 'utils/cl-intl';
 
+import listInsightsMessages from '../../ListInsights/messages';
+import useListInsightsNavigation from '../../ListInsights/useListInsightsNavigation';
 import InputImporterModal from '../../Phase/BuildPanel/BuildFields/MethodSection/VotingOptionsSection/InputImporterModal';
+import ChannelsCard from '../Channels/ChannelsCard';
 import messages from '../messages';
 import { ManagerFilters, SetFilters } from '../useManagerParams';
 import { PhaseCounts } from '../usePhaseCounts';
@@ -19,7 +22,6 @@ import AutoShareResults from './AutoShareResults';
 import Card from './Card';
 import ExportRow from './ExportRow';
 import InputStats from './InputStats';
-import OfflineCollection from './OfflineCollection';
 import OfflineVotesModal from './OfflineVotesModal';
 import styles from './SideColumn.module.css';
 import 'design-system/tokens.css';
@@ -35,6 +37,10 @@ interface Props {
   selectedIds: string[];
   filters: ManagerFilters;
   setFilters: SetFilters;
+  // The Auto-tag card, where AI analysis is available.
+  autoTag?: ReactNode;
+  // The count of messages to review, under the other stats.
+  reviewStat?: ReactNode;
 }
 
 const SideColumn = ({
@@ -48,6 +54,8 @@ const SideColumn = ({
   selectedIds,
   filters,
   setFilters,
+  autoTag,
+  reviewStat,
 }: Props) => {
   const isVoting = phase.attributes.participation_method === 'voting';
   const { formatMessage } = useIntl();
@@ -59,6 +67,15 @@ const SideColumn = ({
   );
   const [offlineOpened, setOfflineOpened] = useState(false);
   const [importOpened, setImportOpened] = useState(false);
+  const { openInsights } = useListInsightsNavigation(phase);
+  const openInInsights = openInsights && (
+    <Disclosure
+      header="button"
+      title={formatMessage(listInsightsMessages.openInInsights)}
+      actionIcon="file-chart-column-16"
+      onPress={openInsights}
+    />
+  );
   const exports = (
     <ExportRow type={type} projectId={project.id} selectedIds={selectedIds} />
   );
@@ -74,6 +91,7 @@ const SideColumn = ({
         statuses={statuses}
         filters={filters}
         setFilters={setFilters}
+        extraRow={reviewStat}
       />
       {isVoting ? (
         <Card fillHeight={false}>
@@ -92,11 +110,15 @@ const SideColumn = ({
               actionIcon="upload-16"
               onPress={() => setImportOpened(true)}
             />
+            {openInInsights}
             {exports}
           </div>
         </Card>
       ) : (
-        <OfflineCollection phase={phase}>{exports}</OfflineCollection>
+        <Card fillHeight>
+          {autoTag}
+          <ChannelsCard phase={phase} />
+        </Card>
       )}
       {offlineOpened && (
         <OfflineVotesModal

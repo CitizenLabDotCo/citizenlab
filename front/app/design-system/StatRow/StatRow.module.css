@@ -42,7 +42,7 @@
 
 .valueRow {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--gv-space-6);
 }
 
@@ -50,6 +50,12 @@
   composes: stat from '../typography.module.css';
   flex-grow: 1;
   color: var(--gv-text-primary);
+}
+
+/* 28/28: the value's line is as high as its figures, so a row is 80. Two
+   classes, so it wins over the Stat text style's line height. */
+.valueRow .value {
+  line-height: 1;
 }
 
 .chevron {

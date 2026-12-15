@@ -38,6 +38,7 @@ const TagsProperty = ({ idea, type }: Props) => {
   const lastSave = useRef(0);
   const selected = pendingTagIds ?? topicIds(idea);
   const label = formatMessage(messages.filterTags);
+  const chips = tagOptions.filter((option) => selected.includes(option.value));
 
   const saveTags = (tagIds: string[]) => {
     const save = ++lastSave.current;
@@ -69,28 +70,31 @@ const TagsProperty = ({ idea, type }: Props) => {
         onRemove={handleRemove}
         className={styles.tagList}
       >
-        {tagOptions
-          .filter((option) => selected.includes(option.value))
-          .map((option) => (
-            <Tag key={option.value} id={option.value}>
-              {option.label}
-            </Tag>
-          ))}
+        {chips.map((option) => (
+          <Tag key={option.value} id={option.value} variant="outlined">
+            {option.label}
+          </Tag>
+        ))}
       </InlineTagGroup>
-      <DialogTrigger>
-        <TagAdd>{formatMessage(messages.addTag)}</TagAdd>
-        <TagPicker
-          aria-label={label}
-          items={tagOptions.map((option) => ({
-            id: option.value,
-            label: option.label,
-          }))}
-          selectedKeys={new Set(selected)}
-          onSelectionChange={handleSelectionChange}
-        >
-          {(tag) => <ListBoxOption id={tag.id}>{tag.label}</ListBoxOption>}
-        </TagPicker>
-      </DialogTrigger>
+      <span
+        className={styles.addTag}
+        data-after-tags={chips.length > 0 || undefined}
+      >
+        <DialogTrigger>
+          <TagAdd variant="link">{formatMessage(messages.addTag)}</TagAdd>
+          <TagPicker
+            aria-label={label}
+            items={tagOptions.map((option) => ({
+              id: option.value,
+              label: option.label,
+            }))}
+            selectedKeys={new Set(selected)}
+            onSelectionChange={handleSelectionChange}
+          >
+            {(tag) => <ListBoxOption id={tag.id}>{tag.label}</ListBoxOption>}
+          </TagPicker>
+        </DialogTrigger>
+      </span>
     </PropertyRow>
   );
 };

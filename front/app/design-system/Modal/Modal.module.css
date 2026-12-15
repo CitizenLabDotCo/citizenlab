@@ -162,3 +162,30 @@
       scale(var(--gv-motion-scale-in));
   }
 }
+
+/* Raised: the prototype's form dialog, lifted off the backdrop. */
+.raised {
+  max-height: min(640px, 80vh);
+  box-shadow: var(--gv-shadow-dialog);
+}
+
+.raisedHead {
+  border-bottom-color: var(--gv-border-row);
+}
+
+/* The 20 px close lines up with the title, 4 px into the head's padding. */
+.raisedHead > :last-child {
+  margin-inline-end: calc(-1 * var(--gv-space-4));
+}
+
+.raisedBody {
+  gap: var(--gv-space-12);
+  padding: var(--gv-space-8) var(--gv-space-24) var(--gv-space-24);
+}
+
+.raisedFooter {
+  gap: var(--gv-space-12);
+  padding: var(--gv-space-12) var(--gv-space-24);
+  border-top-color: var(--gv-border-row);
+  background: var(--gv-surface-panel-subtle);
+}

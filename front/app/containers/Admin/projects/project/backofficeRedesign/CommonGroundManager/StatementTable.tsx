@@ -35,7 +35,7 @@ interface Props {
   dimmed: boolean;
   currentPage: number;
   lastPage: number;
-  onSelectOnPage: (ideaIds: Set<string>) => void;
+  onSelectShown: (shownIds: string[], tickedIds: Set<string>) => void;
   /** How many statements match the current filters, on every page. */
   total: number | undefined;
   onSelectAll: () => void;
@@ -55,7 +55,7 @@ const StatementTable = ({
   dimmed,
   currentPage,
   lastPage,
-  onSelectOnPage,
+  onSelectShown,
   total,
   onSelectAll,
   onClearSelection,
@@ -94,9 +94,9 @@ const StatementTable = ({
         selection={{
           selectedKeys: pageIds.filter((id) => selectedIds.has(id)),
           onSelectionChange: headerSelectionHandler({
-            pageIds,
+            shownIds: pageIds,
             selectedIds,
-            onSelectOnPage,
+            onSelectShown,
             onSelectAll,
             onClearSelection,
           }),

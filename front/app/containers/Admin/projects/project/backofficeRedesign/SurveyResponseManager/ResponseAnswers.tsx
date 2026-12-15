@@ -1,0 +1,67 @@
+import React from 'react';
+
+import Text from 'design-system/Text';
+
+import { IFlatCustomField } from 'api/custom_fields/types';
+import { IIdeaData } from 'api/ideas/types';
+
+import useLocale from 'hooks/useLocale';
+import useLocalize from 'hooks/useLocalize';
+
+import { useIntl } from 'utils/cl-intl';
+import { timeAgo } from 'utils/dateUtils';
+
+import { answerText, followUpText } from './answers';
+import messages from './messages';
+import styles from './SurveyResponseManager.module.css';
+import useAnswerLabels from './useAnswerLabels';
+import useRespondentName from './useRespondentName';
+
+interface Props {
+  response: IIdeaData;
+  questions: IFlatCustomField[];
+}
+
+const ResponseAnswers = ({ response, questions }: Props) => {
+  const { formatMessage } = useIntl();
+  const localize = useLocalize();
+  const locale = useLocale();
+  const labels = useAnswerLabels();
+  const respondent = useRespondentName(response);
+  const { published_at } = response.attributes;
+
+  return (
+    <div className={styles.response}>
+      <div className={styles.byline}>
+        <Text as="span" variant="uiStrong" tone="primary">
+          {respondent}
+        </Text>
+        {published_at && (
+          <Text as="span" variant="small" tone="secondary">
+            {timeAgo(Date.parse(published_at), locale)}
+          </Text>
+        )}
+      </div>
+      <dl className={styles.answers}>
+        {questions.map((question) => {
+          const answer = answerText(question, response, labels);
+          const followUp = followUpText(question, response);
+
+          return (
+            <div key={question.key} className={styles.answerItem}>
+              <dt className={styles.question}>
+                {localize(question.title_multiloc)}
+              </dt>
+              <dd className={answer ? styles.answerText : styles.noAnswer}>
+                {answer ?? formatMessage(messages.noAnswer)}
+              </dd>
+              {followUp && <dd className={styles.answerText}>{followUp}</dd>}
+            </div>
+          );
+        })}
+      </dl>
+    </div>
+  );
+};
+
+export default ResponseAnswers;

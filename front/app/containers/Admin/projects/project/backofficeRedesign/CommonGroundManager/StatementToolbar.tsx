@@ -26,7 +26,6 @@ interface Props {
   search: string | undefined;
   onSearch: (term: string | null) => void;
   agreementCategory: FilterCategory;
-  onClearFilters: () => void;
 }
 
 const StatementToolbar = ({
@@ -38,7 +37,6 @@ const StatementToolbar = ({
   search,
   onSearch,
   agreementCategory,
-  onClearFilters,
 }: Props) => {
   const { formatMessage } = useIntl();
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -73,10 +71,7 @@ const StatementToolbar = ({
           onChange={onSearch}
           resultCount={listedTotal ?? 0}
         />
-        <FilterMenu
-          categories={[agreementCategory]}
-          onClearAll={onClearFilters}
-        />
+        <FilterMenu categories={[agreementCategory]} />
       </div>
     </div>
   );

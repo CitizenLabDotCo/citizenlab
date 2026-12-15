@@ -4,10 +4,12 @@ import fetchAllIdeas from 'api/ideas/fetchAllIdeas';
 import { IIdeaData, IIdeaQueryParameters } from 'api/ideas/types';
 
 const useSelection = (
-  pageIdeas: IIdeaData[],
+  // The inputs loaded into the list so far.
+  listedIdeas: IIdeaData[],
   queryParameters: IIdeaQueryParameters<string | string[]>
 ) => {
   const [selection, setSelection] = useState<Map<string, IIdeaData>>(new Map());
+  const listedIdeasById = new Map(listedIdeas.map((idea) => [idea.id, idea]));
   const [isSelectingAll, setIsSelectingAll] = useState(false);
   const [selectAllFailed, setSelectAllFailed] = useState(false);
   // The sort doesn't change which inputs are listed.
@@ -36,12 +38,15 @@ const useSelection = (
     setSelection(next);
   };
 
-  // The table reports which of this page's inputs are ticked; other pages keep theirs.
-  const selectOnPage = (ideaIds: Set<string>) => {
+  // The table only holds the rows in view, so it reports which of those are
+  // ticked; the other inputs keep theirs.
+  const selectShown = (shownIds: string[], tickedIds: Set<string>) => {
     const next = new Map(selection);
-    pageIdeas.forEach((idea) =>
-      ideaIds.has(idea.id) ? next.set(idea.id, idea) : next.delete(idea.id)
-    );
+    shownIds.forEach((id) => {
+      const idea = listedIdeasById.get(id);
+      if (idea && tickedIds.has(id)) next.set(id, idea);
+      else next.delete(id);
+    });
     change(next);
   };
 
@@ -106,15 +111,14 @@ const useSelection = (
   };
 
   // The listed version first: a selected one can predate an edit.
-  const pageIdeasById = new Map(pageIdeas.map((idea) => [idea.id, idea]));
   const selectedIdeas = [...selection.values()].map(
-    (idea) => pageIdeasById.get(idea.id) ?? idea
+    (idea) => listedIdeasById.get(idea.id) ?? idea
   );
 
   return {
     selectedIds: [...selection.keys()],
     selectedIdeas,
-    selectOnPage,
+    selectShown,
     clear,
     refresh,
     deselect,

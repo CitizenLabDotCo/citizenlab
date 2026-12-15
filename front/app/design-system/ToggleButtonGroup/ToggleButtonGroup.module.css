@@ -7,3 +7,10 @@
   border-radius: var(--gv-radius-full);
   background: var(--gv-surface-muted);
 }
+
+.square {
+  height: var(--gv-size-32);
+  border: var(--gv-border-width-1) solid var(--gv-border-divider);
+  border-radius: var(--gv-radius-6);
+  background: var(--gv-surface-panel);
+}

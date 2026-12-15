@@ -33,6 +33,7 @@ module BulkImportIdeas::Importers
       add_input_topics idea_row, idea_attributes
       add_proposed_budget idea_row, idea_attributes
       add_custom_fields idea_row, idea_attributes
+      add_channel idea_row, idea_attributes
       user_created = add_author idea_row, idea_attributes
 
       custom_field_values = idea_attributes.delete(:custom_field_values)
@@ -74,6 +75,11 @@ module BulkImportIdeas::Importers
       end
 
       idea_attributes[:project] = project
+    end
+
+    def add_channel(idea_row, idea_attributes)
+      file = idea_row[:file]
+      idea_attributes[:channel] = file.channel if file
     end
 
     def add_author(idea_row, idea_attributes)

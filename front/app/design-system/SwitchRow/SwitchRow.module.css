@@ -25,6 +25,33 @@
   cursor: default;
 }
 
+.icon {
+  flex-shrink: 0;
+  margin-right: calc(var(--gv-space-8) - var(--gv-space-16));
+  color: var(--gv-icon-secondary);
+}
+
+.withReason .icon {
+  color: var(--gv-icon-disabled);
+}
+
+/* With an icon and a description, the icon and the switch line up with the
+   label's first 20 px line, and the row is tighter, as in a settings list. */
+.withIcon.described {
+  align-items: flex-start;
+  padding: var(--gv-space-6) var(--gv-space-8);
+}
+
+.withIcon.described .icon {
+  margin-top: calc(
+    (var(--gv-font-line-height-20) - var(--gv-size-icon-14)) / 2
+  );
+}
+
+.withIcon.described > span[aria-hidden] {
+  margin-top: calc((var(--gv-font-line-height-20) - var(--gv-size-16)) / 2);
+}
+
 .label {
   flex: 1;
   min-width: 0;
