@@ -9329,14 +9329,39 @@
     "verified_at": "2026-11-17T10:14:02.701435Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssignedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:23:53.825092Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssignedToYouDone": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:23:53.825092Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssigning": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:23:53.825092Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchStatus": {
     "state": "verified",
     "verified_at": "2026-10-28T14:58:12.516324Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchStatusDone": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:23:53.825092Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTags": {
     "state": "verified",
     "verified_at": "2026-10-26T13:27:19.471017Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUpdating": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:23:53.825092Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearAllFilters": {
