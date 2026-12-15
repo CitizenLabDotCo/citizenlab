@@ -1,4 +1,8 @@
-import { Condition } from './types';
+import { Condition, Leaf } from './types';
+
+// A single condition, not a group.
+export const isLeaf = (condition: Condition): condition is Leaf =>
+  'field' in condition;
 
 // The questions a condition uses, once for each condition on them.
 const conditionFields = (condition: Condition): string[] => {

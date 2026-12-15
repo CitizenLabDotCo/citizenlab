@@ -11,13 +11,14 @@ import {
   Tr,
 } from '@citizenlab/cl2-component-library';
 
-import { ResultUngrouped } from 'api/survey_results/types';
+import { LogicConfig, ResultUngrouped } from 'api/survey_results/types';
 
 import useLocale from 'hooks/useLocale';
 
 import { useIntl } from 'utils/cl-intl';
 
 import messages from './messages';
+import StatementJumps from './StatementJumps';
 import {
   getPrimaryColourByPercentage,
   getLinearScaleLabelsArray,
@@ -29,9 +30,10 @@ import {
 
 type Props = {
   result: ResultUngrouped;
+  logicConfig?: LogicConfig;
 };
 
-const MatrixQuestion = ({ result }: Props) => {
+const MatrixQuestion = ({ result, logicConfig }: Props) => {
   const locale = useLocale();
   const { formatMessage } = useIntl();
 
@@ -65,10 +67,21 @@ const MatrixQuestion = ({ result }: Props) => {
           {statementsWithResults.map((statementWithResult) => (
             <Tr key={statementWithResult.statementKey}>
               <StickyTd>
-                <Box display="flex" minHeight="80px">
-                  <Text m="0px" my="auto" fontSize="s">
+                <Box
+                  display="flex"
+                  flexDirection="column"
+                  justifyContent="center"
+                  minHeight="80px"
+                >
+                  <Text m="0px" fontSize="s">
                     {statementWithResult.statementMultiloc[locale]}
                   </Text>
+                  <StatementJumps
+                    questionId={result.customFieldId}
+                    statementId={statementWithResult.statementId}
+                    scale={linearScaleLabels}
+                    logicConfig={logicConfig}
+                  />
                 </Box>
               </StickyTd>
               <>

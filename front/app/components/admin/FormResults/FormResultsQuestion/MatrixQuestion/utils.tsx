@@ -28,6 +28,7 @@ export const StyledTd = styled(Td)`
 // TYPES
 export type StatementWithResult = {
   statementKey: string;
+  statementId?: string;
   statementMultiloc: Multiloc;
   answers: MatrixLinearScaleAnswer[];
 };
@@ -78,6 +79,7 @@ export const getStatementsWithResultsArray = (result: ResultUngrouped) => {
       (linearScaleAnswer: [string, MatrixLinearScaleResult]) => {
         statementsWithResults.push({
           statementKey: linearScaleAnswer[0],
+          statementId: linearScaleAnswer[1].id,
           statementMultiloc: linearScaleAnswer[1].question,
           answers: linearScaleAnswer[1].answers,
         });

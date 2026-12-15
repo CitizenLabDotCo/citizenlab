@@ -344,6 +344,28 @@ describe('tidyLogic', () => {
     });
   });
 
+  it('moves the rules of a matrix that moved with their statements, in their order', () => {
+    const safety: Jump = {
+      when: { field: 'matrix', statement: 'safety', op: 'eq', value: 1 },
+      goto: 'p3',
+    };
+    const clean: Jump = {
+      when: { field: 'matrix', statement: 'clean', op: 'eq', value: 1 },
+      goto: 'end',
+    };
+    const [p1, q1, scale, p2, q2, ...rest] = form({ jumps: [safety, clean] });
+    const matrix = makeCustomField({
+      id: 'matrix',
+      input_type: 'matrix_linear_scale',
+      maximum: 5,
+    });
+
+    const result = tidyLogic([p1, q1, scale, p2, q2, matrix, ...rest]);
+
+    expect(logicOf(result, 'p1')).toEqual({});
+    expect(logicOf(result, 'p2')).toEqual({ jumps: [safety, clean] });
+  });
+
   it('returns the fields as they are when nothing moved', () => {
     const fields = setQuestionRules(form(), 'q1', [{ if: 'q1-a', goto: 'p3' }]);
 

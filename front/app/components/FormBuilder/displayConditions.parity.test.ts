@@ -31,6 +31,7 @@ type FixtureField = {
   enabled?: boolean;
   maximum?: number;
   options?: { id: string; key: string }[];
+  matrix_statements?: { id: string; key: string }[];
   logic?: LogicType;
 };
 
@@ -64,6 +65,10 @@ const toField = (field: FixtureField) =>
     maximum: field.maximum,
     options: field.options?.map((option) => ({
       ...option,
+      title_multiloc: {},
+    })),
+    matrix_statements: field.matrix_statements?.map((statement) => ({
+      ...statement,
       title_multiloc: {},
     })),
     logic: field.logic ?? {},

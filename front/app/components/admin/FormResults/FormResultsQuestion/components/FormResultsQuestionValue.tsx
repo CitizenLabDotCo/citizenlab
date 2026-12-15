@@ -57,7 +57,7 @@ const FormResultQuestionValue = ({
         />
       );
     case 'matrix_linear_scale':
-      return <MatrixQuestion result={result} />;
+      return <MatrixQuestion result={result} logicConfig={logicConfig} />;
     case 'sentiment_linear_scale':
       return <SentimentQuestion result={result} logicConfig={logicConfig} />;
     case 'multiselect':

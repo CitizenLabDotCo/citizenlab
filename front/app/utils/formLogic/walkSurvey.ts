@@ -4,6 +4,7 @@ import {
   FieldLogic,
   FormField,
   Jump,
+  Leaf,
   PageTarget,
   Walk,
 } from './types';
@@ -115,8 +116,26 @@ export const matches = (condition: Condition, answers: Answers): boolean => {
   if ('not' in condition) return !matches(condition.not, answers);
   return leafMatches(
     condition.op,
-    own(answers, condition.field),
+    answerOf(condition, answers),
     condition.value
+  );
+};
+
+const answerOf = (leaf: Leaf, answers: Answers) => {
+  const answer = own(answers, leaf.field);
+  if (leaf.statement === undefined) return answer;
+
+  return isRecord(answer) ? own(answer, leaf.statement) : undefined;
+};
+
+const matrixAnswer = (question: FormField, answer: unknown) => {
+  if (!isRecord(answer)) return answer;
+
+  const ids = new Map(
+    (question.matrix_statements ?? []).map((s) => [s.key, s.id])
+  );
+  return Object.fromEntries(
+    Object.entries(answer).map(([key, value]) => [ids.get(key) ?? key, value])
   );
 };
 
@@ -318,8 +337,12 @@ class SurveyWalker {
     }
   }
 
-  // An answer as the conditions see it: option keys become option ids.
+  // An answer as the conditions see it: option keys become option ids, and the statement keys
+  // of a matrix answer statement ids.
   private conditionAnswer(question: FormField | undefined, answer: unknown) {
+    if (question?.input_type === 'matrix_linear_scale') {
+      return matrixAnswer(question, answer);
+    }
     const options = question?.options ?? [];
     if (options.length === 0) return answer;
 

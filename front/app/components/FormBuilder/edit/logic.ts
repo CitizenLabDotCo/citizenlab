@@ -37,12 +37,13 @@ const pageJumps = (page: IFlatCustomField): Jump[] =>
   Array.isArray(page.logic.jumps) ? page.logic.jumps : [];
 
 // The question and answer a jump is a rule for, or undefined when the builder
-// can't show it as one.
+// can't show it as one. Jumps on a matrix statement only exist in the logic
+// modal, which shows them as they are.
 const parseRule = (
   jump: Jump
 ): { question: string; answer: RuleAnswer } | undefined => {
   const when = jump.when;
-  if (!isLeaf(when)) return undefined;
+  if (!isLeaf(when) || when.statement !== undefined) return undefined;
   const { field: question, op, value } = when;
 
   switch (op) {
@@ -296,7 +297,7 @@ export const tidyLogic = (fields: IFlatCustomField[]): IFlatCustomField[] =>
     .reduce((result, question) => {
       const page = pageOf(result, question.id);
       if (!page) return result;
-      if (question.input_type === 'number') {
+      if (['number', 'matrix_linear_scale'].includes(question.input_type)) {
         const misplaced = result.some(
           (field) =>
             isPage(field) &&
