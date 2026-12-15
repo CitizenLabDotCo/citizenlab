@@ -20,6 +20,9 @@ const ContentBuilderFrame = ({
   useEffect(() => {
     if (editorData) {
       actions.deserialize(editorData);
+      // Loading the layout is not an edit: leave nothing to undo, so the
+      // history only holds changes made since the page opened.
+      actions.history.clear();
 
       if (onLoadImages) {
         const imagesToBeLoaded = getImagesToBeLoaded(editorData);

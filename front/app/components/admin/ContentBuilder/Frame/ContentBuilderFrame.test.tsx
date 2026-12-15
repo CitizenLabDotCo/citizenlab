@@ -21,12 +21,18 @@ const mockEditorData: SerializedNodes = {
 };
 
 const mockDeserialize = jest.fn();
+const mockClearHistory = jest.fn();
 
 jest.mock('@craftjs/core', () => {
   const originalModule = jest.requireActual('@craftjs/core');
   return {
     ...originalModule,
-    useEditor: () => ({ actions: { deserialize: mockDeserialize } }),
+    useEditor: () => ({
+      actions: {
+        deserialize: mockDeserialize,
+        history: { clear: mockClearHistory },
+      },
+    }),
   };
 });
 
@@ -38,6 +44,7 @@ describe('ContentBuilderFrame', () => {
       </Editor>
     );
     expect(mockDeserialize).toHaveBeenCalledWith(mockEditorData);
+    expect(mockClearHistory).toHaveBeenCalled();
   });
   it('does not call deserialize when there is no data', () => {
     render(
@@ -46,5 +53,6 @@ describe('ContentBuilderFrame', () => {
       </Editor>
     );
     expect(mockDeserialize).not.toHaveBeenCalled();
+    expect(mockClearHistory).not.toHaveBeenCalled();
   });
 });
