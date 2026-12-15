@@ -54,7 +54,8 @@ class Rack::Attack
     nil
   end
 
-  PUBLIC_API_AUTHENTICATE_PATH = %r{\A/api/v\d+/authenticate(\.json|/)?\z}
+  # Any format suffix (.json, .xml, ...), as the route accepts them all.
+  PUBLIC_API_AUTHENTICATE_PATH = %r{\A/api/v\d+/authenticate(\.[^/]+)?/?\z}
 
   # The API client a public API request authenticates as, from its bearer token
   # like PublicApi::PublicApiController#token. The signature is checked, so a

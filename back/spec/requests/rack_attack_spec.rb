@@ -606,7 +606,7 @@ describe 'Rack::Attack' do
     end
 
     it 'counts authenticate requests per IP, whatever their path suffix or token' do
-      %w[/api/v1/authenticate /api/v2/authenticate /api/v2/authenticate.json /api/v2/authenticate/].each do |path|
+      %w[/api/v1/authenticate /api/v2/authenticate /api/v2/authenticate.json /api/v2/authenticate.xml /api/v2/authenticate/].each do |path|
         [nil, api_token].each do |token|
           expect(discriminator('req/ip', path, token: token)).to eq('1.2.3.4')
           expect(discriminator('public_api/client', path, token: token)).to be_nil
