@@ -9364,6 +9364,11 @@
     "verified_at": "2026-12-15T12:19:32.246173Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostingUpdate": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:23:36.003782Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchStatus": {
     "state": "verified",
     "verified_at": "2026-10-28T14:58:12.516324Z",
@@ -9409,6 +9414,11 @@
     "verified_at": "2026-12-15T12:12:22.942651Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUpdatePostedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:23:36.003782Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUpdating": {
     "state": "verified",
     "verified_at": "2026-12-15T10:23:53.825092Z",
@@ -9452,6 +9462,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTerms3": {
     "state": "verified",
     "verified_at": "2026-12-15T10:06:10.866929Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTermsTitle4": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:23:36.003782Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.edit": {
