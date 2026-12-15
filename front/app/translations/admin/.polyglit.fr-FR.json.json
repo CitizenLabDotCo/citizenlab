@@ -9529,6 +9529,11 @@
     "verified_at": "2026-12-15T12:23:35.782071Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.downloadExcelTemplate": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:23:09.454940Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.edit": {
     "state": "verified",
     "verified_at": "2026-10-28T14:58:12.335665Z",
@@ -9703,6 +9708,11 @@
     "state": "verified",
     "verified_at": "2026-10-28T13:19:05.930261Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.paperFormsDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:23:09.454940Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.phase": {
     "state": "verified",
