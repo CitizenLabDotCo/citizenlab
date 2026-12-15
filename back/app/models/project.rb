@@ -81,7 +81,7 @@ class Project < ApplicationRecord
   has_many :events, -> { order(:start_at) }, dependent: :destroy
   # A project has one card image: creating a ProjectImage removes the others, and the database
   # refuses a second one.
-  has_many :project_images, -> { order(created_at: :desc, id: :desc) }, dependent: :destroy
+  has_many :project_images, dependent: :destroy
   has_many :project_files, -> { order(:ordering) }, dependent: :destroy
   has_many :pulse_checks, as: :subject, dependent: :nullify
   has_many :followers, as: :followable, dependent: :destroy

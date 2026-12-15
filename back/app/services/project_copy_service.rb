@@ -416,7 +416,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   # Exports the project's card image, if its file is still there.
   def yml_project_images(shift_timestamps: 0)
-    @project.project_images.lazy.filter_map do |p|
+    @project.project_images.filter_map do |p|
       image_url = exportable_image_url(p.image)
       # avoid creating an empty project_image record if the image is missing (e.g. deleted from S3)
       next if image_url.blank?
@@ -428,7 +428,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'created_at' => shift_timestamp(p.created_at, shift_timestamps)&.iso8601,
         'updated_at' => shift_timestamp(p.updated_at, shift_timestamps)&.iso8601
       }
-    end.first(1)
+    end
   end
 
   def yml_phases(shift_timestamps: 0, timeline_start_at: nil)
