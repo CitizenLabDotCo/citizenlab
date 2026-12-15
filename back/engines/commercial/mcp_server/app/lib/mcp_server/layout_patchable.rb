@@ -2,9 +2,10 @@
 
 # Mechanical patch/validate/save core shared by the layout-editing MCP tools, mixed into each
 # tool's Runner with `include McpServer::LayoutPatchable`. The per-tool differences — lookup,
-# authorization and the guard passes — stay in each tool, as does the widget catalogue: a host
-# Runner must implement #widget_specs, #root_type and #widget_reference(widgets). The one guard
-# pass every tool shares, protect_themed_widgets!, lives here.
+# authorization and the tool's own guard passes — stay in each tool, as does the widget
+# catalogue: a host Runner must implement #widget_specs, #root_type and
+# #widget_reference(widgets). The guards several tools share live here; the guards for pages
+# with a fixed scaffold are in McpServer::LayoutScaffoldGuards.
 module McpServer::LayoutPatchable
   # Invalid patch: the message is returned to the client and nothing is saved.
   PatchError = Class.new(StandardError)
@@ -55,20 +56,40 @@ module McpServer::LayoutPatchable
                       'Fix it by sending corrected nodes.'
   end
 
-  # Themed widgets render on every platform, but adding one is behind the
-  # 'themed_widgets' feature, here as in the builder toolbox. One already stored may be
-  # re-sent or deleted, but with the feature off none is created — also not by reusing
-  # the id of some other existing node.
-  def protect_themed_widgets!(stored)
+  # Widgets the builder toolbox offers only with a feature on. Most render on every platform,
+  # but adding one through MCP is behind the same feature. One already stored may be re-sent
+  # or deleted, but with the feature off none is created — also not by reusing the id of some
+  # other existing node. Tools add their own entries by overriding this.
+  def gated_widgets
+    ContentBuilder::Craftjs::ThemedWidgetSpecs::SPECS.keys.index_with('themed_widgets')
+  end
+
+  def protect_gated_widgets!(stored)
     patch_nodes.each do |id, node|
       widget = resolved_name(node)
-      next unless ContentBuilder::Craftjs::ThemedWidgetSpecs::SPECS.key?(widget)
+      feature = gated_widgets[widget]
+      next if feature.nil?
       next if stored[id].is_a?(Hash) && resolved_name(stored[id]) == widget
-      next if AppConfiguration.instance.feature_activated?('themed_widgets')
+      next if AppConfiguration.instance.feature_activated?(feature)
 
-      raise PatchError, "node #{id}: #{widget} requires the 'themed_widgets' feature, which is not " \
+      raise PatchError, "node #{id}: #{widget} requires the '#{feature}' feature, which is not " \
                         "enabled on this platform. A #{widget} already on the page can still be " \
                         'moved (re-send it under its own id) or deleted.'
+    end
+  end
+
+  # Legacy node types may be edited or deleted where they already exist, but never
+  # created — also not by reusing the id of some other existing node. Only those the page
+  # accepts at all: the validator refuses the others.
+  def protect_legacy_widgets!(stored)
+    patch_nodes.each do |id, node|
+      widget = resolved_name(node)
+      alternative = McpServer::LayoutWidgets::LEGACY_ALTERNATIVES[widget]
+      next if alternative.nil? || !widget_specs.key?(widget)
+      next if stored[id] && resolved_name(stored[id]) == widget
+
+      raise PatchError, "node #{id}: #{widget} is a legacy node type kept only for pages that " \
+                        "already contain one; new ones cannot be created — #{alternative}."
     end
   end
 
