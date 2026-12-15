@@ -69,4 +69,13 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicConflicts.conflictingLogic',
     defaultMessage: 'Conflicting logic',
   },
+  overlappingRules: {
+    id: 'app.components.formBuilder.logicConflicts.overlappingRules',
+    defaultMessage: 'Rules overlap',
+  },
+  overlappingRulesTooltip: {
+    id: 'app.components.formBuilder.logicConflicts.overlappingRulesTooltip',
+    defaultMessage:
+      'Some rules on this page apply to the same answers, so only the first one runs. Open the logic to check their order.',
+  },
 });

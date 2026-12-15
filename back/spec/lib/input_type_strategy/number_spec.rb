@@ -29,7 +29,8 @@ RSpec.describe InputTypeStrategy::Number do
   its(:supports_xlsx_import?) { is_expected.to be true }
   its(:supports_reference_distribution?) { is_expected.to be false }
   its(:supports_file_upload?) { is_expected.to be false }
-  its(:supports_logic?) { is_expected.to be false }
+  its(:supports_logic?) { is_expected.to be true }
+  its(:logic_operators) { is_expected.to eq %w[eq gt gte lt lte present absent] }
 
   describe '#cast_xlsx_value' do
     it 'casts a whole number to an integer, whether the cell was text or numeric' do

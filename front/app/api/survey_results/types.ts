@@ -72,6 +72,9 @@ export type OptionLogic = ResultLogic & {
   id?: string;
   nextPageNumber?: number;
   numQuestionsSkipped?: number;
+  // For a number question, each jump with its condition.
+  op?: 'eq' | 'gt' | 'gte' | 'lt' | 'lte' | 'present' | 'absent';
+  value?: number;
 };
 
 export interface MatrixLinearScaleAnswer {

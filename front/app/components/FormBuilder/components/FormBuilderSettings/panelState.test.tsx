@@ -119,6 +119,7 @@ const Harness = ({
       field={field}
       fields={fields}
       onFieldsChange={setFields}
+      onOpenLogic={() => undefined}
       onChange={(id, change) => {
         onChange(id, typeof change === 'function' ? change(field) : change);
         setFields((fields) =>

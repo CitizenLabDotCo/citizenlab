@@ -215,6 +215,11 @@ export const textQuestion = (title: string): FieldParams => ({
   description_multiloc: {},
 });
 
+export const numberQuestion = (title: string): FieldParams => ({
+  ...textQuestion(title),
+  input_type: 'number',
+});
+
 export const requiredTextQuestion = (title: string): FieldParams => ({
   ...textQuestion(title),
   required: true,
@@ -225,7 +230,8 @@ export const shownWhen = (
   field: FieldParams,
   source: FieldParams,
   op: string,
-  value?: unknown[]
+  // A list of answers, or one number for a comparison.
+  value?: unknown
 ): FieldParams => ({
   ...field,
   logic: {
@@ -233,7 +239,7 @@ export const shownWhen = (
     display: {
       field: source.id as string,
       op,
-      ...(value ? { value } : {}),
+      ...(value === undefined ? {} : { value }),
     },
   },
 });
