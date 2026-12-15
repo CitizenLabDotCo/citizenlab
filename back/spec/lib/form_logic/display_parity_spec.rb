@@ -62,7 +62,10 @@ RSpec.describe FormLogic do
   describe 'display/errors.json' do
     # The Validator's error codes that the builder reports as each of its errors.
     builder_errors = {
-      'source' => %i[unknown_field source_is_page source_disabled source_after_target operator_not_supported],
+      'source' => %i[
+        unknown_field source_is_page source_disabled source_after_target operator_not_supported
+        statement_missing unknown_statement
+      ],
       'answers' => %i[invalid_value]
     }
 

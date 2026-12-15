@@ -6,6 +6,8 @@ import {
   IOptionsType,
 } from 'api/custom_fields/types';
 
+import { getLinearScaleLabel } from 'components/CustomFieldsForm/Fields/LinearScale/utils';
+
 import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 
 // A display condition shows a question or page only for some answers to an
@@ -135,15 +137,14 @@ type DisplayValue = {
   scaleLabel?: Multiloc;
 };
 
-const scaleLabel = (field: IFlatCustomField, value: number) =>
-  field[`linear_scale_label_${value}_multiloc`] as Multiloc | undefined;
-
 // The answers a condition on this question can list.
 export const sourceValues = (source: IFlatCustomField): DisplayValue[] => {
   if (isScale(source) || isMatrix(source)) {
     return Array.from({ length: source.maximum ?? 0 }, (_, i) => ({
       value: i + 1,
-      ...(isMatrix(source) && { scaleLabel: scaleLabel(source, i + 1) }),
+      ...(isMatrix(source) && {
+        scaleLabel: getLinearScaleLabel(source, i + 1),
+      }),
     }));
   }
   return (source.options ?? []).flatMap((option) => {
