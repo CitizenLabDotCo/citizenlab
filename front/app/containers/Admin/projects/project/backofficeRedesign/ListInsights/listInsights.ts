@@ -47,6 +47,9 @@ export const hasListFilters = (
   !!filters.recent ||
   !!filters.contentWarnings ||
   !!filters.likelySpam ||
+  !!filters.inputDate ||
+  !!filters.reactions ||
+  !!filters.comments ||
   filters.ids.length > 0 ||
   filters.phase !== phaseId;
 

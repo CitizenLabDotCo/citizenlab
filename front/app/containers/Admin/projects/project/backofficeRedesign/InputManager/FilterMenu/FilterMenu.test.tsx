@@ -2,11 +2,13 @@ import React from 'react';
 
 import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
+import CountFilterForm from './CountFilterForm';
 import { FilterCategory } from './useFilterCategories';
 
 import FilterMenu from '.';
 
 jest.mock('../useInputTermLabels', () => () => ({
+  inputTerm: 'idea',
   termCount: (count: number) => `${count} ideas`,
 }));
 
@@ -76,5 +78,93 @@ describe('FilterMenu', () => {
 
     expect(item).toHaveAttribute('aria-disabled', 'true');
     expect(item).not.toHaveAttribute('aria-haspopup');
+  });
+
+  it('opens the fields of a number filter beside its item', async () => {
+    const onChange = jest.fn();
+    const user = await openFilter([
+      status,
+      category({
+        key: 'reactions',
+        label: 'Number of reactions',
+        icon: 'thumbs-up-16',
+        isSecondary: true,
+        content: <CountFilterForm filter={undefined} onChange={onChange} />,
+      }),
+    ]);
+
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Number of reactions' })
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Number of reactions' });
+    expect(dialog).toHaveTextContent('Show ideas');
+
+    await user.type(screen.getByRole('textbox', { name: 'Number' }), '5');
+    await user.keyboard('{Enter}');
+
+    expect(onChange).toHaveBeenLastCalledWith({
+      comparison: 'above',
+      count: 5,
+    });
+  });
+
+  it('switches a number filter to "Below" without closing the menu', async () => {
+    const onChange = jest.fn();
+    const user = await openFilter([
+      category({
+        key: 'comments',
+        label: 'Number of comments',
+        isSecondary: true,
+        content: (
+          <CountFilterForm
+            filter={{ comparison: 'above', count: 4 }}
+            onChange={onChange}
+          />
+        ),
+      }),
+    ]);
+
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Number of comments' })
+    );
+    await user.click(screen.getByRole('button', { name: /Show ideas/ }));
+    await user.click(screen.getByRole('option', { name: 'Below' }));
+
+    expect(onChange).toHaveBeenLastCalledWith({
+      comparison: 'below',
+      count: 4,
+    });
+    expect(
+      screen.getByRole('dialog', { name: 'Number of comments' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('menu', { name: 'Filter' })).toBeInTheDocument();
+  });
+});
+
+describe('CountFilterForm', () => {
+  it('keeps "Below" at 1 or more, and clears the filter when emptied', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    render(
+      <CountFilterForm
+        filter={{ comparison: 'below', count: 3 }}
+        onChange={onChange}
+      />
+    );
+
+    const number = screen.getByRole('textbox', { name: 'Number' });
+    expect(number).toHaveValue('3');
+
+    await user.clear(number);
+    await user.type(number, '0');
+    await user.keyboard('{Enter}');
+    expect(onChange).toHaveBeenLastCalledWith({
+      comparison: 'below',
+      count: 1,
+    });
+
+    await user.clear(number);
+    await user.keyboard('{Enter}');
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
   });
 });

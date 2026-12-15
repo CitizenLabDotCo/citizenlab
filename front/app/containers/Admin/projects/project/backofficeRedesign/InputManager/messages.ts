@@ -235,6 +235,77 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterPhase',
     defaultMessage: 'Phase',
   },
+  filterInputDate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterInputDate',
+    defaultMessage: 'Input date',
+  },
+  filterReactions: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterReactions',
+    defaultMessage: 'Number of reactions',
+  },
+  filterComments: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterComments',
+    defaultMessage: 'Number of comments',
+  },
+  lastSevenDays: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.lastSevenDays',
+    defaultMessage: 'Last 7 days',
+  },
+  lastThirtyDays: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.lastThirtyDays',
+    defaultMessage: 'Last 30 days',
+  },
+  lastThreeMonths: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.lastThreeMonths',
+    defaultMessage: 'Last 3 months',
+  },
+  lastYear: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.lastYear',
+    defaultMessage: 'Last year',
+  },
+  showInputs: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.showInputs',
+    defaultMessage: `{inputTerm, select,
+      idea {Show ideas}
+      option {Show options}
+      project {Show projects}
+      question {Show questions}
+      issue {Show issues}
+      contribution {Show contributions}
+      proposal {Show proposals}
+      initiative {Show initiatives}
+      petition {Show petitions}
+      comment {Show comments}
+      response {Show responses}
+      suggestion {Show suggestions}
+      topic {Show topics}
+      post {Show posts}
+      story {Show stories}
+      observation {Show observations}
+      statement {Show statements}
+      other {Show inputs}
+    }`,
+  },
+  countAbove: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.countAbove',
+    defaultMessage: 'Above',
+  },
+  countBelow: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.countBelow',
+    defaultMessage: 'Below',
+  },
+  countNumber: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.countNumber',
+    defaultMessage: 'Number',
+  },
+  aboveCount: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.aboveCount',
+    defaultMessage: 'Above {count}',
+  },
+  belowCount: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.belowCount',
+    defaultMessage: 'Below {count}',
+  },
   replyAwaiting: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.replyAwaiting',
     defaultMessage: 'Awaiting reply',

@@ -27,6 +27,7 @@ const counts: PhaseCounts = {
   newComments: 9,
   contentWarnings: 2,
   likelySpam: 1,
+  byInputDate: {},
 };
 
 const NO_FILTERS = {
@@ -68,6 +69,19 @@ describe('useStatPresets', () => {
     expect(
       isOnlyFilter(
         { ...NO_FILTERS, recent: 'comments', statuses: ['proposed'] },
+        { recent: 'comments' }
+      )
+    ).toBe(false);
+  });
+
+  it.each([
+    { inputDate: 'last_30_days' as const },
+    { reactions: { comparison: 'above' as const, count: 5 } },
+    { comments: { comparison: 'below' as const, count: 3 } },
+  ])('is not the only filter beside %o', (extra) => {
+    expect(
+      isOnlyFilter(
+        { ...NO_FILTERS, recent: 'comments', ...extra },
         { recent: 'comments' }
       )
     ).toBe(false);

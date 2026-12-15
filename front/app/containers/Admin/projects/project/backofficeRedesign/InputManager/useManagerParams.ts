@@ -11,6 +11,17 @@ import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { useSearch } from 'utils/router';
 
 import { isChannel } from './channels';
+import {
+  countFilterParams,
+  countRange,
+  CountFilter,
+  parseCountFilter,
+} from './countFilter';
+import {
+  InputDatePreset,
+  isInputDatePreset,
+  publishedSince,
+} from './inputDate';
 import { recentSince } from './recent';
 import useSelectedIdea from './useSelectedIdea';
 
@@ -35,6 +46,10 @@ export interface ManagerFilters {
   recent?: RecentFilter;
   contentWarnings?: boolean;
   likelySpam?: boolean;
+  /** Only the inputs published in this last stretch of time. */
+  inputDate?: InputDatePreset;
+  reactions?: CountFilter;
+  comments?: CountFilter;
   phase?: string;
   // The inputs an AI answer cites.
   ids: string[];
@@ -59,6 +74,11 @@ const NO_REPLACED_FILTERS = {
   recent: undefined,
   content_warnings: undefined,
   likely_spam: undefined,
+  input_date: undefined,
+  reactions_above: undefined,
+  reactions_below: undefined,
+  comments_above: undefined,
+  comments_below: undefined,
   phase: undefined,
   ids: undefined,
 };
@@ -90,6 +110,14 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       recent: isRecentFilter(search.recent) ? search.recent : undefined,
       contentWarnings: search.content_warnings === true,
       likelySpam: search.likely_spam === true,
+      inputDate: isInputDatePreset(search.input_date)
+        ? search.input_date
+        : undefined,
+      reactions: parseCountFilter(
+        search.reactions_above,
+        search.reactions_below
+      ),
+      comments: parseCountFilter(search.comments_above, search.comments_below),
       phase: search.phase === ALL_PHASES ? undefined : search.phase || phaseId,
       ids: list(search.ids),
     }),
@@ -102,8 +130,11 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
   const searchTerm = search.search;
   const { selectedIdeaId, setSelectedIdeaId } = useSelectedIdea();
 
-  const queryParameters: IIdeaQueryParameters<string[]> = useMemo(
-    () => ({
+  const queryParameters: IIdeaQueryParameters<string[]> = useMemo(() => {
+    const reactions = countRange(filters.reactions);
+    const comments = countRange(filters.comments);
+
+    return {
       idea_status: filters.statuses,
       assignee: filters.assignees,
       input_topics: filters.topics,
@@ -116,13 +147,17 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         filters.recent === 'comments' ? recentSince() : undefined,
       content_warnings: filters.contentWarnings || undefined,
       likely_spam: filters.likelySpam || undefined,
+      published_at_from: filters.inputDate && publishedSince(filters.inputDate),
+      reactions_from: reactions.from,
+      reactions_to: reactions.to,
+      comments_from: comments.from,
+      comments_to: comments.to,
       phase: filters.phase,
       ideas: filters.ids.length > 0 ? filters.ids : undefined,
       search: searchTerm,
       sort,
-    }),
-    [filters, searchTerm, sort]
-  );
+    };
+  }, [filters, searchTerm, sort]);
 
   const setFilters: SetFilters = useCallback(
     (changes, { replace = false } = {}) => {
@@ -154,6 +189,17 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
       }
       if ('likelySpam' in changes) {
         updates.likely_spam = changes.likelySpam ? 'true' : undefined;
+      }
+      if ('inputDate' in changes) updates.input_date = changes.inputDate;
+      if ('reactions' in changes) {
+        const { above, below } = countFilterParams(changes.reactions);
+        updates.reactions_above = above;
+        updates.reactions_below = below;
+      }
+      if ('comments' in changes) {
+        const { above, below } = countFilterParams(changes.comments);
+        updates.comments_above = above;
+        updates.comments_below = below;
       }
       if ('ids' in changes) updates.ids = joined(changes.ids ?? []);
       if ('phase' in changes) {

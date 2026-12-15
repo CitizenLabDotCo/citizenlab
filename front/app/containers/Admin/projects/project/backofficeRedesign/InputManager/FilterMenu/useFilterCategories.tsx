@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 
 import { IconName } from 'design-system/Icon';
 
@@ -29,7 +29,9 @@ import { toggled } from '../utils';
 
 import useAutoTagsCategory from './useAutoTagsCategory';
 import useChannelCategory from './useChannelCategory';
+import useCountCategory from './useCountCategory';
 import useFlagsCategory from './useFlagsCategory';
+import useInputDateCategory from './useInputDateCategory';
 
 export type FilterCategoryKey =
   | 'phase'
@@ -43,7 +45,10 @@ export type FilterCategoryKey =
   | 'signedUp'
   | 'cause'
   | 'agreement'
-  | 'flags';
+  | 'flags'
+  | 'inputDate'
+  | 'reactions'
+  | 'comments';
 
 export interface FilterCategory {
   key: FilterCategoryKey;
@@ -64,6 +69,11 @@ export interface FilterCategory {
   inMenu?: false;
   /** Greys the filter out in the menu, without its options; says why. */
   disabledReason?: string;
+  /**
+   * Fields shown in the menu in place of the options, e.g. "Above 5". The
+   * options then only name the value for the chip.
+   */
+  content?: ReactNode;
   isActive: boolean;
   toggle: (value: string) => void;
   clear: () => void;
@@ -112,6 +122,25 @@ const useFilterCategories = ({
     setFilters,
     contentWarningsCount: counts?.contentWarnings,
     likelySpamCount: counts?.likelySpam,
+  });
+  const inputDateCategory = useInputDateCategory({
+    selected: filters.inputDate,
+    onChange: (inputDate) => setFilters({ inputDate }),
+    counts: counts?.byInputDate,
+  });
+  const reactionsCategory = useCountCategory({
+    key: 'reactions',
+    label: formatMessage(messages.filterReactions),
+    icon: 'thumbs-up-16',
+    filter: filters.reactions,
+    onChange: (reactions) => setFilters({ reactions }),
+  });
+  const commentsCategory = useCountCategory({
+    key: 'comments',
+    label: formatMessage(messages.filterComments),
+    icon: 'message-square-text-16',
+    filter: filters.comments,
+    onChange: (comments) => setFilters({ comments }),
   });
 
   const statusOptions: Option[] = statuses.map((status) => {
@@ -205,6 +234,9 @@ const useFilterCategories = ({
     // In the menu, under Tags, beside the project's tags.
     autoTagsCategory,
     ...(flagsCategory ? [{ ...flagsCategory, isSecondary: true }] : []),
+    { ...inputDateCategory, isSecondary: true },
+    { ...reactionsCategory, isSecondary: true },
+    { ...commentsCategory, isSecondary: true },
   ];
 
   // Set by the New stats; only its chip shows.

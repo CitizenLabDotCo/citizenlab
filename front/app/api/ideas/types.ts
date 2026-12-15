@@ -310,6 +310,18 @@ export interface IIdeaQueryParameters<FilterValue = string> {
   published_after?: string;
   /** Only inputs with a published comment posted since this time (ISO 8601). */
   commented_after?: string;
+  /** Only inputs published on or after this date or time (ISO 8601). */
+  published_at_from?: string;
+  /** Only inputs published up to the end of this date, or before this time (ISO 8601). */
+  published_at_to?: string;
+  /** Only inputs with at least this many reactions (likes and dislikes). */
+  reactions_from?: number;
+  /** Only inputs with at most this many reactions (likes and dislikes). */
+  reactions_to?: number;
+  /** Only inputs with at least this many published comments. */
+  comments_from?: number;
+  /** Only inputs with at most this many published comments. */
+  comments_to?: number;
   imported?: boolean;
   channels?: IdeaChannel[];
   likely_spam?: boolean;

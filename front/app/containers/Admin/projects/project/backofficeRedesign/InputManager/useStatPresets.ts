@@ -42,6 +42,9 @@ export const isOnlyFilter = (filters: ManagerFilters, filter: PresetFilter) =>
   filters.topics.length === 0 &&
   filters.autoTags.length === 0 &&
   filters.channels.length === 0 &&
+  !filters.inputDate &&
+  !filters.reactions &&
+  !filters.comments &&
   filters.ids.length === 0;
 
 interface Props {

@@ -18,6 +18,7 @@ import { createRoute, useParams } from 'utils/router';
 import { adminRoute } from '../routes';
 
 import { projectsIndexSearchSchema } from './all/_shared/searchSchema';
+import { inputDatePresets } from './project/backofficeRedesign/InputManager/inputDate';
 import WorkspaceLoading from './project/backofficeRedesign/WorkspaceSkeleton/WorkspaceLoading';
 
 const AdminProjectIdeaPreviewIndex = lazy(
@@ -537,6 +538,13 @@ const phasesSearchSchema = yup.object({
   recent: yup.string().oneOf(['ideas', 'comments']).optional(),
   content_warnings: yup.boolean().optional(),
   likely_spam: yup.boolean().optional(),
+  // The inputs published in the last week, month, three months or year.
+  input_date: yup.string().oneOf(inputDatePresets).optional(),
+  // The inputs with more or fewer reactions or comments than the number.
+  reactions_above: yup.number().integer().min(0).optional(),
+  reactions_below: yup.number().integer().min(1).optional(),
+  comments_above: yup.number().integer().min(0).optional(),
+  comments_below: yup.number().integer().min(1).optional(),
   phase: yup.string().optional(),
   // Comma-separated input ids: the inputs an AI answer cites.
   ids: yup.string().optional(),

@@ -75,6 +75,17 @@ describe('hasListFilters', () => {
     ['a status', { statuses: ['proposed'] }, undefined],
     ['a reply filter', { reply: 'awaiting' }, undefined],
     ['an auto tag', { autoTags: ['cycling'] }, undefined],
+    ['an input date', { inputDate: 'last_7_days' }, undefined],
+    [
+      'a number of reactions',
+      { reactions: { comparison: 'above', count: 2 } },
+      undefined,
+    ],
+    [
+      'a number of comments',
+      { comments: { comparison: 'below', count: 2 } },
+      undefined,
+    ],
     ['all phases', { phase: undefined }, undefined],
     ['a search', {}, 'bench'],
   ])('is true for %s', (_name, filters, searchTerm) => {

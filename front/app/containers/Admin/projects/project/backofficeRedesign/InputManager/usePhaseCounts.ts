@@ -4,6 +4,7 @@ import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
 
 import { UNASSIGNED } from 'components/admin/PostManager/useAssigneeOptions';
 
+import { InputDatePreset, publishedSince } from './inputDate';
 import { recentSince } from './recent';
 
 type Scope = Pick<IIdeaQueryParameters, 'projects' | 'phase' | 'transitive'>;
@@ -14,7 +15,8 @@ const combine = (
   replied: IIdeasFilterCounts | undefined,
   warnings: IIdeasFilterCounts | undefined,
   newInputs: IIdeasFilterCounts | undefined,
-  commented: IIdeasFilterCounts | undefined
+  commented: IIdeasFilterCounts | undefined,
+  byInputDate: Partial<Record<InputDatePreset, number>>
 ) => {
   if (!counts || !awaiting || !replied) return undefined;
 
@@ -45,6 +47,7 @@ const combine = (
     replied: replied.data.attributes.total,
     newInputs: newInputs?.data.attributes.total,
     newComments: commented?.data.attributes.new_comments,
+    byInputDate,
   };
 };
 
@@ -61,10 +64,27 @@ const usePhaseCounts = (scope: Scope) => {
     ...scope,
     commented_after: recentSince(),
   });
+  // One request per preset of the Input date filter.
+  const lastWeek = useIdeasFilterCounts({
+    ...scope,
+    published_at_from: publishedSince('last_7_days'),
+  });
+  const lastMonth = useIdeasFilterCounts({
+    ...scope,
+    published_at_from: publishedSince('last_30_days'),
+  });
+  const lastQuarter = useIdeasFilterCounts({
+    ...scope,
+    published_at_from: publishedSince('last_3_months'),
+  });
+  const lastYear = useIdeasFilterCounts({
+    ...scope,
+    published_at_from: publishedSince('last_year'),
+  });
 
-  // The warnings, new inputs and new comments counts are optional; the others
-  // are all needed. Failed until a retry is under way, so the retry shows as
-  // loading.
+  // The warnings, new inputs, new comments and input date counts are
+  // optional; the others are all needed. Failed until a retry is under way,
+  // so the retry shows as loading.
   const needed = [all, awaiting, replied];
   const failed = needed.some((query) => query.isError && !query.isFetching);
   const retry = () => {
@@ -80,7 +100,13 @@ const usePhaseCounts = (scope: Scope) => {
       replied.data,
       warnings.data,
       newInputs.data,
-      commented.data
+      commented.data,
+      {
+        last_7_days: lastWeek.data?.data.attributes.total,
+        last_30_days: lastMonth.data?.data.attributes.total,
+        last_3_months: lastQuarter.data?.data.attributes.total,
+        last_year: lastYear.data?.data.attributes.total,
+      }
     ),
     failed,
     retry,

@@ -5,6 +5,7 @@ import Menu, {
   MenuItem,
   MenuSeparator,
   MenuTrigger,
+  SubmenuDialog,
   SubmenuTrigger,
 } from 'design-system/Menu';
 
@@ -56,15 +57,30 @@ const FilterMenu = ({ categories }: Props) => {
       );
     }
 
+    const item = (
+      <MenuItem
+        id={category.key}
+        icon={category.icon}
+        data-cy={`e2e-manage-filter-${category.key}`}
+      >
+        {category.label}
+      </MenuItem>
+    );
+
+    if (category.content) {
+      return (
+        <SubmenuTrigger key={category.key}>
+          {item}
+          <SubmenuDialog aria-label={category.label}>
+            {category.content}
+          </SubmenuDialog>
+        </SubmenuTrigger>
+      );
+    }
+
     return (
       <SubmenuTrigger key={category.key}>
-        <MenuItem
-          id={category.key}
-          icon={category.icon}
-          data-cy={`e2e-manage-filter-${category.key}`}
-        >
-          {category.label}
-        </MenuItem>
+        {item}
         <OptionList
           aria-label={category.label}
           options={category.options}
