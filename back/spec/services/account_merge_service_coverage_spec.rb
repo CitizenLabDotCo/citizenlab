@@ -29,6 +29,7 @@ describe 'AccountMergeService coverage' do # rubocop:disable RSpec/DescribeClass
       'idea_imports.import_user_id' => admin_reason,
       'ideas.assignee_id' => admin_reason,
       'ideas.manual_votes_last_updated_by_id' => admin_reason,
+      'ideas.typed_in_by_id' => admin_reason,
       'internal_comments.author_id' => admin_reason,
       'invites.inviter_id' => admin_reason,
       'invites_imports.importer_id' => admin_reason,

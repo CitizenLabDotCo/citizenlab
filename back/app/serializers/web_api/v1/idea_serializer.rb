@@ -162,6 +162,11 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
   has_one :manual_votes_last_updated_by, record_type: :user, serializer: WebApi::V1::UserSerializer, if: proc { |idea, params|
     can_moderate?(idea, params)
   }
+
+  # The manager who typed in a response received offline. Staff data, so only for moderators.
+  has_one :typed_in_by, record_type: :user, serializer: WebApi::V1::UserSerializer, if: proc { |idea, params|
+    can_moderate?(idea, params)
+  }
 end
 
 WebApi::V1::IdeaSerializer.include(IdeaAssignment::Extensions::WebApi::V1::IdeaSerializer)

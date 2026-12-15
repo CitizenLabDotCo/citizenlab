@@ -43,9 +43,12 @@ resource 'Manual survey responses' do
         publication_status: 'published',
         author_id: nil,
         anonymous: true,
-        creation_phase_id: phase.id
+        creation_phase_id: phase.id,
+        typed_in_by_id: user.id
       )
       expect(stored_answers).to eq('pet' => 'option1', 'comment' => 'Fix the swings')
+      expect(response_data.dig(:relationships, :typed_in_by, :data, :id)).to eq user.id
+      expect(json_response_body[:included].pluck(:id)).to include user.id
     end
 
     example 'The response counts in the survey results', document: false do

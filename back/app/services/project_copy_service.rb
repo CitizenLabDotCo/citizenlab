@@ -787,6 +787,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'manual_votes_amount' => idea.manual_votes_amount,
         'manual_votes_last_updated_at' => shift_timestamp(idea.manual_votes_last_updated_at, shift_timestamps)&.iso8601,
         'manual_votes_last_updated_by_ref' => lookup_ref(idea.manual_votes_last_updated_by_id, :user),
+        'typed_in_by_ref' => lookup_ref(idea.typed_in_by_id, :user),
         'text_images_attributes' => idea.text_images.map do |text_image|
           {
             'imageable_field' => text_image.imageable_field,

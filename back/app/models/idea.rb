@@ -123,6 +123,7 @@ class Idea < ApplicationRecord
 
   belongs_to :assignee, class_name: 'User', optional: true
   belongs_to :manual_votes_last_updated_by, class_name: 'User', optional: true
+  belongs_to :typed_in_by, class_name: 'User', optional: true
 
   has_many :activities, as: :item
 

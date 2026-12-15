@@ -185,6 +185,7 @@ ALTER TABLE IF EXISTS ONLY public.cosponsorships DROP CONSTRAINT IF EXISTS fk_ra
 ALTER TABLE IF EXISTS ONLY public.phases DROP CONSTRAINT IF EXISTS fk_rails_2c74f68dd3;
 ALTER TABLE IF EXISTS ONLY public.analysis_analyses DROP CONSTRAINT IF EXISTS fk_rails_2a92a64a56;
 ALTER TABLE IF EXISTS ONLY public.analysis_chats DROP CONSTRAINT IF EXISTS fk_rails_2a8f407567;
+ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_2a50367f4b;
 ALTER TABLE IF EXISTS ONLY public.events_attendances DROP CONSTRAINT IF EXISTS fk_rails_29ccdf5b04;
 ALTER TABLE IF EXISTS ONLY public.form_logic_condition_options DROP CONSTRAINT IF EXISTS fk_rails_26b6f94abb;
 ALTER TABLE IF EXISTS ONLY public.areas_static_pages DROP CONSTRAINT IF EXISTS fk_rails_231f268568;
@@ -379,6 +380,7 @@ DROP INDEX IF EXISTS public.index_ideas_search;
 DROP INDEX IF EXISTS public.index_ideas_phases_on_phase_id;
 DROP INDEX IF EXISTS public.index_ideas_phases_on_idea_id_and_phase_id;
 DROP INDEX IF EXISTS public.index_ideas_phases_on_idea_id;
+DROP INDEX IF EXISTS public.index_ideas_on_typed_in_by_id;
 DROP INDEX IF EXISTS public.index_ideas_on_title_multiloc;
 DROP INDEX IF EXISTS public.index_ideas_on_slug;
 DROP INDEX IF EXISTS public.index_ideas_on_project_id;
@@ -1961,7 +1963,8 @@ CREATE TABLE public.ideas (
     neutral_reactions_count integer DEFAULT 0 NOT NULL,
     weglot_data jsonb DEFAULT '{}'::jsonb NOT NULL,
     channel character varying DEFAULT 'online'::character varying NOT NULL,
-    edited_by_manager_at timestamp(6) without time zone
+    edited_by_manager_at timestamp(6) without time zone,
+    typed_in_by_id uuid
 );
 
 
@@ -8647,6 +8650,13 @@ CREATE INDEX index_ideas_on_title_multiloc ON public.ideas USING gin (title_mult
 
 
 --
+-- Name: index_ideas_on_typed_in_by_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_ideas_on_typed_in_by_id ON public.ideas USING btree (typed_in_by_id);
+
+
+--
 -- Name: index_ideas_phases_on_idea_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10022,6 +10032,14 @@ ALTER TABLE ONLY public.form_logic_condition_options
 
 ALTER TABLE ONLY public.events_attendances
     ADD CONSTRAINT fk_rails_29ccdf5b04 FOREIGN KEY (attendee_id) REFERENCES public.users(id);
+
+
+--
+-- Name: ideas fk_rails_2a50367f4b; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ideas
+    ADD CONSTRAINT fk_rails_2a50367f4b FOREIGN KEY (typed_in_by_id) REFERENCES public.users(id);
 
 
 --
@@ -11439,6 +11457,7 @@ ALTER TABLE ONLY public.analysis_questions
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215120000'),
 ('20261211120000'),
 ('20261210120000'),
 ('20261209160000'),

@@ -223,6 +223,28 @@ describe WebApi::V1::IdeaSerializer do
     end
   end
 
+  describe 'typed_in_by' do
+    let(:manager) { create(:admin) }
+    let(:survey_response) do
+      create(:idea_status_proposed)
+      create(:native_survey_response, author: nil, anonymous: true, typed_in_by: manager)
+    end
+
+    def relationships_for(user)
+      described_class.new(survey_response, params: { current_user: user }).serializable_hash.dig(:data, :relationships)
+    end
+
+    it 'is shown to the managers of the project' do
+      moderator = create(:project_moderator, projects: [survey_response.project])
+      expect(relationships_for(moderator).dig(:typed_in_by, :data, :id)).to eq manager.id
+    end
+
+    it 'is hidden from residents and visitors' do
+      expect(relationships_for(create(:user))).not_to have_key(:typed_in_by)
+      expect(relationships_for(nil)).not_to have_key(:typed_in_by)
+    end
+  end
+
   def internal_comments_count_for_current_user(idea, current_user)
     described_class
       .new(idea, params: { current_user: current_user })

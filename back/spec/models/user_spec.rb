@@ -34,6 +34,12 @@ RSpec.describe User do
       expect(idea_import.reload.import_user).to be_nil
     end
 
+    it 'nullifies typed_in_by association' do
+      idea = create(:idea, typed_in_by: user)
+      expect { user.destroy }.not_to raise_error
+      expect(idea.reload.typed_in_by).to be_nil
+    end
+
     it 'nullifies manual_votes_last_updated_by association' do
       idea = create(:idea, manual_votes_last_updated_by: user)
       expect { user.destroy }.not_to raise_error

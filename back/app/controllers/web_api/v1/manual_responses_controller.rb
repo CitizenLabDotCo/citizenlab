@@ -7,7 +7,7 @@ class WebApi::V1::ManualResponsesController < ApplicationController
     phase = Phase.find(params[:phase_id])
     service = ManualSurveyResponseService.new(phase)
 
-    survey_response = service.build(channel: params[:channel])
+    survey_response = service.build(channel: params[:channel], typed_in_by: current_user)
     authorize survey_response, :create_manual_response?
     raise ApiError.new(:disabled_on_phase, field: :channel, value: survey_response.channel) unless phase.channel_enabled?(survey_response.channel)
 
@@ -16,7 +16,7 @@ class WebApi::V1::ManualResponsesController < ApplicationController
     render json: WebApi::V1::IdeaSerializer.new(
       survey_response.reload,
       params: jsonapi_serializer_params,
-      include: %i[author]
+      include: %i[author typed_in_by]
     ).serializable_hash, status: :created
   end
 

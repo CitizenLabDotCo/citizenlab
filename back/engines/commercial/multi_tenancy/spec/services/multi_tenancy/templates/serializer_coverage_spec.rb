@@ -60,6 +60,7 @@ describe 'Tenant template serializer coverage' do # rubocop:disable RSpec/Descri
         manual_votes_amount
         manual_votes_last_updated_at
         manual_votes_last_updated_by_id
+        typed_in_by_id
       ], # moderation / manual-vote operational state, and edit history
 
       'Phase' => %w[

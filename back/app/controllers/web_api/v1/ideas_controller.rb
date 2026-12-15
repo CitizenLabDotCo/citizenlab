@@ -23,6 +23,7 @@ class WebApi::V1::IdeasController < ApplicationController
       :input_topics, :spam_check,
       :idea_status,
       :manual_votes_last_updated_by,
+      :typed_in_by,
       {
         custom_field_answers: :custom_field,
         phases: { permissions: [:groups] },
@@ -425,7 +426,7 @@ class WebApi::V1::IdeasController < ApplicationController
     render json: WebApi::V1::IdeaSerializer.new(
       input,
       params: jsonapi_serializer_params,
-      include: %i[author input_topics user_reaction idea_images]
+      include: %i[author input_topics user_reaction idea_images typed_in_by]
     ).serializable_hash
   end
 
@@ -687,7 +688,7 @@ class WebApi::V1::IdeasController < ApplicationController
   end
 
   def serialization_options_for(ideas)
-    include = %i[author idea_images ideas_phases cosponsors manual_votes_last_updated_by]
+    include = %i[author idea_images ideas_phases cosponsors manual_votes_last_updated_by typed_in_by]
     if current_user
       # I have no idea why but the trending query part
       # breaks if you don't fetch the ids in this way.
