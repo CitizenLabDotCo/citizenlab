@@ -1,6 +1,14 @@
 # frozen_string_literal: true
 
 class IdeasFinder < ApplicationFinder
+  # The input's date: when it was published or, for an input still in
+  # prescreening, when it was submitted.
+  INPUT_DATE = 'COALESCE(ideas.published_at, ideas.submitted_at)'
+
+  # The counts are integer columns, so a bound beyond their range is clamped
+  # to it; the database would refuse it otherwise.
+  INTEGER_RANGE = (-(2**31))..((2**31) - 1)
+
   # survey_responses lets a caller list survey responses (see #moderated_survey_phase).
   # It is an option, not a request param, so only callers that offer it opt in.
   def initialize(params, scope: nil, includes: [], current_user: nil, survey_responses: false)
@@ -133,32 +141,32 @@ class IdeasFinder < ApplicationFinder
     where(id: Idea.feedback_needed) if feedback_needed
   end
 
-  # The inputs published since this time, such as the new ones of the week.
+  # The inputs that arrived since this time, such as the new ones of the week.
   def published_after_condition(time)
-    return if time.blank?
-
-    where(ideas: { published_at: Time.zone.parse(time.to_s).. })
+    since = time_range(time, nil)&.begin
+    where("#{INPUT_DATE} >= ?", since) if since
   end
 
   # The inputs with a published comment posted since this time.
   def commented_after_condition(time)
-    return if time.blank?
-
-    where(id: Comment.published.where(created_at: Time.zone.parse(time.to_s)..).select(:idea_id))
+    since = time_range(time, nil)&.begin
+    where(id: Comment.published.where(created_at: since..).select(:idea_id)) if since
   end
 
-  # The range filters below take the param names of the AI analysis filters
-  # (Analysis::InputsFinder), so both filter sets speak the same language.
-  # A date covers its whole day; a time is used as is.
+  # The range filters below reuse the param names of the AI analysis filters
+  # (Analysis::InputsFinder), but not its rounding: that one widens every
+  # bound to whole days, while here only a date (YYYY-MM-DD) covers its whole
+  # day and a time is used as is. They also filter on the input's date
+  # (INPUT_DATE) rather than on published_at alone.
   def published_at_from_condition(from)
     from = time_range(from, nil)&.begin
-    where(ideas: { published_at: from.. }) if from
+    where("#{INPUT_DATE} >= ?", from) if from
   end
 
   # A date's range ends at the start of the next day, so the end is exclusive.
   def published_at_to_condition(to)
     to = time_range(nil, to)&.end
-    where(ideas: { published_at: ...to }) if to
+    where("#{INPUT_DATE} < ?", to) if to
   end
 
   def reactions_from_condition(count)
@@ -238,21 +246,33 @@ class IdeasFinder < ApplicationFinder
     @user_role_service ||= UserRoleService.new
   end
 
-  # A value that can't be read as a time sets no bound.
+  # A value that can't be read as a time, such as an array or a hash from a
+  # hand-made URL, sets no bound.
   def time_range(from, to)
+    from = nil unless from.is_a?(String)
+    to = nil unless to.is_a?(String)
+    return if from.blank? && to.blank?
+
     TimeBoundaries.parse_range(from.presence, to.presence)
-  rescue ArgumentError
+  rescue ArgumentError, RangeError
     nil
   end
 
   def count_at_least(sql, count)
-    count = Integer(count.to_s, 10, exception: false)
+    count = count_bound(count)
     where("#{sql} >= ?", count) if count
   end
 
   def count_at_most(sql, count)
-    count = Integer(count.to_s, 10, exception: false)
+    count = count_bound(count)
     where("#{sql} <= ?", count) if count
+  end
+
+  # A value that is not a whole number sets no bound.
+  def count_bound(count)
+    return unless count.is_a?(String) || count.is_a?(Integer)
+
+    Integer(count.to_s, 10, exception: false)&.clamp(INTEGER_RANGE)
   end
 end
 

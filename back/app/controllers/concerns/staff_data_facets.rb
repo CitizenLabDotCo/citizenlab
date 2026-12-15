@@ -14,8 +14,19 @@ module StaffDataFacets
   # Manage's "New comments": the comments posted since a time. Comments are
   # public, so anyone may count them.
   def new_comments_facets
+    since = commented_after_time
+    since ? [[Facets::NewComments.new(since), :commented_after]] : []
+  end
+
+  # Read as IdeasFinder reads it: a value that is not a time, such as an
+  # array from a hand-made URL, counts nothing.
+  def commented_after_time
     since = params[:commented_after]
-    since.present? ? [[Facets::NewComments.new(since), :commented_after]] : []
+    return unless since.is_a?(String) && since.present?
+
+    TimeBoundaries.parse_range(since, nil).begin
+  rescue ArgumentError, RangeError
+    nil
   end
 
   def channel_facets

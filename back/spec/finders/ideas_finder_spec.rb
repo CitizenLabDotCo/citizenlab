@@ -388,29 +388,47 @@ describe IdeasFinder do
     let_it_be(:middle) { create(:idea, project: range_project, published_at: Time.zone.parse('2026-11-15 23:30')) }
     let_it_be(:late) { create(:idea, project: range_project, published_at: Time.zone.parse('2026-12-01 08:00')) }
 
+    # In prescreening: submitted, not yet published, so its date is the submission's.
+    let_it_be(:screened) { create(:idea, project: range_project, publication_status: 'submitted') }
+
     before_all do
       early.update_columns(likes_count: 0, dislikes_count: 0, comments_count: 0)
       middle.update_columns(likes_count: 3, dislikes_count: 2, comments_count: 1)
       late.update_columns(likes_count: 10, dislikes_count: 0, comments_count: 4)
+      screened.update_columns(published_at: nil, submitted_at: Time.zone.parse('2026-11-20 12:00'), likes_count: 0, dislikes_count: 0, comments_count: 0)
     end
 
     let(:params) { { project: range_project.id }.merge(range) }
 
     where(:range, :expected) do
       [
-        [{ published_at_from: '2026-11-15' }, %i[middle late]],
+        [{ published_at_from: '2026-11-15' }, %i[middle screened late]],
         [{ published_at_to: '2026-11-15' }, %i[early middle]],
-        [{ published_at_from: '2026-11-02', published_at_to: '2026-11-30' }, %i[middle]],
-        [{ published_at_from: '2026-11-15T23:30:00' }, %i[middle late]],
+        [{ published_at_from: '2026-11-02', published_at_to: '2026-11-30' }, %i[middle screened]],
+        [{ published_at_from: '2026-11-21' }, %i[late]],
+        [{ published_at_to: '2026-11-20' }, %i[early middle screened]],
+        [{ published_at_from: '2026-11-15T23:30:00' }, %i[middle screened late]],
         [{ published_at_to: '2026-11-15T23:30:00' }, %i[early]],
-        [{ published_at_from: 'not a date' }, %i[early middle late]],
-        [{ published_at_to: '' }, %i[early middle late]],
+        [{ published_after: '2026-11-20T12:00:00' }, %i[screened late]],
+        [{ published_after: '2026-11-20T12:00:01' }, %i[late]],
+        [{ published_at_from: 'not a date' }, %i[early middle screened late]],
+        [{ published_at_to: '' }, %i[early middle screened late]],
         [{ reactions_from: '5' }, %i[middle late]],
-        [{ reactions_to: 5 }, %i[early middle]],
+        [{ reactions_to: 5 }, %i[early middle screened]],
         [{ reactions_from: 1, reactions_to: 9 }, %i[middle]],
         [{ comments_from: '1' }, %i[middle late]],
-        [{ comments_to: '0' }, %i[early]],
-        [{ comments_from: 'many' }, %i[early middle late]]
+        [{ comments_to: '0' }, %i[early screened]],
+        [{ comments_from: 'many' }, %i[early middle screened late]],
+        # Malformed values from a hand-made URL set no bound, or clamp to the column's range.
+        [{ published_at_from: ['2026-11-15'] }, %i[early middle screened late]],
+        [{ published_at_to: { a: '2026-11-15' } }, %i[early middle screened late]],
+        [{ published_after: ['x'] }, %i[early middle screened late]],
+        [{ commented_after: ['x'] }, %i[early middle screened late]],
+        [{ published_at_from: '2026-99-99' }, %i[early middle screened late]],
+        [{ reactions_from: ['5'] }, %i[early middle screened late]],
+        [{ reactions_from: '99999999999999999999' }, %i[]],
+        [{ reactions_to: '99999999999999999999' }, %i[early middle screened late]],
+        [{ comments_to: '-99999999999999999999' }, %i[]]
       ]
     end
 

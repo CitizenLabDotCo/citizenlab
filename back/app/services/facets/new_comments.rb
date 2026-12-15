@@ -5,7 +5,7 @@ module Facets
   # "New comments" metric, next to the ideas that have them.
   class NewComments
     def initialize(since)
-      @since = Time.zone.parse(since.to_s)
+      @since = since
     end
 
     def key = 'new_comments'
