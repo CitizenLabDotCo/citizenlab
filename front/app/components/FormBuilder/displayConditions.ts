@@ -6,6 +6,7 @@ import {
   IOptionsType,
 } from 'api/custom_fields/types';
 
+import { leaves } from 'utils/formLogic/conditions';
 import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 
 // A display condition shows a question or page only for some answers to an
@@ -17,7 +18,7 @@ import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 // one question ({ field, op, value }; on a matrix, also the `statement` whose
 // answer it checks). The builder only creates a single leaf,
 // and saving only accepts that, so a display condition is always one leaf for
-// now. The tree handling below (`leaves`, `pruneCondition`) follows the engine
+// now. The tree handling (`leaves`, `pruneCondition`) follows the engine
 // so it keeps working if groups are supported later; supporting them means
 // changing the builder and what saving accepts in the same change.
 
@@ -167,18 +168,6 @@ export const displaySources = (
         source.enabled !== false &&
         displayOperators(source).length > 0
     );
-};
-
-// A single condition, not a group.
-export const isLeaf = (condition: Condition | undefined): condition is Leaf =>
-  !!condition && 'field' in condition;
-
-// The single conditions in a condition: just itself for a leaf.
-const leaves = (condition: Condition): Leaf[] => {
-  if ('all' in condition) return condition.all.flatMap(leaves);
-  if ('any' in condition) return condition.any.flatMap(leaves);
-  if ('not' in condition) return leaves(condition.not);
-  return [condition];
 };
 
 // The statement a condition on a matrix names, when the matrix has it.

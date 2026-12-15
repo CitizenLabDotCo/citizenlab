@@ -38,15 +38,16 @@ const SurveyBarsVertical = ({
   const localize = useLocalize();
   const { formatMessage } = useIntl();
 
+  const questionJumps = logicConfig?.questionJumps;
   const answers = useMemo(() => {
     return parseQuestionResult(
       questionResult,
       colorScheme,
       localize,
       formatMessage(messages.noAnswer),
-      logicConfig?.questionJumps(questionResult.customFieldId)
+      questionJumps?.(questionResult.customFieldId)
     );
-  }, [questionResult, colorScheme, localize, formatMessage, logicConfig]);
+  }, [questionResult, colorScheme, localize, formatMessage, questionJumps]);
 
   const barCount = Math.min(answers.length, MAX_BARS);
   const columnWidth = TOTAL_WIDTH / barCount - GAP_SIZE;
