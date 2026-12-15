@@ -6,7 +6,6 @@ import {
   IOptionsType,
 } from 'api/custom_fields/types';
 
-
 import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 
 // A display condition shows a question or page only for some answers to an
