@@ -186,7 +186,20 @@ lv-LV:
       logic_if_answered_go_to: Ja uz jautājumu %{question} atbildējāt <strong>%{option}</strong>, tālāk dodieties uz sadaļu <strong>%{section}</strong>.
       logic_if_not_answered_end: Ja neatbildējāt uz jautājumu %{question}, jums <strong>nav</strong> jāatbild uz tālākiem jautājumiem.
       logic_if_not_answered_go_to: Ja neatbildējāt uz jautājumu %{question}, tālāk dodieties uz <strong>%{section}</strong>.
+      logic_if_number_eq_end: Ja jūsu atbilde uz %{question}. jautājumu bija tieši <strong>%{value}</strong>, jums <strong>nav</strong> jāatbild uz tālākiem jautājumiem.
+      logic_if_number_eq_go_to: Ja jūsu atbilde uz %{question}. jautājumu bija tieši <strong>%{value}</strong>, tālāk dodieties uz sadaļu <strong>%{section}</strong>.
+      logic_if_number_gt_end: Ja jūsu atbilde uz %{question}. jautājumu bija lielāka par <strong>%{value}</strong>, jums <strong>nav</strong> jāatbild uz turpmākajiem jautājumiem.
+      logic_if_number_gt_go_to: Ja jūsu atbilde uz %{question}. jautājumu bija lielāka nekā <strong>%{value}</strong>, tālāk dodieties uz sadaļu <strong>%{section}</strong>.
+      logic_if_number_gte_end: Ja jūsu atbilde uz %{question}. jautājumu bija <strong>%{value}</strong> vai vairāk, jums <strong>nav</strong> jāatbild uz tālākiem jautājumiem.
+      logic_if_number_gte_go_to: Ja jūsu atbilde uz %{question}. jautājumu bija <strong>%{value}</strong> vai vairāk, tālāk dodieties uz sadaļu <strong>%{section}</strong>.
+      logic_if_number_lt_end: Ja jūsu atbilde uz %{question}. jautājumu bija mazāka nekā <strong>%{value}</strong>, jums <strong>nav</strong> jāatbild uz tālākiem jautājumiem.
+      logic_if_number_lt_go_to: Ja jūsu atbilde uz %{question}. jautājumu bija mazāka par <strong>%{value}</strong>, tālāk dodieties uz sadaļu <strong>%{section}</strong>.
+      logic_if_number_lte_end: Ja jūsu atbilde uz %{question}. jautājumu bija <strong>%{value}</strong> vai mazāk, jums <strong>nav</strong> jāatbild uz turpmākajiem jautājumiem.
+      logic_if_number_lte_go_to: Ja jūsu atbilde uz %{question}. jautājumu bija <strong>%{value}</strong> vai mazāk, tālāk dodieties uz sadaļu <strong>%{section}</strong>.
+      logic_if_number_present_end: Ja atbildējāt uz %{question}. jautājumu, jums <strong>nav</strong> jāatbild uz tālākiem jautājumiem.
+      logic_if_number_present_go_to: Ja atbildējāt uz %{question}. jautājumu, tālāk dodieties uz sadaļu <strong>%{section}</strong>.
       logic_no_further_questions: Pamatojoties uz jūsu atbildēm, jums <strong>nav</strong> jāatbild uz turpmākajiem jautājumiem.
+      logic_number_first_that_applies: Attiecībā uz %{question}. jautājumu izpildiet tikai pirmo no šīm instrukcijām, kas atbilst jūsu atbildei.
       logic_section: Sadaļa %{letter}
       logic_show_question_if_absent: Atbildiet uz šo jautājumu tikai tad, ja <strong>neatbildējāt</strong> uz jautājumu %{question}.
       logic_show_question_if_answered_option: Atbildiet uz šo jautājumu tikai tad, ja uz jautājumu %{question} atbildējāt <strong>%{option}</strong>.
@@ -194,6 +207,11 @@ lv-LV:
       logic_show_question_if_contains_all: 'Atbildiet uz šo jautājumu tikai tad, ja jautājumā %{question} atzīmējāt visas šīs atbildes: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Atbildiet uz šo jautājumu tikai tad, ja pie jautājuma %{question} atzīmējāt vismaz vienu no šiem: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Atbildiet uz šo jautājumu tikai tad, ja atbildējāt uz jautājumu %{question}, bet ne ar vienu no: <strong>%{options}</strong>.'
+      logic_show_question_if_number_eq: Atbildiet uz šo jautājumu tikai tad, ja jūsu atbilde uz %{question}. jautājumu bija tieši <strong>%{value}</strong>.
+      logic_show_question_if_number_gt: Atbildiet uz šo jautājumu tikai tad, ja jūsu atbilde uz %{question}. jautājumu bija lielāka nekā <strong>%{value}</strong>.
+      logic_show_question_if_number_gte: Atbildiet uz šo jautājumu tikai tad, ja jūsu atbilde uz %{question}. jautājumu bija <strong>%{value}</strong> vai vairāk.
+      logic_show_question_if_number_lt: Atbildiet uz šo jautājumu tikai tad, ja jūsu atbilde uz %{question}. jautājumu bija mazāka nekā <strong>%{value}</strong>.
+      logic_show_question_if_number_lte: Atbildiet uz šo jautājumu tikai tad, ja jūsu atbilde uz %{question}. jautājumu bija <strong>%{value}</strong> vai mazāk.
       logic_show_question_if_one_of: 'Atbildiet uz šo jautājumu tikai tad, ja jūsu atbilde uz jautājumu %{question} bija viena no: <strong>%{options}</strong>.'
       logic_show_question_if_present: Atbildiet uz šo jautājumu tikai tad, ja atbildējāt uz jautājumu %{question}.
       logic_show_question_if_ticked_none_of: 'Atbildiet uz šo jautājumu tikai tad, ja atbildējāt uz jautājumu %{question}, bet neatzīmējāt nevienu no: <strong>%{options}</strong>.'
@@ -205,6 +223,11 @@ lv-LV:
       logic_show_section_if_contains_all: 'Aizpildiet šo sadaļu tikai tad, ja jautājumā %{question} atzīmējāt visas šīs atbildes: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Aizpildiet šo sadaļu tikai tad, ja jautājumā %{question} atzīmējāt vismaz vienu no šīm: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Aizpildiet šo sadaļu tikai tad, ja atbildējāt uz jautājumu %{question}, bet ne ar vienu no: <strong>%{options}</strong>.'
+      logic_show_section_if_number_eq: Aizpildiet šo sadaļu tikai tad, ja jūsu atbilde uz %{question}. jautājumu bija tieši <strong>%{value}</strong>.
+      logic_show_section_if_number_gt: Aizpildiet šo sadaļu tikai tad, ja jūsu atbilde uz %{question}. jautājumu bija lielāka nekā <strong>%{value}</strong>.
+      logic_show_section_if_number_gte: Aizpildiet šo sadaļu tikai tad, ja jūsu atbilde uz %{question}. jautājumu bija <strong>%{value}</strong> vai vairāk.
+      logic_show_section_if_number_lt: Aizpildiet šo sadaļu tikai tad, ja jūsu atbilde uz %{question}. jautājumu bija mazāka nekā <strong>%{value}</strong>.
+      logic_show_section_if_number_lte: Aizpildiet šo sadaļu tikai tad, ja jūsu atbilde uz %{question}. jautājumu bija <strong>%{value}</strong> vai mazāk.
       logic_show_section_if_one_of: 'Aizpildiet šo sadaļu tikai tad, ja jūsu atbilde uz jautājumu %{question} bija viena no: <strong>%{options}</strong>.'
       logic_show_section_if_present: Aizpildiet šo sadaļu tikai tad, ja atbildējāt uz jautājumu %{question}.
       logic_show_section_if_ticked_none_of: 'Aizpildiet šo sadaļu tikai tad, ja atbildējāt uz jautājumu %{question}, bet neatzīmējāt nevienu no: <strong>%{options}</strong>.'
