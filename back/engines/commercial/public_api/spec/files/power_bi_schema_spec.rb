@@ -125,6 +125,15 @@ describe 'Power BI files' do # rubocop:disable RSpec/DescribeClass
             'shipped file, so either keep the field in the payload or update and reship both Power BI files.'
         end
       end
+
+      # The catch re-raises errors, so it must let an empty collection through: reading
+      # the first row of no rows fails too, and that would fail the whole refresh.
+      it 'loads an empty collection as an empty table' do
+        queries.each do |name, expression|
+          expect(expression).to include('not List.IsEmpty(List.RemoveNulls(Table.ExpandListColumn(Source, "Column1")[Column1]))'),
+            "#{file}: the #{name} query's catch has no check for an empty result"
+        end
+      end
     end
   end
 
