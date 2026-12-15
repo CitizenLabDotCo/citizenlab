@@ -30,7 +30,7 @@ const onlineResponse: IIdeaData = {
   attributes: { ...ideaData[0].attributes, channel: 'online' },
 };
 
-const renderPanel = (onDelete = jest.fn()) =>
+const renderPanel = (onDelete = jest.fn(), isDeleting = false) =>
   render(
     <ResponsePanel
       responseId={mockResponse.id}
@@ -40,6 +40,7 @@ const renderPanel = (onDelete = jest.fn()) =>
       navigation={undefined}
       onClose={jest.fn()}
       onDelete={onDelete}
+      isDeleting={isDeleting}
     />
   );
 
@@ -94,5 +95,24 @@ describe('ResponsePanel', () => {
     await userEvent.click(screen.getByRole('button', { name: /Delete/ }));
 
     expect(onDelete).toHaveBeenCalledWith(mockResponse.id);
+  });
+
+  it('keeps the delete and Delete duplicate off while another delete runs', async () => {
+    const onDelete = jest.fn();
+    mockResponse = flagged(['duplicate']);
+    renderPanel(onDelete, true);
+
+    const deleteButton = screen.getByRole('button', { name: 'Delete' });
+    const duplicateButton = screen.getByRole('button', {
+      name: 'Delete duplicate',
+    });
+    expect(deleteButton).toHaveAttribute('aria-disabled', 'true');
+    expect(duplicateButton).toHaveAttribute('aria-disabled', 'true');
+
+    await userEvent.click(deleteButton);
+    await userEvent.click(duplicateButton);
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(onDelete).not.toHaveBeenCalled();
   });
 });

@@ -26,12 +26,18 @@ interface Props {
   // Confirms and deletes a duplicate the caller's way, e.g. a survey
   // response with the response delete dialog, instead of here.
   onDeleteDuplicate?: () => void;
+  deleteDuplicateDisabledReason?: string;
 }
 
 // What the spam check flagged on the input, with what to do about it: keep
 // it, or delete a duplicate, confirmed first and then deleted at once. The
 // tooltip says why it was flagged.
-const FlagProperty = ({ idea, onDeleted, onDeleteDuplicate }: Props) => {
+const FlagProperty = ({
+  idea,
+  onDeleted,
+  onDeleteDuplicate,
+  deleteDuplicateDisabledReason,
+}: Props) => {
   const { formatMessage } = useIntl();
   const { inputTerm } = useInputTermLabels();
   const reasons = useLikelySpamReasons(idea);
@@ -78,6 +84,7 @@ const FlagProperty = ({ idea, onDeleted, onDeleteDuplicate }: Props) => {
         {isDuplicate && (
           <Button
             variant="textDanger"
+            disabledReason={deleteDuplicateDisabledReason}
             onPress={onDeleteDuplicate ?? (() => setIsConfirming(true))}
           >
             {formatMessage(messages.deleteDuplicate)}

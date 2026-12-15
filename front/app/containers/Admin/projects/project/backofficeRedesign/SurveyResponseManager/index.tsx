@@ -174,7 +174,8 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     setSelectedIdeaId(responseId);
   };
 
-  // Confirmed in a dialog first, then deleted at once: no undo.
+  // The delete controls are off while a delete runs, so this never drops a
+  // confirmed delete.
   const deleteResponses = async (responseIds: string[]) => {
     if (isDeleting) return;
 
@@ -468,6 +469,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         navigation={navigation}
         onClose={() => setSelectedIdeaId(undefined)}
         onDelete={(responseId) => deleteResponses([responseId])}
+        isDeleting={isDeleting}
       />
       {addResponseModal}
     </ManageLayout>

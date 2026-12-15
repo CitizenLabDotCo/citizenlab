@@ -33,6 +33,7 @@ interface Props {
   navigation: PanelNavigation | undefined;
   onClose: () => void;
   onDelete: (responseId: string) => void;
+  isDeleting: boolean;
 }
 
 const ResponsePanel = ({
@@ -43,8 +44,12 @@ const ResponsePanel = ({
   navigation,
   onClose,
   onDelete,
+  isDeleting,
 }: Props) => {
   const { formatMessage } = useIntl();
+  const deleteDisabledReason = isDeleting
+    ? formatMessage(messages.waitForDelete)
+    : undefined;
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   // Kept by id, so moving to another response leaves the edit.
   const [editingId, setEditingId] = useState<string>();
@@ -91,6 +96,7 @@ const ResponsePanel = ({
                 variant="bordered"
                 icon="trash-2-16"
                 aria-label={formatMessage(inputManagerMessages.delete)}
+                disabledReason={deleteDisabledReason}
                 onPress={() => setDeleteDialogOpen(true)}
               />
             </div>
@@ -98,6 +104,7 @@ const ResponsePanel = ({
               <FlagProperty
                 idea={response.data}
                 onDeleteDuplicate={() => setDeleteDialogOpen(true)}
+                deleteDuplicateDisabledReason={deleteDisabledReason}
               />
               <AutoTagsProperty ideaId={response.data.id} phaseId={phaseId} />
             </div>
@@ -111,6 +118,7 @@ const ResponsePanel = ({
           count={1}
           isOpen={deleteDialogOpen}
           onOpenChange={setDeleteDialogOpen}
+          isPending={isDeleting}
           onConfirm={() => onDelete(responseId)}
         />
       )}

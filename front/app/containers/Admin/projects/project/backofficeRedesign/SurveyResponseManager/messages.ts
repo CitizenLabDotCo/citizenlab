@@ -62,6 +62,10 @@ export default defineMessages({
     defaultMessage:
       '{count, plural, one {The response and all its answers will be deleted. This cannot be undone.} other {The # responses and all their answers will be deleted. This cannot be undone.}}',
   },
+  waitForDelete: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.waitForDelete',
+    defaultMessage: 'Wait until the delete is done',
+  },
 
   editAnswers: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.SurveyResponseManager.editAnswers',

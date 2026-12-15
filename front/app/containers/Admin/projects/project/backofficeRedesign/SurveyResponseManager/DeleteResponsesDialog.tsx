@@ -13,6 +13,8 @@ interface Props {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onConfirm: () => void;
+  // Another delete is still running: confirming waits until it is done.
+  isPending?: boolean;
 }
 
 const DeleteResponsesDialog = ({
@@ -20,6 +22,7 @@ const DeleteResponsesDialog = ({
   isOpen,
   onOpenChange,
   onConfirm,
+  isPending,
 }: Props) => {
   const { formatMessage } = useIntl();
 
@@ -27,6 +30,7 @@ const DeleteResponsesDialog = ({
     <AlertDialog
       isOpen={isOpen}
       onOpenChange={onOpenChange}
+      isPending={isPending}
       title={
         count === 1
           ? formatMessage(inputManagerMessages.deleteTermTitle, {
