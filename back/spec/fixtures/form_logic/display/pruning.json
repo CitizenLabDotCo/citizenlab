@@ -926,6 +926,130 @@
           ]
         }
       }
+    },
+    {
+      "description": "drops a whole all group when an includes-all-of part loses an answer",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "m",
+          "input_type": "multiselect",
+          "options": [
+            {
+              "id": "m-a",
+              "key": "a"
+            },
+            {
+              "id": "m-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "all": [
+                {
+                  "field": "q",
+                  "op": "present"
+                },
+                {
+                  "field": "m",
+                  "op": "contains_all",
+                  "value": [
+                    "m-a",
+                    "gone"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": null
+      }
+    },
+    {
+      "description": "keeps a group whose is-answered-but-not-with part loses all its answers, as is-answered",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "u",
+          "input_type": "text"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "any": [
+                {
+                  "field": "q",
+                  "op": "none_of",
+                  "value": [
+                    "gone"
+                  ]
+                },
+                {
+                  "field": "u",
+                  "op": "absent"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "any": [
+            {
+              "field": "q",
+              "op": "present"
+            },
+            {
+              "field": "u",
+              "op": "absent"
+            }
+          ]
+        }
+      }
     }
   ]
 }

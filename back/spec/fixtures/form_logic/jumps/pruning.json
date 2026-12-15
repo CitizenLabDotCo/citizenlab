@@ -1006,6 +1006,72 @@
       }
     },
     {
+      "description": "drops a whole any group when one of its parts uses a deleted option",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "any": [
+                    {
+                      "field": "q",
+                      "op": "one_of",
+                      "value": [
+                        "gone"
+                      ]
+                    },
+                    {
+                      "field": "r",
+                      "op": "present"
+                    }
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "r",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "r-a",
+              "key": "a"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
+      }
+    },
+    {
       "description": "drops a jump on a question on another page when saving; the builder keeps it, so moving a question doesn't lose its jumps before saving moves them",
       "fields": [
         {
@@ -1118,6 +1184,177 @@
             "when": {
               "field": "q",
               "op": "absent"
+            },
+            "goto": "p3"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a whole group using a question on another page when saving; the builder keeps it until saving",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "all": [
+                    {
+                      "field": "q",
+                      "op": "present"
+                    },
+                    {
+                      "field": "r",
+                      "op": "one_of",
+                      "value": [
+                        "r-a"
+                      ]
+                    }
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "r",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "r-a",
+              "key": "a"
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
+      },
+      "builder_expected": {
+        "p1": [
+          {
+            "when": {
+              "all": [
+                {
+                  "field": "q",
+                  "op": "present"
+                },
+                {
+                  "field": "r",
+                  "op": "one_of",
+                  "value": [
+                    "r-a"
+                  ]
+                }
+              ]
+            },
+            "goto": "p3"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a whole group with no answer on a required question when saving; the builder keeps it until saving",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "any": [
+                    {
+                      "field": "q",
+                      "op": "absent"
+                    },
+                    {
+                      "field": "r",
+                      "op": "present"
+                    }
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "r",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "r-a",
+              "key": "a"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
+      },
+      "builder_expected": {
+        "p1": [
+          {
+            "when": {
+              "any": [
+                {
+                  "field": "q",
+                  "op": "absent"
+                },
+                {
+                  "field": "r",
+                  "op": "present"
+                }
+              ]
             },
             "goto": "p3"
           }

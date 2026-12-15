@@ -46,9 +46,9 @@ module FormLogic
       CustomForm.where(id: form_id(form)).where(jumps.or(field_rules)).exists?
     end
 
-    # Before a question or page is deleted: from now on its answer is always missing. A condition
-    # on it that needs an answer leaves an `any` rule; any other rule that uses it is dropped as a
-    # whole, rather than reinterpreted. A jump to it ends the survey, as it did before.
+    # Before a question or page is deleted: a rule that uses it is dropped as a whole, rather than
+    # reinterpreted, as FormLogic::Pruner and the form builder do. A jump to it ends the survey, as
+    # it did before.
     def forget_field!(field)
       forget_answer!(FormLogicCondition.where(source_field_id: field.id))
       FormLogicJump.where(target_page_id: field.id).update_all(target_page_id: nil, target_end: true)
@@ -60,9 +60,8 @@ module FormLogic
     end
 
     # Before an option is deleted, with the semantics of ReferenceWalker.drop_option: the option
-    # leaves the list, and an excluding list that is left empty matches any answer. A
-    # `contains_all` condition, or one whose list is left empty, can no longer match: it leaves an
-    # `any` rule, and drops any other rule.
+    # leaves the list, and an excluding list that is left empty matches any answer. A rule with a
+    # `contains_all` condition on it, or a condition whose list is left empty, is dropped.
     def forget_option!(option)
       links = FormLogicConditionOption.where(option_id: option.id).includes(condition: %i[condition_options jump field_rule])
       dead = links.select do |link|
@@ -74,24 +73,15 @@ module FormLogic
         condition.update!(operator: 'present', value: nil) if remaining.zero?
         false
       end
-      dead.map(&:condition).group_by(&:rule).each { |rule, conditions| forget_conditions!(rule, conditions, always_match: false) }
+      forget_rules!(dead.map(&:condition))
     end
 
     def forget_answer!(conditions)
-      conditions.includes(:jump, :field_rule).group_by(&:rule).each do |rule, rule_conditions|
-        forget_conditions!(rule, rule_conditions, always_match: rule_conditions.any? { |condition| condition.operator == 'absent' })
-      end
+      forget_rules!(conditions.includes(:jump, :field_rule))
     end
 
-    # Conditions that can never match again are no-ops in an `any` rule that has other conditions.
-    # `rule` is a FormLogicJump or a FormLogicFieldRule.
-    def forget_conditions!(rule, conditions, always_match:)
-      others = rule.conditions.where.not(id: conditions.map(&:id))
-      if !always_match && rule.match == 'any' && others.exists?
-        FormLogicCondition.where(id: conditions.map(&:id)).delete_all
-      else
-        rule.class.where(id: rule.id).delete_all
-      end
+    def forget_rules!(conditions)
+      conditions.map(&:rule).uniq.group_by(&:class).each { |rule_class, rules| rule_class.where(id: rules.map(&:id)).delete_all }
     end
 
     def form_id(form)

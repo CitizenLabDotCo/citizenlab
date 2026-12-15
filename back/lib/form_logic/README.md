@@ -59,9 +59,9 @@ conditions is the page default. "Any other answer" is stored as what the engine 
 
 Deleting what a row refers to (`Store.forget_field!`, `Store.forget_statement!`, `Store.forget_option!`): a deleted option
 leaves its list, with the semantics of `ReferenceWalker.drop_option`; a jump to a deleted page ends
-the survey. A condition that can no longer match (it needs an answer to a deleted question or
-statement, or a deleted option) is taken out of an `any` rule that has other conditions; otherwise the rule is
-dropped.
+the survey. A rule with a condition that uses a deleted question or statement, or that can no
+longer match because of a deleted option, is dropped as a whole, `all` and `any` alike, as the
+`Pruner` and the form builder do.
 
 `Store.read` gives the rows as engine logic per page and question (`CustomForm#logic_by_field`
 keeps it per form), which `CustomField#logic` and the API serve. A jump to the end page reads as
@@ -86,9 +86,9 @@ Project copies and tenant templates copy the rows.
 
 The engine reads and walks any `Cond`, but `not` and a group in a group are not supported for
 now: the `Validator` only lets a single condition or one `all`/`any` list of single conditions
-through, for every caller (builder, API, MCP). Supporting more means changing storage, the form
-builder and that check together, so that what the builder can create and what saving accepts
-always match.
+through, for every caller (builder, API, MCP). Saving also limits a list to 20 conditions, as the
+form builder does. Supporting more means changing storage, the form builder and those checks
+together, so that what the builder can create and what saving accepts always match.
 
 A page's jumps only use questions on that page, and go to a later page. Saving drops a jump on a
 question that is on another page (`Pruner`), for instance after the question moved.
