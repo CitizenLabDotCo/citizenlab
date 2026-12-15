@@ -198,6 +198,14 @@ nb-NO:
       logic_if_number_lte_go_to: Hvis svaret ditt på spørsmål %{question} var <strong>%{value}</strong> eller mindre, gå til <strong>%{section}</strong> neste.
       logic_if_number_present_end: Hvis du svarte på spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
       logic_if_number_present_go_to: Hvis du svarte på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
+      logic_if_statement_absent_end: Hvis du ikke svarte «%{statement}» i spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_statement_absent_go_to: Hvis du ikke svarte «%{statement}» i spørsmål %{question}, gå videre til <strong>%{section}</strong>.
+      logic_if_statement_eq_end: Hvis du svarte <strong>%{value}</strong> på «%{statement}» i spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_statement_eq_go_to: Hvis du svarte <strong>%{value}</strong> på «%{statement}» i spørsmål %{question}, gå videre til <strong>%{section}</strong>.
+      logic_if_statement_none_of_end: 'Hvis du svarte «%{statement}» i spørsmål %{question}, men ikke med noen av: <strong>%{values}</strong>, trenger du <strong>ikke</strong> å svare på flere spørsmål.'
+      logic_if_statement_none_of_go_to: 'Hvis du svarte «%{statement}» i spørsmål %{question}, men ikke med noen av: <strong>%{values}</strong>, gå videre til <strong>%{section}</strong>.'
+      logic_if_statement_present_end: Hvis du svarte «%{statement}» i spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_statement_present_go_to: Hvis du svarte «%{statement}» i spørsmål %{question}, gå videre til <strong>%{section}</strong>.
       logic_no_further_questions: Basert på svarene dine trenger du <strong>ikke</strong> å besvare flere spørsmål.
       logic_number_first_that_applies: For spørsmål %{question}, følg bare den første av disse instruksjonene som samsvarer med svaret ditt.
       logic_section: Del %{letter}
@@ -214,6 +222,12 @@ nb-NO:
       logic_show_question_if_number_lte: Svar bare på dette spørsmålet hvis svaret ditt på spørsmål %{question} var <strong>%{value}</strong> eller mindre.
       logic_show_question_if_one_of: 'Svar bare på dette spørsmålet hvis svaret ditt på spørsmål %{question} var ett av: <strong>%{options}</strong>.'
       logic_show_question_if_present: Svar bare på dette spørsmålet hvis du svarte på spørsmål %{question}.
+      logic_show_question_if_statement_absent: Svar bare på dette spørsmålet hvis du <strong>ikke</strong> svarte «%{statement}» i spørsmål %{question}.
+      logic_show_question_if_statement_answered_option: Svar bare på dette spørsmålet hvis du svarte <strong>%{option}</strong> på «%{statement}» i spørsmål %{question}.
+      logic_show_question_if_statement_answered_other_than_option: Svar bare på dette spørsmålet hvis du svarte «%{statement}» i spørsmål %{question}, men <strong>ikke</strong> med <strong>%{option}</strong>.
+      logic_show_question_if_statement_none_of: 'Svar bare på dette spørsmålet hvis du svarte «%{statement}» i spørsmål %{question}, men ikke med noen av: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Svar bare på dette spørsmålet hvis svaret ditt på «%{statement}» i spørsmål %{question} var ett av: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Svar bare på dette spørsmålet hvis du svarte «%{statement}» i spørsmål %{question}.
       logic_show_question_if_ticked_none_of: 'Svar bare på dette spørsmålet hvis du svarte på spørsmål %{question}, men ikke krysset av for noen av: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Svar bare på dette spørsmålet hvis du krysset av for <strong>%{option}</strong> på spørsmål %{question}.
       logic_show_question_if_ticked_other_than_option: Svar bare på dette spørsmålet hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> krysset av for <strong>%{option}</strong>.
@@ -230,6 +244,12 @@ nb-NO:
       logic_show_section_if_number_lte: Fyll bare ut denne delen hvis svaret ditt på spørsmål %{question} var <strong>%{value}</strong> eller mindre.
       logic_show_section_if_one_of: 'Fyll bare ut denne delen hvis svaret ditt på spørsmål %{question} var ett av: <strong>%{options}</strong>.'
       logic_show_section_if_present: Fyll bare ut denne delen hvis du svarte på spørsmål %{question}.
+      logic_show_section_if_statement_absent: Fyll bare ut denne delen hvis du <strong>ikke</strong> svarte «%{statement}» i spørsmål %{question}.
+      logic_show_section_if_statement_answered_option: Fyll bare ut denne delen hvis du svarte <strong>%{option}</strong> på «%{statement}» i spørsmål %{question}.
+      logic_show_section_if_statement_answered_other_than_option: Fyll bare ut denne delen hvis du svarte «%{statement}» i spørsmål %{question}, men <strong>ikke</strong> med <strong>%{option}</strong>.
+      logic_show_section_if_statement_none_of: 'Fyll bare ut denne delen hvis du svarte «%{statement}» i spørsmål %{question}, men ikke med noen av: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Fyll bare ut denne delen hvis svaret ditt på «%{statement}» i spørsmål %{question} var ett av: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Fyll bare ut denne delen hvis du svarte «%{statement}» i spørsmål %{question}.
       logic_show_section_if_ticked_none_of: 'Fyll bare ut denne seksjonen hvis du svarte på spørsmål %{question}, men ikke krysset av for noen av: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Fyll bare ut denne delen hvis du krysset av for <strong>%{option}</strong> på spørsmål %{question}.
       logic_show_section_if_ticked_other_than_option: Fyll bare ut denne seksjonen hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> krysset av for <strong>%{option}</strong>.

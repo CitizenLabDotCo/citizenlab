@@ -198,6 +198,14 @@ ur-PK:
       logic_if_number_lte_go_to: اگر سوال %{question} کا آپ کا جواب <strong>%{value}</strong> یا اس سے کم تھا، تو آگے <strong>%{section}</strong> پر جائیں۔
       logic_if_number_present_end: اگر آپ نے سوال %{question} کا جواب دیا ہے، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
       logic_if_number_present_go_to: اگر آپ نے سوال %{question} کا جواب دیا ہے، تو آگے <strong>%{section}</strong> پر جائیں۔
+      logic_if_statement_absent_end: اگر آپ نے سوال %{question} میں "%{statement}" جواب نہیں دیا تھا، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
+      logic_if_statement_absent_go_to: اگر آپ نے سوال %{question} میں "%{statement}" جواب نہیں دیا تھا، تو آگے <strong>%{section}</strong> پر جائیں۔
+      logic_if_statement_eq_end: اگر آپ نے سوال %{question} میں "%{statement}" کے لیے <strong>%{value}</strong> جواب دیا تھا، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
+      logic_if_statement_eq_go_to: اگر آپ نے سوال %{question} میں "%{statement}" کے لیے <strong>%{value}</strong> جواب دیا تھا، تو آگے <strong>%{section}</strong> پر جائیں۔
+      logic_if_statement_none_of_end: 'اگر آپ نے سوال %{question} میں "%{statement}" جواب دیا تھا، لیکن ان میں سے کوئی نہیں: <strong>%{values}</strong>، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔'
+      logic_if_statement_none_of_go_to: 'اگر آپ نے سوال %{question} میں "%{statement}" جواب دیا تھا، لیکن ان میں سے کوئی نہیں: <strong>%{values}</strong>، تو آگے <strong>%{section}</strong> پر جائیں۔'
+      logic_if_statement_present_end: اگر آپ نے سوال %{question} میں "%{statement}" جواب دیا تھا، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
+      logic_if_statement_present_go_to: اگر آپ نے سوال %{question} میں "%{statement}" جواب دیا تھا، تو آگے <strong>%{section}</strong> پر جائیں۔
       logic_no_further_questions: آپ کے جوابات کی بنیاد پر، آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
       logic_number_first_that_applies: سوال %{question} کے لیے، ان ہدایات میں سے صرف پہلی پر عمل کریں جو آپ کے جواب سے مطابقت رکھتی ہو۔
       logic_section: سیکشن %{letter}
@@ -214,6 +222,12 @@ ur-PK:
       logic_show_question_if_number_lte: اس سوال کا جواب صرف تب دیں اگر سوال %{question} کا آپ کا جواب <strong>%{value}</strong> یا اس سے کم تھا۔
       logic_show_question_if_one_of: 'صرف اس صورت میں اس سوال کا جواب دیں اگر سوال %{question} کے لیے آپ کا جواب ان میں سے ایک تھا: <strong>%{options}</strong>۔'
       logic_show_question_if_present: صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کا جواب دیا ہے۔
+      logic_show_question_if_statement_absent: اس سوال کا جواب صرف تب دیں اگر آپ نے سوال %{question} میں "%{statement}" جواب <strong>نہیں</strong> دیا تھا۔
+      logic_show_question_if_statement_answered_option: اس سوال کا جواب صرف تب دیں اگر آپ نے سوال %{question} میں "%{statement}" کے لیے <strong>%{option}</strong> جواب دیا تھا۔
+      logic_show_question_if_statement_answered_other_than_option: اس سوال کا جواب صرف تب دیں اگر آپ نے سوال %{question} میں "%{statement}" جواب دیا تھا، لیکن <strong>%{option}</strong> کے ساتھ <strong>نہیں</strong>۔
+      logic_show_question_if_statement_none_of: 'اس سوال کا جواب صرف تب دیں اگر آپ نے سوال %{question} میں "%{statement}" جواب دیا تھا، لیکن ان میں سے کوئی نہیں: <strong>%{options}</strong>۔'
+      logic_show_question_if_statement_one_of: 'اس سوال کا جواب صرف تب دیں اگر سوال %{question} میں "%{statement}" کے لیے آپ کا جواب ان میں سے ایک تھا: <strong>%{options}</strong>۔'
+      logic_show_question_if_statement_present: اس سوال کا جواب صرف تب دیں اگر آپ نے سوال %{question} میں "%{statement}" جواب دیا تھا۔
       logic_show_question_if_ticked_none_of: 'اس سوال کا جواب صرف تب دیں اگر آپ نے سوال %{question} کا جواب دیا ہو، لیکن ان میں سے کسی پر نشان نہ لگایا ہو: <strong>%{options}</strong>۔'
       logic_show_question_if_ticked_option: صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> کا انتخاب کیا ہے۔
       logic_show_question_if_ticked_other_than_option: اس سوال کا جواب صرف تب دیں اگر آپ نے سوال %{question} کا جواب دیا ہو، لیکن <strong>%{option}</strong> پر نشان <strong>نہ لگایا ہو</strong>۔
@@ -230,6 +244,12 @@ ur-PK:
       logic_show_section_if_number_lte: یہ حصہ صرف تب پُر کریں اگر سوال %{question} کا آپ کا جواب <strong>%{value}</strong> یا اس سے کم تھا۔
       logic_show_section_if_one_of: 'صرف اس صورت میں یہ حصہ پُر کریں اگر سوال %{question} کے لیے آپ کا جواب ان میں سے ایک تھا: <strong>%{options}</strong>۔'
       logic_show_section_if_present: صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کا جواب دیا ہے۔
+      logic_show_section_if_statement_absent: یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} میں "%{statement}" جواب <strong>نہیں</strong> دیا تھا۔
+      logic_show_section_if_statement_answered_option: یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} میں "%{statement}" کے لیے <strong>%{option}</strong> جواب دیا تھا۔
+      logic_show_section_if_statement_answered_other_than_option: یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} میں "%{statement}" جواب دیا تھا، لیکن <strong>%{option}</strong> کے ساتھ <strong>نہیں</strong>۔
+      logic_show_section_if_statement_none_of: 'یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} میں "%{statement}" جواب دیا تھا، لیکن ان میں سے کوئی نہیں: <strong>%{options}</strong>۔'
+      logic_show_section_if_statement_one_of: 'یہ حصہ صرف تب پُر کریں اگر سوال %{question} میں "%{statement}" کے لیے آپ کا جواب ان میں سے ایک تھا: <strong>%{options}</strong>۔'
+      logic_show_section_if_statement_present: یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} میں "%{statement}" جواب دیا تھا۔
       logic_show_section_if_ticked_none_of: 'یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} کا جواب دیا ہو، لیکن ان میں سے کسی پر نشان نہ لگایا ہو: <strong>%{options}</strong>۔'
       logic_show_section_if_ticked_option: صرف اس صورت میں یہ حصہ پُر کریں اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> کا انتخاب کیا ہے۔
       logic_show_section_if_ticked_other_than_option: یہ حصہ صرف تب پُر کریں اگر آپ نے سوال %{question} کا جواب دیا ہو، لیکن <strong>%{option}</strong> پر نشان <strong>نہ لگایا ہو</strong>۔
