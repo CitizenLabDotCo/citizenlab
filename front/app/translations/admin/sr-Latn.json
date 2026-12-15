@@ -2013,7 +2013,6 @@
   "app.containers.AdminPage.PagesEdition.policiesTitle": "Politike platforme",
   "app.containers.AdminPage.PagesEdition.privacy-policy": "Politika privatnosti",
   "app.containers.AdminPage.PagesEdition.terms-and-conditions": "Uslovi",
-  "app.containers.AdminPage.Project.confirmation.description": "This action cannot be undone.",
   "app.containers.AdminPage.Project.confirmation.no": "Cancel",
   "app.containers.AdminPage.Project.confirmation.title": "Are you sure you want to reset all participation data?",
   "app.containers.AdminPage.Project.confirmation.yes": "Reset all participation data",
