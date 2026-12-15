@@ -1,5 +1,5 @@
 {
-  "description": "Which display conditions are wrong: run by FormLogic::Validator (on save) and displayConditionError (in the builder). `expected` is the builder's error: `source` (a question that doesn't come before the field, or an operator it doesn't support), `answers` (no answers listed), or null.",
+  "description": "Which display conditions are wrong: run by FormLogic::Validator (on save) and displayConditionError (in the builder). `expected` is the builder's error: `source` (a question that doesn't come before the field, an operator it doesn't support, or a matrix without one of its statements), `answers` (no answers listed), or null.",
   "cases": [
     {
       "description": "accepts a condition on a question on an earlier page",
@@ -684,6 +684,158 @@
               "value": [
                 18
               ]
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "answers"
+    },
+    {
+      "description": "accepts a condition on a matrix statement",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "m-safety",
+              "key": "safety"
+            },
+            {
+              "id": "m-clean",
+              "key": "clean"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "statement": "m-clean",
+              "op": "one_of",
+              "value": [
+                1,
+                2
+              ]
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": null
+    },
+    {
+      "description": "refuses a condition on the whole matrix",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "m-safety",
+              "key": "safety"
+            },
+            {
+              "id": "m-clean",
+              "key": "clean"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "source"
+    },
+    {
+      "description": "refuses a statement the matrix doesn't have",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "m-safety",
+              "key": "safety"
+            },
+            {
+              "id": "m-clean",
+              "key": "clean"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "statement": "m-gone",
+              "op": "present"
+            }
+          }
+        }
+      ],
+      "field": "t",
+      "expected": "source"
+    },
+    {
+      "description": "refuses an empty list of answers to a matrix statement",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "m",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "m-safety",
+              "key": "safety"
+            },
+            {
+              "id": "m-clean",
+              "key": "clean"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "m",
+              "statement": "m-safety",
+              "op": "one_of",
+              "value": []
             }
           }
         }

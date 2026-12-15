@@ -8,6 +8,7 @@ import {
   hasLogicTargeting,
   isTargetAfter,
   pageNext,
+  pruneJumps,
   questionRules,
   removeLogicTargeting,
   setQuestionRules,
@@ -218,6 +219,28 @@ describe('setQuestionRules', () => {
   });
 });
 
+// What gets dropped is in the shared fixtures (displayConditions.parity.test.ts).
+describe('pruneJumps', () => {
+  it('returns the same fields when nothing is dropped, so nothing re-renders', () => {
+    const fields = form({
+      jumps: [
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
+      ],
+    });
+
+    expect(pruneJumps(fields)).toBe(fields);
+  });
+
+  it('drops the jumps key when no jump is left', () => {
+    const fields = form({
+      jumps: [{ when: { field: 'gone', op: 'present' }, goto: 'p3' }],
+      next: 'p3',
+    });
+
+    expect(pruneJumps(fields)[0].logic).toEqual({ next: 'p3' });
+  });
+});
+
 describe('sortJumpsFarthestFirst', () => {
   it("orders each page's rules farthest target first", () => {
     const fields = form({
@@ -342,6 +365,28 @@ describe('tidyLogic', () => {
     expect(logicOf(result, 'p2')).toEqual({
       jumps: [other, under18, answered],
     });
+  });
+
+  it('moves the rules of a matrix that moved with their statements, in their order', () => {
+    const safety: Jump = {
+      when: { field: 'matrix', statement: 'safety', op: 'eq', value: 1 },
+      goto: 'p3',
+    };
+    const clean: Jump = {
+      when: { field: 'matrix', statement: 'clean', op: 'eq', value: 1 },
+      goto: 'end',
+    };
+    const [p1, q1, scale, p2, q2, ...rest] = form({ jumps: [safety, clean] });
+    const matrix = makeCustomField({
+      id: 'matrix',
+      input_type: 'matrix_linear_scale',
+      maximum: 5,
+    });
+
+    const result = tidyLogic([p1, q1, scale, p2, q2, matrix, ...rest]);
+
+    expect(logicOf(result, 'p1')).toEqual({});
+    expect(logicOf(result, 'p2')).toEqual({ jumps: [safety, clean] });
   });
 
   it('returns the fields as they are when nothing moved', () => {

@@ -11,6 +11,7 @@ import useLocalize from 'hooks/useLocalize';
 
 import {
   comparesNumber,
+  isMatrix,
   isNumber,
   sourceValues,
   takesValues,
@@ -22,6 +23,7 @@ import { Leaf, Operator } from 'utils/formLogic/types';
 
 import styles from './LogicModal.module.css';
 import messages from './messages';
+import useLogicLabels from './useLogicLabels';
 
 type Props = {
   leaf: Leaf;
@@ -30,14 +32,16 @@ type Props = {
   operators: (source: IFlatCustomField) => Operator[];
   operatorLabel: (op: Operator, source: IFlatCustomField) => string;
   takesSeveralValues: (op: Operator) => boolean;
-  // The condition for a newly picked question or operator.
-  leafFor: (source: IFlatCustomField, op: Operator) => Leaf;
+  // The condition for a newly picked question or operator, on the given
+  // statement of a matrix.
+  leafFor: (source: IFlatCustomField, op: Operator, statement?: string) => Leaf;
   onChange: (leaf: Leaf) => void;
   questionError?: string;
   answersError?: string;
 };
 
-// "If [question] [operator] [answers]": the fields of one condition.
+// "If [question] ([statement]) [operator] [answers]": the fields of one
+// condition. A condition on a matrix is on one of its statements.
 const ConditionFields = ({
   leaf,
   sources,
@@ -51,13 +55,16 @@ const ConditionFields = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
+  const { answerLabel } = useLogicLabels(sources);
   const source = sources.find(({ id }) => id === leaf.field);
   const values = source
-    ? sourceValues(source).map(({ value, option }) => ({
-        id: value,
-        label: option ? localize(option.title_multiloc) : value.toString(),
+    ? sourceValues(source).map((value) => ({
+        id: value.value,
+        label: answerLabel(value),
       }))
     : [];
+  const statements =
+    source && isMatrix(source) ? source.matrix_statements ?? [] : [];
 
   const onSourceChange = (id: string) => {
     const next = sources.find((field) => field.id === id);
@@ -68,7 +75,7 @@ const ConditionFields = ({
     if (!source) return;
     // Answers picked for one operator still apply to the next.
     const kept = leafValues(leaf);
-    const next = leafFor(source, op);
+    const next = leafFor(source, op, leaf.statement);
     onChange(
       takesValues(op) && kept.length > 0
         ? withValues(next, takesSeveralValues(op) ? kept : kept.slice(0, 1))
@@ -107,6 +114,28 @@ const ConditionFields = ({
             </ListBoxOption>
           ))}
         </Select>
+        {statements.length > 0 && (
+          <Select
+            aria-label={formatMessage(messages.statement)}
+            size={32}
+            value={
+              statements.some(({ id }) => id === leaf.statement)
+                ? leaf.statement
+                : null
+            }
+            onChange={(key) =>
+              typeof key === 'string' && onChange({ ...leaf, statement: key })
+            }
+            isInvalid={!!questionError}
+            data-cy="e2e-logic-condition-statement"
+          >
+            {statements.map((statement) => (
+              <ListBoxOption key={statement.id} id={statement.id}>
+                {localize(statement.title_multiloc)}
+              </ListBoxOption>
+            ))}
+          </Select>
+        )}
         {source && (
           <div className={styles.operatorRow}>
             <div className={styles.grow}>

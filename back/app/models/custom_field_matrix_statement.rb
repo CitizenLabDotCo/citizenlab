@@ -31,6 +31,7 @@ class CustomFieldMatrixStatement < ApplicationRecord
 
   plain_text_multiloc :title_multiloc
   before_validation :generate_key, on: :create
+  before_destroy { FormLogic::Store.forget_statement!(self) }
 
   validates :title_multiloc, presence: true, multiloc: { presence: true }
   validates :key, presence: true, uniqueness: { scope: [:custom_field_id] },

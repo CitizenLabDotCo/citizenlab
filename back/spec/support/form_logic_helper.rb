@@ -28,4 +28,11 @@ module FormLogicHelper
     leaf['value'] = value unless value.nil?
     { 'when' => leaf, 'goto' => goto.respond_to?(:id) ? goto.id : goto }
   end
+
+  # A page's jump on the answer to one statement of a matrix, like jump.
+  def statement_jump(statement, op, value = nil, goto:)
+    result = jump(statement.custom_field, op, value, goto:)
+    result['when'] = { 'field' => statement.custom_field_id, 'statement' => statement.id }.merge(result['when'].except('field'))
+    result
+  end
 end

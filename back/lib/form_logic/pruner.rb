@@ -3,9 +3,9 @@
 module FormLogic
   # Drops what the logic of a form can no longer apply to, before it is validated and saved:
   # answers its question no longer has (a deleted option, a scale value above the maximum), a
-  # jump on "no answer" to a required question, conditions on a question that is not in the
-  # form, and a jump on a question that is not on the jump's page. This is what saving has always
-  # done with such leftovers, instead of refusing the form.
+  # jump on "no answer" to a required question, conditions on a question or matrix statement that
+  # is not in the form, and a jump on a question that is not on the jump's page. This is what
+  # saving has always done with such leftovers, instead of refusing the form.
   # A display condition keeps "no answer" on a required question: a hidden or skipped required
   # question is unanswered.
   #
@@ -44,6 +44,8 @@ module FormLogic
     def prune_leaf(leaf, jump_page_id:)
       source = @questions[leaf['field']]
       return nil unless source
+      # A deleted statement, or none: conditions on the whole matrix were possible before statements.
+      return nil if source.matrix? && source.statement_ids.exclude?(leaf['statement'])
       return nil if jump_page_id && @page_ids[source.id] != jump_page_id
       return nil if jump_page_id && leaf['op'] == 'absent' && source.required
       return prune_scale_value(leaf, source) if scale?(source) && !leaf['value'].is_a?(Array)
@@ -72,8 +74,9 @@ module FormLogic
       nil
     end
 
+    # A matrix statement is answered with a scale value too.
     def scale?(source)
-      source.options.empty? && Conditions::SCALE_TYPES.include?(source.input_type)
+      source.options.empty? && (Conditions::SCALE_TYPES.include?(source.input_type) || source.matrix?)
     end
 
     def scale_value?(source, value)

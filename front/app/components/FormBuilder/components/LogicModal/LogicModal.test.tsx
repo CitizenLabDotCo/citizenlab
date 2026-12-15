@@ -160,6 +160,61 @@ describe('LogicModal', () => {
     expect(gotos()).toEqual(['end', 'p2']);
   });
 
+  describe('on a matrix question', () => {
+    const matrix = makeCustomField({
+      id: 'matrix',
+      input_type: 'matrix_linear_scale',
+      title_multiloc: { en: 'Your street' },
+      maximum: 3,
+      linear_scale_label_1_multiloc: { en: 'Very poor' },
+      matrix_statements: [
+        { id: 'safety', key: 'safety', title_multiloc: { en: 'Safety' } },
+        { id: 'clean', key: 'clean', title_multiloc: { en: 'Cleanliness' } },
+      ],
+    });
+    const withMatrix = (jumps: Jump[]) => [
+      page('p1', 'About you', jumps),
+      matrix,
+      ...form([]).slice(3),
+    ];
+    const cleanIsPoor: Jump = {
+      when: { field: 'matrix', statement: 'clean', op: 'eq', value: 1 },
+      goto: 'p2',
+    };
+
+    it('sums up a rule with its statement and the label of its answer', () => {
+      render(
+        <Harness
+          initial={withMatrix([cleanIsPoor])}
+          target={{ pageId: 'p1' }}
+        />
+      );
+
+      expect(
+        screen.getByText('If Your street: Cleanliness is 1 - Very poor')
+      ).toBeInTheDocument();
+    });
+
+    it('moves a rule to another statement, keeping its answer', async () => {
+      const user = userEvent.setup();
+      render(
+        <Harness
+          initial={withMatrix([cleanIsPoor])}
+          target={{ pageId: 'p1', questionId: 'matrix' }}
+        />
+      );
+
+      await user.click(screen.getByRole('button', { name: /Statement$/ }));
+      await user.click(await screen.findByRole('option', { name: 'Safety' }));
+
+      const p1 = latest.find(({ id }) => id === 'p1');
+      expect(p1 && jumpsOf(p1)[0].when).toEqual({
+        ...cleanIsPoor.when,
+        statement: 'safety',
+      });
+    });
+  });
+
   describe('Show and hide', () => {
     const carIsYes: Leaf = { field: 'car', op: 'one_of', value: ['car-yes'] };
     const shownWhenCar = (fields: IFlatCustomField[]) =>

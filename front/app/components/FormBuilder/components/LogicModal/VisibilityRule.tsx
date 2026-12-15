@@ -11,13 +11,13 @@ import {
   displayConditionError,
   displayOperators,
   displaySources,
-  isLeaf,
   isMultipleChoice,
   takesValues,
 } from 'components/FormBuilder/displayConditions';
 import { leafFor } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
+import { isLeaf } from 'utils/formLogic/conditions';
 import { Leaf, Operator } from 'utils/formLogic/types';
 
 import ConditionFields from './ConditionFields';

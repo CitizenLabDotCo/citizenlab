@@ -1,6 +1,15 @@
-import { ResultGrouped, ResultUngrouped } from 'api/survey_results/types';
+import {
+  QuestionJump,
+  ResultGrouped,
+  ResultUngrouped,
+} from 'api/survey_results/types';
 
 import { Localize } from 'hooks/useLocalize';
+
+import {
+  conditionAnswer,
+  jumpForAnswer,
+} from 'components/admin/FormResults/resultsLogic';
 
 import { roundPercentage } from 'utils/math';
 
@@ -12,7 +21,9 @@ export const parseQuestionResult = (
   result: ResultUngrouped | ResultGrouped,
   colorScheme: string[],
   localize: Localize,
-  noAnswerCopy: string
+  noAnswerCopy: string,
+  // The jumps that only use this question, to show where each answer leads.
+  jumps: QuestionJump[] = []
 ): Answer[] => {
   if (result.grouped) {
     const { multilocs, answers, totalPickCount } = result;
@@ -30,7 +41,6 @@ export const parseQuestionResult = (
       return {
         label,
         logicFilterId: null,
-        logic: {},
         image,
         count,
         percentage: roundPercentage(count, totalPickCount, 1),
@@ -58,14 +68,8 @@ export const parseQuestionResult = (
     });
   }
 
-  const {
-    multilocs,
-    answers,
-    logic,
-    inputType,
-    totalPickCount,
-    totalResponseCount,
-  } = result;
+  const { multilocs, answers, inputType, totalPickCount, totalResponseCount } =
+    result;
   if (!multilocs) throw new Error('Multilocs are missing');
 
   // Don't return 'No answer' if everyone answered
@@ -89,14 +93,16 @@ export const parseQuestionResult = (
           ? roundPercentage(count, totalResponseCount, 1)
           : roundPercentage(count, totalPickCount, 1);
 
-      const logicAnswerKey = answer === null ? 'no_answer' : answer;
-      const logicForAnswer = logic?.answer?.[logicAnswerKey];
-      const logicFilterId = logic?.answer?.[logicAnswerKey]?.id || null;
+      const jump = jumpForAnswer(
+        jumps,
+        result.customFieldId,
+        conditionAnswer(result, answer)
+      );
 
       return {
         label,
-        logicFilterId,
-        logic: logicForAnswer,
+        logicFilterId: jump?.ref ?? null,
+        logic: jump,
         image,
         count,
         percentage,

@@ -17,6 +17,7 @@ import { useIntl } from 'utils/cl-intl';
 
 import LogicIcon from '../LogicIcon';
 import messages from '../messages';
+import { nextPageRef } from '../resultsLogic';
 import ShownForSomeAnswers from '../ShownForSomeAnswers';
 
 type FormResultsPageProps = {
@@ -90,9 +91,9 @@ const FormResultsPage = ({
           </Text>
         </Tooltip>
         <LogicIcon
-          logicFilterId={logic?.nextPageNumber ? customFieldId : null}
+          logicFilterId={logic?.next ? nextPageRef(customFieldId) : null}
           logicConfig={logicConfig}
-          fieldLogic={logic}
+          fieldLogic={logic?.next ?? undefined}
           type="page"
         />
       </Box>
