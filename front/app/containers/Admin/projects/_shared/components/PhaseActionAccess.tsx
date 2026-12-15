@@ -27,7 +27,7 @@ import { getMethodConfig } from 'utils/configs/participationMethodConfig';
 import messages from './messages';
 import styles from './PhaseActionAccess.module.css';
 import PhaseActionForm from './PhaseActionForm';
-import phaseActionMessages from './phaseActionMessages';
+import phaseActionMessages from './phaseActions/messages';
 import usePhaseInputTerm from './usePhaseInputTerm';
 import 'design-system/tokens.css';
 

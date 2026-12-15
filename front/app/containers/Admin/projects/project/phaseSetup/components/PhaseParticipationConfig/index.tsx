@@ -24,7 +24,7 @@ import {
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
 
-import phaseActionMessages from 'containers/Admin/projects/_shared/components/phaseActionMessages';
+import phaseActionMessages from 'containers/Admin/projects/_shared/components/phaseActions/messages';
 import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelGroup';
 import PanelHeading from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelHeading';
 import projectMessages from 'containers/Admin/projects/project/general/messages';
