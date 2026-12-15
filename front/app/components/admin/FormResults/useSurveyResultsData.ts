@@ -1,16 +1,12 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 
 import useProjectById from 'api/projects/useProjectById';
-import { ResultUngrouped } from 'api/survey_results/types';
+import { LogicConfig, ResultUngrouped } from 'api/survey_results/types';
 import useFormResults from 'api/survey_results/useSurveyResults';
 
 import { useParams } from 'utils/router';
 
-export interface LogicConfig {
-  toggleLogicIds: (logicId: string) => void;
-  filterLogicIds: string[];
-  isLoading: boolean;
-}
+import { jumpsByQuestion } from './resultsLogic';
 
 interface UseSurveyResultsDataProps {
   projectId?: string;
@@ -50,21 +46,32 @@ const useSurveyResultsData = ({
     [formResults?.data.attributes.results]
   );
 
+  const jumps = useMemo(() => jumpsByQuestion(results), [results]);
+
   const totalSubmissions = formResults?.data.attributes.totalSubmissions ?? 0;
 
-  const toggleLogicIds = (logicId: string) => {
-    if (filterLogicIds.includes(logicId)) {
-      setFilterLogicIds(filterLogicIds.filter((id) => id !== logicId));
-    } else {
-      setFilterLogicIds([...filterLogicIds, logicId]);
-    }
-  };
+  const toggleLogicIds = useCallback((logicId: string) => {
+    setFilterLogicIds((ids) =>
+      ids.includes(logicId)
+        ? ids.filter((id) => id !== logicId)
+        : [...ids, logicId]
+    );
+  }, []);
 
-  const logicConfig: LogicConfig = {
-    toggleLogicIds,
-    filterLogicIds,
-    isLoading: isLoadingResults,
-  };
+  const questionJumps = useCallback(
+    (questionId: string) => jumps[questionId] ?? [],
+    [jumps]
+  );
+
+  const logicConfig = useMemo<LogicConfig>(
+    () => ({
+      toggleLogicIds,
+      filterLogicIds,
+      isLoading: isLoadingResults,
+      questionJumps,
+    }),
+    [toggleLogicIds, filterLogicIds, isLoadingResults, questionJumps]
+  );
 
   const isReady = !!formResults && !!project;
 

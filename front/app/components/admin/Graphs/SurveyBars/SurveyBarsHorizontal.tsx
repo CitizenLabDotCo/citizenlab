@@ -32,14 +32,16 @@ const SurveyBarsHorizontal = ({
   const localize = useLocalize();
   const { formatMessage } = useIntl();
 
+  const questionJumps = logicConfig?.questionJumps;
   const answers = useMemo(() => {
     return parseQuestionResult(
       questionResult,
       colorScheme,
       localize,
-      formatMessage(messages.noAnswer)
+      formatMessage(messages.noAnswer),
+      questionJumps?.(questionResult.customFieldId)
     );
-  }, [questionResult, colorScheme, localize, formatMessage]);
+  }, [questionResult, colorScheme, localize, formatMessage, questionJumps]);
 
   return (
     <Box

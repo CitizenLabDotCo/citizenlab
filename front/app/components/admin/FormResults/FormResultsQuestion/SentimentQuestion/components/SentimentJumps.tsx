@@ -11,6 +11,10 @@ import {
 import useLocalize from 'hooks/useLocalize';
 
 import LogicIcon from 'components/admin/FormResults/LogicIcon';
+import {
+  conditionAnswer,
+  jumpForAnswer,
+} from 'components/admin/FormResults/resultsLogic';
 import surveyBarsMessages from 'components/admin/Graphs/SurveyBars/messages';
 
 import { useIntl } from 'utils/cl-intl';
@@ -32,31 +36,36 @@ const SentimentJumps = ({
 
   if (!logicConfig || result.grouped) return null;
 
+  const questionJumps = logicConfig.questionJumps(result.customFieldId);
   const jumps = (result.answers ?? []).flatMap(({ answer }) => {
-    const logic = result.logic?.answer?.[answer ?? 'no_answer'];
-    if (!logic?.id || !logic.nextPageNumber) return [];
+    const jump = jumpForAnswer(
+      questionJumps,
+      result.customFieldId,
+      conditionAnswer(result, answer)
+    );
+    if (!jump) return [];
 
     const label =
       answer === null
         ? formatMessage(surveyBarsMessages.noAnswer)
         : localize(result.multilocs?.answer[answer]?.title_multiloc) ||
           answer.toString();
-    return [{ id: logic.id, label, logic }];
+    return [{ id: `${answer}`, ref: jump.ref, label, jump }];
   });
 
   if (jumps.length === 0) return null;
 
   return (
     <Box display="flex" flexWrap="wrap" gap="8px 32px" mt="12px" {...props}>
-      {jumps.map(({ id, label, logic }) => (
+      {jumps.map(({ id, ref, label, jump }) => (
         <Box key={id} display="flex" alignItems="center">
           <Text variant="bodyS" color="textSecondary" m="0">
             {label}
           </Text>
           <LogicIcon
-            logicFilterId={id}
+            logicFilterId={ref}
             logicConfig={logicConfig}
-            fieldLogic={logic}
+            fieldLogic={jump}
             type="option"
             ml="4px"
           />

@@ -7,7 +7,6 @@ import {
   fieldByTitle,
   firstPage,
   goToPreviousPage,
-  optionByTitle,
   page,
   pickOption,
   selectQuestion,
@@ -20,11 +19,13 @@ type SurveyResult = {
   totalResponseCount: number;
   questionResponseCount: number;
   hidden: boolean;
+  // Only on pages: their jumps in the engine format, with where each leads.
   logic?: {
-    answer?: Record<
-      string,
-      { id?: string; nextPageNumber?: number; numQuestionsSkipped?: number }
-    >;
+    jumps: {
+      when: { op?: string };
+      nextPageNumber?: number;
+      numQuestionsSkipped?: number;
+    }[];
   };
 };
 
@@ -82,8 +83,6 @@ describe('Survey logic edge cases (respondent form)', () => {
     ).then((survey) => {
       const page2Question = fieldByTitle(survey.fields, PAGE_2_QUESTION);
       const page3Question = fieldByTitle(survey.fields, PAGE_3_QUESTION);
-      const selectField = fieldByTitle(survey.fields, question);
-      const elsewhereOption = optionByTitle(survey.fields, optionWithoutRule);
 
       cy.intercept('POST', '**/phases/*/inputs').as('addIdea');
       cy.intercept('PATCH', '**/ideas/*').as('updateIdea');
@@ -127,26 +126,30 @@ describe('Survey logic edge cases (respondent form)', () => {
         expect(resultFor(page2Question.id).questionResponseCount).to.equal(0);
         expect(resultFor(page3Question.id).totalResponseCount).to.equal(1);
 
-        const optionLogic = Object.values(
-          resultFor(selectField.id).logic?.answer ?? {}
-        ).find((answer) => answer.id === elsewhereOption.id);
-        expect(optionLogic?.nextPageNumber).to.equal(3);
-        expect(optionLogic?.numQuestionsSkipped).to.equal(1);
-      });
+        // The first result is the first page, which holds the rules
+        const firstPageResult = results[0];
+        const jumps = firstPageResult.logic?.jumps ?? [];
+        const anyOtherIndex = jumps.findIndex(
+          (jump) => jump.when.op === 'none_of'
+        );
+        expect(jumps[anyOtherIndex]?.nextPageNumber).to.equal(3);
+        expect(jumps[anyOtherIndex]?.numQuestionsSkipped).to.equal(1);
 
-      adminRequest<SurveyResultsResponse>({
-        method: 'GET',
-        url: `web_api/v1/phases/${survey.phaseId}/survey_results?filter_logic_ids[]=${elsewhereOption.id}`,
-      }).then((response) => {
-        const results = response.body.data.attributes.results;
-        const page2Result = results.find(
-          (r) => r.customFieldId === page2Question.id
-        );
-        const page3Result = results.find(
-          (r) => r.customFieldId === page3Question.id
-        );
-        expect(page2Result?.hidden).to.equal(true);
-        expect(page3Result?.hidden).to.equal(false);
+        const anyOtherRef = `${firstPageResult.customFieldId}:${anyOtherIndex}`;
+        adminRequest<SurveyResultsResponse>({
+          method: 'GET',
+          url: `web_api/v1/phases/${survey.phaseId}/survey_results?filter_logic_ids[]=${anyOtherRef}`,
+        }).then((filteredResponse) => {
+          const filtered = filteredResponse.body.data.attributes.results;
+          const page2Result = filtered.find(
+            (r) => r.customFieldId === page2Question.id
+          );
+          const page3Result = filtered.find(
+            (r) => r.customFieldId === page3Question.id
+          );
+          expect(page2Result?.hidden).to.equal(true);
+          expect(page3Result?.hidden).to.equal(false);
+        });
       });
     });
   });

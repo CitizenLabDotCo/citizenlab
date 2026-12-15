@@ -21,66 +21,78 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       reset_survey_logic!
     end
 
-    describe 'page fields' do
-      it 'returns correct logic values for a page field in full results' do
+    def hidden_ids(results)
+      results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
+    end
+
+    it 'adds no logic when the survey has none' do
+      results = generator.generate_results[:results]
+
+      expect(results.pluck(:logic).compact).to be_empty
+      expect(results[result_index(select_field)][:multilocs][:answer]['la']).not_to have_key(:id)
+    end
+
+    it 'gives questions no logic of their own' do
+      store_field_logic(page_field, { 'jumps' => [jump(linear_scale_field, :eq, 2, goto: mid_page_field2)] })
+
+      results = generator.generate_results[:results]
+
+      expect(results.reject { |r| r[:inputType] == 'page' }.pluck(:logic).compact).to be_empty
+    end
+
+    it 'gives option ids next to the option keys, as conditions list option ids' do
+      store_field_logic(page_field, { 'next' => last_page_field.id })
+
+      multilocs = generator.generate_results[:results][result_index(select_field)][:multilocs][:answer]
+
+      expect(multilocs['la'][:id]).to eq select_field.options[0].id
+      expect(multilocs['ny'][:id]).to eq select_field.options[1].id
+    end
+
+    it 'gives a domicile option its id next to its key, the area id or "outside"' do
+      store_field_logic(page_field, { 'next' => last_page_field.id })
+
+      multilocs = generator.send(:get_option_multilocs, domicile_user_custom_field)
+
+      expect(multilocs.transform_values { |multiloc| multiloc[:id] }).to eq(
+        domicile_user_custom_field.options.to_h { |option| [option.answer_key, option.id] }
+      )
+    end
+
+    describe 'next page' do
+      it 'gives where the page leads by default' do
         store_field_logic(page_field, { 'next' => last_page_field.id })
+
         page_result = generator.generate_results[:results][result_index(page_field)]
+
         expect(page_result[:inputType]).to eq 'page'
-        expect(page_result[:logic]).to eq({ nextPageNumber: 4, numQuestionsSkipped: 14 })
+        expect(page_result[:logic]).to eq({
+          jumps: [],
+          next: { goto: 'end', numQuestionsSkipped: 14 }
+        })
       end
 
-      it 'uses the logic IDs correctly to flag hidden fields' do
+      it 'has no next page for a page that goes on to the following page' do
+        store_field_logic(page_field, { 'next' => last_page_field.id })
+
+        page_result = generator.generate_results[:results][result_index(mid_page_field1)]
+
+        expect(page_result[:logic]).to eq({ jumps: [], next: nil })
+      end
+
+      it 'hides what the next page skips when it is filtered on' do
         store_field_logic(page_field, { 'next' => mid_page_field2.id })
 
-        logic_ids = [page_field.id]
-        results_with_logic_ids = generator.generate_results(logic_ids: logic_ids)
-        results = results_with_logic_ids[:results]
+        results = generator.generate_results(logic_ids: ["#{page_field.id}:next"])[:results]
 
-        # Fields that should be hidden when select option 1 is selected
-        hidden_field_ids = results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
-        expect(hidden_field_ids).to eq(
-          [
-            mid_page_field1.id,
-            select_field.id,
-            multiselect_image_field.id,
-            unanswered_text_field.id
-          ]
+        expect(hidden_ids(results)).to eq(
+          [mid_page_field1.id, select_field.id, multiselect_image_field.id, unanswered_text_field.id]
         )
       end
     end
 
-    describe 'sentiment fields' do
-      it 'returns where each answer leads' do
-        store_field_logic(mid_page_field2, { 'jumps' => [jump(sentiment_linear_scale_field, :eq, 1, goto: last_page_field)] })
-
-        results = generator.generate_results[:results]
-
-        expect(results[result_index(sentiment_linear_scale_field)][:logic]).to eq({
-          answer: { 1 => { id: "#{sentiment_linear_scale_field.id}_1", nextPageNumber: 4, numQuestionsSkipped: 0 } }
-        })
-      end
-    end
-
-    describe 'number fields' do
-      it 'returns each jump on the question with its condition, in rule order' do
-        store_field_logic(mid_page_field2, { 'jumps' => [
-          jump(number_field, :lt, 18.5, goto: last_page_field),
-          jump(number_field, :absent, goto: last_page_field)
-        ] })
-
-        results = generator.generate_results[:results]
-
-        expect(results[result_index(number_field)][:logic]).to eq({
-          answer: {
-            '0' => { id: "#{number_field.id}_rule_0", op: 'lt', value: 18.5, nextPageNumber: 4, numQuestionsSkipped: 0 },
-            '1' => { id: "#{number_field.id}_rule_1", op: 'absent', nextPageNumber: 4, numQuestionsSkipped: 0 }
-          }
-        })
-      end
-    end
-
-    describe 'linear scale fields' do
-      it 'returns correct response numbers based on linear scale and page logic - example 1' do
+    describe 'jumps' do
+      it 'gives the jumps of a page in order, with their conditions and where they lead' do
         store_field_logic(mid_page_field1, { 'next' => last_page_field.id })
         store_field_logic(page_field, { 'jumps' => [
           jump(linear_scale_field, :eq, 2, goto: mid_page_field2),
@@ -89,24 +101,29 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
         results = generator.generate_results[:results]
 
-        # Page logic
-        expect(results[result_index(mid_page_field1)][:logic]).to eq({ nextPageNumber: 4, numQuestionsSkipped: 11 })
-
-        # Linear scale logic
-        expect(results[result_index(linear_scale_field)][:logic]).to eq({
-          answer: {
-            'no_answer' => { id: "#{linear_scale_field.id}_no_answer", nextPageNumber: 4, numQuestionsSkipped: 14 },
-            2 => { id: "#{linear_scale_field.id}_2", nextPageNumber: 3, numQuestionsSkipped: 3 }
-          }
+        expect(results[result_index(page_field)][:logic]).to eq({
+          jumps: [
+            {
+              when: { 'field' => linear_scale_field.id, 'op' => 'eq', 'value' => 2 },
+              goto: mid_page_field2.id, nextPageNumber: 3, numQuestionsSkipped: 3
+            },
+            {
+              when: { 'field' => linear_scale_field.id, 'op' => 'absent' },
+              goto: 'end', numQuestionsSkipped: 14
+            }
+          ],
+          next: nil
         })
-
-        # Correct response counts
+        expect(results[result_index(mid_page_field1)][:logic]).to eq({
+          jumps: [],
+          next: { goto: 'end', numQuestionsSkipped: 11 }
+        })
         expect(results.pluck(:totalResponseCount)).to eq(
           [27, 27, 27, 27, 27, 17, 17, 17, 17, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
         )
       end
 
-      it 'returns correct response numbers based on linear scale logic - example 2' do
+      it 'counts the responses that saw each question' do
         store_field_logic(page_field, { 'jumps' => [
           jump(linear_scale_field, :eq, 3, goto: mid_page_field2),
           jump(linear_scale_field, :eq, 4, goto: last_page_field)
@@ -114,93 +131,73 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
         results = generator.generate_results[:results]
 
-        # Linear scale logic
-        expect(results[result_index(linear_scale_field)][:logic]).to eq({
-          answer: {
-            3 => { id: "#{linear_scale_field.id}_3", nextPageNumber: 3, numQuestionsSkipped: 3 },
-            4 => { id: "#{linear_scale_field.id}_4", nextPageNumber: 4, numQuestionsSkipped: 14 }
-          }
-        })
-
-        # Correct response counts
         expect(results.pluck(:totalResponseCount)).to eq(
           [27, 27, 27, 27, 27, 18, 18, 18, 18, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26]
         )
       end
 
-      it 'uses the logic IDs correctly to flag hidden fields' do
-        store_field_logic(page_field, { 'jumps' => [
-          jump(linear_scale_field, :eq, 3, goto: mid_page_field2)
-        ] })
-
-        logic_ids = ["#{linear_scale_field.id}_3"]
-        results_with_logic_ids = generator.generate_results(logic_ids: logic_ids)
-        results = results_with_logic_ids[:results]
-
-        # Fields that should be hidden when select option 1 is selected
-        hidden_field_ids = results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
-        expect(hidden_field_ids).to eq(
-          [
-            mid_page_field1.id,
-            select_field.id,
-            multiselect_image_field.id,
-            unanswered_text_field.id
-          ]
-        )
-      end
-    end
-
-    describe 'select fields' do
-      it 'returns correct response numbers based on select field logic' do
-        store_field_logic(mid_page_field1, { 'jumps' => [
-          jump(select_field, :one_of, [select_field.options.first.id], goto: last_page_field),
-          jump(select_field, :one_of, [select_field.options.second.id], goto: mid_page_field1)
-        ] })
+      it 'keeps the condition values of number and option jumps as stored' do
+        option_id = select_field.options.first.id
+        store_field_logic(mid_page_field1, { 'jumps' => [jump(select_field, :one_of, [option_id], goto: last_page_field)] })
+        store_field_logic(mid_page_field2, { 'jumps' => [jump(number_field, :lt, 18.5, goto: last_page_field)] })
 
         results = generator.generate_results[:results]
 
-        # Select logic
-        expect(results[result_index(select_field)][:logic]).to eq({
-          answer: {
-            'la' => { id: select_field.options[0].id, nextPageNumber: 4, numQuestionsSkipped: 11 },
-            # A jump to the question's own page ends the survey.
-            'ny' => { id: select_field.options[1].id, nextPageNumber: 4, numQuestionsSkipped: 11 }
-          }
-        })
-
-        # Correct response counts
-        expect(results.pluck(:totalResponseCount)).to eq(
-          [27, 27, 27, 27, 27, 27, 27, 27, 27, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24]
+        expect(results[result_index(mid_page_field1)][:logic][:jumps].pluck(:when)).to eq(
+          [{ 'field' => select_field.id, 'op' => 'one_of', 'value' => [option_id] }]
+        )
+        expect(results[result_index(mid_page_field2)][:logic][:jumps].pluck(:when)).to eq(
+          [{ 'field' => number_field.id, 'op' => 'lt', 'value' => 18.5 }]
         )
       end
 
-      it 'uses the logic IDs correctly to flag hidden fields' do
+      it 'counts a jump to an earlier page as one to the end, as it is stored' do
+        store_field_logic(mid_page_field1, { 'jumps' => [
+          jump(select_field, :one_of, [select_field.options.second.id], goto: page_field)
+        ] })
+
+        jumps = generator.generate_results[:results][result_index(mid_page_field1)][:logic][:jumps]
+
+        expect(jumps.first.slice(:goto, :nextPageNumber, :numQuestionsSkipped)).to eq(
+          { goto: 'end', numQuestionsSkipped: 11 }
+        )
+      end
+
+      it 'hides what a jump skips when it is filtered on' do
+        store_field_logic(page_field, { 'jumps' => [
+          jump(linear_scale_field, :eq, 2, goto: last_page_field),
+          jump(linear_scale_field, :eq, 3, goto: mid_page_field2)
+        ] })
+
+        results = generator.generate_results(logic_ids: ["#{page_field.id}:1"])[:results]
+
+        expect(hidden_ids(results)).to eq(
+          [mid_page_field1.id, select_field.id, multiselect_image_field.id, unanswered_text_field.id]
+        )
+      end
+
+      it 'hides what the jumps of other pages skip' do
         store_field_logic(mid_page_field1, { 'jumps' => [
           jump(select_field, :one_of, [select_field.options.first.id], goto: last_page_field)
         ] })
 
-        logic_ids = [select_field.options.first.id]
-        results_with_logic_ids = generator.generate_results(logic_ids: logic_ids)
-        results = results_with_logic_ids[:results]
+        results = generator.generate_results(logic_ids: ["#{mid_page_field1.id}:0"])[:results]
 
-        # Fields that should be hidden when select option 1 is selected
-        hidden_field_ids = results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
-        expect(hidden_field_ids).to eq(
+        expect(hidden_ids(results)).to eq(
           [
-            mid_page_field2.id,
-            file_upload_field.id,
-            shapefile_upload_field.id,
-            point_field.id,
-            line_field.id,
-            polygon_field.id,
-            number_field.id,
-            ranking_field.id,
-            matrix_linear_scale_field.id,
-            rating_field.id,
-            sentiment_linear_scale_field.id,
-            multipoint_field.id
+            mid_page_field2.id, file_upload_field.id, shapefile_upload_field.id, point_field.id, line_field.id,
+            polygon_field.id, number_field.id, ranking_field.id, matrix_linear_scale_field.id, rating_field.id,
+            sentiment_linear_scale_field.id, multipoint_field.id
           ]
         )
+      end
+
+      it 'ignores filters that are not a jump or next page of the survey' do
+        store_field_logic(page_field, { 'next' => mid_page_field2.id })
+
+        results = generator.generate_results(logic_ids: [page_field.id, "#{page_field.id}:0", 'unknown:next'])[:results]
+
+        expect(hidden_ids(results)).to be_empty
       end
     end
   end
@@ -366,377 +363,91 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
   end
 
   describe '#add_logic_to_results' do
-    # NOTE: Most of the object below is not needed for the tests, but it's included for completeness
-    # Field IDs & Page IDs that would be uuids normally are replaced here for readability
-    let_it_be(:results_without_logic) do
+    # Only the attributes the logic uses. Ids that would be uuids are readable names here.
+    def result(id, input_type, logic: nil)
+      result = { customFieldId: id, inputType: input_type, hidden: false }
+      result[:logic] = logic if logic
+      result
+    end
+
+    def to(page_id)
+      { when: { 'field' => 'ANY', 'op' => 'present' }, goto: page_id }
+    end
+
+    let(:results_without_logic) do
       [
-        {
-          inputType: 'page',
-          question: {},
-          description: {},
-          customFieldId: 'PAGE_1',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 2,
-          questionResponseCount: 2,
-          pageNumber: 1,
-          questionNumber: nil,
-          logic: {}
-        },
-        {
-          inputType: 'select',
-          question: { en: 'Select question 1' },
-          description: {},
-          customFieldId: 'SELECT_1',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 2,
-          questionResponseCount: 2,
-          pageNumber: nil,
-          questionNumber: 1,
-          totalPickCount: 2,
-          answers: [
-            { answer: 'option1', count: 1 },
-            { answer: 'option3', count: 1 },
-            { answer: 'option2', count: 0 },
-            { answer: nil, count: 0 }
-          ],
-          multilocs: {
-            answer: {
-              option1: { title_multiloc: { en: 'Option 1' } },
-              option2: { title_multiloc: { en: 'Option 2' } },
-              option3: { title_multiloc: { en: 'Option 3' } }
-            }
-          },
-          logic: {
-            answer: {
-              option1: { id: 'SELECT_1_OPTION_1', nextPageId: 'PAGE_3' },
-              option2: { id: 'SELECT_1_OPTION_2', nextPageId: 'PAGE_2' },
-              option3: { id: 'SELECT_1_OPTION_3', nextPageId: 'PAGE_4' }
-            }
-          }
-        },
-        {
-          inputType: 'page',
-          question: { en: 'Page 2' },
-          description: {},
-          customFieldId: 'PAGE_2',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 2,
-          questionResponseCount: 1,
-          pageNumber: 2,
-          questionNumber: nil,
-          logic: { nextPageId: 'FORM_END_PAGE' }
-        },
-        {
-          inputType: 'text',
-          question: { en: 'Text field 1' },
-          description: {},
-          customFieldId: 'TEXT_FIELD_1',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 2,
-          questionResponseCount: 0,
-          pageNumber: nil,
-          questionNumber: 2,
-          logic: {},
-          textResponses: []
-        },
-        {
-          inputType: 'linear_scale',
-          question: { en: 'Linear scale question 1' },
-          description: {},
-          customFieldId: 'LINEAR_SCALE_1',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 2,
-          questionResponseCount: 1,
-          pageNumber: nil,
-          questionNumber: 3,
-          totalPickCount: 2,
-          answers: [
-            { answer: 5, count: 0 },
-            { answer: 4, count: 0 },
-            { answer: 3, count: 1 },
-            { answer: 2, count: 0 },
-            { answer: 1, count: 0 },
-            { answer: nil, count: 1 }
-          ],
-          multilocs: {
-            answer: {
-              '1': { title_multiloc: { en: '1' } },
-              '2': { title_multiloc: { en: '2' } },
-              '3': { title_multiloc: { en: '3' } },
-              '4': { title_multiloc: { en: '4' } },
-              '5': { title_multiloc: { en: '5' } }
-            }
-          },
-          logic: {
-            answer: {
-              '2': { id: 'LINEAR_SCALE_OPTION_2', nextPageId: 'PAGE_3' },
-              '3': { id: 'LINEAR_SCALE_OPTION_3', nextPageId: 'PAGE_4' },
-              no_answer: { id: 'LINEAR_SCALE_OPTION_no_answer', nextPageId: 'FORM_END_PAGE' }
-            }
-          }
-        },
-        {
-          inputType: 'multiselect',
-          question: { en: 'Multiselect question 1' },
-          description: {},
-          customFieldId: 'MULTISELECT_1',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 2,
-          questionResponseCount: 1,
-          pageNumber: nil,
-          questionNumber: 4,
-          totalPickCount: 3,
-          answers: [
-            { answer: 'option1', count: 1 },
-            { answer: 'option2', count: 1 },
-            { answer: nil, count: 1 },
-            { answer: 'option3', count: 0 }
-          ],
-          multilocs: {
-            answer: {
-              option1: { title_multiloc: { en: 'Option 1' } },
-              option2: { title_multiloc: { en: 'Option 2' } },
-              option3: { title_multiloc: { en: 'Option 3' } }
-            }
-          },
-          logic: {
-            answer: {
-              option3: { id: 'MULTISELECT_1_OPTION_3', nextPageId: 'PAGE_4' },
-              no_answer: { id: 'MULTISELECT_1_OPTION_no_answer', nextPageId: 'FORM_END_PAGE' }
-            }
-          }
-        },
-        {
-          inputType: 'page',
-          question: { en: 'Page 3' },
-          description: {},
-          customFieldId: 'PAGE_3',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 2,
-          questionResponseCount: 0,
-          pageNumber: 3,
-          questionNumber: nil,
-          logic: {}
-        },
-        {
-          inputType: 'select',
-          question: { en: 'Select field 2' },
-          description: {},
-          customFieldId: 'SELECT_2',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 2,
-          questionResponseCount: 0,
-          pageNumber: nil,
-          questionNumber: 5,
-          totalPickCount: 2,
-          answers: [
-            { answer: nil, count: 2 },
-            { answer: 'option1', count: 0 },
-            { answer: 'option2', count: 0 }
-          ],
-          multilocs: {
-            answer: {
-              option1: { title_multiloc: { en: 'Option 2' } },
-              option2: { title_multiloc: { en: 'Option 2' } }
-            }
-          },
-          logic: {
-            answer: {
-              option1: { id: 'SELECT_2_OPTION_1', nextPageId: 'FORM_END_PAGE' }
-            }
-          }
-        },
-        {
-          inputType: 'text',
-          question: { en: 'Text field 3' },
-          description: {},
-          customFieldId: 'TEXT_3',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 2,
-          questionResponseCount: 0,
-          pageNumber: nil,
-          questionNumber: 6,
-          logic: {},
-          textResponses: []
-        },
-        {
-          inputType: 'page',
-          question: { en: 'Page 4' },
-          description: {},
-          customFieldId: 'PAGE_4',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 2,
-          questionResponseCount: 0,
-          pageNumber: 4,
-          questionNumber: nil,
-          logic: {}
-        },
-        {
-          inputType: 'text',
-          question: { en: 'Text field 4' },
-          description: {},
-          customFieldId: 'TEXT_4',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 2,
-          questionResponseCount: 0,
-          pageNumber: nil,
-          questionNumber: 7,
-          logic: {},
-          textResponses: []
-        }, {
-          inputType: 'page',
-          question: { en: 'Ending' },
-          description: {},
-          customFieldId: 'FORM_END_PAGE',
-          required: false,
-          grouped: false,
-          hidden: false,
-          totalResponseCount: 0,
-          questionResponseCount: 0,
-          pageNumber: 5,
-          key: 'form_end',
-          questionNumber: nil,
-          logic: {}
-        }
+        result('PAGE_1', 'page', logic: { jumps: [to('PAGE_3'), to('PAGE_2'), to('PAGE_4')], next: nil }),
+        result('SELECT_1', 'select'),
+        result('PAGE_2', 'page', logic: {
+          jumps: [to('PAGE_3'), to('PAGE_4'), to('PAGE_5')],
+          next: { goto: 'PAGE_5' }
+        }),
+        result('TEXT_FIELD_1', 'text'),
+        result('LINEAR_SCALE_1', 'linear_scale'),
+        result('MULTISELECT_1', 'multiselect'),
+        result('PAGE_3', 'page', logic: { jumps: [], next: nil }),
+        result('SELECT_2', 'select'),
+        result('TEXT_3', 'text'),
+        result('PAGE_4', 'page', logic: { jumps: [], next: nil }),
+        result('TEXT_4', 'text'),
+        result('PAGE_5', 'page')
       ]
     end
 
-    let(:results) { generator.send(:add_logic_to_results, results_without_logic, logic_ids: []) }
-
-    before { generator.send(:add_question_numbers_to_results, results_without_logic) }
-
-    it 'returns logic information for single select options' do
-      select_result = results[1]
-      expect(select_result[:logic][:answer][:option1]).to match(
-        { id: 'SELECT_1_OPTION_1', nextPageNumber: 3, numQuestionsSkipped: 3 }
-      )
-      expect(select_result[:logic][:answer][:option3]).to match(
-        { id: 'SELECT_1_OPTION_3', nextPageNumber: 4, numQuestionsSkipped: 5 }
-      )
+    def add_logic(logic_ids = [])
+      generator.send(:add_question_numbers_to_results, results_without_logic)
+      generator.send(:add_logic_to_results, results_without_logic, logic_ids)
     end
 
-    it 'returns logic information for a page linking to survey end' do
-      page_result = results[2]
-      expect(page_result[:logic]).to match(
-        { nextPageNumber: 5, numQuestionsSkipped: 3 }
-      )
+    def hidden_ids(logic_ids)
+      add_logic(logic_ids).select { |r| r[:hidden] }.pluck(:customFieldId)
     end
 
-    it 'returns logic information for a linear scale field' do
-      linear_scale_result = results[4]
-      expect(linear_scale_result[:logic][:answer][:'2']).to match(
-        { id: 'LINEAR_SCALE_OPTION_2', nextPageNumber: 3, numQuestionsSkipped: 0 }
-      )
-      expect(linear_scale_result[:logic][:answer][:'3']).to match(
-        { id: 'LINEAR_SCALE_OPTION_3', nextPageNumber: 4, numQuestionsSkipped: 2 }
-      )
-      expect(linear_scale_result[:logic][:answer][:no_answer]).to match(
-        { id: 'LINEAR_SCALE_OPTION_no_answer', nextPageNumber: 5, numQuestionsSkipped: 3 }
-      )
+    it 'adds where each jump leads' do
+      jumps = add_logic[0][:logic][:jumps]
+
+      expect(jumps.map { |j| j.slice(:nextPageNumber, :numQuestionsSkipped) }).to eq [
+        { nextPageNumber: 3, numQuestionsSkipped: 3 },
+        { nextPageNumber: 2, numQuestionsSkipped: 0 },
+        { nextPageNumber: 4, numQuestionsSkipped: 5 }
+      ]
     end
 
-    it 'returns logic information for a multiselect field' do
-      multiselect_result = results[5]
-      expect(multiselect_result[:logic][:answer][:option3]).to match(
-        { id: 'MULTISELECT_1_OPTION_3', nextPageNumber: 4, numQuestionsSkipped: 2 }
-      )
-      expect(multiselect_result[:logic][:answer][:no_answer]).to match(
-        { id: 'MULTISELECT_1_OPTION_no_answer', nextPageNumber: 5, numQuestionsSkipped: 3 }
-      )
+    it 'adds where the next page leads' do
+      expect(add_logic[2][:logic][:next]).to eq({ goto: 'PAGE_5', nextPageNumber: 5, numQuestionsSkipped: 3 })
+    end
+
+    it "doesn't change its input" do
+      add_logic
+      expect(results_without_logic[0][:logic][:jumps].first).to eq to('PAGE_3')
     end
 
     context 'when filtering by logic_ids' do
       it 'flags no fields as hidden if no logic IDs are provided' do
-        results = generator.send(:add_logic_to_results, results_without_logic, [])
-        expect(results.pluck(:hidden)).to eq(
-          [false, false, false, false, false, false, false, false, false, false, false, false]
-        )
+        expect(add_logic.pluck(:hidden)).to all(be false)
       end
 
-      it 'flags fields as hidden when a page ID is provided' do
-        logic_ids = ['PAGE_2']
-        results = generator.send(:add_logic_to_results, results_without_logic, logic_ids)
-        hidden_field_ids = results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
-        expect(hidden_field_ids).to eq(
-          %w[PAGE_3 SELECT_2 TEXT_3 PAGE_4 TEXT_4]
-        )
+      it 'hides what a next page skips' do
+        expect(hidden_ids(['PAGE_2:next'])).to eq %w[PAGE_3 SELECT_2 TEXT_3 PAGE_4 TEXT_4]
       end
 
-      it 'flags fields as hidden when select option IDs are passed in' do
-        logic_ids = %w[SELECT_1_OPTION_1 SELECT_1_OPTION_3]
-        results = generator.send(:add_logic_to_results, results_without_logic, logic_ids)
-        hidden_field_ids = results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
-        expect(hidden_field_ids).to eq(
+      it 'hides what jumps skip' do
+        expect(hidden_ids(%w[PAGE_1:0 PAGE_1:2])).to eq(
           %w[PAGE_2 TEXT_FIELD_1 LINEAR_SCALE_1 MULTISELECT_1 PAGE_3 SELECT_2 TEXT_3]
         )
+        expect(hidden_ids(%w[PAGE_2:0])).to eq []
+        expect(hidden_ids(%w[PAGE_2:0 PAGE_2:1])).to eq %w[PAGE_3 SELECT_2 TEXT_3]
+        expect(hidden_ids(%w[PAGE_2:0 PAGE_2:2])).to eq %w[PAGE_3 SELECT_2 TEXT_3 PAGE_4 TEXT_4]
       end
 
-      it 'flags fields as hidden when linear scale IDs are passed in' do
-        logic_ids = %w[LINEAR_SCALE_OPTION_2]
-        results = generator.send(:add_logic_to_results, results_without_logic, logic_ids)
-        hidden_field_ids = results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
-        expect(hidden_field_ids).to eq([])
-
-        logic_ids = %w[LINEAR_SCALE_OPTION_2 LINEAR_SCALE_OPTION_3]
-        results = generator.send(:add_logic_to_results, results_without_logic, logic_ids)
-        hidden_field_ids = results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
-        expect(hidden_field_ids).to eq(
-          %w[PAGE_3 SELECT_2 TEXT_3]
-        )
-
-        logic_ids = %w[LINEAR_SCALE_OPTION_2 LINEAR_SCALE_OPTION_no_answer]
-        results = generator.send(:add_logic_to_results, results_without_logic, logic_ids)
-        hidden_field_ids = results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
-        expect(hidden_field_ids).to eq(
-          %w[PAGE_3 SELECT_2 TEXT_3 PAGE_4 TEXT_4]
-        )
-      end
-
-      it 'flags fields as hidden when multiselect IDs are passed in' do
-        logic_ids = %w[MULTISELECT_1_OPTION_3]
-        results = generator.send(:add_logic_to_results, results_without_logic, logic_ids)
-        hidden_field_ids = results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
-        expect(hidden_field_ids).to eq(
-          %w[PAGE_3 SELECT_2 TEXT_3]
-        )
-
-        logic_ids = %w[MULTISELECT_1_OPTION_no_answer]
-        results = generator.send(:add_logic_to_results, results_without_logic, logic_ids)
-        hidden_field_ids = results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
-        expect(hidden_field_ids).to eq(
-          %w[PAGE_3 SELECT_2 TEXT_3 PAGE_4 TEXT_4]
-        )
-      end
-
-      it 'flags fields as hidden when a mix of option IDs and page IDs are passed in' do
-        logic_ids = %w[SELECT_1_OPTION_1 SELECT_1_OPTION_3 PAGE_2 LINEAR_SCALE_OPTION_3 MULTISELECT_1_OPTION_3]
-        results = generator.send(:add_logic_to_results, results_without_logic, logic_ids)
-        hidden_field_ids = results.select { |r| r[:hidden] == true }.pluck(:customFieldId)
-        expect(hidden_field_ids).to eq(
+      it 'hides what a mix of jumps and next pages skip' do
+        expect(hidden_ids(%w[PAGE_1:0 PAGE_1:2 PAGE_2:next PAGE_2:1])).to eq(
           %w[PAGE_2 TEXT_FIELD_1 LINEAR_SCALE_1 MULTISELECT_1 PAGE_3 SELECT_2 TEXT_3 PAGE_4 TEXT_4]
         )
+      end
+
+      it 'ignores the ids of the old format' do
+        expect(hidden_ids(%w[PAGE_2 SELECT_1_OPTION_1])).to eq []
       end
     end
   end

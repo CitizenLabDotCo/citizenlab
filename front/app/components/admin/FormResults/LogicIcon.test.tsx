@@ -8,6 +8,7 @@ const logicConfig = (toggleLogicIds = jest.fn()) => ({
   toggleLogicIds,
   filterLogicIds: [],
   isLoading: false,
+  questionJumps: () => [],
 });
 
 describe('LogicIcon', () => {
@@ -17,7 +18,11 @@ describe('LogicIcon', () => {
       <LogicIcon
         logicConfig={logicConfig(toggleLogicIds)}
         logicFilterId="rule-1"
-        fieldLogic={{ nextPageNumber: 3, numQuestionsSkipped: 2 }}
+        fieldLogic={{
+          goto: 'page-3',
+          nextPageNumber: 3,
+          numQuestionsSkipped: 2,
+        }}
         type="option"
       />
     );
@@ -32,7 +37,11 @@ describe('LogicIcon', () => {
       <LogicIcon
         logicConfig={logicConfig()}
         logicFilterId="rule-1"
-        fieldLogic={{ nextPageNumber: 3, numQuestionsSkipped: 2 }}
+        fieldLogic={{
+          goto: 'page-3',
+          nextPageNumber: 3,
+          numQuestionsSkipped: 2,
+        }}
         type="option"
       />
     );
@@ -44,26 +53,37 @@ describe('LogicIcon', () => {
     ).toBeInTheDocument();
   });
 
-  it('treats page number 999 as the survey end (currently existing bug, N6)', async () => {
-    render(
-      <LogicIcon
-        logicConfig={logicConfig()}
-        logicFilterId="rule-1"
-        fieldLogic={{ nextPageNumber: 999 }}
-        type="page"
-      />
-    );
+  it.each([
+    ['page', /Logic on this page skips to the survey end \(4 questions/],
+    [
+      'option',
+      /selects this answer logic skips to the survey end \(4 questions/,
+    ],
+    ['rule', /matches this rule, logic skips to the survey end \(4 questions/],
+  ] as const)(
+    'says a %s that goes to the end skips to the survey end',
+    async (type, text) => {
+      render(
+        <LogicIcon
+          logicConfig={logicConfig()}
+          logicFilterId="rule-1"
+          fieldLogic={{ goto: 'end', numQuestionsSkipped: 4 }}
+          type={type}
+        />
+      );
 
-    await userEvent.hover(screen.getByRole('button'));
+      await userEvent.hover(screen.getByRole('button'));
 
-    expect(
-      await screen.findByText(/skips to the survey end \(0 questions/)
-    ).toBeInTheDocument();
-  });
+      expect(await screen.findByText(text)).toBeInTheDocument();
+    }
+  );
 
   it.each([
-    ['there is no logic filter id', null, { nextPageNumber: 3 }],
-    ['the answer has no next page', 'rule-1', {}],
+    [
+      'there is no logic filter id',
+      null,
+      { goto: 'page-3', nextPageNumber: 3, numQuestionsSkipped: 0 },
+    ],
     ['the answer has no logic', 'rule-1', undefined],
   ])('renders nothing when %s', (_, logicFilterId, fieldLogic) => {
     render(
@@ -82,7 +102,11 @@ describe('LogicIcon', () => {
     render(
       <LogicIcon
         logicFilterId="rule-1"
-        fieldLogic={{ nextPageNumber: 3 }}
+        fieldLogic={{
+          goto: 'page-3',
+          nextPageNumber: 3,
+          numQuestionsSkipped: 0,
+        }}
         type="option"
       />
     );

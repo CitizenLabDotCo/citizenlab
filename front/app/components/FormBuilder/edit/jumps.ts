@@ -3,7 +3,6 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import { supportsJumps } from 'components/FormBuilder/components/FormBuilderSettings/LogicSettings/supportsJumps';
 import {
   NUMBER_OPERATORS,
-  isLeaf,
   isMultipleChoice,
   isNumber,
   isNumberQuestion,
@@ -12,6 +11,7 @@ import {
   takesValues,
 } from 'components/FormBuilder/displayConditions';
 
+import { isLeaf, usesOnly } from 'utils/formLogic/conditions';
 import { Answers, Jump, Leaf, Operator } from 'utils/formLogic/types';
 import { matches } from 'utils/formLogic/walkSurvey';
 
@@ -149,7 +149,7 @@ export const jumpTarget = (fields: IFlatCustomField[], jump: Jump) =>
   shownTarget(fields, jump.goto);
 
 export const usesQuestion = (jump: Jump, questionId: string) =>
-  isLeaf(jump.when) && jump.when.field === questionId;
+  usesOnly(jump.when, questionId);
 
 // Numbers that tell whether two number conditions can both match: if any
 // number matches both, so does one of these. The answers matching a
