@@ -43,7 +43,7 @@ const DeleteResponsesDialog = ({
         onOpenChange(false);
       }}
     >
-      {formatMessage(messages.deleteResponsesExplanation, { count })}
+      {formatMessage(messages.deleteResponsesExplanation2, { count })}
     </AlertDialog>
   );
 };

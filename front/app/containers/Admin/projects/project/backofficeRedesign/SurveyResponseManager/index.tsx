@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
 
+import { useQueryClient } from '@tanstack/react-query';
+
 import ActionStatus from 'design-system/ActionStatus';
 import Divider from 'design-system/Divider';
 import DesignSystemEmptyState from 'design-system/EmptyState';
@@ -55,8 +57,8 @@ import ResponseBatchBar from './ResponseBatchBar';
 import ResponsePanel from './ResponsePanel';
 import ResponseStats from './ResponseStats';
 import ResponseTable from './ResponseTable';
+import sendResponseDelete from './sendResponseDelete';
 import styles from './SurveyResponseManager.module.css';
-import usePendingDelete from './usePendingDelete';
 import useResponseFilterCategories from './useResponseFilterCategories';
 import 'design-system/tokens.css';
 
@@ -132,21 +134,10 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
 
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { feedback, setFeedback, dismiss } = useBatchFeedback(toolbarRef);
-  const pendingDelete = usePendingDelete({
-    onFailed: (ids) =>
-      setFeedback({
-        state: 'failed',
-        message: formatMessage(inputManagerMessages.batchDeleteFailed, {
-          failed: ids.length,
-          total: ids.length,
-        }),
-      }),
-  });
+  const queryClient = useQueryClient();
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  // Deleted responses leave the list at once, before the delete is sent.
-  const listedResponses = (responses ?? []).filter(
-    (response) => !pendingDelete.hiddenIds.has(response.id)
-  );
+  const listedResponses = responses ?? [];
   const autoTagLabels = useAutoTagLabels(
     phase.id,
     listedResponses.map((response) => response.id),
@@ -168,9 +159,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     filters.ids.length > 0;
 
   const selection = useSelection(listedResponses, filterParameters);
-  const selectedIds = selection.selectedIds.filter(
-    (id) => !pendingDelete.hiddenIds.has(id)
-  );
+  const selectedIds = selection.selectedIds;
   // Select all can hold ids of responses that are not loaded yet.
   const canMarkNotSpam =
     !!filters.likelySpam ||
@@ -185,8 +174,41 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     setSelectedIdeaId(responseId);
   };
 
-  const deleteResponses = (responseIds: string[]) => {
-    pendingDelete.schedule(responseIds);
+  // Confirmed in a dialog first, then deleted at once: no undo.
+  const deleteResponses = async (responseIds: string[]) => {
+    if (isDeleting) return;
+
+    const count = responseIds.length;
+    setIsDeleting(true);
+    setFeedback({
+      state: 'busy',
+      message: formatMessage(inputManagerMessages.batchDeleting, {
+        inputTerm: 'response',
+        count,
+      }),
+    });
+
+    const deleted = await sendResponseDelete(queryClient, responseIds);
+    setIsDeleting(false);
+
+    if (!deleted) {
+      setFeedback({
+        state: 'failed',
+        message: formatMessage(inputManagerMessages.batchDeleteFailed, {
+          failed: count,
+          total: count,
+        }),
+      });
+      return;
+    }
+
+    setFeedback({
+      state: 'done',
+      message: formatMessage(inputManagerMessages.batchDeletedDone, {
+        inputTerm: 'response',
+        count,
+      }),
+    });
     selection.deselect(responseIds);
     if (selectedIdeaId && responseIds.includes(selectedIdeaId)) {
       setSelectedIdeaId(undefined);
@@ -332,20 +354,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
       }
     >
       <div className={styles.toolbar} ref={toolbarRef}>
-        {pendingDelete.pendingIds.length > 0 ? (
-          <ActionStatus
-            state="done"
-            message={formatMessage(inputManagerMessages.batchDeletedDone, {
-              inputTerm: 'response',
-              count: pendingDelete.pendingIds.length,
-            })}
-            action={{
-              label: formatMessage(messages.undo),
-              onPress: pendingDelete.undo,
-            }}
-            onDismiss={pendingDelete.commit}
-          />
-        ) : feedback ? (
+        {feedback ? (
           <ActionStatus
             state={feedback.state}
             message={feedback.message}
