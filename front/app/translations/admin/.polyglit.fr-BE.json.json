@@ -9344,6 +9344,26 @@
     "verified_at": "2026-12-15T10:23:53.825092Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchCopiedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:19:32.246173Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchCopying": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:19:32.246173Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeletedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:19:32.246173Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeleting": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:19:32.246173Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchStatus": {
     "state": "verified",
     "verified_at": "2026-10-28T14:58:12.516324Z",
@@ -9354,9 +9374,24 @@
     "verified_at": "2026-12-15T10:23:53.825092Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagAddedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:19:32.246173Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagAdding": {
     "state": "verified",
     "verified_at": "2026-12-15T12:14:32.880227Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagRemovedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:19:32.246173Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagRemoving": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:19:32.246173Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTags": {
