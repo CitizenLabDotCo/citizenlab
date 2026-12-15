@@ -345,6 +345,8 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
             )
           }
           onExplore={backToList}
+          onRefresh={summaryId ? handleRefresh : undefined}
+          isRefreshing={isRegenerating}
         >
           {summary && phase && showInList ? (
             <SummaryText

@@ -15,9 +15,18 @@ type Props = {
   // Updated 2 hours ago".
   readLine?: ReactNode;
   onExplore?: () => void;
+  // Writes the summary again from the phase's current ideas.
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
 };
 
-const AiSummaryCard = ({ children, readLine, onExplore }: Props) => {
+const AiSummaryCard = ({
+  children,
+  readLine,
+  onExplore,
+  onRefresh,
+  isRefreshing = false,
+}: Props) => {
   const { formatMessage } = useIntl();
 
   return (
@@ -32,9 +41,21 @@ const AiSummaryCard = ({ children, readLine, onExplore }: Props) => {
             <Text variant="small" tone="tertiary">
               {readLine}
             </Text>
-            <Button onPress={onExplore}>
-              {formatMessage(messages.explore)}
-            </Button>
+            <div className={styles.actions}>
+              {onRefresh && (
+                <Button
+                  variant="quiet"
+                  icon="rotate-ccw-16"
+                  onPress={onRefresh}
+                  isPending={isRefreshing}
+                >
+                  {formatMessage(messages.refresh)}
+                </Button>
+              )}
+              <Button onPress={onExplore}>
+                {formatMessage(messages.explore)}
+              </Button>
+            </div>
           </div>
         )}
       </DashboardCard>
