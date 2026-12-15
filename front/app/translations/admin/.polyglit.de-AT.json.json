@@ -12529,6 +12529,11 @@
     "verified_at": "2026-12-09T14:08:23.173467Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T15:23:03.770571Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": {
     "state": "verified",
     "verified_at": "2026-07-23T10:05:13.907952Z",
