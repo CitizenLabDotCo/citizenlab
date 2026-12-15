@@ -133,6 +133,8 @@ module McpServer
       McpServer::Tools::UpdateHomepageLayout,
       McpServer::Tools::GetCustomPageLayout,
       McpServer::Tools::UpdateCustomPageLayout,
+      McpServer::Tools::GetFolderLayout,
+      McpServer::Tools::UpdateFolderLayout,
       McpServer::Tools::ReplaceFormFields,
       McpServer::Tools::GetNavBarItems,
       McpServer::Tools::ReplaceNavBarItems,

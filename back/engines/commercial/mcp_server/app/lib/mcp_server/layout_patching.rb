@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 # Shared tool-definition fragments for the layout-editing MCP tools (update_project_layout,
-# update_homepage_layout, update_custom_page_layout): the input node schema, annotations and
-# output schema. The mechanical patch/validate/save core lives in McpServer::LayoutPatchable,
-# mixed into each tool's Runner.
+# update_homepage_layout, update_custom_page_layout, update_folder_layout): the input node
+# schema, annotations and output schema. The mechanical patch/validate/save core lives in
+# McpServer::LayoutPatchable, mixed into each tool's Runner.
 module McpServer::LayoutPatching
   # Generous ceiling to bound runaway LLM patches; a rich page lands well under this.
   MAX_NODES = 300
