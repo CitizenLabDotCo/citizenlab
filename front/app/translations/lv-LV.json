@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} pašlaik strādā pie",
   "app.containers.ProjectFolderShowPage.editFolder": "Rediģēt mapi",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Attēls joprojām tiek augšupielādēts, tāpēc jūsu izmaiņas vēl nevar saglabāt. Pagaidiet, līdz augšupielāde tiks pabeigta, vai atmetiet izmaiņas.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Šajā lapā ir kļūdas, tāpēc jūsu izmaiņas nevar saglabāt. Vispirms novērsiet kļūdas vai atmetiet izmaiņas.",
   "app.containers.ProjectPageBuilder.editableContent": "Rediģējamais saturs",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fiksēts — tikai rediģējams",
   "app.containers.ProjectPageBuilder.projectHomepage": "Projekta sākumlapa",

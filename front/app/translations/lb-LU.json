@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} schafft momentan un",
   "app.containers.ProjectFolderShowPage.editFolder": "Dossier beaarbechten",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "E Bild gëtt nach eropgelueden, dofir kënnen Är Ännerungen nach net gespäichert ginn. Waart bis den Upload fäerdeg ass, oder verwerft Är Ännerungen.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Dës Säit huet Feeler, dofir kënnen Är Ännerungen net gespäichert ginn. Beieft d'Feeler fir d'éischt, oder verwerft Är Ännerungen.",
   "app.containers.ProjectPageBuilder.editableContent": "Editéierbaren Inhalt",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fixéiert — nëmmen editéierbar",
   "app.containers.ProjectPageBuilder.projectHomepage": "Projet-Homepage",

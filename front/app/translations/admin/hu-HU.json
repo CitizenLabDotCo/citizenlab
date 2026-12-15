@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Kérjük, válasszon egy teret —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— Ugyanaz a tér, mint a mappa —",
   "app.components.admin.TerminologyConfig.saveButton": "Mentés",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Módosítások mentése",
   "app.components.admin.commonGroundInputManager.title": "Cím",
   "app.components.admin.seatSetSuccess.admin": "Adminisztrátor",
   "app.components.admin.seatSetSuccess.allDone": "Kész",

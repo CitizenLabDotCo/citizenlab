@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Inissamik toqqaagit —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— Toqqorsivittut inissisimaffik assigaa —",
   "app.components.admin.TerminologyConfig.saveButton": "Save",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Allannguutit toqqorkit",
   "app.components.admin.commonGroundInputManager.title": "Qulequtaq",
   "app.components.admin.seatSetSuccess.admin": "Aqutsisoq",
   "app.components.admin.seatSetSuccess.allDone": "Naammassipput",

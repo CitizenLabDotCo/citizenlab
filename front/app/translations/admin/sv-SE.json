@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Välj en yta —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "- Samma utrymme som mappen -",
   "app.components.admin.TerminologyConfig.saveButton": "Spara",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Spara ändringar",
   "app.components.admin.commonGroundInputManager.title": "Titel",
   "app.components.admin.seatSetSuccess.admin": "Admin",
   "app.components.admin.seatSetSuccess.allDone": "Allt är klart",

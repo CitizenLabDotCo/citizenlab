@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਸਪੇਸ ਚੁਣੋ —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— ਫੋਲਡਰ ਦੇ ਸਮਾਨ ਥਾਂ —",
   "app.components.admin.TerminologyConfig.saveButton": "ਸੇਵ ਕਰੋ",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "ਤਬਦੀਲੀਆਂ ਸੁਰੱਖਿਅਤ ਕਰੋ",
   "app.components.admin.commonGroundInputManager.title": "ਟਾਈਟਲ",
   "app.components.admin.seatSetSuccess.admin": "ਐਡਮਿਨ",
   "app.components.admin.seatSetSuccess.allDone": "ਸਭ ਕੀਤਾ",

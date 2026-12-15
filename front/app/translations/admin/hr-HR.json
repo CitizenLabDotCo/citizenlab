@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Odaberite prostor —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— Isti prostor kao i mapa —",
   "app.components.admin.TerminologyConfig.saveButton": "Spremi",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Spremi promjene",
   "app.components.admin.commonGroundInputManager.title": "Titula",
   "app.components.admin.seatSetSuccess.admin": "Administrator",
   "app.components.admin.seatSetSuccess.allDone": "Gotovo",

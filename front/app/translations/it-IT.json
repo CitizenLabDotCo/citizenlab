@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} sta attualmente lavorando su",
   "app.containers.ProjectFolderShowPage.editFolder": "Modifica cartella",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Un'immagine è ancora in fase di caricamento, quindi non è ancora possibile salvare le modifiche. Attendi il completamento del caricamento o scarta le modifiche.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Questa pagina contiene errori, quindi non è possibile salvare le modifiche. Correggi prima gli errori o scarta le modifiche.",
   "app.containers.ProjectPageBuilder.editableContent": "Contenuto libero",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fisso — modificabile",
   "app.containers.ProjectPageBuilder.projectHomepage": "Homepage del progetto",

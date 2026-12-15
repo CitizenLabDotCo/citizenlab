@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Seleccioneu un espai —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— Mateix espai que la carpeta —",
   "app.components.admin.TerminologyConfig.saveButton": "Save",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Desa els canvis",
   "app.components.admin.commonGroundInputManager.title": "Títol",
   "app.components.admin.seatSetSuccess.admin": "Admin",
   "app.components.admin.seatSetSuccess.allDone": "Tot fet",

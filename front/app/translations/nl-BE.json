@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} werkt momenteel aan",
   "app.containers.ProjectFolderShowPage.editFolder": "Bewerk deze map",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Er wordt nog een afbeelding geüpload, dus je wijzigingen kunnen nog niet worden opgeslagen. Wacht tot het uploaden is voltooid of verwijder je wijzigingen.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Deze pagina bevat fouten, dus je wijzigingen kunnen niet worden opgeslagen. Los de fouten eerst op of verwijder je wijzigingen.",
   "app.containers.ProjectPageBuilder.editableContent": "Bewerkbare inhoud",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Vast — alleen bewerkbaar",
   "app.containers.ProjectPageBuilder.projectHomepage": "Projectstartpagina",

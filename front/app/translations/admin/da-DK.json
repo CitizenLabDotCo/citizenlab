@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Vælg venligst et rum —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "- Samme plads som mappen -.",
   "app.components.admin.TerminologyConfig.saveButton": "Gem",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Gem ændringer",
   "app.components.admin.commonGroundInputManager.title": "Titel",
   "app.components.admin.seatSetSuccess.admin": "Administartor",
   "app.components.admin.seatSetSuccess.allDone": "Alt er gjort",

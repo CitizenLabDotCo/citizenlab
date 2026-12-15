@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} pracuje obecnie nad",
   "app.containers.ProjectFolderShowPage.editFolder": "Edytuj folder",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Trwa przesyłanie obrazu, więc nie można jeszcze zapisać zmian. Poczekaj na zakończenie przesyłania lub odrzuć zmiany.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Ta strona zawiera błędy, więc nie można zapisać zmian. Najpierw napraw błędy lub odrzuć zmiany.",
   "app.containers.ProjectPageBuilder.editableContent": "Treść edytowalna",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Stałe — tylko do edycji",
   "app.containers.ProjectPageBuilder.projectHomepage": "Strona główna projektu",

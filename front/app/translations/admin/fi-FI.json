@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— Valitse tila —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "— Sama tila kuin kansiossa —",
   "app.components.admin.TerminologyConfig.saveButton": "Tallenna",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "Tallenna muutokset",
   "app.components.admin.commonGroundInputManager.title": "Otsikko",
   "app.components.admin.seatSetSuccess.admin": "Admin",
   "app.components.admin.seatSetSuccess.allDone": "Valmista",

@@ -20,6 +20,8 @@
   align-items: center;
   gap: var(--gv-space-12);
   min-width: 0;
+  /* The breadcrumbs size the current page's name against this bar. */
+  container-type: inline-size;
   /* Clear space before the centred view switch, however long the names are. */
   margin-right: var(--gv-space-16);
   overflow: hidden;

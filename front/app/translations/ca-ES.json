@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} està treballant actualment",
   "app.containers.ProjectFolderShowPage.editFolder": "Editar la carpeta",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Encara s'està pujant una imatge, així que encara no es poden desar els canvis. Espera que acabi la pujada o descarta els canvis.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Aquesta pàgina conté errors, així que no es poden desar els canvis. Corregeix els errors primer o descarta els canvis.",
   "app.containers.ProjectPageBuilder.editableContent": "Contingut editable",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fix — només editable",
   "app.containers.ProjectPageBuilder.projectHomepage": "Pàgina d'inici del projecte",

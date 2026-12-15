@@ -562,6 +562,7 @@
   "app.components.admin.SpaceSelect.pleaseSelectASpace": "— براہ کرم ایک اسپیس منتخب کریں —",
   "app.components.admin.SpaceSelect.sameSpaceAsFolder": "- فولڈر کے طور پر ایک ہی جگہ -",
   "app.components.admin.TerminologyConfig.saveButton": "محفوظ کریں۔",
+  "app.components.admin.UnsavedChangesModal.saveChanges": "تبدیلیاں محفوظ کریں",
   "app.components.admin.commonGroundInputManager.title": "عنوان",
   "app.components.admin.seatSetSuccess.admin": "ایڈمن",
   "app.components.admin.seatSetSuccess.allDone": "سب ہو گیا",

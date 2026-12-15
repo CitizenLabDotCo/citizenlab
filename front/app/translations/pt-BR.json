@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} atualmente está trabalhando em",
   "app.containers.ProjectFolderShowPage.editFolder": "Editar pasta",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Uma imagem ainda está sendo carregada, por isso suas alterações ainda não podem ser salvas. Aguarde o carregamento terminar ou descarte suas alterações.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Esta página contém erros, por isso suas alterações não podem ser salvas. Corrija os erros primeiro ou descarte suas alterações.",
   "app.containers.ProjectPageBuilder.editableContent": "Conteúdo editável",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fixo — apenas editável",
   "app.containers.ProjectPageBuilder.projectHomepage": "Página inicial do projeto",

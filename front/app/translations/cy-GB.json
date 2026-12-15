@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "Mae {orgName} yn gweithio arno ar hyn o bryd",
   "app.containers.ProjectFolderShowPage.editFolder": "Golygu ffolder",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Mae delwedd yn dal i lwytho i fyny, felly ni ellir cadw eich newidiadau eto. Arhoswch i'r llwythiad orffen, neu gwaredwch eich newidiadau.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Mae gwallau ar y dudalen hon, felly ni ellir cadw eich newidiadau. Cywirwch y gwallau yn gyntaf, neu gwaredwch eich newidiadau.",
   "app.containers.ProjectPageBuilder.editableContent": "Cynnwys y gellir ei olygu",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Sefydlog — gellir ei olygu yn unig",
   "app.containers.ProjectPageBuilder.projectHomepage": "Hafan y prosiect",

@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} jobber for tiden med",
   "app.containers.ProjectFolderShowPage.editFolder": "Rediger mappe",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Et bilde lastes fremdeles opp, så endringene dine kan ikke lagres ennå. Vent til opplastingen er ferdig, eller forkast endringene dine.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Denne siden har feil, så endringene dine kan ikke lagres. Rett opp feilene først, eller forkast endringene dine.",
   "app.containers.ProjectPageBuilder.editableContent": "Redigerbart innhold",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fast – kan kun redigeres",
   "app.containers.ProjectPageBuilder.projectHomepage": "Prosjektforside",

@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "Ο οργανισμός {orgName} εργάζεται επί του παρόντος σε",
   "app.containers.ProjectFolderShowPage.editFolder": "Επεξεργασία φακέλου",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Μια εικόνα μεταφορτώνεται ακόμα, επομένως οι αλλαγές σας δεν μπορούν να αποθηκευτούν ακόμα. Περιμένετε να ολοκληρωθεί η μεταφόρτωση ή απορρίψτε τις αλλαγές σας.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Αυτή η σελίδα έχει σφάλματα, επομένως οι αλλαγές σας δεν μπορούν να αποθηκευτούν. Διορθώστε πρώτα τα σφάλματα ή απορρίψτε τις αλλαγές σας.",
   "app.containers.ProjectPageBuilder.editableContent": "Επεξεργάσιμο περιεχόμενο",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Σταθερό — μόνο επεξεργάσιμο",
   "app.containers.ProjectPageBuilder.projectHomepage": "Αρχική σελίδα έργου",

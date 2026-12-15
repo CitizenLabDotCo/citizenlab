@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} ਵਰਤਮਾਨ ਵਿੱਚ ਕੰਮ ਕਰ ਰਿਹਾ ਹੈ",
   "app.containers.ProjectFolderShowPage.editFolder": "ਫੋਲਡਰ ਦਾ ਸੰਪਾਦਨ ਕਰੋ",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "ਇੱਕ ਤਸਵੀਰ ਅਜੇ ਵੀ ਅੱਪਲੋਡ ਹੋ ਰਹੀ ਹੈ, ਇਸ ਲਈ ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ ਨੂੰ ਅਜੇ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ। ਅੱਪਲੋਡ ਖ਼ਤਮ ਹੋਣ ਦੀ ਉਡੀਕ ਕਰੋ, ਜਾਂ ਆਪਣੀਆਂ ਤਬਦੀਲੀਆਂ ਨੂੰ ਰੱਦ ਕਰੋ।",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "ਇਸ ਪੰਨੇ ਵਿੱਚ ਗਲਤੀਆਂ ਹਨ, ਇਸ ਲਈ ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ ਨੂੰ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ। ਪਹਿਲਾਂ ਗਲਤੀਆਂ ਨੂੰ ਠੀਕ ਕਰੋ, ਜਾਂ ਆਪਣੀਆਂ ਤਬਦੀਲੀਆਂ ਨੂੰ ਰੱਦ ਕਰੋ।",
   "app.containers.ProjectPageBuilder.editableContent": "ਸੰਪਾਦਨਯੋਗ ਸਮੱਗਰੀ",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "ਸਥਿਰ — ਸਿਰਫ਼ ਸੰਪਾਦਨਯੋਗ",
   "app.containers.ProjectPageBuilder.projectHomepage": "ਪ੍ਰੋਜੈਕਟ ਦਾ ਮੁੱਖ ਪੰਨਾ",

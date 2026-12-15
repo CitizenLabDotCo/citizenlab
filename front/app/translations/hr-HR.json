@@ -2399,6 +2399,8 @@
   "app.containers.ProjectFolderCards.currentlyWorkingOn": "{orgName} trenutačno radi na",
   "app.containers.ProjectFolderShowPage.editFolder": "Uredi mapu",
   "app.containers.ProjectFolderShowPage.metaTitle2": "{title} | {orgName}",
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": "Slika se još uvijek učitava, pa se vaše promjene još ne mogu spremiti. Pričekajte da učitavanje završi ili odbacite promjene.",
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": "Ova stranica sadrži pogreške, pa se vaše promjene ne mogu spremiti. Prvo ispravite pogreške ili odbacite promjene.",
   "app.containers.ProjectPageBuilder.editableContent": "Uredivi sadržaj",
   "app.containers.ProjectPageBuilder.lockedZoneLabel": "Fiksno — samo za uređivanje",
   "app.containers.ProjectPageBuilder.projectHomepage": "Početna stranica projekta",
