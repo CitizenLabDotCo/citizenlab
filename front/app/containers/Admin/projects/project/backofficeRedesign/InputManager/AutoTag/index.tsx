@@ -209,8 +209,7 @@ const AutoTag = ({
         disabledReason={disabledReason}
         isLocked={isLocked}
       />
-      {/* Manage tags shows while there are tags, except during an Auto-tag run,
-          as the tag list always did. */}
+      {/* Manage tags shows while there are tags, except during an Auto-tag run. */}
       {!isRunning && tagsCount > 0 && (
         <Disclosure
           title={formatMessage(messages.manageTags)}

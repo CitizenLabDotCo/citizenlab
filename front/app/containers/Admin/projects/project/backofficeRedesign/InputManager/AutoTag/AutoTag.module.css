@@ -75,7 +75,6 @@
   margin-inline: calc(-1 * var(--gv-space-8));
 }
 
-/* "Tag … deleted" sits where the tag's name was. */
 /* The auto tags, under the project's tags. */
 .autoTags {
   display: flex;

@@ -159,13 +159,13 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     filters.ids.length > 0;
 
   const selection = useSelection(listedResponses, filterParameters);
-  const selectedIds = selection.selectedIds;
   // Select all can hold ids of responses that are not loaded yet.
   const canMarkNotSpam =
     !!filters.likelySpam ||
     listedResponses.some(
       (response) =>
-        selectedIds.includes(response.id) && response.attributes.likely_spam
+        selection.selectedIds.includes(response.id) &&
+        response.attributes.likely_spam
     );
 
   const openPanel = (responseId: string) => {
@@ -294,7 +294,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
               autoTagCounts={phaseCounts?.data.attributes.auto_tag_id}
               filters={filters}
               setFilters={setFilters}
-              selectedIds={selectedIds}
+              selectedIds={selection.selectedIds}
               listFilters={filterParameters}
               listedCount={filteredTotal}
               allCount={phaseTotal}
@@ -320,7 +320,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             scopeSources={{
               listFilters: filterParameters,
               allFilters: scope,
-              selectedIds,
+              selectedIds: selection.selectedIds,
             }}
             listedCount={filteredTotal}
             allCount={phaseTotal}
@@ -365,9 +365,9 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             message={feedback.message}
             onDismiss={dismiss}
           />
-        ) : selectedIds.length > 0 ? (
+        ) : selection.selectedIds.length > 0 ? (
           <ResponseBatchBar
-            responseIds={selectedIds}
+            responseIds={selection.selectedIds}
             onClear={selection.clear}
             onDelete={deleteResponses}
             canMarkNotSpam={canMarkNotSpam}
@@ -382,7 +382,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
         )}
         {/* Ticked rows hide the search, the filters and the actions: the
             batch actions take their place. */}
-        {(selectedIds.length === 0 || !!feedback) && (
+        {(selection.selectedIds.length === 0 || !!feedback) && (
           <div className={styles.display}>
             <SearchToggle
               label={formatMessage(messages.searchResponses)}
@@ -452,7 +452,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
             onChangeColumns={setChosenColumns}
             sort={sort}
             onSort={setSort}
-            selectedIds={new Set(selectedIds)}
+            selectedIds={new Set(selection.selectedIds)}
             onSelectShown={selection.selectShown}
             total={filteredTotal}
             onSelectAll={selection.selectAll}
