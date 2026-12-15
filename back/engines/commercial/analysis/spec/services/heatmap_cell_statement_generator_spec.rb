@@ -39,6 +39,19 @@ describe Analysis::HeatmapCellStatementGenerator do
     expect(service.generate(cell)['en']).to eq("People who respond '<span data-type=\"answer\" data-bin-id=\"#{cell.column.id}\">youth council</span>' to '<span data-type=\"question\" data-bin-id=\"#{cell.column.id}\">Member of councils?</span>' participate <span data-type=\"percent\">10% more</span> in '<span data-type=\"tag\" data-tag-id=\"#{cell.row.id}\">Environment</span>' than average.")
   end
 
+  describe '#answer_multiloc' do
+    it 'names a closed age bin by its two bounds' do
+      bin = create(:age_bin, range: 20...40)
+      expect(service.answer_multiloc(bin.reload)['en']).to eq '20 to 40'
+    end
+
+    it 'names the open-ended last age bin with a plus, not "to Infinity"' do
+      bin = create(:age_bin, range: 80...nil)
+      expect(bin.reload.range.end).to eq Float::INFINITY
+      expect(service.answer_multiloc(bin)['en']).to eq '80+'
+    end
+  end
+
   it '#generates custom field bin<>custom field bin statements' do
     cell = create(:heatmap_cell,
       row: create(:option_bin, option_attrs: { title_multiloc: { 'en' => 'youth council' } }),

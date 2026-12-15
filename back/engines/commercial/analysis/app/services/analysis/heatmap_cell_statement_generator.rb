@@ -81,16 +81,23 @@ module Analysis
       when CustomFieldBins::ValueBin
         bin.values.join(', ')
       when CustomFieldBins::RangeBin, CustomFieldBins::AgeBin
-        if bin.range.begin.nil?
-          I18n.t('analysis.cell_statement.range_max', max: bin.range.end)
-        elsif bin.range.end.nil?
-          I18n.t('analysis.cell_statement.range_min', min: bin.range.begin)
+        min, max = finite_bounds(bin.range)
+        if min.nil?
+          I18n.t('analysis.cell_statement.range_max', max:)
+        elsif max.nil?
+          I18n.t('analysis.cell_statement.range_min_plus', min:)
         else
-          I18n.t('analysis.cell_statement.range_min_max', min: bin.range.begin, max: bin.range.end)
+          I18n.t('analysis.cell_statement.range_min_max', min:, max:)
         end
       else
         raise "Unsupported bin type for statement generation: #{bin.class}"
       end
+    end
+
+    # An open-ended bin, such as the last age bin, reads back from the
+    # database with an infinite bound rather than nil.
+    def finite_bounds(range)
+      [range.begin, range.end].map { |bound| bound if bound.nil? || bound.to_f.finite? }
     end
 
     def lift_to_percentage_more_less_str(lift)
