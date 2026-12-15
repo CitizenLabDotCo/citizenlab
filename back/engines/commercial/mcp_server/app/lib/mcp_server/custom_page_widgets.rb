@@ -45,13 +45,14 @@ class McpServer::CustomPageWidgets
     DOC
     'EventsList' => <<~DOC,
       EventsList — a list of events.
-        props: {"source":"all"|"projects"|"global_topics"|"areas"|"spaces"|"currentProject","ids":["<id>", ...],
+        props: {"source":"all"|"global_topics"|"areas"|"spaces"|"currentProject","ids":["<id>", ...],
         "titleMultiloc":{"<locale>":"heading"},"timeFilters":["upcoming","past"],"limit":3|"all",
         "projectPublicationStatuses":["published","archived"],"showEmptyMessage":true}
-        "all" lists every project's events; "projects", "global_topics", "areas" and "spaces"
-        list those of the projects with the given ids (list_projects, list_global_topics,
+        "all" lists every project's events; "global_topics", "areas" and "spaces" list the events
+        of the projects with the given tags, areas or spaces (ids from list_global_topics,
         list_areas, list_spaces). "currentProject" is only for a project's page, where a new
         EventsList without a source shows that project's events; on any other page it is refused.
+        An edit that leaves out the source keeps the stored one.
     DOC
     'FinishedOrArchived' => <<~DOC,
       FinishedOrArchived — finished or archived projects. Renders automatically; no ids needed.
