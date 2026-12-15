@@ -56,7 +56,7 @@ module McpServer::LayoutPatchable
                       'Fix it by sending corrected nodes.'
   end
 
-  # Widgets the builder toolbox offers only with a feature on. They render on every platform,
+  # Widgets the builder toolbox offers only with a feature on. Most render on every platform,
   # but adding one through MCP is behind the same feature. One already stored may be re-sent
   # or deleted, but with the feature off none is created — also not by reusing the id of some
   # other existing node. Tools add their own entries by overriding this.

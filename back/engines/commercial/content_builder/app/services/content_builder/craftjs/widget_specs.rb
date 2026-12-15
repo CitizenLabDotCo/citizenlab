@@ -6,14 +6,14 @@ module ContentBuilder
     # and which props are 'multilocs'. 'slots' are declared in visual (left-to-right)
     # order — Query relies on this because jsonb does not preserve key order.
     #
-    # The LLM-facing documentation of these widgets lives in McpServer::LayoutWidgets;
-    # a spec there keeps the two in sync. The rules live here so consumers outside the
-    # mcp_server engine can use them.
+    # The LLM-facing documentation of these widgets lives in McpServer::LayoutWidgets (project
+    # pages) and McpServer::CustomPageWidgets; specs there keep the docs in sync. The rules live
+    # here so consumers outside the mcp_server engine can use them.
     #
     # The allowlist covers the project page and custom page toolboxes, both page scaffolds,
-    # and node types found in existing graphs. ExtraSurveysWidget, PageLink and the themed
-    # widgets sit behind feature flags. Those gate rendering, the FE toolbox or (for the themed
-    # widgets) creating one through MCP, never whether a stored graph may hold the node. The ''
+    # and node types found in existing graphs. ExtraSurveysWidget, PageLink, the themed widgets
+    # and most custom page widgets sit behind feature flags. Those gate rendering, the FE toolbox
+    # or creating one through MCP, never whether a stored graph may hold the node. The ''
     # enum entries exist because the FE writes empty strings as prop defaults.
     module WidgetSpecs
       # Node types kept only for graphs that already contain them: editable and
