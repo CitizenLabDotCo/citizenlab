@@ -47,7 +47,7 @@ const ResetSection = ({ projectId }: Props) => {
           })
         }
         title={messages.resetDataModalTitle}
-        mainWarning={messages.resetDataModalDescription}
+        mainWarning={messages.resetDataModalDescription2}
         confirmationWord={messages.resetDataConfirmationWord}
         deleteButtonText={messages.resetDataButton}
         isDeleting={isPending}

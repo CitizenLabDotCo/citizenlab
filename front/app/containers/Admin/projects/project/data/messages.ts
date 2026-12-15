@@ -18,9 +18,10 @@ export default defineMessages({
     id: 'app.containers.AdminPage.Project.confirmation.title',
     defaultMessage: 'Are you sure you want to reset all participation data?',
   },
-  confirmationDescription: {
-    id: 'app.containers.AdminPage.Project.confirmation.description',
-    defaultMessage: 'This action cannot be undone.',
+  confirmationDescription2: {
+    id: 'app.containers.AdminPage.Project.confirmation.description2',
+    defaultMessage:
+      'This permanently deletes all inputs in this project, including those posted by admins and managers. It also deletes all comments, votes, reactions, survey and poll responses, volunteers and event registrants. This can’t be undone.',
   },
   confirmationYes: {
     id: 'app.containers.AdminPage.Project.confirmation.yes',
