@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { Box, colors } from '@citizenlab/cl2-component-library';
 import styled from 'styled-components';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
 import { SectionTitle, SectionDescription } from 'components/admin/Section';
 import GoBackButton from 'components/UI/GoBackButton';
 import Tabs from 'components/UI/Tabs';
@@ -14,16 +16,19 @@ import messages from '../messages';
 
 import IdeasWidget from './WidgetBuilder/IdeasWidget';
 import ProjectsWidget from './WidgetBuilder/ProjectsWidget';
+import SurveyWidget from './WidgetBuilder/SurveyWidget';
 
 const StyledTabs = styled(Tabs)`
   margin-bottom: 20px;
 `;
 
-type WidgetTab = 'ideas' | 'projects';
+type WidgetTab = 'ideas' | 'projects' | 'survey';
 
 const AdminSettingsWidgets = () => {
   const { formatMessage } = useIntl();
   const [selectedTab, setSelectedTab] = useState<WidgetTab>('ideas');
+  const surveyWidgetEnabled = useFeatureFlag({ name: 'survey_widget' });
+  const communityMonitorEnabled = useFeatureFlag({ name: 'community_monitor' });
 
   const goBack = () => {
     clHistory.goBack();
@@ -40,6 +45,16 @@ const AdminSettingsWidgets = () => {
       label: formatMessage(messages.tabProjects),
       className: 'intercom-admin-widget-tab-projects',
     },
+    // The survey widget shows a question of the Community Monitor.
+    ...(surveyWidgetEnabled && communityMonitorEnabled
+      ? [
+          {
+            name: 'survey',
+            label: formatMessage(messages.tabSurvey),
+            className: 'intercom-admin-widget-tab-survey',
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -61,6 +76,7 @@ const AdminSettingsWidgets = () => {
       <Box background={colors.white} p="40px">
         {selectedTab === 'ideas' && <IdeasWidget />}
         {selectedTab === 'projects' && <ProjectsWidget />}
+        {selectedTab === 'survey' && <SurveyWidget />}
       </Box>
     </>
   );
