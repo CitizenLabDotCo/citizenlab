@@ -324,6 +324,11 @@
     "verified_at": "2026-03-30T12:57:38.526133Z",
     "verified_by": "Edwin Kato"
   },
+  "custom_forms.categories.main_content.issue.title1": {
+    "state": "verified",
+    "verified_at": "2026-12-14T12:40:22.841358Z",
+    "verified_by": "Jelena"
+  },
   "custom_forms.categories.main_content.observation.title": {
     "state": "verified",
     "verified_at": "2026-06-30T10:24:50.591468Z",
