@@ -382,6 +382,45 @@ describe IdeasFinder do
     end
   end
 
+  describe 'range filters' do
+    let_it_be(:range_project) { create(:single_phase_ideation_project) }
+    let_it_be(:early) { create(:idea, project: range_project, published_at: Time.zone.parse('2026-11-01 10:00')) }
+    let_it_be(:middle) { create(:idea, project: range_project, published_at: Time.zone.parse('2026-11-15 23:30')) }
+    let_it_be(:late) { create(:idea, project: range_project, published_at: Time.zone.parse('2026-12-01 08:00')) }
+
+    before_all do
+      early.update_columns(likes_count: 0, dislikes_count: 0, comments_count: 0)
+      middle.update_columns(likes_count: 3, dislikes_count: 2, comments_count: 1)
+      late.update_columns(likes_count: 10, dislikes_count: 0, comments_count: 4)
+    end
+
+    let(:params) { { project: range_project.id }.merge(range) }
+
+    where(:range, :expected) do
+      [
+        [{ published_at_from: '2026-11-15' }, %i[middle late]],
+        [{ published_at_to: '2026-11-15' }, %i[early middle]],
+        [{ published_at_from: '2026-11-02', published_at_to: '2026-11-30' }, %i[middle]],
+        [{ published_at_from: '2026-11-15T23:30:00' }, %i[middle late]],
+        [{ published_at_to: '2026-11-15T23:30:00' }, %i[early]],
+        [{ published_at_from: 'not a date' }, %i[early middle late]],
+        [{ published_at_to: '' }, %i[early middle late]],
+        [{ reactions_from: '5' }, %i[middle late]],
+        [{ reactions_to: 5 }, %i[early middle]],
+        [{ reactions_from: 1, reactions_to: 9 }, %i[middle]],
+        [{ comments_from: '1' }, %i[middle late]],
+        [{ comments_to: '0' }, %i[early]],
+        [{ comments_from: 'many' }, %i[early middle late]]
+      ]
+    end
+
+    with_them do
+      it 'keeps the inputs in the range, bounds included' do
+        expect(result_record_ids).to match_array(expected.map { |name| send(name).id })
+      end
+    end
+  end
+
   describe '#search_condition' do
     let(:first_idea_title) { Idea.first.title_multiloc['en'] }
     let(:expected_record_ids) { Idea.search_by_all(first_idea_title).pluck(:id) }

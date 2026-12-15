@@ -147,6 +147,36 @@ class IdeasFinder < ApplicationFinder
     where(id: Comment.published.where(created_at: Time.zone.parse(time.to_s)..).select(:idea_id))
   end
 
+  # The range filters below take the param names of the AI analysis filters
+  # (Analysis::InputsFinder), so both filter sets speak the same language.
+  # A date covers its whole day; a time is used as is.
+  def published_at_from_condition(from)
+    from = time_range(from, nil)&.begin
+    where(ideas: { published_at: from.. }) if from
+  end
+
+  # A date's range ends at the start of the next day, so the end is exclusive.
+  def published_at_to_condition(to)
+    to = time_range(nil, to)&.end
+    where(ideas: { published_at: ...to }) if to
+  end
+
+  def reactions_from_condition(count)
+    count_at_least('ideas.likes_count + ideas.dislikes_count', count)
+  end
+
+  def reactions_to_condition(count)
+    count_at_most('ideas.likes_count + ideas.dislikes_count', count)
+  end
+
+  def comments_from_condition(count)
+    count_at_least('ideas.comments_count', count)
+  end
+
+  def comments_to_condition(count)
+    count_at_most('ideas.comments_count', count)
+  end
+
   def official_feedback_condition(official_feedback)
     where('ideas.official_feedbacks_count > 0') if Utils.to_bool(official_feedback)
   end
@@ -206,6 +236,23 @@ class IdeasFinder < ApplicationFinder
 
   def user_role_service
     @user_role_service ||= UserRoleService.new
+  end
+
+  # A value that can't be read as a time sets no bound.
+  def time_range(from, to)
+    TimeBoundaries.parse_range(from.presence, to.presence)
+  rescue ArgumentError
+    nil
+  end
+
+  def count_at_least(sql, count)
+    count = Integer(count.to_s, 10, exception: false)
+    where("#{sql} >= ?", count) if count
+  end
+
+  def count_at_most(sql, count)
+    count = Integer(count.to_s, 10, exception: false)
+    where("#{sql} <= ?", count) if count
   end
 end
 
