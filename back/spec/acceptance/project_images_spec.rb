@@ -4,22 +4,22 @@ require 'rails_helper'
 require 'rspec_api_documentation/dsl'
 
 resource 'ProjectImage' do
-  explanation 'Projects can have mutliple images.'
+  explanation 'A project has one card image. Adding an image replaces the current one.'
 
   before do
     header 'Content-Type', 'application/json'
     admin_header_token
     @project = create(:project)
-    create_list(:project_image, 2, project: @project)
+    create(:project_image, project: @project)
   end
 
   get 'web_api/v1/projects/:project_id/images' do
     let(:project_id) { @project.id }
 
-    example_request 'List all images of a project' do
+    example_request 'List the image of a project' do
       assert_status 200
       json_response = json_parse(response_body)
-      expect(json_response[:data].size).to eq 2
+      expect(json_response[:data].size).to eq 1
     end
   end
 
@@ -52,6 +52,14 @@ resource 'ProjectImage' do
       expect(json_response.dig(:data, :attributes, :versions).keys).to match %i[large]
       expect(json_response.dig(:data, :attributes, :ordering)).to eq(1)
       expect(json_response.dig(:data, :attributes, :alt_text_multiloc).stringify_keys).to match alt_text_multiloc
+    end
+
+    example 'Adding an image replaces the existing card image', document: false do
+      do_request
+      assert_status 201
+
+      new_image_id = json_parse(response_body).dig(:data, :id)
+      expect(@project.project_images.reload.pluck(:id)).to eq [new_image_id]
     end
 
     example 'Unauthorized (401) when not signed in', document: false do

@@ -1,10 +1,12 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { CLErrors } from 'typings';
 
 import fetcher from 'utils/cl-react-query/fetcher';
+import { queryClient } from 'utils/cl-react-query/queryClient';
 
 import projectImagesKeys from './keys';
 import { IProjectImage, UpdateProjectImageObject } from './types';
+import { invalidateOnCRUD } from './utils';
 
 const updateProjectImage = async ({
   projectId,
@@ -18,14 +20,13 @@ const updateProjectImage = async ({
   });
 
 const useUpdateProjectImage = () => {
-  const queryClient = useQueryClient();
   return useMutation<IProjectImage, CLErrors, UpdateProjectImageObject>({
     mutationFn: updateProjectImage,
     onSuccess: (_data, variables) => {
+      invalidateOnCRUD(variables.projectId);
+      // Cards read the image on its own, and an alt text change keeps its id.
       queryClient.invalidateQueries({
-        queryKey: projectImagesKeys.list({
-          projectId: variables.projectId,
-        }),
+        queryKey: projectImagesKeys.item({ id: variables.imageId }),
       });
     },
   });

@@ -2974,6 +2974,11 @@
     "verified_at": "2026-03-30T12:57:38.368694Z",
     "verified_by": "Edwin Kato"
   },
+  "app.components.ProjectCard.submitAnIssue1": {
+    "state": "verified",
+    "verified_at": "2026-12-14T12:40:22.725726Z",
+    "verified_by": "Jelena"
+  },
   "app.components.ProjectCard.submitYourComment": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.368694Z",

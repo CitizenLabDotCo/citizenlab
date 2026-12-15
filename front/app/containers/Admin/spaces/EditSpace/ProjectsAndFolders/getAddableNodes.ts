@@ -13,10 +13,10 @@ import { isAdmin } from 'utils/permissions/roles';
  * from the admin_publications tree view: items that are not already in a space
  * and that the user is allowed to manage.
  *
- * Admins can manage everything; moderators only the items they moderate. Folder
- * moderators can also pull the projects inside their folders out into a space,
- * so those nested projects are included too. This mirrors what the backend
- * authorizes, so the UI never offers something that would 401.
+ * Admins can manage everything; moderators only the items they moderate.
+ * Projects inside a folder are listed only for their own moderators: a folder's
+ * projects follow the folder's space, so admins and folder moderators add the
+ * whole folder instead.
  */
 export const getAddableNodes = (
   user: IUser,
@@ -40,20 +40,20 @@ export const getAddableNodes = (
     (folder) => userIsAdmin || moderatedFolderIds.has(folder.id)
   );
 
-  // Root-level projects, plus projects sitting inside a root-level folder — the
-  // latter can be pulled out of their folder and into the space. A project is
-  // manageable when the user moderates it directly or moderates its folder.
+  // Root-level projects the user can manage.
   const addableRootProjects = rootNodes.filter(
     (node): node is ProjectNode =>
       node.type === 'project' &&
       (userIsAdmin || moderatedProjectIds.has(node.id))
   );
-  const addableProjectsInFolders = rootFolders.flatMap((folder) => {
-    const canManageFolder = userIsAdmin || moderatedFolderIds.has(folder.id);
-    return folder.children.filter(
-      (project) => canManageFolder || moderatedProjectIds.has(project.id)
-    );
-  });
+
+  // A project inside a folder takes the folder's space, and the backend rejects
+  // a different one. So admins and folder moderators are not offered these
+  // projects: the folder itself is added instead. Only projects the user
+  // moderates directly stay listed.
+  const addableProjectsInFolders = rootFolders.flatMap((folder) =>
+    folder.children.filter((project) => moderatedProjectIds.has(project.id))
+  );
 
   return [
     ...addableFolders,

@@ -22,6 +22,20 @@ export default defineMessages({
     id: 'app.containers.EditSpace.addToSpace',
     defaultMessage: 'Add to space',
   },
+  addToSpaceError: {
+    id: 'app.containers.EditSpace.addToSpaceError',
+    defaultMessage: 'Could not add this to the space. Please try again.',
+  },
+  addToSpaceFolderRuleError: {
+    id: 'app.containers.EditSpace.addToSpaceFolderRuleError',
+    defaultMessage:
+      'A project inside a folder can only join the space of that folder. Add the folder instead.',
+  },
+  projectsInFoldersHint: {
+    id: 'app.containers.EditSpace.projectsInFoldersHint',
+    defaultMessage:
+      'Projects inside a folder join a space together with their folder. Add the folder instead, or remove the project from the folder first.',
+  },
   cancel: {
     id: 'app.containers.EditSpace.cancel',
     defaultMessage: 'Cancel',

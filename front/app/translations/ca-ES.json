@@ -578,7 +578,7 @@
   "app.components.ProjectCard.reaction": "Reacció",
   "app.components.ProjectCard.readTheReport": "Llegeix l'informe",
   "app.components.ProjectCard.reviewDocument": "Revisa el document",
-  "app.components.ProjectCard.submitAnIssue": "Envieu un comentari",
+  "app.components.ProjectCard.submitAnIssue1": "Enviar una incidència",
   "app.components.ProjectCard.submitYourComment": "Envia el teu comentari",
   "app.components.ProjectCard.submitYourIdea": "Presenteu la vostra idea",
   "app.components.ProjectCard.submitYourInitiative": "Presenta la teva iniciativa",

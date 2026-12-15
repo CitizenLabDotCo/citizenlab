@@ -134,7 +134,7 @@
     "nl-NL": "reactie"
   },
   "auto-insights": {
-    "de-DE": "automatische Einblicke",
+    "de-DE": "Kreuztabelle",
     "nl-NL": "auto-inzichten"
   },
   "area": {
@@ -198,7 +198,7 @@
     "nl-NL": "ontvangers"
   },
   "insights": {
-    "de-DE": "Einblicke",
+    "de-DE": "Auswertung",
     "nl-NL": "Inzichten"
   },
   "widget": {

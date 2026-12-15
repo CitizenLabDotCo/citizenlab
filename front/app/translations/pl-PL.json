@@ -578,7 +578,7 @@
   "app.components.ProjectCard.reaction": "Reakcja",
   "app.components.ProjectCard.readTheReport": "Przeczytaj raport",
   "app.components.ProjectCard.reviewDocument": "Przejrzyj dokument",
-  "app.components.ProjectCard.submitAnIssue": "Zgłoś sprawę",
+  "app.components.ProjectCard.submitAnIssue1": "Zgłoś problem",
   "app.components.ProjectCard.submitYourComment": "Prześlij swój komentarz",
   "app.components.ProjectCard.submitYourIdea": "Zgłoś swój pomysł",
   "app.components.ProjectCard.submitYourInitiative": "Zgłoś swoją inicjatywę",
