@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import AlertDialog from 'design-system/AlertDialog';
+import Badge from 'design-system/Badge';
 import Icon from 'design-system/Icon';
 import IconButton from 'design-system/IconButton';
 import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
@@ -13,6 +14,7 @@ import useRenameChat from 'api/phase_chats/useRenameChat';
 import { useIntl } from 'utils/cl-intl';
 
 import styles from './AskAi.module.css';
+import chatTitle from './chatTitle';
 import messages from './messages';
 import { AskAi } from './useAskAi';
 
@@ -21,7 +23,7 @@ const NAME_LENGTH = 80;
 
 interface Props {
   askAi: AskAi;
-  // The chat on screen; undefined while it has no question.
+  // The chat on screen; undefined for a new chat until its first question.
   chat: IPhaseChatData | undefined;
   // The name of a new chat whose first question failed: the question.
   unsavedName?: string;
@@ -39,6 +41,8 @@ const ChatHeader = ({ askAi, chat, unsavedName }: Props) => {
     onDeleted: (chatId) => dispatch({ type: 'deleted', chatId }),
   });
   const { isExpanded } = state;
+  // A chat moved from AI analysis is read only: no rename or delete.
+  const isMoved = !!chat?.attributes.moved_from_analysis;
 
   const remove = (deleted: IPhaseChatData) =>
     deleteChat(deleted.id, {
@@ -61,12 +65,15 @@ const ChatHeader = ({ askAi, chat, unsavedName }: Props) => {
         />
       ) : (
         <h2 className={styles.chatName}>
-          {chat?.attributes.name ??
-            unsavedName ??
-            formatMessage(messages.newChat)}
+          {chat
+            ? chatTitle(chat, formatMessage(messages.movedSummary))
+            : unsavedName ?? formatMessage(messages.newChat)}
         </h2>
       )}
-      {chat && !isRenaming && (
+      {isMoved && (
+        <Badge use="note">{formatMessage(messages.movedFromAnalysis)}</Badge>
+      )}
+      {chat && !isMoved && !isRenaming && (
         <MenuTrigger>
           <IconButton
             icon="more-horizontal-16"
@@ -87,7 +94,7 @@ const ChatHeader = ({ askAi, chat, unsavedName }: Props) => {
           </Menu>
         </MenuTrigger>
       )}
-      {chat && (
+      {chat && !isMoved && (
         <AlertDialog
           isOpen={isConfirmingDelete}
           onOpenChange={setIsConfirmingDelete}

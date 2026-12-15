@@ -520,3 +520,36 @@
   margin: 0;
   color: var(--gv-text-secondary);
 }
+
+/* A summary moved from AI analysis: the word Summary and its date. */
+.summaryHeading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gv-space-8);
+}
+
+/* Instead of the message box in a moved chat: it is read only, and a new
+   chat is a press away. */
+.readOnly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gv-space-8);
+  padding-top: var(--gv-space-12);
+  border-top: var(--gv-border-width-1) solid var(--gv-border-divider);
+}
+
+.readOnlyNote {
+  composes: small from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-secondary);
+}
+
+/* A moved chat in Your chats: its label before its place. */
+.movedPlace {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-6);
+}

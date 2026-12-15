@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 
 import AnswerMeta from 'design-system/AnswerMeta';
 import IconButton from 'design-system/IconButton';
@@ -11,12 +11,10 @@ import useUpdatePhaseQuestionFeedback from 'api/phase_questions/useUpdatePhaseQu
 
 import { useIntl } from 'utils/cl-intl';
 
-import { plainAnswer } from './citations';
+import CopyAnswerButton from './CopyAnswerButton';
 import messages from './messages';
 import useAnswerTime from './useAnswerTime';
 
-// How long the copy button says it copied.
-const COPIED_FOR = 2000;
 // Matches the backend: AI reads at most this many inputs, the most recent ones.
 const MAX_INPUTS = 500;
 
@@ -44,20 +42,9 @@ const AnswerActions = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const updateFeedback = useUpdatePhaseQuestionFeedback();
-  const [copied, setCopied] = useState(false);
-  const copiedTimer = useRef<number>();
   const { inputs_count, feedback, created_at, generated_at, files } =
     question.attributes;
   const { time, fullTime } = useAnswerTime(generated_at ?? created_at);
-
-  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(plainAnswer(answer));
-    setCopied(true);
-    window.clearTimeout(copiedTimer.current);
-    copiedTimer.current = window.setTimeout(() => setCopied(false), COPIED_FOR);
-  };
 
   // Pressing the chosen thumb again takes it back.
   const rate = (value: PhaseQuestionFeedback) =>
@@ -93,11 +80,7 @@ const AnswerActions = ({
       time={time}
       timeTooltip={fullTime}
     >
-      <IconButton
-        icon={copied ? 'check-14' : 'copy-16'}
-        aria-label={formatMessage(copied ? messages.copied : messages.copy)}
-        onPress={copy}
-      />
+      <CopyAnswerButton answer={answer} />
       <IconButton
         icon="rotate-ccw-16"
         aria-label={formatMessage(messages.retry2, { nouns })}

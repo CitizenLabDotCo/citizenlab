@@ -12,7 +12,10 @@ const fetchPhaseChats = (phaseId: string) =>
     action: 'get',
   });
 
-/** The user's own chats with AI about the inputs of a phase, the latest first. */
+/**
+ * The user's own chats with AI about the inputs of a phase, and the phase's
+ * chats moved from AI analysis, the latest first.
+ */
 const usePhaseChats = (phaseId: string, { enabled = true } = {}) =>
   useQuery<IPhaseChats, CLErrors, IPhaseChats, PhaseChatsKeys>({
     queryKey: phaseChatsKeys.list({ phaseId }),

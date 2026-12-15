@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Badge from 'design-system/Badge';
 import Menu, { MenuItem, MenuSeparator } from 'design-system/Menu';
 
 import { IPhaseChatData } from 'api/phase_chats/types';
@@ -10,12 +11,15 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { timeAgo } from 'utils/dateUtils';
 
+import styles from './AskAi.module.css';
+import chatTitle from './chatTitle';
 import messages from './messages';
 
 interface Props {
   projectId: string;
   phaseId: string;
-  // The user's chats in this phase, then in other places, the latest first.
+  // The chats in this phase (the user's own and those moved from AI
+  // analysis), then the user's chats in other places, the latest first.
   chats: IPhaseChatData[];
   currentChatId: string | undefined;
   onOpen: (chat: IPhaseChatData) => void;
@@ -38,22 +42,37 @@ const YourChatsMenu = ({
   const elsewhere = chats.filter((chat) => !here.includes(chat));
 
   const item = (chat: IPhaseChatData) => {
-    const { name, updated_at, phase_title_multiloc, project_title_multiloc } =
-      chat.attributes;
+    const {
+      updated_at,
+      phase_title_multiloc,
+      project_title_multiloc,
+      moved_from_analysis,
+    } = chat.attributes;
+    const name = chatTitle(chat, formatMessage(messages.movedSummary));
     const phase = localize(phase_title_multiloc);
     const isSameProject = chat.relationships.project.data.id === projectId;
+    const place = isSameProject
+      ? phase
+      : formatMessage(messages.chatPlace, {
+          project: localize(project_title_multiloc),
+          phase,
+        });
 
     return (
       <MenuItem
         key={chat.id}
         id={chat.id}
         description={
-          isSameProject
-            ? phase
-            : formatMessage(messages.chatPlace, {
-                project: localize(project_title_multiloc),
-                phase,
-              })
+          moved_from_analysis ? (
+            <span className={styles.movedPlace}>
+              <Badge use="note">
+                {formatMessage(messages.movedFromAnalysis)}
+              </Badge>
+              {place}
+            </span>
+          ) : (
+            place
+          )
         }
         count={timeAgo(Date.parse(updated_at), locale)}
         onAction={() => onOpen(chat)}

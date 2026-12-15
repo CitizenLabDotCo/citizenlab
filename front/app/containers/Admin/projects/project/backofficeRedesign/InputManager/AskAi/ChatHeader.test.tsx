@@ -30,6 +30,8 @@ const chat: IPhaseChatData = {
     phase_title_multiloc: { en: 'Ideas' },
     project_title_multiloc: { en: 'Parks' },
     participation_method: 'ideation',
+    moved_from_analysis: false,
+    moved_summary: null,
   },
   relationships: {
     phase: { data: { id: 'phase-1', type: 'phase' } },
@@ -37,7 +39,7 @@ const chat: IPhaseChatData = {
   },
 };
 
-const renderHeader = () => {
+const renderHeader = (shown: IPhaseChatData = chat) => {
   const dispatch = jest.fn();
   const askAi: AskAi = {
     state: { ...initialAskAiState, visibility: 'open', chatId: chat.id },
@@ -47,7 +49,7 @@ const renderHeader = () => {
     userId: 'user-1',
   };
 
-  render(<ChatHeader askAi={askAi} chat={chat} />);
+  render(<ChatHeader askAi={askAi} chat={shown} />);
   return { dispatch };
 };
 
@@ -96,6 +98,41 @@ describe('ChatHeader', () => {
 
     expect(mockDeleteChat).not.toHaveBeenCalled();
     expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('labels a chat moved from AI analysis and offers no rename or delete', () => {
+    renderHeader({
+      ...chat,
+      attributes: { ...chat.attributes, moved_from_analysis: true },
+    });
+
+    expect(screen.getByRole('heading', { name: 'Trees' })).toBeInTheDocument();
+    expect(screen.getByText('Moved from AI analysis')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Chat options' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('names a moved summary Summary, whatever the server calls it', () => {
+    renderHeader({
+      ...chat,
+      attributes: {
+        ...chat.attributes,
+        name: 'Summary (server)',
+        moved_from_analysis: true,
+        moved_summary: {
+          summary: 'People want trees.',
+          generated_at: '2026-03-02T10:00:00Z',
+          created_at: '2026-03-02T09:00:00Z',
+          inputs_count: 12,
+          filters: {},
+        },
+      },
+    });
+
+    expect(
+      screen.getByRole('heading', { name: 'Summary' })
+    ).toBeInTheDocument();
   });
 
   it('resets the chat from the hook, so a delete still counts if the header is gone by then', () => {

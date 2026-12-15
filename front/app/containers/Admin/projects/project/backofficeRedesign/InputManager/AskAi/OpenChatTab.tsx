@@ -9,6 +9,7 @@ import usePhaseQuestions from 'api/phase_questions/usePhaseQuestions';
 import { useIntl } from 'utils/cl-intl';
 
 import { isUnread } from './askAiState';
+import chatTitle from './chatTitle';
 import messages from './messages';
 import { AskAi } from './useAskAi';
 
@@ -34,7 +35,7 @@ const OpenChatTab = ({ phaseId, chat, askAi }: Props) => {
 
   return (
     <ChatTab
-      title={chat.attributes.name}
+      title={chatTitle(chat, formatMessage(messages.movedSummary))}
       isCurrent={state.visibility === 'open' && state.chatId === chat.id}
       busyLabel={isBusy ? formatMessage(messages.tabAnswering) : undefined}
       unreadLabel={

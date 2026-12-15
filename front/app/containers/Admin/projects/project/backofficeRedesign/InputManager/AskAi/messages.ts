@@ -504,4 +504,33 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.retry2',
     defaultMessage: 'Retry. Writes this answer again from the same {nouns}',
   },
+  movedFromAnalysis: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.movedFromAnalysis',
+    defaultMessage: 'Moved from AI analysis',
+  },
+  movedReadOnly: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.movedReadOnly',
+    defaultMessage: 'Moved from AI analysis. Read only.',
+  },
+  startNewChat: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.startNewChat',
+    defaultMessage: 'Start a new chat',
+  },
+  movedSummary: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.movedSummary',
+    defaultMessage: 'Summary',
+  },
+  movedRead: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.movedRead',
+    defaultMessage: 'Read {countLabel}',
+  },
+  movedReadTooltip: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.movedReadTooltip',
+    defaultMessage:
+      'Made in AI analysis from the {nouns} that matched its filters then.',
+  },
+  movedSummaryFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.AskAi.movedSummaryFailed',
+    defaultMessage: 'This summary could not be made in AI analysis.',
+  },
 });

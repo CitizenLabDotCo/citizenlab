@@ -24,6 +24,7 @@ import { failedHere } from './failedHere';
 import FailedTurn from './FailedTurn';
 import isConnectionError from './isConnectionError';
 import messages from './messages';
+import MovedChat from './MovedChat';
 import { ACCEPTED_EXTENSIONS } from './questionFiles';
 import QuestionTurn from './QuestionTurn';
 import { nextScope, scopeFilters, ScopeSources } from './scope';
@@ -95,6 +96,7 @@ const AskAiPanel = ({
   // A chat deleted elsewhere shows as a new chat.
   const chatId = isChatGone ? undefined : state.chatId;
   const currentChat = chats?.data.find((item) => item.id === chatId);
+  const isMoved = !!currentChat?.attributes.moved_from_analysis;
   const turns = chatId ? questions?.data ?? [] : [];
   const lastTurn = turns.at(-1);
   const scope = nextScope(
@@ -108,7 +110,8 @@ const AskAiPanel = ({
 
   const { data: preCheck } = usePhaseQuestionPreCheck(
     { phaseId, chatId, filters, fileIds },
-    { enabled: canAsk }
+    // Nothing can be asked in a moved chat.
+    { enabled: canAsk && !isMoved }
   );
   const scopeCounts = {
     listed: listedCount,
@@ -313,8 +316,23 @@ const AskAiPanel = ({
     </div>
   );
 
+  const openInputId = citation ? citation.inputIds[citation.index] : undefined;
+
   const chat =
-    turns.length === 0 && !failure ? (
+    currentChat && isMoved ? (
+      <MovedChat
+        chat={currentChat}
+        turns={turns}
+        countLabel={countLabel}
+        inputTerm={inputTerm}
+        openInputId={openInputId}
+        onOpenCitation={(inputIds, inputId) =>
+          dispatch({ type: 'openCitation', inputIds, inputId, quotes: {} })
+        }
+        onShowInputs={onShowInputs}
+        onNewChat={() => dispatch({ type: 'newChat' })}
+      />
+    ) : turns.length === 0 && !failure ? (
       <div className={styles.chat}>{firstView}</div>
     ) : (
       <div className={styles.chat}>
@@ -330,9 +348,7 @@ const AskAiPanel = ({
                 allCount={allCount}
                 countLabel={countLabel}
                 inputTerm={inputTerm}
-                openInputId={
-                  citation ? citation.inputIds[citation.index] : undefined
-                }
+                openInputId={openInputId}
                 onOpenCitation={(inputIds, inputId, quotes) =>
                   dispatch({
                     type: 'openCitation',
