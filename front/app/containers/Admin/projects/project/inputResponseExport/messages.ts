@@ -146,9 +146,9 @@ export default defineMessages({
       '≈ {pages, plural, one {# page} other {# pages}} · {responses, plural, one {# response} other {# responses}}',
   },
   splitNotice: {
-    id: 'app.containers.Admin.projects.project.inputResponseExport.splitNotice',
+    id: 'app.containers.Admin.projects.project.inputResponseExport.splitNotice2',
     defaultMessage:
-      'This is too large for one PDF: you will get a ZIP file with several PDFs of 100 respondents each.',
+      'This is too large for one PDF: you will get a ZIP file with several PDFs of about 500 pages each.',
   },
   largeExportWarning: {
     id: 'app.containers.Admin.projects.project.inputResponseExport.largeExportWarning',

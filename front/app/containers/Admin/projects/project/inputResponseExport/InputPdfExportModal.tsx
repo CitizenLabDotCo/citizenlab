@@ -69,18 +69,28 @@ const InputPdfExportModal = ({
   const { methods, cover } = useCoverForm({ phaseId, projectId });
   const fieldRedaction = useFieldRedaction(phaseId);
   const [hideUnanswered, setHideUnanswered] = useState(true);
-  const { data: estimate, isLoading: isEstimating } =
-    useInputResponsesPdfEstimate(
-      {
-        phaseId,
-        redactedFieldKeys: fieldRedaction.redactedFieldKeys,
-        hideUnanswered,
-      },
-      // Wait for the default field selection, or the first estimate is wasted.
-      { enabled: !fieldRedaction.isLoading && !fieldRedaction.isError }
-    );
+  const { data: jobs, isLoading: isLoadingJobs } =
+    useInputResponsesPdfJob(phaseId);
+  const latestJob = jobs?.data[0];
+  const jobInProgress = isPdfExportInProgress(latestJob);
+  const { data: estimate, isEstimating } = useInputResponsesPdfEstimate(
+    {
+      phaseId,
+      redactedFieldKeys: fieldRedaction.redactedFieldKeys,
+      hideUnanswered,
+    },
+    // Wait for the default field selection, or the first estimate is wasted.
+    // Skip it while an export runs: the status replaces it, and the sample
+    // render would queue behind the export on the shared Gotenberg.
+    {
+      enabled:
+        !fieldRedaction.isLoading &&
+        !fieldRedaction.isError &&
+        !isLoadingJobs &&
+        !jobInProgress,
+    }
+  );
   const { mutateAsync: generatePdf } = useGenerateInputResponsesPdf();
-  const { data: jobs } = useInputResponsesPdfJob(phaseId);
 
   // Job whose completion triggers the download; picked up from the polled
   // jobs query (fetcher does not parse the generate response's 202 body).
@@ -90,8 +100,6 @@ const InputPdfExportModal = ({
   // first different id, even if it is first observed already completed.
   const awaitingJobRef = useRef<{ prevJobId: string | null } | null>(null);
 
-  const latestJob = jobs?.data[0];
-  const jobInProgress = isPdfExportInProgress(latestJob);
   // A job this modal tracks downloads by itself when it completes.
   const readyJob =
     !trackedJobId && isDownloadableResult(latestJob, authUser?.data.id)

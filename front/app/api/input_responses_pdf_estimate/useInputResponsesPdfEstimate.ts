@@ -4,6 +4,7 @@ import { CLErrors } from 'typings';
 import useDebouncedValue from 'hooks/useDebouncedValue';
 
 import fetcher from 'utils/cl-react-query/fetcher';
+import { NO_PLACEHOLDER_DATA } from 'utils/cl-react-query/queryClient';
 
 import inputResponsesPdfEstimateKeys from './keys';
 import {
@@ -57,7 +58,7 @@ const useInputResponsesPdfEstimate = (
     hideUnanswered: debouncedHideUnanswered,
   };
 
-  return useQuery<
+  const query = useQuery<
     IInputResponsesPdfEstimate,
     CLErrors,
     IInputResponsesPdfEstimate,
@@ -72,7 +73,17 @@ const useInputResponsesPdfEstimate = (
     // But not each time the tab regains focus: every estimate renders a
     // sample of the PDF on the server.
     refetchOnWindowFocus: false,
+    // An estimate for other settings is wrong (page count, ZIP notice): show
+    // nothing rather than the previous answer while the new one loads.
+    placeholderData: NO_PLACEHOLDER_DATA,
   });
+
+  return {
+    ...query,
+    // Also while the debounce waits, so the estimate area does not go blank
+    // between a settings change and the request.
+    isEstimating: enabled && (!settled || query.isLoading),
+  };
 };
 
 export default useInputResponsesPdfEstimate;

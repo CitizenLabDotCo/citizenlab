@@ -2317,7 +2317,7 @@
   "app.containers.Admin.projects.project.inputResponseExport.reportTitleLabel": "Report title",
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Select all",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# page} other {# pages}} · {responses, plural, one {# response} other {# responses}}",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "This is too large for one PDF: you will get a ZIP file with several PDFs of 100 respondents each.",
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "This is too large for one PDF: you will get a ZIP file with several PDFs of about 500 pages each.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Export responses to Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Zoom in",
   "app.containers.Admin.projects.project.inputResponseExport.zoomOut": "Zoom out",
