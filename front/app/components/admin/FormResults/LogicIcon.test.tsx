@@ -8,6 +8,7 @@ const logicConfig = (toggleLogicIds = jest.fn()) => ({
   toggleLogicIds,
   filterLogicIds: [],
   isLoading: false,
+  questionJumps: () => [],
 });
 
 describe('LogicIcon', () => {

@@ -1,16 +1,12 @@
 import { useState, useMemo } from 'react';
 
 import useProjectById from 'api/projects/useProjectById';
-import { ResultUngrouped } from 'api/survey_results/types';
+import { LogicConfig, ResultUngrouped } from 'api/survey_results/types';
 import useFormResults from 'api/survey_results/useSurveyResults';
 
 import { useParams } from 'utils/router';
 
-export interface LogicConfig {
-  toggleLogicIds: (logicId: string) => void;
-  filterLogicIds: string[];
-  isLoading: boolean;
-}
+import { jumpsByQuestion } from './resultsLogic';
 
 interface UseSurveyResultsDataProps {
   projectId?: string;
@@ -50,6 +46,8 @@ const useSurveyResultsData = ({
     [formResults?.data.attributes.results]
   );
 
+  const jumps = useMemo(() => jumpsByQuestion(results), [results]);
+
   const totalSubmissions = formResults?.data.attributes.totalSubmissions ?? 0;
 
   const toggleLogicIds = (logicId: string) => {
@@ -64,6 +62,7 @@ const useSurveyResultsData = ({
     toggleLogicIds,
     filterLogicIds,
     isLoading: isLoadingResults,
+    questionJumps: (questionId) => jumps[questionId] ?? [],
   };
 
   const isReady = !!formResults && !!project;

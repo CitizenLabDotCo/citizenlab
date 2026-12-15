@@ -43,9 +43,10 @@ const SurveyBarsVertical = ({
       questionResult,
       colorScheme,
       localize,
-      formatMessage(messages.noAnswer)
+      formatMessage(messages.noAnswer),
+      logicConfig?.questionJumps(questionResult.customFieldId)
     );
-  }, [questionResult, colorScheme, localize, formatMessage]);
+  }, [questionResult, colorScheme, localize, formatMessage, logicConfig]);
 
   const barCount = Math.min(answers.length, MAX_BARS);
   const columnWidth = TOTAL_WIDTH / barCount - GAP_SIZE;

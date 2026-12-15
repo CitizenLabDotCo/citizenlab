@@ -2,16 +2,13 @@ import React from 'react';
 
 import { Box, BoxProps, Text } from '@citizenlab/cl2-component-library';
 
-import {
-  LogicConfig,
-  OptionLogic,
-  ResultUngrouped,
-} from 'api/survey_results/types';
+import { LogicConfig, ResultUngrouped } from 'api/survey_results/types';
 
 import LogicIcon from 'components/admin/FormResults/LogicIcon';
 import surveyBarsMessages from 'components/admin/Graphs/SurveyBars/messages';
 
 import { useIntl } from 'utils/cl-intl';
+import { Condition, Operator } from 'utils/formLogic/types';
 
 import messages from './messages';
 
@@ -28,15 +25,22 @@ const COMPARISON_MESSAGES = {
   eq: messages.equalTo,
 };
 
+const isComparison = (op: Operator): op is keyof typeof COMPARISON_MESSAGES =>
+  op in COMPARISON_MESSAGES;
+
 // A number question has no answers to list, so its jumps are listed in the
 // order respondents follow them, each with its logic icon.
 const NumberJumps = ({ result, logicConfig, ...props }: Props & BoxProps) => {
   const { formatMessage, formatNumber } = useIntl();
 
-  const label = ({ op, value }: OptionLogic) => {
+  const label = (condition: Condition) => {
+    if (!('op' in condition)) return undefined;
+    const { op, value } = condition;
     if (op === 'present') return formatMessage(messages.anyAnswer);
     if (op === 'absent') return formatMessage(surveyBarsMessages.noAnswer);
-    if (!op || value === undefined) return undefined;
+    if (!isComparison(op) || typeof value !== 'number') {
+      return undefined;
+    }
     return formatMessage(COMPARISON_MESSAGES[op], {
       number: formatNumber(value),
     });
@@ -44,26 +48,26 @@ const NumberJumps = ({ result, logicConfig, ...props }: Props & BoxProps) => {
 
   if (!logicConfig) return null;
 
-  const jumps = Object.values(result.logic?.answer ?? {}).flatMap((logic) => {
-    const text = label(logic);
-    return logic.id && logic.nextPageNumber && text
-      ? [{ id: logic.id, text, logic }]
-      : [];
-  });
+  const jumps = logicConfig
+    .questionJumps(result.customFieldId)
+    .flatMap((jump) => {
+      const text = label(jump.when);
+      return jump.nextPageNumber && text ? [{ text, jump }] : [];
+    });
 
   if (jumps.length === 0) return null;
 
   return (
     <Box display="flex" flexWrap="wrap" gap="8px 32px" mt="12px" {...props}>
-      {jumps.map(({ id, text, logic }) => (
-        <Box key={id} display="flex" alignItems="center">
+      {jumps.map(({ text, jump }) => (
+        <Box key={jump.ref} display="flex" alignItems="center">
           <Text variant="bodyS" color="textSecondary" m="0">
             {text}
           </Text>
           <LogicIcon
-            logicFilterId={id}
+            logicFilterId={jump.ref}
             logicConfig={logicConfig}
-            fieldLogic={logic}
+            fieldLogic={jump}
             type="rule"
             ml="4px"
           />

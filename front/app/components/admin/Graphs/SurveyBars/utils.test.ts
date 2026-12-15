@@ -1,4 +1,8 @@
-import { ResultGrouped, ResultUngrouped } from 'api/survey_results/types';
+import {
+  QuestionJump,
+  ResultGrouped,
+  ResultUngrouped,
+} from 'api/survey_results/types';
 
 import { EMPTY_COLOR } from '../legendColors';
 import { DEFAULT_CATEGORICAL_COLORS } from '../styling';
@@ -22,7 +26,6 @@ describe('parseQuestionResult', () => {
       questionNumber: 1,
       pageNumber: 1,
       hidden: false,
-      logic: {},
       answers: [
         {
           answer: 'select_option_1_q90',
@@ -90,7 +93,6 @@ describe('parseQuestionResult', () => {
         count: 2,
         percentage: 50,
         logicFilterId: null,
-        logic: {},
         bars: [
           {
             type: 'single',
@@ -105,7 +107,6 @@ describe('parseQuestionResult', () => {
         count: 2,
         percentage: 50,
         logicFilterId: null,
-        logic: {},
         bars: [
           {
             type: 'single',
@@ -120,7 +121,6 @@ describe('parseQuestionResult', () => {
         count: 0,
         percentage: 0,
         logicFilterId: null,
-        logic: {},
         bars: [
           {
             type: 'single',
@@ -158,7 +158,6 @@ describe('parseQuestionResult', () => {
       description: {},
       questionNumber: 1,
       pageNumber: 1,
-      logic: {},
       answers: [
         {
           answer: 'multiselect_option_1_s2e',
@@ -234,7 +233,6 @@ describe('parseQuestionResult', () => {
         count: 4,
         percentage: 50,
         logicFilterId: null,
-        logic: {},
         bars: [
           {
             type: 'first',
@@ -255,7 +253,6 @@ describe('parseQuestionResult', () => {
         count: 4,
         percentage: 50,
         logicFilterId: null,
-        logic: {},
         bars: [
           {
             type: 'first',
@@ -276,7 +273,6 @@ describe('parseQuestionResult', () => {
         count: 0,
         percentage: 0,
         logicFilterId: null,
-        logic: {},
         bars: [
           {
             type: 'single',
@@ -303,10 +299,7 @@ describe('parseQuestionResult logic', () => {
   const localize = (multiloc: Record<string, string | undefined> | undefined) =>
     multiloc?.en ?? '';
 
-  const result = (
-    logic: ResultUngrouped['logic'],
-    answers: ResultUngrouped['answers']
-  ): ResultUngrouped => ({
+  const result = (answers: ResultUngrouped['answers']): ResultUngrouped => ({
     inputType: 'linear_scale',
     question: { en: 'Scale' },
     description: {},
@@ -319,7 +312,6 @@ describe('parseQuestionResult logic', () => {
     questionResponseCount: 2,
     questionNumber: 1,
     pageNumber: 1,
-    logic,
     answers,
     multilocs: {
       answer: {
@@ -329,24 +321,31 @@ describe('parseQuestionResult logic', () => {
     },
   });
 
-  it('attaches the logic of each answer, using no_answer for the empty answer', () => {
+  const toPage3: QuestionJump = {
+    when: { field: 'field-1', op: 'eq', value: 1 },
+    goto: 'page-3',
+    nextPageNumber: 3,
+    numQuestionsSkipped: 2,
+    ref: 'page-1:0',
+  };
+  const noAnswer: QuestionJump = {
+    when: { field: 'field-1', op: 'absent' },
+    goto: 'page-4',
+    nextPageNumber: 4,
+    ref: 'page-1:1',
+  };
+
+  it('attaches the jump each answer follows, and the one with no answer', () => {
     const parsed = parseQuestionResult(
-      result(
-        {
-          answer: {
-            1: { id: 'rule-1', nextPageNumber: 3, numQuestionsSkipped: 2 },
-            no_answer: { id: 'rule-none', nextPageNumber: 4 },
-          },
-        },
-        [
-          { answer: 1, count: 1 },
-          { answer: 2, count: 1 },
-          { answer: null, count: 1 },
-        ]
-      ),
+      result([
+        { answer: 1, count: 1 },
+        { answer: 2, count: 1 },
+        { answer: null, count: 1 },
+      ]),
       ['#000'],
       localize,
-      'No answer'
+      'No answer',
+      [toPage3, noAnswer]
     );
 
     expect(
@@ -356,37 +355,30 @@ describe('parseQuestionResult logic', () => {
         logic,
       }))
     ).toEqual([
-      {
-        label: 'One',
-        logicFilterId: 'rule-1',
-        logic: { id: 'rule-1', nextPageNumber: 3, numQuestionsSkipped: 2 },
-      },
+      { label: 'One', logicFilterId: 'page-1:0', logic: toPage3 },
       { label: 'Two', logicFilterId: null, logic: undefined },
-      {
-        label: 'No answer',
-        logicFilterId: 'rule-none',
-        logic: { id: 'rule-none', nextPageNumber: 4 },
-      },
+      { label: 'No answer', logicFilterId: 'page-1:1', logic: noAnswer },
     ]);
   });
 
-  it('leaves out the no-answer row, and its logic, when everyone answered', () => {
+  it('leaves out the no-answer row, and its jump, when everyone answered', () => {
     const parsed = parseQuestionResult(
-      result({ answer: { no_answer: { id: 'rule-none' } } }, [
+      result([
         { answer: 1, count: 3 },
         { answer: null, count: 0 },
       ]),
       ['#000'],
       localize,
-      'No answer'
+      'No answer',
+      [noAnswer]
     );
 
     expect(parsed.map(({ logicFilterId }) => logicFilterId)).toEqual([null]);
   });
 
-  it('has no logic when the result has none', () => {
+  it('has no logic when the question has no jumps', () => {
     const parsed = parseQuestionResult(
-      result(undefined, [{ answer: 1, count: 3 }]),
+      result([{ answer: 1, count: 3 }]),
       ['#000'],
       localize,
       'No answer'

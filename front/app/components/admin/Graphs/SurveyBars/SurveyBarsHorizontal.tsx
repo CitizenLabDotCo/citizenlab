@@ -37,9 +37,10 @@ const SurveyBarsHorizontal = ({
       questionResult,
       colorScheme,
       localize,
-      formatMessage(messages.noAnswer)
+      formatMessage(messages.noAnswer),
+      logicConfig?.questionJumps(questionResult.customFieldId)
     );
-  }, [questionResult, colorScheme, localize, formatMessage]);
+  }, [questionResult, colorScheme, localize, formatMessage, logicConfig]);
 
   return (
     <Box

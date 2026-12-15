@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Button, colors, Tooltip } from '@citizenlab/cl2-component-library';
 
-import { LogicConfig, ResultLogic } from 'api/survey_results/types';
+import { LogicConfig, ResultTarget } from 'api/survey_results/types';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -11,7 +11,8 @@ import messages from './messages';
 interface LogicIconProps {
   logicConfig?: LogicConfig;
   logicFilterId: string | null;
-  fieldLogic?: ResultLogic;
+  // Where the jump or next page leads.
+  fieldLogic?: Omit<ResultTarget, 'goto'>;
   // A number question's jump is a rule on its answer, not an option.
   type: 'page' | 'option' | 'rule';
   ml?: string;
