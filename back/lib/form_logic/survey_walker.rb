@@ -68,9 +68,10 @@ module FormLogic
       walk
     end
 
-    # The page a question is on, nil when it is on none.
-    def page_of(question_id)
-      @pages.find { |page| page.question_ids.include?(question_id) }
+    # Whether a target, resolved as in `pages`, is where "end" leads: the user fields page, the end
+    # page, or the end itself when the form has neither.
+    def survey_end?(target)
+      [END_TARGET, (@user_page || @end_page)&.id].compact.include?(target)
     end
 
     # The first of the jumps (of `pages`, with resolved targets) that matches the answers, as

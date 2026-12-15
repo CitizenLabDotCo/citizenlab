@@ -43,7 +43,7 @@ const jumps: QuestionJump[] = [
   {
     when: { field: 'mood', op: 'absent' },
     goto: 'end',
-    nextPageNumber: 5,
+    numQuestionsSkipped: 4,
     ref: 'page-1:1',
   },
 ];

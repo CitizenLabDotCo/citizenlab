@@ -4,6 +4,7 @@ import { ICustomFieldInputType } from 'api/custom_fields/types';
 
 import { Keys } from 'utils/cl-react-query/types';
 import { Condition } from 'utils/formLogic/types';
+import { END } from 'utils/formLogic/walkSurvey';
 
 import surveyResultsKeys from './keys';
 
@@ -66,13 +67,12 @@ type BaseResult = {
 export type RankingsCounts = Record<string, Record<string, number>>;
 export type AverageRankings = Record<string, string>;
 
-// Where a jump or a page's next page leads in the results. `goto` is the page
-// it goes to; a jump to the end goes to the end page.
-export type ResultTarget = {
-  goto: string;
-  nextPageNumber?: number;
-  numQuestionsSkipped?: number;
-};
+// Where a jump or a page's next page leads in the results: a page, with its
+// number, or the survey end, which has no page in the results.
+export type ResultTarget = { numQuestionsSkipped: number } & (
+  | { goto: typeof END }
+  | { goto: string; nextPageNumber: number }
+);
 
 export type ResultJump = ResultTarget & { when: Condition };
 

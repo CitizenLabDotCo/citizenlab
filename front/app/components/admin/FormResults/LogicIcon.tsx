@@ -12,11 +12,23 @@ interface LogicIconProps {
   logicConfig?: LogicConfig;
   logicFilterId: string | null;
   // Where the jump or next page leads.
-  fieldLogic?: Omit<ResultTarget, 'goto'>;
+  fieldLogic?: ResultTarget;
   // A number question's jump is a rule on its answer, not an option.
   type: 'page' | 'option' | 'rule';
   ml?: string;
 }
+
+const TO_PAGE_MESSAGES = {
+  page: messages.logicSkipTooltipPage,
+  option: messages.logicSkipTooltipOption,
+  rule: messages.logicSkipTooltipRule,
+};
+
+const TO_END_MESSAGES = {
+  page: messages.logicSkipTooltipPageSurveyEnd,
+  option: messages.logicSkipTooltipOptionSurveyEnd,
+  rule: messages.logicSkipTooltipRuleSurveyEnd,
+};
 
 const LogicIcon = ({
   logicConfig,
@@ -27,27 +39,16 @@ const LogicIcon = ({
 }: LogicIconProps) => {
   const { formatMessage } = useIntl();
 
-  if (!logicConfig || !logicFilterId || !fieldLogic?.nextPageNumber) {
-    return null;
-  }
+  if (!logicConfig || !logicFilterId || !fieldLogic) return null;
 
-  // Note: 999 is a special number used for the survey end
-  const toEnd = fieldLogic.nextPageNumber === 999;
-  const tooltipMessages = {
-    page: toEnd
-      ? messages.logicSkipTooltipPageSurveyEnd
-      : messages.logicSkipTooltipPage,
-    option: toEnd
-      ? messages.logicSkipTooltipOptionSurveyEnd
-      : messages.logicSkipTooltipOption,
-    rule: toEnd
-      ? messages.logicSkipTooltipRuleSurveyEnd
-      : messages.logicSkipTooltipRule,
-  };
-  const tooltipContent = formatMessage(tooltipMessages[type], {
-    pageNumber: fieldLogic.nextPageNumber,
-    numQuestionsSkipped: fieldLogic.numQuestionsSkipped || 0,
-  });
+  const { numQuestionsSkipped } = fieldLogic;
+  const tooltipContent =
+    'nextPageNumber' in fieldLogic
+      ? formatMessage(TO_PAGE_MESSAGES[type], {
+          pageNumber: fieldLogic.nextPageNumber,
+          numQuestionsSkipped,
+        })
+      : formatMessage(TO_END_MESSAGES[type], { numQuestionsSkipped });
 
   return (
     <Tooltip

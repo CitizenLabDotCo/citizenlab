@@ -256,12 +256,12 @@ resource 'Phases' do
       assert_status 200
       expect(result_for(page1)[:logic]).to eq({
         jumps: [
-          { when: { field: select_field.id, op: 'none_of', value: [cat.id] }, goto: form_end.id, nextPageNumber: 4, numQuestionsSkipped: 2 },
+          { when: { field: select_field.id, op: 'none_of', value: [cat.id] }, goto: 'end', numQuestionsSkipped: 2 },
           { when: { field: scale_field.id, op: 'eq', value: 5 }, goto: page3.id, nextPageNumber: 3, numQuestionsSkipped: 1 }
         ],
         next: nil
       })
-      expect(result_for(page2)[:logic]).to eq({ jumps: [], next: { goto: form_end.id, nextPageNumber: 4, numQuestionsSkipped: 1 } })
+      expect(result_for(page2)[:logic]).to eq({ jumps: [], next: { goto: 'end', numQuestionsSkipped: 1 } })
       expect(result_for(select_field)).not_to have_key(:logic)
       expect(result_for(select_field)[:multilocs][:answer][:cat][:id]).to eq cat.id
     end
@@ -304,6 +304,19 @@ resource 'Phases' do
         user_result = response_data.dig(:attributes, :results).find { |result| result[:customFieldId] == user_field.id }
         expect(user_result[:totalResponseCount]).to eq 2
         expect(seen_counts).to eq [2, 1, 1]
+      end
+
+      example 'Describes a jump to the end as going to the end, skipping the survey questions only', document: false do
+        store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')] })
+        respond(select_field: 'cat')
+
+        do_request(filter_logic_ids: ["#{page1.id}:0"])
+
+        assert_status 200
+        expect(result_for(page1)[:logic][:jumps].first.except(:when)).to eq({ goto: 'end', numQuestionsSkipped: 2 })
+        user_result = response_data.dig(:attributes, :results).find { |result| result[:customFieldId] == user_field.id }
+        expect(user_result[:hidden]).to be false
+        expect([page2_question, page3_question].map { |field| result_for(field)[:hidden] }).to eq [true, true]
       end
     end
   end

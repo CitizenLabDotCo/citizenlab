@@ -52,7 +52,7 @@ const NumberJumps = ({ result, logicConfig, ...props }: Props & BoxProps) => {
     .questionJumps(result.customFieldId)
     .flatMap((jump) => {
       const text = label(jump.when);
-      return jump.nextPageNumber && text ? [{ text, jump }] : [];
+      return text ? [{ text, jump }] : [];
     });
 
   if (jumps.length === 0) return null;

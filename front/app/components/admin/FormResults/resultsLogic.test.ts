@@ -34,6 +34,8 @@ const result = (
 const jumpTo = (goto: string, when: ResultJump['when']): ResultJump => ({
   when,
   goto,
+  nextPageNumber: 2,
+  numQuestionsSkipped: 0,
 });
 
 const ref = (jump: QuestionJump) => jump.ref;
@@ -122,6 +124,8 @@ describe('jumpForAnswer', () => {
   const jump = (index: number, when: ResultJump['when']): QuestionJump => ({
     when,
     goto: `page-${index}`,
+    nextPageNumber: index,
+    numQuestionsSkipped: 0,
     ref: `page-1:${index}`,
   });
 
