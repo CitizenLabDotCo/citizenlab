@@ -745,7 +745,7 @@
   "app.components.ReactionControl.completeProfileToReact": "Fyll ut profilen din for å reagere",
   "app.components.ReactionControl.dislike": "Ikke liker",
   "app.components.ReactionControl.dislikingDisabledMaxReached": "Du har nådd ditt maksimale antall dislikes på {projectName}",
-  "app.components.ReactionControl.like": "Som",
+  "app.components.ReactionControl.like": "Liker",
   "app.components.ReactionControl.likingDisabledMaxReached": "Du har nådd ditt maksimale antall likes på {projectName}",
   "app.components.ReactionControl.reactingDisabledFutureEnabled": "Reacting blir aktivert når denne fasen starter",
   "app.components.ReactionControl.reactingDisabledPhaseOver": "Det er ikke lenger mulig å reagere i denne fasen",
