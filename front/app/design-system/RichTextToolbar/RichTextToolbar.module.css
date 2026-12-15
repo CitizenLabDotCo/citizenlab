@@ -23,6 +23,44 @@
   margin-right: var(--gv-space-4);
 }
 
+/* The full set of tools in a translated editor (Figma Translated editor · full
+   toolbar): the picker and the count in a 36 row, the tools in a 36 row under it. */
+.toolbar[data-stacked] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.languageRow {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--gv-size-36);
+  padding: 0 var(--gv-space-8) 0 0;
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-subtle);
+}
+
+.languageRow > :first-child {
+  align-self: stretch;
+}
+
+.languageEnd {
+  margin-left: auto;
+}
+
+.stackedTools {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-2);
+  min-height: var(--gv-size-36);
+  padding: 0 var(--gv-space-8);
+}
+
 .tools {
   display: flex;
   flex: 1;
@@ -41,19 +79,19 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--gv-size-28);
-  height: 24px;
+  width: var(--gv-size-32);
+  height: var(--gv-size-28);
   border-radius: var(--gv-radius-6);
   cursor: pointer;
   transition: background-color var(--gv-motion-duration-fast)
     var(--gv-motion-easing-standard);
 }
 
-/* A text button (no icon drawn yet, or a menu trigger) grows with its text; 28 stays the minimum. */
+/* A text button (no icon drawn yet, or a menu trigger) grows with its text; 32 stays the minimum. */
 .withText {
   gap: var(--gv-space-2);
   width: auto;
-  min-width: var(--gv-size-28);
+  min-width: var(--gv-size-32);
   padding: 0 var(--gv-space-6);
 }
 
@@ -72,6 +110,9 @@
   /* A global svg { fill: currentColor } rule overrides the Icon's fill="none". */
   fill: none;
   flex-shrink: 0;
+  /* Drawn at 14; shown at 16 so the tools are easy to see and hit. The strokes scale with them. */
+  width: var(--gv-size-16);
+  height: var(--gv-size-16);
   color: var(--gv-icon-secondary);
 }
 

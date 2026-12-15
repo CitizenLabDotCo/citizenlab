@@ -21,9 +21,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const languages: TranslationLanguage[] = [
-  { id: 'en', name: 'English', done: true },
-  { id: 'nl-BE', name: 'Nederlands (België)', done: false },
-  { id: 'fr-BE', name: 'Français (Belgique)', done: false },
+  { id: 'en', name: 'English', code: 'en', done: true },
+  { id: 'nl-BE', name: 'Nederlands (België)', code: 'nl-BE', done: false },
+  { id: 'fr-BE', name: 'Français (Belgique)', code: 'fr-BE', done: false },
 ];
 
 export const Default: Story = {
@@ -91,9 +91,16 @@ export const AllTools: Story = {
           isSelected={false}
         />
         <RichTextToolbarButton icon="link-14" aria-label="Add link" />
-        <RichTextToolbarButton text="Add button" />
+        <RichTextToolbarButton
+          icon="rectangle-horizontal-14"
+          aria-label="Add button"
+        />
         <MenuTrigger>
-          <RichTextToolbarButton text="Align left" hasMenu />
+          <RichTextToolbarButton
+            icon="align-left-14"
+            aria-label="Align left"
+            hasMenu
+          />
           <Menu selectionMode="single" selectedKeys={new Set(['left'])}>
             <MenuItem id="left">Align left</MenuItem>
             <MenuItem id="center">Center text</MenuItem>
@@ -101,7 +108,7 @@ export const AllTools: Story = {
           </Menu>
         </MenuTrigger>
         <RichTextToolbarButton
-          text="1."
+          icon="list-ordered-14"
           aria-label="Ordered list"
           isSelected={false}
         />
@@ -112,7 +119,10 @@ export const AllTools: Story = {
         />
         <RichTextToolbarButton icon="image-14" aria-label="Upload image" />
         <RichTextToolbarButton icon="square-play-14" aria-label="Add video" />
-        <RichTextToolbarButton text="Tx" aria-label="Remove formatting" />
+        <RichTextToolbarButton
+          icon="remove-formatting-14"
+          aria-label="Remove formatting"
+        />
       </RichTextToolbar>
     </div>
   ),
@@ -169,6 +179,88 @@ export const WithLanguage: Story = {
         <RichTextToolbarButton icon="image-14" aria-label="Image" />
         <RichTextToolbarButton icon="square-play-14" aria-label="Video" />
       </RichTextToolbar>
+    </div>
+  ),
+};
+
+// A translated editor with every tool: the picker and the count take a row of
+// their own, so the tools never wrap around them. Shown at 512 and 586.
+export const WithLanguageFullToolbar: Story = {
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {[512, 586].map((width) => (
+        <div key={width} style={{ width }}>
+          <RichTextToolbar
+            aria-label="Formatting"
+            stacked
+            start={
+              <LanguagePicker
+                variant="toolbar"
+                aria-label="Description"
+                languages={languages}
+                selectedLanguage="nl-BE"
+                onLanguageChange={() => undefined}
+              />
+            }
+            end={<LanguageCount languages={languages} hasText />}
+          >
+            <MenuTrigger>
+              <RichTextToolbarButton text="Normal" hasMenu />
+              <Menu selectionMode="single" selectedKeys={new Set(['normal'])}>
+                <MenuItem id="title">Title</MenuItem>
+                <MenuItem id="subtitle">Subtitle</MenuItem>
+                <MenuItem id="normal">Normal</MenuItem>
+              </Menu>
+            </MenuTrigger>
+            <RichTextToolbarButton
+              icon="bold-14"
+              aria-label="Bold"
+              isSelected={false}
+            />
+            <RichTextToolbarButton
+              icon="italic-14"
+              aria-label="Italic"
+              isSelected={false}
+            />
+            <RichTextToolbarButton icon="link-14" aria-label="Add link" />
+            <RichTextToolbarButton
+              icon="rectangle-horizontal-14"
+              aria-label="Add button"
+            />
+            <MenuTrigger>
+              <RichTextToolbarButton
+                icon="align-left-14"
+                aria-label="Align left"
+                hasMenu
+              />
+              <Menu selectionMode="single" selectedKeys={new Set(['left'])}>
+                <MenuItem id="left">Align left</MenuItem>
+                <MenuItem id="center">Center text</MenuItem>
+                <MenuItem id="right">Align right</MenuItem>
+              </Menu>
+            </MenuTrigger>
+            <RichTextToolbarButton
+              icon="list-ordered-14"
+              aria-label="Ordered list"
+              isSelected={false}
+            />
+            <RichTextToolbarButton
+              icon="list-14"
+              aria-label="Unordered list"
+              isSelected={false}
+            />
+            <RichTextToolbarButton icon="image-14" aria-label="Upload image" />
+            <RichTextToolbarButton
+              icon="square-play-14"
+              aria-label="Add video"
+            />
+            <RichTextToolbarButton
+              icon="remove-formatting-14"
+              aria-label="Remove formatting"
+            />
+          </RichTextToolbar>
+        </div>
+      ))}
     </div>
   ),
 };
