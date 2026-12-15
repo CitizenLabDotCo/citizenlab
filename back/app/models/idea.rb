@@ -40,6 +40,7 @@
 #  weglot_data                     :jsonb            not null
 #  channel                         :string           default("online"), not null
 #  edited_by_manager_at            :datetime
+#  typed_in_by_id                  :uuid
 #
 # Indexes
 #
@@ -53,6 +54,7 @@
 #  index_ideas_on_project_id                       (project_id)
 #  index_ideas_on_slug                             (slug) UNIQUE
 #  index_ideas_on_title_multiloc                   (title_multiloc) USING gin
+#  index_ideas_on_typed_in_by_id                   (typed_in_by_id)
 #  index_ideas_search                              (((to_tsvector('simple'::regconfig, COALESCE((title_multiloc)::text, ''::text)) || to_tsvector('simple'::regconfig, COALESCE((body_multiloc)::text, ''::text))))) USING gin
 #
 # Foreign Keys
@@ -63,6 +65,7 @@
 #  fk_rails_...  (idea_status_id => idea_statuses.id)
 #  fk_rails_...  (manual_votes_last_updated_by_id => users.id)
 #  fk_rails_...  (project_id => projects.id)
+#  fk_rails_...  (typed_in_by_id => users.id)
 #
 class Idea < ApplicationRecord
   include PgSearch::Model
