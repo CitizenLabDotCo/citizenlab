@@ -185,7 +185,20 @@ pt-BR:
       logic_if_answered_go_to: Se você respondeu <strong>%{option}</strong> na Pergunta %{question}, vá para a <strong>%{section}</strong> a seguir.
       logic_if_not_answered_end: Se você não respondeu à Pergunta %{question}, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
       logic_if_not_answered_go_to: Se você não respondeu à Pergunta %{question}, vá para <strong>%{section}</strong> a seguir.
+      logic_if_number_eq_end: Se a sua resposta à Pergunta %{question} foi exatamente <strong>%{value}</strong>, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
+      logic_if_number_eq_go_to: Se a sua resposta para a Pergunta %{question} foi exatamente <strong>%{value}</strong>, vá para a <strong>%{section}</strong> a seguir.
+      logic_if_number_gt_end: Se a sua resposta para a Pergunta %{question} foi maior que <strong>%{value}</strong>, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
+      logic_if_number_gt_go_to: Se a sua resposta à Pergunta %{question} foi maior que <strong>%{value}</strong>, vá para <strong>%{section}</strong> a seguir.
+      logic_if_number_gte_end: Se a sua resposta à Pergunta %{question} foi <strong>%{value}</strong> ou mais, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
+      logic_if_number_gte_go_to: Se a sua resposta à Pergunta %{question} foi <strong>%{value}</strong> ou mais, vá para <strong>%{section}</strong> a seguir.
+      logic_if_number_lt_end: Se a sua resposta à Pergunta %{question} foi menor que <strong>%{value}</strong>, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
+      logic_if_number_lt_go_to: Se a sua resposta para a Pergunta %{question} foi menor que <strong>%{value}</strong>, vá para a <strong>%{section}</strong> a seguir.
+      logic_if_number_lte_end: Se a sua resposta para a Pergunta %{question} foi <strong>%{value}</strong> ou menos, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
+      logic_if_number_lte_go_to: Se a sua resposta à Pergunta %{question} foi <strong>%{value}</strong> ou menos, vá para <strong>%{section}</strong> a seguir.
+      logic_if_number_present_end: Se você respondeu à Pergunta %{question}, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
+      logic_if_number_present_go_to: Se você respondeu à Pergunta %{question}, vá para a <strong>%{section}</strong> a seguir.
       logic_no_further_questions: Com base em suas respostas, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
+      logic_number_first_that_applies: Para a Pergunta %{question}, siga apenas a primeira destas instruções que corresponda à sua resposta.
       logic_section: Seção %{letter}
       logic_show_question_if_absent: Responda a esta pergunta apenas se você <strong>não</strong> respondeu à Pergunta %{question}.
       logic_show_question_if_answered_option: Responda a esta pergunta apenas se você respondeu <strong>%{option}</strong> para a Pergunta %{question}.
@@ -193,6 +206,11 @@ pt-BR:
       logic_show_question_if_contains_all: 'Responda a esta pergunta apenas se você marcou todas estas opções para a Pergunta %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Responda a esta pergunta apenas se você marcou pelo menos uma destas opções para a Pergunta %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Responda a esta pergunta apenas se você respondeu à Pergunta %{question}, mas com nenhuma destas: <strong>%{options}</strong>.'
+      logic_show_question_if_number_eq: Responda a esta pergunta apenas se a sua resposta à Pergunta %{question} foi exatamente <strong>%{value}</strong>.
+      logic_show_question_if_number_gt: Responda a esta pergunta apenas se a sua resposta à Pergunta %{question} tiver sido maior que <strong>%{value}</strong>.
+      logic_show_question_if_number_gte: Responda a esta pergunta apenas se a sua resposta à Pergunta %{question} tiver sido <strong>%{value}</strong> ou mais.
+      logic_show_question_if_number_lt: Responda a esta pergunta apenas se a sua resposta à Pergunta %{question} tiver sido menor que <strong>%{value}</strong>.
+      logic_show_question_if_number_lte: Responda a esta pergunta apenas se a sua resposta para a Pergunta %{question} foi <strong>%{value}</strong> ou menos.
       logic_show_question_if_one_of: 'Responda a esta pergunta apenas se a sua resposta para a Pergunta %{question} foi uma destas: <strong>%{options}</strong>.'
       logic_show_question_if_present: Responda a esta pergunta apenas se você respondeu à Pergunta %{question}.
       logic_show_question_if_ticked_none_of: 'Responda a esta pergunta apenas se você respondeu à Pergunta %{question}, mas não selecionou nenhum de: <strong>%{options}</strong>.'
@@ -204,6 +222,11 @@ pt-BR:
       logic_show_section_if_contains_all: 'Preencha esta seção apenas se você marcou todas estas opções para a Pergunta %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Preencha esta seção apenas se você marcou pelo menos uma destas para a Pergunta %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Preencha esta seção apenas se você respondeu à Pergunta %{question}, mas com nenhuma destas: <strong>%{options}</strong>.'
+      logic_show_section_if_number_eq: Preencha esta seção apenas se a sua resposta para a Pergunta %{question} foi exatamente <strong>%{value}</strong>.
+      logic_show_section_if_number_gt: Preencha esta seção apenas se a sua resposta à Pergunta %{question} tiver sido maior que <strong>%{value}</strong>.
+      logic_show_section_if_number_gte: Preencha esta seção apenas se a sua resposta para a Pergunta %{question} foi <strong>%{value}</strong> ou mais.
+      logic_show_section_if_number_lt: Preencha esta seção apenas se a sua resposta à Pergunta %{question} tiver sido menor que <strong>%{value}</strong>.
+      logic_show_section_if_number_lte: Preencha esta seção apenas se a sua resposta à Pergunta %{question} tiver sido <strong>%{value}</strong> ou menos.
       logic_show_section_if_one_of: 'Preencha esta seção apenas se a sua resposta para a Pergunta %{question} foi uma destas: <strong>%{options}</strong>.'
       logic_show_section_if_present: Preencha esta seção apenas se você respondeu à Pergunta %{question}.
       logic_show_section_if_ticked_none_of: 'Preencha esta seção apenas se você respondeu à Pergunta %{question}, mas não selecionou nenhum de: <strong>%{options}</strong>.'
