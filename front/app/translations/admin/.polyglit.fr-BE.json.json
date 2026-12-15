@@ -9339,6 +9339,21 @@
     "verified_at": "2026-11-17T10:36:16.989707Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.autoShareNotice": {
+    "state": "verified",
+    "verified_at": "2026-12-15T14:06:56.230106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.autoShareNoticeEnded": {
+    "state": "verified",
+    "verified_at": "2026-12-15T14:06:56.230106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.autoShareNoticeNoEndDate": {
+    "state": "verified",
+    "verified_at": "2026-12-15T14:06:56.230106Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.autoShareResults": {
     "state": "verified",
     "verified_at": "2026-12-15T13:27:24.645364Z",
@@ -9514,6 +9529,11 @@
     "verified_at": "2026-10-28T14:58:12.516324Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.editOfficialUpdate": {
+    "state": "verified",
+    "verified_at": "2026-12-15T14:06:56.230106Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.editTerm3": {
     "state": "verified",
     "verified_at": "2026-12-15T12:34:54.484757Z",
@@ -9647,6 +9667,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdate": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateDefaultAuthor": {
+    "state": "verified",
+    "verified_at": "2026-12-15T14:06:56.230106Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.offlineCollection": {
