@@ -35,16 +35,6 @@ module Surveys
       result
     end
 
-    # Likewise, conditions name matrix statements by id, the results by key.
-    def visit_matrix_linear_scale(field)
-      result = super
-      return result unless survey_has_logic?
-
-      statement_ids = field.matrix_statements.to_h { |statement| [statement.key, statement.id] }
-      result[:linear_scales].each { |key, scale| scale[:id] = statement_ids[key] }
-      result
-    end
-
     private
 
     # Conditions list option ids, the results option keys: the frontend needs both to match

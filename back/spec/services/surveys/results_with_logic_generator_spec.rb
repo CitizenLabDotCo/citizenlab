@@ -49,18 +49,6 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       expect(multilocs['ny'][:id]).to eq select_field.options[1].id
     end
 
-    it 'gives statement ids next to the statement keys of a matrix, as conditions name statements by id' do
-      scales = generator.generate_results[:results][result_index(matrix_linear_scale_field)][:linear_scales]
-      expect(scales.values).to all(satisfy { |scale| !scale.key?(:id) })
-
-      store_field_logic(page_field, { 'next' => last_page_field.id })
-      scales = described_class.new(survey_phase).generate_results[:results][result_index(matrix_linear_scale_field)][:linear_scales]
-
-      matrix_linear_scale_field.matrix_statements.each do |statement|
-        expect(scales[statement.key][:id]).to eq statement.id
-      end
-    end
-
     describe 'next page' do
       it 'gives where the page leads by default' do
         store_field_logic(page_field, { 'next' => last_page_field.id })
