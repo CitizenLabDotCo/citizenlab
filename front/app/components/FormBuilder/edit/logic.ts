@@ -1,5 +1,7 @@
 import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
+import { pruneCondition } from 'components/FormBuilder/displayConditions';
+
 import {
   Condition,
   Jump,
@@ -192,6 +194,35 @@ export const sortJumpsFarthestFirst = (
 const withJumps = (logic: LogicType, jumps: Jump[]): LogicType => {
   const { jumps: _, ...rest } = logic;
   return jumps.length > 0 ? { ...rest, jumps } : rest;
+};
+
+// Drops what the pages' jumps use that is no longer in the form, as saving
+// does (FormLogic::Pruner): a jump on a deleted question or statement goes, a
+// deleted answer leaves its list. Saving also drops a jump on a question on
+// another page, and a "no answer" jump on a required question. The builder
+// keeps those until saving: saving first moves a moved question's jumps to its
+// new page, and the admin may make the question optional again.
+// Returns the same array when nothing changed.
+export const pruneJumps = (fields: IFlatCustomField[]): IFlatCustomField[] => {
+  const fieldsById = new Map(fields.map((field) => [field.id, field]));
+  const result = fields.map((field) => {
+    const jumps = pageJumps(field);
+    if (!isPage(field) || jumps.length === 0) return field;
+
+    const pruned = jumps.flatMap((jump): Jump[] => {
+      const when = pruneCondition(jump.when, fieldsById);
+      if (when === null) return [];
+      return [when === jump.when ? jump : { ...jump, when }];
+    });
+    if (
+      pruned.every((jump, i) => jump === jumps[i]) &&
+      pruned.length === jumps.length
+    ) {
+      return field;
+    }
+    return { ...field, logic: withJumps(field.logic, pruned) };
+  });
+  return result.every((field, i) => field === fields[i]) ? fields : result;
 };
 
 // Replaces the question's rules. They are stored on the question's page,

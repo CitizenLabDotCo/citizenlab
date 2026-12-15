@@ -369,6 +369,50 @@
       }
     },
     {
+      "description": "drops an is-equal-to condition on a scale value above the maximum",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "s",
+          "input_type": "linear_scale",
+          "maximum": 3
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "s",
+              "op": "eq",
+              "value": 4
+            }
+          }
+        },
+        {
+          "id": "u",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "field": "s",
+              "op": "eq",
+              "value": 3
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": null,
+        "u": {
+          "field": "s",
+          "op": "eq",
+          "value": 3
+        }
+      }
+    },
+    {
       "description": "drops a sentiment value above the maximum from a list",
       "fields": [
         {

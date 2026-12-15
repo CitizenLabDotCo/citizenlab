@@ -235,9 +235,13 @@ const pruneLeaf = (
   // A deleted statement, or none: conditions on the whole matrix were possible
   // before statements.
   if (isMatrix(source) && !leafStatement(leaf, source)) return null;
-  if (!Array.isArray(leaf.value)) return leaf;
 
   const known = new Set(sourceValues(source).map(({ value }) => value));
+  if (!Array.isArray(leaf.value)) {
+    const scaleValue =
+      (isScale(source) || isMatrix(source)) && leaf.value !== undefined;
+    return scaleValue && !known.has(leaf.value as number) ? null : leaf;
+  }
   const values: unknown[] = leaf.value;
   const kept = values.filter(
     (value): value is string | number =>
@@ -254,7 +258,7 @@ const pruneLeaf = (
 
 // Prunes each leaf; a group loses all of itself when one of its leaves can't
 // match anymore, like ReferenceWalker.map_leaves on the backend.
-const pruneCondition = (
+export const pruneCondition = (
   condition: Condition,
   fieldsById: Map<string, IFlatCustomField>
 ): Condition | null => {

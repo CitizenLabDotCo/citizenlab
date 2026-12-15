@@ -8,6 +8,7 @@ import {
   hasLogicTargeting,
   isTargetAfter,
   pageNext,
+  pruneJumps,
   questionRules,
   removeLogicTargeting,
   setQuestionRules,
@@ -215,6 +216,28 @@ describe('setQuestionRules', () => {
     const result = setQuestionRules(fields, 'q1', [{ if: 'q1-a', goto: 'p2' }]);
 
     expect(result[3]).toBe(fields[3]);
+  });
+});
+
+// What gets dropped is in the shared fixtures (displayConditions.parity.test.ts).
+describe('pruneJumps', () => {
+  it('returns the same fields when nothing is dropped, so nothing re-renders', () => {
+    const fields = form({
+      jumps: [
+        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
+      ],
+    });
+
+    expect(pruneJumps(fields)).toBe(fields);
+  });
+
+  it('drops the jumps key when no jump is left', () => {
+    const fields = form({
+      jumps: [{ when: { field: 'gone', op: 'present' }, goto: 'p3' }],
+      next: 'p3',
+    });
+
+    expect(pruneJumps(fields)[0].logic).toEqual({ next: 'p3' });
   });
 });
 
