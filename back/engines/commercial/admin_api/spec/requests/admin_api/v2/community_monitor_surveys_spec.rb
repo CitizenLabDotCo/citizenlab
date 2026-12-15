@@ -25,8 +25,8 @@ describe AdminApi::V2::CommunityMonitorSurveysController do
     let(:phase) { create(:community_monitor_project).phases.first }
     let!(:form) { phase.pmethod.create_default_form! }
 
-    it 'has the time of the last change and the questions, and nothing more' do
-      expect(survey.keys).to eq %w[fields_last_updated_at questions]
+    it 'has the time of the last change, whether residents can answer and the questions, and nothing more' do
+      expect(survey.keys).to eq %w[fields_last_updated_at accepting_submissions questions]
       expect(survey['fields_last_updated_at']).to eq form.reload.fields_last_updated_at.utc.iso8601
       expect(survey['questions']).to all(satisfy { |question| question.keys == %w[id key standard title_multiloc category enabled] })
     end

@@ -16,6 +16,7 @@ resource 'V2 Community Monitor survey', admin_api: true do
 
   get 'admin_api/v2/tenants/:tenant_id/community_monitor/survey' do
     response_field :fields_last_updated_at, 'The time of the last change of the survey', scope: :survey
+    response_field :accepting_submissions, 'Whether residents can answer the survey now', scope: :survey
     response_field :questions, 'The sentiment questions, in the order of the survey', scope: :survey
 
     # `document: false`: the published API docs are public, and this API is for our own services.
@@ -26,7 +27,7 @@ resource 'V2 Community Monitor survey', admin_api: true do
 
       assert_status 200
       expect(response_headers['Cache-Control']).to eq 'no-store'
-      expect(json_response_body[:survey].keys).to eq %i[fields_last_updated_at questions]
+      expect(json_response_body[:survey].keys).to eq %i[fields_last_updated_at accepting_submissions questions]
       expect(json_response_body.dig(:survey, :questions).size).to eq 11
       expect(json_response_body.dig(:survey, :questions, 0)).to include(key: 'place_to_live', standard: true, enabled: true)
     end
