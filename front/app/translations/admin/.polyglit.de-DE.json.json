@@ -2984,6 +2984,11 @@
     "verified_at": "2026-03-18T15:41:17.382742Z",
     "verified_by": "Admin"
   },
+  "app.components.admin.UnsavedChangesModal.saveChanges": {
+    "state": "verified",
+    "verified_at": "2026-12-15T09:09:40.376290Z",
+    "verified_by": "Jelena"
+  },
   "app.components.admin.commonGroundInputManager.title": {
     "state": "verified",
     "verified_at": "2026-03-18T15:41:17.382742Z",
