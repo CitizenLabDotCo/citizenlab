@@ -2360,7 +2360,7 @@
   "app.containers.Admin.projects.project.insights.errorLoadingMetrics": "Erreur lors du chargement des indicateurs de participation",
   "app.containers.Admin.projects.project.insights.errorPdfDownload": "Le téléchargement du PDF a échoué. Veuillez réessayer.",
   "app.containers.Admin.projects.project.insights.exportAllResponsesPdf": "Toutes les réponses (PDF)",
-  "app.containers.Admin.projects.project.insights.exportAllResponsesPdfDescription2": "Une section par répondant avec toutes les réponses ; très long pour les exports volumineux",
+  "app.containers.Admin.projects.project.insights.exportAllResponsesPdfDescription2": "Une section par répondant incluant toutes les réponses ; très long pour les exports volumineux",
   "app.containers.Admin.projects.project.insights.exportAllResponsesXlsx": "Toutes les réponses (Excel)",
   "app.containers.Admin.projects.project.insights.exportAllResponsesXlsxDescription2": "Une ligne par répondant ; idéal pour les exports volumineux et l'analyse",
   "app.containers.Admin.projects.project.insights.exportButton": "Exporter",
