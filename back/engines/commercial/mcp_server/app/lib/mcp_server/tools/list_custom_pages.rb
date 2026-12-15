@@ -24,13 +24,10 @@ class McpServer::Tools::ListCustomPages < McpServer::BaseTool
 
   class Runner < McpServer::BaseTool::Runner
     def run
-      scope = policy_scope(StaticPage).order(:created_at, :id)
-      scope = if params[:project_id]
-        scope.content_builder_pages.where(project_id: params[:project_id])
-      else
-        # Only global, user-created pages — the widget offers nothing else.
-        scope.where(project_id: nil, code: 'custom')
-      end
+      # User-created pages only: global ones (all the widget offers) or the given project's.
+      scope = policy_scope(StaticPage)
+        .where(project_id: params[:project_id], code: 'custom')
+        .order(:created_at, :id)
 
       paginated_response(
         'custom_pages',
