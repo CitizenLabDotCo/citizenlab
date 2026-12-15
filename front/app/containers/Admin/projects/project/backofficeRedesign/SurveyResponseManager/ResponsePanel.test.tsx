@@ -80,13 +80,16 @@ describe('ResponsePanel', () => {
     expect(mockDismissSpam).toHaveBeenCalledWith([mockResponse.id]);
   });
 
-  it('deletes a duplicate response through the delete dialog', async () => {
+  it('deletes a duplicate response once the delete dialog is confirmed', async () => {
     const onDelete = jest.fn();
     mockResponse = flagged(['duplicate']);
     renderPanel(onDelete);
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Delete duplicate' })
+    );
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(
+      'This cannot be undone.'
     );
     await userEvent.click(screen.getByRole('button', { name: /Delete/ }));
 
