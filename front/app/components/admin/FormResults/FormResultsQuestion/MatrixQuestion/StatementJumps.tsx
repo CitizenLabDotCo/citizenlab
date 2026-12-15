@@ -45,7 +45,7 @@ const StatementJumps = ({
       questionId,
       answer ? { [statementId]: answer.value } : undefined
     );
-    if (!jump?.nextPageNumber) return [];
+    if (!jump) return [];
 
     const label = answer
       ? localize(answer.label) || answer.value.toString()

@@ -53,6 +53,7 @@ const jumps: QuestionJump[] = [
     when: { field: 'street', statement: 'safety-id', op: 'eq', value: 1 },
     goto: 'page-3',
     nextPageNumber: 3,
+    numQuestionsSkipped: 1,
     ref: 'page-1:0',
   },
   {
@@ -63,13 +64,14 @@ const jumps: QuestionJump[] = [
       value: [3],
     },
     goto: 'end',
-    nextPageNumber: 999,
+    numQuestionsSkipped: 4,
     ref: 'page-1:1',
   },
   {
     when: { field: 'street', statement: 'safety-id', op: 'absent' },
     goto: 'page-4',
     nextPageNumber: 4,
+    numQuestionsSkipped: 1,
     ref: 'page-1:2',
   },
 ];
