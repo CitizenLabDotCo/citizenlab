@@ -37,6 +37,16 @@ describe('AnnouncementModal', () => {
     expect(onLater).toHaveBeenCalledTimes(1);
   });
 
+  it('runs the secondary action from the close button', async () => {
+    const user = userEvent.setup();
+    const onLater = jest.fn();
+    renderModal({ onLater });
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(onLater).toHaveBeenCalledTimes(1);
+  });
+
   it('ignores Escape and Later while the primary action is pending', async () => {
     const user = userEvent.setup();
     const onLater = jest.fn();

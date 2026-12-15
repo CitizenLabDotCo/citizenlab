@@ -7,7 +7,6 @@ import useUserCustomFieldsForPermission from 'api/user_custom_fields_for_permiss
 
 import CustomFields from 'components/CustomFieldsForm/CustomFields';
 import usePageForm from 'components/CustomFieldsForm/Page/usePageForm';
-import { castNumberAnswers } from 'components/CustomFieldsForm/util';
 
 interface Props {
   onChange: (formData: Record<string, any>) => void;
@@ -48,10 +47,10 @@ const UserCustomFieldsForm = ({
 
   useEffect(() => {
     const subscription = methods.watch((values) => {
-      onChange(castNumberAnswers(values, customFields ?? []));
+      onChange(values);
     });
     return () => subscription.unsubscribe();
-  }, [methods, onChange, customFields]);
+  }, [methods, onChange]);
 
   if (!customFields) return null;
 

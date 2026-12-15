@@ -145,12 +145,12 @@ describe('deleteField', () => {
       page('end', { key: 'form_end' }),
     ];
 
-    it('gives them to the page before, which gets its questions', () => {
+    it('gives them to the page before, after its own, which gets its questions', () => {
       const result = deleteField(makeFieldsWithJumps(), 'p2');
 
       expect(ids(result)).toEqual(['p1', 'q1', 'q2', 'p3', 'end']);
       expect(result[0].logic).toEqual({
-        jumps: [jump('q2', 'end'), jump('q1', 'p3')],
+        jumps: [jump('q1', 'p3'), jump('q2', 'end')],
       });
     });
 

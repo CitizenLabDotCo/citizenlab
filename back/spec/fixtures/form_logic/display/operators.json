@@ -1,5 +1,5 @@
 {
-  "description": "The operators a condition may use with a question of each input type as its source (every input type strategy must be listed), and the operators the builder's display condition control offers, which are exactly the ones saving accepts.",
+  "description": "The operators a condition may use with a question of each input type as its source (every input type strategy must be listed), the operators the builder's display condition control offers, which are exactly the ones saving accepts, and the comparisons it offers only for number questions (display conditions and jumps).",
   "operators": {
     "checkbox": [],
     "cosponsor_ids": [
@@ -82,6 +82,11 @@
       "absent"
     ],
     "number": [
+      "eq",
+      "gt",
+      "gte",
+      "lt",
+      "lte",
       "present",
       "absent"
     ],
@@ -154,5 +159,12 @@
     "contains_all",
     "present",
     "absent"
+  ],
+  "builder_number_operators": [
+    "eq",
+    "gt",
+    "gte",
+    "lt",
+    "lte"
   ]
 }

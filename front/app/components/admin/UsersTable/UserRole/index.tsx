@@ -3,32 +3,14 @@ import React, { useState } from 'react';
 import { Box, Button, fontSizes } from '@citizenlab/cl2-component-library';
 
 import useAuthUser from 'api/me/useAuthUser';
-import { HighestRole, IUserData } from 'api/users/types';
+import { IUserData } from 'api/users/types';
 
-import blockUserMessages from 'components/admin/UserBlockModals/messages';
-import Modal from 'components/UI/Modal';
-
-import { FormattedMessage, MessageDescriptor } from 'utils/cl-intl';
+import { FormattedMessage } from 'utils/cl-intl';
 import { isAdmin } from 'utils/permissions/roles';
 
+import AssignedItemsModal from './AssignedItemsModal';
 import messages from './messages';
-import UserAssignedItems from './UserAssignedItems';
-
-const ROLE_MESSAGES: Record<HighestRole, MessageDescriptor> = {
-  admin: messages.platformAdmin,
-  super_admin: messages.platformAdmin,
-  space_moderator: messages.spaceManager,
-  project_folder_moderator: messages.folderManager,
-  project_moderator: messages.projectManager,
-  user: messages.registeredUser,
-};
-
-const getStatusMessage = (user: IUserData): MessageDescriptor => {
-  if (user.attributes.blocked) return blockUserMessages.blocked;
-  const highestRole = user.attributes.highest_role ?? 'user';
-
-  return ROLE_MESSAGES[highestRole];
-};
+import getStatusMessage from './statusMessage';
 
 interface Props {
   user: IUserData;
@@ -62,13 +44,11 @@ const UserRole = ({ user }: Props) => {
           </Box>
         )}
       </Box>
-      <Modal
+      <AssignedItemsModal
+        user={user}
         opened={modalOpened}
         close={() => setModalOpened(false)}
-        ariaLabelledBy="assigned-items-modal-title"
-      >
-        <UserAssignedItems user={user} />
-      </Modal>
+      />
     </>
   );
 };

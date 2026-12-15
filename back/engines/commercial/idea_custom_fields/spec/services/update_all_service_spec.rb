@@ -37,6 +37,14 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(page.reload.title_multiloc).to eq({ 'en' => 'Changed' })
     end
 
+    it 'adds the given payload to the activity of the form' do
+      service = described_class.new(custom_form, user, custom_fields: custom_fields_params, form_save_type: 'manual', activity_payload: { caller: 'compass:test' })
+
+      expect { service.update_all }.to have_enqueued_job(LogActivityJob).with(
+        custom_form, 'changed', user, anything, hash_including(payload: hash_including(save_type: 'manual', caller: 'compass:test'))
+      )
+    end
+
     it 'locks the form row, so concurrent saves of the form run one after the other' do
       opened_at = custom_form.fields_last_updated_at.iso8601
       expect(custom_form).to receive(:lock!).and_call_original
@@ -201,7 +209,37 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       result = save([page_params(page1), page_params(page2), page_params(end_page)])
 
       expect(result).to be_success
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
+    end
+
+    it "drops a jump on a question that is not on the jump's page, and saves the rest" do
+      option = select.options.first
+      result = save([
+        page_params(page1, { jumps: [{ when: { field: select.id, op: 'one_of', value: [option.id] }, goto: page3.id }] }),
+        select_params(current_options),
+        page_params(page2, { jumps: [{ when: { field: select.id, op: 'one_of', value: [option.id] }, goto: 'end' }], next: page3.id }),
+        page_params(page3), page_params(end_page)
+      ])
+
+      expect(result).to be_success
+      expect(FormLogic::Store.read(custom_form)).to eq(
+        page1.id => { 'jumps' => [{ 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => page3.id }] },
+        page2.id => { 'next' => page3.id }
+      )
+    end
+
+    # The builder moves the jumps with the question; this is for a save that doesn't.
+    it 'drops the stored jumps of a question moved to another page when the save keeps them on the old page' do
+      option = select.options.first
+      store_field_logic(page1, { 'jumps' => [jump(select, :one_of, [option.id], goto: page3)] })
+
+      result = save([
+        page_params(page1).except(:logic), page_params(page2), select_params(current_options),
+        page_params(page3), page_params(end_page)
+      ])
+
+      expect(result).to be_success
+      expect(FormLogic::Store.read(custom_form)).to eq({})
     end
 
     it 'keeps the logic of a field sent without logic' do
@@ -224,7 +262,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       ])
 
       expect(result).not_to be_success
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
   end
 
@@ -296,6 +334,35 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(text.reload.logic).to eq('display' => condition)
     end
 
+    it 'saves a display condition and jumps comparing a number question' do
+      number = create(:custom_field_number, resource: custom_form)
+      condition = { 'field' => number.id, 'op' => 'gte', 'value' => 18.5 }
+      jumps = [{ 'when' => { 'field' => number.id, 'op' => 'eq', 'value' => 0 }, 'goto' => 'end' }]
+
+      result = save([params(page1, { jumps: jumps }), select_params, params(number), params(text, { display: condition }), params(page2), params(end_page)])
+
+      expect(result).to be_success
+      expect(page1.reload.logic).to eq('jumps' => jumps)
+      expect(text.reload.logic).to eq('display' => condition)
+    end
+
+    it 'refuses a comparison on a scale question, which the builder only offers for number questions' do
+      scale = create(:custom_field_linear_scale, resource: custom_form, maximum: 5)
+
+      result = save([
+        params(page1), select_params, params(scale).merge(maximum: 5),
+        params(text, { display: { field: scale.id, op: 'gte', value: 3 } }),
+        params(page2, { display: { field: scale.id, op: 'eq', value: 3 } }),
+        params(end_page)
+      ])
+
+      expect(result.errors).to include(
+        '3' => { logic: [{ error: :unsupported_operator, path: 'display', value: 'gte' }] },
+        '4' => { logic: [{ error: :unsupported_operator, path: 'display', value: 'eq' }] }
+      )
+      expect(logic_rows(custom_form)).to be_empty
+    end
+
     it 'refuses display conditions the builder cannot show, and saves nothing' do
       result = save([
         params(page1), select_params,
@@ -308,7 +375,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
         '2' => { logic: [{ error: :unsupported_condition, path: 'display' }] },
         '3' => { logic: include({ error: :unsupported_operator, path: 'display', value: 'contains_other_than' }) }
       )
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
 
     it 'removes a display condition that is no longer sent' do
@@ -317,7 +384,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       result = save([params(page1), select_params, params(text), params(page2), params(end_page)])
 
       expect(result).to be_success
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
 
     it 'returns what is wrong with a display condition by field index, and saves nothing' do
@@ -327,7 +394,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       ])
 
       expect(result.errors).to include('1' => { logic: [{ error: :source_after_target, path: 'display', value: text.id }] })
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
 
     it 'drops display conditions when advanced survey logic is off' do
@@ -337,7 +404,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       result = save([params(page1), select_params, params(text, { display: { field: select.id, op: 'absent' } }), params(page2), params(end_page)])
 
       expect(result).to be_success
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
 
     it 'drops display conditions in a form of a method without logic' do
@@ -348,7 +415,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       result = save([params(page1), select_params, params(text, { display: { field: select.id, op: 'present' } }), params(page2), params(end_page)])
 
       expect(result).to be_success
-      expect(FormLogicRule.where(form_id: custom_form.id)).to be_empty
+      expect(logic_rows(custom_form)).to be_empty
     end
   end
 

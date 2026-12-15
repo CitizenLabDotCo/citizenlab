@@ -472,6 +472,47 @@ resource 'Idea Custom Fields' do
       end
     end
 
+    context 'with a number question' do
+      let!(:number_field) { create(:custom_field_number, resource: custom_form, required: false) }
+      let(:number_jumps) do
+        [
+          jump(number_field, :lt, 18, goto: page3),
+          jump(number_field, :lte, 64.5, goto: 'end'),
+          jump(number_field, :eq, 100, goto: page3),
+          jump(number_field, :absent, goto: 'end')
+        ]
+      end
+
+      def number_request(jumps)
+        form_params(page2 => { logic: { jumps: } }).tap do |request|
+          request[:custom_fields].insert(4, field_params(number_field))
+        end
+      end
+
+      example 'Stores comparisons on it in the order sent, with advanced survey logic', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        do_request number_request(number_jumps)
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({ 'jumps' => number_jumps })
+      end
+
+      example 'Drops jumps on it without advanced survey logic', document: false do
+        do_request number_request(number_jumps)
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({})
+      end
+
+      example '[error] Rejects a comparison with a value that is not a number', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        do_request number_request([jump(number_field, :gt, '18', goto: page3)])
+
+        assert_status 422
+        expect(logic_errors).to eq({ '2': [{ error: 'invalid_value', path: 'jumps.0.when', value: '18' }] })
+      end
+    end
+
     example 'Drops a jump on a new multiselect question', document: false do
       multiselect_id = '00000000-0000-4000-8000-0000000000b1'
       option_id = '00000000-0000-4000-8000-00000000000a'
@@ -615,7 +656,7 @@ resource 'Idea Custom Fields' do
           '3': [{ error: 'unsupported_condition', path: 'display' }],
           '4': [{ error: 'unsupported_condition', path: 'display.any.1' }, { error: 'unsupported_condition', path: 'display' }]
         })
-        expect(FormLogicRule.where(form: custom_form)).to be_empty
+        expect(logic_rows(custom_form)).to be_empty
       end
 
       example '[error] Rejects a comparison on a scale', document: false do

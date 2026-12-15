@@ -51,6 +51,36 @@ describe McpServer::Tools::CreateDemoInputs do
     expect(more_trees.budget).to eq(2500)
   end
 
+  it 'stores an empty body instead of NULL when an input has no body' do
+    create(:idea_status_proposed)
+    phase = create(:phase, start_at: 20.days.ago, end_at: 10.days.from_now)
+
+    response = create_inputs(
+      phase_id: phase.id,
+      inputs: [{ title_multiloc: { 'en' => 'Statement without a body' } }]
+    )
+
+    expect(response).not_to be_error
+    idea = phase.reload.ideas.sole
+    expect(idea.body_multiloc).to eq({})
+  end
+
+  it 'keeps a given body and stores empty multilocs instead of NULL for a survey response' do
+    create(:idea_status_proposed)
+    with_body = create(:phase, start_at: 20.days.ago, end_at: 10.days.from_now)
+    survey = create(:native_survey_phase, start_at: 10.days.ago, end_at: 5.days.from_now)
+    form = create(:custom_form, participation_context: survey)
+    field = create(:custom_field, resource: form)
+
+    create_inputs(phase_id: with_body.id, inputs: [idea_input('With body')])
+    create_inputs(phase_id: survey.id, inputs: [{ custom_field_values: { field.key => 'An answer' } }])
+
+    expect(with_body.reload.ideas.sole.body_multiloc['en']).to eq('<p>With body</p>')
+    survey_response = survey.reload.ideas.sole
+    expect(survey_response.title_multiloc).to eq({})
+    expect(survey_response.body_multiloc).to eq({})
+  end
+
   it 'creates native survey responses' do
     create(:idea_status_proposed)
     phase = create(:native_survey_phase, start_at: 10.days.ago, end_at: 5.days.from_now)

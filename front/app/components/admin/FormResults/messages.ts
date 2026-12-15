@@ -238,6 +238,16 @@ export default defineMessages({
     defaultMessage:
       'When a user selects this answer logic skips to the survey end ({ numQuestionsSkipped } questions skipped). Click to hide or show the skipped pages and questions.',
   },
+  logicSkipTooltipRule: {
+    id: 'app.containers.Admin.projects.project.survey.logicSkipTooltipRule',
+    defaultMessage:
+      'When an answer matches this rule, logic skips all pages until page { pageNumber } ({ numQuestionsSkipped } questions skipped). Click to hide or show the skipped pages and questions.',
+  },
+  logicSkipTooltipRuleSurveyEnd: {
+    id: 'app.containers.Admin.projects.project.survey.logicSkipTooltipRuleSurveyEnd',
+    defaultMessage:
+      'When an answer matches this rule, logic skips to the survey end ({ numQuestionsSkipped } questions skipped). Click to hide or show the skipped pages and questions.',
+  },
   shownForSomeAnswers: {
     id: 'app.containers.Admin.projects.project.survey.shownForSomeAnswers',
     defaultMessage: 'Shown for some answers',

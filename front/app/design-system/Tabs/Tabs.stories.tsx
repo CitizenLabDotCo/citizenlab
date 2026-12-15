@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 
 import { Key } from 'react-aria-components';
 
+import Button from '../Button';
+
 import Tabs, { Tab, TabList, TabPanel } from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -46,4 +48,28 @@ export const Default: Story = {
 
 export const Small: Story = {
   render: () => <TabsDemo size="small" />,
+};
+
+export const WithActions: Story = {
+  render: () => (
+    <div style={{ width: 720 }}>
+      <Tabs selectedKey="General" onSelectionChange={() => {}}>
+        <TabList
+          aria-label="Settings"
+          actions={
+            <Button size={32} icon="shield-16">
+              Seats overview
+            </Button>
+          }
+        >
+          {tabs.map((tab) => (
+            <Tab key={tab} id={tab}>
+              {tab}
+            </Tab>
+          ))}
+        </TabList>
+        <TabPanel id="General">General panel</TabPanel>
+      </Tabs>
+    </div>
+  ),
 };

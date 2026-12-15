@@ -77,15 +77,13 @@ module MultiTenancy
         'ProjectFolders::Folder' => %w[description_multiloc],
         'User' => %w[custom_field_values gender birthyear domicile],
         'Idea' => %w[custom_field_values],
-        # Its ids point to the source's records. The logic is copied as FormLogicRule rows.
+        # Its ids point to the source's records. The logic is copied as rows.
         'CustomField' => %w[logic]
       }.freeze
 
       # Attributes that were renamed in the schema, old name => new name, for templates
       # serialized before the rename.
-      RENAMED_ATTRIBUTES = {
-        'FormLogicRule' => { 'page_ref' => 'jump_from_page_ref' }
-      }.freeze
+      RENAMED_ATTRIBUTES = {}.freeze
 
       def initialize(save_temp_remote_urls: false)
         @save_temp_remote_urls = save_temp_remote_urls
@@ -113,6 +111,8 @@ module MultiTenancy
         # console or running Rake tasks.
         #
         # Note: It's safe to call wrap multiple times because the executor is re-entrant.
+        template = split_form_logic_rules(template)
+
         ::Rails.application.executor.wrap do
           Current.set(loading_tenant_template: true) do
             if bulk
@@ -127,6 +127,30 @@ module MultiTenancy
       end
 
       private
+
+      # Templates serialized before form_logic_rules was split into form_logic_jumps and
+      # form_logic_field_rules. Refs are the referenced records themselves, so the records are
+      # changed in place.
+      def split_form_logic_rules(template)
+        rules = template['models']&.[]('form_logic_rule')
+        return template unless rules
+
+        jumps, field_rules = rules.partition { |rule| rule['action'] == 'jump' }
+        jumps.each do |jump|
+          jump['page_ref'] = jump.delete('jump_from_page_ref') if jump.key?('jump_from_page_ref')
+          jump.except!('action', 'field_ref')
+        end
+        field_rules.each { |rule| rule.except!('position', 'jump_from_page_ref', 'page_ref', 'target_page_ref', 'target_end') }
+        Array(template['models']['form_logic_condition']).each do |condition|
+          rule = condition.delete('rule_ref')
+          condition[jumps.any? { |jump| jump.equal?(rule) } ? 'jump_ref' : 'field_rule_ref'] = rule
+        end
+
+        models = template['models'].flat_map do |model_name, records|
+          model_name == 'form_logic_rule' ? [['form_logic_jump', jumps], ['form_logic_field_rule', field_rules]] : [[model_name, records]]
+        end
+        template.merge('models' => models.to_h)
+      end
 
       def deserialize_in_bulk(template, validate, max_time, local_copy, reuse_by)
         deferred_classes = DEFERRED_COUNTER_CACHE_MODELS.keys.map(&:constantize)

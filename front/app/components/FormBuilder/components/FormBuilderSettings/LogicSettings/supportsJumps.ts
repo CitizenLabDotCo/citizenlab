@@ -13,7 +13,10 @@ export const supportsJumps = (
   if (['linear_scale', 'select', 'rating'].includes(field.input_type)) {
     return true;
   }
-  if (field.input_type === 'sentiment_linear_scale') return advancedLogic;
+  // Newer trigger types; number rules also need the logic modal's rule order.
+  if (['sentiment_linear_scale', 'number'].includes(field.input_type)) {
+    return advancedLogic;
+  }
 
   // For backwards compatibility (pre-2026), multiselect and
   // multiselect_image only keep jumps they already have.

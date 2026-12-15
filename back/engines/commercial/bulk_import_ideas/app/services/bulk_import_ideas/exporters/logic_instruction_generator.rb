@@ -2,6 +2,9 @@
 
 module BulkImportIdeas::Exporters
   class LogicInstructionGenerator
+    # The jump conditions the form builder offers on a number question, each printed as a line.
+    NUMBER_JUMP_OPERATORS = %w[eq gt gte lt lte present absent].freeze
+
     def initialize(printable_fields, all_fields, locale)
       @printable_fields = printable_fields
       @all_fields = all_fields
@@ -102,12 +105,45 @@ module BulkImportIdeas::Exporters
 
       jumps = jumps_using_only(page, question_id)
       return [] if jumps.empty?
+      return number_logic_instructions(jumps, question_num) if question.input_type == 'number'
 
       (printed_answers(question) + [:no_answer]).filter_map do |answer|
         answers = answer == :no_answer ? {} : { question_id => answer_value(question, answer) }
         jump = @walker.matching_jump(jumps, answers)
         jump && answer_logic_instruction(question, answer, question_num, jump['goto'])
       end
+    end
+
+    # A number question has too many answers to list, so each of its jumps gets a line, in the
+    # order respondents follow them: the first that applies wins.
+    def number_logic_instructions(jumps, question_num)
+      lines = jumps.filter_map do |jump|
+        leaf = jump['when']
+        next unless leaf.is_a?(Hash) && NUMBER_JUMP_OPERATORS.include?(leaf['op'])
+
+        number_jump_instruction(leaf, question_num, jump['goto'])
+      end
+      return lines if lines.size < 2
+
+      ["<em>#{logic_t('logic_number_first_that_applies', question: question_num)}</em>", *lines]
+    end
+
+    def number_jump_instruction(leaf, question_num, target_id)
+      params = { question: question_num, value: number_label(leaf['value']) }
+      operator = leaf['op'] == 'absent' ? 'not_answered' : "number_#{leaf['op']}"
+      return "<em>#{logic_t("logic_if_#{operator}_end", **params)}</em>" if end_page?(target_id)
+
+      label = @section_labels[target_id]
+      label && "<em>#{logic_t("logic_if_#{operator}_go_to", **params, section: label)}</em>"
+    end
+
+    # Written as the form's language writes numbers, without a zero decimal part: 18.0 prints as
+    # 18, and 1250.5 as 1,250.5 in English and 1.250,5 in Dutch.
+    def number_label(value)
+      return if value.nil?
+
+      value = value.to_i if value.is_a?(Float) && value == value.to_i
+      ActiveSupport::NumberHelper.number_to_delimited(value, locale: @locale)
     end
 
     def jumps_using_only(page, question_id)
@@ -152,14 +188,17 @@ module BulkImportIdeas::Exporters
 
     def display_instruction(field, field_hashes)
       condition = @walker.display_condition(field[:id])
-      return unless condition.is_a?(Hash) && FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS.include?(condition['op'])
+      return unless condition.is_a?(Hash)
 
       source = @questions[condition['field']]
       question_num = field_hashes.find { |f| f[:id] == condition['field'] }&.dig(:question_number_int)
-      return unless source && question_num
+      return unless source && question_num && FormLogic::Conditions.builder_display_operator?(condition['op'], source.input_type)
 
       subject = field[:input_type] == 'page' ? 'section' : 'question'
       return "<em>#{logic_t("logic_show_#{subject}_if_#{condition['op']}", question: question_num)}</em>" if %w[present absent].include?(condition['op'])
+      if FormLogic::Conditions.number_comparison?(condition['op'], source.input_type)
+        return "<em>#{logic_t("logic_show_#{subject}_if_number_#{condition['op']}", question: question_num, value: number_label(condition['value']))}</em>"
+      end
 
       labels = Array(condition['value']).map { |value| value_label(source, value) }
       return if labels.empty? || labels.any?(&:nil?)

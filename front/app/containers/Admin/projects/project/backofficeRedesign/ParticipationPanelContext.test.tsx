@@ -17,6 +17,7 @@ const phase = (placement_type: IPhaseData['attributes']['placement_type']) => ({
 });
 
 let mockPhases: IPhaseData[] = [];
+let mockPublicationStatus = 'draft';
 
 // Like the API, no filter means timeline phases only.
 jest.mock(
@@ -34,6 +35,11 @@ jest.mock(
 );
 
 let mockInPhase = false;
+jest.mock('api/projects/useProjectById', () => () => ({
+  data: {
+    data: { attributes: { publication_status: mockPublicationStatus } },
+  },
+}));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <ParticipationPanelProvider projectId="project-1" inPhase={mockInPhase}>
@@ -44,6 +50,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 beforeEach(() => {
   window.innerWidth = COLLAPSED_MAX_WIDTH + 1;
   mockInPhase = false;
+  mockPublicationStatus = 'draft';
 });
 
 const renderPanel = () =>
@@ -85,5 +92,18 @@ it('starts collapsed in a phase, at any width', () => {
 it('starts collapsed in a window up to 1440 px wide', () => {
   mockPhases = [phase('on_timeline')];
   window.innerWidth = COLLAPSED_MAX_WIDTH;
+  expect(renderPanel().collapsed).toBe(true);
+});
+
+it('starts open in a narrow window when the project is live', () => {
+  mockPhases = [phase('on_timeline')];
+  mockPublicationStatus = 'published';
+  window.innerWidth = COLLAPSED_MAX_WIDTH;
+  expect(renderPanel().collapsed).toBe(false);
+});
+
+it('starts collapsed when a live project has no phases', () => {
+  mockPhases = [];
+  mockPublicationStatus = 'published';
   expect(renderPanel().collapsed).toBe(true);
 });

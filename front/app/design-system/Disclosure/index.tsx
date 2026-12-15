@@ -44,7 +44,15 @@ type DisclosureHeaderProps = SharedProps &
     // The summary stays while the card is expanded, e.g. a count of the
     // items the card lists.
     keepSummary?: boolean;
+    // Before the title, inside the toggle: an Icon, a number.
+    leading?: ReactNode;
+    // Next to the toggle rather than in it, such as an IconButton that opens a
+    // Menu.
+    actions?: ReactNode;
+    // Marks the card the person is working on: selected border, tinted header.
+    isHighlighted?: boolean;
     children?: ReactNode;
+    'data-cy'?: string;
   };
 
 type ButtonHeaderProps = SharedProps &
@@ -52,9 +60,12 @@ type ButtonHeaderProps = SharedProps &
     header: 'button';
     tooltip?: ReactNode;
     actionIcon: IconName;
+    // Danger colours only the icon (Figma Action card, Tone=Danger).
+    tone?: 'danger';
     onPress?: (e: PressEvent) => void;
+    'data-cy'?: string;
     isDisabled?: boolean;
-    // Looks disabled but stays focusable; the tooltip says how to enable it.
+    // Looks disabled but stays focusable, and its tooltip says how to enable it.
     disabledReason?: ReactNode;
     isPending?: boolean;
     // A narrow card shows its summary whole, beside a short title: e.g. a
@@ -117,15 +128,25 @@ const DisclosureCard = ({
   keepSummary = false,
   tooltip,
   notice,
+  leading,
+  actions,
+  isHighlighted = false,
+  'data-cy': dataCy,
   ...content
 }: DisclosureHeaderProps) => {
   const trigger = (
     <AriaButton slot="trigger" className={styles.trigger}>
+      {leading && <span className={styles.leading}>{leading}</span>}
       <HeaderContent {...content} />
       <span className={styles.iconBox}>
         <Icon name="chevron-down-16" className={styles.chevron} />
       </span>
     </AriaButton>
+  );
+  const heading = (
+    <Heading level={4} className={styles.heading}>
+      {tooltip ? <Tooltip content={tooltip}>{trigger}</Tooltip> : trigger}
+    </Heading>
   );
   return (
     <AriaDisclosure
@@ -134,10 +155,17 @@ const DisclosureCard = ({
       onExpandedChange={onExpandedChange}
       isDisabled={isDisabled}
       data-keep-summary={keepSummary || undefined}
+      data-highlighted={isHighlighted || undefined}
+      data-cy={dataCy}
     >
-      <Heading level={4} className={styles.heading}>
-        {tooltip ? <Tooltip content={tooltip}>{trigger}</Tooltip> : trigger}
-      </Heading>
+      {actions ? (
+        <div className={styles.headerRow}>
+          {heading}
+          <div className={styles.rowActions}>{actions}</div>
+        </div>
+      ) : (
+        heading
+      )}
       {notice && <div className={styles.notice}>{notice}</div>}
       <DisclosurePanel className={styles.panel}>
         <div className={styles.panelContent}>
@@ -150,6 +178,7 @@ const DisclosureCard = ({
 
 const ButtonCard = ({
   actionIcon,
+  tone,
   onPress,
   isDisabled = false,
   disabledReason,
@@ -157,6 +186,7 @@ const ButtonCard = ({
   wholeSummary = false,
   tooltip,
   notice,
+  'data-cy': dataCy,
   ...content
 }: ButtonHeaderProps) => {
   const hasReason = !!disabledReason;
@@ -166,6 +196,8 @@ const ButtonCard = ({
       isDisabled={isDisabled && !hasReason}
       aria-disabled={hasReason ? true : undefined}
       data-reason={hasReason || undefined}
+      data-tone={tone}
+      data-cy={dataCy}
       isPending={isPending}
       onPress={hasReason ? undefined : onPress}
     >
