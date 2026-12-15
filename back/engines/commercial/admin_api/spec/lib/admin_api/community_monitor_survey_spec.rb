@@ -32,6 +32,15 @@ describe AdminApi::CommunityMonitorSurvey do
       expect(described_class.new(phase.reload).to_h[:fields_last_updated_at]).to eq '2026-12-10T09:12:44Z'
     end
 
+    it 'says whether residents can answer' do
+      phase.update!(submission_enabled: false)
+      expect(survey.to_h[:accepting_submissions]).to be false
+
+      phase.update!(submission_enabled: true)
+
+      expect(described_class.new(phase.reload).to_h[:accepting_submissions]).to be true
+    end
+
     it 'gives each question with fixed attributes' do
       field = form.custom_fields.find_by(key: 'trust_in_government')
 
