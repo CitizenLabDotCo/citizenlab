@@ -45,7 +45,8 @@ const AutoTagsProperty = ({ ideaId, phaseId }: Props) => {
   const taggedIds = taggings.map((tagging) => tagging.tag_id);
   const chips = tags.filter((tag) => taggedIds.includes(tag.id));
 
-  if (!analysisId) return null;
+  // Without auto tags there is nothing to show or put on: no empty label.
+  if (!analysisId || tags.length === 0) return null;
 
   const handleRemove = (keys: Set<Key>) =>
     taggings
