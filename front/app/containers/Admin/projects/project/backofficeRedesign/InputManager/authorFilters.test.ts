@@ -1,9 +1,10 @@
 import {
+  answerOptions,
   authorParams,
   birthyearOptions,
   birthyearRangeParams,
-  enabledAuthorFilters,
   hasAuthorFilters,
+  knownAuthorFilters,
   parseBirthyearRange,
 } from './authorFilters';
 
@@ -67,13 +68,25 @@ describe('authorParams', () => {
     });
   });
 
+  it('sends "No answer" as an empty value, with the options', () => {
+    expect(
+      authorParams(FIELD_IDS, {
+        gender: ['_blank', 'female'],
+        domicile: ['_blank'],
+      })
+    ).toEqual({
+      author_custom_g: [null, 'female'],
+      author_custom_d: [null],
+    });
+  });
+
   it('leaves out a bound set to Any', () => {
     expect(
       authorParams(FIELD_IDS, { ...NO_FILTERS, birthyear: { to: 1980 } })
     ).toEqual({ author_custom_b_from: undefined, author_custom_b_to: 1980 });
   });
 
-  it('leaves out the fields the platform has not enabled', () => {
+  it('leaves out the fields that are not known', () => {
     expect(
       authorParams(
         {},
@@ -104,23 +117,51 @@ describe('hasAuthorFilters', () => {
   });
 });
 
-describe('enabledAuthorFilters', () => {
+describe('knownAuthorFilters', () => {
   const filters = {
     gender: ['female'],
     domicile: ['somewhere_else'],
     birthyear: { from: 1960 },
   };
 
-  it('keeps the filters on enabled fields', () => {
-    expect(enabledAuthorFilters(FIELD_IDS, filters)).toEqual(filters);
+  it('keeps the filters on known fields', () => {
+    expect(knownAuthorFilters(FIELD_IDS, filters)).toEqual(filters);
   });
 
-  it('drops a filter on a field that is unknown or not enabled', () => {
-    expect(enabledAuthorFilters({}, filters)).toEqual(NO_FILTERS);
-    expect(enabledAuthorFilters({ domicile: 'd' }, filters)).toEqual({
+  it('drops a filter on a field that is not known', () => {
+    expect(knownAuthorFilters({}, filters)).toEqual(NO_FILTERS);
+    expect(knownAuthorFilters({ domicile: 'd' }, filters)).toEqual({
       gender: [],
       domicile: ['somewhere_else'],
       birthyear: undefined,
     });
+  });
+});
+
+describe('answerOptions', () => {
+  it('lists the options, then "No answer", each with its count', () => {
+    expect(
+      answerOptions(
+        [
+          { key: 'female', label: 'Female' },
+          { key: 'male', label: 'Male' },
+        ],
+        { female: 15, male: 12, _blank: 4 },
+        'No answer'
+      )
+    ).toEqual([
+      { value: 'female', label: 'Female', count: 15 },
+      { value: 'male', label: 'Male', count: 12 },
+      { value: '_blank', label: 'No answer', count: 4 },
+    ]);
+  });
+
+  it('has no counts without them, as for a disabled field', () => {
+    expect(
+      answerOptions([{ key: 'female', label: 'Female' }], undefined, 'None')
+    ).toEqual([
+      { value: 'female', label: 'Female', count: undefined },
+      { value: '_blank', label: 'None', count: undefined },
+    ]);
   });
 });

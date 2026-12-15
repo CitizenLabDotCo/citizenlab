@@ -1,5 +1,14 @@
 import { IdeaAuthorParameters } from 'api/ideas/types';
 
+import { Option } from './OptionList';
+
+/**
+ * "No answer" for Gender or Place of residence: in the URL (e.g.
+ * `gender=_blank,female`), in the selected options and as the counts' key.
+ * The API reads it as an empty value, `author_custom_<id>[]=`.
+ */
+export const NO_ANSWER = '_blank';
+
 // "From 1960 to 1980": a missing bound is "Any".
 export interface BirthyearRange {
   from?: number;
@@ -12,7 +21,10 @@ export interface AuthorFilters {
   birthyear?: BirthyearRange;
 }
 
-/** The ids of the enabled gender, domicile and birthyear registration fields. */
+/**
+ * The ids of the gender, domicile and birthyear registration fields, enabled
+ * or not, when the user can see them.
+ */
 export interface AuthorFieldIds {
   gender?: string;
   domicile?: string;
@@ -46,6 +58,23 @@ export const birthyearOptions = (now = new Date()) => {
   return Array.from({ length: thisYear - 1899 }, (_, i) => thisYear - i);
 };
 
+/**
+ * A field's options, each with its count of inputs, then "No answer": the
+ * inputs whose author left the field empty.
+ */
+export const answerOptions = (
+  options: { key: string; label: string }[],
+  counts: Record<string, number> | undefined,
+  noAnswerLabel: string
+): Option[] => [
+  ...options.map(({ key, label }) => ({
+    value: key,
+    label,
+    count: counts?.[key],
+  })),
+  { value: NO_ANSWER, label: noAnswerLabel, count: counts?.[NO_ANSWER] },
+];
+
 /** Whether the URL filters on any of the author's registration answers. */
 export const hasAuthorFilters = ({
   gender,
@@ -54,10 +83,10 @@ export const hasAuthorFilters = ({
 }: AuthorFilters) => gender.length > 0 || domicile.length > 0 || !!birthyear;
 
 /**
- * Only the filters on fields the platform has enabled: one on an unknown or
- * disabled field is not applied, so it counts as no filter anywhere.
+ * Only the filters on known fields: one on a field that is not (yet) known is
+ * not applied, so it counts as no filter anywhere.
  */
-export const enabledAuthorFilters = (
+export const knownAuthorFilters = (
   fieldIds: AuthorFieldIds,
   { gender, domicile, birthyear }: AuthorFilters
 ): AuthorFilters => ({
@@ -66,9 +95,14 @@ export const enabledAuthorFilters = (
   birthyear: fieldIds.birthyear ? birthyear : undefined,
 });
 
+// The API's value for each answer: null (sent as an empty value) for "No
+// answer", OR-combined with the options.
+const answerValues = (answers: string[]) =>
+  answers.map((answer) => (answer === NO_ANSWER ? null : answer));
+
 /**
  * The API params of the filters on the author's registration answers. A field
- * the platform has not enabled is left out, even if the URL names it.
+ * that is not known is left out, even if the URL names it.
  */
 export const authorParams = (
   fieldIds: AuthorFieldIds,
@@ -77,10 +111,10 @@ export const authorParams = (
   const params: IdeaAuthorParameters = {};
 
   if (fieldIds.gender && gender.length > 0) {
-    params[`author_custom_${fieldIds.gender}`] = gender;
+    params[`author_custom_${fieldIds.gender}`] = answerValues(gender);
   }
   if (fieldIds.domicile && domicile.length > 0) {
-    params[`author_custom_${fieldIds.domicile}`] = domicile;
+    params[`author_custom_${fieldIds.domicile}`] = answerValues(domicile);
   }
   if (fieldIds.birthyear && birthyear) {
     params[`author_custom_${fieldIds.birthyear}_from`] = birthyear.from;

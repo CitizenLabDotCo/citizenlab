@@ -15,7 +15,7 @@ import {
   AuthorFilters,
   authorParams,
   birthyearRangeParams,
-  enabledAuthorFilters,
+  knownAuthorFilters,
   hasAuthorFilters,
   parseBirthyearRange,
 } from './authorFilters';
@@ -155,7 +155,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         search.reactions_below
       ),
       comments: parseCountFilter(search.comments_above, search.comments_below),
-      ...enabledAuthorFilters(
+      ...knownAuthorFilters(
         { gender: genderId, domicile: domicileId, birthyear: birthyearId },
         authorFiltersInUrl
       ),

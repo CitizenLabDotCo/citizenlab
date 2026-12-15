@@ -8,7 +8,8 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { usePermission } from 'utils/permissions';
 
-import { AuthorFilters } from '../authorFilters';
+import surveyMessages from '../../SurveyResponseManager/messages';
+import { answerOptions, AuthorFilters } from '../authorFilters';
 import messages from '../messages';
 import { Option } from '../OptionList';
 import useAuthorFields from '../useAuthorFields';
@@ -27,8 +28,8 @@ interface Props {
 }
 
 // Gender, Place of residence and Year of birth: the author's answers to the
-// registration fields the platform has enabled. Only for the project's
-// moderators, the only ones the API filters for.
+// registration fields, enabled or not (see useAuthorFields). Only for the
+// project's moderators, the only ones the API filters for.
 const useAuthorCategories = ({
   projectId,
   filters,
@@ -52,11 +53,14 @@ const useAuthorCategories = ({
     fieldId: string,
     fieldOptions: typeof genderOptions
   ): Option[] =>
-    (fieldOptions?.data ?? []).map((option) => ({
-      value: option.attributes.key,
-      label: localize(option.attributes.title_multiloc),
-      count: counts?.[fieldId]?.[option.attributes.key],
-    }));
+    answerOptions(
+      (fieldOptions?.data ?? []).map((option) => ({
+        key: option.attributes.key,
+        label: localize(option.attributes.title_multiloc),
+      })),
+      counts?.[fieldId],
+      formatMessage(surveyMessages.noAnswer)
+    );
 
   const categories: FilterCategory[] = [];
 
