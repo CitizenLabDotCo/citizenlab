@@ -9644,6 +9644,11 @@
     "verified_at": "2026-12-15T10:19:10.626613Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatches": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:20:32.129433Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noTermsTitle3": {
     "state": "verified",
     "verified_at": "2026-12-15T12:33:12.503033Z",
