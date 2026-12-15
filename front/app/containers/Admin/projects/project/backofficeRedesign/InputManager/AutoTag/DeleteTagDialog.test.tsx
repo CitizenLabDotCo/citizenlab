@@ -7,13 +7,18 @@ import DeleteTagDialog from './DeleteTagDialog';
 const tag = { id: 'tag-1', name: 'Mobility' };
 
 describe('DeleteTagDialog', () => {
-  it('deletes the tag once the delete is confirmed', async () => {
+  it('deletes the tag once the delete is confirmed, and stays open until it is gone', async () => {
     const user = userEvent.setup();
     const onConfirm = jest.fn();
     const onClose = jest.fn();
 
     render(
-      <DeleteTagDialog tag={tag} onClose={onClose} onConfirm={onConfirm} />
+      <DeleteTagDialog
+        tag={tag}
+        isPending={false}
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />
     );
 
     expect(screen.getByRole('alertdialog')).toHaveTextContent('Mobility');
@@ -24,8 +29,24 @@ describe('DeleteTagDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Delete tag' }));
 
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    expect(onConfirm).toHaveBeenCalledWith(tag);
-    expect(onClose).toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+  });
+
+  it('shows the delete as pending while it runs', () => {
+    render(
+      <DeleteTagDialog
+        tag={tag}
+        isPending
+        onClose={jest.fn()}
+        onConfirm={jest.fn()}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Delete tag' })).toHaveAttribute(
+      'data-pending',
+      'true'
+    );
   });
 
   it('keeps the tag when the delete is cancelled', async () => {
@@ -34,7 +55,12 @@ describe('DeleteTagDialog', () => {
     const onClose = jest.fn();
 
     render(
-      <DeleteTagDialog tag={tag} onClose={onClose} onConfirm={onConfirm} />
+      <DeleteTagDialog
+        tag={tag}
+        isPending={false}
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />
     );
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -45,7 +71,12 @@ describe('DeleteTagDialog', () => {
 
   it('stays closed without a tag', () => {
     render(
-      <DeleteTagDialog tag={null} onClose={jest.fn()} onConfirm={jest.fn()} />
+      <DeleteTagDialog
+        tag={null}
+        isPending={false}
+        onClose={jest.fn()}
+        onConfirm={jest.fn()}
+      />
     );
 
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();

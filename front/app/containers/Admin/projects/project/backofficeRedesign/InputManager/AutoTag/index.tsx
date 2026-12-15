@@ -115,9 +115,11 @@ const AutoTag = ({
   const task = latestAutoTagging(backgroundTasks.data);
   const isRunning = !!task && isActive(task);
 
-  const { mutate: deleteTopic } = useDeleteInputTopic();
+  const { mutate: deleteTopic, isPending: isDeletingTopic } =
+    useDeleteInputTopic();
   const { mutateAsync: updateTopic } = useUpdateInputTopic();
-  const { mutate: deleteAutoTag } = useDeleteAutoTag();
+  const { mutate: deleteAutoTag, isPending: isDeletingAutoTag } =
+    useDeleteAutoTag();
   const invalidateAutoTags = useInvalidateAutoTags();
   // Focus goes back here when the status of an "Add inputs" goes.
   const tagListRef = useRef<HTMLDivElement>(null);
@@ -128,25 +130,44 @@ const AutoTag = ({
     container: tagListRef,
   });
 
-  // The list can't stay filtered by a tag that is gone.
+  // The dialog stays open until the tag is gone, as on the project's tag
+  // settings. Then the list can't stay filtered by it.
   const deleteTag = ({
     id,
     isAutoTag,
   }: TagToDelete & { isAutoTag: boolean }) => {
     if (isAutoTag) {
-      if (filters.autoTags.includes(id)) {
-        setFilters({
-          autoTags: filters.autoTags.filter((tagId) => tagId !== id),
-        });
-      }
-      if (analysisId) deleteAutoTag({ analysisId, id });
+      if (!analysisId) return;
+
+      deleteAutoTag(
+        { analysisId, id },
+        {
+          onSuccess: () => {
+            if (filters.autoTags.includes(id)) {
+              setFilters({
+                autoTags: filters.autoTags.filter((tagId) => tagId !== id),
+              });
+            }
+            setTagToDelete(null);
+          },
+        }
+      );
       return;
     }
 
-    if (filters.topics.includes(id)) {
-      setFilters({ topics: filters.topics.filter((tagId) => tagId !== id) });
-    }
-    deleteTopic({ projectId, id });
+    deleteTopic(
+      { projectId, id },
+      {
+        onSuccess: () => {
+          if (filters.topics.includes(id)) {
+            setFilters({
+              topics: filters.topics.filter((tagId) => tagId !== id),
+            });
+          }
+          setTagToDelete(null);
+        },
+      }
+    );
   };
 
   // A run fills the auto tags as it goes, polled by the background tasks.
@@ -264,6 +285,7 @@ const AutoTag = ({
       />
       <DeleteTagDialog
         tag={tagToDelete}
+        isPending={isDeletingTopic || isDeletingAutoTag}
         onClose={() => setTagToDelete(null)}
         onConfirm={() => {
           if (tagToDelete) deleteTag(tagToDelete);

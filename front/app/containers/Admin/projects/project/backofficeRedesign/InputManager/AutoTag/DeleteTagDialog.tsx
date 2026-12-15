@@ -14,12 +14,13 @@ export interface TagToDelete {
 interface Props {
   // The tag whose delete waits for confirmation; none closes the dialog.
   tag: TagToDelete | null;
+  isPending: boolean;
   onClose: () => void;
-  onConfirm: (tag: TagToDelete) => void;
+  // The dialog stays open until the caller closes it, once the tag is gone.
+  onConfirm: () => void;
 }
 
-// A tag is deleted once confirmed, as on the project's tag screens: no undo.
-const DeleteTagDialog = ({ tag, onClose, onConfirm }: Props) => {
+const DeleteTagDialog = ({ tag, isPending, onClose, onConfirm }: Props) => {
   const { formatMessage } = useIntl();
 
   return (
@@ -30,10 +31,8 @@ const DeleteTagDialog = ({ tag, onClose, onConfirm }: Props) => {
       }}
       title={formatMessage(messages.deleteTag)}
       confirmLabel={formatMessage(messages.deleteTag)}
-      onConfirm={() => {
-        if (tag) onConfirm(tag);
-        onClose();
-      }}
+      isPending={isPending}
+      onConfirm={onConfirm}
     >
       {tag && formatMessage(messages.deleteTagExplanation, { tag: tag.name })}
     </AlertDialog>
