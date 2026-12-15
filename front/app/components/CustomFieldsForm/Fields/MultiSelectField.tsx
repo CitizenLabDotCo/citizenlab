@@ -75,6 +75,7 @@ const MultiSelectField = ({
           type="text"
           placeholder={formatMessage(messages.typeYourAnswer)}
           disabled={disabled}
+          scrollErrorIntoView={scrollErrorIntoView}
         />
       )}
     </>

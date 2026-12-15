@@ -621,10 +621,12 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
       );
 
       await user.click(await screen.findByLabelText('Option other'));
+      jest.mocked(Element.prototype.scrollIntoView).mockClear();
       await user.click(await screen.findByRole('textbox'));
       await user.tab();
       await screen.findByTestId('error-message');
-      jest.mocked(Element.prototype.scrollIntoView).mockClear();
+      // An error shown when leaving the box doesn't move the page.
+      expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
 
       await user.click(screen.getByRole('button', { name: /next/i }));
 
@@ -651,9 +653,7 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
     await waitFor(() => expectScrolledToError());
   });
 
-  // Every new error scrolls itself into view, in page order, so without the
-  // page's own scroll the last one would win.
-  it('ends on the first invalid question when several fail', async () => {
+  it('goes only to the first invalid question when several fail', async () => {
     const user = userEvent.setup();
     mockCustomFieldsQuery = {
       data: [
@@ -686,6 +686,7 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
     );
     await user.click((await screen.findAllByRole('checkbox'))[0]);
     jest.mocked(Element.prototype.scrollIntoView).mockClear();
+    jest.mocked(Element.prototype.scrollTo).mockClear();
 
     await user.click(screen.getByRole('button', { name: /next/i }));
 
@@ -695,12 +696,14 @@ describe('SurveyForm — scrolling to an invalid answer', () => {
     const firstError = document.querySelector(
       '[data-question-id="q1"] [data-testid="error-message"]'
     );
-    await waitFor(() => {
-      const lastScrolled = jest
-        .mocked(Element.prototype.scrollIntoView)
-        .mock.contexts.at(-1);
-      expect(lastScrolled).toBe(firstError);
-    });
+    await waitFor(() =>
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+    );
+    // Neither the errors nor a scroll to the top compete with it.
+    jest
+      .mocked(Element.prototype.scrollIntoView)
+      .mock.contexts.forEach((element) => expect(element).toBe(firstError));
+    expect(Element.prototype.scrollTo).not.toHaveBeenCalled();
   });
 
   // The rating field renders a hidden input before its slider.

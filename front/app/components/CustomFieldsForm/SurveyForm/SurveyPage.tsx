@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useMemo, useState } from 'react';
 
 import { Box, useBreakpoint } from '@citizenlab/cl2-component-library';
-import { FieldErrors, FormProvider } from 'react-hook-form';
+import { FormProvider } from 'react-hook-form';
 import styled from 'styled-components';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
@@ -31,9 +31,11 @@ import PageEsriDivider from '../Map/PageEsriDivider';
 import PageEsriMap from '../Map/PageEsriMap';
 import useEsriMapPage from '../Map/useEsriMapPage';
 import messages from '../messages';
+import goToQuestion from '../Page/goToQuestion';
 import PageFooter from '../Page/PageFooter';
 import PageTitle from '../Page/PageTitle';
 import { FormValues } from '../Page/types';
+import useGoToFirstError from '../Page/useGoToFirstError';
 import usePageForm from '../Page/usePageForm';
 import PostParticipationBox from '../PostParticipationBox';
 import {
@@ -55,45 +57,6 @@ import SubmitConfirmation from './SubmitConfirmation';
 const StyledForm = styled.form`
   height: 100%;
 `;
-
-type QuestionTarget = {
-  questionId: string;
-  // The name of the control to focus, when it isn't the question's first one.
-  controlName?: string;
-};
-
-// Hidden and disabled inputs can't take focus. The rating field renders a
-// hidden input before its slider, and options past a selection limit are
-// disabled.
-const FOCUSABLE =
-  'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]):not(:disabled)';
-// Some questions have only a button as their control, like the date picker.
-// Elsewhere a button is secondary, like the one that enlarges an image
-// option, so it is only used when the question has no other control.
-const FALLBACK_FOCUSABLE = 'button:not(:disabled)';
-
-// Takes the respondent to a question: focuses its control and scrolls its
-// error into view, or the question itself when it shows no error. The
-// question can be taller than the screen, so the error is the better target.
-const goToQuestion = ({ questionId, controlName }: QuestionTarget) => {
-  const questionEl = document.querySelector(
-    `[data-question-id="${questionId}"]`
-  );
-  if (!questionEl) return;
-
-  const control =
-    (controlName &&
-      questionEl.querySelector<HTMLElement>(`[name="${controlName}"]`)) ||
-    questionEl.querySelector<HTMLElement>(FOCUSABLE) ||
-    questionEl.querySelector<HTMLElement>(FALLBACK_FOCUSABLE);
-  control?.focus({ preventScroll: true });
-
-  const errorEl = questionEl.querySelector('[data-testid="error-message"]');
-  (errorEl ?? questionEl).scrollIntoView({
-    behavior: 'smooth',
-    block: 'center',
-  });
-};
 
 type SurveyPage = {
   page: IFlatCustomField;
@@ -171,7 +134,7 @@ const SurveyPage = ({
     pageQuestions,
     defaultValues,
     // Its focus would scroll the page to the first field that takes focus,
-    // away from the first error, which goToQuestion handles.
+    // away from the first error, which goToFirstError handles.
     shouldFocusError: false,
     getVisibleQuestions: visibleQuestionsFor,
   });
@@ -325,6 +288,8 @@ const SurveyPage = ({
       // otherwise we rely on the field validation errors
       setShowFormFeedback(true);
       handleHookFormSubmissionError(error, methods.setError);
+      // The feedback is at the top of the page.
+      pageRef.current?.scrollTo(0, 0);
     }
   };
 
@@ -342,44 +307,13 @@ const SurveyPage = ({
     userIsEditing: false,
   });
 
-  // Next scrolls the page to the top, so an error further down (e.g. below a
-  // long image grid) would stay out of sight without this. The errors aren't
-  // rendered yet when the submit fails, so the scroll waits for the render
-  // that shows them.
-  const [invalidTarget, setInvalidTarget] = useState<QuestionTarget>();
-
-  const handleInvalidSubmit = (errors: FieldErrors<FormValues>) => {
-    // Select questions also validate the text of their 'Other' option.
-    const firstInvalid = visibleQuestions.find(
-      (q) => q.key in errors || `${q.key}_other` in errors
-    );
-    if (!firstInvalid) return;
-
-    setInvalidTarget({
-      questionId: firstInvalid.id,
-      // When only the 'Other' text is wrong, that box is what needs filling.
-      controlName:
-        firstInvalid.key in errors ? undefined : `${firstInvalid.key}_other`,
-    });
-  };
-
-  // Each new error scrolls itself into view when it mounts, and the last one
-  // would win. Waiting a frame puts this scroll after all of them, so the page
-  // ends on the first invalid question. Effects alone aren't enough: in
-  // development, Strict Mode runs the errors' effects again after this one.
-  useEffect(() => {
-    if (!invalidTarget) return;
-    const frame = requestAnimationFrame(() => goToQuestion(invalidTarget));
-    return () => cancelAnimationFrame(frame);
-  }, [invalidTarget]);
+  const goToFirstError = useGoToFirstError(visibleQuestions);
 
   const handleNextAndSubmit = () => {
-    pageRef.current?.scrollTo(0, 0);
-    methods.handleSubmit((e) => onFormSubmit(e), handleInvalidSubmit)();
+    methods.handleSubmit((e) => onFormSubmit(e), goToFirstError)();
   };
 
   const handleEnterKeySubmit = () => {
-    pageRef.current?.scrollTo(0, 0);
     if (showSubmitConfirmation) setShowSubmitConfirmation(false);
     methods.handleSubmit((formValues) => {
       if (
@@ -390,7 +324,7 @@ const SurveyPage = ({
         return;
       }
       return onFormSubmit(formValues);
-    }, handleInvalidSubmit)();
+    }, goToFirstError)();
   };
 
   const handleContinueEditing = () => {
@@ -426,7 +360,6 @@ const SurveyPage = ({
   };
 
   const handlePrevious = () => {
-    pageRef.current?.scrollTo(0, 0);
     setShowSubmitConfirmation(false);
     // Persist whatever the user has entered on this page so it survives the
     // remount that the page transition triggers.
@@ -504,6 +437,7 @@ const SurveyPage = ({
                         ideaId={ideaId}
                         phase={phase}
                         participationMethod={participationMethod}
+                        scrollErrorIntoView={false}
                       />
                       <ScreenReaderOnly role="status" aria-live="polite">
                         {visibilityAnnouncement}
