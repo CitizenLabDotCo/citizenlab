@@ -12944,6 +12944,11 @@
     "verified_at": "2026-12-09T14:08:22.550210Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesPdfDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:32:19.489412Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.insights.exportAllResponsesXlsx": {
     "state": "verified",
     "verified_at": "2026-12-09T14:08:22.550210Z",
@@ -12952,6 +12957,11 @@
   "app.containers.Admin.projects.project.insights.exportAllResponsesXlsxDescription": {
     "state": "verified",
     "verified_at": "2026-12-09T14:08:22.550210Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesXlsxDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:32:19.489412Z",
     "verified_by": "Jelena"
   },
   "app.containers.Admin.projects.project.insights.exportButton": {
