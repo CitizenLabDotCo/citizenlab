@@ -9319,6 +9319,11 @@
     "verified_at": "2026-10-28T14:54:05.807062Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOne": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:15:34.120566Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addTag": {
     "state": "verified",
     "verified_at": "2026-11-17T10:36:16.989707Z",
@@ -9619,6 +9624,21 @@
     "verified_at": "2026-12-15T10:01:21.126986Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.offlineParticipants": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:15:34.120566Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.offlineVotesHelp": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:15:34.120566Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.offlineVotesSaveError": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:15:34.120566Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.onlineColumn": {
     "state": "verified",
     "verified_at": "2026-12-15T10:01:21.126986Z",
@@ -9689,6 +9709,11 @@
     "verified_at": "2026-11-17T10:36:16.989707Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.removeOne": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:15:34.120566Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.removeTag": {
     "state": "verified",
     "verified_at": "2026-11-17T10:36:16.989707Z",
@@ -9717,6 +9742,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.save": {
     "state": "verified",
     "verified_at": "2026-12-15T12:34:54.484757Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.saveOfflineVotes": {
+    "state": "verified",
+    "verified_at": "2026-12-15T13:15:34.120566Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.searchInputs": {
