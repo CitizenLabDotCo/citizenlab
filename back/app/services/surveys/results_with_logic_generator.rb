@@ -20,6 +20,12 @@ module Surveys
       result
     end
 
+    def visit_number(field)
+      result = super
+      result[:logic] = number_logic(field)
+      result
+    end
+
     private
 
     def core_field_attributes(field, response_count: nil)
@@ -56,6 +62,17 @@ module Surveys
       option_logic.present? ? { answer: option_logic } : {}
     end
 
+    # A number question has no answers to list, so each of its jumps is listed with the condition
+    # it checks, keyed by its position in the page's rules.
+    def number_logic(field)
+      rules = question_jumps(field).each_with_index.to_h do |jump, index|
+        rule = { id: "#{field.id}_rule_#{index}", nextPageId: jump['goto'], op: jump['when']['op'] }
+        rule[:value] = jump['when']['value'] if jump['when'].key?('value')
+        [index.to_s, rule]
+      end
+      rules.present? ? { answer: rules } : {}
+    end
+
     def question_jumps(field)
       Array(logic_walker.page_of(field.id)&.jumps).select do |jump|
         FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields] == [field.id]
@@ -76,10 +93,12 @@ module Surveys
 
     # Replace logicNextPageId with logicNextPageNumber & add number used by FE in logic tooltip
     # Add hidden flag to results based on logic ids supplied for filtering
+    # Mark the questions and pages that only some respondents were shown
     def add_logic_to_results(results, logic_ids)
       results_to_hide = []
       results = results.deep_dup.map do |result|
         field_id = result[:customFieldId]
+        result[:shownForSomeAnswers] = true if logic_walker.display_condition(field_id)
         if supports_page_logic? result[:inputType]
           # Transform page logic
           logic_next_page_id = result[:logic][:nextPageId]
@@ -136,7 +155,7 @@ module Surveys
     end
 
     def supports_question_logic?(input_type)
-      %w[select multiselect linear_scale multiselect_image rating].include? input_type
+      %w[select multiselect linear_scale multiselect_image rating sentiment_linear_scale number].include? input_type
     end
 
     def supports_page_logic?(input_type)

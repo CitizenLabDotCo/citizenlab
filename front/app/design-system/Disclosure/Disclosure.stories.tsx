@@ -1,7 +1,9 @@
 import React, { ReactNode } from 'react';
 
 import Badge from '../Badge';
+import Icon from '../Icon';
 import IconButton from '../IconButton';
+import Menu, { MenuItem, MenuTrigger } from '../Menu';
 import ReviewStatus from '../ReviewStatus';
 
 import Disclosure from '.';
@@ -70,10 +72,22 @@ export const HeaderButton: Story = {
       />
       <Disclosure
         header="button"
+        title="Use a previous survey"
+        actionIcon="chevron-right-16"
+        disabledReason="Delete the questions to use a previous survey"
+      />
+      <Disclosure
+        header="button"
         title="Idea tags"
         actionIcon="chevron-right-16"
         status={<ReviewStatus status="reviewed" />}
         summary={<Badge tone="selected">4 tags</Badge>}
+      />
+      <Disclosure
+        header="button"
+        title="Delete survey results"
+        actionIcon="trash-2-16"
+        tone="danger"
       />
     </Column>
   ),
@@ -94,6 +108,26 @@ export const HeaderStatic: Story = {
       >
         <Body />
       </Disclosure>
+    </Column>
+  ),
+};
+
+// A description under the title, as in Import paper form.
+export const WithDescription: Story = {
+  render: () => (
+    <Column>
+      <Disclosure
+        header="static"
+        title="Paper forms"
+        description="Ideas collected on paper"
+        actions={<IconButton icon="upload-16" aria-label="Import scans" />}
+      />
+      <Disclosure
+        header="static"
+        title="Spreadsheet"
+        description="Ideas collected in another tool or on paper"
+        actions={<IconButton icon="upload-16" aria-label="Import file" />}
+      />
     </Column>
   ),
 };
@@ -129,4 +163,65 @@ export const Slots: Story = {
       </Disclosure>
     </Column>
   ),
+};
+
+export const HeaderMenu: Story = {
+  render: () => (
+    <Disclosure
+      header="menu"
+      title="Sorting"
+      tooltip="The order ideas are shown in by default."
+      status={<ReviewStatus status="toReview" />}
+      summary={<Badge>Trending</Badge>}
+      menu={
+        <Menu
+          aria-label="Sorting"
+          selectionMode="single"
+          selectedKeys={new Set(['trending'])}
+        >
+          <MenuItem id="trending">Trending</MenuItem>
+          <MenuItem id="new">Most recent</MenuItem>
+          <MenuItem id="popular">Most reactions</MenuItem>
+        </Menu>
+      }
+    />
+  ),
+};
+
+// A leading icon or number, actions next to the toggle, and a highlighted card.
+export const LeadingAndActions: Story = {
+  render: () => {
+    const actions = (
+      <MenuTrigger>
+        <IconButton icon="more-horizontal-16" aria-label="Rule actions" />
+        <Menu aria-label="Rule actions">
+          <MenuItem id="up">Move up</MenuItem>
+          <MenuItem id="delete" variant="danger">
+            Delete
+          </MenuItem>
+        </Menu>
+      </MenuTrigger>
+    );
+    return (
+      <Column>
+        <Disclosure
+          title="Go to Page 3: Your neighbourhood"
+          description="If Do you live here? is Yes"
+          leading={<Icon name="arrow-right-16" />}
+          actions={actions}
+        >
+          <Body />
+        </Disclosure>
+        <Disclosure
+          title="Go to Ending"
+          description="If Do you live here? is not answered"
+          leading={<Icon name="arrow-right-16" />}
+          actions={actions}
+          isHighlighted
+        >
+          <Body />
+        </Disclosure>
+      </Column>
+    );
+  },
 };

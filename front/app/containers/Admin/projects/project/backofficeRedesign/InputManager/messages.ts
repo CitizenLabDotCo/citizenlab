@@ -1,6 +1,22 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  contentWarnings: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.contentWarnings',
+    defaultMessage: 'Content warnings',
+  },
+  inputDisplay: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.inputDisplay',
+    defaultMessage: 'Input view',
+  },
+  listDisplay: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.listDisplay',
+    defaultMessage: 'List',
+  },
+  mapDisplay: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.mapDisplay',
+    defaultMessage: 'Map',
+  },
   removeOne: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.removeOne',
     defaultMessage: 'Remove one',
@@ -49,6 +65,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOfflineVotes',
     defaultMessage: 'Add offline votes',
   },
+  addOfflinePicks: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOfflinePicks',
+    defaultMessage: 'Add offline picks',
+  },
   exportParticipationData: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.exportParticipationData',
     defaultMessage: 'Export participation data.',
@@ -86,30 +106,56 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.repliedMark',
     defaultMessage: 'Replied',
   },
+  orderByTerm: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.orderByTerm',
+    defaultMessage: `{inputTerm, select,
+      idea {Order by idea}
+      option {Order by option}
+      project {Order by project}
+      question {Order by question}
+      issue {Order by issue}
+      contribution {Order by contribution}
+      proposal {Order by proposal}
+      initiative {Order by initiative}
+      petition {Order by petition}
+      comment {Order by comment}
+      response {Order by response}
+      suggestion {Order by suggestion}
+      topic {Order by topic}
+      post {Order by post}
+      story {Order by story}
+      observation {Order by observation}
+      other {Order by input}
+    }`,
+  },
+  orderByColumn: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.orderByColumn',
+    defaultMessage: 'Order by {column}',
+  },
   addColumns: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.addColumns',
     defaultMessage: 'Add columns',
   },
-  selectAllOnPage: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.selectAllOnPage3',
+  noTermsTitle: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noTermsTitle3',
     defaultMessage: `{inputTerm, select,
-      idea {Select all ideas on this page}
-      option {Select all options on this page}
-      project {Select all projects on this page}
-      question {Select all questions on this page}
-      issue {Select all issues on this page}
-      contribution {Select all contributions on this page}
-      proposal {Select all proposals on this page}
-      initiative {Select all initiatives on this page}
-      petition {Select all petitions on this page}
-      comment {Select all comments on this page}
-      response {Select all responses on this page}
-      suggestion {Select all suggestions on this page}
-      topic {Select all topics on this page}
-      post {Select all posts on this page}
-      story {Select all stories on this page}
-      observation {Select all observations on this page}
-      other {Select all inputs on this page}
+      idea {Ideas will appear here}
+      option {Options will appear here}
+      project {Projects will appear here}
+      question {Questions will appear here}
+      issue {Issues will appear here}
+      contribution {Contributions will appear here}
+      proposal {Proposals will appear here}
+      initiative {Initiatives will appear here}
+      petition {Petitions will appear here}
+      comment {Comments will appear here}
+      response {Responses will appear here}
+      suggestion {Suggestions will appear here}
+      topic {Topics will appear here}
+      post {Posts will appear here}
+      story {Stories will appear here}
+      observation {Observations will appear here}
+      other {Inputs will appear here}
     }`,
   },
   selectTerm: {
@@ -241,6 +287,10 @@ export default defineMessages({
       other {Select all {count, plural, one {# input} other {# inputs}}}
     }`,
   },
+  selectingAll: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.selectingAll',
+    defaultMessage: 'Selecting all…',
+  },
   selectAllFailed: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.selectAllFailed',
     defaultMessage: 'Could not select them all. Please try again.',
@@ -252,6 +302,412 @@ export default defineMessages({
   batchDeleteFailed: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeleteFailed',
     defaultMessage: 'Could not delete {failed} of {total}. Please try again.',
+  },
+  batchUpdating: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUpdating',
+    defaultMessage: `{inputTerm, select,
+      idea {Updating {count, plural, one {# idea} other {# ideas}}…}
+      option {Updating {count, plural, one {# option} other {# options}}…}
+      project {Updating {count, plural, one {# project} other {# projects}}…}
+      question {Updating {count, plural, one {# question} other {# questions}}…}
+      issue {Updating {count, plural, one {# issue} other {# issues}}…}
+      contribution {Updating {count, plural, one {# contribution} other {# contributions}}…}
+      proposal {Updating {count, plural, one {# proposal} other {# proposals}}…}
+      initiative {Updating {count, plural, one {# initiative} other {# initiatives}}…}
+      petition {Updating {count, plural, one {# petition} other {# petitions}}…}
+      comment {Updating {count, plural, one {# comment} other {# comments}}…}
+      response {Updating {count, plural, one {# response} other {# responses}}…}
+      suggestion {Updating {count, plural, one {# suggestion} other {# suggestions}}…}
+      topic {Updating {count, plural, one {# topic} other {# topics}}…}
+      post {Updating {count, plural, one {# post} other {# posts}}…}
+      story {Updating {count, plural, one {# story} other {# stories}}…}
+      observation {Updating {count, plural, one {# observation} other {# observations}}…}
+      statement {Updating {count, plural, one {# statement} other {# statements}}…}
+      other {Updating {count, plural, one {# input} other {# inputs}}…}
+    }`,
+  },
+  batchStatusDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchStatusDone',
+    defaultMessage: `{inputTerm, select,
+      idea {{count, plural, one {# idea} other {# ideas}} marked as {status}}
+      option {{count, plural, one {# option} other {# options}} marked as {status}}
+      project {{count, plural, one {# project} other {# projects}} marked as {status}}
+      question {{count, plural, one {# question} other {# questions}} marked as {status}}
+      issue {{count, plural, one {# issue} other {# issues}} marked as {status}}
+      contribution {{count, plural, one {# contribution} other {# contributions}} marked as {status}}
+      proposal {{count, plural, one {# proposal} other {# proposals}} marked as {status}}
+      initiative {{count, plural, one {# initiative} other {# initiatives}} marked as {status}}
+      petition {{count, plural, one {# petition} other {# petitions}} marked as {status}}
+      comment {{count, plural, one {# comment} other {# comments}} marked as {status}}
+      response {{count, plural, one {# response} other {# responses}} marked as {status}}
+      suggestion {{count, plural, one {# suggestion} other {# suggestions}} marked as {status}}
+      topic {{count, plural, one {# topic} other {# topics}} marked as {status}}
+      post {{count, plural, one {# post} other {# posts}} marked as {status}}
+      story {{count, plural, one {# story} other {# stories}} marked as {status}}
+      observation {{count, plural, one {# observation} other {# observations}} marked as {status}}
+      statement {{count, plural, one {# statement} other {# statements}} marked as {status}}
+      other {{count, plural, one {# input} other {# inputs}} marked as {status}}
+    }`,
+  },
+  batchAssigning: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssigning',
+    defaultMessage: `{inputTerm, select,
+      idea {Assigning {count, plural, one {# idea} other {# ideas}}…}
+      option {Assigning {count, plural, one {# option} other {# options}}…}
+      project {Assigning {count, plural, one {# project} other {# projects}}…}
+      question {Assigning {count, plural, one {# question} other {# questions}}…}
+      issue {Assigning {count, plural, one {# issue} other {# issues}}…}
+      contribution {Assigning {count, plural, one {# contribution} other {# contributions}}…}
+      proposal {Assigning {count, plural, one {# proposal} other {# proposals}}…}
+      initiative {Assigning {count, plural, one {# initiative} other {# initiatives}}…}
+      petition {Assigning {count, plural, one {# petition} other {# petitions}}…}
+      comment {Assigning {count, plural, one {# comment} other {# comments}}…}
+      response {Assigning {count, plural, one {# response} other {# responses}}…}
+      suggestion {Assigning {count, plural, one {# suggestion} other {# suggestions}}…}
+      topic {Assigning {count, plural, one {# topic} other {# topics}}…}
+      post {Assigning {count, plural, one {# post} other {# posts}}…}
+      story {Assigning {count, plural, one {# story} other {# stories}}…}
+      observation {Assigning {count, plural, one {# observation} other {# observations}}…}
+      statement {Assigning {count, plural, one {# statement} other {# statements}}…}
+      other {Assigning {count, plural, one {# input} other {# inputs}}…}
+    }`,
+  },
+  batchAssignedDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssignedDone',
+    defaultMessage: `{inputTerm, select,
+      idea {{count, plural, one {# idea} other {# ideas}} assigned to {assignee}}
+      option {{count, plural, one {# option} other {# options}} assigned to {assignee}}
+      project {{count, plural, one {# project} other {# projects}} assigned to {assignee}}
+      question {{count, plural, one {# question} other {# questions}} assigned to {assignee}}
+      issue {{count, plural, one {# issue} other {# issues}} assigned to {assignee}}
+      contribution {{count, plural, one {# contribution} other {# contributions}} assigned to {assignee}}
+      proposal {{count, plural, one {# proposal} other {# proposals}} assigned to {assignee}}
+      initiative {{count, plural, one {# initiative} other {# initiatives}} assigned to {assignee}}
+      petition {{count, plural, one {# petition} other {# petitions}} assigned to {assignee}}
+      comment {{count, plural, one {# comment} other {# comments}} assigned to {assignee}}
+      response {{count, plural, one {# response} other {# responses}} assigned to {assignee}}
+      suggestion {{count, plural, one {# suggestion} other {# suggestions}} assigned to {assignee}}
+      topic {{count, plural, one {# topic} other {# topics}} assigned to {assignee}}
+      post {{count, plural, one {# post} other {# posts}} assigned to {assignee}}
+      story {{count, plural, one {# story} other {# stories}} assigned to {assignee}}
+      observation {{count, plural, one {# observation} other {# observations}} assigned to {assignee}}
+      statement {{count, plural, one {# statement} other {# statements}} assigned to {assignee}}
+      other {{count, plural, one {# input} other {# inputs}} assigned to {assignee}}
+    }`,
+  },
+  batchAssignedToYouDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchAssignedToYouDone',
+    defaultMessage: `{inputTerm, select,
+      idea {{count, plural, one {# idea} other {# ideas}} assigned to you}
+      option {{count, plural, one {# option} other {# options}} assigned to you}
+      project {{count, plural, one {# project} other {# projects}} assigned to you}
+      question {{count, plural, one {# question} other {# questions}} assigned to you}
+      issue {{count, plural, one {# issue} other {# issues}} assigned to you}
+      contribution {{count, plural, one {# contribution} other {# contributions}} assigned to you}
+      proposal {{count, plural, one {# proposal} other {# proposals}} assigned to you}
+      initiative {{count, plural, one {# initiative} other {# initiatives}} assigned to you}
+      petition {{count, plural, one {# petition} other {# petitions}} assigned to you}
+      comment {{count, plural, one {# comment} other {# comments}} assigned to you}
+      response {{count, plural, one {# response} other {# responses}} assigned to you}
+      suggestion {{count, plural, one {# suggestion} other {# suggestions}} assigned to you}
+      topic {{count, plural, one {# topic} other {# topics}} assigned to you}
+      post {{count, plural, one {# post} other {# posts}} assigned to you}
+      story {{count, plural, one {# story} other {# stories}} assigned to you}
+      observation {{count, plural, one {# observation} other {# observations}} assigned to you}
+      statement {{count, plural, one {# statement} other {# statements}} assigned to you}
+      other {{count, plural, one {# input} other {# inputs}} assigned to you}
+    }`,
+  },
+  batchUnassigning: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUnassigning',
+    defaultMessage: `{inputTerm, select,
+      idea {Unassigning {count, plural, one {# idea} other {# ideas}}…}
+      option {Unassigning {count, plural, one {# option} other {# options}}…}
+      project {Unassigning {count, plural, one {# project} other {# projects}}…}
+      question {Unassigning {count, plural, one {# question} other {# questions}}…}
+      issue {Unassigning {count, plural, one {# issue} other {# issues}}…}
+      contribution {Unassigning {count, plural, one {# contribution} other {# contributions}}…}
+      proposal {Unassigning {count, plural, one {# proposal} other {# proposals}}…}
+      initiative {Unassigning {count, plural, one {# initiative} other {# initiatives}}…}
+      petition {Unassigning {count, plural, one {# petition} other {# petitions}}…}
+      comment {Unassigning {count, plural, one {# comment} other {# comments}}…}
+      response {Unassigning {count, plural, one {# response} other {# responses}}…}
+      suggestion {Unassigning {count, plural, one {# suggestion} other {# suggestions}}…}
+      topic {Unassigning {count, plural, one {# topic} other {# topics}}…}
+      post {Unassigning {count, plural, one {# post} other {# posts}}…}
+      story {Unassigning {count, plural, one {# story} other {# stories}}…}
+      observation {Unassigning {count, plural, one {# observation} other {# observations}}…}
+      statement {Unassigning {count, plural, one {# statement} other {# statements}}…}
+      other {Unassigning {count, plural, one {# input} other {# inputs}}…}
+    }`,
+  },
+  batchUnassignedDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUnassignedDone',
+    defaultMessage: `{inputTerm, select,
+      idea {{count, plural, one {# idea} other {# ideas}} unassigned}
+      option {{count, plural, one {# option} other {# options}} unassigned}
+      project {{count, plural, one {# project} other {# projects}} unassigned}
+      question {{count, plural, one {# question} other {# questions}} unassigned}
+      issue {{count, plural, one {# issue} other {# issues}} unassigned}
+      contribution {{count, plural, one {# contribution} other {# contributions}} unassigned}
+      proposal {{count, plural, one {# proposal} other {# proposals}} unassigned}
+      initiative {{count, plural, one {# initiative} other {# initiatives}} unassigned}
+      petition {{count, plural, one {# petition} other {# petitions}} unassigned}
+      comment {{count, plural, one {# comment} other {# comments}} unassigned}
+      response {{count, plural, one {# response} other {# responses}} unassigned}
+      suggestion {{count, plural, one {# suggestion} other {# suggestions}} unassigned}
+      topic {{count, plural, one {# topic} other {# topics}} unassigned}
+      post {{count, plural, one {# post} other {# posts}} unassigned}
+      story {{count, plural, one {# story} other {# stories}} unassigned}
+      observation {{count, plural, one {# observation} other {# observations}} unassigned}
+      statement {{count, plural, one {# statement} other {# statements}} unassigned}
+      other {{count, plural, one {# input} other {# inputs}} unassigned}
+    }`,
+  },
+  batchTagAdding: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagAdding',
+    defaultMessage: 'Adding {tag}…',
+  },
+  batchTagAddedDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagAddedDone',
+    defaultMessage: `{inputTerm, select,
+      idea {{tag} added to {count, plural, one {# idea} other {# ideas}}}
+      option {{tag} added to {count, plural, one {# option} other {# options}}}
+      project {{tag} added to {count, plural, one {# project} other {# projects}}}
+      question {{tag} added to {count, plural, one {# question} other {# questions}}}
+      issue {{tag} added to {count, plural, one {# issue} other {# issues}}}
+      contribution {{tag} added to {count, plural, one {# contribution} other {# contributions}}}
+      proposal {{tag} added to {count, plural, one {# proposal} other {# proposals}}}
+      initiative {{tag} added to {count, plural, one {# initiative} other {# initiatives}}}
+      petition {{tag} added to {count, plural, one {# petition} other {# petitions}}}
+      comment {{tag} added to {count, plural, one {# comment} other {# comments}}}
+      response {{tag} added to {count, plural, one {# response} other {# responses}}}
+      suggestion {{tag} added to {count, plural, one {# suggestion} other {# suggestions}}}
+      topic {{tag} added to {count, plural, one {# topic} other {# topics}}}
+      post {{tag} added to {count, plural, one {# post} other {# posts}}}
+      story {{tag} added to {count, plural, one {# story} other {# stories}}}
+      observation {{tag} added to {count, plural, one {# observation} other {# observations}}}
+      statement {{tag} added to {count, plural, one {# statement} other {# statements}}}
+      other {{tag} added to {count, plural, one {# input} other {# inputs}}}
+    }`,
+  },
+  batchTagRemoving: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagRemoving',
+    defaultMessage: 'Removing {tag}…',
+  },
+  batchTagRemovedDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagRemovedDone',
+    defaultMessage: `{inputTerm, select,
+      idea {{tag} removed from {count, plural, one {# idea} other {# ideas}}}
+      option {{tag} removed from {count, plural, one {# option} other {# options}}}
+      project {{tag} removed from {count, plural, one {# project} other {# projects}}}
+      question {{tag} removed from {count, plural, one {# question} other {# questions}}}
+      issue {{tag} removed from {count, plural, one {# issue} other {# issues}}}
+      contribution {{tag} removed from {count, plural, one {# contribution} other {# contributions}}}
+      proposal {{tag} removed from {count, plural, one {# proposal} other {# proposals}}}
+      initiative {{tag} removed from {count, plural, one {# initiative} other {# initiatives}}}
+      petition {{tag} removed from {count, plural, one {# petition} other {# petitions}}}
+      comment {{tag} removed from {count, plural, one {# comment} other {# comments}}}
+      response {{tag} removed from {count, plural, one {# response} other {# responses}}}
+      suggestion {{tag} removed from {count, plural, one {# suggestion} other {# suggestions}}}
+      topic {{tag} removed from {count, plural, one {# topic} other {# topics}}}
+      post {{tag} removed from {count, plural, one {# post} other {# posts}}}
+      story {{tag} removed from {count, plural, one {# story} other {# stories}}}
+      observation {{tag} removed from {count, plural, one {# observation} other {# observations}}}
+      statement {{tag} removed from {count, plural, one {# statement} other {# statements}}}
+      other {{tag} removed from {count, plural, one {# input} other {# inputs}}}
+    }`,
+  },
+  batchCopying: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchCopying',
+    defaultMessage: `{inputTerm, select,
+      idea {Copying {count, plural, one {# idea} other {# ideas}}…}
+      option {Copying {count, plural, one {# option} other {# options}}…}
+      project {Copying {count, plural, one {# project} other {# projects}}…}
+      question {Copying {count, plural, one {# question} other {# questions}}…}
+      issue {Copying {count, plural, one {# issue} other {# issues}}…}
+      contribution {Copying {count, plural, one {# contribution} other {# contributions}}…}
+      proposal {Copying {count, plural, one {# proposal} other {# proposals}}…}
+      initiative {Copying {count, plural, one {# initiative} other {# initiatives}}…}
+      petition {Copying {count, plural, one {# petition} other {# petitions}}…}
+      comment {Copying {count, plural, one {# comment} other {# comments}}…}
+      response {Copying {count, plural, one {# response} other {# responses}}…}
+      suggestion {Copying {count, plural, one {# suggestion} other {# suggestions}}…}
+      topic {Copying {count, plural, one {# topic} other {# topics}}…}
+      post {Copying {count, plural, one {# post} other {# posts}}…}
+      story {Copying {count, plural, one {# story} other {# stories}}…}
+      observation {Copying {count, plural, one {# observation} other {# observations}}…}
+      statement {Copying {count, plural, one {# statement} other {# statements}}…}
+      other {Copying {count, plural, one {# input} other {# inputs}}…}
+    }`,
+  },
+  batchCopiedDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchCopiedDone',
+    defaultMessage: `{inputTerm, select,
+      idea {{count, plural, one {# idea} other {# ideas}} copied to {phase}}
+      option {{count, plural, one {# option} other {# options}} copied to {phase}}
+      project {{count, plural, one {# project} other {# projects}} copied to {phase}}
+      question {{count, plural, one {# question} other {# questions}} copied to {phase}}
+      issue {{count, plural, one {# issue} other {# issues}} copied to {phase}}
+      contribution {{count, plural, one {# contribution} other {# contributions}} copied to {phase}}
+      proposal {{count, plural, one {# proposal} other {# proposals}} copied to {phase}}
+      initiative {{count, plural, one {# initiative} other {# initiatives}} copied to {phase}}
+      petition {{count, plural, one {# petition} other {# petitions}} copied to {phase}}
+      comment {{count, plural, one {# comment} other {# comments}} copied to {phase}}
+      response {{count, plural, one {# response} other {# responses}} copied to {phase}}
+      suggestion {{count, plural, one {# suggestion} other {# suggestions}} copied to {phase}}
+      topic {{count, plural, one {# topic} other {# topics}} copied to {phase}}
+      post {{count, plural, one {# post} other {# posts}} copied to {phase}}
+      story {{count, plural, one {# story} other {# stories}} copied to {phase}}
+      observation {{count, plural, one {# observation} other {# observations}} copied to {phase}}
+      statement {{count, plural, one {# statement} other {# statements}} copied to {phase}}
+      other {{count, plural, one {# input} other {# inputs}} copied to {phase}}
+    }`,
+  },
+  batchDeleting: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeleting',
+    defaultMessage: `{inputTerm, select,
+      idea {Deleting {count, plural, one {# idea} other {# ideas}}…}
+      option {Deleting {count, plural, one {# option} other {# options}}…}
+      project {Deleting {count, plural, one {# project} other {# projects}}…}
+      question {Deleting {count, plural, one {# question} other {# questions}}…}
+      issue {Deleting {count, plural, one {# issue} other {# issues}}…}
+      contribution {Deleting {count, plural, one {# contribution} other {# contributions}}…}
+      proposal {Deleting {count, plural, one {# proposal} other {# proposals}}…}
+      initiative {Deleting {count, plural, one {# initiative} other {# initiatives}}…}
+      petition {Deleting {count, plural, one {# petition} other {# petitions}}…}
+      comment {Deleting {count, plural, one {# comment} other {# comments}}…}
+      response {Deleting {count, plural, one {# response} other {# responses}}…}
+      suggestion {Deleting {count, plural, one {# suggestion} other {# suggestions}}…}
+      topic {Deleting {count, plural, one {# topic} other {# topics}}…}
+      post {Deleting {count, plural, one {# post} other {# posts}}…}
+      story {Deleting {count, plural, one {# story} other {# stories}}…}
+      observation {Deleting {count, plural, one {# observation} other {# observations}}…}
+      statement {Deleting {count, plural, one {# statement} other {# statements}}…}
+      other {Deleting {count, plural, one {# input} other {# inputs}}…}
+    }`,
+  },
+  batchDeletedDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeletedDone',
+    defaultMessage: `{inputTerm, select,
+      idea {{count, plural, one {# idea} other {# ideas}} deleted}
+      option {{count, plural, one {# option} other {# options}} deleted}
+      project {{count, plural, one {# project} other {# projects}} deleted}
+      question {{count, plural, one {# question} other {# questions}} deleted}
+      issue {{count, plural, one {# issue} other {# issues}} deleted}
+      contribution {{count, plural, one {# contribution} other {# contributions}} deleted}
+      proposal {{count, plural, one {# proposal} other {# proposals}} deleted}
+      initiative {{count, plural, one {# initiative} other {# initiatives}} deleted}
+      petition {{count, plural, one {# petition} other {# petitions}} deleted}
+      comment {{count, plural, one {# comment} other {# comments}} deleted}
+      response {{count, plural, one {# response} other {# responses}} deleted}
+      suggestion {{count, plural, one {# suggestion} other {# suggestions}} deleted}
+      topic {{count, plural, one {# topic} other {# topics}} deleted}
+      post {{count, plural, one {# post} other {# posts}} deleted}
+      story {{count, plural, one {# story} other {# stories}} deleted}
+      observation {{count, plural, one {# observation} other {# observations}} deleted}
+      statement {{count, plural, one {# statement} other {# statements}} deleted}
+      other {{count, plural, one {# input} other {# inputs}} deleted}
+    }`,
+  },
+  batchPostingUpdate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostingUpdate',
+    defaultMessage: `{inputTerm, select,
+      idea {Posting an official update on {count, plural, one {# idea} other {# ideas}}…}
+      option {Posting an official update on {count, plural, one {# option} other {# options}}…}
+      project {Posting an official update on {count, plural, one {# project} other {# projects}}…}
+      question {Posting an official update on {count, plural, one {# question} other {# questions}}…}
+      issue {Posting an official update on {count, plural, one {# issue} other {# issues}}…}
+      contribution {Posting an official update on {count, plural, one {# contribution} other {# contributions}}…}
+      proposal {Posting an official update on {count, plural, one {# proposal} other {# proposals}}…}
+      initiative {Posting an official update on {count, plural, one {# initiative} other {# initiatives}}…}
+      petition {Posting an official update on {count, plural, one {# petition} other {# petitions}}…}
+      comment {Posting an official update on {count, plural, one {# comment} other {# comments}}…}
+      response {Posting an official update on {count, plural, one {# response} other {# responses}}…}
+      suggestion {Posting an official update on {count, plural, one {# suggestion} other {# suggestions}}…}
+      topic {Posting an official update on {count, plural, one {# topic} other {# topics}}…}
+      post {Posting an official update on {count, plural, one {# post} other {# posts}}…}
+      story {Posting an official update on {count, plural, one {# story} other {# stories}}…}
+      observation {Posting an official update on {count, plural, one {# observation} other {# observations}}…}
+      other {Posting an official update on {count, plural, one {# input} other {# inputs}}…}
+    }`,
+  },
+  batchUpdatePostedDone: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUpdatePostedDone',
+    defaultMessage: `{inputTerm, select,
+      idea {Official update posted on {count, plural, one {# idea} other {# ideas}}}
+      option {Official update posted on {count, plural, one {# option} other {# options}}}
+      project {Official update posted on {count, plural, one {# project} other {# projects}}}
+      question {Official update posted on {count, plural, one {# question} other {# questions}}}
+      issue {Official update posted on {count, plural, one {# issue} other {# issues}}}
+      contribution {Official update posted on {count, plural, one {# contribution} other {# contributions}}}
+      proposal {Official update posted on {count, plural, one {# proposal} other {# proposals}}}
+      initiative {Official update posted on {count, plural, one {# initiative} other {# initiatives}}}
+      petition {Official update posted on {count, plural, one {# petition} other {# petitions}}}
+      comment {Official update posted on {count, plural, one {# comment} other {# comments}}}
+      response {Official update posted on {count, plural, one {# response} other {# responses}}}
+      suggestion {Official update posted on {count, plural, one {# suggestion} other {# suggestions}}}
+      topic {Official update posted on {count, plural, one {# topic} other {# topics}}}
+      post {Official update posted on {count, plural, one {# post} other {# posts}}}
+      story {Official update posted on {count, plural, one {# story} other {# stories}}}
+      observation {Official update posted on {count, plural, one {# observation} other {# observations}}}
+      other {Official update posted on {count, plural, one {# input} other {# inputs}}}
+    }`,
+  },
+  officialUpdateRecipients: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateRecipients',
+    defaultMessage: `{inputTerm, select,
+      idea {This update goes to {count, plural, one {# idea} other {# ideas}}}
+      option {This update goes to {count, plural, one {# option} other {# options}}}
+      project {This update goes to {count, plural, one {# project} other {# projects}}}
+      question {This update goes to {count, plural, one {# question} other {# questions}}}
+      issue {This update goes to {count, plural, one {# issue} other {# issues}}}
+      contribution {This update goes to {count, plural, one {# contribution} other {# contributions}}}
+      proposal {This update goes to {count, plural, one {# proposal} other {# proposals}}}
+      initiative {This update goes to {count, plural, one {# initiative} other {# initiatives}}}
+      petition {This update goes to {count, plural, one {# petition} other {# petitions}}}
+      comment {This update goes to {count, plural, one {# comment} other {# comments}}}
+      response {This update goes to {count, plural, one {# response} other {# responses}}}
+      suggestion {This update goes to {count, plural, one {# suggestion} other {# suggestions}}}
+      topic {This update goes to {count, plural, one {# topic} other {# topics}}}
+      post {This update goes to {count, plural, one {# post} other {# posts}}}
+      story {This update goes to {count, plural, one {# story} other {# stories}}}
+      observation {This update goes to {count, plural, one {# observation} other {# observations}}}
+      other {This update goes to {count, plural, one {# input} other {# inputs}}}
+    }`,
+  },
+  countsLoadFailed: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.countsLoadFailed',
+    defaultMessage: 'Could not load these counts.',
+  },
+  batchPostUpdateFailedKept: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostUpdateFailedKept',
+    defaultMessage:
+      'Could not post on {failed} of {total}. Those are still selected and your update is kept, so you can send it again.',
+  },
+  officialUpdate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdate',
+    defaultMessage: 'Official update',
+  },
+  officialUpdatePlaceholder: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdatePlaceholder',
+    defaultMessage: 'Add an official update',
+  },
+  officialUpdateAuthor: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateAuthor',
+    defaultMessage: 'Name shown with the update',
+  },
+  officialUpdateAuthorPlaceholder: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateAuthorPlaceholder',
+    defaultMessage: 'Choose how people see your name',
+  },
+  officialUpdateDefaultAuthor: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateDefaultAuthor',
+    defaultMessage: 'The project team',
+  },
+  sendOfficialUpdate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.sendOfficialUpdate',
+    defaultMessage: 'Send',
   },
   deleteTerms: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTerms3',
@@ -389,6 +845,23 @@ export default defineMessages({
     defaultMessage:
       'The authors and other contributors get a notification of the new status.',
   },
+  downloadExcelTemplate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.downloadExcelTemplate',
+    defaultMessage: 'Download the Excel template',
+  },
+  officialUpdateLocked: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateLocked',
+    defaultMessage:
+      'Sending again repeats this update. Edit it to send a new one instead.',
+  },
+  editOfficialUpdate: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.editOfficialUpdate',
+    defaultMessage: 'Edit',
+  },
+  keepsOnePhase: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.keepsOnePhase',
+    defaultMessage: 'It has to stay in at least one phase.',
+  },
   noOtherPhasesForTerms: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noOtherPhasesForTerms3',
     defaultMessage: `{inputTerm, select,
@@ -502,6 +975,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.delete',
     defaultMessage: 'Delete',
   },
+  phase: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.phase',
+    defaultMessage: 'Phase',
+  },
   phases: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.phases',
     defaultMessage: 'Phases',
@@ -555,74 +1032,129 @@ export default defineMessages({
     defaultMessage: 'Export',
   },
 
-  noTermsTitle: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noTermsTitle3',
+  addInput: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.addInput',
     defaultMessage: `{inputTerm, select,
-      idea {Ideas will appear here}
-      option {Options will appear here}
-      project {Projects will appear here}
-      question {Questions will appear here}
-      issue {Issues will appear here}
-      contribution {Contributions will appear here}
-      proposal {Proposals will appear here}
-      initiative {Initiatives will appear here}
-      petition {Petitions will appear here}
-      comment {Comments will appear here}
-      response {Responses will appear here}
-      suggestion {Suggestions will appear here}
-      topic {Topics will appear here}
-      post {Posts will appear here}
-      story {Stories will appear here}
-      observation {Observations will appear here}
-      other {Inputs will appear here}
+      idea {Add an idea}
+      option {Add an option}
+      project {Add a project}
+      question {Add a question}
+      issue {Add an issue}
+      contribution {Add a contribution}
+      proposal {Add a proposal}
+      initiative {Add an initiative}
+      petition {Add a petition}
+      comment {Add a comment}
+      response {Add a response}
+      suggestion {Add a suggestion}
+      topic {Add a topic}
+      post {Add a post}
+      story {Add a story}
+      observation {Add an observation}
+      other {Add an input}
     }`,
   },
-  noTermsDescription: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noTermsDescription3',
-    defaultMessage: `{inputTerm, select,
-      idea {Once people take part, you can review and manage their ideas here.}
-      option {Once people take part, you can review and manage their options here.}
-      project {Once people take part, you can review and manage their projects here.}
-      question {Once people take part, you can review and manage their questions here.}
-      issue {Once people take part, you can review and manage their issues here.}
-      contribution {Once people take part, you can review and manage their contributions here.}
-      proposal {Once people take part, you can review and manage their proposals here.}
-      initiative {Once people take part, you can review and manage their initiatives here.}
-      petition {Once people take part, you can review and manage their petitions here.}
-      comment {Once people take part, you can review and manage their comments here.}
-      response {Once people take part, you can review and manage their responses here.}
-      suggestion {Once people take part, you can review and manage their suggestions here.}
-      topic {Once people take part, you can review and manage their topics here.}
-      post {Once people take part, you can review and manage their posts here.}
-      story {Once people take part, you can review and manage their stories here.}
-      observation {Once people take part, you can review and manage their observations here.}
-      other {Once people take part, you can review and manage their inputs here.}
-    }`,
-  },
-  importPaperTerms: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.importPaperTerms3',
-    defaultMessage: `{inputTerm, select,
-      idea {Import paper ideas}
-      option {Import paper options}
-      project {Import paper projects}
-      question {Import paper questions}
-      issue {Import paper issues}
-      contribution {Import paper contributions}
-      proposal {Import paper proposals}
-      initiative {Import paper initiatives}
-      petition {Import paper petitions}
-      comment {Import paper comments}
-      response {Import paper responses}
-      suggestion {Import paper suggestions}
-      topic {Import paper topics}
-      post {Import paper posts}
-      story {Import paper stories}
-      observation {Import paper observations}
-      other {Import paper inputs}
-    }`,
+  importPaperForm: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.importPaperForm',
+    defaultMessage: 'Import paper form',
   },
   paperAndExcelForms: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.paperAndExcelForms',
     defaultMessage: 'Paper and Excel forms',
+  },
+  noOfflineForm: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noOfflineForm',
+    defaultMessage: 'No offline version of this form yet. {downloadLink}.',
+  },
+  downloadFromForm: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.downloadFromForm2',
+    defaultMessage: `{inputTerm, select,
+      idea {Download it from the idea form}
+      option {Download it from the option form}
+      project {Download it from the project form}
+      question {Download it from the question form}
+      issue {Download it from the issue form}
+      contribution {Download it from the contribution form}
+      proposal {Download it from the proposal form}
+      initiative {Download it from the initiative form}
+      petition {Download it from the petition form}
+      comment {Download it from the comment form}
+      response {Download it from the response form}
+      suggestion {Download it from the suggestion form}
+      topic {Download it from the topic form}
+      post {Download it from the post form}
+      story {Download it from the story form}
+      observation {Download it from the observation form}
+      other {Download it from the input form}
+    }`,
+  },
+  downloadFromSurvey: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.downloadFromSurvey',
+    defaultMessage: 'Download it from the survey',
+  },
+  paperForms: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.paperForms',
+    defaultMessage: 'Paper forms',
+  },
+  paperFormsDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.paperFormsDescription2',
+    defaultMessage: `{inputTerm, select,
+      idea {Import ideas collected on paper}
+      option {Import options collected on paper}
+      project {Import projects collected on paper}
+      question {Import questions collected on paper}
+      issue {Import issues collected on paper}
+      contribution {Import contributions collected on paper}
+      proposal {Import proposals collected on paper}
+      initiative {Import initiatives collected on paper}
+      petition {Import petitions collected on paper}
+      comment {Import comments collected on paper}
+      response {Import responses collected on paper}
+      suggestion {Import suggestions collected on paper}
+      topic {Import topics collected on paper}
+      post {Import posts collected on paper}
+      story {Import stories collected on paper}
+      observation {Import observations collected on paper}
+      other {Import inputs collected on paper}
+    }`,
+  },
+  spreadsheetDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.spreadsheetDescription2',
+    defaultMessage: `{inputTerm, select,
+      idea {Import ideas collected in another tool or on paper}
+      option {Import options collected in another tool or on paper}
+      project {Import projects collected in another tool or on paper}
+      question {Import questions collected in another tool or on paper}
+      issue {Import issues collected in another tool or on paper}
+      contribution {Import contributions collected in another tool or on paper}
+      proposal {Import proposals collected in another tool or on paper}
+      initiative {Import initiatives collected in another tool or on paper}
+      petition {Import petitions collected in another tool or on paper}
+      comment {Import comments collected in another tool or on paper}
+      response {Import responses collected in another tool or on paper}
+      suggestion {Import suggestions collected in another tool or on paper}
+      topic {Import topics collected in another tool or on paper}
+      post {Import posts collected in another tool or on paper}
+      story {Import stories collected in another tool or on paper}
+      observation {Import observations collected in another tool or on paper}
+      other {Import inputs collected in another tool or on paper}
+    }`,
+  },
+  noSearchMatches: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatches',
+    defaultMessage: 'Nothing matches your search',
+  },
+  noSearchMatchesDescription: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.noSearchMatchesDescription',
+    defaultMessage:
+      'Try other words, or clear the search and filters to see everything.',
+  },
+  clearSearchAndFilters: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.clearSearchAndFilters',
+    defaultMessage: 'Clear search and filters',
+  },
+  copyOrRemovePhase: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyOrRemovePhase',
+    defaultMessage: 'Copy to or remove from phase',
   },
 });

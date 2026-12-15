@@ -9,9 +9,10 @@ import useLocalize from 'hooks/useLocalize';
 import Error from 'components/UI/Error';
 import Warning from 'components/UI/Warning';
 
-import { MessageDescriptor, useIntl } from 'utils/cl-intl';
+import { useIntl } from 'utils/cl-intl';
 
 import messages from './messages';
+import useMoveNotices from './useMoveNotices';
 import { PhasePlacementMove } from './usePhasePlacementMove';
 
 interface Props {
@@ -20,52 +21,10 @@ interface Props {
 }
 
 const MovePhaseSummary = ({ phase, placementMove }: Props) => {
-  const { formatMessage, formatDate } = useIntl();
+  const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const {
-    onTimeline,
-    toTimelineCheck,
-    toSpotlightCheck,
-    shownOnProjectPage,
-    errors,
-    errorPhase,
-  } = placementMove;
-  const { start_at, end_at } = phase.attributes;
-  const longDate = (date: string) => formatDate(date, { dateStyle: 'long' });
-
-  const notices: string[] = [];
-  const addNotice = (
-    message: MessageDescriptor,
-    values?: Record<string, string>
-  ) => notices.push(formatMessage(message, values));
-
-  if (toTimelineCheck) {
-    if (shownOnProjectPage) addNotice(messages.widgetRemoved);
-    if (toTimelineCheck.renumbersLaterPhases) {
-      addNotice(messages.laterPhasesRenumbered);
-    }
-  }
-
-  if (toSpotlightCheck) {
-    addNotice(messages.timelinePageRemoved);
-    if (toSpotlightCheck.renumbersLaterPhases) {
-      addNotice(messages.laterPhasesRenumbered);
-    }
-    if (toSpotlightCheck.leavesGap && end_at) {
-      addNotice(messages.timelineGap, {
-        from: longDate(start_at),
-        to: longDate(end_at),
-      });
-    }
-    const { newLastPhase } = toSpotlightCheck;
-    if (newLastPhase?.attributes.end_at) {
-      addNotice(messages.newLastPhase, {
-        phaseName: localize(newLastPhase.attributes.title_multiloc),
-        date: longDate(newLastPhase.attributes.end_at),
-      });
-    }
-    if (toSpotlightCheck.ended) addNotice(messages.endedSurveyHidden);
-  }
+  const { onTimeline, errors, errorPhase } = placementMove;
+  const notices = useMoveNotices(phase, placementMove);
 
   return (
     <Box display="flex" flexDirection="column" gap="12px">

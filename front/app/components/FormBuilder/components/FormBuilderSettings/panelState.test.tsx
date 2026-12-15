@@ -103,7 +103,10 @@ const Harness = ({
 }: HarnessProps) => {
   const { formatMessage } = useIntl();
   const schema = useMemo(
-    () => createValidationSchema(formatMessage),
+    () =>
+      createValidationSchema(formatMessage, {
+        displayConditionsEnabled: true,
+      }),
     [formatMessage]
   );
   const [fields, setFields] = useState(initialFields);
@@ -116,6 +119,7 @@ const Harness = ({
       field={field}
       fields={fields}
       onFieldsChange={setFields}
+      onOpenLogic={() => undefined}
       onChange={(id, change) => {
         onChange(id, typeof change === 'function' ? change(field) : change);
         setFields((fields) =>

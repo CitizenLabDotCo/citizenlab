@@ -448,14 +448,69 @@ resource 'Idea Custom Fields' do
       end
     end
 
-    example 'Drops a jump on a sentiment scale question', document: false do
-      sentiment_field = create(:custom_field_sentiment_linear_scale, resource: custom_form)
-      request = form_params(page2 => { logic: { jumps: [jump(sentiment_field, :eq, 1, goto: 'end')] } })
-      request[:custom_fields].insert(4, field_params(sentiment_field))
-      do_request request
+    context 'with a sentiment scale question' do
+      let!(:sentiment_field) { create(:custom_field_sentiment_linear_scale, resource: custom_form) }
+      let(:sentiment_request) do
+        form_params(page2 => { logic: { jumps: [jump(sentiment_field, :eq, 1, goto: 'end')] } }).tap do |request|
+          request[:custom_fields].insert(4, field_params(sentiment_field))
+        end
+      end
 
-      assert_status 200
-      expect(page2.reload.logic).to eq({})
+      example 'Stores a jump on it with advanced survey logic', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        do_request sentiment_request
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({ 'jumps' => [jump(sentiment_field, :eq, 1, goto: 'end')] })
+      end
+
+      example 'Drops a jump on it without advanced survey logic', document: false do
+        do_request sentiment_request
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({})
+      end
+    end
+
+    context 'with a number question' do
+      let!(:number_field) { create(:custom_field_number, resource: custom_form, required: false) }
+      let(:number_jumps) do
+        [
+          jump(number_field, :lt, 18, goto: page3),
+          jump(number_field, :lte, 64.5, goto: 'end'),
+          jump(number_field, :eq, 100, goto: page3),
+          jump(number_field, :absent, goto: 'end')
+        ]
+      end
+
+      def number_request(jumps)
+        form_params(page2 => { logic: { jumps: } }).tap do |request|
+          request[:custom_fields].insert(4, field_params(number_field))
+        end
+      end
+
+      example 'Stores comparisons on it in the order sent, with advanced survey logic', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        do_request number_request(number_jumps)
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({ 'jumps' => number_jumps })
+      end
+
+      example 'Drops jumps on it without advanced survey logic', document: false do
+        do_request number_request(number_jumps)
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({})
+      end
+
+      example '[error] Rejects a comparison with a value that is not a number', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        do_request number_request([jump(number_field, :gt, '18', goto: page3)])
+
+        assert_status 422
+        expect(logic_errors).to eq({ '2': [{ error: 'invalid_value', path: 'jumps.0.when', value: '18' }] })
+      end
     end
 
     example 'Drops a jump on a new multiselect question', document: false do
@@ -588,6 +643,20 @@ resource 'Idea Custom Fields' do
 
         assert_status 422
         expect(logic_errors).to eq({ '0': [{ error: 'unsupported_condition', path: 'jumps.0.when' }] })
+      end
+
+      example '[error] Never stores a negated or nested display condition', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        cat_condition = cat_jump['when']
+        nested = { 'any' => [cat_condition, { 'all' => [cat_condition, { 'field' => scale_field.id, 'op' => 'present' }] }] }
+        do_request form_params(page3 => { logic: { display: nested } }, scale_field => { logic: { display: { 'not' => cat_condition } } })
+
+        assert_status 422
+        expect(logic_errors).to eq({
+          '3': [{ error: 'unsupported_condition', path: 'display' }],
+          '4': [{ error: 'unsupported_condition', path: 'display.any.1' }, { error: 'unsupported_condition', path: 'display' }]
+        })
+        expect(logic_rows(custom_form)).to be_empty
       end
 
       example '[error] Rejects a comparison on a scale', document: false do

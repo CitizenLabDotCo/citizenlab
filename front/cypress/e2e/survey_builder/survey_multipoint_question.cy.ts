@@ -15,6 +15,30 @@ const PINS_WKT = `MULTIPOINT (${PINS.map(([lng, lat]) => `${lng} ${lat}`).join(
   ', '
 )})`;
 
+// The Esri portal is a third party. The import only checks that the item
+// exists and stores its id, so an empty web map is enough to follow that id
+// from the builder to every map that shows the question.
+const WEB_MAP_ID = 'ce88f9dba8d748a4bf3aa8d6c8027d2e';
+
+const stubEmptyWebMap = () => {
+  cy.intercept(new RegExp(`/content/items/${WEB_MAP_ID}(\\?|$)`), {
+    body: {
+      id: WEB_MAP_ID,
+      type: 'Web Map',
+      title: 'Test web map',
+      access: 'public',
+    },
+  }).as('webMap');
+  cy.intercept(new RegExp(`/content/items/${WEB_MAP_ID}/data`), {
+    body: {
+      operationalLayers: [],
+      baseMap: { baseMapLayers: [], title: 'Empty' },
+      spatialReference: { wkid: 102100 },
+      version: '2.31',
+    },
+  });
+};
+
 describe('Survey Builder - Multipoint question', () => {
   const phaseTitle = randomString();
   let questionTitle = randomString();
@@ -89,6 +113,72 @@ describe('Survey Builder - Multipoint question', () => {
     cy.dataCy('e2e-pin-count-fields').should('exist').scrollIntoView();
     cy.get('#minimumPinsInput').should('have.value', '');
     cy.get('#maximumPinsInput').should('have.value', '');
+  });
+
+  it('carries the configured web map to every map of the question, and requires an answer', () => {
+    stubEmptyWebMap();
+
+    cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form/edit`);
+    waitForCustomFormFields();
+
+    addSurveyField('#toolbox_multipoint');
+    cy.get('#e2e-title-multiloc').type(questionTitle);
+    // The checkbox itself is visually hidden, so the toggle is used by its label.
+    cy.get('#e2e-required-toggle')
+      .contains('Make answering this question required')
+      .click();
+    cy.get('#e2e-required-toggle').find('input').should('be.checked');
+    cy.get('form').submit();
+    cy.get('[data-testid="feedbackSuccessMessage"]').should('exist');
+
+    // A question gets its own map config only once it is saved, and its
+    // settings stay open after the save.
+    cy.dataCy('e2e-configure-map-button').click();
+    cy.dataCy('e2e-web-map-upload-btn').click();
+    cy.get('#e2e-portal-id-input').type(WEB_MAP_ID);
+    cy.dataCy('e2e-web-map-import-btn').click();
+    cy.contains(`Esri Web Map: ${WEB_MAP_ID}`).should('exist');
+    cy.get('form').submit();
+    cy.get('[data-testid="feedbackSuccessMessage"]').should('exist');
+
+    cy.visit(`/projects/${projectSlug}/surveys/new/${phaseId}`);
+    cy.contains(questionTitle).should('exist');
+    cy.wait('@webMap');
+
+    // A required question with no pin blocks the submission and keeps the
+    // participant on the form. Submit stays disabled until the last question
+    // has been scrolled into view, and the map makes this one taller than the
+    // screen. The button marks that with aria-disabled, not the disabled
+    // attribute.
+    cy.dataCy('e2e-pin-address-row').last().scrollIntoView();
+    cy.dataCy('e2e-submit-form')
+      .find('[aria-disabled]')
+      .should('have.attr', 'aria-disabled', 'false')
+      .click();
+    cy.get('.e2e-error-message').should('exist');
+    cy.url().should(
+      'include',
+      `/projects/${projectSlug}/surveys/new/${phaseId}`
+    );
+
+    // The results map only shows up once the question has an answer.
+    cy.apiGetSurveyFields(phaseId).then((response) => {
+      const question = response.body.data.find(
+        (field: { attributes: { input_type: string } }) =>
+          field.attributes.input_type === 'multipoint'
+      );
+
+      cy.apiCreateSurveyResponse({
+        phase_id: phaseId,
+        fields: { [question.attributes.key]: PINS_WKT },
+      });
+    });
+
+    cy.intercept('**/phases/**/survey_results**').as('surveyResults');
+    cy.visit(`admin/projects/${projectId}/phases/${phaseId}/insights`);
+    cy.wait('@surveyResults', { timeout: 60000 });
+    cy.dataCy('e2e-multipoint-results-map').should('exist');
+    cy.wait('@webMap');
   });
 
   it('adds locations by address and removes one by its own row', () => {

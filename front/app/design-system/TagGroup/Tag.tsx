@@ -23,7 +23,9 @@ const Tag = ({ children, id }: TagProps) => {
     <AriaTag id={id} textValue={children} className={styles.tag}>
       {({ allowsRemoving }) => (
         <>
-          {children}
+          <span className={styles.label} title={children}>
+            {children}
+          </span>
           {allowsRemoving && (
             <Button
               slot="remove"

@@ -217,6 +217,10 @@ export default defineMessages({
     id: 'app.containers.Comments.guidelinesLinkText',
     defaultMessage: 'our guidelines',
   },
+  commentsTab: {
+    id: 'app.containers.Comments.commentsTab',
+    defaultMessage: 'Comments',
+  },
   publicDiscussion: {
     id: 'app.containers.Comments.publicDiscussion',
     defaultMessage: 'Public discussion',
@@ -253,5 +257,38 @@ export default defineMessages({
   actionsMenuTitle: {
     id: 'app.components.UI.MoreActionsMenu.actionsMenuTitle',
     defaultMessage: 'for this comment',
+  },
+  noCommentsYet: {
+    id: 'app.containers.Comments.noCommentsYet',
+    defaultMessage: 'No comments yet',
+  },
+  replyAsProjectTeam: {
+    id: 'app.containers.Comments.replyAsProjectTeam',
+    defaultMessage: 'Reply as the project team',
+  },
+  unpostedCommentTitle: {
+    id: 'app.containers.Comments.unpostedCommentTitle',
+    defaultMessage: 'Discard your comment?',
+  },
+  unpostedCommentDescription: {
+    id: 'app.containers.Comments.unpostedCommentDescription',
+    defaultMessage:
+      "Your comment hasn't been posted yet. If you leave now, it is lost.",
+  },
+  discardComment: {
+    id: 'app.containers.Comments.discardComment',
+    defaultMessage: 'Discard comment',
+  },
+  deleteCommentTitle: {
+    id: 'app.containers.Comments.deleteCommentTitle',
+    defaultMessage: 'Delete comment',
+  },
+  deleteReasonLabel: {
+    id: 'app.containers.Comments.deleteReasonLabel',
+    defaultMessage: 'Why are you deleting this comment?',
+  },
+  otherDeleteReasonLabel: {
+    id: 'app.containers.Comments.otherDeleteReasonLabel',
+    defaultMessage: 'Describe the reason',
   },
 });

@@ -60,8 +60,8 @@ class McpServer::LayoutWidgets
     'ThemedDivider' => <<~DOC,
       ThemedDivider — a decorative break between two sections, one of the themed widgets. props: {}
         custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle","defaultMessage":"Divider"}}
-        It has no settings. It is drawn in the platform's widget theme (editorial, friendly or
-        magazine), which is one setting for the whole platform, not a prop: send no theme, colour
+        It has no settings. It is drawn in the platform's widget theme (friendly, calm or
+        civic), which is one setting for the whole platform, not a prop: send no theme, colour
         or size. The page spaces it from its neighbours itself, so put no WhiteSpace next to it.
         Use it instead of a WhiteSpace with withDivider when the page already holds widgets whose
         name starts with Themed, or the user asks for one. Creating one needs the 'themed_widgets'

@@ -1,0 +1,20 @@
+.when {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}
+
+.fields {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gv-space-12);
+}
+
+/* The library frame draws the date at 180 and the time at 120; no size token holds either. */
+.date {
+  width: 180px;
+}
+
+.time {
+  width: 120px;
+}

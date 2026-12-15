@@ -191,7 +191,7 @@ const FormBuilderToolbox = ({
           />
         </Drop>
         <Box>
-          {builderConfig.toolboxFieldsToInclude.includes('point') && ( // We want to show the mapping section
+          {builderConfig.toolboxFieldsToInclude.includes('multipoint') && ( // We want to show the mapping section
             <>
               <Title
                 ml="16px"
@@ -205,18 +205,18 @@ const FormBuilderToolbox = ({
                 {formatMessage(messages.mapping)}
               </Title>
               <Drop id="toolbox_mapping" type={fieldAreaDNDType}>
-                <ToolboxItem
-                  dragIndex={0}
-                  icon="dropPin"
-                  label={formatMessage(messages.dropPin)}
-                  data-cy="e2e-point-field"
-                  fieldsToInclude={builderConfig.toolboxFieldsToInclude}
-                  inputType="point"
-                  disabled={!isFormMappingEnabled}
-                  disabledTooltipMessage={messages.mappingNotInCurrentLicense}
-                  dragId="toolbox_point"
-                />
                 <>
+                  <ToolboxItem
+                    dragIndex={0}
+                    icon="dropPin"
+                    label={formatMessage(messages.dropMultiplePins)}
+                    data-cy="e2e-multipoint-field"
+                    fieldsToInclude={builderConfig.toolboxFieldsToInclude}
+                    inputType="multipoint"
+                    disabled={!isFormMappingEnabled}
+                    disabledTooltipMessage={messages.mappingNotInCurrentLicense}
+                    dragId="toolbox_multipoint"
+                  />
                   <ToolboxItem
                     dragIndex={1}
                     icon="drawRoute"
@@ -241,17 +241,6 @@ const FormBuilderToolbox = ({
                   />
                   <ToolboxItem
                     dragIndex={3}
-                    icon="dropPin"
-                    label={formatMessage(messages.dropMultiplePins)}
-                    data-cy="e2e-multipoint-field"
-                    fieldsToInclude={builderConfig.toolboxFieldsToInclude}
-                    inputType="multipoint"
-                    disabled={!isFormMappingEnabled}
-                    disabledTooltipMessage={messages.mappingNotInCurrentLicense}
-                    dragId="toolbox_multipoint"
-                  />
-                  <ToolboxItem
-                    dragIndex={4}
                     icon="upload-file"
                     label={formatMessage(messages.shapefileUpload)}
                     data-cy="e2e-file-shapefile-field"

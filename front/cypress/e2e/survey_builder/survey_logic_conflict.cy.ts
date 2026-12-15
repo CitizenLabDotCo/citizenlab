@@ -1,3 +1,9 @@
+import {
+  addJump,
+  closeLogicModal,
+  openLogicModal,
+  setPageNext,
+} from './logicModal';
 import { createSurveyProject } from './utils';
 
 describe('Survey logic conflict', () => {
@@ -40,24 +46,19 @@ describe('Survey logic conflict', () => {
     cy.dataCy('e2e-field-row').should('have.length', 5);
 
     // Point first page to third page
-    cy.dataCy('e2e-field-row').first().click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    cy.dataCy('e2e-add-rule-button').click();
-    cy.dataCy('e2e-rule-input-select').find('select').select('Page 3');
+    openLogicModal(() => cy.dataCy('e2e-field-row').first());
+    setPageNext('Page 3');
+    closeLogicModal();
 
-    // Open settings first question
-    cy.dataCy('e2e-field-row').eq(1).click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    // Two options, any other answer and no answer
-    cy.dataCy('e2e-add-rule-button').should('have.length', 4);
+    // Open the logic of the first question
+    openLogicModal(() => cy.dataCy('e2e-field-row').eq(1));
 
-    // Point first option to page 2
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').first().find('select').select('Page 2');
+    // Point first option to page 2 (a new rule starts on it)
+    addJump({ goTo: 'Page 2' });
 
     // Set no answer to go to survey end
-    cy.dataCy('e2e-add-rule-button').eq(2).click();
-    cy.dataCy('e2e-rule-input-select').eq(1).find('select').select('Ending');
+    addJump({ operator: 'is not answered', goTo: 'Ending' });
+    closeLogicModal();
 
     // Save
     cy.get('form').submit();

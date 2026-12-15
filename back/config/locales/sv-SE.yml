@@ -185,8 +185,53 @@ sv-SE:
       logic_if_answered_go_to: Om du svarade <strong>%{option}</strong> på fråga %{question}, gå vidare till <strong>%{section}</strong>.
       logic_if_not_answered_end: Om du inte svarade på fråga %{question} behöver du <strong>inte</strong> svara på fler frågor.
       logic_if_not_answered_go_to: Om du inte svarade på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
+      logic_if_number_eq_end: Om ditt svar på fråga %{question} var exakt <strong>%{value}</strong> behöver du <strong>inte</strong> besvara fler frågor.
+      logic_if_number_eq_go_to: Om ditt svar på fråga %{question} var exakt <strong>%{value}</strong>, gå till <strong>%{section}</strong> härnäst.
+      logic_if_number_gt_end: Om ditt svar på fråga %{question} var mer än <strong>%{value}</strong> behöver du <strong>inte</strong> svara på fler frågor.
+      logic_if_number_gt_go_to: Om ditt svar på fråga %{question} var mer än <strong>%{value}</strong>, gå till <strong>%{section}</strong> härnäst.
+      logic_if_number_gte_end: Om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mer behöver du <strong>inte</strong> besvara fler frågor.
+      logic_if_number_gte_go_to: Om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mer, gå till <strong>%{section}</strong> härnäst.
+      logic_if_number_lt_end: Om ditt svar på fråga %{question} var mindre än <strong>%{value}</strong> behöver du <strong>inte</strong> besvara fler frågor.
+      logic_if_number_lt_go_to: Om ditt svar på fråga %{question} var mindre än <strong>%{value}</strong>, gå till <strong>%{section}</strong> härnäst.
+      logic_if_number_lte_end: Om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mindre behöver du <strong>inte</strong> svara på fler frågor.
+      logic_if_number_lte_go_to: Om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mindre, gå till <strong>%{section}</strong> härnäst.
+      logic_if_number_present_end: Om du besvarade fråga %{question} behöver du <strong>inte</strong> besvara fler frågor.
+      logic_if_number_present_go_to: Om du svarade på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
       logic_no_further_questions: Baserat på dina svar behöver du <strong>inte</strong> besvara fler frågor.
+      logic_number_first_that_applies: För fråga %{question}, följ endast den första av dessa instruktioner som matchar ditt svar.
       logic_section: Avsnitt %{letter}
+      logic_show_question_if_absent: Besvara endast den här frågan om du <strong>inte</strong> besvarade fråga %{question}.
+      logic_show_question_if_answered_option: Besvara endast den här frågan om du svarade <strong>%{option}</strong> på fråga %{question}.
+      logic_show_question_if_answered_other_than_option: Besvara endast den här frågan om du besvarade fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Besvara endast den här frågan om du markerade alla dessa för fråga %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: 'Svara endast på denna fråga om du kryssade i minst ett av dessa för fråga %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_none_of: 'Besvara endast den här frågan om du besvarade fråga %{question}, men inte med något av: <strong>%{options}</strong>.'
+      logic_show_question_if_number_eq: Besvara endast denna fråga om ditt svar på fråga %{question} var exakt <strong>%{value}</strong>.
+      logic_show_question_if_number_gt: Besvara endast denna fråga om ditt svar på fråga %{question} var mer än <strong>%{value}</strong>.
+      logic_show_question_if_number_gte: Besvara endast denna fråga om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mer.
+      logic_show_question_if_number_lt: Besvara endast denna fråga om ditt svar på fråga %{question} var mindre än <strong>%{value}</strong>.
+      logic_show_question_if_number_lte: Svara endast på den här frågan om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mindre.
+      logic_show_question_if_one_of: 'Besvara endast den här frågan om ditt svar på fråga %{question} var ett av: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Besvara endast den här frågan om du besvarade fråga %{question}.
+      logic_show_question_if_ticked_none_of: 'Svara endast på denna fråga om du svarade på fråga %{question}, men inte kryssade i något av: <strong>%{options}</strong>.'
+      logic_show_question_if_ticked_option: Besvara endast den här frågan om du markerade <strong>%{option}</strong> för fråga %{question}.
+      logic_show_question_if_ticked_other_than_option: Svara endast på denna fråga om du svarade på fråga %{question}, men <strong>inte</strong> kryssade i <strong>%{option}</strong>.
+      logic_show_section_if_absent: Fyll endast i detta avsnitt om du <strong>inte</strong> besvarade fråga %{question}.
+      logic_show_section_if_answered_option: Fyll endast i detta avsnitt om du svarade <strong>%{option}</strong> på fråga %{question}.
+      logic_show_section_if_answered_other_than_option: Fyll endast i det här avsnittet om du besvarade fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Fyll endast i det här avsnittet om du markerade alla dessa för fråga %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: 'Fyll endast i det här avsnittet om du markerade minst ett av dessa för fråga %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_none_of: 'Fyll endast i det här avsnittet om du besvarade fråga %{question}, men inte med något av: <strong>%{options}</strong>.'
+      logic_show_section_if_number_eq: Fyll endast i det här avsnittet om ditt svar på fråga %{question} var exakt <strong>%{value}</strong>.
+      logic_show_section_if_number_gt: Fyll endast i detta avsnitt om ditt svar på fråga %{question} var mer än <strong>%{value}</strong>.
+      logic_show_section_if_number_gte: Fyll endast i det här avsnittet om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mer.
+      logic_show_section_if_number_lt: Fyll endast i detta avsnitt om ditt svar på fråga %{question} var mindre än <strong>%{value}</strong>.
+      logic_show_section_if_number_lte: Fyll endast i detta avsnitt om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mindre.
+      logic_show_section_if_one_of: 'Fyll endast i det här avsnittet om ditt svar på fråga %{question} var ett av: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Fyll endast i det här avsnittet om du besvarade fråga %{question}.
+      logic_show_section_if_ticked_none_of: 'Fyll endast i detta avsnitt om du svarade på fråga %{question}, men inte kryssade i något av: <strong>%{options}</strong>.'
+      logic_show_section_if_ticked_option: Fyll endast i det här avsnittet om du markerade <strong>%{option}</strong> för fråga %{question}.
+      logic_show_section_if_ticked_other_than_option: Fyll endast i detta avsnitt om du svarade på fråga %{question}, men <strong>inte</strong> kryssade i <strong>%{option}</strong>.
       matrix_print_description: För varje rad markerar du en cirkel med ett kryss för att ange din preferens.
       multipoint_print_description: Vänligen rita ett X på kartan nedan för varje plats du vill lägga till.
       optional: valfri
@@ -440,6 +485,10 @@ sv-SE:
       manual_votes: Offline röster
       neutral_reactions_count: Osäker
       participants: Deltagare
+      participation_device_browser: Deltagarens webbläsare
+      participation_device_hash: Deltagarens enhets-ID
+      participation_device_os: Deltagarens operativsystem
+      participation_device_type: Deltagarens enhetstyp
       participation_location_city: Deltagarens stad
       participation_location_country: Deltagarens land
       participation_location_latitude: Deltagarens latitud

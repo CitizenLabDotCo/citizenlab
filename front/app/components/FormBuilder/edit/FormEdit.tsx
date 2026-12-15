@@ -24,6 +24,7 @@ import useCustomForm from 'api/custom_form/useCustomForm';
 import { IPhaseData } from 'api/phases/types';
 
 import useDebouncedValue from 'hooks/useDebouncedValue';
+import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 
 import useAiAssistantEnabled from 'components/AiAssistant/useAiAssistantEnabled';
@@ -35,6 +36,7 @@ import FormBuilderToolbox from 'components/FormBuilder/components/FormBuilderToo
 import FormBuilderTopBar from 'components/FormBuilder/components/FormBuilderTopBar';
 import FormFields from 'components/FormBuilder/components/FormFields';
 import { FieldActions } from 'components/FormBuilder/components/FormFields/types';
+import LogicModal from 'components/FormBuilder/components/LogicModal';
 import SurveyAssistant from 'components/FormBuilder/components/SurveyAssistant';
 import surveyAssistantMessages from 'components/FormBuilder/components/SurveyAssistant/messages';
 import HelmetIntl from 'components/HelmetIntl';
@@ -48,10 +50,20 @@ import { useSearch } from 'utils/router';
 import { DragAndDrop, Drop } from '../components/DragAndDrop';
 import { pageDNDType } from '../components/FormFields/constants';
 import FormStatus from '../components/FormStatus';
+import {
+  followNewDisplaySource,
+  pruneDisplayConditions,
+} from '../displayConditions';
 import messages from '../messages';
 import { ResolvedFormBuilderConfig } from '../utils';
 
-import { followNewQuestionId, removeLogicTargeting, tidyLogic } from './logic';
+import {
+  followNewQuestionId,
+  pageOf,
+  removeLogicTargeting,
+  sortJumpsFarthestFirst,
+  tidyLogic,
+} from './logic';
 import {
   PanelState,
   closeIfSelected,
@@ -114,6 +126,8 @@ const FormEdit = ({
   const [savedFields, setSavedFields] = useState<IFlatCustomField[]>(fields);
 
   const [panel, setPanel] = useState<PanelState>(closedPanel);
+  // The page or question the logic modal was opened from.
+  const [logicFieldId, setLogicFieldId] = useState<string | null>(null);
   const { selection, visitedIds } = panel;
   // Set by a failed save, cleared by a successful one: until then every
   // validation error shows, not only those of fields and inputs that were left.
@@ -179,9 +193,17 @@ const FormEdit = ({
     }
   };
 
+  // Without the feature, display conditions are not checked (see
+  // createValidationSchema for why) and jumps are saved farthest target first.
+  const displayConditionsEnabled = useFeatureFlag({
+    name: 'advanced_survey_logic',
+  });
+  const orderJumps = displayConditionsEnabled
+    ? (fields: IFlatCustomField[]) => fields
+    : sortJumpsFarthestFirst;
   const schema = useMemo(
-    () => createValidationSchema(formatMessage),
-    [formatMessage]
+    () => createValidationSchema(formatMessage, { displayConditionsEnabled }),
+    [formatMessage, displayConditionsEnabled]
   );
   // Validating the whole form on every keystroke is slow for large forms.
   // Saving validates the current fields itself.
@@ -245,7 +267,7 @@ const FormEdit = ({
       const response = await updateFormCustomFields({
         projectId,
         phaseId,
-        customFields: tidyLogic(sent).map((field) =>
+        customFields: orderJumps(tidyLogic(sent)).map((field) =>
           transformFieldForSubmission(field, sent)
         ),
         customForm: {
@@ -302,9 +324,18 @@ const FormEdit = ({
         ...field,
         ...(typeof change === 'function' ? change(field) : change),
       }));
-      return idChanged
-        ? followNewQuestionId(fields, updated, id, newId)
-        : updated;
+      // A changed type gives a question a new id, and options can be deleted:
+      // display conditions that use them go too, except those that still mean
+      // the same for the new type (followNewDisplaySource).
+      return pruneDisplayConditions(
+        idChanged
+          ? followNewDisplaySource(
+              followNewQuestionId(updated, id, newId),
+              id,
+              newId
+            )
+          : updated
+      );
     });
     if (idChanged) {
       setPanel((current) => followNewId(current, id, newId));
@@ -317,17 +348,20 @@ const FormEdit = ({
     () => ({
       onEdit: select,
       onDelete: (id) => {
-        setFields((fields) => deleteField(fields, id));
+        setFields((fields) => pruneDisplayConditions(deleteField(fields, id)));
         setPanel((current) => closeIfSelected(current, id));
       },
       onDeletePageAndLogic: (id) => {
         setFields((fields) => {
           const page = fields.find((field) => field.id === id);
           if (!page) return fields;
-          return deleteField(removeLogicTargeting(fields, page), id);
+          return pruneDisplayConditions(
+            deleteField(removeLogicTargeting(fields, page), id)
+          );
         });
         setPanel((current) => closeIfSelected(current, id));
       },
+      onOpenLogic: setLogicFieldId,
       onInsertAfter: (id, field) => {
         setFields((fields) =>
           insertField(
@@ -340,6 +374,8 @@ const FormEdit = ({
     }),
     [select]
   );
+
+  const logicPage = logicFieldId ? pageOf(fields, logicFieldId) : undefined;
 
   const createField = (type: ICustomFieldInputType) => {
     return asBuilderField(createNewField(type, locale, formatMessage));
@@ -366,10 +402,23 @@ const FormEdit = ({
       position="fixed"
       bgColor={colors.background}
       h="100vh"
+      // The builder sits in the modal portal, which React Aria never treats
+      // as outside a popover, so it is inert while the logic modal is open:
+      // otherwise a popover in the modal stays open when clicking next to it.
+      // React 18 has no `inert` prop, so the attribute is set directly.
+      ref={(element: HTMLElement | null) => {
+        if (!element) return;
+        if (logicPage) {
+          element.setAttribute('inert', '');
+        } else {
+          element.removeAttribute('inert');
+        }
+      }}
       data-cy="e2e-survey-form-builder"
     >
       <HelmetIntl title={messages.helmetTitle} />
-      <FocusOn>
+      {/* The modal is outside the form's focus lock, so the lock is off while it is open. */}
+      <FocusOn enabled={!logicPage}>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -446,6 +495,7 @@ const FormEdit = ({
                         fields={fields}
                         onChange={onFieldChange}
                         onFieldsChange={setFields}
+                        onOpenLogic={() => setLogicFieldId(selectedField.id)}
                         currentTab={selection.tab}
                         setCurrentTab={(tab) => select(selectedField.id, tab)}
                         validationErrors={validationErrors[selectedField.id]}
@@ -479,6 +529,18 @@ const FormEdit = ({
           </DragAndDrop>
         </form>
       </FocusOn>
+      {logicFieldId && logicPage && (
+        <LogicModal
+          fields={fields}
+          target={{
+            pageId: logicPage.id,
+            questionId:
+              logicFieldId === logicPage.id ? undefined : logicFieldId,
+          }}
+          onFieldsChange={setFields}
+          onClose={() => setLogicFieldId(null)}
+        />
+      )}
     </Box>
   );
 };

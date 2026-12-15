@@ -4,3 +4,28 @@
   gap: var(--gv-space-6);
   padding: var(--gv-space-6) 0;
 }
+
+/* Under an action row: the title 2 px below it, the next row 12 px below the choices. */
+.settings[data-nested] {
+  gap: var(--gv-space-8);
+  padding: var(--gv-space-2) 0 var(--gv-space-12);
+}
+
+.nestedTitle {
+  composes: small from '../../../../../../../../../../design-system/typography.module.css';
+  color: var(--gv-text-primary);
+}
+
+/* In a card body (Votes per participant): 8 px from the label to the choices,
+   and each choice a 32 px row with its radio centred. */
+.settings:not([data-nested]) [role='radiogroup'] {
+  gap: var(--gv-space-8);
+}
+
+.settings:not([data-nested]) [role='radiogroup'] > div {
+  gap: 0;
+}
+
+.settings:not([data-nested]) [role='radiogroup'] label {
+  min-height: var(--gv-size-32);
+}

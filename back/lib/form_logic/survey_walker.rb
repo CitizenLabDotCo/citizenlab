@@ -13,6 +13,8 @@ module FormLogic
   #   be skipped; otherwise "end" goes to the end page, or ends the walk when there is none. An
   #   unknown page, the current page or an earlier page ends the walk, after the user fields
   #   page when there is one.
+  # - A page whose `display` doesn't match is skipped with its questions: it is not on the path,
+  #   and its jumps and `next` don't count, so the walk goes on with the following page.
   # - A jump on a question that is disabled or not in the form never matches, and a display or
   #   required_if condition on one is left out.
   # - Answers to questions with options are option keys; conditions list option ids. A key is
@@ -26,8 +28,9 @@ module FormLogic
       end
     end
 
-    # A page as walked: its enabled questions, the jumps that can match, and targets resolved.
-    Page = Data.define(:id, :question_ids, :jumps, :next_target)
+    # A page as walked: its enabled questions, the jumps that can match, targets resolved, and its
+    # display condition when it applies.
+    Page = Data.define(:id, :question_ids, :jumps, :next_target, :display)
 
     attr_reader :pages
 
@@ -48,13 +51,17 @@ module FormLogic
       answers = answers.to_h.transform_keys(&:to_s)
       walk = Walk.new(path: [], visible_ids: [], required_ids: [], answers: {})
       seen = {}
-      index = @pages.empty? ? nil : 0
+      # Jumps only go forward, so the walk visits the pages in order, once.
+      next_page = 0
 
-      while index
-        page = @pages[index]
+      @pages.each_with_index do |page, index|
+        next if index < next_page # jumped over
+        next unless displayed?(page.display, seen)
+
         walk.path << page.id
         page.question_ids.each { |id| visit_question(id, answers, walk, seen) }
-        index = next_index(page, index, seen)
+        next_page = next_index(page, index, seen)
+        break unless next_page
       end
 
       walk
@@ -72,13 +79,21 @@ module FormLogic
       jumps.find { |jump| Conditions.match?(jump['when'], seen) }
     end
 
+    # The display condition of a page or question, nil when it has none or when it is left out
+    # because it uses a question that is disabled or not in the form.
+    def display_condition(field_id)
+      condition = (@logic[field_id] || {})['display']
+      condition if applies?(condition)
+    end
+
     private
 
     def build_pages
       pages = []
       @fields.each do |field|
         if field.page?
-          pages << Page.new(id: field.id, question_ids: [], jumps: page_jumps(field), next_target: page_next(field))
+          display = (@logic[field.id] || {})['display']
+          pages << Page.new(id: field.id, question_ids: [], jumps: page_jumps(field), next_target: page_next(field), display: applies?(display) ? display : nil)
         elsif pages.any?
           pages.last.question_ids << field.id
         end
@@ -131,9 +146,13 @@ module FormLogic
       index.nil? || index <= @form_page_index[page.id]
     end
 
+    def displayed?(condition, seen)
+      !applies?(condition) || Conditions.match?(condition, seen)
+    end
+
     def visit_question(id, answers, walk, seen)
       logic = @logic[id] || {}
-      return if applies?(logic['display']) && !Conditions.match?(logic['display'], seen)
+      return unless displayed?(logic['display'], seen)
 
       walk.visible_ids << id
       if answers.key?(id)

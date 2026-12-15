@@ -13,7 +13,6 @@ import { SectionField, SubSectionTitle } from 'components/admin/Section';
 import { FormattedMessage } from 'utils/cl-intl';
 
 import messages from '../messages';
-import { BrandingColors } from '../types';
 
 import ThemeCard from './ThemeCard';
 
@@ -23,29 +22,28 @@ const OPTIONS: {
   description: MessageDescriptor;
 }[] = [
   {
-    widgetTheme: 'editorial',
-    name: messages.widgetThemeEditorial,
-    description: messages.widgetThemeEditorialDescription,
-  },
-  {
     widgetTheme: 'friendly',
     name: messages.widgetThemeFriendly,
     description: messages.widgetThemeFriendlyDescription,
   },
   {
-    widgetTheme: 'magazine',
-    name: messages.widgetThemeMagazine,
-    description: messages.widgetThemeMagazineDescription,
+    widgetTheme: 'calm',
+    name: messages.widgetThemeCalm,
+    description: messages.widgetThemeCalmDescription,
+  },
+  {
+    widgetTheme: 'civic',
+    name: messages.widgetThemeCivic,
+    description: messages.widgetThemeCivicDescription,
   },
 ];
 
 interface Props {
   value: WidgetTheme;
-  colors: BrandingColors;
   onChange: (widgetTheme: WidgetTheme) => void;
 }
 
-const WidgetThemePicker = ({ value, colors, onChange }: Props) => {
+const WidgetThemePicker = ({ value, onChange }: Props) => {
   const themedWidgetsEnabled = useFeatureFlag({ name: 'themed_widgets' });
   const { data: appConfiguration } = useAppConfiguration();
 
@@ -78,7 +76,6 @@ const WidgetThemePicker = ({ value, colors, onChange }: Props) => {
             name={name}
             description={description}
             selectedTheme={value}
-            colors={colors}
             onChange={onChange}
           />
         ))}

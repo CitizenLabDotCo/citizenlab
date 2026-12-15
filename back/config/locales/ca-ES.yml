@@ -185,8 +185,53 @@ ca-ES:
       logic_if_answered_go_to: Si heu respost <strong>%{option}</strong> a la pregunta %{question}, aneu a <strong>%{section}</strong> a continuació.
       logic_if_not_answered_end: Si no heu respost a la pregunta %{question}, <strong>no cal</strong> que respongueu a cap més pregunta.
       logic_if_not_answered_go_to: Si no heu respost a la pregunta %{question}, aneu a <strong>%{section}</strong> a continuació.
+      logic_if_number_eq_end: Si la teva resposta a la pregunta %{question} ha estat exactament <strong>%{value}</strong>, <strong>no cal</strong> que responguis més preguntes.
+      logic_if_number_eq_go_to: Si la teva resposta a la Pregunta %{question} ha estat exactament <strong>%{value}</strong>, ves a <strong>%{section}</strong> a continuació.
+      logic_if_number_gt_end: Si la teva resposta a la Pregunta %{question} ha estat superior a <strong>%{value}</strong>, <strong>no cal</strong> que responguis més preguntes.
+      logic_if_number_gt_go_to: Si la teva resposta a la pregunta %{question} ha estat superior a <strong>%{value}</strong>, ves a <strong>%{section}</strong> a continuació.
+      logic_if_number_gte_end: Si la teva resposta a la pregunta %{question} ha estat <strong>%{value}</strong> o més, <strong>no cal</strong> que responguis més preguntes.
+      logic_if_number_gte_go_to: Si la teva resposta a la pregunta %{question} ha estat <strong>%{value}</strong> o més, ves a <strong>%{section}</strong> a continuació.
+      logic_if_number_lt_end: Si la teva resposta a la pregunta %{question} ha estat inferior a <strong>%{value}</strong>, <strong>no cal</strong> que responguis més preguntes.
+      logic_if_number_lt_go_to: Si la teva resposta a la Pregunta %{question} ha estat inferior a <strong>%{value}</strong>, ves a <strong>%{section}</strong> a continuació.
+      logic_if_number_lte_end: Si la teva resposta a la Pregunta %{question} ha estat <strong>%{value}</strong> o menys, <strong>no cal</strong> que responguis més preguntes.
+      logic_if_number_lte_go_to: Si la teva resposta a la pregunta %{question} ha estat <strong>%{value}</strong> o menys, ves a <strong>%{section}</strong> a continuació.
+      logic_if_number_present_end: Si has respost a la pregunta %{question}, <strong>no cal</strong> que responguis més preguntes.
+      logic_if_number_present_go_to: Si has respost a la Pregunta %{question}, ves a <strong>%{section}</strong> a continuació.
       logic_no_further_questions: Segons les vostres respostes, <strong>no cal</strong> que respongueu cap més pregunta.
+      logic_number_first_that_applies: Per a la Pregunta %{question}, segueix només la primera d'aquestes instruccions que coincideixi amb la teva resposta.
       logic_section: Secció %{letter}
+      logic_show_question_if_absent: Responeu aquesta pregunta només si <strong>no</strong> heu respost la pregunta %{question}.
+      logic_show_question_if_answered_option: Responeu aquesta pregunta només si heu respost <strong>%{option}</strong> a la pregunta %{question}.
+      logic_show_question_if_answered_other_than_option: Responeu aquesta pregunta només si heu respost la pregunta %{question}, però <strong>no</strong> amb <strong>%{option}</strong>.
+      logic_show_question_if_contains_all: 'Responeu aquesta pregunta només si heu marcat totes aquestes opcions a la pregunta %{question}: <strong>%{options}</strong>.'
+      logic_show_question_if_contains_any: "Respon aquesta pregunta només si has marcat almenys una d'aquestes opcions per a la pregunta %{question}: <strong>%{options}</strong>."
+      logic_show_question_if_none_of: 'Responeu aquesta pregunta només si heu respost la pregunta %{question}, però amb cap de les següents: <strong>%{options}</strong>.'
+      logic_show_question_if_number_eq: Respon aquesta pregunta només si la teva resposta a la pregunta %{question} ha estat exactament <strong>%{value}</strong>.
+      logic_show_question_if_number_gt: Respon aquesta pregunta només si la teva resposta a la pregunta %{question} ha estat superior a <strong>%{value}</strong>.
+      logic_show_question_if_number_gte: Respon aquesta pregunta només si la teva resposta a la pregunta %{question} ha estat <strong>%{value}</strong> o més.
+      logic_show_question_if_number_lt: Respon aquesta pregunta només si la teva resposta a la pregunta %{question} ha estat inferior a <strong>%{value}</strong>.
+      logic_show_question_if_number_lte: Respon aquesta pregunta només si la teva resposta a la Pregunta %{question} ha estat <strong>%{value}</strong> o menys.
+      logic_show_question_if_one_of: 'Responeu aquesta pregunta només si la vostra resposta a la pregunta %{question} ha estat una de les següents: <strong>%{options}</strong>.'
+      logic_show_question_if_present: Responeu aquesta pregunta només si heu respost la pregunta %{question}.
+      logic_show_question_if_ticked_none_of: 'Respon aquesta pregunta només si has respost la Pregunta %{question}, però no has marcat cap de: <strong>%{options}</strong>.'
+      logic_show_question_if_ticked_option: Responeu aquesta pregunta només si heu marcat <strong>%{option}</strong> a la pregunta %{question}.
+      logic_show_question_if_ticked_other_than_option: Respon aquesta pregunta només si has respost la Pregunta %{question}, però <strong>no</strong> has marcat <strong>%{option}</strong>.
+      logic_show_section_if_absent: Emplena aquesta secció només si <strong>no</strong> has respost a la pregunta %{question}.
+      logic_show_section_if_answered_option: Emplena aquesta secció només si has respost <strong>%{option}</strong> a la pregunta %{question}.
+      logic_show_section_if_answered_other_than_option: Ompliu aquesta secció només si heu respost la pregunta %{question}, però <strong>no</strong> amb <strong>%{option}</strong>.
+      logic_show_section_if_contains_all: 'Ompliu aquesta secció només si heu marcat totes aquestes opcions a la pregunta %{question}: <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: "Ompliu aquesta secció només si heu marcat almenys una d'aquestes opcions a la pregunta %{question}: <strong>%{options}</strong>."
+      logic_show_section_if_none_of: 'Ompliu aquesta secció només si heu respost la pregunta %{question}, però amb cap de les següents: <strong>%{options}</strong>.'
+      logic_show_section_if_number_eq: Omple aquesta secció només si la teva resposta a la Pregunta %{question} ha estat exactament <strong>%{value}</strong>.
+      logic_show_section_if_number_gt: Omple aquesta secció només si la teva resposta a la pregunta %{question} ha estat superior a <strong>%{value}</strong>.
+      logic_show_section_if_number_gte: Omple aquesta secció només si la teva resposta a la Pregunta %{question} ha estat <strong>%{value}</strong> o més.
+      logic_show_section_if_number_lt: Omple aquesta secció només si la teva resposta a la pregunta %{question} ha estat inferior a <strong>%{value}</strong>.
+      logic_show_section_if_number_lte: Omple aquesta secció només si la teva resposta a la pregunta %{question} ha estat <strong>%{value}</strong> o menys.
+      logic_show_section_if_one_of: 'Ompliu aquesta secció només si la vostra resposta a la pregunta %{question} ha estat una de les següents: <strong>%{options}</strong>.'
+      logic_show_section_if_present: Ompliu aquesta secció només si heu respost la pregunta %{question}.
+      logic_show_section_if_ticked_none_of: 'Omple aquesta secció només si has respost la Pregunta %{question}, però no has marcat cap de: <strong>%{options}</strong>.'
+      logic_show_section_if_ticked_option: Ompliu aquesta secció només si heu marcat <strong>%{option}</strong> a la pregunta %{question}.
+      logic_show_section_if_ticked_other_than_option: Omple aquesta secció només si has respost la Pregunta %{question}, però <strong>no</strong> has marcat <strong>%{option}</strong>.
       matrix_print_description: Per a cada fila, marqueu un cercle amb una creu per indicar la vostra preferència.
       multipoint_print_description: Dibuixa una X al mapa següent per a cada ubicació que vulguis afegir.
       optional: opcional
@@ -440,6 +485,10 @@ ca-ES:
       manual_votes: Vots fora de línia
       neutral_reactions_count: Insegur
       participants: Participants
+      participation_device_browser: Navegador del participant
+      participation_device_hash: ID del dispositiu del participant
+      participation_device_os: Sistema operatiu del participant
+      participation_device_type: Tipus de dispositiu del participant
       participation_location_city: Ciutat del participant
       participation_location_country: País del participant
       participation_location_latitude: Latitud del participant

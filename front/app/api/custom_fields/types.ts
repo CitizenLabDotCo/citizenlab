@@ -64,7 +64,8 @@ export type IMatrixStatementsType = {
   title_multiloc: Multiloc;
 };
 
-// A field's logic, as the backend stores it: a page's jumps and next page.
+// A field's logic, as the backend stores it: a page's jumps, next page and
+// display condition, and a question's display condition.
 export type LogicType = FieldLogic;
 
 export interface IAttributes {

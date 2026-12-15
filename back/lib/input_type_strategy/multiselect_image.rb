@@ -35,7 +35,7 @@ module InputTypeStrategy
     end
 
     def logic_operators
-      %w[contains_any contains_all contains_other_than present absent]
+      %w[contains_any contains_all none_of contains_other_than present absent]
     end
   end
 end

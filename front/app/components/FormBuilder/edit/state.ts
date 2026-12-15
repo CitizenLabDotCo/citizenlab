@@ -44,7 +44,8 @@ export const moveField = (
 
 // Built-in fields are disabled instead of deleted. A deleted question's rules
 // go with it. A deleted page's questions join the page before it; those of the
-// first page move to the next page. Its jumps go with them.
+// first page move to the next page. Its jumps go with them, after those of
+// the page that gets them.
 export const deleteField = (
   fields: IFlatCustomField[],
   id: string

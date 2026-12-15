@@ -9,17 +9,18 @@ import {
   Text,
   Badge,
 } from '@citizenlab/cl2-component-library';
-import { useRouter } from '@tanstack/react-router';
 import { stringify } from 'qs';
 
+import AlertDialog from 'design-system/AlertDialog';
 import DsBadge from 'design-system/Badge';
-import DsButton from 'design-system/Button';
+import Disclosure from 'design-system/Disclosure';
 import Menu, {
   MenuItem,
   MenuSection,
   MenuSeparator,
   MenuTrigger,
 } from 'design-system/Menu';
+import DsModal from 'design-system/Modal';
 import DsSpinner from 'design-system/Spinner';
 
 import useAddAnalysis from 'api/analyses/useAddAnalysis';
@@ -32,14 +33,16 @@ import useProjectById from 'api/projects/useProjectById';
 import useFormSubmissionCount from 'api/submission_count/useSubmissionCount';
 import useDeleteSurveyResults from 'api/survey_results/useDeleteSurveyResults';
 
-import useLocale from 'hooks/useLocale';
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
+import PaperFormImport from 'containers/Admin/projects/project/backofficeRedesign/InputManager/SideColumn/PaperFormImport';
 import projectFilesMessages from 'containers/Admin/projects/project/files/components/messages';
+import { isPDFUploadSupported } from 'containers/Admin/projects/project/inputImporter/ReviewSection/utils';
 import useInputResponseExport from 'containers/Admin/projects/project/inputResponseExport/useInputResponseExport';
 
 import DeleteModal from 'components/admin/SurveyDeleteModal/SurveyDeleteModal';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
+import typedDeleteConfirmationMessages from 'components/UI/TypedDeleteConfirmationModal/messages';
 
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
@@ -63,8 +66,6 @@ interface Props {
 const SurveyActions = ({ phase }: Props) => {
   const redesigned = useProjectBackofficeRedesign();
   const { formatMessage } = useIntl();
-  const locale = useLocale();
-  const router = useRouter();
   const projectId = phase.relationships.project.data.id;
   const phaseId = phase.id;
   const {
@@ -98,7 +99,8 @@ const SurveyActions = ({ phase }: Props) => {
   const { data: project } = useProjectById(projectId);
   const { mutate: updatePhase } = useUpdatePhase();
 
-  const { mutate: deleteFormResults } = useDeleteSurveyResults();
+  const { mutate: deleteFormResults, isPending: isDeletingResults } =
+    useDeleteSurveyResults();
   const { data: submissionCount } = useFormSubmissionCount({
     phaseId,
   });
@@ -114,6 +116,7 @@ const SurveyActions = ({ phase }: Props) => {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDropdownOpened, setDropdownOpened] = useState(false);
+  const [importOpened, setImportOpened] = useState(false);
 
   if (!project || !submissionCount) {
     return null;
@@ -264,11 +267,30 @@ const SurveyActions = ({ phase }: Props) => {
 
   const modals = (
     <>
-      <DeleteModal
-        showDeleteModal={showDeleteModal}
-        closeDeleteModal={closeDeleteModal}
-        deleteResults={deleteResults}
-      />
+      {redesigned ? (
+        <AlertDialog
+          isOpen={showDeleteModal}
+          onOpenChange={setShowDeleteModal}
+          title={formatMessage(messages.deleteSurveyResults)}
+          confirmLabel={formatMessage(messages.deleteSurveyResults)}
+          confirmationWord={formatMessage(
+            typedDeleteConfirmationMessages.confirmationWordDelete
+          )}
+          isPending={isDeletingResults}
+          onConfirm={deleteResults}
+          confirmDataCy="e2e-confirm-delete-survey-results"
+        >
+          {formatMessage(messages.deleteSurveyResultsDialogText, {
+            count: submissionCount.data.attributes.totalSubmissions,
+          })}
+        </AlertDialog>
+      ) : (
+        <DeleteModal
+          showDeleteModal={showDeleteModal}
+          closeDeleteModal={closeDeleteModal}
+          deleteResults={deleteResults}
+        />
+      )}
       {responseExportModal}
     </>
   );
@@ -280,38 +302,40 @@ const SurveyActions = ({ phase }: Props) => {
           {isAnyDownloading && (
             <DsSpinner aria-label={formatMessage(messages.exportButton)} />
           )}
-          <DsButton
-            variant="quiet"
-            href={
-              router.buildLocation({
-                to: '/$locale/projects/$slug/surveys/new/$phaseId',
-                params: { locale, slug: project.data.attributes.slug, phaseId },
-              }).href
-            }
-            target="_blank"
+          <Disclosure
+            header="button"
+            title={formatMessage(messages.aiAnalysis)}
+            actionIcon="sparkles-16"
+            onPress={goToAnalysis}
+            isPending={isAddLoading || isUpdateLoading}
+          />
+          {/* The same Paper forms / Spreadsheet window as Manage's import. */}
+          <Disclosure
+            header="button"
+            title={formatMessage(messages.importPaperForm)}
+            actionIcon="upload-16"
+            onPress={() => setImportOpened(true)}
+          />
+          <DsModal
+            isOpen={importOpened}
+            onOpenChange={setImportOpened}
+            title={formatMessage(messages.importPaperForm)}
           >
-            {formatMessage(messages.newSubmission)}
-          </DsButton>
-          <DsButton
-            icon="upload-16"
-            href={
-              router.buildLocation({
-                to: '/$locale/admin/projects/$projectId/phases/$phaseId/input-importer',
-                params: { locale, projectId, phaseId },
-              }).href
-            }
-          >
-            {formatMessage(messages.import)}
-          </DsButton>
+            <PaperFormImport
+              projectId={projectId}
+              phaseId={phaseId}
+              formType="survey"
+              pdfImportSupported={isPDFUploadSupported('native_survey')}
+            />
+          </DsModal>
           <MenuTrigger>
-            <DsButton
-              icon="download-16"
-              hasMenu
+            <Disclosure
+              header="button"
+              title={formatMessage(messages.exportButton)}
+              actionIcon="chevron-down-16"
               isPending={isAnyDownloading}
               data-cy="e2e-survey-export-button"
-            >
-              {formatMessage(messages.exportButton)}
-            </DsButton>
+            />
             <Menu aria-label={formatMessage(messages.exportButton)}>
               <MenuSection
                 title={formatMessage(messages.exportSectionResultsSummary)}
@@ -367,22 +391,15 @@ const SurveyActions = ({ phase }: Props) => {
               </MenuSection>
             </Menu>
           </MenuTrigger>
-          <DsButton
-            icon="sparkles-16"
-            onPress={goToAnalysis}
-            isPending={isAddLoading || isUpdateLoading}
-          >
-            {formatMessage(messages.aiSensemaking)}
-          </DsButton>
           {haveSubmissionsComeIn && (
-            <DsButton
-              variant="quiet"
-              icon="trash-2-16"
+            <Disclosure
+              header="button"
+              title={formatMessage(messages.deleteSurveyResults)}
+              actionIcon="trash-2-16"
+              tone="danger"
               onPress={openDeleteModal}
               data-cy="e2e-delete-survey-results"
-            >
-              {formatMessage(messages.deleteSurveyResults)}
-            </DsButton>
+            />
           )}
           {exportStatusText && (
             <p className={styles.status}>{exportStatusText}</p>

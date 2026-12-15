@@ -177,7 +177,10 @@ class XlsxService
 
   def generate_ideas_xlsx(ideas, view_private_attributes: false, with_tags: false, with_cosponsors: false)
     columns = generate_idea_xlsx_columns(ideas, view_private_attributes: view_private_attributes, with_tags:, with_cosponsors:)
-    columns.concat participation_location_columns_for(ideas, &:project_id) if view_private_attributes
+    if view_private_attributes
+      columns.concat participation_location_columns_for(ideas, &:project_id)
+      columns.concat participation_device_columns_for(ideas, &:project_id)
+    end
 
     generate_xlsx 'Ideas', columns, ideas
   end
@@ -198,7 +201,10 @@ class XlsxService
     ]
     columns.concat user_custom_field_columns(:author)
     columns.reject! { |c| %w[author_name author_email author_id].include?(c[:header]) } unless view_private_attributes
-    columns.concat participation_location_columns_for(comments) { |comment| comment.idea.project_id } if view_private_attributes
+    if view_private_attributes
+      columns.concat participation_location_columns_for(comments) { |comment| comment.idea.project_id }
+      columns.concat participation_device_columns_for(comments) { |comment| comment.idea.project_id }
+    end
     generate_xlsx 'Comments', columns, comments
   end
 
@@ -243,11 +249,27 @@ class XlsxService
     end
   end
 
+  # The device each record (a comment, basket, ...) was created on.
+  def participation_device_columns
+    ParticipationDevice::EXPORT_COLUMNS.map do |key, attribute|
+      {
+        header: I18n.t(key, scope: 'xlsx_export.column_headers'),
+        f: ->(record) { record.participation_device_for_export(attribute) }
+      }
+    end
+  end
+
   # For exports spanning several projects: filled in only for the records of
   # projects whose exports include participant location.
   def participation_location_columns_for(records, &project_id_of)
     project_ids = ParticipationLocationService.exported_project_ids(records.map(&project_id_of).uniq)
     scope_columns_to_projects(participation_location_columns, :participation_location, records, project_ids, project_id_of)
+  end
+
+  # Same as participation_location_columns_for, for the device.
+  def participation_device_columns_for(records, &project_id_of)
+    project_ids = ParticipationDeviceService.exported_project_ids(records.map(&project_id_of).uniq)
+    scope_columns_to_projects(participation_device_columns, :participation_device, records, project_ids, project_id_of)
   end
 
   def format_author_name(input)

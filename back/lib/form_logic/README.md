@@ -45,12 +45,12 @@ foreign key (`FormLogic::Store`):
 
 | Table | Holds |
 |---|---|
-| `form_logic_rules` | One rule: its owner (`jump_from_page_id` for a jump, `field_id` for display/required_if; see `FormLogicRule`), `action`, `position`, `match` (all/any), and for a jump `target_page_id` or `target_end` |
-| `form_logic_conditions` | The rule's conditions: `operator`, `source_field_id`, `value` (literals only) |
+| `form_logic_jumps` | A jump of a page: `page_id`, `position`, `match` (all/any), `target_page_id` or `target_end` |
+| `form_logic_field_rules` | The `display` of a page or question, or the `required_if` of a question: `field_id`, `action`, `match` (all/any). One per field and action |
+| `form_logic_conditions` | The conditions of a jump (`jump_id`) or a field rule (`field_rule_id`): `operator`, `source_field_id`, `value` (literals only) |
 | `form_logic_condition_options` | The options in a condition's list |
 
-Conditions are flat: one level of all/any per rule. Display and required_if rules on one question
-combine with OR. A page's jumps run in `position` order and the first match wins; a jump without
+Conditions are flat: one level of all/any per jump or field rule. A page's jumps run in `position` order and the first match wins; a jump without
 conditions is the page default. "Any other answer" is stored as what the engine runs: `none_of` /
 `contains_other_than` with the options or values that have their own rule.
 
@@ -63,9 +63,9 @@ dropped.
 `Store.read` gives the rows as engine logic per page and question (`CustomForm#logic_by_field`
 keeps it per form), which `CustomField#logic` and the API serve. A jump to the end page reads as
 `"end"`. Logic is only saved by the builder save (`UpdateAllService`), which writes all fields'
-logic at once (`Store.write!`), once every field and option it points to exists; questions don't
-have logic of their own there yet. Assigning `CustomField#logic` only changes that object in
-memory (used for unsaved copies); saving the field doesn't store it.
+logic at once (`Store.write!`), once every field and option it points to exists. There a page has
+jumps, `next` and `display`, and a question has `display`. Assigning `CustomField#logic` only
+changes that object in memory (used for unsaved copies); saving the field doesn't store it.
 
 Project copies and tenant templates copy the rows.
 
@@ -73,13 +73,26 @@ Project copies and tenant templates copy the rows.
 
 ```jsonc
 // page
-{ "jumps": [{ "when": Cond, "goto": "<page id>" | "end" }], "next": "<page id>" | "end" }
+{ "display": Cond, "jumps": [{ "when": Cond, "goto": "<page id>" | "end" }], "next": "<page id>" | "end" }
 // question
 { "display": Cond, "required_if": Cond }
 // Cond
 { "all": [Cond] } | { "any": [Cond] } | { "not": Cond }
 | { "field": "<question id>", "op": "<operator>", "value": [<option ids>] | <number> }
 ```
+
+The engine reads and walks any `Cond`, but `not` and a group in a group are not supported for
+now: the `Validator` only lets a single condition or one `all`/`any` list of single conditions
+through, for every caller (builder, API, MCP). Supporting more means changing storage, the form
+builder and that check together, so that what the builder can create and what saving accepts
+always match.
+
+A page's jumps only use questions on that page, and go to a later page. Saving drops a jump on a
+question that is on another page (`Pruner`), for instance after the question moved.
+
+`display` shows a question or a page only when its condition matches; its source must come
+before it. A hidden page is skipped with its questions: its jumps and `next` don't count, and the
+walk goes on with the page after it.
 
 ## Files
 
@@ -124,5 +137,10 @@ Not done: `SubmissionGuard` on idea create and update.
   `front/app/utils/formLogic/walkSurvey.test.ts`. A file can name forms once under `forms` and
   refer to them from its cases. `generated.json` is written by
   `spec/fixtures/form_logic/generate_walker_parity.rb`; regenerate it, don't edit it.
+- `spec/fixtures/form_logic/display/*.json`: the operators of each input type, how display
+  conditions are pruned, and which are wrong. The form builder repeats these rules in
+  `front/app/components/FormBuilder/displayConditions.ts`, so both
+  `spec/lib/form_logic/display_parity_spec.rb` and `displayConditions.parity.test.ts` run them.
+  Change a rule on both sides and add a case here.
 - One spec per class in `spec/lib/form_logic/`, plus `spec/lib/form_logic_spec.rb` on real
   records and `spec/lib/input_type_strategy/logic_operators_spec.rb`.

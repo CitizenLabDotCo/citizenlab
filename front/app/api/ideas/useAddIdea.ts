@@ -12,6 +12,7 @@ import submissionsCountKeys from 'api/submission_count/keys';
 import userIdeaCountKeys from 'api/user_ideas_count/keys';
 
 import fetcher from 'utils/cl-react-query/fetcher';
+import { IIdeaSource } from 'utils/ideaSource';
 
 import { storeClaimToken } from '../../utils/claimToken';
 
@@ -21,13 +22,15 @@ import { IIdea, IIdeaAdd } from './types';
 interface AddIdeaParams {
   phaseId: string;
   requestBody: IIdeaAdd;
+  // Only the survey form sends one. The back end records no source without it.
+  source?: IIdeaSource;
 }
 
-const addIdea = async ({ phaseId, requestBody }: AddIdeaParams) =>
+const addIdea = async ({ phaseId, requestBody, source }: AddIdeaParams) =>
   fetcher<IIdea>({
     path: `/phases/${phaseId}/inputs`,
     action: 'post',
-    body: { idea: requestBody },
+    body: { idea: requestBody, source },
   });
 
 const useAddIdea = () => {

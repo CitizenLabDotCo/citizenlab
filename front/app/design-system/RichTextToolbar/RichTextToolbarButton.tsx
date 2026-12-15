@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 
 import { Button, PressEvent, ToggleButton } from 'react-aria-components';
 
 import Icon, { IconName } from '../Icon';
+import Tooltip from '../Tooltip';
 
 import styles from './RichTextToolbar.module.css';
 import '../tokens.css';
 
 type ContentProps =
+  // An icon alone: its aria-label names it, and shows as its tooltip on hover and focus.
   | { icon: IconName; text?: undefined; 'aria-label': string }
   // A short text where no icon is drawn yet. Without an aria-label the text names the button.
   | { icon?: undefined; text: string; 'aria-label'?: string };
@@ -31,7 +33,7 @@ const RichTextToolbarButton = ({
   'aria-label': ariaLabel,
 }: RichTextToolbarButtonProps) => {
   const className = `${styles.button} ${
-    text === undefined ? '' : styles.withText
+    text === undefined && !hasMenu ? '' : styles.withText
   }`;
   const content = (
     <>
@@ -41,31 +43,36 @@ const RichTextToolbarButton = ({
     </>
   );
 
+  let button: ReactElement;
   if (hasMenu) {
-    return (
+    button = (
       <Button className={className} aria-label={ariaLabel}>
         {content}
       </Button>
     );
-  }
-
-  if (isSelected === undefined) {
-    return (
+  } else if (isSelected === undefined) {
+    button = (
       <Button className={className} onPress={onPress} aria-label={ariaLabel}>
         {content}
       </Button>
     );
+  } else {
+    button = (
+      <ToggleButton
+        className={className}
+        isSelected={isSelected}
+        onPress={onPress}
+        aria-label={ariaLabel}
+      >
+        {content}
+      </ToggleButton>
+    );
   }
 
-  return (
-    <ToggleButton
-      className={className}
-      isSelected={isSelected}
-      onPress={onPress}
-      aria-label={ariaLabel}
-    >
-      {content}
-    </ToggleButton>
+  return icon && ariaLabel ? (
+    <Tooltip content={ariaLabel}>{button}</Tooltip>
+  ) : (
+    button
   );
 };
 

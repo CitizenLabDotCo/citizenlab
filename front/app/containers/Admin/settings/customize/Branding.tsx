@@ -28,6 +28,7 @@ import Warning from 'components/UI/Warning';
 
 import { FormattedMessage } from 'utils/cl-intl';
 
+import ColorTones from './ColorTones';
 import messages from './messages';
 import { BrandingColors } from './types';
 import WidgetThemePicker from './WidgetThemePicker';
@@ -145,6 +146,24 @@ export default ({
         />
       </SectionDescription>
 
+      <SectionField key={'logo'}>
+        <SubSectionTitle>
+          <FormattedMessage {...messages.logo} />
+        </SubSectionTitle>
+        <ImagesDropzone
+          id="tenant-logo-dropzone"
+          acceptedFileTypes={{
+            'image/*': ['.jpg', '.jpeg', '.png', '.gif'],
+          }}
+          images={logo}
+          imagePreviewRatio={1}
+          maxImagePreviewWidth="150px"
+          objectFit="contain"
+          onAdd={handleLogoOnAdd}
+          onRemove={handleLogoOnRemove}
+        />
+      </SectionField>
+
       <SubSectionTitle className="intercom-settings-tab-branding-colors">
         <FormattedMessage {...messages.colorsTitle} />
       </SubSectionTitle>
@@ -203,29 +222,12 @@ export default ({
         );
       })}
 
+      <ColorTones colors={colors} widgetTheme={widgetTheme} />
+
       <WidgetThemePicker
         value={widgetTheme}
-        colors={colors}
         onChange={handleWidgetThemeChange}
       />
-
-      <SectionField key={'logo'}>
-        <SubSectionTitle>
-          <FormattedMessage {...messages.logo} />
-        </SubSectionTitle>
-        <ImagesDropzone
-          id="tenant-logo-dropzone"
-          acceptedFileTypes={{
-            'image/*': ['.jpg', '.jpeg', '.png', '.gif'],
-          }}
-          images={logo}
-          imagePreviewRatio={1}
-          maxImagePreviewWidth="150px"
-          objectFit="contain"
-          onAdd={handleLogoOnAdd}
-          onRemove={handleLogoOnRemove}
-        />
-      </SectionField>
     </Section>
   );
 };

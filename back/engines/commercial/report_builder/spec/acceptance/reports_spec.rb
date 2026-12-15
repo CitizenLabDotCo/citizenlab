@@ -187,6 +187,106 @@ resource 'Reports' do
     end
   end
 
+  get 'web_api/v1/reports/:id/edits' do
+    with_options scope: :page do
+      parameter :number, 'Page number'
+      parameter :size, 'Number of entries per page'
+    end
+
+    let_it_be(:project) { create(:project) }
+    let_it_be(:report) { create(:report, project: project) }
+    let_it_be(:editor) { create(:admin, first_name: 'Iva', last_name: 'Novak') }
+    let(:id) { report.id }
+
+    describe 'when authorized' do
+      before { admin_header_token }
+
+      example 'Get the version history of a report' do
+        by_hand = travel_to(Time.zone.parse('2026-12-07 14:02')) do
+          create(:report_edit, report: report, user: editor)
+        end
+        travel_to(Time.zone.parse('2026-12-07 14:09')) { by_hand.touch }
+        by_ai = travel_to(Time.zone.parse('2026-12-07 16:20')) do
+          create(:report_edit, report: report, user: editor, source: 'ai', kind: 'generation')
+        end
+        create(:report_edit, user: editor)
+
+        travel_to(Time.zone.parse('2026-12-08 10:00')) { do_request }
+
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [by_ai.id, by_hand.id]
+        expect(response_data.last).to match(
+          id: by_hand.id,
+          type: 'report_edit',
+          attributes: {
+            source: 'human',
+            kind: 'content',
+            started_at: by_hand.created_at.iso8601(3),
+            ended_at: (by_hand.created_at + 7.minutes).iso8601(3),
+            user_name: 'Iva Novak'
+          },
+          relationships: { user: { data: { id: editor.id, type: 'user' } } }
+        )
+        expect(response_data.first[:attributes]).to include(source: 'ai', kind: 'generation', user_name: 'Iva Novak')
+      end
+
+      example 'Get the version history page by page', document: false do
+        oldest, middle, newest = [3, 2, 1].map do |days|
+          travel_to(days.days.ago) { create(:report_edit, report: report, user: editor) }
+        end
+
+        do_request(page: { number: 1, size: 2 })
+
+        assert_status 200
+        expect(response_data.pluck(:id)).to eq [newest.id, middle.id]
+        expect(json_response_body[:links][:next]).to be_present
+
+        do_request(page: { number: 2, size: 2 })
+
+        expect(response_data.pluck(:id)).to eq [oldest.id]
+        expect(json_response_body[:links][:next]).to be_nil
+      end
+
+      example 'Get an entry that is years old', document: false do
+        travel_to(2.years.ago) { create(:report_edit, report: report, user: editor) }
+
+        do_request
+
+        assert_status 200
+        expect(response_data.size).to eq 1
+      end
+
+      example 'Get an entry whose user was deleted', document: false do
+        create(:report_edit, report: report, user: nil)
+
+        do_request
+
+        assert_status 200
+        expect(response_data.sole[:attributes]).to include(user_name: nil)
+        expect(response_data.sole.dig(:relationships, :user, :data)).to be_nil
+      end
+    end
+
+    include_examples 'not authorized to visitors'
+    include_examples 'not authorized to normal users'
+
+    example 'Get it as a moderator of the project', document: false do
+      header_token_for create(:project_moderator, projects: [project])
+
+      do_request
+
+      assert_status 200
+    end
+
+    example '[error] Get it as a moderator of another project', document: false do
+      header_token_for create(:project_moderator, projects: [create(:project)])
+
+      do_request
+
+      assert_status 401
+    end
+  end
+
   post 'web_api/v1/reports/:id/copy' do
     route_description <<~DESC
       Copy a report by ID. The owner of the new report will be the current user.
@@ -491,6 +591,7 @@ resource 'Reports' do
         example_request 'Update the name of a report by id' do
           assert_status 200
           expect(report.reload.name).to eq(name)
+          expect(report.edits.sole).to have_attributes(source: 'human', kind: 'details')
         end
 
         example '[error] Update a report that do not exist' do

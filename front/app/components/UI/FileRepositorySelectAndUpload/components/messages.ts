@@ -33,8 +33,16 @@ export default defineMessages({
     id: 'app.components.FileRepositorySelectAndUpload.removeFile',
     defaultMessage: 'Remove',
   },
-  removeFileAriaLabel: {
-    id: 'app.components.FileRepositorySelectAndUpload.removeFileAriaLabel',
-    defaultMessage: 'Remove {fileName}',
+  viewFile: {
+    id: 'app.components.FileRepositorySelectAndUpload.viewFile',
+    defaultMessage: 'View',
+  },
+  deleteFile: {
+    id: 'app.components.FileRepositorySelectAndUpload.deleteFile',
+    defaultMessage: 'Delete',
+  },
+  deleteFileAriaLabel: {
+    id: 'app.components.FileRepositorySelectAndUpload.deleteFileAriaLabel',
+    defaultMessage: 'Delete {fileName}',
   },
 });

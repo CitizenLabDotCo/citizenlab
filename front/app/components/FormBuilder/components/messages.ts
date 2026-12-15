@@ -215,6 +215,10 @@ export default defineMessages({
     id: 'app.components.formBuilder.invalidLogicBadgeMessage',
     defaultMessage: 'Invalid logic',
   },
+  conditional: {
+    id: 'app.components.formBuilder.conditional',
+    defaultMessage: 'Shown for some answers',
+  },
   required: {
     id: 'app.components.formBuilder.required',
     defaultMessage: 'Required',

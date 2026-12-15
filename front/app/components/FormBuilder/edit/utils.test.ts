@@ -391,13 +391,14 @@ describe('transformFieldForSubmission', () => {
       id: 'field1',
       input_type: inputType,
       key: 'field1',
+      logic: {},
       dropdown_layout: dropdownLayout,
       options: Array.from({ length: optionCount }, (_, index) => ({
         id: `option-${index}`,
       })),
     } as IFlatCustomField);
 
-  it('sends the logic of a page, and no logic for a question', () => {
+  it('sends the logic of a page, and only the display condition of a question', () => {
     const logic = {
       jumps: [{ when: { field: 'q', op: 'absent' as const }, goto: 'end' }],
     };
@@ -405,7 +406,10 @@ describe('transformFieldForSubmission', () => {
     const question = makeCustomField({
       id: 'q',
       input_type: 'select',
-      logic: { display: { field: 'other', op: 'present' } },
+      logic: {
+        display: { field: 'other', op: 'present' },
+        required_if: { field: 'other', op: 'absent' },
+      },
     });
 
     expect(transformFieldForSubmission(page, [page, question]).logic).toEqual(
@@ -413,7 +417,7 @@ describe('transformFieldForSubmission', () => {
     );
     expect(
       transformFieldForSubmission(question, [page, question]).logic
-    ).toEqual({});
+    ).toEqual({ display: { field: 'other', op: 'present' } });
   });
 
   it('keeps the layout the admin picked for a short option list', () => {
@@ -479,6 +483,21 @@ describe('transformFieldForSubmission', () => {
     expect(result).toMatchObject({ id: field.id });
   });
 
+  it('sends the display condition of a question without jump logic', () => {
+    const display = { field: 'q1', op: 'present' as const };
+    const field = makeCustomField({
+      id: 'why',
+      input_type: 'text',
+      logic: { display },
+    });
+    const plain = makeCustomField({ id: 'other', input_type: 'text' });
+
+    expect(transformFieldForSubmission(field, [field]).logic).toEqual({
+      display,
+    });
+    expect(transformFieldForSubmission(plain, [plain]).logic).toEqual({});
+  });
+
   const multipointField = (
     overrides: Partial<IFlatCustomField> = {}
   ): IFlatCustomField =>
@@ -489,6 +508,7 @@ describe('transformFieldForSubmission', () => {
       required: false,
       enabled: true,
       title_multiloc: { en: 'Which locations?' },
+      logic: {},
       ...overrides,
     } as IFlatCustomField);
 
@@ -543,6 +563,7 @@ describe('transformFieldForSubmission', () => {
       required: false,
       enabled: true,
       title_multiloc: { en: 'Which tags?' },
+      logic: {},
       ...overrides,
     } as IFlatCustomField);
 

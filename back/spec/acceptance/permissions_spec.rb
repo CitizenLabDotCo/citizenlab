@@ -181,6 +181,8 @@ resource 'Permissions' do
     end
 
     patch 'web_api/v1/phases/:phase_id/permissions/:action' do
+      parameter :demographic_questions, 'Ordered registration field IDs and required settings, saved with the permission'
+      parameter :override_inherited, 'Save the first phase-specific settings for an action that follows the platform'
       with_options scope: :permission do
         parameter :permitted_by, "Defines who is granted permission, either #{Permission::PERMITTED_BIES.join(',')}.", required: false
         parameter :custom_fields_behavior, "Which demographic questions are asked, either #{Permission::CUSTOM_FIELDS_BEHAVIORS.join(',')}. 'custom' requires the permissions_custom_fields feature.", required: false
@@ -229,6 +231,31 @@ resource 'Permissions' do
           # The platform-wide questions are not copied onto the permission; the
           # admin picks the ones this action asks.
           expect(Permission.find(response_data[:id]).permissions_custom_fields).to be_empty
+        end
+
+        example 'Save custom settings and ordered questions together' do
+          permission = @phase.permissions.find_by!(action: action)
+          create(:permissions_custom_field, permission: permission, custom_field: platform_field, required: false)
+          other = create(:custom_field)
+          questions = [{ id: other.id, required: false }, { id: platform_field.id, required: true }]
+
+          2.times do
+            do_request(permission: { custom_fields_behavior: 'custom' }, demographic_questions: questions)
+            assert_status 200
+            expect(permission.reload.permissions_custom_fields.pluck(:custom_field_id, :required)).to eq [
+              [other.id, false], [platform_field.id, true]
+            ]
+          end
+        end
+
+        example 'Roll back the mode and questions when a question is invalid' do
+          permission = @phase.permissions.find_by!(action: action)
+          questions = [{ id: platform_field.id, required: true }, { id: SecureRandom.uuid, required: false }]
+          do_request(permission: { custom_fields_behavior: 'custom' }, demographic_questions: questions)
+
+          assert_status 422
+          expect(permission.reload.custom_fields_behavior).to eq 'global'
+          expect(permission.permissions_custom_fields).to be_empty
         end
 
         example 'Stop asking demographic questions' do
@@ -455,6 +482,19 @@ resource 'Permissions' do
       patch 'web_api/v1/phases/:phase_id/permissions/:action' do
         let(:action) { 'posting_idea' }
         let(:permitted_by) { 'admins_moderators' }
+
+        example 'Keep following the platform if saving an override fails', document: false do
+          settings = { permission: { custom_fields_behavior: 'custom' }, override_inherited: true }
+          do_request(settings.merge(demographic_questions: [{ id: SecureRandom.uuid, required: false }]))
+          assert_status 422
+          expect(Permission.exists?(permission_scope: @phase, action: action)).to be false
+
+          field = create(:custom_field)
+          do_request(settings.merge(demographic_questions: [{ id: field.id, required: true }]))
+          assert_status 200
+          permission = Permission.find_by!(permission_scope: @phase, action: action)
+          expect(permission.permissions_custom_fields.pluck(:custom_field_id, :required)).to eq [[field.id, true]]
+        end
 
         example '[error] An inherited permission cannot be updated before it is overridden', document: false do
           do_request(permission: { permitted_by: permitted_by })

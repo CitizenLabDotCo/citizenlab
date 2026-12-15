@@ -6,15 +6,18 @@ import {
   IFlatCustomField,
 } from 'api/custom_fields/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
 import { makeCustomField } from 'utils/testUtils/customFields';
-import { render, screen } from 'utils/testUtils/rtl';
+import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
 import FormBuilderSettings from '.';
 
 jest.mock('./ContentSettings', () => () => <div>Content settings</div>);
 jest.mock('./LogicSettings', () => () => <div>Logic settings</div>);
+jest.mock('hooks/useFeatureFlag', () => jest.fn(() => false));
 
 const message = { id: 'test', defaultMessage: 'Test' };
 
@@ -47,6 +50,8 @@ const makeField = (
   ...attributes,
 });
 
+const onOpenLogic = jest.fn();
+
 const renderSettings = (
   field: IFlatCustomField,
   config: ResolvedFormBuilderConfig = builderConfig,
@@ -59,6 +64,7 @@ const renderSettings = (
       fields={fields}
       onChange={() => undefined}
       onFieldsChange={() => undefined}
+      onOpenLogic={onOpenLogic}
       currentTab={tab}
       setCurrentTab={() => undefined}
       showAllErrors={false}
@@ -161,5 +167,54 @@ describe('FormBuilderSettings logic tab', () => {
 
     expect(screen.getByText('Logic settings')).toBeInTheDocument();
     expect(screen.queryByText('Content settings')).not.toBeInTheDocument();
+  });
+});
+
+describe('FormBuilderSettings logic with advanced survey logic', () => {
+  beforeEach(() => {
+    jest.mocked(useFeatureFlag).mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    jest.mocked(useFeatureFlag).mockReturnValue(false);
+  });
+
+  // Every question and page can have a display condition.
+  it.each([
+    'select',
+    'page',
+    'multiselect',
+    'ranking',
+    'text',
+    'sentiment_linear_scale',
+  ] as const)(
+    'opens the logic modal instead of a tab for a %s field',
+    async (inputType) => {
+      renderSettings(makeField(inputType));
+
+      expect(screen.queryByText('Logic')).not.toBeInTheDocument();
+      expect(screen.getByText('Content settings')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Add logic' }));
+      expect(onOpenLogic).toHaveBeenCalled();
+    }
+  );
+
+  it('shows the logic of a field that has some', () => {
+    const page = makeField('page', {
+      logic: { display: { field: 'q0', op: 'present' } },
+    });
+    renderSettings(page, builderConfig, 'content', [page]);
+
+    expect(
+      screen.getByRole('button', { name: 'Show logic' })
+    ).toBeInTheDocument();
+  });
+
+  it('has no logic for the end page', () => {
+    renderSettings(makeField('page', { key: 'form_end' }));
+
+    expect(
+      screen.queryByRole('button', { name: /logic/ })
+    ).not.toBeInTheDocument();
   });
 });

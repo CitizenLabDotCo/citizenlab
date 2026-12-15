@@ -20,6 +20,7 @@ RSpec.describe ReportBuilder::ReportPolicy do
     it { is_expected.to permit(:copy) }
     it { is_expected.to permit(:destroy) }
     it { is_expected.to permit(:update) }
+    it { is_expected.to permit(:edits) }
   end
 
   shared_examples 'not permitted anything' do
@@ -29,6 +30,7 @@ RSpec.describe ReportBuilder::ReportPolicy do
     it { is_expected.not_to permit(:copy) }
     it { is_expected.not_to permit(:destroy) }
     it { is_expected.not_to permit(:update) }
+    it { is_expected.not_to permit(:edits) }
   end
 
   context 'when user has admin rights' do

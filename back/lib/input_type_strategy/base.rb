@@ -115,8 +115,9 @@ module InputTypeStrategy
 
     # Operators a logic condition may use with this field as its source. Becomes the single
     # registry behind supports_logic? (FE and BE), the Validator and the builder's pickers.
+    # Whether a question was answered works for every question.
     def logic_operators
-      []
+      supports_submission? ? %w[present absent] : []
     end
 
     # The JSON schema for a single value, permissive by default.
@@ -154,7 +155,7 @@ module InputTypeStrategy
       custom_field.created_at.present? &&
         custom_field.created_at < LEGACY_MULTISELECT_LOGIC_CUTOFF &&
         custom_field.persisted? &&
-        FormLogicCondition.joins(:rule).exists?(source_field_id: custom_field.id, form_logic_rules: { action: 'jump' })
+        FormLogicCondition.where.not(jump_id: nil).exists?(source_field_id: custom_field.id)
     end
   end
 end

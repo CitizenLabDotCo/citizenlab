@@ -124,6 +124,18 @@ class WebApi::V1::UsersController < ApplicationController
     render json: raw_json({ token: })
   end
 
+  # "Not now" to the invitation to try an early access feature.
+  def decline_early_access
+    @user = current_user
+    authorize @user, :decline_early_access?
+
+    if @user.decline_early_access(params.require(:feature))
+      render json: WebApi::V1::UserSerializer.new(@user, params: jsonapi_serializer_params).serializable_hash
+    else
+      render json: { errors: @user.errors.details }, status: :unprocessable_entity
+    end
+  end
+
   def userjot_identity
     authorize :user, :userjot_identity?
 
@@ -414,10 +426,11 @@ class WebApi::V1::UsersController < ApplicationController
       @users.order(last_name: :asc)
     when '-last_name'
       @users.order(last_name: :desc)
+    # Sorting by email would reveal private data, so without permission the sort is ignored.
     when 'email'
-      @users.order(email: :asc) if view_private_attributes?
+      view_private_attributes? ? @users.order(email: :asc) : @users
     when '-email'
-      @users.order(email: :desc) if view_private_attributes?
+      view_private_attributes? ? @users.order(email: :desc) : @users
     when 'role'
       @users.order_role(:asc)
     when '-role'

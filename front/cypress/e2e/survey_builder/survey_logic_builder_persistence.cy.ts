@@ -4,12 +4,23 @@ import {
   endPage,
   fieldByTitle,
   firstPage,
+  goToPreviousPage,
   page,
+  pickSentiment,
   ratingQuestion,
   SavedLogic,
+  sentimentQuestion,
   textQuestion,
+  visitSurvey,
   visitSurveyBuilder,
 } from './logicUtils';
+import {
+  addJump,
+  closeLogicModal,
+  jumpRule,
+  logicModal,
+  openLogicModalFor,
+} from './logicModal';
 
 describe('Survey logic in the builder', () => {
   let projectId: string | undefined;
@@ -45,15 +56,13 @@ describe('Survey logic in the builder', () => {
       visitSurveyBuilder(survey);
       cy.dataCy('e2e-field-row').should('have.length', 5);
 
-      ratingRow().click();
-      cy.dataCy('e2e-form-builder-logic-tab').click();
-      cy.dataCy('e2e-add-rule-button').first().click();
-      cy.dataCy('e2e-rule-input-select').find('select').select('Ending');
+      ratingRow().find('[data-cy="e2e-show-logic"]').should('not.exist');
+      openLogicModalFor(ratingTitle);
+      addJump({ answer: '1', goTo: 'Ending' });
+      jumpRule(0).should('contain', 'Go to Ending');
+      closeLogicModal();
 
-      ratingRow()
-        .find('[data-cy="e2e-field-rule-display"]')
-        .contains('Ending')
-        .should('exist');
+      ratingRow().find('[data-cy="e2e-show-logic"]').should('exist');
 
       cy.intercept(
         'PATCH',
@@ -87,19 +96,81 @@ describe('Survey logic in the builder', () => {
 
       cy.reload();
       cy.dataCy('e2e-field-row').should('have.length', 5);
-      ratingRow()
-        .find('[data-cy="e2e-field-rule-display"]')
-        .contains('Ending')
-        .should('exist');
-      ratingRow().click();
-      cy.dataCy('e2e-form-builder-logic-tab').click();
-      cy.dataCy('e2e-rule-input-select').should('have.length', 1);
+      ratingRow().find('[data-cy="e2e-show-logic"]').click();
+      logicModal()
+        .find('[data-cy="e2e-logic-jump-rule"]')
+        .should('have.length', 1)
+        .and('contain', 'Go to Ending');
+      closeLogicModal();
 
       cy.apiGetSurveyFields(survey.phaseId).then((response) => {
         expect(
           fieldByTitle(response.body, 'Page one').attributes.logic.jumps
         ).to.have.length(1);
       });
+    });
+  });
+
+  it('adds jumps on a sentiment question, and the survey follows them', () => {
+    const sentimentTitle = 'How was your visit?';
+
+    createSurveyWithFields(
+      [
+        firstPage(),
+        sentimentQuestion({ title: sentimentTitle }),
+        page('Bad visit'),
+        textQuestion('What went wrong?'),
+        page('Good visit'),
+        textQuestion('What did you like?'),
+        endPage(),
+      ],
+      (id) => {
+        projectId = id;
+      }
+    ).then((survey) => {
+      const visit = fieldByTitle(survey.fields, sentimentTitle);
+      const goodVisit = fieldByTitle(survey.fields, 'Good visit');
+      visitSurveyBuilder(survey);
+
+      openLogicModalFor(sentimentTitle);
+      addJump({ answer: '5', goTo: 'Page 3: Good visit' });
+      addJump({ operator: 'is not answered', goTo: 'Ending' });
+      closeLogicModal();
+
+      cy.intercept(
+        'PATCH',
+        `/web_api/v1/phases/${survey.phaseId}/custom_fields/update_all`
+      ).as('updateAll');
+      cy.get('form').submit();
+      cy.wait('@updateAll').its('response.statusCode').should('eq', 200);
+
+      cy.apiGetSurveyFields(survey.phaseId).then((response) => {
+        const body: CustomFieldsResponse = response.body;
+        expect(
+          fieldByTitle(body, 'Page one').attributes.logic.jumps
+        ).to.have.deep.members([
+          { when: { field: visit.id, op: 'eq', value: 5 }, goto: goodVisit.id },
+          { when: { field: visit.id, op: 'absent' }, goto: 'end' },
+        ]);
+      });
+
+      visitSurvey(survey);
+      // No answer: the survey ends here.
+      cy.dataCy('e2e-submit-form').should('exist');
+      cy.dataCy('e2e-next-page').should('not.exist');
+
+      pickSentiment(5);
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-3').should('exist');
+      cy.contains('What did you like?').should('exist');
+
+      // A point without a rule goes to the next page.
+      goToPreviousPage();
+      cy.dataCy('e2e-page-number-1').should('exist');
+      pickSentiment(1);
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-2').should('exist');
+      cy.contains('What went wrong?').should('exist');
     });
   });
 });

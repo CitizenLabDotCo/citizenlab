@@ -21,17 +21,13 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.goToMessaging',
     defaultMessage: 'Go to Messaging',
   },
-  editProjectHomepage: {
-    id: 'app.containers.Admin.projects.project.insights.editProjectHomepage',
-    defaultMessage: 'Edit the project homepage',
+  editProjectPage: {
+    id: 'app.containers.Admin.projects.project.insights.editProjectPage',
+    defaultMessage: 'Edit the project page',
   },
   createInformationPhase: {
     id: 'app.containers.Admin.projects.project.insights.createInformationPhase',
     defaultMessage: 'Create an information phase',
-  },
-  aiSensemaking: {
-    id: 'app.containers.Admin.projects.project.insights.aiSensemaking',
-    defaultMessage: 'Get an AI Sensemaking summary',
   },
 
   insights: {
@@ -122,6 +118,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.associatedIdeas',
     defaultMessage: 'Associated ideas',
   },
+  statementsPosted: {
+    id: 'app.containers.Admin.projects.project.insights.statementsPosted',
+    defaultMessage: 'Statements posted',
+  },
   ideasPosted: {
     id: 'app.containers.Admin.projects.project.insights.ideasPosted',
     defaultMessage: 'Ideas posted',
@@ -190,6 +190,24 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.participationOverTime',
     defaultMessage: 'Participation over time',
   },
+  noVisitsInPhaseDates: {
+    id: 'app.containers.Admin.projects.project.insights.noVisitsInPhaseDates',
+    defaultMessage: 'No visits to the project during the phase dates.',
+  },
+  noActivityInPhaseDates: {
+    id: 'app.containers.Admin.projects.project.insights.noActivityInPhaseDates',
+    defaultMessage: 'No visits or participation during the phase dates.',
+  },
+  visitorsMetricTooltip: {
+    id: 'app.containers.Admin.projects.project.insights.visitorsMetricTooltip',
+    defaultMessage:
+      'The number of unique people who visited the project during the phase dates.',
+  },
+  adminsLeftOut: {
+    id: 'app.containers.Admin.projects.project.insights.adminsLeftOut',
+    defaultMessage:
+      'Admins and managers are left out, as set in the platform settings.',
+  },
   visitorsOverTime: {
     id: 'app.containers.Admin.projects.project.insights.visitorsOverTime',
     defaultMessage: 'Visitors over time',
@@ -206,6 +224,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.import',
     defaultMessage: 'Import',
   },
+  importPaperForm: {
+    id: 'app.containers.Admin.projects.project.insights.importPaperForm',
+    defaultMessage: 'Import paper form',
+  },
   aiAnalysis: {
     id: 'app.containers.Admin.projects.project.insights.aiAnalysis',
     defaultMessage: 'AI analysis',
@@ -213,6 +235,11 @@ export default defineMessages({
   deleteSurveyResults: {
     id: 'app.containers.Admin.projects.project.insights.deleteSurveyResults',
     defaultMessage: 'Delete survey results',
+  },
+  deleteSurveyResultsDialogText: {
+    id: 'app.containers.Admin.projects.project.insights.deleteSurveyResultsDialogText',
+    defaultMessage:
+      'This deletes all {count, plural, one {# response} other {# responses}} to this survey, with their answers. It cannot be undone.',
   },
   exportButton: {
     id: 'app.containers.Admin.projects.project.insights.exportButton',
@@ -341,5 +368,34 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.insights.exportAllResponsesPdfDescription',
     defaultMessage:
       'One section per respondent with every answer; very long for large surveys',
+  },
+  pollQuestions: {
+    id: 'app.containers.Admin.projects.project.insights.pollQuestions',
+    defaultMessage: 'Questions',
+  },
+  responseRate: {
+    id: 'app.containers.Admin.projects.project.insights.responseRate',
+    defaultMessage: 'Response rate',
+  },
+  causes: {
+    id: 'app.containers.Admin.projects.project.insights.causes',
+    defaultMessage: 'Causes',
+  },
+  responsesOverTime: {
+    id: 'app.containers.Admin.projects.project.insights.responsesOverTime',
+    defaultMessage: 'Responses over time',
+  },
+  signUpsOverTime: {
+    id: 'app.containers.Admin.projects.project.insights.signUpsOverTime',
+    defaultMessage: 'Sign-ups over time',
+  },
+  externalSurveyResponses: {
+    id: 'app.containers.Admin.projects.project.insights.externalSurveyResponses',
+    defaultMessage:
+      'Responses are kept in the survey tool. Use Export to download them.',
+  },
+  phaseInsightsRegion: {
+    id: 'app.containers.Admin.projects.project.insights.phaseInsightsRegion',
+    defaultMessage: 'Phase insights',
   },
 });

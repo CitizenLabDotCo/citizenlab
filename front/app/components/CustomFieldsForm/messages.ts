@@ -1,6 +1,21 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  questionsAdded: {
+    id: 'app.components.CustomFieldsForm.questionsAdded',
+    defaultMessage:
+      '{count, plural, one {# question was added below.} other {# questions were added below.}}',
+  },
+  questionsRemoved: {
+    id: 'app.components.CustomFieldsForm.questionsRemoved',
+    defaultMessage:
+      '{count, plural, one {# question was removed.} other {# questions were removed.}}',
+  },
+  answeredQuestionsRemoved: {
+    id: 'app.components.CustomFieldsForm.answeredQuestionsRemoved',
+    defaultMessage:
+      '{count, plural, one {# question you answered was removed, and your answer to it was cleared.} other {# questions you answered were removed, and your answers to them were cleared.}}',
+  },
   titleRequired: {
     id: 'app.components.CustomFieldsForm.titleRequired',
     defaultMessage: 'The title is required',

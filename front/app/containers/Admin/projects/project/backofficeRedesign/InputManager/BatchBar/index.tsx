@@ -2,14 +2,17 @@ import React, { useState } from 'react';
 
 import AlertDialog from 'design-system/AlertDialog';
 import Button from 'design-system/Button';
+import IconButton from 'design-system/IconButton';
 import { ListBoxOption } from 'design-system/ListBox';
 import { MenuTrigger } from 'design-system/Menu';
 import { DialogTrigger } from 'design-system/Popover';
 import SelectionBar from 'design-system/SelectionBar';
 import TagPicker from 'design-system/TagPicker';
+import Text from 'design-system/Text';
 import { Key } from 'design-system/types';
 
 import { IIdeaData } from 'api/ideas/types';
+import useAuthUser from 'api/me/useAuthUser';
 
 import { ManagerType } from 'components/admin/PostManager';
 import useAssigneeOptions, {
@@ -21,27 +24,29 @@ import { useIntl } from 'utils/cl-intl';
 import { getFullName } from 'utils/textUtils';
 
 import messages from '../messages';
-import OptionList from '../OptionList';
+import OptionList, { Option } from '../OptionList';
 import useInputTermLabels from '../useInputTermLabels';
 import usePickerOptions from '../usePickerOptions';
 import { phaseIds, topicIds } from '../utils';
 
-import BatchFailureAlert from './BatchFailureAlert';
-import SelectAllButton from './SelectAllButton';
+import OfficialUpdatePopover, {
+  OfficialUpdateDraft,
+} from './OfficialUpdatePopover';
 import StatusPicker from './StatusPicker';
 import useBatchActions, { BatchAttribute } from './useBatchActions';
+import { BatchFeedback } from './useBatchFeedback';
 
 interface Props {
   type: ManagerType;
   projectId: string;
   ideas: IIdeaData[];
-  /** How many inputs match the current filters, on every page. */
-  total: number | undefined;
   onUpdated: (ideas: IIdeaData[], attribute: BatchAttribute) => void;
-  onEdit: (ideaId: string) => void;
+  onFeedback: (feedback: BatchFeedback) => void;
   onClear: () => void;
   onDeleted: (ideaIds: string[]) => void;
-  onSelectAll: () => void;
+  onUpdatePosted: (postedIds: string[], allPosted: boolean) => void;
+  updateDraft: OfficialUpdateDraft;
+  onUpdateDraftChange: (draft: OfficialUpdateDraft) => void;
   isSelectingAll: boolean;
   selectAllFailed: boolean;
 }
@@ -53,16 +58,25 @@ const shared = (ideas: IIdeaData[], values: (idea: IIdeaData) => string[]) =>
         ideas.every((idea) => values(idea).includes(value))
       );
 
+// The pickers report a value; the status line names what was picked.
+const withLabel =
+  (options: Option[], action: (value: string, label: string) => void) =>
+  (value: string) => {
+    const option = options.find((candidate) => candidate.value === value);
+    if (option) action(value, option.label);
+  };
+
 const BatchBar = ({
   type,
   projectId,
   ideas,
-  total,
   onUpdated,
-  onEdit,
+  onFeedback,
   onClear,
   onDeleted,
-  onSelectAll,
+  onUpdatePosted,
+  updateDraft,
+  onUpdateDraftChange,
   isSelectingAll,
   selectAllFailed,
 }: Props) => {
@@ -75,21 +89,25 @@ const BatchBar = ({
     projectId
   );
   const assigneeOptions = useAssigneeOptions(projectId, getFullName);
+  const { data: authUser } = useAuthUser();
   const {
     setStatus,
     assign,
     toggleTag,
     copyToPhase,
+    postOfficialUpdate,
     deleteAll,
     isDeleting,
-    failure,
   } = useBatchActions({
     ideas,
+    inputTerm,
+    onFeedback,
     onUpdated,
     onDeleted: (ideaIds) => {
       setDeleteModalOpen(false);
       onDeleted(ideaIds);
     },
+    onUpdatePosted,
   });
 
   const statusIds = (idea: IIdeaData) => {
@@ -108,116 +126,129 @@ const BatchBar = ({
     tagOptions
       .map((option) => option.value)
       .filter((tagId) => keys.has(tagId) !== sharedTags.includes(tagId))
-      .forEach(toggleTag);
+      .forEach(withLabel(tagOptions, toggleTag));
   };
 
   return (
     <>
       <SelectionBar count={ideas.length} onClearSelection={onClear}>
-        {total !== undefined && ideas.length < total && (
-          <SelectAllButton
-            label={formatMessage(messages.selectAllTerms, {
-              inputTerm,
-              count: total,
-            })}
-            processing={isSelectingAll}
-            failed={selectAllFailed}
-            onClick={onSelectAll}
-          />
+        {selectAllFailed && (
+          <Text as="span" variant="small" tone="danger" role="alert">
+            {formatMessage(messages.selectAllFailed)}
+          </Text>
         )}
 
-        <StatusPicker
-          options={statusOptions}
-          selected={shared(ideas, statusIds)}
-          onSelect={setStatus}
-        />
+        {/* The actions wait for every page, so they reach all of them. */}
+        {isSelectingAll ? (
+          <Text as="span" variant="small" tone="secondary" role="status">
+            {formatMessage(messages.selectingAll)}
+          </Text>
+        ) : (
+          <>
+            <StatusPicker
+              options={statusOptions}
+              selected={shared(ideas, statusIds)}
+              onSelect={withLabel(statusOptions, setStatus)}
+            />
 
-        <MenuTrigger>
-          <Button size={28} icon="user-16">
-            {formatMessage(messages.batchAssign)}
-          </Button>
-          <OptionList
-            aria-label={formatMessage(messages.batchAssign)}
-            options={assigneeOptions}
-            selected={shared(ideas, assigneeIds)}
-            onToggle={assign}
-            selectionMode="single"
-          />
-        </MenuTrigger>
-
-        <DialogTrigger>
-          <Button size={28} icon="tag-16">
-            {formatMessage(messages.batchTags)}
-          </Button>
-          <TagPicker
-            aria-label={formatMessage(messages.batchTags)}
-            items={tagOptions.map((option) => ({
-              id: option.value,
-              label: option.label,
-            }))}
-            selectedKeys={new Set(sharedTags)}
-            onSelectionChange={handleTagsChange}
-          >
-            {(tag) => <ListBoxOption id={tag.id}>{tag.label}</ListBoxOption>}
-          </TagPicker>
-        </DialogTrigger>
-
-        {type === 'ProjectIdeas' &&
-          (phaseOptions.length > 0 ? (
-            <MenuTrigger isOpen={phaseMenuOpen} onOpenChange={setPhaseMenuOpen}>
-              <Button size={28} icon="arrow-right-16">
-                {formatMessage(messages.copyToPhase)}
+            <MenuTrigger>
+              <Button size={28} isCompact icon="user-16">
+                {formatMessage(messages.batchAssign)}
               </Button>
               <OptionList
-                aria-label={formatMessage(messages.copyToPhase)}
-                options={phaseOptions.map((option) => ({
-                  ...option,
-                  disabled: sharedPhases.includes(option.value),
-                }))}
-                selected={sharedPhases}
-                onToggle={(phaseId) => {
-                  copyToPhase(phaseId);
-                  setPhaseMenuOpen(false);
-                }}
+                aria-label={formatMessage(messages.batchAssign)}
+                options={assigneeOptions}
+                selected={shared(ideas, assigneeIds)}
+                onToggle={withLabel(assigneeOptions, (assigneeId, name) =>
+                  assign(assigneeId, {
+                    name,
+                    isCurrentUser: assigneeId === authUser?.data.id,
+                  })
+                )}
+                selectionMode="single"
               />
             </MenuTrigger>
-          ) : (
-            <Button
-              size={28}
-              icon="arrow-right-16"
-              disabledReason={formatMessage(messages.noOtherPhasesForTerms, {
-                inputTerm,
-              })}
-            >
-              {formatMessage(messages.copyToPhase)}
-            </Button>
-          ))}
 
-        {isSingle && (
-          <Button
-            size={28}
-            icon="square-pen-16"
-            onPress={() => onEdit(ideas[0].id)}
-          >
-            {formatMessage(messages.edit)}
-          </Button>
+            <DialogTrigger>
+              <Button size={28} isCompact icon="tag-16">
+                {formatMessage(messages.batchTags)}
+              </Button>
+              <TagPicker
+                aria-label={formatMessage(messages.batchTags)}
+                items={tagOptions.map((option) => ({
+                  id: option.value,
+                  label: option.label,
+                }))}
+                selectedKeys={new Set(sharedTags)}
+                onSelectionChange={handleTagsChange}
+              >
+                {(tag) => (
+                  <ListBoxOption id={tag.id}>{tag.label}</ListBoxOption>
+                )}
+              </TagPicker>
+            </DialogTrigger>
+
+            {type === 'ProjectIdeas' &&
+              (phaseOptions.length > 0 ? (
+                <MenuTrigger
+                  isOpen={phaseMenuOpen}
+                  onOpenChange={setPhaseMenuOpen}
+                >
+                  <Button size={28} isCompact icon="arrow-right-16">
+                    {formatMessage(messages.copyToPhase)}
+                  </Button>
+                  <OptionList
+                    aria-label={formatMessage(messages.copyToPhase)}
+                    options={phaseOptions.map((option) => ({
+                      ...option,
+                      disabled: sharedPhases.includes(option.value),
+                    }))}
+                    selected={sharedPhases}
+                    onToggle={withLabel(phaseOptions, (phaseId, phaseLabel) => {
+                      copyToPhase(phaseId, phaseLabel);
+                      setPhaseMenuOpen(false);
+                    })}
+                  />
+                </MenuTrigger>
+              ) : (
+                <Button
+                  size={28}
+                  isCompact
+                  icon="arrow-right-16"
+                  disabledReason={formatMessage(
+                    messages.noOtherPhasesForTerms,
+                    {
+                      inputTerm,
+                    }
+                  )}
+                >
+                  {formatMessage(messages.copyToPhase)}
+                </Button>
+              ))}
+
+            <OfficialUpdatePopover
+              inputTerm={inputTerm}
+              count={ideas.length}
+              draft={updateDraft}
+              onDraftChange={onUpdateDraftChange}
+              onSend={postOfficialUpdate}
+            />
+
+            <IconButton
+              variant="bordered"
+              icon="trash-2-16"
+              aria-label={
+                isSingle
+                  ? formatMessage(messages.delete)
+                  : formatMessage(messages.deleteTerms, {
+                      inputTerm,
+                      count: ideas.length,
+                    })
+              }
+              onPress={() => setDeleteModalOpen(true)}
+            />
+          </>
         )}
-
-        <Button
-          variant="danger"
-          size={28}
-          icon="trash-2-16"
-          onPress={() => setDeleteModalOpen(true)}
-        >
-          {isSingle
-            ? formatMessage(messages.delete)
-            : formatMessage(messages.deleteTerms, {
-                inputTerm,
-                count: ideas.length,
-              })}
-        </Button>
-
-        <BatchFailureAlert failure={failure} />
       </SelectionBar>
 
       <AlertDialog

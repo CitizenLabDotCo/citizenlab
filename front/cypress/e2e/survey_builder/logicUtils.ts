@@ -12,7 +12,11 @@ export type SavedJump = {
   when: { field: string; op: string; value?: unknown };
   goto: string;
 };
-export type SavedLogic = { jumps?: SavedJump[]; next?: string };
+export type SavedLogic = {
+  jumps?: SavedJump[];
+  next?: string;
+  display?: SavedJump['when'];
+};
 
 export type CustomFieldResource = {
   id: string;
@@ -157,8 +161,19 @@ export const selectQuestion = ({
   dropdown_layout: false,
 });
 
+export const multiselectQuestion = ({
+  title,
+  options,
+}: {
+  title: string;
+  options: { id: string; title: string }[];
+}): FieldParams => ({
+  ...selectQuestion({ title, options }),
+  input_type: 'multiselect',
+});
+
 const scaleQuestion = (
-  inputType: 'linear_scale' | 'rating',
+  inputType: 'linear_scale' | 'rating' | 'sentiment_linear_scale',
   { title, rules = [] }: { title: string; rules?: RuleParams[] }
 ): FieldParams => ({
   id: uuidv4(),
@@ -182,7 +197,16 @@ export const ratingQuestion = (params: {
   rules?: RuleParams[];
 }) => scaleQuestion('rating', params);
 
+export const sentimentQuestion = (params: {
+  title: string;
+  rules?: RuleParams[];
+}) => ({
+  ...scaleQuestion('sentiment_linear_scale', params),
+  ask_follow_up: false,
+});
+
 export const textQuestion = (title: string): FieldParams => ({
+  id: uuidv4(),
   input_type: 'text',
   logic: {},
   required: false,
@@ -190,6 +214,46 @@ export const textQuestion = (title: string): FieldParams => ({
   title_multiloc: { en: title },
   description_multiloc: {},
 });
+
+export const numberQuestion = (title: string): FieldParams => ({
+  ...textQuestion(title),
+  input_type: 'number',
+});
+
+export const requiredTextQuestion = (title: string): FieldParams => ({
+  ...textQuestion(title),
+  required: true,
+});
+
+// Shows a question or page only when `source` matches `op` and `value`.
+export const shownWhen = (
+  field: FieldParams,
+  source: FieldParams,
+  op: string,
+  // A list of answers, or one number for a comparison.
+  value?: unknown
+): FieldParams => ({
+  ...field,
+  logic: {
+    ...(field.logic as SavedLogic),
+    display: {
+      field: source.id as string,
+      op,
+      ...(value === undefined ? {} : { value }),
+    },
+  },
+});
+
+// The id of the option of a select question built with selectQuestion.
+export const optionId = (question: FieldParams, title: string) => {
+  const options = question.options as {
+    id: string;
+    title_multiloc: Multiloc;
+  }[];
+  const option = options.find((option) => option.title_multiloc.en === title);
+  if (!option) throw new Error(`No option titled "${title}"`);
+  return option.id;
+};
 
 // onProjectCreated runs before the fields are saved, so a test can still
 // clean up the project when saving them fails.
@@ -254,6 +318,20 @@ export const visitSurveyBuilder = (survey: LogicSurvey) => {
 
 export const pickOption = (title: string) => {
   cy.contains('[data-testid="radio-container"]', title).click();
+};
+
+// Ticks or unticks an option of a multiple choice question. The checkbox is
+// visually hidden and named after the option.
+export const toggleOption = (title: string) => {
+  cy.get(`input[type="checkbox"][aria-label="${title}"]`).click({
+    force: true,
+  });
+};
+
+// Picks, or unpicks when picked already, a point of a sentiment question. The
+// emoji is hidden from screen readers, so the button is named "3 out of 5".
+export const pickSentiment = (value: number) => {
+  cy.contains('button', `${value} out of 5`).click();
 };
 
 export const goToPreviousPage = () => {

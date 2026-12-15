@@ -4,6 +4,7 @@ import { Box, Title } from '@citizenlab/cl2-component-library';
 
 import { ResultGrouped, ResultUngrouped } from 'api/survey_results/types';
 
+import ShownForSomeAnswers from 'components/admin/FormResults/ShownForSomeAnswers';
 import T from 'components/T';
 
 import InputType from '../../InputType';
@@ -20,6 +21,7 @@ const SentimentHeader = ({ result }: Props) => {
     required,
     totalResponseCount,
     questionResponseCount,
+    shownForSomeAnswers,
   } = result;
 
   return (
@@ -36,6 +38,11 @@ const SentimentHeader = ({ result }: Props) => {
           mb="0px !important"
         />
       </Title>
+      {shownForSomeAnswers && (
+        <Box mt="8px">
+          <ShownForSomeAnswers type="question" />
+        </Box>
+      )}
     </Box>
   );
 };

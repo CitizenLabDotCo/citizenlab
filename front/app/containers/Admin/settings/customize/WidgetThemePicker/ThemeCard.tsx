@@ -13,16 +13,11 @@ import { WidgetTheme } from 'hooks/useWidgetTheme';
 
 import { FormattedMessage } from 'utils/cl-intl';
 
-import { BrandingColors } from '../types';
-
-import ThemePreview from './ThemePreview';
-
 interface Props {
   widgetTheme: WidgetTheme;
   name: MessageDescriptor;
   description: MessageDescriptor;
   selectedTheme: WidgetTheme;
-  colors: BrandingColors;
   onChange: (widgetTheme: WidgetTheme) => void;
 }
 
@@ -31,7 +26,6 @@ const ThemeCard = ({
   name,
   description,
   selectedTheme,
-  colors,
   onChange,
 }: Props) => (
   <Box
@@ -61,14 +55,6 @@ const ThemeCard = ({
         </Box>
       }
     />
-    <Box
-      as="label"
-      htmlFor={`widget-theme-${widgetTheme}`}
-      display="block"
-      cursor="pointer"
-    >
-      <ThemePreview widgetTheme={widgetTheme} colors={colors} />
-    </Box>
   </Box>
 );
 

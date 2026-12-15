@@ -75,4 +75,12 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.offlineInputs.ImportModal.pagesPerFormRequired',
     defaultMessage: 'Please enter the number of pages per form',
   },
+  selectFile: {
+    id: 'app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile',
+    defaultMessage: 'File to import',
+  },
+  removeFile: {
+    id: 'app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile',
+    defaultMessage: 'Remove the file',
+  },
 });

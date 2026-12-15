@@ -43,6 +43,10 @@ A deployed instance needs:
   the service refuses every request with a 503.
 - `CUSTOM_BLOCK_RENDERER_URL` on the Rails side, pointing here. It defaults to
   `http://custom_block_renderer:3100`.
+- `CUSTOM_BLOCK_RENDERER_ECS_SERVICE_ARN` on the Rails side, when the service may
+  be scaled to zero: a report job then starts a task itself and waits for it
+  (`RendererStarter`). Its AWS credentials need `ecs:DescribeServices` and
+  `ecs:UpdateService` on that service.
 - Outbound HTTPS to the tenant's own front end and API. A render opens
   `<base_frontend_uri>/<locale>/block-harness`, and the page then reads its data from the
   API. Those two origins are the only hosts the page may reach at all: it carries a

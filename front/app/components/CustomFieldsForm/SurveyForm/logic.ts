@@ -1,3 +1,5 @@
+import { IFlatCustomField } from 'api/custom_fields/types';
+
 import { Answers, Walk } from 'utils/formLogic/types';
 import { walkSurvey } from 'utils/formLogic/walkSurvey';
 
@@ -61,6 +63,37 @@ export const getHiddenQuestionKeys = ({
       .filter((question) => !visibleIds.has(question.id))
       .map((question) => question.key)
   );
+};
+
+// How the questions of a page changed after an answer changed: the questions
+// that appeared, and those that disappeared with and without an answer. A
+// hidden question's answer is cleared, so clearedKeys (the keys of the cleared
+// answers) says which were answered.
+export const getVisibilityChanges = ({
+  questions,
+  previousVisibleIds,
+  visibleIds,
+  clearedKeys,
+}: {
+  questions: IFlatCustomField[];
+  previousVisibleIds: string[];
+  visibleIds: string[];
+  clearedKeys: string[];
+}) => {
+  const removed = questions.filter(
+    (question) =>
+      previousVisibleIds.includes(question.id) &&
+      !visibleIds.includes(question.id)
+  );
+  const answered = removed.filter((question) =>
+    clearedKeys.includes(question.key)
+  );
+
+  return {
+    added: visibleIds.filter((id) => !previousVisibleIds.includes(id)).length,
+    removedAnswered: answered.length,
+    removedUnanswered: removed.length - answered.length,
+  };
 };
 
 export const determinePreviousPageNumber = ({

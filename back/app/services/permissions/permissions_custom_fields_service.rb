@@ -19,7 +19,38 @@ module Permissions
       fields
     end
 
+    # Called with the permission locked so that its mode and its questions change together.
+    def replace_questions!(permission, questions, user)
+      invalid = ApiError.new(:invalid, field: :demographic_questions)
+      raise invalid unless questions.is_a?(Array) && questions.all? { |question| valid_question?(question) }
+
+      ids = questions.pluck(:id)
+      raise invalid unless ids.uniq.size == ids.size && CustomField.registration.where(id: ids).count == ids.size
+
+      locked_ids = fields_for_permission(permission, return_hidden: true).select(&:lock).map(&:custom_field_id)
+      effects = Permissions::SideFxPermissionsCustomFieldService.new
+      permission.permissions_custom_fields.where.not(custom_field_id: ids | locked_ids).each do |row|
+        effects.before_destroy(row, user)
+        effects.after_destroy(row.destroy!, user)
+      end
+
+      questions.reject { |q| locked_ids.include?(q[:id]) }.each_with_index do |question, position|
+        row = permission.permissions_custom_fields.find_or_initialize_by(custom_field_id: question[:id])
+        row.assign_attributes(required: question[:required], ordering: position)
+        next unless row.changed?
+
+        creating = row.new_record?
+        creating ? effects.before_create(row, user) : effects.before_update(row, user)
+        row.save!
+        creating ? effects.after_create(row, user) : effects.after_update(row, user)
+      end
+    end
+
     private
+
+    def valid_question?(question)
+      question.respond_to?(:key?) && question[:id].is_a?(String) && [true, false].include?(question[:required])
+    end
 
     def default_fields(permission)
       platform_custom_fields.each_with_index.map do |field, index|

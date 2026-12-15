@@ -243,6 +243,7 @@ describe('SurveyForm with logic', () => {
     expect(mockAddIdea).toHaveBeenCalledWith({
       phaseId: 'phase-1',
       requestBody: { choice: 'yes', publication_status: 'published' },
+      source: expect.any(Object),
     });
     expect(await screen.findByText('Thank you')).toBeInTheDocument();
   });
@@ -337,6 +338,7 @@ describe('SurveyForm with logic', () => {
         q_three: 'kept',
         publication_status: 'published',
       },
+      source: expect.any(Object),
     });
   });
 
@@ -366,10 +368,12 @@ describe('SurveyForm with logic', () => {
         q_three: 'kept',
         publication_status: 'published',
       }),
+      source: expect.any(Object),
     });
     expect(mockAddIdea).toHaveBeenCalledWith({
       phaseId: 'phase-1',
       requestBody: expect.not.objectContaining({ q_two: expect.anything() }),
+      source: expect.any(Object),
     });
   });
 
@@ -410,6 +414,7 @@ describe('SurveyForm with logic', () => {
     expect(mockAddIdea).toHaveBeenCalledWith({
       phaseId: 'phase-1',
       requestBody: { choice: 'no', publication_status: 'published' },
+      source: expect.any(Object),
     });
     expect(await screen.findByText('Thank you')).toBeInTheDocument();
     expect(screen.queryByText('Question Two')).not.toBeInTheDocument();
@@ -450,5 +455,146 @@ describe('SurveyForm with logic', () => {
       }),
     });
     expect(mockAddIdea).not.toHaveBeenCalled();
+  });
+});
+
+describe('SurveyForm with display conditions', () => {
+  // "Why not?" shows on the first page when the answer is No; page 2 only
+  // when it is Yes.
+  const showHideForm = (): SurveyFormData => ({
+    fields: [
+      page('page-1', 'First page'),
+      choiceQuestion(),
+      {
+        ...textQuestion('why', 'Why not?'),
+        required: true,
+        logic: { display: choiceIs('no') },
+      },
+      page('page-2', 'Second page', { display: choiceIs('yes') }),
+      textQuestion('q_two', 'Question Two'),
+      page('page-3', 'Third page'),
+      textQuestion('q_three', 'Question Three'),
+      page('page-end', 'Thank you'),
+    ],
+  });
+
+  beforeEach(() => {
+    mockAddIdea.mockClear();
+    mockAuthUser = undefined;
+    mockDraftIdeaQuery = {
+      data: undefined,
+      isLoading: false,
+      isSuccess: true,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1,
+    };
+    mockForm = showHideForm();
+  });
+
+  it('shows a question on the same page as soon as the answer matches, and hides it again', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await screen.findByRole('radio', { name: 'No' });
+    expect(screen.queryByLabelText(/Why not\?/)).not.toBeInTheDocument();
+
+    await choose(user, 'No');
+    expect(await screen.findByLabelText(/Why not\?/)).toBeInTheDocument();
+
+    await choose(user, 'Yes');
+    await waitFor(() =>
+      expect(screen.queryByLabelText(/Why not\?/)).not.toBeInTheDocument()
+    );
+  });
+
+  it('tells screen readers when a question appears or disappears', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      '1 question was added below.'
+    );
+
+    await choose(user, 'Yes');
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        '1 question was removed.'
+      )
+    );
+  });
+
+  it('tells screen readers when a question that had an answer disappears', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    await user.type(await screen.findByLabelText(/Why not\?/), 'too far');
+    await choose(user, 'Yes');
+
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        '1 question you answered was removed, and your answer to it was cleared.'
+      )
+    );
+  });
+
+  it('does not require a hidden question', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'Yes');
+    await clickNext(user);
+
+    expect(await screen.findByLabelText(/Question Two/)).toBeInTheDocument();
+  });
+
+  it('requires a shown required question', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    await clickNext(user);
+
+    expect(await screen.findByLabelText(/Why not\?/)).toBeInTheDocument();
+    expect(screen.queryByText('Question Three')).not.toBeInTheDocument();
+    expect(screen.queryByText('Question Two')).not.toBeInTheDocument();
+  });
+
+  it('skips a hidden page', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'Maybe');
+    await clickNext(user);
+
+    expect(await screen.findByLabelText(/Question Three/)).toBeInTheDocument();
+  });
+
+  it('does not send the answer of a question that was hidden again', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    await user.type(await screen.findByLabelText(/Why not\?/), 'too far');
+    await choose(user, 'Maybe');
+    await clickNext(user);
+    await user.type(await screen.findByLabelText(/Question Three/), 'done');
+    await user.click(screen.getByRole('button', { name: /submit/i }));
+
+    await waitFor(() => expect(mockAddIdea).toHaveBeenCalledTimes(1));
+    expect(mockAddIdea).toHaveBeenCalledWith({
+      phaseId: 'phase-1',
+      requestBody: expect.not.objectContaining({ why: expect.anything() }),
+      source: expect.any(Object),
+    });
+    expect(mockAddIdea).toHaveBeenCalledWith({
+      phaseId: 'phase-1',
+      requestBody: expect.objectContaining({
+        choice: 'maybe',
+        q_three: 'done',
+      }),
+      source: expect.any(Object),
+    });
   });
 });

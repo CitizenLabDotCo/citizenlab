@@ -1,19 +1,22 @@
 import React, { useState } from 'react';
 
+import { router } from 'routes';
+
 import Button from 'design-system/Button';
 
 import { IPhaseData } from 'api/phases/types';
 import useReport from 'api/reports/useReport';
 import useReportBuilderEnabled from 'api/reports/useReportBuilderEnabled';
 
-import CreateReportModal from 'containers/Admin/projects/project/information/ReportTab/CreateReportModal';
+import useLocale from 'hooks/useLocale';
+
 import messages from 'containers/Admin/projects/project/information/ReportTab/messages';
 import topBarMessages from 'containers/Admin/reporting/components/ReportBuilder/TopBar/messages';
 import reportRowMessages from 'containers/Admin/reporting/components/ReportBuilderPage/ReportRow/messages';
 
 import { useIntl } from 'utils/cl-intl';
-import clHistory from 'utils/cl-router/history';
 
+import AddReportModal from './AddReportModal';
 import PanelField from './BuildPanel/PanelField';
 import phaseMessages from './messages';
 import styles from './ReportSection.module.css';
@@ -26,6 +29,7 @@ interface Props {
 
 const ReportSection = ({ projectId, phase }: Props) => {
   const { formatMessage } = useIntl();
+  const locale = useLocale();
   const [createOpened, setCreateOpened] = useState(false);
   const reportId = phase.relationships.report?.data?.id;
   const { data: report } = useReport(reportId);
@@ -38,23 +42,35 @@ const ReportSection = ({ projectId, phase }: Props) => {
       <>
         <PanelField
           label={formatMessage(messages.report)}
+          hasButtons
           action={
-            <Button
-              id="e2e-create-report-button"
-              variant="primary"
-              icon="plus-16"
-              onPress={() => setCreateOpened(true)}
-            >
-              {formatMessage(phaseMessages.addReport)}
-            </Button>
+            <div className={styles.actions}>
+              <Button
+                variant="secondary"
+                disabledReason={formatMessage(phaseMessages.addReportFirst)}
+              >
+                {formatMessage(topBarMessages.download)}
+              </Button>
+              <Button
+                id="e2e-create-report-button"
+                variant="primary"
+                icon="plus-16"
+                onPress={() => setCreateOpened(true)}
+              >
+                {formatMessage(phaseMessages.addReport)}
+              </Button>
+            </div>
           }
         />
-        <CreateReportModal
-          projectId={projectId}
-          phaseId={phase.id}
-          open={createOpened}
-          onClose={() => setCreateOpened(false)}
-        />
+        {/* Mounted only while open, so each time starts afresh. */}
+        {createOpened && (
+          <AddReportModal
+            projectId={projectId}
+            phaseId={phase.id}
+            opened
+            onClose={() => setCreateOpened(false)}
+          />
+        )}
       </>
     );
   }
@@ -65,6 +81,7 @@ const ReportSection = ({ projectId, phase }: Props) => {
   return (
     <PanelField
       label={formatMessage(messages.report)}
+      hasButtons
       action={
         <div className={styles.actions}>
           <Button
@@ -87,10 +104,12 @@ const ReportSection = ({ projectId, phase }: Props) => {
                 ? formatMessage(reportRowMessages.cannotEditReport)
                 : undefined
             }
+            // Through the router, so the guard can ask about unsaved changes.
             onPress={() =>
-              clHistory.push(
-                `/admin/reporting/report-builder/${reportId}/editor`
-              )
+              router.navigate({
+                to: '/$locale/admin/reporting/report-builder/$reportId/editor',
+                params: { locale, reportId },
+              })
             }
           >
             {formatMessage(phaseMessages.editReport)}

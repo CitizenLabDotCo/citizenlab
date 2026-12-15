@@ -80,6 +80,7 @@ module Export
         inputs = inputs.includes(:project, :idea_status, :input_topics, :idea_files, :attached_files, author: :custom_field_answers).order(:created_at).to_a
         columns = xlsx_service.generate_idea_xlsx_columns(inputs, view_private_attributes: true)
         columns.concat xlsx_service.participation_location_columns_for(inputs, &:project_id)
+        columns.concat xlsx_service.participation_device_columns_for(inputs, &:project_id)
         xlsx_service.generate_sheet(workbook, sheet_name, columns, inputs)
       end
 
@@ -94,7 +95,7 @@ module Export
       # The participant's own download: what we recorded about them is for
       # managers' exports only.
       def generate_input_sheet(workbook, input)
-        generate_sheet(workbook, [input], input.creation_phase, redacted_field_keys: ParticipationLocation::EXPORT_COLUMNS.keys)
+        generate_sheet(workbook, [input], input.creation_phase, redacted_field_keys: ParticipationLocation::EXPORT_COLUMNS.keys + ParticipationDevice::EXPORT_COLUMNS.keys)
       end
 
       def generate_sheet(workbook, inputs, phase, redacted_field_keys: [], sheet_name: nil)

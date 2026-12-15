@@ -58,4 +58,8 @@ export default defineMessages({
     id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataError',
     defaultMessage: 'The data could not be refreshed. Nothing was changed.',
   },
+  versionHistory: {
+    id: 'app.containers.Admin.reporting.components.ReportBuilder.TopBar.versionHistory',
+    defaultMessage: 'Version history',
+  },
 });

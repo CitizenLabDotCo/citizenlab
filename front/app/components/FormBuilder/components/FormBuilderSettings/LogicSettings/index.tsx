@@ -24,6 +24,7 @@ import { FieldEditor } from '../fieldEditor';
 
 import { PageRuleInput } from './PageRuleInput';
 import { Answer, QuestionRuleInput } from './QuestionRuleInput';
+import { supportsJumps } from './supportsJumps';
 
 type LogicSettingsProps = {
   editor: FieldEditor;
@@ -57,16 +58,21 @@ const LogicSettings = ({
     editor.touch('logic');
   };
 
+  // This panel is only shown without advanced survey logic, which uses the
+  // logic modal instead.
+  const jumps = supportsJumps(field, fields, { advancedLogic: false });
+
   // For Select Field
-  let answers: Answer[] | undefined = selectOptions
-    ? selectOptions.flatMap((option) => {
-        const key = option.id;
-        const label = option.title_multiloc[locale]?.toString();
-        return key && label ? [{ key, label }] : [];
-      })
-    : undefined;
-  // For Linear Scale and Rating Fields
-  if (['linear_scale', 'rating'].includes(field.input_type)) {
+  let answers: Answer[] | undefined =
+    jumps && selectOptions
+      ? selectOptions.flatMap((option) => {
+          const key = option.id;
+          const label = option.title_multiloc[locale]?.toString();
+          return key && label ? [{ key, label }] : [];
+        })
+      : undefined;
+  // For scale fields
+  if (jumps && ['linear_scale', 'rating'].includes(field.input_type)) {
     const linearScaleOptionArray = Array.from(
       { length: linearScaleMaximum },
       (_, i) => i + 1
@@ -128,16 +134,19 @@ const LogicSettings = ({
         </>
       ) : (
         <>
-          {['multiselect', 'multiselect_image'].includes(field.input_type) && (
-            <Box mb="24px">
-              {builderConfig &&
-                !isNilOrError(builderConfig.supportArticleLink) && (
-                  <Warning>
-                    <FormattedMessage {...messages.multipleChoiceHelperText} />
-                  </Warning>
-                )}
-            </Box>
-          )}
+          {['multiselect', 'multiselect_image'].includes(field.input_type) &&
+            answers && (
+              <Box mb="24px">
+                {builderConfig &&
+                  !isNilOrError(builderConfig.supportArticleLink) && (
+                    <Warning>
+                      <FormattedMessage
+                        {...messages.multipleChoiceHelperText}
+                      />
+                    </Warning>
+                  )}
+              </Box>
+            )}
           {answers &&
             answers.map((answer) => (
               <Box key={answer.key}>

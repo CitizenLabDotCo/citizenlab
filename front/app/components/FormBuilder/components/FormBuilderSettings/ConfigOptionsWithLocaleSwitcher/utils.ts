@@ -3,8 +3,6 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { IOptionsType } from 'api/custom_fields/types';
 
-
-
 import messages from './messages';
 
 export type ListType = 'statement' | 'default';

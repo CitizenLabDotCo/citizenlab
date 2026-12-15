@@ -50,8 +50,13 @@ const loadInFrame = () => {
 };
 
 const originalFetch = window.fetch;
+const { pushState, replaceState, back } = window.history;
 
 afterEach(() => {
+  window.history.pushState = pushState;
+  window.history.replaceState = replaceState;
+  window.history.back = back;
+  window.history.replaceState(null, '', '/');
   window.name = '';
   Object.defineProperty(window, 'parent', {
     configurable: true,
@@ -70,6 +75,54 @@ it('stays inactive outside the preview frame', () => {
   expect(runtime.isPhasePreviewFrame()).toBe(false);
   expect(runtime.phasePreviewReady()).toBeUndefined();
   expect(window.fetch).toBe(originalFetch);
+});
+
+it('keeps links, navigation and going back inside the phase', () => {
+  window.history.replaceState(null, '', '/en/projects/park/1');
+  loadInFrame();
+  editor.postMessage.mockClear();
+
+  // A click the guard lets through reaches this listener, which stops it so
+  // jsdom doesn't try to navigate.
+  const passed: string[] = [];
+  const record = (event: Event) => {
+    if (event.target instanceof HTMLAnchorElement) {
+      passed.push(new URL(event.target.href).pathname);
+    }
+    event.preventDefault();
+  };
+  document.addEventListener('click', record);
+  const click = (href: string) => {
+    const link = document.createElement('a');
+    link.href = href;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  click('/en/');
+  click('/en/pages/terms-and-conditions');
+  click('/en/projects/park/ideas/new/1');
+  click('/en/ideas/bike-lanes');
+  document.removeEventListener('click', record);
+  expect(passed).toEqual([
+    '/en/projects/park/ideas/new/1',
+    '/en/ideas/bike-lanes',
+  ]);
+  expect(editor.postMessage).toHaveBeenCalledTimes(2);
+
+  window.history.pushState(null, '', '/en/');
+  expect(window.location.pathname).toBe('/en/projects/park/1');
+  window.history.pushState(null, '', '/en/ideas/bike-lanes');
+  expect(window.location.pathname).toBe('/en/ideas/bike-lanes');
+
+  window.history.replaceState(null, '', '/en/projects/park/1');
+  editor.postMessage.mockClear();
+  window.history.back();
+  expect(editor.postMessage).toHaveBeenCalledWith(
+    { type: 'phase-preview-blocked' },
+    window.location.origin
+  );
 });
 
 it('holds requests until the first snapshot and re-renders on updates', async () => {

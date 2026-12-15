@@ -49,6 +49,36 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       end
     end
 
+    describe 'sentiment fields' do
+      it 'returns where each answer leads' do
+        store_field_logic(mid_page_field2, { 'jumps' => [jump(sentiment_linear_scale_field, :eq, 1, goto: last_page_field)] })
+
+        results = generator.generate_results[:results]
+
+        expect(results[result_index(sentiment_linear_scale_field)][:logic]).to eq({
+          answer: { 1 => { id: "#{sentiment_linear_scale_field.id}_1", nextPageNumber: 4, numQuestionsSkipped: 0 } }
+        })
+      end
+    end
+
+    describe 'number fields' do
+      it 'returns each jump on the question with its condition, in rule order' do
+        store_field_logic(mid_page_field2, { 'jumps' => [
+          jump(number_field, :lt, 18.5, goto: last_page_field),
+          jump(number_field, :absent, goto: last_page_field)
+        ] })
+
+        results = generator.generate_results[:results]
+
+        expect(results[result_index(number_field)][:logic]).to eq({
+          answer: {
+            '0' => { id: "#{number_field.id}_rule_0", op: 'lt', value: 18.5, nextPageNumber: 4, numQuestionsSkipped: 0 },
+            '1' => { id: "#{number_field.id}_rule_1", op: 'absent', nextPageNumber: 4, numQuestionsSkipped: 0 }
+          }
+        })
+      end
+    end
+
     describe 'linear scale fields' do
       it 'returns correct response numbers based on linear scale and page logic - example 1' do
         store_field_logic(mid_page_field1, { 'next' => last_page_field.id })
@@ -299,6 +329,39 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         page4_text.id => contain_exactly(response2.id),
         page5.id => contain_exactly(response1.id, response2.id, response3.id)
       })
+    end
+
+    it 'counts a question or page with a display condition only for the responses it was shown to' do
+      store_field_logic(page3_text, { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
+      store_field_logic(page4, { 'display' => { 'field' => page2_linear_scale.id, 'op' => 'one_of', 'value' => [1] } })
+
+      responses = generator.send(:seen_field_responses)
+      expect(responses).to match({
+        page1.id => contain_exactly(response1.id, response2.id, response3.id),
+        page1_select.id => contain_exactly(response1.id, response2.id, response3.id),
+        page2.id => contain_exactly(response1.id, response2.id, response3.id),
+        page2_linear_scale.id => contain_exactly(response1.id, response2.id, response3.id),
+        page3.id => contain_exactly(response1.id, response2.id, response3.id),
+        page3_text.id => contain_exactly(response2.id),
+        page4.id => contain_exactly(response1.id, response2.id),
+        page4_text.id => contain_exactly(response1.id, response2.id),
+        page5.id => contain_exactly(response1.id, response2.id, response3.id)
+      })
+    end
+
+    it 'gives the number of responses that were shown a question as its total' do
+      store_field_logic(page3_text, { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
+
+      result = Surveys::ResultsGenerator.new(new_survey).generate_result_for_field(page3_text.id)
+      expect(result[:totalResponseCount]).to eq 1
+    end
+
+    it 'marks the questions and pages that are shown for some answers' do
+      store_field_logic(page3_text, { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
+      store_field_logic(page4, { 'display' => { 'field' => page2_linear_scale.id, 'op' => 'present' } })
+
+      marked = generator.generate_results[:results].select { |result| result[:shownForSomeAnswers] }
+      expect(marked.pluck(:customFieldId)).to contain_exactly(page3_text.id, page4.id)
     end
   end
 

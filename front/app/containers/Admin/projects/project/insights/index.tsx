@@ -38,6 +38,7 @@ import { captureAllMapScreenshots } from 'utils/mapViewRegistry';
 import { useParams } from 'utils/router';
 
 import { getAnalysisScope } from '../../_shared/components/AnalysisBanner/utils';
+import InsightsSkeleton from '../backofficeRedesign/WorkspaceSkeleton/InsightsSkeleton';
 
 import ExportDropdownItem from './components/ExportDropdownItem';
 import ExportDropdownSection from './components/ExportDropdownSection';
@@ -47,12 +48,14 @@ import styles from './Insights.module.css';
 import messages from './messages';
 import MethodSpecificInsights from './methodSpecific/MethodSpecificInsights';
 import SurveyActions from './methodSpecific/nativeSurvey/SurveyActions';
+import PollExportAction from './methodSpecific/poll/PollExportAction';
 import ParticipantsTimeline from './ParticipantsTimeline';
 import ParticipationMetrics from './participationMetrics/ParticipationMetrics';
 import InsightsPdfContent from './pdf/InsightsPdfContent';
 import { PdfExportProvider, usePdfExportContext } from './pdf/PdfExportContext';
 import PdfRenderModeProvider from './pdf/PdfRenderModeProvider';
 import RecommendedActions from './RecommendedActions';
+import useRefreshParticipationData from './useRefreshParticipationData';
 import wordMessages from './word/messages';
 import {
   WordExportProvider,
@@ -97,6 +100,7 @@ const InsightsContent = () => {
   const redesigned = useProjectBackofficeRedesign();
   const { formatMessage } = useIntl();
   const [dropdownOpened, setDropdownOpened] = useState(false);
+  useRefreshParticipationData(phaseId, redesigned);
 
   const {
     downloadPdf,
@@ -216,7 +220,7 @@ const InsightsContent = () => {
   };
 
   if (!phase) {
-    return null;
+    return redesigned ? <InsightsSkeleton /> : null;
   }
 
   const isNativeSurvey = participationMethod === 'native_survey';
@@ -368,11 +372,14 @@ const InsightsContent = () => {
       {supportsAiAnalysis && (
         <Disclosure
           header="button"
-          title={formatMessage(messages.aiSensemaking)}
+          title={formatMessage(messages.aiAnalysis)}
           actionIcon="sparkles-16"
           onPress={handleGoToAnalysis}
           isPending={isCreatingAnalysis}
         />
+      )}
+      {participationMethod === 'poll' && (
+        <PollExportAction phase={phase.data} />
       )}
       <MenuTrigger>
         <Disclosure
@@ -451,7 +458,12 @@ const InsightsContent = () => {
   );
 
   const dashboard = (
-    <Box display="flex" flexDirection="column" gap="16px" pt="16px">
+    <Box
+      display="flex"
+      flexDirection="column"
+      gap={redesigned ? '14px' : '16px'}
+      pt="16px"
+    >
       <PageBreakBox>
         <ParticipationMetrics phase={phase.data} />
       </PageBreakBox>
@@ -460,7 +472,7 @@ const InsightsContent = () => {
         <ParticipantsTimeline phase={phase.data} />
       </PageBreakBox>
 
-      <DemographicsSection phase={phase.data} />
+      {!redesigned && <DemographicsSection phase={phase.data} />}
 
       <PageBreakBox>
         <MethodSpecificInsights
@@ -468,6 +480,8 @@ const InsightsContent = () => {
           participationMethod={phase.data.attributes.participation_method}
         />
       </PageBreakBox>
+
+      {redesigned && <DemographicsSection phase={phase.data} />}
     </Box>
   );
   const header = (
@@ -498,11 +512,15 @@ const InsightsContent = () => {
           aria-label="Phase Insights"
         >
           <div className={styles.panelLayout}>
-            <div className={styles.dashboardPanel}>{dashboard}</div>
             <div className={styles.sideColumn}>
               <RecommendedActions phase={phase.data}>
                 {panelActions}
               </RecommendedActions>
+            </div>
+            <div
+              className={`${styles.dashboardPanel} intercom-product-tour-insights-dashboard`}
+            >
+              {dashboard}
             </div>
           </div>
         </div>

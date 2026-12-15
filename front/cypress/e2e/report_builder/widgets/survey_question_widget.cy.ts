@@ -73,7 +73,7 @@ describe('Survey question widget', () => {
             'multiselect',
             'linear_scale',
             'multiselect_image',
-            'point',
+            'multipoint',
             'select',
           ],
           questionImage.body.data.id
@@ -93,7 +93,7 @@ describe('Survey question widget', () => {
         const multiSelectField = fields[2];
         const linearScaleField = fields[3];
         const multiselectImageField = fields[4];
-        const pointField = fields[5];
+        const multipointField = fields[5];
         const select2Field = fields[6];
 
         const getAnswerKeys = (field: ICustomFieldResponse) => {
@@ -142,9 +142,9 @@ describe('Survey question widget', () => {
                       [multiselectImageField.attributes.key]: [
                         multiselectImageAnswerKeys[0],
                       ],
-                      [pointField.attributes.key]: {
-                        type: 'Point',
-                        coordinates: location,
+                      [multipointField.attributes.key]: {
+                        type: 'MultiPoint',
+                        coordinates: [location],
                       },
                       [select2Field.attributes.key]:
                         select2AnswerKeys[i % 2 ? 0 : 1],
@@ -428,7 +428,7 @@ describe('Survey question widget', () => {
       });
     });
 
-    it('works for point question', () => {
+    it('works for multipoint question', () => {
       cy.setAdminLoginCookie();
       if (currentReportId) {
         cy.apiRemoveReportBuilder(currentReportId);

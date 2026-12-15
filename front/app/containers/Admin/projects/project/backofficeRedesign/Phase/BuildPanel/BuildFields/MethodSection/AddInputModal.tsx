@@ -2,7 +2,7 @@ import React, { ReactNode, useRef, useState } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { FormProvider, useForm } from 'react-hook-form';
-import { Multiloc } from 'typings';
+import { Multiloc, UploadFile } from 'typings';
 import { boolean, mixed, ObjectSchema, object, string } from 'yup';
 
 import Banner from 'design-system/Banner';
@@ -12,6 +12,8 @@ import TooltipMark from 'design-system/Tooltip/TooltipMark';
 
 import usePhase from 'api/phases/usePhase';
 
+import ImageField from 'containers/Admin/projects/project/backofficeRedesign/_shared/components/images/ImageField';
+
 import FormMultilocRichTextField from 'components/admin/MultilocFields/FormMultilocRichTextField';
 import FormMultilocTextField from 'components/admin/MultilocFields/FormMultilocTextField';
 import AuthorField from 'components/CustomFieldsForm/Fields/AuthorField';
@@ -19,6 +21,7 @@ import fieldMessages from 'components/CustomFieldsForm/messages';
 import CheckboxWithLabel from 'components/HookForm/CheckboxWithLabel';
 
 import { useIntl } from 'utils/cl-intl';
+import { handOffToFullForm } from 'utils/fullFormHandOff';
 import validateAtLeastOneLocale from 'utils/yup/validateAtLeastOneLocale';
 
 import messages from './messages';
@@ -78,6 +81,7 @@ const AddInputModal = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const [saveFailed, setSaveFailed] = useState(false);
+  const [image, setImage] = useState<UploadFile>();
   // isSubmitting only updates after a render, so a double click needs this.
   const submitting = useRef(false);
   const { data: phase } = usePhase(phaseId);
@@ -85,6 +89,9 @@ const AddInputModal = ({
   const copy = COPY[kind];
   const fieldName = formatMessage(copy.label);
   const isInput = kind === 'input';
+  // An option's image is picked when adding it; once added, it's edited with
+  // the option's full form.
+  const showImage = kind === 'option' && !defaultValues;
 
   const schema: ObjectSchema<InputValues> = object({
     title_multiloc: validateAtLeastOneLocale(formatMessage(copy.emptyError), {
@@ -109,6 +116,7 @@ const AddInputModal = ({
     body_multiloc: mixed<Multiloc>(),
     author_id: string().nullable(),
     anonymous: boolean(),
+    idea_images_attributes: mixed<{ image: string }[]>(),
   });
 
   const methods = useForm<InputValues>({
@@ -123,7 +131,11 @@ const AddInputModal = ({
     submitting.current = true;
     setSaveFailed(false);
     try {
-      await onSubmit(values);
+      await onSubmit(
+        image
+          ? { ...values, idea_images_attributes: [{ image: image.base64 }] }
+          : values
+      );
       onClose();
     } catch {
       setSaveFailed(true);
@@ -168,6 +180,14 @@ const AddInputModal = ({
               aria-label={formatMessage(messages.inputDescriptionLabel)}
               noImages
               noVideos
+              compactToolbar
+            />
+          )}
+          {showImage && (
+            <ImageField
+              label={formatMessage(messages.optionImageLabel)}
+              image={image}
+              onChange={setImage}
             />
           )}
           {allowAnonymous && (
@@ -202,8 +222,24 @@ const AddInputModal = ({
             </Banner>
           )}
           {/* The modal footer only holds its two actions, so the link to the
-              full form ends the body. */}
-          {fullFormLink && <div>{fullFormLink}</div>}
+              full form ends the body. A new input's full form starts with
+              what was typed here. */}
+          {fullFormLink && (
+            <div
+              onClickCapture={() => {
+                if (defaultValues) return;
+                const { title_multiloc, body_multiloc, author_id } =
+                  methods.getValues();
+                handOffToFullForm(phaseId, {
+                  title_multiloc,
+                  body_multiloc,
+                  author_id: author_id ?? undefined,
+                });
+              }}
+            >
+              {fullFormLink}
+            </div>
+          )}
         </form>
       </FormProvider>
     </Modal>

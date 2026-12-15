@@ -121,6 +121,7 @@ class IdeaCustomFieldsService
       # Duplicate fields to return with a new id
       copied_field = field.dup
       copied_field.id = SecureRandom.uuid
+      copied_field.assign_attributes(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES) if copied_field.point?
       logic_id_map[field.id] = copied_field.id
 
       # Duplicate options with a new id, which the copied logic points to

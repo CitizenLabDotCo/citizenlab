@@ -16,7 +16,7 @@ export interface IModerationData {
   attributes: {
     moderatable_type: TModeratableType;
     content_title_multiloc: Multiloc | null;
-    content_body_multiloc: Multiloc;
+    content_body_multiloc: Multiloc | null;
     content_slug: string | null;
     created_at: string;
     moderation_status?: TModerationStatus;

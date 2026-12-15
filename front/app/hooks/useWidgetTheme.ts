@@ -7,9 +7,9 @@ export type WidgetTheme = NonNullable<
 
 // A record, not a list, so the compiler flags a theme added to the type but not here.
 const WIDGET_THEMES: Record<WidgetTheme, true> = {
-  editorial: true,
   friendly: true,
-  magazine: true,
+  calm: true,
+  civic: true,
 };
 
 const isWidgetTheme = (value: unknown): value is WidgetTheme =>
@@ -19,7 +19,7 @@ const isWidgetTheme = (value: unknown): value is WidgetTheme =>
 // The settings are read untyped at runtime: a missing key or a theme this front end does not
 // know must not break a page that holds a themed widget.
 export const toWidgetTheme = (value: unknown): WidgetTheme =>
-  isWidgetTheme(value) ? value : 'editorial';
+  isWidgetTheme(value) ? value : 'friendly';
 
 const useWidgetTheme = (): WidgetTheme => {
   const { data: appConfiguration } = useAppConfiguration();

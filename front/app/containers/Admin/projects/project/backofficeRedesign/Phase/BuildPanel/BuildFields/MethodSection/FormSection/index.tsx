@@ -1,6 +1,4 @@
-import React, { ReactNode } from 'react';
-
-import Text from 'design-system/Text';
+import React from 'react';
 
 import { InputTerm, ParticipationMethod } from 'api/phases/types';
 
@@ -9,7 +7,7 @@ import OfflineFormsButton from 'containers/Admin/projects/project/backofficeRede
 import InputTagsCard from 'containers/Admin/projects/project/backofficeRedesign/InputTags/InputTagsCard';
 import inputFormMessages from 'containers/Admin/projects/project/inputForm/messages';
 
-import { useIntl } from 'utils/cl-intl';
+import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import { getMethodConfig } from 'utils/configs/participationMethodConfig';
 
 import PanelField from '../../../PanelField';
@@ -31,7 +29,6 @@ interface Props {
   inputTerm?: InputTerm;
   /** Survey options already shows the form and offline collection. */
   formInSurveyOptions: boolean;
-  draftQuestionsAction?: ReactNode;
 }
 
 const FormSection = ({
@@ -40,7 +37,6 @@ const FormSection = ({
   phaseId,
   inputTerm,
   formInSurveyOptions,
-  draftQuestionsAction,
 }: Props) => {
   const { formatMessage } = useIntl();
 
@@ -58,21 +54,21 @@ const FormSection = ({
 
   return (
     <>
-      {phaseId ? (
+      {phaseId && (
         <FormQuestionsCard
           projectId={projectId}
           phaseId={phaseId}
           title={title}
+          titleTooltip={
+            survey ? undefined : (
+              <FormattedMessage
+                {...messages.inputFormTooltip}
+                values={{ term: inputTerm ?? 'other' }}
+              />
+            )
+          }
           survey={survey}
         />
-      ) : (
-        <PanelField label={title}>
-          {draftQuestionsAction || (
-            <Text variant="ui" tone="secondary">
-              {formatMessage(messages.saveToEditForm)}
-            </Text>
-          )}
-        </PanelField>
       )}
 
       {!survey && <InputTagsCard projectId={projectId} inputTerm={inputTerm} />}
@@ -85,8 +81,15 @@ const FormSection = ({
       {phaseId && survey && (
         <PanelField
           label={formatMessage(inputManagerMessages.offlineCollection)}
+          labelTooltip={
+            <FormattedMessage {...messages.offlineCollectionTooltip} />
+          }
         >
-          <OfflineFormsButton participationMethod={participationMethod} />
+          <OfflineFormsButton
+            projectId={projectId}
+            phaseId={phaseId}
+            participationMethod={participationMethod}
+          />
         </PanelField>
       )}
     </>

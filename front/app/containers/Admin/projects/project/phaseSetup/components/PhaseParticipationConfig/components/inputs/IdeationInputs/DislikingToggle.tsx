@@ -79,6 +79,7 @@ const DislikingToggle = ({
         <div className={styles.settings}>
           <ReactionLimitSettings
             name="dislikingmethod"
+            nested
             title={formatMessage(messages.dislikingMethodTitle)}
             method={reacting_dislike_method}
             max={reacting_dislike_limited_max}

@@ -107,6 +107,7 @@ class GenerateWalkerParity
       if field['input_type'] == 'page'
         logic['jumps'] = Array.new(rand(0..3)) { { 'when' => condition(questions), 'goto' => targets.sample } } if rand < 0.7
         logic['next'] = targets.sample if rand < 0.4
+        logic['display'] = condition(questions) if rand < 0.25
       else
         logic['display'] = condition(questions) if rand < 0.3
         logic['required_if'] = condition(questions) if rand < 0.2

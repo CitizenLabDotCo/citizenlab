@@ -84,6 +84,19 @@ describe('LogicSettings answers', () => {
       expect(screen.getByText('If not answered')).toBeInTheDocument();
     }
   );
+
+  it('offers no rules on a sentiment question', () => {
+    renderLogicSettings(
+      makeCustomField({
+        id: 'q',
+        input_type: 'sentiment_linear_scale',
+        maximum: 3,
+      })
+    );
+
+    expect(screen.queryByText('1')).not.toBeInTheDocument();
+    expect(screen.queryByText('If any other answer')).not.toBeInTheDocument();
+  });
 });
 
 describe('LogicSettings rules', () => {

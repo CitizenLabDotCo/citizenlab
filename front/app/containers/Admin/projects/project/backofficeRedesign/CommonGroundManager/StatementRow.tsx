@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { Cell, Row } from 'design-system/Table';
+import Text from 'design-system/Text';
 
 import { CommonGroundResultItem } from 'api/common_ground/types';
 import { IIdeaData } from 'api/ideas/types';
@@ -49,7 +50,11 @@ const StatementRow = ({
       )}
       {showModeration && (
         <Cell tone="secondary" align="end">
-          {idea.attributes.likes_count || '–'}
+          {idea.attributes.likes_count || (
+            <Text as="span" variant="ui" tone="tertiary">
+              –
+            </Text>
+          )}
         </Cell>
       )}
       <Cell align="end">{result?.agree_percent ?? 0}%</Cell>

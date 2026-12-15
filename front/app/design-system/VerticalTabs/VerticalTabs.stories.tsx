@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 
 import { Key } from 'react-aria-components';
 
-import VerticalTabs, { TabPanel, VerticalTab, VerticalTabList } from '.';
+import VerticalTabs, {
+  VerticalTab,
+  VerticalTabList,
+  VerticalTabPanel,
+} from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -40,9 +44,9 @@ const VerticalTabsDemo = ({
         ))}
       </VerticalTabList>
       {tabs.map((tab) => (
-        <TabPanel key={tab} id={tab}>
-          <div style={{ padding: 16 }}>{tab} panel</div>
-        </TabPanel>
+        <VerticalTabPanel key={tab} id={tab}>
+          {tab} panel
+        </VerticalTabPanel>
       ))}
     </VerticalTabs>
   );

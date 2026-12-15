@@ -1559,6 +1559,26 @@
     "verified_at": "2026-03-30T12:57:38.526133Z",
     "verified_by": "Edwin Kato"
   },
+  "xlsx_export.column_headers.participation_device_browser": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.361325Z",
+    "verified_by": "Jelena"
+  },
+  "xlsx_export.column_headers.participation_device_hash": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.361325Z",
+    "verified_by": "Jelena"
+  },
+  "xlsx_export.column_headers.participation_device_os": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.361325Z",
+    "verified_by": "Jelena"
+  },
+  "xlsx_export.column_headers.participation_device_type": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.361325Z",
+    "verified_by": "Jelena"
+  },
   "xlsx_export.column_headers.picks": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.526133Z",

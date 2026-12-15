@@ -51,3 +51,27 @@ export const AllVariants: Story = {
     </div>
   ),
 };
+
+// Menu rows sit on a light grey list panel, as in the Publish menu.
+export const MenuRow: Story = {
+  render: () => (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        width: 300,
+        padding: 8,
+        borderRadius: 10,
+        background: 'var(--gv-surface-panel-subtle)',
+      }}
+    >
+      <Checkbox context="menu">All residents</Checkbox>
+      <Checkbox context="menu" isSelected>
+        Riverside neighbourhood
+      </Checkbox>
+      <Checkbox context="menu" isDisabled>
+        City staff
+      </Checkbox>
+    </div>
+  ),
+};

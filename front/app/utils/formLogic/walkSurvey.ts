@@ -66,11 +66,15 @@ const leafMatches = (op: string, value: unknown, expected: unknown) => {
         expected.includes(value)
       );
     case 'none_of':
-      return (
-        isScalarList(expected) &&
-        isPresentScalar(value) &&
-        !expected.includes(value)
-      );
+      if (!isScalarList(expected)) return false;
+      if (Array.isArray(value)) {
+        return (
+          isPresent(value) &&
+          isScalarList(value) &&
+          !value.some((v) => expected.includes(v))
+        );
+      }
+      return isPresentScalar(value) && !expected.includes(value);
     case 'contains_any':
       return (
         isScalarList(expected) &&
@@ -116,12 +120,14 @@ export const matches = (condition: Condition, answers: Answers): boolean => {
   );
 };
 
-// A page as walked: its enabled questions, the jumps that can match, and resolved targets.
+// A page as walked: its enabled questions, the jumps that can match, resolved targets, and
+// its display condition when it applies.
 interface WalkPage {
   id: string;
   questionIds: string[];
   jumps: Jump[];
   next: PageTarget | null;
+  display?: Condition;
 }
 
 type Target = PageTarget | null | undefined;
@@ -165,15 +171,22 @@ class SurveyWalker {
       answers: {},
     };
     const seen: Answers = {};
-    let index: number | null = this.pages.length > 0 ? 0 : null;
+    // Jumps only go forward, so the walk visits the pages in order, once.
+    let nextPage = 0;
 
-    while (index !== null) {
+    for (let index = 0; index < this.pages.length; index++) {
       const page = this.pages[index];
+      if (index < nextPage) continue; // jumped over
+      // A hidden page is skipped with its questions, and its jumps don't count.
+      if (!this.displayed(page.display, seen)) continue;
+
       walk.path.push(page.id);
       page.questionIds.forEach((id) =>
         this.visitQuestion(id, answers, walk, seen)
       );
-      index = this.nextIndex(page, index, seen);
+      const next = this.nextIndex(page, index, seen);
+      if (next === null) break;
+      nextPage = next;
     }
 
     return walk;
@@ -183,11 +196,13 @@ class SurveyWalker {
     const pages: WalkPage[] = [];
     fields.forEach((field) => {
       if (field.input_type === 'page') {
+        const display = logicOf(field).display;
         pages.push({
           id: field.id,
           questionIds: [],
           jumps: this.pageJumps(field),
           next: this.pageNext(field),
+          display: this.applies(display) ? display : undefined,
         });
       } else if (pages.length > 0) {
         pages[pages.length - 1].questionIds.push(field.id);
@@ -275,6 +290,10 @@ class SurveyWalker {
     return index === undefined || pageIndex === undefined || index <= pageIndex;
   }
 
+  private displayed(condition: unknown, seen: Answers) {
+    return !this.applies(condition) || matches(condition as Condition, seen);
+  }
+
   private visitQuestion(
     id: string,
     answers: Answers,
@@ -283,12 +302,7 @@ class SurveyWalker {
   ) {
     const question = this.questions.get(id);
     const logic = logicOf(question);
-    if (
-      this.applies(logic.display) &&
-      !matches(logic.display as Condition, seen)
-    ) {
-      return;
-    }
+    if (!this.displayed(logic.display, seen)) return;
 
     walk.visibleIds.push(id);
     if (Object.prototype.hasOwnProperty.call(answers, id)) {
