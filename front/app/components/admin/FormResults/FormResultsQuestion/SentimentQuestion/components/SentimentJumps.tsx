@@ -43,7 +43,7 @@ const SentimentJumps = ({
       result.customFieldId,
       conditionAnswer(result, answer)
     );
-    if (!jump?.nextPageNumber) return [];
+    if (!jump) return [];
 
     const label =
       answer === null

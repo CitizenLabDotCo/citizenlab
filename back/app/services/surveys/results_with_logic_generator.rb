@@ -2,7 +2,8 @@
 
 module Surveys
   # The results with the survey's logic. Each page result carries its jumps and its next page in the
-  # engine's format (see back/lib/form_logic/README.md), with where each one leads in the results.
+  # engine's format (see back/lib/form_logic/README.md), with where each one leads in the results:
+  # the number of the page it goes to, or "end" for the survey end, which has no page in the results.
   # The frontend works out which answers of a question lead where by matching them against the
   # jumps of its page, so question results carry no logic of their own.
   #
@@ -71,11 +72,16 @@ module Surveys
     end
 
     # Adds the page number and the number of questions skipped to a jump or next page of the
-    # page; returns the ids of the results it skips when it is filtered on.
+    # page; returns the ids of the results it skips when it is filtered on. Respondents sent to the
+    # end still answer the user fields, so those are not counted as skipped.
     def add_target(results, page_id, target, filtered)
       skipped = logic_skipped_field_ids(results, page_id, target[:goto])
-      target[:nextPageNumber] = @page_numbers[target[:goto]]
       target[:numQuestionsSkipped] = skipped.count { |f| f[:question] == true }
+      if logic_walker.survey_end?(target[:goto])
+        target[:goto] = FormLogic::END_TARGET
+      else
+        target[:nextPageNumber] = @page_numbers[target[:goto]]
+      end
       filtered ? skipped.pluck(:id) : []
     end
 

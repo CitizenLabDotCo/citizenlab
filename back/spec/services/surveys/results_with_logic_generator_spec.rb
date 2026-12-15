@@ -58,7 +58,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         expect(page_result[:inputType]).to eq 'page'
         expect(page_result[:logic]).to eq({
           jumps: [],
-          next: { goto: last_page_field.id, nextPageNumber: 4, numQuestionsSkipped: 14 }
+          next: { goto: 'end', numQuestionsSkipped: 14 }
         })
       end
 
@@ -99,14 +99,14 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
             },
             {
               when: { 'field' => linear_scale_field.id, 'op' => 'absent' },
-              goto: last_page_field.id, nextPageNumber: 4, numQuestionsSkipped: 14
+              goto: 'end', numQuestionsSkipped: 14
             }
           ],
           next: nil
         })
         expect(results[result_index(mid_page_field1)][:logic]).to eq({
           jumps: [],
-          next: { goto: last_page_field.id, nextPageNumber: 4, numQuestionsSkipped: 11 }
+          next: { goto: 'end', numQuestionsSkipped: 11 }
         })
         expect(results.pluck(:totalResponseCount)).to eq(
           [27, 27, 27, 27, 27, 17, 17, 17, 17, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
@@ -149,7 +149,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         jumps = generator.generate_results[:results][result_index(mid_page_field1)][:logic][:jumps]
 
         expect(jumps.first.slice(:goto, :nextPageNumber, :numQuestionsSkipped)).to eq(
-          { goto: last_page_field.id, nextPageNumber: 4, numQuestionsSkipped: 11 }
+          { goto: 'end', numQuestionsSkipped: 11 }
         )
       end
 

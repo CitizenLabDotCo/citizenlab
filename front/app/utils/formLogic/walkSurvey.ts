@@ -8,7 +8,7 @@ import {
   Walk,
 } from './types';
 
-const END = 'end';
+export const END = 'end';
 
 type Scalar = string | number | boolean;
 

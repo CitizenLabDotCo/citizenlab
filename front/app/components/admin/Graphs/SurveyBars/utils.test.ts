@@ -332,6 +332,7 @@ describe('parseQuestionResult logic', () => {
     when: { field: 'field-1', op: 'absent' },
     goto: 'page-4',
     nextPageNumber: 4,
+    numQuestionsSkipped: 1,
     ref: 'page-1:1',
   };
 
