@@ -12,11 +12,20 @@ const fetchEmailCampaign = ({ campaignId }: { campaignId: string }) =>
     action: 'get',
   });
 
-const useEmailCampaign = (campaignId: string) => {
+const useEmailCampaign = (
+  campaignId: string,
+  { pollUntilSentBy }: { pollUntilSentBy?: number } = {}
+) => {
   return useQuery<IEmailCampaign, CLErrors, IEmailCampaign, EmailCampaignsKeys>(
     {
       queryKey: emailCampaignsKeys.item({ campaignId }),
       queryFn: () => fetchEmailCampaign({ campaignId }),
+      refetchInterval: ({ state }) =>
+        pollUntilSentBy !== undefined &&
+        state.data?.data.attributes.deliveries_count === 0 &&
+        state.dataUpdatedAt < pollUntilSentBy
+          ? 10000
+          : false,
     }
   );
 };

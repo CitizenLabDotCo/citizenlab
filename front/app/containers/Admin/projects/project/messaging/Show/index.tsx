@@ -11,7 +11,6 @@ import {
   Text,
   Success,
 } from '@citizenlab/cl2-component-library';
-import moment from 'moment';
 import styled from 'styled-components';
 
 import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
@@ -20,7 +19,10 @@ import useEmailCampaign from 'api/campaigns/email/useEmailCampaign';
 import useSendEmailCampaign from 'api/campaigns/email/useSendEmailCampaign';
 import useSendEmailCampaignPreview from 'api/campaigns/email/useSendEmailCampaignPreview';
 import useUpdateEmailCampaign from 'api/campaigns/email/useUpdateEmailCampaign';
-import { isEmailCampaignDraft } from 'api/campaigns/email/util';
+import {
+  isEmailCampaignDraft,
+  getSendPollDeadline,
+} from 'api/campaigns/email/util';
 import useProjectById from 'api/projects/useProjectById';
 import useUserById from 'api/users/useUserById';
 
@@ -29,11 +31,11 @@ import useLocalize from 'hooks/useLocalize';
 
 import DraftCampaignDetails from 'components/admin/Email/DraftCampaignDetails';
 import EmailScheduling from 'components/admin/Email/Scheduling';
+import SendCampaignError from 'components/admin/Email/SendCampaignError';
 import SentCampaignDetails from 'components/admin/Email/SentCampaignDetails';
 import Stamp from 'components/admin/Email/Stamp';
 import T from 'components/T';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
-import Error from 'components/UI/Error';
 import GoBackButton from 'components/UI/GoBackButton';
 import Warning from 'components/UI/Warning';
 
@@ -75,14 +77,21 @@ const Show = () => {
   };
 
   const { data: tenant } = useAppConfiguration();
-  const { data: campaign } = useEmailCampaign(campaignId);
   const { data: project } = useProjectById(projectId);
 
   const {
     mutate: sendCampaign,
     isPending: isSendingCampaign,
     error: apiSendErrors,
+    submittedAt: sendSubmittedAt,
   } = useSendEmailCampaign();
+  const sendPollDeadline = getSendPollDeadline(apiSendErrors, sendSubmittedAt);
+  // Reading dataUpdatedAt re-renders the page after every poll, so the warning
+  // can change once polling stops.
+  const { data: campaign, dataUpdatedAt: campaignCheckedAt } = useEmailCampaign(
+    campaignId,
+    { pollUntilSentBy: sendPollDeadline }
+  );
   const { mutate: sendCampaignPreview, isPending: isSendingCampaignPreview } =
     useSendEmailCampaignPreview();
   const { mutate: updateCampaign, isPending: isUpdatingCampaign } =
@@ -112,7 +121,7 @@ const Show = () => {
     created: messages.emailCreated,
   };
   const localize = useLocalize();
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatDate } = useIntl();
   const locale = useLocale();
   const [previewLocale, setPreviewLocale] = useState(locale);
 
@@ -193,9 +202,11 @@ const Show = () => {
                     text={<FormattedMessage {...messages.scheduled} />}
                   />
                   <Text fontSize="base" whiteSpace="nowrap">
-                    {moment(campaign.data.attributes.scheduled_at)
-                      .tz(timeZone)
-                      .format('LLL')}
+                    {formatDate(campaign.data.attributes.scheduled_at, {
+                      timeZone,
+                      dateStyle: 'long',
+                      timeStyle: 'short',
+                    })}
                   </Text>
                 </>
               )}
@@ -248,11 +259,12 @@ const Show = () => {
               <Warning>{formatMessage(messages.no_recipients)}</Warning>
             </Box>
           )}
-          {apiSendErrors && (
-            <Box mb="8px">
-              <Error apiErrors={apiSendErrors.errors['base']} />
-            </Box>
-          )}
+          <SendCampaignError
+            error={apiSendErrors}
+            campaign={campaign.data}
+            pollDeadline={sendPollDeadline}
+            checkedAt={campaignCheckedAt}
+          />
           <Box
             display="flex"
             p="20px 0"
