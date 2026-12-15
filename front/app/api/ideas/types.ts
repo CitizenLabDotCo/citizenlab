@@ -1,8 +1,11 @@
 import { ILinks, IRelationship, Multiloc } from 'typings';
 
 import { Agreement } from 'api/common_ground/types';
+import { IIdeaImageData } from 'api/idea_images/types';
+import { IInputTopicData } from 'api/input_topics/types';
 import { IdeaSortMethod } from 'api/phases/types';
 import { PublicationStatus as ProjectPublicationStatus } from 'api/projects/types';
+import { IUserData } from 'api/users/types';
 
 import {
   ActionDescriptorFutureEnabled,
@@ -283,6 +286,9 @@ export interface IIdeas {
 
 export interface IIdea {
   data: IIdeaData;
+  /** Records its relationships point to, such as the author and the manager
+   * who typed it in. Each endpoint chooses which it sends. */
+  included?: (IUserData | IInputTopicData | IIdeaImageData)[];
 }
 
 export interface IIdeaQueryParameters<FilterValue = string> {

@@ -28,6 +28,10 @@ const useAddManualResponse = () => {
   return useMutation<IIdea, CLErrors, IManualResponseAdd>({
     mutationFn: addManualResponse,
     onSuccess: (idea) => {
+      // The panel opens on it next. The fetcher caches it without `included`,
+      // which holds the manager who typed it in.
+      queryClient.setQueryData(ideasKeys.item({ id: idea.data.id }), idea);
+
       queryClient.invalidateQueries({ queryKey: ideasKeys.lists() });
       queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.all() });
       queryClient.invalidateQueries({ queryKey: ideaFilterCountsKeys.items() });

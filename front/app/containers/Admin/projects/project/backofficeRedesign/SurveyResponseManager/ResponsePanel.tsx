@@ -108,7 +108,7 @@ const ResponsePanel = ({
               />
               <AutoTagsProperty ideaId={response.data.id} phaseId={phaseId} />
             </div>
-            <ResponseAnswers response={response.data} questions={questions} />
+            <ResponseAnswers response={response} questions={questions} />
             <AnswerHistory response={response.data} questions={questions} />
           </div>
         )}

@@ -17,7 +17,7 @@ const CitedResponse = ({ responseId, questions }: Props) => {
   const { data: response } = useIdeaById(responseId);
 
   if (!response) return <Spinner />;
-  return <ResponseAnswers response={response.data} questions={questions} />;
+  return <ResponseAnswers response={response} questions={questions} />;
 };
 
 export default CitedResponse;

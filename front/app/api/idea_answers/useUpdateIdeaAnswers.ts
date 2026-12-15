@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CLErrors } from 'typings';
 
+import ideasKeys from 'api/ideas/keys';
 import { IIdea } from 'api/ideas/types';
 import { invalidateAfterIdeaUpdate } from 'api/ideas/useUpdateIdea';
 import phaseInsightsKeys from 'api/phase_insights/keys';
@@ -26,6 +27,9 @@ const useUpdateIdeaAnswers = () => {
     mutationFn: updateIdeaAnswers,
     onSuccess: (idea, { ideaId }) => {
       invalidateAfterIdeaUpdate(queryClient, [idea]);
+      // The fetcher cached the response without `included`, which holds the
+      // manager who typed it in.
+      queryClient.invalidateQueries({ queryKey: ideasKeys.item({ id: ideaId }) });
       queryClient.invalidateQueries({
         queryKey: ideaAnswersKeys.list({ ideaId }),
       });

@@ -3,7 +3,7 @@ import React from 'react';
 import Text from 'design-system/Text';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
-import { IIdeaData } from 'api/ideas/types';
+import { IIdea } from 'api/ideas/types';
 
 import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
@@ -19,7 +19,7 @@ import useAnswerLabels from './useAnswerLabels';
 import useRespondentName from './useRespondentName';
 
 interface Props {
-  response: IIdeaData;
+  response: IIdea;
   questions: IFlatCustomField[];
 }
 
@@ -28,8 +28,8 @@ const ResponseAnswers = ({ response, questions }: Props) => {
   const localize = useLocalize();
   const locale = useLocale();
   const labels = useAnswerLabels();
-  const respondent = useRespondentName(response);
-  const { published_at } = response.attributes;
+  const respondent = useRespondentName(response.data);
+  const { published_at } = response.data.attributes;
 
   return (
     <div className={styles.response}>
@@ -46,8 +46,8 @@ const ResponseAnswers = ({ response, questions }: Props) => {
       <TypedInBy response={response} />
       <dl className={styles.answers}>
         {questions.map((question) => {
-          const answer = answerText(question, response, labels);
-          const followUp = followUpText(question, response);
+          const answer = answerText(question, response.data, labels);
+          const followUp = followUpText(question, response.data);
 
           return (
             <div key={question.key} className={styles.answerItem}>
