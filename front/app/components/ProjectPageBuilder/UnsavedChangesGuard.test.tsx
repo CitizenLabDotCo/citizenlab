@@ -64,14 +64,22 @@ const LeaveButton = () => {
   );
 };
 
-const renderBuilder = async (onSave = jest.fn(() => Promise.resolve(true))) => {
+const renderBuilder = async (
+  onSave = jest.fn(() => Promise.resolve(true)),
+  { hasError = false, hasPendingState = false } = {}
+) => {
   const root = createRootRoute({
     component: () => (
       <Editor resolver={{ Note }}>
         <ContentBuilderFrame editorData={LAYOUT} />
         <EditButton />
         <LeaveButton />
-        <UnsavedChangesGuard onSave={onSave} isSaving={false} />
+        <UnsavedChangesGuard
+          onSave={onSave}
+          isSaving={false}
+          hasError={hasError}
+          hasPendingState={hasPendingState}
+        />
       </Editor>
     ),
   });
@@ -157,5 +165,36 @@ describe('ProjectPageBuilder UnsavedChangesGuard', () => {
       expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument()
     );
     expect(pathname()).toBe('/builder');
+  });
+
+  it('says the changes cannot be saved while the page has errors', async () => {
+    const { pathname } = await renderBuilder(undefined, { hasError: true });
+
+    fireEvent.click(screen.getByText('edit'));
+    fireEvent.click(screen.getByText('leave'));
+
+    expect(
+      await screen.findByText(
+        "This page has errors, so your changes can't be saved. Fix the errors first, or discard your changes."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    await waitFor(() => expect(pathname()).toBe('/elsewhere'));
+  });
+
+  it('says the changes cannot be saved yet while an image uploads', async () => {
+    await renderBuilder(undefined, { hasPendingState: true });
+
+    fireEvent.click(screen.getByText('edit'));
+    fireEvent.click(screen.getByText('leave'));
+
+    expect(
+      await screen.findByText(
+        "An image is still uploading, so your changes can't be saved yet. Wait for the upload to finish, or discard your changes."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
   });
 });

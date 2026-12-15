@@ -14,6 +14,9 @@ type Props = {
   onDiscard: () => void;
   onCancel: () => void;
   onSave: () => void;
+  // Shown instead of the usual text when the changes can't be saved; the
+  // save button is disabled then.
+  cannotSaveMessage?: string;
 };
 
 const UnsavedChangesModal = ({
@@ -21,6 +24,7 @@ const UnsavedChangesModal = ({
   onDiscard,
   onCancel,
   onSave,
+  cannotSaveMessage,
 }: Props) => {
   const { formatMessage } = useIntl();
 
@@ -45,11 +49,13 @@ const UnsavedChangesModal = ({
       primaryAction={{
         label: formatMessage(messages.saveChanges),
         isPending: isSaving,
+        isDisabled: !!cannotSaveMessage,
         onPress: onSave,
       }}
     >
       <Text variant="ui" tone="secondary">
-        {formatMessage(messages.unsavedChangesDescription2)}
+        {cannotSaveMessage ??
+          formatMessage(messages.unsavedChangesDescription2)}
       </Text>
     </Modal>
   );

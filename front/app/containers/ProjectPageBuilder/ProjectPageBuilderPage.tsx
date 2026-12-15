@@ -185,7 +185,12 @@ const ProjectPageBuilderPage = ({
             isSaving={isSaving}
             saveError={saveError}
           />
-          <UnsavedChangesGuard onSave={handleSave} isSaving={isSaving} />
+          <UnsavedChangesGuard
+            onSave={handleSave}
+            isSaving={isSaving}
+            hasError={hasError}
+            hasPendingState={imageUploading}
+          />
           <Box
             mt={`${stylingConsts.menuHeight}px`}
             display={previewEnabled ? 'none' : 'flex'}
