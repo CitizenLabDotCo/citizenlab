@@ -142,6 +142,16 @@ RSpec.describe ReportBuilder::Composition::BlockChecker do
 
     # A renderer that is down is our problem, not the model's: it must not read as
     # "your block is broken".
+    it 'tells a block that does not run from one that fails a check about how it looks' do
+      allow(client).to receive(:render).and_return(failing)
+      expect(checker.check(checker.layout_target({}))).to include(error: true, broken: false)
+
+      allow(client).to receive(:render).and_return(
+        failing.merge('checks' => [{ 'id' => 'mounted', 'ok' => false, 'message' => 'The block threw.' }])
+      )
+      expect(checker.check(checker.layout_target({}))).to include(error: true, broken: true)
+    end
+
     it 'says the renderer is unavailable rather than failing the block' do
       allow(client).to receive(:render)
         .and_raise(ContentBuilder::CustomBlocks::RendererClient::Unavailable, 'connection refused')

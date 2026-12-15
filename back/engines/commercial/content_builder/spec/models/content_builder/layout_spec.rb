@@ -374,6 +374,27 @@ RSpec.describe ContentBuilder::Layout do
 
       expect(layout.query_snapshots).to contain_exactly(placed_snapshot)
     end
+
+    describe '#repin' do
+      let(:later_version) do
+        create(:custom_block_version, custom_block: block_version.custom_block, manifest: block_version.manifest.merge(
+          'queries' => [other_sql]
+        ))
+      end
+
+      it 'makes the layout place the later version, and keep its answers, once saved' do
+        expect(layout.repin(block_version, later_version)).to be true
+        layout.save!
+
+        expect(layout.reload.placed_version_ids).to eq [later_version.id]
+        expect(layout.query_snapshots).to contain_exactly(other_snapshot)
+      end
+
+      it 'changes nothing when no node pins the version' do
+        expect(layout.repin(later_version, block_version)).to be false
+        expect(layout).not_to be_changed
+      end
+    end
   end
 
   def craftjson_placing(block_version)

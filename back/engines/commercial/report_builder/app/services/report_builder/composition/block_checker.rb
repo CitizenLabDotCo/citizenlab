@@ -20,6 +20,10 @@ module ReportBuilder
       # whole request with it — so a picture that size is never sent.
       MAX_IMAGE_SIDE_PX = 8000
 
+      # The checks that fail when a block does not run. The others are about how it
+      # looks, and a chart can fail those and still be the chart that was approved.
+      RUN_CHECKS = %w[mounted no_runtime_errors].freeze
+
       def initialize(layout:, author:, locale:, client: nil)
         @layout = layout
         @author = author
@@ -28,7 +32,9 @@ module ReportBuilder
       end
 
       # @param target [Hash] what to mount, in the renderer's shape.
-      # @return [Hash] { text:, error:, screenshot: } — a tool outcome.
+      # @return [Hash] { text:, error:, screenshot: } — a tool outcome. Also
+      #   +broken+, true when the block does not run (see RUN_CHECKS), and
+      #   +unavailable+, true when nothing was rendered.
       def check(target, screenshot: false)
         return unavailable('There is no report to check yet.') if @layout.nil?
         # The token below lets this block's SQL run as the author, which
@@ -107,7 +113,12 @@ module ReportBuilder
           lines << 'The screenshot was too large to send.'
         end
 
-        { error: failed.any?, text: lines.join("\n"), screenshot: picture }
+        {
+          error: failed.any?,
+          broken: failed.any? { |entry| RUN_CHECKS.include?(entry['id']) },
+          text: lines.join("\n"),
+          screenshot: picture
+        }
       end
 
       # The PNG's own header says how big it is; a picture a side over the limit is

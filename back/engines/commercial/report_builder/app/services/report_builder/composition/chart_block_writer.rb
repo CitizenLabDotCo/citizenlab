@@ -16,6 +16,10 @@ module ReportBuilder
     class ChartBlockWriter
       class Rejected < StandardError; end
 
+      # The block could not be built because the renderer did not answer. Says nothing
+      # about the block.
+      class RendererDown < Rejected; end
+
       Result = Data.define(:block_id, :version_number)
 
       # More settings than this and the sidebar stops being a quick edit.
@@ -127,15 +131,39 @@ module ReportBuilder
       #   what the chart counts. The stored one is kept otherwise.
       # @raise [Rejected] with a message the composer can correct itself from.
       def edit(block_id:, find:, replace:, explanation: nil)
-        raise Rejected, 'find is required.' if find.blank?
-
         block = ContentBuilder::CustomBlock.find_by(id: block_id)
         raise Rejected, "No block #{block_id}." if block.nil?
 
         previous = block.latest_version
         raise Rejected, "Block #{block_id} has no version to edit." if previous.nil?
 
-        source = replace_once!(previous.source, find, replace.to_s)
+        version = revision(previous, [{ find: find, replace: replace }], explanation: explanation)
+        version.save!
+
+        Result.new(block_id: block.id, version_number: version.number)
+      rescue ActiveRecord::RecordInvalid => e
+        raise Rejected, "The block could not be saved: #{e.record.errors.full_messages.join('; ')}"
+      end
+
+      # Builds the next version of a block from +previous+ with some passages changed.
+      # The result is not saved, so a caller can check it first.
+      #
+      # All edits are applied before the one build, because some changes only build
+      # together: renaming a component changes its import and every use of it.
+      #
+      # @param previous [ContentBuilder::CustomBlockVersion] the version to start
+      #   from. Not necessarily the block's latest.
+      # @param edits [Array<Hash>] { find:, replace: } pairs, applied in order. Each
+      #   find must appear exactly once in the source at the time it is applied.
+      # @return [ContentBuilder::CustomBlockVersion] unsaved.
+      # @raise [Rejected] when a passage does not match or the result does not build.
+      def revision(previous, edits, explanation: nil)
+        source = edits.reduce(previous.source) do |text, change|
+          raise Rejected, 'find is required.' if change[:find].blank?
+
+          replace_once!(text, change[:find], change[:replace].to_s)
+        end
+
         built = build!(
           source, previous.manifest['config_schema'], previous.messages,
           explanation.present? ? localize_explanation(explanation) : previous.manifest['explanation'],
@@ -145,7 +173,8 @@ module ReportBuilder
           locales: previous.messages.keys.presence
         )
 
-        version = block.versions.create!(
+        ContentBuilder::CustomBlockVersion.new(
+          custom_block_id: previous.custom_block_id,
           source: source,
           bundle: built.bundle,
           manifest: built.manifest,
@@ -154,10 +183,6 @@ module ReportBuilder
           sdk_version: built.manifest['sdk_version'].presence || 'v1',
           run_id: @run_id
         )
-
-        Result.new(block_id: block.id, version_number: version.number)
-      rescue ActiveRecord::RecordInvalid => e
-        raise Rejected, "The block could not be saved: #{e.record.errors.full_messages.join('; ')}"
       end
 
       private
@@ -261,7 +286,7 @@ module ReportBuilder
       rescue ContentBuilder::CustomBlocks::RendererClient::Unavailable => e
         # Not the model's fault and not something it can correct, so say so plainly
         # rather than sending it back to rewrite working code.
-        raise Rejected, "Charts cannot be checked right now, so none can be stored. #{e.message}"
+        raise RendererDown, "Charts cannot be checked right now, so none can be stored. #{e.message}"
       end
 
       # Every visible string goes through msg(), so a block with no catalogue would

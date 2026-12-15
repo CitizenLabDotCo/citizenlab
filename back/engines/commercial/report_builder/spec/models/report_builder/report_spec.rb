@@ -52,6 +52,21 @@ RSpec.describe ReportBuilder::Report do
     end
   end
 
+  describe '#content_locale' do
+    let(:report) { create(:report) }
+    let(:asker) { build(:admin, locale: 'fr-BE') }
+
+    it 'is the language of its chat, whoever asks' do
+      report.chat!(locale: 'nl-BE')
+
+      expect(report.content_locale(asker)).to eq 'nl-BE'
+    end
+
+    it 'is the language of the asker for a report without a chat' do
+      expect(report.content_locale(asker)).to eq 'fr-BE'
+    end
+  end
+
   describe 'the project link' do
     it 'can be about the same project as another report' do
       report.project = create(:report, :with_project).project

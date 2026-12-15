@@ -360,6 +360,94 @@ resource 'ReportingQueries' do
         assert_status 422
         expect(layout.query_snapshots.map { |s| s.reload.executed_at }).to all(be < 1.minute.ago)
       end
+
+      context 'when a chart of a report asks a query that no longer runs' do
+        let(:report) { create(:report, phase: create(:phase)) }
+        let(:layout) { report.layout }
+        let(:broken) do
+          create(
+            :custom_block_version,
+            manifest: attributes_for(:custom_block_version)[:manifest].merge('queries' => [snapshot.sql])
+          )
+        end
+        # As Postgres reports a column that is gone.
+        let(:failure) do
+          ActiveRecord::StatementInvalid.new('column "week" does not exist').tap do |error|
+            allow(error).to receive(:cause).and_return(PG::UndefinedColumn.new('column "week" does not exist'))
+          end
+        end
+
+        before do
+          layout.update_columns(craftjs_json: {
+            'ROOT' => { 'type' => 'div', 'isCanvas' => true, 'nodes' => %w[block1] },
+            'block1' => {
+              'type' => { 'resolvedName' => 'CustomBlock' },
+              'props' => { 'blockId' => broken.custom_block_id, 'version' => broken.number },
+              'parent' => 'ROOT', 'nodes' => []
+            }
+          })
+          allow(McpServer::ReportingQueryRunner).to receive(:run).and_raise(failure)
+        end
+
+        example 'Start a repair of the chart, as the user who refreshed, and say so' do
+          expect { do_request }
+            .to have_enqueued_job(ReportBuilder::RepairBlockJob)
+            .with(report, broken, failure: a_string_including(snapshot.sql, 'column "week" does not exist'), author: an_instance_of(User))
+            .exactly(:once)
+          assert_status 200
+          expect(response_data[:attributes]).to eq(refreshed: 0, executed_at: nil, repairing: true)
+          expect(snapshot.reload.executed_at).to be < 1.minute.ago
+        end
+
+        # A repair would rewrite a chart that is not broken.
+        example '[error] Start no repair when the query failed for a passing reason', document: false do
+          allow(failure).to receive(:cause).and_return(PG::QueryCanceled.new('canceling statement due to statement timeout'))
+
+          expect { do_request }.not_to have_enqueued_job(ReportBuilder::RepairBlockJob)
+          assert_status 422
+        end
+
+        example '[error] Start one repair however often the data is refreshed', document: false do
+          expect { 2.times { do_request } }.to have_enqueued_job(ReportBuilder::RepairBlockJob).exactly(:once)
+          assert_status 422
+        end
+
+        # A stale editor saved the broken pin back after a repair, which dropped its answer.
+        example 'Start a repair of a chart that holds no stored answer', document: false do
+          snapshot.destroy!
+
+          expect { do_request }.to have_enqueued_job(ReportBuilder::RepairBlockJob).exactly(:once)
+          assert_status 200
+        end
+
+        example '[error] Start no repair when the database refuses access to the view', document: false do
+          allow(failure).to receive(:cause).and_return(PG::InsufficientPrivilege.new('permission denied for view'))
+
+          expect { do_request }.not_to have_enqueued_job(ReportBuilder::RepairBlockJob)
+        end
+
+        example '[error] Start no repair when the query is only refused for this user', document: false do
+          allow(McpServer::ReportingQueryRunner).to receive(:run)
+            .and_raise(McpServer::ReportingQueryRunner::Rejected, 'not available to you')
+
+          expect { do_request }.not_to have_enqueued_job(ReportBuilder::RepairBlockJob)
+        end
+
+        example 'Start a repair when the query is refused whoever asks', document: false do
+          allow(McpServer::ReportingQueryRunner).to receive(:run)
+            .and_raise(McpServer::ReportingQueryRunner::Rejected, 'unknown view')
+          allow(McpServer::ReportingQueryRunner).to receive(:validate!)
+            .and_raise(McpServer::ReportingQueryRunner::Rejected, 'unknown view')
+
+          expect { do_request }.to have_enqueued_job(ReportBuilder::RepairBlockJob).exactly(:once)
+        end
+
+        example '[error] Start no repair when AI reporting is off', document: false do
+          SettingsService.new.deactivate_feature!('llm_reporting')
+
+          expect { do_request }.not_to have_enqueued_job(ReportBuilder::RepairBlockJob)
+        end
+      end
     end
 
     # LayoutPolicy#update? goes through UserRoleService#can_moderate?, which has no

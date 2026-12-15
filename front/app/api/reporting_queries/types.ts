@@ -36,6 +36,9 @@ export interface IQuerySnapshotRefresh {
     attributes: {
       refreshed: number;
       executed_at: string | null;
+      // Nothing was refreshed yet: charts whose query is outdated are being
+      // repaired first. Refresh again once the stored report pins the repairs.
+      repairing: boolean;
     };
   };
 }
