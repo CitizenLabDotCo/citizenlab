@@ -16,7 +16,7 @@ import { PresentationMode, VoteTerm, VotingMethod } from 'api/phases/types';
 import usePhase from 'api/phases/usePhase';
 
 import PhaseActionAccessRow from 'containers/Admin/projects/_shared/components/PhaseActionAccessRow';
-import phaseActionMessages from 'containers/Admin/projects/_shared/components/phaseActionMessages';
+import phaseActionMessages from 'containers/Admin/projects/_shared/components/phaseActions/messages';
 import PanelGroup from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelGroup';
 import PanelHeading from 'containers/Admin/projects/_shared/components/SettingsPanel/PanelHeading';
 import usePhaseInputTerm from 'containers/Admin/projects/_shared/components/usePhaseInputTerm';
