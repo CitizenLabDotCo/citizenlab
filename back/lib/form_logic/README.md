@@ -29,10 +29,13 @@ builder save (CustomField#logic) ── Pruner: drops deleted options, values of
 Both walkers take the fields in form order, each with its logic and options, and work out the
 rest themselves: disabled fields are left out, "end" goes to the user fields page when there is
 one, a jump on a question that isn't in the form never matches, and an answer's option keys are
-looked up to option ids before a condition is checked (see `survey_walker.rb`). Respondents get
+looked up to option ids before a condition is checked (see `survey_walker.rb`). A condition on
+a matrix question names one of its statements (`{ field, statement, op, value }`, a statement id)
+and checks that statement's scale answer; a matrix answer's statement keys are looked up to
+statement ids the same way. Respondents get
 no rules on questions they are not shown.
 
-New options get their id from the client, like new fields, so logic refers to them by id from
+New options and statements get their id from the client, like new fields, so logic refers to them by id from
 the start and is never remapped on save.
 
 `InputTypeStrategy#logic_operators` says which operators each input type supports as a
@@ -47,17 +50,17 @@ foreign key (`FormLogic::Store`):
 |---|---|
 | `form_logic_jumps` | A jump of a page: `page_id`, `position`, `match` (all/any), `target_page_id` or `target_end` |
 | `form_logic_field_rules` | The `display` of a page or question, or the `required_if` of a question: `field_id`, `action`, `match` (all/any). One per field and action |
-| `form_logic_conditions` | The conditions of a jump (`jump_id`) or a field rule (`field_rule_id`): `operator`, `source_field_id`, `value` (literals only) |
+| `form_logic_conditions` | The conditions of a jump (`jump_id`) or a field rule (`field_rule_id`): `operator`, `source_field_id`, `source_statement_id` (matrix only), `value` (literals only) |
 | `form_logic_condition_options` | The options in a condition's list |
 
 Conditions are flat: one level of all/any per jump or field rule. A page's jumps run in `position` order and the first match wins; a jump without
 conditions is the page default. "Any other answer" is stored as what the engine runs: `none_of` /
 `contains_other_than` with the options or values that have their own rule.
 
-Deleting what a row refers to (`Store.forget_field!`, `Store.forget_option!`): a deleted option
+Deleting what a row refers to (`Store.forget_field!`, `Store.forget_statement!`, `Store.forget_option!`): a deleted option
 leaves its list, with the semantics of `ReferenceWalker.drop_option`; a jump to a deleted page ends
-the survey. A condition that can no longer match (it needs an answer to a deleted question, or a
-deleted option) is taken out of an `any` rule that has other conditions; otherwise the rule is
+the survey. A condition that can no longer match (it needs an answer to a deleted question or
+statement, or a deleted option) is taken out of an `any` rule that has other conditions; otherwise the rule is
 dropped.
 
 `Store.read` gives the rows as engine logic per page and question (`CustomForm#logic_by_field`

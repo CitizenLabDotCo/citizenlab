@@ -1,8 +1,12 @@
+import { Multiloc } from 'typings';
+
 import {
   ICustomFieldInputType,
   IFlatCustomField,
   IOptionsType,
 } from 'api/custom_fields/types';
+
+import { getLinearScaleLabel } from 'components/CustomFieldsForm/Fields/LinearScale/utils';
 
 import { leaves } from 'utils/formLogic/conditions';
 import { Condition, Leaf, Operator } from 'utils/formLogic/types';
@@ -13,7 +17,8 @@ import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 //
 // The engine's format is a tree: groups (`all`, `any`, `not`) hold other
 // conditions, and the ends of the tree are leaves, each a single condition on
-// one question ({ field, op, value }). The builder only creates a single leaf,
+// one question ({ field, op, value }; on a matrix, also the `statement` whose
+// answer it checks). The builder only creates a single leaf,
 // and saving only accepts that, so a display condition is always one leaf for
 // now. The tree handling (`leaves`, `pruneCondition`) follows the engine
 // so it keeps working if groups are supported later; supporting them means
@@ -50,6 +55,8 @@ const OPERATORS_BY_TYPE: Partial<Record<ICustomFieldInputType, Operator[]>> = {
   linear_scale: SCALE_OPERATORS,
   rating: SCALE_OPERATORS,
   sentiment_linear_scale: SCALE_OPERATORS,
+  // A condition on a matrix is on one of its statements, answered on its scale.
+  matrix_linear_scale: SCALE_OPERATORS,
   number: ['eq', 'gt', 'gte', 'lt', 'lte', 'present', 'absent'],
   page: [],
   // An unticked checkbox is answered with false.
@@ -119,15 +126,26 @@ export const isScale = (field: IFlatCustomField) =>
   field.input_type === 'rating' ||
   field.input_type === 'sentiment_linear_scale';
 
+export const isMatrix = (field: IFlatCustomField) =>
+  field.input_type === 'matrix_linear_scale';
+
 const optionValue = (option: IOptionsType) => option.id;
 
-type DisplayValue = { value: string | number; option?: IOptionsType };
+type DisplayValue = {
+  value: string | number;
+  option?: IOptionsType;
+  // A matrix column's label, shown next to its number.
+  scaleLabel?: Multiloc;
+};
 
 // The answers a condition on this question can list.
 export const sourceValues = (source: IFlatCustomField): DisplayValue[] => {
-  if (isScale(source)) {
+  if (isScale(source) || isMatrix(source)) {
     return Array.from({ length: source.maximum ?? 0 }, (_, i) => ({
       value: i + 1,
+      ...(isMatrix(source) && {
+        scaleLabel: getLinearScaleLabel(source, i + 1),
+      }),
     }));
   }
   return (source.options ?? []).flatMap((option) => {
@@ -153,10 +171,15 @@ export const displaySources = (
     );
 };
 
+// The statement a condition on a matrix names, when the matrix has it.
+export const leafStatement = (leaf: Leaf, source: IFlatCustomField) =>
+  (source.matrix_statements ?? []).find(({ id }) => id === leaf.statement);
+
 export type DisplayConditionError = 'source' | 'answers';
 
 // What is wrong with the field's display condition: a question it uses that
-// doesn't come before the field or doesn't support the operator, or a list of
+// doesn't come before the field or doesn't support the operator, a matrix
+// without one of its statements, or a list of
 // answers that is empty. Answers that no longer exist are pruned on every
 // change, so they never make a condition invalid.
 export const displayConditionError = (
@@ -170,7 +193,11 @@ export const displayConditionError = (
   const conditionLeaves = leaves(display);
   const sourceError = conditionLeaves.some((leaf) => {
     const source = sources.find(({ id }) => id === leaf.field);
-    return !source || !logicOperators(source.input_type).includes(leaf.op);
+    return (
+      !source ||
+      !logicOperators(source.input_type).includes(leaf.op) ||
+      (isMatrix(source) && !leafStatement(leaf, source))
+    );
   });
   if (sourceError) return 'source';
 
@@ -195,9 +222,16 @@ const pruneLeaf = (
 ): Leaf | null => {
   const source = fieldsById.get(leaf.field);
   if (!source || source.input_type === 'page') return null;
-  if (!Array.isArray(leaf.value)) return leaf;
+  // A deleted statement, or none: conditions on the whole matrix were possible
+  // before statements.
+  if (isMatrix(source) && !leafStatement(leaf, source)) return null;
 
   const known = new Set(sourceValues(source).map(({ value }) => value));
+  if (!Array.isArray(leaf.value)) {
+    const scaleValue =
+      (isScale(source) || isMatrix(source)) && leaf.value !== undefined;
+    return scaleValue && !known.has(leaf.value as number) ? null : leaf;
+  }
   const values: unknown[] = leaf.value;
   const kept = values.filter(
     (value): value is string | number =>
@@ -207,14 +241,14 @@ const pruneLeaf = (
   if (kept.length === leaf.value.length) return leaf;
   if (leaf.op === 'contains_all') return null;
   if (kept.length > 0) return { ...leaf, value: kept };
-  return EXCLUDING_OPERATORS.includes(leaf.op)
-    ? { field: leaf.field, op: 'present' }
-    : null;
+  if (!EXCLUDING_OPERATORS.includes(leaf.op)) return null;
+  const { value: _, ...anyAnswer } = leaf;
+  return { ...anyAnswer, op: 'present' };
 };
 
 // Prunes each leaf; a group loses all of itself when one of its leaves can't
 // match anymore, like ReferenceWalker.map_leaves on the backend.
-const pruneCondition = (
+export const pruneCondition = (
   condition: Condition,
   fieldsById: Map<string, IFlatCustomField>
 ): Condition | null => {
@@ -279,7 +313,8 @@ export const followNewDisplaySource = (
   });
 
 // Drops what display conditions use that is no longer in the form: a
-// condition on a deleted question goes, a deleted answer leaves its list.
+// condition on a deleted question or statement goes, a deleted answer leaves
+// its list.
 // Returns the same array when nothing changed.
 export const pruneDisplayConditions = (
   fields: IFlatCustomField[]

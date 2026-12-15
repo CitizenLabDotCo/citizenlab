@@ -328,6 +328,8 @@ describe IdeaCustomFieldsService do
       map_field_no_config = create(:custom_field_point, resource: custom_form)
       store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_option.id], goto: page3)] })
       store_field_logic(page2, { 'next' => page3.id })
+      statement_condition = { 'field' => matrix_field.id, 'statement' => matrix_field.matrix_statements[1].id, 'op' => 'present' }
+      store_field_logic(page3, { 'display' => statement_condition })
 
       expect(CustomField.count).to eq 9
       expect(CustomMaps::MapConfig.count).to eq 1
@@ -360,6 +362,7 @@ describe IdeaCustomFieldsService do
 
       # page 3
       expect(fields[5].id).not_to eq page3.id
+      expect(fields[5].logic).to eq({ 'display' => statement_condition.merge('field' => fields[4].id, 'statement' => fields[4].matrix_statements[1].id) })
 
       # multi select field
       expect(fields[6].id).not_to eq multi_select_field.id

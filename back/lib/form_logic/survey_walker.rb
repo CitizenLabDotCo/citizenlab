@@ -18,7 +18,8 @@ module FormLogic
   # - A jump on a question that is disabled or not in the form never matches, and a display or
   #   required_if condition on one is left out.
   # - Answers to questions with options are option keys; conditions list option ids. A key is
-  #   looked up to its option's id before a condition is checked.
+  #   looked up to its option's id before a condition is checked. Likewise, answers to a matrix
+  #   are keyed by statement key, and conditions name statements by id.
   # - Conditions only see answers to questions that were visible on the walk so far, so an
   #   answer left behind on a hidden question or skipped page never triggers anything.
   class SurveyWalker
@@ -165,16 +166,26 @@ module FormLogic
       walk.required_ids << id if required
     end
 
-    # An answer as the conditions see it: option keys become option ids.
+    # An answer as the conditions see it: option keys become option ids, and the statement keys
+    # of a matrix answer statement ids.
     def condition_answer(id, answer)
       question = @questions[id]
-      return answer if question.nil? || question.options.empty?
+      return answer if question.nil?
+      return matrix_answer(question, answer) if question.matrix?
+      return answer if question.options.empty?
 
       ids = question.options.to_h { |option| [option.key, option.id] }
       return answer.map { |value| ids.fetch(value, value) } if answer.is_a?(Array)
       return ids.fetch(answer, answer) if answer.is_a?(String)
 
       answer
+    end
+
+    def matrix_answer(question, answer)
+      return answer unless answer.is_a?(Hash)
+
+      ids = question.statements.to_h { |statement| [statement.key, statement.id] }
+      answer.transform_keys { |key| ids.fetch(key.to_s, key.to_s) }
     end
 
     def next_index(page, index, seen)

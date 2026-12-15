@@ -254,6 +254,58 @@ describe('jumpConflicts', () => {
   });
 });
 
+describe('on a matrix question', () => {
+  const matrix = makeCustomField({
+    id: 'matrix',
+    input_type: 'matrix_linear_scale',
+    maximum: 5,
+    matrix_statements: [
+      { id: 'safety', key: 'safety', title_multiloc: {} },
+      { id: 'clean', key: 'clean', title_multiloc: {} },
+    ],
+  });
+  const fields = [page('p1'), matrix, page('p2'), page('p3')];
+  const on = (statement: string, op: Leaf['op'], value?: unknown): Leaf => ({
+    field: 'matrix',
+    statement,
+    op,
+    ...(value !== undefined && { value }),
+  });
+
+  it('offers the scale operators, without "is not answered" when required', () => {
+    expect(jumpOperators(matrix)).toEqual([
+      'eq',
+      'none_of',
+      'present',
+      'absent',
+    ]);
+    expect(jumpOperators({ ...matrix, required: true })).toEqual([
+      'eq',
+      'none_of',
+      'present',
+    ]);
+  });
+
+  it('starts a condition on the first statement, or keeps the given one', () => {
+    expect(leafFor(matrix, 'eq')).toEqual(on('safety', 'eq', 1));
+    expect(leafFor(matrix, 'none_of', 'clean')).toEqual(
+      on('clean', 'none_of', [1])
+    );
+    expect(leafFor(matrix, 'absent', 'clean')).toEqual(on('clean', 'absent'));
+  });
+
+  it('only reports overlapping answers of the same statement', () => {
+    const jumps = [
+      jump(on('safety', 'eq', 1), 'p2'),
+      jump(on('safety', 'none_of', [1]), 'p3'),
+      jump(on('clean', 'eq', 1), 'p3'),
+      jump(on('safety', 'present'), 'p2'),
+    ];
+
+    expect(jumpConflicts(fields, jumps)).toEqual([[], [], [0], [1, 2]]);
+  });
+});
+
 describe('jumpConflicts on a number question', () => {
   const fields = [page('p1'), age, page('p2'), page('p3')];
   const conflictsOf = (jumps: Jump[]) => jumpConflicts(fields, jumps);

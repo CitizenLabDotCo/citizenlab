@@ -4,6 +4,8 @@ module BulkImportIdeas::Exporters
   class LogicInstructionGenerator
     # The jump conditions the form builder offers on a number question, each printed as a line.
     NUMBER_JUMP_OPERATORS = %w[eq gt gte lt lte present absent].freeze
+    # The jump conditions the form builder offers on a matrix statement, each printed as a line.
+    STATEMENT_JUMP_OPERATORS = %w[eq none_of present absent].freeze
 
     def initialize(printable_fields, all_fields, locale)
       @printable_fields = printable_fields
@@ -106,6 +108,7 @@ module BulkImportIdeas::Exporters
       jumps = jumps_using_only(page, question_id)
       return [] if jumps.empty?
       return number_logic_instructions(jumps, question_num) if question.input_type == 'number'
+      return statement_logic_instructions(question, jumps, question_num) if question.input_type == 'matrix_linear_scale'
 
       (printed_answers(question) + [:no_answer]).filter_map do |answer|
         answers = answer == :no_answer ? {} : { question_id => answer_value(question, answer) }
@@ -126,6 +129,43 @@ module BulkImportIdeas::Exporters
       return lines if lines.size < 2
 
       ["<em>#{logic_t('logic_number_first_that_applies', question: question_num)}</em>", *lines]
+    end
+
+    # A matrix has a scale per statement, so like a number question, each of its jumps gets a line,
+    # in the order respondents follow them.
+    def statement_logic_instructions(question, jumps, question_num)
+      lines = jumps.filter_map do |jump|
+        leaf = jump['when']
+        next unless leaf.is_a?(Hash) && STATEMENT_JUMP_OPERATORS.include?(leaf['op'])
+
+        statement_jump_instruction(question, leaf, question_num, jump['goto'])
+      end
+      return lines if lines.size < 2
+
+      ["<em>#{logic_t('logic_number_first_that_applies', question: question_num)}</em>", *lines]
+    end
+
+    def statement_jump_instruction(question, leaf, question_num, target_id)
+      statement = statement_title(question, leaf['statement'])
+      return unless statement
+
+      values = Array(leaf['value']).map { |value| scale_label(question, value) }
+      params = { question: question_num, statement: statement, value: values.first, values: values.join(', ') }
+      return "<em>#{logic_t("logic_if_statement_#{leaf['op']}_end", **params)}</em>" if end_page?(target_id)
+
+      label = @section_labels[target_id]
+      label && "<em>#{logic_t("logic_if_statement_#{leaf['op']}_go_to", **params, section: label)}</em>"
+    end
+
+    # The statement's title as printed, escaped as it goes into the instruction's HTML.
+    def statement_title(question, statement_id)
+      statement = question.matrix_statements.find { |s| s.id == statement_id }
+      statement && ERB::Util.html_escape(I18n.with_locale(@locale) { MultilocService.new.t(statement.title_multiloc) })
+    end
+
+    # A matrix column as printed: its label, or its number when it has none.
+    def scale_label(question, value)
+      ERB::Util.html_escape(question.nth_linear_scale_multiloc(value)&.dig(@locale).presence || value.to_s)
     end
 
     def number_jump_instruction(leaf, question_num, target_id)
@@ -195,6 +235,7 @@ module BulkImportIdeas::Exporters
       return unless source && question_num && FormLogic::Conditions.builder_display_operator?(condition['op'], source.input_type)
 
       subject = field[:input_type] == 'page' ? 'section' : 'question'
+      return statement_display_instruction(subject, source, condition, question_num) if condition.key?('statement')
       return "<em>#{logic_t("logic_show_#{subject}_if_#{condition['op']}", question: question_num)}</em>" if %w[present absent].include?(condition['op'])
       if FormLogic::Conditions.number_comparison?(condition['op'], source.input_type)
         return "<em>#{logic_t("logic_show_#{subject}_if_number_#{condition['op']}", question: question_num, value: number_label(condition['value']))}</em>"
@@ -205,6 +246,20 @@ module BulkImportIdeas::Exporters
 
       key = "logic_show_#{subject}_if_#{display_variant(condition['op'], labels.size, source)}"
       "<em>#{logic_t(key, question: question_num, option: labels.first, options: labels.join(', '))}</em>"
+    end
+
+    def statement_display_instruction(subject, source, condition, question_num)
+      statement = statement_title(source, condition['statement'])
+      return unless statement
+
+      labels = Array(condition['value']).map { |value| scale_label(source, value) }
+      valueless = %w[present absent].include?(condition['op'])
+      return if labels.empty? && !valueless
+
+      variant = valueless ? condition['op'] : display_variant(condition['op'], labels.size, source)
+
+      key = "logic_show_#{subject}_if_statement_#{variant}"
+      "<em>#{logic_t(key, question: question_num, statement: statement, option: labels.first, options: labels.join(', '))}</em>"
     end
 
     # One message per operator, and a shorter one when the condition lists a single answer.
