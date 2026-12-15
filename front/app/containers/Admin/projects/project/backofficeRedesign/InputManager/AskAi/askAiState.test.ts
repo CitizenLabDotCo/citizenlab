@@ -106,7 +106,22 @@ describe('askAiReducer', () => {
       chatId: undefined,
       tabs: [],
     });
-    expect(deleted).not.toHaveProperty('deletedChat');
+  });
+
+  it('keeps a minimised panel minimised when its chat is deleted', () => {
+    const minimised = askAiReducer(withChat, { type: 'minimise' });
+
+    expect(
+      askAiReducer(minimised, { type: 'deleted', chatId: 'chat-1' })
+    ).toMatchObject({ visibility: 'minimised', chatId: undefined, tabs: [] });
+  });
+
+  it('keeps the chat on screen when another chat is deleted', () => {
+    const state: AskAiState = { ...withChat, tabs: ['chat-1', 'chat-2'] };
+
+    expect(
+      askAiReducer(state, { type: 'deleted', chatId: 'chat-2' })
+    ).toMatchObject({ visibility: 'open', chatId: 'chat-1', tabs: ['chat-1'] });
   });
 
   it('notes when the user last saw a chat as it leaves the screen', () => {

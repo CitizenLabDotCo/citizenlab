@@ -35,16 +35,14 @@ const ChatHeader = ({ askAi, chat, unsavedName }: Props) => {
   const [isRenaming, setIsRenaming] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const { mutate: renameChat } = useRenameChat();
-  const { mutate: deleteChat, isPending: isDeleting } = useDeleteChat();
+  const { mutate: deleteChat, isPending: isDeleting } = useDeleteChat({
+    onDeleted: (chatId) => dispatch({ type: 'deleted', chatId }),
+  });
   const { isExpanded } = state;
 
-  // Confirmed first, then deleted for good; the panel then shows a new chat.
   const remove = (deleted: IPhaseChatData) =>
     deleteChat(deleted.id, {
-      onSuccess: () => {
-        setIsConfirmingDelete(false);
-        dispatch({ type: 'deleted', chatId: deleted.id });
-      },
+      onSuccess: () => setIsConfirmingDelete(false),
     });
 
   return (

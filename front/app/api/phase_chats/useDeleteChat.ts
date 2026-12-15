@@ -10,14 +10,24 @@ const deleteChat = (id: string) =>
     action: 'delete',
   });
 
+interface Options {
+  // Runs even when the caller unmounted during the request, unlike the
+  // onSuccess passed to mutate.
+  onDeleted?: (chatId: string) => void;
+}
+
 /** Deletes a chat for good. */
-const useDeleteChat = () => {
+const useDeleteChat = ({ onDeleted }: Options = {}) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: deleteChat,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: phaseChatsKeys.lists() }),
+    onSuccess: (_data, chatId) => {
+      onDeleted?.(chatId);
+      return queryClient.invalidateQueries({
+        queryKey: phaseChatsKeys.lists(),
+      });
+    },
   });
 };
 

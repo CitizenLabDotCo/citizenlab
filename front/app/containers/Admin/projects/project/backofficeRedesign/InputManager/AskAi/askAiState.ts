@@ -137,12 +137,20 @@ export const askAiReducer = (
         pickedScope: null,
         tabs: withTab(state.tabs, action.chatId),
       };
-    // Once deleted, the chat's tab goes and the panel shows a new chat.
-    case 'deleted':
-      return {
-        ...show({ ...state, chatId: undefined }, undefined),
-        tabs: state.tabs.filter((id) => id !== action.chatId),
-      };
+    // A deleted chat loses its tab. If it is the panel's chat, the panel
+    // shows a new chat instead, open or minimised as it was.
+    case 'deleted': {
+      const tabs = state.tabs.filter((id) => id !== action.chatId);
+      return state.chatId === action.chatId
+        ? {
+            ...state,
+            chatId: undefined,
+            pickedScope: null,
+            citation: null,
+            tabs,
+          }
+        : { ...state, tabs };
+    }
     case 'pickScope':
       return { ...state, pickedScope: action.scope };
     case 'openCitation': {

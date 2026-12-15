@@ -9,11 +9,16 @@ import ChatHeader from './ChatHeader';
 import { AskAi } from './useAskAi';
 
 const mockDeleteChat = jest.fn();
+let mockOnDeleted: ((chatId: string) => void) | undefined;
 
-jest.mock('api/phase_chats/useDeleteChat', () => () => ({
-  mutate: mockDeleteChat,
-  isPending: false,
-}));
+jest.mock(
+  'api/phase_chats/useDeleteChat',
+  () =>
+    ({ onDeleted }: { onDeleted?: (chatId: string) => void }) => {
+      mockOnDeleted = onDeleted;
+      return { mutate: mockDeleteChat, isPending: false };
+    }
+);
 jest.mock('api/phase_chats/useRenameChat', () => () => ({ mutate: jest.fn() }));
 
 const chat: IPhaseChatData = {
@@ -34,13 +39,13 @@ const chat: IPhaseChatData = {
 
 const renderHeader = () => {
   const dispatch = jest.fn();
-  const askAi = {
+  const askAi: AskAi = {
     state: { ...initialAskAiState, visibility: 'open', chatId: chat.id },
     dispatch,
     width: 400,
     setWidth: jest.fn(),
     userId: 'user-1',
-  } as unknown as AskAi;
+  };
 
   render(<ChatHeader askAi={askAi} chat={chat} />);
   return { dispatch };
@@ -58,7 +63,11 @@ describe('ChatHeader', () => {
 
   it('deletes a chat for good once the delete is confirmed', async () => {
     const user = userEvent.setup();
-    mockDeleteChat.mockImplementation((_id, { onSuccess }) => onSuccess());
+    // As TanStack does: the hook's callback first, then the call's.
+    mockDeleteChat.mockImplementation((id, { onSuccess }) => {
+      mockOnDeleted?.(id);
+      onSuccess();
+    });
     const { dispatch } = renderHeader();
 
     await pressDeleteChat(user);
@@ -87,5 +96,16 @@ describe('ChatHeader', () => {
 
     expect(mockDeleteChat).not.toHaveBeenCalled();
     expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('resets the chat from the hook, so a delete still counts if the header is gone by then', () => {
+    const { dispatch } = renderHeader();
+
+    mockOnDeleted?.('chat-1');
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'deleted',
+      chatId: 'chat-1',
+    });
   });
 });
