@@ -2318,7 +2318,7 @@
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Alles selecteren",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# pagina} other {# pagina's}} · {responses, plural, one {# reactie} other {# reacties}}",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Dit is te groot voor één pdf: je ontvangt een ZIP-bestand met verschillende pdf's van elk 100 respondenten.",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Dit is te groot voor één pdf: u ontvangt een zip-bestand met meerdere pdf's van elk ongeveer 500 pagina's.",
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Dit is te groot voor één pdf: je ontvangt een ZIP-bestand met meerdere pdf's van elk ongeveer 500 pagina's.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Antwoorden exporteren naar Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Inzoomen",
   "app.containers.Admin.projects.project.inputResponseExport.zoomOut": "Uitzoomen",

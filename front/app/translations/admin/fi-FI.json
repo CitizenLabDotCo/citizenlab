@@ -2318,7 +2318,7 @@
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Valitse kaikki",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# sivu} other {# sivua}} · {responses, plural, one {# vastaus} other {# vastausta}}",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Tämä on liian suuri yhteen PDF-tiedostoon: saat ZIP-tiedoston, joka sisältää useita PDF-tiedostoja, joissa kussakin on 100 vastaajaa.",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Tämä on liian suuri yhdeksi PDF-tiedostoksi: saat ZIP-tiedoston, joka sisältää useita noin 500 sivun PDF-tiedostoja.",
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Tämä on liian suuri yhdelle PDF-tiedostolle: saat ZIP-tiedoston, joka sisältää useita noin 500-sivuisia PDF-tiedostoja.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Vie vastaukset Exceliin",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Lähennä",
   "app.containers.Admin.projects.project.inputResponseExport.zoomOut": "Loitonna",

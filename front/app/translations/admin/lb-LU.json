@@ -2318,7 +2318,7 @@
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "All auswielen",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# Säit} other {# Säiten}} · {responses, plural, one {# Äntwert} other {# Äntwerten}}",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Dëst ass ze grouss fir ee PDF: Dir kritt en ZIP-Fichier mat e puer PDFen mat jee 100 Participanten.",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Dëst ass ze grouss fir een eenzege PDF: Dir kritt eng ZIP-Datei mat e puer PDFen vun ongeféier 500 Säiten all.",
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Dëst ass ze grouss fir een eenzegen PDF: Dir kritt eng ZIP-Datei mat e puer PDFen vun ongeféier 500 Säiten all.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Äntwerten op Excel exportéieren",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Vergréisseren",
   "app.containers.Admin.projects.project.inputResponseExport.zoomOut": "Verklengeren",

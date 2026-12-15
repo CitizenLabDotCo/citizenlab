@@ -2318,7 +2318,7 @@
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Seleziona tutto",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# pagina} other {# pagine}} · {responses, plural, one {# risposta} other {# risposte}}",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Il file è troppo grande per un unico PDF: riceverai un file ZIP contenente diversi PDF da 100 partecipanti ciascuno.",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Questo file è troppo grande per un singolo PDF: riceverai un file ZIP contenente diversi PDF di circa 500 pagine ciascuno.",
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Le dimensioni sono eccessive per un unico PDF: riceverai un file ZIP contenente diversi PDF di circa 500 pagine ciascuno.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Esporta le risposte in Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Ingrandisci",
   "app.containers.Admin.projects.project.inputResponseExport.zoomOut": "Rimpicciolisci",

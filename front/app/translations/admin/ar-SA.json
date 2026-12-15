@@ -2318,7 +2318,7 @@
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "تحديد الكل",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# صفحة} other {# صفحة}} · {responses, plural, one {# رد} other {# رد}}",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "هذا الملف كبير جداً ليكون في ملف PDF واحد: ستحصل على ملف ZIP يحتوي على عدة ملفات PDF، يضم كل منها 100 مشارك.",
-  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "هذا الحجم كبير جداً لملف PDF واحد: ستحصل على ملف ZIP يحتوي على عدة ملفات PDF، يتكون كل منها من 500 صفحة تقريباً.",
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "هذا الحجم كبير جداً لملف PDF واحد: ستحصل على ملف ZIP يحتوي على عدة ملفات PDF، يتكون كل منها من حوالي 500 صفحة.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "تصدير الردود إلى Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "تكبير",
   "app.containers.Admin.projects.project.inputResponseExport.zoomOut": "تصغير",
