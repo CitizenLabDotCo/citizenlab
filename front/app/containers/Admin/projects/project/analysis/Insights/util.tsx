@@ -26,19 +26,33 @@ export const escapeHtml = (input: string) =>
 // the subset the LLM uses (bold, italic, headings, lists) and escape the rest.
 const inlineMarkdownToHtml = (escaped: string) =>
   escaped
-    .replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, '<strong>$1</strong>')
-    .replace(/(?<![\w])__(?=\S)(.+?)(?<=\S)__(?![\w])/g, '<strong>$1</strong>')
-    .replace(/\*(?=[^\s*])(.+?)(?<=[^\s*])\*/g, '<em>$1</em>')
-    .replace(/(?<![\w])_(?=[^\s_])(.+?)(?<=[^\s_])_(?![\w])/g, '<em>$1</em>');
+    // The optional group is lazy (`??`) so a one-character span closes at its
+    // own marker instead of running on to the next one on the line.
+    .replace(/\*\*(\S(?:.*?\S)??)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|\W)__(\S(?:.*?\S)??)__(?!\w)/g, '$1<strong>$2</strong>')
+    .replace(/\*([^\s*](?:.*?[^\s*])??)\*/g, '<em>$1</em>')
+    .replace(/(^|\W)_([^\s_](?:.*?[^\s_])??)_(?!\w)/g, '$1<em>$2</em>');
+
+// Width of the leading whitespace, with a tab counting as four spaces.
+const getIndent = (rawLine: string) =>
+  rawLine
+    .slice(0, rawLine.length - rawLine.trimStart().length)
+    .replace(/\t/g, '    ').length;
 
 export const markdownToHtml = (input: string) => {
   const lines = escapeHtml(removeRefs(input)).split(/\r\n|\n|\r/);
   const html: string[] = [];
-  let openList: 'ul' | 'ol' | null = null;
+  // Open lists, outermost first. The last <li> of each list stays open until
+  // the next item, so a deeper list can nest inside it.
+  const openLists: { type: 'ul' | 'ol'; indent: number }[] = [];
 
-  const closeList = () => {
-    if (openList) html.push(`</${openList}>`);
-    openList = null;
+  const closeInnermostList = () => {
+    const list = openLists.pop();
+    if (list) html.push(`</li></${list.type}>`);
+  };
+
+  const closeAllLists = () => {
+    while (openLists.length > 0) closeInnermostList();
   };
 
   lines.forEach((rawLine) => {
@@ -48,27 +62,46 @@ export const markdownToHtml = (input: string) => {
     if (!line) return;
 
     const heading = line.match(/^(#{1,6})\s+(.*)$/);
-    const listItem = line.match(/^([-*+]|\d+[.)])\s+(.*)$/);
+    // Only 1-2 digits count as a list number, so a sentence starting with a
+    // year ("2023. Residents...") stays a paragraph.
+    const listItem = line.match(/^([-*+]|\d{1,2}[.)])\s+(.*)$/);
 
     if (heading) {
-      closeList();
+      closeAllLists();
       // The report text editor only supports h2 and h3, so every heading
       // level is mapped to h3.
       html.push(`<h3>${inlineMarkdownToHtml(heading[2])}</h3>`);
     } else if (listItem) {
-      const listType = /\d/.test(listItem[1]) ? 'ol' : 'ul';
-      if (openList !== listType) {
-        closeList();
-        html.push(`<${listType}>`);
-        openList = listType;
+      const type = /\d/.test(listItem[1]) ? 'ol' : 'ul';
+      const indent = getIndent(rawLine);
+      const text = inlineMarkdownToHtml(listItem[2]);
+
+      // Leave the lists that are nested deeper than this item.
+      while ((openLists.at(-1)?.indent ?? -1) > indent) {
+        closeInnermostList();
       }
-      html.push(`<li>${inlineMarkdownToHtml(listItem[2])}</li>`);
+
+      const current = openLists.at(-1);
+      if (current?.indent === indent && current.type === type) {
+        html.push(`</li><li>${text}`);
+      } else {
+        // Same level but another list type replaces the list. A deeper
+        // item nests inside the open <li> of its parent.
+        if (current?.indent === indent) closeInnermostList();
+        html.push(`<${type}><li>${text}`);
+        openLists.push({ type, indent });
+      }
+    } else if (openLists.length > 0 && getIndent(rawLine) > openLists[0].indent) {
+      // An indented line under a list item continues that item. It is joined
+      // with a space, not a <br>, because the editor would turn a line break
+      // inside an item into a new item and shift the numbering.
+      html.push(` ${inlineMarkdownToHtml(line)}`);
     } else {
-      closeList();
+      closeAllLists();
       html.push(`<p>${inlineMarkdownToHtml(line)}</p>`);
     }
   });
-  closeList();
+  closeAllLists();
 
   return html.join('');
 };
