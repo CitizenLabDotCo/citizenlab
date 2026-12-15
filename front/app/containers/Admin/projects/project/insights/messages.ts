@@ -356,18 +356,18 @@ export default defineMessages({
     defaultMessage: 'All responses (Excel)',
   },
   exportAllResponsesXlsxDescription: {
-    id: 'app.containers.Admin.projects.project.insights.exportAllResponsesXlsxDescription',
+    id: 'app.containers.Admin.projects.project.insights.exportAllResponsesXlsxDescription2',
     defaultMessage:
-      'One row per respondent; best for large surveys and analysis',
+      'One row per respondent; best for large exports and analysis',
   },
   exportAllResponsesPdf: {
     id: 'app.containers.Admin.projects.project.insights.exportAllResponsesPdf',
     defaultMessage: 'All responses (PDF)',
   },
   exportAllResponsesPdfDescription: {
-    id: 'app.containers.Admin.projects.project.insights.exportAllResponsesPdfDescription',
+    id: 'app.containers.Admin.projects.project.insights.exportAllResponsesPdfDescription2',
     defaultMessage:
-      'One section per respondent with every answer; very long for large surveys',
+      'One section per respondent with every answer; very long for large exports',
   },
   pollQuestions: {
     id: 'app.containers.Admin.projects.project.insights.pollQuestions',
