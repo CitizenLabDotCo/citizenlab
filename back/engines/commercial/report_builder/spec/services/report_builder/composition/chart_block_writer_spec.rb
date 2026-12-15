@@ -66,6 +66,10 @@ describe ReportBuilder::Composition::ChartBlockWriter do
     )
   end
 
+  def author_with_explanation(parts)
+    chart_writer.create(title: 'Chart', source: source, messages: messages, explanation: parts)
+  end
+
   def author_with(config_schema = nil)
     chart_writer.create(
       title: 'Chart', source: source, config_schema: config_schema, messages: messages,
@@ -99,6 +103,46 @@ describe ReportBuilder::Composition::ChartBlockWriter do
       result = author_with
 
       expect(ContentBuilder::CustomBlock.find(result.block_id).title_multiloc).to include('en' => 'Chart')
+    end
+
+    it 'names the block as the chart titles itself, so an admin sees one name' do
+      result = chart_writer.create(
+        title: 'Ideas by phase', source: source, explanation: explanation,
+        messages: { 'en' => messages['en'].merge('title' => 'Ideas submitted per feedback phase') }
+      )
+
+      expect(ContentBuilder::CustomBlock.find(result.block_id).title_multiloc)
+        .to include('en' => 'Ideas submitted per feedback phase')
+    end
+
+    describe 'an explanation written from the query rather than for the admin' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:part, :text, :problem) do
+        'calculation' | 'A count of all contribution rows in that week.'                  | /calculation has database wording: "rows"/
+        'calculation' | 'Counted as distinct participant ids per phase.'                  | /database wording: "distinct"/
+        'included'    | 'Events with their attendees_count.'                              | /included has a table, column or code name/
+        'caveat'      | 'Multiple answers allowed; n=75 respondents.'                     | /caveat has a base written as a formula .*"n=75"/
+        'calculation' | 'COUNT(DISTINCT input_id) per option.'                            | /SQL/
+        'included'    | ('Each bar counts the ideas posted in that phase. ' * 8).strip | /more than two short sentences/
+      end
+
+      with_them do
+        it 'is refused, and nothing is stored' do
+          expect { author_with_explanation(explanation.merge(part => text)) }
+            .to raise_error(described_class::Rejected, problem)
+          expect(ContentBuilder::CustomBlock.count).to eq 0
+        end
+      end
+
+      it 'takes plain wording' do
+        plain = {
+          'included' => 'Each bar counts the ideas posted in that phase.',
+          'calculation' => '75 people answered. Each could pick more than one option, so the bars add up to more than 75.'
+        }
+
+        expect { author_with_explanation(plain) }.not_to raise_error
+      end
     end
 
     it 'refuses a source that is empty' do
@@ -310,6 +354,39 @@ describe ReportBuilder::Composition::ChartBlockWriter do
       expect(result.version_number).to eq previous.number + 1
       expect(previous.reload.source).to include "msg('total')"
       expect(stored_version(result).source).to include "msg('heading')"
+    end
+
+    describe 'when the edit changes a query' do
+      let(:changed_sql) { 'SELECT count(*) AS count FROM reporting_inputs' }
+
+      before do
+        authored
+        stub_request(:post, 'http://custom_block_renderer:3100/build').to_return(
+          status: 200,
+          body: {
+            ok: true, bundle: 'export default function Block(){return null}',
+            manifest: { 'queries' => [changed_sql] },
+            toolchain: { 'esbuild' => '0.28.2', 'typescript' => '5.7.3', 'sdk' => 'v1' }
+          }.to_json,
+          headers: { 'Content-Type' => 'application/json' }
+        )
+      end
+
+      it 'refuses it without an explanation of the query as it now is' do
+        expect do
+          chart_writer.edit(block_id: authored.block_id, find: 'reporting_contributions`', replace: 'reporting_inputs`')
+        end.to raise_error(described_class::Rejected, /changes a query/)
+        expect(ContentBuilder::CustomBlockVersion.where(custom_block_id: authored.block_id).count).to eq 1
+      end
+
+      it 'takes it with one' do
+        result = chart_writer.edit(
+          block_id: authored.block_id, find: 'reporting_contributions`', replace: 'reporting_inputs`',
+          explanation: explanation.merge('included' => 'Every idea in this project.')
+        )
+
+        expect(stored_version(result).explanation.dig('included', 'en')).to eq 'Every idea in this project.'
+      end
     end
 
     # A report already placing the old version keeps rendering exactly what it did.

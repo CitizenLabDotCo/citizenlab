@@ -74,6 +74,12 @@ export interface MeasuredBox {
   height: number;
   /** Rendered data elements inside a chart wrapper (`path`, `rect`). */
   dataElements?: number;
+  /** Those of them with a size. An older front end does not send it. */
+  drawnDataElements?: number;
+  /** Labels that print a missing value ("undefined", "NaN"). */
+  brokenLabels?: string[];
+  /** Labels cut off at the edge of the chart. */
+  clippedLabels?: string[];
 }
 
 /** What the page reports. The page collects; the service decides what it means. */

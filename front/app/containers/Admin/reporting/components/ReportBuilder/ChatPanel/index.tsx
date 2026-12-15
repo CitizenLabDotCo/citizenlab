@@ -100,8 +100,13 @@ const ChatPanel = ({ reportId }: Props) => {
 
       <Box
         onKeyDown={(event: React.KeyboardEvent) => {
-          // Cmd/Ctrl+Enter sends; plain Enter keeps writing a longer instruction.
-          if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+          // An Enter that confirms an IME composition is still typing.
+          if (
+            event.key === 'Enter' &&
+            !event.shiftKey &&
+            !event.nativeEvent.isComposing
+          ) {
+            event.preventDefault();
             submit();
           }
         }}
@@ -141,6 +146,11 @@ const ChatPanel = ({ reportId }: Props) => {
           >
             <FormattedMessage {...messages.stop} />
           </ButtonWithLink>
+        )}
+        {!pending && (
+          <Text m="0" fontSize="xs" color="textSecondary">
+            <FormattedMessage {...messages.keyboardHint} />
+          </Text>
         )}
       </Box>
     </Panel>

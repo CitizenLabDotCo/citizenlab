@@ -64,7 +64,7 @@ describe ReportBuilder::Composition::SystemPrompt do
 
       expect(text).not_to include('<skill')
       expect(text).to include(
-        'The reader is a resident or a councillor',
+        'The reader is the team that ran the project',
         '4. Taking part.',
         'Keep the prose under about 500 words',
         '## Choosing the chart',
@@ -82,7 +82,7 @@ describe ReportBuilder::Composition::SystemPrompt do
       text = prompt.text
 
       expect(text).to include('<skill name="example-skill">', 'Fixture guidance from the example skill.')
-      expect(text).to include('The reader is a resident or a councillor', '## Choosing the chart')
+      expect(text).to include('The reader is the team that ran the project', '## Choosing the chart')
       expect(text.index('<skill')).to be > text.index('## Writing the query')
       expect(text.index('<skill')).to be < text.index('## The platform')
     end
