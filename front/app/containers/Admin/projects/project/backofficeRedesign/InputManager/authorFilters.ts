@@ -39,11 +39,32 @@ export const birthyearRangeParams = (range: BirthyearRange | undefined) => ({
   to: range?.to === undefined ? undefined : String(range.to),
 });
 
-// The years to pick from, latest first, as in the AI analysis.
+// The years to pick from, latest first, back to 1900: the earliest year
+// registration accepts.
 export const birthyearOptions = (now = new Date()) => {
   const thisYear = now.getFullYear();
-  return Array.from({ length: thisYear - 1900 }, (_, i) => thisYear - i);
+  return Array.from({ length: thisYear - 1899 }, (_, i) => thisYear - i);
 };
+
+/** Whether the URL filters on any of the author's registration answers. */
+export const hasAuthorFilters = ({
+  gender,
+  domicile,
+  birthyear,
+}: AuthorFilters) => gender.length > 0 || domicile.length > 0 || !!birthyear;
+
+/**
+ * Only the filters on fields the platform has enabled: one on an unknown or
+ * disabled field is not applied, so it counts as no filter anywhere.
+ */
+export const enabledAuthorFilters = (
+  fieldIds: AuthorFieldIds,
+  { gender, domicile, birthyear }: AuthorFilters
+): AuthorFilters => ({
+  gender: fieldIds.gender ? gender : [],
+  domicile: fieldIds.domicile ? domicile : [],
+  birthyear: fieldIds.birthyear ? birthyear : undefined,
+});
 
 /**
  * The API params of the filters on the author's registration answers. A field

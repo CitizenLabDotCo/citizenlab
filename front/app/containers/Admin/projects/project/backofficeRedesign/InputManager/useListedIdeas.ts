@@ -4,9 +4,11 @@ import useInfiniteIdeas from 'api/ideas/useInfiniteIdeas';
 // Large enough that a quick scroll rarely reaches the end before the next page.
 const PAGE_SIZE = 50;
 
-// A Manage list, loaded a page at a time as it is scrolled.
+// A Manage list, loaded a page at a time as it is scrolled. Not asked for
+// while `enabled` is false: its ideas stay undefined, as while loading.
 const useListedIdeas = (
-  listParameters: IIdeaQueryParameters<string | string[]>
+  listParameters: IIdeaQueryParameters<string | string[]>,
+  { enabled = true }: { enabled?: boolean } = {}
 ) => {
   const {
     data,
@@ -16,7 +18,10 @@ const useListedIdeas = (
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-  } = useInfiniteIdeas({ ...listParameters, 'page[size]': PAGE_SIZE });
+  } = useInfiniteIdeas(
+    { ...listParameters, 'page[size]': PAGE_SIZE },
+    { enabled }
+  );
 
   const ideas = data?.pages.flatMap((page) => page.data);
 

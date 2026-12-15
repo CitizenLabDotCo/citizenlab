@@ -108,6 +108,7 @@ const InputManager = ({ project, phase }: Props) => {
   const {
     filters,
     queryParameters,
+    isWaitingForAuthorFields,
     sort,
     searchTerm,
     selectedIdeaId,
@@ -132,8 +133,11 @@ const InputManager = ({ project, phase }: Props) => {
     hasMore,
     isLoadingMore,
     loadMore,
-  } = useListedIdeas(filterParameters);
-  const { data: filteredCounts } = useIdeasFilterCounts(filterParameters);
+  } = useListedIdeas(filterParameters, { enabled: !isWaitingForAuthorFields });
+  const { data: filteredCounts } = useIdeasFilterCounts(
+    filterParameters,
+    !isWaitingForAuthorFields
+  );
   const { data: phases } = usePhases(project.id);
   const {
     counts,
@@ -242,6 +246,12 @@ const InputManager = ({ project, phase }: Props) => {
   // "no results" before switching to its empty view. Counts that failed get
   // their own error in the side column, so the list still shows.
   if (!counts && !hasFilters && !isError && !countsFailed) {
+    return <ManageSkeleton listsInputs />;
+  }
+
+  // A filter on the author's answers in the URL needs its field first: the
+  // list, map and total would otherwise show every input for a moment.
+  if (isWaitingForAuthorFields) {
     return <ManageSkeleton listsInputs />;
   }
 

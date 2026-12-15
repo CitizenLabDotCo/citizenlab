@@ -23,7 +23,8 @@ const fetchInfiniteIdeas = (
   });
 
 const useInfiniteIdeas = (
-  queryParams: IIdeaQueryParameters<string | string[]>
+  queryParams: IIdeaQueryParameters<string | string[]>,
+  { enabled = true }: { enabled?: boolean } = {}
 ) => {
   return useInfiniteQuery<
     IIdeas,
@@ -36,6 +37,7 @@ const useInfiniteIdeas = (
     queryFn: ({ pageParam }) =>
       fetchInfiniteIdeas({ ...queryParams, 'page[number]': pageParam }),
     initialPageParam: 1,
+    enabled,
     getNextPageParam: (lastPage) => {
       // TODO: Fix this the next time the file is edited.
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition

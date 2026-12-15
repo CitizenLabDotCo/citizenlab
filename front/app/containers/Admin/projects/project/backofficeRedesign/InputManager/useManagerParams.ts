@@ -15,6 +15,8 @@ import {
   AuthorFilters,
   authorParams,
   birthyearRangeParams,
+  enabledAuthorFilters,
+  hasAuthorFilters,
   parseBirthyearRange,
 } from './authorFilters';
 import { isChannel } from './channels';
@@ -108,6 +110,27 @@ const joined = (values: string[]) =>
 const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
   const search = useSearch({ strict: false });
 
+  const authorFields = useAuthorFields();
+  const genderId = authorFields.gender?.id;
+  const domicileId = authorFields.domicile?.id;
+  const birthyearId = authorFields.birthyear?.id;
+
+  const authorFiltersInUrl: AuthorFilters = useMemo(
+    () => ({
+      gender: list(search.gender),
+      domicile: list(search.domicile),
+      birthyear: parseBirthyearRange(
+        search.birthyear_from,
+        search.birthyear_to
+      ),
+    }),
+    [search]
+  );
+
+  // Until the fields are known, the list would come back without the filter.
+  const isWaitingForAuthorFields =
+    authorFields.isLoading && hasAuthorFilters(authorFiltersInUrl);
+
   const filters: ManagerFilters = useMemo(
     () => ({
       statuses: list(search.status),
@@ -132,16 +155,14 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
         search.reactions_below
       ),
       comments: parseCountFilter(search.comments_above, search.comments_below),
-      gender: list(search.gender),
-      domicile: list(search.domicile),
-      birthyear: parseBirthyearRange(
-        search.birthyear_from,
-        search.birthyear_to
+      ...enabledAuthorFilters(
+        { gender: genderId, domicile: domicileId, birthyear: birthyearId },
+        authorFiltersInUrl
       ),
       phase: search.phase === ALL_PHASES ? undefined : search.phase || phaseId,
       ids: list(search.ids),
     }),
-    [search, phaseId]
+    [search, phaseId, authorFiltersInUrl, genderId, domicileId, birthyearId]
   );
 
   const defaultSort = filters.phase === phaseId ? phaseSort : DEFAULT_SORT;
@@ -149,10 +170,6 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
     ideaSortValues.find((value) => value === search.sort) ?? defaultSort;
   const searchTerm = search.search;
   const { selectedIdeaId, setSelectedIdeaId } = useSelectedIdea();
-  const authorFields = useAuthorFields();
-  const genderId = authorFields.gender?.id;
-  const domicileId = authorFields.domicile?.id;
-  const birthyearId = authorFields.birthyear?.id;
 
   const queryParameters: ListParameters = useMemo(() => {
     const reactions = countRange(filters.reactions);
@@ -276,6 +293,7 @@ const useManagerParams = (phaseId: string, phaseSort: Sort = DEFAULT_SORT) => {
   return {
     filters,
     queryParameters,
+    isWaitingForAuthorFields,
     sort,
     searchTerm,
     selectedIdeaId,

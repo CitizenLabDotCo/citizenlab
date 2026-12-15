@@ -2,6 +2,8 @@ import {
   authorParams,
   birthyearOptions,
   birthyearRangeParams,
+  enabledAuthorFilters,
+  hasAuthorFilters,
   parseBirthyearRange,
 } from './authorFilters';
 
@@ -40,11 +42,12 @@ describe('birthyearRangeParams', () => {
 });
 
 describe('birthyearOptions', () => {
-  it('lists the years from this one back, as the AI analysis does', () => {
+  it('lists the years from this one back to 1900, as registration accepts', () => {
     const years = birthyearOptions(new Date(2026, 11, 15));
 
     expect(years[0]).toBe(2026);
-    expect(years[years.length - 1]).toBe(1901);
+    expect(years[years.length - 1]).toBe(1900);
+    expect(years).toHaveLength(127);
   });
 });
 
@@ -53,12 +56,12 @@ describe('authorParams', () => {
     expect(
       authorParams(FIELD_IDS, {
         gender: ['female', 'unspecified'],
-        domicile: ['outside'],
+        domicile: ['somewhere_else'],
         birthyear: { from: 1960, to: 1980 },
       })
     ).toEqual({
       author_custom_g: ['female', 'unspecified'],
-      author_custom_d: ['outside'],
+      author_custom_d: ['somewhere_else'],
       author_custom_b_from: 1960,
       author_custom_b_to: 1980,
     });
@@ -76,7 +79,7 @@ describe('authorParams', () => {
         {},
         {
           gender: ['female'],
-          domicile: ['outside'],
+          domicile: ['somewhere_else'],
           birthyear: { from: 1960 },
         }
       )
@@ -85,5 +88,39 @@ describe('authorParams', () => {
 
   it('sends nothing without a filter', () => {
     expect(authorParams(FIELD_IDS, NO_FILTERS)).toEqual({});
+  });
+});
+
+describe('hasAuthorFilters', () => {
+  it('is true for any answer or bound', () => {
+    expect(hasAuthorFilters(NO_FILTERS)).toBe(false);
+    expect(hasAuthorFilters({ ...NO_FILTERS, gender: ['female'] })).toBe(true);
+    expect(
+      hasAuthorFilters({ ...NO_FILTERS, domicile: ['somewhere_else'] })
+    ).toBe(true);
+    expect(hasAuthorFilters({ ...NO_FILTERS, birthyear: { to: 1980 } })).toBe(
+      true
+    );
+  });
+});
+
+describe('enabledAuthorFilters', () => {
+  const filters = {
+    gender: ['female'],
+    domicile: ['somewhere_else'],
+    birthyear: { from: 1960 },
+  };
+
+  it('keeps the filters on enabled fields', () => {
+    expect(enabledAuthorFilters(FIELD_IDS, filters)).toEqual(filters);
+  });
+
+  it('drops a filter on a field that is unknown or not enabled', () => {
+    expect(enabledAuthorFilters({}, filters)).toEqual(NO_FILTERS);
+    expect(enabledAuthorFilters({ domicile: 'd' }, filters)).toEqual({
+      gender: [],
+      domicile: ['somewhere_else'],
+      birthyear: undefined,
+    });
   });
 });
