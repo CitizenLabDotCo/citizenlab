@@ -20,7 +20,7 @@ module Analysis
           def author_custom_field_facets
             return [] if !moderates_ideas_without_author_filters?
 
-            ::CustomField.registration.enabled.where(code: %w[gender domicile]).map do |field|
+            ::CustomField.registration.where(code: %w[gender domicile]).map do |field|
               [::Analysis::Facets::AuthorCustomFieldAnswer.new(field), "author_custom_#{field.id}"]
             end
           end

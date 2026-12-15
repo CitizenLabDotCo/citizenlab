@@ -112,6 +112,19 @@ resource 'Ideas' do
       expect(attributes[:total]).to eq 1
     end
 
+    example 'Count the inputs per gender for a moderator also when the gender field is disabled', document: false do
+      gender.update!(enabled: false)
+      header_token_for moderator
+
+      do_request(projects: project_ids)
+
+      assert_status 200
+      counts = json_response_body.dig(:data, :attributes, :author_custom_field_answers)
+      expect(counts[gender.id.to_sym]).to eq({ male: 1, female: 1, unspecified: 0, _blank: 1 })
+    ensure
+      gender.update!(enabled: true)
+    end
+
     example 'Leave out the demographic counts and count nothing for a resident', document: false do
       header_token_for create(:user)
 
