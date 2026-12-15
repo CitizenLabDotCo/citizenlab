@@ -4,7 +4,8 @@ module Analysis
   module Facets
     # Per option of a registration field, such as gender, the number of the
     # ideas whose author chose it. '_blank' counts the ideas whose author gave
-    # no answer. Ideas without an author (anonymous) are not counted.
+    # no answer or is unknown (anonymous or no author), as the "No answer"
+    # filter lists them.
     class AuthorCustomFieldAnswer
       def initialize(field)
         @field = field
@@ -13,10 +14,15 @@ module Analysis
       def key = 'author_custom_field_answers'
 
       def counts(ideas)
-        # One row per idea, so the counter counts ideas, not their authors.
-        author_per_idea = ::User.joins(:ideas).where(ideas: { id: ideas.select(:id) })
+        ideas = ::Idea.where(id: ideas.select(:id))
 
-        { @field.id => UserCustomFields::FieldValueCounter.counts_by_field_option(author_per_idea, @field) }
+        # One row per idea, so the counter counts ideas, not their authors.
+        author_per_idea = ::User.joins(:ideas).where(ideas: { id: ideas.select(:id), anonymous: false })
+        counts = UserCustomFields::FieldValueCounter.counts_by_field_option(author_per_idea, @field)
+        counts[UserCustomFields::FieldValueCounter::UNKNOWN_VALUE_LABEL] +=
+          ::Analysis::Extensions::IdeasFinder.without_known_author(ideas).count
+
+        { @field.id => counts }
       end
     end
   end

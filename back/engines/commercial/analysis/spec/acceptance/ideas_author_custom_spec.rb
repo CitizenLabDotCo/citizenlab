@@ -40,6 +40,7 @@ resource 'Ideas' do
   let_it_be(:by_man) { create(:idea, project:, author: man) }
   let_it_be(:by_no_answers) { create(:idea, project:, author: create(:user)) }
   let_it_be(:anonymous) { create(:idea, project:, author: woman, anonymous: true) }
+  let_it_be(:authorless) { create(:idea, project:, author: nil) }
   let_it_be(:other_project) { create(:single_phase_ideation_project) }
   let_it_be(:other_project_idea) { create(:idea, project: other_project, phases: other_project.phases, author: woman) }
 
@@ -59,10 +60,28 @@ resource 'Ideas' do
       expect(response_data.pluck(:id)).to contain_exactly(by_man.id)
     end
 
+    example 'List anonymous and authorless inputs under "No answer" for a moderator', document: false do
+      header_token_for moderator
+
+      do_request(projects: project_ids, gender_param => [''])
+
+      assert_status 200
+      expect(response_data.pluck(:id)).to contain_exactly(by_no_answers.id, anonymous.id, authorless.id)
+    end
+
+    example 'List an anonymous input under "No answer", not under its author\'s answer', document: false do
+      header_token_for moderator
+
+      do_request(projects: project_ids, gender_param => ['female'], "author_custom_#{domicile.id}" => [domicile_keys[:area]])
+
+      assert_status 200
+      expect(response_data.pluck(:id)).to contain_exactly(by_woman.id)
+    end
+
     example 'List no inputs by their author\'s answers for a resident, whatever the value', document: false do
       header_token_for create(:user)
 
-      %w[female male nonexistent].each do |value|
+      ['female', 'male', 'nonexistent', ''].each do |value|
         do_request(projects: project_ids, gender_param => [value])
 
         assert_status 200
@@ -86,7 +105,7 @@ resource 'Ideas' do
       do_request(projects: project_ids, gender_param => 'female', "author_custom_#{birthyear.id}_from" => 'x', 'author_custom_abc' => ['female'])
 
       assert_status 200
-      expect(response_data.size).to eq 4
+      expect(response_data.size).to eq 5
     end
   end
 
@@ -101,7 +120,7 @@ resource 'Ideas' do
       assert_status 200
       attributes = json_response_body.dig(:data, :attributes)
       expect(attributes[:author_custom_field_answers]).to eq({
-        gender.id.to_sym => { male: 1, female: 1, unspecified: 0, _blank: 1 },
+        gender.id.to_sym => { male: 1, female: 1, unspecified: 0, _blank: 3 },
         domicile.id.to_sym => {
           domicile_keys[:area].to_sym => 0,
           domicile_keys[:other_area].to_sym => 0,
@@ -120,9 +139,26 @@ resource 'Ideas' do
 
       assert_status 200
       counts = json_response_body.dig(:data, :attributes, :author_custom_field_answers)
-      expect(counts[gender.id.to_sym]).to eq({ male: 1, female: 1, unspecified: 0, _blank: 1 })
+      expect(counts[gender.id.to_sym]).to eq({ male: 1, female: 1, unspecified: 0, _blank: 3 })
     ensure
       gender.update!(enabled: true)
+    end
+
+    example 'Count anonymous and authorless inputs under "No answer", as the list does', document: false do
+      header_token_for moderator
+
+      do_request(projects: project_ids, gender_param => [''])
+
+      assert_status 200
+      attributes = json_response_body.dig(:data, :attributes)
+      expect(attributes[:total]).to eq 3
+      expect(attributes.dig(:author_custom_field_answers, gender.id.to_sym, :_blank)).to eq 3
+      expect(attributes.dig(:author_custom_field_answers, domicile.id.to_sym)).to eq({
+        domicile_keys[:area].to_sym => 0,
+        domicile_keys[:other_area].to_sym => 0,
+        domicile_keys[:somewhere_else].to_sym => 0,
+        _blank: 3
+      })
     end
 
     example 'Leave out the demographic counts and count nothing for a resident', document: false do

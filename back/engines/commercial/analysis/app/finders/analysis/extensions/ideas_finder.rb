@@ -9,6 +9,15 @@ module Analysis
       AUTHOR_ANSWER_INPUT_TYPES = %w[select multiselect number].freeze
       AUTHOR_RANGE_INPUT_TYPES = %w[number].freeze
 
+      # The inputs whose author is unknown: anonymous ones and those without an
+      # author (deleted account, typed in, imported). They count as "No answer"
+      # and never match an answer, so an anonymous author's answers can't be
+      # inferred. `anonymous` is checked as well as the author, in case an
+      # anonymous input still has its author id.
+      def self.without_known_author(ideas)
+        ideas.where(author_id: nil).or(ideas.where(anonymous: true))
+      end
+
       private
 
       # The inputs with one of these analysis tags (auto tags). Taggings are
@@ -32,13 +41,17 @@ module Analysis
       # filtered on them, as only moderators can use the AI analysis.
       def author_custom_condition(filters)
         filters.reduce(moderatable_records) do |ideas, (field, predicate, value)|
-          ideas.where(author: authors_answering(field, predicate, value))
+          answered = ideas.where(anonymous: false, author: authors_answering(field, predicate, value))
+          no_answer = !predicate && value.include?(nil)
+
+          no_answer ? answered.or(::Analysis::Extensions::IdeasFinder.without_known_author(ideas)) : answered
         end
       end
 
       # Matched with the AI analysis's matching code (AnswerableFilter), as
       # Analysis::InputsFinder does, but not identically: nil ("No answer") is
-      # combined with the other values as "or"; a domicile option is read
+      # combined with the other values as "or" (and author_custom_condition
+      # adds the inputs whose author is unknown); a domicile option is read
       # through CustomFieldOption#answer_key, which also finds the "Somewhere
       # else" answers; exact number values are only read for the year of birth;
       # and values this finder can't apply set no filter instead of raising
