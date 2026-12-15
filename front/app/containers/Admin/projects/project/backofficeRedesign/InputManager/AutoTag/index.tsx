@@ -8,7 +8,9 @@ import Disclosure from 'design-system/Disclosure';
 import IconButton from 'design-system/IconButton';
 
 import useAnalysisBackgroundTasks from 'api/analysis_background_tasks/useAnalysisBackgroundTasks';
+import ideasKeys from 'api/ideas/keys';
 import { IIdeaQueryParameters } from 'api/ideas/types';
+import ideaFilterCountsKeys from 'api/ideas_filter_counts/keys';
 import { IInputTopicData } from 'api/input_topics/types';
 import useDeleteInputTopic from 'api/input_topics/useDeleteInputTopic';
 import useUpdateInputTopic from 'api/input_topics/useUpdateInputTopic';
@@ -159,6 +161,13 @@ const AutoTag = ({
       { projectId, id },
       {
         onSuccess: () => {
+          // The tag goes off its inputs too.
+          queryClient.invalidateQueries({ queryKey: ideasKeys.lists() });
+          queryClient.invalidateQueries({ queryKey: ideasKeys.items() });
+          queryClient.invalidateQueries({
+            queryKey: ideaFilterCountsKeys.items(),
+          });
+
           if (filters.topics.includes(id)) {
             setFilters({
               topics: filters.topics.filter((tagId) => tagId !== id),

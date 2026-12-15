@@ -1,8 +1,10 @@
 import React from 'react';
 
+import ideasKeys from 'api/ideas/keys';
 import { mockInputTopic } from 'api/input_topics/__mocks__/data';
 import { phasesData } from 'api/phases/__mocks__/_mockServer';
 
+import { queryClient } from 'utils/cl-react-query/queryClient';
 import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
 import { ManagerFilters } from '../useManagerParams';
@@ -106,9 +108,10 @@ describe('AutoTag tag delete', () => {
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 
-  it('closes the dialog and clears the filter once the tag is deleted', async () => {
+  it('closes the dialog, clears the filter and refreshes the inputs once the tag is deleted', async () => {
     const user = userEvent.setup();
     const setFilters = jest.fn();
+    const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
     mockDeleteTopic.mockImplementation((_variables, { onSuccess }) =>
       onSuccess()
     );
@@ -117,6 +120,9 @@ describe('AutoTag tag delete', () => {
     await confirmDelete(user);
 
     expect(setFilters).toHaveBeenCalledWith({ topics: [] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ideasKeys.lists() });
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+
+    invalidate.mockRestore();
   });
 });
