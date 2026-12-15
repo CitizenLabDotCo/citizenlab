@@ -1,6 +1,14 @@
 # frozen_string_literal: true
 
 module Surveys
+  # The results with the survey's logic. Each page result carries its jumps and its next page in the
+  # engine's format (see back/lib/form_logic/README.md), with where each one leads in the results.
+  # The frontend works out which answers of a question lead where by matching them against the
+  # jumps of its page, so question results carry no logic of their own.
+  #
+  # Filtering hides the results a jump skips. A jump has no id in the engine's format, so it is
+  # referred to by its page and place: "<page id>:<index>" for a jump, "<page id>:next" for the
+  # page's next page.
   class ResultsWithLogicGenerator < ResultsGenerator
     def generate_result_for_field(field_id)
       # Adding logic only makes sense for the full result set
@@ -15,127 +23,60 @@ module Surveys
 
     def visit_page(field)
       result = super
-      next_page_id = logic_walker.pages.find { |page| page.id == field.id }&.next_target
-      result[:logic][:nextPageId] = next_page_id if next_page_id
-      result
-    end
+      return result unless survey_has_logic?
 
-    def visit_number(field)
-      result = super
-      result[:logic] = number_logic(field)
+      page = logic_walker.pages.find { |walked| walked.id == field.id }
+      return result unless page
+
+      result[:logic] = {
+        jumps: page.jumps.map { |jump| { when: jump['when'], goto: jump['goto'] } },
+        next: page.next_target && { goto: page.next_target }
+      }
       result
     end
 
     private
 
-    def core_field_attributes(field, response_count: nil)
-      super.merge({
-        logic: {}
-      })
+    # Conditions list option ids, the results option keys: the frontend needs both to match
+    # answers against jumps.
+    def get_option_multilocs(field)
+      multilocs = super
+      return multilocs if field.supports_linear_scale? || !survey_has_logic?
+
+      option_ids = field.ordered_transformed_options.to_h { |option| [option.key, option.id] }
+      multilocs.each { |key, multiloc| multiloc[:id] = option_ids[key] if option_ids[key] }
     end
 
-    def build_select_response(answers, field)
-      super.merge({
-        logic: get_option_logic(field)
-      })
-    end
-
-    # Where each answer to the question leads, from the jumps of its page that only depend on
-    # this question. Only answers that jump are returned.
-    def get_option_logic(field)
-      jumps = question_jumps(field)
-      return {} if jumps.empty?
-
-      target_for = lambda do |answer|
-        answers = answer.nil? ? {} : { field.id => answer }
-        logic_walker.matching_jump(jumps, answers)&.dig('goto')
-      end
-
-      option_logic = answer_options(field).each_with_object({}) do |option, accu|
-        next_page_id = target_for.call(option[:answer])
-        accu[option[:key]] = { id: option[:id], nextPageId: next_page_id } if next_page_id
-      end
-
-      no_answer_page_id = target_for.call(nil)
-      option_logic['no_answer'] = { id: "#{field.id}_no_answer", nextPageId: no_answer_page_id } if no_answer_page_id
-
-      option_logic.present? ? { answer: option_logic } : {}
-    end
-
-    # A number question has no answers to list, so each of its jumps is listed with the condition
-    # it checks, keyed by its position in the page's rules.
-    def number_logic(field)
-      rules = question_jumps(field).each_with_index.to_h do |jump, index|
-        rule = { id: "#{field.id}_rule_#{index}", nextPageId: jump['goto'], op: jump['when']['op'] }
-        rule[:value] = jump['when']['value'] if jump['when'].key?('value')
-        [index.to_s, rule]
-      end
-      rules.present? ? { answer: rules } : {}
-    end
-
-    def question_jumps(field)
-      Array(logic_walker.page_of(field.id)&.jumps).select do |jump|
-        FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields] == [field.id]
-      end
-    end
-
-    def answer_options(field)
-      if field.supports_linear_scale?
-        # Create a unique ID for this linear scale option in the full results so we can filter logic
-        (1..field.maximum).map { |value| { id: "#{field.id}_#{value}", key: value, answer: value } }
-      else
-        multiple = field.supports_multiple_selection?
-        field.ordered_options.map do |option|
-          { id: option.id, key: option.key, answer: multiple ? [option.answer_key] : option.answer_key }
-        end
-      end
-    end
-
-    # Replace logicNextPageId with logicNextPageNumber & add number used by FE in logic tooltip
-    # Add hidden flag to results based on logic ids supplied for filtering
-    # Mark the questions and pages that only some respondents were shown
+    # Adds where each jump and next page leads, hides the results the jumps in `logic_ids` skip
+    # and marks the questions and pages that only some respondents were shown.
     def add_logic_to_results(results, logic_ids)
       results_to_hide = []
       results = results.deep_dup.map do |result|
         field_id = result[:customFieldId]
         result[:shownForSomeAnswers] = true if logic_walker.display_condition(field_id)
-        if supports_page_logic? result[:inputType]
-          # Transform page logic
-          logic_next_page_id = result[:logic][:nextPageId]
-          if logic_next_page_id
-            logic_skipped_fields = logic_skipped_field_ids(results, field_id, logic_next_page_id)
-            result[:logic] = {
-              nextPageNumber: @page_numbers[logic_next_page_id],
-              numQuestionsSkipped: logic_skipped_fields.count { |f| f[:question] == true }
-            }
-            if logic_ids.include?(field_id)
-              results_to_hide += logic_skipped_fields.pluck(:id)
-            end
-          end
-        elsif supports_question_logic? result[:inputType]
-          # Transform select option logic
-          result[:logic][:answer]&.each_value do |answer|
-            logic_next_page_id = answer[:nextPageId]
-            if logic_next_page_id
-              logic_skipped_fields = logic_skipped_field_ids(results, field_id, logic_next_page_id)
-              answer[:nextPageNumber] = @page_numbers[logic_next_page_id]
-              answer[:numQuestionsSkipped] = logic_skipped_fields.count { |f| f[:question] == true }
-              answer.delete(:nextPageId)
-              if logic_ids.include?(answer[:id])
-                results_to_hide += logic_skipped_fields.pluck(:id)
-              end
-            end
-          end
-        end
+        next result unless result[:inputType] == 'page' && result[:logic]
 
+        result[:logic][:jumps].each_with_index do |jump, index|
+          results_to_hide += add_target(results, field_id, jump, logic_ids.include?("#{field_id}:#{index}"))
+        end
+        next_page = result[:logic][:next]
+        results_to_hide += add_target(results, field_id, next_page, logic_ids.include?("#{field_id}:next")) if next_page
         result
       end
 
-      # Now hide any results which should be hidden by the logic ids supplied for filtering
       results.map do |result|
         result[:hidden] = results_to_hide.include?(result[:customFieldId])
         result
       end
+    end
+
+    # Adds the page number and the number of questions skipped to a jump or next page of the
+    # page; returns the ids of the results it skips when it is filtered on.
+    def add_target(results, page_id, target, filtered)
+      skipped = logic_skipped_field_ids(results, page_id, target[:goto])
+      target[:nextPageNumber] = @page_numbers[target[:goto]]
+      target[:numQuestionsSkipped] = skipped.count { |f| f[:question] == true }
+      filtered ? skipped.pluck(:id) : []
     end
 
     def logic_skipped_field_ids(results, field_id, goto_page_id)
@@ -152,14 +93,6 @@ module Surveys
         skip_from_next_page = true if r[:customFieldId] == field_id
       end
       skip_fields
-    end
-
-    def supports_question_logic?(input_type)
-      %w[select multiselect linear_scale multiselect_image rating sentiment_linear_scale number].include? input_type
-    end
-
-    def supports_page_logic?(input_type)
-      input_type == 'page'
     end
   end
 end

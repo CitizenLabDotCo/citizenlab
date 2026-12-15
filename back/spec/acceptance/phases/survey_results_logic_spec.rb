@@ -14,7 +14,7 @@ resource 'Phases' do
   end
 
   get 'web_api/v1/phases/:id/survey_results' do
-    parameter :filter_logic_ids, 'Array of page or option ids whose skipped questions are flagged as hidden', required: false
+    parameter :filter_logic_ids, 'Array of jumps ("<page id>:<index>") and next pages ("<page id>:next") whose skipped questions are flagged as hidden', required: false
 
     let(:project) { create(:project_with_active_native_survey_phase) }
     let(:phase) { project.phases.first }
@@ -92,7 +92,7 @@ resource 'Phases' do
 
       assert_status 200
       expect(seen_counts).to eq [1, 0, 1]
-      expect(result_for(page1)[:logic]).to eq({ nextPageNumber: 3, numQuestionsSkipped: 1 })
+      expect(result_for(page1)[:logic][:next]).to eq({ goto: page3.id, nextPageNumber: 3, numQuestionsSkipped: 1 })
     end
 
     example 'Applies the page default when the page has no jumps', document: false do
@@ -104,7 +104,7 @@ resource 'Phases' do
       assert_status 200
       expect(seen_counts).to eq [1, 0, 1]
       expect(result_for(page2_question)).to include(questionResponseCount: 0, textResponses: [])
-      expect(result_for(page1)[:logic]).to eq({ nextPageNumber: 3, numQuestionsSkipped: 1 })
+      expect(result_for(page1)[:logic][:next]).to eq({ goto: page3.id, nextPageNumber: 3, numQuestionsSkipped: 1 })
     end
 
     example 'Follows the first matching jump of a legacy multiselect', document: false do
@@ -243,57 +243,44 @@ resource 'Phases' do
       expect(seen_counts).to eq [2, 2, 2]
     end
 
-    example 'Describes the logic of each option and of each page', document: false do
+    example 'Describes the jumps and next page of each page', document: false do
       store_field_logic(page2, { 'next' => 'end' })
       store_field_logic(page1, { 'jumps' => [
         jump(select_field, :none_of, [cat.id], goto: 'end'),
-        jump(select_field, :one_of, [cat.id], goto: page3),
-        jump(scale_field, :eq, 5, goto: page3),
-        jump(select_field, :absent, goto: page2)
+        jump(scale_field, :eq, 5, goto: page3)
       ] })
       respond(select_field: 'cat')
 
       do_request
 
       assert_status 200
-      expect(result_for(select_field)[:logic]).to eq({ answer: {
-        cat: { id: cat.id, nextPageNumber: 3, numQuestionsSkipped: 1 },
-        dog: { id: dog.id, nextPageNumber: 4, numQuestionsSkipped: 2 },
-        bird: { id: select_field.options.find_by(key: 'bird').id, nextPageNumber: 4, numQuestionsSkipped: 2 },
-        no_answer: { id: "#{select_field.id}_no_answer", nextPageNumber: 2, numQuestionsSkipped: 0 }
-      } })
-      expect(result_for(scale_field)[:logic]).to eq({ answer: {
-        '5': { id: "#{scale_field.id}_5", nextPageNumber: 3, numQuestionsSkipped: 1 }
-      } })
-      expect(result_for(page2)[:logic]).to eq({ nextPageNumber: 4, numQuestionsSkipped: 1 })
-      expect(result_for(page1)[:logic]).to eq({})
+      expect(result_for(page1)[:logic]).to eq({
+        jumps: [
+          { when: { field: select_field.id, op: 'none_of', value: [cat.id] }, goto: form_end.id, nextPageNumber: 4, numQuestionsSkipped: 2 },
+          { when: { field: scale_field.id, op: 'eq', value: 5 }, goto: page3.id, nextPageNumber: 3, numQuestionsSkipped: 1 }
+        ],
+        next: nil
+      })
+      expect(result_for(page2)[:logic]).to eq({ jumps: [], next: { goto: form_end.id, nextPageNumber: 4, numQuestionsSkipped: 1 } })
+      expect(result_for(select_field)).not_to have_key(:logic)
+      expect(result_for(select_field)[:multilocs][:answer][:cat][:id]).to eq cat.id
     end
 
-    example 'Flags the questions skipped by the given option and page ids as hidden', document: false do
+    example 'Flags the questions skipped by the given jumps and next pages as hidden', document: false do
       store_field_logic(page2, { 'next' => 'end' })
       store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: page3)] })
       respond(select_field: 'cat')
 
-      do_request(filter_logic_ids: [cat.id])
+      do_request(filter_logic_ids: ["#{page1.id}:0"])
       assert_status 200
       expect(result_for(page2_question)[:hidden]).to be true
       expect(result_for(page2)[:hidden]).to be true
       expect(result_for(page3_question)[:hidden]).to be false
 
-      do_request(filter_logic_ids: [page2.id])
+      do_request(filter_logic_ids: ["#{page2.id}:next"])
       expect(result_for(page2_question)[:hidden]).to be false
       expect(result_for(page3_question)[:hidden]).to be true
       expect(result_for(page3)[:hidden]).to be true
-    end
-
-    example 'Flags the questions skipped by a linear scale value as hidden', document: false do
-      store_field_logic(page1, { 'jumps' => [jump(scale_field, :eq, 2, goto: 'end')] })
-      respond(scale_field: 2)
-
-      do_request(filter_logic_ids: ["#{scale_field.id}_2"])
-
-      assert_status 200
-      expect([page2_question, page3_question].map { |field| result_for(field)[:hidden] }).to eq [true, true]
     end
 
     context 'when user fields are asked in the form' do
