@@ -19,7 +19,10 @@ interface Props {
   participationMethod: ParticipationMethod;
   // How many inputs the summary read.
   readCount: number;
-  generatedAt: string;
+  // Null on summaries made before the time of their text was kept; those were
+  // written when they were created.
+  generatedAt: string | null;
+  createdAt: string;
 }
 
 // What the AI summary read, of the phase's inputs as Manage lists them, and
@@ -30,10 +33,13 @@ const SummaryReadLine = ({
   participationMethod,
   readCount,
   generatedAt,
+  createdAt,
 }: Props) => {
   const { formatMessage } = useIntl();
   const { termCount } = useInputTermLabels();
-  const { time, isJustNow, fullTime } = useAnswerTime(generatedAt);
+  const { time, isJustNow, fullTime } = useAnswerTime(
+    generatedAt ?? createdAt
+  );
   // The scope of Manage's own count, so the count is shared with it.
   const { data: counts } = useIdeasFilterCounts(
     participationMethod === 'proposals'

@@ -340,6 +340,7 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
                 participationMethod={participationMethod}
                 readCount={summaryData.data.attributes.inputs_count}
                 generatedAt={summaryData.data.attributes.generated_at}
+                createdAt={summaryData.data.attributes.created_at}
               />
             )
           }
