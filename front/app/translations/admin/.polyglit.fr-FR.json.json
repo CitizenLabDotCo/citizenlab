@@ -9399,6 +9399,16 @@
     "verified_at": "2026-10-26T13:27:19.241589Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUnassignedDone": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:12:22.718871Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUnassigning": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:12:22.718871Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchUpdating": {
     "state": "verified",
     "verified_at": "2026-12-15T10:23:53.605886Z",
