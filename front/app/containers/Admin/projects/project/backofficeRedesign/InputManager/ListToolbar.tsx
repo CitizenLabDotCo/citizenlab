@@ -30,6 +30,8 @@ interface Props {
   displayToggle?: ReactNode;
   // Import, export and add, after the search and the filters.
   actions?: ReactNode;
+  // What stays beside the batch actions while rows are ticked, e.g. Export.
+  selectionActions?: ReactNode;
   selectedIdeas: IIdeaData[];
   onUpdated: (ideas: IIdeaData[], attribute: BatchAttribute) => void;
   onClearSelection: () => void;
@@ -52,6 +54,7 @@ const ListToolbar = ({
   count,
   displayToggle,
   actions,
+  selectionActions,
   selectedIdeas,
   onUpdated,
   onClearSelection,
@@ -147,6 +150,9 @@ const ListToolbar = ({
       )}
       {/* Ticked rows hide the view, the search and the filters: the batch
           actions take their place. */}
+      {selectedIdeas.length > 0 && !feedback && selectionActions && (
+        <div className={styles.display}>{selectionActions}</div>
+      )}
       {(selectedIdeas.length === 0 || !!feedback) && (
         <div className={styles.display}>
           {displayToggle && (

@@ -41,6 +41,7 @@ import { BatchAttribute } from './BatchBar/useBatchActions';
 import { ColumnKey, getColumns } from './columns';
 import EditInputModal from './EditInputModal';
 import EmptyState from './EmptyState';
+import ExportButton from './ExportButton';
 import FilterChips from './FilterMenu/FilterChips';
 import useFilterCategories from './FilterMenu/useFilterCategories';
 import IdeaTable from './IdeaTable';
@@ -383,6 +384,16 @@ const InputManager = ({ project, phase }: Props) => {
             <ListActions
               type={type}
               phase={phase}
+              selectedIds={selection.selectedIds}
+            />
+          )
+        }
+        // Voting phases export from the side column, ticked rows included.
+        selectionActions={
+          !isVoting && (
+            <ExportButton
+              type={type}
+              projectId={project.id}
               selectedIds={selection.selectedIds}
             />
           )
