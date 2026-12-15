@@ -5110,7 +5110,7 @@
   "app.containers.admin.content_builder.html_block.variable_comments": "Offentliggjorte kommentarer.",
   "app.containers.admin.content_builder.html_block.variable_event_registrations": "Tilmeldinger til begivenheder.",
   "app.containers.admin.content_builder.html_block.variable_events_held": "Begivenheder, der er afsluttet.",
-  "app.containers.admin.content_builder.html_block.variable_ideas": "Offentliggjorte idéer og Common Ground-udsagn.",
+  "app.containers.admin.content_builder.html_block.variable_ideas": "Offentliggjorte idéer og fælles fodslag udsagn.",
   "app.containers.admin.content_builder.html_block.variable_inputs_accepted": "Idéer og forslag med statussen Godkendt.",
   "app.containers.admin.content_builder.html_block.variable_inputs_with_official_response": "Idéer og forslag med et officielt svar.",
   "app.containers.admin.content_builder.html_block.variable_offline_votes": "Stemmer tilføjet manuelt af projektledere i alle afstemningsfaser.",
