@@ -5,6 +5,9 @@ module Analysis
     # A manager waits for the answer, like for other questions.
     self.priority = 45
 
+    # The chat, and with it the question, may be deleted before the answer comes.
+    discard_on ActiveJob::DeserializationError
+
     def run(question, phase, locale)
       @question = question
       service = CitedQuestionService.new(question, phase:, locale:)

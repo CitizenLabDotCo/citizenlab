@@ -28,6 +28,16 @@ RSpec.describe Analysis::CitedQuestionJob do
     end
   end
 
+  context 'when the chat is deleted before the answer comes' do
+    it 'drops the job' do
+      serialized = described_class.new(question, phase, 'en').serialize
+      question.chat.destroy!
+
+      expect { ActiveJob::Base.execute(serialized) }.not_to raise_error
+      expect(service).not_to have_received(:execute)
+    end
+  end
+
   describe '#handle_error' do
     let(:error) { Analysis::LLM::PreviewPendingError.new }
 
