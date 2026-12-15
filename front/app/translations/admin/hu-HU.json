@@ -2318,6 +2318,7 @@
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Összes kijelölése",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# oldal} other {# oldal}} · {responses, plural, one {# válasz} other {# válasz}}",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Ez túl nagy egyetlen PDF-fájlhoz: egy ZIP-fájlt fog kapni, amely több, egyenként 100 válaszadót tartalmazó PDF-et tartalmaz.",
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Ez túl nagy egyetlen PDF-fájlhoz: egy ZIP-fájlt fog kapni, amely több, egyenként körülbelül 500 oldalas PDF-et tartalmaz.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Válaszok exportálása Excelbe",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Nagyítás",
   "app.containers.Admin.projects.project.inputResponseExport.zoomOut": "Kicsinyítés",

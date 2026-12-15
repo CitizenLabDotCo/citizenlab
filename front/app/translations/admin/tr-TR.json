@@ -2318,6 +2318,7 @@
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Tümünü seç",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# sayfa} other {# sayfa}} · {responses, plural, one {# yanıt} other {# yanıt}}",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Bu, tek bir PDF için çok büyük: her biri 100 katılımcı içeren birkaç PDF'den oluşan bir ZIP dosyası alacaksınız.",
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Bu, tek bir PDF için çok büyük: Her biri yaklaşık 500 sayfalık birkaç PDF içeren bir ZIP dosyası alacaksınız.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Yanıtları Excel'e aktar",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Yakınlaştır",
   "app.containers.Admin.projects.project.inputResponseExport.zoomOut": "Uzaklaştır",

@@ -2318,6 +2318,7 @@
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Dewis popeth",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# dudalen} other {# tudalen}} · {responses, plural, one {# ymateb} other {# ymateb}}",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "Mae hyn yn rhy fawr ar gyfer un PDF: byddwch yn cael ffeil ZIP gyda sawl PDF o 100 ymatebydd yr un.",
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Mae hyn yn rhy fawr i un PDF: byddwch yn cael ffeil ZIP gyda sawl PDF o tua 500 tudalen yr un.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Allforio ymatebion i Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Chwyddo i mewn",
   "app.containers.Admin.projects.project.inputResponseExport.zoomOut": "Chwyddo allan",

@@ -2318,6 +2318,7 @@
   "app.containers.Admin.projects.project.inputResponseExport.selectAllFields": "Selecciona-ho tot",
   "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": "≈ {pages, plural, one {# pàgina} other {# pàgines}} · {responses, plural, one {# resposta} other {# respostes}}",
   "app.containers.Admin.projects.project.inputResponseExport.splitNotice": "El fitxer és massa gran per a un sol PDF: rebràs un fitxer ZIP amb diversos PDF de 100 participants cadascun.",
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": "Això és massa gran per a un sol PDF: rebràs un fitxer ZIP amb diversos PDF d'unes 500 pàgines cadascun.",
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": "Exporta les respostes a Excel",
   "app.containers.Admin.projects.project.inputResponseExport.zoomIn": "Apropa",
   "app.containers.Admin.projects.project.inputResponseExport.zoomOut": "Allunya",
