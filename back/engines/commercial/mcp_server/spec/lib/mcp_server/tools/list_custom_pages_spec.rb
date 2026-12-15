@@ -32,5 +32,25 @@ describe McpServer::Tools::ListCustomPages do
       .to include(title_multiloc: custom.title_multiloc, slug: custom.slug)
   end
 
+  it "lists a project's own pages when given its id" do
+    project_page = create(:static_page, :project_scoped, code: 'custom')
+    other_project_page = create(:static_page, :project_scoped, code: 'custom')
+    global = create(:static_page, code: 'custom')
+
+    ids = list(project_id: project_page.project_id).structured_content[:data].pluck(:id)
+
+    expect(ids).to eq([project_page.id])
+    expect(ids).not_to include(other_project_page.id, global.id)
+  end
+
+  it 'lists no page of a project the user cannot see' do
+    project_page = create(:static_page, :project_scoped, code: 'custom')
+    project_page.project.admin_publication.update!(publication_status: 'draft')
+
+    response = run_mcp_tool(described_class, params: { project_id: project_page.project_id }, current_user: create(:user))
+
+    expect(response.structured_content[:data]).to be_empty
+  end
+
   it_behaves_like 'a paginated list tool'
 end

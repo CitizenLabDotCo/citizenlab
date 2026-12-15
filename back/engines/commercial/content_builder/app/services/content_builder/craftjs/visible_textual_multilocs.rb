@@ -54,7 +54,8 @@ module ContentBuilder
             multliloc: body_multiloc(node)
           }
         else
-          @ordered_multilocs << make_h3s(node['props']['title']) if resolved_name == 'AccordionMultiloc'
+          title = make_h3s(node['props']['title']) if resolved_name == 'AccordionMultiloc'
+          @ordered_multilocs << title if title.present?
           body = body_multiloc(node)
           @ordered_multilocs << body if body.present?
         end
@@ -66,9 +67,10 @@ module ContentBuilder
         node['props']['text'] || node['props']['html']
       end
 
-      # Non-mutating: callers may pass a persisted layout's own craftjs_json.
+      # Non-mutating: callers may pass a persisted layout's own craftjs_json. An accordion saved
+      # without a title has none to add.
       def make_h3s(multliloc)
-        multliloc.transform_values { |text| "<h3>#{text}</h3>" }
+        (multliloc || {}).transform_values { |text| "<h3>#{text}</h3>" }
       end
     end
   end

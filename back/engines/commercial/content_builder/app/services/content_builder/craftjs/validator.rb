@@ -10,8 +10,8 @@ module ContentBuilder
     # - structural (always, on the whole graph): ROOT present, parent/child references
     #   consistent, no orphans, double references or cycles.
     # - conventions (only when `widget_specs` is given): allowed widget types, node id
-    #   format, node keys, linkedNodes slot names or child count, prop enums and
-    #   multiloc shapes.
+    #   format, node keys, linkedNodes slot names or child count, prop enums, multiloc
+    #   shapes and required list props.
     #   Pass `convention_scope` (an array of node ids) to check only those nodes, so a
     #   partial update is not failed by pre-existing nodes it did not touch.
     class Validator
@@ -272,6 +272,12 @@ module ContentBuilder
           next if value.nil?
 
           errors.concat(multiloc_errors(id, prop, value))
+        end
+
+        (spec['lists'] || []).each do |prop|
+          next if node['props'][prop].is_a?(Array)
+
+          errors << error(id, :invalid_list, "props.#{prop} must be a list (use [] for none)")
         end
 
         errors
